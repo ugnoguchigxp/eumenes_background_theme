@@ -2,7 +2,7 @@
 
 `src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
 
-いま入っているのは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群です。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群・マンハッタン全島です。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
 
 ## 約束
 
@@ -308,3 +308,33 @@ vec3 colour = mix(wall, glass, pane);      // 窓ごとの明るさは floor(vUv
 - 実物との違い：床が敷地を覆う割合は、中央値が合い、ばらつきは実物の7割ほどです。敷地の幅は、とくに角で、実物より狭めです。幅30 m 未満の角の建物は、実物より3割ほど低くなります（[比べた数](../spec/nyc-buildings-2026-12-24.md#5-結果)）。
 
 GLB と絵にする命令は `bun scripts/nyc.ts midtown` です。`--detail=far` か `--detail=middle` で、遠くの形も書き出せます（[作り元の説明](../scripts/README.md)）。
+
+## マンハッタン全島（`algorithms/manhattan`）
+
+2016年の終わりの島を、市の測量から写します。上の `nyc` と違い、規則から作るのではなく、実在の約4万6千棟が、実物の場所・形・高さで立ちます。何を測り、何を作ったかは[設計書](../spec/manhattan-2026-12-24.md#2-本物の部分と作った部分)にあります。
+
+```ts
+import { buildingsOf, groundAt, laidOn, looksOf, readCity } from "@eumenes/backdrops/algorithms/manhattan";
+
+const city = readCity(bytes); // bytes は部品の側の cityFile（parts/manhattan/assets/manhattan.bin）
+const looks = looksOf(city, 1); // 壁の材料と窓の割り方。建物ごとに1つ
+const houses = buildingsOf(city, looks); // 1 km の升ごとに1つの Mesh
+const roads = laidOn(city.relief, city.roads); // 地面に沿って敷く
+const y = groundAt(city.relief, 0, 0);
+```
+
+ここだけは、入口の1つ目が値ではなくファイルの中身です。種が決めるのは、測っていない物だけです。
+
+| 関数 | 返る物 |
+| --- | --- |
+| `readCity(bytes)` | `City`。建物（地面の高さ・年・用途・階数・屋根）、地形、岸、対岸、公園、水面、車道、橋の床。違うファイルや途中で切れたファイルは、理由を言って止まる |
+| `looksOf(city, 種)` | 建物ごとの壁・硝子・窓の割合・階の高さ・柱の間 |
+| `buildingsOf(city, looks)` | 升ごとの形。`uv` は窓の数で数えた壁の場所、`extra.own` は建物の番号 |
+| `laidOn(relief, 輪郭)`・`platesOf(...)`・`flatOf(...)`・`quaysOf(...)` | 地面に沿わせた面、厚みのある床、平らな面、岸の壁 |
+| `treesOf`・`tanksOf`・`housesBeyond`（`city, 種`） | 木、屋上の給水タンク、対岸の家の場所と大きさ。形は使う側が作る |
+| `crowdOf(city)` | まわりの建物の平均の高さの地図。道の底の暗さに使う |
+| `bridgeOf(bridges[名前], 地面の高さ)` | ブルックリン・マンハッタン・ウィリアムズバーグ・クイーンズボロ・ジョージワシントンの橋 |
+
+場所の原点はコロンバスサークルで、+x が東の岸、+z がダウンタウンの向き（真北から 28.9 度東に傾いた軸）、+y が海面からの高さです。
+
+ファイルを作り直す命令は `bun scripts/manhattan.ts data` です（[作り元の説明](../scripts/README.md)）。

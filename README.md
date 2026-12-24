@@ -56,8 +56,8 @@
 
 | 場所 | 中身 | 読んでよいもの |
 | --- | --- | --- |
-| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群）と、共通の計算 | 自分の中だけ |
-| `src/parts/` | 部品33種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
+| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
+| `src/parts/` | 部品34種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・マンハッタン全島・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
 | `src/themes/` | テーマ5つ（`flight`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、アルゴリズム、部品、three.js |
 | `src/testing.ts` | 人物と背景を合わせて試すときに使うもの。画面のコードからは読まない | テーマ、部品 |
 | `test/` | 固定試験（`bun test`） | このリポジトリの中 |
@@ -75,12 +75,14 @@
 | `@eumenes/backdrops/themes/<名前>` | テーマを作る関数、選択肢の表と既定値、人物に渡す値の型 |
 | `@eumenes/backdrops/algorithms/crag` | 崖・沖の岩・岩のアーチ・石柱を組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/dune` | 風が作る砂丘の地形を作る関数、種類の表、高さの読み方。three.js も画面も要らない |
+| `@eumenes/backdrops/algorithms/manhattan` | 2016年のマンハッタン全島を、市の測量のファイルから読み、建物・地面・道・木・橋の形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/mountain` | 山の地形を作る関数、種類の表、高さの読み方。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/nyc` | 2016年の NYC の建物と街区を、市の法律と実測の表から作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/rock` | 岩と、積み重なった岩の形を作る関数、種類の表。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/scatter` | 岩などを地面に散らす置き方を作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/works` | 梁・板・縄・石積み・古い木などを組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/parts/climate/choice` | 時刻・季節・天候の選択肢 |
+| `@eumenes/backdrops/parts/manhattan/three` | そのファイルの場所（`cityFile`）と、全島を three.js の物にする `createManhattan` |
 | `@eumenes/backdrops/parts/pixels` | 描く画素数の決め方 |
 | `@eumenes/backdrops/parts/compile-ahead` | 描く前のシェーダーの準備 |
 | `@eumenes/backdrops/parts/vision/kinds`・`/patterns`・`/boards`・`/fire`・`/three` | ビジョンの名前、模様の式、画面いっぱいに式を描く道具、描き終えた絵を描き替える段（人物を同じ見え方で描くため） |

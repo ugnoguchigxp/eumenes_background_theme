@@ -7,7 +7,7 @@
 ## 決まり
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。`test/parts-boundary.test.ts` が import を読んで確かめる。
-- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群。
+- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群・マンハッタン全島。
 - 町（`megacity/`・`steamtown/`・`ringtown/`・`hangar/`）はよその町を読まない。町が共有する物は `town/` に置く。`town/` と `models/` はどの町も読まない。同じ試験が確かめる。
 - 1つの部品は「数値の表（`kinds.ts`）→ 形の計算 → 描画の入口（`three.ts`）」に分かれる。形の計算は three.js も画面も使わないので、固定試験や Web Worker、three.js を使わないテーマ（飛行）からも呼べる。
 - 単位はメートル、+y が上。
@@ -53,6 +53,7 @@
 | 鳥 | `birds/three.ts` の `createSceneBirds(...)`、three.js を使わないテーマは `birds/passing.ts` と `birds/poses.ts` | 来かた（`Passage`）、土地ごとの種類と下にある物の高さ（`Haunt`）、目の場所と動き（`Watcher`） | [鳥](#鳥) |
 | 町の土台 | `town/town.ts` の `createSceneTown(...)`、`town/writer.ts` の `createDraft(...)` | 道（`Road`）と、町ごとの作り方と描き方（`Company`） | 街区を作って描く町の本体。4つの町が使う |
 | モデルの読み込み | `models/read.ts` の `fetchProps(files)`・`readProp(name, bytes)` | GLB のファイル | 距離ごとの3段の形（`PropShapes`） |
+| マンハッタン全島 | `manhattan/three.ts` の `createManhattan(bytes, seed)` | `cityFile` の中身と種 | [マンハッタン全島](#マンハッタン全島) |
 | 巨大都市の通り | `megacity/three.ts` の `createSceneMegacity(...)`、`town/load.ts` の `loadProps()` | 道（`Road`：場所・向き・勾配・地区）、空（`SceneSky`） | [巨大都市の通り](#巨大都市の通り) |
 | 石造りの古い町 | `steamtown/three.ts` の `createSceneSteamtown(...)`、`steamtown/load.ts` の `loadTownProps()` | 道（`TownRoad`）、空（`SceneSky`） | [石造りの古い町](#石造りの古い町) |
 | 回る輪の町 | `ringtown/three.ts` の `createSceneRingtown(...)`、`ringtown/load.ts` の `loadRingProps()` | 道（`RingRoad`）、空（`SceneSky`）、木（`TreeStock` の Promise） | [回る輪の町](#回る輪の町) |
@@ -421,6 +422,28 @@ const { position, normal, on, index } = pile.heap(); // 1回の描画にまと�
 - 向こうが見える素材（ガラス・レース・網）は `seenThrough(stuff)` で分け、ほかの物の後に描きます。
 - 名前の付いた空の印が `marks` に入ります。クローバーでは露の付く場所です。
 - 作り方と容量の決まりは [`scripts/README.md`](../scripts/README.md) にあります。
+
+## マンハッタン全島
+
+2016年の島を、市の測量の形で1つの `Group` にします。どのテーマも使っていません。形の計算は [`algorithms/manhattan`](algorithms.md#マンハッタン全島algorithmsmanhattan) にあります。
+
+```ts
+import { cityFile, createManhattan } from "@eumenes/backdrops/parts/manhattan/three";
+
+const bytes = new Uint8Array(await (await fetch(cityFile)).arrayBuffer()); // 4.1 MB
+const island = createManhattan(bytes, 1);
+scene.add(island.group);
+const y = island.groundAt(0, 0); // コロンバスサークルの地面。水の上なら水面
+island.dispose();
+```
+
+- 光、影、空、かすみは使う側が用意します。場面の光（`DirectionalLight` と環境の絵）、影、`Fog` を受ける普通の材質です。見本は `scripts/manhattan/page.ts` です。
+- **作り終えるまで画面が数秒止まります。** まだ別スレッドで作っていません。テーマで使うなら、先に Web Worker へ移します。
+- 場所はコロンバスサークルが原点、+x が東の岸、+z がダウンタウンの向きです。端から端まで約 24 km あるので、遠くの面（`camera.far`）は広く取り、近くの面は目の高さに合わせて動かします。
+- 海と対岸は最初に描きます（`renderOrder` が -3〜-1）。奥行きを書かない空は、それより前（-4 以下）に描きます。
+- 窓は壁の模様です。近くで見ても、くぼみや入口はありません。
+
+見るページは `bun scripts/manhattan.ts page` で作ります（[作り元の説明](../scripts/README.md)）。
 
 ## 道
 

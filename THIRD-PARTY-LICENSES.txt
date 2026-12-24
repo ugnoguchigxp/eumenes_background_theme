@@ -28,3 +28,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+The island of parts/manhattan (src/parts/manhattan/assets/manhattan.bin) is made of public data, as fetched on
+2026-12-24 and changed by scripts/manhattan.ts (simplified, joined, and laid out in metres):
+
+- The City of New York: 3-D Building Model (2014 survey, published 2016-04-18), Building Footprints, PLUTO, and the
+  Planimetric Database, from NYC Open Data (https://opendata.cityofnewyork.us).
+- U.S. Census Bureau: 2016 Cartographic Boundary Files (counties) and 2016 TIGER/Line(R) Shapefiles (area water).
+  TIGER/Line(R) is a registered trademark of the Census Bureau; it cannot be used as or within the proprietary product
+  names of any commercial product including or otherwise relevant to Census Bureau data, and may only be used to refer
+  to the nature of such a product.
+
+Neither has checked or endorsed what is made of it here.

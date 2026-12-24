@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width" />
+	<title>マンハッタン 2016</title>
+	<style>
+		body {
+			margin: 0;
+			overflow: hidden;
+			background: #9fb4c4;
+			font: 13px/1.5 system-ui;
+		}
+		canvas {
+			display: block;
+		}
+		#wait {
+			position: fixed;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			color: #234;
+			font-size: 16px;
+		}
+		#panel {
+			position: fixed;
+			left: 12px;
+			top: 12px;
+			padding: 8px 12px;
+			background: #1c1f24d9;
+			color: #eee;
+			border-radius: 8px;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 8px;
+			align-items: center;
+			max-width: 46em;
+		}
+		button {
+			font: inherit;
+			padding: 3px 8px;
+		}
+		#said {
+			margin-left: 4px;
+		}
+		small {
+			color: #bbb;
+			flex-basis: 100%;
+		}
+	</style>
+	<div id="panel">
+		<button data-view="whole">全島（西から）</button>
+		<button data-view="length">全島（南から）</button>
+		<button data-view="south">港から</button>
+		<button data-view="midtown">中心部</button>
+		<button data-view="park">セントラルパーク</button>
+		<button data-view="river">イースト川から</button>
+		<button id="walk">そこの道に立つ</button>
+		<span id="said"></span>
+		<small
+			>上空：ドラッグで動かす、右ドラッグで回す、ホイールで寄る、ダブルクリックでそこへ寄る（Shift
+			を押しながらでそこに立つ）　／　道：ドラッグで見回す　／　どちらも W A S D
+			か矢印キーで進み、Shift で速く<br />建物の場所・形・高さは市の測量、壁の材料・窓・木・対岸の家は作り物。データ：The
+			City of New York、U.S. Census Bureau</small
+		>
+	</div>
+	<div id="wait">街を建てています…</div>
+	<script type="text/plain" id="city">
+		<!--city-->
+	</script>
+	<script type="module">
+		/*code*/
+	</script>
+</html>
