@@ -1,0 +1,74 @@
+# eumenes_background_theme
+
+[Eumenes](https://github.com/ugnoguchigxp/eumenes) の会話背景のテーマ5つと、それを組み立てる three.js 向けの部品です。パッケージ名は `@eumenes/backdrops` です。会話、感情、声、設定、人物のモデルは何も知りません。
+
+- 5つのテーマが何をどう描くか：[背景テーマの見え方](docs/themes.md)
+- 部品の使い方：[背景テーマの部品](docs/avatar-parts.md)
+- 設計と記録、これからの計画：[設計書の一覧](spec/README.md)
+- 作業の決まり：[AGENTS.md](AGENTS.md)
+
+2026-12-24に Eumenes の `packages/backdrops` から分けました。それより前の経緯は Eumenes の git にあります。
+
+## 構成
+
+| 場所 | 中身 | 読んでよいもの |
+| --- | --- | --- |
+| `src/parts/` | 部品28種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・巨大都市の通り・石造りの古い町・回る輪の町・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | 部品、three.js |
+| `src/themes/` | テーマ5つ（`flight`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、部品、three.js |
+| `src/testing.ts` | 人物と背景を合わせて試すときに使うもの。画面のコードからは読まない | テーマ、部品 |
+| `test/` | 固定試験（`bun test`） | このリポジトリの中 |
+| `browser/` | 部品とテーマを1つずつ描く見本のページと、そのブラウザー試験 | このリポジトリの中 |
+| `scripts/` | モデルと絵の[作り元](scripts/README.md) | このリポジトリの中 |
+
+モデルと絵は、使う部品やテーマの `assets/` にあります。境界は `test/parts-boundary.test.ts`、ファイルと関数の長さは `test/size.test.ts` が確かめます。
+
+## 外から読める入口
+
+`package.json` の `exports` にあるものだけです。
+
+| 入口 | 中身 |
+| --- | --- |
+| `@eumenes/backdrops/themes/<名前>` | テーマを作る関数、選択肢の表と既定値、人物に渡す値の型 |
+| `@eumenes/backdrops/parts/climate/choice` | 時刻・季節・天候の選択肢 |
+| `@eumenes/backdrops/parts/pixels` | 描く画素数の決め方 |
+| `@eumenes/backdrops/parts/compile-ahead` | 描く前のシェーダーの準備 |
+| `@eumenes/backdrops/parts/vision/kinds`・`/patterns`・`/boards`・`/fire`・`/three` | ビジョンの名前、模様の式、画面いっぱいに式を描く道具、描き終えた絵を描き替える段（人物を同じ見え方で描くため） |
+| `@eumenes/backdrops/parts/corrosion/kinds`・`/three`、`/parts/post` | 錆の種類と描き方、描き終えた後の段（同上） |
+| `@eumenes/backdrops/parts/making` | 画面を止めずに、時間のかかる物を別スレッドで作る道具（人物の立方体の模型を作るため） |
+| `@eumenes/backdrops/parts/backdrop-gl` | three.js なしの WebGL2 の道具（光のリボンが使う） |
+| `@eumenes/backdrops/testing`・`/testing/files` | 試験用。後者は、別スレッドと素材を試験のページへ渡す |
+
+```ts
+import { createWalk, defaultWalkChoice } from "@eumenes/backdrops/themes/walk";
+
+const walk = createWalk(host); // host の中に canvas を1つ足す
+walk.resize();
+walk.render(seconds, false); // 毎コマ。時計は呼ぶ側が持つ
+walk.dispose();
+```
+
+`Bun.build` で使う側は、素材と Worker を出力する変換（Eumenes では [`scripts/web-build-files.ts`](https://github.com/ugnoguchigxp/eumenes/blob/main/scripts/web-build-files.ts) の `neighbourFiles`）を加えます。無いと、ビルドは成功しても素材と Worker が出力されません。素材は `new URL("./assets/….glb?no-inline", import.meta.url)` の形で1つずつ書きます。名前を組み立てて書くと見つかりません。
+
+canvas の置き方（親いっぱいに広げ、人物の後ろに置く）は使う側の CSS が決めます。class は `avatar-<テーマ名>` です。three.js は使う側と同じ1つを使います（`peerDependencies`）。
+
+## 確かめ方
+
+```sh
+bun install
+bun run check                                   # 整形・lint・型検査・固定試験・使われていないコード。最初の失敗で止まる
+bun run test:browser browser/parts.spec.ts      # 見本を描く。ファイルを指して1つずつ。サーバーは要らない
+```
+
+確認用の絵は、git に入らない `verification-reports/images/` に出ます。人物・メニュー・設定と合わせた画面の試験は、Eumenes の `tests/browser/avatar-*.spec.ts` にあります。
+
+## Eumenes の画面で見る
+
+隣に Eumenes を置き、そちらで次を走らせます。ここを tgz に詰めて `vendor/backdrops/` に置き、入れ直します。コミットしていない変更も入るので、見ながら直せます。
+
+```sh
+cd ../eumenes
+bun run vendor:backdrops
+bun run dev:apply -- --web
+```
+
+選択肢（時刻、景色、エリアなど）や公開する入口を変えたときは、Eumenes の設定の型と合うまで、あちらの型検査が通りません。
