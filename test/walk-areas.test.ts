@@ -20,7 +20,13 @@ import {
 	districts as gardenDistricts,
 	plan as garden,
 } from "../src/parts/garden/tour";
-import { gardenAreas, hangarAreas, quayside } from "../src/themes/walk/areas";
+import {
+	gardenAreas,
+	hangarAreas,
+	quayside,
+	tinyArea,
+} from "../src/themes/walk/areas";
+import { plan as house, rooms } from "../src/themes/walk/tiny/kinds";
 import {
 	beforeDistrict,
 	beforeView,
@@ -56,6 +62,7 @@ test("every place can be kept to in all its areas, and by default one goes throu
 	expect(sorted(new Set(Object.values(gardenAreas).flat()))).toEqual(
 		sorted(gardenDistricts),
 	);
+	expect(areasOf("tiny")).toEqual([...rooms]);
 });
 
 /** The districts of a road as one comes to them. */
@@ -77,6 +84,10 @@ test("an area of several districts goes through them in their order, over and ov
 				(area) =>
 					[comesTo(createTownStreet(garden, seed, area)), area] as const,
 			),
+			...rooms.map((room) => {
+				const area = tinyArea(room);
+				return [comesTo(createTownStreet(house, seed, area)), area] as const;
+			}),
 		] as const) {
 			expect(road.length).toBeGreaterThan(6);
 			road.forEach((district, i) =>
@@ -157,6 +168,10 @@ test("whoever chooses an area of a town sets out a little before it, from anothe
 			...Object.values(gardenAreas).map(
 				(area) => [createTownStreet(garden, seed, area, past), area] as const,
 			),
+			...rooms.map((room) => {
+				const area = tinyArea(room);
+				return [createTownStreet(house, seed, area, past), area] as const;
+			}),
 		] as (readonly [Road<string>, readonly string[]])[];
 		for (const [road, area] of roads) {
 			const from = beforeDistrict(road, area[0]!, past);

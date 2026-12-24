@@ -1,6 +1,6 @@
 /**
- * What the making of the models shares (./birds, ./creatures, ./hangar): where things go, and one Blender at a
- * time. What is made on the way (raw files, .blend files, pictures) goes to verification-reports,
+ * What the making of the models shares (./birds, ./creatures, ./hangar, ./household): where things go, and whose turn it
+ * is to run Blender. What is made on the way (raw files, .blend files, pictures) goes to verification-reports,
  * which git ignores; a model that is as it has to be goes to its part.
  */
 import { dlopen } from "bun:ffi";
@@ -14,7 +14,7 @@ import {
 import { join } from "node:path";
 
 const models = join(import.meta.dirname, "../verification-reports/models");
-export type Workshop = "birds" | "creatures" | "hangar";
+export type Workshop = "birds" | "creatures" | "hangar" | "household";
 /** Where the files on the way lie: raw, glb, source and check, made if they are not there. */
 export function workOf(part: Workshop) {
 	const work = join(models, part);
@@ -107,8 +107,41 @@ export async function watched(
 	};
 }
 
+/** So many Blenders may run on this machine at a time, whoever started them: a rule of the owner's. */
+const AT_ONCE = 2;
+const running = () =>
+	text(["pgrep", "-x", "Blender"]).split("\n").filter(Boolean).length;
 /**
- * Runs a script in Blender. Never more than one at a time on this machine, whoever started it, and
+ * Waits until one more Blender may run on this machine, and keeps its place until what it returns is
+ * called or this program ends. To count those that run is not enough: two that wait would both see
+ * one go, and both start. So one starts at a time, and the next looks when that one is there.
+ */
+export async function blenderTurn() {
+	const stop = join(models, "STOP");
+	if (existsSync(stop))
+		throw new Error(`Blender は止めてあります（${stop}）。`);
+	const leave = await turn("blender", AT_ONCE);
+	const start = await turn("blender-start", 1);
+	while (running() >= AT_ONCE) await Bun.sleep(500);
+	const before = running();
+	let started = false;
+	const seen = () => {
+		if (!started) start();
+		started = true;
+	};
+	void (async () => {
+		for (let i = 0; i < 20 && !started && running() <= before; i++)
+			await Bun.sleep(250);
+		seen();
+	})();
+	return () => {
+		seen();
+		leave();
+	};
+}
+
+/**
+ * Runs a script in Blender. Never more than two at a time on this machine, whoever started them, and
  * never one that grows without end: both are rules of the owner's. Start Blender from here only, and
  * do not raise the limits to let a script through.
  */
@@ -118,11 +151,8 @@ export async function blender(
 	args: string[],
 	most: { gigabytes: number; seconds: number },
 ) {
-	if (existsSync(join(models, "STOP")))
-		throw new Error(`Blender は止めてあります（${join(models, "STOP")}）。`);
-	const done = await turn("blender", 1);
+	const done = await blenderTurn();
 	try {
-		while (text(["pgrep", "-x", "Blender"])) await Bun.sleep(500);
 		const run = await watched(
 			[
 				process.env.BLENDER ?? "blender",

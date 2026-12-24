@@ -33,6 +33,7 @@
 | 木 | `trees/stock.ts` の `treeStock()`（木のすぐそばを通るテーマは `closeTreeStock()`）、`trees/kit.ts` の `createTreeKit(...)` | 木の並び（1本が8個の数値） | 幹・葉・影・遠くの札 |
 | 石庭 | `garden/stones.ts` の `arranged(...)`、`garden/load.ts` の `loadGarden()`、`garden/three.ts` の `createSceneGarden(...)` | 石組の番号と石の数、庭の場所と向き（`placeAt`） | [石庭](#石庭) |
 | 寺の庭の一周 | `garden/tour.ts` の `plan`、`garden/tour-three.ts` の `createSceneTour(...)` | 道（`TourRoad`）、空（`SceneSky`）、木（`closeTreeStock(gardenTrees)`） | [寺の庭の一周](#寺の庭の一周) |
+| 家の日用品 | `household/load.ts` の `loadHousehold()`、`household/pile.ts` の `createPile(...)`・`boardOf(...)`、`household/skin-glsl.ts` の `skinVertex`・`skinFragment` | 物の名前（`ThingName`）と置き方の行列、素材の差し替え | [家の日用品](#家の日用品) |
 | 岩壁 | `crags/shape.ts` の `wall`・`stack`・`limb`・`columns`、`crags/three.ts` の `createSceneCrags(...)` | 足元の線と高さ、割れ方（`Breaks`）、苔と潮の量 | [岩壁](#岩壁) |
 | 下草 | `undergrowth/three.ts` の `createSceneUndergrowth(...)` | 種類（`undergrowth/kinds.ts`）と、1株8個の数値 | [下草と林の床](#下草と林の床) |
 | 林の床と光の筋 | `woodland/floor.ts` の GLSL、`woodland/shafts.ts` の `createSunShafts(...)` | 場所、画素の大きさ | [下草と林の床](#下草と林の床) |
@@ -398,6 +399,27 @@ weather.render(scene, camera, day, clock, { ...motion, roof: tour.roofAt(here, k
 - 竹は `bamboo.ts` が立つ場所と1本の形を決め、`bamboo-three.ts` が同じ形を曲げて並べます。21 m より近い竹は節と枝まであり、遠い竹は形も葉の数も少なくします。遠い稈は2画素より細くせず、その分だけ薄く描きます。1つの竹林に約580本です。根元の直径はおよそ10〜19 cm（平均14〜15 cm）で、1本ごとに違います（`cane.radius` と `THICK`）。
 - 巨木は `cedars.ts` です。幹と根だけを作り、枝葉は杉のモデルを大きくして重ねます。縄は `rope.ts` が、張った線に沿って3本の束を撚ります。
 - 屋根は `roofAt` が、目から見た前後左右の広さで返します。[雨と雪](#一覧)の `motion.roof` に渡すと、その下だけ粒を描きません。門では屋根の真下だけです。
+
+## 家の日用品
+
+一般家庭の物288品、298点です（家具・家電・建具・食器・調理道具・文具・おもちゃ・布もの・靴・庭の道具・食べ物・草木）。Blender で作った GLB で、寸法は実寸の m、上は +y、原点は置いた面の中央か、下がる物なら吊る所です。合わせて約 2.2 MB です。散歩の「小人の散歩」が使います。
+
+```ts
+const household = await loadHousehold(); // household/load.ts。298点をまとめて読む
+const pile = createPile(mirrored); // household/pile.ts。three.js を使わない
+for (const part of household.D17_mug.parts)
+	pile.add(part, { to: matrix, own: 12, stuff: stuffNumber.stoneware });
+pile.add(boardOf(stuffNumber.oak, [-400, 0, -9], [400, 18, 9], 1), { to: millimetres });
+const { position, normal, on, index } = pile.heap(); // 1回の描画にまとめた形
+```
+
+- 部品が持つのは、形・素材の表・素材の模様を描く GLSL までです。光と影は使う側が当てます。`skinFragment` の `skinAt()` が、色・ざらつき・金属か・透け方・細かい凹凸を返します。
+- 素材は `kinds.ts` の表に名前で並びます。GLB の面は素材の名前だけを持ち、木目・織り目・釉薬の模様は画面で描きます。`stuff` を渡すと、別の素材に差し替えられます（違う色の本やシャツ）。
+- `own`（0〜127）は、同じ形の物を見分ける番号です。木目の位置と明るさが少し変わります。
+- `sways` は風で動く割合、`within` は床材を壁の線で切り落とす位置です。
+- 向こうが見える素材（ガラス・レース・網）は `seenThrough(stuff)` で分け、ほかの物の後に描きます。
+- 名前の付いた空の印が `marks` に入ります。クローバーでは露の付く場所です。
+- 作り方と容量の決まりは [`scripts/README.md`](../scripts/README.md) にあります。
 
 ## 道
 
@@ -980,5 +1002,6 @@ bun run test:browser browser/parts.spec.ts
 | `garden-tour.test.ts`・`walk-garden-drawn.test.ts`・`browser/walk-city.spec.ts` | 区画の順番、お堂と庭が互いにも道にも重ならないこと、廊下が道に沿うこと、門・お堂・廊下に同じ平面の面と裏返った面が無いこと、頭がつかえずに一周を歩けること、敷石が重ならず目地がT字であること、地面が床より上に出ないこと、木が道と庭に立たないこと、屋根の下に雨が落ちないこと、歩き続けても持ち物が増えず、片付けた後に残り物がないこと。歩いている間のちらつきが少ないこと |
 | `garden-compose.test.ts` | 続く2つの石庭に同じ所が無く、塀が1つまでであること、同じ番号で同じ庭になり、違う番号で違う庭になること。砂紋が熊手で引ける幅であること。岸と島の置き方、石が浮きも埋もれもしないこと。木・灯籠・刈込が、水や石や互いに重ならず地面に立つこと。外の地面に段差が無く、水の下と林の地面へ沈むこと。砂盛りが崩れない傾きであること。市松の並び |
 | `garden.test.ts`・`browser/garden.spec.ts` | 溝の明るさの表が光線を当てた計算と合うこと、砂が崩れない傾きであること、石組の比率と置き方、輪と苔の表、石が頼んだ大きさどおりで苔の上に立つこと、縁側から見た溝がどの太陽でも読めること、沓脱石と草履の置き方、縁側と塀に重なる面が無いこと、頭がつかえずに歩けること、塀の隅・お堂の壁と屋根の間・垂木と桁の間に隙間が無いこと、どの向きに置いても同じ庭になること、片付けた後に残り物がないこと。朝・昼・逆光・雨・雪と縦長の絵、11種類の庭の絵、手前の溝の明暗が時刻と天気ごとに読めること、頭が上下しても奥の砂がちらつかないこと、どの砂紋も、9倍細かく描いた絵よりちらつかないこと、Full HD の描画時間（中央値） |
+| `household-models.test.ts`・`walk-tiny.test.ts`・`walk-tiny-apart.test.ts`・`walk-tiny-drawn.test.ts`・`browser/walk-city.spec.ts` | 日用品298点の実寸・容量・素材の名前・面の表裏・模様の位置。部屋の順番、続けて同じ配置にならないこと、同じ番号で同じ家になること、歩く所に物が無いこと、どの物も何かに載るか下がっていること、物どうしが突き抜けないこと、部屋と部屋の通り道がつながること、床材が壁で終わること。雨が庭にだけ降ること、夜に灯りがともること、最初の絵の後にシェーダーを作らないこと、歩き続けても持ち物が増えず、片付けた後に残り物がないこと。歩いている間のちらつきが少ないこと |
 | `garden-props.test.ts` | 日本庭園の小物28点の大きさ・寸法・3段の形、裏返った面が無いこと、一覧とファイルの過不足 |
 | `trees-shed.test.ts`・`browser/trees-shed.spec.ts` | 樹種ごとに散る季節、風の流れの式、出所が樹冠の中にあること。季節外れ・常緑樹・木から遠い所で描画が増えないこと、風が強いほど多く散ること、原点の移し替えと一覧の並べ替えで同じ絵になること、捨てた後に残り物がないこと |

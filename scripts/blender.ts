@@ -2,14 +2,15 @@
  * Blender, for the build scripts beside this, with Blender's own arguments:
  *   bun scripts/blender.ts --background …
  *
- * Never two at a time on this machine, whoever started the other, and never one that grows without
+ * Never three at a time on this machine, whoever started the others, and never one that grows without
  * end: both are rules of the owner's. Do not raise the limits to let a script through.
  */
-export {};
+import { blenderTurn } from "./workshop";
+
 const most = { gigabytes: 12, minutes: 20 };
 const text = (command: string[]) =>
 	new TextDecoder().decode(Bun.spawnSync(command).stdout).trim();
-while (text(["pgrep", "-x", "Blender"])) await Bun.sleep(1000);
+await blenderTurn();
 const run = Bun.spawn(
 	[process.env.BLENDER ?? "blender", ...process.argv.slice(2)],
 	{ stdout: "inherit", stderr: "inherit" },

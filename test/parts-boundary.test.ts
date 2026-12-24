@@ -55,6 +55,7 @@ const drawing = [
 	"hangar/load.ts",
 	"hangar/space.ts",
 	"hangar/three.ts",
+	"household/load.ts",
 	"megacity/three.ts",
 	"mist/three.ts",
 	"models/morph.ts",

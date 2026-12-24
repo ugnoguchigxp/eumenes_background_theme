@@ -17,7 +17,7 @@ export const walkSeasons = scenerySeasons;
 export const walkWeathers = sceneryWeathers;
 export const walkPaces = ["walk", "jog", "bike"] as const;
 export type WalkPace = (typeof walkPaces)[number];
-/** Where one walks: the natural land (./nature/), or one of the towns. */
+/** Where one walks: the natural land (./nature/), one of the towns, or a house for one as small as a thumb (./tiny/). */
 export const walkLands = [
 	"nature",
 	"cyberpunk",
@@ -25,6 +25,7 @@ export const walkLands = [
 	"spacestation",
 	"hangar",
 	"garden",
+	"tiny",
 ] as const;
 export type WalkLand = (typeof walkLands)[number];
 /**
@@ -61,6 +62,16 @@ export const walkAreas = {
 	],
 	hangar: ["auto", "gantry", "floor", "guns", "command", "scrap"],
 	garden: ["auto", "gate", "court", "pond", "pagoda", "bamboo", "cedars"],
+	tiny: [
+		"auto",
+		"bedroom",
+		"kids",
+		"study",
+		"living",
+		"kitchen",
+		"entry",
+		"garden",
+	],
 } as const satisfies Record<WalkLand, readonly ["auto", ...string[]]>;
 export type WalkArea<L extends WalkLand = WalkLand> =
 	(typeof walkAreas)[L][number];
@@ -83,4 +94,5 @@ export const defaultWalkChoice: WalkChoice = {
 	spacestation: "auto",
 	hangar: "auto",
 	garden: "auto",
+	tiny: "auto",
 };

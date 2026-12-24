@@ -39,10 +39,14 @@ export type TownView<D extends string> = {
 	): Omit<SceneTown<D>, "light"> & {
 		/** Where it is still reading some of what it draws: kept once that is there. */
 		loaded?: Promise<unknown>;
+		/** Goes on, a little at a time, with what would take the first picture of a road too long: kept once that is there, or its road is `gone`. */
+		ahead?(gone: () => boolean): Promise<unknown>;
 		/** What roof is over one at `s`, `keep` metres right of the road's middle, whose eye is `up` over it. */
 		roofAt?(s: number, keep: number, up: number): Roof | undefined;
 		/** Under a roof of its own: 0 to 1, how much of the sun falls on one who walks there. */
 		sunny?: () => number;
+		/** The light on one who walks there, where it is not that of the sky: in a house between gardens. */
+		on?(light: Atmosphere): Atmosphere;
 		/** As a town's; what the weather is out of doors may show under its roof too, and water what `camera` sees in it. */
 		light(
 			light: Atmosphere,
@@ -126,6 +130,8 @@ export function createCityScene<D extends string>(
 	let ready = false;
 	let raising = false;
 	let disposed = false;
+	/** How many roads were left before they were ready. */
+	let left = 0;
 	function draw(
 		pose: Pose,
 		clock: number,
@@ -197,38 +203,47 @@ export function createCityScene<D extends string>(
 		) {
 			if (raising) return;
 			raising = true;
+			const before = left;
+			const gone = () => disposed || left !== before;
 			const pose = createWalker(cityWay(road), from).pose(0, true);
 			const make = async () => {
-				if (!disposed)
+				if (!gone())
 					await drawAhead(renderer, () => draw(pose, 0, light, true));
 			};
 			// (What there is first, while the rest is still read or made.)
 			void (async () => {
 				await make();
-				if (!city.loaded) return;
-				await city.loaded;
-				await make();
+				if (city.loaded) {
+					await city.loaded;
+					await make();
+				}
+				if (!gone()) await city.ahead?.(gone);
 			})().then(
 				() => {
-					if (disposed) return;
+					if (gone()) return;
 					ready = true;
 					done();
 				},
 				(error: unknown) => {
-					if (!disposed) failed(error);
+					if (!gone()) failed(error);
 				},
 			);
 		},
 		/** One picture from `pose`, in `light`, at `clock` seconds; with `still` all of the city is made at once. */
 		draw,
 		/** The light and the weather on one who walks there, as they are in there. */
-		on: (light: Atmosphere) => enclosed?.figure(light, city.sunny?.()) ?? light,
+		on: (light: Atmosphere) =>
+			city.on?.(light) ?? enclosed?.figure(light, city.sunny?.()) ?? light,
 		/** What the walls on the `side` throw on one who walks there. */
 		lightAt: (s: number, side: Side) => city.lightAt(s, side),
 		/** Lets the old streets go and draws `next` from the next picture on. */
 		restart(next: Street<D>) {
 			road = next;
 			city.along(road);
+			if (!city.ahead) return;
+			// (It is raised anew.)
+			ready = raising = false;
+			left++;
 		},
 		dispose() {
 			disposed = true;

@@ -5,7 +5,7 @@ import {
 	figureFloorShadow,
 	figureShare,
 } from "../../parts/climate/figure";
-import { gardenAreas, hangarAreas, quayside } from "./areas";
+import { gardenAreas, hangarAreas, quayside, tinyArea } from "./areas";
 import { beforeDistrict, beforeView, beginningOf } from "./beginning";
 import { defaultWalkChoice, type WalkChoice } from "./environment";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
@@ -38,6 +38,8 @@ import { gardenWay } from "./garden-way";
 import { hangarWay } from "./hangar-way";
 import { ringWay } from "./ring-way";
 import { createStreet, createTownStreet } from "./street";
+import { plan as house, type District as HouseDistrict } from "./tiny/kinds";
+import { tinyWay } from "./tiny/way";
 import { createWalker, type CompanionGait } from "./walker";
 import { cityWay } from "./way";
 
@@ -97,6 +99,13 @@ function courseOf(seed: number, choice: WalkChoice, start?: number) {
 		const from = fromOf(road, area);
 		return { kind: land, road, way: gardenWay(road), from } as const;
 	}
+	if (land === "tiny") {
+		const area = only(choice.tiny);
+		const kept = area && tinyArea(area);
+		const road = createTownStreet(house, seed, kept, past);
+		const from = fromOf(road, area);
+		return { kind: land, road, way: tinyWay(road), from } as const;
+	}
 	const view = only(choice.nature);
 	const route = createRoute(seed, view, past);
 	const from =
@@ -112,7 +121,8 @@ type Shown =
 	| { kind: "steampunk"; scene: CityScene<TownDistrict> }
 	| { kind: "spacestation"; scene: CityScene<RingDistrict> }
 	| { kind: "hangar"; scene: CityScene<HangarDistrict> }
-	| { kind: "garden"; scene: CityScene<GardenDistrict> };
+	| { kind: "garden"; scene: CityScene<GardenDistrict> }
+	| { kind: "tiny"; scene: CityScene<HouseDistrict> };
 /** Has the scene go on with another road, if it draws that kind. */
 function goesOn(shown: Shown, course: Course) {
 	if (shown.kind === "nature" && course.kind === "nature")
@@ -124,6 +134,8 @@ function goesOn(shown: Shown, course: Course) {
 	else if (shown.kind === "spacestation" && course.kind === "spacestation")
 		shown.scene.restart(course.road);
 	else if (shown.kind === "hangar" && course.kind === "hangar")
+		shown.scene.restart(course.road);
+	else if (shown.kind === "tiny" && course.kind === "tiny")
 		shown.scene.restart(course.road);
 	else if (shown.kind === "garden" && course.kind === "garden")
 		shown.scene.restart(course.road);
@@ -274,6 +286,31 @@ async function loadScene(
 				? { kind, scene: createCityScene(renderer, road, view, look) }
 				: undefined;
 	}
+	if (kind === "tiny") {
+		const [
+			{ createCityScene },
+			{ loadHousehold },
+			{ createSceneHouse, tinyFinish },
+			{ layers },
+		] = await Promise.all([
+			import("./city-scene"),
+			import("../../parts/household/load"),
+			import("./tiny/scene"),
+			import("./tiny/rooms"),
+		]);
+		const household = await loadHousehold();
+		const view: TownView<HouseDistrict> = {
+			create: (renderer, heaven, road) =>
+				createSceneHouse(renderer, heaven, household, layers, road),
+			finish: tinyFinish,
+			// As much as shows what lies at one's feet and what towers over it.
+			fov: () => 54,
+		};
+		return (renderer, { kind, road }, look) =>
+			kind === "tiny"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
 	const [{ createNatureScene }, { closeTreeStock }] = await Promise.all([
 		import("./nature/scene"),
 		import("../../parts/trees/stock"),
@@ -344,7 +381,7 @@ export type WalkOptions = {
 /**
  * An endless walk behind the figure: an earth path made up as it goes, through woods, over brooks, along the
  * sea, across meadows and over ridges with the far ranges in view, or along the streets of a megacity or an old
- * town without end, or round a ring in space, under the sky of the local time of day. No one else is about. The caller's one drawing loop drives it; null where WebGL is not available.
+ * town without end, or round a ring in space, or as small as a thumb through someone's house, under the sky of the local time of day. No one else is about. The caller's one drawing loop drives it; null where WebGL is not available.
  */
 export function createWalk(
 	host: HTMLElement,

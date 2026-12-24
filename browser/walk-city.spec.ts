@@ -368,6 +368,68 @@ test("hardly anything flickers in a temple's gardens as one walks through them",
 	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
 });
 
+test("the walk goes through a house as one as small as a thumb, dry in every room when it rains, and keeps nothing of it", async ({
+	page,
+}) => {
+	test.setTimeout(180_000);
+	const look = await open(page);
+	await page.evaluate(() =>
+		window.walkCity.begin(
+			{ land: "tiny", time: "day", weather: "rain" },
+			3,
+			10,
+			[1280, 720],
+		),
+	);
+	const day = await look("tiny-day");
+	expect(day.walked).toBeGreaterThan(10);
+	expect(day.gait!.speed).toBeGreaterThan(0.5);
+	await page.evaluate(() =>
+		window.walkCity.choose({ tiny: "living", time: "night" }),
+	);
+	await page.evaluate(() => window.walkCity.go(200));
+	const night = await look("tiny-living-night");
+	// (By the lamp one stands in more light than by a window when it rains, but the room is dark round it.)
+	expect(night.light[6]).toBeGreaterThan(day.light[6]!);
+	await page.evaluate(() => window.walkCity.choose({ land: "nature" }));
+	await page.evaluate(() => window.walkCity.go(14));
+	await look("nature-after-tiny");
+	await page.evaluate(() => window.walkCity.choose({ land: "tiny" }));
+	await page.evaluate(() => window.walkCity.go(14));
+	await look("tiny-again");
+	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
+	// One room after the other: the weave of the mats, the rows of books and the basket's bars are full of what is small.
+	for (const [i, name] of (
+		[
+			"bedroom",
+			"kids",
+			"study",
+			"living",
+			"kitchen",
+			"entry",
+			"garden",
+		] as const
+	).entries()) {
+		await page.evaluate(
+			(start) =>
+				window.walkCity.begin(
+					{ land: "tiny", time: "day", weather: "clear" },
+					3,
+					start,
+					[1280, 720],
+				),
+			i * 96 + 14,
+		);
+		await look(`tiny-${name}`);
+		const { perMille, changed } = await page.evaluate(() =>
+			window.walkCity.shimmer(),
+		);
+		expect.soft(changed, name).toBeGreaterThan(0.05);
+		expect.soft(perMille, name).toBeLessThan(1.2);
+	}
+	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
+});
+
 /** Of a thousand places in the picture so many may flicker, in the areas with the most that is small. */
 const flickering: Partial<Record<District, number>> = {
 	lift: 1.5,
