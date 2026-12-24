@@ -57,6 +57,8 @@ test.each([
 	gl.getProgramParameter = () => false;
 	gl.getProgramInfoLog = () => log;
 	expect(() => build(gl, vertex, fragment, [], [])).toThrow(said);
+	const started = start(gl, vertex, fragment);
+	expect(() => finish(gl, started, [])).toThrow(said);
 });
 
 test("a started program that failed gives the shaders' log, and leaves nothing on the card", () => {

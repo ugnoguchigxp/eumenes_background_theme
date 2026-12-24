@@ -267,8 +267,8 @@ test("disposed of, it gives what it made back to the card", async () => {
 	await Promise.all(growing);
 	walk.scene.dispose();
 	expect(walk.scene.kept).toEqual({ tiles: 0, scenes: 0 });
-	// (Programs are not looked at: the one of the tree kit's empty caster stays.)
 	const held = card.held();
+	expect(held.Program).toBe(bare.Program);
 	expect(held.VertexArray).toBeUndefined();
 	expect(held.Buffer).toBeUndefined();
 	expect(held.Texture).toBe(bare.Texture);

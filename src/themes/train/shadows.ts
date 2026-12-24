@@ -27,7 +27,7 @@ export function createTrainShadows(
 ) {
 	const shadows = createSunShadows(renderer, shared, trainShadowMap);
 	const { casters } = shadows;
-	for (const { caster } of trees) casters.add(caster);
+	for (const { caster } of trees) if (caster) casters.add(caster);
 	const focus = new Vector3(0, 0, OUT);
 	const origin = new Vector3();
 	return {
@@ -35,7 +35,8 @@ export function createTrainShadows(
 		/** `distance`: how far along the line the window is, from which the places are counted. */
 		update(distance: number, light: Atmosphere) {
 			if (!shadows.aim(light, focus, origin.set(distance, 0, 0))) return;
-			for (const { mesh, caster } of trees) caster.position.copy(mesh.position);
+			for (const { mesh, caster } of trees)
+				caster?.position.copy(mesh.position);
 			shadows.draw();
 		},
 		dispose: shadows.dispose,

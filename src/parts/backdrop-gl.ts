@@ -84,8 +84,10 @@ export function finish(
 	const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
 	const log = linked
 		? ""
-		: shaders.map((shader) => gl.getShaderInfoLog(shader)).join("\n") ||
-			gl.getProgramInfoLog(program);
+		: shaders
+				.map((shader) => gl.getShaderInfoLog(shader))
+				.filter(Boolean)
+				.join("\n") || gl.getProgramInfoLog(program);
 	for (const shader of shaders) gl.deleteShader(shader);
 	if (!linked) {
 		gl.deleteProgram(program);

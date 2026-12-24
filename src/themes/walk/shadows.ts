@@ -68,6 +68,7 @@ export function createWalkShadows(
 			if (!shadows.aim(light, focus, origin.set(base[0], 0, base[1]))) return;
 
 			for (const { mesh, caster } of trees) {
+				if (!caster) continue;
 				// (More kinds of tree come as one goes.)
 				if (!caster.parent) casters.add(caster);
 				caster.position.copy(mesh.position);

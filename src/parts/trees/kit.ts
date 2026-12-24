@@ -291,9 +291,7 @@ export function createTreeKit(
 		foliageCast: createSlot(model.cast.foliage, foliageShadowMat),
 	});
 	const bundles = new Map<number, ReturnType<typeof bundleOf>>();
-	const noCaster = new Mesh();
-	noCaster.visible = false;
-	const draws: { mesh: Mesh; caster: Mesh }[] = [];
+	const draws: { mesh: Mesh; caster?: Mesh }[] = [];
 
 	const impostor = createImpostorBaker(
 		renderer,
@@ -322,7 +320,6 @@ export function createTreeKit(
 			{ mesh: b.crossed.mesh, caster: b.foliageCast.mesh },
 			...[...b.solid.slice(1), ...b.dissolving, b.single].map(({ mesh }) => ({
 				mesh,
-				caster: noCaster,
 			})),
 		);
 		const { full } = model;
@@ -451,8 +448,8 @@ export function createTreeKit(
 		/** How it comes by its models on the way: `want` them, and take up with `come` what is there. */
 		...arrivals,
 		heightOf: (model: number) => stock.grown.get(model)!.model.height,
-		/** More of them come with every model. */
-		draws: draws as readonly { mesh: Mesh; caster: Mesh }[],
+		/** More of them come with every model. Those without a caster throw no shadow. */
+		draws: draws as readonly { mesh: Mesh; caster?: Mesh }[],
 		plant,
 		season,
 		/**
