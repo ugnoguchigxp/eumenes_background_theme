@@ -1,4 +1,4 @@
-import { MASSIF } from "../mountains/erosion";
+import { MASSIF } from "../../algorithms/mountain";
 import { SITES } from "../mountains/layout";
 import { FILLED, HOLLOW } from "./crater";
 import { LAVA, LOST } from "./lava";

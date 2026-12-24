@@ -1,9 +1,12 @@
+import { positive } from "../limits";
 import { hash2, noise2 } from "../value-noise";
 import {
 	add,
 	across,
 	clamp,
 	cross,
+	dot,
+	length,
 	mix,
 	scale,
 	smooth,
@@ -11,18 +14,30 @@ import {
 	unit,
 	type V,
 } from "../vector";
+import {
+	checkColumns,
+	checkFeet,
+	checkLimb,
+	checkStack,
+	checkWall,
+	fits,
+	footed,
+	wrongFoot,
+} from "./limits";
 
 /**
- * Bare rock too big to lie about as single rocks (../rocks): walls, stacks in the sea, arches, columns.
+ * Bare rock too big to lie about as single rocks (../rock): walls, stacks in the sea, arches, columns.
  * A face is parted by joints into blocks, each pushed out by a chance of its own, and those again into
  * smaller ones. Places are in metres, counted from wherever the caller likes.
  */
 export type Crag = {
 	position: number[];
 	normal: number[];
-	/** Height for its beds, shade, a chance, and how far it lies open (0 in a crack), as ../rocks/glsl.ts wants them. */
+	/** Height for its beds, shade, a chance, and how far it lies open (0 in a crack), as ../../parts/rocks/glsl.ts wants them. */
 	rock: number[];
 	index: number[];
+	/** What is wrong with a piece that was put in all the same: `meshOf` tells of it. */
+	wrong?: string;
 };
 export const crag = (): Crag => ({
 	position: [],
@@ -171,6 +186,8 @@ export function* wall(
 	flip = false,
 ): Generator<void> {
 	const { push, step, lean, seed } = breaks;
+	checkFeet(feet);
+	out.wrong ??= wrongFoot(feet);
 	const lengths = [0];
 	feet.forEach((f, i) => {
 		if (i)
@@ -180,9 +197,12 @@ export function* wall(
 			);
 	});
 	const total = lengths.at(-1)!;
-	const columns = Math.max(2, Math.round(total / step));
 	const tallest = Math.max(...feet.map((f) => f.high - f.low));
+	footed(total, tallest);
+	checkWall(breaks, tallest);
+	const columns = Math.max(2, Math.round(total / step));
 	const rows = Math.max(2, Math.round((tallest * 1.12) / step));
+	fits(columns, rows);
 	const lies = ({ back }: Foot, t: number, axis: 0 | 1) => {
 		if (!back) return 0;
 		const k = clamp(t, 0, 1) * (back.length - 1);
@@ -251,10 +271,12 @@ export function* stack(
 	breaks: Breaks,
 ): Generator<void> {
 	const { x, z, low, high, wide, stretch = 1, turn = 0 } = asked;
+	checkStack({ x, z, low, high, wide, stretch, turn }, breaks);
 	const { step, push, seed } = breaks;
 	const around = 2 * Math.PI * wide * Math.sqrt((1 + stretch * stretch) / 2);
 	const columns = Math.max(12, Math.round(around / step));
 	const up = Math.max(4, Math.round((high * 1.1 + wide * 0.6) / step));
+	fits(columns, up);
 	const grid: V[] = [];
 	const open: number[] = [];
 	const [c, s] = [Math.cos(turn), Math.sin(turn)];
@@ -294,6 +316,7 @@ export function* limb(
 	line: readonly (readonly [V, number])[],
 	breaks: Breaks,
 ): Generator<void> {
+	checkLimb(line, breaks);
 	const { step, seed } = breaks;
 	const most = Math.max(...line.map(([, r]) => r));
 	const around = Math.max(10, Math.round((2 * Math.PI * most) / step));
@@ -303,7 +326,9 @@ export function* limb(
 			lengths.push(lengths[i - 1]! + Math.hypot(...sub(p, line[i - 1]![0])));
 	});
 	const total = lengths.at(-1)!;
+	positive("the way along a line", total);
 	const along = Math.max(4, Math.round(total / step));
+	fits(along, around);
 	const at = (l: number) => {
 		let i = 0;
 		while (i + 2 < line.length && lengths[i + 1]! < l) i++;
@@ -314,14 +339,28 @@ export function* limb(
 	const grid: V[] = [];
 	const open: number[] = [];
 	const steady = across(unit(sub(at(total).p, at(0).p)))[0];
+	const heading = (i: number) => {
+		const l = (total * i) / along;
+		return unit(
+			sub(at(Math.min(total, l + 0.3)).p, at(Math.max(0, l - 0.3)).p),
+		);
+	};
+	// (All its rings are turned by one direction: where the line runs along that, a ring would be flat.)
+	let before: V | null = null;
+	for (let i = 0; i <= along; i++) {
+		const right = cross(heading(i), steady);
+		if (!(length(right) > 0.02) || (before && dot(right, before) < 0))
+			throw new RangeError(
+				"the line of a limb bends too far round: parted into two it can be made",
+			);
+		before = right;
+	}
 	for (let j = 0; j <= around; j++) {
 		const a = ((j % around) / around) * Math.PI * 2;
 		for (let i = 0; i <= along; i++) {
 			const l = (total * i) / along;
 			const { p, r } = at(l);
-			const d = unit(
-				sub(at(Math.min(total, l + 0.3)).p, at(Math.max(0, l - 0.3)).p),
-			);
+			const d = heading(i);
 			const right = unit(cross(d, steady));
 			const up = cross(right, d);
 			const face = broken(
@@ -338,6 +377,21 @@ export function* limb(
 	yield* addGrid(out, grid, open, along + 1, seed, true, true);
 }
 
+/** What columns are stood by. */
+export type Columns = {
+	/** Metres across one, and how many rows of them. */
+	wide: number;
+	deep: number;
+	seed: number;
+	/** Metres that their tops differ by, at most: small columns want less of it. */
+	ragged?: number;
+	/** Metres that each goes on under its foot, into the ground: none, if left out. */
+	under?: number;
+};
+const RAGGED = 1.1;
+/** Of its width: how far the edge of a column's top hangs under the middle of it, at most. */
+const TILT = 0.07;
+
 /**
  * Six-sided columns side by side along `feet`, `deep` rows of them, each `wide` across and broken off at a
  * height of its own; they face as a wall's do.
@@ -345,9 +399,20 @@ export function* limb(
 export function columns(
 	out: Crag,
 	feet: readonly Foot[],
-	{ wide, deep, seed }: { wide: number; deep: number; seed: number },
+	asked: Columns,
 	flip = false,
 ) {
+	const { wide, deep, seed, ragged = RAGGED, under = 0 } = asked;
+	checkFeet(feet);
+	out.wrong ??= wrongFoot(feet);
+	const total = feet.reduce(
+		(sum, f, i) =>
+			i ? sum + Math.hypot(f.x - feet[i - 1]!.x, f.z - feet[i - 1]!.z) : 0,
+		0,
+	);
+	const tallest = Math.max(...feet.map((f) => f.high - f.low));
+	footed(total, tallest);
+	checkColumns({ wide, deep, seed, ragged, under }, total, tallest);
 	const side = flip ? -1 : 1;
 	let l = 0;
 	let k = 0;
@@ -369,11 +434,14 @@ export function columns(
 						mix(a.high, b.high, t),
 						(0.5 + 0.5 * ((row + 0.6) / deep)) ** 0.8,
 					) -
-					1.1 * chance(1);
+					ragged * chance(1);
+				if (high - TILT * wide <= low - under)
+					out.wrong ??=
+						"a column ends under its own foot: higher feet, a smaller ragged or a larger under helps";
 				const shade = 0.84 + 0.3 * chance(2);
 				column(
 					out,
-					[x, low, z],
+					[x, low - under, z],
 					high,
 					wide * 0.505,
 					Math.atan2(dz, dx),

@@ -1,25 +1,11 @@
+import type { RockShape } from "../../algorithms/rock/shape";
+import { lying, type Placement } from "../../algorithms/scatter";
 import { add, cross, length, scale, unit, type V } from "../vector";
-import { axesOf } from "./block";
 import type { RockName } from "./kinds";
-import { rockShape, type RockShape } from "./shape";
+import { rockShape } from "./shape";
 
-/** One rock, or heap, where it lies. */
-export type Rock = {
-	kind: RockName;
-	/** Which of the kind's shapes (see `singles` and `heaps`). */
-	shape: number;
-	/** Where the middle of its foot is, in metres. */
-	at: V;
-	/** Metres across, and how many times as high as its shape is. */
-	width: number;
-	tall: number;
-	/** The way it stands, and how far it is turned about that. */
-	up: V;
-	yaw: number;
-	/** How light it is, about 1; and a whole number that its marks are drawn from. */
-	shade: number;
-	seed: number;
-};
+/** One rock, or heap, where it lies; `shape`: which of the kind's (see `singles` and `heaps`). */
+export type Rock = Placement & { kind: RockName };
 export type Placed = { shape: RockShape; points: V[]; normals: V[] };
 export type Spot = { at: V; normal: V };
 
@@ -30,24 +16,13 @@ export function placed(rock: Rock): Placed {
 	if (!own) kept.set(rock, (own = place(rock)));
 	return own;
 }
-function place({
-	kind,
-	shape: number,
-	at,
-	width,
-	tall,
-	up,
-	yaw,
-}: Rock): Placed {
-	const shape = rockShape(kind, number);
-	const [x, y, z] = axesOf(up, yaw);
-	const turned = ([a, b, c]: V) => add(add(scale(x, a), y, b), z, c);
+function place(rock: Rock): Placed {
+	const shape = rockShape(rock.kind, rock.shape);
+	const { place, way } = lying(rock);
 	return {
 		shape,
-		points: shape.points.map((p) =>
-			add(at, turned([p[0], p[1] * tall, p[2]]), width),
-		),
-		normals: shape.normals.map((n) => unit(turned([n[0], n[1] / tall, n[2]]))),
+		points: shape.points.map(place),
+		normals: shape.normals.map(way),
 	};
 }
 

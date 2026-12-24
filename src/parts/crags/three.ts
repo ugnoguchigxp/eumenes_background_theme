@@ -8,7 +8,7 @@ import {
 } from "three";
 import type { RockName } from "../rocks/kinds";
 import { cragFragment, cragVertex } from "./glsl";
-import type { Crag } from "./shape";
+import type { Crag } from "../../algorithms/crag";
 
 /**
  * Big bare rock (./shape.ts) for a three.js scene. `light` is GLSL that has `vec3 lit(Rock rock, vec3 world)`,

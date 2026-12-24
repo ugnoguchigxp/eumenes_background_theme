@@ -10,7 +10,7 @@ import {
 } from "../src/themes/flight/ground";
 import { ISLES_HIGH, isleStock } from "../src/themes/flight/isles";
 import { siteIn } from "../src/parts/mountains";
-import { MASSIF } from "../src/parts/mountains/erosion";
+import { MASSIF } from "../src/algorithms/mountain";
 import { groundFragment, groundVertex } from "../src/themes/flight/shaders";
 import { raiseCoarse } from "./coarse-mountains";
 

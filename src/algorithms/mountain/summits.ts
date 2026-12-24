@@ -1,5 +1,5 @@
+import { cellHash, layered } from "../roughness";
 import { smooth } from "../vector";
-import { cellHash, layered } from "./roughness";
 
 /**
  * What volcanoes end in, let into a cone once the streams have cut it (./erosion.ts): heights in

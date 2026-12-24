@@ -1,6 +1,6 @@
-import { MASSIF } from "../mountains/erosion";
+import { MASSIF } from "../../algorithms/mountain";
 
-/** Metres from a crater's middle to about its rim (../mountains/erosion.ts digs them). */
+/** Metres from a crater's middle to about its rim (../../algorithms/mountain/summits.ts digs them). */
 const RIM = 250;
 /** Within so many metres of its middle a place lies in the crater, not on the mountain's side. */
 export const HOLLOW = 235;

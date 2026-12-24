@@ -8,7 +8,7 @@ import {
 	whole,
 	type Crag,
 	type Foot,
-} from "../src/parts/crags/shape";
+} from "../src/algorithms/crag";
 import {
 	archRing,
 	beam,

@@ -1,7 +1,11 @@
 import { expect, test } from "bun:test";
-import { MASSIF, erode } from "../src/parts/mountains/erosion";
+import {
+	MASSIF,
+	mountain,
+	mountainKinds,
+	type MountainName,
+} from "../src/algorithms/mountain";
 import { meet, rangeHeight } from "../src/parts/mountains/height";
-import { mountainKinds, type MountainName } from "../src/parts/mountains/kinds";
 import {
 	FOOT,
 	SITES,
@@ -24,18 +28,22 @@ import { createRangeTextures } from "../src/parts/mountains/textures";
 const names = Object.keys(mountainKinds) as MountainName[];
 /** Coarse mountains: the same steps, less waiting. */
 const coarse = new Map(
-	names.map((name) => [name, erode(mountainKinds[name], 7, 256)]),
+	names.map((name) => [name, mountain(mountainKinds[name], 7)]),
 );
 const top = (h: Float32Array) => h.reduce((a, b) => Math.max(a, b), 0);
 
 test("the same seed makes the same mountain, another seed another", () => {
 	const kind = mountainKinds.range;
-	expect(erode(kind, 7, 128).height).toEqual(erode(kind, 7, 128).height);
-	expect(erode(kind, 7, 128).height).not.toEqual(erode(kind, 8, 128).height);
+	expect(mountain({ ...kind, cells: 128 }, 7).height).toEqual(
+		mountain({ ...kind, cells: 128 }, 7).height,
+	);
+	expect(mountain({ ...kind, cells: 128 }, 7).height).not.toEqual(
+		mountain({ ...kind, cells: 128 }, 8).height,
+	);
 });
 
 test("every kind stands on flat land: 0 all round its square, no holes, near its own height", () => {
-	for (const [name, { size: n, height: h }] of coarse) {
+	for (const [name, { cells: n, height: h }] of coarse) {
 		for (let i = 0; i < n; i++)
 			for (const at of [i, (n - 1) * n + i, i * n, i * n + n - 1])
 				expect(h[at], name).toBe(0);
@@ -49,7 +57,7 @@ test("every kind stands on flat land: 0 all round its square, no holes, near its
 
 test("rivers shaped the uplifted kinds: nearly every point has a way down to the foot", () => {
 	for (const name of ["range", "wall", "horn"] as const) {
-		const { size: n, height: h } = coarse.get(name)!;
+		const { cells: n, height: h } = coarse.get(name)!;
 		let land = 0;
 		let pits = 0;
 		for (let y = 1; y < n - 1; y++)
@@ -68,7 +76,7 @@ test("rivers shaped the uplifted kinds: nearly every point has a way down to the
 });
 
 test("every kind's foot lies within the reach the layouts count on", () => {
-	for (const [name, { size: n, height: h }] of coarse) {
+	for (const [name, { cells: n, height: h }] of coarse) {
 		let foot = 0;
 		for (let i = 0; i < n * n; i++)
 			if (h[i]! > 1)
@@ -83,7 +91,8 @@ test("every kind's foot lies within the reach the layouts count on", () => {
 test("the pictures hold the height, its slope and its standing above the land round it", () => {
 	for (const n of [512, 1024]) {
 		const massif = {
-			size: n,
+			cells: n,
+			metres: MASSIF,
 			height: Float32Array.from(
 				{ length: n * n },
 				(_, i) =>
@@ -238,7 +247,7 @@ test("the shaders get the same sites, counted from the eye's tile, and are told 
 
 test("the far mountains stand all round the horizon, each distance's picture whole and meeting itself", () => {
 	const far = skylineStock.map(
-		({ kind, seed }) => erode(kind, seed, 128).height,
+		({ kind, seed }) => mountain({ ...kind, cells: 128 }, seed).height,
 	);
 	for (const band of [0, 1, 2]) {
 		const picture = skylineBand(far, band);

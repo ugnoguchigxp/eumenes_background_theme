@@ -17,11 +17,34 @@
 
 `steamtown/`・`ringtown/`・`craft/`・`garden/` は、作って、詰めて、寸法と大きさを確かめる所を [`props.ts`](props.ts) で共用します。
 
-`creatures/`・`birds/`・`hangar/`・`household/` は [`workshop.ts`](workshop.ts) を通して Blender を動かします。[`blender.ts`](blender.ts) も、同じ順番待ち（`blenderTurn`）に並びます。
+どの作り元の物にも使える道具が2つと、組み合わせから1点を作る道具が1つあります。どれも Blender とサーバーは要りません。
+
+| 命令 | すること | 出す所（git の対象外） |
+| --- | --- | --- |
+| `bun scripts/look.ts <部品・部品/名前・GLB の場所>…` | 1点を1枚に撮る。まわりから、線、1.7 m の人の横、中くらいと遠くの形。裏から見えた面はマゼンタ。何点も渡すと一覧の絵も出る。素材番号だけを持つ小物は、どの系統でも町の模様で描くので、庭の本当の見え方は `garden/look.ts` で見る | `verification-reports/models/look/` |
+| `bun scripts/bake.ts <部品・部品/名前>… [--detail=<0.25〜1>] [--draft]` | `town`・`steamtown`・`ringtown`・`craft`・`hangar` の、近くで見る形を、普通の材質の GLB にする。シェーダーが描く模様は絵に焼く。絵の細かさは `--detail` で選ぶ。何も付けなければ縦横が半分の 0.5（1点平均 238 KB）。近くで見る物は 1（平均 669 KB）、遠くに置く物や数の多い物は 0.25（平均 140 KB）まで。元のシェーダーとの色の差などが線を外れた物は `faulty/` に分ける。町が塗り分ける所は灰緑で塗る。模様は町の物で、テーマが後から足す物（機体の肩の印と錆など）は入らない | `verification-reports/models/standard/` |
+| `bun scripts/recipe.ts [名前] [--<値>=<数>]… [--seed=<整数>] [--detail=<0.25〜1>] [--draft]` | レシピ（`recipes/`）から1点を作り、普通の材質の GLB 1つと、撮った絵1枚にする。名前を付けなければ、あるレシピと、変えられる値の範囲を出す。`--draft` は絵を小さく、地面を粗くして手早く見る物で、`<名前>-draft` に出す。元の模様とは比べない。線やレシピの上限を外れた物は `faulty/` に分ける | `verification-reports/models/recipes/` |
+
+### レシピ
+
+1点は `recipes/<名前>.ts` の1ファイルです。値の表（ふつうの値、下限、上限）、上限（重さと面の数）、作り方を書きます。いまあるのは小島（`islet`）だけです（`--stage` は桟橋の長さで、水が足りない所ではそれより短くなります）。形は `src/algorithms/` と部品が作ります。模様は部品のシェーダーから取りますが、砂と水だけは、合う物が部品に無いので `models/skins/ground.ts` で書いています。使える手は [`models/kit.ts`](models/kit.ts) にあります。
+
+| 手 | 置く物 | 模様 |
+| --- | --- | --- |
+| `land(地形, { sea, seed })` | 丸く切った土地。水際から砂、その上に草。まわりに水。返る物で、岩を散らす（`strewn`）、地面の上の場所を聞く（`at`）、岸を探す（`shore`） | 継ぎ目のない1枚を実寸で敷き詰める。砂 2.5 m・草 2.2 m・岩 2 m の四方で1枚 |
+| `rocks(岩)` | `src/parts/rocks/scatter.ts` で置いた岩 | 同じ |
+| `tree(種類, 場所, 種, 向き)` | `src/parts/trees` の木 | 樹皮は敷き詰め、葉は1枚にまとめた絵 |
+| `built(造り物)` | `src/algorithms/works` で組んだ物 | 1点ごとに広げて焼く |
+
+模様の側は `models/skins/` にあり、1種類が1ファイルです。
+
+検査で落ちた GLB は `src/parts/` に入りません（`town`・`steamtown`・`ringtown`・`craft`・`garden` は1点ずつ、`hangar` は全部まとめて）。落ちた物は作業フォルダに残り、場所が表示されるので、`look.ts` に渡せば見られます。共通の検査は [`models/check.ts`](models/check.ts) です。
+
+`creatures/`・`birds/`・`hangar/`・`household/` は [`workshop.ts`](workshop.ts) を通して Blender を動かします。ほかの作り元と `blender.ts` も、同じ順番待ち（`blenderTurn`）に並びます。
 
 - **このMacで同時に動く Blender は2つまで。** 空きが出るまで待ち、メモリーか時間の上限を超えたら止めます。`verification-reports/models/STOP` という名前のファイルを置くと、起動しなくなります。
 - 途中の物（圧縮前の GLB、作業中の `.blend`、確認の写真）は作業フォルダ `verification-reports/models/<birds・creatures・hangar・household>/` に出ます。git の対象外で、消してもかまいません。
-- 仕上がったモデルの最終の `.blend` だけは、作り元のフォルダの直下に置いて git に残します。
+- 仕上がったモデルの最終の `.blend` だけは、作り元のフォルダ（`creatures/` など）の直下に置いて git に残します。
 - 上限に収まった物だけが部品の `assets/` へ写ります。見て悪ければ、git で前の物に戻せます。
 
 2026-12-23に全部を作り直して確かめました。50点のうち42点・海草の絵・鳥5種は、使っているファイルと1バイトも違いません。小さい魚8点（`sardine` `lanternfish` `reef-fish-1`〜`3` `bream` `rattail` `tuna`）は、作った後で共用の道具を直したため、色の絵だけがわずかに変わります（並べて見分けがつかない差）。使っているファイルは元のままです。

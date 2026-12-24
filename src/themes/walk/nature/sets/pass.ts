@@ -1,4 +1,4 @@
-import { wall, type Foot } from "../../../../parts/crags/shape";
+import { wall, type Foot } from "../../../../algorithms/crag";
 import {
 	archRing,
 	block,
@@ -9,6 +9,7 @@ import {
 import { BORE, ROAD_HALF, SPAN } from "../lies";
 import {
 	beside,
+	endsInGround,
 	fernsOnRock,
 	footing,
 	frameOf,
@@ -381,7 +382,7 @@ export const pass: Setting = function* (stage) {
 			if (feet.length > 3)
 				yield* wall(
 					crags.green,
-					feet,
+					endsInGround(stage, feet),
 					{ block: [0.75, 0.5], push: 0.2, lean: 0.2, step: 0.16, seed: 23 },
 					visit.side > 0,
 				);

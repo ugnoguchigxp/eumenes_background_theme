@@ -9,7 +9,7 @@ import {
 	RIPPLE_CELLS,
 	ripplePicture,
 } from "../src/parts/dunes/ripples";
-import { grow, type Dunes } from "../src/parts/dunes/sand";
+import { dune, type Field as Dunes } from "../src/algorithms/dune";
 import {
 	FIELD,
 	FIELDS,
@@ -40,7 +40,7 @@ import {
 	shoreAt,
 	type Oasis,
 } from "../src/themes/flight/oasis";
-import { COARSER, coarseDesert } from "./coarse-desert";
+import { coarse, coarseDesert } from "./coarse-desert";
 
 // Laying sand and flying over it takes a few seconds, more on a busy machine.
 vi.setConfig({ testTimeout: 30_000 });
@@ -53,14 +53,15 @@ beforeAll(() => {
 
 /** The slope along x and z of each cell, the square running on over its edges. */
 function slopes({ cells: n, metres, height: h }: Dunes) {
+	const cell = metres / n;
 	const out: [number, number][] = [];
 	for (let j = 0; j < n; j++)
 		for (let i = 0; i < n; i++)
 			out.push([
 				(h[j * n + ((i + 1) % n)]! - h[j * n + ((i + n - 1) % n)]!) /
-					(2 * metres),
+					(2 * cell),
 				(h[((j + 1) % n) * n + i]! - h[((j + n - 1) % n) * n + i]!) /
-					(2 * metres),
+					(2 * cell),
 			]);
 	return out;
 }
@@ -86,8 +87,8 @@ const oases = (cells: number) => {
 };
 
 test("the same seed grows the same dunes, another seed others", () => {
-	expect(grow(smallDunes, 7, COARSER).height).toEqual(small.height);
-	expect(grow(smallDunes, 8, COARSER).height).not.toEqual(small.height);
+	expect(dune(coarse(smallDunes), 7).height).toEqual(small.height);
+	expect(dune(coarse(smallDunes), 8).height).not.toEqual(small.height);
 });
 
 test("a square of dunes meets itself at its edges as smoothly as anywhere in it", () => {
@@ -154,7 +155,7 @@ test("the sun stands low, the same way off the wind whatever the hour or the fli
 });
 
 test("grown to the finest grid, sand slides where it is too steep: slip faces at its own angle, none steeper", () => {
-	const fine = grow(smallDunes, 7);
+	const fine = dune(smallDunes, 7);
 	expect(fine.cells).toBe(512);
 	const angles = slopes(fine)
 		.map(([x, z]) => (Math.atan(Math.hypot(x, z)) * 180) / Math.PI)
@@ -197,7 +198,7 @@ test("the pictures hold the height and its slope, down to one cell, and keep sma
 });
 
 test("a crest is where the open sand and the slip face cross: the lower of the two is the ground", () => {
-	const fine = grow(smallDunes, 7);
+	const fine = dune(smallDunes, 7);
 	const { cells: n, metres, height: h } = fine;
 	const { open, slip } = facesOf(fine);
 	let apart = 0;
@@ -220,7 +221,7 @@ test("a crest is where the open sand and the slip face cross: the lower of the t
 		);
 	}
 	// Never off the sand as it was grown by more than a crest is blunted by its cells.
-	expect(apart).toBeLessThan(metres);
+	expect(apart).toBeLessThan(metres / n);
 	expect(highest).toBeLessThan(top(h) + 8);
 	expect(crossings).toBeGreaterThan(500);
 	expect(sharp / crossings).toBeGreaterThan(0.45);

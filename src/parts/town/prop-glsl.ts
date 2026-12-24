@@ -108,20 +108,8 @@ vec3 streetIn(vec3 ray, vec2 way, float s, float u, float h, float rough) {
 }
 `;
 
-export const propFragment = /* glsl */ `
-${streetLight}
-uniform sampler2D uArt;
-varying vec3 vOwn;
-varying vec3 vPlain;
-varying vec3 vFace;
-varying vec4 vPaint;
-varying vec3 vTint;
-varying vec4 vLook;
-flat varying int vStuff;
-varying vec2 vMiddle;
-varying vec2 vAside;
-${mirrored}
-/** 'n' leaning by the slope of a height that is known at every picture element. */
+/** What leans a face by a height that is known at every picture element. Reads `vWorld`. */
+export const unevenGlsl = /* glsl */ `/** 'n' leaning by the slope of a height that is known at every picture element. */
 vec3 bumped(vec3 n, float high) {
 	vec3 dx = dFdx(vWorld);
 	vec3 dy = dFdy(vWorld);
@@ -131,21 +119,22 @@ vec3 bumped(vec3 n, float high) {
 	vec3 slope = sign(det) * (dFdx(high) * r1 + dFdy(high) * r2);
 	return normalize(max(abs(det), 1e-9) * n - slope);
 }
-void main() {
-	vec3 view = cameraPosition - vWorld;
-	float dist = length(view);
-	view /= dist;
-	vec3 plain = normalize(vPlain);
-	vec3 face = normalize(vFace);
-	vec2 way = wayAt(vMiddle.x);
-	float s = vMiddle.x + dot(vAside, way);
-	float u = vMiddle.y + dot(vAside, vec2(-way.y, way.x));
-	float h = vWorld.y - groundAt(s, u);
-	indoors = indoorsAt(s, h);
-	float fine = 1.0 - smoothstep(7.0, 20.0, dist);
-	float close = 1.0 - smoothstep(2.5, 8.0, dist);
+`;
 
-	vec3 own = vPaint.rgb * mix(vec3(1.0), vTint, vPaint.a);
+/**
+ * What a thing is like close to, whatever light falls on it: statements for the middle of a `main`, for
+ * `propFragment` and for the tool that paints it onto the thing's own picture (scripts/bake.ts).
+ *
+ * They read the varyings of `propVertex`, `uGrime`, `uArt`, `uEvergreen` and
+ *     vec3 plain, face  the way the face looks, on the thing itself and in the world; they lean `face`
+ *     vec3 view         the way to the eye
+ *     float h           metres over the ground
+ *     float fine, close how far the small marks and the threads are to be seen, 0 to 1
+ * and leave behind
+ *     vec3 own          its colour
+ *     float rough, metal, shiny, through, soiled, open
+ */
+export const propSkin = /* glsl */ `	vec3 own = vPaint.rgb * mix(vec3(1.0), vTint, vPaint.a);
 	bool flatly = abs(plain.y) > 0.6;
 	vec2 at = flatly ? vOwn.xz : vec2(vOwn.x + vOwn.z, vOwn.y);
 	vec2 from = vMiddle * vec2(0.13, 0.29);
@@ -240,7 +229,36 @@ void main() {
 	own *= mix(vec3(1.0), mix(vec3(0.66, 0.6, 0.55), vec3(1.0), smoothstep(0.15, 0.7, open)), soiled * 0.75);
 	// And splashes up from the ground.
 	own *= 1.0 - 0.34 * soiled * (1.0 - smoothstep(0.0, 0.35 + 0.3 * dirt.r, h)) * (0.6 + 0.8 * small.r);
-	float shade = mix(0.16, 1.0, open);
+`;
+
+export const propFragment = /* glsl */ `
+${streetLight}
+uniform sampler2D uArt;
+varying vec3 vOwn;
+varying vec3 vPlain;
+varying vec3 vFace;
+varying vec4 vPaint;
+varying vec3 vTint;
+varying vec4 vLook;
+flat varying int vStuff;
+varying vec2 vMiddle;
+varying vec2 vAside;
+${mirrored}
+${unevenGlsl}void main() {
+	vec3 view = cameraPosition - vWorld;
+	float dist = length(view);
+	view /= dist;
+	vec3 plain = normalize(vPlain);
+	vec3 face = normalize(vFace);
+	vec2 way = wayAt(vMiddle.x);
+	float s = vMiddle.x + dot(vAside, way);
+	float u = vMiddle.y + dot(vAside, vec2(-way.y, way.x));
+	float h = vWorld.y - groundAt(s, u);
+	indoors = indoorsAt(s, h);
+	float fine = 1.0 - smoothstep(7.0, 20.0, dist);
+	float close = 1.0 - smoothstep(2.5, 8.0, dist);
+
+${propSkin}	float shade = mix(0.16, 1.0, open);
 
 	float film = uWet * (1.0 - coverAt(s).x) * smoothstep(-0.4, 0.7, face.y) * smoothstep(0.25, 0.7, open);
 	own *= 1.0 - 0.22 * film * (1.0 - metal);

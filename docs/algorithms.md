@@ -1,0 +1,248 @@
+# 形を作るアルゴリズム
+
+`src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
+
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物です。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+
+## 約束
+
+- **入口は `作る(値, 種) → データ`。** 造り物と岩壁は、部材を箱に足していき、最後に形にします。散布は、種の代わりに乱数の関数を受け取ります。入口は1つの作り手に1つで、`package.json` の `exports` にある `@eumenes/backdrops/algorithms/<名前>` です。
+- **単位はメートル、+y が上。** 角度は、山の `rest`・`beds` が度、ほか（造り物の `frameAt` の向きと `block` の `tilt`、岩壁の `turn`、散布の `yaw`）はラジアンです。
+- **同じ値と種からは、同じ形ができる。** 1ビットまで同じなのは、同じ実行環境と同じ版の中だけです。時刻と `Math.random` は使いません。
+- **範囲の外の値は、名前と範囲を付けて止める**（`RangeError`）。文字列や `null` など、数でない値も止めます。
+- **読むのは `src/algorithms/` の中だけ。** `test/parts-boundary.test.ts` が確かめます。部品とテーマは、ここを読めます。
+- 新しい作り手の乱数は `randomOf`（`src/algorithms/random.ts`）を使います。前からある作り手の乱数は、形が変わらないように元のまま残します。
+
+## 地形（`Field`）
+
+正方形の格子の高さです。中心が原点で、高さは升の中央の値です。
+
+| 値 | 中身 |
+| --- | --- |
+| `cells` | 1辺の升の数 |
+| `metres` | 1辺の長さ（m） |
+| `height` | 高さ（m）。`Float32Array`。x の向きに並べた行を、z の順に並べる |
+| `repeats` | 端が反対側の端とつながるときだけ `true`（砂丘） |
+
+`heightAt(field, x, z)` で、中心から `x`・`z` m の所の高さを、升の間もなめらかに読めます。外側は縁の高さです。`repeats` があれば、反対側から続きます。
+
+## 形（`Mesh`）
+
+三角形の集まりです。three.js の `BufferGeometry` の属性へ、そのまま渡せます。
+
+| 値 | 中身 |
+| --- | --- |
+| `position`・`normal` | 頂点ごとに3つずつ（`Float32Array`） |
+| `index` | 三角形の角の番号。外から見て左回り（`Uint32Array`） |
+| `uv` | あるときだけ。頂点ごとに2つずつ |
+| `extra` | 名前ごとの、頂点の追加の値。`size` が1頂点あたりの数、`data` が中身 |
+
+## 山（`algorithms/mountain`）
+
+土地が持ち上がりながら、川が削る計算です。まわりは必ず高さ0になります。
+
+```ts
+import { heightAt, mountain, mountainKinds } from "@eumenes/backdrops/algorithms/mountain";
+
+// 表の山を、そのまま（1辺 8,192 m）
+const range = mountain(mountainKinds.range, 41);
+
+// 60 m 四方に、高さ 9 m の丘
+const hill = mountain({ ...mountainKinds.old, peak: 9, bed: 1, metres: 60, cells: 128 }, 5);
+const y = heightAt(hill, 0, 0);
+```
+
+`mountainKinds` に11種（`range`・`wall`・`horn`・`arete`・`old`・`volcano`・`gullied`・`breached`・`caldera`・`neck`・`table`）があります。値を変えれば、表に無い山も作れます。値の意味は `src/algorithms/mountain/kinds.ts` の `MountainKind` にあります。
+
+| 値 | 範囲 |
+| --- | --- |
+| `metres` | 0 より大きい長さ。省くと 8,192 |
+| `cells` | 128・256・512・1024。省くと 256。1024 は1秒近くかかるので、画面では Web Worker で作る |
+| `peak`（`uplift`・`neck`） | 1辺の 1〜50% |
+| `peak`（`cone`） | 1辺の 1〜26%。頂上を開くと下限が上がる：`crater` 4〜26%、`breached` 12〜24%、`caldera` 8〜22% |
+| `top` | `cone` のときだけ。省くと開けない |
+| `bed` | `peak` の 0.5〜50% |
+| `ice`・`step`・`cap` | `peak` の 0〜10%・0〜30%・0〜100%。`cap`（頂上をそろえる高さ）が効くのは、`step`（段の高さ）が 0 でないときだけ |
+| `long`・`single`・`round` | 1〜4・0〜1・0〜1 |
+| `rest`・`beds` | 14〜76度・0〜30度 |
+| `sharp`・`worn` | 0.3〜3・0〜5 |
+| 種 | 整数 |
+
+- **`metres` を変えると、相似に縮む。** 長さの値（`peak`・`bed`・`ice`・`step`・`cap`）はメートルのままなので、一緒に変えます。火口の広さは、1辺との割合が変わりません。
+- **`peak` は目安。** `uplift` は 128 格子でちょうど、細かい格子では表の種類で 0.8〜1.4 倍になります。`cap` で頂上をそろえる `table` は、どの格子でも約 0.66 倍です。火山（`cone`）は斜面が支えられる高さまでなので、表の種類で 0.6〜1.0 倍、ゆるい斜面ではもっと低くなります。出来た高さは `height` から読みます。
+- **範囲の中でも、組み合わせで止まることがある。** 斜面がゆるくて低い火山に深い火口を開けると、底が山裾より下に出ます。そのときも `RangeError` になります。`peak` か `rest` を上げるか、`long` を 1 に近づけます。
+
+## 岩（`algorithms/rock`）
+
+平らな面で割れた塊です。角の数は、単体で30〜80ほど、層のある岩（`beds`）は100〜270ほどです。y = 0 が地面で、その下にも続きます。底は開いているので、地面に置いて使います。
+
+```ts
+import { rock, rockForms } from "@eumenes/backdrops/algorithms/rock";
+
+// 表の花崗岩を、差し渡し 2.5 m で
+const boulder = rock({ ...rockForms.granite, metres: 2.5 }, 7);
+
+// 表に無い、薄い板が重なった岩
+const slate = rock({ ...rockForms.sandstone, high: [0.25, 0.35], beds: { count: [6, 8], step: 0.18, dip: 0.3 } }, 3);
+
+// 7〜10個が崩れて積み重なった山（1つの形）
+const heap = rock({ ...rockForms.basalt, heap: [7, 10], metres: 4 }, 11);
+```
+
+`rockForms` に5種（`granite`・`basalt`・`sandstone`・`limestone`・`fieldstone`）の形の値があります。値の意味は `src/algorithms/rock/kinds.ts` の `RockForm` にあります。色と模様はここには無く、部品の `src/parts/rocks/kinds.ts` にあります。
+
+| 値 | 範囲 | 積み重なった山（`heap`）での範囲 |
+| --- | --- | --- |
+| `metres`（差し渡し） | 0 より大きい長さ。省くと 1 | 同じ |
+| `heap`（個数の幅） | 省くと単体 | 2〜20 |
+| `chips` | 0〜40 | 3〜40 |
+| `bite` | 0〜0.65 | 0〜0.5 |
+| `lean` | 0〜0.8 | 同じ |
+| `high`（幅1に対する高さ） | 0.2〜3 | 0.35〜2 |
+| `deep`（幅1に対する奥行き） | 0.3〜3 | 0.4〜2 |
+| `worn` | 0〜0.5。`high` と `deep` の小さいほうの値まで。`beds` があるときは 0 だけ | 同じ（山では使わない） |
+| `beds` | `count` 1〜12、`step` 0〜0.25、`dip` 0〜0.5。無いときは `null` | 同じ（山では使わない） |
+| 種 | 整数 | 同じ |
+
+- 幅のある値は `[最小, 最大]` で、岩ごとに間から選ばれます。
+- **`extra.open`** は、その角にどれだけ光が届くか（0〜1）です。岩どうしの隙間や地面の近くが暗くなります。
+- **範囲の中でも、組み合わせで止まることがある。** 欠けの無い薄い塊を大きく傾けると、地面の上に何も残りません。そのときも `RangeError` になります。
+- 山の値をどれも範囲の端に寄せると、まれに細い隙間が見えます（1,040通りのうち1つ）。`rockForms` の値では見えません。
+- **別の実行環境では、同じ種でも形が違うことがある。** Bun と Chromium で5種を200ずつ比べると、積み重なった山は角の位置が全部同じでした。単体は、地面に埋まる底の角が違うことがあり、見える所まで違ったのは `basalt` だけです（200のうち18）。どちらの環境でも同じ形が要るなら、出来た `Mesh` を保存して配ります。
+
+## 造り物（`algorithms/works`）
+
+梁、板、縄、鎖、柱、石積み、アーチ、敷石、古い木の幹、枯れ木です。空の箱（`works()`）に部材を足し、`meshOf` で1つの `Mesh` にします。
+
+```ts
+import { beam, frameAt, courses, meshOf, post, rope, works } from "@eumenes/backdrops/algorithms/works";
+
+const jetty = works();
+for (const x of [0, 2]) post(jetty, [x, 0, 0], 1.1, 0.07, { stuff: "bark", seed: x });
+beam(jetty, [0, 1, 0], [2, 1, 0], [0.05, 0.3], { stuff: "plank" });
+rope(jetty, [0, 1.1, 0], [2, 1.1, 0], 0.15, 0.015, { stuff: "rope" });
+const shape = meshOf(jetty);
+```
+
+| 部材 | 関数 |
+| --- | --- |
+| 梁・板 | `beam`（まっすぐ）、`slab`（好きな輪郭の板） |
+| 丸い物 | `tube`（線に沿う）、`turned`（ろくろで回した形）、`post`（地面に立つ柱） |
+| 縄・鎖 | `rope`、`chain` |
+| 石 | `block`、`courses`（段積みの壁）、`archRing`、`flag`（敷石） |
+| 木 | `trunk`（根の張った幹）、`deadTree`（枯れ木） |
+
+- 材料の名前は `stuffs` にあります。形は材料で変わりません。色と模様は部品（`src/parts/works/glsl.ts`）が、下の `look` を読んで描きます。
+- **`extra.look`** は4つの数です：`stuffs` の何番目か、明るさ（1が普通）、種、光の届き方（0〜1）。**`extra.grain`** は、木目に沿った長さと横切る長さ（m）です。
+- `block`・`courses`・`archRing` は、位置を `frameAt(原点, 向き)` の中で数えます。向き 0 で +x に沿い、増やすと +z の側へ回ります。
+- `courses`・`archRing` の最後の `chance` は、0〜1の数を返す関数です。同じ入口にある `randomOf(種)` を渡すと、毎回同じ石積みになります。
+- **まっすぐ立つ `beam` には `up` が要る。** 省いた `up` は上向きなので、梁と同じ向きになって幅が決まりません。
+- **検査は2か所。** 箱に足す関数は、終わらなくなる値と、太さや数の間違いを止めます（段の高さ0、輪の長さ0、6回を超える枝分かれなど）。`meshOf` は、数でない値と、つぶれた部材を止めます（長さの無い部材、上の `up` の間違い）。どちらも `RangeError` です。
+
+## 岩壁（`algorithms/crag`）
+
+割れ目で分かれた塊が、出たり引っこんだりする大きな岩です。造り物と同じく、空の箱（`crag()`）に足し、`meshOf` で1つの `Mesh` にします。
+
+```ts
+import { columns, crag, meshOf, stack, wall, whole } from "@eumenes/backdrops/algorithms/crag";
+
+const cliff = crag();
+const feet = [0, 4, 8, 12].map((x) => ({ x, z: 0, low: 0, high: 7 })); // 足元の線。左を向く面になる（最後の true で右）
+whole(wall(cliff, feet, { block: [2.4, 1.6], push: 0.8, step: 0.3, seed: 4, lean: 0.1 }));
+whole(stack(cliff, { x: 20, z: 0, low: 0, high: 9, wide: 4 }, { block: [2, 1.4], push: 0.7, step: 0.3, seed: 5 }));
+const shape = meshOf(cliff);
+```
+
+| 形 | 関数 |
+| --- | --- |
+| 線に沿った崖 | `wall` |
+| 1つで立つ岩 | `stack` |
+| 線に沿って太さのある岩（アーチなど） | `limb` |
+| 六角の柱の並び | `columns` |
+
+- **長い物は少しずつ作れる。** `wall`・`stack`・`limb` は途中で止まれるジェネレーターで、`whole` が最後まで一気に進めます。`whole` に渡し忘れると、何も出来ません。
+- **面は片側だけ。** `wall` は裏と両端が開いています。端の足を地面より下へ下げると、切り口が見えません。`stack` は底が、`limb` は両端が開いています。
+- **`extra`** は `open`（光の届き方、0〜1）、`shade`（明るさ、1が普通）、`seed`（模様に使う数）です。
+
+| 値 | 範囲 |
+| --- | --- |
+| `block`（塊の幅と高さ） | 0 より大きい長さ |
+| `push`（塊が出入りする幅） | 0 から、`block` の小さいほうまで。さらに `wall` は高さの半分、`stack` は `wide`（中心から端まで）、`limb` は一番細い半径まで |
+| `step`（格子の細かさ） | 0 より大きい長さ。1つの部材で100万角まで |
+| `lean`（`wall` が後ろへ倒れる量） | -0.5〜1 |
+| `stretch`（`stack` を一方へ長くする倍率。その向きは `turn`） | 0.4〜2.5。省くと 1 |
+| 足元の点、`limb` の線の点 | 2〜1,000個。全部が同じ所だと止まる |
+| `wide`・`deep`（`columns`） | 0 より大きい長さ・1以上の整数。全部で1万本まで |
+| `ragged`（`columns` の頭のふぞろい） | 0 から、一番高い足の高さの57%に `under` を足した長さまで。省くと 1.1 m |
+| `under`（`columns` を足元より下へ伸ばす長さ） | 0 から、一番高い足の高さまで。省くと 0。地面に埋めるときに使う |
+| 種 | 整数 |
+
+- `push` を範囲の端まで上げると、面の3%ほど（`stretch` 2.5 の `stack` では6%ほど、多くて8%）が折れ重なって裏を向きます。`wall` の上の端は1.5 m ほど奥へ寝るので、高さ1 m に満たない壁では、これより多くなります。`push` が `block` の半分なら、どちらも減ります（2%ほどと4%ほど）。
+- **検査は2か所。** 値の間違いは、作り始める前に止まります。足ごとの間違い（`high` が `low` より上に無い、`rough` が0〜1の外）と、`columns` の柱が足元より下で終わる組み合わせは、`meshOf` が止めます。低い足が混ざるときは、`ragged` を小さくするか、`under` を足して地面に埋めます。
+- **`limb` は、大きく曲がる線では作れない。** 輪や、Uの字に戻る線は止まります。2つに分ければ作れます。
+
+## 散布（`algorithms/scatter`）
+
+岩などを地面に散らす計算です。返るのは形ではなく、何番の形をどこへ置くか（`Placement`）の並びです。
+
+```ts
+import { rock, rockForms } from "@eumenes/backdrops/algorithms/rock";
+import { meshOf, randomOf, scatter, standing } from "@eumenes/backdrops/algorithms/scatter";
+
+const stones = [0, 1, 2, 3].map((seed) => rock(rockForms.granite, seed));
+const places = scatter(
+	{ pattern: "outcrop", at: [0, 0], across: 6, shapes: stones.map(standing), ground: (x, z) => 0.1 * x },
+	randomOf(7),
+);
+const shape = meshOf(places, stones); // 1つの形にする。同じ形を何度も描くなら、places のまま使う
+```
+
+| 値 | 中身 |
+| --- | --- |
+| `pattern` | `single`（1つ）・`heap`（積み重なり）・`outcrop`（地面から出た1続きの岩）・`pebbles`（小石） |
+| `at`・`across` | 中心の x と z、全体の幅（m） |
+| `shapes` | 置く形ごとの `standing(形)`。形は、幅1で y = 0 に立つ物。y = 0 と、その下の角が地面に埋まる。岩でなくてもよい |
+| `heaps` | 初めから積み重なった形。`heap` のときは必ず要る。番号は `shapes` の続き |
+| `shape` | 1種類だけを置くときの番号。省くと選ぶ |
+| `ground` | その場所の地面の高さを返す関数 |
+
+| `Placement` | 中身 |
+| --- | --- |
+| `shape` | 形の番号 |
+| `at` | 足元の中心（m） |
+| `width`・`tall` | 幅（m）と、形の高さに掛ける倍率 |
+| `up`・`yaw` | 立つ向きと、そのまわりに回す角度（ラジアン） |
+| `shade`・`seed` | 明るさ（1が普通）と、模様に使う整数 |
+
+- 2つ目の `chance` は、0〜1の数を返す関数です。`randomOf(種)` を渡すと、毎回同じ置き方になります。
+- 地面に合わせて傾け、下に隙間が見えなくなるまで沈めます。深く沈めないと隙間が残る場所には置きません。急な斜面では、返る数が減るか、空になります。
+- `lying(placement)` は、形の中の場所と向きを、置いた後の場所と向きに直します。
+- **`meshOf` は、置いた数だけ形を写します。** `uv` と `extra` は元の形から写し、`extra` に、置いた物の `shade` と `seed` を足します。置いた形どうしで `uv` や `extra` の名前がそろっていないと止まります。
+
+## 砂丘（`algorithms/dune`）
+
+風が作る砂丘の地形（`Field`）です。風は +x へ吹き、風下の面は砂が滑る角度（32.5度）で止まります。
+
+```ts
+import { dune, duneKinds, heightAt } from "@eumenes/backdrops/algorithms/dune";
+
+const sea = dune(duneKinds.crescents, 7); // 1辺 8,192 m、1024 格子
+const low = dune({ metres: 512, cells: 256, lean: 0.3, swells: [{ length: 90, high: 8, uneven: 0.8, horns: 0.9, wander: 1.2 }] }, 3);
+const y = heightAt(low, 900, -40); // 端の外は、反対側から続く
+```
+
+`duneKinds` に4種（`waves`・`backs`・`crescents`・`low`）があります。値の意味は `src/algorithms/dune/kinds.ts` にあります。
+
+| 値 | 範囲 |
+| --- | --- |
+| `metres` | 0 より大きい長さ |
+| `cells` | 128・256・512・1024。1024 は1面で0.5秒ほどかかるので、画面では Web Worker で作る |
+| `lean` | 0〜1 |
+| `swells`（重ねるうねり） | 1〜8個 |
+| うねりの `length`（峰から峰） | 10升ぶんから、1辺の半分まで |
+| うねりの `high` | 0 から、`length` の30%まで |
+| `uneven`・`horns`・`wander` | 0〜1・0〜3・0〜4 |
+| 種 | 整数。0 と 1 は同じ形になる |
+
+- **四方の端がつながる。** 同じ正方形を並べても継ぎ目がありません。`Field` の `repeats` がその印です。
+- 組み合わせによっては、滑る角度より急な升が残ります（勾配で2割ほど、約38度まで）。

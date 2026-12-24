@@ -3,14 +3,18 @@
  * (The megacity's own are made by ./megacity/make.ts.)
  *
  * A file holds a prop near by, some way off and from afar, in metres: +y up, +z the front, x = 0 the
- * middle; the back of a wall prop at z = 0, the foot at y = 0. Blender is run one at a time.
+ * middle; the back of a wall prop at z = 0, the foot at y = 0. Blender waits for its turn (./workshop.ts).
+ * A file with a fault does not go to the town's part: it stays in the directory of the work.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
 import { distances, readProp, Stuff } from "../src/parts/models/read";
 import { packed, ready, type Built } from "./megacity/glb";
+import { faultsOfProp } from "./models/check";
+import { keep } from "./models/keep";
+import { buildProps } from "./workshop";
 
 export type Spec = {
 	/** Width, height, depth. */
@@ -26,33 +30,6 @@ export type Spec = {
 	/** How many bytes its file may have, where that is not what the others may. */
 	most?: number;
 };
-
-/** One Blender at a time: waits while any other runs. */
-async function blender(script: string, ...args: string[]) {
-	for (let waited = 0; ; waited += 5) {
-		if (Bun.spawnSync(["pgrep", "-x", "Blender"]).exitCode !== 0) break;
-		if (waited >= 900) throw new Error("another Blender has run too long");
-		await Bun.sleep(5000);
-	}
-	const run = Bun.spawnSync(
-		[
-			process.env.BLENDER ?? "blender",
-			"-b",
-			"--factory-startup",
-			"--python-exit-code",
-			"1",
-			"-P",
-			script,
-			"--",
-			...args,
-		],
-		{ stdout: "pipe", stderr: "pipe" },
-	);
-	if (run.exitCode !== 0)
-		throw new Error(
-			`${script}: ${run.stdout.toString().slice(-3000)}\n${run.stderr.toString().slice(-3000)}`,
-		);
-}
 
 const corner = new Vector3();
 /** What stands at one end of a piece has to stand at the other too. */
@@ -85,10 +62,11 @@ async function check(
 	const allowed = spec.most ?? most;
 	const faults: string[] = [];
 	const must = (fine: boolean, fault: string) => {
-		if (!fine) faults.push(`${name}: ${fault}`);
+		if (!fine) faults.push(fault);
 	};
 	must(bytes.length <= allowed, `${bytes.length} bytes, over ${allowed}`);
 	const shapes = await readProp(name, bytes.slice().buffer);
+	faults.push(...(await faultsOfProp(bytes, shapes)));
 	const counts: number[] = [];
 	let footprint = "";
 	for (const distance of distances) {
@@ -102,7 +80,7 @@ async function check(
 		const look = shape.getAttribute("aLook");
 		for (let i = 0; i < look.count; i++)
 			if (Math.floor(look.getX(i)) === Stuff.picture) {
-				faults.push(`${name}: ${distance}: a picture`);
+				faults.push(`${distance}: a picture`);
 				break;
 			}
 		if (ends !== undefined)
@@ -170,19 +148,16 @@ export async function makeProps(
 		if (!existsSync(directory)) mkdirSync(directory, { recursive: true });
 
 	await ready();
-	await blender(join(import.meta.dir, town, "build.py"), work, ...names);
-	const bad: string[] = [];
+	await buildProps(join(import.meta.dir, town, "build.py"), work, ...names);
+	let bad = 0;
 	for (const name of names) {
 		const spec = specs[name]!;
 		const built: Built = JSON.parse(
 			readFileSync(join(work, `${name}.json`), "utf8"),
 		);
 		const bytes = packed(name, built, spec.share ?? 0.24);
-		writeFileSync(join(assets, `${name}.glb`), bytes);
-		bad.push(...(await check(name, spec, bytes, most)));
+		const faults = await check(name, spec, bytes, most);
+		if (!keep(name, bytes, faults, { assets, aside: work })) bad++;
 	}
-	if (bad.length) {
-		console.error(bad.join("\n"));
-		process.exit(1);
-	}
+	if (bad) process.exit(1);
 }

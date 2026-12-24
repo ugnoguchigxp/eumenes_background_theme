@@ -4,9 +4,13 @@
  * page and pictures and GLSL for drawing. (For a three.js scene there is ./three.ts, kept apart so
  * that a theme without three.js does not load it.)
  */
+export {
+	mountainKinds,
+	type MountainKind,
+	type MountainName,
+} from "../../algorithms/mountain";
 export { rangeGlsl } from "./glsl";
 export { rangeHeight } from "./height";
-export { mountainKinds, type MountainKind, type MountainName } from "./kinds";
 export {
 	everywhere,
 	fitting,

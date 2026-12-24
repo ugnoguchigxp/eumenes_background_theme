@@ -40,7 +40,7 @@ const is = (...names: Stuff[]) =>
  * round, `n`. Goes by `stuff`, `seed`, `n`, `px` (metres a pixel covers) and `close` (1 near by); needs `common`,
  * `groundNoise`, `mossGlsl` and what `workVertex` hands on.
  */
-const workSkin = /* glsl */ `	vec2 g = vGrain;
+export const workSkin = /* glsl */ `	vec2 g = vGrain;
 	/** How much of its grain, along it and across, a pixel covers. */
 	vec2 covered = fwidth(g);
 	vec3 at = vPlace;

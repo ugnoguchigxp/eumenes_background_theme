@@ -1,6 +1,6 @@
+import { MASSIF, mountain } from "../../algorithms/mountain";
 import { keeping } from "../keeping";
 import { serve } from "../making";
-import { erode } from "./erosion";
 import type { Stock } from "./layout";
 import { mapsOf, type MassifMaps } from "./maps";
 
@@ -11,9 +11,14 @@ serve<Stock, MassifMaps>(async ({ kind, seed, cells }) => {
 	const height = await kept(
 		JSON.stringify([kind, seed, cells]),
 		cells * cells * Float32Array.BYTES_PER_ELEMENT,
-		() => erode(kind, seed, cells).height as Float32Array<ArrayBuffer>,
+		() =>
+			mountain({ ...kind, cells }, seed).height as Float32Array<ArrayBuffer>,
 	);
-	const made = mapsOf({ size: cells, height: new Float32Array(height) });
+	const made = mapsOf({
+		cells,
+		metres: MASSIF,
+		height: new Float32Array(height),
+	});
 	return {
 		made,
 		memory: [...made.levels, made.height].map((part) => part.buffer),

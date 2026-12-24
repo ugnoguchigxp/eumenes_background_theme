@@ -122,14 +122,7 @@ export function buildLater(
 	};
 }
 
-/** The same numbers for the same seed, each from 0 up to 1. */
-export function createRandom(seed: number) {
-	let state = seed >>> 0;
-	return () => {
-		state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-		return state / 4294967296;
-	};
-}
+export { createRandom } from "../algorithms/random";
 
 /** A texture and the frame that draws into it. */
 export type Picture = {

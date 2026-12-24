@@ -4,16 +4,20 @@
  * ./look.ts takes their pictures in the street.
  *
  * A file holds a prop near by, some way off and from afar, in metres: +y up, +z the front, x = 0 the
- * middle; the back of a wall prop at z = 0, the foot of a floor prop at y = 0. Blender is run one at a
- * time, and no file is larger than 40,000 bytes.
+ * middle; the back of a wall prop at z = 0, the foot of a floor prop at y = 0. Blender waits for its
+ * turn (../workshop.ts), and no file is larger than 40,000 bytes. One with a fault does not go to the part: it stays in the
+ * directory of the work.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
 import type { PropName } from "../../src/parts/town/kinds";
 import { distances, readProp } from "../../src/parts/models/read";
 import { packed, ready, type Built } from "./glb";
+import { faultsOfProp } from "../models/check";
+import { keep } from "../models/keep";
+import { buildProps } from "../workshop";
 
 type Spec = {
 	/** Width, height, depth; null where it is not fixed (the lamp's arm). */
@@ -52,33 +56,6 @@ const most = 40_000;
 const here = import.meta.dir;
 const assets = resolve(here, "../../src/parts/town/assets");
 
-/** One Blender at a time: waits while any other runs. */
-async function blender(script: string, ...args: string[]) {
-	for (let waited = 0; ; waited += 5) {
-		if (Bun.spawnSync(["pgrep", "-x", "Blender"]).exitCode !== 0) break;
-		if (waited >= 900) throw new Error("another Blender has run too long");
-		await Bun.sleep(5000);
-	}
-	const run = Bun.spawnSync(
-		[
-			process.env.BLENDER ?? "blender",
-			"-b",
-			"--factory-startup",
-			"--python-exit-code",
-			"1",
-			"-P",
-			join(here, script),
-			"--",
-			...args,
-		],
-		{ stdout: "pipe", stderr: "pipe" },
-	);
-	if (run.exitCode !== 0)
-		throw new Error(
-			`${script}: ${run.stdout.toString().slice(-3000)}\n${run.stderr.toString().slice(-3000)}`,
-		);
-}
-
 const corner = new Vector3();
 /** What stands at one end of a piece has to stand at the other too. */
 function endsMeet(shape: BufferGeometry, axis: 0 | 1, length: number) {
@@ -106,10 +83,11 @@ async function check(name: PropName, bytes: Uint8Array) {
 	const { size, middle, ends } = specs[name];
 	const faults: string[] = [];
 	const must = (fine: boolean, fault: string) => {
-		if (!fine) faults.push(`${name}: ${fault}`);
+		if (!fine) faults.push(fault);
 	};
 	must(bytes.length <= most, `${bytes.length} bytes, over ${most}`);
 	const shapes = await readProp(name, bytes.slice().buffer);
+	faults.push(...(await faultsOfProp(bytes, shapes)));
 	const counts: number[] = [];
 	for (const distance of distances) {
 		const shape = shapes[distance];
@@ -164,17 +142,14 @@ for (const directory of [work, assets])
 	if (!existsSync(directory)) mkdirSync(directory, { recursive: true });
 
 await ready();
-await blender("build.py", work, ...names);
-const bad: string[] = [];
+await buildProps(join(here, "build.py"), work, ...names);
+let bad = 0;
 for (const name of names) {
 	const built: Built = JSON.parse(
 		readFileSync(join(work, `${name}.json`), "utf8"),
 	);
 	const bytes = packed(name, built, specs[name].share ?? 0.24);
-	writeFileSync(join(assets, `${name}.glb`), bytes);
-	bad.push(...(await check(name, bytes)));
+	const faults = await check(name, bytes);
+	if (!keep(name, bytes, faults, { assets, aside: work })) bad++;
 }
-if (bad.length) {
-	console.error(bad.join("\n"));
-	process.exit(1);
-}
+if (bad) process.exit(1);

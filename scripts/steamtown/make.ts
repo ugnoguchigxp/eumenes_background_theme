@@ -1,7 +1,7 @@
 /**
  * The steampunk town's props: builds them in Blender, packs them and checks the files (../props.ts).
  *   bun scripts/steamtown/make.ts [name...] [--work <directory>]
- * ./look.ts takes their pictures.
+ * ../look.ts takes their pictures.
  */
 import { makeProps, type Spec } from "../props";
 

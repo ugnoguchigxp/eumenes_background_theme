@@ -4,6 +4,7 @@ import { createLand } from "../src/themes/walk/nature/land";
 import { walkRanges } from "../src/themes/walk/nature/ranges";
 import { createRoute, type Visit } from "../src/themes/walk/nature/route";
 import { putUp } from "../src/themes/walk/nature/sets";
+import { endsInGround, footing } from "../src/themes/walk/nature/stage";
 import {
 	buildTile,
 	cornerOf,
@@ -163,3 +164,57 @@ test("the water of a fall comes down before its rock", () => {
 	expect(looked.size).toBeGreaterThan(3);
 	expect(wrong).toEqual([]);
 }, 60_000);
+
+test("the columns of a cutting stand upright, and none ends over the ground", () => {
+	let many = 0;
+	const wrong: string[] = [];
+	// (Of the first seeds, those with the ground falling away beside such a cutting.)
+	for (const seed of [3, 5, 11]) {
+		const land = createLand(createRoute(seed));
+		for (const visit of land.route.between(0, 9000)) {
+			if (visit.unique !== "columns") continue;
+			const { stage, steps } = putUp(land, visit);
+			while (!steps.next().done);
+			const { position, normal } = stage.crags.green;
+			const at = (corner: number) =>
+				position.slice(corner * 3, corner * 3 + 3) as [number, number, number];
+			// The corners of a column's sides come in pairs, one over the other: its foot, and its top.
+			for (let i = 0; i + 1 < position.length / 3; i++) {
+				const [[x, low, z], [u, high, v]] = [at(i), at(i + 1)];
+				if (x !== u || z !== v || normal[i * 3 + 1] !== 0) continue;
+				i++;
+				many++;
+				if (high <= low || low > land.height(x, z))
+					wrong.push(`${seed}: from ${low} to ${high} at ${x}, ${z}`);
+			}
+		}
+	}
+	expect(many).toBeGreaterThan(20_000);
+	expect(wrong).toEqual([]);
+}, 60_000);
+
+test("a wall beside the way comes up out of the ground at its ends, and is left as it was between them", () => {
+	const land = createLand(createRoute(11));
+	const [visit] = land.route.between(820, 830);
+	const { stage } = putUp(land, visit!);
+	const feet = Array.from({ length: 9 }, (_, i) => {
+		const { x, z, y } = land.route.at(visit!.from + 4 + i * 2);
+		return { x, z: z + 3, low: y - 0.6, high: y + 2 };
+	});
+	const both = endsInGround(stage, feet);
+	expect(both.slice(1, -1)).toEqual(feet.slice(1, -1));
+	for (const { x, z, low, high } of [both[0]!, both.at(-1)!]) {
+		expect(high).toBeGreaterThan(low);
+		// (As far about it as the wall's top lies back.)
+		for (const [dx, dz] of [
+			[0, 0],
+			[2, 0],
+			[-2, 0],
+			[0, 2],
+			[0, -2],
+		] as const)
+			expect(high).toBeLessThan(footing(stage, x + dx, z + dz));
+	}
+	expect(endsInGround(stage, feet, "first").at(-1)).toEqual(feet.at(-1)!);
+	expect(endsInGround(stage, feet, "last")[0]).toEqual(feet[0]!);
+});

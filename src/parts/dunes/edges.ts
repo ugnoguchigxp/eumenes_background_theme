@@ -1,4 +1,5 @@
-import { type Dunes, LEE } from "./sand";
+import { LEE } from "../../algorithms/dune/sand";
+import type { Field } from "../../algorithms/field";
 
 /** One smooth surface over a square of dunes: its height, and its slope along the square's sides. */
 export type Face = {
@@ -27,12 +28,13 @@ const SLIP = 2;
  * there and the crest is a line between the cells, as sharp as in the desert. Elsewhere the two
  * are the same.
  */
-export function facesOf({ cells: n, metres, height: h }: Dunes): {
+export function facesOf({ cells: n, metres, height: h }: Field): {
 	open: Face;
 	slip: Face;
 	/** 1 by a crest, 0 where the two sides are the same. */
 	both: Float32Array;
 } {
+	const cell = metres / n;
 	const across = new Float32Array(n * n);
 	const down = new Float32Array(n * n);
 	const side = new Uint8Array(n * n);
@@ -43,8 +45,8 @@ export function facesOf({ cells: n, metres, height: h }: Dunes): {
 			const k = j * n + i;
 			const x =
 				(h[j * n + ((i + 1) % n)]! - h[j * n + ((i + n - 1) % n)]!) /
-				(2 * metres);
-			const z = (h[below + i]! - h[above + i]!) / (2 * metres);
+				(2 * cell);
+			const z = (h[below + i]! - h[above + i]!) / (2 * cell);
 			across[k] = x;
 			down[k] = z;
 			side[k] = x < -LEE || Math.hypot(x, z) > SLIDES ? SLIP : OPEN;
@@ -82,8 +84,8 @@ export function facesOf({ cells: n, metres, height: h }: Dunes): {
 			sum += h[at]!;
 		});
 		const bend = sum / 9 - h[k]!;
-		if (bend > BENT * metres) foot[k] = 1;
-		if (bend > -BENT * metres) continue;
+		if (bend > BENT * cell) foot[k] = 1;
+		if (bend > -BENT * cell) continue;
 		round(k, REACH, (at) => {
 			near[at] = 1;
 		});
@@ -116,7 +118,7 @@ export function facesOf({ cells: n, metres, height: h }: Dunes): {
 				share += w;
 				x += w * across[at]!;
 				z += w * down[at]!;
-				height += w * (h[at]! - (a * across[at]! + b * down[at]!) * metres);
+				height += w * (h[at]! - (a * across[at]! + b * down[at]!) * cell);
 			}
 		}
 		if (share === 0) return undefined;
@@ -125,7 +127,7 @@ export function facesOf({ cells: n, metres, height: h }: Dunes): {
 		// lower than the ground, by a crest lower than the ground's steps are high.
 		const sure =
 			Math.min(1, share / SURE) *
-			Math.min(1, Math.max(0, (clear[k] === 1 ? 1 : 3) + (over / metres) * 4));
+			Math.min(1, Math.max(0, (clear[k] === 1 ? 1 : 3) + (over / cell) * 4));
 		return {
 			sure,
 			height: h[k]! + sure * over,

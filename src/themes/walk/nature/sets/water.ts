@@ -1,4 +1,4 @@
-import { limb, stack, wall, type Foot } from "../../../../parts/crags/shape";
+import { limb, stack, wall, type Foot } from "../../../../algorithms/crag";
 import { layStream } from "../../../../parts/streams/shape";
 import { noise2 } from "../../../../parts/value-noise";
 import { mix, smooth, type V } from "../../../../parts/vector";
@@ -13,6 +13,7 @@ import { BEHIND, inTheOpen, POND, POOL } from "../lies";
 import {
 	between,
 	beside,
+	endsInGround,
 	faceOf,
 	fernsOnRock,
 	footing,
@@ -588,7 +589,7 @@ function* walkBehind(stage: Stage): Generator<void> {
 	// Its face leans out over the way.
 	yield* wall(
 		crags.green,
-		feet,
+		endsInGround(stage, feet),
 		{ block: [2.5, 1.7], push: 0.8, lean: -0.1, step: 0.24, seed: 52 },
 		visit.side > 0,
 	);

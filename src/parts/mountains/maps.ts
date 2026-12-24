@@ -1,4 +1,4 @@
-import { MASSIF, blurred, type Massif } from "./erosion";
+import { blurred, type Field } from "../../algorithms/field";
 
 /** At most this many cells a side has the grid the page reads a mountain's height from. */
 export const HEIGHTS = 512;
@@ -60,8 +60,8 @@ export function halved(from: Float32Array, n: number, parts: number) {
 	return out;
 }
 
-export function mapsOf({ size: n, height: h }: Massif): MassifMaps {
-	const cell = MASSIF / n;
+export function mapsOf({ cells: n, metres, height: h }: Field): MassifMaps {
+	const cell = metres / n;
 	const reach = Math.round(ROUND / cell);
 	const round = blurred(blurred(h, n, reach), n, reach);
 	let level = new Float32Array(n * n * 4);

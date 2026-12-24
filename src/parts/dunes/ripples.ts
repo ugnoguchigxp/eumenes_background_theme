@@ -1,6 +1,6 @@
 import { halves } from "../mountains/maps";
 import { levelsOf } from "./pictures";
-import { along, blurred } from "./sand";
+import { along, blurred } from "../../algorithms/dune/sand";
 
 /** Metres a side of the square of ripples, and its cells. */
 export const RIPPLES = 96;

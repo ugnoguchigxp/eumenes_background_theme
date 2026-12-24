@@ -12,6 +12,7 @@
 ## 境界
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。外から読むのは three.js だけ。
+- `src/algorithms/` は形を作る計算だけの層。部品もテーマも three.js も知らない。入口は `作る(値, 種)` の形にそろえる（[約束](docs/algorithms.md)）。
 - 会話、感情、声、設定、API、React、人物の GLB を持ち込まない。それらは Eumenes にある。
 - 音を出さない。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。

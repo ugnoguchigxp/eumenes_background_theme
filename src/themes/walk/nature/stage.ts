@@ -1,4 +1,4 @@
-import { crag, type Crag, type Foot } from "../../../parts/crags/shape";
+import { crag, type Crag, type Foot } from "../../../algorithms/crag";
 import type { Puff } from "../../../parts/mist/kinds";
 import { randomOf } from "../../../parts/random";
 import { scatter, type Pattern } from "../../../parts/rocks/scatter";
@@ -89,6 +89,32 @@ export function beside(stage: Stage, s: number, u: number) {
 /** The ground's own height there. */
 export const footing = (stage: Stage, x: number, z: number) =>
 	stage.land.height(x, z);
+/** How far back the top of a wall lies, metres: the ground is asked for as far about its ends. */
+const TOP = 2.5;
+/**
+ * The feet of a wall beside the way, with both its ends let down under the ground. A wall is open at its ends, and
+ * from the way one would see in behind its face. Past the next of `feet` it is as it was. With `only` one end
+ * is let down, and the other meets something.
+ */
+export function endsInGround(
+	stage: Stage,
+	feet: readonly Foot[],
+	only?: "first" | "last",
+): Foot[] {
+	return feet.map((foot, i) => {
+		const first = i === 0 && only !== "last";
+		const last = i === feet.length - 1 && only !== "first";
+		if (!first && !last) return foot;
+		const about = [-TOP, 0, TOP];
+		const ground = Math.min(
+			...about.flatMap((x) =>
+				about.map((z) => footing(stage, foot.x + x, foot.z + z)),
+			),
+		);
+		const high = Math.min(foot.high, ground - 0.4);
+		return { ...foot, low: Math.min(foot.low, high - 0.3), high };
+	});
+}
 /** How far apart the ground's heights are asked for along a line that goes in towards a face, metres. */
 const FEELER = 0.5;
 /** A line that goes in from the open towards a steep face, `far` metres at most; `dx` and `dz` are one metre of it. */

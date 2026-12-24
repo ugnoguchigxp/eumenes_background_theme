@@ -1,7 +1,7 @@
-import { mix, unit, type V } from "../vector";
-import { axesOf, blockOf, proportionsOf } from "./block";
+import { axesOf, mix, unit, type V } from "../vector";
+import { blockOf, proportionsOf } from "./block";
 import { moved, spanAt, stretched, type Plane } from "./cut";
-import type { RockKind } from "./kinds";
+import type { RockForm } from "./kinds";
 
 /**
  * Rocks that have come down together, as one thing: each let fall where it comes to rest lowest on
@@ -20,7 +20,7 @@ const SETTLED = 0.24;
 const BEDDED = 0.2;
 
 export function pileUp(
-	kind: RockKind,
+	form: RockForm,
 	next: () => number,
 	many: number,
 ): Fallen[] {
@@ -68,8 +68,8 @@ export function pileUp(
 			? (0.86 - 0.5 * (k / many) ** 0.6) * mix(0.85, 1.15, next())
 			: 1;
 		const half = size / 2;
-		const [high, deep] = proportionsOf(kind, next);
-		const block = stretched(blockOf(kind, next, false), [
+		const [high, deep] = proportionsOf(form, next);
+		const block = stretched(blockOf(form, next, false), [
 			half,
 			half * high,
 			half * deep,

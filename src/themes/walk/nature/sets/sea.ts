@@ -1,4 +1,4 @@
-import { limb, stack, wall, type Foot } from "../../../../parts/crags/shape";
+import { limb, stack, wall, type Foot } from "../../../../algorithms/crag";
 import { noise2 } from "../../../../parts/value-noise";
 import { mix, smooth, type V } from "../../../../parts/vector";
 import { lighthouse } from "../../../../parts/works/lighthouse";

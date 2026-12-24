@@ -1,6 +1,11 @@
 import { beforeAll, expect, test } from "bun:test";
-import { MASSIF, erode, type Massif } from "../src/parts/mountains/erosion";
-import { mountainKinds, type MountainName } from "../src/parts/mountains/kinds";
+import {
+	MASSIF,
+	mountain,
+	mountainKinds,
+	type Field,
+	type MountainName,
+} from "../src/algorithms/mountain";
 import { everywhere, siteIn } from "../src/parts/mountains/layout";
 import { HEIGHTS, mapsOf } from "../src/parts/mountains/maps";
 import { rangeHeight } from "../src/parts/mountains/height";
@@ -30,10 +35,10 @@ const kinds = [
 	["caldera", 203],
 ] as const satisfies [MountainName, number][];
 const seeds = kinds.map(([, seed]) => seed);
-const made = new Map<number, { massif: Massif; height: Float32Array }>();
+const made = new Map<number, { massif: Field; height: Float32Array }>();
 beforeAll(() => {
 	for (const [kind, seed] of kinds) {
-		const massif = erode(mountainKinds[kind], seed, 1024);
+		const massif = mountain({ ...mountainKinds[kind], cells: 1024 }, seed);
 		made.set(seed, { massif, height: mapsOf(massif).height });
 	}
 }, 120_000);
@@ -79,7 +84,7 @@ test("the shaders, which count the cells from the first handed over, find the sa
 
 test("a crater has walls that slope, not steps", () => {
 	for (const [seed, { massif, height }] of made) {
-		const { size: n, height: h } = massif;
+		const { cells: n, height: h } = massif;
 		const cell = MASSIF / n;
 		const { u, v } = craterOf(height);
 		const [x0, y0] = [u, v].map((at) =>

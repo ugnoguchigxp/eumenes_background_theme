@@ -1,5 +1,5 @@
 import { createRandom } from "../../parts/backdrop-gl";
-import { stack, type Crag } from "../../parts/crags/shape";
+import { stack, type Crag } from "../../algorithms/crag";
 import {
 	LAMP,
 	lighthouse,

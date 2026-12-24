@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { BoxGeometry, Matrix4, Mesh, Vector3, type WebGLRenderer } from "three";
 import { atmosphere, inputsOf } from "../src/parts/climate/atmosphere";
 import type { SceneryChoice } from "../src/parts/climate/choice";
+import { MASSIF } from "../src/algorithms/mountain";
 import { mapsOf } from "../src/parts/mountains/maps";
 import { AROUND, bands, UP } from "../src/parts/mountains/skyline";
 import { closeTreeStock, type TreeStock } from "../src/parts/trees/stock";
@@ -72,7 +73,10 @@ beforeAll(async () => {
 		}) => {
 			if (mountainsFail) throw new Error("No mountains");
 			const height = new Float32Array(order.cells ** 2);
-			return { index, made: mapsOf({ size: order.cells, height }) };
+			return {
+				index,
+				made: mapsOf({ cells: order.cells, metres: MASSIF, height }),
+			};
 		}) as never,
 		"skyline-worker": (({ index }: { index: number }) => ({
 			index,

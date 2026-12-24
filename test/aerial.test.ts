@@ -18,7 +18,7 @@ import {
 	stock,
 	unseen,
 } from "../src/themes/flight/ground";
-import { MASSIF, erode } from "../src/parts/mountains/erosion";
+import { MASSIF, mountain } from "../src/algorithms/mountain";
 import { HEIGHTS, mapsOf } from "../src/parts/mountains/maps";
 import { groundGlsl, landGlsl } from "../src/themes/flight/heights";
 import { createRings } from "../src/themes/flight/rings";
@@ -41,7 +41,7 @@ const massifHeights: Float32Array[] = [];
 // In the page workers make the mountains; here they are made in place.
 beforeAll(() => {
 	stock.forEach(({ kind, seed, cells }, i) => {
-		massifHeights[i] = mapsOf(erode(kind, seed, cells)).height;
+		massifHeights[i] = mapsOf(mountain({ ...kind, cells }, seed)).height;
 		setMassif(i, massifHeights[i]!);
 	});
 	raiseCoarse(isleStock, setIsle);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { WebGLRenderer } from "three";
 import { everywhere, type Stock } from "../src/parts/mountains/layout";
-import { mountainKinds } from "../src/parts/mountains/kinds";
+import { mountainKinds } from "../src/algorithms/mountain";
 import type { MassifMaps } from "../src/parts/mountains/maps";
 import { AROUND, UP, bands } from "../src/parts/mountains/skyline";
 import { createSceneMountains } from "../src/parts/mountains/three";
@@ -173,11 +173,11 @@ test("a thread's mountain is the same for the same seed, and another for another
 			worker.onerror = failed;
 			worker.postMessage({
 				index: 0,
-				order: { kind: mountainKinds.range, seed, cells: 64 },
+				order: { kind: mountainKinds.range, seed, cells: 128 },
 			});
 		});
 	const [one, again, other] = [await ask(5), await ask(5), await ask(6)];
-	expect(one.height).toHaveLength(64 * 64);
+	expect(one.height).toHaveLength(128 * 128);
 	expect(one.levels.length).toBeGreaterThan(1);
 	expect(one.levels.at(-1)!.length).toBeLessThan(one.levels[0]!.length);
 	expect(Math.max(...one.height)).toBeGreaterThan(100);

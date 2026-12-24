@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { crag, whole } from "../src/parts/crags/shape";
+import { crag, whole } from "../src/algorithms/crag";
 import { LAMP, lighthouse } from "../src/parts/works/lighthouse";
 import { works } from "../src/parts/works/shape";
 import { STRIDE } from "../src/themes/train/breakwater";

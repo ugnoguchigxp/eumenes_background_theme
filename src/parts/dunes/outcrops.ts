@@ -6,8 +6,8 @@ import {
 	type Site,
 	type Stock,
 } from "../mountains";
-import { MASSIF } from "../mountains/erosion";
-import { cellHash } from "../mountains/roughness";
+import { MASSIF } from "../../algorithms/mountain";
+import { cellHash } from "../../algorithms/roughness";
 import { SITES } from "../mountains/layout";
 
 /**

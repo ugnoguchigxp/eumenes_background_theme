@@ -1,7 +1,7 @@
 import type { IUniform, Mesh, Scene } from "three";
 import { common, groundNoise, landLight } from "../../parts/climate/glsl";
 import { weatheringGlsl } from "../../parts/crags/glsl";
-import { crag, type Crag, stack, wall, whole } from "../../parts/crags/shape";
+import { crag, type Crag, stack, wall, whole } from "../../algorithms/crag";
 import { createSceneCrags } from "../../parts/crags/three";
 import { shadowGlsl } from "../../parts/sun-shadows";
 import { faceAt } from "./cuttings";

@@ -1,4 +1,4 @@
-import { cellHash } from "../mountains/roughness";
+import { cellHash } from "../../algorithms/roughness";
 import { greatDunes, smallDunes, type GreatDune } from "./kinds";
 
 /**
@@ -113,18 +113,18 @@ export function sandHeight(
 			const field = fieldCached(i0 + i, j0 + j);
 			const dx = x - (i0 + i + 0.5) * FIELD;
 			const dz = z - (j0 + j + 0.5) * FIELD;
-			const { size } = greatDunes[greatNames[field.which]!];
+			const { metres } = greatDunes[greatNames[field.which]!];
 			const qx = dx * WIND_X + dz * WIND_Z;
 			const qz = field.flip * (dz * WIND_X - dx * WIND_Z);
-			const u = qx / size + field.u;
-			const v = qz / size + field.v;
+			const u = qx / metres + field.u;
+			const v = qz / metres + field.v;
 			const room = read(heights.room[field.which]!, u, v);
 			h += w * read(heights.great[field.which]!, u, v);
 			if (room > 0)
 				h +=
 					w *
 					room *
-					read(heights.small, qx / smallDunes.size, qz / smallDunes.size);
+					read(heights.small, qx / smallDunes.metres, qz / smallDunes.metres);
 		}
 	return h;
 }
@@ -231,16 +231,16 @@ vec4 sandAt(vec2 p, vec2 b, vec2 dx, vec2 dy) {
 		vec2 q = turn * (p - a.xy);
 		vec2 qx = turn * dx;
 		vec2 qy = turn * dy;
-		vec2 u = q / ${f(greatDunes.waves.size)} + a.zw;
-		vec2 ux = qx / ${f(greatDunes.waves.size)};
-		vec2 uy = qy / ${f(greatDunes.waves.size)};
+		vec2 u = q / ${f(greatDunes.waves.metres)} + a.zw;
+		vec2 ux = qx / ${f(greatDunes.waves.metres)};
+		vec2 uy = qy / ${f(greatDunes.waves.metres)};
 		crest = vec3(1e3, 1e3, 0.0);
 		vec4 open = textureGrad(uDunes, vec3(u, c.y * 2.0), ux, uy);
 		vec3 m = lower(open.xyz, textureGrad(uDunes, vec3(u, c.y * 2.0 + 1.0), ux, uy), qx, qy);
 		if (open.w > 0.0) {
-			u = q / ${f(smallDunes.size)};
-			ux = qx / ${f(smallDunes.size)};
-			uy = qy / ${f(smallDunes.size)};
+			u = q / ${f(smallDunes.metres)};
+			ux = qx / ${f(smallDunes.metres)};
+			uy = qy / ${f(smallDunes.metres)};
 			m += open.w * lower(textureGrad(uSmallDunes, vec3(u, 0.0), ux, uy).xyz, textureGrad(uSmallDunes, vec3(u, 1.0), ux, uy), qx, qy);
 		}
 		r += share * vec4(m.x, m.yz * turn, open.w);

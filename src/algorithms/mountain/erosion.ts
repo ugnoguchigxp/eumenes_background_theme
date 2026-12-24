@@ -1,6 +1,7 @@
-import type { MountainKind } from "./kinds";
+import { blurred } from "../field";
+import { cellHash, layered, valueNoise } from "../roughness";
 import { smooth } from "../vector";
-import { cellHash, layered, valueNoise } from "./roughness";
+import type { MountainKind } from "./kinds";
 import { neck, summits } from "./summits";
 
 /**
@@ -11,7 +12,7 @@ import { neck, summits } from "./summits";
  * Cordonnier and others 2016), on a coarse grid first and then on finer ones.
  */
 
-/** Metres a side of the square a mountain stands in; its edge is always at height 0. */
+/** Metres a side of the square a mountain is worked out on; its edge is always at height 0. */
 export const MASSIF = 8192;
 /** The grids, coarse to fine (cells a side), and the sweeps on each. */
 const levels = [
@@ -98,23 +99,10 @@ function fieldsOf(kind: MountainKind, seed: number) {
 const stepX = [1, 1, 0, -1, -1, -1, 0, 1];
 const stepY = [0, 1, 1, 1, 0, -1, -1, -1];
 
-export type Massif = {
-	/** Cells a side, and the height at each cell's middle, metres (row by row). */
-	size: number;
-	height: Float32Array;
-};
-
-/** The mountain of this kind for this seed; `finest` stops at a coarser grid (tests). */
-export function erode(
-	kind: MountainKind,
-	seed: number,
-	finest: number = levels.at(-1)![0],
-): Massif {
+/** The heights of the mountain of this kind for this seed, on the grid `finest` cells a side. */
+export function erode(kind: MountainKind, seed: number, finest: number) {
 	if (kind.built === "neck")
-		return {
-			size: finest,
-			height: neck(finest, MASSIF / finest, seed, kind.peak),
-		};
+		return neck(finest, MASSIF / finest, seed, kind.peak);
 	const fields = fieldsOf(kind, seed);
 	const lifted = kind.built === "uplift";
 	/** What it stood like before its top was opened. */
@@ -270,34 +258,12 @@ export function erode(
 	if (kind.sharp !== 1) {
 		let top = 0;
 		for (const y of h) top = Math.max(top, y);
-		for (let i = 0; i < h.length; i++) h[i] = top * (h[i]! / top) ** kind.sharp;
+		// (What was dug below the foot stays there, to be told of: a square of it would stand up as a hill.)
+		for (let i = 0; i < h.length; i++)
+			if (h[i]! > 0) h[i] = top * (h[i]! / top) ** kind.sharp;
 	}
 	if (kind.ice > 0) lay(h, from, kind);
-	return { size: from, height: h };
-}
-
-/** The mean over a square `reach` cells either way of each cell. */
-export function blurred(h: Float32Array, n: number, reach: number) {
-	const across = new Float32Array(n * n);
-	const out = new Float32Array(n * n);
-	const width = reach * 2 + 1;
-	for (let y = 0; y < n; y++) {
-		let sum = 0;
-		for (let x = -reach; x < n; x++) {
-			if (x + reach < n) sum += h[y * n + x + reach]!;
-			if (x - reach > 0) sum -= h[y * n + x - reach - 1]!;
-			if (x >= 0) across[y * n + x] = sum / width;
-		}
-	}
-	for (let x = 0; x < n; x++) {
-		let sum = 0;
-		for (let y = -reach; y < n; y++) {
-			if (y + reach < n) sum += across[(y + reach) * n + x]!;
-			if (y - reach > 0) sum -= across[(y - reach - 1) * n + x]!;
-			if (y >= 0) out[y * n + x] = sum / width;
-		}
-	}
-	return out;
+	return h;
 }
 
 /**

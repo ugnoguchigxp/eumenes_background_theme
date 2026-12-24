@@ -1,4 +1,4 @@
-import { MASSIF } from "./erosion";
+import { MASSIF } from "../../algorithms/mountain";
 import { SITES, type Layout } from "./layout";
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.0` : String(x));

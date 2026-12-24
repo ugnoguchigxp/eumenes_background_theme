@@ -1,3 +1,6 @@
+import type { DuneKind } from "./kinds";
+import { FINE } from "./limits";
+
 /**
  * Dunes as the wind lays them: swells of sand across it, one after another without flat ground
  * between them. Each leans over downwind and where its front would be steeper than sand can lie it
@@ -10,45 +13,17 @@
  * same dunes.
  */
 
-/** One size of swell. */
-export type Swell = {
-	/** Metres from crest to crest, about, and from hollow to the highest crests. */
-	length: number;
-	high: number;
-	/** How much lower the lowest parts are than the highest, 0 to 1. */
-	uneven: number;
-	/** How far, in lengths, the low parts run ahead. */
-	horns: number;
-	/** How far, in lengths, the crests wander up and down the wind. */
-	wander: number;
-};
-
-export type DuneKind = {
-	/** Metres a side of the square, and cells a side. */
-	size: number;
-	cells: number;
-	/** The swells that lie over one another. */
-	swells: readonly Swell[];
-	/** How far a crest leans downwind, in lengths. */
-	lean: number;
-};
-
-/** Dunes laid: `cells` a side, heights in metres. */
-export type Dunes = { cells: number; metres: number; height: Float32Array };
-
 /** The steepest that sand lies. */
 const REPOSE = Math.tan((32.5 * Math.PI) / 180);
 /** The steepest that sand rises to the wind: steeper, and it is banked up in front. */
 const RISE = 0.3;
-/** Cells from crest to crest that the swells' shapes are drawn at, at least. */
-const FINE = 10;
 /** How a coarse surface is read for a finer grid: a smooth curve through four cells. */
 const BETWEEN = [-0.0703125, 0.8671875, 0.2265625, -0.0234375] as const;
 
-/** `coarser`: laid on a grid so many times coarser, sooner. */
-export function grow(kind: DuneKind, seed: number, coarser = 1): Dunes {
-	const n = kind.cells / coarser;
-	const cell = kind.size / n;
+/** The heights of dunes of this kind for this seed. */
+export function grow(kind: DuneKind, seed: number): Float32Array {
+	const { metres, cells: n } = kind;
+	const cell = metres / n;
 	let state = seed >>> 0 || 1;
 	const random = () => {
 		state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0;
@@ -56,8 +31,9 @@ export function grow(kind: DuneKind, seed: number, coarser = 1): Dunes {
 	};
 	const swells = kind.swells.map(({ length, high, uneven, horns, wander }) => {
 		let m = 32;
-		while ((length / kind.size) * m < FINE) m *= 2;
-		const wave = (length / kind.size) * m;
+		// (As fine as the land at most: the last bit of a length at its limit may ask for more.)
+		while (m < n && (length / metres) * m < FINE) m *= 2;
+		const wave = (length / metres) * m;
 		const loud = patches(m, wave * 1.3, random);
 		const far = patches(m, wave * 2.6, random);
 		const near = patches(m, wave * 1.2, random);
@@ -67,7 +43,7 @@ export function grow(kind: DuneKind, seed: number, coarser = 1): Dunes {
 			return out;
 		};
 		return {
-			waves: Math.max(1, Math.round(kind.size / length)),
+			waves: Math.max(1, Math.round(metres / length)),
 			lean: kind.lean * length,
 			high: drawn(loud.map((v) => high * (1 - uneven + uneven * v))),
 			ahead: drawn(
@@ -84,7 +60,7 @@ export function grow(kind: DuneKind, seed: number, coarser = 1): Dunes {
 	slide(h, n, cell);
 	soften(h, n);
 	round(h, n, cell);
-	return { cells: n, metres: cell, height: h };
+	return h;
 }
 
 /** Soft patches about `wide` cells across, 0 to 1. */

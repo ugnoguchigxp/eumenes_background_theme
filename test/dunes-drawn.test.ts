@@ -228,7 +228,7 @@ test("a rock and the ripples are made once, kept, and the same the next time", a
 		kind: rockStock[0]!.kind,
 		seed: 9,
 		// (Coarser than any in stock, to be quick.)
-		cells: 64 as 512,
+		cells: 128 as 512,
 	};
 	const ripples: DuneOrder = { what: "ripples", seed: 3 };
 	for (const order of [rock, ripples]) {

@@ -6,7 +6,8 @@ import manifest from "../package.json";
 /**
  * The parts are what every theme may be put together from (docs/avatar-parts.md). They
  * know nothing of the themes, a theme knows nothing of the others, and what works a shape out needs
- * neither three.js nor a page. The whole package knows nothing of what is drawn before it.
+ * neither three.js nor a page. The algorithms lie under them all, and know of nothing but one another
+ * (docs/algorithms.md). The whole package knows nothing of what is drawn before it.
  */
 const root = resolve(import.meta.dirname, "..");
 const src = join(root, "src");
@@ -117,6 +118,7 @@ const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
 /** The part or the theme a file belongs to; a file right among the parts belongs to all of them. */
 const home = (path: string) => path.split("/").slice(0, 2).join("/");
 const isPart = (path: string) => path.startsWith("parts/");
+const isAlgorithm = (path: string) => path.startsWith("algorithms/");
 /** What a file imports or fetches: other files as paths from src, packages by name. */
 function imports(path: string) {
 	const source = readFileSync(join(src, path), "utf8");
@@ -131,20 +133,27 @@ function imports(path: string) {
 }
 const isThree = (name: string) => /^three(\/|$)/.test(name);
 
-test("there are parts and themes, and what a test may ask for", () => {
-	expect(readdirSync(src).sort()).toEqual(["parts", "testing.ts", "themes"]);
+test("there are algorithms, parts and themes, and what a test may ask for", () => {
+	expect(readdirSync(src).sort()).toEqual([
+		"algorithms",
+		"parts",
+		"testing.ts",
+		"themes",
+	]);
 });
 
-test("a part reads only parts, a theme only itself and parts, and nothing but three.js from outside", () => {
+test("an algorithm reads only algorithms, a part those and parts, a theme only itself and both, and nothing but three.js from outside", () => {
 	const found = files
 		.filter((path) => path !== "testing.ts")
 		.flatMap((path) =>
 			imports(path)
 				.filter(
 					(to) =>
-						!isThree(to) &&
-						!isPart(to) &&
-						(isPart(path) || home(to) !== home(path)),
+						!isAlgorithm(to) &&
+						(isAlgorithm(path) ||
+							(!isThree(to) &&
+								!isPart(to) &&
+								(isPart(path) || home(to) !== home(path)))),
 				)
 				.map((to) => `${path} -> ${to}`),
 		);
@@ -227,11 +236,11 @@ test("only the parts' drawing files need three.js", () => {
 	expect(found.sort()).toEqual(drawing.map((path) => `parts/${path}`));
 });
 
-test("what the parts work out does not hang on chance or on the hour", () => {
+test("what the algorithms and the parts work out does not hang on chance or on the hour", () => {
 	const found = files.filter(
 		(path) =>
-			isPart(path) &&
-			!drawing.includes(path.slice("parts/".length)) &&
+			(isAlgorithm(path) ||
+				(isPart(path) && !drawing.includes(path.slice("parts/".length)))) &&
 			/Math\.random|Date\.now|performance\.now/.test(
 				readFileSync(join(src, path), "utf8"),
 			),

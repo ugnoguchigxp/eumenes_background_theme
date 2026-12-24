@@ -1,5 +1,5 @@
+import { mountainKinds } from "../../algorithms/mountain";
 import { rangeHeight } from "./height";
-import { mountainKinds } from "./kinds";
 import { everywhere, type Stock } from "./layout";
 
 /**

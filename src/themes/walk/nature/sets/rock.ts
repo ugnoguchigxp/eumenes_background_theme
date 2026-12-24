@@ -1,4 +1,4 @@
-import { columns, limb, wall, type Foot } from "../../../../parts/crags/shape";
+import { columns, limb, wall, type Foot } from "../../../../algorithms/crag";
 import { noise2 } from "../../../../parts/value-noise";
 import { clamp, mix, smooth, type V } from "../../../../parts/vector";
 import { beam, rope, tube } from "../../../../parts/works/shape";
@@ -6,6 +6,7 @@ import { HANGING } from "../kinds";
 import { swelling } from "../lies";
 import {
 	beside,
+	endsInGround,
 	faceOf,
 	fernsOnRock,
 	footing,
@@ -53,13 +54,14 @@ export const cutting: Setting = function* (stage) {
 			columns(
 				into,
 				feet,
-				{ wide: 0.62, deep: 3, seed: side < 0 ? 31 : 35 },
+				// (The ground may fall away beside the way: none is to end over it.)
+				{ wide: 0.62, deep: 3, seed: side < 0 ? 31 : 35, under: 3 },
 				side < 0,
 			);
 		else
 			yield* wall(
 				into,
-				feet,
+				endsInGround(stage, feet),
 				{
 					block: banded ? [3.4, 0.9] : [2.3, 1.7],
 					push: banded ? 0.75 : 1,
@@ -128,6 +130,8 @@ export const rockPath: Setting = function* (stage) {
 				? [-half, -13]
 				: [13, half]
 			: [-half, half];
+		// (By the bridge they end at the gorge.)
+		const outer = part ? (part < 0 ? "first" : "last") : undefined;
 		const up: Foot[] = [];
 		const drops: Feeler[] = [];
 		for (
@@ -158,7 +162,7 @@ export const rockPath: Setting = function* (stage) {
 		}
 		yield* wall(
 			crags.green,
-			up,
+			endsInGround(stage, up, outer),
 			{
 				block: [3, 2],
 				push: 0.95,
@@ -173,7 +177,7 @@ export const rockPath: Setting = function* (stage) {
 		if (down.length > 2)
 			yield* wall(
 				crags.green,
-				down,
+				endsInGround(stage, down, outer),
 				{
 					block: [3.2, 2.2],
 					push: 1,

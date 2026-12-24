@@ -1,6 +1,5 @@
-import { MASSIF } from "./erosion";
-import { cellHash } from "./roughness";
-import type { MountainKind } from "./kinds";
+import { MASSIF, type MountainKind } from "../../algorithms/mountain";
+import { cellHash } from "../../algorithms/roughness";
 
 /**
  * Where mountains stand: the land is cut into cells, and each holds one of the mountains in stock

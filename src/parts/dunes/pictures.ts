@@ -1,6 +1,7 @@
+import { blurred } from "../../algorithms/dune/sand";
+import type { Field } from "../../algorithms/field";
 import { halved, halves } from "../mountains/maps";
 import { facesOf } from "./edges";
-import { blurred, type Dunes } from "./sand";
 import { smooth } from "../vector";
 
 /** What drawing and flying over one square of ground need. */
@@ -21,11 +22,12 @@ export type Pictures = {
  * Where the small dunes lie on the great ones, 0 to 1: not on the slip faces, where all sand
  * slides, nor on the tops, which the wind keeps clean.
  */
-function room({ cells: n, metres, height: h }: Dunes) {
+function room({ cells: n, metres, height: h }: Field) {
+	const cell = metres / n;
 	const work = new Float32Array(n * n);
 	const near = new Float32Array(n * n);
 	const wide = new Float32Array(n * n);
-	const r = Math.round(170 / metres);
+	const r = Math.round(170 / cell);
 	blurred(h, near, work, n, r);
 	blurred(near, wide, work, n, r);
 	const free = new Float32Array(n * n);
@@ -37,11 +39,11 @@ function room({ cells: n, metres, height: h }: Dunes) {
 					h[j * n + ((i + 1) % n)]! - h[j * n + ((i + n - 1) % n)]!,
 					h[((j + 1) % n) * n + i]! - h[((j + n - 1) % n) * n + i]!,
 				) /
-				(2 * metres);
+				(2 * cell);
 			free[k] =
 				(1 - smooth(0.2, 0.4, slope)) * (1 - smooth(6, 26, h[k]! - wide[k]!));
 		}
-	const soft = Math.max(1, Math.round(24 / metres));
+	const soft = Math.max(1, Math.round(24 / cell));
 	blurred(free, near, work, n, soft);
 	blurred(near, free, work, n, soft);
 	return free;
@@ -55,7 +57,7 @@ export function levelsOf(level: Float32Array, n: number) {
 }
 
 /** What drawing and flying over one square of dunes need; `great`: small dunes lie over them. */
-export function picturesOf(dunes: Dunes, great: boolean): Pictures {
+export function picturesOf(dunes: Field, great: boolean): Pictures {
 	const { cells: n, height: h } = dunes;
 	const free = great ? room(dunes) : new Float32Array(n * n);
 	const { open, slip, both } = facesOf(dunes);

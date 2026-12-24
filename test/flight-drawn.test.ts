@@ -9,7 +9,7 @@ import {
 import { createSceneryClock } from "../src/parts/climate/clock";
 import type { SceneryTime } from "../src/parts/climate/choice";
 import { HEIGHTS } from "../src/parts/mountains/maps";
-import { MASSIF } from "../src/parts/mountains/erosion";
+import { MASSIF } from "../src/algorithms/mountain";
 import { TILE } from "../src/parts/noise";
 import { knownWide } from "../src/parts/vision/blocks";
 import { visions, type Look } from "../src/parts/vision/kinds";

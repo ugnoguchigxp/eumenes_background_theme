@@ -1,12 +1,12 @@
 import type { Stock } from "../mountains";
-import { erode } from "../mountains/erosion";
+import { dune, type DuneKind } from "../../algorithms/dune";
+import { MASSIF, mountain } from "../../algorithms/mountain";
 import { mapsOf } from "../mountains/maps";
 import { keeping } from "../keeping";
 import { serve } from "../making";
 import { greatDunes, smallDunes, type GreatDune } from "./kinds";
 import { picturesOf, type Pictures } from "./pictures";
 import { RIPPLE_CELLS, ripplePicture } from "./ripples";
-import { grow, type DuneKind } from "./sand";
 
 /** One square asked for: great dunes, the small ones, a rock, or ripples. */
 export type DuneOrder =
@@ -34,10 +34,10 @@ async function dunesOf(order: DuneOrder & { seed: number }, kind: DuneKind) {
 	const height = await heights(
 		order,
 		kind.cells,
-		() => grow(kind, order.seed).height,
+		() => dune(kind, order.seed).height,
 	);
 	return picturesOf(
-		{ cells: kind.cells, metres: kind.size / kind.cells, height },
+		{ cells: kind.cells, metres: kind.metres, height },
 		order.what === "great",
 	);
 }
@@ -70,9 +70,9 @@ async function made(order: DuneOrder): Promise<Pictures> {
 		const height = await heights(
 			order,
 			cells,
-			() => erode(kind, seed, cells).height,
+			() => mountain({ ...kind, cells }, seed).height,
 		);
-		const maps = mapsOf({ size: cells, height });
+		const maps = mapsOf({ cells, metres: MASSIF, height });
 		return { layers: [maps.levels], height: maps.height };
 	}
 	if (order.what === "ripples")

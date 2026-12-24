@@ -128,7 +128,7 @@ export type Town<D extends string> = {
 	dispose(): void;
 };
 
-function grimeTexture() {
+export function grimeTexture() {
 	const texture = new DataTexture(paintGrime(), GRIME, GRIME, RGBAFormat);
 	texture.wrapS = texture.wrapT = RepeatWrapping;
 	texture.magFilter = LinearFilter;

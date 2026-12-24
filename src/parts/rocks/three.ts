@@ -29,7 +29,7 @@ void main() {
 }
 `;
 /** How far a sharp rock's edges are softened by its corners' directions. */
-const SOFT = 0.22;
+export const SOFT = 0.22;
 const fragmentShader = (kind: RockName, light: string) => /* glsl */ `
 varying vec3 vAt;
 varying vec3 vWorld;

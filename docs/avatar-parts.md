@@ -7,6 +7,7 @@
 ## 決まり
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。`test/parts-boundary.test.ts` が import を読んで確かめる。
+- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物。
 - 町（`megacity/`・`steamtown/`・`ringtown/`・`hangar/`）はよその町を読まない。町が共有する物は `town/` に置く。`town/` と `models/` はどの町も読まない。同じ試験が確かめる。
 - 1つの部品は「数値の表（`kinds.ts`）→ 形の計算 → 描画の入口（`three.ts`）」に分かれる。形の計算は three.js も画面も使わないので、固定試験や Web Worker、three.js を使わないテーマ（飛行）からも呼べる。
 - 単位はメートル、+y が上。
@@ -34,7 +35,7 @@
 | 石庭 | `garden/stones.ts` の `arranged(...)`、`garden/load.ts` の `loadGarden()`、`garden/three.ts` の `createSceneGarden(...)` | 石組の番号と石の数、庭の場所と向き（`placeAt`） | [石庭](#石庭) |
 | 寺の庭の一周 | `garden/tour.ts` の `plan`、`garden/tour-three.ts` の `createSceneTour(...)` | 道（`TourRoad`）、空（`SceneSky`）、木（`closeTreeStock(gardenTrees)`） | [寺の庭の一周](#寺の庭の一周) |
 | 家の日用品 | `household/load.ts` の `loadHousehold()`、`household/pile.ts` の `createPile(...)`・`boardOf(...)`、`household/skin-glsl.ts` の `skinVertex`・`skinFragment` | 物の名前（`ThingName`）と置き方の行列、素材の差し替え | [家の日用品](#家の日用品) |
-| 岩壁 | `crags/shape.ts` の `wall`・`stack`・`limb`・`columns`、`crags/three.ts` の `createSceneCrags(...)` | 足元の線と高さ、割れ方（`Breaks`）、苔と潮の量 | [岩壁](#岩壁) |
+| 岩壁 | `src/algorithms/crag` の `wall`・`stack`・`limb`・`columns`、`crags/three.ts` の `createSceneCrags(...)` | 足元の線と高さ、割れ方（`Breaks`）、苔と潮の量 | [岩壁](#岩壁) |
 | 下草 | `undergrowth/three.ts` の `createSceneUndergrowth(...)` | 種類（`undergrowth/kinds.ts`）と、1株8個の数値 | [下草と林の床](#下草と林の床) |
 | 林の床と光の筋 | `woodland/floor.ts` の GLSL、`woodland/shafts.ts` の `createSunShafts(...)` | 場所、画素の大きさ | [下草と林の床](#下草と林の床) |
 | 遠い林 | `woodland/canopy.ts` の `createCanopy()` と `canopyGlsl` | 場所、見る向き、1画素の大きさ、葉の落ち方 | [遠い林](#遠い林) |
@@ -113,7 +114,7 @@ rocks.clear(group); // 使い終わったら
 
 ## 岩壁
 
-割れ目で分かれた塊を、ずらして押し出した岩の面です。切り通し・滝の後ろ・海の崖・沖の岩・岩のアーチを同じ物で作ります。
+割れ目で分かれた塊を、ずらして押し出した岩の面です。形の計算は[アルゴリズムの層](algorithms.md)にあり、部品は色・苔・潮を足して描きます。切り通し・滝の後ろ・海の崖・沖の岩・岩のアーチを同じ物で作ります。
 
 ```ts
 const rock = crag();
@@ -481,7 +482,7 @@ layPath(points, (p) =>
 
 ## 砂丘
 
-果てのない砂漠です。大きな砂丘3種類（波・背・三日月）と小さな砂丘を重ね、所々に岩場が立ちます。最初の1回だけ、別スレッドで数秒かけて作ります。
+果てのない砂漠です。大きな砂丘3種類（波・背・三日月）と小さな砂丘を重ね、所々に岩場が立ちます。砂丘1面の計算は[アルゴリズムの層](algorithms.md)にあります。最初の1回だけ、別スレッドで数秒かけて作ります。
 
 ```ts
 const dunes = createSceneDunes(renderer);
@@ -511,7 +512,7 @@ Sand sand = sandSkin(vec3(q.x, vWorld.y, q.y), land, bare, dunes, dx, dy, footpr
 
 `volcano/` は、[山の部品](../spec/avatar-mountains-2026-12-22.md)が作る円錐の山（`built: "cone"` の種類）を火山にします。火口に溜まる溶岩と水、山腹を流れる溶岩、噴泉、火口の炎、噴煙を受け持ち、three.js は使いません。使っているのは飛行の「火山地帯」です。
 
-山の形は4つあり、`mountainKinds` から選びます。頂上の開き方は `mountains/summits.ts` にあります。
+山の形は4つあり、`mountainKinds` から選びます。形の計算は [`src/algorithms/mountain/`](algorithms.md) にあり、頂上の開き方はその `summits.ts` です。
 
 | 種類 | 形 |
 | --- | --- |
@@ -968,6 +969,7 @@ bun run test:browser browser/parts.spec.ts
 | --- | --- |
 | `parts-boundary.test.ts` | 部品とテーマの境界、パッケージの外を読まないこと、公開した入口があること、three.js を使うファイル、形の計算が乱数と時刻に頼らないこと |
 | `rocks.test.ts` | 穴・裏返りがない、同じ番号で同じ形、底が地面より下、`topAt` と描いた面の一致 |
+| `algorithms.test.ts`・`algorithms-land.test.ts` | アルゴリズムの層が1つずつ、言語だけの場所で動くこと、値の範囲、範囲の中で形が壊れないこと、形が前と1ビットも違わないこと |
 | `crags.test.ts` | 岩壁・沖の岩・アーチ・石柱と、古い造り物の面が全部外を向くこと |
 | `undergrowth.test.ts` | 下草の株が自分の区画に入ること、遠い区画を描かないこと、季節の移り変わりに飛びがないこと |
 | `walk-areas.test.ts` | 散歩の「地形」で1つのエリアを選んだときの道：エリアの過不足、区画の順番、広場と運河の端が家並みで閉じること、自然で遠景が替わらないこと、歩き始めがそのエリアの始まる15 m 手前になること |

@@ -1,5 +1,5 @@
 import { LANDMARK } from "../../../../parts/trees/far-glsl";
-import { stack } from "../../../../parts/crags/shape";
+import { stack } from "../../../../algorithms/crag";
 import { mix, type V } from "../../../../parts/vector";
 import {
 	block,

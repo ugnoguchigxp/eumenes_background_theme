@@ -37,11 +37,12 @@ export function deliver(part: Workshop, file: string) {
 	return true;
 }
 
-const { symbols: libc } = dlopen("libSystem.B.dylib", {
-	flock: { args: ["i32", "i32"], returns: "i32" },
-});
 /** Waits for one of `most` places. What it returns gives the place back; it is given back anyway when the program ends. */
 export async function turn(kind: string, most: number) {
+	// (Not before it is wanted: the tests read some of what reads this, on machines that have no such library.)
+	const { symbols: libc } = dlopen("libSystem.B.dylib", {
+		flock: { args: ["i32", "i32"], returns: "i32" },
+	});
 	const base = join(models, ".turn");
 	mkdirSync(base, { recursive: true });
 	for (;;) {
@@ -145,15 +146,15 @@ export async function blenderTurn() {
  * never one that grows without end: both are rules of the owner's. Start Blender from here only, and
  * do not raise the limits to let a script through.
  */
-export async function blender(
-	part: Workshop,
+async function scripted(
 	script: string,
 	args: string[],
 	most: { gigabytes: number; seconds: number },
+	env: Record<string, string> = {},
 ) {
 	const done = await blenderTurn();
 	try {
-		const run = await watched(
+		return await watched(
 			[
 				process.env.BLENDER ?? "blender",
 				"--background",
@@ -166,15 +167,36 @@ export async function blender(
 				...args,
 			],
 			most,
-			{ MODELS_WORK: workOf(part), PYTHONDONTWRITEBYTECODE: "1" },
+			env,
 		);
-		const said = run.code
-			? run.lines
-					.filter((line) => line.trim() && !/INFO|Blender 5|quit/.test(line))
-					.slice(-25)
-			: run.lines.filter((line) => line.startsWith("["));
-		return { ...run, said: said.join("\n") };
 	} finally {
 		done();
 	}
+}
+/** `scripted` for the models of a part here. */
+export async function blender(
+	part: Workshop,
+	script: string,
+	args: string[],
+	most: { gigabytes: number; seconds: number },
+) {
+	const run = await scripted(script, args, most, {
+		MODELS_WORK: workOf(part),
+		PYTHONDONTWRITEBYTECODE: "1",
+	});
+	const said = run.code
+		? run.lines
+				.filter((line) => line.trim() && !/INFO|Blender 5|quit/.test(line))
+				.slice(-25)
+		: run.lines.filter((line) => line.startsWith("["));
+	return { ...run, said: said.join("\n") };
+}
+/** `scripted` for the props of a town, all in one go; one that fails stops the program with the last it said. */
+export async function buildProps(script: string, ...args: string[]) {
+	const most = { gigabytes: 12, seconds: 20 * 60 };
+	const { code, why, lines } = await scripted(script, args, most);
+	if (code)
+		throw new Error(
+			`${script}: ${why || `ended with ${code}`}\n${lines.join("\n").slice(-6000)}`,
+		);
 }

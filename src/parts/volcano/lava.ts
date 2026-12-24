@@ -1,5 +1,5 @@
 import { createRandom } from "../backdrop-gl";
-import { MASSIF } from "../mountains/erosion";
+import { MASSIF } from "../../algorithms/mountain";
 import { craterOf } from "./crater";
 
 /**

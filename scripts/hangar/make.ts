@@ -3,6 +3,7 @@
  * ./wrecks.py and ./smelter.py), packs their files and checks them (./specs.ts).
  *   bun scripts/hangar/make.ts [file...] [--packed]
  * With names only those are built anew; with `--packed` what Blender wrote the last time is packed again.
+ * They are weighed together, and go to the part together: with a fault in one, all stay in the workshop.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,7 +15,8 @@ import { packed, ready, type Built } from "../megacity/glb";
 import { blender, workOf } from "../workshop";
 import { faultsOf } from "./specs";
 
-const raw = join(workOf("hangar"), "raw");
+const work = workOf("hangar");
+const raw = join(work, "raw");
 const assets = join(import.meta.dir, "../../src/parts/hangar/assets");
 mkdirSync(assets, { recursive: true });
 const wanted = process.argv.slice(2).filter((name) => !name.startsWith("--"));
@@ -54,10 +56,12 @@ for (const name of [
 	// (Some way off a small thing has never fewer triangles than from afar.)
 	const share = built.far.index.length / built.near.index.length;
 	files[name] = packed(name, built, Math.min(1, Math.max(0.24, share * 1.1)));
-	writeFileSync(join(assets, `${name}.glb`), files[name]);
 }
 const faults = await faultsOf(files);
+const to = faults.length ? join(work, "glb") : assets;
+for (const [name, bytes] of Object.entries(files))
+	writeFileSync(join(to, `${name}.glb`), bytes);
 if (faults.length) {
-	console.error(faults.join("\n"));
+	console.error(`${faults.join("\n")}\nNone is kept. They lie in ${to}`);
 	process.exit(1);
 }

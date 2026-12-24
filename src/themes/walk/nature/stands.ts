@@ -1,5 +1,5 @@
 import { Mesh, type Object3D, type Scene } from "three";
-import type { Crag } from "../../../parts/crags/shape";
+import type { Crag } from "../../../algorithms/crag";
 import { layPath, type PathPoint } from "../../../parts/paths/lay";
 import { footpathSection } from "../../../parts/paths/section";
 import type { Rock } from "../../../parts/rocks/surface";

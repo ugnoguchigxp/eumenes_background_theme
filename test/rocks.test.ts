@@ -1,14 +1,10 @@
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { describe, expect, test } from "bun:test";
+import type { RockShape } from "../src/algorithms/rock/shape";
 import { createRandom } from "../src/parts/backdrop-gl";
 import { rockKinds, type RockName } from "../src/parts/rocks/kinds";
 import { scatter, type Pattern } from "../src/parts/rocks/scatter";
-import {
-	heaps,
-	rockShape,
-	singles,
-	type RockShape,
-} from "../src/parts/rocks/shape";
+import { heaps, rockShape, singles } from "../src/parts/rocks/shape";
 import { placed, pointsOn, topAt, type Rock } from "../src/parts/rocks/surface";
 import { geometryOf } from "../src/parts/rocks/three";
 import { add, cross, dot, length, unit, type V } from "../src/parts/vector";
@@ -39,6 +35,16 @@ function first({ points, triangles }: RockShape, from: V, way: V) {
 	}
 	return near;
 }
+
+// (To the last bit only on the same engine: another machine's sines may differ in it. A new Bun may ask for new ones.)
+test.if(process.platform === "darwin")(
+	"every shape is to the last bit what it was when it was still the rocks' own",
+	() => {
+		const all = every.map(({ kind, shape }) => rockShape(kind, shape));
+		expect(all).toHaveLength(35);
+		expect(Bun.hash(JSON.stringify(all)).toString(16)).toBe("5b6918be3e750add");
+	},
+);
 
 describe.each(every)("$kind, shape $shape", ({ kind, shape: number }) => {
 	const shape = rockShape(kind, number);

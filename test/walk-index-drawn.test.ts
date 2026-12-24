@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
+import { MASSIF } from "../src/algorithms/mountain";
 import { mapsOf } from "../src/parts/mountains/maps";
 import { AROUND, bands, UP } from "../src/parts/mountains/skyline";
 import { closeTreeStock, type TreeStock } from "../src/parts/trees/stock";
@@ -35,7 +36,10 @@ beforeAll(async () => {
 		}) => {
 			if (mountainsFail) throw new Error("No mountains");
 			const height = new Float32Array(order.cells ** 2);
-			return { index, made: mapsOf({ size: order.cells, height }) };
+			return {
+				index,
+				made: mapsOf({ cells: order.cells, metres: MASSIF, height }),
+			};
 		}) as never,
 		"skyline-worker": (({ index }: { index: number }) => ({
 			index,

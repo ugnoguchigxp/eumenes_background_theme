@@ -1,4 +1,4 @@
-import type { Foot } from "../../parts/crags/shape";
+import type { Foot } from "../../algorithms/crag";
 import { CUT, type Land } from "./land";
 import type { LineEvent } from "./route";
 

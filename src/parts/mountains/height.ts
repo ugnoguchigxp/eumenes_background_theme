@@ -1,4 +1,5 @@
-import { MASSIF } from "./erosion";
+import { readAt } from "../../algorithms/field";
+import { MASSIF } from "../../algorithms/mountain";
 import { sitesNear, type Layout } from "./layout";
 
 /** The higher of two slopes, meeting smoothly over `width` metres; at the foot of either, exactly the other. */
@@ -27,17 +28,7 @@ export function rangeHeight(
 		if (u <= 0 || v <= 0 || u >= 1 || v >= 1) continue;
 		const grid = heights[site.which];
 		if (!grid) continue;
-		const n = Math.sqrt(grid.length);
-		const a = Math.min(n - 1.001, Math.max(0, u * n - 0.5));
-		const b = Math.min(n - 1.001, Math.max(0, v * n - 0.5));
-		const p = a | 0;
-		const q = b | 0;
-		const f = a - p;
-		const g = b - q;
-		const k = q * n + p;
-		const own =
-			(grid[k]! * (1 - f) + grid[k + 1]! * f) * (1 - g) +
-			(grid[k + n]! * (1 - f) + grid[k + n + 1]! * f) * g;
+		const own = readAt(grid, Math.sqrt(grid.length), u, v);
 		h = meet(h, own * site.tall + site.foot, layout.meet);
 	}
 	return h;
