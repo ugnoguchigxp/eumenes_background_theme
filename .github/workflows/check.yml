@@ -26,7 +26,3 @@ jobs:
       - run: bun install --frozen-lockfile
       # The list of checks is package.json's `check`. The browser tests need a graphics card and are not in it.
       - run: bun run check
-        env:
-          # Tests and hooks that set no limit of their own get bun's 5 s, which is close to what some take even on a
-          # fast machine. A runner has fewer, slower cores.
-          BUN_OPTIONS: --timeout=30000

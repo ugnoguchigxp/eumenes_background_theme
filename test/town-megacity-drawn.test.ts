@@ -6,6 +6,7 @@ import {
 	walkAreas,
 	type WalkChoice,
 } from "../src/themes/walk/environment";
+import { quietly } from "./quiet";
 import { play, standIn, type Draw } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;
@@ -214,7 +215,10 @@ test("a card that fails while the city is being made leaves the layer lost", asy
 	walk.card.gl.fenceSync = () => {
 		throw new Error("The card gave up");
 	};
-	await play(walk.layer, () => walk.layer.lost, { step: 0 });
+	const said = await quietly(() =>
+		play(walk.layer, () => walk.layer.lost, { step: 0 }),
+	);
+	expect(said).toEqual(["Walk unavailable: Error: The card gave up"]);
 	expect(walk.wakes()).toBe(2);
 	walk.layer.dispose();
 }, 60_000);

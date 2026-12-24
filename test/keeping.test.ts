@@ -8,14 +8,12 @@ let room = true;
 const before = {
 	caches: globalThis.caches,
 	fetch: globalThis.fetch,
-	location: globalThis.location,
 };
 beforeEach(() => {
 	places.clear();
 	script = "one";
 	room = true;
 	Object.assign(globalThis, {
-		location: { href: "http://127.0.0.1/a-worker.js" },
 		fetch: async () => new Response(script),
 		caches: {
 			keys: async () => [...places.keys()],

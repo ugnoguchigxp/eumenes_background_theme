@@ -7,6 +7,7 @@ import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { createSpace } from "../src/themes/space";
 import { solveBridge } from "../src/themes/space/bridge";
 import { createSystem } from "../src/themes/space/systems";
+import { quietly } from "./quiet";
 import { play, standIn, type Draw, type FakeCard } from "./stand-ins";
 
 /** A voyage with several showpieces in its first dozen systems. */
@@ -164,11 +165,13 @@ test("in a narrow area the same voyage is composed anew, and its pictures follow
 	expect(light()).toEqual(wide);
 }, 60_000);
 
-test("a lost context is reported once, and nothing is drawn after it", () => {
+test("a lost context is reported once, and nothing is drawn after it", async () => {
 	const before = woken;
 	const canvas = card.gl.canvas as HTMLCanvasElement;
-	canvas.dispatchEvent(new Event("webglcontextlost"));
-	canvas.dispatchEvent(new Event("webglcontextlost"));
+	await quietly(() => {
+		canvas.dispatchEvent(new Event("webglcontextlost"));
+		canvas.dispatchEvent(new Event("webglcontextlost"));
+	});
 	expect(space.lost).toBe(true);
 	expect(woken).toBe(before + 1);
 	expect(picture()).toEqual([]);

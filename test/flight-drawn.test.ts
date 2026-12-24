@@ -23,6 +23,7 @@ import {
 import { cratersNear, desertOasis, footing } from "../src/themes/flight/ground";
 import { oasesAround, type Oasis } from "../src/themes/flight/oasis";
 import { createFlightScene } from "../src/themes/flight/scene";
+import { quietly } from "./quiet";
 import { play, standIn, type Answers, type Draw } from "./stand-ins";
 
 // The makers answer at once with hills of one shape: what is drawn is looked at, not the land.
@@ -124,7 +125,8 @@ describe("the flight's layer", () => {
 		page = standIn();
 		page.state.webgl = false;
 		const aerial = createAerial(page.host(), () => told++, { seed: 1 });
-		await play(aerial, () => aerial.lost);
+		const said = await quietly(() => play(aerial, () => aerial.lost));
+		expect(said).toEqual([expect.stringMatching(/^Flight unavailable: /)]);
 		expect(told).toBe(1);
 		expect(aerial.render(1, false)).toBe(true);
 		expect(aerial.render(2, true)).toBe(false);
@@ -137,7 +139,10 @@ describe("the flight's layer", () => {
 			answers: broken,
 			lost: () => told++,
 		});
-		await drawn();
+		const said = await quietly(drawn);
+		expect(said).toEqual([
+			"Flight unavailable: what stands in clouds could not be made",
+		]);
 		expect(aerial.lost).toBe(true);
 		// Told once that the scene is there, and once that it is lost.
 		expect(told).toBe(2);
@@ -151,15 +156,19 @@ describe("the flight's layer", () => {
 			answers: { ...makers, "dune-worker": broken["dune-worker"]! },
 			random: () => (turn = (turn + 0.37) % 1),
 		});
-		const first = aerial.country;
-		let clock = await drawn();
-		const seen = new Set<FlightCountry>([first]);
-		// Every country is flown for some three minutes.
-		for (let i = 0; i < 4000 && seen.size < 3; i++) {
-			aerial.render((clock += 0.25), false);
-			seen.add(aerial.country);
-			if (i % 50 === 0) await new Promise((resume) => setTimeout(resume, 1));
-		}
+		const seen = new Set<FlightCountry>([aerial.country]);
+		const said = await quietly(async () => {
+			let clock = await drawn();
+			// Every country is flown for some three minutes.
+			for (let i = 0; i < 4000 && seen.size < 3; i++) {
+				aerial.render((clock += 0.25), false);
+				seen.add(aerial.country);
+				if (i % 50 === 0) await new Promise((resume) => setTimeout(resume, 1));
+			}
+		});
+		expect(said).toEqual([
+			"Flight unavailable: what stands in desert could not be made",
+		]);
 		expect(seen.size).toBe(3);
 		expect(seen).not.toContain("desert");
 		expect(aerial.lost).toBe(false);
@@ -251,7 +260,10 @@ describe("the flight's layer", () => {
 			card()!.state.refuses = /uniform bool uMolten/;
 			aerial.vision(vision);
 			// A still picture does not wait for the card: what does not compile shows at once.
-			expect(aerial.render((clock += 0.1), true)).toBe(false);
+			const said = await quietly(() =>
+				expect(aerial.render((clock += 0.1), true)).toBe(false),
+			);
+			expect(said).toEqual([expect.stringContaining("refused")]);
 		} else canvas().dispatchEvent(new Event("webglcontextlost"));
 		expect(aerial.lost).toBe(true);
 		expect(told).toBe(before + 1);

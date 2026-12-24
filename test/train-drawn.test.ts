@@ -8,6 +8,7 @@ import {
 import { createLand } from "../src/themes/train/land";
 import { createRoute, type EventKind } from "../src/themes/train/route";
 import { lighthouses } from "../src/themes/train/seamarks";
+import { quietly } from "./quiet";
 import { play, standIn, type Draw } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;
@@ -211,7 +212,8 @@ test("a picture that cannot be drawn loses the layer, and the card is let go", a
 		throw new Error("The card gave up");
 	};
 	ride.card.gl.drawElementsInstanced = ride.card.gl.drawElements;
-	ride.picture(0.25);
+	const said = await quietly(() => ride.picture(0.25));
+	expect(said).toContain("Train unavailable: Error: The card gave up");
 	expect(ride.moving).toBe(false);
 	expect(ride.layer.lost).toBe(true);
 	expect(ride.wakes()).toBe(wakes + 1);
@@ -223,8 +225,10 @@ test("a picture that cannot be drawn loses the layer, and the card is let go", a
 test("a lost context is told of once", async () => {
 	const ride = await riding();
 	const wakes = ride.wakes();
-	ride.canvas.dispatchEvent(new Event("webglcontextlost"));
-	ride.canvas.dispatchEvent(new Event("webglcontextlost"));
+	await quietly(() => {
+		ride.canvas.dispatchEvent(new Event("webglcontextlost"));
+		ride.canvas.dispatchEvent(new Event("webglcontextlost"));
+	});
 	expect(ride.layer.lost).toBe(true);
 	expect(ride.wakes()).toBe(wakes + 1);
 	expect(ride.picture()).toHaveLength(0);
@@ -238,7 +242,8 @@ test("without WebGL the layer is lost and nothing is thrown", async () => {
 		seed: SEED,
 		now: noon,
 	})!;
-	await play(layer, () => layer.lost, { step: 0 });
+	const said = await quietly(() => play(layer, () => layer.lost, { step: 0 }));
+	expect(said).toContainEqual(expect.stringMatching(/^Train unavailable: /));
 	expect(wakes).toBe(1);
 	expect(layer.nearestBird).toBe(Number.POSITIVE_INFINITY);
 	layer.dispose();

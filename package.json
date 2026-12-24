@@ -38,7 +38,7 @@
 	"scripts": {
 		"check": "bun fmt --check && bun lint && bun run typecheck && bun run test && bun run deadcode",
 		"typecheck": "bun check --no-script",
-		"test": "bun test --environment=jsdom --parallel --only-failures --path-ignore-patterns='browser/**' --path-ignore-patterns='verification-reports/**'",
+		"test": "bun test --environment=jsdom --parallel --only-failures --timeout=30000 --path-ignore-patterns='browser/**' --path-ignore-patterns='verification-reports/**'",
 		"test:browser": "playwright test",
 		"deadcode": "bun x --bun knip --include files,exports,types"
 	},

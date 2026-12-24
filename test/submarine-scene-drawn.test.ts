@@ -9,6 +9,7 @@ import {
 	submarineSights,
 	type SubmarineChoice,
 } from "../src/themes/submarine";
+import { quietly } from "./quiet";
 import { play, standIn, type FakeCard } from "./stand-ins";
 
 const SEED = 3;
@@ -153,11 +154,11 @@ test("the picture follows the size of the area", () => {
 	expect([canvas.width, canvas.height]).toEqual([320, 180]);
 });
 
-test("a lost context is reported, and the voyage still says what light it casts", () => {
+test("a lost context is reported, and the voyage still says what light it casts", async () => {
 	const canvas = card.gl.canvas as HTMLCanvasElement;
 	const before = woken;
 	card.state.lost = true;
-	canvas.dispatchEvent(new Event("webglcontextlost"));
+	await quietly(() => canvas.dispatchEvent(new Event("webglcontextlost")));
 	expect(sea.lost).toBe(true);
 	expect(woken).toBe(before + 1);
 	expect(picture()).toEqual([]);

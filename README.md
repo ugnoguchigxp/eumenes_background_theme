@@ -93,6 +93,7 @@ canvas の置き方（親いっぱいに広げ、人物の後ろに置く）は�
 bun install
 bun run check                                   # 整形・lint・型検査・固定試験・使われていないコード。最初の失敗で止まる
 bun run test:browser browser/parts.spec.ts      # 見本を描く。ファイルを指して1つずつ。サーバーは要らない
+bun run test:browser browser/speed.spec.ts      # 全テーマの速さを測る。結果は verification-reports/speed/table.md
 ```
 
 確認用の絵は、git に入らない `verification-reports/images/` に出ます。人物・メニュー・設定と合わせた画面の試験は、Eumenes の `tests/browser/avatar-*.spec.ts` にあります。
