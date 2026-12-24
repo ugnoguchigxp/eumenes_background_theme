@@ -191,7 +191,7 @@ const bays: Record<Across, (bay: Bay) => void> = {
 				{ flag: 1 },
 			);
 		d.glow(side, at + 0.6, at + 5.4, 0.8, 3.6, [0.84, 0.84, 0.76], 0.25);
-		heap(d, s, side * 5.85, 4, [5.4, 0.45 + 0.3 * r(), 1], flowers[i % 2]!);
+		heap(d, s, side * 5.9, 4, [5.4, 0.45 + 0.3 * r(), 1], flowers[i % 2]!);
 		hanging(d, s, side * 5.31, 4.01, 5, r);
 		d.box(s, side * 6.45, 5, [5.1, 2.9, 0.16], Kind.pane, [0.52, 0.56, 0.47], {
 			seed: hash(at, 3) % 997,

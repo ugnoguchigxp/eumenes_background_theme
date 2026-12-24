@@ -66,6 +66,7 @@ export function body(front: Front, ground: Ground, height: number, wall: Tint) {
 	const lane = ground.bays.find((bay) => bay.as === "lane");
 	const flag = lane && laneLong(deep);
 	const middle = (lot.from + lot.to) / 2;
+	const level = draft.road.at(middle).y;
 	/** A piece of the house from `from` to `to` metres along its wall, `inset` metres behind it. */
 	const piece = (
 		from: number,
@@ -75,11 +76,13 @@ export function body(front: Front, ground: Ground, height: number, wall: Tint) {
 		tall: number,
 	) => {
 		const at = u + (side * (inset + deep)) / 2;
-		const width = ((to - from) * (1 - bend * at)) / (1 - bend * u);
+		const width = ((to - from) * (1 - bend * at)) / lot.stretch;
+		const s = middle + (from + to) / 2 / lot.stretch;
 		draft.box(
-			middle + (from + to) / 2 / lot.stretch,
+			s,
 			at,
-			foot,
+			// (All of them are as high as the house's middle has them, however steep the street is.)
+			foot + level - draft.road.at(s).y,
 			[width + 0.02, tall, deep - inset],
 			Kind.wall,
 			wall,
@@ -136,7 +139,7 @@ export function groundFloor(
 
 /**
  * What keeps a shut front from being dark: a door with a lit light over it, or a small
- * upright board standing out from the wall.
+ * upright board standing out from the wall. Gives where the door is, if it is one.
  */
 function entrance(front: Front, at: number, span: number) {
 	const { draft, side, lot, out, random } = front;
@@ -155,7 +158,7 @@ function entrance(front: Front, at: number, span: number) {
 		});
 		draft.prop("sconce", at + off, out(0.14), 2.26, { tint });
 		draft.glow(side, at + off - 0.6, at + off + 0.6, 0.6, 2.6, tint, 0.55);
-		return;
+		return at + off;
 	}
 	const board = front.tone(random(), random() * 0.3);
 	draft.box(
@@ -168,6 +171,7 @@ function entrance(front: Front, at: number, span: number) {
 		{ sign: Sign.tall, flag: board.flag },
 	);
 	draft.glow(side, at + off - 0.5, at + off + 0.5, 1.3, 3.1, board.mean, 0.9);
+	return undefined;
 }
 
 /** A shut front: the shutter, and near by its lamp, paper on it and what leans against it. */
@@ -193,7 +197,7 @@ function shutter(front: Front, bay: Bay, at: number, span: number, wall: Tint) {
 			{ bend },
 		);
 	// A stall before it gives light enough.
-	if (near && !bay.stall) entrance(front, at, span);
+	const door = near && !bay.stall ? entrance(front, at, span) : undefined;
 	if (!near) return;
 	draft.prop("sconce", at, out(0.02), floor + 0.22, {
 		tint: inks.warm,
@@ -222,24 +226,22 @@ function shutter(front: Front, bay: Bay, at: number, span: number, wall: Tint) {
 			}
 		} else if (roll < 0.5)
 			cooler(front, here, 1.5 + random() * 0.5, scale(inks.cream, 0.8));
-		if (roll > 0.35)
-			draft.box(
-				here,
-				out(0.16),
-				0.5 + random() * 0.7,
-				[0.62, 0.93, 0.02],
-				Kind.paint,
-				wall,
-				{ sign: Sign.poster },
-			);
+		if (roll <= 0.35) continue;
+		const h = 0.5 + random() * 0.7;
+		// (Not on the door, whose leaves are no further back than the paper.)
+		if (door === undefined || Math.abs(here - door) > 0.9)
+			draft.box(here, out(0.18), h, [0.62, 0.93, 0.02], Kind.paint, wall, {
+				sign: Sign.poster,
+			});
 	}
 }
 
 /** A small air conditioner low on the front, where nothing else stands. */
 function cooler(front: Front, s: number, h: number, tint: Tint) {
 	const { draft, out } = front;
-	// (Nor over a door or right behind a machine: they would look like one thing.)
-	if (!draft.claim(s, out(0.32), 0.94, 0.5)) return false;
+	// (Nor over a door or right behind a machine: they would look like one thing. It is set down up to
+	// 0.1 m to either side.)
+	if (!draft.claim(s, out(0.32), 1.14, 0.5)) return false;
 	draft.prop("cooler", s, out(0.06), h, {
 		loose: true,
 		size: [0.85, 0.85, 0.85],
@@ -345,9 +347,15 @@ function plant(front: Front, at: number, span: number) {
 	draft.glow(front.side, door - 0.6, door + 0.6, 0.8, 2.6, inks.cold, 0.5);
 	if (!near) return;
 	for (const h of [floor - 0.7, floor - 0.45, floor - 0.2])
-		draft.box(at, out(0.12), h, [width, 0.08, 0.1], Kind.metal, inks.dark, {
-			bend,
-		});
+		draft.box(
+			at,
+			out(0.12),
+			h,
+			[width + 0.04, 0.08, 0.1],
+			Kind.metal,
+			inks.dark,
+			{ bend },
+		);
 	// Cabinets, and a duct over them, and air conditioners where there is room left.
 	const somewhere = () => at + ((random() - 0.5) * (width - 1)) / lot.stretch;
 	for (let i = 0, set = 0; i < 6 && set < 2; i++) {

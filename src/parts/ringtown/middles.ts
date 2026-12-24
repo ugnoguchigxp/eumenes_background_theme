@@ -5,6 +5,7 @@ import {
 	flowers,
 	heap,
 	ivy,
+	LAYER,
 	pick,
 	picking,
 	sides,
@@ -69,7 +70,8 @@ const landmarks: Partial<
 		for (const x of sides) {
 			const edge = s + x * 1.46;
 			d.box(edge, 0, h + 1.5, [0.36, 0.5, 14.6], Kind.metal, tones.white);
-			for (let u = -6.6; u < 7; u += 1.65) {
+			for (let k = 0; k < 9; k++) {
+				const u = (k - 4) * 1.65;
 				heap(
 					d,
 					edge,
@@ -81,7 +83,7 @@ const landmarks: Partial<
 				if (r() < 0.6)
 					heap(
 						d,
-						edge + x * 0.24,
+						edge + x * (0.24 + (k % 2) * LAYER),
 						u + r() * 0.5,
 						h + 0.5 + 0.4 * r(),
 						[0.18, 1.5, 1.4],
@@ -268,10 +270,10 @@ const landmarks: Partial<
 		for (const u of [-1.5, 0.1, 1.6])
 			heap(
 				d,
-				s + (r() - 0.5),
+				s + (r() - 0.5) * 0.4,
 				u,
 				3,
-				[6 + r(), 0.5, 1.5],
+				[6.6 + r() * 0.5, 0.5, 1.5],
 				ivy([0.33, 0.43, 0.22]),
 			);
 	},

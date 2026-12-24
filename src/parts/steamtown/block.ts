@@ -52,8 +52,9 @@ export function buildTown(road: TownRoad, index: number, coarse: boolean) {
 	fixed(unseen(draft), s1, s1 + LOT);
 	for (const seg of near) {
 		for (const side of [-1, 1] as Side[])
-			for (const lot of lotsOf(road, seg, side))
-				if (lot.from >= s0 && lot.from < s1) house(draft, seg, side, lot);
+			for (const [i, lot] of lotsOf(road, seg, side).entries())
+				if (lot.from >= s0 && lot.from < s1)
+					house(draft, seg, side, lot, i % 2 > 0);
 		ends(draft, seg, s0, s1);
 		const [from, to] = [Math.max(seg.from, s0), Math.min(seg.to, s1)];
 		if (to <= from) continue;

@@ -21,7 +21,7 @@ import { BARGE, createBoats } from "./boats";
 import { boxVertex, casterFragment } from "./box-glsl";
 import { airOver, besideTheWay, farOff } from "./company";
 import { floorFragment, floorVertex } from "./floor-glsl";
-import type { District, Road } from "./kinds";
+import { CUTS, type District, type Road } from "./kinds";
 import type { PropShapes } from "./load";
 import { drawPropArt } from "./prop-art";
 import { urbanFragment, urbanVertex } from "./prop-glsl";
@@ -110,6 +110,7 @@ export function createSceneMegacity(
 		const material = (vertexShader: string, fragmentShader: string) =>
 			new ShaderMaterial({ uniforms, vertexShader, fragmentShader });
 		const box = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+		const bent = new BoxGeometry(1, 1, 1, CUTS).translate(0, 0.5, 0);
 		const round = new CylinderGeometry(0.5, 0.5, 1, 10, 1).translate(0, 0.5, 0);
 		const walls = material(boxVertex, wallFragment);
 		const signs = material(boxVertex, signFragment);
@@ -120,10 +121,10 @@ export function createSceneMegacity(
 			fragmentShader: casterFragment,
 		});
 		const layers: Layer[] = [
-			{ list: "boxes", unit: box, look: walls, caster },
+			{ list: "boxes", unit: box, bent, look: walls, caster },
 			{ list: "rounds", unit: round, look: walls, caster },
-			{ list: "signs", unit: box, look: signs, caster },
-			{ list: "shops", unit: box, look: shops, caster },
+			{ list: "signs", unit: box, bent, look: signs, caster },
+			{ list: "shops", unit: box, bent, look: shops, caster },
 		];
 		const air = new ShaderMaterial({
 			uniforms,

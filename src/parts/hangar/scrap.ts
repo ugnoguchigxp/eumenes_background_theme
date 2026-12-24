@@ -279,10 +279,12 @@ function end(d: Hangar, s: number, inward: Side) {
 		d.box(at, u, h, [0.4, high, wide], Kind.wall, inks.wall, {
 			flag: inward > 0 ? Out.back : Out.on,
 		});
-	const beside = WIDE + 0.6 - DOOR.half;
+	// (Its opening is a little wider than what frames it.)
+	const half = DOOR.half + 0.03;
+	const beside = WIDE + 0.6 - half;
 	for (const side of sides)
-		put(side * (DOOR.half + beside / 2), -0.3, beside, HIGH + 0.7);
-	put(0, DOOR.high, 2 * DOOR.half, HIGH + 0.4 - DOOR.high);
+		put(side * (half + beside / 2), -0.3, beside, HIGH + 0.7);
+	put(0, DOOR.high + 0.03, 2 * half, HIGH + 0.37 - DOOR.high);
 	const face = s + inward * 0.5;
 	for (const side of sides)
 		d.box(

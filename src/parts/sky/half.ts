@@ -15,7 +15,8 @@ import { createSceneStars, type SceneSky } from "./three";
 
 const displayVertex = /* glsl */ `
 void main() {
-	gl_Position = vec4(position.xy, 0.9999, 1.0);
+	// (On the far plane itself: any nearer, it would hide mountains some kilometres off.)
+	gl_Position = vec4(position.xy, 1.0, 1.0);
 }
 `;
 

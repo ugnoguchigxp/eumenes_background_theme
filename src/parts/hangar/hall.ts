@@ -139,12 +139,12 @@ function wall(d: Hangar, s: number, side: Side, first: boolean) {
 					scale(inks.steel, 0.9),
 					{ shear: (way * (high - 0.5)) / COLUMNS },
 				);
-		// Pipes and trays lengthwise under each floor.
+		// Pipes lengthwise under each floor, every one in a place of its own, and below them now and then a tray.
 		for (let k = 0; k < 3; k++) {
 			const r = span(0.1, 0.34);
 			d.box(
 				middle,
-				u + side * span(0.9, 5),
+				u + side * (k * 1.4 + span(0.9, 1.9)),
 				top - span(0.9, 1.6),
 				[COLUMNS, r, r],
 				Kind.tube,
@@ -155,8 +155,8 @@ function wall(d: Hangar, s: number, side: Side, first: boolean) {
 			d.box(
 				middle,
 				u + side * span(1.2, 3),
-				top - 1.5,
-				[COLUMNS, 0.7, 0.9],
+				top - 1.94,
+				[COLUMNS, 0.3, 0.9],
 				Kind.beam,
 				scale(inks.steel, 0.8),
 			);
@@ -525,7 +525,9 @@ export function overhead(d: Hangar, from: number, s0: number, s1: number) {
 export function end(d: Hangar, s: number, inward: Side, foot: number) {
 	// (A little before all the rest and beyond its edges: seen from out there nothing of the hall shows round it.)
 	const at = s + inward * 0.18;
-	const beside = OUTER + 0.6 - DOOR.half;
+	// (Its opening is a little wider than what frames it.)
+	const half = DOOR.half + 0.03;
+	const beside = OUTER + 0.6 - half;
 	const put = (u: number, h: number, wide: number, high: number) => {
 		if (high > 0)
 			d.box(at, u, h, [0.4, high, wide], Kind.shutter, inks.wall, {
@@ -533,10 +535,11 @@ export function end(d: Hangar, s: number, inward: Side, foot: number) {
 			});
 	};
 	for (const side of sides)
-		put(side * (DOOR.half + beside / 2), -DEEP, beside, FULL + 0.4);
-	put(0, -DEEP, 2 * DOOR.half, foot + DEEP);
+		put(side * (half + beside / 2), -DEEP, beside, FULL + 0.4);
+	// (Below the floor that goes through it, not level with it.)
+	put(0, -DEEP, 2 * half, foot + DEEP - 0.04);
 	const top = foot + DOOR.high;
-	put(0, top, 2 * DOOR.half, HIGH + 0.4 - top);
+	put(0, top + 0.03, 2 * half, HIGH + 0.37 - top);
 	// Its frame, a lamp over it, and the ribs that stiffen the whole.
 	const face = s + inward * 0.5;
 	for (const side of sides)

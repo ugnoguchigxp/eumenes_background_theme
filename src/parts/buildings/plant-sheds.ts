@@ -209,23 +209,18 @@ export const office: Raise = ({ out }, { x, z, w, d }, random) => {
 			Wall.fromGround | Wall.free | (random() < 0.5 ? Wall.weathered : 0),
 		],
 	);
-	// The stair stands at one end, blind.
+	// The stair stands at one end, blind, and a little beyond it: two walls in one plane would flicker.
 	const side = random() < 0.5 ? -1 : 1;
+	const stair = x + side * (wide / 2 - 1.44);
 	out.put(
 		"box",
-		[x + side * (wide / 2 - 1.5), 0, middle, 0],
+		[stair, 0, middle, 0],
 		[3, 11.4, deep + 0.6, Kind.building],
 		shade(look, random, 0.12),
 		seedOf(random),
 		[storey, 3, 0, Wall.blind | Wall.free],
 	);
-	name(
-		out,
-		[x + side * (wide / 2 - 1.5), 7.6, front + 0.3],
-		[2.4, 0.5],
-		random,
-		false,
-	);
+	name(out, [stair, 7.6, front + 0.3], [2.4, 0.5], random, false);
 	for (let i = 0; i < 3; i++)
 		box(
 			out,
@@ -247,7 +242,8 @@ export const vacant: Raise = ({ out }, { x, z, w, d }, random) => {
 	for (let i = 0; i < 3; i++)
 		box(
 			out,
-			[x + (random() - 0.5) * w * 0.6, 0, z - d * 0.3],
+			// (One a little behind the other: some stand half in the next.)
+			[x + (random() - 0.5) * w * 0.6, 0, z - d * 0.3 - i * 0.2],
 			[2.4, 1 + random(), 1.6],
 			shade([0.5, 0.45, 0.38], random),
 		);
@@ -416,8 +412,13 @@ export const warehouse: Raise = ({ out }, { x, z, w, d }, random) => {
 	for (let i = 0; i < units; i++)
 		box(
 			out,
-			[x + (random() - 0.5) * w * 0.7, high + 0.5, z + d * 0.1],
-			[4, 2.2, 3],
+			// (Each on its own share of the roof: none stands in another.)
+			[
+				x + ((i + 0.25 + 0.5 * random()) / units - 0.5) * w * 0.8,
+				high + 0.5,
+				z + d * 0.1,
+			],
+			[Math.min(4, (0.4 * w) / units - 0.05), 2.2, 3],
 			shade(steels[1], random),
 		);
 };

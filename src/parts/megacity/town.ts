@@ -77,6 +77,8 @@ export type Layer = {
 	unit: BufferGeometry;
 	/** A finer one, within so many metres of the eye. */
 	fine?: { unit: BufferGeometry; within: number };
+	/** The same cut across its width, for a block where the road bends: else what is wide leaves the curve. */
+	bent?: BufferGeometry;
 	look: Material;
 	caster: Material;
 };
@@ -219,10 +221,11 @@ export function createSceneTown<D extends string>(
 		const block = town.build(road, index, coarse);
 		const drawn: Drawn[] = [{ mesh: new Mesh(floorOf(index), town.floor) }];
 		const casters: Mesh[] = [];
-		for (const { list, unit, fine, look, caster } of town.layers) {
+		for (const { list, unit, fine, bent, look, caster } of town.layers) {
 			if (!block[list].length) continue;
 			const rows = rowsOf(block[list]);
-			const geometry = instanced(unit, rows);
+			const bends = block[list].some((value, i) => i % STRIDE === 16 && value);
+			const geometry = instanced((bends && bent) || unit, rows);
 			const within = coarse ? undefined : fine?.within;
 			drawn.push({ mesh: new Mesh(geometry, look), beyond: within });
 			if (fine && within)
@@ -339,8 +342,8 @@ export function createSceneTown<D extends string>(
 		dispose() {
 			for (const index of pieces.keys()) drop(index);
 			for (const one of town.company) one.dispose();
-			for (const { unit, fine, look, caster } of town.layers) {
-				for (const geometry of [unit, fine?.unit]) geometry?.dispose();
+			for (const { unit, fine, bent, look, caster } of town.layers) {
+				for (const geometry of [unit, fine?.unit, bent]) geometry?.dispose();
 				look.dispose();
 				caster.dispose();
 			}

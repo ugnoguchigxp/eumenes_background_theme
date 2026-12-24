@@ -61,8 +61,8 @@ function bridge(d: Hangar, s: number, side: Side, open: boolean) {
 		d.box(
 			s + k,
 			at(to - 0.06),
-			-0.42,
-			[0.12, rise + 0.3, 0.12],
+			-0.44,
+			[0.15, rise + 0.32, 0.15],
 			Kind.beam,
 			inks.steel,
 		);
@@ -111,18 +111,20 @@ function bridge(d: Hangar, s: number, side: Side, open: boolean) {
 	}
 	// The landing.
 	if (end - to < 0.2) {
-		d.box(s, at(to), rise - 0.1, [1.86, 0.1, 0.1], Kind.stripe, inks.hazard);
+		d.box(s, at(to), rise - 0.07, [1.86, 0.1, 0.1], Kind.stripe, inks.hazard);
 		return;
 	}
 	d.box(
 		s,
 		at((to + end) / 2),
-		rise - 0.09,
+		// (A little higher than the last step, which goes on below it.)
+		rise - 0.08,
 		[1.9, 0.09, end - to],
 		Kind.plate,
 		inks.plate,
 	);
-	d.box(s, at(end), rise - 0.3, [1.9, 0.3, 0.07], Kind.stripe, inks.hazard);
+	// (Wider than the plate and a little over it: their sides and tops would lie in one plane.)
+	d.box(s, at(end), rise - 0.3, [1.96, 0.32, 0.07], Kind.stripe, inks.hazard);
 	for (const k of [-0.9, 0.9]) {
 		d.box(
 			s + k,

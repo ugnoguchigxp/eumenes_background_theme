@@ -61,9 +61,10 @@ export function units(
 		out.put(
 			"box",
 			[x + (random() - 0.5) * w * 0.6, top, z + (random() - 0.5) * d * 0.6, 0],
+			// (No two of them as high: where they stand in one another their tops would flicker.)
 			big
-				? [1.8 + random(), 1.4, 1.2, Kind.plain]
-				: [0.9, 0.7, 0.4, Kind.plain],
+				? [1.8 + random(), 1.4 + i * 0.05, 1.2, Kind.plain]
+				: [0.9, 0.7 + i * 0.05, 0.4, Kind.plain],
 			shade(metal, random, 0.08),
 		);
 	}

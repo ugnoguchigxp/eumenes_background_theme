@@ -60,17 +60,19 @@ export function tunnels(
 		);
 	const first = right + (canal ? 0.66 : 0.55);
 	const last = far - WHARF;
+	// (It stands out before the quay's edge and the wharf's, which run up to it.)
+	const [inner, outer] = [right + 0.05, last - 0.06];
 	const bores = [
 		[first, VIADUCT - PIER],
 		[VIADUCT + PIER, last],
 	] as const;
 	// What shows of it from the narrow street, and what stands between the bores and beside them.
-	wall(0, [right + 0.1, last + 0.6], floor - 1.3, top + 1.6, 0.3);
-	wall(0.3, [right + 0.1, last + 0.6], top, top + 1.6, DEEP);
+	wall(0, [inner, last + 0.6], floor - 1.3, top + 1.6, 0.3);
+	wall(0.3, [inner, last + 0.6], top, top + 1.6, DEEP);
 	for (const post of [
-		[right + 0.1, first],
+		[inner, first],
 		[VIADUCT - PIER, VIADUCT + PIER],
-		[last, last + 0.6],
+		[outer, last + 0.6],
 	] as const)
 		wall(0.3, post, floor - 1.3, top, DEEP);
 	const face = b + into * (0.3 + DEEP);
@@ -154,7 +156,7 @@ export function throughHouses(
 			flag: BARE,
 		});
 	for (const edge of [-3.75, 3.75]) frame(edge, 10.4, [0.9, 6.5, 0.6]);
-	frame(0, foot + high, [0.9, 0.8, 8.1]);
+	frame(0, foot + high, [1, 0.8, 8.2]);
 }
 
 /** Whether what lies open on `side` of `seg` lies open there in `other` as well. */

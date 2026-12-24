@@ -328,11 +328,11 @@ export const engine: Builder = (d, area, from, to) => {
 		// The walk across, from side to side.
 		if (at + 23 < area.to - 4) {
 			const x = at + 23;
-			d.box(x, 0, 8.6, [1.8, 0.24, 19], Kind.metal, tones.grey);
+			d.box(x, 0, 8.52, [1.8, 0.32, 19], Kind.metal, tones.grey);
 			for (const edge of [-0.9, 0.9])
 				for (const h of [9.3, 9.8])
 					d.box(x + edge, 0, h, [0.06, 0.05, 18], Kind.metal, tones.pale);
-			d.box(x, 0, 8.52, [0.16, 0.1, 17], Kind.lamp, accents.engine);
+			d.box(x, 0, 8.48, [0.16, 0.1, 17], Kind.lamp, accents.engine);
 		}
 		d.box(s, 0, 21.4, [1.2, 1.2, 27], Kind.metal, tones.grey);
 		d.vent(s + 3.6, side * 6, 1, 3);
@@ -588,7 +588,8 @@ function tankAt(d: Draft, s: number, u: number, side: Side) {
 				tones.hull,
 			);
 		handwheel(d, pipe, front(1.2), h + 1.2, 0.9, 0.7, tones.orange);
-		d.round(pipe, front(3.4), 0, [0.62, h + 0.6, 0.62], Kind.pipe, tint);
+		// (Slimmer than the one it goes into: as thick, their sides would be the same.)
+		d.round(pipe, front(3.4), 0, [0.54, h + 0.4, 0.54], Kind.pipe, tint);
 	}
 }
 

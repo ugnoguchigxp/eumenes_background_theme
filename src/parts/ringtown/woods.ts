@@ -7,6 +7,7 @@ import {
 	heap,
 	house,
 	ivy,
+	LAYER,
 	pick,
 	picking,
 	sides,
@@ -71,16 +72,23 @@ export const woods: Builder = (d, area, from, to) => {
 				);
 			// What climbs up the walls, higher here than there.
 			const green = ivy(pick(climbing, r()));
-			for (const x of [1.4, 4.4])
+			for (const [k, x] of [1.4, 4.4].entries()) {
+				const [middle, off] = [x + r(), 12.72 - k * LAYER - r() * 0.03];
+				const half = 1.4 + r() * 0.9;
+				// (Its ends clear of the sides of the posts, which stand every 6 m, and of the bulkheads'.)
+				const [from, to] = [middle - half, middle + half].map(
+					(end) => Math.round(end * 5) / 5,
+				) as [number, number];
 				heap(
 					d,
-					at + x + r(),
-					side * (12.72 - r() * 0.12),
+					at + (from + to) / 2,
+					side * off,
 					-0.1,
-					[2.8 + r() * 1.8, 3 + r() * r() * 10, 0.36],
+					[to - from, 3 + r() * r() * 10, 0.36],
 					green,
 					0.85 + r() * 0.3,
 				);
+			}
 			d.box(at, side * 12.6, 0, [0.5, high, 0.8], Kind.metal, tones.white);
 			// Ferns, more of them the further from the path.
 			for (let k = 0; k < 9; k++) {

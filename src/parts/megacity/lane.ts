@@ -24,11 +24,12 @@ export function lane(front: Front, at: number, wide: number) {
 	/** What lies in a lane has its light from there (./wall-glsl.ts). */
 	const flag = end;
 	// The street's own ground ends a metre behind the line of the houses, which this one may keep off.
-	const [first, last] = [lot.u + side * 0.9, out(-end - 0.3)];
+	const [first, last] = [lot.u + side * 0.94, out(-end - 0.3)];
+	// (Lower than an alley's: it reaches in under the houses, to one that may be beside it.)
 	draft.box(
 		at,
 		(first + last) / 2,
-		-0.31,
+		-0.33,
 		[wide + 4, 0.3, Math.abs(last - first)],
 		Kind.wall,
 		inks.dark,

@@ -41,6 +41,8 @@ const slab = (
 	look: readonly number[],
 	turn = 0,
 ) => out.put("box", [...at, turn], [...size, Kind.plain], look);
+/** Metres that such a tower at a building's end stands out beyond it: two walls in one plane would flicker. */
+const PROUD = 0.06;
 /** A tower without windows, for stairs or a lift, clad like the building it belongs to. */
 const shaft = (
 	out: Writer,
@@ -216,7 +218,7 @@ function corridor(out: Writer, plan: Plan, random: () => number) {
 			[0.16, h, deep * 0.9],
 			look,
 		);
-	const lift = plan.x + hand * (plan.w / 2 - 1.45);
+	const lift = plan.x + hand * (plan.w / 2 - 1.45 + PROUD);
 	const seed = seedOf(random);
 	shaft(
 		out,
@@ -264,7 +266,7 @@ function pencil(out: Writer, plan: Plan, random: () => number) {
 		slab(
 			out,
 			[plan.x, floor * storey - 0.35, front + BANDS / 2 - 0.05],
-			[plan.w, 0.62, BANDS + 0.1],
+			[plan.w + 0.06, 0.62, BANDS + 0.1],
 			band,
 		);
 	roofTop(out, plan, plan.w, plan.d, h, look, random);
@@ -440,7 +442,7 @@ function parking(out: Writer, plan: Plan, random: () => number) {
 	slab(
 		out,
 		[x, 0, z - d / 2 + 0.2],
-		[w, h, 0.3],
+		[w - 0.06, h - 0.03, 0.3],
 		look.map((c) => c * 0.4),
 	);
 	for (let floor = 1; floor <= floors; floor++) {
@@ -468,7 +470,7 @@ function parking(out: Writer, plan: Plan, random: () => number) {
 	// The stairs and the lift, closed.
 	shaft(
 		out,
-		[x + hand * (w / 2 - 1.7), 0, front - 2.2],
+		[x + hand * (w / 2 - 1.7 + PROUD), 0, front - 2.2],
 		[3.4, h + 2.6, 4.2],
 		look,
 		seedOf(random),

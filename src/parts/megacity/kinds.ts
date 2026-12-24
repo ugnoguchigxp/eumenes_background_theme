@@ -270,6 +270,11 @@ export const LINES = 11;
  *   own on top of the heading (never with a bend).
  */
 export const STRIDE = 19;
+/**
+ * Pieces that a box is drawn in along a bend. A house's front would leave its curve by as much as
+ * 25 cm in one piece, before the shops let into it; in four it does by less than 2.
+ */
+export const CUTS = 4;
 export const Kind = {
 	/** Slabs, posts, small windows (none with the flag `BARE`). */
 	wall: 0,

@@ -18,7 +18,7 @@ import {
 	WHARF,
 } from "./kinds";
 import { pick } from "./market";
-import { randomOf, scale, type Draft } from "./writer";
+import { lengthsOf, randomOf, scale, type Draft } from "./writer";
 
 /** Metres of a wharf to each stack of cargo, and how large one container is. */
 const STACKS = 13;
@@ -60,10 +60,8 @@ function bankOn(
 	const deep = WHARF;
 	const stretch = (u: number) => 1 - bend * u;
 	const u = side * (far - deep / 2 + 0.2);
-	const pieces = Math.ceil((to - from) / 4);
-	const long = (to - from) / pieces;
-	for (let i = 0; i < pieces; i++) {
-		const s = from + (i + 0.5) * long;
+	for (const { i, s, long } of lengthsOf(seg, from, to)) {
+		const slim = i % 2 ? 0.02 : 0;
 		const shear = road.at(s).grade / stretch(u);
 		const look = { bend, shear, flag: BARE };
 		const wide = (long + 0.04) * stretch(u);
@@ -72,7 +70,7 @@ function bankOn(
 			s,
 			u,
 			foot,
-			[wide, -foot, deep + 0.4],
+			[wide, -foot - slim, deep + 0.4 - 2 * slim],
 			Kind.wall,
 			inks.concrete,
 			look,
@@ -84,7 +82,7 @@ function bankOn(
 			s,
 			edge,
 			0,
-			[(long + 0.04) * stretch(edge), 0.22, 0.3],
+			[(long + 0.04) * stretch(edge), 0.22 - slim, 0.3 - 2 * slim],
 			Kind.metal,
 			i % 3 ? inks.concrete : inks.rail,
 			{ bend, shear },
@@ -256,7 +254,7 @@ export function store(front: Front, at: number, span: number) {
 			at,
 			out(0.04),
 			0,
-			[width, foot + 0.1, 0.1],
+			[width - 0.06, foot + 0.1, 0.1],
 			Kind.lamp,
 			inks.warm,
 			{ bend, flag: BARE },
@@ -266,7 +264,8 @@ export function store(front: Front, at: number, span: number) {
 			const wide = width * (0.16 + random() * 0.2);
 			draft.box(
 				at + (end * width * (0.14 + random() * 0.14)) / lot.stretch,
-				out(0.12),
+				// (One before the other: they may be as wide as the door together.)
+				out(0.12 + (end > 0 ? 0.03 : 0)),
 				0,
 				[wide, foot * (0.35 + random() * 0.4), 0.12],
 				Kind.crate,

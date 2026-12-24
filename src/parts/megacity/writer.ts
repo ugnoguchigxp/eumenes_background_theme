@@ -12,6 +12,7 @@ import {
 	type Road,
 	type RoadPoint,
 	type Side,
+	type Stretch,
 	type Tint,
 } from "./kinds";
 
@@ -63,6 +64,23 @@ export function toneOf(roll: number, solid: number): Tone {
 /** `s` less whole laps, as it is written into the numbers. */
 function lapped(s: number) {
 	return s - Math.floor(s / LAP) * LAP;
+}
+
+/**
+ * A stretch cut into lengths of at most 4 m: those that begin from `from` to `to`. They are built
+ * reaching a little into one another, so that no light comes through where they meet, and there two
+ * faces in one plane would flicker: those with an odd number `i` are made slimmer. A stretch has an
+ * even number of them, and so an odd one never meets another, in the next stretch neither.
+ */
+export function lengthsOf(seg: Stretch, from: number, to: number) {
+	const count = 2 * Math.ceil((seg.to - seg.from) / 8);
+	const long = (seg.to - seg.from) / count;
+	return Array.from({ length: count }, (_, i) => ({
+		i,
+		start: seg.from + i * long,
+		s: seg.from + (i + 0.5) * long,
+		long,
+	})).filter(({ start }) => start >= from && start < to);
 }
 
 /** Which way a thing faces that stands on `side` with its front to the road's middle. */

@@ -47,7 +47,7 @@ export function gateway(d: Hangar, s0: number, { side, open }: Gate) {
 		);
 		// Stripes up along the opening, at the front and within.
 		d.box(
-			s + way * (GATE.half + 0.35),
+			s + way * (GATE.half + 0.38),
 			at(WALL - JAMB.deep / 2 + 0.18),
 			-DEEP,
 			[0.7, GATE.high + 0.7, 0.12],
@@ -69,9 +69,9 @@ export function gateway(d: Hangar, s0: number, { side, open }: Gate) {
 		});
 		d.box(
 			s + way * (BLOCK / 2 - 0.3),
-			at(WALL + 0.05),
+			at(WALL),
 			-DEEP,
-			[0.6, FULL, 0.7],
+			[0.6, FULL, 0.6],
 			Kind.beam,
 			inks.steel,
 		);
@@ -123,7 +123,7 @@ export function gateway(d: Hangar, s0: number, { side, open }: Gate) {
 		);
 	}
 	// What lies behind the walls of the blocks before and after ends here.
-	const behind = OUTER - WALL - 0.3;
+	const behind = OUTER - WALL - 0.7;
 	for (const [edge, flag] of [
 		[s0 + 0.2, Out.on],
 		[s0 + BLOCK - 0.2, Out.back],
@@ -148,8 +148,8 @@ export function gateway(d: Hangar, s0: number, { side, open }: Gate) {
 	d.box(
 		s,
 		at(WALL - JAMB.deep / 2 + 0.18),
-		TOP,
-		[2 * GATE.half, 0.7, 0.12],
+		TOP + 0.03,
+		[2 * GATE.half + 0.06, 0.7, 0.12],
 		Kind.stripe,
 		inks.hazard,
 	);
@@ -240,7 +240,7 @@ function innerDoor(d: Hangar, s: number, side: Side, open: boolean) {
 		s,
 		at(door),
 		-DEEP + 0.002,
-		[2 * GATE.half, 0.02, 1],
+		[2 * GATE.half, 0.05, 1],
 		Kind.stripe,
 		inks.hazard,
 	);
@@ -290,10 +290,11 @@ function tunnel(d: Hangar, s: number, side: Side) {
 		inks.wall,
 		{ flag: BEYOND + Out.up },
 	);
+	// (It lies on the hall's floor, which goes on below its first metres.)
 	d.box(
 		s,
 		middle,
-		-DEEP - 0.4,
+		-DEEP - 0.37,
 		[2 * GATE.half + 0.8, 0.4, deep],
 		Kind.track,
 		inks.floor,
@@ -324,7 +325,7 @@ function tunnel(d: Hangar, s: number, side: Side) {
 			s,
 			at(u),
 			TOP - 0.9,
-			[2 * GATE.half - 1.4, 0.9, 0.9],
+			[2 * GATE.half - 1.4, 0.9, 0.82],
 			Kind.beam,
 			inks.steel,
 			{ flag: BEYOND },

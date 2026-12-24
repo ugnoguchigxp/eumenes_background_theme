@@ -301,16 +301,19 @@ function edge(
 	);
 	const green = pick(flowers, r());
 	heap(d, s, line, y + 0.55, [long - 0.2, 0.24 + r() * 0.2, 0.66], green);
-	for (let x = 0.5 + r() * 0.6; x < long - 0.4; x += 1.1 + r() * 1.3)
+	for (let x = 0.5 + r() * 0.6; x < long - 0.4; x += 1.1 + r() * 1.3) {
+		// (Within the row, whose ends are 0.1 m from the box's.)
+		const most = 2 * Math.min(x, long - x) - 0.32;
 		heap(
 			d,
 			from + x,
 			line,
 			y + 0.55,
-			[0.6 + r() * 0.8, 0.35 + r() * 0.55, 0.44 + r() * 0.2],
+			[Math.min(0.6 + r() * 0.8, most), 0.35 + r() * 0.55, 0.42 + r() * 0.16],
 			green,
 			0.9 + r() * 0.3,
 		);
+	}
 	if (long > 3 && r() < 0.55)
 		// (It ends over the roof of the door below.)
 		hanging(
@@ -380,7 +383,8 @@ function garden({ d, s, y, out, r }: Front) {
 		heap(
 			d,
 			s + 1.2 * (r() - 0.5),
-			out(2.05),
+			// (A little out from the one that climbs the post.)
+			out(2.09),
 			y + 1.75,
 			[0.9 + r(), 0.75, 0.3],
 			vine,

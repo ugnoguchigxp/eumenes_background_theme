@@ -153,14 +153,20 @@ export function trusses(draft: Draft, seg: Stretch, from: number, to: number) {
 		const y = 9 + random() * 1.8;
 		const bays = Math.round(length / 5);
 		const bay = length / bays;
+		/** Whether the `i`-th girder stands: none does in a gate or in the board over it. */
+		const stands = (i: number) =>
+			[-2, 2].every(
+				(off) => draft.road.at(start + i * bay + off).district === "market",
+			);
 		for (let i = 0; i <= bays; i++) {
 			const s = start + i * bay;
-			if (s < from || s >= to) continue;
+			if (s < from || s >= to || !stands(i)) continue;
 			// The chords reach into the walls, set back or not.
 			bar(s, 0, y, [0.12, 0.12, span + 1.4]);
 			bar(s, 0, y + 1.2, [0.1, 0.1, span / 2]);
 			for (const side of [-1, 1]) {
-				bar(s, side * (span / 2 - 0.1), y - 1.4, [0.2, 1.4, 0.2]);
+				// (Between the planes of the boards on the houses, which stand 5 cm apart.)
+				bar(s, side * (span / 2 - 0.1125), y - 1.4, [0.2, 1.4, 0.2]);
 				// A brace from the wall up to the top chord, and one down to the middle.
 				for (const [a, b, rise] of [
 					[span / 2, span / 4, 1.2],
@@ -174,15 +180,20 @@ export function trusses(draft: Draft, seg: Stretch, from: number, to: number) {
 		}
 		for (let i = 0; i < bays; i++) {
 			const s = start + (i + 0.5) * bay;
-			if (s < from || s >= to) continue;
+			if (s < from || s >= to || !stands(i) || !stands(i + 1)) continue;
+			const slim = i % 2 ? 0.015 : 0;
 			for (const [u, h] of [
 				[-span / 2 + 0.15, 0],
 				[0, 1.2],
 				[span / 2 - 0.15, 0],
 			] as const)
-				bar(s, u, y + h, [bay * (1 - seg.bend * u), 0.14, 0.14], {
-					bend: seg.bend,
-				});
+				bar(
+					s,
+					u,
+					y + h + 0.02 + slim,
+					[bay * (1 - seg.bend * u), 0.14 - 2 * slim, 0.14 - 2 * slim],
+					{ bend: seg.bend },
+				);
 		}
 	}
 }
@@ -196,11 +207,13 @@ export function viaduct(draft: Draft, seg: Stretch, from: number, to: number) {
 	const bend = seg.bend;
 	for (let s = Math.ceil(from / 4) * 4; s < to; s += 4) {
 		if (stretch <= 0.2) break;
+		// (They reach a little into one another: every other one is slimmer.)
+		const slim = (s / 4) % 2 ? 0.03 : 0;
 		draft.box(
 			s,
 			u,
-			10.6,
-			[4.04 * stretch, 1.3, 7.5],
+			10.6 + slim,
+			[4.04 * stretch, 1.3 - 2 * slim, 7.5 - 2 * slim],
 			Kind.wall,
 			inks.concrete,
 			{ bend, flag: BARE },
@@ -209,8 +222,8 @@ export function viaduct(draft: Draft, seg: Stretch, from: number, to: number) {
 			draft.box(
 				s,
 				u + edge,
-				11.9,
-				[4.04 * (1 - bend * (u + edge)), 0.9, 0.22],
+				11.83 + slim,
+				[4.07 * (1 - bend * (u + edge)), 0.97 - 2 * slim, 0.22 - 2 * slim],
 				Kind.parapet,
 				inks.concrete,
 				{ bend, flag: Math.sign(edge) },
@@ -279,6 +292,8 @@ export function crossings(draft: Draft, from: number, to: number) {
 	}
 }
 
+/** Metres by which the house that closes a street's wider side stands out before its neighbours' ends. */
+const PROUD = 0.12;
 /** Metres from the road's middle to where a gate's post stands at most: on the walk, at its edge. */
 function walkTo({ district, open }: Stretch, side: Side) {
 	const section = sections[district];
@@ -302,8 +317,10 @@ export function gate(
 	const [left, right] = ([-1, 1] as const).map((side) =>
 		Math.min(walkTo(before, side), walkTo(seg, side)),
 	) as [number, number];
-	const posts = [-left + 0.25, right - 0.25];
-	for (const u of posts) draft.hold(b, u, 3, 0.5);
+	// (They stand out further than the boards of the shops, which reach in behind them.)
+	const thick = 0.58;
+	const posts = [-left + thick / 2, right - thick / 2];
+	for (const u of posts) draft.hold(b, u, 3, thick);
 	if (!own) return;
 	for (const [g, other, into] of [
 		[before, seg, -1],
@@ -340,8 +357,11 @@ export function gate(
 		const is = wallAt(seg.district, seg.open, side);
 		if (Math.abs(was - is) < STEP) continue;
 		const [low, high] = was < is ? [was, is] : [is, was];
-		/** Metres past the gate, on the wider side of it. */
-		const past = is < was ? 5 : -5;
+		/**
+		 * Metres past the gate, on the narrower side of it. Its front stands out before the ends of the
+		 * houses beside it, which are in one line with the gate.
+		 */
+		const past = is < was ? 5 - PROUD : PROUD - 5;
 		const near = low + 5;
 		const deep = high + 12 - near;
 		draft.box(
@@ -389,7 +409,9 @@ export function gate(
 		{ flag: BARE },
 	);
 	for (const u of posts)
-		draft.box(b, u, 0, [3, 5.4, 0.5], Kind.wall, inks.concrete, { flag: BARE });
+		draft.box(b, u, 0, [3, 5.4, thick], Kind.wall, inks.concrete, {
+			flag: BARE,
+		});
 	for (const off of [-0.6, 0.6])
 		draft.box(b + off, middle, 5.3, [0.2, 0.1, 3], Kind.lamp, inks.warm);
 	draft.box(

@@ -62,11 +62,11 @@ export function barge(
 	const hull = scale(pick(loads, random()), 0.36);
 	part(0, 0, DECK - 1.5, [half * 2 - 2.4, 1.5, beam * 2], hull);
 	for (const end of [-1, 1]) {
-		part(end * (half - 0.7), 0, DECK - 1.2, [1.4, 1.2, beam * 1.5], hull);
+		part(end * (half - 0.7), 0, DECK - 1.2, [1.4, 1.17, beam * 1.5], hull);
 		part(end * (half - 1.6), 0, DECK, [0.3, 0.5, beam * 1.3], inks.rail);
 	}
 	for (const side of [-1, 1]) {
-		part(0, side * beam, DECK - 0.12, [half * 2 - 2.4, 0.3, 0.16], inks.rail);
+		part(0, side * beam, DECK - 0.12, [half * 2 - 2.34, 0.3, 0.16], inks.rail);
 		for (const along of [-4.6, 0, 4.6])
 			part(
 				along,

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
-import { hallLong } from "../src/parts/megacity/hall";
+import { ENTRY, hallLong } from "../src/parts/megacity/hall";
 import {
 	BLOCK,
 	Kind,
@@ -181,7 +181,7 @@ test("its walls, its roof and the platform over there leave no gap from end to e
 			).toBeLessThan(0.1);
 		if (seg.district === "station")
 			expect(
-				bare((b) => Math.abs(b.top) < 0.01 && covers(b, seg.open * 15)),
+				bare((b) => Math.abs(b.top) < 0.04 && covers(b, seg.open * 15)),
 				`${where}, the other platform`,
 			).toBeLessThan(0.1);
 	}
@@ -194,8 +194,10 @@ test("where one hall follows another, either has its way in below its upper floo
 	const over = [-1, 0]
 		.map((off) => buildBlock(road, Math.floor(at / BLOCK) + off, false))
 		.flatMap((b) => rows(b.boxes))
-		.filter((r) => r[7] === Kind.wall && r[4] === 8 && r[5]! > 25)
-		.map((r) => r[12]! - at);
+		.filter(
+			(r) => r[7] === Kind.wall && Math.abs(r[4]! - ENTRY) < 0.3 && r[5]! > 25,
+		)
+		.map((r) => Math.round(r[12]! - at));
 	expect(over.sort((a, b) => a - b)).toEqual([-4, 4]);
 });
 

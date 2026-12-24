@@ -131,9 +131,9 @@ export function room(
 		);
 		d.box(
 			(s0 + until) / 2,
-			side * ((EDGE + WIDE) / 2 + 0.1),
+			side * ((EDGE + WIDE + 0.34) / 2),
 			SIDE - 0.2,
-			[until - s0, 0.2, WIDE - EDGE],
+			[until - s0, 0.2, WIDE - EDGE - 0.14],
 			Kind.plate,
 			scale(inks.plate, 0.85),
 		);
@@ -142,26 +142,28 @@ export function room(
 	}
 	ceiling(d, s0, s1);
 	if (from === s0) {
+		// (Its back a little beyond the ends of what runs along the room, its face behind the first rib's, its opening a little wider than the doorway there.)
+		const [at, thick, half] = [from + 0.155, 0.37, DOOR.half + 0.03];
 		for (const side of sides)
 			d.box(
-				from + 0.2,
-				side * (DOOR.half + (WIDE - DOOR.half) / 2),
+				at,
+				side * (half + (WIDE - half) / 2),
 				0,
-				[0.4, HIGH + 0.4, WIDE - DOOR.half],
+				[thick, HIGH + 0.4, WIDE - half],
 				Kind.wall,
 				pale,
 			);
 		d.box(
-			from + 0.2,
+			at,
 			0,
-			DOOR.high,
-			[0.4, HIGH + 0.4 - DOOR.high, 2 * DOOR.half],
+			DOOR.high + 0.03,
+			[thick, HIGH + 0.37 - DOOR.high, 2 * half],
 			Kind.wall,
 			pale,
 		);
 		for (const side of sides)
 			d.box(
-				from + 0.45,
+				from + 0.39,
 				side * (DOOR.half + 0.16),
 				0,
 				[0.12, DOOR.high, 0.32],
@@ -169,7 +171,7 @@ export function room(
 				inks.hazard,
 			);
 		d.box(
-			from + 0.45,
+			from + 0.39,
 			0,
 			DOOR.high,
 			[0.12, 0.32, 2 * DOOR.half + 0.64],
@@ -293,7 +295,7 @@ function wallOf(d: Hangar, s0: number, s1: number, side: -1 | 1) {
 			s + 0.25,
 			at(WIDE - 1.6),
 			(7.5 + 9.9) / 2 - 0.25,
-			[2.8, 0.5, 0.5],
+			[2.8, 0.5, 0.42],
 			Kind.beam,
 			inks.steel,
 			{ yaw: (side * Math.PI) / 2, shear: -2.4 / 2.8 },
@@ -497,7 +499,7 @@ function under(d: Hangar, s: number) {
 	// The mouth: a heavy frame whose flanks lean outward to the floor.
 	for (const side of sides) {
 		box(s - 0.7, side * 3.35, 0, [1.4, 2.75, 0.62], Kind.beam, beam);
-		box(s - 0.7, side * 2.9, 2.98, [1.15, 0.72, 1.4], Kind.beam, beam, {
+		box(s - 0.7, side * 2.9, 2.98, [1.15, 0.72, 1.32], Kind.beam, beam, {
 			yaw: (side * Math.PI) / 2,
 			shear: -0.95,
 		});
@@ -545,8 +547,8 @@ function under(d: Hangar, s: number) {
 			box(end - 0.55, side * u, 3.62, [0.05, 0.16, 0.84], Kind.lamp, inks.lamp);
 		}
 	}
-	box(end, 0, 3.8, [0.9, 0.5, 7.4], Kind.wall, pale);
-	box(end - 0.4, 0, 4.05, [1.7, 0.28, 2 * ROOM.half], Kind.beam, inks.steel, {
+	box(end, 0, 3.8, [0.9, 0.5, 7.2], Kind.wall, pale);
+	box(end - 0.42, 0, 4.05, [1.66, 0.28, 2 * ROOM.half], Kind.beam, inks.steel, {
 		shear: 0.26,
 	});
 	for (let k = -15; k <= 15; k++)
@@ -578,7 +580,8 @@ function under(d: Hangar, s: number) {
 			const mid = (h0 + h1) / 2;
 			for (const [off, thick, at, deep] of [
 				[0.16, 0.9, -0.35, 0.3],
-				[0.75, 2.6, 0.1, 0.8],
+				// (Behind the walls beside and above it.)
+				[0.75, 2.6, 0.1, 0.68],
 			] as const)
 				box(
 					end + at,
@@ -603,7 +606,7 @@ function under(d: Hangar, s: number) {
 			end + 0.1,
 			side * (half + 0.95),
 			4,
-			[0.8, HIGH - 4, 1.3],
+			[0.74, HIGH - 4, 1.3],
 			Kind.wall,
 			pale,
 		);

@@ -57,7 +57,7 @@ export const aquaria: Builder = (d, area, from, to) => {
 		);
 		d.box(
 			mid,
-			side * inside,
+			side * (inside + 0.05),
 			low - 0.02,
 			[long, 0.06, deep],
 			Kind.tank,
@@ -151,13 +151,15 @@ export const aquaria: Builder = (d, area, from, to) => {
 			for (let k = 0; k < 3; k++) {
 				const x = at + 1.6 + r() * (TANKS - 3.2);
 				const hides = Math.abs(x - rock) < 1.9;
+				// (Behind the rock every card has a plane of its own.)
 				const u =
-					side * (glass + (hides ? deep - 0.7 : 1.2 + r() * (deep - 2)));
+					side *
+					(glass + (hides ? deep - 0.7 - k * 0.14 : 1.2 + r() * (deep - 2)));
 				const tall = 1.6 + r() * 3.2;
 				for (const turn of [0, 0.5])
 					d.box(
 						x + turn,
-						u + (hides ? 0 : turn * side * 0.5),
+						u + turn * side * (hides ? -0.14 : 0.5),
 						low,
 						[1.1 + r() * 0.7, tall * (1 - turn * 0.4), 0.03],
 						Kind.plant,
@@ -209,7 +211,7 @@ export const aquaria: Builder = (d, area, from, to) => {
 				d.foot(s + 3, side * 3.9, [1.5, 0.7, 0.9], tones.grey);
 			}
 		}
-		d.box(at, 0, high - 0.4, [0.36, 0.4, 10.4], Kind.metal, tones.pale);
+		d.box(at, 0, high - 0.36, [0.36, 0.36, 10.4], Kind.metal, tones.pale);
 	});
 };
 
@@ -277,7 +279,7 @@ export const waterwall: Builder = (d, area, from, to) => {
 				at,
 				side * 3.4,
 				high - 0.95,
-				[0.9, 0.3, 0.26],
+				[0.9, 0.3, 0.2],
 				Kind.metal,
 				tones.white,
 				{ yaw: Math.PI / 2, shear: -(side as Side) * 0.8 },

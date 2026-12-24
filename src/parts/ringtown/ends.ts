@@ -5,6 +5,7 @@ import {
 	flowers,
 	heap,
 	ivy,
+	LAYER,
 	pick,
 	picking,
 	sides,
@@ -60,7 +61,7 @@ function kept({ d, out }: End) {
 /** A walk along the bulkhead over the gate, with its rail, a lamp below it and struts. */
 function gallery({ d, out }: End, h: number, half: number, lamp: Tint) {
 	d.box(out(0.8), 0, h, [1.6, 0.2, half * 2], Kind.metal, tones.grey);
-	d.box(out(1.56), 0, h + 0.02, [0.07, 0.08, half * 2], Kind.lamp, lamp);
+	d.box(out(1.6), 0, h + 0.02, [0.07, 0.08, half * 2], Kind.lamp, lamp);
 	for (const y of [0.62, 1.12])
 		d.box(out(1.54), 0, h + y, [0.06, 0.05, half * 2], Kind.metal, tones.pale);
 	for (let u = -half + 0.1; u <= half; u += (half * 2 - 0.2) / 8)
@@ -121,16 +122,17 @@ const dressings: Partial<Record<District, (end: End) => void>> = {
 	homes(end) {
 		const { d, out, r } = end;
 		for (const side of sides) {
-			for (let u = 4.9; u < 7.4; u += 1.2)
+			for (let k = 0; k < 3; k++) {
 				heap(
 					d,
-					out(0.16),
-					side * (u + 0.5),
+					out(0.21 + (k % 2) * LAYER),
+					side * (5.4 + k * 1.2),
 					0,
-					[0.32, 5 + r() * 3.6, 1.7],
+					[0.42, 5 + r() * 3.6, 1.7],
 					ivy(r() < 0.5 ? inks.leaf : [0.35, 0.43, 0.22]),
 					0.9 + 0.25 * r(),
 				);
+			}
 			for (const [h, u] of [
 				[10.6, 12.6],
 				[14.6, 13.4],
@@ -175,7 +177,8 @@ const dressings: Partial<Record<District, (end: End) => void>> = {
 		}
 		// Boxes along the gate's lintel, hanging full.
 		d.box(out(0.35), 0, 11, [0.7, 0.4, 16.4], Kind.metal, tones.white);
-		for (let u = -7.6; u < 8; u += 1.9) {
+		for (let k = 0; k < 9; k++) {
+			const u = (k - 4) * 1.9;
 			heap(
 				d,
 				out(0.35),
@@ -185,12 +188,19 @@ const dressings: Partial<Record<District, (end: End) => void>> = {
 				pick(flowers, r()),
 			);
 			if (Math.abs(u) > 3)
-				heap(d, out(0.72), u + r(), 9.3 + r(), [0.2, 1.9, 1.5], ivy(inks.leaf));
+				heap(
+					d,
+					out(0.72 + (k % 2) * LAYER),
+					u + r(),
+					9.3 + r(),
+					[0.2, 1.9, 1.5],
+					ivy(inks.leaf),
+				);
 		}
 	},
 	/** A clock over the gate, and what one buys in passing beside it. */
 	shops({ d, out, r }) {
-		d.box(out(0.2), 0, 8.62, [0.3, 0.9, 11.4], Kind.metal, tones.white);
+		d.box(out(0.2), 0, 8.58, [0.3, 0.95, 11.4], Kind.metal, tones.white);
 		for (const side of sides) {
 			d.box(
 				out(0.3),
@@ -333,16 +343,17 @@ const dressings: Partial<Record<District, (end: End) => void>> = {
 	woods(end) {
 		const { d, out, r } = end;
 		for (const side of sides) {
-			for (let u = 4.9; u < 12.6; u += 1.5)
+			for (let k = 0; k < 6; k++) {
 				heap(
 					d,
-					out(0.18),
-					side * (u + 0.4),
+					out(0.22 + (k % 2) * LAYER),
+					side * (5.3 + k * 1.5),
 					-0.1,
-					[0.36, 7 + r() * 8, 2.3],
+					[0.44, 7 + r() * 8, 2.3],
 					ivy(r() < 0.6 ? inks.leaf : [0.35, 0.42, 0.22]),
 					0.85 + 0.3 * r(),
 				);
+			}
 			d.box(out(0.5), side * 4.6, 0, [0.4, 9.2, 0.4], Kind.metal, wood);
 			d.box(out(2.2), side * 4.6, 0, [0.3, 10.4, 0.3], Kind.metal, wood);
 		}
@@ -351,11 +362,11 @@ const dressings: Partial<Record<District, (end: End) => void>> = {
 			d.box(out(2.3), 0, h, [0.08, 0.1, 11], Kind.metal, wood);
 		for (let u = -5.3; u < 5.6; u += 1.06)
 			d.box(out(2.3), u, 9.3, [0.07, 1.1, 0.07], Kind.metal, wood);
-		for (let u = -4.8; u < 5; u += 2.4)
+		for (let k = 0; k < 5; k++)
 			heap(
 				d,
-				out(2.5),
-				u + r(),
+				out(2.5 + (k % 2) * LAYER),
+				-4.8 + k * 2.4 + r(),
 				8.1,
 				[0.24, 1.6, 1.5],
 				ivy([0.33, 0.42, 0.22]),

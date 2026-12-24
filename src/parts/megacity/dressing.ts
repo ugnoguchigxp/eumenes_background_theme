@@ -87,7 +87,7 @@ export function frame(
 			ledge(
 				from,
 				low - under,
-				[width, 0.09, 0.09],
+				[width - 0.1, 0.09, 0.09],
 				Kind.pipe,
 				lineTint(random()),
 			);

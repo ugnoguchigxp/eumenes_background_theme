@@ -50,7 +50,7 @@ export function shop(
 		at,
 		out(0.3),
 		floor,
-		[width + 0.2, band, 0.45],
+		[width + 0.26, band, 0.45],
 		Kind.sign,
 		board.colour,
 		{ sign: Sign.head, flag: board.flag + (mark + 1) / 20, bend },

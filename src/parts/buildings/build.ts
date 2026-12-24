@@ -326,15 +326,17 @@ export function apartment(out: Writer, plan: Plan, random: () => number) {
 			seedOf(random),
 			[storey, 3.2, 0, 0],
 		);
+	// (A little higher than the walls at one end, a little lower at the other: they reach into the next plot, where another's may stand.)
+	const end = random() < 0.5 ? -1 : 1;
 	out.put(
 		"box",
 		[
-			plan.x + (random() < 0.5 ? -1 : 1) * (plan.w / 2 + 0.7),
+			plan.x + end * (plan.w / 2 + 0.7),
 			0,
 			plan.z + side * (plan.d / 2 - 0.8),
 			0,
 		],
-		[1.4, h, 2.2, Kind.plain],
+		[1.4, h + end * 0.1, 2.2, Kind.plain],
 		[0.46, 0.46, 0.46],
 	);
 	out.put(

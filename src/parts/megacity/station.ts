@@ -3,7 +3,15 @@
  * and shops, on the other two tracks behind beams of light, and a second platform beyond them. No train
  * ever comes.
  */
-import { ENTRY, escalator, frameOf, framesOf, railing, runOf } from "./hall";
+import {
+	ENTRY,
+	WING,
+	escalator,
+	frameOf,
+	framesOf,
+	railing,
+	runOf,
+} from "./hall";
 import { bench } from "./arcade";
 import {
 	BARE,
@@ -74,6 +82,8 @@ type Place = {
 	): void;
 };
 const bare = { flag: BARE };
+/** What the walls, the roof and the other platform of every other bay are slimmer by: they reach a little into the next ones. */
+const SLIM = 0.03;
 
 export function station(draft: Draft, seg: Stretch, from: number, to: number) {
 	const { seed } = draft.road;
@@ -90,18 +100,20 @@ export function station(draft: Draft, seg: Stretch, from: number, to: number) {
 	};
 	const row = rows[hash(seed, seg.from, 102) % rows.length]!;
 	for (const { i, s } of framesOf(seg, from, to)) {
-		walls(place, s, s + BAY);
-		roofOver(place, s);
+		const slim = i % 2 ? SLIM : 0;
+		walls(place, s, s + BAY, slim);
+		roofOver(place, s, slim);
 		along(place, i, s + BAY / 2, row[i % row.length]!);
-		beyond(place, i, s + BAY / 2);
+		beyond(place, i, s + BAY / 2, slim);
 	}
-	for (const [start, end] of [
-		[seg.from, seg.from + ENTRY],
-		[seg.to - ENTRY, seg.to],
+	const bays = framesOf(seg, seg.from, seg.to).length;
+	for (const [start, end, slim] of [
+		[seg.from, seg.from + ENTRY, SLIM],
+		[seg.to - ENTRY, seg.to, bays % 2 ? SLIM : 0],
 	] as const)
 		if (start >= from && start < to) {
-			walls(place, start, end);
-			platform(place, (start + end) / 2, ENTRY);
+			walls(place, start, end, slim);
+			platform(place, (start + end) / 2, ENTRY, slim);
 			bill(place, (start + end) / 2, -WALL + 0.14, 1.1, [2.9, 1.9], start);
 		}
 	if (seg.from === from) trackEnd(place, from, 1);
@@ -111,7 +123,12 @@ export function station(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** The walls on both sides from `a` to `b`, with the line's colour along the near one. */
-function walls({ draft, seg, line, box }: Place, a: number, b: number) {
+function walls(
+	{ draft, seg, line, box }: Place,
+	a: number,
+	b: number,
+	slim: number,
+) {
 	const [s, long, deep] = [(a + b) / 2, b - a, 9];
 	for (const [inward, side] of [
 		[-WALL, -seg.open],
@@ -119,7 +136,7 @@ function walls({ draft, seg, line, box }: Place, a: number, b: number) {
 	] as [number, Side][]) {
 		box(
 			s,
-			inward + (Math.sign(inward) * deep) / 2,
+			inward + Math.sign(inward) * (deep / 2 + slim),
 			-4,
 			[long + 0.02, roof! + 6, deep],
 			Kind.wall,
@@ -147,13 +164,13 @@ function walls({ draft, seg, line, box }: Place, a: number, b: number) {
 }
 
 /** A bay of the roof: flat over the middle, slanting down to both walls, on beams that go on down them; its rows of lamps. */
-function roofOver({ draft, seg, box }: Place, s: number) {
+function roofOver({ draft, seg, box }: Place, s: number, slim: number) {
 	const middle = s + BAY / 2;
 	const [near, over] = [-WALL + SLANT, FAR - SLANT];
 	box(
 		middle,
 		(near + over) / 2,
-		HIGH,
+		HIGH + slim,
 		[BAY + 0.02, 0.9, over - near + 0.1],
 		Kind.wall,
 		stone,
@@ -165,23 +182,28 @@ function roofOver({ draft, seg, box }: Place, s: number) {
 	] as const;
 	const h = HIGH - SLANT / 2;
 	for (const [inward, shear] of slants)
-		box(middle, inward, h, [SLANT + 0.1, 1.2, BAY + 0.02], Kind.wall, stone, {
-			...bare,
-			yaw: Math.PI / 2,
-			shear,
-		});
+		box(
+			middle,
+			inward,
+			h + slim,
+			[SLANT + 0.1, 1.2, BAY + 0.02],
+			Kind.wall,
+			stone,
+			{ ...bare, yaw: Math.PI / 2, shear },
+		);
+	// (Where two beams meet, or a beam and a post, one is always the broader.)
 	for (const off of [0, BAY / 2]) {
 		box(
 			s + off,
 			(near + over) / 2,
 			HIGH - 0.6,
-			[0.6, 0.62, over - near],
+			[0.6, 0.66, over - near],
 			Kind.wall,
 			stone,
 			bare,
 		);
 		for (const [inward, shear] of slants)
-			box(s + off, inward, h - 0.6, [SLANT, 0.62, 0.6], Kind.wall, stone, {
+			box(s + off, inward, h - 0.6, [SLANT, 0.66, 0.54], Kind.wall, stone, {
 				...bare,
 				yaw: Math.PI / 2,
 				shear,
@@ -190,7 +212,7 @@ function roofOver({ draft, seg, box }: Place, s: number) {
 			s + off,
 			FAR - 0.2,
 			0,
-			[0.6, HIGH - SLANT, 0.4],
+			[0.66, HIGH - SLANT, 0.4],
 			Kind.wall,
 			stone,
 			bare,
@@ -208,7 +230,7 @@ function roofOver({ draft, seg, box }: Place, s: number) {
 	// Between the tracks a pillar, its head spread under the roof.
 	box(s, MIDDLE, -DOWN, [1, HIGH + DOWN, 0.7], Kind.wall, stone, bare);
 	for (const end of [-1, 1])
-		box(s, MIDDLE + end * 0.9, HIGH - 1.7, [1.3, 1.2, 0.6], Kind.wall, stone, {
+		box(s, MIDDLE + end * 0.9, HIGH - 1.7, [1.3, 1.2, 0.5], Kind.wall, stone, {
 			...bare,
 			yaw: Math.PI / 2,
 			shear: end * seg.open * 0.9,
@@ -446,13 +468,13 @@ function kiosk({ draft, seg }: Place, i: number, s: number) {
 }
 
 /** `long` metres of the platform over there, about `s`. */
-function platform({ box }: Place, s: number, long: number) {
+function platform({ box }: Place, s: number, long: number, slim: number) {
 	const deep = FAR - OTHER;
 	box(
 		s,
-		OTHER + deep / 2 + 0.1,
+		OTHER + deep / 2 + 0.1 + slim,
 		-DOWN - 0.4,
-		[long + 0.02, DOWN + 0.4, deep + 0.2],
+		[long + 0.02, DOWN + 0.4 - slim, deep + 0.2],
 		Kind.wall,
 		stone,
 		bare,
@@ -460,9 +482,9 @@ function platform({ box }: Place, s: number, long: number) {
 	box(s, OTHER + 0.5, 0, [long, 0.02, 0.36], Kind.metal, inks.rail);
 }
 /** The other platform, with benches, its name on boards and advertisements all along the wall. */
-function beyond(place: Place, i: number, s: number) {
+function beyond(place: Place, i: number, s: number, slim: number) {
 	const { draft, seg, line, at, box } = place;
-	platform(place, s, BAY);
+	platform(place, s, BAY, slim);
 	for (const off of [-3, 3])
 		bill(place, s + off, FAR - 0.14, 1.2, [4.6, 2.6], Math.round(s + off) + 41);
 	bench(draft, s, at(FAR - 1.1), 2.6);
@@ -519,18 +541,18 @@ function trackEnd({ draft, line, at, box }: Place, b: number, into: Side) {
 	const top = 3.9;
 	const [low, high] = [-DOWN, 6.6];
 	const half = 2.05;
+	// (From within the wall beside the way in, which one sees from the street, ./hall.ts.)
+	const [front, back] = [WING + 0.12, 1.2];
 	const part = (
-		x: number,
 		[from, to]: readonly [number, number],
 		foot: number,
 		head: number,
-		thick: number,
 	) =>
 		box(
-			b + into * x,
+			b + (into * (front + back)) / 2,
 			(from + to) / 2,
 			foot,
-			[thick, head - foot, to - from],
+			[back - front, head - foot, to - from],
 			Kind.wall,
 			stone,
 			{ from: b, flag: BARE },
@@ -540,10 +562,10 @@ function trackEnd({ draft, line, at, box }: Place, b: number, into: Side) {
 		readonly [number, number],
 		readonly [number, number],
 	];
-	part(0.6, [EDGE - 0.3, first[0]], low - 1, high, 1.2);
-	part(0.6, [first[1], second[0]], low - 1, high, 1.2);
-	part(0.6, [second[1], FAR + 0.4], low - 1, high, 1.2);
-	part(0.6, [first[0], second[1]], top, high, 1.2);
+	part([EDGE - 0.2, first[0]], low - 1, high);
+	part([first[1], second[0]], low - 1, top);
+	part([second[1], FAR + 0.4], low - 1, high);
+	part([first[0], second[1]], top, high);
 	for (const [k, [from, to]] of bores.entries()) {
 		const middle = (from + to) / 2;
 		box(

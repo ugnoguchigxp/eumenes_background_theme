@@ -272,7 +272,7 @@ export const clinic: Builder = (d, area, from, to) => {
 				at,
 				side * 3.7,
 				high - 0.72,
-				[1, 0.42, 0.4],
+				[1, 0.42, 0.34],
 				Kind.metal,
 				tones.white,
 				{ yaw: Math.PI / 2, shear: -side * 0.7 },
@@ -325,6 +325,6 @@ export const clinic: Builder = (d, area, from, to) => {
 				}
 			}
 		}
-		d.box(at, 0, high - 0.34, [0.42, 0.34, 8.6], Kind.metal, tones.white);
+		d.box(at, 0, high - 0.34, [0.5, 0.34, 8.6], Kind.metal, tones.white);
 	});
 };

@@ -67,6 +67,8 @@ export function house(
 	seg: Stretch,
 	side: Side,
 	lot: Lot,
+	/** Every other one of a stretch: no two neighbours' walls are in one plane, for they reach into one another. */
+	odd: boolean,
 	/** The last two shops along this side. */
 	seen: ShopKind[],
 ) {
@@ -92,7 +94,8 @@ export function house(
 	// On the inside of a bend the house narrows towards the back.
 	if (bend * side > 0)
 		deep = Math.min(deep, 1 / Math.abs(bend) - Math.abs(lot.u) - 1);
-	const back = near && !bend ? random() * 0.7 : 0;
+	const back =
+		((near && !bend ? 2 * Math.floor(random() * 7) : 0) + (odd ? 1 : 0)) * 0.05;
 	const u = lot.u + side * back;
 	const tone = 0.82 + random() * 0.36;
 	const roll = random();
@@ -106,7 +109,7 @@ export function house(
 	);
 	/** A bent box's width is measured along its own middle line. */
 	const across = (width: number, at: number) =>
-		(width * (1 - bend * at)) / (1 - bend * u);
+		(width * (1 - bend * at)) / lot.stretch;
 	draft.block.fronts.push({
 		side,
 		from: lot.from,
@@ -132,7 +135,8 @@ export function house(
 		if (random() < 0.5 && walled(off, 0.1))
 			draft.box(
 				s + off / lot.stretch,
-				u + side * 1.5,
+				// (One behind the other: two of them may stand at one place along the wall.)
+				u + side * (1.5 + i * 0.2),
 				height,
 				[0.14, 3 + random() * 5, 0.14],
 				Kind.metal,
@@ -255,7 +259,7 @@ export function house(
 			s,
 			out(0.34 + i * 0.16),
 			hAt(3) - 0.16,
-			[wide, 0.1 + 0.05 * (i % 2), 0.11],
+			[wide - 0.06, 0.1 + 0.05 * (i % 2), 0.11],
 			Kind.pipe,
 			i === 1 ? inks.dark : inks.rust,
 			{ bend },

@@ -106,11 +106,21 @@ function levelled(draft: Town, middle: number): Town {
 	};
 }
 
-export function house(street: Town, seg: TownStretch, side: Side, lot: Lot) {
+/** Metres that every other house of a stretch stands back: they reach into one another, and fronts in one plane would flicker there, the more so where a creeper grows on one of the two. */
+const BACK = 0.05;
+
+export function house(
+	street: Town,
+	seg: TownStretch,
+	side: Side,
+	plot: Lot,
+	odd: boolean,
+) {
 	const { road, coarse } = street;
-	const random = randomOf(road.seed, Math.round(lot.from * 16), side, 206);
+	const random = randomOf(road.seed, Math.round(plot.from * 16), side, 206);
 	const { bend } = seg;
-	const { u } = lot;
+	const u = plot.u + (odd ? side * BACK : 0);
+	const lot: Lot = { ...plot, u, stretch: 1 - bend * u };
 	const long = (lot.to - lot.from) * lot.stretch;
 	const middle = (lot.from + lot.to) / 2;
 	const draft = levelled(street, middle);

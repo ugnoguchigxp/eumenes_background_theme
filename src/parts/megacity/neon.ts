@@ -92,7 +92,8 @@ export function lightBoxes(front: Front, grid: Grid) {
 		take(col, 3, 1, high);
 		const at = sAt(col, 1, (random() - 0.5) * 0.5);
 		const wide = 1.05 + random() * 0.75;
-		const foot = hAt(3) - 0.35 + random() * 0.5;
+		// (From over the ledge along the shops.)
+		const foot = hAt(3) + 0.02 + random() * 0.3;
 		const top = hAt(3 + high) - 0.2;
 		const middle = out(0.28 + wide / 2);
 		const long = random() < 0.35;
@@ -146,7 +147,7 @@ export function standing(front: Front, s: number) {
 		sign: tall > wide * 2.2 ? Sign.tall : Sign.wide,
 		flag: board.flag,
 	});
-	draft.box(s, out(0.72), 0, [0.24, 0.07, wide], Kind.metal, inks.dark);
+	draft.box(s, out(0.72), 0, [0.24, 0.07, wide + 0.04], Kind.metal, inks.dark);
 	draft.foot(s, out(0.72), [0.2, wide, tall], board.colour);
 	draft.glow(side, s - 0.5, s + 0.5, 0.2, tall, board.mean, 0.5);
 }

@@ -23,15 +23,18 @@ export function ascent(front: Front, at: number) {
 	/** The place `x` metres up the way from its foot. */
 	const on = (x: number) => at + (up * (x - long / 2)) / lot.stretch;
 	const stone = scale(inks.concrete, 0.9);
-	for (let i = 0; i < steps; i++)
+	for (let i = 0; i < steps; i++) {
+		// (Every other one is slimmer: they reach into one another.)
+		const wide = WIDE - (i % 2) * 0.02;
 		draft.box(
 			on((i + 0.5) * 0.28),
-			u,
+			out(wide / 2),
 			-0.3,
-			[0.285, 0.3 + (i + 1) * 0.19, WIDE],
+			[0.285, 0.3 + (i + 1) * 0.19, wide],
 			Kind.metal,
 			stone,
 		);
+	}
 	const shear = (up * rise) / run;
 	if (!steps)
 		draft.box(on(run / 2), u, rise / 2 - 1, [run, 1, WIDE], Kind.metal, stone, {

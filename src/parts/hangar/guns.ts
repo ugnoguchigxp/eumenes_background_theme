@@ -127,22 +127,23 @@ export function corridor(d: Hangar, from: number, s0: number, s1: number) {
 
 /** The wall that closes the corridor round its door, and what one sees of the ship out there: it goes up like a cliff. */
 function ends(d: Hangar, s: number, inward: Side, out: Side) {
-	const at = s + inward * 0.15;
+	// (Its back a little beyond the ends of what runs along the corridor, its opening a little wider than the doorway there.)
+	const at = s + inward * 0.135;
 	const pale = scale(inks.wall, 1.5);
 	for (const side of sides)
 		d.box(
 			at,
-			side * (DOOR.half + 1.25),
+			side * (DOOR.half + 1.28),
 			0,
-			[0.3, high + 0.1, 2.5],
+			[0.33, high + 0.1, 2.5],
 			Kind.wall,
 			pale,
 		);
 	d.box(
 		at,
 		0,
-		DOOR.high,
-		[0.3, high + 0.1 - DOOR.high, 2 * DOOR.half],
+		DOOR.high + 0.03,
+		[0.33, high + 0.07 - DOOR.high, 2 * DOOR.half + 0.06],
 		Kind.wall,
 		pale,
 	);
@@ -180,7 +181,8 @@ function ends(d: Hangar, s: number, inward: Side, out: Side) {
 			cliff + inward * 0.6,
 			out * (6 + random() * (wide - 6)),
 			0.6 + random() * 8,
-			[0.3 + random() * 0.8, h, w],
+			// (No two of them as thick: they overlap.)
+			[0.3 + ((k + random() * 0.4) / 9) * 0.8, h, w],
 			Kind.hull,
 			scale(inks.hull, 0.85 + random() * 0.2),
 		);

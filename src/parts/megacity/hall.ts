@@ -44,6 +44,8 @@ const lintels: Partial<Record<District, number>> = {
 	station: 6.4,
 };
 
+/** Metres into the hall at which the wall beside its mouth stands. */
+export const WING = 0.08;
 /**
  * The way into a hall at its end `b`, or out of it: a wide mouth with slanted corners, lit all along
  * its edge, the building's upper floors over it and a board that faces whoever comes along. `into`:
@@ -76,19 +78,20 @@ export function portal(
 	) as [number, number];
 	const [wide, middle] = [first + last, (last - first) / 2];
 	const high = 30 + (hash(seed, b, 93) % 14);
+	// (Its front stands out a little before the hall's own walls, whose ends are at `b`.)
 	part(
-		ENTRY / 2,
+		ENTRY / 2 - 0.08,
 		middle,
 		lintel,
-		[ENTRY, high, wide],
+		[ENTRY + 0.16, high, wide],
 		Kind.wall,
 		inks.concrete,
 	);
 	part(
-		ENTRY + 0.15,
+		ENTRY + 0.12,
 		middle,
 		lintel,
-		[0.3, roof + 2 - lintel, wide],
+		[0.24, roof + 2 - lintel, wide],
 		Kind.wall,
 		inks.concrete,
 		bare,
@@ -97,8 +100,8 @@ export function portal(
 	part(
 		-0.3,
 		centre,
-		lintel,
-		[0.7, 3.6, mouth + 1.2],
+		lintel - 0.04,
+		[0.7, 3.64, mouth + 1.2],
 		Kind.wall,
 		inks.concrete,
 		bare,
@@ -113,16 +116,18 @@ export function portal(
 			0,
 			side * (edge - 0.2),
 			0,
-			[1.3, lintel, 0.4],
+			// (The beam over it stands out a little further.)
+			[1.26, lintel, 0.4],
 			Kind.wall,
 			inks.concrete,
 			bare,
 		);
-		// (Before a station's tracks it is thin: behind it are the tunnels' mouths, ./station.ts.)
+		// What closes the rest of its front, set back below the floors over it. (Before a station's
+		// tracks it is thin: behind it are the tunnels' mouths, ./station.ts.)
 		const thick = sections[district].far && side === open ? 0.24 : 1.2;
 		if (wall - edge > 0.7)
 			part(
-				thick / 2,
+				WING + thick / 2,
 				(side * (edge + wall)) / 2,
 				-4,
 				[thick, lintel + 4.1, wall - edge],
@@ -246,12 +251,12 @@ export function escalator(
 		tint: Tint,
 	) => draft.box(middle, u + off, rise / 2 + h, size, kind, tint, slope);
 	lay(0, -0.62, [run, 0.6, ESCALATOR - 0.1], Kind.metal, inks.concrete);
-	lay(0, -0.05, [run, 0.07, ESCALATOR - 0.4], Kind.metal, inks.dark);
+	lay(0, -0.05, [run - 0.06, 0.07, ESCALATOR - 0.4], Kind.metal, inks.dark);
 	for (const side of [-1, 1]) {
 		const off = (side * (ESCALATOR - 0.14)) / 2;
 		lay(off, 0, [run, 0.84, 0.05], Kind.metal, [0.46, 0.5, 0.52]);
 		lay(off, 0.84, [run + 0.5, 0.07, 0.11], Kind.metal, inks.dark);
-		lay(off * 1.05, -0.1, [run, 0.05, 0.05], Kind.lamp, line);
+		lay(off * 1.05, -0.1, [run - 0.06, 0.05, 0.05], Kind.lamp, line);
 	}
 	draft.box(
 		s - way * 0.5,

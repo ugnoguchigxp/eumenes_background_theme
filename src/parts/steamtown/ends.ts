@@ -58,7 +58,9 @@ function row(draft: Town, seg: TownStretch, end: Side) {
 		const code = kinds
 			.slice(0, bays)
 			.reduce<number>((sum, bay) => sum * BAY_KINDS + bay, 0);
-		const back = s + end * (BACK + DEEP / 2);
+		// (Their ledges reach into one another.)
+		const set = BACK + (i % 2) * 0.05;
+		const back = s + end * (set + DEEP / 2);
 		draft.box(
 			back,
 			u,
@@ -68,7 +70,7 @@ function row(draft: Town, seg: TownStretch, end: Side) {
 			stone,
 			{ ...from, flag: floors + bays * PER_BAY, sign: code },
 		);
-		const front = s + end * BACK;
+		const front = s + end * set;
 		for (const [h, high, reach] of [
 			[heightOf(1) - 0.32, 0.36, 0.42],
 			[tall - 0.62, 0.66, 0.75],

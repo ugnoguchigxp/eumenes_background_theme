@@ -11,7 +11,7 @@ import {
 	type Stretch,
 	type Tint,
 } from "./kinds";
-import { randomOf, type Draft } from "./writer";
+import { lengthsOf, randomOf, type Draft } from "./writer";
 
 /** How high the arches rise over the deck, and where along the bridge they spring from it. */
 const ARCH = 8;
@@ -51,17 +51,15 @@ export function bridge(draft: Draft, seg: Stretch, from: number, to: number) {
 	const random = randomOf(road.seed, Math.round(seg.from), 91);
 	const steel = steels[Math.floor(random() * steels.length)]!;
 	const line = lines[Math.floor(random() * lines.length)]!;
-	const pieces = Math.ceil((to - from) / 4);
-	const long = (to - from) / pieces;
-	for (let i = 0; i < pieces; i++) {
-		const s = from + (i + 0.5) * long;
+	for (const { i, s, long } of lengthsOf(seg, from, to)) {
+		const slim = i % 2 ? 0.02 : 0;
 		const shear = road.at(s).grade;
 		const look = { shear, flag: BARE };
 		draft.box(
 			s,
 			0,
 			-0.86,
-			[long + 0.04, 0.5, right * 2],
+			[long + 0.04, 0.5 + slim, right * 2],
 			Kind.wall,
 			inks.dark,
 			look,
@@ -71,7 +69,7 @@ export function bridge(draft: Draft, seg: Stretch, from: number, to: number) {
 				s,
 				m * side,
 				-0.95,
-				[long + 0.04, 1.2, 0.5],
+				[long + 0.04, 1.2 + slim, 0.5 + 2 * slim],
 				Kind.wall,
 				inks.concrete,
 				look,
@@ -80,7 +78,7 @@ export function bridge(draft: Draft, seg: Stretch, from: number, to: number) {
 				s,
 				m * 2,
 				-1.6,
-				[long + 0.04, 0.76, 0.34],
+				[long + 0.04, 0.76, 0.34 - 2 * slim],
 				Kind.metal,
 				inks.dark,
 				{ shear },
@@ -152,7 +150,7 @@ function arches({ draft, seg, from, to, side, steel, line }: Bridge) {
 				s,
 				m * side,
 				h - 0.24,
-				[long + 0.06, 0.48, 0.42],
+				[long + 0.06, 0.48, i % 2 ? 0.38 : 0.42],
 				Kind.wall,
 				steel,
 				{ shear, flag: BARE },

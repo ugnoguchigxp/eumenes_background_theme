@@ -29,12 +29,16 @@ export function pipes(
 	many: number,
 ) {
 	const { cols, rows, cell, free, sAt, hAt, out } = grid;
-	for (let n = 0; n < Math.ceil(cols * many); n++) {
+	const runs = Math.ceil(cols * many);
+	for (let n = 0; n < runs; n++) {
 		let col = Math.floor(random() * cols);
 		let row = rows - 1 - Math.floor(random() * 4);
-		const thick = 0.05 + random() * random() * 0.16;
+		// (No two are quite as thick: where they turn, their feet are at one height.)
+		const thick =
+			0.05 + Math.round(random() * random() * 8) / 50 + 0.018 * (n / runs);
 		const tint = random() < 0.5 ? inks.rust : scale(inks.dark, 1.25);
-		const off = 0.12 + random() * 0.2;
+		// Each is laid out over the ones before it, whose cells it may cross.
+		const off = 0.32 + (0.2 * n) / runs - thick;
 		const jog = (random() - 0.5) * cell * 0.8;
 		if (!free(col, row, 1, 1)) continue;
 		let top = row;

@@ -329,7 +329,8 @@ function works(house: House) {
 			h: foot + 0.62 + big * 0.3,
 			size: small,
 			flag: -1,
-			d: 0.2,
+			// (Its teeth between those of the great one, a little behind them.)
+			d: 0.185,
 		},
 	] as const;
 	for (const wheel of wheels) {

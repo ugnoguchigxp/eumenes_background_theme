@@ -32,16 +32,19 @@ export function rail(draft: Draft, seg: Stretch, from: number, to: number) {
 			});
 		if (beyond !== "canal" || district === "bridge") continue;
 		const u = m * (right + 0.35);
-		for (let s = Math.ceil(from / 4) * 4; s < to; s += 4)
+		for (let s = Math.ceil(from / 4) * 4; s < to; s += 4) {
+			// (They reach a little into one another: every other one is stouter.)
+			const stout = (s / 4) % 2 ? 0.02 : 0;
 			draft.box(
 				s,
 				u,
 				-3,
-				[4.04 * (1 - bend * u), 3.25, 0.5],
+				[4.04 * (1 - bend * u), 3.25 + stout, 0.5 + 2 * stout],
 				Kind.wall,
 				inks.concrete,
 				{ bend, flag: BARE },
 			);
+		}
 	}
 }
 

@@ -72,12 +72,13 @@ export function crossing(
 	const { open } = seg;
 	const stone = inks.stones[2];
 	const yaw = Math.PI / 2;
-	const arch = (near: number, far: number, foot: number) =>
+	/** (Next to one another they reach into each other: every other one is slimmer.) */
+	const arch = (near: number, far: number, foot: number, slim = 0) =>
 		draft.box(
 			s,
 			(open * (near + far)) / 2,
 			foot,
-			[Math.abs(far - near) + 0.02, RAILS - foot, THICK],
+			[Math.abs(far - near) + 0.02, RAILS - foot, THICK - slim],
 			Kind.viaduct,
 			stone,
 			{ yaw },
@@ -87,7 +88,12 @@ export function crossing(
 	piers(draft, s, [Math.min(...ways), Math.max(...ways)], THICK, 1.3);
 	const over = (section.far - section.right) / 3;
 	for (let i = 0; i < 3; i++)
-		arch(section.right + i * over, section.right + (i + 1) * over, -DEEP);
+		arch(
+			section.right + i * over,
+			section.right + (i + 1) * over,
+			-DEEP,
+			i % 2 ? 0 : 0.06,
+		);
 	const long = section.closed + section.far;
 	const u = (open * (section.far - section.closed)) / 2;
 	draft.box(
@@ -219,8 +225,8 @@ export function hanging(
 		draft.box(
 			s + end * 0.45,
 			u,
-			RAIL - 1.7,
-			[3, 5, 0.2],
+			RAIL - 1.67,
+			[3, 4.97, 0.2],
 			Kind.iron,
 			[0.035, 0.04, 0.04],
 			look,
@@ -277,7 +283,7 @@ export function barges(
 			s,
 			u,
 			DECK - 0.2,
-			[long - wide, 0.14, wide + 0.1],
+			[long - wide + 0.06, 0.14, wide + 0.1],
 			Kind.iron,
 			scale(inks.wood, 1.5),
 		);

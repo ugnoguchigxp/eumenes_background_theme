@@ -66,6 +66,8 @@ export function arcadeFront(
 	seg: Stretch,
 	side: Side,
 	lot: Lot,
+	/** Every other one's wall stands back a little: they reach into one another. */
+	odd: boolean,
 	seen: ShopKind[],
 ) {
 	const { road } = draft;
@@ -105,7 +107,7 @@ export function arcadeFront(
 	});
 	draft.box(
 		s,
-		out(-deep / 2),
+		out(-deep / 2 - (odd ? 0.03 : 0)),
 		-4,
 		[wide + 0.02, SPRING + RISE + 5, deep],
 		Kind.wall,
@@ -146,16 +148,18 @@ export function arcadeFront(
 				board.mean,
 				0.8,
 			);
-			// (A post between two rooms is one of the first.)
-			for (const end of bay.col ? [1] : [-1, 1])
+			// (A post between two rooms is one of the first; that between two houses stands within the other's, if its last room reaches so far.)
+			for (const end of bay.col ? [1] : [-1, 1]) {
+				const slim = end < 0 ? 0.04 : 0;
 				draft.box(
 					at + end * (reach + 0.2),
 					out(0.1),
 					y,
-					[0.4, high + 1, 0.3],
+					[0.4 - slim, high + 1 - slim, 0.3 - slim],
 					Kind.metal,
 					inks.concrete,
 				);
+			}
 		}
 	blades(front, ground.bays, seg);
 }
@@ -260,7 +264,7 @@ export function arcade(draft: Draft, seg: Stretch, from: number, to: number) {
 	}
 	const last = seg.to - ENTRY;
 	for (const { i, s } of framesOf(seg, from, to)) {
-		vault(draft, s, every);
+		vault(draft, i, s, every);
 		pillars(draft, s);
 		over(draft, seg, i, s + every / 2);
 	}
@@ -272,7 +276,7 @@ export function arcade(draft: Draft, seg: Stretch, from: number, to: number) {
 export const vaultAt = (u: number) =>
 	SPRING + RISE * (1 - (u / (WALL + 0.1)) ** 2);
 /** A length of the vault from its rib at `s` to the next one: the rib, its tie, the glass and two rows of lamps. */
-function vault(draft: Draft, s: number, long: number) {
+function vault(draft: Draft, frame: number, s: number, long: number) {
 	const half = WALL + 0.1;
 	const wide = (2 * half) / PANES;
 	for (let i = 0; i < PANES; i++) {
@@ -294,7 +298,7 @@ function vault(draft: Draft, s: number, long: number) {
 			s,
 			u,
 			h - 0.42,
-			[wide + 0.05, 0.44, 0.22],
+			[wide + 0.05, 0.44, i % 2 ? 0.19 : 0.22],
 			Kind.metal,
 			inks.concrete,
 			look,
@@ -306,7 +310,7 @@ function vault(draft: Draft, s: number, long: number) {
 			s + long / 2,
 			side * (WALL - 0.2),
 			SPRING - 0.35,
-			[long + 0.02, 0.45, 0.5],
+			[long + 0.02, 0.45, frame % 2 ? 0.46 : 0.5],
 			Kind.wall,
 			inks.concrete,
 			{ flag: BARE },

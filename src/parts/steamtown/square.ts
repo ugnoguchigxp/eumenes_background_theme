@@ -21,12 +21,14 @@ function viaduct(
 	for (let s = Math.ceil(start / ARCH) * ARCH; s < end - ARCH / 2; s += ARCH) {
 		if (s < from || s >= to) continue;
 		const mid = s + ARCH / 2;
-		draft.box(mid, u, -0.2, [ARCH + 0.02, 11, 3.4], Kind.viaduct, stone);
+		// (They reach into one another: every other one is slimmer.)
+		const slim = (s / ARCH) % 2 ? 0.06 : 0;
+		draft.box(mid, u, -0.2, [ARCH + 0.02, 11, 3.4 - slim], Kind.viaduct, stone);
 		draft.box(
 			mid,
 			u,
 			10.8,
-			[ARCH + 0.02, 0.4, 3.9],
+			[ARCH + 0.02, 0.4 - slim / 3, 3.9 - slim],
 			Kind.stone,
 			scale(stone, 1.2),
 		);

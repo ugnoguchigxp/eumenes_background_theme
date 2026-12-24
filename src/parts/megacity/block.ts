@@ -69,14 +69,14 @@ export function buildBlock(road: Road, index: number, coarse: boolean): Block {
 	marks(draft, s0, s1);
 	for (const seg of stretches) {
 		for (const side of [-1, 1] as Side[])
-			for (const lot of lotsOf(road, seg, side)) {
+			for (const [i, lot] of lotsOf(road, seg, side).entries()) {
 				if (lot.from < s0 || lot.from >= s1) continue;
 				if (seg.begins && lot.from === seg.from) seen[side] = [];
 				seen[side] ??= shopsBefore(road, lot.from, side);
 				if (seg.district === "arcade")
-					arcadeFront(draft, seg, side, lot, seen[side]);
+					arcadeFront(draft, seg, side, lot, i % 2 > 0, seen[side]);
 				else if (seg.district !== "station")
-					house(draft, seg, side, lot, seen[side]);
+					house(draft, seg, side, lot, i % 2 > 0, seen[side]);
 			}
 		const from = Math.max(seg.from, s0);
 		const to = Math.min(seg.to, s1);

@@ -184,7 +184,8 @@ function transom(d: Draft, s: number, { half, from, to }: Transom) {
 			s,
 			-half + i * wide,
 			from,
-			[i % 2 && i < parts ? 0.7 : 1.5, to - from, i % 2 ? 0.16 : 0.26],
+			// (Prouder than the bars across them, and those than the wall about them.)
+			[i % 2 && i < parts ? 0.7 : 1.54, to - from, i % 2 ? 0.16 : 0.26],
 			Kind.metal,
 			tones.pale,
 		);
@@ -193,7 +194,7 @@ function transom(d: Draft, s: number, { half, from, to }: Transom) {
 			s,
 			0,
 			from + k * tall - 0.12,
-			[1.5, 0.24, half * 2],
+			[1.47, 0.24, half * 2],
 			Kind.metal,
 			tones.pale,
 		);
@@ -289,7 +290,7 @@ export function bulkhead(
 				face,
 				side * (half - 0.5),
 				high - 1.25,
-				[1.3, 0.5, 0.14],
+				[1.3, 0.5, 0.1],
 				Kind.metal,
 				tones.dark,
 				{
@@ -438,9 +439,10 @@ export function ceiling(
 		);
 	}
 	for (const side of sides)
+		// (Before the ceiling's edge more than in it: where both end, their ends lie in one plane.)
 		d.box(
 			s,
-			middle + side * glass,
+			middle + side * (glass - 0.1),
 			high - 0.05,
 			[long, 0.7, 0.3],
 			Kind.metal,
@@ -459,7 +461,7 @@ export function wall(
 ) {
 	const [s, long] = [(from + to) / 2, to - from];
 	const side = Math.sign(u);
-	d.box(s, u + side * 0.6, 0, [long, high + 0.2, 1.2], Kind.wall, tint, bare);
+	d.box(s, u + side * 0.6, 0, [long, high + 0.03, 1.2], Kind.wall, tint, bare);
 	d.box(s, u - side * 0.03, 0, [long, 0.18, 0.08], Kind.metal, tones.dark);
 	if (!rail) return;
 	d.box(
@@ -561,17 +563,27 @@ export function bed(
 	const random = picking(d, Math.round(s * 10), Math.round(u * 10), 11);
 	d.box(s, u, 0, [long, high, deep], Kind.metal, tones.pale);
 	d.box(s, u, high - 0.01, [long - 0.12, 0.02, deep - 0.12], Kind.metal, soil);
-	heap(d, s, u, high - 0.05, [long - 0.16, 0.2, deep - 0.16], green, 0.75);
+	heap(d, s, u, high - 0.05, [long - 0.08, 0.2, deep - 0.08], green, 0.75);
 	const count = Math.max(2, Math.round(long / 0.8));
 	for (let i = 0; i < count; i++) {
-		// (Clipped, but not all to one height.)
+		// (Clipped, but not all to one height, and within the leaves that lie there: no side in the plane of theirs.)
 		const wide = (long / count) * (1 + random() * 0.35);
+		const x = (((i + 0.5) / count) * 0.94 + 0.03 - 0.5) * long;
+		const off = (random() - 0.5) * 0.12;
+		const tall = 0.24 + random() * 0.42;
 		bush(
 			d,
-			s - long / 2 + ((i + 0.5) / count) * long * 0.94 + long * 0.03,
-			u + (random() - 0.5) * 0.12,
+			s + x,
+			u + off,
 			high,
-			[wide, 0.24 + random() * 0.42, deep * (0.62 + random() * 0.24)],
+			[
+				Math.min(wide, long - 0.16 - 2 * Math.abs(x)),
+				tall,
+				Math.min(
+					deep * (0.62 + random() * 0.24),
+					deep - 0.16 - (i % 2) * 0.08 - 2 * Math.abs(off),
+				),
+			],
 			green,
 			0.85 + 0.35 * random(),
 		);
@@ -650,6 +662,8 @@ export function bush(
 }
 /** What climbs up a wall or hangs down from an edge, of the same green all over. */
 export const ivy = (tint: Tint): Green => ({ tint, flag: Leaf.ivy });
+/** Metres more that every other heap of a row stands out: they grow into one another, and in one plane their leaves would flicker. */
+export const LAYER = 0.06;
 /** One of a list, by a number from 0 to 1. */
 export const pick = <T>(list: readonly T[], roll: number) =>
 	list[Math.floor(roll * list.length)]!;
