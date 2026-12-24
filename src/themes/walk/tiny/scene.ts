@@ -26,12 +26,12 @@ import { createSunShadows } from "../../../parts/sun-shadows";
 import type { Side } from "../../../parts/town/kinds";
 import { smooth } from "../../../parts/vector";
 import type { Roof } from "../../../parts/weather/precipitation";
-import { LONG, MM, type HouseRoad } from "./kinds";
-import { END, START, type Layers } from "./layout";
+import { exposureAt, fallsAt, lookBeyond } from "./eyes";
+import { MM, type HouseRoad } from "./kinds";
+import type { Layers } from "./layout";
 import {
 	brightness,
 	daylightOf,
-	fallsIn,
 	seasonOf,
 	type Daylight,
 	type Rgb,
@@ -55,13 +55,6 @@ const [RAINS, FAR] = [45, 1e4];
 const [HERE, THERE] = [18, 8];
 /** Milliseconds of it at a time, before there is a picture. */
 const ONCE = 8;
-/** How far one's eyes grow used to little light, and to its colour; and how bright all looks to them. */
-const EYES = 0.9;
-const WHITE = 0.72;
-const BRIGHT = 5;
-/** By night it stays so much darker, even with the lamps on. */
-const DUSK = 0.3;
-
 /** The house along a road, as `createSceneTown` (../../../parts/town/town.ts) is a town. */
 export function createSceneHouse(
 	renderer: WebGLRenderer,
@@ -127,40 +120,18 @@ export function createSceneHouse(
 	const origin = new Vector3();
 	const turned = new Vector3();
 
-	/** Towards the sun, in a room's own ways. */
-	const sunIn = ({ uniforms }: Raised) =>
-		(uniforms.uSunAt!.value as Vector3).toArray();
-	/** The light that one's eyes are used to here: over to the next room's as soon as that is what one looks at. */
-	function usedTo(): Rgb {
-		const sum = [0, 0, 0] as [number, number, number];
-		let all = 0;
-		for (const raised of standing.shown()) {
-			const { plan, keys } = raised;
-			const { from } = plan;
-			const near =
-				smooth(from - 30, from - 8, at) *
-				(1 - smooth(from + 66, from + 88, at));
-			if (!near || !daylight) continue;
-			fallsIn(plan, keys, daylight, sunIn(raised)).forEach((falls, k) => {
-				sum[k]! += near * Math.log(falls + 1e-5);
-			});
-			all += near;
-		}
-		const used = (k: 0 | 1 | 2) => (all ? Math.exp(sum[k] / all) : 0.1);
-		return [used(0), used(1), used(2)];
-	}
 	/** The garden that one is in, or whose rain is seen from here through the door. */
 	const gardenAt = (s: number) =>
 		standing
 			.shown()
 			.map(({ plan }) => plan)
 			.filter(
-				({ layout, from }) =>
-					layout.open && s > from - RAINS && s < from + END * MM,
+				({ layout, from, to }) => layout.open && s > from - RAINS && s < to,
 			)
 			.toSorted((a, b) => a.from - b.from)[0];
 	/** How far along a room lies from here: the one that one is in is worked at first. */
-	const awayFrom = ({ plan }: Raised) => Math.abs(plan.from + 36 - at);
+	const awayFrom = ({ plan }: Raised) =>
+		Math.abs((plan.from + plan.to) / 2 - at);
 
 	return {
 		group: standing.group,
@@ -215,15 +186,8 @@ export function createSceneHouse(
 					-s! * turned.x + c! * turned.z,
 				);
 			}
-			const used = usedTo();
-			const much = brightness(used);
 			shared.uExposure.value.set(
-				...(used.map(
-					(c) =>
-						(BRIGHT * (1 - DUSK * light.night)) /
-						much ** EYES /
-						(c / much) ** WHITE,
-				) as [number, number, number]),
+				...exposureAt(at, standing.shown(), daylight, light.night),
 			);
 			const prepares = onlyPrepares(renderer);
 			for (const raised of standing
@@ -240,19 +204,23 @@ export function createSceneHouse(
 				set("uDay", layout.open ? sky : window);
 				set("uSun", sun);
 				set("uLamp", lamp, layout.lamp.bright);
-				set("uFalls", fallsIn(plan, raised.keys, daylight, sunIn(raised)), 0.3);
-				const [lit, turn] = [["uDay", "uSun", "uLamp"], ["uSunAt"]].map(
-					(names) =>
-						names
-							.flatMap((name) => (uniforms[name]!.value as Vector3).toArray())
-							.map((n) => n.toFixed(2))
-							.join(),
+				set("uFalls", fallsAt(raised, daylight), 0.3);
+				lookBeyond(raised, standing.beside(raised), daylight);
+				const [lit, turn] = [
+					["uDay", "uSun", "uLamp", "uBeyond"],
+					["uSunAt"],
+				].map((names) =>
+					names
+						.flatMap((name) => uniforms[name]!.value as Vector3 | Vector3[])
+						.flatMap((one) => one.toArray())
+						.map((n) => n.toFixed(2))
+						.join(),
 				);
 				if (raised.lit !== lit || raised.sun !== turn)
 					glow.changes(raised.sun !== turn);
 				raised.lit = lit;
 				raised.sun = turn;
-				raised.end.visible = !standing.hasNext(raised);
+				raised.end.visible = !standing.beside(raised)[1];
 				room.worldToLocal((uniforms.uEye!.value as Vector3).copy(place));
 				if (prepares) {
 					mapped.go(1);
@@ -295,19 +263,22 @@ export function createSceneHouse(
 		},
 		/** 0 to 1: how much of the rain and the snow is kept off. */
 		coveredAt: (s: number) => (gardenAt(s) ? 0 : 1),
-		/** All but the garden is under a roof: the house that one comes from, and further on the one that one goes into. */
+		/** All but the garden is under a roof: the house that one comes from, and further on the one that one goes into. (Behind a gate lies a garden.) */
 		roofAt(s: number, keep: number): Roof | undefined {
 			const garden = gardenAt(s);
 			if (!garden) return;
-			const { x, z, heading } = garden.place;
+			const { start, end, place, into, out } = garden;
+			const { x, z, heading } = place;
 			const way = [Math.cos(heading), Math.sin(heading)] as const;
 			const eye = road.at(s);
 			const on =
 				(eye.x - keep * Math.sin(eye.heading) - x) * way[0] +
 				(eye.z + keep * Math.cos(eye.heading) - z) * way[1];
-			const [first, last] = [START * MM - on, END * MM - on];
+			const [first, last] = [start * MM - on, end * MM - on];
 			const wide = { way, left: FAR, right: FAR, up: FAR };
-			return on < LONG / 2
+			const comes = on < ((start + end) / 2) * MM;
+			if ((comes ? into : out).kind === "gate") return;
+			return comes
 				? { ...wide, behind: FAR, ahead: first }
 				: { ...wide, behind: -last, ahead: FAR };
 		},

@@ -1,33 +1,33 @@
 import {
-	board,
-	END,
 	from,
 	group,
 	oneOf,
 	put,
 	someOf,
-	START,
+	wallsOf,
 	type Asked,
 	type Layout,
 	type Put,
 } from "../layout";
 import {
+	bagged,
 	boarded,
 	booksOn,
 	covered,
 	curtained,
 	lightOf,
 	pile,
-	shelved,
 	sillless,
+	slid,
+	tabled,
 } from "./built-in";
 
-/** The desk stands along the wall to the right, under the window; the room lies open to the left, and lower. */
-const [LEFT, RIGHT, DROP] = [2350, 540, 720];
-/** The desk's edges: one sits at the left one, and behind the other hangs the curtain. */
+/** The low desk stands along the wall to the right, under the window: one sits on the floor at it. The room lies open to the left. */
+const [LEFT, RIGHT, DROP] = [2350, 540, 380];
+const WALLS = wallsOf("study");
+/** The desk's edges, and where it begins and ends: one sits at the left one, and behind the other hangs the curtain. */
 const [EDGE, BACK] = [320, 400];
-/** How deep the shelves at the end are: up to them the desk goes on. */
-const SHELVES = 236;
+const [NEAR, FAR] = [94, 1956];
 
 /** The boards of the bookshelf, over its foot, and how high it is over each. */
 const ROWS = [
@@ -83,7 +83,7 @@ function papers(random: () => number): Put[] {
 			put("S11_binder_clip", 34, 101, 1, 180),
 		]),
 		put("S08_paper_stack", -190, 900, 0, 24),
-		put("S08_paper_sheet", 164, 520, 0, 82),
+		put("S08_paper_sheet", 164, 520, 0.6, 82),
 		put("D11_paper_clip", 78, 410, 0, 12),
 		put("D11_paper_clip", 96, 640, 0, 100),
 		put("S17_stapler", 112, 700, 0, 26),
@@ -98,10 +98,10 @@ function papers(random: () => number): Put[] {
 const far = (random: () => number): readonly Put[] =>
 	oneOf(random, [
 		[
-			put("S28_monitor", 226, 1710, 0, -90),
-			put("S25_keyboard", -186, 1572, 0, -90),
-			put("S27_mouse_pad", -190, 1872, 0, -90),
-			put("S26_mouse", -184, 1860, 2.6, -84),
+			put("S28_monitor", 226, 1630, 0, -90),
+			put("S25_keyboard", -186, 1548, 0, -90),
+			put("S27_mouse_pad", -190, 1838, 0, -90),
+			put("S26_mouse", -184, 1826, 2.6, -84),
 		],
 		[
 			put("S24_laptop", 196, 1590, 0, -78),
@@ -112,21 +112,15 @@ const far = (random: () => number): readonly Put[] =>
 		[
 			put("S06_small_drawers", 232, 1560, 0, -88),
 			put("S22_pen_case", 232, 1560, 236, 20),
-			put("S20_file_box", 250, 1830, 0, -92),
-			put("S20_file_box", 252, 1941, 0, -88),
+			put("S20_file_box", 250, 1780, 0, -92),
+			put("S20_file_box", 252, 1891, 0, -88),
 			put("L23_desk_calendar", -200, 1500, 0, 74),
 			put("L22_speaker", -210, 1840, 0, 30),
 		],
 	]);
 
-export function study({ random, set, out }: Asked): Layout {
-	const window = 1000;
-	const shelves = shelved(
-		random,
-		{ left: 1400, right: EDGE, drop: DROP },
-		1250,
-		SHELVES,
-	);
+export function study({ random, set }: Asked): Layout {
+	const window = 1100;
 	const reads = set === 1;
 	return {
 		left: LEFT,
@@ -135,32 +129,28 @@ export function study({ random, set, out }: Asked): Layout {
 		high: 2400,
 		wall: "plaster",
 		floor: "oak",
-		way: out === "shelf" ? "oak" : "white-paint",
 		panes: [lightOf(window, 250, 0.7)],
 		lamp:
 			set === 2
 				? { at: [150, 1060, 500], wide: 150, bright: 0.42, shines: "down" }
 				: { at: [190, 1270, 500], wide: 150, bright: 0.42, shines: "down" },
 		boards: [
-			// Two desks of the same height, end to end.
-			board("oak", [-EDGE, START, -28], [BACK, 1180, 0], {
-				edge: 3,
-				along: "y",
-			}),
-			board("oak", [-EDGE, 1183, -26], [BACK, END - SHELVES, 0], {
-				edge: 3,
-				along: "y",
-			}),
-			board("oak", [-EDGE + 14, START, -110], [-EDGE + 32, 1170, -28]),
-			board("oak", [-EDGE + 14, 1190, -DROP], [-EDGE + 32, 1700, -28]),
-			...shelves.boards,
+			// Two of them side by side.
+			...tabled("oak", [NEAR, 1024], [-EDGE, BACK], DROP),
+			...tabled("oak", [1027, FAR], [-EDGE, BACK], DROP),
 		],
 		puts: [
-			...boarded(LEFT, RIGHT, DROP),
+			...boarded(WALLS, LEFT, RIGHT, DROP),
 			...sillless(RIGHT, window, 250),
-			...curtained(RIGHT, window, 1370, 560),
-			...shelves.puts,
-			put("S04_chair", -600, 740, -DROP, 102),
+			...curtained(RIGHT, window + 24, 1370, 500),
+			// A cushion to sit on, and what one leans back on or puts one's feet up on.
+			put("L10_cushion", -610, 760, -DROP, 8),
+			slid(NEAR, -DROP, false),
+			bagged(NEAR, -DROP, false, {
+				linen: "upholstery",
+				"linen-pipe": "piping",
+			}),
+			bagged(FAR, -DROP, true, { linen: "box-cloth", "linen-pipe": "piping" }),
 			put("S03_bookshelf", -2200, 1500, -DROP, 90),
 			...[-374, 14].flatMap((x) =>
 				ROWS.flatMap(([z, tall]) =>
@@ -172,7 +162,7 @@ export function study({ random, set, out }: Asked): Layout {
 				),
 			),
 			put("S03_bookshelf", -2200, 660, -DROP, 90),
-			put("L06_floor_lamp", -1500, 1960, -DROP),
+			put("L06_floor_lamp", -1500, 2360, -DROP),
 			put("L09_ottoman", -1450, 1240, -DROP, 14),
 			put("L14_magazine", -1450, 1240, 444 - DROP, 40),
 			put("H08_ceiling_light", -1000, 1125, 2399 - DROP),

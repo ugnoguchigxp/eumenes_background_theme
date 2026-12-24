@@ -399,17 +399,15 @@ test("the walk goes through a house as one as small as a thumb, dry in every roo
 	await look("tiny-again");
 	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
 	// One room after the other: the weave of the mats, the rows of books and the basket's bars are full of what is small.
-	for (const [i, name] of (
-		[
-			"bedroom",
-			"kids",
-			"study",
-			"living",
-			"kitchen",
-			"entry",
-			"garden",
-		] as const
-	).entries()) {
+	for (const [name, at] of [
+		["bedroom", 14],
+		["kids", 134],
+		["study", 232],
+		["living", 382],
+		["kitchen", 520],
+		["entry", 667],
+		["garden", 760],
+	] as const) {
 		await page.evaluate(
 			(start) =>
 				window.walkCity.begin(
@@ -418,7 +416,7 @@ test("the walk goes through a house as one as small as a thumb, dry in every roo
 					start,
 					[1280, 720],
 				),
-			i * 96 + 14,
+			at,
 		);
 		await look(`tiny-${name}`);
 		const { perMille, changed } = await page.evaluate(() =>

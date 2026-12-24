@@ -6,8 +6,8 @@ import {
 	type WalkChoice,
 } from "../src/themes/walk/environment";
 import { createGlowMaker } from "../src/themes/walk/tiny/glow";
-import { MM } from "../src/themes/walk/tiny/kinds";
-import { END, START } from "../src/themes/walk/tiny/layout";
+import { MM, plan, spans, WALL } from "../src/themes/walk/tiny/kinds";
+import { wallsOf } from "../src/themes/walk/tiny/layout";
 import { play, standIn, type Draw } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;
@@ -16,12 +16,21 @@ beforeEach(() => {
 });
 afterEach(() => page.restore());
 
+/** Metres once round the house. */
+const ROUND = plan
+	.round(() => 0)
+	.reduce((sum, one) => sum + (one === "wall" ? WALL : spans[one].long), 0);
+
 /** A walk through the house, drawn as far as its first picture. */
-async function walking(choice: Partial<WalkChoice> = {}, start = 30) {
+/** From `start` metres along its road on, or with null from where the walk itself has one begin. */
+async function walking(
+	choice: Partial<WalkChoice> = {},
+	start: number | null = 30,
+) {
 	let wakes = 0;
 	const layer = createWalk(page.host(320, 180), () => wakes++, {
 		seed: 3,
-		start,
+		...(start !== null && { start }),
 		now: () => new Date(2026, 5, 1, 12),
 	})!;
 	const chosen: WalkChoice = {
@@ -118,7 +127,7 @@ test("a second time round holds no more on the card than the first", async () =>
 	const round = () => {
 		const from = walk.layer.walked;
 		const most = { Buffer: 0, Texture: 0, Program: 0 };
-		while (walk.layer.walked < from + 672) {
+		while (walk.layer.walked < from + ROUND) {
 			walk.picture(0.25);
 			const held = walk.card.held();
 			for (const kind of ["Buffer", "Texture", "Program"] as const)
@@ -141,7 +150,7 @@ test("no shader is made once there is a picture, whichever room comes next or is
 	const walk = await walking({ pace: "bike" });
 	const made = walk.card.programs.length;
 	const from = walk.layer.walked;
-	while (walk.layer.walked < from + 672) walk.picture(0.25);
+	while (walk.layer.walked < from + ROUND) walk.picture(0.25);
 	expect(walk.card.programs).toHaveLength(made);
 	walk.choose({ tiny: "garden" }, false);
 	// (Until the old rooms have faded out, and then until the new ones are there.)
@@ -197,7 +206,8 @@ test("one room's glow is written into no other's cells, however their turns fall
 
 test("in another season the old garden stands until the new one's light is worked out", async () => {
 	const walk = await walking({ tiny: "garden" });
-	const held = () => walk.card.held().Texture!;
+	const unchanged = await walking({ tiny: "garden" });
+	const held = ({ card } = walk) => card.held().Texture!;
 	const before = held();
 	walk.layer.environment({
 		...defaultWalkChoice,
@@ -210,22 +220,27 @@ test("in another season the old garden stands until the new one's light is worke
 	let both = 0;
 	for (let i = 0; i < 24 * 20; i++) {
 		walk.picture();
+		unchanged.picture();
 		most = Math.max(most, held());
-		if (held() > before) both++;
+		if (held() > held(unchanged)) both++;
 	}
 	// (Its shadows take a picture each, and its glow as many again.)
 	expect(both).toBeGreaterThan(30);
 	expect(most).toBeGreaterThan(before);
-	expect(held()).toBe(before);
+	expect(held()).toBe(held(unchanged));
+	unchanged.layer.dispose();
 	walk.layer.dispose();
 	expect(walk.card.held()).toEqual({});
 }, 60_000);
 
 test("rain falls between the garden's walls only, seen from in it and from the way there", async () => {
-	const walk = await walking({ tiny: "garden", weather: "rain", pace: "bike" });
+	const walk = await walking(
+		{ weather: "rain", pace: "bike" },
+		ROUND - (spans.garden.long + WALL) - 30,
+	);
 	/** From where to where there is a roof, in metres from the eye along the garden. */
 	const roofs: (readonly [number, number])[] = [];
-	const [from, to] = [START * MM, END * MM];
+	const [from, to] = wallsOf("garden").map((y) => y * MM) as [number, number];
 	for (let i = 0; i < 200; i++) {
 		const drawn = having(walk.picture(0.1), "uRoof");
 		if (!drawn.length) continue;
@@ -238,10 +253,25 @@ test("rain falls between the garden's walls only, seen from in it and from the w
 	expect(after.length).toBeGreaterThan(5);
 	expect(before.length + after.length).toBe(roofs.length);
 	// The wall that one comes through is ahead at first and then behind; the one at the end is ahead all the while.
-	// (From one garden to the next, the rain of the next is seen once one is out of the last.)
-	expect(Math.max(...before.map(([, high]) => high))).toBeGreaterThan(15);
+	expect(Math.max(...before.map(([, high]) => high))).toBeGreaterThan(25);
 	expect(Math.min(...before.map(([, high]) => high))).toBeLessThan(from - 30);
 	expect(Math.min(...after.map(([low]) => low))).toBeGreaterThanOrEqual(0);
 	expect(Math.max(...after.map(([low]) => low))).toBeLessThan(to - 35);
 	walk.layer.dispose();
+	// From one garden to the next there is a wall, and no roof.
+	const gardens = await walking(
+		{ tiny: "garden", weather: "rain", pace: "bike" },
+		null,
+	);
+	/** How high the eaves are; far below, where nothing is kept off. */
+	const eaves: number[] = [];
+	for (let i = 0; i < 150; i++) {
+		const drawn = having(gardens.picture(0.1), "uRoofWay");
+		eaves.push(last<number[]>(drawn, "uRoofWay")[2]!);
+	}
+	// (One sets out in the house; from the middle of the first garden on there is a gate ahead.)
+	const none = eaves.findIndex((up) => up < 0);
+	expect(none).toBeGreaterThan(50);
+	expect(Math.max(...eaves.slice(none))).toBeLessThan(0);
+	gardens.layer.dispose();
 }, 60_000);

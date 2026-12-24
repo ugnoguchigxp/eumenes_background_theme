@@ -25,6 +25,7 @@ import cookware  # noqa: E402
 import food  # noqa: E402
 import play  # noqa: E402
 import rooms  # noqa: E402
+import slopes  # noqa: E402
 import sewing  # noqa: E402
 import soft  # noqa: E402
 import hall  # noqa: E402
@@ -337,6 +338,11 @@ MAKERS = {
     "G27_dry_grass": yard.dry_grass,
     "H10_wall_switch": rooms.wall_switch,
     "H11_air_conditioner": rooms.air_conditioner,
+    "L32_bean_cushion": slopes.bean_cushion,
+    "P11_lap_blanket": slopes.lap_blanket,
+    "K79_step_stool": slopes.step_stool,
+    "P12_bath_towel": slopes.bath_towel,
+    "E30_threshold_ramp": slopes.threshold_ramp,
 }
 
 

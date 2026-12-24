@@ -251,6 +251,10 @@ export const roomFiles = {
 		"./assets/L31_house_plant.glb?no-inline",
 		import.meta.url,
 	),
+	L32_bean_cushion: new URL(
+		"./assets/L32_bean_cushion.glb?no-inline",
+		import.meta.url,
+	),
 	S01_writing_desk: new URL(
 		"./assets/S01_writing_desk.glb?no-inline",
 		import.meta.url,

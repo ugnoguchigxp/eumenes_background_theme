@@ -27,7 +27,7 @@ import { stuffOf } from "../../../parts/household/kinds";
 import type { Heap } from "../../../parts/household/pile";
 import { CELLS, type Built } from "./build";
 import { createGlowMaker, type Glow } from "./glow";
-import { waysOf, type RoomPlan } from "./house";
+import { HALF, waysOf, type RoomPlan } from "./house";
 import { MM } from "./kinds";
 import type { Season } from "./layout";
 import { keysOf, openingsOf, type Key } from "./lights";
@@ -66,9 +66,6 @@ export type Raised = {
 	dispose(): void;
 };
 
-/** Whether one goes through that opening, `x` metres off the middle, and sees out of it with one's own eyes. */
-const isWay = ({ out, into }: RoomPlan, x: number, end: boolean) =>
-	Math.abs(x) < ((end ? out : into).doorway.wide / 2) * MM;
 const tones = (name: Parameters<typeof stuffOf>[0]) =>
 	new Vector3(...stuffOf(name).colour.map((c) => (c / 255) ** 2.2));
 function geometryOf({ position, normal, on, index }: Heap) {
@@ -141,9 +138,10 @@ function ownOf(
 				new Vector4(),
 			),
 		},
-		uWays: {
-			value: waysOf(plan).map((way) => new Vector4(...way)),
-		},
+		uWays: { value: waysOf(plan).map(({ hole }) => new Vector4(...hole)) },
+		uWalls: { value: waysOf(plan).map(({ wall }) => new Vector2(...wall)) },
+		uBeyond: { value: [new Vector3(), new Vector3()] },
+		uBetween: { value: [new Vector3(), new Vector3()] },
 		uDay: { value: new Vector3() },
 		uLamp: { value: new Vector3() },
 		uSun: { value: new Vector3() },
@@ -382,9 +380,8 @@ export function createRaiser(renderer: WebGLRenderer, shared: Uniforms) {
 			if (built.clear.index.length)
 				add(new Mesh(shapes.clear, looks.clear), 12);
 			for (const opening of layout.open ? [] : openings) {
-				const { at, into } = opening;
 				// (Of a door that leads out one sees the garden itself.)
-				if (!into[0] && isWay(plan, at[0], into[2] > 0)) continue;
+				if (opening.door) continue;
 				const pane = behind(opening);
 				geometries.push(pane);
 				add(new Mesh(pane, looks.out), 4);
@@ -394,12 +391,13 @@ export function createRaiser(renderer: WebGLRenderer, shared: Uniforms) {
 				geometries.push(hedges);
 				add(new Mesh(hedges, looks.hedge), 10);
 			}
-			const last = plan.out.steps.at(-1)!;
-			const { wide, high } = plan.out.doorway;
-			const shut = new PlaneGeometry(wide * MM, high * MM);
-			const side = mirrored ? -1 : 1;
-			shut.rotateY(-side * last.turn);
-			shut.translate(side * last.x * MM, (high / 2) * MM, -last.y * MM);
+			const { from, to, high, low, at } = plan.out;
+			const shut = new PlaneGeometry((to - from) * MM, high * MM);
+			shut.translate(
+				(((mirrored ? -1 : 1) * (from + to)) / 2) * MM,
+				(low + high / 2) * MM,
+				-(at + HALF + 2) * MM,
+			);
 			geometries.push(shut);
 			const end = add(new Mesh(shut, looks.blank), 4);
 			const many = strewn(plan, built, looks);

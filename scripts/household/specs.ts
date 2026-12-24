@@ -977,6 +977,35 @@ export const specs = {
 		size: [800.6, 287.6, 223.2],
 		hung: true,
 	},
+	L32_bean_cushion: {
+		ja: "ビーズクッション",
+		size: [651, 386.5, 564],
+		step: 0.5,
+		backless: true,
+	},
+	P11_lap_blanket: {
+		ja: "膝掛け",
+		size: [461.2, 400.8, 780.8],
+		most: 6300,
+		step: 0.4,
+	},
+	K79_step_stool: {
+		ja: "階段形の踏み台",
+		size: [470, 637, 810.5],
+		step: 0.5,
+		backless: true,
+	},
+	P12_bath_towel: {
+		ja: "バスタオル",
+		size: [353.6, 857.6, 1338.4],
+		most: 5100,
+		step: 0.4,
+	},
+	E30_threshold_ramp: {
+		ja: "段差スロープ",
+		size: [780, 60, 200],
+		step: 0.2,
+	},
 } satisfies Record<string, Spec>;
 export type Name = keyof typeof specs;
 export const names = Object.keys(specs) as Name[];

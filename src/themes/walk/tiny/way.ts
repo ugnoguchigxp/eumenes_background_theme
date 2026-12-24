@@ -7,17 +7,18 @@ import type { HouseRoad } from "./kinds";
  */
 export function tinyWay(road: HouseRoad): Way {
 	const usual = cityWay(road);
-	const isGap = (s: number) => road.at(s).district === "gap";
+	/** In a doorway, and in the hall. */
+	const between = (s: number) => ["wall", "hall"].includes(road.at(s).district);
 	return {
 		...usual,
 		keepAt: () => 0,
 		aimAt: () => 0,
-		liftAt: (s) => (isGap(s) ? 0.03 : 0.09),
+		liftAt: (s) => (between(s) ? 0.03 : 0.09),
 		turn: 0.1,
 		opennessAt(s, _, angle) {
-			if (isGap(s)) return 0;
+			if (between(s)) return 0;
 			return Math.abs(Math.sin(angle - road.at(s).heading)) > 0.05 ? 0.7 : 0.4;
 		},
-		moodAt: (s) => (isGap(s) ? 0 : 0.35 + 0.65 * usual.moodAt(s)),
+		moodAt: (s) => (between(s) ? 0 : 0.35 + 0.65 * usual.moodAt(s)),
 	};
 }

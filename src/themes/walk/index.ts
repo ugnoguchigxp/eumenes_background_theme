@@ -5,7 +5,7 @@ import {
 	figureFloorShadow,
 	figureShare,
 } from "../../parts/climate/figure";
-import { gardenAreas, hangarAreas, quayside, tinyArea } from "./areas";
+import { gardenAreas, hangarAreas, quayside } from "./areas";
 import { beforeDistrict, beforeView, beginningOf } from "./beginning";
 import { defaultWalkChoice, type WalkChoice } from "./environment";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
@@ -38,7 +38,11 @@ import { gardenWay } from "./garden-way";
 import { hangarWay } from "./hangar-way";
 import { ringWay } from "./ring-way";
 import { createStreet, createTownStreet } from "./street";
-import { plan as house, type District as HouseDistrict } from "./tiny/kinds";
+import {
+	alone,
+	plan as house,
+	type District as HouseDistrict,
+} from "./tiny/kinds";
 import { tinyWay } from "./tiny/way";
 import { createWalker, type CompanionGait } from "./walker";
 import { cityWay } from "./way";
@@ -101,7 +105,7 @@ function courseOf(seed: number, choice: WalkChoice, start?: number) {
 	}
 	if (land === "tiny") {
 		const area = only(choice.tiny);
-		const kept = area && tinyArea(area);
+		const kept = area && alone(area);
 		const road = createTownStreet(house, seed, kept, past);
 		const from = fromOf(road, area);
 		return { kind: land, road, way: tinyWay(road), from } as const;

@@ -1,11 +1,10 @@
 import {
 	board,
-	END,
 	GATE,
 	from,
 	oneOf,
 	put,
-	START,
+	wallsOf,
 	type Asked,
 	type Board,
 	type Layout,
@@ -17,6 +16,9 @@ const [LEFT, RIGHT] = [2000, 2300];
 /** The earth lies so far below the stones that one goes on. */
 const EARTH = 46;
 const HIGH = 2700;
+const [START, END] = wallsOf("garden");
+/** The boards before the window, from there on and so high. */
+const [DECK, RISE] = [2100, 60];
 
 const stone = (x: number, y: number, turn: number) =>
 	put("G01_paving_stone", x, y, -59, turn);
@@ -28,7 +30,6 @@ const paving: readonly Put[] = [
 	stone(40, 1082, 8),
 	stone(-30, 1424, 182),
 	stone(52, 1764, -6),
-	stone(-24, 2070, 3),
 	stone(-506, 230, 96),
 	stone(-560, 1210, 14),
 	stone(520, 610, 84),
@@ -60,12 +61,12 @@ function green(random: () => number, season: Season): Put[] {
 				put("G24_clover_flower", x + 20, y - 24, -EARTH + 14, turn, more),
 			);
 	};
-	for (let y = 120; y < 2080; y += 78)
+	for (let y = 120; y < 1860; y += 78)
 		for (const side of [-1, 1]) grows(side * from(random, 136, 300), y);
 	for (let i = 0; i < 70; i++)
 		grows(
 			(random() < 0.5 ? -1 : 1) * from(random, 300, 1250),
-			from(random, 0, 2060),
+			from(random, 0, 1980),
 		);
 	if (season === "autumn" || winter)
 		for (let i = 0; i < (winter ? 7 : 22); i++) {
@@ -161,7 +162,7 @@ const hose = (random: () => number): Put[] => [
 
 /** Towels on the rack, high over the way. */
 const washing = [-760, -330, 420, 800].map((x, i) =>
-	put("G08_towel", x, 1806 + (i % 2) * 176, 1503, 0, { sways: "hung" }),
+	put("G08_towel", x, 1526 + (i % 2) * 176, 1503, 0, { sways: "hung" }),
 );
 
 /** What is left of a fence of boards from `y` on: like G07_fence, as long as is wanted. */
@@ -180,7 +181,8 @@ export function garden({ random, set, season, out }: Asked): Layout {
 		),
 	);
 	const drop = EARTH + 2;
-	const roof = out === "hedge" ? GATE : HIGH - drop;
+	const gate = out.kind === "gate";
+	const roof = gate ? RISE + GATE : HIGH - drop;
 	return {
 		left: LEFT,
 		right: RIGHT,
@@ -188,24 +190,8 @@ export function garden({ random, set, season, out }: Asked): Layout {
 		high: HIGH,
 		wall: "stucco",
 		floor: "soil",
-		way: "stucco",
-		tread: "granite",
 		open: true,
-		// (The half of the french window that is shut.)
-		panes:
-			out === "door"
-				? [
-						{
-							wall: "end",
-							from: 396,
-							to: 1236,
-							low: 0,
-							high: 2050,
-							bars: 0,
-							clear: 1,
-						},
-					]
-				: [],
+		panes: [],
 		// The one beside the door.
 		lamp: {
 			at: [620, 2230, roof - 118],
@@ -215,43 +201,60 @@ export function garden({ random, set, season, out }: Asked): Layout {
 		},
 		boards: [
 			// Under the eaves the ground is laid out to the house.
-			board("grout", [-1100, END - 170, -EARTH], [1300, END, -0.2], {
+			board("grout", [-1100, DECK + 40, -EARTH], [1400, END, -0.2], {
 				edge: 5,
 			}),
-			board("grout", [-700, START, -EARTH], [700, START + 60, -0.2], {
+			board("grout", [-700, START, -EARTH], [900, START + 60, -0.2], {
 				edge: 5,
 			}),
-			board("inside", [380, END + 190, 0], [1300, END + 196, 2060]),
+			// Boards to go out on, on beams.
+			...[0, 1].map((i) =>
+				board(
+					"oak",
+					[-1000, DECK + i * 122, RISE - 22],
+					[1360, DECK + 118 + i * 122, RISE],
+					{ edge: 3, along: "x" },
+				),
+			),
+			...[-960, -300, 360, 1290].map((x) =>
+				board("oak", [x, DECK + 10, -0.2], [x + 40, END, RISE - 22], {
+					along: "y",
+				}),
+			),
+			board("oak", [-1000, DECK + 4, 4], [1360, DECK + 10, RISE - 22], {
+				along: "x",
+			}),
 			...[-LEFT + 40, RIGHT - 40].flatMap((x) => fence(x, 1704, END)),
 		],
 		puts: [
 			...earth,
 			...paving,
+			put("E30_threshold_ramp", 0, DECK - 100, 0),
 			...green(random, season),
 			...[-LEFT + 40, RIGHT - 40].map((x) =>
 				put("G07_fence", x, 805, -EARTH, x < 0 ? 90 : -90),
 			),
-			put("G03_drying_rack", 60, 1890, 0, 0, { as: { steel: "alu" } }),
+			put("G03_drying_rack", 60, 1610, 0, 0, { as: { steel: "alu" } }),
 			...washing,
-			put("G19_pinch_hanger", 60, 1714, 1513, 90, {
+			put("G19_pinch_hanger", 60, 1434, 1513, 90, {
 				sways: "hung",
 				as: { steel: "alu" },
 			}),
 			put("E06_entry_light", 620, 2230, roof),
-			put("G04_outdoor_tap", 1420, 1980, -EARTH, -150),
+			put("G04_outdoor_tap", 1560, 1940, -EARTH, -150),
 			put("G11_hose_reel", 1420, 1480, -EARTH, -60),
 			put("G05_garden_bench", -1300, 1500, -EARTH, 72),
-			put("G06_plant_stand", -640, 2236, -0.2),
-			put("L31_house_plant", -640, 2236, 160, 0, { sways: "grown" }),
+			put("G06_plant_stand", -640, 2220, RISE),
+			put("L31_house_plant", -640, 2220, RISE + 160.2, 0, { sways: "grown" }),
 			put("G16_planter", 1300, 900, -EARTH, 80),
-			...(out === "door"
-				? [put("P10_slippers", 330, 2230, 0, 20)]
+			...(!gate
+				? [put("P10_slippers", 330, 2230, RISE, 20)]
 				: [
 						put(
 							oneOf(random, ["G17_bucket", "G09_watering_can"]),
 							480,
-							2180,
-							0,
+							2220,
+							RISE,
 						),
 					]),
 			...[pots, saucer, hose][set]!(random),

@@ -2,6 +2,7 @@ import type { Layers } from "../layout";
 import { bedroom } from "./bedroom";
 import { entry } from "./entry";
 import { garden } from "./garden";
+import { hall } from "./hall";
 import { kids } from "./kids";
 import { kitchen } from "./kitchen";
 import { living } from "./living";
@@ -15,4 +16,5 @@ export const layers: Layers = {
 	kitchen,
 	entry,
 	garden,
+	hall,
 };

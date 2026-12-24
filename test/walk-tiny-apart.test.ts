@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Part } from "../src/parts/household/pile";
 import type { ThingName } from "../src/parts/household/load";
 import { partOf, partsOf } from "../src/themes/walk/tiny/build";
-import { doorOut, skirtingOf } from "../src/themes/walk/tiny/house";
+import { doorsOf, trimOf } from "../src/themes/walk/tiny/house";
 import { MM, rooms } from "../src/themes/walk/tiny/kinds";
 import { household, planned } from "./tiny-house";
 
@@ -21,6 +21,7 @@ const into: Partial<Record<ThingName, readonly string[]>> = {
 	G15_plant_label: ["G02_pot_soil", "G25_herb"],
 	G19_pinch_hanger: ["G03_drying_rack"],
 	G25_herb: ["G02_pot_soil"],
+	H04_room_door: ["board", "H04_room_door"],
 	H06_french_window: ["board"],
 	// (Two of them make one long one.)
 	H07_curtain_rail: ["H07_curtain_rail"],
@@ -35,8 +36,12 @@ const into: Partial<Record<ThingName, readonly string[]>> = {
 	P02_shirt: ["S04_chair"],
 	P04_sheer_curtain: ["board"],
 	P06_knitted_throw: ["P05_sofa"],
+	P11_lap_blanket: ["L32_bean_cushion", "board"],
+	P12_bath_towel: ["K10_worktop", "K79_step_stool", "board"],
 	S11_binder_clip: ["S08_paper_stack"],
 };
+/** Laid of whole pieces from wall to wall: things stand on it, and it ends under the walls. */
+const floor = /^(H01|C01|E03)/;
 /** What grows there, grows through and round anything; and leaves and stones lie in the soil. */
 const outside = /^(G01|G02_bed|G20|G24|G26|G27|P09)/;
 
@@ -166,8 +171,8 @@ for (const room of rooms)
 		};
 		for (const seed of [2, 9])
 			for (const one of planned(seed, room).slice(0, 8)) {
-				const things = [...one.layout.puts, ...doorOut(one)]
-					.filter(({ file, cut: isFloor }) => !isFloor && !outside.test(file))
+				const things = [...one.layout.puts, ...doorsOf(one)]
+					.filter(({ file }) => !floor.test(file) && !outside.test(file))
 					.map((put) =>
 						solid(JSON.stringify(put), () =>
 							solidOf(
@@ -177,7 +182,7 @@ for (const room of rooms)
 							),
 						),
 					);
-				const boards = [...one.layout.boards, ...skirtingOf(one)].map((board) =>
+				const boards = [...one.layout.boards, ...trimOf(one)].map((board) =>
 					solid(JSON.stringify(board), () =>
 						solidOf("board", board.low.map(Math.round).join(), [
 							{ part: partOf(board), to: plain },

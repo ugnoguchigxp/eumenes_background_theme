@@ -2,6 +2,8 @@
 import { landLight } from "../../../parts/climate/glsl";
 import { skinFragment, skinVertex } from "../../../parts/household/skin-glsl";
 import { shadowGlsl, type ShadowMap } from "../../../parts/sun-shadows";
+import { HALF } from "./house";
+import { MM } from "./kinds";
 import { noiseGlsl, PANES, rays } from "./rays-glsl";
 
 /** The sun's own map of shadows, round the one who walks. */
@@ -153,6 +155,9 @@ void main() {
 	}
 	vec3 round_ = fallsFrom(uGlow, vAt + flat_ * 1.2, n).rgb;
 	vec3 falls = day.x * uDay + lamp.x * uLamp + sun.x * uSun + round_;
+	// In a doorway one light goes over into the other: half way through the wall both rooms know the same.
+	vec2 within = clamp(vec2(vAt.z - uWalls[0].y, uWalls[1].y - vAt.z) / ${(HALF * MM).toFixed(3)}, 0.0, 1.0);
+	falls = mix(falls, within.x > 0.0 ? uBetween[0] : uBetween[1], smoothstep(0.0, 0.9, max(within.x, within.y)));
 	vec3 body = s.colour * (1.0 - s.metal);
 	vec3 light = body * falls * 0.3183;
 	if (both) light += body * s.through * (day.y * uDay + lamp.y * uLamp + sun.y * uSun + fallsFrom(uGlow, vAt - flat_ * 1.2, -n).rgb) * 0.3183;
@@ -314,10 +319,13 @@ void main() {
 	vec3 u = abs(facing.y) > 0.5 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
 	vec3 w = cross(facing, u);
 	vec3 sum = vec3(0.0);
+	// (Eight cells that meet in a corner each ask other ways; all of them the same ones would throw blocks on the walls.)
+	float which = dot(mod(floor(vec3(gl_FragCoord.xy, uLayer)), 2.0), vec3(1.0, 2.0, 4.0));
+	float between = (mod(which * 3.0, 8.0) + 0.5) / 8.0;
 	for (int i = 0; i < ${RAYS}; i++) {
 		// Evenly over what a dull face sees.
-		float r = sqrt((float(i) + 0.5) / ${RAYS}.0);
-		float a = float(i) * 2.399963;
+		float r = sqrt((float(i) + between) / ${RAYS}.0);
+		float a = float(i) * 2.399963 + which * 0.785398;
 		vec3 d = normalize((u * cos(a) + w * sin(a)) * r + facing * sqrt(1.0 - r * r));
 		vec3 end_;
 		vec4 way = along(place, d, 0.12, 1.4, 22, true, end_);
@@ -327,6 +335,26 @@ void main() {
 		sum += way.rgb + way.a * behind;
 	}
 	gl_FragColor = vec4(sum * ${((GAIN * Math.PI) / RAYS).toFixed(6)}, 1.0);
+}
+`;
+
+/** Every cell with those round it: what eight of them found together. */
+export const smoothFragment = /* glsl */ `
+uniform sampler3D uRough;
+uniform float uLayer;
+uniform float uDeep;
+void main() {
+	float side = floor(uLayer / uDeep);
+	vec3 cells = vec3(textureSize(uRough, 0));
+	vec3 at = vec3(gl_FragCoord.xy, uLayer - side * uDeep + 0.5);
+	vec3 most = vec3(cells.xy, uDeep) - 0.5;
+	vec4 sum = vec4(0.0);
+	for (int i = 0; i < 8; i++) {
+		vec3 to = vec3(i & 1, (i >> 1) & 1, i >> 2) - 0.5;
+		vec3 q = clamp(at + to, vec3(0.5), most);
+		sum += texture(uRough, vec3(q.xy, q.z + side * uDeep) / cells);
+	}
+	gl_FragColor = sum / 8.0;
 }
 `;
 

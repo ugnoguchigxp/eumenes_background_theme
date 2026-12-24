@@ -5,14 +5,15 @@
  */
 import type { StuffName } from "../../../parts/household/kinds";
 import type { ThingName } from "../../../parts/household/load";
-import { GAP, LONG, MM, PAST, type DoorwayKind, type Room } from "./kinds";
+import { across, MM, spans, type Doorway, type Space } from "./kinds";
 
 export type Place = readonly [x: number, y: number, z: number];
-/** Where a room's walls stand across the way, and how far it is from one to the other. */
-export const START = -PAST / MM;
-export const END = (LONG + PAST) / MM;
-/** Half of what lies between two rooms' walls. */
-export const HALFWAY = (GAP / 2 - PAST) / MM;
+/** Where a room's walls stand across the way: the one that one comes in by, and the one that one leaves it by. */
+export function wallsOf(space: Space): readonly [number, number] {
+	if (space === "hall") return [0, across.on];
+	const { before, long } = spans[space];
+	return [-before / MM, (long - before) / MM];
+}
 
 /** One of the household's things, set down. */
 export type Put = {
@@ -37,8 +38,8 @@ export type Put = {
 	size?: number;
 	/** Its dew has formed. */
 	dewy?: true;
-	/** A piece of a floor: it is cut off at the walls that one comes through. */
-	cut?: true;
+	/** It is cut off before the one place along the way and after the other: a floor of whole pieces, half a door. */
+	cut?: readonly [from: number, to: number];
 };
 /** A plain piece of the house, between two corners: a shelf, a step, a skirting. */
 export type Board = {
@@ -62,6 +63,8 @@ export type Pane = {
 	/** How many upright bars it has, and how much light its curtain lets through: 1 without one. */
 	bars: number;
 	clear: number;
+	/** It is a way out of doors that one goes through: one sees the garden itself there. */
+	door?: true;
 };
 export type Lamp = {
 	at: Place;
@@ -78,12 +81,9 @@ export type Layout = {
 	/** How far the floor lies below what one walks on, and how high the room is over its floor. */
 	drop: number;
 	high: number;
-	/** What the walls and the floor are made of; the ways out are lined with `way`. */
+	/** What the walls and the floor are made of. */
 	wall: StuffName;
 	floor: StuffName;
-	way: StuffName;
-	/** What one treads on there, where that is not the same. */
-	tread?: StuffName;
 	/** It is the garden: the sky is over it, and its walls are the house's outside. */
 	open?: true;
 	panes: readonly Pane[];
@@ -104,12 +104,13 @@ export type Season = (typeof seasons)[number];
 export type Asked = {
 	random: () => number;
 	set: number;
-	/** How one leaves it. */
-	out: DoorwayKind;
+	/** How one comes in, and how one leaves it. */
+	into: Doorway;
+	out: Doorway;
 	season: Season;
 };
 export type Layer = (asked: Asked) => Layout;
-export type Layers = Readonly<Record<Room, Layer>>;
+export type Layers = Readonly<Record<Space, Layer>>;
 
 /** A group of things that belong together, set down as one: turned round `at`. */
 export function group(

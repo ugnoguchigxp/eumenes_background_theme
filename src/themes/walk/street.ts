@@ -159,10 +159,16 @@ export function createTownStreet<D extends string>(
 	let made: Stretch<D>[] = [];
 	const last = () => points[points.length - 1]!;
 
-	const lay = (length: number, bend: number, grade: number, rise = 0) => {
-		const first = last();
+	const lay = (
+		length: number,
+		bend: number,
+		grade: number,
+		rise = 0,
 		/** A bridge's way up and down again, on top of the ground's own. */
-		const lift = (i: number) => rise * Math.sin((Math.PI * i) / length) ** 2;
+		lift = (i: number) => rise * Math.sin((Math.PI * i) / length) ** 2,
+	) => {
+		if (!length) return;
+		const first = last();
 		let slope = first.grade;
 		made.push({
 			from: first.s,
@@ -221,19 +227,21 @@ export function createTownStreet<D extends string>(
 		const p = last();
 		const single = plan.single?.(district, random);
 		if (single?.bent) {
-			const { over, by, back } = single.bent;
+			const { over, by, back, again } = single.bent;
 			const before = single.bent.before ?? Math.round((single.long - over) / 2);
 			lay(before, 0, 0);
 			const turn = back
 				? homeward(p.heading) * by
 				: turned(p.heading, () => by);
-			lay(over, turn / over, 0);
+			if (again)
+				for (const way of [1, -1]) lay(over / 2, (way * turn) / (over / 2), 0);
+			else lay(over, turn / over, 0);
 			lay(single.long - over - before, 0, 0);
 			left = 0;
 			return;
 		}
 		if (single) {
-			lay(single.long, 0, 0, single.rise);
+			lay(single.long, 0, 0, single.rise, single.climbs);
 			// (It is the whole of its district.)
 			left = 0;
 			return;

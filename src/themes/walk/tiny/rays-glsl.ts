@@ -44,8 +44,12 @@ uniform vec3 uPaneAt[${PANES}];
 uniform vec3 uPaneU[${PANES}];
 uniform vec3 uPaneV[${PANES}];
 uniform vec4 uPaneIs[${PANES}];
-/** The walls that one comes through (./house.ts, waysOf). */
+/** The walls that one comes through: the holes in them, how high they are and where they stand (./house.ts, waysOf). */
 uniform vec4 uWays[2];
+uniform vec2 uWalls[2];
+/** What falls on things beyond each of them, and what in the middle of the wall. */
+uniform vec3 uBeyond[2];
+uniform vec3 uBetween[2];
 /** Light out of the windows, of the lamp and of the sun, and what grows out there. */
 uniform vec3 uDay;
 uniform vec3 uLamp;
@@ -134,15 +138,16 @@ float pastWalls(vec3 p, vec3 d) {
 	float much = 1.0;
 	for (int i = 0; i < 2; i++) {
 		vec4 way = uWays[i];
+		vec2 wall = uWalls[i];
 		// (Towards the garden; what lies within the wall has light from there alone.)
-		float in_ = (i == 0 ? -1.0 : 1.0) * (p.z - way.w);
-		float t = (way.w - p.z) / d.z;
+		float in_ = (i == 0 ? -1.0 : 1.0) * (p.z - wall.y);
+		float t = (wall.y - p.z) / d.z;
 		if (in_ < -0.01 && t <= 0.0) return 0.0;
 		if (t <= 0.0 || abs(d.z) < 1e-4) continue;
 		vec3 q = p + d * t;
 		float soft = 0.03 + 0.006 * t;
-		float by = (1.0 - smoothstep(way.x - soft, way.x + soft, abs(q.x))) * (1.0 - smoothstep(way.y - soft, way.y + soft, q.y));
-		much *= max(by, smoothstep(way.z - soft, way.z + soft, q.y));
+		float by = smoothstep(way.x - soft, way.x + soft, q.x) * (1.0 - smoothstep(way.y - soft, way.y + soft, q.x)) * (1.0 - smoothstep(way.w - soft, way.w + soft, q.y));
+		much *= max(by, smoothstep(wall.x - soft, wall.x + soft, q.y));
 	}
 	return much;
 }
@@ -185,7 +190,9 @@ vec2 fromKeys(vec3 p, vec3 n, int every, bool both) {
 		vec2 low = vec2(float(i % 4), float(i / 4)) / vec2(${TILES.across}.0, ${TILES.up}.0);
 		vec2 to = (tile - low) * vec2(${TILES.across}.0, ${TILES.up}.0);
 		vec2 edge = min(to, 1.0 - to);
-		float seen = min(edge.x, edge.y) < 0.004 || map.w <= 0.0 ? 1.0 : inMap(map - vec4(0.0, 0.0, 0.0012 * uOpen, 0.0));
+		// (Beyond the map nothing is known to be in the way: a shadow fades out before its edge.)
+		float known = map.w <= 0.0 ? 0.0 : smoothstep(0.004, uOpen > 0.5 ? 0.006 : 0.14, min(edge.x, edge.y));
+		float seen = known > 0.0 ? mix(1.0, inMap(map - vec4(0.0, 0.0, 0.0012 * uOpen, 0.0)), known) : 1.0;
 #ifdef NEARBY
 		// (No more than what is close by: from an eye so far off its depth is what one metre comes to, times 1/259.)
 		if (uOpen > 0.5 && seen < 1.0) seen += 1.0 - inMap(map - vec4(0.0, 0.0, 5.0 / 259.0, 0.0));
@@ -242,8 +249,12 @@ vec4 along(vec3 p, vec3 d, float wide, float begin, int steps, bool lit, out vec
 }
 /** The sky as it is mirrored: paler than it is. */
 vec3 paler(vec3 c) { return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.45); }
-/** Light off the wall, the floor or the ceiling at q. */
+/** Light off the wall, the floor or the ceiling at q, or out of the next room, if there is a door. */
 vec3 offWall(vec3 q, vec3 d) {
+	for (int i = 0; i < 2; i++) {
+		vec4 way = uWays[i];
+		if (abs(q.z - uWalls[i].y) < 0.1 && q.x > way.x && q.x < way.y && q.y > way.z && q.y < way.w) return uBeyond[i] * 0.15;
+	}
 	bool low = q.y < uBoxLow.y + 0.3;
 	return (low ? uFloorTone : uWallTone) * fallsOn(q - d * 1.5, low ? vec3(0.0, 1.0, 0.0) : -d) * 0.3183;
 }

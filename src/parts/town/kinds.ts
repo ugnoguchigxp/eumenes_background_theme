@@ -103,7 +103,8 @@ export type Plan<D extends string> = {
 	/**
 	 * Of a district that is one straight and level length, a bridge or a hall: its metres, and how high its middle rises.
 	 * `bent`: but for so many metres in its middle, or `before` metres on, in which it turns by so many radians to
-	 * either side; `back`: to the side that it has come from.
+	 * either side; `back`: to the side that it has come from; `again`: in the second half of them it turns back as far.
+	 * `climbs`: so many metres on it is so many higher than where it begins, in place of `rise`.
 	 */
 	single?(
 		district: D,
@@ -112,7 +113,14 @@ export type Plan<D extends string> = {
 		| {
 				long: number;
 				rise: number;
-				bent?: { over: number; by: number; before?: number; back?: true };
+				climbs?: (at: number) => number;
+				bent?: {
+					over: number;
+					by: number;
+					before?: number;
+					back?: true;
+					again?: true;
+				};
 		  }
 		| undefined;
 	/** The ways a district can be dressed that is come to from `before`: if there are more, always one that it did not have the last time. */

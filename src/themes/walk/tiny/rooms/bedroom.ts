@@ -4,6 +4,7 @@ import {
 	oneOf,
 	put,
 	someOf,
+	wallsOf,
 	type Asked,
 	type Layout,
 	type Put,
@@ -11,6 +12,7 @@ import {
 import { boarded, curtained, lightOf, sillless } from "./built-in";
 
 const [LEFT, RIGHT] = [2050, 1870];
+const WALLS = wallsOf("bedroom");
 
 /** The bed along the way to the left: its edge at `x`, its foot at `y`. The sheet hangs over the edge. */
 function bed(x: number, y: number): Put[] {
@@ -53,7 +55,7 @@ function sheetAndLamp(random: () => number): Put[] {
 		put("B20_ring", 88, 610, 0, 30),
 		put("P10_slippers", 215, 1330, 0, 196 + from(random, -10, 10)),
 		...(random() < 0.5
-			? [put("B10_socks", 330, 380, 0, 40)]
+			? [put("B10_socks", 300, 470, 0, 40)]
 			: [put("B12_eye_mask", 250, 420, 0, 24)]),
 	];
 }
@@ -104,7 +106,7 @@ function sewing(random: () => number): Put[] {
 	];
 }
 
-export function bedroom({ random, set }: Asked): Layout {
+export function bedroom({ random, set, into }: Asked): Layout {
 	const window = 1230;
 	return {
 		left: LEFT,
@@ -113,25 +115,28 @@ export function bedroom({ random, set }: Asked): Layout {
 		high: 2400,
 		wall: "plaster",
 		floor: "oak",
-		way: "white-paint",
-		tread: "oak",
 		panes: [
 			lightOf(window, 840),
-			// (The french window that one came in by.)
-			{
-				wall: "start",
-				from: -390,
-				to: 390,
-				low: 0,
-				high: 2000,
-				bars: 0,
-				clear: 0.8,
-			},
+			// The french window that one came in by.
+			...(into.kind === "window"
+				? [
+						{
+							wall: "start",
+							from: into.from + 30,
+							to: into.to - 30,
+							low: 0,
+							high: 1970,
+							bars: 1,
+							clear: 0.9,
+							door: true,
+						} as const,
+					]
+				: []),
 		],
 		lamp: { at: [650, 2160, 712], wide: 200, bright: 0.42, shines: "round" },
 		boards: [],
 		puts: [
-			...boarded(LEFT, RIGHT, 0),
+			...boarded(WALLS, LEFT, RIGHT, 0),
 			...sillless(RIGHT, window, 840),
 			...curtained(RIGHT, window, 2130),
 			put("B03_night_table", 690, 2110, 0),

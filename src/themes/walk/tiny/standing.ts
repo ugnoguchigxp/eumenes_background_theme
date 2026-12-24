@@ -3,7 +3,7 @@ import { Group, type Object3D } from "three";
 import type { Household } from "../../../parts/household/load";
 import { buildRoom } from "./build";
 import { planRoom, roomsOf, type RoomPlan } from "./house";
-import { GAP, LONG, type HouseRoad } from "./kinds";
+import { WALL, type HouseRoad } from "./kinds";
 import type { Layers, Season } from "./layout";
 import type { Raised, Raiser } from "./raised";
 
@@ -11,8 +11,6 @@ import type { Raised, Raiser } from "./raised";
 const [AHEAD, BEHIND] = [200, 30];
 /** Milliseconds of a picture that go into putting a room together. */
 const TURN = 4;
-/** From one room to the next. */
-const ROUND = LONG + GAP;
 
 /** `casters` is where what throws the sun's shadows is put. */
 export function createStanding(
@@ -135,11 +133,15 @@ export function createStanding(
 		change() {
 			if (next?.mapped.done && next.glow.done) showNext();
 		},
-		/** Whether the room after this one is there to be seen: until then its place is taken by a wall. */
-		hasNext: ({ plan: { from } }: Raised) => rooms.has(from + ROUND),
+		/** The room before this one, if it is there, and the one after it. (Until that is there, a wall takes its place.) */
+		beside: ({ plan: { from, to } }: Raised) =>
+			[
+				[...rooms.values()].find(({ plan }) => plan.to + WALL === from),
+				rooms.get(to + WALL),
+			] as const,
 		at: (s: number) =>
 			[...rooms.values()].find(
-				({ plan: { from } }) => s >= from - 12 && s < from + 84,
+				({ plan: { from, to } }) => s >= from - WALL / 2 && s < to + WALL / 2,
 			),
 		along(other: HouseRoad) {
 			clear();

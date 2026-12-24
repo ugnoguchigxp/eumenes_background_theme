@@ -20,13 +20,8 @@ import {
 	districts as gardenDistricts,
 	plan as garden,
 } from "../src/parts/garden/tour";
-import {
-	gardenAreas,
-	hangarAreas,
-	quayside,
-	tinyArea,
-} from "../src/themes/walk/areas";
-import { plan as house, rooms } from "../src/themes/walk/tiny/kinds";
+import { gardenAreas, hangarAreas, quayside } from "../src/themes/walk/areas";
+import { alone, plan as house, rooms } from "../src/themes/walk/tiny/kinds";
 import {
 	beforeDistrict,
 	beforeView,
@@ -85,7 +80,7 @@ test("an area of several districts goes through them in their order, over and ov
 					[comesTo(createTownStreet(garden, seed, area)), area] as const,
 			),
 			...rooms.map((room) => {
-				const area = tinyArea(room);
+				const area = alone(room);
 				return [comesTo(createTownStreet(house, seed, area)), area] as const;
 			}),
 		] as const) {
@@ -169,7 +164,7 @@ test("whoever chooses an area of a town sets out a little before it, from anothe
 				(area) => [createTownStreet(garden, seed, area, past), area] as const,
 			),
 			...rooms.map((room) => {
-				const area = tinyArea(room);
+				const area = alone(room);
 				return [createTownStreet(house, seed, area, past), area] as const;
 			}),
 		] as (readonly [Road<string>, readonly string[]])[];

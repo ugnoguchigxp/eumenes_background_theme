@@ -3,7 +3,7 @@ import type { Atmosphere } from "../../../parts/climate/atmosphere";
 import { smooth } from "../../../parts/vector";
 import type { RoomPlan } from "./house";
 import { MM } from "./kinds";
-import { END, START, type Pane, type Season } from "./layout";
+import type { Pane, Season } from "./layout";
 import { KEYS } from "./rays-glsl";
 
 export type Rgb = readonly [number, number, number];
@@ -71,7 +71,7 @@ export const seasonOf = (light: Atmosphere): Season => {
 };
 
 /** A window or an open door as the shaders know it: its middle, half its sides, and which way its light goes in. */
-export type Opening = Pick<Pane, "bars" | "clear"> & {
+export type Opening = Pick<Pane, "bars" | "clear" | "door"> & {
 	at: Xyz;
 	u: Xyz;
 	v: Xyz;
@@ -79,9 +79,15 @@ export type Opening = Pick<Pane, "bars" | "clear"> & {
 	/** Square metres of the walk. */
 	area: number;
 };
-export function openingsOf({ layout, mirrored }: RoomPlan): Opening[] {
+export function openingsOf({
+	layout,
+	mirrored,
+	start,
+	end,
+}: RoomPlan): Opening[] {
 	const side = mirrored ? -1 : 1;
-	return layout.panes.map(({ wall, from, to, low, high, bars, clear }) => {
+	return layout.panes.map((pane) => {
+		const { wall, from, to, low, high, bars, clear, door } = pane;
 		const along = ((from + to) / 2) * MM;
 		const half = ((to - from) / 2) * MM;
 		const [up, tall] = [((low + high) / 2) * MM, ((high - low) / 2) * MM];
@@ -91,21 +97,23 @@ export function openingsOf({ layout, mirrored }: RoomPlan): Opening[] {
 			return {
 				bars,
 				clear,
+				door,
 				area,
 				v,
 				at: [side * layout.right * MM, up, -along],
 				u: [0, 0, half],
 				into: [-side, 0, 0],
 			};
-		const end = wall === "end";
+		const last = wall === "end";
 		return {
 			bars,
 			clear,
+			door,
 			area,
 			v,
-			at: [side * along, up, -(end ? END : START) * MM],
+			at: [side * along, up, -(last ? end : start) * MM],
 			u: [half, 0, 0],
-			into: [0, 0, end ? 1 : -1],
+			into: [0, 0, last ? 1 : -1],
 		};
 	});
 }
@@ -165,7 +173,7 @@ const BACK = 0.5;
  * and of what colour. `sunAt` is towards the sun, in the room's own ways.
  */
 export function fallsIn(
-	{ layout }: RoomPlan,
+	{ layout, start, end }: RoomPlan,
 	keys: readonly Key[],
 	{ sky, window, sun, lamp }: Daylight,
 	sunAt: Xyz,
@@ -183,11 +191,12 @@ export function fallsIn(
 	const [wide, tall, long] = [
 		(left + right) * MM,
 		high * MM,
-		(END - START) * MM,
+		(end - start) * MM,
 	];
 	const walls = 2 * (wide * tall + tall * long + long * wide);
 	const back = BACK / (1 - BACK) / walls;
-	const middle = [0, 2, -36] as const;
+	const along = (start + end) / 2;
+	const middle = [0, 2, -along * MM] as const;
 	let [day, all, sunny] = [0, 0, 0];
 	for (const { at, into, much } of keys) {
 		const d = middle.map((m, k) => m - at[k]!) as [number, number, number];
@@ -204,7 +213,7 @@ export function fallsIn(
 			);
 	}
 	const { at } = hangs;
-	const away = (at[0] ** 2 + (at[1] - 1125) ** 2 + at[2] ** 2) * MM * MM;
+	const away = (at[0] ** 2 + (at[1] - along) ** 2 + at[2] ** 2) * MM * MM;
 	return add(
 		day + Math.PI * all * back,
 		sunny * back,

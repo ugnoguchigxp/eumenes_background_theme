@@ -170,7 +170,7 @@ def sashes(root, x0, x1, z0, z1, y, grip, bar=42.0):
     n = empty("pane-left", V(x0, y, z0), root)
     s = frame(Shape(), x0, x1, z0, z1, y - 14, y + 14, bar, "alu", bevel=1.5)
     for side in (-1, 1):
-        a, b = sorted((y + side * 13, y + side * 14.6))
+        a, b = sorted((y + side * 13, y + side * 16.5))
         s.block((grip - 9, a, (z0 + z1) / 2 - 60), (grip + 9, b, (z0 + z1) / 2 + 60), "dark-plastic", 0.4)
     s.object("frame", V(x0, y, z0), n)
     Shape().block((x0 + bar, y - 3, z0 + bar), (x1 - bar, y + 3, z1 - bar), "pane", 0, "-x +x -z +z").object("glass", V(x0, y, z0), n)
@@ -197,7 +197,7 @@ def window():
 
 def catch(root, high):
     c = Shape()
-    c.block((-9, -44, -26), (9, -31, 26), "nickel", 2)
+    c.block((-9, -44, -26), (9, -30, 26), "nickel", 2)
     c.post((0, -44, -6), (0, -52, -6), 8, 8, "nickel", 12, 1, (False, True))
     way = line([(0, -49, -6), (3, -50, 10), (12, -50, 26), (24, -50, 32)])
     c.rod(way, fit(way, 5, even=0.3), oval(9, 4), 8, "nickel", up=(0, 1, 0))

@@ -6,7 +6,6 @@ import type { District as GardenDistrict } from "../../parts/garden/tour";
 import type { District as HangarDistrict } from "../../parts/hangar/kinds";
 import type { District as CityDistrict } from "../../parts/megacity/kinds";
 import type { WalkArea } from "./environment";
-import type { District as HouseDistrict, Room } from "./tiny/kinds";
 
 /** Along the canal, and over it to the other bank. */
 export const quayside: readonly CityDistrict[] = ["quay", "bridge"];
@@ -31,5 +30,3 @@ export const gardenAreas: Readonly<
 	bamboo: ["bamboo"],
 	cedars: ["cedars", "gate"],
 };
-/** From a room of the house one always comes through a gap, be it back into the same. */
-export const tinyArea = (room: Room): readonly HouseDistrict[] => [room, "gap"];

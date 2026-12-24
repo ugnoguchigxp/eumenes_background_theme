@@ -4,14 +4,15 @@ import {
 	group,
 	put,
 	someOf,
+	wallsOf,
 	type Asked,
-	type Board,
 	type Layout,
 	type Put,
 } from "../layout";
-import { boarded, curtained, legged, lightOf, sillless } from "./built-in";
+import { curtained, lightOf, sillless } from "./built-in";
 
 const [LEFT, RIGHT] = [2000, 1750];
+const WALLS = wallsOf("kids");
 /** How far the mats' faces lie over the floor: one walks on them. */
 const MAT = 16.2;
 
@@ -96,30 +97,24 @@ const toys: readonly (readonly [ThingName, number])[] = [
 	["C07_toy_car", 66],
 ];
 
-/** The shelf that one goes on under, with boxes and books on it. */
-const shelf = legged("beech", 520, 640, 330, 178, 640);
-
-export function kids({ random, set, out }: Asked): Layout {
+export function kids({ random, set }: Asked): Layout {
 	const window = 1120;
-	const low = out === "low";
-	const boards: Board[] = low ? shelf : [];
-	const mats = [-1200, 0, 1200].flatMap((x) =>
-		[506, 1706].map((y) => put("C01_play_mat", x, y, -MAT, 0, { cut: true })),
+	const mats = [-2400, -1200, 0, 1200].flatMap((x) =>
+		[-694, 506, 1706, 2906].map((y) =>
+			put("C01_play_mat", x, y, -MAT, 0, { cut: WALLS }),
+		),
 	);
 	return {
 		left: LEFT,
 		right: RIGHT,
-		drop: 18,
+		drop: 0,
 		high: 2400,
 		wall: "plaster",
 		floor: "oak",
-		way: "white-paint",
-		tread: "oak",
 		panes: [lightOf(window, 700)],
 		lamp: { at: [-100, 1000, 2250], wide: 480, bright: 2.4, shines: "down" },
-		boards,
+		boards: [],
 		puts: [
-			...boarded(LEFT, RIGHT, 18),
 			...mats,
 			...sillless(RIGHT, window, 700),
 			...curtained(RIGHT, window, 2010),
@@ -150,26 +145,16 @@ export function kids({ random, set, out }: Asked): Layout {
 					),
 				),
 			),
-			put("S01_writing_desk", -1690, 720, -18, 90),
-			put("S02_side_desk", -1690, 1520, -18, 90),
-			put("L23_desk_calendar", -1560, 420, 702, 60),
-			put("S09_pencil_pot", -1500, 1130, 702),
+			put("S01_writing_desk", -1690, 720, 0, 90),
+			put("S02_side_desk", -1690, 1520, 0, 90),
+			put("L23_desk_calendar", -1560, 420, 720, 60),
+			put("S09_pencil_pot", -1500, 1130, 720),
 			put("C04_low_table", -1040, 760, 0, 8),
 			put("C05_low_chair", -610, 720, 0, -76),
 			put("C22_school_bag", 900, 1690, 0, -28),
-			put("H08_ceiling_light", -100, 1000, 2381),
-			put("H09_socket", -900, 2343, 230),
-			put("L07_wall_clock", 760, 2343, 1560),
-			...(low
-				? [
-						put("C06_rabbit", 420, 2190, 640, 18),
-						put("C08_ball", -330, 2200, 640),
-						put("C12_stacking_cups", 40, 2170, 640),
-						...[-440, -170, 110, 390].map((x) =>
-							put("L16_pouch", x, 2180, 196, x),
-						),
-					]
-				: []),
+			put("H08_ceiling_light", -100, 1000, 2399),
+			put("H09_socket", -900, WALLS[1], 230),
+			put("L07_wall_clock", 760, WALLS[1], 1560),
 			...[trainAndTower, books, drawing][set]!(random),
 			...someOf(random, 3, toys).map(([file, half], i) =>
 				put(

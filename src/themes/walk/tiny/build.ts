@@ -3,7 +3,6 @@ import {
 	stuffNames,
 	stuffNumber,
 	stuffOf,
-	type StuffName,
 } from "../../../parts/household/kinds";
 import type { Household } from "../../../parts/household/load";
 import {
@@ -17,17 +16,9 @@ import {
 	type Xyz,
 } from "../../../parts/household/pile";
 import { hash } from "../../../parts/random";
-import {
-	doorOut,
-	shellOf,
-	sillOf,
-	skirtingOf,
-	type Flat,
-	type Half,
-	type RoomPlan,
-} from "./house";
+import { doorsOf, shellOf, trimOf, type Flat, type RoomPlan } from "./house";
 import { MM } from "./kinds";
-import { END, START, type Board, type Place, type Put } from "./layout";
+import type { Board, Place, Put } from "./layout";
 
 /** Four by four numbers, column by column. */
 type Matrix = readonly number[];
@@ -146,129 +137,39 @@ export function partOf({ stuff, low, high, edge = 1, along }: Board) {
 }
 type Piece = Omit<Part, "names">;
 /** Four corners of one flat piece, its pattern laid out along its sides. */
-function fourOf(
-	stuff: StuffName,
-	corners: readonly [Place, Place, Place, Place],
-	on: readonly (readonly [number, number])[],
-	normals?: readonly Place[],
-): Piece {
-	const [a, b, , d] = corners;
-	const [u, v] = [b, d].map((p) => p.map((q, k) => q - a[k]!));
-	const flat = [0, 1, 2].map(
+function flatOf({ stuff, at, u, v }: Flat): Piece {
+	const [wide, high] = [Math.hypot(...u), Math.hypot(...v)];
+	const corners = [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[0, 1],
+	] as const;
+	const turn = ([x, y, z]: readonly number[]) => [x!, z!, -y!];
+	const out = [0, 1, 2].map(
 		(k) =>
-			u![(k + 1) % 3]! * v![(k + 2) % 3]! - u![(k + 2) % 3]! * v![(k + 1) % 3]!,
-	) as [number, number, number];
-	const turn = ([x, y, z]: Place) => [x, z, -y];
+			u[(k + 1) % 3]! * v[(k + 2) % 3]! - u[(k + 2) % 3]! * v[(k + 1) % 3]!,
+	);
+	const long = Math.hypot(...out);
 	return {
 		stuff: stuffNumber[stuff],
 		position: Float32Array.from(
-			corners.flatMap((p) => turn(p).map((q) => q / 1000)),
+			corners.flatMap(([a, b]) =>
+				turn(at.map((p, k) => (p + a * u[k]! + b * v[k]!) / 1000)),
+			),
 		),
 		normal: Float32Array.from(
-			[0, 1, 2, 3].flatMap((i) => {
-				const n = turn(normals?.[i] ?? flat);
-				const long = Math.hypot(...n);
-				return n.map((q) => q / long);
-			}),
+			corners.flatMap(() => turn(out.map((p) => p / long))),
 		),
-		on: Float32Array.from(on.flatMap(([p, q]) => [p, q, 0])),
+		on: Float32Array.from(
+			corners.flatMap(([a, b]) => [
+				at[0] + at[1] + a * wide,
+				at[2] + b * high,
+				0,
+			]),
+		),
 		index: Uint32Array.from([0, 1, 2, 0, 2, 3]),
 	};
-}
-const flatOf = ({ stuff, at, u, v }: Flat) => {
-	const [wide, high] = [Math.hypot(...u), Math.hypot(...v)];
-	const by = (a: number, b: number): Place => [
-		at[0] + a * u[0] + b * v[0],
-		at[1] + a * u[1] + b * v[1],
-		at[2] + a * u[2] + b * v[2],
-	];
-	const [x, y] = [at[0] + at[1], at[2]];
-	return fourOf(
-		stuff,
-		[by(0, 0), by(1, 0), by(1, 1), by(0, 1)],
-		[
-			[x, y],
-			[x + wide, y],
-			[x + wide, y + high],
-			[x, y + high],
-		],
-	);
-};
-
-/** The inside of half a way between two rooms: its floor, its sides and what is overhead. */
-export function liningOf({ doorway, steps: own, lined, floor }: Half) {
-	const { wide, high } = doorway;
-	const last = own.at(-1)!;
-	const backwards = last.y < own[0]!.y;
-	// (The half that goes on reaches a little round the other one: no light comes through between the two.)
-	const steps: readonly ((typeof own)[number] & { wider?: number })[] =
-		backwards
-			? own
-			: [
-					...own,
-					{
-						turn: last.turn,
-						x: last.x + 8 * Math.sin(last.turn),
-						y: last.y + 8 * Math.cos(last.turn),
-						along: last.along + 8,
-						wider: 2,
-					},
-				];
-	const half = wide / 2;
-	/** Its section, once round to the left as one looks along it. */
-	const section = [
-		[-half, 0],
-		[half, 0],
-		[half, high],
-		[-half, high],
-	] as const;
-	const pieces: Piece[] = [];
-	for (let i = 1; i < steps.length; i++) {
-		const [near, far] = backwards
-			? [steps[i]!, steps[i - 1]!]
-			: [steps[i - 1]!, steps[i]!];
-		const place = (
-			step: typeof near,
-			[x, z]: readonly [number, number],
-		): Place => [
-			step.x + (x + Math.sign(x) * (step.wider ?? 0)) * Math.cos(step.turn),
-			step.y - (x + Math.sign(x) * (step.wider ?? 0)) * Math.sin(step.turn),
-			z + (z ? 1 : -1) * (step.wider ?? 0),
-		];
-		let round = 0;
-		section.forEach((from, k) => {
-			const to = section[(k + 1) % 4]!;
-			const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
-			// (Looking along it, the inside lies to the left of its section.)
-			const [nx, nz] = [-(to[1] - from[1]) / long, (to[0] - from[0]) / long];
-			const facing = (step: typeof near): Place => [
-				nx * Math.cos(step.turn),
-				-nx * Math.sin(step.turn),
-				nz,
-			];
-			const on = (step: typeof near, at: number) => [step.along, at] as const;
-			pieces.push(
-				fourOf(
-					k ? lined : floor,
-					[
-						place(near, from),
-						place(near, to),
-						place(far, to),
-						place(far, from),
-					],
-					[
-						on(near, round),
-						on(near, round + long),
-						on(far, round + long),
-						on(far, round),
-					],
-					[facing(near), facing(near), facing(far), facing(far)],
-				),
-			);
-			round += long;
-		});
-	}
-	return pieces;
 }
 
 /** How a room stands in a cube of cells: its lower corner and its size in metres, and the cells along each way. */
@@ -378,13 +279,12 @@ export type Built = {
 	box: Box;
 	cells: Uint8Array;
 };
-export function boxOf({ layout, mirrored }: RoomPlan): Box {
+export function boxOf({ layout, mirrored, start, end }: RoomPlan): Box {
 	const { left, right, drop, high } = layout;
-	const [near, far] = [START, END];
 	const [a, b] = mirrored ? [-right, left] : [-left, right];
 	return {
-		low: [a * MM, -drop * MM, -far * MM],
-		size: [(b - a) * MM, high * MM, (far - near) * MM],
+		low: [a * MM, -drop * MM, -end * MM],
+		size: [(b - a) * MM, high * MM, (end - start) * MM],
 	};
 }
 /** Puts a room together, a little at a time: it gives way after every few milliseconds of work. */
@@ -412,12 +312,10 @@ export function* buildRoom(
 	const { ends, shell } = shellOf(plan);
 	for (const flat of shell) add(piles.shell, flatOf(flat), 0);
 	for (const flat of ends) add(piles.ends, flatOf(flat), 0);
-	for (const half of [plan.into, plan.out])
-		for (const piece of liningOf(half)) add(piles.ends, piece, 0);
-	for (const board of [...skirtingOf(plan), ...sillOf(plan), ...layout.boards])
+	for (const board of [...trimOf(plan), ...layout.boards])
 		add(piles.things, partOf(board));
 	let since = 0;
-	for (const put of [...layout.puts, ...doorOut(plan)]) {
+	for (const put of [...layout.puts, ...doorsOf(plan)]) {
 		const thing = household[put.file];
 		const name = own();
 		const { low, high } = reachOf(thing);
@@ -438,7 +336,7 @@ export function* buildRoom(
 				stuff,
 				own: name,
 				sways,
-				within: put.cut && [-END * MM, -START * MM],
+				within: put.cut && [-put.cut[1] * MM, -put.cut[0] * MM],
 			});
 			since += part.index.length / 3;
 			if (since < 4000) continue;

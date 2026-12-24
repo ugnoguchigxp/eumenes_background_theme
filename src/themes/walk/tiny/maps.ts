@@ -20,15 +20,14 @@ import {
 } from "three";
 import type { RoomPlan } from "./house";
 import { MM } from "./kinds";
-import { END, START } from "./layout";
 import type { Key } from "./lights";
 import { TILES } from "./rays-glsl";
 import { casterFragment, casterVertex } from "./room-glsl";
 
 /** Texels along each side of a map, on a card that takes them. */
 const TILE = 768;
-/** What has to be in them: metres to either side of the way, down and up, and on along it. */
-const [ASIDE, DOWN, UP] = [30, -1, 20];
+/** What has to be in them besides the floor: metres to either side of the way, and up from it. */
+const [ASIDE, UP] = [30, 20];
 
 export function createMaps({ capabilities }: WebGLRenderer) {
 	const tile = Math.min(
@@ -72,16 +71,10 @@ export const casterLook = (uniforms: Record<string, { value: unknown }>) =>
 		polygonOffsetUnits: 3,
 	});
 
-const corners = [-1, 1].flatMap((x) =>
-	[DOWN, UP].flatMap((y) =>
-		[START, END].map((z) => new Vector3(x * ASIDE, y, -z * MM)),
-	),
-);
-const middle = new Vector3(0, 3, (-(START + END) / 2) * MM);
-
 /** The eyes that look out of a window at what stands in the room. */
-function eyeOf({ at, into }: Key, open: boolean): Camera {
-	if (open) {
+function eyeOf({ at, into }: Key, { layout, start, end }: RoomPlan): Camera {
+	const middle = new Vector3(0, 3, (-(start + end) / 2) * MM);
+	if (layout.open) {
 		const camera = new OrthographicCamera(-52, 52, 52, -52, 1, 260);
 		camera.up.set(
 			0,
@@ -103,6 +96,11 @@ function eyeOf({ at, into }: Key, open: boolean): Camera {
 	forward.copy(middle).sub(camera.position).normalize();
 	forward.addScaledVector(new Vector3(...into), 0.35).normalize();
 	let widest = 1;
+	const corners = [-1, 1].flatMap((x) =>
+		[-1 - layout.drop * MM, UP].flatMap((y) =>
+			[start, end].map((z) => new Vector3(x * ASIDE, y, -z * MM)),
+		),
+	);
 	for (const corner of corners) {
 		const c = d.copy(corner).sub(camera.position).normalize().dot(forward);
 		widest = Math.min(widest, c);
@@ -143,7 +141,7 @@ export function mapped(
 	const scene = new Scene();
 	const views = [
 		...keys.map((key, i) => ({
-			camera: eyeOf(key, !!plan.layout.open),
+			camera: eyeOf(key, plan),
 			tile: [i % 4, Math.floor(i / 4), 1] as const,
 		})),
 		{ camera: lampEye(plan), tile: [4, 0, 2] as const },

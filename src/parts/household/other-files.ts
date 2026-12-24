@@ -192,6 +192,10 @@ export const otherFiles = {
 		"./assets/E29_cut_branch.glb?no-inline",
 		import.meta.url,
 	),
+	E30_threshold_ramp: new URL(
+		"./assets/E30_threshold_ramp.glb?no-inline",
+		import.meta.url,
+	),
 	G01_paving_stone: new URL(
 		"./assets/G01_paving_stone.glb?no-inline",
 		import.meta.url,
@@ -491,6 +495,10 @@ export const otherFiles = {
 	K76_greens: new URL("./assets/K76_greens.glb?no-inline", import.meta.url),
 	K77_onion: new URL("./assets/K77_onion.glb?no-inline", import.meta.url),
 	K78_oatmeal: new URL("./assets/K78_oatmeal.glb?no-inline", import.meta.url),
+	K79_step_stool: new URL(
+		"./assets/K79_step_stool.glb?no-inline",
+		import.meta.url,
+	),
 	P01_bed_sheet: new URL(
 		"./assets/P01_bed_sheet.glb?no-inline",
 		import.meta.url,
@@ -513,4 +521,12 @@ export const otherFiles = {
 	P08_umbrella: new URL("./assets/P08_umbrella.glb?no-inline", import.meta.url),
 	P09_clover: new URL("./assets/P09_clover.glb?no-inline", import.meta.url),
 	P10_slippers: new URL("./assets/P10_slippers.glb?no-inline", import.meta.url),
+	P11_lap_blanket: new URL(
+		"./assets/P11_lap_blanket.glb?no-inline",
+		import.meta.url,
+	),
+	P12_bath_towel: new URL(
+		"./assets/P12_bath_towel.glb?no-inline",
+		import.meta.url,
+	),
 } as const;

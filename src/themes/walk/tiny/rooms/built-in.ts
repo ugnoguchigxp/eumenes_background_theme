@@ -2,27 +2,37 @@
 import type { StuffName } from "../../../../parts/household/kinds";
 import {
 	board,
-	END,
 	from,
 	oneOf,
 	put,
-	START,
 	type Board,
 	type Pane,
 	type Put,
 } from "../layout";
 
-/** Floorboards from wall to wall, their faces `down` below the way. */
-export function boarded(left: number, right: number, down: number): Put[] {
+/** Floorboards from wall to wall and between two places along the way, their faces `down` below it. */
+export function boarded(
+	[start, end]: readonly [number, number],
+	left: number,
+	right: number,
+	down: number,
+): Put[] {
 	const out: Put[] = [];
-	for (let y = START + 450, row = 0; y - 450 < END; y += 900, row++)
+	for (let y = start + 450, row = 0; y - 450 < end; y += 900, row++)
 		for (let x = -left + 910 - (row % 2) * 610; x - 910 < right; x += 1820)
-			out.push(put("H01_floorboards", x, y, -down - 11.4, 0, { cut: true }));
+			out.push(
+				put("H01_floorboards", x, y, -down - 11.4, 0, { cut: [start, end] }),
+			);
 	return out;
 }
+/** So far a window's frame stands out of the wall: it covers the edge of the hole. */
+const PROUD = 6;
+/** A window as high as a door in the wall to the right, its middle at `y`. */
+export const frenched = (right: number, y: number, floor: number): Put =>
+	put("H06_french_window", right + 50 - PROUD, y, floor, -90);
 /** The window in the wall to the right, its middle at `y` and its sill `low` over the way; and the light through it. */
 export const windowed = (right: number, y: number, low: number): Put[] => [
-	put("H05_window", right + 50, y, low, -90),
+	put("H05_window", right + 50 - PROUD, y, low, -90),
 ];
 /** One without a sill, for curtains to hang straight down before it. */
 export const sillless = (right: number, y: number, low: number): Put[] =>
@@ -128,105 +138,56 @@ export const pile = (
 		),
 	);
 
-/** A low shelf on legs before the wall at the end: one goes on under it, where it is `under` high. */
-export function legged(
+/** A table on four legs, between two places along the way and `high` over the floor, or over what lies `on` it. */
+export function tabled(
 	stuff: StuffName,
-	left: number,
-	right: number,
-	deep: number,
-	under: number,
+	[from, to]: readonly [number, number],
+	[left, right]: readonly [number, number],
 	high: number,
+	on = 0,
 ): Board[] {
-	const [front, back] = [END - deep, END - 4];
-	const [thick, leg] = [18, 34];
-	const shelf = (z: number) =>
-		board(stuff, [-left, front, z], [right, back, z + thick], { edge: 2 });
+	const [leg, off, thick] = [44, 34, 28];
 	return [
-		shelf(under),
-		shelf(high - thick),
-		...[-left, right - thick].map((x) =>
-			board(stuff, [x, front, under + thick], [x + thick, back, high - thick], {
-				edge: 2,
-				along: "z",
-			}),
-		),
-		board(
-			stuff,
-			[-left + thick, back - 8, under + thick],
-			[right - thick, back, high - thick],
-			{ along: "x" },
-		),
-		...[-left + 26, right - 26 - leg].flatMap((x) =>
-			[front + 22, back - 22 - leg].map((y) =>
-				board(stuff, [x, y, 0], [x + leg, y + leg, under], {
-					edge: 5,
+		board(stuff, [left, from, -thick], [right, to, 0], { edge: 4, along: "y" }),
+		...[left + off, right - off - leg].flatMap((x) => [
+			...[from + off, to - off - leg].map((y) =>
+				board(stuff, [x, y, on - high], [x + leg, y + leg, -thick], {
+					edge: 4,
 					along: "z",
 				}),
 			),
-		),
+			board(
+				stuff,
+				[x + 12, from + off + leg, -thick - 58],
+				[x + 32, to - off - leg, -thick],
+				{ along: "y" },
+			),
+		]),
 	];
 }
-/**
- * Shelves from wall to wall at the end, with a board at the height of the way: one goes on between the books, where a
- * few of them are missing. The ways between its uprights are `wide`, and one from board to board is `tall`.
- */
-export function shelved(
-	random: () => number,
-	{ left, right, drop }: { left: number; right: number; drop: number },
-	high: number,
-	deep = 236,
-): { boards: Board[]; puts: Put[] } {
-	const [half, tall, thick] = [165, 262, 18];
-	// (Up to the wall and a little into it: there is a hole in it.)
-	const [front, back] = [END - deep, END + 2];
-	const uprights = [-half - thick, half];
-	while (uprights[0]! - 420 > -left) uprights.unshift(uprights[0]! - 418);
-	while (uprights.at(-1)! + 420 < right) uprights.push(uprights.at(-1)! + 418);
-	const levels = [0];
-	while (levels[0]! - tall - thick > -drop + 40)
-		levels.unshift(levels[0]! - tall - thick);
-	while (levels.at(-1)! + tall < high)
-		levels.push(levels.at(-1)! + tall + thick);
-	const [first, last] = [uprights[0]!, uprights.at(-1)! + thick];
-	const boards = [
-		...uprights.map((x) =>
-			board("oak", [x, front, -drop], [x + thick, back, levels.at(-1)!], {
-				edge: 1.5,
-				along: "z",
-			}),
-		),
-		...levels.flatMap((z) =>
-			uprights
-				.slice(1)
-				.map((x, i) =>
-					board(
-						"oak",
-						[uprights[i]! + thick, front + 3, z - thick],
-						[x, back, z - 0.4],
-						{ edge: 1.5, along: "x" },
-					),
-				),
-		),
-		...[
-			[first, -half],
-			[half, last],
-		].map(([x, to]) =>
-			board("oak", [x!, back - 6, -drop], [to!, back, levels.at(-1)!], {
-				along: "x",
-			}),
-		),
-		// (Over and under the one that one goes through there is a back too.)
-		board("oak", [-half, back - 6, tall], [half, back, levels.at(-1)!], {
-			along: "x",
-		}),
-	];
-	const puts = uprights.slice(1).flatMap((x, i) =>
-		levels.slice(0, -1).flatMap((z) => {
-			const [near, far] = [uprights[i]! + thick, x];
-			if (near < 0 && far > 0 && z === 0) return [];
-			// (One sees from below what stands high up: no more than the backs.)
-			return booksOn(random, near, far, front + 92, z, tall);
-		}),
+/** The covers of a bag of little balls that leans on a table there. */
+type Covers = Put["as"];
+/** So far from the table's end the middle of the bag is. */
+const BAG = 284;
+/** A bag up to a table that begins at `y`, or with `down` from one that ends there: one walks over it. */
+export const bagged = (
+	y: number,
+	floor: number,
+	down: boolean,
+	as?: Covers,
+): Put =>
+	put(
+		"L32_bean_cushion",
+		0,
+		y + (down ? BAG : -BAG),
+		floor,
+		down ? 180 : 0,
+		as && { as },
 	);
-	return { boards, puts };
-}
+/** A blanket that has slid down over it. */
+export const slid = (
+	y: number,
+	floor: number,
+	down: boolean,
+	as?: Covers,
+): Put => ({ ...bagged(y, floor, down, as), file: "P11_lap_blanket" });

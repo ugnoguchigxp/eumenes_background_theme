@@ -15,7 +15,7 @@ import {
 } from "three";
 import { onlyPrepares } from "../../../parts/compile-ahead";
 import { GLOW } from "./rays-glsl";
-import { firstFragment, glowFragment } from "./room-glsl";
+import { firstFragment, glowFragment, smoothFragment } from "./room-glsl";
 
 type Uniforms = Record<string, { value: unknown }>;
 const LAYERS = GLOW[2] * 6;
@@ -66,9 +66,9 @@ export function createGlowMaker(renderer: WebGLRenderer) {
 		/** The glow of a room whose shaders have `uniforms`; its cells are put in there. */
 		of(uniforms: Uniforms) {
 			const first = cells();
-			let glow = cells();
+			const glow = cells();
 			// (Many a picture goes by until it is full: no other room may write there meanwhile.)
-			let spare = cells();
+			const rough = cells();
 			// (The cells that are written may not be read meanwhile: each pass has its own.)
 			const own = {
 				...uniforms,
@@ -85,31 +85,33 @@ export function createGlowMaker(renderer: WebGLRenderer) {
 			const passes = [
 				passOf(firstFragment, nothing),
 				passOf(glowFragment, own),
+				passOf(smoothFragment, {
+					...nothing,
+					uRough: { value: rough.texture },
+				}),
 			] as const;
 			kept ??= passes;
-			/** The layer that is next: at first those of what falls in straight, then those of a round. */
+			const targets = [first, rough, glow] as const;
+			/** The layer that is next: at first those of what falls in straight, then those of a round, and of it again when it is smoothed. */
 			let at = 0;
 			/** What falls in straight is to be worked out (again), and so many rounds. */
 			let straight = true;
 			let left = ROUNDS;
 			const draw = (which: number) => {
-				const second = which >= LAYERS;
-				const pass = passes[second ? 1 : 0]!;
+				const kind = Math.floor(which / LAYERS);
+				const pass = passes[kind]!;
 				pass.uniforms.uLayer!.value = which % LAYERS;
 				mesh.material = pass;
-				renderer.setRenderTarget(second ? spare : first, which % LAYERS);
+				renderer.setRenderTarget(targets[kind]!, which % LAYERS);
 				renderer.render(scene, camera);
 			};
 			const layer = () => {
 				if (!at && !straight) at = LAYERS;
 				if (!at) straight = false;
 				draw(at);
-				if (++at < 2 * LAYERS) return;
+				if (++at < 3 * LAYERS) return;
 				at = 0;
 				left--;
-				[glow, spare] = [spare, glow];
-				own.uGlow.value = glow.texture;
-				uniforms.uGlow!.value = glow.texture;
 			};
 			return {
 				/** Whether it is all worked out, for the light that there is. */
@@ -127,8 +129,12 @@ export function createGlowMaker(renderer: WebGLRenderer) {
 					const before = renderer.getRenderTarget();
 					const { autoClear } = renderer;
 					renderer.autoClear = false;
-					if (onlyPrepares(renderer)) for (const one of [0, LAYERS]) draw(one);
-					else for (let i = 0; i < layers && left; i++) layer();
+					if (onlyPrepares(renderer))
+						for (const kind of passes.keys()) draw(kind * LAYERS);
+					// (To smooth one is next to nothing.)
+					else
+						for (let i = 0; i < layers && left; i += at < 2 * LAYERS ? 1 : 0.2)
+							layer();
 					renderer.autoClear = autoClear;
 					renderer.setRenderTarget(before);
 				},
@@ -136,7 +142,7 @@ export function createGlowMaker(renderer: WebGLRenderer) {
 					if (passes !== kept) for (const pass of passes) pass.dispose();
 					first.dispose();
 					glow.dispose();
-					spare.dispose();
+					rough.dispose();
 				},
 			};
 		},
