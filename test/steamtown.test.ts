@@ -178,7 +178,8 @@ test.each(seeds)(
 				];
 				expect(Math.min(wide, high, deep)).toBeGreaterThan(0);
 				// What goes through an arch stands to its sides.
-				if (kind === Kind.gate || kind === Kind.viaduct) continue;
+				if (([Kind.gate, Kind.viaduct, Kind.vault] as number[]).includes(kind))
+					continue;
 				const s = index * BLOCK;
 				const at = [x + block.origin[0], z + block.origin[1]] as const;
 				const near = road.near(at[0], at[1], 40);
@@ -549,7 +550,8 @@ test("the shaft that drives a house's wheels goes over its shops' boards, and on
 		const houses = rowsOf(block.boxes).filter((row) => row[7] === Kind.facade);
 		const high = (row: number[]) => row[1]! - road.at(row[12]!).y;
 		for (const rod of rowsOf(block.rounds)) {
-			if (rod[7] !== Kind.rod) continue;
+			// (Not the great wheel's axle, which is turned.)
+			if (rod[7] !== Kind.rod || rod[18]) continue;
 			const house = houses.find(
 				(row) =>
 					Math.abs(row[12]! - rod[12]!) < 0.01 && row[13]! * rod[13]! > 0,

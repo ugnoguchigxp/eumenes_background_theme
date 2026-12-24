@@ -2,6 +2,7 @@
 import { across, sectionOf, type Side } from "../town/kinds";
 import { randomOf } from "../random";
 import { scale } from "../town/writer";
+import { viaductWall } from "./arch";
 import { heightOf, ruleFor, storeysWithin } from "./heights";
 import {
 	Bay,
@@ -119,12 +120,12 @@ function row(draft: Town, seg: TownStretch, end: Side) {
 		from,
 	);
 	const mouth = open * (first + (far - first) / 2 - 1);
-	draft.box(
+	viaductWall(
+		draft,
 		s - end * 0.5,
 		mouth,
 		-WATER,
 		[9, 6.2, 1.4],
-		Kind.viaduct,
 		scale(bank, 1.1),
 		from,
 	);

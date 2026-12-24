@@ -1,4 +1,5 @@
 import { markGlsl } from "../marks";
+import { WHEEL } from "./kinds";
 
 /** What is of iron, brass and arched stone. Needs `streetLight` and `stonework`. */
 export const works = /* glsl */ `
@@ -144,26 +145,30 @@ vec3 fanAt(vec2 m, vec2 size, float seed, float e) {
 	float often = band == 1.0 ? 0.62 : band == 2.0 ? 0.3 : 1.0;
 	return vec3(iron, step(pick, often) * step(0.13, r), fract(pick * 37.0));
 }
-/** A great ring with cabins hung on it, p metres from its middle, 'wide' across, that nothing holds. x: how much of it is here, and y: how much of a cabin's window. */
-vec2 wheelAt(vec2 p, float wide, float turn, float e) {
-	float R = wide * 0.5 - 4.0;
+/** The two rims of one of the great wheel's sides, r metres from the axle: how much of them is here. */
+float rimsAt(float r, float e) {
+	return max(thin(abs(r - ${WHEEL.rim.toFixed(1)}), 0.26, e), thin(abs(r - ${(WHEEL.rim - 2.6).toFixed(1)}), 0.2, e));
+}
+/** That whole side, p metres from the axle: its rims, braced one against the other, and a spoke from the hub to every cabin's bar. */
+float wheelAt(vec2 p, float turn, float e) {
+	const float R = ${WHEEL.rim.toFixed(1)};
+	const float each = ${((2 * Math.PI) / WHEEL.cabins).toFixed(6)};
 	float r = length(p);
-	float a = atan(p.y, p.x) + turn;
-	float ring = max(thin(abs(r - R), 0.3, e), thin(abs(r - R + 2.6), 0.22, e));
-	// Braced between its two rims, cell by cell.
-	float cell = 6.28319 / 60.0;
-	float f = (fract(a / cell) - 0.5) * 2.0;
+	// From one cabin's bar to the next, -0.5 to 0.5.
+	float own = fract((atan(p.y, p.x) - turn) / each + 0.5) - 0.5;
+	float iron = max(rimsAt(r, e), clamp(0.5 - (r - 1.5) / e, 0.0, 1.0));
+	iron = max(iron, thin(abs(r - R * 0.52), 0.1, e));
+	if (r > R) return iron;
+	iron = max(iron, thin(abs(own) * each * r, 0.085, e));
+	// The braces go from each bar in to between the spokes, and out again to between the bars.
 	float t = (R - r) / 2.6;
-	ring = max(ring, step(0.0, t) * step(t, 1.0) * thin(abs(abs(f) - t) * cell * R * 0.4, 0.09, e));
-	// The cabins hang straight down, wherever they are.
-	float each = 6.28319 / 30.0;
-	float at = (floor((atan(p.y + 2.0, p.x) + turn) / each) + 0.5) * each - turn;
-	vec2 q = p - (R + 0.2) * vec2(cos(at), sin(at)) + vec2(0.0, 2.0);
-	vec2 box = abs(q) - vec2(1.35, 1.25);
-	float cabin = clamp(0.5 - max(box.x, box.y) / e, 0.0, 1.0);
-	float window_ = step(abs(q.y - 0.25), 0.6) * step(abs(abs(q.x) - 0.6), 0.45);
-	float hung = thin(abs(q.x), 0.08, e) * step(1.2, q.y) * step(q.y, 2.2);
-	return vec2(max(max(ring, cabin), hung), window_ * cabin);
+	float brace = abs(abs(fract(own * 2.0 + 0.5) - 0.5) * 2.0 - t);
+	return max(iron, step(t, 1.0) * thin(brace * each * R * 0.2, 0.08, e));
+}
+/** Two bars, half_ metres to either side of the middle, and crossed braces between them; q: along them, and across. */
+float bracedAt(vec2 q, float half_, float e) {
+	float to = abs(fract(q.x / (half_ * 2.6)) - 0.5) * 4.0 - 1.0;
+	return max(thin(half_ - abs(q.y), 0.17, e), thin(abs(abs(q.y) - abs(to) * half_) * 0.54, 0.07, e));
 }
 /** Slates, each row half a slate on: how light each is. */
 float slates(vec2 m, float seed, float fine, out float own) {

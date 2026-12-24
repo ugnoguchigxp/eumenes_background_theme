@@ -25,8 +25,8 @@ vec4 lanternA = vec4(0.0);
 vec4 lanternB = vec4(0.0);
 
 /** 'front': a house's, whose own lanterns light it one by one (above); all else has them from the wall's picture. */
-void fallsOn(float s, float u, float h, vec3 face, bool front) {
-	float hidden = shadowAt(vWorld, face);
+void fallsOn(vec3 place, float s, float u, float h, vec3 face, bool front) {
+	float hidden = shadowAt(place, face);
 	vec2 way = wayAt(s);
 	vec2 over = vec2(-way.y, way.x);
 	float at = clamp(u, -40.0, 40.0);

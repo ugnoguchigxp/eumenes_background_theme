@@ -7,6 +7,7 @@ import { buildTown } from "../src/parts/steamtown/block";
 import { farTown } from "../src/parts/steamtown/far";
 import {
 	Kind,
+	WHEEL,
 	districts,
 	plan,
 	type TownStretch,
@@ -118,6 +119,98 @@ test("the great wheel comes by after a quarter of an hour or so, and the first o
 	expect(mean).toBeLessThan(1600);
 });
 
+/** The middle of a box, so much of its width from there, though it leans. */
+const along = (row: readonly number[], share: number) => {
+	const [by, heading] = [share * row[4]!, row[3]! + row[18]!];
+	return [
+		row[0]! + Math.cos(heading) * by,
+		row[1]! + row[5]! / 2 + row[14]! * by,
+		row[2]! + Math.sin(heading) * by,
+	] as const;
+};
+test("the great wheel turns on an axle that stands on the ground, and its cabins hang free between its sides", () => {
+	let met = 0;
+	for (const seed of seeds) {
+		const road = createTownStreet(plan, seed);
+		for (const seg of road.stretches(0, LONG)) {
+			const s = wheelOf(road, seg);
+			if (s === undefined) continue;
+			met++;
+			const block = buildTown(road, Math.floor(s / BLOCK), false);
+			const sides = ofKind(block.signs, Kind.wheel);
+			expect(sides.length).toBe(2);
+			const heading = sides[0]![3]! + sides[0]![18]!;
+			/** Metres along the axle from the first side, up from the ground, and to the side. */
+			const seen = ([x, y, z]: readonly number[]) => {
+				const [dx, dz] = [x! - sides[0]![0]!, z! - sides[0]![2]!];
+				const [c, t] = [Math.cos(heading), Math.sin(heading)];
+				return [dx * c + dz * t, y! - road.at(s).y, dz * c - dx * t] as const;
+			};
+			const hubs = sides.map((row) => seen(along(row, 0)));
+			const [first, last] = [0, hubs[1]![0]];
+			const high = hubs[0]![1];
+			for (const [, y, off] of hubs) {
+				expect(y).toBeCloseTo(high, 3);
+				expect(off).toBeCloseTo(0, 3);
+			}
+			// The axle goes through both sides and through the heads of both frames.
+			const axle = ofKind(block.rounds, Kind.rod)
+				.map((row) => [-0.5, 0.5].map((end) => seen(along(row, end))))
+				.find((ends) =>
+					ends.every(([, y, off]) => Math.hypot(y - high, off) < 0.01),
+				)!;
+			const legs = ofKind(block.signs, Kind.pylon).filter((row) => row[14]);
+			expect(legs.length).toBe(4);
+			const heads = legs.map((row) => seen(along(row, 0.5)));
+			const feet = legs.map((row) => seen(along(row, -0.5)));
+			const [from, to] = axle.map(([on]) => on).sort((a, b) => a - b);
+			for (const [on, y, off] of heads) {
+				expect(on > from! && on < to!).toBe(true);
+				expect(on < first - 1 || on > last + 1).toBe(true);
+				expect(Math.hypot(y - high, off)).toBeLessThan(1);
+			}
+			// Its middle lies well within its feet, which are in the ground.
+			expect(Math.max(...feet.map(([, y]) => y))).toBeLessThan(-1);
+			for (const k of [0, 2] as const) {
+				const at = feet.map((foot) => foot[k] - (k ? 0 : last / 2));
+				expect(Math.min(...at)).toBeLessThan(-6);
+				expect(Math.max(...at)).toBeGreaterThan(6);
+			}
+			const cabins = ofKind(block.boxes, Kind.cabin);
+			const inner = last - sides[0]![4]!;
+			const hung = Map.groupBy(cabins, (row) => row[17]!);
+			expect([...hung.keys()].sort((a, b) => a - b)).toEqual(
+				Array.from(
+					{ length: WHEEL.cabins },
+					(_, i) => (i * 2 * Math.PI) / WHEEL.cabins,
+				),
+			);
+			for (const parts of hung.values()) {
+				const [bar, ...below] = parts.toSorted((a, b) => b[1]! - a[1]!);
+				expect(bar![4]!).toBeCloseTo(last, 3);
+				let top = seen(along(bar!, 0))[1];
+				expect(top).toBeCloseTo(high, 3);
+				for (const row of below) {
+					expect(row[4]!).toBeLessThan(inner);
+					// Each hangs by the one over it.
+					expect(row[1]! - road.at(s).y + row[5]!).toBeCloseTo(top, 3);
+					top = row[1]! - road.at(s).y;
+				}
+				// However it is turned, it meets neither its neighbour nor the ground.
+				const [deep, wide] = [
+					high - top,
+					Math.max(...below.map((row) => row[6]!)),
+				];
+				expect(Math.hypot(deep, wide)).toBeLessThan(
+					2 * WHEEL.rim * Math.sin(Math.PI / WHEEL.cabins),
+				);
+				expect(top - WHEEL.rim).toBeGreaterThan(3);
+			}
+		}
+	}
+	expect(met).toBeGreaterThan(20);
+});
+
 test("the wheel touches no house and no tower, near or far", () => {
 	let met = 0;
 	for (const seed of seeds) {
@@ -128,24 +221,37 @@ test("the wheel touches no house and no tower, near or far", () => {
 			met++;
 			const index = Math.floor(s / BLOCK);
 			const own = buildTown(road, index, true);
-			const [wheel] = ofKind(own.signs, Kind.wheel);
-			const [x, z] = [wheel![0]! + own.origin[0], wheel![2]! + own.origin[1]];
-			const turn = wheel![3]! + wheel![18]!;
-			const [half, middle] = [wheel![5]! / 2, wheel![1]! + wheel![5]! / 2];
+			const [one, other] = ofKind(own.signs, Kind.wheel);
+			const [x, z] = [0, 2].map(
+				(k) => (one![k]! + other![k]!) / 2 + own.origin[k / 2]!,
+			) as [number, number];
+			const turn = one![3]! + one![18]!;
+			const middle = one![1]! + one![5]! / 2;
+			// (With the cabins, wherever they are; its two sides with their thickness.)
+			const half = WHEEL.rim + 4;
+			const thick =
+				Math.hypot(one![0]! - x + own.origin[0], one![2]! - z + own.origin[1]) +
+				one![4]! / 2;
+			/** Places on it, in the world, each with how low it comes there: its two sides, and its legs. */
+			const places: [number, number, number][] = [];
+			for (let off = -half; off <= half; off++)
+				for (const on of [-thick, thick])
+					places.push([
+						x - Math.sin(turn) * off + Math.cos(turn) * on,
+						z + Math.cos(turn) * off + Math.sin(turn) * on,
+						middle - Math.sqrt(half * half - off * off),
+					]);
+			for (const leg of ofKind(own.signs, Kind.pylon))
+				for (let k = 0; k <= 8; k++) {
+					const [px, y, pz] = along(leg, k / 8 - 0.5);
+					places.push([px + own.origin[0], pz + own.origin[1], y]);
+				}
 			/** Whether something with its middle at (cx, cz) and up to `top` is where the wheel is. */
 			const touches = (
 				[cx, cz, top]: readonly [number, number, number],
 				inside: (dx: number, dz: number) => boolean,
-			) => {
-				for (let off = -half; off <= half; off++) {
-					const low = middle - Math.sqrt(half * half - off * off);
-					if (top < low) continue;
-					const px = x - Math.sin(turn) * off;
-					const pz = z + Math.cos(turn) * off;
-					if (inside(px - cx, pz - cz)) return true;
-				}
-				return false;
-			};
+			) =>
+				places.some(([px, pz, low]) => top >= low && inside(px - cx, pz - cz));
 			const houses = (row: number[], [ox, oz]: readonly [number, number]) => {
 				const heading = row[3]! + row[18]!;
 				const [c, t] = [Math.cos(heading), Math.sin(heading)];
@@ -166,17 +272,6 @@ test("the wheel touches no house and no tower, near or far", () => {
 					[row[0]! + ox, row[2]! + oz, row[1]! + row[5]!],
 					(dx, dz) => Math.hypot(dx, dz) < row[4]! / 2,
 				);
-			// Its legs: under it, nine metres to either side and two before and behind.
-			const legs = rowsOf(buildTown(road, index, false).boxes).filter(
-				(row) => row[4] === 0.7 && row[5] === 13,
-			);
-			expect(legs.length).toBe(4);
-			for (const row of legs) {
-				const [dx, dz] = [row[0]! - wheel![0]!, row[2]! - wheel![2]!];
-				const along = dz * Math.cos(turn) - dx * Math.sin(turn);
-				expect(Math.abs(along)).toBeCloseTo(9, 1);
-				expect(Math.hypot(dx, dz)).toBeCloseTo(Math.hypot(9, 2), 1);
-			}
 			for (let k = Math.max(0, index - 8); k < index + 10; k++) {
 				const { boxes, rounds, origin } = buildTown(road, k, true);
 				for (const kind of [Kind.facade, Kind.roof])

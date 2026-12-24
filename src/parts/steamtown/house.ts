@@ -38,6 +38,9 @@ const farKinds: ReadonlySet<number> = new Set([
 	Kind.vane,
 	Kind.gallery,
 	Kind.wheel,
+	Kind.cabin,
+	Kind.pylon,
+	Kind.vault,
 ]);
 const farRounds: ReadonlySet<number> = new Set([
 	Kind.turret,

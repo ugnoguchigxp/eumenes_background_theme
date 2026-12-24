@@ -160,8 +160,14 @@ export const Kind = {
 	gallery: 32,
 	/** The lid of a gas holder: it stands high by day and sinks by its flag's metres as the lamps come on. */
 	holder: 33,
-	/** A great ring with cabins on it, which nothing holds in the middle. */
+	/** One of the great wheel's two sides: its rims and spokes, which turn round the axle. */
 	wheel: 34,
+	/** A cabin of the great wheel, and each thing it hangs by: carried round, upright, from the place its flag says, in radians. */
+	cabin: 35,
+	/** Two bars braced against each other, leaning by their shear: what carries the great wheel's axle. */
+	pylon: 36,
+	/** The inside of a gate's or a viaduct's arch (./arch.ts): a box as large as the opening, seen from within; its depth goes from mouth to mouth. */
+	vault: 37,
 } as const;
 export type KindName = keyof typeof Kind;
 /**
@@ -180,6 +186,8 @@ export const cut: ReadonlySet<number> = new Set([
 	Kind.viaduct,
 	Kind.dormer,
 	Kind.wheel,
+	Kind.pylon,
+	Kind.vault,
 ]);
 
 /** Calm colours, as they are to be seen; about four tenths of grey in each. */
@@ -236,6 +244,14 @@ export const LANTERN_HIGH = 2.95;
 export const LANTERN_OUT = 0.5;
 /** Metres that a facade goes down into the ground, which may fall away along it. */
 export const FOOTING = 0.6;
+
+/** Metres of wall beside an arch, and over it; and how high a gate's begins to bend. */
+export const ARCH = {
+	gate: { beside: 1.5, spring: 3.6 },
+	viaduct: { beside: 1.3, over: 1.7 },
+} as const;
+/** The great wheel (./wheel.ts): metres from its axle to the bars its cabins hang on, how many those are, and radians it turns in a second. */
+export const WHEEL = { rim: 25, cabins: 30, turn: 0.026 } as const;
 
 /** Where the light of a street lamp is, in metres over the ground. */
 export const LAMP_HIGH = 4.3;

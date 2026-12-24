@@ -1,5 +1,5 @@
 import { boxVertexOf } from "../town/box-glsl";
-import { Kind } from "./kinds";
+import { Kind, WHEEL } from "./kinds";
 
 /** How a list of things is given its shape: as it is, or by its outline (./moulds.ts) on a box or round a middle. */
 export const Shape = { plain: 0, moulded: 1, turned: 2 } as const;
@@ -10,6 +10,9 @@ const declares = /* glsl */ `
 /** A row to a kind, a column to a corner: its height, its reach, and its normal outward and up (./moulds.ts). */
 uniform highp sampler2D uMoulds;
 uniform float uNight;
+#if CUT == 1
+varying vec3 vEye;
+#endif
 `;
 /** Makes p and n. A corner's height in the unit shape is the column of its outline. */
 const shape = /* glsl */ `
@@ -19,6 +22,13 @@ const shape = /* glsl */ `
 #if SHAPE == SHAPE_PLAIN
 	p = position * aSize.xyz;
 	n = normalize(normal / aSize.xyz);
+#if CUT == 1
+	float turn = aPlace.w + aBend.z;
+	vec3 eye = cameraPosition - (modelMatrix * vec4(aPlace.xyz, 1.0)).xyz;
+	vEye = vec3(eye.x * cos(turn) + eye.z * sin(turn), eye.y, eye.z * cos(turn) - eye.x * sin(turn));
+	// Mirrored, a box shows its faces to one who is in it.
+	if (kind == ${Kind.vault}) p.x = -p.x;
+#endif
 #else
 	vec4 mould = texelFetch(uMoulds, ivec2(int(position.y + 0.5), kind), 0);
 #if SHAPE == SHAPE_MOULDED
@@ -42,13 +52,17 @@ const shape = /* glsl */ `
 #endif
 #endif
 `;
-/** A gas holder's lid sinks as the lamps come on: by day there is more in it than anyone needs. */
+/** A gas holder's lid sinks as the lamps come on: by day there is more in it than anyone needs. The great wheel's cabins go round its axle, and stay upright. */
 const moves = /* glsl */ `
 	if (kind == ${Kind.holder}) p.y -= aBend.y * uNight;
+	if (kind == ${Kind.cabin}) {
+		float a = aBend.y + uClock * ${WHEEL.turn};
+		p.yz += ${WHEEL.rim.toFixed(1)} * vec2(sin(a), cos(a));
+	}
 `;
 export const townVertex = boxVertexOf({ declares, shape, moves });
 
-/** Those that light goes through throw no shadow. */
+/** Those that light goes through throw no shadow, nor do the cabins that hang between them. */
 const open = [
 	Kind.railing,
 	Kind.gear,
@@ -60,6 +74,9 @@ const open = [
 	Kind.bulb,
 	Kind.glasshouse,
 	Kind.wheel,
+	Kind.cabin,
+	Kind.pylon,
+	Kind.vault,
 ];
 export const townCaster = /* glsl */ `
 varying vec4 vSize;

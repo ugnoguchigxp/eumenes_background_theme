@@ -1,11 +1,13 @@
 import { boxVaryings } from "../town/box-glsl";
+import { GRIME } from "../town/grime";
 import { streetLight } from "../town/light-glsl";
 import { houseFront } from "./house-glsl";
-import { FOOTING, Kind, type KindName } from "./kinds";
+import { ARCH, FOOTING, Kind, WHEEL, type KindName } from "./kinds";
 import { townLight } from "./light-glsl";
 import { rooms } from "./room-glsl";
 import { Shape } from "./shape-glsl";
 import { stonework } from "./stone-glsl";
+import { vaulting } from "./vault-glsl";
 import { works } from "./works-glsl";
 
 const is = (...names: KindName[]) =>
@@ -20,6 +22,9 @@ ${stonework}
 ${rooms}
 ${houseFront}
 ${works}
+#if CUT == 1
+${vaulting}
+#endif
 void main() {
 	int kind = int(vSize.w + 0.5);
 	vec3 n = normalize(vNormal);
@@ -49,11 +54,31 @@ void main() {
 	px = max(fw.x, fw.y);
 	float fine = 1.0 - smoothstep(0.04, 0.2, px);
 	vec4 dirt = texture2D(uGrime, (level ? vPath : m) / 3.1 + seed * 0.137);
+	vec3 place = vWorld;
+#if CUT == 1
+	bool vault = ${is("vault")};
+	vec3 apart = fwidth(rd);
+	if (vault) {
+		// What is seen there lies before the face that it is drawn on.
+		if (!inVault()) discard;
+		vec3 back = (vAt - vEye) * (share - 1.0);
+		s += back.x * cos(vBend.z) - back.z * sin(vBend.z);
+		u += back.x * sin(vBend.z) + back.z * cos(vBend.z);
+		place = mix(cameraPosition, vWorld, share);
+		dist *= share;
+		face = inwards;
+		level = false;
+		m = laidAt;
+		px = dist * max(max(apart.x, apart.y), apart.z) / sqrt(max(abs(dot(rd, face)), 0.1));
+		fine = 1.0 - smoothstep(0.04, 0.2, px);
+		dirt = textureLod(uGrime, m / 3.1 + seed * 0.137, log2(max(px * ${(GRIME / 3.1).toFixed(1)}, 1.0)));
+	}
+#endif
 	vec3 colour = vTint.rgb;
 	float alpha = 1.0;
 	// What stands behind the houses has no place along the road.
 	bool far = vRoad.x == 0.0 && vRoad.y == 0.0;
-	float up = vWorld.y - (far ? uFloor : groundAt(s));
+	float up = place.y - (far ? uFloor : groundAt(s));
 	// Which way it faces, in the street and in the picture.
 	vec2 way = wayAt(s);
 	vec3 level_ = normalize(vec3(face.x, 0.0, face.z) + vec3(1e-5, 0.0, 0.0));
@@ -72,7 +97,16 @@ void main() {
 		sunWay = vec3(dot(uSunDir.xz, way), dot(uSunDir.xz, vec2(-way.y, way.x)), uSunDir.y);
 		lampWay = vec3(0.0, 0.0, 1.0);
 		lampNear = 0.0;
-	} else fallsOn(s, u, up, face, front);
+	} else fallsOn(place, s, u, up, face, front);
+#if CUT == 1
+	if (vault) {
+		aside = vec3(dot(onwards.xz, way), dot(onwards.xz, vec2(-way.y, way.x)), 0.0);
+		sunny *= sunIn;
+		// The farther in, the less of the sky; and the lantern that hangs in a gate.
+		softly *= 0.35 + 0.5 * exp(-0.8 * min(laidAt.x, vSize.z - laidAt.x));
+		softly += flame * uLamps * 0.42 * vBend.y;
+	}
+#endif
 	vec3 light = lit(vec2(0.0), 1.0);
 	vec3 col = vec3(0.0);
 	/** How much of the sky and the lights a thing shows, being smooth. */
@@ -99,10 +133,20 @@ void main() {
 			col = iron;
 		}
 	} else if (${is("wheel")}) {
-		vec2 ring = along || level ? vec2(0.0) : wheelAt(m - size * 0.5, size.y, uClock * 0.026, px);
-		alpha = ring.x;
+		bool side_ = !along && !level;
+		vec2 p = vec2(vAt.z, vAt.y - vSize.y * 0.5);
+		float before_ = side_ ? wheelAt(p, uClock * ${WHEEL.turn}, px) : 0.0;
+		// Past the edge of its rims one sees how thick they are.
+		vec2 through = vec2(-sign(n.x) * look.x, look.y) / look.z * vSize.x;
+		alpha = max(before_, side_ ? max(rimsAt(length(p + through * 0.5), px), rimsAt(length(p + through), px)) : 0.0);
+		col = colour * (0.4 + light) * (0.7 + 0.5 * dirt.r) * mix(0.55, 1.0, before_);
+	} else if (${is("pylon")}) {
+		// (Along it and across it, though it leans.)
+		float long_ = sqrt(1.0 + vRoad.z * vRoad.z);
+		float h = (vAt.y - vSize.y * 0.5) / long_;
+		if (level) alpha = bracedAt(vec2(vAt.x * long_, vAt.z), vSize.z * 0.5, px * long_);
+		else if (along) alpha = bracedAt(vec2(vAt.x * long_ + h * vRoad.z, h), vSize.y * 0.5 / long_, max(fw.x, fw.y / long_));
 		col = colour * (0.4 + light) * (0.7 + 0.5 * dirt.r);
-		col = mix(col, mix(vec3(0.1, 0.13, 0.14), vec3(1.0, 0.66, 0.32) * 1.5, uLamps), ring.y);
 	} else if (${is("gear")}) {
 		bool big = vBend.y > 0.0;
 		float teeth = big ? 24.0 : 15.0;
@@ -152,31 +196,25 @@ void main() {
 		bool gate = ${is("gate")};
 		bool through = gate != along;
 		vec2 p = vec2(gate ? vAt.z : vAt.x, vAt.y);
-		float w = gate ? vSize.z * 0.5 - 1.5 : vSize.x * 0.5 - 1.3;
-		float spring = gate ? 3.6 : vSize.y - w - 1.7;
+		float w = gate ? vSize.z * 0.5 - ${ARCH.gate.beside.toFixed(1)} : vSize.x * 0.5 - ${ARCH.viaduct.beside.toFixed(1)};
+		float spring = gate ? ${ARCH.gate.spring.toFixed(1)} : vSize.y - w - ${ARCH.viaduct.over.toFixed(1)};
 		float ring = gate ? 1.0 : 0.8;
 		faced = true;
 		// (Along the face: for the far side of it p runs the other way.)
 		float flip = through && !gate ? sign(n.z) : gate ? -sign(n.x) : 1.0;
 		float open_ = through && !level ? archStone(face_, p, w, spring, ring, seed) : 9.0;
+		// (What is seen in there is a thing of its own: ./vault-glsl.ts.)
+		if (open_ < 0.0) discard;
 		face_.slope.x *= flip;
-		bool under = false;
-		if (through && !level) {
-			if (open_ < 0.0) {
-				// Through the arch: the stone of its own inside, as far as the wall is thick.
-				vec3 out_ = normalize(vec3(face.x, 0.0, face.z)) * (gate ? sign(n.x) : sign(n.z));
-				vec3 aside = gate ? vec3(-out_.z, 0.0, out_.x) : vec3(out_.z, 0.0, -out_.x);
-				vec2 slope = vec2(dot(rd, aside), rd.y) / max(abs(dot(rd, out_)), 0.05);
-				under = opening(p + slope * (gate ? vSize.x : vSize.z), w, -9.0, spring, true) > 0.0;
-				if (!under) discard;
-				face_ = Face(colour * 0.7, vec2(0.0), 1.0, 0.0);
-				laidIn(face_, inArch(p, slope, w, spring), vec2(0.7, 0.45), seed, 0.8);
-				face_.hollow *= 0.8;
-			}
-		} else if (!level) laidIn(face_, m, vec2(0.95, 0.5), seed, 0.7);
+		if (!through && !level) laidIn(face_, m, vec2(0.95, 0.5), seed, 0.7);
 		if (!level) grain(face_, m, seed, 1.0);
 		face_.colour *= (0.62 + 0.66 * dirt.r) * (1.0 - 0.3 * smoothstep(0.5, 0.8, dirt.b));
-		if (gate) softly += flame * uLamps * 0.42 * exp(-max(open_, 0.0) * 0.8);
+		if (gate) softly += flame * uLamps * 0.42 * exp(-open_ * 0.8);
+	} else if (vault) {
+		faced = true;
+		laidIn(face_, m, vec2(0.7, 0.45), seed, 0.8);
+		grain(face_, m, seed, 1.0);
+		face_.colour *= (0.62 + 0.66 * dirt.r) * (1.0 - 0.3 * smoothstep(0.5, 0.8, dirt.b));
 	} else if (${is("dormer")}) {
 		vec2 c = vec2(m.x - size.x * 0.5, m.y);
 		if (along && !level) {
@@ -226,6 +264,19 @@ void main() {
 		if (!level) {
 			faced = true;
 			galleryWall(colour, m, size, seed);
+		}
+	} else if (${is("cabin")}) {
+		plain = true;
+		shine = 0.35;
+		colour *= 0.66 + 0.6 * dirt.r;
+		// (What it hangs by is of the same kind, and low.)
+		if (vSize.y > 1.0 && !level) {
+			// Three panes to each side of it, over its panels.
+			float cell = size.x / 3.0;
+			vec2 q = vec2(abs(fract(m.x / cell) - 0.5) * cell - 0.35, abs(m.y - 1.35) - 0.55);
+			float glass = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0);
+			plain = false;
+			col = mix(colour * light, mix(vec3(0.1, 0.13, 0.14), vec3(1.0, 0.66, 0.32) * 1.5, uLamps), glass);
 		}
 	} else if (${is("roof")}) {
 		// One side of a saddle, which leans by its shear.

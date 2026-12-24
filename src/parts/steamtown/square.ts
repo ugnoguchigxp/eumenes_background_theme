@@ -1,6 +1,7 @@
 /** The square: a viaduct over its far side, a glasshouse, and the engine tower that the town's wheels are driven from. Or, instead of tower and viaduct, a gas holder (./sights.ts). */
 import type { Side } from "../town/kinds";
 import { scale } from "../town/writer";
+import { viaductWall } from "./arch";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf } from "./sights";
 
@@ -23,7 +24,7 @@ function viaduct(
 		const mid = s + ARCH / 2;
 		// (They reach into one another: every other one is slimmer.)
 		const slim = (s / ARCH) % 2 ? 0.06 : 0;
-		draft.box(mid, u, -0.2, [ARCH + 0.02, 11, 3.4 - slim], Kind.viaduct, stone);
+		viaductWall(draft, mid, u, -0.2, [ARCH + 0.02, 11, 3.4 - slim], stone);
 		draft.box(
 			mid,
 			u,

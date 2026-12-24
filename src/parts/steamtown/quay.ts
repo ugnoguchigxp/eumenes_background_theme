@@ -2,6 +2,7 @@
 import { LAMPS, WHARF, sectionOf, type Tint } from "../town/kinds";
 import { randomOf } from "../random";
 import { scale } from "../town/writer";
+import { viaductWall } from "./arch";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf } from "./sights";
 import { piers } from "./spans";
@@ -75,12 +76,12 @@ export function crossing(
 	const yaw = Math.PI / 2;
 	/** (Next to one another they reach into each other: every other one is slimmer.) */
 	const arch = (near: number, far: number, foot: number, slim = 0) =>
-		draft.box(
+		viaductWall(
+			draft,
 			s,
 			(open * (near + far)) / 2,
 			foot,
 			[Math.abs(far - near) + 0.02, RAILS - foot, THICK - slim],
-			Kind.viaduct,
 			stone,
 			{ yaw },
 		);
@@ -214,12 +215,12 @@ export function hanging(
 	// Where the canal begins and ends it goes into the houses that stand there.
 	const mouth = (s: number, end: number) => {
 		const look = { from: s, yaw: (-end * open * Math.PI) / 2 };
-		draft.box(
+		viaductWall(
+			draft,
 			s + end * 0.2,
 			u,
 			RAIL - 1.7,
 			[5.4, 6, 0.8],
-			Kind.viaduct,
 			scale(stone, 1.15),
 			look,
 		);

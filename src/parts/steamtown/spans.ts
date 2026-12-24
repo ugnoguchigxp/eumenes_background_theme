@@ -1,6 +1,7 @@
 /** What spans a street from house to house: gates and bridges, in the forms that its run of the road is dressed with (./sights.ts). */
 import { sectionOf, type Tint } from "../town/kinds";
 import { scale } from "../town/writer";
+import { gateWall } from "./arch";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf, type BridgeForm, type GateForm } from "./sights";
 import { every, wallsAt } from "./street";
@@ -117,7 +118,7 @@ function arch(
 	stone: Tint,
 ) {
 	piers(draft, s, [mid - span / 2, mid + span / 2], deep, 1.5);
-	draft.box(s, mid, 0, [deep, high, span], Kind.gate, stone);
+	gateWall(draft, s, mid, [deep, high, span], stone);
 	draft.box(
 		s,
 		mid,
