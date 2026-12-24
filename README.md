@@ -97,6 +97,8 @@ bun run test:browser browser/parts.spec.ts      # 見本を描く。ファイル
 
 確認用の絵は、git に入らない `verification-reports/images/` に出ます。人物・メニュー・設定と合わせた画面の試験は、Eumenes の `tests/browser/avatar-*.spec.ts` にあります。
 
+main への push とプルリクエストでは、GitHub Actions が同じ `bun run check` を走らせます。
+
 ## Eumenes の画面で見る
 
 隣に Eumenes を置き、そちらで次を走らせます。ここを tgz に詰めて `vendor/backdrops/` に置き、入れ直します。コミットしていない変更も入るので、見ながら直せます。
