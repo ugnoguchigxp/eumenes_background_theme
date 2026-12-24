@@ -1,6 +1,6 @@
 {
 	"name": "@eumenes/backdrops",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"private": true,
 	"license": "MIT",
 	"repository": "github:ugnoguchigxp/eumenes_background_theme",
@@ -39,6 +39,7 @@
 	},
 	"files": [
 		"src",
+		"!src/themes/mont",
 		"browser/files.js",
 		"browser/files.d.ts",
 		"LICENSE",

@@ -16,6 +16,7 @@
 - 会話、感情、声、設定、API、React、人物の GLB を持ち込まない。それらは Eumenes にある。
 - 音を出さない。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。
+- テーマ「モンサンミッシェル」（`src/themes/mont`）は Eumenes に入れない（利用者の決定、2026-12-25）。`package.json` の `files` で除いてあり、Eumenes の `api/application/vendor.test.ts` も確かめる。Eumenes のメニューや設定にも足さない。
 - 版は、区切りで Eumenes に入れるときに最後の桁だけ上げる。
 
 ## 絵の決まり
