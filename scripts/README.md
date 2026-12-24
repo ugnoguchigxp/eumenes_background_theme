@@ -17,13 +17,14 @@
 
 `steamtown/`・`ringtown/`・`craft/`・`garden/` は、作って、詰めて、寸法と大きさを確かめる所を [`props.ts`](props.ts) で共用します。
 
-どの作り元の物にも使える道具が2つと、組み合わせから1点を作る道具が1つあります。どれも Blender とサーバーは要りません。
+どの作り元の物にも使える道具が2つと、組み合わせから1点を作る道具が1つ、街区を作る道具が1つあります。どれも Blender とサーバーは要りません。
 
 | 命令 | すること | 出す所（git の対象外） |
 | --- | --- | --- |
 | `bun scripts/look.ts <部品・部品/名前・GLB の場所>…` | 1点を1枚に撮る。まわりから、線、1.7 m の人の横、中くらいと遠くの形。裏から見えた面はマゼンタ。何点も渡すと一覧の絵も出る。素材番号だけを持つ小物は、どの系統でも町の模様で描くので、庭の本当の見え方は `garden/look.ts` で見る | `verification-reports/models/look/` |
 | `bun scripts/bake.ts <部品・部品/名前>… [--detail=<0.25〜1>] [--draft]` | `town`・`steamtown`・`ringtown`・`craft`・`hangar` の、近くで見る形を、普通の材質の GLB にする。シェーダーが描く模様は絵に焼く。絵の細かさは `--detail` で選ぶ。何も付けなければ縦横が半分の 0.5（1点平均 238 KB）。近くで見る物は 1（平均 669 KB）、遠くに置く物や数の多い物は 0.25（平均 140 KB）まで。元のシェーダーとの色の差などが線を外れた物は `faulty/` に分ける。町が塗り分ける所は灰緑で塗る。模様は町の物で、テーマが後から足す物（機体の肩の印と錆など）は入らない | `verification-reports/models/standard/` |
 | `bun scripts/recipe.ts [名前] [--<値>=<数>]… [--seed=<整数>] [--detail=<0.25〜1>] [--draft]` | レシピ（`recipes/`）から1点を作り、普通の材質の GLB 1つと、撮った絵1枚にする。名前を付けなければ、あるレシピと、変えられる値の範囲を出す。`--draft` は絵を小さく、地面を粗くして手早く見る物で、`<名前>-draft` に出す。元の模様とは比べない。線やレシピの上限を外れた物は `faulty/` に分ける | `verification-reports/models/recipes/` |
+| `bun scripts/nyc.ts <midtown・downtown・uptown> [--long=<m>] [--seed=<整数>] [--detail=<far・middle・near>]`、`bun scripts/nyc.ts <home・office・hotel> [--width= --depth= --floors= --year=] [--seed=] [--detail=]` | 2016年の NYC の1街区か1棟（[`algorithms/nyc`](../docs/algorithms.md)）を、普通の材質の GLB 1つと、撮った絵1枚にする。絵は持たず、色は角に付く。1街区で 1.4〜3.4 MB（`far` は 0.1 MB 以下、`middle` は約 0.2 MB）。検査に落ちた物は `faulty/` に分ける。色は [`nyc/finish.ts`](nyc/finish.ts) | `verification-reports/models/nyc/` |
 
 ### レシピ
 

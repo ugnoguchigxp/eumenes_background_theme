@@ -12,6 +12,7 @@
 		"./algorithms/crag": "./src/algorithms/crag/index.ts",
 		"./algorithms/dune": "./src/algorithms/dune/index.ts",
 		"./algorithms/mountain": "./src/algorithms/mountain/index.ts",
+		"./algorithms/nyc": "./src/algorithms/nyc/index.ts",
 		"./algorithms/rock": "./src/algorithms/rock/index.ts",
 		"./algorithms/scatter": "./src/algorithms/scatter/index.ts",
 		"./algorithms/works": "./src/algorithms/works/index.ts",

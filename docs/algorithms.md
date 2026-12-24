@@ -2,7 +2,7 @@
 
 `src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
 
-いま入っているのは山・岩・岩壁・砂丘・散布・造り物です。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群です。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
 
 ## 約束
 
@@ -246,3 +246,65 @@ const y = heightAt(low, 900, -40); // 端の外は、反対側から続く
 
 - **四方の端がつながる。** 同じ正方形を並べても継ぎ目がありません。`Field` の `repeats` がその印です。
 - 組み合わせによっては、滑る角度より急な升が残ります（勾配で2割ほど、約38度まで）。
+
+## NYC のビル群（`algorithms/nyc`）
+
+2016年のマンハッタンを、1974〜2016年に建った建物だけで作ります。形は市の法律（中心部の商業地区の高さと後退の決まりと、道の際をそろえる地区の決まり）から、敷地の幅・階数・用途・年の混ざり方は市の公開データを数えた表から出ます。名のある建物や、特定の番地は作りません。
+
+```ts
+import { block, building, districts, highOf, meshOf } from "@eumenes/backdrops/algorithms/nyc";
+
+// 1街区：中心部の混ざり方で、長さ 280 m
+const midtown = block({ ...districts.midtown, long: 280 }, 41);
+const seenFar = meshOf(midtown, "far");
+
+// 1棟：60 m 四方、大通りと脇道の角、2016年、50階の事務所
+const tower = building(
+	{ width: 60, depth: 60, streets: { front: 30.5, left: 18.3 }, year: 2016, floors: 50, use: "office" },
+	4,
+);
+const high = highOf(tower);
+const seenNear = meshOf(tower, "near");
+```
+
+`block` と `building` が返すのは、階ごとの床を書いた数だけの設計図です。`meshOf(設計図, 細かさ)` で `Mesh` にします。同じ設計図なら、どの細かさでも階と柱間の数、屋上の物の場所は同じです。
+
+| 細かさ | 中身 | 1街区の三角形 |
+| --- | --- | ---: |
+| `far` | 塊と、屋上の小屋や囲い | 約 1,000 |
+| `middle` | 屋上の手すり壁と水槽、店先、入口のひさしも | 約 5,500 |
+| `near` | 窓が1つずつくぼむ。ベランダと冷却塔も | 約 56,000 |
+
+| 値（`building`） | 範囲 |
+| --- | --- |
+| `width`・`depth` | 6〜250・12〜250 |
+| `streets` | 辺ごとの道の幅、6〜60。`front` は必ず要る。書かない辺は隣か裏。`left` は −x（道に立って建物を見たときの左） |
+| `year` | 1974〜2016 の整数 |
+| `floors` | 1〜110 の整数 |
+| `use` | `home`・`office`・`hotel` |
+| `form`（省くと選ぶ） | `low`・`steps`（段々。下がるのは2回まで）・`wall`（道の際に8〜15階ほどの壁）・`tower`（基壇と塔）・`plaza`（広場の塔） |
+| `skin`（省くと選ぶ） | `bronze`・`bands`・`granite`・`brick`・`curtain`・`clear`・`grid` |
+
+| 値（`block`） | 範囲 |
+| --- | --- |
+| 地区の表 | `districts` の `midtown`・`downtown`・`uptown`。同じ形の表を自分で書いてもよい（敷地の幅は20〜420フィート、階数は1〜110） |
+| `long`・`deep` | 80〜400・40〜120。省くと 280 と 61（5番街から6番街の間）。ほかの長さの例は、6番街より西 244、1番街から2番街 198、2番街から3番街 186 |
+| `avenue`・`street` | 6〜60。省くと 30.5 と 18.3 |
+
+- **階数は目安。** 法律か敷地に余地が無ければ、頼んだより低くなります。出来た階数は `floors` から読みます。選んだ `tower` か `plaza` が敷地に入らないときは `RangeError` になります。
+- **置き方。** 1棟は敷地の中心が原点で、正面が +z です。街区の `buildings` には、場所（`x`・`z`）と、左へ回す4分の1回転の数（`quarter`）が付きます。three.js なら `position.set(x, 0, z)` と `rotation.y = quarter * Math.PI / 2` です。`meshOf` に街区を渡すと、置いた物を歩道ごと1つにします。`buildings` を空にして渡すと、歩道だけになります。
+- **街を並べる。** 隣の街区の中心までは、x に `long + avenue`、z に `deep + street` です。4つとも街区の値に入っています。歩道は y = 0、車道は y = −0.15 で、車道の面は付きません。
+- **`extra.look`** は4つの数です：`stuffs` の何番目の材料か、明るさ、種、光の届き方（0〜1）。色は持ちません。普通の材質の色にする例は `scripts/nyc/finish.ts` にあります。窓を描かないときのために、`far` と `middle` の壁は、壁とガラスを混ぜた色にします。近くの形を離れて見た色と同じになります。種は、1棟の壁とガラスでは同じ数です。
+- **`uv`** は、窓を描く壁（下の `extra.window` がある面）では柱間と階を1と数えます。ほかの壁と床ではメートルです。細い棒の側面、丸い物、斜めの屋根では0です。
+- **`extra.window`** は、`far` と `middle` の平らな壁に窓を描くための値です：ガラスの材料、柱間に占める幅の割合、階の中の下端と上端。窓の無い面では全部0です。画素ごとに、次の式で窓になります。
+
+```glsl
+vec2 c = fract(vUv);                       // uv
+float pane = step(abs(c.x - 0.5), vWindow.y / 2.0) // extra.window
+	* step(vWindow.z, c.y) * step(c.y, vWindow.w);
+vec3 colour = mix(wall, glass, pane);      // 窓ごとの明るさは floor(vUv) から決める
+```
+
+- 実物との違い：床が敷地を覆う割合は、中央値が合い、ばらつきは実物の7割ほどです。敷地の幅は、とくに角で、実物より狭めです。幅30 m 未満の角の建物は、実物より3割ほど低くなります（[比べた数](../spec/nyc-buildings-2026-12-24.md#5-結果)）。
+
+GLB と絵にする命令は `bun scripts/nyc.ts midtown` です。`--detail=far` か `--detail=middle` で、遠くの形も書き出せます（[作り元の説明](../scripts/README.md)）。

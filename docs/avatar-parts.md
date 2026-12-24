@@ -7,7 +7,7 @@
 ## 決まり
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。`test/parts-boundary.test.ts` が import を読んで確かめる。
-- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物。
+- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群。
 - 町（`megacity/`・`steamtown/`・`ringtown/`・`hangar/`）はよその町を読まない。町が共有する物は `town/` に置く。`town/` と `models/` はどの町も読まない。同じ試験が確かめる。
 - 1つの部品は「数値の表（`kinds.ts`）→ 形の計算 → 描画の入口（`three.ts`）」に分かれる。形の計算は three.js も画面も使わないので、固定試験や Web Worker、three.js を使わないテーマ（飛行）からも呼べる。
 - 単位はメートル、+y が上。
