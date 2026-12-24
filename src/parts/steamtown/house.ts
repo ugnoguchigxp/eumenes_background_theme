@@ -1,7 +1,8 @@
 /** One stone house: its walls, ledges and roof, and what it has on the ground. The rest is in ./front.ts. */
-import { across, sectionOf, type Side, type Tint } from "../megacity/kinds";
-import type { Lot } from "../megacity/shops";
-import { randomOf, scale } from "../megacity/writer";
+import { across, sectionOf, type Side, type Tint } from "../town/kinds";
+import type { Lot } from "../town/lots";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { heightOf, ruleFor, storeysWithin } from "./heights";
 import { dress, isDoor, isWay, pick, turret, type House } from "./front";
 import {

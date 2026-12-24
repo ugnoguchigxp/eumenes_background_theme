@@ -20,7 +20,7 @@ import {
 	Color,
 	type Camera,
 } from "three";
-import { readProp, Stuff, type PropShape } from "../../src/parts/megacity/load";
+import { readProp, Stuff, type PropShape } from "../../src/parts/models/read";
 
 const material = new ShaderMaterial({
 	side: DoubleSide,

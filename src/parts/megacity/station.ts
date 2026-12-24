@@ -15,23 +15,22 @@ import {
 import { bench } from "./arcade";
 import {
 	BARE,
-	Bore,
 	Kind,
 	Shop,
 	Sign,
 	TRACKS,
 	inks,
-	sections,
 	type ShopKind,
 	type Side,
-	type Stretch,
 	type Tint,
-} from "./kinds";
+} from "../town/kinds";
+import { Bore, sections, type CityDraft, type CityStretch } from "./kinds";
 import { gateTone } from "./landmark";
 import { casings, pick } from "./market";
 import type { Front } from "./ground";
 import { shop } from "./shop-front";
-import { hash, randomOf, toneOf, type Draft, type Look } from "./writer";
+import { hash, randomOf } from "../random";
+import { toneOf, type Look } from "../town/writer";
 
 const { closed: WALL, right: EDGE, far: FAR, roof } = sections.station;
 /** How high its roof is, and from which height and over how many metres it slants up to that. */
@@ -66,8 +65,8 @@ type What = (typeof rows)[number][number];
 
 /** What of a station every part of it needs. */
 type Place = {
-	draft: Draft;
-	seg: Stretch;
+	draft: CityDraft;
+	seg: CityStretch;
 	line: Tint;
 	/** The place `inward` metres from the middle towards the tracks. */
 	at(inward: number): number;
@@ -85,7 +84,12 @@ const bare = { flag: BARE };
 /** What the walls, the roof and the other platform of every other bay are slimmer by: they reach a little into the next ones. */
 const SLIM = 0.03;
 
-export function station(draft: Draft, seg: Stretch, from: number, to: number) {
+export function station(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { seed } = draft.road;
 	const { open } = seg;
 	const line = lines[hash(seed, seg.from, 101) % lines.length]!;

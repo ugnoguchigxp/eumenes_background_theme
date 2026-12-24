@@ -1,5 +1,5 @@
 /**
- * The pictures on the modelled things (./load.ts, `Stuff.picture`): menus, labels, screens, plates and
+ * The pictures on the modelled things (../models/read.ts, `Stuff.picture`): menus, labels, screens, plates and
  * stickers on one sheet, drawn once. Places are counted from the upper left, 255 to a side, as
  * scripts/megacity/art.py has them. Nothing on it can be read. What is left clear shows nothing.
  */

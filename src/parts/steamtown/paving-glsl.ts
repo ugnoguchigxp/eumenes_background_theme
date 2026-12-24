@@ -1,6 +1,6 @@
-import { floorFragmentOf } from "../megacity/floor-glsl";
+import { floorFragmentOf } from "../town/floor-glsl";
 import { pavingGlsl, surfaceGlsl } from "../paths/surfaces";
-import { GRIME } from "../megacity/grime";
+import { GRIME } from "../town/grime";
 import { LAID } from "./grain";
 import { LAMP_HIGH } from "./kinds";
 

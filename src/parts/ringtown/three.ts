@@ -13,21 +13,21 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../climate/atmosphere";
-import { besideTheWay } from "../megacity/company";
-import { boxVertex, casterFragment } from "../megacity/box-glsl";
-import { feetFragment } from "../megacity/feet-glsl";
-import { drawPropArt } from "../megacity/prop-art";
+import { besideTheWay } from "../town/company";
+import { boxVertex, casterFragment } from "../town/box-glsl";
+import { feetFragment } from "../town/feet-glsl";
+import { drawPropArt } from "../town/prop-art";
 import type { RingShapes } from "./load";
-import { propFragment } from "../megacity/prop-glsl";
-import { createSceneProps } from "../megacity/props";
-import { LAP } from "../megacity/kinds";
+import { propFragment } from "../town/prop-glsl";
+import { createSceneProps } from "../town/props";
+import { LAP } from "../town/kinds";
 import { plantsNear } from "./props";
-import { drawRooms } from "../megacity/rooms";
-import { shopFragment } from "../megacity/shop-glsl";
-import { signFragment } from "../megacity/sign-glsl";
-import { drawPictures } from "../megacity/sign-pictures";
-import { drawSigns } from "../megacity/signs";
-import { createSceneTown, type Layer, type TownLight } from "../megacity/town";
+import { drawRooms } from "../town/rooms";
+import { shopFragment } from "../town/shop-glsl";
+import { signFragment } from "../town/sign-glsl";
+import { drawPictures } from "../town/sign-pictures";
+import { drawSigns } from "../town/signs";
+import { createSceneTown, type Layer, type TownLight } from "../town/town";
 import type { Finish } from "../post";
 import type { SceneSky } from "../sky/three";
 import type { TreeStock } from "../trees/stock";
@@ -82,7 +82,7 @@ function pictured(canvas: HTMLCanvasElement) {
 }
 
 /**
- * A town in a turning ring in space (../megacity/town.ts), its floor rising before one and behind.
+ * A town in a turning ring in space (../town/town.ts), its floor rising before one and behind.
  * It is to be lit as `indoors.street` (./hours.ts) says.
  * `shapes` (./load.ts) are disposed of with it.
  */

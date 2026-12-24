@@ -1,5 +1,5 @@
 /** What one walks on: plates, worn and shining, and the passages' ribbed ones. A hall's own floor is a slab (./wall-glsl.ts). */
-import { streetLight } from "../megacity/light-glsl";
+import { streetLight } from "../town/light-glsl";
 import { CORRIDOR, DECK_HALF, POSTS } from "./kinds";
 import { hangarLit, isAt } from "./light-glsl";
 

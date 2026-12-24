@@ -1,6 +1,6 @@
-import { floorFragmentOf, floorVertex } from "../megacity/floor-glsl";
+import { floorFragmentOf, floorVertex } from "../town/floor-glsl";
 import { netGlsl } from "./aqua-glsl";
-import { swapped } from "../megacity/swapped";
+import { swapped } from "../town/swapped";
 import { bentVertex, roomLit } from "./bend";
 import {
 	AREA,
@@ -33,7 +33,7 @@ const laid: Readonly<
 const list = (of: (district: District) => string) =>
 	districts.map(of).join(", ");
 
-/** The ring's floors, as ../megacity/floor-glsl.ts wants a paving. */
+/** The ring's floors, as ../town/floor-glsl.ts wants a paving. */
 const paving = /* glsl */ `
 const vec2 SHEET[${districts.length}] = vec2[](${list((d) => `vec2(${laid[d][0].toFixed(2)}, ${laid[d][1].toFixed(2)})`)});
 const vec3 LAID[${districts.length}] = vec3[](${list((d) => `vec3(${laid[d][2].toFixed(2)}, ${laid[d][3].toFixed(2)}, ${laid[d][4].toFixed(2)})`)});

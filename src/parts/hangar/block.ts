@@ -1,6 +1,6 @@
 /** One block of the hangar's way: what of its halls, its passages and its rooms lies there. */
-import { BLOCK, STRIDE, type Block } from "../megacity/kinds";
-import { createDraft } from "../megacity/writer";
+import { BLOCK, STRIDE, type Block } from "../town/kinds";
+import { createDraft } from "../town/writer";
 import { hallOf } from "./bays";
 import { descent, room } from "./command";
 import { corridor } from "./guns";

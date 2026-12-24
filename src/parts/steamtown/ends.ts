@@ -1,6 +1,7 @@
 /** What closes a square or a canal where the next street begins: houses that look along it. */
-import { across, sectionOf, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { across, sectionOf, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { heightOf, ruleFor, storeysWithin } from "./heights";
 import {
 	Bay,

@@ -17,7 +17,7 @@ import {
 	spaceRocks,
 	type SpaceRock,
 } from "../../parts/craft/load";
-import type { PropShape } from "../../parts/megacity/load";
+import type { PropShape } from "../../parts/models/read";
 import {
 	ballAxes,
 	minus,

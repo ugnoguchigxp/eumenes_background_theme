@@ -1,7 +1,16 @@
 /** What every area of the ring has: the bulkhead it begins with, its ceiling, and a few things that stand in most. */
-import type { Road, Side, Tint } from "../megacity/kinds";
-import { BARE, BLOCK, STRIDE, Sign, inks } from "../megacity/kinds";
-import { createDraft, hash, randomOf, scale } from "../megacity/writer";
+import {
+	type Road,
+	type Side,
+	type Tint,
+	BARE,
+	BLOCK,
+	STRIDE,
+	Sign,
+	inks,
+} from "../town/kinds";
+import { createDraft, scale } from "../town/writer";
+import { hash, randomOf } from "../random";
 import {
 	AREA,
 	RING,

@@ -3,10 +3,8 @@ import {
 	districts as hangarDistricts,
 	plan as hangar,
 } from "../src/parts/hangar/kinds";
-import {
-	districts as cityDistricts,
-	type Road,
-} from "../src/parts/megacity/kinds";
+import { districts as cityDistricts } from "../src/parts/megacity/kinds";
+import type { Road } from "../src/parts/town/kinds";
 import {
 	createRingRoad,
 	districts as ringDistricts,

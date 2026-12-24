@@ -1,6 +1,7 @@
 /** The canal: its banks and their railing, the wharf over there, the barges tied up at it, and what goes over the water: a viaduct across it and the street, or a rail hung over the length of it. */
-import { LAMPS, WHARF, sectionOf, type Tint } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { LAMPS, WHARF, sectionOf, type Tint } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf } from "./sights";
 import { piers } from "./spans";
@@ -41,7 +42,7 @@ export function banks(draft: Town, seg: TownStretch, from: number, to: number) {
 	const u = open * (right - 0.05);
 	for (let at = Math.ceil(from / 6) * 6; at < to; at += 6)
 		draft.round(at, u, 0.1, [0.2, 1.15, 0.2], Kind.post, inks.iron);
-	// Rings to tie a boat to, and lanterns on the warehouses, where their light falls (../megacity/light-glsl.ts).
+	// Rings to tie a boat to, and lanterns on the warehouses, where their light falls (../town/light-glsl.ts).
 	for (let at = Math.ceil(from / 6) * 6; at < to; at += 6)
 		draft.round(
 			at,

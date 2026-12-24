@@ -1,7 +1,7 @@
 /** The boards on a house over its shops: large advertisements, upright signs and a painted number. */
 import { frame } from "./dressing";
 import type { Front } from "./ground";
-import { Kind, Sign, inks, type Tint } from "./kinds";
+import { Kind, Sign, inks, type Tint } from "../town/kinds";
 import type { Grid } from "./pipes";
 
 export function advertisements(

@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
 import { expect, test } from "bun:test";
 import { MOST, specs } from "../scripts/ringtown/specs";
-import { BLOCK, LAP, STRIDE } from "../src/parts/megacity/kinds";
-import { Stuff, readProp } from "../src/parts/megacity/load";
-import { propFragment } from "../src/parts/megacity/prop-glsl";
+import { BLOCK, LAP, STRIDE } from "../src/parts/town/kinds";
+import { Stuff, readProp } from "../src/parts/models/read";
+import { propFragment } from "../src/parts/town/prop-glsl";
 import { drowned, unwoven } from "../src/parts/ringtown/bend";
 import { buildRing } from "../src/parts/ringtown/block";
 import { bubbleCards } from "../src/parts/ringtown/bubbles";
@@ -239,7 +239,7 @@ test("beyond some metres the cards show the crops, also where the way's count be
 
 test("none has the name of another town's file", () => {
 	// (Test pages are given a file by its name alone: ../browser/files.js.)
-	for (const town of ["megacity", "steamtown"]) {
+	for (const town of ["town", "steamtown"]) {
 		const theirs = readdirSync(
 			join(import.meta.dirname, `../src/parts/${town}/assets`),
 		);

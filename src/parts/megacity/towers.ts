@@ -2,8 +2,10 @@
  * The far towers: one to a cell of the world at most, kept clear of the road. A cell is decided
  * when it first comes in reach, far ahead, and is the same ever after.
  */
-import { Kind, STRIDE, inks, type Road } from "./kinds";
-import { randomOf, scale } from "./writer";
+import { Kind, STRIDE, inks } from "../town/kinds";
+import type { CityRoad } from "./kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 
 /** Metres to the furthest towers. */
 export const REACH = 1300;
@@ -11,7 +13,7 @@ const CELL = 58;
 /** Metres beyond which only every other cell has its tower. */
 const THIN = 650;
 
-export function createTowers(road: Road) {
+export function createTowers(road: CityRoad) {
 	const known = new Map<string, { i: number; boxes: number[] }>();
 	const decide = (i: number, j: number) => {
 		const random = randomOf(road.seed, i, j, 13);

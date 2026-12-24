@@ -3,9 +3,9 @@
  * is a hair nearer to the eye. So nothing that is built of boxes may be built like that. This finds
  * such places.
  */
-import { BLOCK, STRIDE } from "../src/parts/megacity/kinds";
+import { BLOCK, STRIDE } from "../src/parts/town/kinds";
 
-/** Metres from the eye that are looked at; of a street, those within which blocks are built whole (../src/parts/megacity/town.ts). */
+/** Metres from the eye that are looked at; of a street, those within which blocks are built whole (../src/parts/town/town.ts). */
 const NEAR = 190;
 /** Metres from the eye that a pixel is as wide as one metre is long, 1080 of them high. */
 const PIXEL = 0.0009;
@@ -74,7 +74,7 @@ export const turned = (x: number, z: number, by: number) =>
 		x * Math.cos(by) - z * Math.sin(by),
 		x * Math.sin(by) + z * Math.cos(by),
 	] as const;
-/** The corners of a box of a town from one share of its width to another, as `boxVertex` puts them (../src/parts/megacity/box-glsl.ts). */
+/** The corners of a box of a town from one share of its width to another, as `boxVertex` puts them (../src/parts/town/box-glsl.ts). */
 function cornersOf(
 	row: readonly number[],
 	origin: readonly [number, number],

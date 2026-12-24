@@ -5,7 +5,7 @@ import {
 	RedFormat,
 	RepeatWrapping,
 } from "three";
-import { BLOCK } from "../megacity/kinds";
+import { BLOCK } from "../town/kinds";
 import { buildHangar } from "./block";
 import { DARK, DARK_ACROSS, createDark, type Form } from "./contact";
 import { DEEP, isHall, type HangarRoad } from "./kinds";

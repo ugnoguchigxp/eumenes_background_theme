@@ -9,8 +9,8 @@ import {
 } from "three";
 import { casterFragment } from "./box-glsl";
 import { LAP, PUT_EVERY, type Block, type PropPlace } from "./kinds";
-import { distances, type Distance, type PropShapes } from "./load";
-import { corners, targets } from "./morph";
+import { distances, type Distance, type PropShapes } from "../models/read";
+import { corners, targets } from "../models/morph";
 import { BEHIND, propFragment, propVertex } from "./prop-glsl";
 
 /** Numbers to one thing: its place and turn, its scale and `s`, its paint and `u`. */
@@ -35,7 +35,7 @@ export function createSceneProps<N extends string>(
 	plainer = small,
 ) {
 	const names = Object.keys(shapes) as N[];
-	/** From where to where each shape turns into the next (./morph.ts); the plainest stays as it is. */
+	/** From where to where each shape turns into the next (../models/morph.ts); the plainest stays as it is. */
 	const turns: Record<Distance, Vector2> = {
 		near: new Vector2(plainer.near * 0.45, plainer.near),
 		mid: new Vector2(

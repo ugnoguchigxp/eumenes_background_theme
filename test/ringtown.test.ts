@@ -7,11 +7,11 @@ import {
 } from "three";
 import { atmosphere, inputsOf } from "../src/parts/climate/atmosphere";
 import type { SceneryTime, SceneryWeather } from "../src/parts/climate/choice";
-import { boxVertex } from "../src/parts/megacity/box-glsl";
-import { BLOCK, LAP, STRIDE, type Block } from "../src/parts/megacity/kinds";
-import { shopFragment } from "../src/parts/megacity/shop-glsl";
-import { signFragment } from "../src/parts/megacity/sign-glsl";
-import { swapped } from "../src/parts/megacity/swapped";
+import { boxVertex } from "../src/parts/town/box-glsl";
+import { BLOCK, LAP, STRIDE, type Block } from "../src/parts/town/kinds";
+import { shopFragment } from "../src/parts/town/shop-glsl";
+import { signFragment } from "../src/parts/town/sign-glsl";
+import { swapped } from "../src/parts/town/swapped";
 import {
 	bentVertex,
 	boarded,
@@ -23,7 +23,8 @@ import {
 } from "../src/parts/ringtown/bend";
 import { buildRing } from "../src/parts/ringtown/block";
 import { ringFloorFragment } from "../src/parts/ringtown/floor-glsl";
-import { hourOf, indoors, lampsAt, sunInAt } from "../src/parts/ringtown/hours";
+import { hourOf } from "../src/parts/town/hour";
+import { indoors, lampsAt, sunInAt } from "../src/parts/ringtown/hours";
 import {
 	AREA,
 	AREAS,

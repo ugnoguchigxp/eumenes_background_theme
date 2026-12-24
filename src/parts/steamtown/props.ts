@@ -1,5 +1,5 @@
 /** Things modelled by hand (./assets, made by scripts/steamtown). */
-import type { Tint } from "../megacity/kinds";
+import type { Tint } from "../town/kinds";
 
 type Foot = {
 	size: readonly [width: number, depth: number, height: number];

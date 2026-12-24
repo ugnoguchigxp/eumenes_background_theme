@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
-import { BLOCK, sections } from "../src/parts/megacity/kinds";
-import { createStrip } from "../src/parts/megacity/strip";
+import { BLOCK } from "../src/parts/town/kinds";
+import { sections } from "../src/parts/megacity/kinds";
+import { createStrip } from "../src/parts/town/strip";
 import { createStreet } from "../src/themes/walk/street";
 import { createWalker } from "../src/themes/walk/walker";
 import { cityWay } from "../src/themes/walk/way";

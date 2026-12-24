@@ -1,6 +1,7 @@
 /** The gate in a hall's wall by which the machines go out: its frame, the door that parts in the middle, and the tunnel to the outer door. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import type { Gate } from "./bays";
 import { railing, sides } from "./built";
 import {

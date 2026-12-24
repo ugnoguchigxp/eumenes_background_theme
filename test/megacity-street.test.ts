@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
-import { Kind, STRIDE, type Road } from "../src/parts/megacity/kinds";
+import { Kind, STRIDE } from "../src/parts/town/kinds";
+import type { CityRoad } from "../src/parts/megacity/kinds";
 import { createTowers } from "../src/parts/megacity/towers";
 import { createStreet } from "../src/themes/walk/street";
 
 const seeds = [1, 1007, 54330];
 const FAR = 2000;
-const points = (road: Road, to: number, every = 5) =>
+const points = (road: CityRoad, to: number, every = 5) =>
 	Array.from({ length: to / every }, (_, i) => road.at(i * every));
 
 test("the same seed is the same way, asked in any order", () => {

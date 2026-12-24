@@ -12,7 +12,7 @@ import {
 	Vector3,
 	type IUniform,
 } from "three";
-import type { Company } from "../megacity/town";
+import type { Company } from "../town/town";
 import { createGathered } from "./gathered";
 import { AREA, AREAS, RING, SPIN, type District, type RingRoad } from "./kinds";
 import { ROW, outsideOf } from "./outside";

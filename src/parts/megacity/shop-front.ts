@@ -1,13 +1,21 @@
 /** A shop: its open front, the board over it, its posts, the wires on them and what it sets out. */
-import { Kind, Shop, Sign, inks, type ShopKind, type Tint } from "./kinds";
+import {
+	Kind,
+	Shop,
+	Sign,
+	inks,
+	type ShopKind,
+	type Tint,
+	shopTints,
+} from "../town/kinds";
 import type { Front } from "./ground";
 import { CRATE, lineTint, pick } from "./market";
-import { nextKind, shopTints, shopWidth, type Bay } from "./shops";
-import { BOUTIQUE_BAND } from "./store-sheet";
+import { nextKind, shopWidth, type Bay } from "./shops";
+import { BOUTIQUE_BAND } from "../town/store-sheet";
 import { standing } from "./neon";
-import { scale, type Tone } from "./writer";
+import { scale, type Tone } from "../town/writer";
 
-/** Which pictograms the boards of a trade show: a bowl; tools or a wheel; a cross; a bed (./signs.ts, from 40). */
+/** Which pictograms the boards of a trade show: a bowl; tools or a wheel; a cross; a bed (../town/signs.ts, from 40). */
 const trades: Partial<Record<ShopKind, readonly number[]>> = {
 	[Shop.eatery]: [1],
 	[Shop.workshop]: [2, 3],
@@ -115,7 +123,7 @@ const boards: Partial<Record<ShopKind, Tint>> = {
 	[Shop.cafe]: [0.34, 0.24, 0.15],
 	[Shop.drugstore]: [0.66, 0.6, 0.4],
 };
-/** A deep store (./store-glsl.ts): its front, the board that is its own, and what stands before it. */
+/** A deep store (../town/store-glsl.ts): its front, the board that is its own, and what stands before it. */
 function deep(
 	front: Front,
 	bay: Bay,

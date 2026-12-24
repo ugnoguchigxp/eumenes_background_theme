@@ -76,7 +76,7 @@ const glass = (district: District) => {
 /**
  * `sunThrough`: what of the sun falls on a face there. One follows the way to the sun up to the
  * ceiling: there it is glass or it is not, and its ribs throw their shadows. No light comes from
- * beyond a bulkhead. Needs `sectionAt`, `aheadOf` (../megacity/light-glsl.ts) and `districtOf`.
+ * beyond a bulkhead. Needs `sectionAt`, `aheadOf` (../town/light-glsl.ts) and `districtOf`.
  */
 export const sunlightGlsl = /* glsl */ `
 ${sunGlsl}

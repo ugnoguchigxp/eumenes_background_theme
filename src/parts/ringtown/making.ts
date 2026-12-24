@@ -1,6 +1,7 @@
 /** What keeps the ring going: the factory, the engine rooms, the farm and the water works. */
-import { Sign, inks, type Side, type Tint } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Sign, inks, type Side, type Tint } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import {
 	ceiling,
 	each,

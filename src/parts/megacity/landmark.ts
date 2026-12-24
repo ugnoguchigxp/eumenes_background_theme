@@ -9,15 +9,19 @@ import {
 	Sign,
 	inks,
 	liesOpen,
+	type Side,
+	type Tint,
+} from "../town/kinds";
+import {
 	sections,
 	wallAt,
-	type Road,
-	type Side,
-	type Stretch,
-	type Tint,
+	type CityRoad,
+	type CityStretch,
+	type CityDraft,
 } from "./kinds";
 import type { Grid } from "./pipes";
-import { hash, randomOf, scale, type Draft, type Tone } from "./writer";
+import { hash, randomOf } from "../random";
+import { scale, type Tone } from "../town/writer";
 
 /** Their colours, with much grey in each, for they are large; all of them shine as a whole. */
 const onHouses: readonly Tint[] = [
@@ -44,7 +48,7 @@ export const gateTone = (seed: number, s: number) =>
  * Where one who comes straight along the road looks at the wall, once the road turns away at
  * `bend.from`: the `s` there, and on which side.
  */
-export function sightEnd(road: Road, bend: Stretch) {
+export function sightEnd(road: CityRoad, bend: CityStretch) {
 	const side: Side = bend.bend > 0 ? -1 : 1;
 	const wall = wallAt(bend.district, bend.open, side);
 	const first = road.at(bend.from);
@@ -59,7 +63,7 @@ export function sightEnd(road: Road, bend: Stretch) {
 	return undefined;
 }
 /** Whether the way that leads to a bend ends, to the eye, on the house from `from` to `to` on `side`. */
-function shutsView(road: Road, side: Side, from: number, to: number) {
+function shutsView(road: CityRoad, side: Side, from: number, to: number) {
 	return road.stretches(Math.max(0, from - 60), to).some((seg) => {
 		if (!seg.bend) return false;
 		const end = sightEnd(road, seg);
@@ -97,7 +101,11 @@ export function facingBoard(front: Front, grid: Grid, extra: () => number) {
 }
 
 /** Over the gate where the district after `before` begins: it faces whoever comes to it. */
-export function gateBoard(draft: Draft, before: Stretch, seg: Stretch) {
+export function gateBoard(
+	draft: CityDraft,
+	before: CityStretch,
+	seg: CityStretch,
+) {
 	const { road } = draft;
 	const s = seg.from;
 	const random = randomOf(road.seed, s, 84);

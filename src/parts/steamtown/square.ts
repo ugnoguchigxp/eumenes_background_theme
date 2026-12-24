@@ -1,6 +1,6 @@
 /** The square: a viaduct over its far side, a glasshouse, and the engine tower that the town's wheels are driven from. Or, instead of tower and viaduct, a gas holder (./sights.ts). */
-import type { Side } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import type { Side } from "../town/kinds";
+import { scale } from "../town/writer";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf } from "./sights";
 

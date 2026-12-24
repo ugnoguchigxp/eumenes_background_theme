@@ -1,5 +1,5 @@
 /** One block of the ring's town: the pieces of the areas in it, and the bulkhead where one begins. */
-import { BLOCK, LAP, STRIDE, type Road } from "../megacity/kinds";
+import { BLOCK, LAP, STRIDE, type Road } from "../town/kinds";
 import { dressed } from "./ends";
 import { bulkhead, draftOf, type Builder } from "./frame";
 import { BLOCKS, RING, type District } from "./kinds";

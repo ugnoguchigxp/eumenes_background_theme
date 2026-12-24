@@ -1,15 +1,7 @@
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
-import {
-	BLOCK,
-	Kind,
-	STRIDE,
-	Sign,
-	sections,
-	wallAt,
-	type Block,
-	type Road,
-} from "../src/parts/megacity/kinds";
+import { BLOCK, Kind, STRIDE, Sign, type Block } from "../src/parts/town/kinds";
+import { sections, wallAt, type CityRoad } from "../src/parts/megacity/kinds";
 import { ENTRY } from "../src/parts/megacity/hall";
 import { sightEnd } from "../src/parts/megacity/landmark";
 import { createStreet } from "../src/themes/walk/street";
@@ -32,7 +24,11 @@ type Part = {
 	sign: number;
 	flag: number;
 };
-function parts(road: Road, blocks: Block[], of: "boxes" | "rounds" | "signs") {
+function parts(
+	road: CityRoad,
+	blocks: Block[],
+	of: "boxes" | "rounds" | "signs",
+) {
 	return blocks.flatMap((block) =>
 		Array.from({ length: block[of].length / STRIDE }, (_, i): Part => {
 			const b = block[of].slice(i * STRIDE, (i + 1) * STRIDE);

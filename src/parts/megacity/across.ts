@@ -8,17 +8,16 @@ import {
 	Sign,
 	inks,
 	liesOpen,
-	openSides,
-	sections,
 	type Side,
-	type Stretch,
 	type Tint,
 	FLOOD,
 	FLOODS,
 	WHARF,
-} from "./kinds";
+} from "../town/kinds";
+import { openSides, sections, type CityStretch, type CityDraft } from "./kinds";
 import { pick } from "./market";
-import { lengthsOf, randomOf, scale, type Draft } from "./writer";
+import { lengthsOf, scale } from "../town/writer";
+import { randomOf } from "../random";
 
 /** Metres of a wharf to each stack of cargo, and how large one container is. */
 const STACKS = 13;
@@ -38,17 +37,22 @@ const paints: Tint[] = [
 ];
 
 /** Whether the houses on `side` stand over water: no one can walk up to them but from a wharf. */
-export const overWater = (seg: Stretch, side: Side) =>
+export const overWater = (seg: CityStretch, side: Side) =>
 	sections[seg.district].beyond === "canal" &&
 	liesOpen(sections[seg.district], seg.open, side);
 
 /** The ground before the houses over there, and on a wharf the cargo. */
-export function bank(draft: Draft, seg: Stretch, from: number, to: number) {
+export function bank(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	for (const side of openSides(seg)) bankOn(draft, seg, side, from, to);
 }
 function bankOn(
-	draft: Draft,
-	seg: Stretch,
+	draft: CityDraft,
+	seg: CityStretch,
 	side: Side,
 	from: number,
 	to: number,
@@ -149,7 +153,12 @@ function bankOn(
  * What tells a pavement from afar, where one looks along it so flat that it is a mere line: the rail
  * along its kerb, lamps, and a tree halfway between them.
  */
-function pavement(draft: Draft, seg: Stretch, from: number, to: number) {
+function pavement(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { open: side, bend } = seg;
 	const { road } = draft;
 	const kerb = sections[seg.district].far - WHARF;
@@ -195,7 +204,13 @@ function pavement(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** A crane that lifts cargo off the boats: two legs on the wharf, and a beam out over the water. */
-function crane(draft: Draft, s: number, side: Side, far: number, bend: number) {
+function crane(
+	draft: CityDraft,
+	s: number,
+	side: Side,
+	far: number,
+	bend: number,
+) {
 	const random = randomOf(draft.road.seed, s, side, 62);
 	const back = side * (far - 0.9);
 	const edge = side * (far - WHARF + 0.6);

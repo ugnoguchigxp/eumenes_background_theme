@@ -6,7 +6,7 @@ import {
 	type IUniform,
 	type WebGLRenderer,
 } from "three";
-import type { Company } from "../megacity/town";
+import type { Company } from "../town/town";
 import { REPEAT } from "../waters/kinds";
 import { createSceneWaters } from "../waters/three";
 import { createGathered } from "./gathered";

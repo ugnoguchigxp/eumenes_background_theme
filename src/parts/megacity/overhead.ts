@@ -7,25 +7,34 @@ import {
 	Kind,
 	Sign,
 	inks,
+	type Side,
+	type Tint,
+	liesOpen,
+} from "../town/kinds";
+import {
 	sections,
 	wallAt,
-	type Side,
-	type Stretch,
-	type Tint,
 	LINES,
 	STEP,
 	VIADUCT,
 	WALKS,
-	liesOpen,
 	openSides,
+	type CityDraft,
+	type CityStretch,
 } from "./kinds";
 import { ENTRY, portal } from "./hall";
 import { gateBoard } from "./landmark";
 import { goesOn, throughHouses, tunnels } from "./tunnel";
-import { hash, randomOf, toneOf, type Draft, type Look } from "./writer";
+import { hash, randomOf } from "../random";
+import { toneOf, type Look } from "../town/writer";
 
 /** Sagging wires across the road, every 7 m or not at all. */
-export function wires(draft: Draft, seg: Stretch, from: number, to: number) {
+export function wires(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	// (Over a bridge there is nothing to hang them from.)
 	if (draft.coarse || seg.district === "bridge") return;
 	const far = sections[seg.district].far;
@@ -57,7 +66,7 @@ export function wires(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** What shows of a walk from below: struts, two pipes and a thin strip lamp. */
-function underside(draft: Draft, s: number, y: number, across: number) {
+function underside(draft: CityDraft, s: number, y: number, across: number) {
 	for (const u of [-across / 4, 0, across / 4])
 		draft.box(s, u, y - 0.07, [2.3, 0.07, 0.08], Kind.metal, inks.dark);
 	for (const [off, tint] of [
@@ -69,7 +78,12 @@ function underside(draft: Draft, s: number, y: number, across: number) {
 }
 
 /** Walks from house to house over a closed street. */
-export function bridges(draft: Draft, seg: Stretch, from: number, to: number) {
+export function bridges(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { closed, right, far } = sections[seg.district];
 	// A neon street lies open to the sky over its boards.
 	if (far || seg.district === "neon") return;
@@ -103,7 +117,12 @@ const cloths: Tint[] = [
 	[0.47, 0.43, 0.33],
 ];
 /** Washing hung out across a back street. */
-export function washing(draft: Draft, seg: Stretch, from: number, to: number) {
+export function washing(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	if (seg.district !== "backstreet" || draft.coarse) return;
 	const { closed, right } = sections.backstreet;
 	for (let s = Math.ceil(from / LINES) * LINES; s < to; s += LINES) {
@@ -136,7 +155,12 @@ const ROOFS = 130;
  * A bare steel roof over part of a market: thin chords, braces and girders borne on the walls.
  * Rain and snow come through it.
  */
-export function trusses(draft: Draft, seg: Stretch, from: number, to: number) {
+export function trusses(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	if (seg.district !== "market" || draft.coarse) return;
 	const span = sections.market.closed + sections.market.right;
 	const bar = (
@@ -199,7 +223,12 @@ export function trusses(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** An elevated road that runs along an open street, over there, on its pillars. */
-export function viaduct(draft: Draft, seg: Stretch, from: number, to: number) {
+export function viaduct(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const far = sections[seg.district].far;
 	if (!far) return;
 	const u = seg.open * VIADUCT;
@@ -243,7 +272,7 @@ export function viaduct(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** High roads that cross the whole city, a hundred and some metres apart. */
-export function crossings(draft: Draft, from: number, to: number) {
+export function crossings(draft: CityDraft, from: number, to: number) {
 	const { road } = draft;
 	const every = 100 + (hash(road.seed, 3) % 20);
 	for (let s = Math.ceil(from / every) * every; s < to; s += every) {
@@ -295,7 +324,7 @@ export function crossings(draft: Draft, from: number, to: number) {
 /** Metres by which the house that closes a street's wider side stands out before its neighbours' ends. */
 const PROUD = 0.12;
 /** Metres from the road's middle to where a gate's post stands at most: on the walk, at its edge. */
-function walkTo({ district, open }: Stretch, side: Side) {
+function walkTo({ district, open }: CityStretch, side: Side) {
 	const section = sections[district];
 	return liesOpen(section, open, side)
 		? section.right
@@ -306,9 +335,9 @@ function walkTo({ district, open }: Stretch, side: Side) {
  * much, a house across the wider side to hide the step, and under it the ways on (./tunnel.ts).
  */
 export function gate(
-	draft: Draft,
-	before: Stretch,
-	seg: Stretch,
+	draft: CityDraft,
+	before: CityStretch,
+	seg: CityStretch,
 	/** It stands in the block that is being written, and not only near it. */
 	own: boolean,
 ) {

@@ -1,11 +1,11 @@
-import { GRIME } from "../megacity/grime";
+import { GRIME } from "../town/grime";
 
 /** Metres over which the grain is laid, and the steepest lean its picture holds. */
 export const LAID = 1.37;
 export const STEEP = 0.8;
 
 /**
- * The grain of hewn stone, out of the picture of dirt (../megacity/grime.ts): r and g how it leans
+ * The grain of hewn stone, out of the picture of dirt (../town/grime.ts): r and g how it leans
  * along and up, b its grit, a its pits, where the weather got in. Laid without a seam, as that is.
  */
 export function grainOf(grime: Uint8Array) {

@@ -2,10 +2,10 @@
  * What hangs on the houses one walks by: stacks of pipes and runs of cables, and about each large board
  * ledges, visors, pipes and strip lamps.
  */
-import { Kind, inks, type Tint } from "./kinds";
+import { Kind, inks, type Tint } from "../town/kinds";
 import type { Front, Ground } from "./ground";
 import { lineTint } from "./market";
-import { randomOf } from "./writer";
+import { randomOf } from "../random";
 
 /**
  * Stacks of pipes up a house's end and runs of cables over its ground floor, in the busy stretches

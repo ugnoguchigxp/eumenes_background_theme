@@ -1,18 +1,14 @@
 /** What stands on the ground along the road: rails, the quay's edge, lamps, planters and marks. */
+import { BARE, Kind, LAMPS, Sign, inks, type Side } from "../town/kinds";
 import {
-	BARE,
-	Kind,
-	LAMPS,
-	Sign,
-	inks,
 	lampAt,
 	openSides,
 	sections,
-	type Side,
-	type Stretch,
+	type CityDraft,
+	type CityStretch,
 } from "./kinds";
 import { globes } from "./neon";
-import { randomOf, type Draft } from "./writer";
+import { randomOf } from "../random";
 
 /**
  * A block, from `s0` to `s1`, and between which `s` things by the road are looked at for it: those
@@ -21,7 +17,12 @@ import { randomOf, type Draft } from "./writer";
 export type Span = { s0: number; s1: number; from: number; to: number };
 
 /** The fence along an open street, and over water the quay's face. */
-export function rail(draft: Draft, seg: Stretch, from: number, to: number) {
+export function rail(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { right, beyond } = sections[seg.district];
 	const { bend, district } = seg;
 	for (const m of openSides(seg)) {
@@ -49,7 +50,7 @@ export function rail(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** Marks on the ground. */
-export function marks(draft: Draft, from: number, to: number) {
+export function marks(draft: CityDraft, from: number, to: number) {
 	if (draft.coarse) return;
 	for (let s = Math.ceil(from / 31) * 31; s < to; s += 31)
 		// (A hall's floor has its own.)
@@ -64,7 +65,7 @@ export function marks(draft: Draft, from: number, to: number) {
  * Street lamps, but where a gate with lamps of its own stands. The floor's light of them is the
  * shaders' own.
  */
-export function lamps(draft: Draft, { s0, s1, from, to }: Span) {
+export function lamps(draft: CityDraft, { s0, s1, from, to }: Span) {
 	for (let s = Math.ceil(from / LAMPS) * LAMPS; s < to; s += LAMPS) {
 		const { district, open } = draft.road.at(s);
 		if (sections[district].roof) continue;
@@ -75,7 +76,7 @@ export function lamps(draft: Draft, { s0, s1, from, to }: Span) {
 	}
 }
 
-export function planters(draft: Draft, { s0, s1, from, to }: Span) {
+export function planters(draft: CityDraft, { s0, s1, from, to }: Span) {
 	const { road } = draft;
 	for (let s = Math.ceil(from / 13) * 13; s < to; s += 13) {
 		const { district, open } = road.at(s);

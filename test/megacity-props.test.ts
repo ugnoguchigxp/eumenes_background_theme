@@ -15,15 +15,15 @@ import {
 	type Block,
 	type PropName,
 	type PropPlace,
-} from "../src/parts/megacity/kinds";
-import { Stuff, readProp, type PropShapes } from "../src/parts/megacity/load";
-import { drawnOnto } from "../src/parts/megacity/morph";
-import { createSceneProps } from "../src/parts/megacity/props";
+} from "../src/parts/town/kinds";
+import { Stuff, readProp, type PropShapes } from "../src/parts/models/read";
+import { drawnOnto } from "../src/parts/models/morph";
+import { createSceneProps } from "../src/parts/town/props";
 
 const bytesOf = (name: PropName) =>
 	new Uint8Array(
 		readFileSync(
-			join(import.meta.dirname, `../src/parts/megacity/assets/${name}.glb`),
+			join(import.meta.dirname, `../src/parts/town/assets/${name}.glb`),
 		),
 	).buffer;
 /** Metres across, up and out from the wall that each may take up. */
@@ -106,7 +106,7 @@ test("things are put out near, further off and far, and go with the scene", asyn
 				await readProp(name, bytesOf(name)),
 			]),
 		),
-	) as PropShapes;
+	) as PropShapes<PropName>;
 	const props = createSceneProps(shapes, {});
 	const block = (index: number, ...at: number[]) =>
 		({

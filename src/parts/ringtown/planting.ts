@@ -1,5 +1,5 @@
 /** Which of the trees (../trees) grow where in the ring, and how tall they are kept there. */
-import type { Block } from "../megacity/kinds";
+import type { Block } from "../town/kinds";
 import {
 	birch,
 	ginkgo,

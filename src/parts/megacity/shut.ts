@@ -1,7 +1,7 @@
 /** What a shut bay of a ground floor is where it is not a shutter: steps or a ramp up to a door, or a store's wide door. */
 import type { Front } from "./ground";
-import { Kind, Sign, inks, type Tint } from "./kinds";
-import { scale } from "./writer";
+import { Kind, Sign, inks, type Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 
 /** Metres from the wall that steps and ramps take. */
 const WIDE = 1.15;

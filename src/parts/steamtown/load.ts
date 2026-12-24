@@ -1,4 +1,4 @@
-import { fetchProps, type PropShapes } from "../megacity/load";
+import { fetchProps, type PropShapes } from "../models/read";
 import type { PropName } from "./props";
 
 const files: Record<PropName, URL> = {

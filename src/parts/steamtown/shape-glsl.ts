@@ -1,4 +1,4 @@
-import { boxVertexOf } from "../megacity/box-glsl";
+import { boxVertexOf } from "../town/box-glsl";
 import { Kind } from "./kinds";
 
 /** How a list of things is given its shape: as it is, or by its outline (./moulds.ts) on a box or round a middle. */

@@ -4,8 +4,8 @@ import {
 	type InstancedBufferGeometry,
 	type ShaderMaterial,
 } from "three";
-import { STRIDE } from "../megacity/kinds";
-import { instanced, rowsOf, type Seen } from "../megacity/town";
+import { STRIDE } from "../town/kinds";
+import { instanced, rowsOf, type Seen } from "../town/town";
 import type { RingBlock } from "./planting";
 
 /** One of the ring's own lists, of all the blocks there are, as one mesh: `unit` in the place of each row, in `look`. */

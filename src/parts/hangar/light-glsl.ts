@@ -1,12 +1,12 @@
 /**
- * The light in the hangar, in place of a street's (../megacity/light-glsl.ts): two rows of lamps below
+ * The light in the hangar, in place of a street's (../town/light-glsl.ts): two rows of lamps below
  * a hall's ceiling, what comes back from its floor and its walls, small lamps low down that burn all
  * night; in the passages, the corridor and the tunnel a row of lamps right overhead; in the command
  * room four rows; and out on the hull nothing but the sun.
  */
-import { Stuff } from "../megacity/load";
-import { BLOCK } from "../megacity/kinds";
-import { swapped } from "../megacity/swapped";
+import { Stuff } from "../models/read";
+import { BLOCK } from "../town/kinds";
+import { swapped } from "../town/swapped";
 import {
 	CORRIDOR,
 	DECK_HALF,

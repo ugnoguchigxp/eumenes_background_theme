@@ -1,6 +1,7 @@
 /** The town beyond the street: towers, domes and chimneys over the roofs, a few to each square of the world. */
-import type { Tint } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import type { Tint } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { Kind, inks, sections, type TownRoad } from "./kinds";
 import { wheelsWithin } from "./wheel";
 
@@ -13,7 +14,7 @@ const SEEN = 760;
 /** Metres from the road: past the widest street, its houses and a tower's half. One for all streets, or a tower would come and go as one walks. */
 const CLEAR = Math.max(...Object.values(sections).map(({ far }) => far)) + 27;
 
-/** What is seen of it from `here` metres along the road, as numbers (../megacity/kinds.ts, `STRIDE`), counted from the road there. */
+/** What is seen of it from `here` metres along the road, as numbers (../town/kinds.ts, `STRIDE`), counted from the road there. */
 export function farTown(road: TownRoad, here: number) {
 	const eye = road.at(here);
 	const boxes: number[] = [];

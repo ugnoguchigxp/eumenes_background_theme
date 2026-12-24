@@ -1,6 +1,6 @@
 /** What is built of boxes and rounds in more than one place. */
-import type { Side, Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import type { Side, Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import { DOOR, Kind, inks, type Hangar } from "./kinds";
 
 export const sides = [-1, 1] as const;

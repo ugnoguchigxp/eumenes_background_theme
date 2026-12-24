@@ -15,7 +15,7 @@ TAU = math.tau
 
 
 class Stuff:
-    """What a face is made of: ../../src/parts/megacity/load.ts has the same list."""
+    """What a face is made of: ../../src/parts/models/read.ts has the same list."""
     PAINT, METAL, STEEL, WOOD, WOOD_UP, CLOTH, PLASTIC, RUBBER, GLASS, LEAF, PICTURE, STONE = range(12)
 
 
@@ -47,7 +47,7 @@ def painted(level=0.9, tint=1.0, stuff=Stuff.PAINT):
 
 
 def art(u, v, glow=0.0):
-    """A corner of a picture: its place on the sheet (../../src/parts/megacity/prop-art.ts), 0 to 255."""
+    """A corner of a picture: its place on the sheet (../../src/parts/town/prop-art.ts), 0 to 255."""
     return Paint((u / 255, v / 255, 0.0), 0.0, glow, Stuff.PICTURE)
 
 

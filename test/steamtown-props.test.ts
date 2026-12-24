@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
 import { expect, test } from "bun:test";
-import { Stuff, readProp } from "../src/parts/megacity/load";
+import { Stuff, readProp } from "../src/parts/models/read";
 
 /** Width, height and depth of each (scripts/steamtown/make.ts); a wall prop hangs from its back on. */
 const things = {

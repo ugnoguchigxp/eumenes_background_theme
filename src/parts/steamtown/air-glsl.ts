@@ -1,6 +1,6 @@
-import { streetLight } from "../megacity/light-glsl";
+import { streetLight } from "../town/light-glsl";
 
-/** The thick air of a town that burns coal, before the open sky: with ../megacity/prop-glsl.ts, `urbanVertex`. */
+/** The thick air of a town that burns coal, before the open sky: with ../town/prop-glsl.ts, `urbanVertex`. */
 export const veilFragment = /* glsl */ `
 uniform vec3 uAir;
 uniform float uVeil;

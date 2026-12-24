@@ -14,8 +14,8 @@ import {
 	Vector4,
 	type IUniform,
 } from "three";
-import type { Company, Seen } from "../megacity/town";
-import { randomOf } from "../megacity/writer";
+import type { Company, Seen } from "../town/town";
+import { randomOf } from "../random";
 import { bendGlsl } from "./bend";
 import {
 	AREA,

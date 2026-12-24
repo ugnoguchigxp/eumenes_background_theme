@@ -18,19 +18,21 @@ import type { Finish } from "../post";
 import type { SceneSky } from "../sky/three";
 import { buildBlock } from "./block";
 import { BARGE, createBoats } from "./boats";
-import { boxVertex, casterFragment } from "./box-glsl";
-import { airOver, besideTheWay, farOff } from "./company";
-import { floorFragment, floorVertex } from "./floor-glsl";
-import { CUTS, type District, type Road } from "./kinds";
-import type { PropShapes } from "./load";
-import { drawPropArt } from "./prop-art";
-import { urbanFragment, urbanVertex } from "./prop-glsl";
-import { createSceneProps } from "./props";
-import { drawRooms } from "./rooms";
-import { shopFragment } from "./shop-glsl";
-import { signFragment } from "./sign-glsl";
-import { drawPictures } from "./sign-pictures";
-import { drawSigns } from "./signs";
+import { boxVertex, casterFragment } from "../town/box-glsl";
+import { airOver, besideTheWay, farOff } from "../town/company";
+import { floorFragment } from "./paving-glsl";
+import { floorVertex } from "../town/floor-glsl";
+import { CUTS, type District, type CityRoad } from "./kinds";
+import type { PropName } from "../town/kinds";
+import type { PropShapes } from "../models/read";
+import { drawPropArt } from "../town/prop-art";
+import { urbanFragment, urbanVertex } from "../town/prop-glsl";
+import { createSceneProps } from "../town/props";
+import { drawRooms } from "../town/rooms";
+import { shopFragment } from "../town/shop-glsl";
+import { signFragment } from "../town/sign-glsl";
+import { drawPictures } from "../town/sign-pictures";
+import { drawSigns } from "../town/signs";
 import { createTowers } from "./towers";
 import {
 	createSceneTown,
@@ -39,7 +41,7 @@ import {
 	type Company,
 	type Layer,
 	type TownLight,
-} from "./town";
+} from "../town/town";
 import { wallFragment } from "./wall-glsl";
 
 /** Metres ahead at which a barge is put on the water. */
@@ -86,14 +88,14 @@ function lightOf(light: Atmosphere, glow: readonly number[]): TownLight {
 const lampsIn = (light: Atmosphere) => Math.min(1, light.night * 1.15);
 
 /**
- * A megacity's street (./town.ts), made as one goes along its road. `shapes` (./load.ts) are
+ * A megacity's street (../town/town.ts), made as one goes along its road. `shapes` (../town/load.ts) are
  * disposed of with it.
  */
 export function createSceneMegacity(
 	renderer: WebGLRenderer,
 	heaven: SceneSky,
-	shapes: PropShapes,
-	road: Road,
+	shapes: PropShapes<PropName>,
+	road: CityRoad,
 ) {
 	return createSceneTown<District>(renderer, heaven, road, (uniforms) => {
 		// (From 27 to 53 m up, over houses of 36.)
@@ -157,7 +159,7 @@ export function createSceneMegacity(
 }
 
 /** The towers over the houses, as `farOff` wants them. */
-function skyline(road: Road) {
+function skyline(road: CityRoad) {
 	const towers = createTowers(road);
 	return (here: number) => {
 		const { origin, boxes } = towers.near(here);
@@ -167,7 +169,7 @@ function skyline(road: Road) {
 
 /** The barge under way on the quay near by. `seen` tells the water where it is. */
 function underWay(
-	first: Road,
+	first: CityRoad,
 	unit: BufferGeometry,
 	look: ShaderMaterial,
 	seen: Vector4,

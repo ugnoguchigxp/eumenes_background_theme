@@ -6,8 +6,9 @@
  * thirteenth. Rows of numbers, `ROW` each, laid out by how far round the ring (s), how high (h) and
  * how far to the side (u) their middle's foot is; what they look like is ./outside-glsl.ts.
  */
-import type { Side, Tint } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import type { Side, Tint } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import {
 	AREA,
 	RADIUS,

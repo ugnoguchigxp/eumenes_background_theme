@@ -1,13 +1,10 @@
-/** Numbers in their places: the random numbers of the city, and what writes a block's lists. */
+/** Numbers in their places: what writes a block's lists. */
 import {
 	BLOCK,
 	DECK,
-	Kind,
 	LAP,
 	inks,
 	type Block,
-	type District,
-	type PropName,
 	type PropPlace,
 	type Road,
 	type RoadPoint,
@@ -15,28 +12,7 @@ import {
 	type Stretch,
 	type Tint,
 } from "./kinds";
-
-/** A number drawn from a list of numbers: what a thing is picked by is what it is, not its turn. */
-export function hash(...keys: number[]) {
-	let h = 0x9e3779b9;
-	for (const key of keys) {
-		h = Math.imul(h ^ (key | 0), 0x85ebca6b);
-		h ^= h >>> 13;
-		h = Math.imul(h, 0xc2b2ae35);
-		h ^= h >>> 16;
-	}
-	return h >>> 0;
-}
-/** A run of numbers from 0 to 1 that the keys alone decide. */
-export function randomOf(...keys: number[]) {
-	let a = hash(...keys);
-	return () => {
-		a = (a + 0x6d2b79f5) | 0;
-		let t = Math.imul(a ^ (a >>> 15), 1 | a);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
-}
+import { hash, randomOf } from "../random";
 
 export function scale(tint: Tint, by: number): Tint {
 	return [tint[0] * by, tint[1] * by, tint[2] * by];
@@ -72,7 +48,7 @@ function lapped(s: number) {
  * faces in one plane would flicker: those with an odd number `i` are made slimmer. A stretch has an
  * even number of them, and so an odd one never meets another, in the next stretch neither.
  */
-export function lengthsOf(seg: Stretch, from: number, to: number) {
+export function lengthsOf(seg: Stretch<string>, from: number, to: number) {
 	const count = 2 * Math.ceil((seg.to - seg.from) / 8);
 	const long = (seg.to - seg.from) / count;
 	return Array.from({ length: count }, (_, i) => ({
@@ -98,7 +74,7 @@ export type Look = {
 	bend?: number;
 	/**
 	 * Of a board, 1 or 2: all of it shines; over a shop, twentieths besides say its trade's pictogram
-	 * (1 for the first, ./shop-front.ts). Of what lies in a lane between houses, the metres from
+	 * (1 for the first, ../megacity/shop-front.ts). Of what lies in a lane between houses, the metres from
 	 * their front to its other end. Of a wall, `BARE`: it has no windows.
 	 */
 	flag?: number;
@@ -126,16 +102,6 @@ export type Sorts = {
 	far(kind: number): boolean;
 	farRound(kind: number): boolean;
 };
-const citySorts: Sorts = {
-	board: (kind) => kind === Kind.sign || kind === Kind.paint,
-	far: (kind) =>
-		kind === Kind.wall ||
-		kind === Kind.pod ||
-		kind === Kind.sign ||
-		kind === Kind.tunnel ||
-		kind === Kind.glass,
-	farRound: () => false,
-};
 
 /** Props one block may put out. */
 const PROPS = 120;
@@ -144,8 +110,8 @@ const PROPS = 120;
 export function createDraft<
 	D extends string,
 	/** What it may put out: the city its own things, another town what it has. */
-	N extends string = District extends D ? PropName : string,
->(road: Road<D>, index: number, coarse: boolean, sorts = citySorts) {
+	N extends string = string,
+>(road: Road<D>, index: number, coarse: boolean, sorts: Sorts) {
 	const start = road.at(index * BLOCK);
 	const block: Block = {
 		index,
@@ -389,7 +355,6 @@ export function createDraft<
 		},
 	};
 }
-export type Draft<
-	D extends string = District,
-	N extends string = District extends D ? PropName : string,
-> = ReturnType<typeof createDraft<D, N>>;
+export type Draft<D extends string, N extends string = string> = ReturnType<
+	typeof createDraft<D, N>
+>;

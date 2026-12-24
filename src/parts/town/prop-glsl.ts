@@ -1,13 +1,13 @@
 import { LAMP_ARM, LAMPS, LAP, LOOP } from "./kinds";
 import { GLOW_HIGH, streetLight } from "./light-glsl";
-import { Stuff } from "./load";
+import { Stuff } from "../models/read";
 
 /** What lies behind counts as so many times further off. */
 export const BEHIND = 3;
 
 /**
  * The modelled things (./load.ts), each put up where its block has it (./kinds.ts, `PropPlace`). Between
- * the two distances of `uMorph` each corner goes over to its place on the plainer shape (./morph.ts).
+ * the two distances of `uMorph` each corner goes over to its place on the plainer shape (../models/morph.ts).
  */
 export const propVertex = /* glsl */ `
 attribute vec4 aPaint;

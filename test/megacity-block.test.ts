@@ -9,19 +9,21 @@ import {
 	STRIDE,
 	Shop,
 	Sign,
+	type Block,
+	type PropName,
+} from "../src/parts/town/kinds";
+import {
 	districts,
 	sections,
 	wallAt,
-	type Block,
-	type PropName,
-	type Road,
+	type CityRoad,
 } from "../src/parts/megacity/kinds";
 import {
 	GLOW_HIGH,
 	GLOW_HIGH_TEXELS,
 	GLOW_WIDE_TEXELS,
-} from "../src/parts/megacity/light-glsl";
-import { createStrip } from "../src/parts/megacity/strip";
+} from "../src/parts/town/light-glsl";
+import { createStrip } from "../src/parts/town/strip";
 import { createStreet } from "../src/themes/walk/street";
 
 /** Metres each of the three ways is built for. */
@@ -89,7 +91,7 @@ const everything = (b: Block) => [
  * `high`: `ax` is the way its width runs, and it reaches from `back` to `front` across that.
  */
 function reach(
-	road: Road,
+	road: CityRoad,
 	s: number,
 	[x, z]: readonly [number, number],
 	ax: readonly [number, number],
@@ -453,7 +455,7 @@ test("far off, the walls, shops and boards are those of near by", () => {
 });
 
 /** Whether a shop is one that the walk leads past. */
-function onTheWalk(road: Road, row: number[]) {
+function onTheWalk(road: CityRoad, row: number[]) {
 	const s = row[12]!;
 	const { district, open, y } = road.at(s);
 	const wall = wallAt(district, open, row[13]! < 0 ? -1 : 1);

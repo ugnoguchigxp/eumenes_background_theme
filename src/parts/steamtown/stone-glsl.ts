@@ -1,4 +1,4 @@
-import { GRIME } from "../megacity/grime";
+import { GRIME } from "../town/grime";
 import { LAID, STEEP } from "./grain";
 
 /** What the walls are made of, each with its own lean at every place: cut stone, brick, panels, and the frames round openings. Needs `townLight`. */

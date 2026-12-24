@@ -10,7 +10,7 @@ import {
 import type { Atmosphere } from "../climate/atmosphere";
 import { createClimateUniforms } from "../climate/three";
 import type { SceneSky } from "../sky/three";
-import type { Company, Seen } from "../megacity/town";
+import type { Company, Seen } from "../town/town";
 import { createTreeKit } from "../trees/kit";
 import { species } from "../trees/species";
 import type { TreeStock } from "../trees/stock";
@@ -22,7 +22,7 @@ import { growing, type RingBlock } from "./planting";
 /** Metres behind the eye and before it within which trees are drawn; further off a bulkhead hides them. */
 const BEHIND = 12;
 const AHEAD = 140;
-/** The eye goes no further than this before they are listed again (../megacity/town.ts). */
+/** The eye goes no further than this before they are listed again (../town/town.ts). */
 const LISTED = 7;
 
 /**

@@ -125,7 +125,7 @@ def standing(rock, places):
     """The stones as they lie, for what grows on them to be put on their skin."""
     corners, faces = [], []
     for x, y, z, turn, lean, size, _ in places:
-        # (As ../../src/parts/megacity/load.ts lays a piece: leaned first, then turned.)
+        # (As ../../src/parts/models/read.ts lays a piece: leaned first, then turned.)
         to = Matrix.Translation((x, y, z)) @ Matrix.Rotation(turn, 4, "Y") @ Matrix.Rotation(lean, 4, "X") @ Matrix.Scale(size, 4)
         base = len(corners)
         corners += [to @ p for p in rock.p]

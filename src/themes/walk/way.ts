@@ -2,7 +2,7 @@ import {
 	liesOpen,
 	sectionOf,
 	type Road as TownRoad,
-} from "../../parts/megacity/kinds";
+} from "../../parts/town/kinds";
 import { noise2 } from "../../parts/value-noise";
 
 /** What the walker (./walker.ts) has to know of the road gone along; `s` is metres along it. */

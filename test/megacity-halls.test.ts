@@ -1,20 +1,15 @@
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
 import { ENTRY, hallLong } from "../src/parts/megacity/hall";
-import {
-	BLOCK,
-	Kind,
-	STRIDE,
-	sections,
-	type Stretch,
-} from "../src/parts/megacity/kinds";
-import { createStrip } from "../src/parts/megacity/strip";
+import { BLOCK, Kind, STRIDE } from "../src/parts/town/kinds";
+import { sections, type CityStretch } from "../src/parts/megacity/kinds";
+import { createStrip } from "../src/parts/town/strip";
 import { createStreet } from "../src/themes/walk/street";
 
 /** Metres from the middle that nothing may stand in, below this height. */
 const CLEAR = 1.2;
 const HEAD = 2.2;
-const isHall = (seg: Stretch) => sections[seg.district].roof !== undefined;
+const isHall = (seg: CityStretch) => sections[seg.district].roof !== undefined;
 const rows = (values: number[]) =>
 	Array.from({ length: values.length / STRIDE }, (_, i) =>
 		values.slice(i * STRIDE, (i + 1) * STRIDE),

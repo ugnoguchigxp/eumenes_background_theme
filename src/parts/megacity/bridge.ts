@@ -2,16 +2,10 @@
  * The bridge over the canal: its deck, girders and piers, and over it either two arches that it
  * hangs from or a mast with stays. A stretch of its own, from bank to bank.
  */
-import {
-	BARE,
-	Kind,
-	Sign,
-	inks,
-	sections,
-	type Stretch,
-	type Tint,
-} from "./kinds";
-import { lengthsOf, randomOf, type Draft } from "./writer";
+import { BARE, Kind, Sign, inks, type Tint } from "../town/kinds";
+import { sections, type CityDraft, type CityStretch } from "./kinds";
+import { lengthsOf } from "../town/writer";
+import { randomOf } from "../random";
 
 /** How high the arches rise over the deck, and where along the bridge they spring from it. */
 const ARCH = 8;
@@ -33,8 +27,8 @@ const lines: readonly Tint[] = [
 ];
 
 type Bridge = {
-	draft: Draft;
-	seg: Stretch;
+	draft: CityDraft;
+	seg: CityStretch;
 	from: number;
 	to: number;
 	/** Metres from the middle to what carries it on either side. */
@@ -43,7 +37,12 @@ type Bridge = {
 	line: Tint;
 };
 
-export function bridge(draft: Draft, seg: Stretch, from: number, to: number) {
+export function bridge(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	if (seg.district !== "bridge") return;
 	const { road } = draft;
 	const { right } = sections.bridge;

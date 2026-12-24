@@ -1,6 +1,6 @@
 /** What stands half-way through each area, so that one has come to something before its end. */
-import { Sign, inks, type Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import { Sign, inks, type Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import {
 	flowers,
 	heap,

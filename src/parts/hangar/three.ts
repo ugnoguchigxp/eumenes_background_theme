@@ -8,9 +8,9 @@ import {
 	Vector4,
 	type WebGLRenderer,
 } from "three";
-import { boxVertex, casterFragment } from "../megacity/box-glsl";
-import { createSceneProps } from "../megacity/props";
-import { createSceneTown, type Layer, type TownLight } from "../megacity/town";
+import { boxVertex, casterFragment } from "../town/box-glsl";
+import { createSceneProps } from "../town/props";
+import { createSceneTown, type Layer, type TownLight } from "../town/town";
 import type { Finish } from "../post";
 import type { SceneSky } from "../sky/three";
 import { hangarFloorFragment, hangarFloorVertex } from "./floor-glsl";
@@ -48,7 +48,7 @@ const lit: TownLight = {
 };
 
 /**
- * The hangar of a ship in space (../megacity/town.ts), with machines in its bays, and the rooms between its halls. It is to be lit as
+ * The hangar of a ship in space (../town/town.ts), with machines in its bays, and the rooms between its halls. It is to be lit as
  * `indoors.street` (./hours.ts) says. `shapes` (./load.ts) are disposed of with it.
  */
 export function createSceneHangar(

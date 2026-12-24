@@ -1,6 +1,7 @@
 /** The lift's hall: the ring's landmark, under the shaft that leads up to its axis. */
-import { Sign } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Sign } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import { thrown } from "./falling";
 import {
 	bare,

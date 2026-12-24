@@ -1,5 +1,5 @@
-import { boxVaryings } from "../megacity/box-glsl";
-import { streetLight } from "../megacity/light-glsl";
+import { boxVaryings } from "../town/box-glsl";
+import { streetLight } from "../town/light-glsl";
 import { houseFront } from "./house-glsl";
 import { FOOTING, Kind, type KindName } from "./kinds";
 import { townLight } from "./light-glsl";

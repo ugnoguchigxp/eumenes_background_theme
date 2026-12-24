@@ -1,5 +1,6 @@
 /** The passage from one hall to the next: narrow, low, and full of pipes. */
-import { randomOf, scale } from "../megacity/writer";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { doorway, sides } from "./built";
 import { Kind, LIGHTS, PASSAGE, inks, type Hangar } from "./kinds";
 

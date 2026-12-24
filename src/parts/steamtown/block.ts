@@ -1,7 +1,7 @@
 /** All that stands along one block of the road. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { lotsOf } from "../megacity/shops";
-import { createDraft } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { lotsOf } from "../town/lots";
+import { createDraft } from "../town/writer";
 import { ends } from "./ends";
 import { house, townSorts } from "./house";
 import type { District, Town, TownRoad } from "./kinds";

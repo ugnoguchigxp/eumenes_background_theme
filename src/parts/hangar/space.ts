@@ -1,7 +1,7 @@
 /** The dark and the stars behind all that is built: seen through the windows alone. */
 import { Mesh, PlaneGeometry, ShaderMaterial } from "three";
 import { common, groundNoise } from "../climate/glsl";
-import type { Company } from "../megacity/town";
+import type { Company } from "../town/town";
 import { spaceGlsl } from "./space-glsl";
 
 export function createSpace(): Company<string> {

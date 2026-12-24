@@ -1,5 +1,6 @@
 /** The command room, its way sunk in the middle, and the tunnel by which that goes down under the great window and up again. */
-import { randomOf, scale } from "../megacity/writer";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { doorway, sides } from "./built";
 import {
 	DOOR,

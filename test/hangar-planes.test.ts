@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import { buildHangar } from "../src/parts/hangar/block";
 import { DECK_HALF, Kind, plan } from "../src/parts/hangar/kinds";
-import { STRIDE } from "../src/parts/megacity/kinds";
+import { STRIDE } from "../src/parts/town/kinds";
 import { createTownStreet } from "../src/themes/walk/street";
 import { flickers, walked } from "./planes";
 

@@ -1,6 +1,7 @@
 /** What melts the scrap down, along one side of the scrapyard (./scrap.ts): the furnace, and the moulds that the melt goes into. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { Kind, inks, type Hangar } from "./kinds";
 import { bales, drums, heap, type Lot } from "./lots";
 

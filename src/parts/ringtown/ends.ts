@@ -1,6 +1,6 @@
 /** What one walks towards in each area: the bulkhead at its end, dressed as that district would. */
-import { Sign, inks, type Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import { Sign, inks, type Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import {
 	flowers,
 	heap,

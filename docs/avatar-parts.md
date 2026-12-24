@@ -7,6 +7,7 @@
 ## 決まり
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。`test/parts-boundary.test.ts` が import を読んで確かめる。
+- 町（`megacity/`・`steamtown/`・`ringtown/`・`hangar/`）はよその町を読まない。町が共有する物は `town/` に置く。`town/` と `models/` はどの町も読まない。同じ試験が確かめる。
 - 1つの部品は「数値の表（`kinds.ts`）→ 形の計算 → 描画の入口（`three.ts`）」に分かれる。形の計算は three.js も画面も使わないので、固定試験や Web Worker、three.js を使わないテーマ（飛行）からも呼べる。
 - 単位はメートル、+y が上。
 - 乱数は使う側が渡す。同じ番号からは同じ形ができる。
@@ -45,7 +46,12 @@
 | 魚群 | `shoal/three.ts` の `createSceneShoals(...)` | 群れの並び、見る場所、水中の光、いちばん多いときの数 | [魚群](#魚群) |
 | 海の生き物 | `creatures/load.ts` の `tryCreature(id, make)`、`creatures/poses.ts` の `createPoses(...)`、`creatures/glsl.ts` | 生き物の名前（`creatures/kinds.ts`） | [海の生き物](#海の生き物) |
 | 鳥 | `birds/three.ts` の `createSceneBirds(...)`、three.js を使わないテーマは `birds/passing.ts` と `birds/poses.ts` | 来かた（`Passage`）、土地ごとの種類と下にある物の高さ（`Haunt`）、目の場所と動き（`Watcher`） | [鳥](#鳥) |
-| 巨大都市の通り | `megacity/three.ts` の `createSceneMegacity(...)`、`megacity/load.ts` の `loadProps()` | 道（`Road`：場所・向き・勾配・地区）、空（`SceneSky`） | [巨大都市の通り](#巨大都市の通り) |
+| 町の土台 | `town/town.ts` の `createSceneTown(...)`、`town/writer.ts` の `createDraft(...)` | 道（`Road`）と、町ごとの作り方と描き方（`Company`） | 街区を作って描く町の本体。4つの町が使う |
+| モデルの読み込み | `models/read.ts` の `fetchProps(files)`・`readProp(name, bytes)` | GLB のファイル | 距離ごとの3段の形（`PropShapes`） |
+| 巨大都市の通り | `megacity/three.ts` の `createSceneMegacity(...)`、`town/load.ts` の `loadProps()` | 道（`Road`：場所・向き・勾配・地区）、空（`SceneSky`） | [巨大都市の通り](#巨大都市の通り) |
+| 石造りの古い町 | `steamtown/three.ts` の `createSceneSteamtown(...)`、`steamtown/load.ts` の `loadTownProps()` | 道（`TownRoad`）、空（`SceneSky`） | [石造りの古い町](#石造りの古い町) |
+| 回る輪の町 | `ringtown/three.ts` の `createSceneRingtown(...)`、`ringtown/load.ts` の `loadRingProps()` | 道（`RingRoad`）、空（`SceneSky`）、木（`TreeStock` の Promise） | [回る輪の町](#回る輪の町) |
+| 機体の並ぶ格納庫 | `hangar/three.ts` の `createSceneHangar(...)`、`hangar/load.ts` の `loadHangar()` | 道（`HangarRoad`）、空（`SceneSky`） | [機体の並ぶ格納庫](#機体の並ぶ格納庫) |
 | 宇宙船と施設 | `craft/three.ts` の `buildCraft(kind, design)` | 種類と番号 | [宇宙船と施設](#宇宙船と施設) |
 | 錆と付着 | `corrosion/three.ts` の `createCorrosion(...)`・`createBarnacles(...)`、`corrosion/glsl.ts` の `corrosionGlsl(...)` | 機能の入切と量 | [錆と付着](#錆と付着) |
 | ビジョン | `post.ts` の `createBackdropPost(renderer, look)`、`weather/three.ts` の `createWeather(renderer, glass, look)`、`vision/three.ts` の `createVisionPass(renderer)`、three.js を使わないテーマは `vision/picture.ts` | いまのビジョン（`Look`）、カメラ、目の場所 | [ビジョン](#ビジョン) |
@@ -584,25 +590,25 @@ city.light(light, clock, camera.position, forward);
 weather.render(scene, camera, light, clock, { ...motion, tunnel: city.coveredAt(here) });
 ```
 
-- `road`（`megacity/kinds.ts` の `Road`）は使う側が作ります。散歩の道筋は `themes/walk/street.ts` の `createStreet(seed, only?)` で、`only` を渡すと1つの地区だけが続きます。
+- `road`（`megacity/kinds.ts` の `CityRoad`。どの町にも共通の形は `town/kinds.ts` の `Road`）は使う側が作ります。散歩の道筋は `themes/walk/street.ts` の `createStreet(seed, only?)` で、`only` を渡すと1つの地区だけが続きます。
 - 街は 24 m ごとの街区で、`keep` は1コマに1街区まで作ります。前 190 m は細かい形、480 m までは外形、その先 1,300 m までは塔です。同じ番号からは同じ街になり、戻っても変わりません。
 - 看板・貼り紙・路面・店内の文字は、点字のような点を乱数で並べたもの（`marks.ts`）です。1文字は縦3×横2のマス2つで、線は引きません（線をつなぐと漢字やかなに見えます）。車窓の駅と建物の看板、ほかの2つの町の看板も同じです。絵に描くときは `drawMark`、シェーダーの中では `markGlsl` の `markAt` を使います。
-- 灯りは光源として置かず、左右の壁の光り方を道沿いの絵2枚（`strip.ts`）に書き、壁・床・濡れた床の映り込みがそこから引きます。看板が増えても画素の負荷は増えません。
+- 灯りは光源として置かず、左右の壁の光り方を道沿いの絵2枚（`town/strip.ts`）に書き、壁・床・濡れた床の映り込みがそこから引きます。看板が増えても画素の負荷は増えません。
 - 濡れ・雪・灯り・影は `Atmosphere` の値だけで決まります。晴れの日の床は乾いていて、夜だけ看板の色を鈍く返します。
-- 床は地区ごとに違います（`floor-glsl.ts` の `laid`）。シェーダーは、断面の絵の値（`light-glsl.ts` の `sectionAt(s).w`。符号が開いた側、絶対値が地区の番号）で地区を見分けます。
+- 床は地区ごとに違います（`paving-glsl.ts` の `laid`）。シェーダーは、断面の絵の値（`town/light-glsl.ts` の `sectionAt(s).w`。符号が開いた側、絶対値が地区の番号）で地区を見分けます。
 - 目印になる大きな広告は `landmark.ts` です。`sightEnd` が、まっすぐ見て突き当たる家を求め、`facingBoard` がそこに、`gateBoard` が地区の境の門の上に掛けます。
 - 橋は `bridge.ts` です。道の点の `lift` が、橋で路面が持ち上がった高さです。道の中央から `DECK`（5 m）より外に置いた物は、岸の高さに置かれます。シェーダーでは `groundAt(s, u)` がその高さを返します。
 - 広い地区が狭い地区に変わる所では、`tunnel.ts` が車道・運河・高架の入る口を置きます。奥は `Kind.tunnel` の面に描くので、裏の家と重なりません。両側が開いた地区は `Section.both`、片側ずつの判定は `liesOpen`・`openSides` を使います。
-- 面を1つの平面に重ねない[決まり](#決まり)は、この街では次のように守ります。並べて作る物（家・岸壁・高架・駅の柱間）は、継ぎ目で少し重ね、1つおきに 2〜5 cm 細くするか奥へ引きます。長さの割り方は `writer.ts` の `lengthsOf` です。柱と梁、門と隣の家のように突き合わせる物は、片方を必ず太くします。`test/megacity-planes.test.ts` が、4つの街の 960 m ずつを調べます。小物や貼り紙を壁に付けるときは、奥行きを目で確かめます。
+- 面を1つの平面に重ねない[決まり](#決まり)は、この街では次のように守ります。並べて作る物（家・岸壁・高架・駅の柱間）は、継ぎ目で少し重ね、1つおきに 2〜5 cm 細くするか奥へ引きます。長さの割り方は `town/writer.ts` の `lengthsOf` です。柱と梁、門と隣の家のように突き合わせる物は、片方を必ず太くします。`test/megacity-planes.test.ts` が、4つの街の 960 m ずつを調べます。小物や貼り紙を壁に付けるときは、奥行きを目で確かめます。
 - 曲がりに沿う箱は、幅を4つに割って描きます（`kinds.ts` の `CUTS`、`Layer.bent`）。1枚の板のままだと、家の壁の中央が最大 25 cm 道へ出て、5 cm しか出ていない店の正面を隠します。
 - 屋内の2つは `arcade.ts`（繁華街）と `station.ts`（駅）です。長さ・出入口・手すり・エスカレーターは `hall.ts` にまとめてあります。断面の `Section.roof`（天井の高さ）がある地区は屋内とみなし、端から端まで雨と雪を止めます。シェーダーでは、各 `main()` の初めに `indoors = indoorsAt(s, h)` を入れます。灯りの強さは `uLamps` ではなく `lampsOn()` で読みます。屋内ではどの時刻も灯りが点くためです。
 - まっすぐな一区間だけの地区（橋と屋内）は、道筋の `Plan.single` が長さと高さを返します。
-- 頭上の灯りの列と布の幕は `festoon.ts` です。布は `Kind.cloth`（無地）と `Sign.cloth`（柄付き）で、`box-glsl.ts` が揺らします。
-- 看板の絵は12種です。6種は `signs.ts`、残り6種は `sign-pictures.ts` が起動時に描きます。順に灯る板・色が移る板・絵が入れ替わる広告は、`sign-glsl.ts` の `waking`・`turning`・`advertisement` です。
-- 店は8種類です。間口の広い所には、奥行き 8.6〜13 m のコンビニ・洋服店・コーヒーショップ・ドラッグストアが出ます。描き方は `megacity/store-glsl.ts`、棚や服の絵は `store-goods.ts`・`store-wear.ts`・`store-cafe.ts`、絵の置き場所は `store-sheet.ts`、どの店になるかは `shops.ts` の `nextKind` です。
-- 繰り返す小物21点（屋台・椅子・テーブル・自動販売機・ごみ箱・輸送ケース・果物の箱・街灯・車止め・配電盤・柵・植え込み・鉢植え・パレットの荷・室外機・突き出した部屋・配管の束・ケーブル・扉・戸の上の灯り・配線の箱）は Blender で作った `megacity/assets/*.glb` です。1点 40,000 バイトまでで、`test/megacity-props.test.ts` が守ります。材質・木目・錆・映り込みは `megacity/prop-glsl.ts`、ラベルや画面の絵は `megacity/prop-art.ts` がその場で描きます。
-- 小物は、遠ざかるにつれて粗い形へなめらかに変わります。読み込んだ時に、細かい形の頂点1つずつに粗い形の面で最も近い点を対応させ（`megacity/morph.ts` の `drawnOnto`）、頂点シェーダーが距離に応じて位置・向き・色をその点へ寄せます（`prop-glsl.ts`）。形を差し替える距離では、もう同じ形になっています。この小物の描き方を使う町すべて（巨大都市・石造りの古い町・回る輪の町・格納庫）に効きます。ファイルは増えず、読み込みの計算が町ごとに約 0.2〜0.6 秒かかります。
-- 小物を作り直すのは `bun scripts/megacity/make.ts [名前…]`、街の中で近くから撮るのは `look.ts [名前…]` です。新しい小物は、`.glb` を書き出してから `kinds.ts` の `propNames` と `load.ts` に名前を足します。名前だけを先に足すと、街全体が読み込めません。
+- 頭上の灯りの列と布の幕は `festoon.ts` です。布は `Kind.cloth`（無地）と `Sign.cloth`（柄付き）で、`town/box-glsl.ts` が揺らします。
+- 看板の絵は12種です。6種は `town/signs.ts`、残り6種は `town/sign-pictures.ts` が起動時に描きます。順に灯る板・色が移る板・絵が入れ替わる広告は、`town/sign-glsl.ts` の `waking`・`turning`・`advertisement` です。
+- 店は8種類です。間口の広い所には、奥行き 8.6〜13 m のコンビニ・洋服店・コーヒーショップ・ドラッグストアが出ます。描き方は `town/store-glsl.ts`、棚や服の絵は `town/` の `store-goods.ts`・`store-wear.ts`・`store-cafe.ts`、絵の置き場所は `town/store-sheet.ts`、どの店になるかは `megacity/shops.ts` の `nextKind` です。
+- 繰り返す小物21点（屋台・椅子・テーブル・自動販売機・ごみ箱・輸送ケース・果物の箱・街灯・車止め・配電盤・柵・植え込み・鉢植え・パレットの荷・室外機・突き出した部屋・配管の束・ケーブル・扉・戸の上の灯り・配線の箱）は Blender で作った `town/assets/*.glb` です。1点 40,000 バイトまでで、`test/megacity-props.test.ts` が守ります。材質・木目・錆・映り込みは `town/prop-glsl.ts`、ラベルや画面の絵は `town/prop-art.ts` がその場で描きます。
+- 小物は、遠ざかるにつれて粗い形へなめらかに変わります。読み込んだ時に、細かい形の頂点1つずつに粗い形の面で最も近い点を対応させ（`models/morph.ts` の `drawnOnto`）、頂点シェーダーが距離に応じて位置・向き・色をその点へ寄せます（`town/prop-glsl.ts`）。形を差し替える距離では、もう同じ形になっています。この小物の描き方を使う町すべて（巨大都市・石造りの古い町・回る輪の町・格納庫）に効きます。ファイルは増えず、読み込みの計算が町ごとに約 0.2〜0.6 秒かかります。
+- 小物を作り直すのは `bun scripts/megacity/make.ts [名前…]`、街の中で近くから撮るのは `look.ts [名前…]` です。新しい小物は、`.glb` を書き出してから `town/kinds.ts` の `propNames` と `town/load.ts` に名前を足します。名前だけを先に足すと、街全体が読み込めません。
 - 地面に立つ物は、置く前に `draft.claim(s, u, 幅, 奥行き)` で場所を取ります。先に取った物があれば `false` が返り、後の物は置きません。必ず立つ物（門・屋台・通路の入口）は `draft.hold(...)` で、ほかに関係なく登録します。順は、門・暗い通路の入口・街灯・屋台・自動販売機・植え込み・車止め・店先の物です。
 - 描く場所の原点を移したときは `rebase(x, z)`、道を替えるときは `along(road)`、終わりは `dispose()` です。`loadProps()` の形も一緒に消えます。
 
@@ -617,9 +623,9 @@ const town = createSceneSteamtown(renderer, heaven, await loadTownProps(), road)
 const weather = createWeather(renderer, glass, look, townFinish);
 ```
 
-- 使い方は[巨大都市の通り](#巨大都市の通り)と同じです。街区を作る・捨てる・原点を移す・影を落とす本体（`megacity/town.ts`）と、道・灯りの帯・床の式を共通に使います。`steamtown/` にあるのは、この町に立つ物と、その描き方だけです。
+- 使い方は[巨大都市の通り](#巨大都市の通り)と同じです。街区を作る・捨てる・原点を移す・影を落とす本体（`town/town.ts`）と、道・灯りの帯・床の式を共通に使います。`steamtown/` にあるのは、この町に立つ物と、その描き方だけです。
 - 地面は、道の部品の石畳（`paths/surfaces.ts` の `stones`）に、縁石・側溝・水たまりを足したものです。広場だけは扇形に並ぶ小石です（`paving-glsl.ts`）。
-- 本体に加える物のうち、どちらの町にも要るもの（足元の小物と湯気、遠い町の選び直し、空気の幕）は `megacity/company.ts` にあります。
+- 本体に加える物のうち、どちらの町にも要るもの（足元の小物と湯気、遠い町の選び直し、空気の幕）は `town/company.ts` にあります。
 - 町に出る通りは `kinds.ts` の `districts` に名前のあるものだけです。作りかけの通りは、ここに足すまで歩く道に現れません。
 - 家の高さは勘で決めず、道幅から決まります（`heights.ts`。パリの1784〜1884年の規則）。軒の高さは `Section.eaves` にも書き、日と空の光の式が読みます。
 - 丸屋根・塔・街灯・煙突・軒・日よけは、箱か筒に輪郭を与えて作ります。輪郭は `moulds.ts` の表（高さと張り出しの組、最大12片）です。遠くでは片を2つずつまとめるので、平らな蓋の前には片を1対そろえます。そろえないと、遠くで円錐に見えます（`test/steamtown.test.ts` が確かめます）。
@@ -650,9 +656,9 @@ town.light(indoors.street(light), clock, place, forward, light); // ringtown/hou
 const weather = createWeather(renderer, glass, look, ringFinish);
 ```
 
-- 使い方は[巨大都市の通り](#巨大都市の通り)と同じです。町の本体（`megacity/town.ts`）・店・看板・小物の描き方をそのまま使い、`ringtown/` には、この町に立つ物と、曲げ方と、硝子の向こうの輪と宇宙だけがあります。
+- 使い方は[巨大都市の通り](#巨大都市の通り)と同じです。町の本体（`town/town.ts`）・店・看板・小物の描き方をそのまま使い、`ringtown/` には、この町に立つ物と、曲げ方と、硝子の向こうの輪と宇宙だけがあります。
 - **すべて真っすぐで平らな道に沿って置きます。** 円筒の内側へ曲げるのは頂点の式の最後だけです（`bend.ts` の `ringBent`）。光・影・映り込みは曲げる前の位置で計算します。
-- 巨大都市のシェーダーは、文字列の1か所を差し替えて使います（`bentVertex`・`roomLit`・`glazed`・`boarded`・`footed` と、床の灯りの映り込み）。差し替える行がちょうど1つでなければ例外になるので、`megacity/` 側の行を変えたときは `test/ringtown.test.ts` とブラウザ試験が落ちます。
+- 町が共有するシェーダー（`town/`）は、文字列の1か所を差し替えて使います（`bentVertex`・`roomLit`・`glazed`・`boarded`・`footed` と、床の灯りの映り込み）。差し替える行がちょうど1つでなければ例外になるので、`town/` 側の行を変えたときは `test/ringtown.test.ts` とブラウザ試験が落ちます。
 - 輪は閉じています。街区は `番号 % 208` で作り、1周ごとに 4,992 m ずらします。
 - 区画を足すときは、`kinds.ts` の `districts`・`ceilings`・`sections`・`accents`、`floor-glsl.ts` の舗装、`block.ts` の `builders` に足し、一組の並び（毎組出す `always` と、組ごとに替わる `turns`）に混ぜて、一組の数 `ROUND` を合わせます。暗い区画は `dims` に明るさを書きます。**区画は今の12種類が上限です**（`sort` が 8.5 に届くと、巨大都市の駅として照らされます）。これ以上は、どれかと入れ替えます。隔壁は隣の区画の天井に合わせて `frame.ts` の `bulkhead` が置きます。
 - 木は[木](#木)の部品を縮めて使います。どの種類を何 m に仕立てるかは `planting.ts` の `avenues`、曲げて天井の灯りで照らすのは `grove.ts` です。
@@ -688,7 +694,7 @@ town.light(indoors.street(light), clock, place, forward); // hangar/hours.ts。�
 const weather = createWeather(renderer, glass, look, hangarFinish);
 ```
 
-- 使い方は[巨大都市の通り](#巨大都市の通り)と同じで、町の本体（`megacity/town.ts`）と小物の描き方をそのまま使います。空を描かないのは[回る輪の町](#回る輪の町)と同じ `enclosed: indoors` です。
+- 使い方は[巨大都市の通り](#巨大都市の通り)と同じで、町の本体（`town/town.ts`）と小物の描き方をそのまま使います。空を描かないのは[回る輪の町](#回る輪の町)と同じ `enclosed: indoors` です。
 - 寸法はすべて `kinds.ts` にあります。区画の長さは街区（24 m）の倍数にします。1周の並びは `plan.round` です。
 - 格納庫は1つの書き方で、通路と床の両方を作ります。`hall.ts`・`gate.ts`・`stands.ts` は、格納庫の床が道の 12.8 m 下（`DEEP`）にある物として書き、床を歩く区画では `raised` が全部を同じだけ上げます。シェーダーの高さも `levelAt` が同じだけ直します。
 - 街区ごとの置き方は `block.ts` が選びます。格納庫は `hall.ts`（壁・天井・クレーン・突き当たり）と `gate.ts`（発進口）と `stands.ts`（機体・階段・外した装甲・床の道具）、廊下は `guns.ts`、廃棄所は `scrap.ts`（炉と鋳造は `smelter.ts`、2つで使う置き方は `lots.ts`）、指揮所とトンネルは `command.ts`、連絡路は `passage.ts` です。最後に、道に近い物から順に並べ替えます。手前の物が奥を隠すので、描く量が減ります。
@@ -703,7 +709,7 @@ const weather = createWeather(renderer, glass, look, hangarFinish);
 - 壁のシェーダー（`wall-glsl.ts`）では `discard` を使いません。1か所でもあると、GPU が隠れた面の計算を省けなくなります。
 - 頂点には、隅の暗さ（`aLook.y`）、操縦席の灯り（`aLook.z`）、天井灯がどれだけ見えるか（`aLook.w`）を焼いてあります。巨大都市の小物では `aLook.w` は灯りの冷たさなので、`light-glsl.ts` の `machineLit` が読み替えます。
 - どの場所にどの状態が立つか、どの装甲を外すか、発進口がどこにあるかは、`bays.ts` の `hallOf` が番号から決めます。割合は `shares` です。
-- 光と映り込みは `light-glsl.ts` です。巨大都市のシェーダーの `lightAt`・`hazed`・`streetIn` を、名前を残したまま格納庫の灯りの式に差し替えます（`megacity/swapped.ts`。差し替える所がちょうど1つでなければ例外）。灯りの間隔 `LAMPS` を変えたら、`LAP`（9,216 m）を割り切る値にします。
+- 光と映り込みは `light-glsl.ts` です。町が共有するシェーダー（`town/light-glsl.ts`）の `lightAt`・`hazed`・`streetIn` を、名前を残したまま格納庫の灯りの式に差し替えます（`town/swapped.ts`。差し替える所がちょうど1つでなければ例外）。灯りの間隔 `LAMPS` を変えたら、`LAP`（9,216 m）を割り切る値にします。
 - 小物より大きい物は、近い形をより遠くまで使います。`createSceneProps` の最後の引数（この町では 32 m と 110 m。渡さなければ 17 m と 46 m）です。格納庫は 96 m なので、中にいる間は一番粗い形に差し替わりません（奥の機体は、その形の近くまで寄っています）。
 - まっすぐな区画の途中だけを曲げるには、`Plan.single` の戻り値に `bent: { over, by }`（m とラジアン）を足します。
 

@@ -11,7 +11,7 @@ import {
 	rect,
 	type C,
 	type Roll,
-} from "../megacity/room-brush";
+} from "../town/room-brush";
 import { createRandom } from "../backdrop-gl";
 
 export const trades = ["baker", "clocks", "books", "chemist"] as const;

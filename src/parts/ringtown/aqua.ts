@@ -1,6 +1,7 @@
 /** Where the light comes out of the water: the street of the fishes' tanks, and the passage between walls of water. */
-import { Sign, type Side } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Sign, type Side } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import {
 	bare,
 	ceiling,

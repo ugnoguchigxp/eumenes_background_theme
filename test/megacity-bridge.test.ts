@@ -1,13 +1,8 @@
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
-import { layFloor } from "../src/parts/megacity/floor";
-import {
-	BLOCK,
-	DECK,
-	Kind,
-	STRIDE,
-	sections,
-} from "../src/parts/megacity/kinds";
+import { layFloor } from "../src/parts/town/floor";
+import { BLOCK, DECK, Kind, STRIDE } from "../src/parts/town/kinds";
+import { sections } from "../src/parts/megacity/kinds";
 import { createStreet } from "../src/themes/walk/street";
 
 const rows = (values: number[]) =>

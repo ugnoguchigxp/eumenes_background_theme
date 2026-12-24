@@ -1,4 +1,5 @@
-import { fetchProps, loadProps, type PropShapes } from "../megacity/load";
+import { fetchProps, type PropShapes } from "../models/read";
+import { loadProps } from "../town/load";
 import type { RingProp } from "./props";
 
 const files: Record<RingProp, URL> = {

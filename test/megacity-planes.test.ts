@@ -1,7 +1,8 @@
 /** Nothing in the city is built with two faces in one plane (./planes.ts). */
 import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
-import { BLOCK, CUTS, Kind } from "../src/parts/megacity/kinds";
+import { BLOCK, Kind } from "../src/parts/town/kinds";
+import { CUTS } from "../src/parts/megacity/kinds";
 import { createStreet } from "../src/themes/walk/street";
 import { flickers, walked } from "./planes";
 

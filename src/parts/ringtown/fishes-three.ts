@@ -1,6 +1,6 @@
 import { ShaderMaterial, type IUniform, type Mesh } from "three";
 import { common, groundNoise } from "../climate/glsl";
-import type { Company, Seen } from "../megacity/town";
+import type { Company, Seen } from "../town/town";
 import type { Finned } from "../shoal/kinds";
 import { createSceneShoals } from "../shoal/three";
 import { netGlsl, tankGlsl } from "./aqua-glsl";

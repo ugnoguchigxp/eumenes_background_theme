@@ -11,7 +11,7 @@ import {
 	readProp,
 	Stuff,
 	type Distance,
-} from "../../src/parts/megacity/load";
+} from "../../src/parts/models/read";
 import { smelterNames } from "../../src/parts/hangar/smelter";
 import { wreckNames } from "../../src/parts/hangar/wrecks";
 

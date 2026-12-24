@@ -45,16 +45,10 @@ const drawing = [
 	"hangar/load.ts",
 	"hangar/space.ts",
 	"hangar/three.ts",
-	"megacity/company.ts",
-	"megacity/feet.ts",
-	"megacity/load.ts",
-	"megacity/morph.ts",
-	"megacity/props.ts",
-	"megacity/steam.ts",
-	"megacity/strip.ts",
 	"megacity/three.ts",
-	"megacity/town.ts",
 	"mist/three.ts",
+	"models/morph.ts",
+	"models/read.ts",
 	"mountains/three.ts",
 	"paths/three.ts",
 	"post.ts",
@@ -77,6 +71,12 @@ const drawing = [
 	"steamtown/three.ts",
 	"streams/three.ts",
 	"sun-shadows.ts",
+	"town/company.ts",
+	"town/feet.ts",
+	"town/props.ts",
+	"town/steam.ts",
+	"town/strip.ts",
+	"town/town.ts",
 	"trees/bark.ts",
 	"trees/close.ts",
 	"trees/impostor.ts",
@@ -106,12 +106,12 @@ const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
 /** The part or the theme a file belongs to; a file right among the parts belongs to all of them. */
 const home = (path: string) => path.split("/").slice(0, 2).join("/");
 const isPart = (path: string) => path.startsWith("parts/");
-/** What a file imports: other files as paths from src, packages by name. */
+/** What a file imports or fetches: other files as paths from src, packages by name. */
 function imports(path: string) {
 	const source = readFileSync(join(src, path), "utf8");
 	return [
 		...source.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*"([^"]+)"/g),
-		...source.matchAll(/new URL\(\s*"([^"]+\.ts)"/g),
+		...source.matchAll(/new URL\(\s*"([^"]+)"/g),
 	].map(([, name]) =>
 		name!.startsWith(".")
 			? relative(src, resolve(src, dirname(path), name!))
@@ -190,6 +190,23 @@ test("every entry the package names is there", () => {
 				),
 		),
 	).toEqual([]);
+});
+
+const towns = ["megacity", "steamtown", "ringtown", "hangar"];
+test("a town reads no other town, and what the towns share reads none", () => {
+	const found = files.filter(isPart).flatMap((path) =>
+		imports(path)
+			.filter((to) => {
+				const read = to.split("/")[1]!;
+				return (
+					to.startsWith("parts/") &&
+					towns.includes(read) &&
+					read !== path.split("/")[1]
+				);
+			})
+			.map((to) => `${path} -> ${to}`),
+	);
+	expect(found).toEqual([]);
 });
 
 test("only the parts' drawing files need three.js", () => {

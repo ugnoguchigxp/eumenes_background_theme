@@ -1,7 +1,7 @@
 /** The shoals in the ring's tanks: where each fish is at a time. Every tank has fish of one kind, going round in it. */
 import type { Finned } from "../shoal/kinds";
 import { FISH_STRIDE } from "../shoal/rules";
-import { hash, randomOf } from "../megacity/writer";
+import { hash, randomOf } from "../random";
 import { AREA, RING, TANK, TANKS, type RingRoad } from "./kinds";
 
 /** What is kept there: how many to a tank, how long they are and how many metres they swim in a second; and how far the shoal is drawn out along its round, of 1, and to its sides, in metres. */

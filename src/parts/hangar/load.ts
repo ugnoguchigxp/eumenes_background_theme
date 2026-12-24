@@ -1,6 +1,6 @@
 import { BufferAttribute, Matrix4, Vector3, type BufferGeometry } from "three";
-import { fetchProps, type PropShape, type PropShapes } from "../megacity/load";
-import { corners, targets } from "../megacity/morph";
+import { fetchProps, type PropShape, type PropShapes } from "../models/read";
+import { corners, targets } from "../models/morph";
 import type { GoodName } from "./goods";
 import {
 	HINGE,

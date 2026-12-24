@@ -1,7 +1,7 @@
 /** All that is built of boxes and cylinders in the hangar (./kinds.ts, `Kind`). */
-import { boxVaryings, boxVertexOf } from "../megacity/box-glsl";
-import { streetLight } from "../megacity/light-glsl";
-import { BLOCK } from "../megacity/kinds";
+import { boxVaryings, boxVertexOf } from "../town/box-glsl";
+import { streetLight } from "../town/light-glsl";
+import { BLOCK } from "../town/kinds";
 import {
 	ASIDE,
 	BACK,

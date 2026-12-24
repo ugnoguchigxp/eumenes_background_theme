@@ -207,7 +207,7 @@ vec3 shopBand(vec2 q, vec2 size, vec3 base, bool solid, float seed) {
 
 	// The pictogram, in a disc of the other colour on some.
 	float badge = h - margin * 2.0;
-	// Over a shop that shows one, the pictogram of its trade (./shop-front.ts).
+	// Over a shop that shows one, the pictogram of its trade (../megacity/shop-front.ts).
 	float trade = floor(fract(vBend.y) * 20.0 + 0.5);
 	float icon = trade > 0.5 ? 39.0 + trade : 41.0 + floor(hash(vec3(seed, 1.0, 6.0)) * 4.99);
 	bool round_ = hash(vec3(seed, 1.0, 9.0)) < 0.5;

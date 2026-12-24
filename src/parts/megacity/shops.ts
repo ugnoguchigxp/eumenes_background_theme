@@ -1,64 +1,21 @@
 /** How the ground floors along a side are cut into shops, and what is within each of them. */
 import { overWater } from "./across";
+import { lotsOf, type Lot } from "../town/lots";
+import { LAMPS, Shop, liesOpen, type ShopKind, type Side } from "../town/kinds";
 import {
-	LAMPS,
 	LINES,
 	STEP,
-	Shop,
 	WALKS,
-	across,
-	inks,
-	liesOpen,
-	sectionOf,
 	sections,
 	wallAt,
 	type District,
-	type Road,
-	type ShopKind,
-	type Side,
-	type Stretch,
-	type Tint,
+	type CityRoad,
+	type CityStretch,
+	type CityDraft,
 } from "./kinds";
 import { stallsBetween } from "./market";
 import type { Span } from "./kerb";
-import { randomOf, type Draft } from "./writer";
-
-/** One house's plot along a stretch: between which `s`, and how far off its wall stands. */
-export type Lot = {
-	from: number;
-	to: number;
-	/** Of its wall, to the right of the road's middle. */
-	u: number;
-	/** Metres along the wall that one metre of `s` is. */
-	stretch: number;
-};
-/** A stretch's side cut into plots. In a bend, none so wide that its chord leaves the arc. */
-export function lotsOf(
-	road: Road<string>,
-	seg: Stretch<string>,
-	side: Side,
-): Lot[] {
-	const u = side * across(sectionOf(road, seg), seg.open, side);
-	const stretch = 1 - seg.bend * u;
-	const long = (seg.to - seg.from) * stretch;
-	const most = seg.bend
-		? Math.min(12, Math.sqrt(8 * Math.abs(1 / seg.bend - u) * 0.25))
-		: 12;
-	const random = randomOf(road.seed, seg.from, side, 5);
-	const count = seg.bend
-		? Math.ceil(long / most)
-		: Math.max(1, Math.round(long / 10.5));
-	const parts = Array.from({ length: count }, () =>
-		seg.bend ? 1 : 0.65 + random() * 0.7,
-	);
-	const all = parts.reduce((a, b) => a + b, 0);
-	let at = seg.from;
-	return parts.map((part, i) => {
-		const from = at;
-		at += (part / all) * (seg.to - seg.from);
-		return { from, to: i === count - 1 ? seg.to : at, u, stretch };
-	});
-}
+import { randomOf } from "../random";
 
 /** Share of the ground floors that are shops. */
 const trading: Record<District, number> = {
@@ -139,7 +96,12 @@ const laned: Record<District, number> = {
 	station: 0,
 };
 /** Cells across a house's front, and its ground floor's bays: shops, or shut ones. */
-export function groundOf(road: Road, seg: Stretch, side: Side, lot: Lot) {
+export function groundOf(
+	road: CityRoad,
+	seg: CityStretch,
+	side: Side,
+	lot: Lot,
+) {
 	const random = randomOf(road.seed, Math.round(lot.from * 16), side, 7);
 	const wide = (lot.to - lot.from) * lot.stretch;
 	const cols = Math.max(1, Math.floor(wide / 1.6));
@@ -228,8 +190,8 @@ export function groundOf(road: Road, seg: Stretch, side: Side, lot: Lot) {
 
 /** Keeps the mouths of the lanes free of whatever else is set down. */
 export function mouths(
-	draft: Draft,
-	stretches: readonly Stretch[],
+	draft: CityDraft,
+	stretches: readonly CityStretch[],
 	{ from, to }: Span,
 ) {
 	const { road } = draft;
@@ -257,17 +219,6 @@ const shares: [ShopKind, number][] = [
 	[Shop.clinic, 0.15],
 	[Shop.lodging, 0.15],
 ];
-/** The colour of each one's lamps: greyed, never a primary. */
-export const shopTints: Record<ShopKind, Tint> = {
-	[Shop.eatery]: inks.warm,
-	[Shop.workshop]: inks.cold,
-	[Shop.clinic]: [0.72, 0.79, 0.75],
-	[Shop.lodging]: [0.82, 0.6, 0.66],
-	[Shop.convenience]: [0.74, 0.8, 0.82],
-	[Shop.boutique]: [0.85, 0.79, 0.69],
-	[Shop.cafe]: [0.9, 0.68, 0.42],
-	[Shop.drugstore]: [0.8, 0.84, 0.76],
-};
 /** Metres of front from which a shop may be a deep store, and the share of those that are. */
 const STORE = 5.6;
 const stored: Record<District, number> = {

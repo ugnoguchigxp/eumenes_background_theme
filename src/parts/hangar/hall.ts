@@ -1,6 +1,7 @@
 /** One block of a hall: its floor and its walls, what hangs below its ceiling, and the ends that close it. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import type { Gate } from "./bays";
 import { railing, sides } from "./built";
 import { gateway } from "./gate";

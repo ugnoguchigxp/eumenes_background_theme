@@ -9,8 +9,8 @@ import {
 	Vector3,
 	type IUniform,
 } from "three";
-import type { Company } from "../megacity/town";
-import { randomOf } from "../megacity/writer";
+import type { Company } from "../town/town";
+import { randomOf } from "../random";
 import { shipFragment, shipVertex } from "./air-glsl";
 import type { District, TownRoad } from "./kinds";
 import { MOORED, engineOf } from "./square";

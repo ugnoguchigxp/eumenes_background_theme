@@ -21,7 +21,7 @@ export const workers = [
 const folders = [
 	"parts/creatures/assets",
 	"parts/birds/assets",
-	"parts/megacity/assets",
+	"parts/town/assets",
 	"parts/steamtown/assets",
 	"parts/ringtown/assets",
 	"parts/hangar/assets",

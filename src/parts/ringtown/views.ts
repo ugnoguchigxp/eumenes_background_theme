@@ -1,6 +1,7 @@
 /** The walk before the stars: one side of it is glass. */
-import { Shop, Sign, type Side, type Tint } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Shop, Sign, type Side, type Tint } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import {
 	bare,
 	bed,

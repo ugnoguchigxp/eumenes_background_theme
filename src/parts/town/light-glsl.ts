@@ -5,11 +5,12 @@ import {
 	FLOOD,
 	FLOODS,
 	LAMP_ARM,
-	lampAt,
 	LAMPS,
 	LAP,
 	LOOP,
-	sections,
+	GLOBE_IN,
+	LAMP_IN,
+	openRight,
 } from "./kinds";
 
 /** The street round the eye, a texel to 3.9 cm. */
@@ -152,7 +153,7 @@ vec3 roomLight(float s, float up) {
 /** Metres from the middle to the lamps' posts, on the open side; where theirs are globes over the post, an arm more. */
 float lampRow(vec4 section) {
 	float beyond = abs(section.w);
-	return beyond < 1.5 ? ${f(lampAt("avenue"))} : beyond < 2.5 ? ${f(lampAt("quay"))} : beyond > 6.5 ? ${f(lampAt("bridge"))} : min(section.x, section.y) - (beyond < 3.5 || beyond > 4.5 ? 0.45 : ${f(sections.neon.right - lampAt("neon") - LAMP_ARM)});
+	return beyond < 1.5 ? ${f(openRight.avenue - LAMP_IN)} : beyond < 2.5 ? ${f(openRight.quay - LAMP_IN)} : beyond > 6.5 ? ${f(openRight.bridge - LAMP_IN)} : min(section.x, section.y) - (beyond < 3.5 || beyond > 4.5 ? 0.45 : ${f(openRight.neon - (openRight.neon - GLOBE_IN) - LAMP_ARM)});
 }
 /** What the street lamps throw on the ground. */
 float lampPool(float s, float u) {

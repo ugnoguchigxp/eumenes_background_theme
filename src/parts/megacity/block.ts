@@ -4,10 +4,11 @@ import { bridge } from "./bridge";
 import {
 	BLOCK,
 	type Block,
-	type Road,
 	type ShopKind,
 	type Side,
-} from "./kinds";
+	type PropName,
+} from "../town/kinds";
+import { type CityRoad, type District, sorts } from "./kinds";
 import { bank } from "./across";
 import { banners, strings } from "./festoon";
 import { house } from "./frontage";
@@ -23,8 +24,9 @@ import {
 	wires,
 } from "./overhead";
 import { station } from "./station";
-import { groundOf, lotsOf, mouths, nextKind } from "./shops";
-import { createDraft } from "./writer";
+import { groundOf, mouths, nextKind } from "./shops";
+import { lotsOf } from "../town/lots";
+import { createDraft } from "../town/writer";
 
 /** Metres before and after a block whose stretches may put something into it. */
 const AROUND = 40;
@@ -32,7 +34,7 @@ const AROUND = 40;
 const BY = 30;
 
 /** The last two shops along `side` before `s`, counted from where their district begins. */
-function shopsBefore(road: Road, s: number, side: Side) {
+function shopsBefore(road: CityRoad, s: number, side: Side) {
 	// A district is shorter than this.
 	const list = road.stretches(Math.max(0, s - 500), s);
 	let start = list.length - 1;
@@ -49,9 +51,13 @@ function shopsBefore(road: Road, s: number, side: Side) {
 	return seen;
 }
 
-export function buildBlock(road: Road, index: number, coarse: boolean): Block {
+export function buildBlock(
+	road: CityRoad,
+	index: number,
+	coarse: boolean,
+): Block {
 	const [s0, s1] = [index * BLOCK, (index + 1) * BLOCK];
-	const draft = createDraft(road, index, coarse);
+	const draft = createDraft<District, PropName>(road, index, coarse, sorts);
 	const seen: Partial<Record<Side, ShopKind[]>> = {};
 	const stretches = road.stretches(Math.max(0, s0 - AROUND), s1 + AROUND);
 	// First what stands by the road by its place alone, this block's and its neighbours': whatever

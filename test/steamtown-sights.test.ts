@@ -1,11 +1,6 @@
 import { expect, test } from "bun:test";
-import {
-	BLOCK,
-	LAMPS,
-	STRIDE,
-	sections as city,
-	type Block,
-} from "../src/parts/megacity/kinds";
+import { BLOCK, LAMPS, STRIDE, type Block } from "../src/parts/town/kinds";
+import { sections as city } from "../src/parts/megacity/kinds";
 import type { Atmosphere } from "../src/parts/climate/atmosphere";
 import { createAirships } from "../src/parts/steamtown/airship";
 import { buildTown } from "../src/parts/steamtown/block";

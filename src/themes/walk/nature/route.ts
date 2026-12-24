@@ -1,4 +1,4 @@
-import { randomOf } from "../../../parts/megacity/writer";
+import { randomOf } from "../../../parts/random";
 import { noise2 } from "../../../parts/value-noise";
 import { clamp, mix, smooth } from "../../../parts/vector";
 import {

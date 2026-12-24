@@ -26,7 +26,7 @@ import {
 	spaceRocks,
 	type SpaceRock,
 } from "../src/parts/craft/load";
-import { readProp } from "../src/parts/megacity/load";
+import { readProp } from "../src/parts/models/read";
 import { SWARM_STAR } from "../src/themes/space/layout";
 import { ALL, MOST, specs } from "../scripts/craft/specs";
 

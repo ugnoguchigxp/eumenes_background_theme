@@ -1,6 +1,6 @@
 /** The rare sight of a canal: a great wheel behind the houses over the water, which turns, and has neither spokes nor an axle. */
-import { across, sectionOf, type Side } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import { across, sectionOf, type Side } from "../town/kinds";
+import { scale } from "../town/writer";
 import {
 	Kind,
 	inks,

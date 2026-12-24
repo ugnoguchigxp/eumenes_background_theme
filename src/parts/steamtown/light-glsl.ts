@@ -1,4 +1,4 @@
-import { LAMP_ARM, LAMPS } from "../megacity/kinds";
+import { LAMP_ARM, LAMPS } from "../town/kinds";
 import { LAMP_HIGH } from "./kinds";
 
 const f = (n: number) => n.toFixed(2);

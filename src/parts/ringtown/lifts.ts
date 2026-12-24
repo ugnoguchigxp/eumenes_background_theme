@@ -1,6 +1,6 @@
 /** The lifts under the shaft: each a tube of glass on a frame of steel, and a cabin that comes down it from the ring's axis and goes up again. */
-import { Sign, type Side, type Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import { Sign, type Side, type Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import { tones, type Draft } from "./frame";
 import { Kind, LIFT, accents } from "./kinds";
 
@@ -10,7 +10,7 @@ export const OFF = 3.9;
 export const Rides = { cabin: 100, left: 110, right: 120 } as const;
 /** How wide the way in is. */
 const DOOR = 1.2;
-/** A board's flag, in twentieths: chevrons for its pictogram (../megacity/signs.ts). */
+/** A board's flag, in twentieths: chevrons for its pictogram (../town/signs.ts). */
 const CHEVRONS = 7;
 
 /**

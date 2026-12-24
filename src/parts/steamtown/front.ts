@@ -1,7 +1,7 @@
 /** What is put on a house (./house.ts) and before it: chimneys, balconies, lanterns, pipes, wheels, shop fronts, and what people have left at the wall. */
-import type { Side, Tint } from "../megacity/kinds";
-import type { Lot } from "../megacity/shops";
-import { scale } from "../megacity/writer";
+import type { Side, Tint } from "../town/kinds";
+import type { Lot } from "../town/lots";
+import { scale } from "../town/writer";
 import { heightOf } from "./heights";
 import {
 	Bay,

@@ -1,6 +1,6 @@
 /** The wood that breathes for the ring: a path of earth between trees of every kind, under broad lamps. */
-import { type Side, type Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import type { Side, Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import {
 	ceiling,
 	each,

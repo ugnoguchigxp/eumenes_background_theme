@@ -17,17 +17,19 @@ import {
 	Shop,
 	Sign,
 	inks,
-	sections,
 	type ShopKind,
 	type Side,
-	type Stretch,
 	type Tint,
-} from "./kinds";
+	shopTints,
+} from "../town/kinds";
+import { sections, type CityDraft, type CityStretch } from "./kinds";
 import { groundFloor, type Front } from "./ground";
 import { gateTone } from "./landmark";
 import { between, neonTone } from "./neon";
-import { groundOf, shopTints, type Lot } from "./shops";
-import { hash, randomOf, scale, type Draft } from "./writer";
+import { groundOf } from "./shops";
+import type { Lot } from "../town/lots";
+import { hash, randomOf } from "../random";
+import { scale } from "../town/writer";
 
 const WALL = sections.arcade.right;
 /** Metres up to its two galleries, and from the middle to their edge. */
@@ -62,8 +64,8 @@ const upper: readonly ShopKind[] = [
 
 /** One plot of its shops, on all three floors. */
 export function arcadeFront(
-	draft: Draft,
-	seg: Stretch,
+	draft: CityDraft,
+	seg: CityStretch,
 	side: Side,
 	lot: Lot,
 	/** Every other one's wall stands back a little: they reach into one another. */
@@ -168,7 +170,7 @@ export function arcadeFront(
 function blades(
 	{ draft, side, sAt, out, random }: Front,
 	bays: readonly { col: number; cols: number }[],
-	seg: Stretch,
+	seg: CityStretch,
 ) {
 	const every = frameOf("arcade");
 	for (const { col, cols } of bays) {
@@ -187,7 +189,7 @@ function blades(
 }
 
 /** Where its two escalators come up to the first gallery, one on either side: the `s` of their feet and which way they go. */
-export function risers(seed: number, seg: Stretch) {
+export function risers(seed: number, seg: CityStretch) {
 	const long = seg.to - seg.from;
 	const run = runOf(FLOORS[0]);
 	const side: Side = hash(seed, seg.from, 96) % 2 ? 1 : -1;
@@ -199,7 +201,12 @@ export function risers(seed: number, seg: Stretch) {
 }
 
 /** What spans it from side to side, block by block. */
-export function arcade(draft: Draft, seg: Stretch, from: number, to: number) {
+export function arcade(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { seed } = draft.road;
 	const every = frameOf("arcade");
 	const line = lines[hash(seed, seg.from, 97) % lines.length]!;
@@ -276,7 +283,7 @@ export function arcade(draft: Draft, seg: Stretch, from: number, to: number) {
 export const vaultAt = (u: number) =>
 	SPRING + RISE * (1 - (u / (WALL + 0.1)) ** 2);
 /** A length of the vault from its rib at `s` to the next one: the rib, its tie, the glass and two rows of lamps. */
-function vault(draft: Draft, frame: number, s: number, long: number) {
+function vault(draft: CityDraft, frame: number, s: number, long: number) {
 	const half = WALL + 0.1;
 	const wide = (2 * half) / PANES;
 	for (let i = 0; i < PANES; i++) {
@@ -335,7 +342,7 @@ function vault(draft: Draft, frame: number, s: number, long: number) {
 	}
 }
 /** The pillars that carry the galleries. */
-function pillars(draft: Draft, s: number) {
+function pillars(draft: CityDraft, s: number) {
 	for (const side of [-1, 1]) {
 		const u = side * (EDGE + 0.32);
 		draft.hold(s, u, 0.36, 0.36);
@@ -352,7 +359,7 @@ function pillars(draft: Draft, s: number) {
 }
 
 /** What hangs over the middle of a frame: a lit board, cloth, or a walk from gallery to gallery. */
-function over(draft: Draft, seg: Stretch, i: number, s: number) {
+function over(draft: CityDraft, seg: CityStretch, i: number, s: number) {
 	const { seed } = draft.road;
 	const random = randomOf(seed, seg.from, i, 98);
 	const what = (i + (hash(seed, seg.from, 99) % 4)) % 4;
@@ -426,7 +433,12 @@ function over(draft: Draft, seg: Stretch, i: number, s: number) {
 }
 
 /** Benches and green along the galleries' edge, out of the way of those who walk. */
-function furniture(draft: Draft, seg: Stretch, from: number, to: number) {
+function furniture(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	if (draft.coarse) return;
 	const every = 9;
 	for (let s = Math.ceil(from / every) * every; s < to; s += every) {
@@ -446,7 +458,7 @@ function furniture(draft: Draft, seg: Stretch, from: number, to: number) {
 	}
 }
 /** A bench `long` metres along the road, a line of light under its seat. */
-export function bench(draft: Draft, s: number, u: number, long: number) {
+export function bench(draft: CityDraft, s: number, u: number, long: number) {
 	draft.box(s, u, 0.4, [long, 0.09, 0.46], Kind.metal, [0.44, 0.33, 0.24]);
 	draft.box(s, u, 0.34, [long * 0.94, 0.05, 0.3], Kind.lamp, inks.warm);
 	for (const end of [-0.38, 0.38])

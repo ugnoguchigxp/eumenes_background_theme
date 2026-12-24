@@ -1,6 +1,6 @@
 /** What stands in the streets and hangs over them: lamps, gauges, benches, the mail's tube and lines of bulbs. What spans them is in ./spans.ts. */
-import { across, LAMPS, sectionOf, type Side } from "../megacity/kinds";
-import { randomOf } from "../megacity/writer";
+import { across, LAMPS, sectionOf, type Side } from "../town/kinds";
+import { randomOf } from "../random";
 import {
 	Kind,
 	inks,

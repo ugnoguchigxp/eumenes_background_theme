@@ -1,6 +1,6 @@
 import { isHall, mastSide, type HangarRoad } from "../../parts/hangar/kinds";
 import { meltSide, meltsOf } from "../../parts/hangar/smelter";
-import { BLOCK } from "../../parts/megacity/kinds";
+import { BLOCK } from "../../parts/town/kinds";
 import { cityWay, type Way } from "./way";
 
 /** Metres before what is molten in the scrapyard from where one looks at it, and to where. */

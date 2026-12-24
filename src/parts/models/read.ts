@@ -10,34 +10,9 @@ import {
 } from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { PropName } from "./kinds";
 import { drawnOnto } from "./morph";
 
-const files: Record<PropName, URL> = {
-	cooler: new URL("./assets/cooler.glb?no-inline", import.meta.url),
-	pod: new URL("./assets/pod.glb?no-inline", import.meta.url),
-	lamp: new URL("./assets/lamp.glb?no-inline", import.meta.url),
-	vending: new URL("./assets/vending.glb?no-inline", import.meta.url),
-	stall: new URL("./assets/stall.glb?no-inline", import.meta.url),
-	bin: new URL("./assets/bin.glb?no-inline", import.meta.url),
-	pipes: new URL("./assets/pipes.glb?no-inline", import.meta.url),
-	cables: new URL("./assets/cables.glb?no-inline", import.meta.url),
-	stool: new URL("./assets/stool.glb?no-inline", import.meta.url),
-	table: new URL("./assets/table.glb?no-inline", import.meta.url),
-	crate: new URL("./assets/crate.glb?no-inline", import.meta.url),
-	produce: new URL("./assets/produce.glb?no-inline", import.meta.url),
-	bollard: new URL("./assets/bollard.glb?no-inline", import.meta.url),
-	cabinet: new URL("./assets/cabinet.glb?no-inline", import.meta.url),
-	rail: new URL("./assets/rail.glb?no-inline", import.meta.url),
-	planter: new URL("./assets/planter.glb?no-inline", import.meta.url),
-	potted: new URL("./assets/potted.glb?no-inline", import.meta.url),
-	cargo: new URL("./assets/cargo.glb?no-inline", import.meta.url),
-	door: new URL("./assets/door.glb?no-inline", import.meta.url),
-	sconce: new URL("./assets/sconce.glb?no-inline", import.meta.url),
-	meter: new URL("./assets/meter.glb?no-inline", import.meta.url),
-};
-
-/** What a face is made of (scripts/megacity/kit.py, `Stuff`), as ./prop-glsl.ts tells them apart. */
+/** What a face is made of (scripts/megacity/kit.py, `Stuff`), as ../town/prop-glsl.ts tells them apart. */
 export const Stuff = {
 	paint: 0,
 	metal: 1,
@@ -50,7 +25,7 @@ export const Stuff = {
 	rubber: 7,
 	glass: 8,
 	leaf: 9,
-	/** Its colour's red and green are a place on the sheet of pictures (./prop-art.ts). */
+	/** Its colour's red and green are a place on the sheet of pictures (../town/prop-art.ts). */
 	picture: 10,
 	stone: 11,
 } as const;
@@ -66,7 +41,7 @@ export type Distance = (typeof distances)[number];
  * of its place on the next plainer shape (./morph.ts).
  */
 export type PropShape = Record<Distance, BufferGeometry>;
-export type PropShapes<N extends string = PropName> = Record<N, PropShape>;
+export type PropShapes<N extends string> = Record<N, PropShape>;
 
 const seen = (linear: number) =>
 	linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055;
@@ -241,5 +216,3 @@ export async function fetchProps<N extends string>(
 		await Promise.all(Object.entries<URL>(files).map(read)),
 	) as PropShapes<N>;
 }
-/** The city's. */
-export const loadProps = () => fetchProps(files);

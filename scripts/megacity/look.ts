@@ -11,13 +11,12 @@ import { evidencePath } from "../../browser/evidence";
 import { fileAt } from "../../browser/files";
 import type { CityAsked } from "../../browser/megacity.fixture";
 import { buildBlock } from "../../src/parts/megacity/block";
+import { districts, type District } from "../../src/parts/megacity/kinds";
 import {
-	districts,
 	propNames,
-	type District,
 	type PropName,
 	type PropPlace,
-} from "../../src/parts/megacity/kinds";
+} from "../../src/parts/town/kinds";
 import { createStreet } from "../../src/themes/walk/street";
 
 /** Metres from the eye to it, up to the middle of it, and up to the eye; and how high it may stand. */

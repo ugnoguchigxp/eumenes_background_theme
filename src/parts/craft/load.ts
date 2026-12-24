@@ -1,5 +1,5 @@
 import { Color, SRGBColorSpace, type BufferGeometry } from "three";
-import { fetchProps, type PropShape } from "../megacity/load";
+import { fetchProps, type PropShape } from "../models/read";
 
 const files = {
 	"asteroid-a": new URL("./assets/asteroid-a.glb?no-inline", import.meta.url),

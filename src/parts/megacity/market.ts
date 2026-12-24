@@ -3,17 +3,10 @@
  * bins in clumps, and steam. None of it comes within reach of the walking line.
  */
 import type { Span } from "./kerb";
-import {
-	BLOCK,
-	LAMPS,
-	inks,
-	sections,
-	wallAt,
-	type Road,
-	type Side,
-	type Tint,
-} from "./kinds";
-import { randomOf, scale, type Draft } from "./writer";
+import { BLOCK, LAMPS, inks, type Side, type Tint } from "../town/kinds";
+import { sections, wallAt, type CityRoad, type CityDraft } from "./kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 
 /** Metres of road to each stall on a side. */
 const STALLS = 15;
@@ -36,7 +29,7 @@ type Stall = {
 	size: readonly [number, number, number];
 };
 /** The stalls whose middles lie from `from` to `to`, by their place alone. */
-export function stallsBetween(road: Road, from: number, to: number) {
+export function stallsBetween(road: CityRoad, from: number, to: number) {
 	const stalls: Stall[] = [];
 	for (const side of [-1, 1] as Side[])
 		for (let k = Math.floor((from - 8) / STALLS); k * STALLS < to + 8; k++) {
@@ -106,7 +99,7 @@ export function pick(list: readonly Tint[], roll: number) {
 }
 
 /** The stalls with their crates, bins and steam. */
-export function stalls(draft: Draft, { s0, s1, from, to }: Span) {
+export function stalls(draft: CityDraft, { s0, s1, from, to }: Span) {
 	const { road } = draft;
 	const all = stallsBetween(road, from, to).map((stall) => {
 		const { side, size } = stall;
@@ -154,7 +147,11 @@ export function stalls(draft: Draft, { s0, s1, from, to }: Span) {
 }
 
 /** Three before its counter, not quite in a row. */
-function stools(draft: Draft, { s, side, stretch, size }: Stall, back: number) {
+function stools(
+	draft: CityDraft,
+	{ s, side, stretch, size }: Stall,
+	back: number,
+) {
 	const random = randomOf(draft.road.seed, Math.round(s * 4), side, 56);
 	const tint = pick(seats, random());
 	for (const x of [-0.94, -0.02, 0.9])
@@ -169,7 +166,7 @@ function stools(draft: Draft, { s, side, stretch, size }: Stall, back: number) {
 
 /** Crates piled against the side of a stall one comes up to, to hide its blank board. */
 function stacks(
-	draft: Draft,
+	draft: CityDraft,
 	/** They stand in the block that is being written. */
 	own: boolean,
 	/** Where the stall ends. */
@@ -209,7 +206,7 @@ const APART = 1.2;
 /** What a bin takes of the ground, set down a little to either side of its place. */
 const [BIN_WIDE, BIN_DEEP] = [0.92, 0.66];
 /** Up to two vending machines in the block from `s0`, two of them side by side, with a bin. */
-export function machines(draft: Draft, s0: number) {
+export function machines(draft: CityDraft, s0: number) {
 	const { road } = draft;
 	if (s0 < 0) return;
 	const random = randomOf(road.seed, s0 / BLOCK, 53);
@@ -262,7 +259,7 @@ export function machines(draft: Draft, s0: number) {
 }
 
 /** Posts with amber lamps along the walking way, two or three together. */
-export function posts(draft: Draft, { s0, s1, from, to }: Span) {
+export function posts(draft: CityDraft, { s0, s1, from, to }: Span) {
 	const every = 16;
 	for (const side of [-1, 1] as Side[])
 		for (let k = Math.floor((from - 12) / every); k * every < to; k++) {
@@ -282,7 +279,7 @@ export function posts(draft: Draft, { s0, s1, from, to }: Span) {
 }
 
 /** Up to two vents more in a block of the narrow streets: off a low air conditioner, or out of a gutter. */
-export function steam(draft: Draft, s0: number, s1: number) {
+export function steam(draft: CityDraft, s0: number, s1: number) {
 	if (draft.coarse) return;
 	const { road, block } = draft;
 	const random = randomOf(road.seed, block.index, 55);

@@ -2,8 +2,9 @@
  * Pipes down a house's front: each comes down its column of cells, turns into the next one where
  * something is in the way, and stops where it cannot. A bundle of them runs along over the shops.
  */
-import { Kind, inks } from "./kinds";
-import { scale, type Draft } from "./writer";
+import { Kind, inks } from "../town/kinds";
+import type { CityDraft } from "./kinds";
+import { scale } from "../town/writer";
 
 /** A house's front cut into cells, from the second floor up, and what already takes them. */
 export type Grid = {
@@ -23,7 +24,7 @@ export type Grid = {
 
 /** `many`: runs for each column of cells. */
 export function pipes(
-	draft: Draft,
+	draft: CityDraft,
 	grid: Grid,
 	random: () => number,
 	many: number,

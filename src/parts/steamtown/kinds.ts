@@ -1,10 +1,10 @@
 /**
  * An old European town that might be of 1900 or of no year at all: what every file of this part
- * agrees on. It is built along a road as the megacity is (../megacity/kinds.ts, whose places and
+ * agrees on. It is built along a road as the megacity is (../town/kinds.ts, whose places and
  * numbers it shares); only what stands there is its own.
  */
-import type { Plan, Road, Section, Stretch, Tint } from "../megacity/kinds";
-import type { Draft } from "../megacity/writer";
+import type { Plan, Road, Section, Stretch, Tint } from "../town/kinds";
+import type { Draft } from "../town/writer";
 import type { PropName } from "./props";
 import { setsOf } from "./sights";
 
@@ -70,7 +70,7 @@ export const sections: Record<District, Section> = {
 		eaves: 20,
 	},
 };
-/** Metres from the road's middle to the street lamps' lanterns, on the open side: where ../megacity/light-glsl.ts has their light. */
+/** Metres from the road's middle to the street lamps' lanterns, on the open side: where ../town/light-glsl.ts has their light. */
 export const lampAt: Record<District, number> = {
 	galerie: 3.5,
 	portes: 3.5,

@@ -3,10 +3,10 @@
  * that crosses it and between the houses behind them, to the lit front of a shop in the next street.
  */
 import type { Front } from "./ground";
-import { Kind, LANE_LAMP, Shop, Sign, inks } from "./kinds";
+import { Kind, Shop, Sign, inks, shopTints } from "../town/kinds";
+import { LANE_LAMP } from "./kinds";
 import { lineTint } from "./market";
-import { shopTints } from "./shops";
-import { scale } from "./writer";
+import { scale } from "../town/writer";
 
 /** Metres behind the house that the way across takes, and how deep the houses behind that are. */
 const ACROSS = 2.8;

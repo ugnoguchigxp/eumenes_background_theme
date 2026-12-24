@@ -1,6 +1,7 @@
 /** Homes in terraces: each storey is set back behind the one below, whose roof is its garden. */
-import { Sign, inks, type Side, type Tint } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Sign, inks, type Side, type Tint } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import {
 	bare,
 	bed,

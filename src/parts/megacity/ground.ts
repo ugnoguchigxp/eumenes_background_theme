@@ -10,14 +10,16 @@ import {
 	type ShopKind,
 	type Side,
 	type Tint,
-} from "./kinds";
+} from "../town/kinds";
+import type { CityDraft } from "./kinds";
 import { store } from "./across";
 import { CRATE, casings, lineTint, pick } from "./market";
 import { lane, laneLong } from "./lane";
 import { shop } from "./shop-front";
 import { ascent, depot } from "./shut";
-import type { Bay, groundOf, Lot } from "./shops";
-import { scale, type Draft, type Tone } from "./writer";
+import type { Bay, groundOf } from "./shops";
+import type { Lot } from "../town/lots";
+import { scale, type Tone } from "../town/writer";
 
 /** An alley's mouth: how wide it is and how far into the house it goes, in metres. */
 const ALLEY = { wide: 1.9, deep: 3.6 };
@@ -37,7 +39,7 @@ const cabinets: Tint[] = [
 
 /** What the frontage knows of the house it is filling. */
 export type Front = {
-	draft: Draft;
+	draft: CityDraft;
 	side: Side;
 	lot: Lot;
 	bend: number;

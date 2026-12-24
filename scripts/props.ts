@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
-import { distances, readProp, Stuff } from "../src/parts/megacity/load";
+import { distances, readProp, Stuff } from "../src/parts/models/read";
 import { packed, ready, type Built } from "./megacity/glb";
 
 export type Spec = {

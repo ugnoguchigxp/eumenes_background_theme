@@ -3,15 +3,22 @@ import {
 	BLOCK,
 	Kind,
 	inks,
-	sections,
 	type Block,
-	type Road,
 	type Side,
-	type Stretch,
 	type Tint,
+	type PropName,
+} from "../town/kinds";
+import {
+	sections,
+	type CityDraft,
+	type CityStretch,
+	type CityRoad,
+	type District,
+	sorts,
 } from "./kinds";
 import { pick } from "./market";
-import { createDraft, randomOf, scale, type Draft } from "./writer";
+import { createDraft, scale } from "../town/writer";
+import { randomOf } from "../random";
 
 /** Half a barge's length, and half its width. */
 export const BARGE = [8.4, 2.1] as const;
@@ -37,7 +44,7 @@ const loads: Tint[] = [
 
 /** A barge with its middle at `s`, `u`, `lift` higher than it lies at rest. No one is aboard. */
 export function barge(
-	draft: Draft,
+	draft: CityDraft,
 	s: number,
 	u: number,
 	seed: number,
@@ -91,7 +98,7 @@ export function barge(
 	part(-5.4, 0, DECK + 3.6, [0.16, 0.16, 0.16], inks.cold, Kind.lamp);
 }
 
-const canal = (seg: Stretch) => sections[seg.district].beyond === "canal";
+const canal = (seg: CityStretch) => sections[seg.district].beyond === "canal";
 type Quay = { from: number; to: number; open: Side; seed: number };
 
 /** Where the barge of a quay is at that time, in metres from the quay's first place for it. */
@@ -108,7 +115,7 @@ function goneAt(long: number, clock: number) {
 }
 
 /** The barge under way on the quay next to the eye. */
-export function createBoats(road: Road) {
+export function createBoats(road: CityRoad) {
 	let quay: Quay | undefined;
 	/** The quay `here` or the next one within `far` metres, whole: how far one goes on it is settled at once. */
 	function find(here: number, far: number) {
@@ -148,7 +155,12 @@ export function createBoats(road: Road) {
 			// (Behind the eye the road is forgotten.)
 			if (s < here - 25) return;
 			const u = found.open * LANE;
-			const draft = createDraft(road, Math.floor(s / BLOCK), false);
+			const draft = createDraft<District, PropName>(
+				road,
+				Math.floor(s / BLOCK),
+				false,
+				sorts,
+			);
 			barge(draft, s, u, found.seed, 0.05 * Math.sin(clock * 0.7));
 			return { block: draft.block, s, u };
 		},

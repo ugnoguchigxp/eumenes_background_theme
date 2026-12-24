@@ -1,5 +1,5 @@
 /** What lies along one side of a block of the scrapyard is a lot (./scrap.ts, ./smelter.ts); here is what several of them have. */
-import type { Side } from "../megacity/kinds";
+import type { Side } from "../town/kinds";
 import { Kind, SCRAP, inks, type Hangar } from "./kinds";
 
 const WIDE = SCRAP.half;

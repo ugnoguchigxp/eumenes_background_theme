@@ -1,12 +1,13 @@
-import { boxVaryings } from "./box-glsl";
-import { BARE, Bore, Kind, LANE_LAMP } from "./kinds";
-import { streetLight } from "./light-glsl";
+import { boxVaryings } from "../town/box-glsl";
+import { BARE, Kind } from "../town/kinds";
+import { Bore, LANE_LAMP } from "./kinds";
+import { streetLight } from "../town/light-glsl";
 
 const is = (kind: keyof typeof Kind) => `kind == ${Kind[kind]}`;
 
 /** Windows of the far towers, 2 m by 3.2 m: many on some, few on others, and whole floors dark; and one large board on some of them. */
 const tower = /* glsl */ `
-/** The advertisements' pictures (./sign-pictures.ts). */
+/** The advertisements' pictures (../town/sign-pictures.ts). */
 uniform sampler2D uPictures;
 vec3 towerWall(vec3 colour, vec3 light, vec2 m, vec2 fw, vec2 size, float seed) {
 	vec2 cell = vec2(2.0, 3.2);

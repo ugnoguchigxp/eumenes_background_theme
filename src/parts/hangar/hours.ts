@@ -1,7 +1,7 @@
 /** What the hour on Earth comes to in the hangar: how its lamps burn. The weather out there is nobody's business in here. */
 import type { Atmosphere } from "../climate/atmosphere";
-import type { Tint } from "../megacity/kinds";
-import { hourOf } from "../ringtown/hours";
+import type { Tint } from "../town/kinds";
+import { hourOf } from "../town/hour";
 
 const hours = {
 	/** The ceiling's lamps, those low down, and the share of the first that is out. */

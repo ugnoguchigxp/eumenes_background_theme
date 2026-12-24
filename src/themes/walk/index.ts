@@ -11,10 +11,8 @@ import { createLand } from "./nature/land";
 import { createRoute } from "./nature/route";
 import type { NatureScene } from "./nature/scene";
 import { natureWay } from "./nature/way";
-import type {
-	District as CityDistrict,
-	Road,
-} from "../../parts/megacity/kinds";
+import type { District as CityDistrict } from "../../parts/megacity/kinds";
+import type { Road } from "../../parts/town/kinds";
 import {
 	plan as steampunk,
 	type District as TownDistrict,
@@ -133,7 +131,7 @@ async function loadScene(
 			{ cityFinish, createSceneMegacity },
 		] = await Promise.all([
 			import("./city-scene"),
-			import("../../parts/megacity/load"),
+			import("../../parts/town/load"),
 			import("../../parts/megacity/three"),
 		]);
 		const shapes = await loadProps();

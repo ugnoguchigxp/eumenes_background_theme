@@ -2,20 +2,17 @@
  * What the two streets within a building (./arcade.ts, ./station.ts) have in common: how long they
  * are, the way in and out below the building's upper floors, galleries and escalators.
  */
+import { BARE, Kind, Sign, inks, type Side, type Tint } from "../town/kinds";
 import {
-	BARE,
-	Kind,
-	Sign,
-	inks,
 	sections,
 	wallAt,
 	type District,
-	type Side,
-	type Stretch,
-	type Tint,
+	type CityStretch,
+	type CityDraft,
 } from "./kinds";
 import { gateTone } from "./landmark";
-import { hash, type Draft, type Look } from "./writer";
+import { hash } from "../random";
+import type { Look } from "../town/writer";
 
 /** Metres at either end that lie below the building's upper floors, lower than the hall between them. */
 export const ENTRY = 8;
@@ -30,7 +27,7 @@ export function hallLong(district: District, roll: number) {
 	return 2 * ENTRY + every * (least + Math.floor(roll * (more + 1)));
 }
 /** The frames of a hall that begin from `from` to `to`: where each begins, and its number. */
-export function framesOf(seg: Stretch, from: number, to: number) {
+export function framesOf(seg: CityStretch, from: number, to: number) {
 	const every = frameOf(seg.district);
 	const count = Math.round((seg.to - seg.from - 2 * ENTRY) / every);
 	return Array.from({ length: count }, (_, i) => ({
@@ -52,8 +49,8 @@ export const WING = 0.08;
  * which way the hall lies from there. `left` and `right`: metres from the middle to its sides.
  */
 export function portal(
-	draft: Draft,
-	hall: Stretch,
+	draft: CityDraft,
+	hall: CityStretch,
 	b: number,
 	into: Side,
 	[left, right]: readonly [number, number],
@@ -196,7 +193,7 @@ export function portal(
 type Gap = { from: number; to: number };
 /** A rail as high as one's waist along the edge `u` at the height `y`: posts, two bars and a handrail. */
 export function railing(
-	draft: Draft,
+	draft: CityDraft,
 	u: number,
 	y: number,
 	from: number,
@@ -232,7 +229,7 @@ export const ESCALATOR = 1.4;
 export const runOf = (rise: number) => rise / STEEP;
 /** An escalator about `u` from the ground at `s`, `way` along the road and `rise` metres up: its foot, truss, sides and handrails. */
 export function escalator(
-	draft: Draft,
+	draft: CityDraft,
 	s: number,
 	u: number,
 	way: Side,

@@ -1,6 +1,6 @@
 /** Which machine stands in which bay of a hall, what of its armour is off, and where the gates are. */
-import { BLOCK, type Side, type Tint } from "../megacity/kinds";
-import { randomOf } from "../megacity/writer";
+import { BLOCK, type Side, type Tint } from "../town/kinds";
+import { randomOf } from "../random";
 import { BAY, long } from "./kinds";
 import { lower, slots, upper, type Machine, type Slot } from "./machines";
 

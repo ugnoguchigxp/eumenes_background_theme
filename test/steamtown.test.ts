@@ -2,13 +2,14 @@ import { expect, test } from "bun:test";
 import {
 	BLOCK,
 	LAMP_ARM,
+	LAMP_IN,
 	STRIDE,
 	across,
-	lampAt as cityLampAt,
+	openRight,
 	sectionOf,
-} from "../src/parts/megacity/kinds";
+} from "../src/parts/town/kinds";
 import type { Atmosphere } from "../src/parts/climate/atmosphere";
-import { GRIME } from "../src/parts/megacity/grime";
+import { GRIME } from "../src/parts/town/grime";
 import { createAirships } from "../src/parts/steamtown/airship";
 import { buildTown } from "../src/parts/steamtown/block";
 import { farTown } from "../src/parts/steamtown/far";
@@ -127,7 +128,7 @@ test("every house has a door, and no more bays than its number holds", () => {
 });
 
 test("the lamps stand where the ground is lit by them", () => {
-	// As ../src/parts/megacity/light-glsl.ts, `lampRow`, has it for the sorts of street.
+	// As ../src/parts/town/light-glsl.ts, `lampRow`, has it for the sorts of street.
 	const { galerie, portes, place, ruelle, quai } = sections;
 	for (const [name, street] of Object.entries({ galerie, portes })) {
 		expect(street.sort).toBe(4);
@@ -136,7 +137,7 @@ test("the lamps stand where the ground is lit by them", () => {
 	expect(ruelle.sort).toBe(3);
 	expect(lampAt.ruelle).toBeCloseTo(ruelle.right - 0.45 - LAMP_ARM);
 	expect(quai.sort).toBe(2);
-	expect(lampAt.quai).toBeCloseTo(cityLampAt("quay") - LAMP_ARM);
+	expect(lampAt.quai).toBeCloseTo(openRight.quay - LAMP_IN - LAMP_ARM);
 	expect(lampAt.place).toBeCloseTo(
 		Math.min(place.closed, place.far) - 0.45 - LAMP_ARM,
 	);

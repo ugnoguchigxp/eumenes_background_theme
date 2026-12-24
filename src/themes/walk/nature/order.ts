@@ -1,4 +1,4 @@
-import { randomOf } from "../../../parts/megacity/writer";
+import { randomOf } from "../../../parts/random";
 import { countries, dressesOf } from "./groves";
 import {
 	scenes,

@@ -1,6 +1,8 @@
 /** Small lights on wires from house to house, and cloth that hangs over the street and moves in the wind. */
-import { Kind, Sign, inks, sections, type Stretch, type Tint } from "./kinds";
-import { randomOf, scale, toneOf, type Draft } from "./writer";
+import { Kind, Sign, inks, type Tint } from "../town/kinds";
+import { sections, type CityDraft, type CityStretch } from "./kinds";
+import { randomOf } from "../random";
+import { scale, toneOf } from "../town/writer";
 
 /** Metres from one string of lights to the next, and of the lengths of street that have them or not. */
 const STRINGS = 8;
@@ -14,7 +16,12 @@ const glass: readonly Tint[] = [
 ];
 
 /** Strings of small lights across a neon street or a market, for some lengths of it. */
-export function strings(draft: Draft, seg: Stretch, from: number, to: number) {
+export function strings(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	if (seg.district !== "neon" && seg.district !== "market") return;
 	if (draft.coarse) return;
 	const { closed, right } = sections[seg.district];
@@ -59,7 +66,12 @@ export function strings(draft: Draft, seg: Stretch, from: number, to: number) {
 }
 
 /** Lengths of printed cloth: on the street lamps along an open street, and over a market. */
-export function banners(draft: Draft, seg: Stretch, from: number, to: number) {
+export function banners(
+	draft: CityDraft,
+	seg: CityStretch,
+	from: number,
+	to: number,
+) {
 	const { district, open } = seg;
 	const every = district === "market" ? 13 : 18;
 	for (let s = Math.ceil(from / every) * every; s < to; s += every) {

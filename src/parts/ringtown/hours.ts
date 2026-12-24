@@ -1,5 +1,6 @@
 import type { Atmosphere } from "../climate/atmosphere";
-import type { Tint } from "../megacity/kinds";
+import type { Tint } from "../town/kinds";
+import { hourOf } from "../town/hour";
 
 /** The ceilings' lamps: white by day, those of evening as the day ends, few and blue by night. */
 const hours = {
@@ -8,15 +9,6 @@ const hours = {
 	night: { room: [0.19, 0.21, 0.28], house: [0.32, 0.4, 0.55] },
 } as const;
 
-/** How much of `day`, `dusk` and `night` it is, the evening being while the sun on Earth is low or hardly gone. */
-export function hourOf({ sky }: Pick<Atmosphere, "sky">) {
-	const high = sky.sun[1];
-	const share = (from: number, to: number) =>
-		Math.min(1, Math.max(0, (high - from) / (to - from)));
-	const day = share(0.12, 0.34);
-	const night = 1 - share(-0.3, -0.12);
-	return { day, dusk: 1 - day - night, night };
-}
 /** The light there is in a `room` at that hour, or a lamp of the `house` itself. */
 export function lampsAt(
 	light: Pick<Atmosphere, "sky">,

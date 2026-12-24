@@ -2,14 +2,13 @@ import { expect, test } from "bun:test";
 import { BARGE, createBoats } from "../src/parts/megacity/boats";
 import {
 	sections,
-	STRIDE,
 	VIADUCT,
-	type Side,
-	type Stretch,
+	type CityStretch,
 } from "../src/parts/megacity/kinds";
+import { STRIDE, type Side } from "../src/parts/town/kinds";
 import { createStreet } from "../src/themes/walk/street";
 
-const canal = (seg?: Stretch) =>
+const canal = (seg?: CityStretch) =>
 	!!seg && sections[seg.district].beyond === "canal";
 
 test("one barge goes to and fro on the water near by, clear of its banks, its pillars and its ends", () => {

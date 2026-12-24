@@ -7,8 +7,8 @@ import {
 	ShaderMaterial,
 	type IUniform,
 } from "three";
-import { STRIDE } from "../megacity/kinds";
-import type { Company } from "../megacity/town";
+import { STRIDE } from "../town/kinds";
+import type { Company } from "../town/town";
 import { orbFragment, orbVertex } from "./air-glsl";
 import { Kind, type District } from "./kinds";
 

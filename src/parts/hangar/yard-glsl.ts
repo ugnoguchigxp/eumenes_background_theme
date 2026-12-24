@@ -4,7 +4,7 @@
  */
 import { corrosionGlsl } from "../corrosion/glsl";
 import { corrosionDefaults, corrosionWith } from "../corrosion/kinds";
-import { BLOCK, LAP } from "../megacity/kinds";
+import { BLOCK, LAP } from "../town/kinds";
 import { SCRAP, long } from "./kinds";
 
 const f = (n: number) => n.toFixed(3);

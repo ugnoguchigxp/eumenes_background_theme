@@ -1,7 +1,7 @@
 /**
  * Packs one of the megacity's props: corners that came out alike are joined, a plainer shape for the
  * middle distance is drawn from the near one's own corners, and all of it goes into one GLB as meshopt
- * packs it. ../../src/parts/megacity/load.ts reads it again.
+ * packs it. ../../src/parts/models/read.ts reads it again.
  */
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 

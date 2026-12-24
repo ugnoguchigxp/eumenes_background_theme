@@ -42,9 +42,9 @@ import {
 } from "../src/parts/hangar/machines";
 import { smelterNames } from "../src/parts/hangar/smelter";
 import { wreckNames } from "../src/parts/hangar/wrecks";
-import { BLOCK, LAP, STRIDE } from "../src/parts/megacity/kinds";
-import { readProp } from "../src/parts/megacity/load";
-import { propFragment } from "../src/parts/megacity/prop-glsl";
+import { BLOCK, LAP, STRIDE } from "../src/parts/town/kinds";
+import { readProp } from "../src/parts/models/read";
+import { propFragment } from "../src/parts/town/prop-glsl";
 import { createTownStreet } from "../src/themes/walk/street";
 
 const seeds = [1, 7, 42];

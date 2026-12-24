@@ -17,7 +17,7 @@ import type { SceneryChoice } from "../src/parts/climate/choice";
 import { skyFragment, skyVertex } from "../src/parts/climate/glsl";
 import { createClimateUniforms } from "../src/parts/climate/three";
 import type { District } from "../src/parts/megacity/kinds";
-import { loadProps } from "../src/parts/megacity/load";
+import { loadProps } from "../src/parts/town/load";
 import { cityFinish, createSceneMegacity } from "../src/parts/megacity/three";
 import { createHalfSky } from "../src/parts/sky/half";
 import { createSceneSky } from "../src/parts/sky/three";

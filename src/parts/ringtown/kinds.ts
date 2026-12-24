@@ -1,7 +1,7 @@
 /**
  * A town within a turning ring in space: what every file of this part agrees on. The ring lies
  * upright round an axis along z, and one walks along its inner side, towards +x. All is put up as if
- * the way were straight and level (../megacity/kinds.ts), and only drawn bent (./bend.ts).
+ * the way were straight and level (../town/kinds.ts), and only drawn bent (./bend.ts).
  */
 import {
 	BLOCK,
@@ -11,8 +11,8 @@ import {
 	type Side,
 	type Stretch,
 	type Tint,
-} from "../megacity/kinds";
-import { randomOf } from "../megacity/writer";
+} from "../town/kinds";
+import { randomOf } from "../random";
 
 /** Metres of one area: then a bulkhead and another. */
 export const AREA = 96;

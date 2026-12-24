@@ -11,8 +11,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Box3, Vector3, type BufferGeometry } from "three";
-import type { PropName } from "../../src/parts/megacity/kinds";
-import { distances, readProp } from "../../src/parts/megacity/load";
+import type { PropName } from "../../src/parts/town/kinds";
+import { distances, readProp } from "../../src/parts/models/read";
 import { packed, ready, type Built } from "./glb";
 
 type Spec = {
@@ -50,7 +50,7 @@ const specs: Record<PropName, Spec> = {
 };
 const most = 40_000;
 const here = import.meta.dir;
-const assets = resolve(here, "../../src/parts/megacity/assets");
+const assets = resolve(here, "../../src/parts/town/assets");
 
 /** One Blender at a time: waits while any other runs. */
 async function blender(script: string, ...args: string[]) {

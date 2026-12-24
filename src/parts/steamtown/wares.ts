@@ -1,5 +1,5 @@
 /** What people have put out in the street: each has its place set aside, or is left out. */
-import type { Tint } from "../megacity/kinds";
+import type { Tint } from "../town/kinds";
 import type { Town } from "./kinds";
 import { onGround, type GroundProp } from "./props";
 

@@ -4,10 +4,19 @@
  */
 import type { Front, Ground } from "./ground";
 import { CRATE, casings, pick } from "./market";
-import { Kind, Shop, Sign, inks, type Side, type Tint } from "./kinds";
+import {
+	Kind,
+	Shop,
+	Sign,
+	inks,
+	type Side,
+	type Tint,
+	shopTints,
+} from "../town/kinds";
+import type { CityDraft } from "./kinds";
 import type { Grid } from "./pipes";
-import { shopTints } from "./shops";
-import { randomOf, scale, type Draft, type Tone } from "./writer";
+import { randomOf } from "../random";
+import { scale, type Tone } from "../town/writer";
 
 /** The colours of its light-boxes: every hue, with some grey in each. */
 const colours: readonly (readonly [Tint, number])[] = [
@@ -203,7 +212,7 @@ export function between(front: Front, { bays, cell, wide }: Ground) {
 }
 
 /** A street lamp there: four globes on two arms, and under them the street's name on a pale band. */
-export function globes(draft: Draft, s: number, u: number) {
+export function globes(draft: CityDraft, s: number, u: number) {
 	draft.round(s, u, 0, [0.3, 0.5, 0.3], Kind.metal, inks.dark);
 	draft.round(s, u, 0, [0.15, 4.5, 0.15], Kind.metal, inks.dark);
 	for (const [end, h] of [

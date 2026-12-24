@@ -1,6 +1,7 @@
 /** The scrapyard: what is left of machines lies in heaps to either side, is pressed into bales, and on one side melted down (./smelter.ts). */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { sides } from "./built";
 import {
 	DOOR,

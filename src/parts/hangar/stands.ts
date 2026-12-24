@@ -1,6 +1,6 @@
 /** What stands in a hall's bays: the machines, what holds them, what was taken off them, and the bridges to their hatches. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
 import type { Bay, Hall } from "./bays";
 import { between, railing, sides } from "./built";
 import {

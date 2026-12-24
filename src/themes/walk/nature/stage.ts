@@ -1,6 +1,6 @@
 import { crag, type Crag, type Foot } from "../../../parts/crags/shape";
 import type { Puff } from "../../../parts/mist/kinds";
-import { randomOf } from "../../../parts/megacity/writer";
+import { randomOf } from "../../../parts/random";
 import { scatter, type Pattern } from "../../../parts/rocks/scatter";
 import type { Rock } from "../../../parts/rocks/surface";
 import { stream, type Stream } from "../../../parts/streams/shape";

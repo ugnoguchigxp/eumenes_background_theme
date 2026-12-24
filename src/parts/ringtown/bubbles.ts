@@ -5,7 +5,7 @@ import {
 	ShaderMaterial,
 	type IUniform,
 } from "three";
-import { randomOf } from "../megacity/writer";
+import { randomOf } from "../random";
 import { tankGlsl } from "./aqua-glsl";
 import { bendGlsl } from "./bend";
 import { TANK } from "./kinds";

@@ -18,12 +18,12 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../climate/atmosphere";
-import { airOver, besideTheWay, farOff } from "../megacity/company";
-import { floorVertex } from "../megacity/floor-glsl";
-import { across, BLOCK, sectionOf, type Block } from "../megacity/kinds";
-import { urbanVertex } from "../megacity/prop-glsl";
-import { createSceneProps } from "../megacity/props";
-import { createSceneTown, type Layer } from "../megacity/town";
+import { airOver, besideTheWay, farOff } from "../town/company";
+import { floorVertex } from "../town/floor-glsl";
+import { across, BLOCK, sectionOf, type Block } from "../town/kinds";
+import { urbanVertex } from "../town/prop-glsl";
+import { createSceneProps } from "../town/props";
+import { createSceneTown, type Layer } from "../town/town";
 import type { Finish } from "../post";
 import type { SceneSky } from "../sky/three";
 import { veilFragment } from "./air-glsl";
@@ -181,7 +181,7 @@ function lightOf(light: Atmosphere, road: TownRoad, here: number) {
 }
 
 /**
- * An old European town's street (../megacity/town.ts), of about 1900 or of no year at all: stone
+ * An old European town's street (../town/town.ts), of about 1900 or of no year at all: stone
  * houses, lamps in the mist, brass and wheels. `shapes` (./load.ts) are disposed of with it.
  */
 export function createSceneSteamtown(

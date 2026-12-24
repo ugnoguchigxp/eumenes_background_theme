@@ -1,7 +1,7 @@
 /**
  * The hangar of a ship in space, with machines as high as a house in rows, and what lies between its
  * halls: what every file of this part agrees on. One walks through it along a road as through the
- * megacity (../megacity/kinds.ts, whose places and numbers it shares); only what stands there is its own.
+ * megacity (../town/kinds.ts, whose places and numbers it shares); only what stands there is its own.
  *
  * The road is level but for the way down out of the command room. A hall is written as seen from its
  * gantry, whose floor lies `DEEP` below; one that is walked on its floor is the same, lifted by as much.
@@ -13,8 +13,8 @@ import {
 	type Section,
 	type Side,
 	type Tint,
-} from "../megacity/kinds";
-import type { Draft, Sorts } from "../megacity/writer";
+} from "../town/kinds";
+import type { Draft, Sorts } from "../town/writer";
 
 export const districts = [
 	/** A walk high up between two rows of machines, on a level with their chests. */

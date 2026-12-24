@@ -1,6 +1,7 @@
 /** Things built of boxes that stand in more than one of the ring's rooms: joints, wheels, dials, arms, cabinets. */
-import { Sign, type Side, type Tint } from "../megacity/kinds";
-import { hash, scale } from "../megacity/writer";
+import { Sign, type Side, type Tint } from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import { tones, type Draft } from "./frame";
 import { Kind, Tube } from "./kinds";
 

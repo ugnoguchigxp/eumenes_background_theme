@@ -4,19 +4,21 @@
  */
 import {
 	BARE,
-	Bore,
 	Kind,
 	Sign,
-	VIADUCT,
 	inks,
 	liesOpen,
-	sections,
 	type Side,
-	type Stretch,
 	type Tint,
 	WHARF,
+} from "../town/kinds";
+import {
+	Bore,
+	VIADUCT,
+	sections,
+	type CityDraft,
+	type CityStretch,
 } from "./kinds";
-import type { Draft } from "./writer";
 
 /** Half of what is left between two bores, for the elevated road's pillars. */
 const PIER = 1.8;
@@ -32,8 +34,8 @@ const guides: readonly Tint[] = [
  * along the road `seg` lies from there.
  */
 export function tunnels(
-	draft: Draft,
-	seg: Stretch,
+	draft: CityDraft,
+	seg: CityStretch,
 	side: Side,
 	b: number,
 	into: Side,
@@ -130,8 +132,8 @@ export function tunnels(
 
 /** The elevated road beside `seg` goes on through the houses past its end at `b`. */
 export function throughHouses(
-	draft: Draft,
-	seg: Stretch,
+	draft: CityDraft,
+	seg: CityStretch,
 	b: number,
 	into: Side,
 ) {
@@ -160,6 +162,6 @@ export function throughHouses(
 }
 
 /** Whether what lies open on `side` of `seg` lies open there in `other` as well. */
-export const goesOn = (seg: Stretch, other: Stretch, side: Side) =>
+export const goesOn = (seg: CityStretch, other: CityStretch, side: Side) =>
 	liesOpen(sections[other.district], other.open, side) &&
 	sections[other.district].beyond === sections[seg.district].beyond;

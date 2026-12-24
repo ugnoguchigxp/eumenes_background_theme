@@ -1,6 +1,6 @@
-import { boxVaryings, boxVertexOf } from "../megacity/box-glsl";
-import { LAP } from "../megacity/kinds";
-import { streetLight } from "../megacity/light-glsl";
+import { boxVaryings, boxVertexOf } from "../town/box-glsl";
+import { LAP } from "../town/kinds";
+import { streetLight } from "../town/light-glsl";
 import { algaeGlsl } from "./algae-glsl";
 import { bendGlsl, bentVertex, roomLit } from "./bend";
 import { aquaGlsl, netGlsl, tankGlsl } from "./aqua-glsl";

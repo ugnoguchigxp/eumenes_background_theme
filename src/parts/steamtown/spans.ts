@@ -1,6 +1,6 @@
 /** What spans a street from house to house: gates and bridges, in the forms that its run of the road is dressed with (./sights.ts). */
-import { sectionOf, type Tint } from "../megacity/kinds";
-import { scale } from "../megacity/writer";
+import { sectionOf, type Tint } from "../town/kinds";
+import { scale } from "../town/writer";
 import { Kind, inks, type Town, type TownStretch } from "./kinds";
 import { dressOf, type BridgeForm, type GateForm } from "./sights";
 import { every, wallsAt } from "./street";

@@ -1,4 +1,4 @@
-import { boxVaryings } from "../megacity/box-glsl";
+import { boxVaryings } from "../town/box-glsl";
 import { groundNoise, common } from "../climate/glsl";
 import { bendGlsl } from "./bend";
 import { Kind, LIFT, RING } from "./kinds";

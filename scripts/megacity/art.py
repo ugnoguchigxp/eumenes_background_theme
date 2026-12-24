@@ -1,4 +1,4 @@
-"""Where the pictures lie on the sheet that ../../src/parts/megacity/prop-art.ts draws: left, top,
+"""Where the pictures lie on the sheet that ../../src/parts/town/prop-art.ts draws: left, top,
 width and height, 255 to a side."""
 
 menus = [(0, 0, 64, 50), (64, 0, 64, 50), (128, 0, 64, 50)]

@@ -1,8 +1,9 @@
 /** Rooms built out from a house's wall over its shops, in clusters, with rails and lamps near by. */
 import type { Front } from "./ground";
-import { Kind, inks, type Tint } from "./kinds";
+import { Kind, inks, type Tint } from "../town/kinds";
 import type { Grid } from "./pipes";
-import { randomOf, scale } from "./writer";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 
 /** `dense`: the share of the clusters that are there. */
 export function pods(front: Front, grid: Grid, dense: number) {

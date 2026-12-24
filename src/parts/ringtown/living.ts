@@ -6,9 +6,10 @@ import {
 	type ShopKind,
 	type Side,
 	type Tint,
-} from "../megacity/kinds";
-import { shopTints } from "../megacity/shops";
-import { hash, scale } from "../megacity/writer";
+	shopTints,
+} from "../town/kinds";
+import { hash } from "../random";
+import { scale } from "../town/writer";
 import {
 	bare,
 	ceiling,

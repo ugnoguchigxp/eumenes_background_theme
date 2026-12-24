@@ -4,16 +4,15 @@
  */
 import {
 	liesOpen,
-	sections,
-	type District,
 	type Plan,
 	type Road,
 	type RoadPoint,
 	type Side,
 	type Stretch,
-} from "../../parts/megacity/kinds";
+} from "../../parts/town/kinds";
+import { sections, type District } from "../../parts/megacity/kinds";
 import { hallLong } from "../../parts/megacity/hall";
-import { randomOf } from "../../parts/megacity/writer";
+import { randomOf } from "../../parts/random";
 
 export type Street<D extends string = District> = Road<D> & {
 	/** Lets go of what lies before `before`, long passed. */
@@ -29,7 +28,7 @@ const HALLS = 0.5;
  * side, then one closed in; the same again with the other two. One comes to the quay, or leaves it,
  * by a bridge. In some rounds the first neon street leads into a hall.
  */
-const cityPlan: Plan = {
+const cityPlan: Plan<District> = {
 	sections,
 	round(random) {
 		const [wide, later] = either<District>(random, "avenue", "quay");

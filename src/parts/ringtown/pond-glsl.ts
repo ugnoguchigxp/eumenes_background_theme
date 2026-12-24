@@ -2,8 +2,8 @@
  * The lake of the water works: the shared water (../waters) under a ceiling. What it mirrors is worked out
  * from the hall it lies in: its rows of lamps, its glass, its walls, its tanks and the falls.
  */
-import { boxVaryings } from "../megacity/box-glsl";
-import { streetLight } from "../megacity/light-glsl";
+import { boxVaryings } from "../town/box-glsl";
+import { streetLight } from "../town/light-glsl";
 import { tiledNoiseGlsl } from "../noise";
 import { waterGlsl } from "../waters";
 import { REPEAT, type Water } from "../waters/kinds";

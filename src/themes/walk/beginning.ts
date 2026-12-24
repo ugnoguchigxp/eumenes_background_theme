@@ -1,5 +1,5 @@
-import type { Road } from "../../parts/megacity/kinds";
-import { randomOf } from "../../parts/megacity/writer";
+import type { Road } from "../../parts/town/kinds";
+import { randomOf } from "../../parts/random";
 import type { ViewName } from "./nature/kinds";
 import type { Route } from "./nature/route";
 

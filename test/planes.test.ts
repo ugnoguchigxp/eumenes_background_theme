@@ -1,6 +1,6 @@
 /** What looks for faces in one plane finds them, and only where they are to be seen. */
 import { expect, test } from "bun:test";
-import { STRIDE } from "../src/parts/megacity/kinds";
+import { STRIDE } from "../src/parts/town/kinds";
 import { flickers, walked } from "./planes";
 
 const Kind = { wall: 0, trim: 1, glass: 2 };

@@ -3,15 +3,8 @@
  * largest things down, each taking what is left. It depends on its place alone, so it is the same
  * house whenever it is made, near by or from afar.
  */
-import {
-	Kind,
-	inks,
-	liesOpen,
-	sections,
-	type ShopKind,
-	type Side,
-	type Stretch,
-} from "./kinds";
+import { Kind, inks, liesOpen, type ShopKind, type Side } from "../town/kinds";
+import { sections, type CityDraft, type CityStretch } from "./kinds";
 import { overWater } from "./across";
 import { body, groundFloor, type Front } from "./ground";
 import { advertisements, numeral, uprights } from "./boards";
@@ -20,8 +13,10 @@ import { facingBoard } from "./landmark";
 import { pipes, type Grid } from "./pipes";
 import { between, facades, lightBoxes, neonTone, upstairs } from "./neon";
 import { pods } from "./pods";
-import { groundOf, type Lot } from "./shops";
-import { randomOf, scale, toneOf, type Draft } from "./writer";
+import { groundOf } from "./shops";
+import type { Lot } from "../town/lots";
+import { randomOf } from "../random";
+import { scale, toneOf } from "../town/writer";
 
 const ROWS = 14;
 
@@ -63,8 +58,8 @@ function overThere(front: Front, grid: Grid, random: () => number) {
 }
 
 export function house(
-	draft: Draft,
-	seg: Stretch,
+	draft: CityDraft,
+	seg: CityStretch,
 	side: Side,
 	lot: Lot,
 	/** Every other one of a stretch: no two neighbours' walls are in one plane, for they reach into one another. */

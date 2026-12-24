@@ -25,8 +25,8 @@ import {
 } from "../src/parts/hangar/smelter";
 import { wreckNames } from "../src/parts/hangar/wrecks";
 import { yardLightGlsl } from "../src/parts/hangar/yard-glsl";
-import { BLOCK, LAP, STRIDE } from "../src/parts/megacity/kinds";
-import { readProp, type PropShape } from "../src/parts/megacity/load";
+import { BLOCK, LAP, STRIDE } from "../src/parts/town/kinds";
+import { readProp, type PropShape } from "../src/parts/models/read";
 import { hangarWay } from "../src/themes/walk/hangar-way";
 import { createTownStreet } from "../src/themes/walk/street";
 

@@ -4,7 +4,7 @@
  * side of a cylinder, whose lowest line runs right below the eye.
  */
 
-import { swapped } from "../megacity/swapped";
+import { swapped } from "../town/swapped";
 import { netGlsl, tankGlsl } from "./aqua-glsl";
 import { SORT_STEP, TANK, dims, districts } from "./kinds";
 import { sunlightGlsl } from "./sunlight-glsl";
@@ -119,7 +119,7 @@ const own = [
 /** One of the city's fragment shaders, under the ring's own ceiling lamps (`uRoom`) in place of its halls', in air that is as bright as they are, and with the sun coming in by the ceilings' glass. */
 export const roomLit = (fragment: string) =>
 	`uniform vec3 uRoom;\n${shares}${own.reduce((text, [part, by]) => swapped(text, part, by), fragment)}`;
-/** What ties a thing to the ground (../megacity/feet-glsl.ts): in there light comes from all over, and the dark goes a little beyond its foot, by the metre. */
+/** What ties a thing to the ground (../town/feet-glsl.ts): in there light comes from all over, and the dark goes a little beyond its foot, by the metre. */
 export const footed = {
 	vertex: (vertex: string) =>
 		swapped(

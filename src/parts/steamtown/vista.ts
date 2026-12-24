@@ -1,6 +1,7 @@
 /** A tower at the end of every straight street, over the houses of the bend beyond it. */
-import { liesOpen, sectionOf } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { liesOpen, sectionOf } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import {
 	Kind,
 	inks,

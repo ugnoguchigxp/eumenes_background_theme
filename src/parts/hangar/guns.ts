@@ -1,6 +1,7 @@
 /** The corridor along the guns: a wall of windows on the side that lies open, the ship's hull and the guns beyond it, and doors on the other. */
-import { BLOCK, type Side } from "../megacity/kinds";
-import { randomOf, scale } from "../megacity/writer";
+import { BLOCK, type Side } from "../town/kinds";
+import { randomOf } from "../random";
+import { scale } from "../town/writer";
 import { sides } from "./built";
 import { CORRIDOR, DOOR, HULL, Kind, Shows, inks, type Hangar } from "./kinds";
 

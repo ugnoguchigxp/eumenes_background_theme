@@ -2,7 +2,7 @@
  * The dark on the floor of the scrapyard and of the halls beneath all that stands or lies there. No sun throws a shadow in the ship, and nothing there
  * moves: so it is worked out once for each block as it is built, from how near to the floor each thing comes.
  */
-import { BLOCK, LAP, STRIDE, type Block } from "../megacity/kinds";
+import { BLOCK, LAP, STRIDE, type Block } from "../town/kinds";
 import { Kind, SCRAP, long } from "./kinds";
 
 /** Places to a metre; metres of the way after which the picture of it begins anew (more than are ever near), and across. */

@@ -3,21 +3,24 @@ import { buildBlock } from "../src/parts/megacity/block";
 import {
 	BARE,
 	BLOCK,
-	Bore,
 	Kind,
 	STRIDE,
 	Sign,
-	districts,
 	liesOpen,
+	type Side,
+} from "../src/parts/town/kinds";
+import {
+	Bore,
+	districts,
 	openSides,
 	sections,
 	wallAt,
 	type District,
-	type Road,
-	type Side,
+	type CityRoad,
 } from "../src/parts/megacity/kinds";
 import { laneLong } from "../src/parts/megacity/lane";
-import { groundOf, lotsOf } from "../src/parts/megacity/shops";
+import { groundOf } from "../src/parts/megacity/shops";
+import { lotsOf } from "../src/parts/town/lots";
 import { createStreet } from "../src/themes/walk/street";
 
 const BLOCKS = 60;
@@ -132,7 +135,7 @@ test("nothing on the ground stands in anything else", () => {
 });
 
 /** Where a district begins, with what was before it. */
-const borders = (road: Road) =>
+const borders = (road: CityRoad) =>
 	road
 		.stretches(1, FAR - 30)
 		.flatMap((seg, i, all) =>

@@ -1,5 +1,5 @@
 /** The ring's own things modelled by hand (./assets, made by scripts/ringtown), and how what grows on the farm's shelves goes over into what is drawn of it from afar. */
-import { LAP, type Block, type PropName as CityProp } from "../megacity/kinds";
+import { LAP, type Block, type PropName as CityProp } from "../town/kinds";
 import { Plant } from "./kinds";
 
 /** A piece of a shelf's trough with what grows in it: so many metres long. */
