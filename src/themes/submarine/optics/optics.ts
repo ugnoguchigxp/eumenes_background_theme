@@ -9,6 +9,7 @@ import {
 	type Vec3,
 } from "./daylight";
 import { waterAt, type Rgb, type WaterKind } from "./kinds";
+import { smooth } from "../../../parts/vector";
 
 /** The light and the water round the eye, for one picture. All of it in amounts of light. */
 export type Optics = {
@@ -54,11 +55,6 @@ const OCEAN: Rgb = [0.007, 0.045, 0.075];
  * has given back, keeps the open water blue.
  */
 export const SCATTERED: Rgb = [0.9, 1.75, 2.1];
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 
 /**
  * The light at `depth` metres (negative: the eye is above the water) in water of the kind `top`

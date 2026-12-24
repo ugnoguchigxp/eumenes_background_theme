@@ -2,7 +2,6 @@ import { companyOf, LEVEL } from "./animals/ways";
 import { along, type Track } from "./course";
 import {
 	SAMPLE,
-	smooth,
 	STEP,
 	wrap,
 	type Leg,
@@ -11,6 +10,7 @@ import {
 	type Start,
 } from "./dive-plan";
 import type { Encounter } from "./meetings";
+import { gently } from "../../parts/vector";
 
 /** Which way the passenger looks along a dive: ahead, now and then up, a little toward the sight and to the animals met. */
 
@@ -67,7 +67,7 @@ export function eyeAlong(
 			const focus = nearest(sight, x, z);
 			const toward = wrap(Math.atan2(focus[1] - z, focus[0] - x) - heading);
 			// A little toward it as it comes, and ahead again once it is well abeam.
-			const share = 0.3 * (1 - smooth((Math.abs(toward) - 1.3) / 0.7));
+			const share = 0.3 * (1 - gently((Math.abs(toward) - 1.3) / 0.7));
 			turn = Math.max(-0.44, Math.min(0.44, toward * share));
 			tilt = pitchTo(sight, x, y[i]!, z, focus) + climb * 0.5;
 			slow = 3;
@@ -221,8 +221,8 @@ function downward(stage: Stage, t: number) {
 /** Along the floor: ahead and a little down, over the shallows now and then up to the bright surface. */
 function nodding(t: number, depth: number) {
 	const nod = -5 + 2.5 * Math.sin((t * 2 * Math.PI) / 27);
-	const bright = 1 - smooth((depth - 30) / 20);
+	const bright = 1 - gently((depth - 30) / 20);
 	return (nod + (15 - nod) * bright * upward(t)) * degrees;
 }
 const upward = (t: number) =>
-	smooth(((t % 40) - 18) / 8) - smooth(((t % 40) - 31) / 8);
+	gently(((t % 40) - 18) / 8) - gently(((t % 40) - 31) / 8);

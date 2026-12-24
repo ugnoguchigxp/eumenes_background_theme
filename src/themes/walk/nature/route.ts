@@ -313,7 +313,11 @@ export function createRoute(seed: number, only?: Only, past?: number) {
 		/** Every scene from `from` to `to` metres along. */
 		between(from: number, to: number): Visit[] {
 			reach(to + 2);
-			return visits.filter((v) => v.to > from && v.from < to);
+			// (Each begins where the one before it ends. Asked for with every bit of ground.)
+			return visits.slice(
+				first(visits, (v) => v.to > from),
+				first(visits, (v) => v.from >= to),
+			);
 		},
 		/** The nearest place on the way, if it is `within` so many metres. */
 		near(x: number, z: number, within: number): Near | undefined {

@@ -8,6 +8,7 @@ import type { SpaceCamera, Vec3 } from "./camera";
 import { MIDDLE, shown, type Layout } from "./layout";
 import { createPlane, grainChunk } from "./passes";
 import type { StarSystem } from "./systems";
+import { smooth } from "../../parts/vector";
 
 /** Nothing of it is brighter than this, however much light comes together. */
 const BRIGHTEST = 0.93;
@@ -74,10 +75,6 @@ void main() {
 /** The high air at the edge of night, a third of it grey. */
 const evening = [0.37, 0.36, 0.72] as const;
 
-const smooth = (from: number, to: number, value: number) => {
-	const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-	return t * t * (3 - 2 * t);
-};
 type Ball = { x: number; y: number; r: number };
 
 /**

@@ -43,6 +43,21 @@ test("the same number makes the same way, another number another", () => {
 	expect(plain(visits[1]!)).not.toEqual(plain(visits[0]!));
 });
 
+test("the scenes of a stretch are all that reach into it, each beginning where the last one ends", () => {
+	routes.forEach((route, k) => {
+		const all = visits[k]!;
+		all.slice(1).forEach((v, i) => expect(v.from).toBe(all[i]!.to));
+		for (let i = 0; i < 400; i++) {
+			// (Before the beginning, right on a border, and of no length at all, too.)
+			const from = i % 4 ? i * 7.3 - 60 : all[i >> 2]!.to;
+			const to = from + [0, 0.5, 54, 900][(i >> 2) % 4]!;
+			expect(route.between(from, to)).toEqual(
+				all.filter((v) => v.to > from && v.from < to),
+			);
+		}
+	});
+});
+
 test("no scene comes again within three, and one is seldom as open as the one before it", () => {
 	let [near, alike, count] = [0, 0, 0];
 	for (const list of visits)

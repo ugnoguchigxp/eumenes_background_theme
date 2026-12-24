@@ -1,5 +1,6 @@
 import { floorAt, type Floor } from "../ground";
 import { fbm2 } from "../noise";
+import { smooth } from "../../../parts/vector";
 
 /**
  * Where sea grass grows on the sand, 0 to 1: written twice, for those who plant it and for the
@@ -12,11 +13,6 @@ const NUMBER = 61;
 const EDGE = [0.5, 0.6] as const;
 /** The depths it needs: none above the first, full from the second to the third, none past the fourth. */
 const LIGHT = [3, 6, 28, 40] as const;
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 
 /** `down`: the depth; `lies`: 1 where the floor lies flat enough for sand, 0 where it is rock. */
 export const meadowAt = (

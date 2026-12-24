@@ -104,9 +104,5 @@ export type Dive = {
 /** Numbers to a sample of a dive's path. */
 export const SAMPLE = 6;
 
-export const smooth = (t: number) => {
-	const u = Math.min(1, Math.max(0, t));
-	return u * u * (3 - 2 * u);
-};
 /** An angle within half a turn either way. */
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));

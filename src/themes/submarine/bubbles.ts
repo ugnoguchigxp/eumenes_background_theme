@@ -14,6 +14,7 @@ import { mixSeed, random } from "./noise";
 import type { Lit } from "./scene-layers";
 import { bubbleShaders, SPRINGS } from "./shaders/bubbles";
 import type { Source } from "./sights";
+import { smooth } from "../../parts/vector";
 
 /** A place on the floor that bubbles rise from: how wide its mouths lie apart, and how strongly. */
 export type Spring = {
@@ -32,11 +33,6 @@ const ABOUT = 2600;
 const EACH = 420;
 /** How many of those about in the water keep together. */
 const STRING = 8;
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 
 /** Where bubbles rise off the floor along the way of a dive, wherever it goes over one. */
 export function springsOf(dive: Dive): Spring[] {

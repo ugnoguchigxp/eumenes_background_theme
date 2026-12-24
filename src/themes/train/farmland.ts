@@ -1,4 +1,5 @@
 import { hash2, noise2 } from "../../parts/value-noise";
+import { smooth } from "../../parts/vector";
 
 /**
  * How the fields lie and which woods grow where, told alike to who builds on them and to the shader
@@ -134,10 +135,6 @@ vec2 blocksAt(vec2 p, float h) {
 }
 `;
 
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 /** The harvest at `season` (0 to 4 from March): how far the rice has turned, and the share of it that is cut. */
 export function harvestAt(season: number): [ripe: number, cut: number] {
 	const s = ((season % 4) + 4) % 4;

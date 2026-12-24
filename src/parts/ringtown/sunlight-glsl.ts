@@ -10,6 +10,7 @@ import {
 	type Area,
 	type District,
 } from "./kinds";
+import { smooth } from "../vector";
 
 /** The way to the sun, in the ring's own turning frame: x the way on, y up to the axis, z to the right. */
 export const SUNWARD = [0.35, 0.75, -0.3] as const;
@@ -19,10 +20,6 @@ const OVER = 0.5;
 /** Of what comes down in the wood its trees let so much through. */
 const THROUGH = 0.6;
 
-const smooth = (from: number, to: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
-	return t * t * (3 - 2 * t);
-};
 /** 0 to 1: how much of the sun comes down there once the ring has turned `by` against the stars, its place round it reckoned in. The ribs' shadows are left out. */
 export function sunOn(
 	{ from, district, open }: Pick<Area, "district" | "open"> & { from: number },

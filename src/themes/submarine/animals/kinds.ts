@@ -1,6 +1,7 @@
 import type { CreatureId } from "../../../parts/creatures/kinds";
 import type { Build } from "../../../parts/creatures/poses";
 import type { Rgb } from "../optics/kinds";
+import { smooth } from "../../../parts/vector";
 
 /** The larger animals of the sea: how large they are, how they swim and how one differs from the next. */
 type AnimalKind = {
@@ -187,10 +188,6 @@ export type Animal = keyof typeof table;
 export const animalKinds: Readonly<Record<Animal, AnimalKind>> = table;
 export const animals = Object.keys(table) as Animal[];
 
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 /** No tail beats faster: at 24 pictures a second it would seem to go backward. */
 const FASTEST = 5;
 

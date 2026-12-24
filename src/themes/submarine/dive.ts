@@ -13,7 +13,6 @@ import {
 import {
 	AFLOAT,
 	SAMPLE,
-	smooth,
 	STEP,
 	wrap,
 	type Dive,
@@ -29,6 +28,7 @@ import type { Layout } from "../../parts/mountains";
 import { mixSeed, random } from "./noise";
 import { floorDepth, MIDDLE_END, SHALLOW_END, type Call } from "./order";
 import { shapes } from "./sight-shapes";
+import { gently } from "../../parts/vector";
 
 export {
 	AFLOAT,
@@ -129,7 +129,7 @@ function setDown(
 		ground: {
 			seed: mixSeed(seed, 31) >>> 0,
 			base: -depth,
-			deep: depth > MIDDLE_END ? 1 : 0.6 * smooth((depth - 40) / 100),
+			deep: depth > MIDDLE_END ? 1 : 0.6 * gently((depth - 40) / 100),
 			centre,
 			mode: shape.mode,
 			flat: shape.flat,
@@ -294,16 +294,16 @@ export function makeDive(
 			return higher(
 				Math.min(low, HIGHEST),
 				-Math.exp(
-					Math.log(under) + (Math.log(3) - Math.log(under)) * smooth(u),
+					Math.log(under) + (Math.log(3) - Math.log(under)) * gently(u),
 				),
 			);
 		}
-		return -3 + (3 + AFLOAT) * smooth((t - breach) / 6);
+		return -3 + (3 + AFLOAT) * gently((t - breach) / 6);
 	});
 	// On from the height the last dive ended at.
 	if (from.index > 0) {
 		const off = from.y - y[0]!;
-		for (let i = 0; i < 16; i++) y[i]! += off * (1 - smooth(i / 14));
+		for (let i = 0; i < 16; i++) y[i]! += off * (1 - gently(i / 14));
 	}
 	const path = eyeAlong(
 		from,
@@ -480,7 +480,7 @@ function alongFloor(
 
 /** From one pace to another over `EASE_SECONDS`, `t` seconds into it. */
 const easing = (a: number, b: number, t: number) =>
-	a + (b - a) * smooth(t / EASE_SECONDS);
+	a + (b - a) * gently(t / EASE_SECONDS);
 
 /** How fast the boat goes `t` seconds into a way of `seconds` that ends at the pace of the pass. */
 const paceAt = (
@@ -491,7 +491,7 @@ const paceAt = (
 	sinks: number,
 ) =>
 	Math.min(
-		sinks ? CRUISE * smooth(t / sinks) : easing(first, CRUISE, t),
+		sinks ? CRUISE * gently(t / sinks) : easing(first, CRUISE, t),
 		easing(CRUISE, last, t - (seconds - EASE_SECONDS)),
 	);
 /** Metres gone in that way. */
@@ -662,11 +662,11 @@ function descend(
 		const leg = legs[i]!;
 		const [a, b] = depths[i]!;
 		const u = Math.min(1, Math.max(0, (t - leg.start) / (leg.end - leg.start)));
-		if (leg.stage === "submerge") return a + (b - a) * smooth(u);
+		if (leg.stage === "submerge") return a + (b - a) * gently(u);
 		const first = leg === open[0];
 		const last = leg === open.at(-1);
 		const eased =
-			first && last ? smooth(u) : last ? 1 - (1 - u) ** 2 : first ? u * u : u;
+			first && last ? gently(u) : last ? 1 - (1 - u) ** 2 : first ? u * u : u;
 		return Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * eased);
 	}
 	return { legs, end: clock, depthAt };

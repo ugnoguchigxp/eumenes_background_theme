@@ -2,6 +2,7 @@ import { along, ballAxes, minus, unit, type SpaceCamera } from "./camera";
 import { MIDDLE, covers, shown, type Layout, type Mask } from "./layout";
 import { diceFor } from "./sights";
 import type { StarSystem } from "./systems";
+import { gently } from "../../parts/vector";
 
 /** One meteor of a shower. Its place is on the disc of its world, in the world's radii. */
 export type Fall = {
@@ -26,11 +27,7 @@ const least = 6;
  */
 export function meteorLight(since: number, fade: number) {
 	const rise = 0.6;
-	const smooth = (t: number) => {
-		const at = Math.min(1, Math.max(0, t));
-		return at * at * (3 - 2 * at);
-	};
-	return smooth(since / rise) * (1 - smooth((since - rise) / fade));
+	return gently(since / rise) * (1 - gently((since - rise) / fade));
 }
 
 /**

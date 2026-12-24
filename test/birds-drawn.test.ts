@@ -5,6 +5,7 @@ import { birdStock } from "../src/parts/birds/load";
 import type { Haunt, Watcher } from "../src/parts/birds/passing";
 import { createSceneBirds } from "../src/parts/birds/three";
 import { flightPassage } from "../src/themes/flight/birds";
+import { quietly } from "./quiet";
 import { standIn } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;
@@ -42,8 +43,11 @@ test("a scene that cannot read the birds goes on without, and the next one tries
 	const read = globalThis.fetch;
 	globalThis.fetch = (async () =>
 		new Response("", { status: 404 })) as unknown as typeof fetch;
-	const without = scene();
-	await expect(birdStock()).rejects.toThrow("404");
+	const [without, left] = [scene(), scene()];
+	left.dispose();
+	const said = await quietly(() => expect(birdStock()).rejects.toThrow("404"));
+	// (Not of the scene that was left meanwhile.)
+	expect(said).toEqual([expect.stringMatching(/^Birds unavailable: .*404/)]);
 	globalThis.fetch = read;
 	without.update(watcher, haunt, 1);
 	expect(without.group.children).toHaveLength(0);

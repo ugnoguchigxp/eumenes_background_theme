@@ -1,4 +1,5 @@
 import { noise2, random } from "../noise";
+import { gently } from "../../../parts/vector";
 
 /**
  * The outcrops of rock that corals grow on (`mound`, broad and low; `stack`, a tall head of rock),
@@ -50,11 +51,6 @@ const rings: Record<OutcropShape, number> = { mound: 14, stack: 12 };
 const BED = 0.23;
 const FELT = 48;
 
-const smooth = (t: number) => {
-	const c = Math.min(1, Math.max(0, t));
-	return c * c * (3 - 2 * c);
-};
-
 /**
  * The rock's height at a place `share` of the way out to the outline, before it is scaled to 1,
  * and how far into a cleft it lies (0 to 1).
@@ -82,19 +78,19 @@ function rough(
 	const side = Math.cos(Math.atan2(z, x) - (shape === "mound" ? 2.5 : -0.6));
 	if (side > 0.45 && share > 0.3 && share < 0.82) {
 		const level = shape === "mound" ? 0.42 : 0.5;
-		if (high < level) high += (level - high) * smooth((side - 0.45) / 0.2);
+		if (high < level) high += (level - high) * gently((side - 0.45) / 0.2);
 	}
 	// Knobs and pits, and a few clefts where the boulders have split.
 	const knob = noise2(x * 9 + 7, z * 9 + 3, seed + 2) - 0.5;
 	const cleft = Math.abs(noise2(x * 5 + 2, z * 5 + 9, seed + 3) - 0.5);
-	const split = smooth(1 - cleft / 0.09);
+	const split = gently(1 - cleft / 0.09);
 	let y = Math.max(0.05, high * (1 - 0.34 * split) + knob * 0.2 + 0.05);
 	// Ledges: the rock lies in beds, which stand out as steps that wander a little.
 	const level = y / BED + noise2(x * 3, z * 3, seed + 4);
 	const run = level - Math.floor(level);
-	y += (smooth(run * 2.5 - 0.7) - run) * BED * 0.75;
+	y += (gently(run * 2.5 - 0.7) - run) * BED * 0.75;
 	// Its skirt runs down gently into the sand.
-	return [y * smooth((1 - share) / 0.3), split] as const;
+	return [y * gently((1 - share) / 0.3), split] as const;
 }
 
 /**
@@ -143,7 +139,7 @@ function shadeOf(
 		const high = points[i * 3 + 1]!;
 		const stands = high - mean / near.size;
 		const hollow = Math.max(-0.45, Math.min(0.14, stands * 4));
-		return hollow - 0.25 * split[i]! - 0.2 * (1 - smooth(high / 0.3));
+		return hollow - 0.25 * split[i]! - 0.2 * (1 - gently(high / 0.3));
 	});
 }
 

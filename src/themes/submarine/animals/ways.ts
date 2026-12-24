@@ -3,6 +3,7 @@ import type { Encounter } from "../meetings";
 import { random } from "../noise";
 import type { Rgb } from "../optics/kinds";
 import { animalKinds, beating, type Animal } from "./kinds";
+import { gently } from "../../../parts/vector";
 
 /**
  * Who takes part in a meeting and the way each of them swims, told from where the boat is level
@@ -103,10 +104,6 @@ const passing: Partial<Record<Encounter["kind"], Passing>> = {
 	},
 };
 
-const smooth = (t: number) => {
-	const u = Math.min(1, Math.max(0, t));
-	return u * u * (3 - 2 * u);
-};
 const within = (next: () => number, [a, b]: readonly [number, number]) =>
 	a + next() * (b - a);
 /** Nothing until 0 and then as much as t, with a soft bend `w` wide between. */
@@ -290,7 +287,7 @@ function gather(e: Encounter): Company {
 				const t = time - level;
 				// The squid slip aside as the boat comes up to them.
 				const aside =
-					c.animal === "squid" ? 1.4 * smooth((t + 3) / 4) : Math.abs(by) * 0.5;
+					c.animal === "squid" ? 1.4 * gently((t + 3) / 4) : Math.abs(by) * 0.5;
 				return [
 					out +
 						(alone ? Math.abs(by) + aside : aside) +
@@ -317,7 +314,7 @@ function dolphins(
 ) {
 	/** Up from behind, a while beside the bow, and off ahead. */
 	const riding = (time: number) =>
-		-22 + 29 * smooth(time / 8) + 44 * smooth((time - length + 8) / 8);
+		-22 + 29 * gently(time / 8) + 44 * gently((time - length + 8) / 8);
 	const count = 5 + Math.floor(next() * 9);
 	for (let i = 0; i < count; i++) {
 		const [ox, oy, oz] = [next() - 0.5, next() - 0.5, next() - 0.5];
@@ -332,7 +329,7 @@ function dolphins(
 					const r = reach + oz * 3;
 					return [Math.cos(a) * r, Math.sin(a) * r, oy * 4 + bob(time)];
 				}
-				const off = smooth((time - length + 8) / 8);
+				const off = gently((time - length + 8) / 8);
 				return [
 					5.2 + oz * 4,
 					riding(time) + ox * 7,

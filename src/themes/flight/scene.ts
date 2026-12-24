@@ -102,7 +102,9 @@ export function createFlightScene(
 		.then((stock) => {
 			if (!disposed && !gl.isContextLost()) birds.take(stock);
 		})
-		.catch(() => {});
+		.catch((error: unknown) => {
+			if (!disposed) console.warn("Birds unavailable:", error);
+		});
 	const sky = finish(gl, start(gl, skyVertex, skyFragment), [
 		"uSkyRay",
 		...skyUniforms,

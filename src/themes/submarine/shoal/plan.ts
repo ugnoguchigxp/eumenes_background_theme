@@ -6,6 +6,7 @@ import { floorAt } from "../ground";
 import { poseAt } from "../journey";
 import { mixSeed, random } from "../noise";
 import type { Haunt } from "../sight-kit";
+import { smooth } from "../../../parts/vector";
 
 /**
  * Where the shoals of a dive are: those that live at its sight, and those of the open water, laid
@@ -42,11 +43,6 @@ const DARK = 180;
 const FEW = 0.55;
 /** No higher than this under the surface. */
 const TOP = -1.2;
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 
 function passing(
 	dive: Dive,

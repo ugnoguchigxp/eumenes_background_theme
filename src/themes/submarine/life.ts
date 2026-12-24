@@ -7,6 +7,7 @@ import { LIFE_STRIDE, write, type Herd } from "./herd";
 import { mixSeed, random } from "./noise";
 import type { Rgb } from "./optics/kinds";
 import { MIDDLE_END } from "./order";
+import { smooth } from "../../parts/vector";
 
 /**
  * The larger animals round the boat, moved every frame (the shoals of small fish have their own
@@ -176,11 +177,6 @@ export function createLife(seed: number) {
 		},
 	};
 }
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
 
 /** Tuna are faster than the boat: round it, overtaking it and crossing in front now and then. */
 function moveSchool(

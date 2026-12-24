@@ -20,11 +20,14 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (x: number, low = 0, high = 1) =>
 	Math.min(high, Math.max(low, x));
 
-/** From 0 at `a` to 1 at `b`, gently at both ends. */
-export function smooth(a: number, b: number, x: number) {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+/** From 0 at 0 to 1 at 1, gently at both ends. */
+export function gently(x: number) {
+	const t = Math.min(1, Math.max(0, x));
 	return t * t * (3 - 2 * t);
 }
+/** From 0 at `a` to 1 at `b`, gently at both ends. */
+export const smooth = (a: number, b: number, x: number) =>
+	gently((x - a) / (b - a));
 
 /** Two directions square to `d` and to each other. */
 export function across(d: V): [V, V] {

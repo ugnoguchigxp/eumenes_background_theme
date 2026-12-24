@@ -11,11 +11,7 @@ import type { Optics } from "./optics/optics";
 import { createShafts } from "./optics/shafts";
 import { createLightWebs } from "./optics/webs";
 import type { Shared } from "./scene-layers";
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
+import { smooth } from "../../parts/vector";
 
 /** The pictures the light under water is read from: webs, shafts, the sun's shadows and the lamp's. */
 export function createSeaLight(renderer: WebGLRenderer, own: Shared) {

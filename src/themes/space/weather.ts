@@ -1,4 +1,5 @@
 import type { Vec3 } from "./camera";
+import { gently } from "../../parts/vector";
 
 /** Seconds a cloud takes to swell with light, to hold it and to go dark, and the least pause after it. */
 const swell = 1.4;
@@ -12,14 +13,10 @@ const chance = (seed: number, run: number, use: number) => {
 		Math.sin((seed * 37.1 + run * 11.7 + use * 3.3) * 12.9898) * 43758.5453;
 	return value - Math.floor(value);
 };
-const smooth = (t: number) => {
-	const at = Math.min(1, Math.max(0, t));
-	return at * at * (3 - 2 * at);
-};
 
 /** How much of its light a cloud gives so many seconds after it began: never a flash. */
 export const stormLight = (since: number) =>
-	smooth(since / swell) * (1 - smooth((since - swell) / fade));
+	gently(since / swell) * (1 - gently((since - swell) / fade));
 
 /**
  * One of the two storms of a giant's night at this moment: where it stands on the half of the

@@ -94,7 +94,9 @@ export function createSceneBirds({
 			shapes = stock.shapes;
 			drawn = build(stock);
 		})
-		.catch(() => {});
+		.catch((error: unknown) => {
+			if (!disposed) console.warn("Birds unavailable:", error);
+		});
 
 	return {
 		group,

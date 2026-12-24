@@ -1,3 +1,5 @@
+import { gently } from "../../parts/vector";
+
 /**
  * The boat's way over the floor as a line on the map, a point each metre: straight on, swinging
  * from side to side in open water, or along the valleys to a place ahead. And its height over the floor
@@ -38,11 +40,6 @@ export function straight(track: Track, metres: number) {
 	for (let i = 0; i < Math.ceil(metres); i++) step(track, heading);
 }
 
-const smooth = (t: number) => {
-	const u = Math.min(1, Math.max(0, t));
-	return u * u * (3 - 2 * u);
-};
-
 /** A gentle swing from side to side; `phase` is the dive's own. It begins and ends straight, over 20 m. */
 export function swing(track: Track, metres: number, phase: readonly number[]) {
 	let { heading } = endOf(track);
@@ -53,8 +50,8 @@ export function swing(track: Track, metres: number, phase: readonly number[]) {
 			(TURNING / CRUISE) *
 			(0.62 * Math.sin(t / 19 + phase[0]!) +
 				0.38 * Math.sin(t / 8.3 + phase[1]!)) *
-			smooth(i / 20) *
-			smooth((n - i) / 20);
+			gently(i / 20) *
+			gently((n - i) / 20);
 		step(track, heading);
 	}
 }

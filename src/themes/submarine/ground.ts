@@ -1,6 +1,7 @@
 import type { Layout } from "../../parts/mountains";
 import { fbm2, ridge2 } from "./noise";
 import { reliefAt } from "./relief";
+import { mix, smooth } from "../../parts/vector";
 
 /**
  * The shape of the sea floor, as numbers the drawing gets as uniforms: the ground a sight stands
@@ -41,12 +42,6 @@ export type Floor = {
 	/** Where one lies far below the other, metres the floor falls for each metre out from the higher; else 0. */
 	steep: number;
 };
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The volcano's cone: its height, foot and crater. */
 export const VOLCANO = { height: 46, foot: 70, crater: 13, depth: 16 };
