@@ -9,6 +9,42 @@
 
 2026-12-24に Eumenes の `packages/backdrops` から分けました。それより前の経緯は Eumenes の git にあります。
 
+## 5つのテーマ
+
+どれも実際の描画です（人物とメニューは含みません）。時刻・季節・天候・場所によって見え方は変わります。
+
+### 宇宙旅行
+
+| 彗星と岩の惑星 | 氷の惑星 | 次の星系へのジャンプ |
+| :-: | :-: | :-: |
+| ![宇宙旅行：彗星と岩の惑星](docs/images/space-comet.webp) | ![宇宙旅行：氷の惑星](docs/images/space-ice-world.webp) | ![宇宙旅行：次の星系へのジャンプ](docs/images/space-jump.webp) |
+
+### 車窓
+
+| 夕方の都市部 | 紅葉の山 | 夕方の海 |
+| :-: | :-: | :-: |
+| ![車窓：夕方の都市部](docs/images/train-city.webp) | ![車窓：紅葉の山](docs/images/train-mountains.webp) | ![車窓：夕方の海](docs/images/train-sea.webp) |
+
+### 海中探索
+
+| イルカの群れ | サンゴ礁 | 沈んだ古代都市 |
+| :-: | :-: | :-: |
+| ![海中探索：イルカの群れ](docs/images/submarine-dolphins.webp) | ![海中探索：サンゴ礁](docs/images/submarine-reef.webp) | ![海中探索：沈んだ古代都市](docs/images/submarine-ancient-city.webp) |
+
+### 散歩
+
+| 自然（春） | 自然（雪） | サイバーパンク |
+| :-: | :-: | :-: |
+| ![散歩：自然（春）](docs/images/walk-nature.webp) | ![散歩：自然（雪）](docs/images/walk-nature-snow.webp) | ![散歩：サイバーパンク](docs/images/walk-cyberpunk.webp) |
+| **スチームパンク** | **宇宙ステーション** | **整備ドック** |
+| ![散歩：スチームパンク](docs/images/walk-steampunk.webp) | ![散歩：宇宙ステーション](docs/images/walk-spacestation.webp) | ![散歩：整備ドック](docs/images/walk-hangar.webp) |
+
+### 飛行
+
+| 雲海 | 氷河 | 火山地帯 |
+| :-: | :-: | :-: |
+| ![飛行：雲海](docs/images/flight-clouds.webp) | ![飛行：氷河](docs/images/flight-glacier.webp) | ![飛行：火山地帯](docs/images/flight-volcano.webp) |
+
 ## 構成
 
 | 場所 | 中身 | 読んでよいもの |
