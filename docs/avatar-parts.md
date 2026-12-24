@@ -22,6 +22,7 @@
 | --- | --- | --- | --- |
 | 時刻・季節・天候 | `climate/clock.ts` の `createSceneryClock()` | 選択（`SceneryChoice`）と経過秒 | その時の光と天候の値（`Atmosphere`）。切り替えは6秒かけてつなぐ。風の強さ（`wind`、m/s）も入り、風の波と流れた距離は `climate/wind.ts` で出す |
 | 陸の光 | `climate/three.ts` の `createClimateUniforms()`、`climate/glsl.ts` の `common` | `Atmosphere` | 材質に入れる uniforms と、光・かすみ・濡れ・積雪の GLSL |
+| 人物に落ちる光 | `climate/figure.ts` の `figureShare(...)`・`figureDarkness(...)`・`figureFloorShadow(...)` | `Atmosphere` | 光の量、暗さ、床の影の強さ。色と向きは各テーマが決める |
 | 空 | `sky/three.ts` の `createSceneSky(renderer)`・`createSceneStars()` | 太陽と月の状態 | 空を描く uniforms、色を拾う地図、星 |
 | 空と雲と遠い山を半分の細かさで描く | `sky/half.ts` の `createHalfSky(renderer, sky, material)` | 空の材質 | 場面に入れる mesh と、毎コマの `render` |
 | 雲 | `clouds/sky.ts` の `createSkyClouds(renderer)` | 見る向き・場所・天候 | 雲の絵 |
@@ -897,4 +898,7 @@ bun run test:browser browser/parts.spec.ts
 | `craft.test.ts` | 番号ごとの違い、同じ番号で同じ船、大きさ、係留する小物、岩5点の寸法と容量、宇宙旅行が読むファイルの合計 |
 | `corrosion.test.ts` | 切った機能がコードに残らない、同じ番号で同じフジツボ、群れと喫水線の中だけに付くこと、殻の形、外した材質が元に戻ること |
 | `climate.test.ts` | 時刻・天候の切り替え |
+| `figure-light.test.ts` | 人物に落ちる光の量・暗さ・床の影が、式どおりの値になること |
+| `theme-failures.test.ts` | 飛行・車窓・海中探索・散歩で、読み込み・準備・描画に失敗したとき、理由を1回だけ警告に残すこと。片付けた後は何も言わないこと |
+| `walk-ring-failure.test.ts` | 回る輪の町の木が届かないとき、その理由を1回だけ警告に残すこと。片付けた後は何も言わないこと |
 | `trees-shed.test.ts`・`browser/trees-shed.spec.ts` | 樹種ごとに散る季節、風の流れの式、出所が樹冠の中にあること。季節外れ・常緑樹・木から遠い所で描画が増えないこと、風が強いほど多く散ること、原点の移し替えと一覧の並べ替えで同じ絵になること、捨てた後に残り物がないこと |

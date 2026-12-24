@@ -179,7 +179,7 @@ export function createCityScene<D extends string>(
 		/** Has the card make it, while the page goes on, for a picture in `light`. */
 		raise(
 			done: () => void,
-			failed: () => void,
+			failed: (reason?: unknown) => void,
 			light: Atmosphere,
 			from: number,
 		) {
@@ -202,8 +202,8 @@ export function createCityScene<D extends string>(
 					ready = true;
 					done();
 				},
-				() => {
-					if (!disposed) failed();
+				(error: unknown) => {
+					if (!disposed) failed(error);
 				},
 			);
 		},

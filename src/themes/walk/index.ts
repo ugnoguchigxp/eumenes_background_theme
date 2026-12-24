@@ -1,5 +1,10 @@
 import { drawingRatio } from "../../parts/pixels";
 import { createSceneryClock } from "../../parts/climate/clock";
+import {
+	figureDarkness,
+	figureFloorShadow,
+	figureShare,
+} from "../../parts/climate/figure";
 import { hangarAreas, quayside } from "./areas";
 import { beforeDistrict, beforeView, beginningOf } from "./beginning";
 import { defaultWalkChoice, type WalkChoice } from "./environment";
@@ -31,9 +36,6 @@ import { createStreet, createTownStreet } from "./street";
 import { createWalker, type CompanionGait } from "./walker";
 import { cityWay } from "./way";
 
-/** The light of the day on the figure, a little less by night. */
-const dayShare = 0.36;
-const nightShare = 0.14;
 /** The most that a city's walls throw on it. */
 const streetShare = 0.34;
 /** Going elsewhere: the picture fades out over this long, and in again from the new road. */
@@ -174,6 +176,7 @@ async function loadScene(
 		const trees = import("../../parts/trees/stock").then(({ closeTreeStock }) =>
 			closeTreeStock(),
 		);
+		// (The ring hears of a failure by itself, and says it.)
 		trees.catch(() => {});
 		const [
 			{ createCityScene },
@@ -247,9 +250,7 @@ function figureLight(
 	walls?: readonly (readonly [number, number, number])[],
 ) {
 	// Overcast days throw less light on the figure, and a greyer one.
-	const clear = 0.45 + 0.55 * Math.min(1, sky.sunStrength / 0.86);
-	const day = (dayShare + (nightShare - dayShare) * sky.night) * clear;
-	const darkness = Math.min(1, sky.night * 0.72 + sky.cloud * sky.thick * 0.18);
+	const day = figureShare(sky);
 	const light = {
 		colour: [...sky.sunColour],
 		amount: day,
@@ -281,8 +282,8 @@ function figureLight(
 		light.amount,
 		light.dirX,
 		sky.sun[1],
-		darkness,
-		1 - sky.night * 0.45,
+		figureDarkness(sky),
+		figureFloorShadow(sky),
 	];
 }
 
@@ -362,8 +363,12 @@ export function createWalk(
 		onLost?.();
 	};
 	/** Lost for want of what the scene needs: the context itself still lives, and is given back in dispose. */
-	const whenLostAlive = () => {
-		if (!disposed) whenLost();
+	const whenLostAlive = (
+		reason: unknown = "what the scene needs could not be made",
+	) => {
+		if (disposed) return;
+		if (!lost) console.warn("Walk unavailable:", reason);
+		whenLost();
 	};
 	canvas.addEventListener("webglcontextlost", whenLost);
 	function size() {
@@ -394,8 +399,9 @@ export function createWalk(
 			loading = false;
 			// A loop resting under reduced motion would never draw the road.
 			onLost?.();
-		} catch {
+		} catch (error) {
 			if (disposed) return;
+			if (!lost) console.warn("Walk unavailable:", error);
 			release();
 			whenLost();
 		}
@@ -487,7 +493,8 @@ export function createWalk(
 				const { speed, roadYaw, phase, bob, sway } = pose;
 				gait = still ? null : { speed, roadYaw, phase, bob, sway };
 				drawn = true;
-			} catch {
+			} catch (error) {
+				console.warn("Walk unavailable:", error);
 				// The context still lives: give it back now, which also marks the layer lost.
 				release();
 				if (!lost) whenLost();

@@ -137,7 +137,14 @@ export function createSubmarine(
 					else
 						made.raise(
 							() => done(true),
-							() => done(false),
+							() => {
+								if (!gone())
+									console.warn(
+										"Submarine unavailable:",
+										"the hills of the floor could not be made",
+									);
+								done(false);
+							},
 						);
 				});
 				if (!raised || gone()) return false;
@@ -147,7 +154,11 @@ export function createSubmarine(
 				if (!gone()) await made.compile(frameAt(voyage, 0, true).frame);
 				return !gone();
 			}
-			if (!(await prepare().catch(() => false))) {
+			const ready = await prepare().catch((error: unknown) => {
+				if (!gone()) console.warn("Submarine unavailable:", error);
+				return false;
+			});
+			if (!ready) {
 				made.dispose();
 				if (!lost) made.renderer.forceContextLoss();
 				if (!gone()) whenLost();
@@ -158,8 +169,10 @@ export function createSubmarine(
 			// A loop resting under reduced motion would never draw the sea.
 			onLost?.();
 		})
-		.catch(() => {
-			if (!disposed) whenLost();
+		.catch((error: unknown) => {
+			if (disposed) return;
+			if (!lost) console.warn("Submarine unavailable:", error);
+			whenLost();
 		});
 	return {
 		resize: size,
@@ -199,7 +212,8 @@ export function createSubmarine(
 			try {
 				scene.draw(frame);
 				if (!still) journey.prepare(time);
-			} catch {
+			} catch (error) {
+				console.warn("Submarine unavailable:", error);
 				const broken = scene;
 				scene = undefined;
 				broken.dispose();

@@ -394,7 +394,7 @@ export function createNatureScene(
 		/** Has them made, while the page goes on, for a picture in `light` from `from` metres along. */
 		raise(
 			done: () => void,
-			failed: () => void,
+			failed: (reason?: unknown) => void,
 			light: Atmosphere,
 			from: number,
 		) {
@@ -410,8 +410,8 @@ export function createNatureScene(
 						ready = true;
 						done();
 					},
-					() => {
-						if (!disposed) failed();
+					(error: unknown) => {
+						if (!disposed) failed(error);
 					},
 				);
 			if (raised) return void make();

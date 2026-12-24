@@ -1,6 +1,7 @@
 import { drawingRatio } from "../../parts/pixels";
 import { createSceneryClock } from "../../parts/climate/clock";
 import type { SceneryChoice } from "../../parts/climate/choice";
+import { figureFloorShadow, figureShare } from "../../parts/climate/figure";
 import type { Look, Vision } from "../../parts/vision/kinds";
 import { createCourse, type Course, type FlightPose } from "./course";
 import {
@@ -13,9 +14,6 @@ import { groundReady } from "./ground";
 import type { FlightScene } from "./scene";
 import { lampOf } from "./sun";
 
-/** The light of the day on the figure, a little less by night. */
-const dayShare = 0.36;
-const nightShare = 0.14;
 /** Going over to another country: the picture fades out over this long, and in again there. */
 const fadeSeconds = 0.6;
 /** With `auto`, each country is flown for this long, give or take. */
@@ -127,7 +125,8 @@ export function createAerial(
 			if (disposed || lost) return;
 			try {
 				scene = createFlightScene(canvas, seed, look);
-			} catch {
+			} catch (error) {
+				console.warn("Flight unavailable:", error);
 				// What was made before the failure goes with the context.
 				canvas
 					.getContext("webgl2")
@@ -140,8 +139,10 @@ export function createAerial(
 			// A loop resting under reduced motion would never draw the flight.
 			onLost?.();
 		})
-		.catch(() => {
-			if (!disposed) whenLost();
+		.catch((error: unknown) => {
+			if (disposed) return;
+			if (!lost) console.warn("Flight unavailable:", error);
+			whenLost();
 		});
 	return {
 		resize: size,
@@ -212,6 +213,11 @@ export function createAerial(
 						// Only the country flown over is missed; another is left out from now on.
 						() => {
 							if (disposed) return;
+							if (!lost)
+								console.warn(
+									"Flight unavailable:",
+									`what stands in ${land} could not be made`,
+								);
 							if (land === country) whenLost();
 							else barred.add(land);
 						},
@@ -233,7 +239,8 @@ export function createAerial(
 				pose = course.pose();
 				scene.draw(country, pose, sky, seconds - begun, still);
 				drawn = true;
-			} catch {
+			} catch (error) {
+				console.warn("Flight unavailable:", error);
 				// The context still lives: give it back now, which also marks the layer lost.
 				const broken = scene;
 				scene = undefined;
@@ -252,12 +259,11 @@ export function createAerial(
 			);
 			light.set([
 				...sky.sunColour,
-				(dayShare + (nightShare - dayShare) * sky.night) *
-					(0.45 + 0.55 * Math.min(1, sky.sunStrength / 0.86)),
+				figureShare(sky),
 				dirX,
 				sy,
 				Math.min(1, sky.night * 0.72),
-				1 - sky.night * 0.45,
+				figureFloorShadow(sky),
 			]);
 			return !still;
 		},

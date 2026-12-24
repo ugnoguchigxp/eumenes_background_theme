@@ -31,6 +31,7 @@ vi.mock("../src/themes/flight/scene", () => ({
 }));
 
 afterEach(() => {
+	vi.restoreAllMocks();
 	document.body.replaceChildren();
 	scene.made = false;
 	scene.drawn = 0;
@@ -84,6 +85,7 @@ test("in motion the country fades in once its mountains are made", async () => {
 });
 
 test("a country that cannot be made while another is flown is left out by `auto`; the one flown is missed", async () => {
+	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	// Runs evenly through all the choices.
 	let n = 0;
 	const { layer } = await flight(() => (n++ * 0.618) % 1);
@@ -111,6 +113,8 @@ test("a country that cannot be made while another is flown is left out by `auto`
 	expect(layer.country).toBe("desert");
 	scene.failed.get("desert")!();
 	expect(layer.lost).toBe(true);
+	// Said each time it could not be made: when it was left out, and when it was missed.
+	expect(warn).toHaveBeenCalledTimes(2);
 	layer.dispose();
 }, 20_000);
 

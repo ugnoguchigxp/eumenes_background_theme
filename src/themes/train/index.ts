@@ -3,11 +3,14 @@ import { defaultTrainChoice, type TrainChoice } from "./environment";
 import { CRUISE, createRide, createRoute } from "./route";
 import type { TrainScene } from "./scene";
 import { createSceneryClock } from "../../parts/climate/clock";
+import {
+	figureDarkness,
+	figureFloorShadow,
+	figureShare,
+} from "../../parts/climate/figure";
 import type { Look, Vision } from "../../parts/vision/kinds";
 
-/** The light that falls through the window on the figure: the day's, or the tunnel lamps'. */
-const dayShare = 0.36;
-const nightShare = 0.14;
+/** In a tunnel its lamps light the figure through the window, in place of the day. */
 const tunnelLight = [0.86, 0.66, 0.44];
 /** Switching landscapes fades out over this long, rebuilds, and fades back in. */
 const fadeSeconds = 0.5;
@@ -75,7 +78,10 @@ export function createTrain(
 	};
 	/** Lost for want of the mountains: the context itself still lives, and is given back in dispose. */
 	const whenLostAlive = () => {
-		if (!disposed) whenLost();
+		if (disposed) return;
+		if (!lost)
+			console.warn("Train unavailable:", "the mountains could not be made");
+		whenLost();
 	};
 	canvas.addEventListener("webglcontextlost", whenLost);
 	function size() {
@@ -92,9 +98,11 @@ export function createTrain(
 			// A loop resting under reduced motion would never draw the town.
 			onLost?.();
 		})
-		.catch(() => {
+		.catch((error: unknown) => {
 			// No WebGL 2 here: the layer is lost, and the stage gives up after a few tries.
-			if (!disposed) whenLost();
+			if (disposed) return;
+			if (!lost) console.warn("Train unavailable:", error);
+			whenLost();
 		});
 	return {
 		resize: size,
@@ -173,7 +181,8 @@ export function createTrain(
 			try {
 				scene.draw(ride.distance, clock, sky, sway, whole, ride.speed, step);
 				drawn = true;
-			} catch {
+			} catch (error) {
+				console.warn("Train unavailable:", error);
 				// The context still lives: give it back now, which also marks the layer lost.
 				const broken = scene;
 				scene = undefined;
@@ -195,20 +204,14 @@ export function createTrain(
 				light.set([...tunnelLight, 0.18 + 0.14 * pass, 0, 0, 0.68, 0.35]);
 			} else {
 				// Overcast days throw less light on the figure, and a greyer one.
-				const clear = 0.45 + 0.55 * Math.min(1, sky.sunStrength / 0.86);
 				const dirX = Math.max(-1, Math.min(1, sky.sun[0]));
-				const darkness = Math.min(
-					1,
-					sky.night * 0.72 + sky.cloud * sky.thick * 0.18,
-				);
-				const floorShadow = 1 - sky.night * 0.45;
 				light.set([
 					...sky.sunColour,
-					(dayShare + (nightShare - dayShare) * sky.night) * clear,
+					figureShare(sky),
 					dirX,
 					sky.sun[1],
-					darkness,
-					floorShadow,
+					figureDarkness(sky),
+					figureFloorShadow(sky),
 				]);
 			}
 			return !still;

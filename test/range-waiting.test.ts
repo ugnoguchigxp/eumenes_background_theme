@@ -51,6 +51,7 @@ vi.mock("../src/themes/train/scene", () => ({
 
 const { state } = scene;
 afterEach(() => {
+	vi.restoreAllMocks();
 	document.body.replaceChildren();
 	Object.assign(state, {
 		made: false,
@@ -125,10 +126,12 @@ test.each(themes)(
 test.each(themes)(
 	"%s: without its mountains the layer is lost, once, and its context given back",
 	async (_, create) => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 		const { layer, wake } = await begun(create);
 		layer.render(0, false);
 		state.failed!();
 		state.failed!();
+		expect(warn).toHaveBeenCalledTimes(1);
 		expect(layer.lost).toBe(true);
 		expect(wake).toHaveBeenCalledTimes(2);
 		layer.render(0.1, false);
