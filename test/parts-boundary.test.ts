@@ -170,10 +170,26 @@ test("its tests and its own pages stay within the package, and name every packag
 
 test("every entry the package names is there", () => {
 	const themes = readdirSync(join(src, "themes"));
-	const entries = Object.values(manifest.exports).flatMap((path) =>
-		path.includes("*") ? themes.map((name) => path.replace("*", name)) : [path],
-	);
+	const entries = Object.values(manifest.exports)
+		.flatMap((entry) =>
+			typeof entry === "string" ? [entry] : Object.values(entry),
+		)
+		.flatMap((path) =>
+			path.includes("*")
+				? themes.map((name) => path.replace("*", name))
+				: [path],
+		);
 	expect(entries.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	// Playwright reads this one on Node, which takes no TypeScript out of an installed package.
+	expect(manifest.exports["./testing/files"].default).toEndWith(".js");
+	expect(
+		entries.filter(
+			(path) =>
+				!manifest.files.some(
+					(kept) => path === `./${kept}` || path.startsWith(`./${kept}/`),
+				),
+		),
+	).toEqual([]);
 });
 
 test("only the parts' drawing files need three.js", () => {

@@ -1,7 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-/** What a test page has to be given beside its own script, which Bun builds without the files it names. */
+/**
+ * What a test page has to be given beside its own script, which Bun builds without the files it names.
+ * Plain JavaScript, with its types in ./files.d.ts: Playwright runs on Node, which reads no TypeScript
+ * out of an installed package.
+ */
 const src = join(import.meta.dirname, "../src");
 /** The threads of the parts, each to be built into a file of its own name. */
 export const workers = [
@@ -23,17 +27,22 @@ const folders = [
 	"parts/hangar/assets",
 	"parts/craft/assets",
 ].map((path) => join(src, path));
-const types: Record<string, string> = {
+/** @type {Record<string, string>} */
+const types = {
 	glb: "model/gltf-binary",
 	webp: "image/webp",
 	avif: "image/avif",
 };
-/** The answer to a request for `path`: one of the threads, as built into `directory`, or a model or picture. */
-export function fileAt(directory: string, path: string) {
+/**
+ * The answer to a request for `path`: one of the threads, as built into `directory`, or a model or picture.
+ * @param {string} directory
+ * @param {string} path
+ */
+export function fileAt(directory, path) {
 	const [, name, type] =
 		/^\/assets\/([a-z0-9-]+\.(glb|webp|avif))$/.exec(path) ?? [];
 	const folder = name && folders.find((at) => existsSync(join(at, name)));
-	if (folder) return { contentType: types[type!]!, path: join(folder, name) };
+	if (folder) return { contentType: types[type], path: join(folder, name) };
 	if (!/^\/[a-z]+-worker\.ts$/.test(path)) return;
 	return {
 		contentType: "text/javascript",

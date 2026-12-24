@@ -36,7 +36,7 @@
 | `@eumenes/backdrops/parts/corrosion/kinds`・`/three`、`/parts/post` | 錆の種類と描き方、描き終えた後の段（同上） |
 | `@eumenes/backdrops/parts/making` | 画面を止めずに、時間のかかる物を別スレッドで作る道具（人物の立方体の模型を作るため） |
 | `@eumenes/backdrops/parts/backdrop-gl` | three.js なしの WebGL2 の道具（光のリボンが使う） |
-| `@eumenes/backdrops/testing`・`/testing/files` | 試験用。後者は、別スレッドと素材を試験のページへ渡す |
+| `@eumenes/backdrops/testing`・`/testing/files` | 試験用。後者は、別スレッドと素材を試験のページへ渡す。Playwright が Node で直接読むので、これだけは素の JavaScript（型は `.d.ts`） |
 
 ```ts
 import { createWalk, defaultWalkChoice } from "@eumenes/backdrops/themes/walk";

@@ -238,7 +238,7 @@ test("beyond some metres the cards show the crops, also where the way's count be
 });
 
 test("none has the name of another town's file", () => {
-	// (Test pages are given a file by its name alone: ../browser/files.ts.)
+	// (Test pages are given a file by its name alone: ../browser/files.js.)
 	for (const town of ["megacity", "steamtown"]) {
 		const theirs = readdirSync(
 			join(import.meta.dirname, `../src/parts/${town}/assets`),

@@ -11,7 +11,7 @@
 - 単位はメートル、+y が上。
 - 乱数は使う側が渡す。同じ番号からは同じ形ができる。
 - 作ったものは `dispose()` で消す。
-- 1秒近くかかる計算は Web Worker で行う（`making.ts` の `makeAll` と `serve`）。Worker を足したら、試験用の一覧 `browser/files.ts` にも書く。
+- 1秒近くかかる計算は Web Worker で行う（`making.ts` の `makeAll` と `serve`）。Worker を足したら、試験用の一覧 `browser/files.js` にも書く。
 - 計算の結果をブラウザに取っておくときは、Worker の中で `keeping.ts` の `keeping(名前)` を使う。Worker のコードが変わると前の分は使われず、消える。[決まりと容量](../spec/avatar-theme-switching-2026-12-23.md#3-取り置きの決まり)
 
 ## 一覧

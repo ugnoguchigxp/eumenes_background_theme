@@ -23,11 +23,15 @@
 		"./parts/vision/patterns": "./src/parts/vision/patterns.ts",
 		"./parts/vision/three": "./src/parts/vision/three.ts",
 		"./testing": "./src/testing.ts",
-		"./testing/files": "./browser/files.ts"
+		"./testing/files": {
+			"types": "./browser/files.d.ts",
+			"default": "./browser/files.js"
+		}
 	},
 	"files": [
 		"src",
-		"browser/files.ts",
+		"browser/files.js",
+		"browser/files.d.ts",
 		"LICENSE",
 		"THIRD-PARTY-LICENSES.txt"
 	],
