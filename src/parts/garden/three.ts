@@ -227,18 +227,17 @@ export function createSceneGarden(options: {
 			built.push(works.build(make()));
 		}
 		const islands = smoothed(new DataTexture(halves(sheet), across, down));
+		const sorts = { uSorts: { value: garden.theme === "moss" ? 1 : 0 } };
 		const own = {
 			uCourt: { value: new Vector4(right[0], right[2], away[0], away[2]) },
 			uIslands: { value: islands },
 		};
-		const bank = mossOf({
-			...own,
-			uSorts: { value: garden.theme === "moss" ? 1 : 0 },
-		});
+		const bank = mossOf({ ...own, ...sorts });
 		const sand = new ShaderMaterial({
 			uniforms: {
 				...uniforms,
 				...own,
+				...sorts,
 				uFurrows: { value: furrows },
 				uRake: {
 					value: new Vector4(

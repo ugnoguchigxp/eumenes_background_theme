@@ -1,6 +1,6 @@
 import { randomOf } from "../random";
 import { add, mix, unit, type V } from "../vector";
-import { beam, tube, works, type Works } from "../works/shape";
+import { beam, FROTH, tube, works, type Works } from "../works/shape";
 import { bowedBridge } from "./bridges";
 import { placeAt } from "./kinds";
 import { bridge, type InPond, islandPine, laidAt, shoreStones } from "./pond";
@@ -17,6 +17,14 @@ import type { Scenery, Yard } from "./yard";
 import type { GardenModel } from "./models";
 
 /** What grows and stands round a pond (./pond-shape.ts), besides the stones of its edge. */
+
+/** Where water lilies lie on it. */
+const lilies = [
+	[14.5, 6.4],
+	[33.5, 19.5],
+	[20.5, -12],
+	[34, -9.5],
+] as const;
 
 /** The bridge to its island: from the tongue of land by the way's own bridge, towards the island's middle. */
 export const toTheIsland = (() => {
@@ -103,6 +111,9 @@ function waterfall(
 			up: unit(add(front, [0, 1, 0], 0.4)),
 		});
 	}
+	// The froth on the pool, where it falls in.
+	const [near, off] = [face(0.5, 0, 0.012), face(-1, 0, 0.012)];
+	beam(water, near, off, [0.004, 1.5], { stuff: "fall", seed: FROTH });
 	const turn = Math.atan2(s, c);
 	/** A stone whose foot is `h` over the water, wherever the ground is. */
 	const set = (
@@ -192,8 +203,18 @@ export function* pondSide(
 	seed: number,
 	out: Scenery,
 ): Generator<void, void> {
-	const { random, clump, shrub, stone, thing, tree, keep, steps, anySort } =
-		yard;
+	const {
+		random,
+		low,
+		clump,
+		shrub,
+		stone,
+		thing,
+		tree,
+		keep,
+		steps,
+		anySort,
+	} = yard;
 	for (const { l, v, size } of shoreStones(seed)) keep(l, v, 0.42 * size[0]);
 	keep(...islandPine, 0.4);
 	const { on, begins, ends } = toTheIsland;
@@ -287,6 +308,26 @@ export function* pondSide(
 					mix(0.7, 1.25, random()),
 					anySort(),
 				);
+	yield;
+	// Ferns by the stones, reeds in the shallows here and there, and water lilies where nobody looks for the carp.
+	yard.feet(0.7);
+	for (const [k, { l, v, out: land }] of shoreline.entries())
+		if (Math.abs(v) > 4 && k % 90 > 52)
+			for (const off of [0.25, 0.6])
+				low(
+					"reed",
+					l - land[0] * off,
+					v - land[1] * off,
+					0.95,
+					0.9,
+					WATER - 0.1,
+				);
+	for (const [l, v] of lilies)
+		for (let k = 0; k < 16; k++) {
+			const [way, off] = [k * 2.4, 0.5 * Math.sqrt(k)];
+			const [x, y] = [l + 1.2 * off * Math.cos(way), v + off * Math.sin(way)];
+			if (toShore(x, y) > 0.5) low("lily", x, y, 0.8, 1, WATER + 0.03);
+		}
 	yield;
 	// Further from the water, what closes it off from the wood.
 	for (let l = 2; l < 51; l += 2.1 + random())

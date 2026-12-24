@@ -270,7 +270,12 @@ export function shaped(span: Span, l: number, u: number, high: number) {
 	const wet =
 		stream < 0
 			? bed
-			: mix(STREAM - 0.02, lies, clamp(stream / 1.5, 0, 1) ** 0.6);
+			: // (The higher the bank, the further it takes to rise: no wall of earth stands by the water.)
+				mix(
+					STREAM - 0.02,
+					lies,
+					clamp(stream / (1.5 + 1.3 * Math.max(0, lies)), 0, 1) ** 0.6,
+				);
 	return mix(lies, wet, smooth(0, 0.8, Math.min(l, long - l)));
 }
 /** Whether a stream runs there, or its wet edge. */

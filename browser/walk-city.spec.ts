@@ -368,6 +368,53 @@ test("hardly anything flickers in a temple's gardens as one walks through them",
 	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
 });
 
+test("the sky over a garden is blue, with clouds in it, but in a fog it is all of one grey", async ({
+	page,
+}) => {
+	test.setTimeout(120_000);
+	const look = await open(page);
+	/** Of the open sky beside the pagoda: by how much its reds differ from place to place, and how blue it is. */
+	const seen = async (weather: "clear" | "fog") => {
+		await page.evaluate(
+			(weather) =>
+				window.walkCity.begin(
+					{ land: "garden", time: "day", weather, season: "summer" },
+					3,
+					290,
+					[1280, 720],
+				),
+			weather,
+		);
+		await look(`garden-sky-${weather}`);
+		return page.evaluate(async () => {
+			const { url } = window.walkCity.look();
+			const picture = await createImageBitmap(await (await fetch(url)).blob());
+			const flat = new OffscreenCanvas(1280, 720).getContext("2d")!;
+			flat.drawImage(picture, 0, 0, 1280, 720);
+			const places = Array.from({ length: 48 }, (_, k) => {
+				const [across, down] = [k % 8, Math.floor(k / 8)];
+				const all = flat.getImageData(590 + 30 * across, 5 + 42 * down, 20, 20);
+				return [0, 1, 2].map(
+					(c) =>
+						all.data.reduce((sum, v, i) => (i % 4 === c ? sum + v : sum), 0) /
+						400,
+				) as [number, number, number];
+			});
+			const reds = places.map(([red]) => red);
+			return {
+				apart: Math.max(...reds) - Math.min(...reds),
+				blue: Math.min(...places.map(([red, , blue]) => blue - red)),
+			};
+		});
+	};
+	const [clear, fog] = [await seen("clear"), await seen("fog")];
+	expect(clear.blue).toBeGreaterThan(30);
+	expect(clear.apart).toBeGreaterThan(12);
+	expect(fog.blue).toBeLessThan(25);
+	expect(fog.apart).toBeLessThan(8);
+	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
+});
+
 test("the walk goes through a house as one as small as a thumb, dry in every room when it rains, and keeps nothing of it", async ({
 	page,
 }) => {

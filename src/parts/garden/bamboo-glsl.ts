@@ -91,8 +91,11 @@ void main() {
 	float in_ = fract(row) * ${f(cane.knot)};
 	float line = max(0.012, 1.3 * px);
 	float dark = (1.0 - smoothstep(0.4 * line, line, in_)) * 0.012 / line;
-	float bloom = smoothstep(${f(cane.knot - 0.055)}, ${f(cane.knot - 0.012)}, in_);
-	float own = hash(vec3(floor(row), floor(vOwn.x * 997.0), 3.0));
+	// (Further off than it is a pixel high each would come and go: there a cane is of one colour.)
+	float told = 1.0 - smoothstep(0.012, 0.05, px);
+	dark = mix(0.05, dark, told);
+	float bloom = mix(0.07, smoothstep(${f(cane.knot - 0.055)}, ${f(cane.knot - 0.012)}, in_), told);
+	float own = mix(0.5, hash(vec3(floor(row), floor(vOwn.x * 997.0), 3.0)), 1.0 - smoothstep(0.06, 0.2, px));
 	float round_ = atan(vNormal.z, vNormal.x);
 	float streaks = noise2(vec2(round_ * 9.0 + vOwn.x * 60.0, y * 1.4));
 	float fine = noise2(vec2(round_ * 40.0 + vOwn.x * 60.0, y * 7.0)) * (1.0 - smoothstep(0.004, 0.02, px));
@@ -115,7 +118,10 @@ void main() {
 	float rim = pow(1.0 - max(dot(view, n), 0.0), 3.0);
 	seen += lit * (0.07 + 0.12 * uWet) * rim;
 	seen = mix(seen, vec3(0.88, 0.89, 0.92) * lit, uCover * 0.5 * smoothstep(0.5, 0.95, bloom) * step(vStem.z, 0.5));
-	gl_FragColor = vec4(fogged(seen, dist, view), max(vOwn.z, vStem.z));
+	// (In quarters, by a cane's own lot: a share between two of a pixel's samples would be strewn over the pixels, and a
+	// far cane a row of dots.)
+	float covers = max(0.25, floor(vOwn.z * 4.0 + fract(vOwn.x * 57.0)) * 0.25);
+	gl_FragColor = vec4(fogged(seen, dist, view), max(covers, vStem.z));
 }
 `;
 
@@ -127,12 +133,12 @@ attribute vec4 aPart;
 varying vec3 vSpray;
 /** 1 where all of a cane's sprays are drawn; those that are left further off are the larger for it. */
 float keeps(float dist) { return mix(1.0, ${f(KEPT)}, smoothstep(${f(THINS)}, ${f(COARSE)}, dist)); }
-/** A spray's corner, counted from the cane's foot. */
-vec3 sprayAt(float dist) {
+/** A spray's corner, counted from the cane's foot; it is drawn \`larger\` than it is by so much. */
+vec3 sprayAt(float dist, float larger) {
 	float left = keeps(dist);
 	// (It grows small before it goes.)
 	float there = 1.0 - smoothstep(left - 0.1, left, aPart.y * (1.0 - step(0.999, left)) - 0.001);
-	float size = aPart.z * aCane.w * there / sqrt(left);
+	float size = aPart.z * aCane.w * there / sqrt(left) * larger;
 	vec3 foot = bent(position, aPart.x);
 	float flutter = 0.1 * (0.25 + uWind) * sin(uClock * (2.0 + 1.7 * aPart.y) + aPart.y * 80.0 + aBends.w * 30.0);
 	vec3 down = normalize(turned(aDown) + flutter * vec3(0.4, 1.0, 0.3));
@@ -149,7 +155,8 @@ varying vec3 vOwn;
 void main() {
 	vec3 foot = (modelMatrix * vec4(aCane.xyz, 1.0)).xyz;
 	float dist = distance(cameraPosition, foot + vec3(0.0, 0.5 * position.y, 0.0));
-	vec4 world = modelMatrix * vec4(aCane.xyz + sprayAt(dist), 1.0);
+	// (Far off it stands for those behind it, too: a grove is a wall that no sky shows through.)
+	vec4 world = modelMatrix * vec4(aCane.xyz + sprayAt(dist, 1.0 + 0.45 * smoothstep(25.0, 80.0, dist)), 1.0);
 	vWorld = world.xyz;
 	vFace = cross(turned(aDown), turned(aSide));
 	vOwn = vec3(aPart.x, fract(aPart.y * 57.0 + aBends.w), aAge);
@@ -159,13 +166,13 @@ void main() {
 const cut = /* glsl */ `
 uniform lowp sampler2DArray uCaneSprays;
 varying vec3 vSpray;
-/** The spray's picture there, and how much of a pixel its leaves cover. */
-vec4 sprayed(out float cover) {
+/** The spray's picture there, \`dist\` metres off, and how much of a pixel its leaves cover. */
+vec4 sprayed(float dist, out float cover) {
 	vec4 seen = texture(uCaneSprays, vSpray);
 	vec2 texels = fwidth(vSpray.xy) * ${f(SPRAY)};
 	float far = log2(max(max(texels.x, texels.y), 1.0));
 	// (Leaves finer than a pixel have no edges: they cover a share of it.)
-	cover = mix(clamp((seen.a - 0.5) / max(fwidth(seen.a), 0.02) + 0.5, 0.0, 1.0), min(1.0, seen.a * 1.4), smoothstep(0.6, 2.0, far));
+	cover = mix(clamp((seen.a - 0.5) / max(fwidth(seen.a), 0.02) + 0.5, 0.0, 1.0), min(1.0, seen.a * mix(1.4, 3.4, smoothstep(25.0, 80.0, dist))), smoothstep(0.6, 2.0, far));
 	return seen;
 }
 `;
@@ -177,17 +184,17 @@ varying vec3 vWorld;
 varying vec3 vFace;
 varying vec3 vOwn;
 void main() {
-	float cover;
-	vec4 leaf = sprayed(cover);
-	if (cover < 0.12) discard;
 	vec3 toEye = cameraPosition - vWorld;
 	float dist = length(toEye);
+	float cover;
+	vec4 leaf = sprayed(dist, cover);
+	if (cover < 0.12) discard;
 	vec3 view = toEye / dist;
 	vec3 n = normalize(vFace);
 	if (dot(n, view) < 0.0) n = -n;
 	// (Leaves of all turns lie there: none is as dark or as light as its card's own face.)
 	vec3 round_ = normalize(n + vec3(0.0, 0.55, 0.0));
-	vec3 colour = mix(vec3(0.27, 0.345, 0.17), vec3(0.42, 0.475, 0.245), 0.55 * leaf.r + 0.45 * vOwn.y);
+	vec3 colour = mix(vec3(0.24, 0.32, 0.165), vec3(0.375, 0.44, 0.235), 0.55 * leaf.r + 0.45 * vOwn.y);
 	colour = mix(colour, vec3(0.56, 0.52, 0.32), 0.28 * vOwn.z + 0.5 * smoothstep(0.9, 0.97, vOwn.y));
 	// Its middle rib, folded a little: one half is lighter than the other.
 	colour *= 1.0 + 0.12 * sign(leaf.g - 0.5) * (1.0 - smoothstep(0.004, 0.012, fwidth(vSpray.y)));
@@ -214,13 +221,13 @@ export const stemCastFragment = "void main() { gl_FragColor = vec4(1.0); }";
 export const leafCastVertex = /* glsl */ `
 ${bent}
 ${sprays}
-void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(aCane.xyz + sprayAt(1e3), 1.0); }
+void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(aCane.xyz + sprayAt(1e3, 1.0), 1.0); }
 `;
 export const leafCastFragment = /* glsl */ `
 ${cut}
 void main() {
 	float cover;
-	sprayed(cover);
+	sprayed(0.0, cover);
 	if (cover < 0.4) discard;
 	gl_FragColor = vec4(1.0);
 }

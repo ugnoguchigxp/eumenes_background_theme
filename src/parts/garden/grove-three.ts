@@ -45,6 +45,7 @@ const sorts: Readonly<Record<TreeSort, readonly number[]>> = {
 	pine: [7, 8],
 	cedar: [3, 4],
 	broad: [0, 2],
+	cherry: [6, 15],
 };
 const TRAINED = 16;
 export const gardenTrees = [...Object.values(sorts).flat(), TRAINED];

@@ -1,13 +1,15 @@
 import { expect, test } from "bun:test";
 import { corridorMoss, pathBanks } from "../src/parts/garden/banks";
 import { atOnce } from "../src/parts/making";
+import { blindsOf } from "../src/parts/garden/blinds";
 import { verandaOf, wallsOf } from "../src/parts/garden/built";
 import { corridor, corridorOf } from "../src/parts/garden/corridor";
 import { bambooGate, tiledGate } from "../src/parts/garden/gates";
-import { HALL_END, hallOf } from "../src/parts/garden/halls";
+import { hallOf } from "../src/parts/garden/halls";
+import { HALL_END, OUT } from "../src/parts/garden/roofs";
 import { court, placeAt, veranda } from "../src/parts/garden/kinds";
 import { farOf, looks, looksAfter } from "../src/parts/garden/compose";
-import { courtPiece } from "../src/parts/garden/furnish";
+import { courtPiece, hippedAt } from "../src/parts/garden/furnish";
 import {
 	bankHigh,
 	LAND,
@@ -196,6 +198,10 @@ const builtBy: Readonly<Record<string, () => Works>> = {
 		),
 	"a hall with its court": () =>
 		joined(hallOf(here), verandaOf(here, 3), wallsOf(here)),
+	"a veranda with its blinds": () =>
+		joined(verandaOf(here, 3), blindsOf(here, 3)),
+	"a hall that one comes to over a path, its doors open": () =>
+		joined(hallOf(here, [true, true]), verandaOf(here, 4)),
 	"a gate of tiles": () => tiledGate(here, 9.4, 3).works,
 	"a gate of bamboo": () => bambooGate(here, 7.6, 3).works,
 };
@@ -242,7 +248,12 @@ test("nothing stands in one's way, through a gate, along a veranda and a corrido
 			return corridorOf(corridorLine(road, span), -LAND, 1);
 		if (span.district === "court") {
 			const place = courtOf(road, span);
-			return joined(hallOf(place), verandaOf(place, 1), wallsOf(place));
+			return joined(
+				hallOf(place, hippedAt(span)),
+				verandaOf(place, 1),
+				blindsOf(place, 1),
+				wallsOf(place),
+			);
 		}
 		if (span.district !== "gate") return joined();
 		const { x, z, heading } = road.at(span.from + GATE);
@@ -451,7 +462,7 @@ test("a roof keeps the rain off as far as it goes: over the veranda and not over
 			// Out of a hall one is in the rain as soon as its roof ends.
 			if (span.before === "court")
 				expect(roofAt(road, span.from - 0.1, 0, eye)!.ahead).toBeCloseTo(
-					0.7,
+					0.1 + OUT,
 					6,
 				);
 			if (span.district !== "gate")

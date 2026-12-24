@@ -15,8 +15,9 @@ import { bridge, bridgeOf, type InPond, islandPine, shoreStones } from "./pond";
 import { shoreHigh, toShore } from "./pond-shape";
 import { pondSide } from "./pond-side";
 import { avenueSide, cedarFeet, sceneryOf, withScenery } from "./scenery";
-import { LONG, standing, type Wayside } from "./standing";
+import { LONG, standing, towards, type Wayside } from "./standing";
 import { LAID, terraceOf } from "./terrace";
+import { censerOf, RIM } from "./incense";
 import { type Beside, besideOf, type Span, type TourRoad } from "./tour";
 import { nothingYet, yardOf } from "./yard";
 
@@ -164,11 +165,19 @@ export const pagodaPiece: Piece = function* (road, span, origin, seed) {
 			size: LANTERN.map((n) => n * size) as [number, number, number],
 			moss: 0.5,
 		});
+	// Before its steps, by the way to them, incense burns.
+	const burns = at(s, side * (Math.abs(u) - LAID + 1.6), 0);
 	const own: Wayside = {
 		origin,
 		moss,
 		land: together(land, terrace.gravel),
-		works: [...stones, ...built, ...terrace.works],
+		smoke: [add(burns, [0, RIM - 0.05, 0])],
+		works: [
+			...stones,
+			...built,
+			...terrace.works,
+			censerOf(burns, towards(road.at(s).heading)),
+		],
 		things: [
 			// By the way to it two and two, and a large pair on the gravel before its steps.
 			...[17, 31, 45, 59, 73].flatMap((off) =>

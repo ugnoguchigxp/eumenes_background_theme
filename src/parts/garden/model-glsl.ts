@@ -8,9 +8,9 @@ const is = (...names: (keyof typeof Stuff)[]) =>
  * What the garden's models (./load.ts) are of, seen close to. Their files hold only the broad shades: what is finer
  * than a hand is worked out here.
  *
- *     Made madeOf(int stuff, vec4 paint, vec3 p, vec3 n, vec3 face, vec2 bed, float open, float pixel)
+ *     Made madeOf(int stuff, float shines, vec4 paint, vec3 p, vec3 n, vec3 face, vec2 bed, float open, float pixel)
  *
- * paint.a: how sharp its edges are, 0 to 1, so that no corner needs to be written twice for them (of a fish: how much
+ * shines: how much it does so by itself; paint.a: how sharp its edges are, 0 to 1, so that no corner needs to be written twice for them (of a fish: how much
  * of a pattern it takes; of straw plaited flat: whether its rushes run from side to side); p: metres on the thing itself; n: the way its face looks there, smoothed, and `face`: as its
  * triangle does;
  * bed.x: metres square to a schist's beds; bed.y: a number of the thing's own, less than 0 for one without beds;
@@ -33,7 +33,7 @@ struct Made {
 	/** How much of a light within it one sees there. */
 	float glow;
 };
-Made madeOf(int stuff, vec4 paint, vec3 p, vec3 n, vec3 face, vec2 bed, float open, float pixel) {
+Made madeOf(int stuff, float shines, vec4 paint, vec3 p, vec3 n, vec3 face, vec2 bed, float open, float pixel) {
 	vec3 colour = paint.rgb;
 	bool fish = ${is("plastic")} || (${is("leaf")} && paint.a > 0.0);
 	if (!fish) n = normalize(mix(n, face, paint.a));
@@ -57,6 +57,8 @@ Made madeOf(int stuff, vec4 paint, vec3 p, vec3 n, vec3 face, vec2 bed, float op
 		vec4 lumps = rockNoise(q * 7.0 + 17.0);
 		vec4 fine = rockNoise(q * 27.0 + 31.0);
 		moss = 0.55;
+		// (The hollow in a lantern: by night all of it shines.)
+		glow = smoothstep(0.1, 0.4, shines);
 		if (bed.y >= 0.0) {
 			// Schist: beds of a finger to a hand, a pale vein along some, and leaves as thin as paper. It breaks along them.
 			float at = bed.x + 0.02 * broad.x + 0.009 * lumps.x + 0.003 * fine.x;

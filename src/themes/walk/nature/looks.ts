@@ -15,6 +15,7 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../../../parts/climate/atmosphere";
+import { skyFragment, skyVertex } from "../../../parts/climate/glsl";
 import { createNoiseMap } from "../../../parts/climate/noise-map";
 import { createCanopy } from "../../../parts/woodland/canopy";
 import { createClimateUniforms } from "../../../parts/climate/three";
@@ -50,8 +51,6 @@ import {
 	lightingPlants,
 	pathBeside,
 	placed,
-	skyFragment,
-	skyVertex,
 	VERGE,
 } from "./shaders";
 import { NEAR_RINGS, rings, type Tile } from "./tiles";

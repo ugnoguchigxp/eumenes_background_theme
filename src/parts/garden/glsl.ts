@@ -1,5 +1,7 @@
 import { cobblesGlsl, litterGlsl, mossGlsl } from "../woodland/floor";
 import { bounceGlsl } from "../crags/glsl";
+import { rainedGlsl } from "../works/glsl";
+import { fallenGlsl } from "./fallen-glsl";
 import { court, rake, veranda } from "./kinds";
 import { patterns } from "./raking";
 import { modelGlsl } from "./model-glsl";
@@ -147,6 +149,7 @@ ${mossGlsl}
 ${cobblesGlsl}
 ${sandGlsl}
 ${rakingGlsl}
+uniform float uSorts;
 varying vec2 vAt;
 varying vec3 vWorld;
 void main() {
@@ -160,7 +163,8 @@ void main() {
 	float shade = shadowAt(vWorld, up);
 	vec2 at = (vAt - vec2(${f(-court.side)}, ${f(NEAR)})) / vec2(${f(2 * court.side)}, ${f(FAR - NEAR)});
 	vec3 seen;
-	bool raked = all(greaterThan(at, vec2(0.0))) && all(lessThan(at, vec2(1.0)));
+	// (Where all of a court is moss no sand shows at its edges.)
+	bool raked = uSorts < 0.5 && all(greaterThan(at, vec2(0.0))) && all(lessThan(at, vec2(1.0)));
 	if (raked) {
 		vec4 island = textureLod(uIslands, at, 0.0);
 		float calm = 0.88 * uCover;
@@ -205,8 +209,10 @@ void main() {
 			level = mix(level, ringsLevel, ring);
 		}
 		float grains = 1.0 - smoothstep(0.002, 0.012, px);
-		vec3 colour = vec3(0.68, 0.672, 0.648) * (0.95 + 0.1 * fbm2(vAt * 0.7));
-		colour *= 1.0 + grains * (0.34 * (noise2(vAt * 310.0) - 0.5) + 0.2 * (noise2(vAt * 137.0) - 0.5));
+		vec3 colour = vec3(0.61, 0.602, 0.578) * (0.95 + 0.1 * fbm2(vAt * 0.7));
+		colour *= 1.0 + grains * (0.44 * (noise2(vAt * 310.0) - 0.5) + 0.3 * (noise2(vAt * 137.0) - 0.5)) + 0.16 * (noise2(vAt * 52.0) - 0.5) * (1.0 - smoothstep(0.008, 0.03, px));
+		// (By night one's eye is for the lanterns: it is but pale.)
+		colour *= 1.0 - 0.34 * uNight;
 		// Wet, it goes darker than most things do, and yellower, and its troughs hold the water.
 		colour *= mix(vec3(1.0), vec3(0.8, 0.785, 0.75), uWet);
 		vec3 straight = uSunColour * (sunFacing(up) * uSunStrength * (1.0 - 0.92 * shade * uShadowStrength));
@@ -216,10 +222,12 @@ void main() {
 		rest *= mix(0.7, 1.0, smoothstep(0.99, 1.1, island.w));
 		/** The picture's finish presses what is bright together (../post.ts), by so much here: at noon the furrows would be lost in it. */
 		vec3 even = colour * (rest * level.y + straight * level.x);
-		float press = clamp(pow(max(even.r, max(even.g, even.b)) * 3.0 - 0.76, 2.0), 1.0, 2.6);
+		float bright = max(max(even.r, max(even.g, even.b)) * 3.0 - 0.76, 0.0);
+		float press = clamp(bright * bright, 1.0, 2.15);
 		// (No furrow is so deep that the sky's light does not get in: none is black.)
 		float deeper = press + 0.7 * uWet;
-		vec3 light = rest * max(mix(level.y, rows.y, deeper), 0.45 * level.y) + straight * max(mix(level.x, rows.x, deeper), 0.0);
+		// (In the shade light comes from all of the sky: there they show but softly.)
+		vec3 light = rest * max(mix(level.y, rows.y, deeper * mix(0.9, 0.62, shade)), 0.45 * level.y) + straight * max(mix(level.x, rows.x, deeper), 0.0);
 		seen = weathered(colour * light, up, view, light, 0.96);
 	} else {
 		// Round the sand, and under the eaves, where the rain falls, a channel is laid with stones; the rest is trodden earth.
@@ -259,19 +267,32 @@ void main() {
  * fewer tufts that reach it. So its edge and its back are ragged, and one looks in between the tufts.
  */
 export const moss = { layers: 6, high: 0.024 } as const;
+/** How thick what the trees let fall lies there, 0 to 1. */
+const LEAVES = 0.34;
+/** Moss soaks up the rain, and does not shine as wet stone does: so far it looks as if it always faced one. */
+const SOAKS = 0.72;
 const tuftsGlsl = /* glsl */ `
-/** How far its two sorts of tufts are told apart where a pixel covers \`px\` metres. */
-vec2 tuftsSeen(float px) { return 1.0 - smoothstep(vec2(0.012, 0.004), vec2(0.04, 0.013), vec2(px)); }
+/** How far its tufts, single ones, and cushions of them are told apart where a pixel covers \`px\` metres. */
+vec3 tuftsSeen(float px) { return 1.0 - smoothstep(vec3(0.012, 0.004, 0.022), vec3(0.04, 0.013, 0.075), vec3(px)); }
 /** How high the tufts are at p, 0 to 1. What is finer than the picture is but its mean. */
-float tuftsAt(vec2 p, vec2 seen) {
-	return 0.5 + seen.x * 0.62 * (noise2(p * 31.0) - 0.5) + seen.y * 0.5 * (noise2(p * 88.0 + 9.0) - 0.5) + 0.3 * (noise2(p * 9.0 + 3.0) - 0.5);
+float tuftsAt(vec2 p, vec3 seen) {
+	return 0.5 + seen.x * 0.62 * (noise2(p * 31.0) - 0.5) + seen.y * 0.5 * (noise2(p * 88.0 + 9.0) - 0.5) + seen.z * 0.3 * (noise2(p * 9.0 + 3.0) - 0.5);
 }
+/**
+ * What is narrower than a pixel is long there is gone: seen aslant, a lawn of cushions would be all streaks from side to
+ * side. So it is one soft cloth from a few steps off, lighter and darker by whole drifts.
+ */
 vec3 openMoss(vec2 p, float px) {
-	vec3 colour = mossColour(p, px);
+	vec3 told = 1.0 - smoothstep(vec3(0.006, 0.022, 0.09), vec3(0.03, 0.09, 0.3), vec3(px));
+	float broad = 0.6 * noise2(p * 0.19 + 3.0) + 0.4 * noise2(p * 0.47 + 8.0) - 0.5;
+	float tone = 0.4 + 0.62 * broad + 0.34 * told.z * (noise2(p * 1.3 + 5.0) - 0.5);
+	tone += 0.55 * told.y * (0.6 * noise2(p * 6.3) + 0.4 * noise2(p * 14.0) - 0.5);
+	tone += 0.55 * told.x * (0.6 * noise2(p * 38.0) + 0.4 * noise2(p * 91.0) - 0.5);
+	vec3 colour = mix(vec3(0.17, 0.225, 0.085), vec3(0.385, 0.43, 0.165), clamp(tone, 0.0, 1.0));
 	// (In the open it is duller than on a wood's floor.)
 	colour = mix(vec3(dot(colour, vec3(0.3, 0.6, 0.1))), colour, 0.76);
 	// Here and there it has gone dry.
-	return mix(colour, vec3(0.36, 0.33, 0.2), 0.5 * smoothstep(0.55, 0.85, fbm2(p * 2.1 + 20.0)));
+	return mix(colour, vec3(0.36, 0.33, 0.2), 0.34 * smoothstep(0.5, 0.8, noise2(p * 0.55 + 20.0) + 0.25 * told.z * (noise2(p * 3.7) - 0.5)));
 }
 `;
 export const bankVertex = /* glsl */ `
@@ -310,13 +331,18 @@ uniform sampler2D uIslands;
 /** How much of it is of other sorts: 0 none, 1 where moss is all there is. */
 uniform float uSorts;
 ${tuftsGlsl}
+${fallenGlsl}
 void main() {
 	float px = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
-	vec2 seen = tuftsSeen(px);
+	vec3 seen = tuftsSeen(px);
 	float tufts = tuftsAt(vAt, seen);
 	// (Under snow one lot of tufts is as good as the other.)
 	float least = mix(0.22, 0.8, vTip) * (1.0 - 0.8 * uCover);
 	float cover = vTip > 0.01 ? clamp((tufts - least) / max(fwidth(tufts), 1e-4) + 0.5, 0.0, 1.0) : 1.0;
+	if (cover < 0.1 && vTip < 0.99) discard;
+	// (What has fallen lies on the longest tufts' tips: near by it hides what is between those.)
+	vec4 leaf = fallen(vAt, px, ${f(LEAVES)} * step(uSorts, 0.99));
+	if (vTip > 0.99) cover = max(cover, smoothstep(0.6, 1.0, leaf.a));
 	if (cover < 0.1) discard;
 	vec3 toEye = cameraPosition - vWorld;
 	float dist = length(toEye);
@@ -327,12 +353,15 @@ void main() {
 		// Hair moss, tall and deep green, in broad drifts; and pale cushions of white moss, some alone and some together.
 		float drift = fbm2(vAt * 0.42 + 11.0) + 0.16 * (noise2(vAt * 2.7) - 0.5) + 0.12 * (noise2(vAt * 7.9) - 0.5);
 		float cushions = noise2(vAt * 1.4 + 31.0) * 0.6 + noise2(vAt * 3.6 + 5.0) * 0.4;
-		colour = mix(colour, colour * vec3(0.6, 0.74, 0.62), uSorts * smoothstep(0.46, 0.6, drift));
-		colour = mix(colour, vec3(0.36, 0.42, 0.28) * (0.8 + 0.4 * tufts), 0.75 * uSorts * smoothstep(0.52, 0.62, cushions) * smoothstep(0.56, 0.42, drift));
+		// (Further off they are no more than a tone: seen aslant they would lie there in stripes.)
+		float sorts = uSorts * mix(0.35, 1.0, 1.0 - smoothstep(0.012, 0.06, px));
+		colour = mix(colour, colour * vec3(0.6, 0.74, 0.62), sorts * smoothstep(0.46, 0.6, drift));
+		colour = mix(colour, vec3(0.36, 0.42, 0.28) * (0.8 + 0.4 * tufts), 0.75 * sorts * smoothstep(0.52, 0.62, cushions) * smoothstep(0.56, 0.42, drift));
 	}
 	// Little light gets down between the tufts, and least at its foot.
 	float deep = clamp(0.5 * vTip + 0.9 * (tufts - 0.2), 0.0, 1.0);
 	colour *= mix(mix(0.42, 1.22, deep), 1.0, uCover);
+	colour = mix(colour, leaf.rgb, leaf.a);
 	const float e = 0.006;
 	vec2 slope = vec2(tuftsAt(vAt + vec2(e, 0.0), seen), tuftsAt(vAt + vec2(0.0, e), seen)) - tufts;
 	n = normalize(n - 1.6 * (1.0 - 0.8 * uCover) * (slope.x * vec3(uCourt.x, 0.0, uCourt.y) + slope.y * vec3(uCourt.z, 0.0, uCourt.w)));
@@ -345,7 +374,7 @@ void main() {
 	vec3 rest = litWith(n, shade) - straight;
 	vec3 light = (straight + ${warmed("rest", 0.3)} * vOpen + ${throughLeaves("vOpen")}) * open;
 	light *= 1.0 + 0.35 * pow(1.0 - max(dot(view, normalize(vNormal)), 0.0), 3.0);
-	gl_FragColor = vec4(fogged(weathered(colour * light, normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.6 * uCover)), view, light, 0.9), dist, view), cover);
+	gl_FragColor = vec4(fogged(weathered(colour * light, normalize(mix(mix(n, vec3(0.0, 1.0, 0.0), 0.6 * uCover), view, ${f(SOAKS)} * uWet)), view, light, 0.9), dist, view), cover);
 }
 `;
 
@@ -377,6 +406,8 @@ void main() {
 const CLIMBS = 0.34;
 export const thingFragment = (light: string) => /* glsl */ `
 ${light}
+uniform vec2 uBase;
+${rainedGlsl}
 ${mossGlsl}
 ${bounceGlsl}
 varying vec4 vPaint;
@@ -394,7 +425,7 @@ void main() {
 	float dist = length(toEye);
 	vec3 view = toEye / dist;
 	vec3 n = normalize(vNormal);
-	Made made = madeOf(int(vLook.x + 0.01), vPaint, vOwn, n, normalize(cross(across, along)), vThing.xy, vLook.y, px);
+	Made made = madeOf(int(vLook.x + 0.01), fract(vLook.x + 0.01), vPaint, vOwn, n, normalize(cross(across, along)), vThing.xy, vLook.y, px);
 	vec3 colour = made.colour;
 	/** How high it is there over the ground. */
 	float high = vThing.z - ${f(SUNK)};
@@ -428,6 +459,8 @@ void main() {
 	// By night a flame burns behind a pane of openwork.
 	seen += made.glow * uNight * vec3(0.98, 0.66, 0.34);
 	seen += lit * (made.gloss * 0.25 + 0.2 * uWet) * pow(1.0 - max(dot(view, made.normal), 0.0), 3.0);
+	// (What grows no moss is no stone, or stands dry.)
+	if (made.moss * vThing.w > 0.0) seen = rained(seen, vWorld.xz + uBase, n, view, px);
 	gl_FragColor = vec4(fogged(seen, dist, view), 1.0);
 }
 `;
@@ -460,6 +493,7 @@ ${mossGlsl}
 ${litterGlsl}
 ${cobblesGlsl}
 ${tuftsGlsl}
+${fallenGlsl}
 varying vec3 vWorld;
 varying vec2 vPlace;
 varying vec3 vNormal;
@@ -507,20 +541,41 @@ Litter gravelFloor(vec2 p, float px, float white) {
 	float there = max(lies.x, lies.y);
 	float too = max(liesToo.x, liesToo.y);
 	stone = mix(others * vec4(mix(0.74, 0.9, white), 1.0, 1.0, 1.0), stone, there);
-	vec3 own = mix(mix(vec3(0.56, 0.54, 0.5), vec3(0.76, 0.745, 0.705), white), mix(vec3(0.8, 0.78, 0.72), vec3(1.04, 1.025, 0.985), white), stone.y) * mix(stone.x, 1.0, 0.35 * white);
+	vec3 own = mix(mix(vec3(0.56, 0.54, 0.5), vec3(0.54, 0.53, 0.505), white), mix(vec3(0.8, 0.78, 0.72), vec3(0.76, 0.75, 0.725), white), stone.y) * mix(stone.x, 1.0, 0.35 * white);
 	float far = smoothstep(0.014, 0.05, px);
 	// (From further off: lighter and darker by handfuls, and where feet have pushed it about.)
-	vec3 mean = mix(vec3(0.64, 0.62, 0.57), vec3(0.8, 0.785, 0.745) * (0.85 + 0.25 * noise2(p * 3.3) * (1.0 - smoothstep(0.12, 0.35, px))), white) * (0.86 + 0.16 * noise2(p * 9.0) * (1.0 - smoothstep(0.05, 0.12, px)) + 0.14 * fbm2(p * 1.1));
-	vec3 colour = mix(mix(mix(vec3(0.24, 0.225, 0.195), vec3(0.42, 0.405, 0.37), white), own, max(there, too)), mean, far);
-	return Litter(colour, stone.zw * max(there, 0.5 * too) * (1.0 - far));
+	vec3 mean = mix(vec3(0.64, 0.62, 0.57), vec3(0.585, 0.576, 0.55) * (0.85 + 0.25 * noise2(p * 3.3) * (1.0 - smoothstep(0.12, 0.35, px))), white) * (0.86 + 0.16 * noise2(p * 9.0) * (1.0 - smoothstep(0.05, 0.12, px)) + 0.14 * fbm2(p * 1.1));
+	vec3 colour = mix(mix(mix(vec3(0.24, 0.225, 0.195), vec3(0.34, 0.33, 0.305), white), own, max(there, too)), mean, far);
+	vec2 tilt = stone.zw * max(there, 0.5 * too) * (1.0 - far);
+	if (white > 0.0) {
+		// White, it is swept every morning: arm's length after arm's length, each stroke's lines a little askew to the last one's.
+		p /= finer;
+		float strokes = p.x / 0.82 + 0.12 * sin(p.y * 0.9);
+		float stroke = floor(strokes);
+		float lean = 0.32 * (hash(vec3(stroke, 5.0, 2.0)) - 0.5) + (mod(stroke, 2.0) < 0.5 ? 0.14 : -0.14);
+		float line = 6.2832 * (p.y * lean + p.x) / 0.058;
+		float told = white * (1.0 - smoothstep(0.004, 0.013, px / finer));
+		tilt += told * vec2(0.34 * cos(line), 0.0);
+		colour *= 1.0 - 0.13 * told * (0.5 + 0.5 * sin(line));
+		// (One way they shine, and the other way they do not: so one tells the strokes from far off.)
+		colour *= 1.0 + white * (1.0 - smoothstep(0.1, 0.3, px / finer)) * 0.2 * lean * smoothstep(0.0, 0.2, min(fract(strokes), 1.0 - fract(strokes)));
+	}
+	return Litter(colour, tilt);
 }
 /** Soil that feet have trodden hard, a little grit in it. */
 Litter troddenFloor(vec2 p, float px) {
 	float close = 1.0 - smoothstep(0.003, 0.02, px);
-	vec3 colour = mix(vec3(0.345, 0.295, 0.23), vec3(0.45, 0.395, 0.315), fbm2(p * 1.7));
-	colour *= 0.92 + 0.16 * noise2(p * 23.0) + 0.16 * (noise2(p * 140.0) - 0.5) * close;
+	vec3 colour = mix(vec3(0.3, 0.25, 0.19), vec3(0.47, 0.41, 0.325), smoothstep(0.28, 0.72, 0.6 * fbm2(p * 0.55) + 0.4 * fbm2(p * 1.7 + 7.0)));
+	colour *= 0.88 + 0.24 * noise2(p * 23.0) * (1.0 - smoothstep(0.015, 0.05, px)) + 0.16 * (noise2(p * 140.0) - 0.5) * close;
 	colour = mix(colour, vec3(0.53, 0.5, 0.44), 0.7 * close * smoothstep(0.8, 0.88, noise2(p * 61.0)));
-	return Litter(colour, vec2(0.0));
+	// Stones look out of it where it has been worn down, and needles have been trodden into it.
+	vec2 lies;
+	vec4 stone = strewnStones(p, 0.07, px, 23.0, lies);
+	float out_ = max(lies.x, lies.y) * smoothstep(0.56, 0.68, noise2(p * 1.9 + 3.0)) * (1.0 - smoothstep(0.012, 0.04, px));
+	colour = mix(colour, mix(vec3(0.4, 0.385, 0.36), vec3(0.58, 0.56, 0.52), stone.y) * mix(stone.x, 1.0, 0.4), 0.85 * out_);
+	float needles = max(smoothstep(0.8, 0.9, noise2(vec2(p.x * 30.0 + p.y * 9.0, p.y * 130.0) + 3.0)), smoothstep(0.82, 0.9, noise2(vec2(p.x * 120.0, p.y * 26.0 - p.x * 14.0) + 11.0)));
+	colour = mix(colour, vec3(0.37, 0.235, 0.14), 0.55 * needles * (1.0 - smoothstep(0.004, 0.014, px)));
+	return Litter(colour, stone.zw * out_ * 0.8);
 }
 void main() {
 	float px = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
@@ -529,11 +584,12 @@ void main() {
 	vec3 view = toEye / dist;
 	vec3 n = normalize(vNormal);
 	// Moss whose tufts are but painted on it: as light on the whole as where they stand.
-	vec2 seen = tuftsSeen(px);
+	vec3 seen = tuftsSeen(px);
 	float tufts = tuftsAt(vPlace, seen);
 	vec3 green = openMoss(vPlace, px) * mix(mix(0.3, 1.5, tufts), 1.0, uCover);
 	Litter litter = forestFloor(vPlace, px);
-	float grown = smoothstep(0.3, 0.5, fbm2(vPlace * 0.16 + 7.0) + 0.22 * (noise2(vPlace * 2.3) - 0.5));
+	// (Along gravel it is kept whole: brown there would look like a bite out of it.)
+	float grown = max(smoothstep(0.3, 0.5, fbm2(vPlace * 0.16 + 7.0) + 0.22 * (noise2(vPlace * 2.3) - 0.5)), smoothstep(0.02, 0.2, vFloor.y));
 	// What is strewn there ends as raggedly as it was strewn.
 	float ragged = 0.5 * (noise2(vPlace * 5.3) - 0.5) + 0.35 * (noise2(vPlace * 19.0) - 0.5);
 	vec3 strewn = smoothstep(vec3(0.4), vec3(0.6), vFloor.xyz + ragged * step(0.001, vFloor.xyz) * step(vFloor.xyz, vec3(0.999)));
@@ -557,6 +613,9 @@ void main() {
 		litter = Litter(mix(litter.colour, pebbles.colour, strewn.y), mix(litter.tilt, pebbles.tilt, strewn.y));
 	}
 	vec3 colour = mix(litter.colour, green, grown);
+	// (Paths and gravel are swept.)
+	vec4 leaf = fallen(vPlace, px, ${f(LEAVES)} * (1.0 - 0.75 * strewn.z) * (1.0 - 0.9 * strewn.y));
+	colour = mix(colour, leaf.rgb, leaf.a);
 	float lumps = mix(noise2(vPlace * 1.9), 0.6, 0.8 * bare);
 	float e = max(0.06, px);
 	vec2 slope = 0.05 * (1.0 - bare) * (vec2(noise2((vPlace + vec2(e, 0.0)) * 1.9), noise2((vPlace + vec2(0.0, e)) * 1.9)) - noise2(vPlace * 1.9)) / e;
@@ -567,9 +626,10 @@ void main() {
 	vec3 straight = uSunColour * (sunFacing(n) * uSunStrength * (1.0 - 0.92 * shade * uShadowStrength));
 	vec3 rest = litWith(n, shade) - straight;
 	rest = ${warmed("rest", 0.7)} * vFloor.w + ${throughLeaves("vFloor.w")};
-	vec3 light = (straight + rest) * mix(0.72 + 0.36 * lumps, 1.0, 0.85 * uCover);
+	vec3 light = (straight + rest) * mix(mix(0.9, 0.72 + 0.36 * lumps, 1.0 - smoothstep(0.03, 0.16, px)), 1.0, 0.85 * uCover);
 	// (As on the tufts: lighter where one looks along it.)
 	light *= 1.0 + 0.35 * (1.0 - bare * (1.0 - uCover)) * pow(1.0 - max(dot(view, normalize(vNormal)), 0.0), 3.0);
-	gl_FragColor = vec4(fogged(weathered(colour * light, n, view, light, 0.9), dist, view), 1.0);
+	vec3 wet = normalize(mix(n, view, ${f(SOAKS)} * uWet * max(grown, 1.0 - bare)));
+	gl_FragColor = vec4(fogged(weathered(colour * light, wet, view, light, 0.9), dist, view), 1.0);
 }
 `;

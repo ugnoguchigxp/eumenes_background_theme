@@ -1,10 +1,5 @@
 import { bounceGlsl } from "../../../parts/crags/glsl";
-import {
-	common,
-	groundNoise,
-	landLight,
-	skyAlong,
-} from "../../../parts/climate/glsl";
+import { common, groundNoise, landLight } from "../../../parts/climate/glsl";
 import { mapped, noiseMapGlsl } from "../../../parts/climate/noise-map";
 import { meadowGround } from "../../../parts/grass/glsl";
 import { rangeGlsl } from "../../../parts/mountains/glsl";
@@ -532,26 +527,5 @@ ${
 `
 }	float drift = smoothstep(0.46, 0.7, fbm2(p * 0.7 + 3.0) + 0.3 * abs(p.y) - 0.12) * vOwn.x;
 	return drift > 0.0 ? mix(colour, forestFloor(p + 40.0, pixel).colour, drift * 0.95) : colour;
-}
-`;
-/** The sky, along the camera's ray through each pixel of a quad that covers the picture. */
-export const skyVertex = /* glsl */ `
-uniform mat4 uUnproject;
-varying vec3 vRay;
-varying vec2 vScreen;
-void main() {
-	vScreen = position.xy;
-	vec4 far = uUnproject * vec4(position.xy, 1.0, 1.0);
-	vRay = far.xyz / far.w;
-	gl_Position = vec4(position.xy, 0.9999, 1.0);
-}
-`;
-export const skyFragment = /* glsl */ `
-${common}
-varying vec2 vScreen;
-${skyAlong}
-varying vec3 vRay;
-void main() {
-	gl_FragColor = skyAlong(normalize(vRay));
 }
 `;

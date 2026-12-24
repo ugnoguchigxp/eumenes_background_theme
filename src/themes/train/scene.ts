@@ -151,10 +151,7 @@ export function createTrainScene(
 	const skyUniforms = {
 		...shared,
 		...skyline.uniforms,
-		uAspect: { value: 1 },
-		uTanHalf: { value: Math.tan((FOV * Math.PI) / 360) },
-		uPitch: { value: PITCH },
-		uCrop: { value: CROP },
+		uUnproject: { value: new Matrix4() },
 		uHaze: { value: 0 },
 		uRidgeSea: { value: 0 },
 		uRidgeSide: { value: 1 },
@@ -170,7 +167,7 @@ export function createTrainScene(
 		}),
 	);
 	scene.add(...sky.meshes);
-	const skyRay = new Matrix4();
+	const skyRay = skyUniforms.uUnproject.value;
 	const turned = new Matrix4();
 	const forest = createForest(scene, renderer, shared, trees);
 	const water = createOpenWater(renderer, shared, sky.picture);
@@ -244,7 +241,6 @@ export function createTrainScene(
 				width,
 				height,
 			);
-			skyUniforms.uAspect.value = camera.aspect;
 			weather.resize(width, height, pixels);
 		},
 		/** Whether the mountains are made: without them there is no far ground to draw. */
@@ -328,7 +324,7 @@ export function createTrainScene(
 			);
 			shadows.update(distance, light);
 			camera.position.y = EYE + sway;
-			// The ray through each point of the picture, the top of a taller one (see skyFragment).
+			// The ray through each point of the picture, the top of a taller one (CROP).
 			const tan = Math.tan((FOV * Math.PI) / 360);
 			skyRay.makeScale(tan * camera.aspect * CROP, tan * CROP, -1);
 			skyRay.elements[9] = tan * (1 - CROP);

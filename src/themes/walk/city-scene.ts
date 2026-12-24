@@ -60,6 +60,8 @@ export type TownView<D extends string> = {
 	finish: Readonly<Finish>;
 	/** Degrees from the top of the picture to its bottom, by its width to its height. */
 	fov(aspect: number): number;
+	/** What the light and the air of the open country come to there, for the sky too and for one who walks there. */
+	mood?(light: Atmosphere): Atmosphere;
 	/**
 	 * It is all under a roof of its own: no sky is drawn over it. What the hour and the weather out
 	 * of doors come to for its streets, and for one who walks there.
@@ -78,7 +80,7 @@ const REBASE = 1500;
 export function createCityScene<D extends string>(
 	renderer: WebGLRenderer,
 	first: Street<D>,
-	{ create, finish, fov, enclosed }: TownView<D>,
+	{ create, finish, fov, mood, enclosed }: TownView<D>,
 	look?: Readonly<Look>,
 ) {
 	let road = first;
@@ -139,7 +141,7 @@ export function createCityScene<D extends string>(
 		still: boolean,
 		dt = 0,
 	) {
-		const light = enclosed?.street(outside) ?? outside;
+		const light = enclosed?.street(outside) ?? mood?.(outside) ?? outside;
 		const { eye, walked } = pose;
 		if (Math.hypot(eye[0] - base[0], eye[2] - base[1]) > REBASE) {
 			base[0] = Math.round(eye[0] / 100) * 100;
@@ -233,7 +235,10 @@ export function createCityScene<D extends string>(
 		draw,
 		/** The light and the weather on one who walks there, as they are in there. */
 		on: (light: Atmosphere) =>
-			city.on?.(light) ?? enclosed?.figure(light, city.sunny?.()) ?? light,
+			city.on?.(light) ??
+			enclosed?.figure(light, city.sunny?.()) ??
+			mood?.(light) ??
+			light,
 		/** What the walls on the `side` throw on one who walks there. */
 		lightAt: (s: number, side: Side) => city.lightAt(s, side),
 		/** Lets the old streets go and draws `next` from the next picture on. */

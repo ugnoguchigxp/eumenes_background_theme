@@ -59,7 +59,7 @@ export function seenAt(phase: number, look: number) {
  * grains and the damp. With the sun behind one that is nearly all that tells them apart.
  */
 export const paleOn = (phase: number) =>
-	1 + 0.3 * Math.cos(TURN * phase) + 0.05 * Math.cos(2 * TURN * phase);
+	1 + 0.2 * Math.cos(TURN * phase) + 0.03 * Math.cos(2 * TURN * phase);
 
 /** How much sun falls there, for what falls on level sand: none where a ridge stands before it. */
 export function sunOn(phase: number, sun: number) {

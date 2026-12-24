@@ -40,12 +40,16 @@ float dimmed(float up) {
 	float seen = exp(-800.0 / (max(up, 1e-3) * 33600.0 * pow(uFogDistance / 1900.0, 1.3)));
 	return 0.5 * smoothstep(0.4, 0.95, uCloud) * seen;
 }
+/** In how thick a fog one stands: 0 in none, 1 where one sees no further than some hundred metres. */
+float fogRound() { return smoothstep(420.0, 340.0, uFogDistance); }
+/** The colour of the air that way: in a fog that of the horizon, wherever one looks. */
+vec3 airAlong(vec3 d) { return skyAt(vec3(d.x, mix(d.y, min(d.y, 0.03), fogRound()), d.z)); }
 /**
  * A colour seen through dist metres of air, view being the way to the eye: it goes into the sky's
  * colour behind it, but on a clear day not wholly, so that far mountains still stand out.
  */
 vec3 fogged(vec3 colour, float dist, vec3 view) {
-	vec3 air = skyAt(-view) * (1.0 - dimmed(-view.y));
+	vec3 air = airAlong(-view) * (1.0 - dimmed(-view.y));
 	// Keep near foreground crisp; contrast falls gradually past 120 m.
 	float dull = smoothstep(120.0, 1100.0, dist) * 0.30;
 	float luma = dot(colour, vec3(0.3, 0.59, 0.11));
@@ -115,16 +119,10 @@ vec3 litWith(vec3 n, float occ) {
 }
 `;
 
-/** The sky behind everything: its colours, the sun and the moon, clouds and the far mountains. */
-export const skyVertex = /* glsl */ `
-varying vec2 vScreen;
-void main() {
-	vScreen = position.xy;
-	gl_Position = vec4(position.xy, 0.9999, 1.0);
-}
-`;
+/** Metres that a fog reaches up. */
+const FOG_TOP = "320.0";
 /**
- * The sky seen along a ray (y up), shared with the walk (../../themes/walk): the clear sky and its discs
+ * The sky seen along a ray (y up), shared by the scenes: the clear sky and its discs
  * (../sky), clouds, and the mountains many kilometres off (../mountains/skyline.ts), which stay off
  * the sea's side where uRidgeSea says there is one (uRidgeSide: the side, along z). The clouds are
  * the shared volume (../clouds), already drawn for the whole picture, which vScreen runs over from
@@ -171,25 +169,31 @@ vec4 skyAlong(vec3 ray) {
 		}
 	}
 	if (up < -0.014) return vec4(skyAt(ray), 0.0);
-	return vec4(colour, open);
+	// A fog reaches up some way: one looks out of it, if at all, only straight up.
+	float fog = fogRound() * (1.0 - exp(-${FOG_TOP} / (max(up, 0.04) * uFogDistance)));
+	return vec4(mix(colour, airAlong(ray), fog), open * (1.0 - fog));
 }
 `;
 
+/** The sky, along the camera's ray through each pixel of a quad that covers the picture. */
+export const skyVertex = /* glsl */ `
+/** From a point of the picture (-1 to 1, then 1, 1) to its ray in the world. */
+uniform mat4 uUnproject;
+varying vec3 vRay;
+varying vec2 vScreen;
+void main() {
+	vScreen = position.xy;
+	vec4 far = uUnproject * vec4(position.xy, 1.0, 1.0);
+	vRay = far.xyz / far.w;
+	gl_Position = vec4(position.xy, 0.9999, 1.0);
+}
+`;
 export const skyFragment = /* glsl */ `
 ${common}
-uniform float uAspect;
-uniform float uTanHalf;
-uniform float uPitch;
-uniform float uCrop;
 varying vec2 vScreen;
+varying vec3 vRay;
 ${skyAlong}
 void main() {
-	// The picture is the top of a taller one: its bottom part is cut away (see scene.ts).
-	vec2 screen = vec2(vScreen.x * uCrop, vScreen.y * uCrop + 1.0 - uCrop);
-	vec3 ray = normalize(vec3(screen.x * uTanHalf * uAspect, screen.y * uTanHalf, -1.0));
-	float c = cos(uPitch);
-	float s = sin(uPitch);
-	ray = vec3(ray.x, ray.y * c - ray.z * s, ray.y * s + ray.z * c);
-	gl_FragColor = skyAlong(ray);
+	gl_FragColor = skyAlong(normalize(vRay));
 }
 `;

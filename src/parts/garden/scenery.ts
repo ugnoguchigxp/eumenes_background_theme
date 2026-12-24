@@ -63,7 +63,7 @@ function faceOf(
 const fills: Readonly<
 	Record<SceneKind, (yard: Yard, scene: Scene, out: Scenery) => void>
 > = {
-	hills({ random, three, clump, tree, thing, shrub, anySort }, scene) {
+	hills({ random, three, clump, tree, thing, band }, scene) {
 		const [first, next] = scene.mounds as [
 			Scene["mounds"][number],
 			Scene["mounds"][number],
@@ -90,8 +90,7 @@ const fills: Readonly<
 		clump(first.l - way * 0.4, first.v + 0.9, mix(2.3, 2.9, random()), 7);
 		clump(first.l - way * 0.9, first.v - 1.9, mix(1.7, 2.1, random()), 6);
 		clump(next.l, next.v - 0.4, mix(1.7, 2.2, random()), 6);
-		for (let l = scene.from + 0.6; l < scene.to; l += 1.5 + 0.7 * random())
-			shrub(l, 3.1 + 1.3 * random(), mix(0.8, 1.3, random()), anySort());
+		band(scene.from + 0.6, scene.to, 3.7, 1.25);
 	},
 	lawn({ random, clump, tree, thing, shrub, stone }, scene) {
 		const long = scene.to - scene.from;
@@ -119,7 +118,7 @@ const fills: Readonly<
 			}
 		clump(on(0.88), 4.9, 1.6, 5);
 	},
-	rocks({ random, stone, shrub, tree, clump, anySort }, scene) {
+	rocks({ random, stone, shrub, tree, clump, band, anySort }, scene) {
 		const { from, to } = scene;
 		const [middle, long] = [(from + to) / 2, to - from];
 		const way = random() < 0.5 ? 1 : -1;
@@ -158,13 +157,12 @@ const fills: Readonly<
 			}
 		clump(middle + way * 0.42 * long, 4.3, 1.7, 5);
 		clump(middle - way * 0.42 * long, 5.9, 2, 6);
-		for (let l = from + 0.5; l < to; l += 1.3 + 0.9 * random())
-			shrub(l, 2.9 + 0.5 * random(), mix(0.62, 1.05, random()), anySort());
+		band(from + 0.5, to, 3.1, 1.05);
 		for (let l = from + 0.8; l < to; l += 2.2)
 			shrub(l, 9 + 0.6 * random(), mix(1.6, 2.2, random()), anySort());
 	},
 	brook(yard, scene, out) {
-		const { random, stone, shrub, tree, clump, steps, thing, place, anySort } =
+		const { random, stone, shrub, tree, clump, band, steps, thing, place } =
 			yard;
 		const stream = scene.stream!;
 		const { l, half } = stream;
@@ -262,23 +260,10 @@ const fills: Readonly<
 		clump(l + way * 0.6, far + 3, 2.3, 7);
 		clump(l - way * 4.7, far + 0.7, 1.9, 6);
 		clump(l + way * 5.2, 4.1, 1.8, 6);
-		for (let at = scene.from + 0.5; at < scene.to; at += 1.6 + 0.8 * random())
-			shrub(at, 2.7 + 0.9 * random(), mix(0.7, 1.15, random()), anySort());
+		band(scene.from + 0.5, scene.to, 3.1, 1.15);
 	},
 	arbour(
-		{
-			random,
-			edge,
-			steps,
-			keep,
-			clump,
-			tree,
-			thing,
-			three,
-			shrub,
-			place,
-			anySort,
-		},
+		{ random, edge, steps, keep, clump, tree, thing, three, band, place },
 		scene,
 		out,
 	) {
@@ -296,22 +281,11 @@ const fills: Readonly<
 		clump(l + way * 3.4, v + 0.9, 2, 7);
 		clump(l - way * 4.6, v - 1, 2.1, 7);
 		clump(l, v + 3.2, 2.3, 6);
-		for (let at = scene.from + 0.5; at < scene.to; at += 1.5 + 0.8 * random())
-			shrub(at, 2.7 + 1.2 * random(), mix(0.7, 1.25, random()), anySort());
+		band(scene.from + 0.5, scene.to, 3.3, 1.2);
 	},
 	teahouse(yard, scene, out) {
-		const {
-			random,
-			steps,
-			keep,
-			clump,
-			tree,
-			thing,
-			stone,
-			shrub,
-			place,
-			anySort,
-		} = yard;
+		const { random, steps, keep, clump, tree, thing, stone, band, place } =
+			yard;
 		const { l, v, high } = scene.pad!;
 		const own = place(l, v, high);
 		const [halfX, halfY] = teahouse.half;
@@ -362,8 +336,7 @@ const fills: Readonly<
 		clump(l - right * 3.9, 4, 1.7, 6);
 		clump(l - right * 4.2, v + 2.1, 2.2, 6);
 		clump(l + right * 4.1, v + 2.1, 2.2, 6);
-		for (let at = scene.from + 0.5; at < scene.to; at += 1.6 + 0.9 * random())
-			shrub(at, 2.7 + 0.8 * random(), mix(0.65, 1.1, random()), anySort());
+		band(scene.from + 0.5, scene.to, 3.05, 1.1);
 	},
 };
 
@@ -397,7 +370,7 @@ export function avenueSide(
 }
 
 /** Among the old cedars' trunks, before one comes to the oldest: a stone here and there, green all over, with low shrubs at its foot. */
-export function cedarFeet({ random, stone, shrub, anySort }: Yard) {
+export function cedarFeet({ random, stone, shrub, anySort, feet, low }: Yard) {
 	for (const side of [-1, 1])
 		for (let l = 4 + 3 * random(); l < 33; l += 5.5 + 2.5 * random()) {
 			const v = side * mix(4.6, 7.2, random());
@@ -417,6 +390,10 @@ export function cedarFeet({ random, stone, shrub, anySort }: Yard) {
 				);
 			}
 		}
+	feet(1);
+	for (const side of [-1, 1])
+		for (let l = 2; l < 52; l += 0.8)
+			for (const v of [3.6, 5, 6.6, 8.4]) low("fern", l, side * v, 0.62, 0.34);
 }
 
 /** What closes a scene off from the wood: shrubs that grow as they will on its last rise, and trees with low crowns. */
@@ -424,7 +401,9 @@ function backOf({ random, shrub, tree }: Yard, { from, to, stream }: Scene) {
 	for (let l = from + 1.4; l < to; l += 4.2 + 1.6 * random())
 		if (!stream || Math.abs(streamAt(stream, l) - 12) > 1.4)
 			tree(
-				random() < 0.6 ? "broad" : "maple",
+				(["broad", "cherry", "maple", "cherry", "broad"] as const)[
+					Math.floor(5 * random())
+				]!,
 				l,
 				12.3 + 0.7 * random(),
 				mix(0.5, 0.68, random()),
@@ -472,6 +451,10 @@ export function* sceneryOf(
 		fills[scene.kind](yard, scene, out);
 		yield;
 		backOf(yard, scene);
+		yard.feet(0.6);
+		// Dwarf bamboo where the wood begins.
+		for (let l = scene.from; l < scene.to; l += 0.5)
+			for (const v of [9.7, 10.5, 11.4]) yard.low("sasa", l, v, 0.55);
 		yield;
 	}
 	return out;
@@ -483,5 +466,6 @@ export const withScenery = (own: Wayside, scenery: Scenery): Wayside => ({
 	things: [...own.things, ...scenery.things],
 	trees: [...(own.trees ?? []), ...scenery.trees],
 	shrubs: [...(own.shrubs ?? []), ...scenery.shrubs],
+	low: [...(own.low ?? []), ...scenery.low],
 	streams: [...(own.streams ?? []), ...scenery.streams],
 });

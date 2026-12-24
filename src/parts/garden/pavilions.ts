@@ -1,7 +1,7 @@
 import { add, scale, sub, type V } from "../vector";
 import { tube, works, type Works } from "../works/shape";
-import { joiner } from "./built";
-import { boardIn } from "./halls";
+import { joiner } from "./joiner";
+import { boardIn } from "./roofs";
 import type { Place } from "./kinds";
 import { cutStones, paved } from "./paving";
 

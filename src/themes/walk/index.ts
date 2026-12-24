@@ -265,12 +265,14 @@ async function loadScene(
 			{ createCityScene },
 			{ loadGarden },
 			{ createSceneTour, gardenFinish },
+			{ gardenLight },
 			{ gardenTrees },
 			{ closeTreeStock },
 		] = await Promise.all([
 			import("./city-scene"),
 			import("../../parts/garden/load"),
 			import("../../parts/garden/tour-three"),
+			import("../../parts/garden/mood"),
 			import("../../parts/garden/grove-three"),
 			import("../../parts/trees/stock"),
 		]);
@@ -282,6 +284,7 @@ async function loadScene(
 			create: (renderer, heaven, road) =>
 				createSceneTour(renderer, heaven, shapes, trees, road),
 			finish: gardenFinish,
+			mood: gardenLight,
 			// As much as in nature: a court is seen from its stones up to the trees over its wall.
 			fov: () => 55,
 		};

@@ -225,7 +225,10 @@ vec4 skyMoonDisc(vec3 d) {
 }
 /** Both discs laid over the colour c for the screen. */
 vec3 skyWithDiscs(vec3 c, vec3 d) {
-	c = mix(c, max(c, uLampDisc), skySunDisc(d));
+	// (Never duller than the glow round it: a red sun stands in a dark sky, in a white one it is all but white.)
+	const vec3 weigh = vec3(0.3, 0.59, 0.11);
+	vec3 sun = min(uLampDisc * max(1.0, 1.2 * dot(c, weigh) / max(dot(uLampDisc, weigh), 1e-3)), 1.0);
+	c = mix(c, max(c, sun), skySunDisc(d));
 	vec4 moon = skyMoonDisc(d);
 	return mix(c, max(c, moon.rgb), moon.a);
 }

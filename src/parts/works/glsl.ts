@@ -3,6 +3,7 @@ import { mossGlsl } from "../woodland/floor";
 import {
 	boards,
 	EARTHEN,
+	FROTH,
 	KNOT,
 	lattice,
 	SLAT,
@@ -159,10 +160,16 @@ export const workSkin = /* glsl */ `	vec2 g = vGrain;
 		gloss = 0.3;
 	} else if (${is("fall")}) {
 		// Water that falls: strands that go down with it, white where they are thick and dark where the stone shows between.
-		vec2 q = vec2(g.x * 0.9 - uClock * 1.9, g.y * 11.0 + seed * 3.0);
-		float strands = 0.62 * noise2(q) + 0.38 * noise2(vec2(q.x * 2.3 - uClock * 0.8, g.y * 31.0 + 5.0));
-		colour = mix(vec3(0.17, 0.19, 0.19), vec3(0.74, 0.77, 0.78), smoothstep(0.3, 0.68, strands));
-		gloss = 0.4;
+		// (Or the pool that it falls into, which it churns: froth that drifts outwards and is gone.)
+		bool pool = vLook.z > ${f(FROTH - 0.5)};
+		vec2 q = vec2(g.x * mix(1.5, 4.0, float(pool)) - uClock * mix(2.6, 0.55, float(pool)), g.y * mix(9.0, 6.0, float(pool)) + seed * 3.0);
+		float strands = 0.5 * noise2(q) + 0.3 * noise2(vec2(q.x * 2.3 - uClock * 1.1, g.y * 27.0 + 5.0)) + 0.2 * noise2(vec2(q.x * 5.0, g.y * 63.0));
+		if (pool) {
+			strands -= 0.55 * smoothstep(0.1, 0.75, length(g * vec2(1.0, 0.9)));
+			if (strands < 0.24) discard;
+		}
+		colour = mix(vec3(0.4, 0.44, 0.44), vec3(0.79, 0.81, 0.82), smoothstep(0.24, 0.62, strands));
+		gloss = 0.3;
 	} else if (${is("loam")}) {
 		colour = mix(vec3(0.43, 0.365, 0.26), vec3(0.53, 0.455, 0.335), fbm2(g * 1.3 + seed));
 		colour *= 0.94 + 0.12 * noise2(g * 37.0 + seed) * close;
@@ -242,9 +249,35 @@ export const workSkin = /* glsl */ `	vec2 g = vGrain;
 	}
 `;
 
+/**
+ * Rain on level stone: a film all over it that the sky shows in, and puddles where it is worn hollow, in which drops
+ * fall. `rained(seen, p, n, view, px)`: what one sees there then; p: metres on the land. Needs `common` and `groundNoise`.
+ */
+export const rainedGlsl = /* glsl */ `
+vec3 rained(vec3 seen, vec2 p, vec3 n, vec3 view, float px) {
+	float level = uWet * (1.0 - uCover) * smoothstep(0.95, 0.995, n.y);
+	if (level <= 0.0) return seen;
+	float hollow = 0.62 * noise2(p * 0.83 + 13.0) + 0.38 * noise2(p * 2.3 + 5.0);
+	float puddle = smoothstep(0.55, 0.6 + 2.0 * px, hollow);
+	// (The film lies as rough as the stone does: what one sees in it is drawn out and broken.)
+	vec2 rough = (vec2(noise2(p * 41.0), noise2(p * 41.0 + 19.0)) - 0.5) * 0.34 * (1.0 - smoothstep(0.01, 0.05, px));
+	vec2 beats = (vec2(noise2(p * 17.0 + uClock * 5.0), noise2(p * 17.0 + 31.0 - uClock * 5.0)) - 0.5) * 0.05 * (1.0 - smoothstep(0.02, 0.08, px));
+	vec2 lean = mix(rough, beats, puddle);
+	vec3 face = normalize(vec3(lean.x, 1.0, lean.y));
+	float up = max(dot(face, view), 0.02);
+	float thrown = 0.02 + 0.98 * pow(1.0 - up, 5.0);
+	vec3 back = reflect(-view, face);
+	back.y = abs(back.y);
+	// (The film is thin, and the trees stand in the way of the lowest sky.)
+	float open = 0.45 + 0.55 * smoothstep(0.05, 0.45, back.y);
+	seen *= 1.0 - level * mix(0.1, 0.42, puddle);
+	return mix(seen, skyAt(back) * open, level * mix(0.55 * thrown + 0.05, min(1.0, 1.3 * thrown + 0.13), puddle));
+}
+`;
 /** `light`: `common`, `groundNoise`, `shadowGlsl` and `landLight`. */
 export const workFragment = (light: string) => /* glsl */ `
 ${light}
+${rainedGlsl}
 ${mossGlsl}
 ${bounceGlsl}
 varying vec3 vWorld;
@@ -264,8 +297,8 @@ void main() {
 	float close = 1.0 - smoothstep(0.004, 0.03, px);
 ${workSkin}	float shade = shadowAt(vWorld, n);
 	vec3 light = (litWith(n, shade) + bounced(n)) * mix(0.55, 1.0, vLook.w);
-	// In the shade a white wall has less of the sky's blue than of what the ground and the floors throw back.
-	if (${is("plaster")}) light = mix(light, dot(light, vec3(0.3, 0.59, 0.11)) * vec3(1.03, 1.0, 0.95), 0.7 * shade);
+	// By day, in the shade, a white wall has less of the sky's blue than of what the ground and the floors throw back.
+	if (${is("plaster")}) light = mix(light, dot(light, vec3(0.3, 0.59, 0.11)) * vec3(1.03, 1.0, 0.95), 0.7 * shade * (1.0 - uNight));
 	// (What a veranda's roof keeps dry has neither rain nor snow on it.)
 	bool sheltered = ${is("polished", "floor", "paper")};
 	// (On a roof of tiles snow lies in the hollows as well as on the rounds: as on one slope.)
@@ -277,12 +310,13 @@ ${workSkin}	float shade = shadowAt(vWorld, n);
 		seen = mix(seen, skyAt(reflect(-view, n)) * 0.7, gloss * 0.4 * pow(1.0 - max(dot(view, n), 0.0), 2.0));
 	}
 	// Behind the paper a lamp burns low by night.
-	if (${is("paper")}) seen += colour * vec3(0.92, 0.66, 0.38) * uNight * (0.42 + 0.2 * noise2(at.xz * 0.23));
+	if (${is("paper")}) seen = mix(seen, colour * vec3(1.02, 0.74, 0.42) * (0.66 + 0.3 * noise2(at.xz * 0.23)), 0.85 * uNight);
 	if (${is("lamp")}) {
 		// Panes with the sky in them, and by night a slow light behind.
 		seen = mix(vec3(0.12, 0.14, 0.15), skyAt(reflect(-view, n)) * 0.8, 0.35 + 0.5 * pow(1.0 - max(dot(view, n), 0.0), 2.0));
 		seen += vec3(0.95, 0.83, 0.6) * uNight * (0.35 + 0.65 * smoothstep(0.2, 1.0, sin(uClock * 0.7)));
 	}
+	if (${is("stone", "dressed", "brick", "concrete")}) seen = rained(seen, at.xz, n, view, px);
 	gl_FragColor = vec4(fogged(seen, dist, view), 1.0);
 }
 `;

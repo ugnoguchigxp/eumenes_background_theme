@@ -77,8 +77,8 @@ export function stepOf(place: Place): Thing[] {
 			along: way(1, 0),
 			up,
 			size: [STEP.wide, STEP.high + SUNK, STEP.deep],
-			// (It is trodden, and swept.)
-			moss: 0.25,
+			// (It lies dry under the eaves, is trodden, and swept.)
+			moss: 0,
 			seed: 3,
 		},
 		{

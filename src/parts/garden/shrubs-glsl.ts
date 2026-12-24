@@ -34,11 +34,11 @@ float lumps(vec3 p) {
 vec3 faceAt(vec2 on) {
 	float lift = clamp(on.y, 0.0, 1.0) * 1.5707;
 	float wild = aSort.y;
-	vec3 way = vec3(cos(on.x * 6.28318), 0.0, sin(on.x * 6.28318)) * pow(cos(lift), mix(0.72, 0.6, wild));
+	vec3 way = vec3(cos(on.x * 6.28318), 0.0, sin(on.x * 6.28318)) * pow(cos(lift), mix(mix(0.5, 0.82, fract(aSize.w * 0.377)), 0.6, wild));
 	way.y = pow(sin(lift), mix(0.9, 0.78, wild));
 	vec3 key = way * vec3(aSize.x, 1.6 * aSize.z, aSize.y) + aSize.w * vec3(1.7, 0.0, 3.1) + 40.0;
-	// No two years' growth is cut quite even; what is not cut grows in heads.
-	float off = mix(0.13, 0.6, wild) * (lumps(key * 0.62) - 0.5) + mix(0.05, 0.3, wild) * (lumps(key * 1.7 + 9.0) - 0.5);
+	// The shears follow how it has grown, in broad swells: none is a ball. What is not cut grows in heads.
+	float off = mix(0.62, 0.7, wild) * (lumps(key * 0.85) - 0.5) + mix(0.16, 0.3, wild) * (lumps(key * 2.1 + 9.0) - 0.5);
 	way *= 1.0 + off / max(1.0, 0.45 * aSize.x);
 	return vec3(0.5 * aSize.x * way.x, aSize.z * way.y + 0.7 * min(on.y, 0.0), 0.5 * aSize.y * way.z);
 }
@@ -140,10 +140,13 @@ void main() {
 	float wild = vSort.y;
 	vec2 fine = mix(vec2(19.0, 47.0), vec2(7.0, 21.0), wild);
 	vec2 seen = 1.0 - smoothstep(vec2(0.2), vec2(0.7), px * fine);
-	vec4 sprays = rockNoise(vAt * fine.x);
-	vec4 single = rockNoise(vAt.zxy * fine.y + 7.0).xzwy;
+	// (What is too fine to be seen there is not worked out.)
+	vec4 sprays = seen.x > 0.0 ? rockNoise(vAt * fine.x) : vec4(0.0);
+	vec4 single = seen.y > 0.0 ? rockNoise(vAt.zxy * fine.y + 7.0).xzwy : vec4(0.0);
 	vec4 heads = rockNoise(vAt.yzx * mix(6.5, 3.1, wild) + 13.0).xwyz;
-	float tufts = 0.5 + 0.14 * heads.x + 0.38 * sprays.x * seen.x + 0.4 * single.x * seen.y;
+	// (Further off it is of one colour, lighter on top: marks as large as a hand would be a soldier's coat.)
+	float told = 1.0 - smoothstep(0.012, 0.05, px);
+	float tufts = 0.5 + 0.14 * heads.x * (1.0 - smoothstep(0.03, 0.08, px)) + 0.38 * sprays.x * seen.x + 0.4 * single.x * seen.y;
 	float least = mix(0.2, 0.74, vTip.x) * (1.0 - 0.7 * uCover) + 0.9 * vTip.y * step(0.4, vTip.x);
 	float cover = vTip.x > 0.01 ? clamp((tufts - least) / max(fwidth(tufts), 1e-4) + 0.5, 0.0, 1.0) : 1.0;
 	if (cover < 0.1) discard;
@@ -151,15 +154,17 @@ void main() {
 	float dist = length(toEye);
 	vec3 view = toEye / dist;
 	vec3 lies = normalize(vNormal);
-	vec3 n = normalize(lies + (0.24 * heads.yzw + 0.5 * (sprays.yzw * seen.x + single.yzw * seen.y)) * (1.0 - 0.6 * uCover));
+	vec3 n = normalize(lies + ((0.1 + 0.14 * told) * heads.yzw + 0.5 * (sprays.yzw * seen.x + single.yzw * seen.y)) * (1.0 - 0.6 * uCover));
 	float broad = rockNoise(vAt * 0.9 + 3.0).x;
-	float age = clamp(0.45 + 0.3 * broad + 0.25 * heads.x + 0.3 * sprays.x * seen.x + 0.3 * single.x * seen.y, 0.0, 1.0);
+	float age = clamp(0.4 + 0.14 * broad + (0.06 + 0.16 * told) * heads.x + 0.22 * smoothstep(0.2, 0.95, lies.y) + 0.3 * sprays.x * seen.x + 0.3 * single.x * seen.y, 0.0, 1.0);
 	vec3 colour = leafPaint(vSort.xy, vSort.z, age, broad);
 	float flowers = flowering(vSort.xy, vSort.z, broad) * mix(0.55, smoothstep(0.35, 0.6, tufts), seen.x);
-	colour = mix(colour, petals(vSort.z), flowers * vTip.x);
+	// (Where no leaf is told from the next, one skin showing through the other would be a soldier's coat.)
+	float skin = mix(0.72, vTip.x, seen.x);
+	colour = mix(colour, petals(vSort.z), flowers * skin);
 	// Between the leaves it is dark, and darkest at the foot.
-	float deep = clamp(0.35 + 0.65 * vTip.x + 0.5 * (tufts - 0.5), 0.0, 1.15);
-	colour *= mix(mix(0.3, 1.12, deep), 1.0, 0.8 * uCover) * mix(0.55, 1.0, smoothstep(0.0, 0.45, vTip.z)) * (1.0 - 0.45 * vTip.y);
+	float deep = clamp(0.35 + 0.65 * skin + 0.5 * (tufts - 0.5), 0.0, 1.15);
+	colour *= mix(mix(0.3, 1.12, deep), 1.0, 0.8 * uCover) * mix(0.55, 1.0, smoothstep(0.0, 0.45, vTip.z)) * (1.0 - 0.3 * vTip.y);
 	float shade = shadowAt(vWorld, lies);
 	vec3 lit = litWith(n, shade) + 0.6 * bounced(n);
 	lit += uSunColour * uSunStrength * 0.22 * vTip.x * pow(max(dot(-view, uSunDir), 0.0), 3.0) * (1.0 - shade * uShadowStrength);
@@ -259,18 +264,18 @@ void main() {
 	vec3 across = cross(flat_, along);
 	// Each leaf hangs outwards a little, and is folded along its middle.
 	float fold = clamp(on.y / max(broadness * 0.6, 0.01), -1.0, 1.0);
-	vec3 n = normalize(flat_ + told * (0.45 * along * (t - 0.2) - 0.42 * fold * across));
-	n = normalize(mix(n, normalize(vFace), 0.35));
-	float age = clamp(0.2 + 0.55 * vOwn.y + 0.3 * broad + 0.35 * (fract(vOwn.x * 11.7 + told * number * 0.37) - 0.5), 0.0, 1.0);
+	vec3 n = normalize(flat_ + told * (0.35 * along * (t - 0.2) - 0.28 * fold * across));
+	n = normalize(mix(n, normalize(vFace), 0.5));
+	float age = clamp(0.27 + 0.4 * vOwn.y + 0.3 * broad + 0.3 * (fract(vOwn.x * 11.7 + told * number * 0.37) - 0.5), 0.0, 1.0);
 	vec3 colour = leafPaint(vSort.xy, vSort.z, age, broad);
-	colour *= 1.0 + told * (0.35 * smoothstep(0.05, 0.0, abs(on.y)) * smoothstep(0.9, 0.3, t) - 0.12 * smoothstep(0.35, 0.0, t));
+	colour *= 1.0 + told * (0.2 * smoothstep(0.05, 0.0, abs(on.y)) * smoothstep(0.9, 0.3, t) - 0.12 * smoothstep(0.35, 0.0, t));
 	float gloss = vSort.x > 2.5 ? 0.35 : 0.12;
 	if (blooms > 0.5) {
 		colour = petals(vSort.z) * (0.86 + 0.2 * t);
 		gloss = 0.0;
 	}
 	// The deeper it sits, the less light comes to it; least at the foot.
-	colour *= mix(mix(0.42, 1.12, vOwn.y), 1.0, 0.7 * uCover) * mix(0.55, 1.0, smoothstep(0.0, 0.45, vOwn.z));
+	colour *= mix(mix(0.6, 1.04, vOwn.y), 1.0, 0.7 * uCover) * mix(0.55, 1.0, smoothstep(0.0, 0.45, vOwn.z));
 	float shade = shadowAt(vWorld, normalize(vFace));
 	vec3 lit = litWith(n, shade) + 0.6 * bounced(n);
 	float sun = 1.0 - shade * uShadowStrength;

@@ -11,9 +11,8 @@ import {
 	defaultTrainChoice,
 	type TrainChoice,
 } from "../src/themes/train/environment";
-import { skyFragment as trainSky } from "../src/parts/climate/glsl";
+import { skyFragment } from "../src/parts/climate/glsl";
 import { atmosphere, inputsOf } from "../src/parts/climate/atmosphere";
-import { skyFragment as walkSky } from "../src/themes/walk/nature/shaders";
 
 const noon = new Date(2026, 6, 1, 12);
 const cloudsIn = (
@@ -72,9 +71,7 @@ test("behind a sky the clouds are marched as in the flight, but end only on what
 	expect(over).not.toContain("uClear");
 	expect(behind).not.toContain("haze = ");
 	expect(behind).toContain("1.0 - hidden");
-	// The train window's sky and the walk's both lay them over their own colours.
-	for (const sky of [trainSky, walkSky]) {
-		expect(sky).toContain(cloudsOverSky.trim());
-		expect(sky).toContain("cloudsOverSky(colour, vScreen * 0.5 + 0.5)");
-	}
+	// The scenes' sky lays them over its own colours.
+	expect(skyFragment).toContain(cloudsOverSky.trim());
+	expect(skyFragment).toContain("cloudsOverSky(colour, vScreen * 0.5 + 0.5)");
 });

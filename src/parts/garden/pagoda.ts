@@ -1,8 +1,8 @@
 import { clamp, mix, type V } from "../vector";
 import { tube, works, type Works } from "../works/shape";
-import { joiner } from "./built";
+import { joiner } from "./joiner";
 import { TOWER_FOOT } from "./grounds";
-import { boardIn } from "./halls";
+import { boardIn } from "./roofs";
 import type { Place } from "./kinds";
 import { sheet } from "./sheets";
 

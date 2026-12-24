@@ -8,3 +8,5 @@ export const lattice = { wide: 0.3156, high: 0.2333, bar: 0.009 } as const;
 export const EARTHEN = 1.75;
 export const KNOT = 0.31;
 export const SLAT = 0.042;
+/** Of the stuff `fall`, with this seed or a higher one: not the water that falls, but the froth on the pool below. */
+export const FROTH = 4;

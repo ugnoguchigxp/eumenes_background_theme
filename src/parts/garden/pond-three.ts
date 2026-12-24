@@ -6,6 +6,7 @@ import {
 	DynamicDrawUsage,
 	Float32BufferAttribute,
 	Frustum,
+	GreaterDepth,
 	Group,
 	HalfFloatType,
 	InstancedBufferAttribute,
@@ -26,6 +27,7 @@ import {
 	Vector4,
 	type WebGLRenderer,
 	WebGLRenderTarget,
+	ZeroFactor,
 } from "three";
 import type { Atmosphere } from "../climate/atmosphere";
 import type { V } from "../vector";
@@ -162,6 +164,32 @@ export function createPonds(options: {
 	spare.frustumCulled = false;
 	group.add(spare);
 
+	// Leaves leave behind how much of a pixel they cover, for the picture itself: in what the water shows they would let the
+	// sky through. So wherever something stands there, all of it is made to: only what is still as far as can be stays open.
+	const solid = new Mesh(
+		new BufferGeometry().setAttribute(
+			"position",
+			new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3),
+		),
+		new ShaderMaterial({
+			vertexShader:
+				"void main() { gl_Position = vec4(position.xy, 1.0, 1.0); }",
+			fragmentShader: "void main() { gl_FragColor = vec4(1.0); }",
+			depthFunc: GreaterDepth,
+			depthWrite: false,
+			transparent: true,
+			blending: CustomBlending,
+			blendSrc: ZeroFactor,
+			blendDst: OneFactor,
+			blendSrcAlpha: OneFactor,
+			blendDstAlpha: ZeroFactor,
+		}),
+	);
+	solid.frustumCulled = false;
+	solid.renderOrder = 1e6;
+	solid.visible = false;
+	scene.add(solid);
+
 	const ponds = new Set<Laid>();
 	const lie = ({ pond, water: one, middle }: Laid) => {
 		const zero = pond.place(0, 0, WATER);
@@ -284,6 +312,7 @@ export function createPonds(options: {
 
 		const shown = [group, ...hidden].filter((one) => one.visible);
 		for (const one of shown) one.visible = false;
+		solid.visible = true;
 		const before = renderer.getRenderTarget();
 		const alpha = renderer.getClearAlpha();
 		renderer.getClearColor(cleared);
@@ -294,6 +323,7 @@ export function createPonds(options: {
 		renderer.setRenderTarget(before);
 		renderer.setClearColor(cleared, alpha);
 		for (const one of shown) one.visible = true;
+		solid.visible = false;
 	}
 
 	return {
@@ -340,7 +370,17 @@ export function createPonds(options: {
 		dispose() {
 			ponds.clear();
 			group.clear();
-			for (const one of [water, fishy, shape, school, target]) one.dispose();
+			scene.remove(solid);
+			for (const one of [
+				water,
+				fishy,
+				shape,
+				school,
+				target,
+				solid.geometry,
+				solid.material,
+			])
+				one.dispose();
 		},
 	};
 }

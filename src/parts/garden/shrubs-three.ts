@@ -125,6 +125,8 @@ export function createShrubs(options: {
 	};
 	const near = lot([[sprigs(SPRIGS), leaves]]);
 	const close = lot([[dome(22, 9, [1, 0.72, 0.42, 0]), skins]]);
+	/** (All leaves by now: of its skins none but the innermost is left.) */
+	const leafy = lot([[dome(22, 9, [0]), skins]]);
 	const far = lot([[dome(12, 5, [0.6, 0]), skins]]);
 	const rough = lot([
 		[dome(12, 5, [0]), skins],
@@ -132,7 +134,7 @@ export function createShrubs(options: {
 	]);
 	const casts = lot([[dome(12, 5, [0]), casting]]);
 	const group = new Group();
-	const lots = [near, close, far, rough, casts];
+	const lots = [near, leafy, close, far, rough, casts];
 	group.add(...lots.slice(0, -1).flatMap(({ meshes }) => meshes));
 
 	const stands = new Set<readonly Shrub[]>();
@@ -183,7 +185,11 @@ export function createShrubs(options: {
 					if (!frustum.intersectsSphere(about)) continue;
 					if (off < LEAVES[1]) near.add(one);
 					if (one.wild && off > LEAVES[0]) rough.add(one);
-					else (off < CLOSE ? close : far).add(one);
+					else {
+						const up = eye[13]! - one.at[1] - one.high / 2;
+						const all = Math.hypot(off, up) < LEAVES[0];
+						(all ? leafy : off < CLOSE ? close : far).add(one);
+					}
 				}
 			for (const one of lots) one.done();
 		},

@@ -1,8 +1,11 @@
 import { randomOf } from "../random";
-import { mix, type V } from "../vector";
+import type { PlantName } from "../undergrowth/kinds";
+import { noise2 } from "../value-noise";
+import { mix, smooth, type V } from "../vector";
 import { halfAt } from "./grounds";
 import type { Trained } from "./grove-three";
 import { placeAt } from "./kinds";
+import type { Low } from "./low-three";
 import type { GardenModel, Thing } from "./models";
 import type { ShrubSort } from "./shrubs";
 import { LONG, standing, treeModels, type Wayside } from "./standing";
@@ -10,7 +13,7 @@ import { besideOf, isPath, PATH, type Span, type TourRoad } from "./tour";
 
 /** What stands in the scenes by a path (./scenes.ts). */
 export type Scenery = Required<
-	Pick<Wayside, "works" | "things" | "trees" | "shrubs" | "streams">
+	Pick<Wayside, "works" | "things" | "trees" | "shrubs" | "low" | "streams">
 >;
 
 export const nothingYet = (): Scenery => ({
@@ -18,6 +21,7 @@ export const nothingYet = (): Scenery => ({
 	things: [],
 	trees: [],
 	shrubs: [],
+	low: [],
 	streams: [],
 });
 
@@ -32,6 +36,78 @@ export type Lie = {
 	/** Metres from there to the water's edge, less than 0 in it. */
 	dry?: (l: number, v: number) => number;
 };
+/** Ferns, reeds and the like, put between all that stands in a yard by then. */
+function lowlyIn({
+	seed,
+	high,
+	clear,
+	dry,
+	put,
+	out,
+	stones,
+	stands,
+}: Required<Omit<Lie, "side">> & {
+	put: (l: number, v: number, h: number) => V;
+	out: Low[];
+	/** The stones that have none at their feet yet. */
+	stones: { l: number; v: number; r: number }[];
+	/** Whether something stands there already. */
+	stands: (l: number, v: number) => boolean;
+}) {
+	const lowly = randomOf(seed, 4211);
+	/**
+	 * A low plant about there, `share` of the time, and that by whole drifts; none on a stone, in a shrub, or where one
+	 * walks. `water`: it stands in that, or lies on it, so high.
+	 */
+	const low = (
+		name: PlantName,
+		l: number,
+		v: number,
+		size: number,
+		share = 0.6,
+		water?: number,
+	) => {
+		const [chance, x, y, own, turn, tone] = Array.from(
+			{ length: 6 },
+			lowly,
+		) as [number, number, number, number, number, number];
+		const drift = smooth(0.35, 0.62, noise2(l * 0.32, v * 0.32, seed % 97));
+		if (chance > share * (0.15 + 0.85 * drift) * (share < 1 ? 1 : 2)) return;
+		const [a, b] = [l + 0.5 * (x - 0.5), v + 0.6 * (y - 0.5)];
+		const wide = size * mix(0.7, 1.15, own);
+		if (Math.abs(b) < clear + 0.45 * wide) return;
+		if (water === undefined && dry(a, b) < 0.2) return;
+		if (stands(a, b)) return;
+		out.push({
+			name,
+			at: put(a, b, (water ?? high(a, b)) - 0.02),
+			size: wide,
+			tall: mix(0.8, 1.1, tone),
+			turn: turn * 6.3,
+			own,
+			// (Under trees and by stones they are deep green, but where the sun shines through one.)
+			shade: mix(0.58, 0.84, tone),
+		});
+	};
+	/** Ferns at the feet of the stones that lie there by now, of so many of them. */
+	const feet = (share: number) => {
+		for (const { l, v, r } of stones.splice(0)) {
+			if (r < 0.2 || lowly() > share) continue;
+			const from = lowly() * 6.3;
+			for (let k = 0; k < 4; k++) {
+				const way = from + 0.75 * k;
+				low(
+					"fern",
+					l + Math.cos(way) * (r + 0.24),
+					v + Math.sin(way) * (r + 0.24),
+					mix(0.34, 0.6, lowly()),
+					1,
+				);
+			}
+		}
+	};
+	return { low, feet };
+}
 /** What one puts things into a scene with. */
 export function yardOf(
 	road: TourRoad,
@@ -82,14 +158,17 @@ export function yardOf(
 		keep(l, v, r);
 		return one;
 	};
+	/** The stones that lie there, but those that one steps on. */
+	const stones: typeof taken = [];
 	const stone = (
 		form: "tall" | "low" | "flat",
 		l: number,
 		v: number,
 		size: V,
 		more: { turn?: number; moss?: number; sunk?: number } = {},
-	) =>
-		thing(
+	) => {
+		if (form !== "flat") stones.push({ l, v, r: 0.42 * size[0] });
+		return thing(
 			`stone-${form}-${form === "flat" ? (random() < 0.5 ? "a" : "b") : (["a", "b", "c"] as const)[Math.floor(random() * 3)]!}` as GardenModel,
 			l,
 			v,
@@ -102,6 +181,7 @@ export function yardOf(
 				...more,
 			},
 		);
+	};
 	const shrub = (
 		l: number,
 		v: number,
@@ -175,6 +255,25 @@ export function yardOf(
 			);
 		}
 	};
+	/**
+	 * Low ones along the way, shorn as one: runs of one sort that swell and swing `v` metres from its middle, each into
+	 * the next, and moss between two runs.
+	 */
+	const band = (from: number, to: number, v: number, wide: number) => {
+		const turn = random() * 6.3;
+		for (let l = from; l < to; l += mix(1.3, 3.4, random())) {
+			const sort = anySort();
+			const end = Math.min(to, l + mix(2.2, 5.6, random()));
+			const off = 0.7 * (random() - 0.5);
+			while (l < end) {
+				const own = wide * mix(0.78, 1.3, random());
+				shrub(l, v + off + 0.3 * Math.sin(l * 0.9 + turn), own, sort, {
+					tall: mix(0.38, 0.54, random()),
+				});
+				l += 0.44 * own;
+			}
+		}
+	};
 	const tree = (
 		sort: keyof typeof treeModels,
 		l: number,
@@ -237,6 +336,18 @@ export function yardOf(
 			{ turn: 2 + random() },
 		);
 	};
+	const { low, feet } = lowlyIn({
+		seed,
+		high,
+		clear,
+		dry,
+		put,
+		out: out.low,
+		stones,
+		stands: (l, v) =>
+			near(taken, l, v, (r) => 0.92 * r + 0.06) ||
+			near(grown, l, v, (r) => 0.95 * r),
+	});
 	/** Where stones begin that lead off the way: by its edge there. */
 	const edge = (l: number) =>
 		(isPath(span.district) ? halfAt(span, span.from + l) : PATH) + 0.42;
@@ -251,7 +362,10 @@ export function yardOf(
 		stone,
 		shrub,
 		clump,
+		band,
 		tree,
+		low,
+		feet,
 		steps,
 		three,
 		anySort,

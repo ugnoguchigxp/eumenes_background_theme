@@ -11,7 +11,7 @@ import type { Roof } from "../weather/precipitation";
 import { add, clamp, type V } from "../vector";
 import { looksAfter } from "./compose";
 import { corridor } from "./corridor";
-import { HALL_END } from "./halls";
+import { HALL_END, OUT } from "./roofs";
 import { type Place, placeAt, veranda } from "./kinds";
 
 /**
@@ -279,8 +279,8 @@ export function roofAt(
 		const [left, right] = open > 0 ? [9, out] : [out, 9];
 		return {
 			way,
-			// (On to the corridor's roof; but a path has none, and there the hall's ends soon.)
-			ahead: to - s + (after && isPath(after) ? 0.6 : 3),
+			// (On to the corridor's roof; but a path has none, and there the hall's soon ends.)
+			ahead: to - s + (after && isPath(after) ? OUT : 3),
 			behind: s - from + 1,
 			...sides(left, right),
 			up: veranda.eaves - veranda.up - eye,

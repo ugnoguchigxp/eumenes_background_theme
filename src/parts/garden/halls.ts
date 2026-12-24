@@ -1,151 +1,28 @@
-import { add, cross, dot, sub, unit, type V } from "../vector";
-import { slab, tube, works, type Works } from "../works/shape";
-import { joiner } from "./built";
-import { court, type Place, veranda } from "./kinds";
+import { type V } from "../vector";
+import { works, type Works } from "../works/shape";
+import { joiner } from "./joiner";
+import { hipEnds, hippedEnd } from "./hall-ends";
+import { type Place, veranda } from "./kinds";
 import type { Thing } from "./models";
+import {
+	boardIn,
+	HALL_END,
+	HIPPED,
+	hall,
+	ridgeEnd,
+	ridgeOf,
+	tiledFace,
+	topOf,
+} from "./roofs";
 
-/** The hall's end walls stand so far from the middle of its veranda, along it. */
-export const HALL_END = court.wide / 2 + veranda.past;
-/**
- * The hall behind a veranda. Its great roof starts over the veranda's eaves and is steeper: `eaves` where it starts, how
- * high that is over the ground, how much it climbs for each metre inwards, and where its ridge runs; all by `away`.
- */
-export const hall = {
-	eaves: 0.92,
-	high: 3.92,
-	rise: 0.6,
-	ridge: -6.2,
-	/** Its back wall, and how far the roof reaches out past its end walls. */
-	back: -12.6,
-	past: 0.8,
-} as const;
-const topOf = (away: number) =>
-	hall.high +
-	hall.rise * (hall.eaves - hall.ridge - Math.abs(away - hall.ridge));
-
-/** A board in a court's own axes with these corners, its face towards `out_`: whichever way round they are given. */
-export function boardIn(
-	out: Works,
-	place: Place,
-	corners: readonly V[],
-	facing: V,
-	thick: number,
-	of: Omit<Parameters<typeof slab>[3], "along"> & { along: V },
-) {
-	const { way } = joiner(out, place);
-	const at = corners.map((p) => place(...p));
-	const normal = cross(sub(at[1]!, at[0]!), sub(at[2]!, at[0]!));
-	slab(out, dot(normal, way(...facing)) < 0 ? at.reverse() : at, thick, {
-		...of,
-		along: way(...of.along),
-	});
-}
-
-/** One face of a tiled roof: `low` and `high`, the ends of its eaves and of its ridge, `from` one side to the other. */
-export function tiledFace(
-	out: Works,
-	place: Place,
-	[lowA, lowB]: readonly [V, V],
-	[highA, highB]: readonly [V, V],
-	{ rows, seed }: { rows: number; seed: number },
-) {
-	const { way } = joiner(out, place);
-	const own = [lowA, lowB, highB, highA].map((p) => place(...p)) as [
-		V,
-		V,
-		V,
-		V,
-	];
-	let normal = unit(cross(sub(own[1], own[0]), sub(own[3], own[0])));
-	const up = normal[1] < 0 ? -1 : 1;
-	normal = [normal[0] * up, normal[1] * up, normal[2] * up];
-	const down = unit(sub(own[0], own[3]));
-	slab(out, up < 0 ? [...own].reverse() : own, 0.07, {
-		stuff: "tile",
-		shade: 0.8,
-		seed,
-		along: down,
-	});
-	if (!rows) return;
-	const long = Math.hypot(...sub(lowB, lowA));
-	const along = way(...unit(sub(lowB, lowA)));
-	const many = Math.floor((long - 0.14) / rows);
-	const first = (long - many * rows) / 2;
-	for (let k = 0; k <= many; k++) {
-		const [foot, head] = [own[0], own[3]].map((p) =>
-			add(add(p, along, first + k * rows), normal, 0.012),
-		) as [V, V];
-		tube(
-			out,
-			[
-				[add(foot, down, 0.03), 0.066],
-				[add(head, down, 0.02), 0.066],
-			],
-			{ stuff: "tile", shade: 1.05, seed: (k + seed) % 37, sides: 8 },
-		);
-	}
-}
-
-/** Flat tiles one on the other along a ridge from `a` to `b`, and round ones over them. */
-export function ridgeOf(
-	out: Works,
-	place: Place,
-	a: V,
-	b: V,
-	{ layers, wide }: { layers: number; wide: number },
-) {
-	const { put } = joiner(out, place);
-	const each = 0.045;
-	const along = Math.sign(b[0] - a[0]);
-	const at = (p: V, h: number, on = 0): V => [
-		p[0] + along * on,
-		p[1] + h,
-		p[2],
-	];
-	for (let k = 0; k < layers; k++)
-		put(
-			at(a, each * (k + 0.5)),
-			at(b, each * (k + 0.5)),
-			[each, wide * (k % 2 ? 0.8 : 1) * (1 - 0.04 * k)],
-			{ stuff: "tile", shade: k % 2 ? 0.7 : 0.95, seed: 5 + k },
-		);
-	const top = each * layers + wide * 0.16;
-	tube(
-		out,
-		[
-			[place(...at(a, top, -0.02)), wide * 0.27],
-			[place(...at(b, top, 0.02)), wide * 0.27],
-		],
-		{ stuff: "tile", seed: 6, sides: 9 },
-	);
-}
-
-/** The tile that closes a ridge, at its end `at` and as large as is asked for; it looks the way `out_` goes. */
-export function ridgeEnd(
-	place: Place,
-	at: V,
-	out_: V,
-	size: V,
-	seed: number,
-): Thing {
-	const zero = place(0, 0, 0);
-	const z = unit(sub(place(...out_), zero));
-	return {
-		model: "ridge-end",
-		at: place(...at),
-		along: cross([0, 1, 0], z),
-		up: [0, 1, 0],
-		size,
-		moss: 0.1,
-		seed,
-	};
-}
+/** Which of a hall's ends one comes to over a path, that at its left and that at its right: there its roof is hipped. */
+export type Hipped = readonly [left: boolean, right: boolean];
 
 /**
  * All of a hall but its veranda (./built.ts): its end walls of plaster between dark posts, under which one comes onto
  * the veranda and leaves it, and the great roof. `place`: the court's.
  */
-export function hallOf(place: Place): Works {
+export function hallOf(place: Place, hipped: Hipped = [false, false]): Works {
 	const out = works();
 	const { put } = joiner(out, place);
 	const { up: floor } = veranda;
@@ -160,6 +37,8 @@ export function hallOf(place: Place): Works {
 	for (const side of [-1, 1]) {
 		const end = side * HALL_END;
 		const facing: V = [side, 0, 0];
+		const hips = hipped[side < 0 ? 0 : 1];
+		if (hips) hippedEnd(out, place, side);
 		// Over the way through it, and all along: a beam, and plaster from there up to the roof.
 		put(
 			[end, 3.36, 0.5],
@@ -264,9 +143,10 @@ export function hallOf(place: Place): Works {
 		);
 		// The roof's edge over the end: a board along either slope.
 		const verge = side * (HALL_END + hall.past - 0.05);
+		const foot = hips ? HIPPED.away - 0.04 : hall.eaves - 0.06;
 		for (const [low, high] of [
-			[hall.eaves - 0.06, ridge + 0.02],
-			[2 * ridge - hall.eaves + 0.06, ridge - 0.02],
+			[foot, ridge + 0.02],
+			[2 * ridge - foot, ridge - 0.02],
 		] as const)
 			put(
 				[verge, topOf(low) - 0.24, low],
@@ -352,9 +232,13 @@ export function hallOf(place: Place): Works {
 	});
 	return out;
 }
-/** The tiles that close its ridge. */
-export const hallEnds = (place: Place): Thing[] =>
-	[-1, 1].map((side) =>
+/** The tiles that close its ridge, and its hips. */
+export const hallEnds = (
+	place: Place,
+	hipped: Hipped = [false, false],
+): Thing[] =>
+	[-1, 1].flatMap((side) => [
+		...(hipped[side < 0 ? 0 : 1] ? hipEnds(place, side) : []),
 		ridgeEnd(
 			place,
 			[
@@ -366,4 +250,4 @@ export const hallEnds = (place: Place): Thing[] =>
 			[1.15, 0.86, 0.24],
 			7 + side,
 		),
-	);
+	]);

@@ -1,38 +1,10 @@
 import { randomOf } from "../random";
-import { unit, type V } from "../vector";
-import {
-	beam,
-	EARTHEN,
-	lattice,
-	tube,
-	works,
-	type Works,
-} from "../works/shape";
+import type { V } from "../vector";
+import { EARTHEN, lattice, tube, works, type Works } from "../works/shape";
+import { joiner, type Of } from "./joiner";
 import { court, type Place, veranda } from "./kinds";
 import { STEP } from "./models";
-
-type Of = Parameters<typeof beam>[4];
-/** Puts beams by the court's own axes. */
-export const joiner = (out: Works, place: Place) => {
-	const zero = place(0, 0, 0);
-	const way = (right: number, up: number, away: number): V => {
-		const p = place(right, up, away);
-		return unit([p[0] - zero[0], p[1] - zero[1], p[2] - zero[2]]);
-	};
-	return {
-		way,
-		/** One from `a` to `b` through its middle, `tall` upwards (or along `up`) and `wide` across. */
-		put(
-			a: V,
-			b: V,
-			size: readonly [tall: number, wide: number],
-			of: Of,
-			up: V = [0, 1, 0],
-		) {
-			beam(out, place(...a), place(...b), size, { ...of, up: way(...up) });
-		},
-	};
-};
+import { openBays, roomOf } from "./rooms";
 
 /** The posts stand so far in from the boards' edge; behind the boards is the room, shut off with paper. */
 const INSET = 0.22;
@@ -47,6 +19,18 @@ export const posts = () => {
 		(_, k) => (k - many + 0.5) * veranda.bay,
 	).filter((right) => Math.abs(right) < court.wide / 2 + veranda.past);
 };
+
+/** Where its doors stand, behind the inner posts. */
+export const DOORS = -veranda.wide - 0.08;
+/** The bays, from post to post, and whether their doors stand open. */
+export function baysOf(seed: number) {
+	const all = posts();
+	return openBays(all.length - 1, seed).map((open, k) => ({
+		from: all[k]!,
+		to: all[k + 1]!,
+		open,
+	}));
+}
 
 /** The veranda: boards along it, posts, the beam they bear and the rafters over that, and sliding doors of paper behind. */
 export function verandaOf(place: Place, seed: number): Works {
@@ -65,7 +49,7 @@ export function verandaOf(place: Place, seed: number): Works {
 		seed: 5,
 	});
 
-	const inner = -wide - 0.08;
+	const inner = DOORS;
 	const roofAt = (away: number) => eaves + (over - away) * RISE;
 	for (const right of posts()) {
 		for (const away of [-INSET, inner])
@@ -154,12 +138,21 @@ export function verandaOf(place: Place, seed: number): Works {
 	);
 
 	// (The wall goes on up to the roof's boards: no sun comes in over it.)
-	doors(out, place, inner, roofAt(inner) + 0.08);
+	doors(out, place, inner, roofAt(inner) + 0.08, seed);
 	return out;
 }
 
-/** Four sliding doors to a bay: paper on its lattice above, a board below; over them a wall of plaster. */
-function doors(out: Works, place: Place, away: number, top: number) {
+/**
+ * Four sliding doors to a bay: paper on its lattice above, a board below; over them a wall of plaster. Where the two in
+ * the middle stand open a room lies behind them (./rooms.ts).
+ */
+function doors(
+	out: Works,
+	place: Place,
+	away: number,
+	top: number,
+	seed: number,
+) {
 	const { put } = joiner(out, place);
 	const { up, bay } = veranda;
 	/** A door's foot to its rail, and that to its top: six of the lattice's bars apart. */
@@ -179,23 +172,28 @@ function doors(out: Works, place: Place, away: number, top: number) {
 		[top - high - 0.1, 0.04],
 		{ stuff: "plaster", shade: 0.9, seed: 1 },
 	);
-	// The sill they slide on, the floor going on behind it, and the dim room: no daylight comes in between two doors.
+	// The sill they slide on, the floor going on behind it.
 	put(
 		[from, up - 0.015, away - 0.13],
 		[to, up - 0.015, away - 0.13],
 		[0.07, 0.44],
 		{ ...wood, shade: 0.9 },
 	);
-	put(
-		[from + 0.01, (up + high) / 2, away - 0.3],
-		[to - 0.01, (up + high) / 2, away - 0.3],
-		[high - up + 0.2, 0.02],
-		{ ...wood, shade: 0.3 },
-	);
 	const own = (bay - 0.15) / 4;
-	for (const post of all.slice(0, -1))
+	for (const [n, room] of baysOf(seed).entries()) {
+		const { from: post, open } = room;
+		if (open) roomOf(out, place, room, { away, high, seed: seed + n });
+		// (The dim room behind shut doors: no daylight comes in between two of them.)
+		else
+			put(
+				[post + 0.01, (up + high) / 2, away - 0.3],
+				[post + bay - 0.01, (up + high) / 2, away - 0.3],
+				[high - up + 0.2, 0.02],
+				{ ...wood, shade: 0.3 },
+			);
 		for (let k = 0; k < 4; k++) {
-			const a = post + 0.075 + k * own;
+			const slid = !open ? 0 : k === 1 ? -own : k === 2 ? own : 0;
+			const a = post + 0.075 + k * own + slid;
 			const b = a + own;
 			// (By turns before and behind: they slide past one another.)
 			const at = away + (k === 1 || k === 2 ? 0.045 : 0);
@@ -220,6 +218,7 @@ function doors(out: Works, place: Place, away: number, top: number) {
 			for (const h of [low + 0.022, rail, high - 0.022])
 				put(...across(h, 0, 0.015), [0.036, 0.028], wood);
 		}
+	}
 }
 
 /** The wall round the court: how high its earth is, how thick at the foot and at the top, and its tiles' slope. */
@@ -417,9 +416,10 @@ export function kerbsOf(
 		row += 7;
 		for (const [k, [a, b]] of lengths(from, to, row).entries())
 			put(
-				down ? [at, -0.04, a] : [a, -0.04, at],
-				down ? [at, -0.04, b] : [b, -0.04, at],
-				[0.16, kerb],
+				// (They go deep: at the court's ends the ground falls away from them.)
+				down ? [at, -0.14, a] : [a, -0.14, at],
+				down ? [at, -0.14, b] : [b, -0.14, at],
+				[0.36, kerb],
 				{
 					stuff: "dressed",
 					shade: 0.95 + 0.08 * Math.sin(k * 5.1 + row),
@@ -433,6 +433,14 @@ export function kerbsOf(
 	kerbs(near, -wide / 2, -step);
 	kerbs(near, step, wide / 2);
 	kerbs(far, -wide / 2, wide / 2);
+	// One across either end of the channel under the eaves: the bank beside it would run into it.
+	for (const one of [-1, 1])
+		kerbs(
+			one * (wide / 2 + kerb / 2 + 0.003),
+			near - kerb / 2,
+			far + kerb / 2,
+			true,
+		);
 	const rim = sand[1] + kerb / 2;
 	if (!sides) kerbs(rim, -aside - kerb, aside + kerb);
 	for (const [k, one] of [-1, 1].entries())

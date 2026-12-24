@@ -5,7 +5,9 @@ import { corridorOf, lampsOf } from "./corridor";
 import { CLEAR, mossSide, pondSide, poolFace, sideHigh } from "./corridor-side";
 import { toPool } from "./pond-shape";
 import { bambooGate, tiledGate } from "./gates";
-import { hallEnds, hallOf } from "./halls";
+import { blindsOf } from "./blinds";
+import { baysOf, DOORS } from "./built";
+import { hallEnds, hallOf, type Hipped } from "./halls";
 import { court, placeAt, veranda } from "./kinds";
 import { type GardenModel, SUNK, type Thing } from "./models";
 import { cutStones, foundStones, paved, type Spot } from "./paving";
@@ -19,6 +21,7 @@ import {
 	courtOf,
 	GATE,
 	gateLooks,
+	isPath,
 	PATH,
 	seedOf,
 	type Span,
@@ -34,9 +37,18 @@ import {
 	up,
 	type Wayside,
 } from "./standing";
+import { roomLamps } from "./rooms";
 import type { Laying } from "./three";
 import { nothingYet, yardOf } from "./yard";
 
+/** The ends of a court's hall that one comes to, or leaves it by, over a path. */
+export const hippedAt = ({ before, after, open }: Span): Hipped => {
+	const [first, last] = [before, after].map((one) => !!one && isPath(one)) as [
+		boolean,
+		boolean,
+	];
+	return open > 0 ? [last, first] : [first, last];
+};
 /** What a court on the way is laid with, and its hall; and what trees stand there, each in its own place. */
 export function courtPiece(
 	road: TourRoad,
@@ -46,6 +58,7 @@ export function courtPiece(
 	const place = courtOf(road, span, origin);
 	const seed = seedOf(road, span);
 	const garden = composed(span.set, seed);
+	const hipped = hippedAt(span);
 	/** Under the eaves at either end of the veranda one hangs on a rod. */
 	const hangs = (side: number, up: number) =>
 		place(side * (court.wide / 2 - 1.5), up, 0.36);
@@ -71,9 +84,14 @@ export function courtPiece(
 	const laying = (): Laying => ({
 		garden,
 		more: {
-			works: [hallOf(place), rods],
+			works: [
+				hallOf(place, hipped),
+				rods,
+				// (Not every one has them: so one veranda is not like the next.)
+				...(span.set % 2 ? [blindsOf(place, seed)] : []),
+			],
 			things: [
-				...hallEnds(place),
+				...hallEnds(place, hipped),
 				lantern(-1),
 				lantern(1),
 				...garden.lanterns.map(({ model, right, away, ground }): Thing => ({
@@ -90,6 +108,8 @@ export function courtPiece(
 	return {
 		place,
 		laying,
+		/** What light its rooms throw out by night. */
+		lamps: roomLamps(place, baysOf(garden.seed), DOORS),
 		trees: garden.trees.map(({ sort, right, away, ground, size }): Trained => {
 			const at = place(right, ground, away);
 			// Its long branch reaches in over the sand, more towards the veranda than along it.

@@ -1,6 +1,6 @@
 import { mix, smooth, type V } from "../vector";
 import { hash2, noise2 } from "../value-noise";
-import { HALL_END } from "./halls";
+import { HALL_END } from "./roofs";
 import { farOf } from "./compose";
 import { veranda } from "./kinds";
 import { hillHigh, shoreHigh, toPool, toWater } from "./pond-shape";
@@ -73,7 +73,9 @@ export function bankHigh(span: Span, s: number, u: number) {
 		0.16 *
 			uneven *
 			smooth(halfAt(span, s) + 0.24, 3.4, out) *
-			smooth(most, most - 4, out);
+			smooth(most, most - 4, out) *
+			// (Where one piece of the way ends and the next begins it lies even with what is laid there.)
+			within(span, s, 1.6);
 	if (district === "pond") {
 		const [l, v] = [s - from, u * open];
 		const hill = hillHigh(l, v);
@@ -274,7 +276,7 @@ export const GROVE = 15.5;
 
 /** A wood with room between its trees: one to a square of so many metres at the most. */
 export const SPACING = 5.2;
-export type TreeSort = "maple" | "pine" | "cedar" | "broad";
+export type TreeSort = "maple" | "pine" | "cedar" | "broad" | "cherry";
 export type Standing = {
 	sort: TreeSort;
 	x: number;
@@ -323,14 +325,22 @@ export function treeAt(
 	const roll = chance(4);
 	const sort =
 		roll < 0.46 - 0.34 * off
-			? "maple"
+			? chance(10) < 0.42
+				? "cherry"
+				: "maple"
 			: roll < 0.7 - 0.3 * off
 				? "pine"
 				: roll < 0.88
 					? "cedar"
 					: "broad";
 	const [low, high] = (
-		{ maple: [4.4, 6], pine: [6, 9], cedar: [8, 13], broad: [7, 10] } as const
+		{
+			maple: [4.4, 6],
+			cherry: [5, 7.4],
+			pine: [6, 9],
+			cedar: [8, 13],
+			broad: [7, 10],
+		} as const
 	)[sort];
 	const tall = (low + (high - low) * chance(5)) * (0.86 + 0.2 * off);
 	// (What would hide the pagoda gives way to a low maple.)

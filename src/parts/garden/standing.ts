@@ -4,6 +4,7 @@ import type { Cane } from "./bamboo";
 import type { Ground } from "./banks";
 import type { Trained } from "./grove-three";
 import type { GardenModel, Thing } from "./models";
+import type { Low } from "./low-three";
 import type { InPond } from "./pond";
 import type { WaterFace } from "./rim";
 import type { Shrub } from "./shrubs";
@@ -23,6 +24,7 @@ export const treeModels = {
 	broad: 0,
 	pine: 8,
 	maple: 10,
+	cherry: 6,
 	cedar: 4,
 } as const;
 
@@ -38,7 +40,11 @@ export type Wayside = {
 	/** Trees with places of their own, shrubs, the canes of a grove of bamboo (those by the land's places), and a pond's water: ./tour-three.ts puts them in. */
 	trees?: Trained[];
 	shrubs?: Shrub[];
+	/** Ferns, reeds and the like. */
+	low?: Low[];
 	canes?: Cane[];
+	/** Where incense burns, and its smoke rises. */
+	smoke?: V[];
 	pond?: Pond;
 };
 /** Where a pond lies: its places (./pond-shape.ts) as they lie in the land, counted from the piece's own origin. */

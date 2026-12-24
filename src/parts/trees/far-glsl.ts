@@ -22,6 +22,16 @@ import { SIDE } from "./sprays";
 export const LANDMARK = 1000;
 /** Over so many metres a tree's picture dissolves behind the tree itself. */
 export const GOES = 4;
+/** By so much its picture is smaller than a tree when it is gone. */
+const DRAWS_IN = 0.84;
+const onSheetGlsl = /* glsl */ `
+/** Where on the sheet a place of a model's cell is, for one of its four views. */
+vec2 onSheet(float m, float view, vec2 within) {
+	float cell = floor(m + 0.5) * 4.0 + mod(view + 8.0, 4.0);
+	vec2 corner = vec2(mod(cell, ${num(IMPOSTOR_COLS)}), floor(cell / ${num(IMPOSTOR_COLS)})) * vec2(${num(IMPOSTOR_CELL_W)}, ${num(IMPOSTOR_CELL_H)}) + ${num(IMPOSTOR_PAD)};
+	return (corner + within * vec2(${num(IMPOSTOR_CELL_W - 2 * IMPOSTOR_PAD)}, ${num(IMPOSTOR_CELL_H - 2 * IMPOSTOR_PAD)})) / vec2(${num(IMPOSTOR_W)}, ${num(IMPOSTOR_H)});
+}
+`;
 /**
  * Far impostor card picking one of 4 horizontal baked views and relighting dynamically. A tree stands at `aAt`, so
  * many metres tall; nothing of it shows until its model is there. Within `uCardNear` metres the tree itself stands
@@ -51,12 +61,7 @@ varying float vShade;
 varying float vWarm;
 varying float vTurn;
 varying float vModel;
-/** Where on the sheet a place of a model's cell is, for one of its four views. */
-vec2 onSheet(float m, float view, vec2 within) {
-	float cell = floor(m + 0.5) * 4.0 + mod(view + 8.0, 4.0);
-	vec2 corner = vec2(mod(cell, ${num(IMPOSTOR_COLS)}), floor(cell / ${num(IMPOSTOR_COLS)})) * vec2(${num(IMPOSTOR_CELL_W)}, ${num(IMPOSTOR_CELL_H)}) + ${num(IMPOSTOR_PAD)};
-	return (corner + within * vec2(${num(IMPOSTOR_CELL_W - 2 * IMPOSTOR_PAD)}, ${num(IMPOSTOR_CELL_H - 2 * IMPOSTOR_PAD)})) / vec2(${num(IMPOSTOR_W)}, ${num(IMPOSTOR_H)});
-}
+${onSheetGlsl}
 void main() {
 	float m = aKind.x;
 	vec4 frame = uFrames[int(m + 0.5)];
@@ -74,8 +79,12 @@ void main() {
 	}
 	vLeft = uCardNear > 0.0 ? clamp((off - uCardNear) / ${num(GOES)}, 0.0, 1.0) : 1.0;
 	// (It thins out where it ends, over so many steps that none is seen to go.)
+	/** How far it is by itself, no tree behind it or before it: then only it may differ from what the tree itself looks like. */
+	float alone = uCardNear > 0.0 ? smoothstep(uCardNear + ${num(GOES)}, uCardNear + ${num(4 * GOES)}, off) : 1.0;
+	// (As it goes it draws in behind the tree: none sees two outlines of one crown.)
+	float drawsIn = mix(${num(DRAWS_IN)}, 1.0, smoothstep(0.0, 0.8, vLeft));
 	vLeft *= stands;
-	float size = aAt.w / frame.z;
+	float size = aAt.w / frame.z * drawsIn;
 	float turn = aKind.w;
 	float c = cos(turn);
 	float s = sin(turn);
@@ -88,7 +97,7 @@ void main() {
 	float into = quarter - viewIdx;
 	float nearest = into < 0.5 ? into : 1.0 - into;
 	vOther = vec3(0.0, 0.0, 0.5 - 0.5 * smoothstep(0.0, 0.16, nearest));
-	float wide = frame.x * 2.0 * size * (0.9 + 0.2 * fract(aKind.y * 0.618));
+	float wide = frame.x * 2.0 * size * mix(1.0, 0.9 + 0.2 * fract(aKind.y * 0.618), alone);
 	vec3 right = normalize(vec3(toEye.z, 0.0, -toEye.x));
 	vec3 world = base + right * position.x * wide + vec3(0.0, position.y * frame.y * size, 0.0);
 	vec2 within = vec2(position.x + 0.5, position.y);

@@ -1,7 +1,8 @@
 import { type V } from "../vector";
 import { tube, works, type Works } from "../works/shape";
-import { joiner, wallOf } from "./built";
-import { boardIn, ridgeEnd, ridgeOf, tiledFace } from "./halls";
+import { wallOf } from "./built";
+import { joiner } from "./joiner";
+import { boardIn, ridgeEnd, ridgeOf, tiledFace } from "./roofs";
 import type { Place } from "./kinds";
 import type { Thing } from "./models";
 

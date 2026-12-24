@@ -141,6 +141,29 @@ for (const district of Object.keys(every) as Any[])
 				expect([...foot, wide, high].every(Number.isFinite)).toBe(true);
 				expect(nearest(at, span, foot) - wide / 2).toBeGreaterThan(PATH + 0.1);
 			}
+			// Nor does what grows low stand where one goes, or up out of a shrub.
+			const low = what.low ?? [];
+			expect(low.length).toBeLessThan(700);
+			for (const { at: foot, size, tall } of low) {
+				expect([...foot, size, tall].every(Number.isFinite)).toBe(true);
+				expect(nearest(at, span, foot) - 0.4 * size).toBeGreaterThan(PATH);
+			}
+			// Smoke comes out of what stands there, and not in one's face.
+			for (const from of what.smoke ?? []) {
+				expect(nearest(at, span, from)).toBeGreaterThan(1.5);
+				const rims = what.works.filter(({ position }) =>
+					position.some(
+						(y, i) =>
+							i % 3 === 1 &&
+							Math.abs(y - from[1]) < 0.1 &&
+							Math.hypot(
+								position[i - 1]! - from[0],
+								position[i + 1]! - from[2],
+							) < 0.5,
+					),
+				);
+				expect(rims.length).toBe(1);
+			}
 			for (const { face } of what.streams ?? [])
 				for (let i = 0; i < face.index.length; i += 3) {
 					const [a, b, c] = [0, 1, 2].map(
@@ -273,6 +296,21 @@ test("a pond's bed lies under its water and its banks over it; its fish and its 
 	for (const { l, v } of shoreline) {
 		expect(Math.min(l - L0, L1 - l)).toBeGreaterThan(0.8);
 		expect(Math.min(v - V0, V1 - v)).toBeGreaterThan(0.8);
+	}
+});
+
+test("lilies lie on a pond's water, reeds stand in it, and ferns keep dry", () => {
+	for (const k of [0, 1]) {
+		const { what } = pieceOf("pond", k);
+		const seen = new Map<string, number>();
+		for (const { name, at: foot } of what.low!) {
+			seen.set(name, (seen.get(name) ?? 0) + 1);
+			if (name === "lily") expect(Math.abs(foot[1] - WATER)).toBeLessThan(0.05);
+			else if (name === "reed") expect(foot[1]).toBeLessThan(WATER);
+			else expect(foot[1]).toBeGreaterThan(WATER - 0.05);
+		}
+		for (const name of ["lily", "reed", "fern"])
+			expect(seen.get(name) ?? 0).toBeGreaterThan(4);
 	}
 });
 
