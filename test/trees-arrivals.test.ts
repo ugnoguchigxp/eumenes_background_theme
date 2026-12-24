@@ -69,3 +69,19 @@ test("without the first kind there is no picture; a later one that fails is left
 	}
 	expect(stock.asked).toHaveLength(3);
 });
+
+test("a kind that the kit has no room for is refused when it is asked for, and one the stock has is left alone", () => {
+	const stock = stockOf(0, 16);
+	const taken: number[] = [];
+	const { want, come } = createArrivals(
+		stock,
+		(m) => taken.push(m),
+		new Set([16, 9]),
+	);
+	expect(come()).toBe(true);
+	expect(taken).toEqual([16]);
+	expect(() => want([9, 0])).toThrow("model 0 is not on the kit's roster");
+	expect(stock.asked).toEqual([]);
+	want([9]);
+	expect(stock.asked).toEqual([[9]]);
+});

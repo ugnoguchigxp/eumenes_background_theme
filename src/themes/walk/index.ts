@@ -5,7 +5,7 @@ import {
 	figureFloorShadow,
 	figureShare,
 } from "../../parts/climate/figure";
-import { hangarAreas, quayside } from "./areas";
+import { gardenAreas, hangarAreas, quayside } from "./areas";
 import { beforeDistrict, beforeView, beginningOf } from "./beginning";
 import { defaultWalkChoice, type WalkChoice } from "./environment";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
@@ -30,6 +30,11 @@ import {
 	plan as hangar,
 	type District as HangarDistrict,
 } from "../../parts/hangar/kinds";
+import {
+	plan as garden,
+	type District as GardenDistrict,
+} from "../../parts/garden/tour";
+import { gardenWay } from "./garden-way";
 import { hangarWay } from "./hangar-way";
 import { ringWay } from "./ring-way";
 import { createStreet, createTownStreet } from "./street";
@@ -85,6 +90,13 @@ function courseOf(seed: number, choice: WalkChoice, start?: number) {
 		const from = fromOf(road, area);
 		return { kind: land, road, way: hangarWay(road), from } as const;
 	}
+	if (land === "garden") {
+		const area = only(choice.garden);
+		const kept = area && gardenAreas[area];
+		const road = createTownStreet(garden, seed, kept, past);
+		const from = fromOf(road, area);
+		return { kind: land, road, way: gardenWay(road), from } as const;
+	}
 	const view = only(choice.nature);
 	const route = createRoute(seed, view, past);
 	const from =
@@ -99,7 +111,8 @@ type Shown =
 	| { kind: "cyberpunk"; scene: CityScene<CityDistrict> }
 	| { kind: "steampunk"; scene: CityScene<TownDistrict> }
 	| { kind: "spacestation"; scene: CityScene<RingDistrict> }
-	| { kind: "hangar"; scene: CityScene<HangarDistrict> };
+	| { kind: "hangar"; scene: CityScene<HangarDistrict> }
+	| { kind: "garden"; scene: CityScene<GardenDistrict> };
 /** Has the scene go on with another road, if it draws that kind. */
 function goesOn(shown: Shown, course: Course) {
 	if (shown.kind === "nature" && course.kind === "nature")
@@ -111,6 +124,8 @@ function goesOn(shown: Shown, course: Course) {
 	else if (shown.kind === "spacestation" && course.kind === "spacestation")
 		shown.scene.restart(course.road);
 	else if (shown.kind === "hangar" && course.kind === "hangar")
+		shown.scene.restart(course.road);
+	else if (shown.kind === "garden" && course.kind === "garden")
 		shown.scene.restart(course.road);
 	else return false;
 	return true;
@@ -226,6 +241,36 @@ async function loadScene(
 		};
 		return (renderer, { kind, road }, look) =>
 			kind === "hangar"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
+	if (kind === "garden") {
+		const [
+			{ createCityScene },
+			{ loadGarden },
+			{ createSceneTour, gardenFinish },
+			{ gardenTrees },
+			{ closeTreeStock },
+		] = await Promise.all([
+			import("./city-scene"),
+			import("../../parts/garden/load"),
+			import("../../parts/garden/tour-three"),
+			import("../../parts/garden/grove-three"),
+			import("../../parts/trees/stock"),
+		]);
+		const [shapes, trees] = await Promise.all([
+			loadGarden(),
+			closeTreeStock(gardenTrees),
+		]);
+		const view: TownView<GardenDistrict> = {
+			create: (renderer, heaven, road) =>
+				createSceneTour(renderer, heaven, shapes, trees, road),
+			finish: gardenFinish,
+			// As much as in nature: a court is seen from its stones up to the trees over its wall.
+			fov: () => 55,
+		};
+		return (renderer, { kind, road }, look) =>
+			kind === "garden"
 				? { kind, scene: createCityScene(renderer, road, view, look) }
 				: undefined;
 	}
@@ -500,7 +545,11 @@ export function createWalk(
 				if (!lost) whenLost();
 				return false;
 			}
-			const town = shown.kind === "nature" ? undefined : shown.scene;
+			// (No walls throw their light on one there, no more than in nature.)
+			const town =
+				shown.kind === "nature" || shown.kind === "garden"
+					? undefined
+					: shown.scene;
 			light.set(
 				figureLight(
 					town?.on(sky) ?? sky,

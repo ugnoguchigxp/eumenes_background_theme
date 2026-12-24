@@ -2,6 +2,7 @@
  * What an area that one can keep to (./environment.ts) is made of, where it is more than the one district it is
  * called by: these, over and over in this order.
  */
+import type { District as GardenDistrict } from "../../parts/garden/tour";
 import type { District as HangarDistrict } from "../../parts/hangar/kinds";
 import type { District as CityDistrict } from "../../parts/megacity/kinds";
 import type { WalkArea } from "./environment";
@@ -17,4 +18,15 @@ export const hangarAreas: Readonly<
 	guns: ["guns", "passage"],
 	command: ["command", "descent", "passage"],
 	scrap: ["scrap", "passage"],
+};
+/** From one court's veranda to the next one goes by a corridor; other paths come to a gate before they begin anew. */
+export const gardenAreas: Readonly<
+	Record<Exclude<WalkArea<"garden">, "auto">, readonly GardenDistrict[]>
+> = {
+	gate: ["gate"],
+	court: ["court", "corridor"],
+	pond: ["pond", "gate"],
+	pagoda: ["pagoda", "gate"],
+	bamboo: ["bamboo"],
+	cedars: ["cedars", "gate"],
 };

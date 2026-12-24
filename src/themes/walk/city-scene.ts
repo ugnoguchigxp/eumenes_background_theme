@@ -18,6 +18,7 @@ import type { Finish } from "../../parts/post";
 import { createHalfSky } from "../../parts/sky/half";
 import { createSceneSky, type SceneSky } from "../../parts/sky/three";
 import type { Look } from "../../parts/vision/kinds";
+import type { Roof } from "../../parts/weather/precipitation";
 import { createWeather } from "../../parts/weather/three";
 import type { Street } from "./street";
 import { createWalker, type Pose } from "./walker";
@@ -35,18 +36,21 @@ export type TownView<D extends string> = {
 		renderer: WebGLRenderer,
 		heaven: SceneSky,
 		road: Street<D>,
-	): SceneTown<D> & {
+	): Omit<SceneTown<D>, "light"> & {
 		/** Where it is still reading some of what it draws: kept once that is there. */
 		loaded?: Promise<unknown>;
+		/** What roof is over one at `s`, `keep` metres right of the road's middle, whose eye is `up` over it. */
+		roofAt?(s: number, keep: number, up: number): Roof | undefined;
 		/** Under a roof of its own: 0 to 1, how much of the sun falls on one who walks there. */
 		sunny?: () => number;
-		/** As a town's; what the weather is out of doors may show under its roof too. */
+		/** As a town's; what the weather is out of doors may show under its roof too, and water what `camera` sees in it. */
 		light(
 			light: Atmosphere,
 			clock: number,
 			place: Vector3,
 			forward: Vector3,
 			outdoors: Atmosphere,
+			camera: PerspectiveCamera,
 		): void;
 	};
 	finish: Readonly<Finish>;
@@ -112,6 +116,13 @@ export function createCityScene<D extends string>(
 	const forward = new Vector3();
 	const turning = new Matrix4();
 	const ray = skyUniforms.uUnproject.value;
+	const roofOver = (s: number, [x, y, z]: Pose["eye"]) => {
+		if (!city.roofAt) return;
+		const at = road.at(s);
+		const keep =
+			(z - at.z) * Math.cos(at.heading) - (x - at.x) * Math.sin(at.heading);
+		return city.roofAt(s, keep, y - at.y);
+	};
 	let ready = false;
 	let raising = false;
 	let disposed = false;
@@ -144,7 +155,7 @@ export function createCityScene<D extends string>(
 		// (The sky's own numbers first: the city is lit by its map.)
 		if (!enclosed)
 			sky.render({ light, ray, eye, seed: road.seed, clock, still });
-		city.light(light, clock, camera.position, forward, outside);
+		city.light(light, clock, camera.position, forward, outside, camera);
 		weather.render(
 			scene,
 			camera,
@@ -157,6 +168,7 @@ export function createCityScene<D extends string>(
 				dt,
 				still,
 				tunnel: city.coveredAt(walked),
+				roof: roofOver(walked, eye),
 			},
 			// The boards' signs are only painted on them.
 			[0, 0.5],

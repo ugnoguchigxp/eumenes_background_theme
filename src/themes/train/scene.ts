@@ -62,7 +62,18 @@ function shelterAt(route: Route, distance: number) {
 	return {
 		tunnel,
 		shelter: Math.max(tunnel, canopy),
-		canopyDepth: canopy > 0.05 ? 9.5 : 0,
+		// (The platform's, before the window, which looks along -z.)
+		roof:
+			canopy > 0.05
+				? {
+						way: [0, -1] as const,
+						ahead: 9.5,
+						behind: 2,
+						left: 1e3,
+						right: 1e3,
+						up: 2.3,
+					}
+				: undefined,
 	};
 }
 

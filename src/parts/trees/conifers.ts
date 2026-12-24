@@ -229,6 +229,49 @@ export const pine: Species = {
 	},
 };
 
+/** The black pine as gardens have it: a bent, leaning trunk and flat shelves of needles, one limb led far out. */
+export const trainedPine: Species = {
+	...pine,
+	kind: Kind.trainedPine,
+	seed: 3,
+	habit: {
+		...pine.habit,
+		height: 4.6,
+		stems: single,
+		crown: { ...pine.habit.crown, base: 0.3 },
+		internode: { long: 0.125 },
+		girth: 0.038,
+		tip: 0.0075,
+	},
+	training: {
+		lean: 0.1,
+		bends: 2.6,
+		sway: 0.13,
+		shelves: 6,
+		from: 0.35,
+		wide: [0.2, 0.12],
+		thick: 0.34,
+		reach: [0.21, 0.08],
+		led: 2.1,
+		doubled: 3,
+	},
+	foliage: {
+		...pine.foliage,
+		// (Of the shape of the wild one's, whose picture and sprigs these are: clipped, its needles are shorter.)
+		long: 0.34,
+		wide: 0.599,
+		per: 1,
+	},
+	// (Further off its needles are thinner than a pixel: solid they would glitter beside the cards.)
+	solidTo: 5,
+	year: { bronze: 0.06 },
+	look: {
+		...pine.look,
+		leaf: [0.27, 0.355, 0.22],
+		bark: { ...pine.look.bark, grain: [9, 6] },
+	},
+};
+
 /** Japanese red pine (Akamatsu): taller, russet upper bark, flat cloud layers along spreading tip limbs. */
 export const redPine: Species = {
 	...pine,

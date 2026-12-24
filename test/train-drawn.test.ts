@@ -93,6 +93,23 @@ const rocks = (drawn: Draw[]) =>
 const rained = (drawn: Draw[]) =>
 	drawn.some((one) => one.program.uniforms.has("uTunnel"));
 
+test("under a station's roof no rain falls before the window, as far as the platform goes", async () => {
+	const station = firstOf("station");
+	const ride = await riding(
+		{ weather: "rain" },
+		(station.start + station.end) / 2,
+	);
+	const under = ride.picture();
+	// (Behind and ahead of the passenger, who looks along -z; along the train it has no end; and up to its eaves.)
+	expect([...uniform<number[]>(under, "uRoof")]).toEqual([-2, 9.5, -1e3, 1e3]);
+	const [x, z, up] = uniform<number[]>(under, "uRoofWay");
+	expect([x! + 0, z, up]).toEqual([0, -1, expect.closeTo(2.3, 5)]);
+	ride.layer.dispose();
+	const open = await riding({ weather: "rain" }, station.end + 60);
+	expect(uniform<number[]>(open.picture(), "uRoofWay")[2]).toBeLessThan(-1e3);
+	open.layer.dispose();
+}, 60_000);
+
 test("by night less of the sky's light falls on the passenger, and the stations light their lamps", async () => {
 	const station = firstOf("station");
 	const ride = await riding({}, (station.start + station.end) / 2);

@@ -38,6 +38,10 @@
 | ![散歩：自然（春）](docs/images/walk-nature.webp) | ![散歩：自然（雪）](docs/images/walk-nature-snow.webp) | ![散歩：サイバーパンク](docs/images/walk-cyberpunk.webp) |
 | **スチームパンク** | **宇宙ステーション** | **整備ドック** |
 | ![散歩：スチームパンク](docs/images/walk-steampunk.webp) | ![散歩：宇宙ステーション](docs/images/walk-spacestation.webp) | ![散歩：整備ドック](docs/images/walk-hangar.webp) |
+| **日本庭園（縁側と石庭）** | **日本庭園（門）** | **日本庭園（渡り廊下）** |
+| ![散歩：日本庭園（縁側と石庭）](docs/images/walk-garden-court.webp) | ![散歩：日本庭園（門）](docs/images/walk-garden-gate.webp) | ![散歩：日本庭園（渡り廊下）](docs/images/walk-garden-corridor.webp) |
+| **日本庭園（池と石橋）** | **日本庭園（五重塔）** | **日本庭園（竹林）** |
+| ![散歩：日本庭園（池と石橋）](docs/images/walk-garden-pond.webp) | ![散歩：日本庭園（五重塔）](docs/images/walk-garden-pagoda.webp) | ![散歩：日本庭園（竹林）](docs/images/walk-garden-bamboo.webp) |
 
 ### 飛行
 
@@ -49,7 +53,7 @@
 
 | 場所 | 中身 | 読んでよいもの |
 | --- | --- | --- |
-| `src/parts/` | 部品31種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | 部品、three.js |
+| `src/parts/` | 部品32種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | 部品、three.js |
 | `src/themes/` | テーマ5つ（`flight`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、部品、three.js |
 | `src/testing.ts` | 人物と背景を合わせて試すときに使うもの。画面のコードからは読まない | テーマ、部品 |
 | `test/` | 固定試験（`bun test`） | このリポジトリの中 |

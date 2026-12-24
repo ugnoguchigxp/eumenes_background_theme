@@ -78,8 +78,9 @@ float closeTo(vec3 branch, vec4 tree, vec4 look) {
 	vec3 at = rotY(varyPoint(branch, look.y, st), look.x) * tree.w + tree.xyz;
 	return distance((modelMatrix * vec4(at, 1.0)).xyz, uCloseFrom);
 }
-float withinReach(float far, float seed) {
-	return uCloseReach - ${num(close.spread)} * fract(seed * 53.3) - far;
+// (until: how far off that kind has them at all.)
+float withinReach(float far, float seed, float until) {
+	return min(uCloseReach, until) - ${num(close.spread)} * fract(seed * 53.3) - far;
 }
 `;
 
@@ -406,8 +407,9 @@ void main() {
 	if (aPart.x > 1.5) seen = ${comingIn(comes.crossed)};
 	seen *= clamp(uUntil - far, 0.0, 1.0);
 	// A solid sprig stands in its place (where a theme has them drawn: ./stock.ts, closeTreeStock).
-	if (uCloseReach > 0.0 && spRow(look.w, 10).z > 0.5) {
-		float into = withinReach(closeTo(from, tree, look), aPart.w);
+	float until = spRow(look.w, 10).z;
+	if (uCloseReach > 0.0 && until > 0.0) {
+		float into = withinReach(closeTo(from, tree, look), aPart.w, until);
 		seen *= 1.0 - clamp((into - ${num(close.comes)}) / ${num(close.goes)}, 0.0, 1.0);
 	}
 	if (seen <= 0.0) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
@@ -452,7 +454,7 @@ void main() {
 	vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
 	// Seen along its plane a card is but a streak. Close by, its other plane, if any, has the whole of the spray.
 	float nearby = 1.0 - smoothstep(14.0, 22.0, dist);
-	float edge = spRow(vModel, 10).z * spRow(vModel, 11).z * nearby;
+	float edge = step(0.5, spRow(vModel, 10).z) * spRow(vModel, 11).z * nearby;
 	float slant = smoothstep(mix(0.06, 0.2, edge), mix(0.18, 0.5, edge), abs(dot(face, view)));
 	// Leaf after leaf (each has its own pic.g): of a dark spray grown thin all over one would see a ghost.
 	bool leafy = vSpray.w >= 0.0;
@@ -461,7 +463,9 @@ void main() {
 	if (vPart.x < 0.999)
 		alpha = leafy && nearby > 0.5 ? alpha * leavesLeft(vPart.x, pic.g) : dissolved(alpha * vPart.x, vec3(vUv, vPart.w));
 	if (alpha < 0.14) discard;
-	if (uAmong > 0.0 && leafy && lod < 4.5) {
+	// Of a kind whose sprigs are solid only close by, one sees the cards from nearer than of others.
+	bool nearer = abs(spRow(vModel, 10).z) < ${num(close.reach - 0.01)};
+	if ((uAmong > 0.0 || nearer) && leafy && lod < 4.5) {
 		// (As much as in the far pictures by where those take over; close by the leaves are drawn apart as it is.)
 		float about = sampleSpray(floor(vSpray.x + 0.5), vUv, lod + 2.5).r;
 		pic.r = mix(pic.r, apart(pic, about), smoothstep(0.0, 1.5, lod));

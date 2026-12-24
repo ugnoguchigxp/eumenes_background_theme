@@ -48,10 +48,11 @@ const trees = Array.from({ length: 14 }, (_, n) => [
 	1,
 ]);
 
-function setUp(bloom: number, bare: number) {
+function setUp(bloom: number, bare: number, solidTo?: number) {
 	const scene = new Scene();
 	const uniforms = closeUniforms();
-	const sprigs = createCloseSprigs(scene, uniforms, layers);
+	const own = species.map((s, m) => (m === cherry ? { ...s, solidTo } : s));
+	const sprigs = createCloseSprigs(scene, uniforms, own, layers);
 	sprigs.add(
 		cherry,
 		model,
@@ -146,6 +147,31 @@ test("no card gives way without its sprig, in whichever form each flower is seen
 	}
 	expect(gone).toBeGreaterThan(300);
 	expect(shrunk).toBeGreaterThan(0);
+});
+
+test("a kind whose sprigs are solid only close by has all of those, and none further off", () => {
+	const solidTo = 7;
+	const { camera, look } = setUp(1, 1, solidTo);
+	const eye = new Vector3(1, 1.6, 4.8);
+	look(eye);
+	const listed = look(eye);
+	const [within, beyond] = [new Set<string>(), new Set<string>()];
+	for (const tree of trees)
+		for (const card of model.cards) {
+			const at = branchOf(tree, card.at);
+			const seed = Math.fround(card.seed);
+			const left =
+				solidTo - close.spread * ((seed * 53.3) % 1) - at.distanceTo(eye);
+			const { x, y, z } = at.project(camera);
+			const seen = Math.abs(x) <= 1 && Math.abs(y) <= 1 && z <= 1;
+			const name = `${Math.fround(tree[1]!)} ${seed}`;
+			if (left > 0.001 && seen) within.add(name);
+			if (left < -0.001) beyond.add(name);
+		}
+	const all = new Set(listed.flatMap((names) => [...names]));
+	expect(within.size).toBeGreaterThan(10);
+	expect([...within].filter((name) => !all.has(name))).toEqual([]);
+	expect([...all].filter((name) => beyond.has(name))).toEqual([]);
 });
 
 test("bare twigs take no sprig, nor a flower's place", () => {

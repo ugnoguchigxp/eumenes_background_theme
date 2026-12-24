@@ -26,6 +26,7 @@ const folders = [
 	"parts/ringtown/assets",
 	"parts/hangar/assets",
 	"parts/craft/assets",
+	"parts/garden/assets",
 ].map((path) => join(src, path));
 /** @type {Record<string, string>} */
 const types = {

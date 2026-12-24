@@ -24,6 +24,7 @@ export const walkLands = [
 	"steampunk",
 	"spacestation",
 	"hangar",
+	"garden",
 ] as const;
 export type WalkLand = (typeof walkLands)[number];
 /**
@@ -59,6 +60,7 @@ export const walkAreas = {
 		"clinic",
 	],
 	hangar: ["auto", "gantry", "floor", "guns", "command", "scrap"],
+	garden: ["auto", "gate", "court", "pond", "pagoda", "bamboo", "cedars"],
 } as const satisfies Record<WalkLand, readonly ["auto", ...string[]]>;
 export type WalkArea<L extends WalkLand = WalkLand> =
 	(typeof walkAreas)[L][number];
@@ -80,4 +82,5 @@ export const defaultWalkChoice: WalkChoice = {
 	steampunk: "auto",
 	spacestation: "auto",
 	hangar: "auto",
+	garden: "auto",
 };

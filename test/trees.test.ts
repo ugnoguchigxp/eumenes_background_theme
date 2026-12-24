@@ -10,7 +10,8 @@ import type { Species } from "../src/parts/trees/kinds";
 import type { Surface } from "../src/parts/trees/mesh";
 import { barks, close, drawnAt } from "../src/parts/trees/nearness";
 import { foliageAt } from "../src/parts/trees/seasons";
-import { Kind, modelOf, species } from "../src/parts/trees/species";
+import { buildSpeciesData, createTreeKit } from "../src/parts/trees/kit";
+import { Kind, modelOf, species, wild } from "../src/parts/trees/species";
 import { buildAlphaMipmaps } from "../src/parts/trees/mipmaps";
 import { SIDE, sprigOn } from "../src/parts/trees/sprays";
 import { type FormName, sprigForm } from "../src/parts/trees/sprig-forms";
@@ -71,8 +72,47 @@ test.each(models.map((m) => [nameOf(m.s), m] as const))(
 	},
 );
 
-test("all 16 Japanese base models are defined across all 9 kinds", () => {
-	expect(species.length).toBe(16);
+test("a kit has no room for more models than its shaders look up", () => {
+	const roster = Array.from({ length: 17 }, (_, model) => model);
+	const none = null as never;
+	expect(() => createTreeKit(none, none, {}, none, { roster })).toThrow(
+		"17 models, over 16",
+	);
+});
+
+test("a kit tells of a model that is not there or is there twice, and has each of its own in the row of its place", () => {
+	const none = null as never;
+	for (const [roster, wrong] of [
+		[[2, 5, 2], 2],
+		[[0, species.length], species.length],
+	] as const)
+		expect(() => createTreeKit(none, none, {}, none, { roster })).toThrow(
+			`model ${wrong} is not there, or is there twice`,
+		);
+	const roster = [species.length - 1, 3, 11, 0];
+	const { tex } = buildSpeciesData(
+		roster.map((model) => species[model]!),
+		roster.map((model) => [model, 1, model + 40, 2]),
+	);
+	const { data, width } = tex.image as { data: Float32Array; width: number };
+	const at = (own: number, row: number) =>
+		Array.from(
+			data.subarray((row * width + own) * 4, (row * width + own) * 4 + 4),
+		);
+	roster.forEach((model, own) => {
+		const { look } = species[model]!;
+		expect(at(own, 1).slice(0, 3)).toEqual(look.fresh.map(Math.fround));
+		// (Beside the leaves' colour stands where its pictures begin.)
+		expect(at(own, 2)).toEqual([...look.leaf.map(Math.fround), model]);
+		expect(at(own, 3)[3]).toBe(model + 40);
+	});
+});
+
+test("all 16 wild Japanese base models, as many as a kit has room for, and the trained ones after them, across all kinds", () => {
+	expect(wild).toEqual(Array.from({ length: 16 }, (_, model) => model));
+	expect(species.map(({ training }) => !training)).toEqual(
+		species.map((_, model) => wild.includes(model)),
+	);
 	for (const kind of Object.values(Kind)) {
 		expect(species.some((s) => s.kind === kind)).toBe(true);
 	}

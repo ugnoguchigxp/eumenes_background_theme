@@ -3,26 +3,8 @@ import { rockKinds, type RockKind, type RockName } from "./kinds";
 const f = (n: number) => n.toFixed(4);
 const colour = (c: readonly number[]) => `vec3(${c.map(f).join(", ")})`;
 
-/**
- * What a rock of a kind looks like close to, for a theme to light:
- *
- *     Rock rockAt(vec3 p, vec3 n, float layer, float seed, float open, float pixel)
- *
- * p: metres, in axes that stay with the rock; n: the way its face looks, in the same; layer: metres
- * up from its foot, square to its beds; pixel: metres a pixel covers there, past which marks fade.
- */
-export const rockGlsl = (name: RockName) => {
-	const kind: RockKind = rockKinds[name];
-	return /* glsl */ `
-struct Rock {
-	vec3 colour;
-	vec3 normal;
-	/** 0 polished, 1 dull. */
-	float rough;
-	/** How much of the light from all round finds its way there. */
-	float open;
-};
-float rockHash(vec3 p) {
+/** Noise in the solid, `vec4 rockNoise(vec3)`, and `rockTurn`, a turn of its grid. */
+export const rockNoiseGlsl = /* glsl */ `float rockHash(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
 	p += dot(p, p.yxz + 33.33);
 	return fract((p.x + p.y) * p.z);
@@ -53,7 +35,28 @@ vec4 rockNoise(vec3 x) {
 		du * (one + vec3(xy * u.y + zx * u.z + all * u.y * u.z, yz * u.z + xy * u.x + all * u.z * u.x, zx * u.x + yz * u.y + all * u.x * u.y))
 	);
 }
-Rock rockAt(vec3 p, vec3 n, float layer, float seed, float open, float pixel) {
+`;
+
+/**
+ * What a rock of a kind looks like close to, for a theme to light:
+ *
+ *     Rock rockAt(vec3 p, vec3 n, float layer, float seed, float open, float pixel)
+ *
+ * p: metres, in axes that stay with the rock; n: the way its face looks, in the same; layer: metres
+ * up from its foot, square to its beds; pixel: metres a pixel covers there, past which marks fade.
+ */
+export const rockGlsl = (name: RockName) => {
+	const kind: RockKind = rockKinds[name];
+	return /* glsl */ `
+struct Rock {
+	vec3 colour;
+	vec3 normal;
+	/** 0 polished, 1 dull. */
+	float rough;
+	/** How much of the light from all round finds its way there. */
+	float open;
+};
+${rockNoiseGlsl}Rock rockAt(vec3 p, vec3 n, float layer, float seed, float open, float pixel) {
 	vec3 q = p + fract(seed * vec3(0.137, 0.271, 0.413)) * 61.0;
 	vec4 broad = rockNoise(q * 1.1);
 	vec4 lumps = rockNoise(q * 4.3 + 17.0);

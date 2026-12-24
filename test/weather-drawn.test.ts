@@ -76,9 +76,18 @@ function glazed(glass = true) {
 test("rain falls in wet weather, snow in snow, and neither on a fine day or in a tunnel", () => {
 	const { frame, dispose } = glazed();
 	const wet = under("rain");
-	const rainy = frame(wet, { canopyDepth: 3, tunnel: 0.5 });
+	const roof = {
+		way: [0, -1],
+		ahead: 3,
+		behind: 2,
+		left: 5,
+		right: 6,
+		up: 2.3,
+	} as const;
+	const rainy = frame(wet, { roof, tunnel: 0.5 });
 	expect(rainy.rain!.get("uRain")).toBe(wet.rain);
-	expect(rainy.rain!.get("uCanopyDepth")).toBe(3);
+	expect(rainy.rain!.get("uRoof")).toEqual([-2, 3, -5, 6]);
+	expect(rainy.rain!.get("uRoofWay")).toEqual([0, -1, 2.3]);
 	expect(rainy.rain!.get("uTunnel")).toBe(0.5);
 	expect(rainy.rain!.get("uVelocity")).toEqual([22, 0, 0]);
 	expect(rainy.snow).toBeUndefined();
@@ -86,6 +95,10 @@ test("rain falls in wet weather, snow in snow, and neither on a fine day or in a
 	const cold = under("snow");
 	const snowy = frame(cold);
 	expect(snowy.snow!.get("uSnow")).toBe(cold.snow);
+	// (In the open the eaves are under all that falls.)
+	expect((snowy.snow!.get("uRoofWay") as unknown as number[])[2]).toBeLessThan(
+		-100,
+	);
 	expect(snowy.rain).toBeUndefined();
 
 	const fine = frame(under("fine"));

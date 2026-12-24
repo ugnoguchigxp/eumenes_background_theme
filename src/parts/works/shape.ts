@@ -30,8 +30,39 @@ export const stuffs = [
 	"vermilion",
 	/** Concrete standing in the sea, whose face lies as high as its `seed` says: wet over it, and green with weed. */
 	"mole",
+	/** Wood under a veranda's roof, worn smooth: rain, snow and moss never get at it. */
+	"polished",
+	/** The same, as a whole floor of boards (`boards`): one beam as broad as the floor. */
+	"floor",
+	/** A wall of rammed earth, `EARTHEN` metres high, stained where oil and rain have run out of it. */
+	"earthen",
+	/** Roof tiles burnt in smoke. */
+	"tile",
+	/** Paper over a `lattice` of wood, under the same roof: a bar crosses it in its middle either way. */
+	"paper",
+	/** Stone cut to measure and kept clean: hardly any moss. */
+	"dressed",
+	/** A roof of cypress bark laid thick, one sheet a finger's breadth behind the next: its cut edge shows them all. */
+	"shingle",
+	/** Bamboo gone dry, a knot to every `KNOT` along it. */
+	"bamboo",
+	/** Split bamboo set upright side by side, `SLAT` wide each: a whole fence of it as one board. */
+	"slats",
+	/** The white plaster of a hall's walls, under its eaves. */
+	"plaster",
+	/** The earth that a small house's walls are made of, chopped straw in it. */
+	"loam",
+	"fall",
 ] as const;
 export type Stuff = (typeof stuffs)[number];
+
+/** Metres: how wide a floor's boards are, how long, and how far they are apart. */
+export const boards = { wide: 3 / 11, long: 5.2, gap: 0.004 } as const;
+/** Metres from bar to bar across and upwards, and how thick one is. */
+export const lattice = { wide: 0.3156, high: 0.2333, bar: 0.009 } as const;
+export const EARTHEN = 1.75;
+export const KNOT = 0.31;
+export const SLAT = 0.042;
 
 export type Works = {
 	position: number[];
@@ -194,6 +225,52 @@ export function beam(
 	);
 }
 const mixed = (a: V, b: V, t: number): V => add(scale(a, 1 - t), b, t);
+
+/**
+ * A board of any outline without a hollow in it, `thick` through: `outline` is its upper face, each corner to the left
+ * of the one before as one looks down on it. Its grain runs `along`.
+ */
+export function slab(
+	out: Works,
+	outline: readonly V[],
+	thick: number,
+	of: Of & { along: V },
+) {
+	const [o, p, q] = outline as readonly [V, V, V];
+	const up = unit(cross(sub(p, o), sub(q, o)));
+	const x = unit(sub(of.along, scale(up, dot(of.along, up))));
+	const y = cross(up, x);
+	const middle = scale(
+		outline.reduce((sum, v) => add(sum, v, 1), [0, 0, 0] as V),
+		1 / outline.length,
+	);
+	const grain = (v: V) => {
+		const d = sub(v, middle);
+		return [dot(d, x), dot(d, y)] as const;
+	};
+	const face = (places: readonly V[], normal: V, grains: readonly V[]) => {
+		const own = places.map((v, i) =>
+			corner(out, v, normal, of, [grains[i]![0], grains[i]![1]]),
+		);
+		for (let k = 1; k < own.length - 1; k++)
+			out.index.push(own[0]!, own[k]!, own[k + 1]!);
+	};
+	const flat = (v: V): V => [...grain(v), 0];
+	const under = outline.map((v) => add(v, up, -thick));
+	face(outline, up, outline.map(flat));
+	face([...under].reverse(), scale(up, -1), [...outline].reverse().map(flat));
+	outline.forEach((a, i) => {
+		const n = (i + 1) % outline.length;
+		const b = outline[n]!;
+		const long = length(sub(b, a));
+		face([a, under[i]!, under[n]!, b], unit(cross(sub(b, a), up)), [
+			[0, thick / 2, 0],
+			[0, -thick / 2, 0],
+			[long, -thick / 2, 0],
+			[long, thick / 2, 0],
+		]);
+	});
+}
 
 /** A round thing along `line` (each place, and its radius), closed at both ends. `lump`: how far from round. */
 export function tube(
@@ -462,6 +539,45 @@ export function courses(
 				});
 			l += own;
 		}
+}
+
+/** A stone laid in the ground: `outline` is its upper face, as for `slab`, its edge worn down `round` metres. */
+export function flag(
+	out: Works,
+	outline: readonly V[],
+	round: number,
+	of: Of & { along: V },
+) {
+	const middle = scale(
+		outline.reduce((sum, v) => add(sum, v, 1), [0, 0, 0] as V),
+		1 / outline.length,
+	);
+	const grain = (v: V) => [v[0] - middle[0], v[2] - middle[2]] as const;
+	const rim = outline.map((v) => {
+		const out_ = unit(sub(v, middle));
+		return corner(
+			out,
+			add(v, [0, 1, 0], -round),
+			unit([out_[0], 0.75, out_[2]]),
+			of,
+			grain(v),
+			0.75,
+		);
+	});
+	// (All drawn in by the same share: so it has no hollow either.)
+	const wide =
+		outline.reduce((sum, v) => sum + length(sub(v, middle)), 0) /
+		outline.length;
+	const top = outline.map((v) => {
+		const at = mixed(v, middle, Math.min(0.3, (1.25 * round) / wide));
+		return corner(out, at, [0, 1, 0], of, grain(at));
+	});
+	for (let k = 1; k < top.length - 1; k++)
+		out.index.push(top[0]!, top[k]!, top[k + 1]!);
+	outline.forEach((_, i) => {
+		const n = (i + 1) % outline.length;
+		out.index.push(rim[i]!, rim[n]!, top[n]!, rim[i]!, top[n]!, top[i]!);
+	});
 }
 
 /**

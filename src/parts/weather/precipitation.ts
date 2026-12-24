@@ -10,6 +10,7 @@ import {
 	ShaderMaterial,
 	Vector2,
 	Vector3,
+	Vector4,
 	type WebGLRenderer,
 } from "three";
 import { createRandom } from "../backdrop-gl";
@@ -31,9 +32,32 @@ export type WeatherMotion = {
 	shelter?: number;
 	/** 0..1: inside a tunnel (cuts off outdoor rain and snow). */
 	tunnel?: number;
-	/** Metres of overhead canopy depth in front of the window (-z). Used by the train station canopy. */
-	canopyDepth?: number;
+	/** A roof over the viewer: neither rain nor snow falls under it. */
+	roof?: Roof;
 };
+/** Where a roof is, from the viewer: `way` is x and z of the way it goes, and all else metres. */
+export type Roof = {
+	way: readonly [number, number];
+	/** How far it goes on along that, and back; to its left and its right; and how high its eaves are. */
+	ahead: number;
+	behind: number;
+	left: number;
+	right: number;
+	up: number;
+};
+
+/** 1 for what falls where the viewer's roof is: `rel` is counted from the viewer. */
+const roofGlsl = /* glsl */ `
+/** From where to where it goes along its way, and across that. */
+uniform vec4 uRoof;
+/** Its way, x and z, and how high its eaves are. */
+uniform vec3 uRoofWay;
+float underRoof(vec3 rel) {
+	float along = dot(rel.xz, uRoofWay.xy);
+	float aside = dot(rel.xz, vec2(-uRoofWay.y, uRoofWay.x));
+	return step(uRoof.x, along) * step(along, uRoof.y) * step(uRoof.z, aside) * step(aside, uRoof.w) * step(rel.y, uRoofWay.z);
+}
+`;
 
 const RAIN_COUNT = 5200;
 const SNOW_COUNT = 4800;
@@ -65,7 +89,7 @@ uniform vec3 uBoxFar;
 uniform vec3 uSunDir;
 uniform float uRain;
 uniform float uTunnel;
-uniform float uCanopyDepth;
+${roofGlsl}
 uniform float uTanHalf;
 uniform float uViewHeight;
 uniform float uTime;
@@ -95,11 +119,7 @@ void main() {
 	// Density cull so drizzle is naturally sparser than heavy rain.
 	float isActive = step(aParam.z, 0.08 + 0.92 * uRain);
 
-	// Canopy and tunnel occlusion in viewer-relative coordinates (train window looks along -z).
-	float inCanopy = step(0.01, uCanopyDepth)
-		* step(-uCanopyDepth, rel.z)
-		* step(rel.z, 2.0)
-		* step(rel.y, 2.3);
+	float inCanopy = underRoof(rel);
 	float visible = isActive * (1.0 - uTunnel) * (1.0 - inCanopy);
 
 	float dist = length(rel);
@@ -198,7 +218,7 @@ uniform vec3 uBoxNear;
 uniform vec3 uBoxFar;
 uniform float uSnow;
 uniform float uTunnel;
-uniform float uCanopyDepth;
+${roofGlsl}
 uniform float uTanHalf;
 uniform float uViewHeight;
 uniform float uTime;
@@ -235,10 +255,7 @@ void main() {
 
 	// Power-law density culling keeps snow airy rather than a dense polka-dot curtain.
 	float isActive = step(aParam.z, 0.1 + 0.9 * uSnow);
-	float inCanopy = step(0.01, uCanopyDepth)
-		* step(-uCanopyDepth, rel.z)
-		* step(rel.z, 2.0)
-		* step(rel.y, 2.3);
+	float inCanopy = underRoof(rel);
 	float visible = isActive * (1.0 - uTunnel) * (1.0 - inCanopy);
 
 	float dist = length(rel);
@@ -388,6 +405,10 @@ export function createPrecipitation() {
 	const sharedSunDir = new Vector3(0, 1, 0);
 	const sharedVelocity = new Vector3();
 	const grey = new Color();
+	const sharedRoof = {
+		uRoof: { value: new Vector4() },
+		uRoofWay: { value: new Vector3(1, 0, 0) },
+	};
 
 	const rainUniforms = {
 		uOriginNear: { value: new Vector3() },
@@ -406,7 +427,7 @@ export function createPrecipitation() {
 		uSunStrength: { value: 0 },
 		uRain: { value: 0 },
 		uTunnel: { value: 0 },
-		uCanopyDepth: { value: 0 },
+		...sharedRoof,
 		uTanHalf: { value: 0.5 },
 		uViewHeight: { value: 720 },
 		uTime: { value: 0 },
@@ -428,7 +449,7 @@ export function createPrecipitation() {
 		uNight: { value: 0 },
 		uSnow: { value: 0 },
 		uTunnel: { value: 0 },
-		uCanopyDepth: { value: 0 },
+		...sharedRoof,
 		uTanHalf: { value: 0.5 },
 		uViewHeight: { value: 720 },
 		uTime: { value: 0 },
@@ -487,6 +508,20 @@ export function createPrecipitation() {
 			const rainOn = light.rain > 0.01 && tunnel < 0.99;
 			const snowOn = light.snow > 0.01 && tunnel < 0.99;
 			if (!rainOn && !snowOn) return;
+
+			const { roof } = motion;
+			// (Without one its eaves are deep under the ground.)
+			sharedRoof.uRoofWay.value.set(
+				...(roof?.way ?? ([1, 0] as const)),
+				roof?.up ?? -1e4,
+			);
+			if (roof)
+				sharedRoof.uRoof.value.set(
+					-roof.behind,
+					roof.ahead,
+					-roof.left,
+					roof.right,
+				);
 
 			const time = motion.still ? STILL_CLOCK : clock % 1e4;
 			const dt = motion.still ? 0 : Math.min(Math.max(motion.dt, 0), 0.1);
@@ -567,7 +602,6 @@ export function createPrecipitation() {
 				);
 				rainUniforms.uRain.value = light.rain;
 				rainUniforms.uTunnel.value = tunnel;
-				rainUniforms.uCanopyDepth.value = motion.canopyDepth ?? 0;
 				rainUniforms.uSunStrength.value = light.sunStrength;
 				rainUniforms.uTanHalf.value = tanHalf;
 				rainUniforms.uViewHeight.value = actualHeight;
@@ -609,7 +643,6 @@ export function createPrecipitation() {
 				snowUniforms.uSnow.value = light.snow;
 				snowUniforms.uNight.value = light.night;
 				snowUniforms.uTunnel.value = tunnel;
-				snowUniforms.uCanopyDepth.value = motion.canopyDepth ?? 0;
 				snowUniforms.uTanHalf.value = tanHalf;
 				snowUniforms.uViewHeight.value = actualHeight;
 				snowUniforms.uTime.value = time;

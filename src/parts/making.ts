@@ -81,3 +81,11 @@ export function serve<Order, Made>(
 		}
 	};
 }
+
+/** Does without a pause what may be done bit by bit, a picture drawn in between. */
+export function atOnce<Made>(work: Generator<void, Made>): Made {
+	for (;;) {
+		const { done, value } = work.next();
+		if (done) return value;
+	}
+}

@@ -3,13 +3,14 @@ import type { GrownTree, TreeStock } from "./stock";
 /** How often one is asked for that cannot be made. */
 const TRIES = 3;
 
-/** Takes up a stock's models, those it has and those it is asked for on the way, with `take`: each once. */
+/** Takes up a stock's models, those of `roster` that it has and those it is asked for on the way, with `take`: each once. */
 export function createArrivals(
 	stock: Pick<TreeStock, "grown" | "grow">,
 	take: (model: number, own: GrownTree) => void,
+	roster: { has(model: number): boolean } = { has: () => true },
 ) {
 	const taken = new Set<number>();
-	const awaited = new Set(stock.grown.keys());
+	const awaited = new Set([...stock.grown.keys()].filter((m) => roster.has(m)));
 	const failed = new Map<number, number>();
 	let trouble: { why: unknown } | undefined;
 	return {
@@ -19,7 +20,11 @@ export function createArrivals(
 		 * made is asked for again the next time it is wanted, a few times at most.
 		 */
 		want(models: Iterable<number>) {
-			const lacking = [...models].filter(
+			const all = [...models];
+			const strange = all.find((m) => !roster.has(m));
+			if (strange !== undefined)
+				throw new Error(`model ${strange} is not on the kit's roster`);
+			const lacking = all.filter(
 				(m) => !awaited.has(m) && !taken.has(m) && (failed.get(m) ?? 0) < TRIES,
 			);
 			if (!lacking.length) return;

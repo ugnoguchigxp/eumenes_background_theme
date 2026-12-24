@@ -4,7 +4,7 @@ import { createLease } from "./lease";
 import type { TreeModel } from "./mesh";
 import type { MipLevel } from "./mipmaps";
 import { layers, tilesOf, type TreeMade, type TreeOrder } from "./orders";
-import { species } from "./species";
+import { wild } from "./species";
 
 /** One model of a tree, and what its leaves and flowers show. */
 export type GrownTree = {
@@ -86,7 +86,6 @@ const barkOf = once<Uint8Array<ArrayBuffer>>(() => have({ what: "bark" }));
 const treeOf = once<TreeModel>((model) => have({ what: "tree", model }));
 const sprayOf = once<MipLevel[]>((tile) => have({ what: "spray", tile }));
 
-const all = species.map((_, model) => model);
 /** `made` for each of the tiles. */
 const each = async <T>(
 	tiles: readonly number[],
@@ -122,10 +121,10 @@ async function createStock(
 	};
 }
 
-/** The trees without sprigs, all of them there. */
+/** The trees without sprigs, all that grow wild there. */
 export async function treeStock() {
 	const stock = await createStock();
-	await stock.grow(all);
+	await stock.grow(wild);
 	return stock;
 }
 
@@ -136,8 +135,8 @@ const sprigged = createLease(async (): Promise<TreeStock> => {
 	);
 	return { ...stock, hold: sprigged.hold };
 }, 60_000);
-/** With only `models` made at first, if not all: the others are, once one has them grown. */
-export async function closeTreeStock(models: Iterable<number> = all) {
+/** With only `models` made at first, if not all the wild ones: the others are, once one has them grown. */
+export async function closeTreeStock(models: Iterable<number> = wild) {
 	const stock = await sprigged.get();
 	await stock.grow(models);
 	return stock;

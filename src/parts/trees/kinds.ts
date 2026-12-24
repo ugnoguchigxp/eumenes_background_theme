@@ -2,6 +2,7 @@ import type { BarkKind } from "./bark";
 import type { Habit } from "./grow";
 import type { Falling, Foliage } from "./mesh";
 import type { SprayPicture } from "./sprays";
+import type { Training } from "./trained";
 
 /** The kinds of tree, by the number they are planted with. */
 export const Kind = {
@@ -14,6 +15,8 @@ export const Kind = {
 	birch: 6,
 	ginkgo: 7,
 	larch: 8,
+	/** A pine that a gardener shapes, to stand in a garden. */
+	trainedPine: 9,
 } as const;
 export type Kind = (typeof Kind)[keyof typeof Kind];
 
@@ -71,7 +74,11 @@ export type Species = {
 	kind: Kind;
 	seed: number;
 	habit: Habit;
+	/** The form it is kept in; without one it grows as it will. */
+	training?: Training;
 	foliage: Foliage;
+	/** Solid sprigs stand for its cards within so many metres only, if not as far as others' (./nearness.ts). */
+	solidTo?: number;
 	falling: Falling;
 	year: Year;
 	look: Look;

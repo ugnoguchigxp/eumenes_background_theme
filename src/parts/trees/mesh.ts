@@ -207,7 +207,8 @@ function leafed(
 		}
 	}
 	const middles = sprays.map((s) => add(s.at, s.dir, foliage.long * 0.5));
-	const cell = Math.max(0.45, foliage.long * 0.6);
+	// (Finer for a small tree, whose shelves lie closer to one another.)
+	const cell = Math.max(Math.min(0.45, foliage.long), foliage.long * 0.6);
 	const shade = shadeOf(middles, cell);
 	let heart: V = [0, 0, 0];
 	const subSum = new Map<number, [number, number, number, number]>();

@@ -35,7 +35,7 @@ import {
 	shedPictures,
 } from "./shed";
 import { shedFragment, shedVertex } from "./shed-shaders";
-import { species } from "./species";
+import type { Species } from "./kinds";
 import type { TreeModel } from "./mesh";
 
 /** Below this a kind lets go of nothing that would be seen. */
@@ -71,15 +71,9 @@ function createGeometry(many: number) {
 	return { geometry, each };
 }
 
-function createTextures() {
-	const data = new Float32Array(PLACES * species.length * 4);
-	const places = new DataTexture(
-		data,
-		PLACES,
-		species.length,
-		RGBAFormat,
-		FloatType,
-	);
+function createTextures(models: number) {
+	const data = new Float32Array(PLACES * models * 4);
+	const places = new DataTexture(data, PLACES, models, RGBAFormat, FloatType);
 	places.minFilter = places.magFilter = NearestFilter;
 	places.needsUpdate = true;
 	const pictures = new DataArrayTexture(
@@ -104,8 +98,10 @@ function createTextures() {
 export function createShed(
 	scene: Scene,
 	uniforms: Record<string, { value: unknown }>,
+	/** The kit's models. */
+	species: readonly Species[],
 ) {
-	const { data, places, pictures } = createTextures();
+	const { data, places, pictures } = createTextures(species.length);
 	const past = createPast(PERIOD);
 	const own = {
 		uPlaces: { value: places },

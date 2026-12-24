@@ -3,6 +3,7 @@
  * after another. It goes on for as far as it is asked for, and the same seed makes the same way.
  */
 import {
+	homeward,
 	liesOpen,
 	type Plan,
 	type Road,
@@ -133,7 +134,8 @@ export function createTownStreet<D extends string>(
 		dress = { district };
 		if (sets) {
 			const others = sets.filter((set) => set !== worn.get(district));
-			dress.set = others[Math.floor(own() * others.length)]!;
+			// (Where there is but one, it is that again.)
+			dress.set = others[Math.floor(own() * others.length)] ?? sets[0]!;
 			worn.set(district, dress.set);
 		}
 		if (rare?.in(district) && s >= due) dress.rare = true;
@@ -207,7 +209,9 @@ export function createTownStreet<D extends string>(
 			district = following(last().s);
 			const side = random() < 0.5 ? 1 : -1;
 			const again = district === before && plan.sections[district].far > 0;
-			open = plan.closes && again ? (-open as Side) : side;
+			open =
+				plan.opens?.(district, last().heading) ??
+				(plan.closes && again ? (-open as Side) : side);
 			left = LONG[0] + random() * (LONG[1] - LONG[0]);
 			climb = random() < 0.5 ? 1 : -1;
 			begins = true;
@@ -217,10 +221,13 @@ export function createTownStreet<D extends string>(
 		const p = last();
 		const single = plan.single?.(district, random);
 		if (single?.bent) {
-			const { over, by } = single.bent;
-			const before = Math.round((single.long - over) / 2);
+			const { over, by, back } = single.bent;
+			const before = single.bent.before ?? Math.round((single.long - over) / 2);
 			lay(before, 0, 0);
-			lay(over, turned(p.heading, () => by) / over, 0);
+			const turn = back
+				? homeward(p.heading) * by
+				: turned(p.heading, () => by);
+			lay(over, turn / over, 0);
 			lay(single.long - over - before, 0, 0);
 			left = 0;
 			return;

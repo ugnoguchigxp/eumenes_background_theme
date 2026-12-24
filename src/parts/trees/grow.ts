@@ -480,7 +480,7 @@ function pruneShaded(
  * Radii from the twigs down (pipe model, Eloy 2011): tips carry 1 unit, leaf-bearing side nodes
  * carry 0.15, bare trunk/limb interiors carry 0. The exponent is derived so twigs reach `girth`.
  */
-function pipes(
+export function pipes(
 	habit: Habit,
 	parent: readonly number[],
 	order: readonly number[],

@@ -295,6 +295,79 @@ test("the walk goes through the hangar, whatever the weather on Earth, and keeps
 	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
 });
 
+test("the walk goes through a temple's gardens, under its roofs when it rains, and keeps nothing of them", async ({
+	page,
+}) => {
+	test.setTimeout(180_000);
+	const look = await open(page);
+	await page.evaluate(() =>
+		window.walkCity.begin(
+			{ land: "garden", time: "day", weather: "rain" },
+			3,
+			2,
+			[1280, 720],
+		),
+	);
+	const day = await look("garden-gate");
+	expect(day.walked).toBeGreaterThan(2);
+	expect(day.gait!.speed).toBeGreaterThan(0.5);
+	await page.evaluate(() =>
+		window.walkCity.choose({ garden: "court", time: "night" }),
+	);
+	await page.evaluate(() => window.walkCity.go(200));
+	const night = await look("garden-court-night");
+	expect(night.light[3]).toBeLessThan(day.light[3]!);
+	await page.evaluate(() => window.walkCity.choose({ land: "nature" }));
+	await page.evaluate(() => window.walkCity.go(14));
+	await look("nature-after-garden");
+	await page.evaluate(() => window.walkCity.choose({ land: "garden" }));
+	await page.evaluate(() => window.walkCity.go(14));
+	await look("garden-again");
+	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
+});
+
+test("hardly anything flickers in a temple's gardens as one walks through them", async ({
+	page,
+}) => {
+	test.setTimeout(240_000);
+	const look = await open(page);
+	// One place after the other: the furrows, the fences and the roofs are full of what is small.
+	// (Between two posts of a veranda: one that passes close by counts for more than all that.)
+	for (const [name, start] of [
+		["tiled", 4],
+		["pond", 58],
+		["bridge", 74],
+		["court-a", 112],
+		["corridor", 162],
+		["court-b", 192],
+		["pagoda", 242],
+		["pagoda-near", 318],
+		["bamboo", 386],
+		["court-c", 442],
+		["court-d", 522],
+		["cedars", 576],
+		["fenced", 646],
+	] as const) {
+		await page.evaluate(
+			(start) =>
+				window.walkCity.begin(
+					{ land: "garden", time: "day", weather: "clear" },
+					3,
+					start,
+					[1280, 720],
+				),
+			start,
+		);
+		await look(`garden-${name}`);
+		const { perMille, changed } = await page.evaluate(() =>
+			window.walkCity.shimmer(),
+		);
+		expect.soft(changed, name).toBeGreaterThan(0.05);
+		expect.soft(perMille, name).toBeLessThan(0.6);
+	}
+	expect(await page.evaluate(() => window.walkCity.end())).toEqual({});
+});
+
 /** Of a thousand places in the picture so many may flicker, in the areas with the most that is small. */
 const flickering: Partial<Record<District, number>> = {
 	lift: 1.5,

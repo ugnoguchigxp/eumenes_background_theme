@@ -70,6 +70,8 @@ export type Stretch<D extends string> = {
 	/** The district has one of the town's rare sights this time (`Plan.rare`). */
 	rare?: true;
 };
+/** The side that a way with this `heading` turns to, to go again where it set out for. */
+export const homeward = (heading: number): Side => (heading > 0 ? -1 : 1);
 /** What a town needs of the road it is built along. It goes on for as far as it is asked for. */
 export type Road<D extends string> = {
 	seed: number;
@@ -100,7 +102,8 @@ export type Plan<D extends string> = {
 	steep(district: D, random: () => number): number;
 	/**
 	 * Of a district that is one straight and level length, a bridge or a hall: its metres, and how high its middle rises.
-	 * `bent`: but for so many metres in its middle, in which it turns by so many radians to either side.
+	 * `bent`: but for so many metres in its middle, or `before` metres on, in which it turns by so many radians to
+	 * either side; `back`: to the side that it has come from.
 	 */
 	single?(
 		district: D,
@@ -109,14 +112,16 @@ export type Plan<D extends string> = {
 		| {
 				long: number;
 				rise: number;
-				bent?: { over: number; by: number };
+				bent?: { over: number; by: number; before?: number; back?: true };
 		  }
 		| undefined;
-	/** The ways a district can be dressed that is come to from `before`: always one that it did not have the last time. */
+	/** The ways a district can be dressed that is come to from `before`: if there are more, always one that it did not have the last time. */
 	sets?(
 		district: D,
 		before?: Pick<Stretch<D>, "district" | "set">,
 	): readonly number[];
+	/** The side that a district lies open on, where that goes by the way's heading there; otherwise either. */
+	opens?(district: D, heading: number): Side | undefined;
 	/** What lies open is always closed by houses at its end: where the same comes twice running, the second is open on the other side. */
 	closes?: true;
 	/** Metres that a district goes straight on at the least, where that is more than elsewhere: for what needs so much room beside it. */

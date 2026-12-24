@@ -25,7 +25,7 @@ import { seated } from "./cards";
 import { closeUniforms, createCloseSprigs } from "./close";
 import { createImpostorBaker } from "./impostor";
 import type { Surface, TreeModel } from "./mesh";
-import { barks, drawnAt } from "./nearness";
+import { barks, close, drawnAt } from "./nearness";
 import { foliageAt } from "./seasons";
 import { createShed } from "./shed-three";
 import {
@@ -40,7 +40,8 @@ import {
 	SPECIES_TEX_H,
 	SPECIES_TEX_W,
 } from "./shaders";
-import { species } from "./species";
+import type { Species } from "./kinds";
+import { species, wild } from "./species";
 import { createSprayAtlas } from "./sprays";
 import type { GrownTree, TreeStock } from "./stock";
 import type { ShadowMap } from "../sun-shadows";
@@ -100,7 +101,14 @@ function letGo(geometry: InstancedBufferGeometry, surface: BufferGeometry) {
 	geometry.dispose();
 }
 
-function buildSpeciesData(layers: TreeStock["layers"]) {
+/** Metres from the eye within which a kind's sprigs are solid. */
+const reachOf = ({ solidTo }: Species) =>
+	Math.min(solidTo ?? close.reach, close.reach);
+
+export function buildSpeciesData(
+	own: readonly Species[],
+	layers: TreeStock["layers"],
+) {
 	const data = new Float32Array(SPECIES_TEX_W * SPECIES_TEX_H * 4);
 	const setRow = (
 		m: number,
@@ -116,7 +124,7 @@ function buildSpeciesData(layers: TreeStock["layers"]) {
 		data[o + 2] = b;
 		data[o + 3] = a;
 	};
-	species.forEach(({ look, foliage }, m) => {
+	own.forEach(({ look, foliage }, m) => {
 		const [lStart, lCount, fStart, fCount] = layers[m]!;
 		const { bark } = look;
 		setRow(m, 0, 0, 0, 0, 0);
@@ -130,8 +138,8 @@ function buildSpeciesData(layers: TreeStock["layers"]) {
 		setRow(m, 7, bark.dark[0], bark.dark[1], bark.dark[2], bark.foot);
 		setRow(m, 8, bark.pale[0], bark.pale[1], bark.pale[2], bark.above);
 		setRow(m, 9, bark.upper[0], bark.upper[1], bark.upper[2], bark.rings);
-		// (The third: whether it has solid sprigs, once it is there.)
-		setRow(m, 10, bark.plates, bark.bands, 0, look.glows ?? 1);
+		// (The third: within how many metres it has solid sprigs; less than 0 while they are not there.)
+		setRow(m, 10, bark.plates, bark.bands, -reachOf(own[m]!), look.glows ?? 1);
 		const { rise, hang, up } = seated(foliage);
 		setRow(m, 11, rise, hang, foliage.crossed ? 1 : 0, up);
 	});
@@ -149,7 +157,7 @@ function buildSpeciesData(layers: TreeStock["layers"]) {
 	tex.needsUpdate = true;
 	/** Has solid sprigs stand for the cards of model `m` near by. */
 	const solid = (m: number) => {
-		data[(10 * SPECIES_TEX_W + m) * 4 + 2] = 1;
+		data[(10 * SPECIES_TEX_W + m) * 4 + 2] = reachOf(own[m]!);
 		tex.needsUpdate = true;
 	};
 	return { data, tex, setRow, solid };
@@ -223,26 +231,38 @@ export function createTreeKit(
 	 * in among them, so moss grows on their feet and the shadows of that map fall on their trunks. `finer`: so many
 	 * times as many pixels each way in the pictures of whole trees, where those are seen from near by. `until`: so
 	 * far off a tree begins to come in over its picture (cardVertex in ./far-glsl.ts), a metre further in it is whole.
+	 * `roster`: the models it is for, by their places in ./species.ts, SPECIES_TEX_W at the most.
 	 */
 	{
 		sheds = false,
 		woods,
 		finer = 1,
 		until = barks.light.to,
+		roster = wild,
 	}: {
 		sheds?: boolean;
 		woods?: ShadowMap;
 		finer?: 1 | 2;
 		until?: number;
+		roster?: readonly number[];
 	} = {},
 ) {
-	const { layers } = stock;
+	if (roster.length > SPECIES_TEX_W)
+		throw new Error(`${roster.length} models, over ${SPECIES_TEX_W}`);
+	const wrong = roster.find((m, k) => !species[m] || roster.indexOf(m) !== k);
+	if (wrong !== undefined)
+		throw new Error(`model ${wrong} is not there, or is there twice`);
+	/** A model's own row in all that the shaders look things up in. */
+	const rows = new Map(roster.map((model, row) => [model, row]));
+	const rowOf = (model: number) => rows.get(model)!;
+	const own = roster.map((model) => species[model]!);
+	const layers = roster.map((model) => stock.layers[model]!);
 	const letSprigsGo = stock.hold?.();
 	Object.assign(uniforms, closeUniforms());
-	const closeBy = stock.hold && createCloseSprigs(scene, uniforms, layers);
+	const closeBy = stock.hold && createCloseSprigs(scene, uniforms, own, layers);
 	const atlas = createSprayAtlas(renderer);
 	const barkTex = barkTexture(stock.bark);
-	const speciesBuf = buildSpeciesData(layers);
+	const speciesBuf = buildSpeciesData(own, layers);
 	uniforms.uSprays = { value: atlas.texture };
 	uniforms.uBarkTex = { value: barkTex };
 	uniforms.uAmong = { value: woods ? 1 : 0 };
@@ -258,7 +278,7 @@ export function createTreeKit(
 		foliageShadowMat,
 	} = createMaterials(uniforms, woods, until);
 
-	const shed = sheds ? createShed(scene, uniforms) : undefined;
+	const shed = sheds ? createShed(scene, uniforms, own) : undefined;
 
 	const surfaceOf = createSurfaces();
 	const slots: Slot[] = [];
@@ -295,7 +315,7 @@ export function createTreeKit(
 
 	const impostor = createImpostorBaker(
 		renderer,
-		species.length,
+		own.length,
 		speciesBuf.tex,
 		atlas.texture,
 		barkTex,
@@ -307,14 +327,15 @@ export function createTreeKit(
 
 	const laid = new Set<number>();
 	/** Takes up a model that is in the stock: from now on its trees are drawn. */
-	function take(m: number, { model, sprays, sprigs }: GrownTree) {
+	function take(of: number, { model, sprays, sprigs }: GrownTree) {
+		const m = rowOf(of);
 		for (const [tile, levels] of sprays) {
 			if (laid.has(tile)) continue;
 			laid.add(tile);
 			atlas.put(tile, levels);
 		}
 		const b = bundleOf(model);
-		bundles.set(m, b);
+		bundles.set(of, b);
 		draws.push(
 			{ mesh: b.solid[0]!.mesh, caster: b.barkCast.mesh },
 			{ mesh: b.crossed.mesh, caster: b.foliageCast.mesh },
@@ -329,17 +350,17 @@ export function createTreeKit(
 		closeBy.add(m, model, sprigs);
 		speciesBuf.solid(m);
 	}
-	const arrivals = createArrivals(stock, take);
+	const arrivals = createArrivals(stock, take, rows);
 	arrivals.come();
 
-	const hasFoliage = species.map(() => true);
+	const hasFoliage = own.map(() => true);
 	/** How far on in its year each model is, as far as one sees it from afar. */
-	let phases: string[] = species.map(() => "");
+	let phases: string[] = own.map(() => "");
 
 	function applyFoliageVisibility() {
 		for (const [m, b] of bundles)
 			for (const { mesh, count } of [b.crossed, b.single, b.foliageCast])
-				mesh.visible = hasFoliage[m]! && count > 0;
+				mesh.visible = hasFoliage[rowOf(m)]! && count > 0;
 	}
 
 	/**
@@ -404,7 +425,7 @@ export function createTreeKit(
 					slot.tree.array[k + c] = trees[from + 1 + c]!;
 				for (let c = 0; c < 3; c++)
 					slot.look.array[k + c] = trees[from + 5 + c]!;
-				slot.look.array[k + 3] = trees[from]!;
+				slot.look.array[k + 3] = rowOf(trees[from]!);
 			}
 		for (const slot of slots) {
 			slot.geometry.instanceCount = slot.count;
@@ -418,12 +439,13 @@ export function createTreeKit(
 		}
 		applyFoliageVisibility();
 		const near: number[] = Array.prototype.slice.call(trees, 0, drawn);
+		for (let k = 0; k < near.length; k += PLANTED) near[k] = rowOf(near[k]!);
 		closeBy?.plant(near, x, z, ahead + about);
 		shed?.plant(near, x, z, ahead + about, base);
 	}
 
 	function season(timeOfYear: number) {
-		const now = species.map(({ year }) => foliageAt(year, timeOfYear));
+		const now = own.map(({ year }) => foliageAt(year, timeOfYear));
 		closeBy?.season(now);
 		shed?.season(timeOfYear);
 		phases = now.map(({ bare, turned, fresh, bloom }, m) => {
@@ -444,7 +466,7 @@ export function createTreeKit(
 
 	return {
 		/** How many models there may be. */
-		count: species.length,
+		count: own.length,
 		/** How it comes by its models on the way: `want` them, and take up with `come` what is there. */
 		...arrivals,
 		heightOf: (model: number) => stock.grown.get(model)!.model.height,

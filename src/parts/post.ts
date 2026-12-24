@@ -42,6 +42,8 @@ export type Finish = {
 	veil: number;
 	/** Where one thing meets another it is dark: under ledges, in corners, round what stands on the ground; not in a vision. */
 	shade?: Shade;
+	/** What is no larger than a pixel, and would come and go as one walks, is drawn into what is round it; not in a vision. */
+	steady?: boolean;
 };
 export type Shade = {
 	/** 0 to 1. */
@@ -148,7 +150,10 @@ float nearness(vec2 uv) {
 	return (uRange.y - texture2D(uDepth, uv).r * (uRange.y - uRange.x)) / (uRange.x * uRange.y);
 }
 void main() {
-	float k = nearness(vUv);
+	// (By whole pixels, from the middle of one: else a floor seen along it is found a pixel's step too deep.)
+	vec2 pixel = 1.0 / vec2(textureSize(uDepth, 0));
+	vec2 at = (floor(vUv / pixel) + 0.5) * pixel;
+	float k = nearness(at);
 	float dist = 1.0 / max(k, 1e-5);
 	float much = uShade.x * exp(-dist / uShade.z);
 	if (much < 0.02) {
@@ -164,7 +169,8 @@ void main() {
 		float share = (float(i) + 0.35 + 0.65 * turn) / float(PAIRS);
 		float a = (float(i) * 0.618 + turn) * 3.14159;
 		vec2 o = vec2(cos(a) * uAspect, sin(a)) * wide * share;
-		float back = (0.5 * (nearness(vUv + o) + nearness(vUv - o)) - k) * dist * dist;
+		o = floor(o / pixel + 0.5) * pixel;
+		float back = (0.5 * (nearness(at + o) + nearness(at - o)) - k) * dist * dist;
 		float deep = back / (wide * share / (uShade.w * k));
 		// What stands far before a place throws no shade on it.
 		hidden += smoothstep(0.015, 0.42, deep) * (1.0 - smoothstep(1.2, 3.0, deep));
@@ -184,6 +190,34 @@ varying vec2 vUv;
 /** How much of its surroundings each place sees (shadeFragment), at half the size. */
 uniform sampler2D uShade;
 uniform vec2 uShadeTexel;
+#endif
+#ifdef STEADY
+/** 1, or 0 where the picture is to stay as it is. */
+uniform float uSteady;
+/**
+ * The picture there. A pixel that is not like the most of those round it shows something that is finer than it is:
+ * the next picture may have none of it. It is brought as near to their mean as it differs from them all.
+ */
+vec3 steadied() {
+	ivec2 at = ivec2(gl_FragCoord.xy);
+	ivec2 last = textureSize(uScene, 0) - 1;
+	vec3 own = texelFetch(uScene, at, 0).rgb;
+	vec3 mean = vec3(0.0);
+	vec3 least = vec3(1e3);
+	vec3 most = vec3(-1e3);
+	for (int k = 0; k < 9; k++) {
+		if (k == 4) continue;
+		vec3 one = min(texelFetch(uScene, clamp(at + ivec2(k % 3, k / 3) - 1, ivec2(0), last), 0).rgb, 1.0);
+		mean += one * ((k & 1) == 1 ? 0.16667 : 0.08333);
+		least = min(least, one);
+		most = max(most, one);
+	}
+	const vec3 bright = vec3(0.3, 0.59, 0.11);
+	float span = dot(most - least, bright);
+	float off = abs(dot(min(own, 1.0) - mean, bright));
+	float alone = smoothstep(0.0, 1.0, off / max(span, 0.02)) * smoothstep(0.02, 0.08, span);
+	return mix(own, mix(clamp(own, least, most), mean, alone), uSteady);
+}
 #endif
 
 vec3 filmTone(vec3 x) {
@@ -206,7 +240,11 @@ float ign(vec2 p) {
 }
 
 void main() {
+#ifdef STEADY
+	vec3 base = steadied();
+#else
 	vec3 base = texture2D(uScene, vUv).rgb;
+#endif
 #ifdef SHADE
 	// (Four by four of its elements together hold every one of its turns.)
 #ifdef EVEN
@@ -345,9 +383,11 @@ export function createBackdropPost(
 		defines: {
 			...(finish.shade && { SHADE: 1 }),
 			...(finish.shade?.even && { EVEN: 1 }),
+			...(finish.steady && { STEADY: 1 }),
 			...(plain && { OVER: 1 }),
 		},
 		uniforms: {
+			uSteady: { value: 1 },
 			uShade: { value: null },
 			uShadeTexel: { value: new Vector2(1, 1) },
 			uScene: { value: null },
@@ -542,6 +582,7 @@ export function createBackdropPost(
 			const { knee, peak, glow, veil } =
 				shown === "none" ? finish : shown === "manga" ? printed : calm;
 			compMat.uniforms.uTone!.value.set(knee, peak, veil);
+			compMat.uniforms.uSteady!.value = shown === "none" ? 1 : 0;
 			if (finish.shade && shades) {
 				const { strength, wide, reach } = finish.shade;
 				const camera = shown === "none" ? options.view?.camera : undefined;

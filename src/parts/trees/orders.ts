@@ -8,6 +8,7 @@ import { buildTree, type TreeModel } from "./mesh";
 import type { MipLevel } from "./mipmaps";
 import { close } from "./nearness";
 import { species } from "./species";
+import { trained } from "./trained";
 import { type SprayKind, type SprayPicture, sprigOn } from "./sprays";
 import { type FormName, sprigForm } from "./sprig-forms";
 
@@ -21,7 +22,13 @@ export type TreeMade =
 	MipLevel[] | Uint8Array<ArrayBuffer> | TreeModel | SprigForms;
 
 export const growTree = (s: Species) =>
-	buildTree(grow(s.habit, s.seed), s.habit, s.foliage, s.falling, s.seed);
+	buildTree(
+		s.training ? trained(s.training, s.habit, s.seed) : grow(s.habit, s.seed),
+		s.habit,
+		s.foliage,
+		s.falling,
+		s.seed,
+	);
 
 /** The 8 most prominent spray pictures receive a 3rd variation (8*3 + 3*2 = 30 <= 32 atlas tiles). */
 const threeVariantPictures = new Set<SprayPicture>([

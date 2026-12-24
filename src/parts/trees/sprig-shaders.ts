@@ -26,7 +26,7 @@ void main() {
 	vec4 look = aLook;
 	vec4 phase = spRow(look.w, 0);
 	float far = closeTo(aFoot.xyz, tree, look);
-	bool seen = withinReach(far, aFoot.w) > ${num(close.comes)} * aBit.z;
+	bool seen = withinReach(far, aFoot.w, spRow(look.w, 10).z) > ${num(close.comes)} * aBit.z;
 	// (LEVEL 0 is the finest form: ./nearness.ts.)
 	float formed = far + ${num(close.swap)} * aBit.z;
 	#if LEVEL > 0

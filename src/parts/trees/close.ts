@@ -16,8 +16,8 @@ import {
 } from "three";
 import { cardOf, seated, type SprayData } from "./cards";
 import { close } from "./nearness";
+import type { Species } from "./kinds";
 import type { Foliaged } from "./seasons";
-import { species } from "./species";
 import type { FormName, SprigForm } from "./sprig-forms";
 import { sprigFragment, sprigVertex } from "./sprig-shaders";
 import type { GrownTree, TreeStock } from "./stock";
@@ -126,6 +126,8 @@ function branchesOf(tree: readonly number[], cards: readonly SprayData[]) {
 export function createCloseSprigs(
 	scene: Scene,
 	uniforms: Record<string, { value: unknown }>,
+	/** The kit's models, and the tiles of each. */
+	species: readonly Species[],
 	layers: TreeStock["layers"],
 ) {
 	const reach = uniforms.uCloseReach as { value: number };
@@ -229,6 +231,7 @@ export function createCloseSprigs(
 			const off = Math.hypot(footX - from.value.x, footZ - from.value.z);
 			if (off - tree.wide > close.reach) continue;
 			const own = kinds.get(tree.model)!.cards;
+			const until = Math.min(close.reach, species[tree.model]!.solidTo ?? 1e6);
 			for (let i = 0; i < own.length; i++) {
 				const card = own[i]!;
 				const x = tree.at[i * 3]!;
@@ -240,7 +243,7 @@ export function createCloseSprigs(
 					z - from.value.z,
 				);
 				const key = far + card.later;
-				if (key >= close.reach) continue;
+				if (key >= until) continue;
 				const into = drawsFor(tree.model, i);
 				if (!into) continue;
 				ball.center.set(x, y, z);

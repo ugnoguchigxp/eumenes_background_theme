@@ -16,7 +16,11 @@ import {
 	plan as steampunk,
 	sections,
 } from "../src/parts/steamtown/kinds";
-import { hangarAreas, quayside } from "../src/themes/walk/areas";
+import {
+	districts as gardenDistricts,
+	plan as garden,
+} from "../src/parts/garden/tour";
+import { gardenAreas, hangarAreas, quayside } from "../src/themes/walk/areas";
 import {
 	beforeDistrict,
 	beforeView,
@@ -49,6 +53,9 @@ test("every place can be kept to in all its areas, and by default one goes throu
 	expect(sorted(new Set(Object.values(hangarAreas).flat()))).toEqual(
 		sorted(hangarDistricts),
 	);
+	expect(sorted(new Set(Object.values(gardenAreas).flat()))).toEqual(
+		sorted(gardenDistricts),
+	);
 });
 
 /** The districts of a road as one comes to them. */
@@ -65,6 +72,10 @@ test("an area of several districts goes through them in their order, over and ov
 			...Object.values(hangarAreas).map(
 				(area) =>
 					[comesTo(createTownStreet(hangar, seed, area)), area] as const,
+			),
+			...Object.values(gardenAreas).map(
+				(area) =>
+					[comesTo(createTownStreet(garden, seed, area)), area] as const,
 			),
 		] as const) {
 			expect(road.length).toBeGreaterThan(6);
@@ -142,6 +153,9 @@ test("whoever chooses an area of a town sets out a little before it, from anothe
 			),
 			...Object.values(hangarAreas).map(
 				(area) => [createTownStreet(hangar, seed, area, past), area] as const,
+			),
+			...Object.values(gardenAreas).map(
+				(area) => [createTownStreet(garden, seed, area, past), area] as const,
 			),
 		] as (readonly [Road<string>, readonly string[]])[];
 		for (const [road, area] of roads) {
