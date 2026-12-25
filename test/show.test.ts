@@ -3,6 +3,7 @@ import { Group, Matrix4, Object3D, Vector3, type WebGLRenderer } from "three";
 import {
 	check,
 	sceneAt,
+	sceneFrom,
 	timetables,
 	type Judgement,
 	type Timetable,
@@ -132,6 +133,56 @@ test("when the work changes, the clock stays with the event it was at", () => {
 	expect(clock.at(9)).toBe(0);
 });
 
+test("of what began together, the clock is at what is still going on", () => {
+	const clock = createClock(tables);
+	clock.to(2, 0);
+	// (The glance at the peach is over, and written after what is told.)
+	expect(when("e3").to).toBeLessThan(2);
+	expect(when("e1").to).toBeGreaterThan(2);
+	clock.change(tables, 0);
+	expect(clock.at(9)).toBe(2);
+});
+
+test("it goes slower or faster from where it is, whatever is done to it", () => {
+	const clock = createClock(tables);
+	expect(clock.speed()).toBe(1);
+	clock.play(0);
+	clock.hasten(2, 1);
+	expect([clock.at(1), clock.at(2.5)]).toEqual([1, 4]);
+	clock.hasten(0.5, 2.5);
+	expect([clock.at(2.5), clock.at(3.5)]).toEqual([4, 4.5]);
+	clock.to(1, 4);
+	expect(clock.at(6)).toBe(2);
+	clock.change(tables, 6);
+	expect(clock.at(8)).toBeCloseTo(3, 9);
+	// It does not set it going, and at the end it stays there.
+	clock.stop(8);
+	clock.hasten(2, 9);
+	expect([clock.at(20), clock.playing(20)]).toEqual([clock.at(8), false]);
+	clock.again("e4", 20);
+	clock.play(20);
+	expect(clock.at(21)).toBeCloseTo(when("e4").from + 2, 9);
+	expect(clock.at(1e6)).toBe(end);
+	for (const speed of [0, -1, Number.NaN, Infinity])
+		expect(() => clock.hasten(speed, 0)).toThrow("no speed");
+	expect(clock.speed()).toBe(2);
+});
+
+test("from any second one gets to the scene after it, and to its beginning or the scene before", () => {
+	const scenes = [{ from: 0 }, { from: 10 }, { from: 20 }];
+	const ways = (second: number) =>
+		([-1, 1] as const).map((by) => sceneFrom(scenes, second, by));
+	expect(ways(0)).toEqual([undefined, 10]);
+	expect(ways(0.4)).toEqual([0, 10]);
+	expect(ways(5)).toEqual([0, 10]);
+	// (Whoever presses twice gets further back.)
+	expect(ways(10)).toEqual([0, 20]);
+	expect(ways(10.8)).toEqual([0, 20]);
+	expect(ways(12)).toEqual([10, 20]);
+	expect(ways(99)).toEqual([20, undefined]);
+	expect(sceneFrom([], 0, 1) ?? sceneFrom([], 0, -1)).toBeUndefined();
+});
+
 test("the viewer's view goes before the work's until they give it back", () => {
 	const view = createView();
 	const { eye, to, fov } = bank.shots.medium;
@@ -150,6 +201,22 @@ test("the viewer's view goes before the work's until they give it back", () => {
 	view.choose("constructor");
 	expect(view.shotOf({ shot: "wide" }, bank)).toBe("wide");
 	expect(() => view.seen({ shot: "none" }, bank)).toThrow("no such shot");
+});
+
+test("the viewer's view is for the scene that they chose it in", () => {
+	const view = createView();
+	view.enter("river");
+	view.choose("medium");
+	view.enter("river");
+	expect(view.chosen()).toBe("medium");
+	view.enter("home");
+	expect(view.chosen()).toBeUndefined();
+	view.enter("river");
+	expect(view.chosen()).toBeUndefined();
+	view.choose("above");
+	view.enter("home");
+	view.enter("home");
+	expect(view.chosen()).toBe("above");
 });
 
 test("subtitles show who says what, and nothing while nobody does", () => {
@@ -332,6 +399,21 @@ test("each scene has its own light and its own people on the one stage", async (
 		"morning",
 		"evening",
 	]);
+});
+
+test("what the viewer chose stays while the work is changed, and goes with the scene", async () => {
+	const { show } = await playing(twoScenes());
+	const home = show.tables()[1]!.from;
+	show.draw(1);
+	show.view.choose("above");
+	expect(show.draw(1)!.shot).toBe("above");
+	const work = twoScenes();
+	work.title = "another";
+	await show.put(judged(work), 0);
+	expect(show.draw(2)!.shot).toBe("above");
+	expect(show.draw(home)!.shot).toBe(show.draw(home)!.scene.shot);
+	expect(show.view.chosen()).toBeUndefined();
+	expect(show.draw(1)!.shot).toBe("wide");
 });
 
 test("when the work changes, only what is new is made and only what is gone goes", async () => {

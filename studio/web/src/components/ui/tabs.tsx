@@ -1,16 +1,20 @@
-import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId } from "react";
 
 type Tab = { id: string; label: string; panel: ReactNode };
 
 export function Tabs({
 	label,
 	items,
+	active,
+	onActive,
 }: {
 	label: string;
-	items: readonly [Tab, ...Tab[]];
+	items: readonly Tab[];
+	/** The id of the one that is shown. */
+	active: string;
+	onActive: (id: string) => void;
 }) {
 	const id = useId();
-	const [active, setActive] = useState(items[0].id);
 	const tabId = (key: string) => `${id}-tab-${key}`;
 	const panelId = (key: string) => `${id}-panel-${key}`;
 
@@ -36,7 +40,7 @@ export function Tabs({
 		const tab = items[next];
 		if (!tab) return;
 		event.preventDefault();
-		setActive(tab.id);
+		onActive(tab.id);
 		event.currentTarget.ownerDocument.getElementById(tabId(tab.id))?.focus();
 	}
 
@@ -53,7 +57,7 @@ export function Tabs({
 						aria-selected={active === tab.id}
 						className={active === tab.id ? "active" : ""}
 						tabIndex={active === tab.id ? 0 : -1}
-						onClick={() => setActive(tab.id)}
+						onClick={() => onActive(tab.id)}
 						onKeyDown={(event) => moveTab(event, index)}
 					>
 						{tab.label}

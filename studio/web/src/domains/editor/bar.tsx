@@ -7,20 +7,18 @@ import { Dialog } from "../../components/ui/dialog";
 import { useEditing, useEditor } from "./context";
 import { Export } from "./export";
 import { History } from "./history";
+import { Mending } from "./mending";
 
-export function Bar() {
+/** `onGo` is told of a part of the work that is to be put right, by its id. */
+export function Bar({ onGo }: { onGo: (id: string) => void }) {
 	const { session } = useEditor();
 	const { judged, saved, doing, cut } = useEditing();
 	const [history, setHistory] = useState(false);
 	const [exported, setExported] = useState(false);
+	const [mending, setMending] = useState(false);
 	const { title } = judged.work;
 	const locked = doing === "going" || doing === "asking";
 	const wrong = judged.faults.length;
-	const unready = wrong
-		? `間違いが${wrong}つあります。直すと使えます。`
-		: happens(judged.work)
-			? undefined
-			: "まだ何も起きない作品です。";
 	const state = cut
 		? "サーバーにつながりません"
 		: doing === "asking"
@@ -76,10 +74,17 @@ export function Bar() {
 			<a className="tool" href={`/api/works/${saved.id}/file`} download>
 				JSON
 			</a>
-			{unready ? (
-				<span className="unready" title={unready}>
-					{unready}
-				</span>
+			{wrong ? (
+				<button
+					type="button"
+					className="unready"
+					disabled={locked}
+					onClick={() => setMending(true)}
+				>
+					間違いが{wrong}つあります。直すと使えます。
+				</button>
+			) : !happens(judged.work) ? (
+				<span className="unready">まだ何も起きない作品です。</span>
 			) : (
 				<>
 					<a
@@ -100,6 +105,7 @@ export function Bar() {
 					</button>
 				</>
 			)}
+			<Mending open={mending} onClose={() => setMending(false)} onGo={onGo} />
 			<History open={history} onClose={() => setHistory(false)} />
 			<Export open={exported} onClose={() => setExported(false)} />
 		</header>

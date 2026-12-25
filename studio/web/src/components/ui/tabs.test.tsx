@@ -2,20 +2,28 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "bun:test";
+import { useState } from "react";
 import { Tabs } from "./tabs";
 
-it("moves the focus and the choice together, and shows only the chosen panel", async () => {
-	const user = userEvent.setup();
-	render(
+function Material() {
+	const [active, setActive] = useState("people");
+	return (
 		<Tabs
 			label="素材"
+			active={active}
+			onActive={setActive}
 			items={[
 				{ id: "people", label: "人", panel: "人の一覧" },
 				{ id: "props", label: "物", panel: "物の一覧" },
 				{ id: "stages", label: "舞台", panel: "舞台の一覧" },
 			]}
-		/>,
+		/>
 	);
+}
+
+it("moves the focus and the choice together, and shows only the chosen panel", async () => {
+	const user = userEvent.setup();
+	render(<Material />);
 	screen.getByRole("tab", { name: "人" }).focus();
 	for (const [key, label] of [
 		["{ArrowRight}", "物"],

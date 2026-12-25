@@ -8,10 +8,14 @@ export type Playing = {
 	/** Counted from the work's beginning, as all seconds here. */
 	second: number;
 	seconds: number;
+	/** How many times as fast as usual it is played. That is not kept in the work, nor is `shot`. */
+	speed: number;
+	/** Where the scenes begin that can be shown, one after the other. */
+	scenes: readonly { from: number }[];
 	/** The scene that is seen, and the events that are going on. */
 	scene?: string;
 	events: readonly string[];
-	/** The view chosen here in place of the work's. */
+	/** The view chosen here in place of the work's, for as long as this scene is seen. */
 	shot?: string;
 	/** Where the marks are on the picture, 0 to 1 from its left and its top. */
 	marks: readonly { mark: string; x: number; y: number }[];
@@ -32,7 +36,9 @@ export type Host = {
 	to(second: number): void;
 	/** To where an event begins: playing goes on if it was. */
 	again(event: string): void;
-	/** Has it seen in another shot, or as the work has it: that is not kept in the work. */
+	/** Has this scene seen in another shot, or as the work has it. */
 	see(shot?: string): void;
+	/** From now on it is played so many times as fast. */
+	hasten(speed: number): void;
 	close(): void;
 };

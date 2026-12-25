@@ -21,6 +21,11 @@ export const times = {
 	night: "夜",
 };
 export const pauses = { short: "短い", usual: "ふつう", long: "長い" };
+/** How many times as fast as usual a work can be watched. */
+export const speeds = [0.5, 1, 1.5, 2].map((speed) => ({
+	value: String(speed),
+	label: `${speed}倍`,
+}));
 export const paces = { slow: "ゆっくり", usual: "ふつう", fast: "はやく" };
 export const deeds = {
 	narrate: "語り",

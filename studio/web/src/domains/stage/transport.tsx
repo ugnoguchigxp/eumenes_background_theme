@@ -1,20 +1,37 @@
-/** Playing, stopping, going to a second, and seeing it from elsewhere. */
-import { Pause, Play, SkipBack } from "lucide-react";
-import { nameOf, registered } from "@shared/play";
+/** Playing, stopping, going to a second or a scene, and seeing it faster or from elsewhere. */
+import { Pause, Play, SkipBack, StepBack, StepForward } from "lucide-react";
+import { nameOf, registered, sceneFrom, speeds } from "@shared/play";
+import { Choose } from "../../components/ui/choose";
 import { useEditing, useEditor, usePlaying } from "../editor/context";
 
 export function Transport() {
 	const { host } = useEditor();
 	const { judged } = useEditing();
-	const { state, playing, second, seconds, shot, lulls, scene } = usePlaying(
-		(now) => now,
-	);
+	const now = usePlaying((now) => now);
+	const { state, playing, second, seconds, speed, shot, lulls, scene } = now;
 	const { scenes } = judged.work;
 	// (Before anything is shown it is known what will be.)
 	const { stage = "" } =
 		scenes.find(({ id }) => id === scene) ?? scenes[0] ?? {};
 	const shots = Object.keys(registered.stages[stage]?.shots ?? {});
 	const off = state !== "ready" && !playing;
+	const beside = (by: 1 | -1) => {
+		const from = sceneFrom(now.scenes, second, by);
+		const label = by > 0 ? "次の場面へ" : "前の場面へ";
+		const Icon = by > 0 ? StepForward : StepBack;
+		return (
+			<button
+				type="button"
+				className="icon-button"
+				aria-label={label}
+				title={label}
+				disabled={off || from === undefined}
+				onClick={() => host.to(from!)}
+			>
+				<Icon className="icon" aria-hidden="true" />
+			</button>
+		);
+	};
 	return (
 		<div className="transport">
 			<button
@@ -27,6 +44,7 @@ export function Transport() {
 			>
 				<SkipBack className="icon" aria-hidden="true" />
 			</button>
+			{beside(-1)}
 			<button
 				type="button"
 				className="play primary"
@@ -44,6 +62,7 @@ export function Transport() {
 						? "最初から"
 						: "試写する"}
 			</button>
+			{beside(1)}
 			<input
 				type="range"
 				aria-label="時刻（秒）"
@@ -57,6 +76,13 @@ export function Transport() {
 			<span className="clock">
 				{second.toFixed(1)} / {seconds.toFixed(1)} 秒
 			</span>
+			<Choose
+				label="再生の速さ"
+				hidden
+				value={String(speed)}
+				options={speeds}
+				onChoose={(value) => host.hasten(Number(value))}
+			/>
 			<div
 				className="shots"
 				role="group"

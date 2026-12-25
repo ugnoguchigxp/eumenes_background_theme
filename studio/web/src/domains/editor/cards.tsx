@@ -2,6 +2,7 @@
 import {
 	ArrowDown,
 	ArrowUp,
+	Copy,
 	GripVertical,
 	Merge,
 	Split,
@@ -215,6 +216,23 @@ function Tools({
 	const together = beat.events.length > 1;
 	const all = beats.flatMap(({ events }) => events);
 	const next = all[all.indexOf(event) + 1] ?? all.at(-2);
+	/** Puts the same in once more, after all that begins with it. */
+	const again = () => {
+		const { id: _, ...copy } = event;
+		const id = session
+			.edit([
+				{
+					op: "addBeat",
+					to: scene,
+					beat: { events: [copy] },
+					place: { after: beat.id },
+				},
+			])
+			?.at(-1);
+		if (id === undefined) return;
+		session.select(id);
+		focusNext(`card-${id}`);
+	};
 	return (
 		<div className="tools">
 			<Tool
@@ -274,6 +292,9 @@ function Tools({
 					<Merge className="icon" />
 				</Tool>
 			)}
+			<Tool id={`copy-${event.id}`} label="複製" does={again}>
+				<Copy className="icon" />
+			</Tool>
 			<Tool
 				id={`remove-${event.id}`}
 				label="消す"

@@ -48,6 +48,8 @@ export function openHost(): Host {
 		playing: false,
 		second: 0,
 		seconds: 0,
+		speed: 1,
+		scenes: [],
 		events: [],
 		marks: [],
 		times: new Map(),
@@ -97,6 +99,7 @@ export function openHost(): Host {
 		const tables = show!.tables();
 		set({
 			seconds: clock.seconds(),
+			scenes: tables.map(({ from }) => ({ from })),
 			times: new Map(
 				tables.flatMap(({ events }) =>
 					events.map(({ id, from, to }) => [id, { from, to }]),
@@ -148,6 +151,8 @@ export function openHost(): Host {
 			playing: clock.playing(now()),
 			second,
 			scene: table.scene,
+			// (With another scene it is as the work has it again.)
+			shot: show.view.chosen(),
 			events: events.join() === state.events.join() ? state.events : events,
 			...(moved && { marks: show.marks() }),
 		});
@@ -162,6 +167,7 @@ export function openHost(): Host {
 			makers: createMakers(model),
 			lost: () => set({ state: "lost", playing: false }),
 		});
+		show.clock.hasten(state.speed, now());
 		fit();
 		if (work) begin(work);
 		draw();
@@ -204,6 +210,10 @@ export function openHost(): Host {
 		to: (second) => show?.clock.to(second, now()),
 		again(event) {
 			if (state.times.has(event)) show?.clock.again(event, now());
+		},
+		hasten(speed) {
+			show?.clock.hasten(speed, now());
+			set({ speed });
 		},
 		see(shot) {
 			if (!show) return;

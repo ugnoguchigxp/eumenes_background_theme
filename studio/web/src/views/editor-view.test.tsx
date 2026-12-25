@@ -193,6 +193,19 @@ describe("the cards", () => {
 		expect(now().faults).toEqual([]);
 	});
 
+	it("are put in once more, after all that begins with them", async () => {
+		const { user, beats, now, saved, asked } = await opened();
+		await user.click(card("e2"));
+		await user.click(button("複製"));
+		expect(beats()).toEqual(["e1 e2 e3", "e12", "e4", "e5", "e6 e7"]);
+		expect(card("e12")).toHaveFocus();
+		expect(card("e12")).toHaveAttribute("aria-expanded", "true");
+		const [one, other] = now().work.scenes[0]!.beats;
+		expect(other!.events).toEqual([{ ...one!.events[1]!, id: "e12" }]);
+		await saved();
+		expect(asked).toEqual(["流れるを足した"]);
+	});
+
 	it("are dragged to another place", async () => {
 		const { beats } = await opened();
 		const grips = screen.getAllByTitle("つまんで並べ替える");
@@ -245,6 +258,47 @@ describe("the cards", () => {
 		await user.click(button("「歩く」を足して直す"));
 		expect(now().faults).toEqual([]);
 		expect(beats()).toHaveLength(4);
+	});
+
+	it("are found from the list of all that is wrong, wherever they are", async () => {
+		const work = structuredClone(sample);
+		work.cast[0]!.person = { seed: 1, age: 6 };
+		work.scenes.push({ ...work.scenes[0]!, id: "far", title: "", beats: [] });
+		work.scenes[2]!.stage = "castle";
+		Object.assign(work.scenes[1]!.beats[0]!.events[1]!, { to: "castle" });
+		const { user, now } = await opened(work);
+		expect(now().faults.map(({ of }) => of)).toEqual([
+			"grandmother",
+			"e9",
+			"far",
+		]);
+		const list = async () => {
+			await user.click(button(/^間違いが3つあります/));
+			return within(screen.getByRole("dialog", { name: "直す所" }));
+		};
+		await user.click(screen.getByRole("tab", { name: /AI に頼む/ }));
+		// (The second time it is selected already.)
+		for (const _ of [1, 2]) {
+			const wrong = (await list()).getByRole("button", {
+				name: /^2\. 土手へ運ぶ：歩く.*castle/,
+			});
+			await user.click(wrong);
+			expect(screen.queryByRole("dialog")).toBeNull();
+			expect(card("e9")).toHaveFocus();
+			expect(card("e9")).toBeVisible();
+			expect(card("e9")).toHaveAttribute("aria-expanded", "true");
+		}
+		await user.click(
+			(await list()).getByRole("button", { name: /^おばあさん/ }),
+		);
+		expect(button(/^おばあさん 人/)).toHaveFocus();
+		expect(field("年齢の値")).toBeVisible();
+		await user.click((await list()).getByRole("button", { name: /^3\./ }));
+		expect(button(/^3\. （題がありません）/)).toHaveFocus();
+		await user.selectOptions(field("舞台"), "川辺");
+		await user.click(button(/^間違いが2つあります/));
+		await user.click(button("閉じる"));
+		expect(button(/^間違いが2つあります/)).toBeVisible();
 	});
 
 	it("are sent to a mark that is chosen on the picture", async () => {
@@ -606,6 +660,15 @@ describe("the picture", () => {
 		expect(button("上から")).toHaveAttribute("aria-pressed", "true");
 		await user.click(button("作品どおり"));
 		expect(stage.host.now().shot).toBeUndefined();
+		const home = stage.host.now().scenes[1]!.from;
+		expect(button("前の場面へ")).toBeDisabled();
+		await user.click(button("次の場面へ"));
+		expect(stage.host.now().second).toBe(home);
+		expect(button("次の場面へ")).toBeDisabled();
+		await user.click(button("前の場面へ"));
+		expect(stage.host.now().second).toBe(0);
+		await user.selectOptions(field("再生の速さ"), "2倍");
+		expect(stage.host.now().speed).toBe(2);
 		act(() => stage.set({ lulls: [{ from: 3, to: 10 }] }));
 		await user.click(button(/3\.0秒から7\.0\s*秒/));
 		expect(stage.host.now().second).toBe(3);

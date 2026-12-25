@@ -1,19 +1,16 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Moves the keyboard to an element, by its id, once what was done is on the page: an element that is moved loses it,
  * and one that goes takes it along.
  */
 export function useFocusNext(): (id: string) => void {
-	const next = useRef<string>(undefined);
+	// (Another each time that it is asked for, though it be to the same element.)
+	const [next, setNext] = useState<{ id: string }>();
 	useEffect(() => {
-		if (next.current === undefined) return;
-		document.getElementById(next.current)?.focus();
-		next.current = undefined;
-	});
-	return (id) => {
-		next.current = id;
-	};
+		if (next) document.getElementById(next.id)?.focus();
+	}, [next]);
+	return (id) => setNext({ id });
 }
 
 /**

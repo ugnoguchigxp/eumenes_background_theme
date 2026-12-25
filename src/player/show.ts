@@ -265,6 +265,7 @@ export function createShow({
 			}
 			const scene = set(second);
 			const plan = planOf(table);
+			view.enter(table.scene);
 			stage.draw(view.seen(scene, plan), second, scene.time);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;

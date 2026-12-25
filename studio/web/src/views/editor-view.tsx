@@ -8,10 +8,11 @@ import { Cast } from "../domains/editor/cast";
 import {
 	EditorProvider,
 	useEditing,
+	useEditor,
 	usePlaying,
 	type Editor,
 } from "../domains/editor/context";
-import { useFocusFollows } from "../domains/editor/focus";
+import { useFocusFollows, useFocusNext } from "../domains/editor/focus";
 import { Scenes } from "../domains/editor/scenes";
 import { Stage } from "../domains/stage/stage";
 import { Transport } from "../domains/stage/transport";
@@ -25,8 +26,11 @@ export function EditorView({ editor }: { editor: Editor }) {
 }
 
 function Desk() {
+	const { session } = useEditor();
 	const { judged, doing, selected, names } = useEditing();
 	useFocusFollows(names);
+	const focusNext = useFocusNext();
+	const [tab, setTab] = useState("script");
 	const { scenes } = judged.work;
 	const [asked, open] = useState<string>();
 	// (The scene that was open may have gone.)
@@ -39,13 +43,25 @@ function Desk() {
 		if (seen !== undefined) open(seen);
 	}, [seen]);
 	const locked = doing === "going" || doing === "asking";
-	const part =
-		selected === undefined
-			? undefined
-			: [...partsOf(judged.work)].find(({ it }) => it.id === selected);
+	const partOf = (id: string) =>
+		[...partsOf(judged.work)].find(({ it }) => it.id === id);
+	const goTo = (id: string) => {
+		const part = partOf(id);
+		let row = "part";
+		if (part?.kind === "scene") {
+			open(id);
+			row = "scene";
+		} else if (part?.kind === "event") {
+			open(part.scene.id);
+			row = "card";
+		}
+		session.select(id);
+		setTab("script");
+		focusNext(`${row}-${id}`);
+	};
 	return (
 		<main className="editor">
-			<Bar />
+			<Bar onGo={goTo} />
 			<Told />
 			<Leaving />
 			<div className="side" inert={locked}>
@@ -59,6 +75,8 @@ function Desk() {
 			<section className="side" aria-label="脚本">
 				<Tabs
 					label="脚本と AI"
+					active={tab}
+					onActive={setTab}
 					items={[
 						{
 							id: "script",
@@ -77,7 +95,10 @@ function Desk() {
 						},
 						{
 							id: "ask",
-							label: part ? "AI に頼む（選択中）" : "AI に頼む",
+							label:
+								selected !== undefined && partOf(selected)
+									? "AI に頼む（選択中）"
+									: "AI に頼む",
 							panel: <Ask />,
 						},
 					]}

@@ -95,7 +95,8 @@
 			padding: 0;
 			list-style: none;
 		}
-		button {
+		button,
+		select {
 			font: inherit;
 			color: inherit;
 			padding: 4px 12px;
@@ -119,18 +120,21 @@
 		#start {
 			min-width: 7em;
 		}
-		#events button {
+		h3 button {
+			font-weight: inherit;
+		}
+		#events [data-event] {
 			display: flex;
 			gap: 10px;
 			width: 100%;
 			margin-bottom: 4px;
 			text-align: left;
 		}
-		#events span:last-child {
+		[data-event] span:last-child {
 			min-width: 0;
 			overflow-wrap: anywhere;
 		}
-		#events span:first-child {
+		[data-event] span:first-child {
 			color: #a9adb5;
 			font-variant-numeric: tabular-nums;
 		}
@@ -167,7 +171,9 @@
 		<div id="notes"></div>
 	</aside>
 	<div id="bar">
+		<button id="before" disabled>前の場面へ</button>
 		<button id="start" disabled>再生</button>
+		<button id="after" disabled>次の場面へ</button>
 		<input
 			id="second"
 			type="range"
@@ -178,6 +184,7 @@
 			disabled
 		/>
 		<span id="clock"></span>
+		<select id="speed" aria-label="再生の速さ"></select>
 		<div id="shots" role="group" aria-label="見る場所"></div>
 	</div>
 	<section id="faults" hidden>

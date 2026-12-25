@@ -214,7 +214,11 @@
 	}
 
 	.bar .unready {
-		@apply max-w-56 text-xs text-muted;
+		@apply max-w-56 text-left text-xs text-muted;
+	}
+
+	.bar button.unready {
+		@apply text-wrong underline;
 	}
 
 	.told-bar {
@@ -266,6 +270,7 @@
 	.beats,
 	.events,
 	.versions,
+	.mending,
 	.examples {
 		@apply m-0 grid list-none gap-1.5 p-0;
 	}
@@ -405,6 +410,10 @@
 	.deeds button {
 		@apply rounded border border-border bg-raised px-1 py-1;
 		border-left: 3px solid var(--kind);
+	}
+
+	.mending button {
+		@apply grid w-full gap-1 rounded border border-border bg-raised p-2 text-left text-xs;
 	}
 
 	.examples button {

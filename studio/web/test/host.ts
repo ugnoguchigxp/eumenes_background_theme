@@ -16,6 +16,8 @@ export function fakeHost() {
 		playing: false,
 		second: 0,
 		seconds: 0,
+		speed: 1,
+		scenes: [],
 		events: [],
 		marks: [],
 		times: new Map(),
@@ -62,6 +64,7 @@ export function fakeHost() {
 			tables = timetables(judged, registered, { bodies });
 			set({
 				seconds: tables.at(-1)?.to ?? 0,
+				scenes: tables,
 				times: new Map(
 					tables.flatMap(({ events }) => events.map((it) => [it.id, it])),
 				),
@@ -76,6 +79,7 @@ export function fakeHost() {
 			if (from !== undefined) to(from);
 		},
 		see: (shot) => set({ shot }),
+		hasten: (speed) => set({ speed }),
 		close: () => (closed = true),
 	};
 	return { host, set, shown, closed: () => closed };

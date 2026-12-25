@@ -1,6 +1,12 @@
 /** The page that plays a work: runs in the browser (./build.ts puts it into one file). */
 import { Group, WebGLRenderer } from "three";
-import { check, lulls, sceneAt, type Judgement } from "../../src/play";
+import {
+	check,
+	lulls,
+	sceneAt,
+	sceneFrom,
+	type Judgement,
+} from "../../src/play";
 import {
 	createShow,
 	createSubtitles,
@@ -10,7 +16,7 @@ import {
 	type StageDrawn,
 } from "../../src/player";
 import { readModel } from "./acting/people";
-import { nameOf, namesIn, told, wrong } from "./japanese";
+import { nameOf, namesIn, speeds, told, wrong } from "./japanese";
 import { createMakers } from "./makers";
 import { registered } from "./registered";
 
@@ -158,6 +164,21 @@ async function play(judged: Judgement) {
 		}
 	});
 	second.addEventListener("input", () => clock.to(Number(second.value), now()));
+	const beside = ([1, -1] as const).map((by) => {
+		const made = element<HTMLButtonElement>(by > 0 ? "after" : "before");
+		const from = (second: number) => sceneFrom(show.tables(), second, by);
+		made.addEventListener("click", () => {
+			const t = now();
+			clock.to(from(clock.at(t)) ?? clock.at(t), t);
+		});
+		return { made, from };
+	});
+	const speed = element<HTMLSelectElement>("speed");
+	speed.append(...speeds.map(({ value, label }) => new Option(label, value)));
+	speed.value = String(clock.speed());
+	speed.addEventListener("change", () =>
+		clock.hasten(Number(speed.value), now()),
+	);
 	// Nobody watches a page that is not to be seen.
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) clock.stop(now());
@@ -182,7 +203,12 @@ async function play(judged: Judgement) {
 			beats.flatMap(({ events }) => events.map((event) => [event.id, event])),
 		);
 		const head = document.createElement("h3");
-		head.textContent = title;
+		const whole = button(title || "（題がありません）", () => {
+			clock.to(table.from, now());
+			clock.play(now());
+		});
+		whole.dataset.scene = table.scene;
+		head.append(whole);
 		element("events").append(line(head));
 		return table.events.map(({ id, from, to }) => {
 			const made = button("", () => {
@@ -221,6 +247,7 @@ async function play(judged: Judgement) {
 		subtitles.show(drawn.scene.words);
 		second.value = String(t);
 		element("clock").textContent = `${t.toFixed(1)} / ${seconds.toFixed(1)} 秒`;
+		for (const { made, from } of beside) made.disabled = from(t) === undefined;
 		for (const { from, to, made } of events)
 			made.setAttribute("aria-current", String(from <= t && t < to));
 		for (const { shot, made } of shots)

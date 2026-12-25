@@ -11,6 +11,7 @@ export { sceneAt, type PersonNow, type Scene } from "./scene";
 export { emptyWork, form, type Event, type Time, type Work } from "./script";
 export {
 	lulls,
+	sceneFrom,
 	tableAt,
 	timetables,
 	type Lying,

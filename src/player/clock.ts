@@ -19,6 +19,10 @@ export type Clock = {
 	stop(now: number): void;
 	/** Goes to a second, on which it stands or from which it goes on, as it did before. */
 	to(second: number, now: number): void;
+	/** How many times as fast as usual it goes. */
+	speed(): number;
+	/** From now on it goes so many times as fast. */
+	hasten(speed: number, now: number): void;
 	/** Goes to where an event begins. */
 	again(event: string, now: number): void;
 	/**
@@ -34,10 +38,11 @@ export function createClock(from: readonly Timetable[]): Clock {
 	const events = () => tables.flatMap(({ events }) => events);
 	/** The second it was at when it was last set, and since when it has been going. */
 	let [set, since]: [number, number | undefined] = [0, undefined];
+	let speed = 1;
 	const at = (now: number) =>
 		since === undefined
 			? set
-			: Math.min(seconds(), set + Math.max(0, now - since));
+			: Math.min(seconds(), set + speed * Math.max(0, now - since));
 	const playing = (now: number) => since !== undefined && at(now) < seconds();
 	function to(second: number, now: number, goes = playing(now)) {
 		if (Number.isNaN(second)) throw new RangeError("the time is no number");
@@ -60,6 +65,13 @@ export function createClock(from: readonly Timetable[]): Clock {
 			[set, since] = [at(now), undefined];
 		},
 		to,
+		speed: () => speed,
+		hasten(wanted, now) {
+			if (!(wanted > 0 && wanted < Infinity))
+				throw new RangeError(`no speed: ${wanted}`);
+			to(at(now), now);
+			speed = wanted;
+		},
 		again(event, now) {
 			const found = events().find(({ id }) => id === event);
 			if (!found) throw new RangeError(`no such event: ${event}`);
@@ -67,7 +79,9 @@ export function createClock(from: readonly Timetable[]): Clock {
 		},
 		change(other, now) {
 			const [t, goes] = [at(now), playing(now)];
-			const old = t > 0 && events().findLast(({ from }) => from <= t);
+			// (Of those that began together, one that is not over: a glance is, long before what is told with it.)
+			const begun = t > 0 ? events().filter(({ from }) => from <= t) : [];
+			const old = begun.findLast(({ to }) => t < to) ?? begun.at(-1);
 			tables = other;
 			const same = old && events().find(({ id }) => id === old.id);
 			to(

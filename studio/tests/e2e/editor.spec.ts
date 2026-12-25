@@ -116,6 +116,49 @@ test("words are changed: they alone, at once on the stage, and there when it is 
 	expect(await stored(page)).toBe(after);
 });
 
+test("the picture is played faster, and seen from elsewhere for as long as its scene lasts", async ({
+	page,
+}) => {
+	await open(page, "見本");
+	await ready(page);
+	const clock = page.locator(".clock");
+	const second = async () => Number.parseFloat((await clock.textContent())!);
+	await button(page, "最初へ").click();
+	await button(page, "上から").click();
+	await expect(button(page, "上から")).toHaveAttribute("aria-pressed", "true");
+	await pictured(page, "from-above");
+	await button(page, "次の場面へ").click();
+	await expect(button(page, "作品どおり")).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	expect(await second()).toBeGreaterThan(5);
+	await button(page, "前の場面へ").click();
+	await expect(clock).toHaveText(/^0\.0 /);
+	await field(page, "再生の速さ").selectOption("2倍");
+	await button(page, "試写する").click();
+	await expect.poll(second).toBeGreaterThan(0.2);
+	const [from, since] = [await second(), Date.now()];
+	await page.waitForTimeout(2000);
+	const gone = ((await second()) - from) / ((Date.now() - since) / 1000);
+	expect(gone).toBeGreaterThan(1.7);
+	expect(gone).toBeLessThan(2.3);
+});
+
+test("what is wrong is found from the list of it", async ({ page }) => {
+	await open(page, "見本");
+	await page.locator("#card-e4").click();
+	await button(page, "消す").click();
+	await page.getByRole("tab", { name: /AI に頼む/ }).click();
+	await button(page, /^間違いが1つあります/).click();
+	await expect(page.getByRole("dialog", { name: "直す所" })).toBeVisible();
+	await pictured(page, "mending");
+	await page.getByRole("dialog").getByRole("button", { name: /拾う/ }).click();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(page.locator("#card-e5")).toBeFocused();
+	await expect(page.locator("#card-e5")).toBeInViewport();
+});
+
 test("cards are put in, changed, moved and taken out by the keyboard alone", async ({
 	page,
 }) => {

@@ -376,6 +376,50 @@ test("when the graphics card is lost it says so, and stops", async ({
 	expect(bad.splice(0)).toEqual([expect.stringContaining("Context Lost")]);
 });
 
+test("one goes from scene to scene, and watches it faster", async ({
+	page,
+}) => {
+	await open(page, true);
+	const [start, before, after] = ["start", "before", "after"].map((id) =>
+		page.locator(`#${id}`),
+	);
+	const [river, home] = await page.evaluate(() =>
+		window.play!.show.tables().map(({ scene, from }) => ({ scene, from })),
+	);
+	const second = async () => (await shown(page)).second;
+	const soon = () => page.clock.runFor(40);
+	await page.locator("#second").fill("0");
+	await soon();
+	await expect(before!).toBeDisabled();
+	// Seen from elsewhere, but only in this scene.
+	const above = page.locator("#shots button").nth(3);
+	await above.click();
+	await soon();
+	await expect(above).toHaveAttribute("aria-pressed", "true");
+	await after!.click();
+	await soon();
+	expect(await second()).toBe(home!.from);
+	await expect(after!).toBeDisabled();
+	await expect(page.locator("#shots button").first()).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await before!.click();
+	await soon();
+	expect(await second()).toBe(0);
+	// The name of a scene has it played from its beginning.
+	await expect(start!).toHaveText("再生");
+	await page.locator(`[data-scene="${home!.scene}"]`).click();
+	await soon();
+	await expect(start!).toHaveText("止める");
+	expect((await second()) - home!.from).toBeLessThan(0.1);
+	await page.locator(`[data-scene="${river!.scene}"]`).click();
+	await page.locator("#speed").selectOption("2倍");
+	await soon();
+	const from = await second();
+	await page.clock.runFor(1000);
+	expect((await second()) - from).toBeCloseTo(2, 1);
+});
 test("pictures of it to look at", async ({ page }) => {
 	test.setTimeout(90_000);
 	await open(page, true);
