@@ -19,7 +19,12 @@ type Grips = PropDrawn["grips"];
 
 /** Half a turn about the way up: what makes of a thing the right way round one that is the wrong way round. */
 export const ROUND = new Matrix4().makeRotationY(Math.PI);
-const turnedRound = ({ palm: [x, y, z], into: [a, b, c] }: Grip): Grip => ({
+const turnedRound = ({
+	palm: [x, y, z],
+	into: [a, b, c],
+	...grip
+}: Grip): Grip => ({
+	...grip,
 	palm: [-x, y, -z],
 	into: [-a, b, -c],
 });
@@ -69,7 +74,7 @@ export function handed({ act, how }: Hands): Handing {
 				looks,
 				way: span(how, 0.04, 0.47),
 				slid: 0,
-				reach: 1 - span(how, 0.62, 0.98),
+				reach: 1 - span(how, 0.62, 1),
 				off: 0.11 * span(how, 0.5, 0.7),
 				// (What goes out to the other is no longer leant back against.)
 				full: 1 - span(how, 0, 0.3),
@@ -113,11 +118,13 @@ export function meeting(
 
 /** Metres that the hands of whoever takes a thing are from those of whoever still has it. */
 const BESIDE = 0.07;
+/** Metres from the middle of a thing to a palm under it, at the least: two hands have room there side by side. */
+const APART = 0.045;
 /**
  * Where the hands of whoever takes a thing get hold of it at first: a little down from the grips, or towards its middle
  * under it, and a little to their own side, which is +z of the thing as it is held.
  */
-function under({ palm, into }: Grip): Grip {
+function under({ palm, into, ...grip }: Grip): Grip {
 	const way = new Vector3(...into);
 	// Straight down, as far as the skin goes that way.
 	const down = Y.clone().negate().addScaledVector(way, way.y);
@@ -128,13 +135,18 @@ function under({ palm, into }: Grip): Grip {
 		.addScaledVector(down, BESIDE)
 		// (Along a round thing a straight way leaves it: a little in again.)
 		.addScaledVector(way, 0.01 * (1 - flat));
-	to.z += 0.03;
-	return { palm: to.toArray() as unknown as V, into };
+	// (Of something small they take hold nearer to themselves instead.)
+	const near = Math.min(APART, Math.abs(palm[0]));
+	const lost = flat * Math.max(0, near - to.x * Math.sign(palm[0]));
+	to.x += Math.sign(palm[0]) * lost;
+	to.z += 0.03 + lost;
+	return { ...grip, palm: to.toArray() as unknown as V, into };
 }
 const between = (a: Grip, b: Grip, t: number): Grip => {
 	const of = (from: V, to: V) =>
 		new Vector3(...from).lerp(new Vector3(...to), t);
 	return {
+		...b,
 		palm: of(a.palm, b.palm).toArray() as unknown as V,
 		into: of(a.into, b.into).normalize().toArray() as unknown as V,
 	};

@@ -29,8 +29,9 @@ export type Held = {
 	};
 };
 
-/** Metres between it and whoever holds it. */
+/** Metres between it and whoever holds it; and how far off something small is, for the hands themselves take room. */
 const CLEAR = 0.01;
+const HANDS = 0.12;
 /** Metres that hands are above or below the middle, at the most. */
 const NEAR = 0.1;
 /** Turned half round, and that alone: ways, and places from its middle. */
@@ -73,7 +74,8 @@ export function held(thing: Thing): Held | undefined {
 	const by = grips.both.left.palm[1];
 	const middle = clamp(size[1] / 2, by - NEAR, by + NEAR);
 	const placed = (at: V) => round(sub(at, [0, middle, 0]));
-	const turned = ({ palm, into }: Grip): Grip => ({
+	const turned = ({ palm, into, ...grip }: Grip): Grip => ({
+		...grip,
 		palm: placed(palm),
 		into: round(into),
 	});
@@ -84,7 +86,8 @@ export function held(thing: Thing): Held | undefined {
 		grips: {
 			left: turned(grips.both.right),
 			right: turned(grips.both.left),
-			thick: size[2] / 2 + CLEAR,
+			thick: Math.max(HANDS, size[2] / 2 + CLEAR),
+			...(grips.both.tilt && { tilt: grips.both.tilt }),
 		},
 		middle,
 	};
@@ -123,17 +126,19 @@ export function onStage(
 	make: Making,
 	{ means = make.means, most = {} }: { means?: string; most?: Most } = {},
 ): Making {
+	/** What is usual elsewhere, but larger than can be had here. */
+	const lowered: Record<string, number> = {};
 	const values = Object.fromEntries(
 		Object.entries(make.values).map(([name, own]) => {
 			const end = most[name];
-			return [
-				name,
-				end === undefined || "of" in own ? own : { ...own, most: end },
-			];
+			if (end === undefined || "of" in own) return [name, own];
+			if (own.usual > end) lowered[name] = end;
+			return [name, { ...own, usual: Math.min(own.usual, end), most: end }];
 		}),
 	);
 	return Object.assign(
-		(asked: Asked = {}, seed?: number) => make(mended(values, asked), seed),
+		(asked: Asked = {}, seed?: number) =>
+			make({ ...lowered, ...mended(values, asked) }, seed),
 		{ means, values },
 	);
 }

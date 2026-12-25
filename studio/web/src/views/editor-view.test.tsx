@@ -422,7 +422,7 @@ describe("scenes and cast", () => {
 
 	it("has things as large and of such a kind as they are asked for", async () => {
 		const { user, now } = await opened(emptyWork());
-		await user.click(button("木の箱を足す"));
+		await user.click(button("箱を足す"));
 		const thing = () => now().work.props[0]!;
 		expect(thing()).not.toHaveProperty("values");
 		expect(screen.getByText("ふつう（0.6）")).toBeVisible();

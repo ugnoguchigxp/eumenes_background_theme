@@ -64,8 +64,8 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 		text.split("\n").filter((line) => line.startsWith("  ") === of),
 	) as [string[], string[]];
 	expect(rest.join("\n")).not.toMatch(/\d/);
-	const many = 1 + Object.keys(stages).length;
-	expect(long(rest)).toBeLessThan(1024 * many);
+	const [some, many] = [stages, props].map((all) => Object.keys(all).length);
+	expect(long(rest)).toBeLessThan(1024 * some! + 160 * many!);
 	const things = Object.values(props).filter(({ values }) => values);
 	expect(long(asked)).toBeLessThan(640 * things.length);
 	const same = JSON.parse(JSON.stringify({ stages, props })) as Registered;

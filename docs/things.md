@@ -17,16 +17,23 @@ mug.values; // 変えられる値の表
 
 | 物 | 値 | 動く所 |
 | --- | --- | --- |
-| `chest` 蓋付きの木箱 | `wide`・`deep`・`high`、`lid`（平ら・丸い）、`bands`（鉄の帯）、`stuff` | 蓋が開く |
+| `barrel` 樽 | `high`・`wide`、`belly`（膨らみ。0 は酒樽のようにまっすぐ）、`hoops`（たが。竹・鉄）、`wood` | |
+| `basket` 籐のかご | `wide`、`side`（側の高さ）、`handle`（弦の有無）、`holds`（なし・パン・果物・乾いたパスタ）、`stuff`（籐・濃い籐・わら） | |
+| `chest` 蓋付きの箱 | `wide`・`deep`・`high`、`lid`（平ら・丸い）、`bands`（鉄の帯）、`stuff`（木3種・黒漆・朱漆・金・銀・鉛） | 蓋が開く |
+| `hammer` 両手で持つ槌 | `long`、`head`（頭の長さ）、`shape`（四角・丸）、`stuff`（鉄・木・金）、`wood`（柄） | |
 | `kettle` やかん | `high`・`wide`、`spout`（注ぎ口の長さ）、`grip`（木・金属のまま）、`stuff` | 蓋が外れる、つるが倒れる |
+| `letter` 1枚の紙。手紙・書き付け・地図 | `wide`・`deep`、`says`（細かい字・大きな字・地図・なし）、`stuff`（白い紙・古い紙・茶色い紙） | |
 | `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`stuff` | |
 | `plate` 皿。高くすると鉢 | `wide`・`high`、`rim`（縁の幅）、`uneven`（手作りのゆがみ）、`stuff` | |
+| `staff` 棒 | `long`・`thick`、`like`（丸い棒・握りの曲がった杖・木の枝・平たい物差し）、`wood` | |
 | `stool` 腰掛け | `high`・`wide`、`seat`（丸・四角）、`legs`（3本・4本）、`splay`（脚の開き）、`wood` | |
+| `sword` 刀と剣 | `long`、`blade`（反った片刃・まっすぐな両刃）、`sheath`（黒漆・朱漆・くるみ・抜き身）、`metal`（鍔と柄頭） | |
 | `table` 机。低くすると座卓 | `wide`・`deep`・`high`、`leg`（脚の太さ）、`top`（四角・丸）、`wood` | |
+| `tub` たらい | `wide`、`side`（側の高さ）、`holds`（なし・洗濯物）、`hoops`、`wood` | |
 
 範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。
 
-このうち `chest`・`stool`・`kettle` は、シアターの小道具として使えます（[小道具の値](play.md#小道具の値)）。両手で持てる物（`grips.both` がある物）だけが、小道具になります。
+`plate` と `table` のほかは、シアターの小道具として使えます（[小道具の値](play.md#小道具の値)）。小道具になるのは、両手で持てる物（`grips.both` がある物）だけです。
 
 ## 返る物（`Thing`）
 
@@ -34,7 +41,7 @@ mug.values; // 変えられる値の表
 | --- | --- |
 | `parts` | 部位ごとの `name`・`stuff`（[日用品の材料の表](../src/parts/household/kinds.ts)の名前）・`shape`（[`Mesh`](algorithms.md#形mesh)）。`on` があれば、その名前の `joints` と一緒に動く |
 | `size` | 閉じたときの大きさ（幅・高さ・奥行き）。出来た形から計算する |
-| `grips` | 手のひらの場所 `palm` と、そこから物への向き `into`。片手は `one`、両手は `both` の `left`・`right` |
+| `grips` | 手のひらの場所 `palm` と、そこから物への向き `into`。片手は `one`、両手は `both` の `left`・`right`。指を回して握る所には、太さ `about`。`both` の `tilt` は、持ったときに奥の縁を起こす角度（ラジアン。紙を読む向き） |
 | `joints` | 動く所の中心 `at`。回るなら `turns` に、軸 `about`（右ねじの向き）と、いちばん開いた角度 `most`（ラジアン）。`turns` が無ければ、外れるだけ |
 | `spots` | 物を載せる所、入れる所。まん中 `at`、広さ `wide`・`deep`、上に限りがあれば高さ `high` |
 | `pours` | 注ぎ口の場所 `at` と向き `way` |

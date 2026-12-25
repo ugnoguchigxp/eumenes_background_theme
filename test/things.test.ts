@@ -5,7 +5,16 @@ import manifest from "../package.json";
 import { faultsOfFile, faultsOfShape } from "../scripts/models/check";
 import { anyOf, thingNames, thingOf } from "../scripts/things/all";
 import { fileOf, opened } from "../scripts/things/file";
-import { length, sub, type V } from "../src/algorithms/vector";
+import {
+	add,
+	clamp,
+	cross,
+	dot,
+	length,
+	sub,
+	unit,
+	type V,
+} from "../src/algorithms/vector";
 import { randomOf } from "../src/algorithms/random";
 import { stuffs } from "../src/parts/household/kinds";
 import type { Making, Thing } from "../src/things/kit/thing";
@@ -37,10 +46,15 @@ const facesOf = ({ parts }: Thing) =>
 			}),
 		),
 	) as [V, V, V][];
-/** How far a place is from the nearest of the faces (each cut up small: near enough). */
+/** How far a place is from the line between two others. */
+function fromLine(p: V, a: V, b: V) {
+	const [way, to] = [sub(b, a), sub(p, a)];
+	const t = clamp(dot(to, way) / (dot(way, way) || 1));
+	return length(sub(p, add(a, way, t)));
+}
+/** How far a place is from the nearest of the faces. */
 function away(faces: readonly [V, V, V][], from: V) {
 	let least = Infinity;
-	const STEPS = 12;
 	for (const [a, b, c] of faces) {
 		const low = [0, 1, 2].every(
 			(k) =>
@@ -48,14 +62,26 @@ function away(faces: readonly [V, V, V][], from: V) {
 				Math.max(a[k]!, b[k]!, c[k]!) + least > from[k]!,
 		);
 		if (!low) continue;
-		for (let i = 0; i <= STEPS; i++)
-			for (let j = 0; j <= STEPS - i; j++) {
-				const [s, t] = [i / STEPS, j / STEPS];
-				const at = a.map(
-					(v, k) => v + (b[k]! - v) * s + (c[k]! - v) * t,
-				) as unknown as V;
-				least = Math.min(least, length(sub(at, from)));
-			}
+		const across = cross(sub(b, a), sub(c, a));
+		const look = unit(across);
+		// (One that has come to nothing has only its edges.)
+		const within =
+			length(across) > 0 &&
+			[
+				[a, b],
+				[b, c],
+				[c, a],
+			].every(([p, q]) => dot(cross(sub(q!, p!), sub(from, p!)), look) >= 0);
+		least = Math.min(
+			least,
+			within
+				? Math.abs(dot(sub(from, a), look))
+				: Math.min(
+						fromLine(from, a, b),
+						fromLine(from, b, c),
+						fromLine(from, c, a),
+					),
+		);
 	}
 	return least;
 }
@@ -158,7 +184,8 @@ test.each(all)(
 			const made = make(own, seed);
 			const faces = facesOf(made);
 			const { grips = {}, spots = {}, pours } = made;
-			const hands = { one: grips.one, ...grips.both };
+			const { left, right } = grips.both ?? {};
+			const hands = { one: grips.one, left, right };
 			for (const [hand, grip] of Object.entries(hands)) {
 				if (!grip) continue;
 				const off = away(faces, grip.palm);

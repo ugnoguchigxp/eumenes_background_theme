@@ -10,8 +10,8 @@ import { heldOf } from "../src/props/made";
 import { drawnBy } from "../src/props/made-drawn";
 import { chest } from "../src/things/chest";
 import type { Grip, Making } from "../src/things/kit/thing";
-import { mug } from "../src/things/mug";
 import { stool } from "../src/things/stool";
+import { table } from "../src/things/table";
 
 const all = Object.entries(made).map(([name, { make }]): [string, Making] => [
 	name,
@@ -130,7 +130,9 @@ test("what is in it has room there: its walls are round that, and its lid over i
 });
 
 test("what no two hands can hold is no prop", () => {
-	expect(() => drawnBy(mug)()).toThrow("nobody can hold this: A mug");
+	expect(() => drawnBy(table)()).toThrow(
+		"nobody can hold this: A wooden table",
+	);
 });
 
 test("on a stage a thing goes no further than it can be held, and of what cannot be had it is the nearest that can", () => {

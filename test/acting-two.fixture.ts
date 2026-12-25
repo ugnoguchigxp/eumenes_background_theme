@@ -15,22 +15,50 @@ import {
 	type PersonNow,
 	type StagePlan,
 } from "../src/play";
-import type { Around, PersonDrawn } from "../src/player";
+import type { Around, PersonDrawn, PropDrawn } from "../src/player";
 import { placing } from "../src/player/places";
 import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
 import { drawnBy } from "../src/props/made-drawn";
+import type { Making } from "../src/things/kit/thing";
 import { asked, palmOf, placed, soleOf } from "./acting.fixture";
 
 const file = `${import.meta.dir}/../scripts/people/people.bin`;
 const { rig, dress } = dresser(readModel(await Bun.file(file).bytes()));
 
+/** What a function makes, by its name (../scripts/play/made.ts). */
+export const names = [
+	"chest",
+	"stool",
+	"kettle",
+	"tub",
+	"letter",
+	"sword",
+	"staff",
+	"barrel",
+	"basket",
+	"hammer",
+	"mug",
+] as const;
+type MadeName = (typeof names)[number];
+/** The same, as large and as full as it can be asked for. */
+type Largest = `largest-${MadeName}`;
+const largest = ({ values }: Making) =>
+	Object.fromEntries(
+		Object.entries(values).map(([name, own]) => [
+			name,
+			"of" in own ? own.of.at(-1)! : own.most,
+		]),
+	);
 export const things = {
 	peach: createGiantPeach(),
 	baby: createBaby(),
-	chest: drawnBy(made.chest!.make)(),
-	stool: drawnBy(made.stool!.make)(),
-	kettle: drawnBy(made.kettle!.make)(),
+	...(Object.fromEntries(
+		Object.entries(made).flatMap(([name, { make }]) => [
+			[name, drawnBy(make)()],
+			[`largest-${name}`, drawnBy(make)(largest(make))],
+		]),
+	) as Record<MadeName | Largest, PropDrawn>),
 };
 export type Thing = keyof typeof things;
 
@@ -150,7 +178,7 @@ export function played(
 				.map((id) => ({
 					id,
 					name: "",
-					prop: id === "peach" ? "giant-peach" : id,
+					prop: id === "peach" ? "giant-peach" : id.replace("largest-", ""),
 				})),
 			scenes: [
 				{

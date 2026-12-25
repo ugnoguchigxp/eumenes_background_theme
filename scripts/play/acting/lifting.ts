@@ -315,7 +315,7 @@ export function lifting(
 
 /** A grip where the thing is, a little off it if need be. */
 export function touched(
-	{ palm, into }: Grips["left"],
+	{ palm, into, about }: Grips["left"],
 	thing: Matrix4,
 	off = 0,
 ): Touch {
@@ -323,6 +323,7 @@ export function touched(
 	return {
 		palm: new Vector3(...palm).applyMatrix4(thing).addScaledVector(way, -off),
 		into: way,
+		about,
 	};
 }
 
@@ -366,6 +367,7 @@ export type Carrying = {
 	hips: Vector3;
 	level: Quaternion;
 	thick: number;
+	tilt: number;
 	aside: number;
 };
 /** Who carries something leans back a little against its weight. */
@@ -420,6 +422,7 @@ export function carrying(built: Built, grips: Grips): Carrying {
 		hips: ownPlace(bones, "hips", middle),
 		level: bones.turn("spine_3"),
 		thick,
+		tilt: grips.tilt ?? 0,
 		aside,
 	};
 }
@@ -443,7 +446,7 @@ export const HOLDING = {
 export function carried(
 	bones: Bones,
 	built: Built,
-	{ middle: upright, chest, hips, level }: Carrying,
+	{ middle: upright, chest, hips, level, tilt }: Carrying,
 	up: number,
 ) {
 	const at = (name: string, own: Vector3) =>
@@ -456,6 +459,7 @@ export function carried(
 		bones.turn("spine_3").multiply(inverse(level)),
 		0.4 * own,
 	);
+	if (tilt) turn.multiply(new Quaternion().setFromAxisAngle(X, -tilt));
 	return { middle, turn };
 }
 

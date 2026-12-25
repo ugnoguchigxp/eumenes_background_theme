@@ -13,8 +13,8 @@ import {
 	X,
 } from "./turns";
 
-/** Where a palm is to be, and which way it looks. */
-export type Touch = { palm: Vector3; into: Vector3 };
+/** Where a palm is to be, and which way it looks; `about`: how thick what the fingers close round is, in metres. */
+export type Touch = { palm: Vector3; into: Vector3; about?: number };
 type How = {
 	/** Degrees that the elbow stands off to the side; 0 is straight back. */
 	aside: number;
@@ -32,7 +32,7 @@ export function arm(
 	bones: Bones,
 	built: Built,
 	side: Side,
-	{ palm, into }: Touch,
+	{ palm, into, about }: Touch,
 	{ aside, curl, along }: How,
 ) {
 	const g = side === "left" ? 1 : -1;
@@ -123,7 +123,7 @@ export function arm(
 			new Quaternion().setFromAxisAngle(lower, round / 2),
 		],
 		[`${side}_hand`, wristTurn],
-		...fingers(built, side, curl),
+		...fingers(built, side, about ? curl * closed(about) : curl),
 	]);
 	return {
 		turns,
@@ -132,12 +132,20 @@ export function arm(
 	};
 }
 
+/** Degrees that a finger bends in its three joints, laid round something wide, and metres that it is long. */
+const JOINTS = [10, 24, 16] as const;
+const FINGER = 0.075;
+/** How many times as far fingers bend that close round something so thick. */
+const closed = (about: number) =>
+	clamp(FINGER / (about / 2 + 0.008) / ((50 * Math.PI) / 180), 1, 3.8);
+/** How far a thumb bends where fingers close round something thin: out, to lie along it. */
+const ALONG = -1.5;
 /** Fingers a little apart, laid round something wide. */
 function fingers(built: Built, side: Side, curl: number) {
 	const { across, faces } = built.hands[side];
 	const out: [string, Quaternion][] = [];
 	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())
-		for (const [k, much] of [10, 24, 16].entries())
+		for (const [k, much] of JOINTS.entries())
 			out.push([
 				`${side}_hand_${finger}_${k + 1}`,
 				all(
@@ -154,7 +162,10 @@ function fingers(built: Built, side: Side, curl: number) {
 	for (const [k, much] of [4, 10, 12].entries())
 		out.push([
 			`${side}_hand_thumb_${k + 1}`,
-			new Quaternion().setFromAxisAngle(across, (much * curl * Math.PI) / 180),
+			new Quaternion().setFromAxisAngle(
+				across,
+				(much * (curl > 1 ? ALONG : curl) * Math.PI) / 180,
+			),
 		]);
 	return out;
 }

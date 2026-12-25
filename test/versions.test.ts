@@ -180,9 +180,17 @@ const PRINTS = {
 	"station-platform 1": "dc2c87faa8be",
 	"giant-peach 1": "da70f71bb7d2",
 	"baby 1": "7a606bba6140",
-	"chest 1": "e8c934047be0",
+	"chest 1": "4f22dc810564",
 	"stool 1": "a3e8aa67a8ee",
 	"kettle 1": "478db75bd55b",
+	"tub 1": "3fbc726149a2",
+	"letter 1": "020809d9de22",
+	"sword 1": "2d629ecb7ca3",
+	"staff 1": "28d605d61f12",
+	"barrel 1": "e83ca7575af9",
+	"basket 1": "c4aaef7794a8",
+	"hammer 1": "13db2c85ec03",
+	"mug 1": "867b6867d07e",
 	"people 2": "f1dedb7785dd",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");

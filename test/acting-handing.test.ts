@@ -9,6 +9,7 @@ import {
 	extremes,
 	handingOn,
 	measured,
+	names,
 	onTable,
 	openingUp,
 	pairs,
@@ -33,7 +34,7 @@ test.each(["peach", "baby"] satisfies Thing[])(
 	},
 );
 
-test.each(["chest", "stool", "kettle"] satisfies Thing[])(
+test.each(names)(
 	"those who are furthest from the middle hand the %s to and fro, and carry it",
 	(what) => {
 		const where = { one: "here", two: "beside", [what]: "here" };
@@ -41,6 +42,19 @@ test.each(["chest", "stool", "kettle"] satisfies Thing[])(
 			sound(measured(pair, handingOn(what), where), i, 0.035);
 			expect(carriedOff(pair, what, where)).toBeLessThan(0.01);
 		}
+	},
+);
+
+test.each(names)(
+	"somebody very short can carry the largest %s, and get it from somebody very tall",
+	(name) => {
+		const what = `largest-${name}` as const;
+		const where = { one: "here", two: "beside", [what]: "here" };
+		sound(measured(pairs[0]!, handingOn(what), where), 0, 0.036);
+		// (A stool that is high and stands wide on its legs is too much for them.)
+		expect(carriedOff(pairs[0]!, what, where)).toBeLessThan(
+			name === "stool" ? 0.022 : 0.01,
+		);
 	},
 );
 

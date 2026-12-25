@@ -38,14 +38,19 @@ export type MakeStage = (
 	asked: { seed: number },
 ) => StageDrawn;
 
-/** A hand on a thing: where the palm lies, and which way the thing is from it; both from the thing's middle and as it is turned. */
-export type Grip = { palm: V; into: V };
+/**
+ * A hand on a thing: where the palm lies, and which way the thing is from it; both from the thing's middle and as it is
+ * turned. `about`: how thick it is there, if the fingers close round it.
+ */
+export type Grip = { palm: V; into: V; about?: number };
 export type Grips = {
 	/** The left hand's is on the side of +x: that is the left of whoever is turned as the thing is. */
 	left: Grip;
 	right: Grip;
 	/** How far the thing stands out from its middle toward whoever holds it, if not as far as its grips are from there. */
 	thick?: number;
+	/** How far they have the far edge of it up as they carry it, to look at it, in radians. */
+	tilt?: number;
 };
 export type PropDrawn = {
 	/** Its middle is where the object is; the player sets the object's matrix, `matrixAutoUpdate` being off. */

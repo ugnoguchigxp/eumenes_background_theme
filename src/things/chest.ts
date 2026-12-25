@@ -1,6 +1,7 @@
 import { block, meshOf, plate, solid, type Flat } from "../algorithms/solid";
 import { alike, thing, type Part } from "./kit/thing";
-import { grains, woods } from "./kit/woods";
+import { grains, woods, type Wood } from "./kit/woods";
+import type { StuffName } from "../parts/household/kinds";
 
 /** How thick its boards are, how far it stands over the floor, and how far its lid stands over the case. */
 const BOARD = 0.015;
@@ -9,8 +10,18 @@ const OVER = 0.008;
 /** How thick an iron band is, and half as wide. */
 const BAND = [0.002, 0.014] as const;
 
+/** What it may be of besides wood; that is seen in the grain of none. */
+const others = {
+	lacquer: "lacquer",
+	"lacquer-red": "lacquer-red",
+	gold: "gold",
+	silver: "nickel",
+	lead: "lead",
+} as const satisfies Record<string, StuffName>;
+type Other = keyof typeof others;
+
 export const chest = thing({
-	means: "A wooden chest with a lid that opens, to keep things in",
+	means: "A chest with a lid that opens, to keep things in",
 	values: {
 		wide: {
 			means: "how long it is from side to side, without its handles",
@@ -41,13 +52,14 @@ export const chest = thing({
 			of: ["none", "iron"],
 		},
 		stuff: {
-			means: "what wood it is of, or lacquer",
+			means: "what wood it is of, or black or red lacquer, or what metal",
 			usual: "oak",
-			of: [...woods, "lacquer"],
+			of: [...woods, ...(Object.keys(others) as Other[])],
 		},
 	},
-	make({ wide, deep, high, lid, bands, stuff }) {
-		const turned = stuff === "lacquer" ? stuff : grains[stuff].in;
+	make({ wide, deep, high, lid, bands, stuff: of }) {
+		const stuff = of in others ? others[of as Other] : (of as Wood);
+		const turned = of in others ? stuff : grains[of as Wood].in;
 		// The lid stands over the case, and the bands over both.
 		const band = bands === "iron" ? BAND[0] : 0;
 		const out = deep / 2 - band;

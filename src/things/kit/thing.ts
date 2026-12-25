@@ -24,8 +24,8 @@ export type Joint = {
 	/** The line it turns about, by the right hand, and by how much it does at the most, in radians. */
 	turns?: { about: V; most: number };
 };
-/** A hand on it: where the palm lies, and which way the thing is from there. */
-export type Grip = { palm: V; into: V };
+/** A hand on it: where the palm lies, and which way the thing is from there; `about`: how thick it is there, if the fingers close round it. */
+export type Grip = { palm: V; into: V; about?: number };
 /** Where something else may lie on it or in it: the middle of the place, how large that is, and how high it is if there is an end to it. */
 export type Spot = { at: V; wide: number; deep: number; high?: number };
 
@@ -33,8 +33,14 @@ export type Spot = { at: V; wide: number; deep: number; high?: number };
 export type Made = {
 	parts: readonly Part[];
 	joints?: readonly Joint[];
-	/** `one`: for one hand. `left` and `right`: for both, the left one's at +x, as whoever looks the way that the thing does has it. */
-	grips?: { one?: Grip; both?: { left: Grip; right: Grip } };
+	/**
+	 * `one`: for one hand. `left` and `right`: for both, the left one's at +x, as whoever looks the way that the thing does
+	 * has it. `tilt`: how far whoever carries it has the far edge of it up, to look at it, in radians.
+	 */
+	grips?: {
+		one?: Grip;
+		both?: { left: Grip; right: Grip; tilt?: number };
+	};
 	spots?: Readonly<Record<string, Spot>>;
 	/** Where it pours from, and which way. */
 	pours?: { at: V; way: V };
@@ -45,9 +51,10 @@ export type Thing = Made & {
 };
 
 /** The two grips of a thing that is the same on both sides, from the left one. */
-export const alike = ({ palm, into }: Grip) => ({
-	left: { palm, into },
+export const alike = ({ palm, into, ...grip }: Grip) => ({
+	left: { palm, into, ...grip },
 	right: {
+		...grip,
 		palm: [-palm[0], palm[1], palm[2]] as const,
 		into: [-into[0], into[1], into[2]] as const,
 	},

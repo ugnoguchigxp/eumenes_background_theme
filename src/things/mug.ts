@@ -10,7 +10,7 @@ import {
 	type V,
 } from "../algorithms/solid";
 import { gently, mix } from "../algorithms/vector";
-import { thing, type Part } from "./kit/thing";
+import { alike, thing, type Grip, type Part } from "./kit/thing";
 
 /** How thick its wall is, and how far its ear stands out from it. */
 const WALL = 0.0038;
@@ -99,7 +99,10 @@ export const mug = thing({
 			const palm: V = [side, high / 2, 0];
 			return {
 				parts,
-				grips: { one: { palm, into: [-1, 0, 0] } },
+				grips: {
+					one: { palm, into: [-1, 0, 0] },
+					both: alike({ palm, into: [-1, 0, 0] }),
+				},
 				spots: { inside: floor },
 			};
 		}
@@ -142,9 +145,17 @@ export const mug = thing({
 		parts.push({ name: "ear", stuff, shape: meshOf(own) });
 		const [, up] = at(0, 0.586);
 		const far = out(up)[0] + EAR + 0.0047;
+		const one: Grip = { palm: [far, up, 0], into: [-1, 0, 0] };
 		return {
 			parts,
-			grips: { one: { palm: [far, up, 0], into: [-1, 0, 0] } },
+			// (Of both hands the right one lies against its side.)
+			grips: {
+				one,
+				both: {
+					left: one,
+					right: { palm: [-out(up)[0], up, 0], into: [1, 0, 0] },
+				},
+			},
 			spots: { inside: floor },
 		};
 	},

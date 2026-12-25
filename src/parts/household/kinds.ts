@@ -296,6 +296,8 @@ export const stuffs = {
 	"paint-blue": { colour: [86, 104, 122], rough: 0.4 },
 	axle: { colour: [104, 72, 58], rough: 0.6 },
 	hose: { colour: [62, 94, 86], rough: 0.5 },
+	lead: { colour: [108, 103, 96], rough: 0.55, look: "grain" },
+	pasta: { colour: [218, 182, 116], rough: 0.7 },
 } as const satisfies Record<string, Stuff>;
 export type StuffName = keyof typeof stuffs;
 export const stuffNames = Object.keys(stuffs) as StuffName[];
