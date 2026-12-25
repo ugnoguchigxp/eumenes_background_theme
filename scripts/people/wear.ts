@@ -71,8 +71,19 @@ interface Order {
 	within: boolean | "out";
 	/** The name in `belts` of what is round the waist. */
 	belt: string;
+	/** The wearer fills it, so that nothing bunches about the waist. */
+	stout: boolean;
 }
 
+/** Patterns that shade over them would tear apart. */
+const busy = new Set([
+	"stripes",
+	"plaid",
+	"dots",
+	"flowers",
+	"leaves",
+	"splashed",
+]);
 const leather: Record<string, string> = {
 	brown: "#6b4734",
 	black: "#35302f",
@@ -146,7 +157,7 @@ const padsOf = ({ age, body }: Person) =>
 	(1 + 0.2 * Math.max(-3, Math.min(0, body.height ?? 0))) *
 	(1 - 0.5 * Math.min(1, Math.max(0, (age - 60) / 15)));
 /** Which garments an outfit comes to, the ones underneath first. */
-function orders(wear: Outfit, pads: number): Order[] {
+function orders(wear: Outfit, pads: number, stout: boolean): Order[] {
 	const find = (slot: "top" | "over" | "bottom", name: string) =>
 		garments[slot].find((k) => k.name === name && name !== "none");
 	const low = find("bottom", wear.bottom);
@@ -166,6 +177,7 @@ function orders(wear: Outfit, pads: number): Order[] {
 		bare: false,
 		within: false,
 		belt: "none",
+		stout,
 		...more,
 	});
 	const dress = up?.dress && !low?.holds;
@@ -342,6 +354,7 @@ function artOf(order: Order, alone: boolean, turn: number): Art {
 			trim,
 			worn,
 			JSON.stringify([top, bottom]),
+			order.stout,
 			alone,
 			turn,
 		].join(),
@@ -369,7 +382,7 @@ function artOf(order: Order, alone: boolean, turn: number): Art {
 			patterned(leg, pattern, [0.6, 1.07], colour, trim);
 			if (kind.details.includes("cargo"))
 				patterned(pocket, pattern, pocketed, colour, trim);
-			const ink = inks(colour, trim);
+			const ink = inks(colour, trim, busy.has(pattern), order.stout);
 			if (bottom) bottomLines({ hips, leg, body, pocket }, kind, bottom, ink);
 			if (bottom?.bib) drawStraps(on, colour);
 			// A short pleated skirt is a kilt when it is checked.
@@ -463,9 +476,10 @@ export function tailor(model: Model, rig: Rig) {
 		const pieces: Piece[] = [];
 		const hidden = new Uint8Array(model.corners);
 		const on = new Uint8Array(model.corners);
-		const all = orders(person.wear, padsOf(person));
+		const stout = (person.body.weight ?? 0) > 1.5;
+		const all = orders(person.wear, padsOf(person), stout);
 		// What is remembered of a form is told on the usual fit, whoever is dressed first.
-		const usual = orders({ ...person.wear, fit: 0 }, 1);
+		const usual = orders({ ...person.wear, fit: 0 }, 1, stout);
 		for (const [i, order] of all.entries()) {
 			const cloth = sewn(fit, order);
 			const held = paired(cloth, weights(usual[i]!));

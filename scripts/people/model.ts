@@ -2,6 +2,7 @@
  * What is known of people, as numbers: a standing body, the ways in which people differ from it, and
  * where on it everything is. ./reduce.ts makes it out of Google's GNM (Apache-2.0).
  */
+import { finer } from "./finer";
 
 /** How the numbers of one kind of difference change the corners from `first` on. */
 interface Ways {
@@ -94,11 +95,12 @@ export function readModel(bytes: Uint8Array): Model {
 	const own = bytes.slice().buffer;
 	const length = new DataView(own).getUint32(0, true);
 	const start = 4 + Math.ceil(length / 4) * 4;
-	return JSON.parse(
+	const kept = JSON.parse(
 		new TextDecoder().decode(new Uint8Array(own, 4, length)),
 		(_, value: { kind?: Kind; from: number; length: number } | null) =>
 			value && typeof value === "object" && value.kind
 				? new kinds[value.kind](own, start + value.from, value.length)
 				: value,
 	) as Model;
+	return finer(kept);
 }

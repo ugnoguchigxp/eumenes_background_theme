@@ -68,7 +68,7 @@ export function along(knots: readonly [number, number][], x: number) {
 }
 
 /** How high a high collar hides the middling neck, before and behind. */
-export const bareNeck = { ahead: 1.49, behind: 1.505 };
+export const bareNeck = { ahead: 1.466, behind: 1.498 };
 
 export type Anatomy = ReturnType<typeof anatomy>;
 export function anatomy(model: Model, rig: Rig) {

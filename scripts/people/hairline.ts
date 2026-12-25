@@ -17,7 +17,7 @@ const steps: [from: number, to: number, by: number][] = [
 	[50, 72, -31],
 	[72, 100, -3],
 	[100, 118, -30],
-	[116, 150, -55],
+	[116, 150, -36],
 ];
 const smooth = (a: number, b: number, x: number) => {
 	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -37,7 +37,7 @@ export function within(x: number, y: number, z: number, how: Hairline) {
 	if (how.bald === "crown")
 		far = Math.min(far, Math.hypot(x, y - 1702, z + 8) - 46);
 	if (how.bald === "horseshoe")
-		far = Math.min(far, 1658 - y - 40 * (1 - smooth(60, 85, angle)));
+		far = Math.min(far, 1664 - y - 46 * (1 - smooth(44, 100, angle)));
 	return far;
 }
 /** The same for a shader; `how` is what `asVector` gives. */
@@ -50,7 +50,7 @@ float within(vec3 p, vec4 how) {
 	edge += (how.y * 20. + back * 16.) * exp(-pow((angle - 38.) / 14., 2.));
 	float far = p.y - edge;
 	if (abs(how.z - 2.) < .5) far = min(far, length(p - vec3(0., 1702., -8.)) - 46.);
-	if (how.z > 2.5) far = min(far, 1658. - p.y - 40. * (1. - smoothstep(60., 85., angle)));
+	if (how.z > 2.5) far = min(far, 1664. - p.y - 46. * (1. - smoothstep(44., 100., angle)));
 	return far;
 }`;
 export const asVector = (how: Hairline): [number, number, number, number] => [

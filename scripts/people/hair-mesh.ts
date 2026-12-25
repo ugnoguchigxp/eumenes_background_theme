@@ -1,4 +1,5 @@
 /** Hair as solids: locks that taper to a point, and the mass under them as one lofted shell. */
+import { SHADE } from "./hair-art";
 import {
 	add,
 	cross,
@@ -146,13 +147,14 @@ export function solids(skull: Skull) {
 	 * One shell through strands of equal length lying side by side all round the head, each from the
 	 * top to its end. Its lower edge turns under, `inset` toward the head; of hair that hangs free the
 	 * inside is made as well (`lined`), and hair that stands far off is closed back to the skin
-	 * (`closed`), so that nobody looks into it. `flat` leaves it unlined in the picture.
+	 * (`closed`), so that nobody looks into it. `flat` leaves it unlined in the picture; as `shade` it
+	 * is what one sees between the locks over it.
 	 */
 	function mass(
 		strands: P[][],
 		inset: number,
 		bend = 0.6,
-		flat = false,
+		flat: boolean | "shade" = false,
 		lined: boolean | "closed" = false,
 	) {
 		const many = strands.length;
@@ -181,7 +183,10 @@ export function solids(skull: Skull) {
 			columns.forEach((column, i) => {
 				const p = column[j]!;
 				points.push(p);
-				uvs.push(flat ? 0.253 : 0.265 + (0.73 * i) / many, fallen(skull, p));
+				uvs.push(
+					flat === "shade" ? SHADE : flat ? 0.253 : 0.265 + (0.73 * i) / many,
+					fallen(skull, p),
+				);
 				lines.push(j < long ? 1 : 0);
 			});
 		const wide = many + 1;

@@ -70,8 +70,8 @@ export const kinds = {
 			chinWide: 0.2,
 		}),
 		kind("shortChin", "小さいあご", {
-			chinLong: -0.7,
-			chinOut: -0.7,
+			chinLong: -0.6,
+			chinOut: -0.6,
 			chinWide: -0.3,
 		}),
 		kind("plump", "ふっくら", {
@@ -425,6 +425,7 @@ export const beards = [
 	beard("strap", "もみあげからあご", [0, 0, 0.8, 1, 0]),
 	beard("full", "全体", [1, 1, 1, 1, 0.8]),
 	beard("trimmed", "短く整えたひげ", [1, 1, 1, 1, 0]),
+	beard("outline", "あごの線と細い口ひげ", [0, 0, 0, 1, -1]),
 	// What stands off the face of these is built in ./hair-beard.ts.
 	beard("longFull", "長いひげ", [1, 1, 1, 1, 0.8]),
 	beard("bigMoustache", "立派な口ひげ", [0, 0, 0, 0, 0]),
@@ -457,8 +458,8 @@ export const hairs = {
 	copper: ["赤毛", "#b0612f"],
 	grey: ["灰", "#86837f"],
 	silver: ["銀", "#b3b0ab"],
-	white: ["白", "#d9d6cf"],
-	lilac: ["藤色に染めた", "#a68fb8"],
+	white: ["白", "#e0dbd1"],
+	lilac: ["藤色に染めた", "#b397b6"],
 	blue: ["青に染めた", "#475f8f"],
 	rose: ["桃色に染めた", "#c08a92"],
 	moss: ["緑に染めた", "#6d8a70"],

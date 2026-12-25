@@ -9,6 +9,8 @@ import type { Rig } from "./rig";
 
 const CELL = 0.004;
 const WIDE = 0.16;
+/** How high over the joint at the neck's foot a collar closes in front. */
+const collar = 0.074;
 
 export function necks(model: Model, rig: Rig) {
 	const chest: number[] = [];
@@ -35,7 +37,7 @@ export function necks(model: Model, rig: Rig) {
 		const hips = joint(made, "hips");
 		const floor = hips.y - 0.04;
 		const columns = Math.ceil((WIDE * 2) / CELL);
-		const lines = Math.ceil((neck.y + 0.08 - floor) / CELL);
+		const lines = Math.ceil((neck.y + 0.12 - floor) / CELL);
 		const depth = new Float32Array(columns * lines).fill(-9);
 		const sheets = [
 			{ at: made.at, index: chest as ArrayLike<number> },
@@ -68,7 +70,7 @@ export function necks(model: Model, rig: Rig) {
 		const ringed: number[] = [];
 		const keep = (at: Float32Array, v: number) => {
 			const y = at[v * 3 + 1]!;
-			if (y < neck.y - 0.06 || y > neck.y + 0.09) return;
+			if (y < neck.y - 0.02 || y > neck.y + 0.15) return;
 			const [x, z] = [at[v * 3]!, at[v * 3 + 2]! - axis];
 			const r = Math.hypot(x, z);
 			if (r < 0.105) ringed.push(y, r, x / r, z / r);
@@ -282,18 +284,19 @@ export function necktie(
 	striped: boolean,
 ) {
 	const mesh = builder();
-	const top = line.neck.y + 0.022;
+	// The knot stands between the tips of the collar, up at its button.
+	const top = line.neck.y + collar;
 	const end = line.hips.y + 0.055;
 	const knot: [number, number, number][] = [
-		[0, top, 0.0225],
-		[0, top - 0.018, 0.021],
-		[0, top - 0.042, 0.0135],
+		[0, top, 0.021],
+		[0, top - 0.02, 0.0205],
+		[0, top - 0.05, 0.0135],
 	];
-	strip(mesh, line, knot, [0.0068, 0.008], (i, side) => [
+	strip(mesh, line, knot, [0.0105, 0.011], (i, side) => [
 		0.5 + side * 0.3,
 		0.04 + i * 0.03,
 	]);
-	const from = top - 0.04;
+	const from = top - 0.048;
 	const steps = Array.from({ length: 17 }, (_, i): [number, number, number] => {
 		const f = i / 16;
 		const y = lerp(from, end, f);
@@ -312,7 +315,7 @@ export function necktie(
 
 export function bowTie(line: Neckline, colour: string) {
 	const mesh = builder();
-	const y = line.neck.y - 0.003;
+	const y = line.neck.y + collar - 0.012;
 	const z = Math.max(line.front(0, y), line.front(0.03, y)) + 0.011;
 	const how = {
 		uv: (): Point => [0.5, 0.5],
@@ -355,7 +358,7 @@ export function bowTie(line: Neckline, colour: string) {
 export function scarf(line: Neckline, colour: string, second: string) {
 	const mesh = builder();
 	const { neck, axis } = line;
-	const base = neck.y + 0.05;
+	const base = neck.y + collar + 0.026;
 	const steps = 24;
 	const rows = Array.from({ length: steps + 1 }, (_, i) => {
 		const angle = ((i % steps) / steps) * Math.PI * 2;

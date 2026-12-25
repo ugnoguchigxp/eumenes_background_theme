@@ -82,6 +82,8 @@ export function buildOf(d: Dice, man: boolean): Person["body"] {
 	};
 }
 
+/** One more to choose from would give every number another beard. */
+const usual = beards.filter(({ name }) => name !== "outline");
 export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 	const greyFrom = d.in(44, 66);
 	const grey = d.of(["grey", "silver", "white"] as const);
@@ -89,7 +91,7 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 	const [dyed, dye] = [d.next(), d.of(dyes)];
 	const [bearded, beard, freckled, freckles] = [
 		d.next(),
-		d.of(beards).name,
+		d.of(usual).name,
 		d.next(),
 		d.in(0.3, 1),
 	];

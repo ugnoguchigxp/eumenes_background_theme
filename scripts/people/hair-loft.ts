@@ -24,6 +24,8 @@ export interface Lock {
 	thick: number;
 	/** The part of its length after which it narrows to its point. */
 	ends: number;
+	/** How round its end is: 1 draws it in evenly to a fine point, more keeps it broad for longer. */
+	blunt?: number;
 	/** The part after which it leaves the next one, if neither ends before that. */
 	free: number;
 }
@@ -87,7 +89,9 @@ export function loft(
 			const broad = mix(start, own.wide / 2, smooth(0, 0.35, s));
 			const t = j / last;
 			const narrow =
-				t < own.ends ? 1 : 1 - ((t - own.ends) / (1 - own.ends)) ** 1.7;
+				t < own.ends
+					? 1
+					: 1 - ((t - own.ends) / (1 - own.ends)) ** (own.blunt ?? 1.7);
 			const out = outward(skull, p);
 			return add(
 				add(p, aside(j), way * broad * narrow),
@@ -124,6 +128,8 @@ export function loft(
 			lines.push(line);
 		}
 		const ring = width + 1;
+		// Closed at its root: over the crown one would look into it.
+		for (let k = 1; k < ring - 1; k++) faces.push(base, base + k, base + k + 1);
 		for (let j = 0; j < last; j++)
 			for (let k = 0; k < ring; k++) {
 				const [p, q] = [

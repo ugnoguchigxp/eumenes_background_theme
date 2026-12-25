@@ -59,7 +59,8 @@ dress(settled({ seed: 12, sex: -1, age: 34, origin: { asian: 0.7, white: 0.3 },
 | `choices.ts`、`dials.ts`、`examples.ts` | 型と色の一覧、つまみの名前と端、出来合いの36人 |
 | `dress.ts`、`piece.ts`、`rig.ts`、`pose.ts`、`motion.ts` | 1人の組み立て、部品の形、骨、立ち姿、動き |
 | `hair*.ts`、`wear*.ts`、`shoes*.ts`、`extras*.ts` | 髪とひげ、服、靴、小物。種類を足す所は `hair.ts`、`wear-tops.ts`、`wear-overs.ts`、`wear-bottoms.ts`、`wear-old.ts`（昔の服）、`shoes-kinds.ts`。前で合わせる服は `wear-crossed*.ts`、手ぬぐいは `hair-cloths.ts` |
-| `paint.ts`、`toon.ts`、`scene.ts`、`actor.ts` | 肌と目の塗り、2階調と輪郭線、照明とカメラ、画面の上の1人 |
+| `jaw.ts`、`finer.ts` | あごの縁に当たる点を選ぶ所と、頭の輪郭の辺を半分に割って滑らかにする所 |
+| `paint.ts`、`paint-beard.ts`、`toon.ts`、`scene.ts`、`actor.ts` | 肌と目の塗り、塗りのひげ、2階調と輪郭線、照明とカメラ、画面の上の1人 |
 | `file.ts`、`laid.ts`、`make.ts` | GLB の書き出し |
 | `creator*`、`page-*.ts` | 作る画面 |
 | `look.ts`、`sheet-page.ts`、`studio.ts` | 確認の絵。画面なしのブラウザーで描く |

@@ -99,7 +99,7 @@ export const examples: Example[] = [
 		blend: "northEuropean",
 		looks: 1,
 		body: { height: 1.6, shoulderWidth: 0.6, weight: -0.7 },
-		hair: { kind: "waves", full: 0.3, long: 0.2, part: 0.5 },
+		hair: { kind: "waves", full: 0.7, long: -0.2, part: 0.5 },
 		wear: {
 			top: "hoodie",
 			bottom: "sweatpants",
@@ -173,7 +173,7 @@ export const examples: Example[] = [
 			shoeColour: "#2b2826",
 		},
 		kinds: { eyes: "deep", mouth: "wide" },
-		mood: { laugh: 0.42 },
+		mood: { smile: 0.5 },
 		look: {
 			iris: "brown",
 			hair: "white",
@@ -181,7 +181,7 @@ export const examples: Example[] = [
 			skin: 0.7,
 			scalp: 0,
 			brow: "boldStraight",
-			browThick: 0.25,
+			browThick: -0.1,
 		},
 	}),
 	one("しま模様とオーバーオール", {
@@ -191,6 +191,7 @@ export const examples: Example[] = [
 		pose: "pockets",
 		blend: "southEuropean",
 		body: { height: 1, shoulderWidth: 2.2, weight: 0 },
+		face: { cheekFull: -0.3 },
 		hair: { kind: "sweptWaves", part: 0.8 },
 		wear: {
 			top: "longTee",
@@ -234,7 +235,7 @@ export const examples: Example[] = [
 			jewelSize: 0.55,
 			watch: "both",
 		},
-		kinds: { eyes: "round", mouth: "smiling" },
+		kinds: { contour: "round", eyes: "round", mouth: "smiling" },
 		mood: { laugh: 0.5 },
 		look: {
 			iris: "brown",
@@ -258,7 +259,7 @@ export const examples: Example[] = [
 			muscle: 1.9,
 			shoulderWidth: -0.4,
 		},
-		hair: { kind: "waves", long: 0.2, part: 0.3 },
+		hair: { kind: "waves", long: 0.65, part: 0.3 },
 		wear: {
 			top: "tee",
 			bottom: "cargo",
@@ -331,9 +332,9 @@ export const examples: Example[] = [
 		mood: { laugh: 0.72 },
 		look: {
 			iris: "hazel",
-			hair: "brown",
-			beard: "trimmed",
-			beardDark: 0.5,
+			hair: "chestnut",
+			beard: "outline",
+			beardDark: 1,
 			skin: 0.28,
 			brow: "straight",
 			browThick: 0.4,
@@ -345,7 +346,7 @@ export const examples: Example[] = [
 		age: 29,
 		blend: "afroEuropean",
 		body: { height: 1.8, weight: 2.4 },
-		hair: { kind: "cloudCurls", full: 0.8 },
+		hair: { kind: "cloudCurls", full: 0.55 },
 		wear: {
 			top: "gatheredDress",
 			bottom: "none",
@@ -377,7 +378,7 @@ export const examples: Example[] = [
 		pose: "left",
 		blend: "middleEastern",
 		body: { height: -1.2, shoulderWidth: 0.1, weight: -0.6 },
-		hair: { kind: "backWaves", full: 0.3 },
+		hair: { kind: "backWaves", full: 0.2 },
 		wear: {
 			top: "bandShirt",
 			bottom: "chinos",
@@ -424,7 +425,7 @@ export const examples: Example[] = [
 			beard: "longFull",
 			skin: 0.5,
 			brow: "bushy",
-			browThick: 0.2,
+			browThick: -0.1,
 		},
 	}),
 	one("藤色の髪と革ジャン", {
@@ -435,7 +436,7 @@ export const examples: Example[] = [
 		pose: "left",
 		blend: "northEuropean",
 		body: { height: -2.8, weight: -0.1 },
-		hair: { kind: "wavyBob", long: -0.9, full: 0.2 },
+		hair: { kind: "wavyBob", long: -0.4, full: 0.3 },
 		wear: {
 			tights: "black",
 			top: "teeTucked",
@@ -537,7 +538,7 @@ export const examples: Example[] = [
 		face: { chinWide: 0.45 },
 		looks: 1,
 		body: { height: 2, shoulderWidth: 0.9, weight: -1 },
-		hair: { kind: "pixie", part: 0.8 },
+		hair: { kind: "pixie", part: 0.8, long: 0.2 },
 		wear: {
 			top: "turtleneck",
 			over: "wrapCoat",
@@ -627,7 +628,7 @@ export const examples: Example[] = [
 		blend: "eastAfrican",
 		looks: 1,
 		body: { height: 0.4, weight: -1.1 },
-		hair: { kind: "shortLocs", long: 0.1, full: -0.4 },
+		hair: { kind: "shortLocs", long: 0.1, full: -0.8 },
 		wear: {
 			top: "tee",
 			over: "longCardigan",
@@ -678,7 +679,7 @@ export const examples: Example[] = [
 			hair: "black",
 			skin: 0.16,
 			brow: "shortBold",
-			browThick: 0.1,
+			browThick: -0.3,
 			browUp: 3,
 		},
 	}),
@@ -690,6 +691,7 @@ export const examples: Example[] = [
 		blend: "eastAfrican",
 		looks: 1,
 		body: { height: 2.4, shoulderWidth: 1.8, weight: -1.3 },
+		face: { cheekFull: -0.3 },
 		hair: { kind: "shortAfro", full: 0.8, long: 0.6 },
 		wear: {
 			top: "teeTucked",
@@ -708,7 +710,7 @@ export const examples: Example[] = [
 		kinds: { mouth: "smiling", eyes: "big", nose: "own" },
 		look: {
 			iris: "darkBrown",
-			hair: "black",
+			hair: "darkBrown",
 			skin: 0.7,
 			brow: "natural",
 			browThick: 0.15,
@@ -721,7 +723,7 @@ export const examples: Example[] = [
 		pose: "cane",
 		blend: "northEuropean",
 		body: { height: -1.2, weight: -0.7 },
-		hair: { kind: "elder", part: 0.2 },
+		hair: { kind: "backWaves", full: 0.3, recess: 0.5 },
 		wear: {
 			top: "shirtVest",
 			over: "blazer",
@@ -784,7 +786,7 @@ export const examples: Example[] = [
 		blend: "eastAsian",
 		looks: 1,
 		body: { shoulderWidth: -0.8, height: -1.1, weight: -0.7 },
-		hair: { kind: "bangsBob", long: -0.6, full: 0.5 },
+		hair: { kind: "bangsBob", long: -0.1, full: 0.4 },
 		wear: {
 			top: "teeTucked",
 			over: "workJacket",
@@ -797,7 +799,7 @@ export const examples: Example[] = [
 			bottomPattern: "denim",
 			shoeColour: "#e6e2d8",
 		},
-		kinds: { eyes: "round", mouth: "small" },
+		kinds: { contour: "round", eyes: "round", mouth: "small" },
 		look: {
 			iris: "hazel",
 			hair: "darkBrown",
@@ -825,6 +827,7 @@ export const examples: Example[] = [
 			bottomColour: "#433e43",
 			shoeColour: "#2b2826",
 		},
+		face: { chinWide: 0.3 },
 		kinds: { eyes: "own", nose: "own" },
 		look: {
 			iris: "brown",
@@ -869,7 +872,7 @@ export const examples: Example[] = [
 		pose: "plain",
 		blend: "southEuropean",
 		body: { height: -1.7, shoulderWidth: -1.3, weight: 0.6 },
-		hair: { kind: "elder" },
+		hair: { kind: "elder", part: 0.75, full: 0.35 },
 		wear: {
 			top: "sweater",
 			bottom: "chinos",
@@ -887,7 +890,7 @@ export const examples: Example[] = [
 			beard: "full",
 			skin: 0.24,
 			brow: "sinking",
-			browThick: 0.35,
+			browThick: 0.1,
 		},
 	}),
 	one("走る人", {
@@ -898,6 +901,7 @@ export const examples: Example[] = [
 		blend: "latin",
 		looks: 1,
 		body: { shoulderWidth: -0.6, height: 1.4, weight: 0, muscle: 1.2 },
+		face: { cheekFull: -0.3 },
 		hair: { kind: "ponytail", long: 0.5, part: -0.3 },
 		wear: {
 			top: "tank",
@@ -941,6 +945,7 @@ export const examples: Example[] = [
 			jewelSize: 0.1,
 			fit: 0.6,
 		},
+		face: { chinWide: 0.3 },
 		kinds: { eyes: "almond", nose: "own" },
 		look: {
 			iris: "hazel",
@@ -990,7 +995,7 @@ export const examples: Example[] = [
 		pose: "cane",
 		blend: "westAfrican",
 		body: { height: -0.3, shoulderWidth: 1.5, weight: -0.3 },
-		hair: { kind: "afro", long: -0.2, full: 0.35 },
+		hair: { kind: "afro", long: -0.5, full: 0 },
 		wear: {
 			top: "blouse",
 			over: "cardigan",
@@ -1064,7 +1069,7 @@ export const examples: Example[] = [
 			bottomColour: "#ece2c9",
 			shoeColour: "#cdb98f",
 		},
-		kinds: { mouth: "smiling", eyes: "round" },
+		kinds: { contour: "round", mouth: "smiling", eyes: "round" },
 		mood: { laugh: 0.42 },
 		look: {
 			iris: "brown",
@@ -1094,7 +1099,7 @@ export const examples: Example[] = [
 			watch: "watch",
 		},
 		kinds: { contour: "plump", eyes: "own", nose: "broad", mouth: "wide" },
-		mood: { laugh: 0.8 },
+		mood: { laugh: 0.68 },
 		look: {
 			tattoo: "forearm",
 			hair: "black",
@@ -1126,6 +1131,7 @@ export const examples: Example[] = [
 			bottomColour: "#655f6a",
 			shoeColour: "#b5833b",
 		},
+		face: { chinWide: 0.3 },
 		kinds: { eyes: "round" },
 		look: {
 			iris: "hazel",

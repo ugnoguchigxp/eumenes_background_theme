@@ -400,7 +400,7 @@ export function inked(out: Vector4[], p: Person, drawing: Drawing) {
 }
 
 /** How the thickness of a brow goes, from the nose outward, its thickest being 1: full at first, then to a point. */
-const bristle = [0.5, 0.86, 1, 1, 0.9, 0.72, 0.5, 0.27, 0.05];
+const bristle = [0.72, 0.95, 1, 1, 0.92, 0.76, 0.54, 0.29, 0.05];
 /** Nine points of a brow from the nose outward: where, and half its height there. */
 export function browed(
 	out: Vector4[],
@@ -413,8 +413,12 @@ export function browed(
 	const { browsUp = 0, browsDown = 0 } = p.mood;
 	const unit = half * 1000;
 	const most = Math.max(...kind.thick);
+	// What is left of its kind when brow and eye have agreed on how much room there is.
+	const bold = Math.min(1.6, Math.max(0.52, (most / 4.4) ** 0.95));
 	const turn = Math.tan((p.look.browTilt * Math.PI) / 180);
 	const wide = s.browOut - s.browIn;
+	/** Up to 1: it ends round, as a dot does, and in no point. */
+	const round = Math.min(1, Math.max(0, (kind.thick[3] / most - 0.35) / 0.2));
 	const peak = (x1 - x0) / (x2 - x0);
 	const man = Math.max(0, p.sex);
 	for (let i = 0; i < 9; i++) {
@@ -422,19 +426,26 @@ export function browed(
 		// How far the ends lie under its highest place; drawn ones are bent more plainly.
 		const below =
 			t < peak
-				? ((y1 - y0) / 80) * ((peak - t) / peak) ** 1.7
-				: ((y1 - y2) / 80 + 0.028) * ((t - peak) / (1 - peak)) ** 1.8;
+				? // Low toward the nose it would frown.
+					(0.8 * (y1 - y0) * ((peak - t) / peak) ** 1.7) / 80
+				: 1.7 *
+					((y1 - y2) / 80 + 0.022 * (1 - round)) *
+					((t - peak) / (1 - peak)) ** 1.8;
 		const own = through4(kind.thick, t) / most;
 		out[i]!.set(
 			(s.browIn + t * wide) * unit,
 			(s.browUp +
 				0.055 * (1 - 0.2 * man) -
-				below * 2 +
+				below +
 				(t - 0.5) * wide * turn +
 				0.075 * browsUp -
 				browsDown * (0.075 - 0.06 * t)) *
 				unit,
-			(s.browThick / 2) * unit * bristle[i]! * (0.15 + 0.85 * own),
+			(s.browThick / 2) *
+				unit *
+				bold *
+				(bristle[i]! + (0.8 - bristle[i]!) * round) *
+				own,
 			0,
 		);
 	}

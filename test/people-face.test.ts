@@ -55,6 +55,25 @@ test("what keeps the rules is left alone, and a small change makes a small one",
 	}
 });
 
+test("whoever was dressed before, a face is drawn with its own brows", () => {
+	const { dress } = dresser(model);
+	const plain = settled({ seed: 9, sex: 0.4, age: 30 });
+	const looks: Partial<typeof plain.look>[] = [
+		{ brow: "dots" },
+		{ brow: "bushy" },
+		{ browUp: 1 },
+		{ browThick: 1.5 },
+		{ browApart: 1 },
+	];
+	dress(plain);
+	for (const look of looks) {
+		const person = { ...plain, look: { ...plain.look, ...look } };
+		const { sizes } = dress(person).made.drawing;
+		expect([look, sizes]).toEqual([look, make(person).drawing.sizes]);
+		expect([look, sizes]).not.toEqual([look, make(plain).drawing.sizes]);
+	}
+});
+
 test("no hair has a hole through which the scalp is seen", () => {
 	const { rig, dress } = dresser(model);
 	const read = headReader(model, rig);

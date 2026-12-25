@@ -1,5 +1,6 @@
 /** What each detail of a top or a coat puts on its front. */
 import { sash } from "./wear-attach";
+import { along } from "./wear-body";
 import type { Detail, TopCut } from "./wear-kind";
 import type { Inks } from "./wear-lines";
 import { cables, lightness, type Pen, shade, type Spot } from "./wear-paint";
@@ -222,6 +223,17 @@ export const onBody: Partial<Record<Detail, Drawn>> = {
 		pen.dot(0, top - 0.035, 0.0065, "#b3a78c");
 	},
 	zipAside: (pen, cut, ink) => {
+		onBody.epaulets!(pen, cut, ink);
+		// Its teeth show all along both edges, up to where the lapels turn over.
+		for (const way of [-1, 1])
+			pen.line(
+				[cut.hem, 1.1, 1.24].map((v): Spot => [
+					way * (along(cut.open!, v) + 0.007),
+					v,
+				]),
+				steel,
+				0.0062,
+			);
 		for (const [c, to] of [
 			[0.052, -0.012],
 			[-0.05, -0.02],
@@ -522,6 +534,21 @@ export const onBody: Partial<Record<Detail, Drawn>> = {
 				ink.line,
 				0.003,
 			);
+		if (cut.cuff !== "rib") return;
+		// Knitted: ribs lie across it, and stand on the hem.
+		for (const way of [-1, 1])
+			for (let v = cut.hem + 0.05; v < 1.42; v += 0.0125) {
+				const x = along(edge, v);
+				pen.line(
+					[
+						[way * (x + 0.004), v],
+						[way * (x + 0.022), v],
+					],
+					ink.fold,
+					0.0026,
+				);
+			}
+		if (cut.hem < 0.6) onBody.ribHem!(pen, cut, ink);
 	},
 	embroidery: (pen, cut, ink) => embroidered(pen, cut, ink),
 	seamWaist: (pen, cut, ink) => {

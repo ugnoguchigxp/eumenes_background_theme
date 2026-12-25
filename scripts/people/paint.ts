@@ -15,6 +15,7 @@ import {
 	undyed,
 } from "./choices";
 import { grownFrom } from "./hair";
+import { tonesOf } from "./hair-art";
 import { fullBeards } from "./hair-beard";
 import { asVector, withinGlsl } from "./hairline";
 import type { Model } from "./model";
@@ -27,10 +28,12 @@ import {
 	mouthOf,
 	noseLight,
 } from "./face-lines";
+import { jawGlsl } from "./jaw";
+import { beardGlsl } from "./paint-beard";
 import { celled } from "./toon";
 
 const skinHead = /* glsl */ `
-varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside;
+varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen;
 uniform vec4 rim[16]; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
 uniform vec4 brow[9]; uniform vec4 beardA; uniform vec4 beardB;
 uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights;
@@ -88,6 +91,7 @@ float tattooed(vec3 a, vec2 range) {
 	all_ = edge < 3.2 ? 1. : edge < 5. ? 0. : all_;
 	return all_ * step(0., s) * step(s, long_);
 }
+${jawGlsl}${beardGlsl}
 vec3 painted(vec3 p) {
 	fine = clamp(.7 * length(vec2(length(dFdx(p)), length(dFdy(p)))), .02, 3.);
 	float ax = abs(p.x), front = smoothstep(60., 95., p.z), old = face.x;
@@ -162,40 +166,13 @@ vec3 painted(vec3 p) {
 	}
 	// Hair cut to the skin, with an edge.
 	float scalp = smoothstep(-1.2, 1.2, within(p, line) + 1.6 * (mist(p * .8) - .5)) * step(vZone.y, .5);
-	c = mix(c, hairTone, scalp * more.x);
-	// Beard: each of its places by itself, with clean edges.
-	float clear_ = step(vZone.x, -.12);
-	// A moustache falls away to its tips; what is on the chin is round and narrows to the lip.
-	float over = smoothstep(-.6, .6, 1553.5 - .0125 * ax * ax - p.y) * smoothstep(-.6, .6, p.y - 1536. - .016 * max(0., ax - 14.) * max(0., ax - 14.)) * smoothstep(33., 32., ax);
-	float soul = smoothstep(-.6, .6, 6.5 - .3 * max(0., 1524. - p.y) - ax) * step(1507., p.y) * step(p.y, 1526.);
-	float chin = (1. - smoothstep(.96, 1., length((q - vec2(0., 1490.)) / vec2(25., 23.)))) * smoothstep(119., 121., p.z);
-	float beside = smoothstep(-.6, .6, 3.6 - abs(ax - 31. + .012 * (p.y - 1516.) * (p.y - 1516.))) * step(1494., p.y) * step(p.y, 1541.);
-	float along = 1514. + .0105 * max(0., ax - 24.) * max(0., ax - 24.) + .42 * max(0., ax - 50.);
-	float below = smoothstep(-1., 1., p.y - along + mix(36., 10., smoothstep(12., 48., ax)));
-	// Toward the chin it comes down to where that one's edge is.
-	float jaw = smoothstep(1., -1., p.y - along + 14. * smoothstep(40., 20., ax)) * step(22., ax) * below * smoothstep(39., 41., p.z) * step(p.y, 1597.);
-	float cheek = smoothstep(1., -1., p.y - 1534. - .062 * max(0., ax - 47.) * max(0., ax - 47.) - .55 * max(0., 40. - ax) - 3. * abs(fract(ax * .16) * 2. - 1.)) * step(26., ax) * smoothstep(46., 48., p.z) * below;
-	float round_ = step(ax, 38.) * step(1498., p.y) * step(p.y, 1541.);
-	float under_ = below * step(p.y, 1500.) * smoothstep(44., 46., p.z);
-	// Whose beard goes all round has it on the whole of the chin, up to a bow below the lip.
-	float broad = step(ax, 38.) * step(p.y, 1507. + .012 * ax * ax) * step(1470., p.y) * smoothstep(99., 101., p.z);
-	float beard = max(max(max(over * beardA.x, max(soul * beardA.y, broad * min(beardA.x, min(beardA.z, beardA.w)))), max(chin * beardA.z, beside * min(beardA.x, beardA.z))), max(max(jaw * beardA.w, max(cheek, round_) * beardB.x), under_ * beardA.w));
-	// The moustache hangs over the lip's edge; everything else keeps off it.
-	// Of a full one no skin shows round the mouth but a bow under the lower lip, wherever that is.
-	float whole = step(.5, min(beardA.x, min(beardA.z, beardA.w))) * (1. - beardB.z);
-	vec2 lip_ = vec2(mix(.42 * mouth.x, mouth.x + 1.5, open_), 5.5 + .62 * mouth.z);
-	float bow_ = whole * step(m.y, mouth.w + run + .4) * smoothstep(1.04, .96, length((m - vec2(0., mouth.w - .4 * mouth.z)) / lip_));
-	// From the moustache its edge falls onto the cheek, and rises again before the ear.
-	float falls = 1546. - 15. * smoothstep(25., 45., ax) + .075 * max(0., ax - 52.) * max(0., ax - 52.);
-	float hugs = whole * step(1505., p.y) * smoothstep(.6, -.6, p.y - falls) * (1. - bow_);
-	beard = max(beard, hugs);
-	beard = smoothstep(.25, .35, beard) * max(max(clear_, hugs), step(.5, over * beardA.x) * step(1536.5, p.y)) * step(vZone.y, .5) * step(ax, 76.) * smoothstep(54., 60., p.z) * (1. - bow_);
-	// Shaven or a few days old it is a tint of the skin that fades away upward and to the ears.
-	float faded = smoothstep(0., 14., 1545. + .050 * max(0., ax - 47.) * max(0., ax - 47.) - p.y) * smoothstep(52., 82., p.z) * smoothstep(74., 58., ax);
-	// A few days' growth is one flat shade on the chin, along the jaw and over the lip.
-	float grown_ = smoothstep(1.2, -1.2, p.y - 1507. - .0085 * ax * ax + 5. * exp(-ax * ax / 60.)) * smoothstep(58., 52., ax);
-	faded = mix(faded, max(grown_, .5 * over * smoothstep(24., 20., ax)), beardB.w);
-	c = mix(c, mix(beardTone, c * mix(vec3(.80, .72, .72), beardTone, .25), beardB.z), beard * mix(beardB.y, faded, beardB.z) * mix(1., beardB.y, beardB.z));
+	// Light lies on it in a bow of short strokes, high on the side that it comes from.
+	float bow = abs(length(p.xy - vec2(-6., 1560.)) - 124. - 5. * mist(vec3(p.x * .5, 3., 1.)));
+	float shine = smoothstep(9., 7.5, bow) * smoothstep(-74., -58., p.x) * smoothstep(26., 4., p.x) * step(.42, die(vec3(floor(p.x * .42), 7., 2.))) * smoothstep(20., 50., p.z);
+	c = mix(c, mix(hairTone, hairTone * 1.55 + .02, .75 * shine * smoothstep(1.4, .5, fine)), scalp * more.x);
+	/** How high over the edge of the jaw. */
+	float edge = p.y - jawEdge(ax);
+	if (beardA.x + beardA.y + beardA.w > 0.) c = bearded(c, p, m, edge);
 	// The brow: one shape. Where the temple falls away its end would be drawn out: the way back counts as way aside.
 	float best = 30.;
 	vec2 flat_ = side + vec2(.8 * max(0., 128. - p.z) * step(40., ax), 0.);
@@ -208,10 +185,16 @@ vec3 painted(vec3 p) {
 	c = mix(c, c * vec3(.42, .30, .28), under);
 	c = mix(c, vec3(.040, .022, .020), lash);
 	// The shade of the jaw on the throat, up to its edge.
-	float edge = p.y - 1491. - .0145 * max(0., ax - 20.) * max(0., ax - 20.);
+	/** How much a dot of the screen covers here, whichever way the skin lies: the same on both sides of a crease. */
+	float dot_ = .7 * length(vec2(length(dFdx(vSeen)), length(dFdy(vSeen))));
 	float throat_ = more.y * smoothstep(36., 37.5, p.z) * step(vZone.y, .5) * step(ax - .42 * edge, 68.) * step(edge, 0.) * smoothstep(-.7, .7, p.y - 1455. - .0075 * ax * ax);
 	c = mix(c, c * throatTone * mix(vec3(1.), throatTone, .3), throat_);
 	shadeMuch *= 1. - throat_;
+	// Under the chin no skin turns away from who looks at it, so no line comes of itself: it is painted there,
+	// heaviest in the middle, and thins out along the jaw to the ear.
+	float jawed = mix(mix(2.1, .75, smoothstep(.4, 1.4, fine)), mix(1.1, .75, smoothstep(.4, 1.4, fine)), smoothstep(6., 50., ax)) * smoothstep(68., 50., ax) * smoothstep(40., 62., p.z) * smoothstep(.62, .3, vAside) * max(min(fine, mix(2., .9, smoothstep(.4, 1.4, dot_)) * dot_), .5);
+	float from_ = (edge + .7 * jawed) / length(vec2(1., .029 * max(0., ax - 20.)));
+	c = mix(c, mix(skinTone * .10, vec3(.024, .012, .009), .75), ink(abs(from_), jawed) * step(vZone.y, .5) * step(ax, 74.));
 	// What a head throws on its own cheeks and throat has ragged edges: they are shaded by their form alone.
 	castOn = p.y > 1594. || p.y < 1400. || ax > 95.;
 	// The body: collarbones and knees, and what the strong show of their muscles.
@@ -430,8 +413,8 @@ export function paints(model: Model) {
 	const skin = celled(new THREE.MeshLambertMaterial(), shade, {
 		uniforms: own,
 		vertex: [
-			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade; varying float vAside;",
-			"vRest = rest * 1000.; vZone = zone; vMade = position * 1000.; vAside = normalize((modelViewMatrix * skinMatrix * vec4(1., 0., 0., 0.)).xyz).z;",
+			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen;",
+			"vRest = rest * 1000.; vZone = zone; vMade = position * 1000.; vAside = normalize((modelViewMatrix * skinMatrix * vec4(1., 0., 0., 0.)).xyz).z; vSeen = (modelViewMatrix * skinMatrix * vec4(position, 1.)).xy * 1000.;",
 		],
 		fragment: [skinHead, "diffuseColor.rgb = painted(vRest);"],
 	});
@@ -476,8 +459,8 @@ export function paints(model: Model) {
 	) =>
 		new THREE.ShaderMaterial({
 			uniforms: { ...uniforms, shift: { value: new THREE.Vector2() } },
-			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade; varying float vAside;
-void main() { vAside = 0.; vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
+			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade; varying float vAside; varying vec2 vSeen;
+void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
 			fragmentShader: `float shadeMuch = 1.; bool castOn = true;\n${head}\nvoid main() { gl_FragColor = sRGBTransferOETF(vec4(${colour}, 1.)); }`,
 			side: THREE.DoubleSide,
 			depthTest: false,
@@ -523,8 +506,16 @@ void main() { vAside = 0.; vRest = rest * 1000.; vMade = position * 1000.; vZone
 			const grownIn = new THREE.Color(undyed(look.hair));
 			own.beardTone.value.copy(grownIn);
 			// Cut short it is darker than the hair: no light goes through it.
-			if (light(grownIn) < light(tone) * 0.6)
+			const built = fullBeards.some(({ name }) => name === look.beard);
+			if (built)
+				own.beardTone.value.set(tonesOf(undyed(look.hair), grown.grey).base);
+			else if (light(grownIn) < light(tone) * 0.6)
 				own.beardTone.value.multiplyScalar(0.62);
+			// As light as the skin it would be a stain, and white and short a ribbon.
+			else if (light(grownIn) < light(tone) * 1.3)
+				own.beardTone.value.lerp(new THREE.Color("#4a3426"), 0.6);
+			else if (look.beard === "stubble" || look.beard === "shadow")
+				own.beardTone.value.lerp(tone.clone().multiplyScalar(0.45), 0.6);
 			// The brow keeps its distance from the skin, whatever the hair.
 			const brow_ = grownIn.clone().multiplyScalar(0.58);
 			const most = light(tone) * 0.24;
@@ -536,8 +527,8 @@ void main() { vAside = 0.; vRest = rest * 1000.; vMade = position * 1000.; vZone
 					.lerp(tone, 0.1)
 					// They turn white later than the rest.
 					.lerp(
-						new THREE.Color("#4a4340"),
-						0.75 * (1 - THREE.MathUtils.smoothstep(person.age, 60, 80)),
+						new THREE.Color("#38302c"),
+						0.9 * (1 - THREE.MathUtils.smoothstep(person.age, 62, 84)),
 					);
 			else if (light(brow_) > most) brow_.multiplyScalar(most / light(brow_));
 			own.browTone.value.copy(brow_);
@@ -566,11 +557,13 @@ void main() { vAside = 0.; vRest = rest * 1000.; vMade = position * 1000.; vZone
 				Math.min(
 					1,
 					// Under a beard that is built no skin shows.
-					fullBeards.some(({ name }) => name === look.beard)
+					built
 						? 1
-						: beard.dense < 0.8
-							? beard.dense * look.beardDark * 1.3
-							: 0.7 + 0.3 * look.beardDark,
+						: look.beard === "stubble"
+							? 0.74 + 0.26 * look.beardDark
+							: beard.dense < 0.8
+								? beard.dense * look.beardDark * 2
+								: 0.7 + 0.3 * look.beardDark,
 				),
 				beard.dense < 0.8 ? 1 : 0,
 				look.beard === "stubble" ? 1 : 0,

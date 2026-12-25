@@ -4,7 +4,10 @@ import { placer, type Stroke } from "./hair-drawn";
 import { evened, swirled, through, turned } from "./hair-flow";
 import {
 	add,
+	cross,
 	dirOf,
+	dot,
+	downOf,
 	mix,
 	type P,
 	type Skull,
@@ -13,12 +16,12 @@ import {
 	unit,
 } from "./hair-head";
 import { type Lock, loft } from "./hair-loft";
-import type { Solids } from "./hair-mesh";
+import { outward, type Solids } from "./hair-mesh";
 
 interface Sheet {
 	/** One side's locks, from the middle of the face to behind the ear: `ends` is where one begins to end. */
 	side?: (Stroke &
-		Partial<Pick<Lock, "ends" | "free">> & {
+		Partial<Pick<Lock, "ends" | "free" | "blunt">> & {
 			/** From its last place it falls to where the cut ends. */
 			hangs?: boolean;
 		})[];
@@ -39,8 +42,23 @@ interface Sheet {
 	combed?: Combed;
 	/** Thin locks over the sheet. */
 	loose?: Stroke[];
+	/**
+	 * Each lock ends in so many thinner ones, `long` beyond it, that `curl` so many degrees away from the
+	 * head; `wide` is how broad one is beside the lock. With `layers` some leave it higher up as well.
+	 */
+	tips?: {
+		many: number;
+		long: number;
+		curl: number;
+		wide: number;
+		layers?: boolean;
+	};
+	/** With a lock close to the skin of either temple, where those over it part and one looks between them. */
+	temples?: boolean;
 	/** Places along a lock. */
 	rows?: number;
+	/** See `Lock`. */
+	blunt?: number;
 }
 interface Combed {
 	/** How many lie side by side, and how far round to either side the outermost begin. */
@@ -53,9 +71,13 @@ interface Combed {
 	/** Degrees the whole is turned toward the side away from the parting. */
 	lean: number;
 	ends: number;
+	/** How unlike each other they are in height and breadth, 0 to 1: alike they are a shell. */
+	uneven?: number;
 }
 const sheets = {
 	bangs: {
+		rows: 32,
+		blunt: 1.35,
 		open: 0.72,
 		side: [
 			{
@@ -115,12 +137,14 @@ const sheets = {
 					[1.12, 0.72, 0, 0.56],
 					[1.2, 0, 0, 0.5],
 					[1.36, -0.7, 0, 0.44],
-					[1.42, -1.12, 0, 0.46],
-					[1.28, -1.42, 0, 0.54],
+					[1.4, -1, 0, 0.46],
+					[1.14, -1.3, 0, 0.52],
 				],
-				wide: 0.6,
+				wide: 0.56,
 				long: 0.9,
-				ends: 0.82,
+				ends: 0.86,
+				free: 0.82,
+				blunt: 2.4,
 			},
 			{
 				way: [
@@ -129,12 +153,14 @@ const sheets = {
 					[1.28, 0.72, 0, 0],
 					[1.44, -0.1, 0, -0.08],
 					[1.6, -0.74, 0, -0.08],
-					[1.64, -1.18, 0, 0],
-					[1.46, -1.5, 0, 0.1],
+					[1.62, -1.02, 0, 0.02],
+					[1.32, -1.36, 0, 0.12],
 				],
-				wide: 0.7,
+				wide: 0.62,
 				long: 1,
-				ends: 0.84,
+				ends: 0.88,
+				free: 0.9,
+				blunt: 2.6,
 			},
 			{
 				way: [
@@ -143,176 +169,331 @@ const sheets = {
 					[1.24, 0.84, 0, -0.48],
 					[1.4, -0.08, 0, -0.56],
 					[1.52, -0.74, 0, -0.56],
-					[1.52, -1.2, 0, -0.48],
-					[1.34, -1.54, 0, -0.36],
+					[1.52, -1.02, 0, -0.48],
+					[1.24, -1.4, 0, -0.34],
 				],
-				wide: 0.8,
+				wide: 0.72,
 				long: 1,
-				ends: 0.84,
+				ends: 0.89,
+				free: 0.86,
+				blunt: 2.6,
 			},
 		],
-		back: { many: 5, from: 128, wide: 0.9, ends: 0.86 },
+		back: { many: 7, from: 126, wide: 0.72, ends: 0.88, rough: [3, 2] },
 	},
+	/** Smooth, widest beside the mouth, and turned in under itself all round. */
 	bob: {
 		open: 0.12,
+		blunt: 3.2,
+		rows: 34,
 		side: [
 			{
 				way: [
 					[0.03, 1.5, 0.08],
 					[0.3, 1.62, 0.3],
 					[0.72, 1.2, 0.34],
-					[0.98, 0.6, 0.3],
-					[1.16, -0.06, 0, 0.5],
-					[1.32, -0.74, 0, 0.42],
-					[1.32, -1.16, 0, 0.42],
-					[1.12, -1.5, 0, 0.44],
+					[1.0, 0.6, 0.32],
+					[1.26, 0, 0, 0.48],
+					[1.5, -0.6, 0, 0.42],
+					[1.48, -1.02, 0, 0.42],
+					[1.24, -1.28, 0, 0.44],
 				],
-				wide: 0.62,
+				wide: 0.64,
 				fringe: 0.3,
 				long: 0.8,
-				ends: 0.95,
+				ends: 0.86,
 			},
 			{
 				way: [
 					[0.03, 1.58, 0.1],
-					[0.6, 1.68, 0.34],
-					[1.12, 1.14, 0.4],
-					[1.42, 0.36, 0, 0.16],
-					[1.62, -0.42, 0, 0.1],
-					[1.64, -1, 0, 0.1],
-					[1.42, -1.54, 0, 0.16],
+					[0.6, 1.7, 0.34],
+					[1.16, 1.14, 0.42],
+					[1.52, 0.36, 0, 0.14],
+					[1.8, -0.36, 0, 0.08],
+					[1.84, -0.92, 0, 0.08],
+					[1.6, -1.32, 0, 0.12],
+					[1.36, -1.42, 0, 0.16],
 				],
-				wide: 0.72,
+				wide: 0.76,
 				long: 0.9,
-				ends: 0.95,
+				ends: 0.88,
 			},
 			{
 				way: [
 					[0.04, 1.64, 0.1],
-					[0.76, 1.66, 0, 0.1],
-					[1.34, 1, 0, -0.24],
-					[1.6, 0.1, 0, -0.34],
-					[1.68, -0.6, 0, -0.36],
-					[1.68, -1.12, 0, -0.32],
-					[1.5, -1.6, 0, -0.22],
+					[0.76, 1.68, 0, 0.1],
+					[1.38, 1, 0, -0.26],
+					[1.72, 0.1, 0, -0.36],
+					[1.88, -0.5, 0, -0.36],
+					[1.84, -0.9, 0, -0.32],
+					[1.6, -1.2, 0, -0.24],
+					[1.36, -1.26, 0, -0.18],
 				],
-				wide: 0.8,
+				wide: 0.84,
 				long: 1,
-				ends: 0.95,
+				ends: 0.88,
 			},
 		],
-		back: { many: 6, from: 118, wide: 0.9, ends: 0.94 },
+		back: { many: 6, from: 118, wide: 0.9, ends: 0.9 },
 	},
 	waves: {
+		temples: true,
+		rows: 48,
+		blunt: 1.2,
 		open: 0.24,
+		tips: { many: 2, long: 0.26, curl: 60, wide: 0.42, layers: true },
 		side: [
 			{
 				way: [
-					[0.02, 1.56, 0.08],
-					[0.24, 1.76, 0.4],
-					[0.5, 1.36, 0.46],
-					[0.56, 0.98, 0.36],
-					[0.7, 0.64, 0.26],
-					[0.9, 0.44, 0.28],
-					[1.06, 0.5, 0.38],
+					[0, 1.58, 0.1],
+					[0.1, 1.74, 0.34],
+					[0.3, 1.48, 0.46],
+					[0.42, 1.14, 0.36],
+					[0.58, 0.82, 0.28],
+					[0.8, 0.6, 0.3],
+					[0.96, 0.4, 0.26],
 				],
-				wide: 0.46,
+				wide: 0.36,
 				fringe: 1,
-				long: 0.3,
-				ends: 0.68,
-				free: 0.62,
+				long: 0.2,
+				ends: 0.7,
+				free: 0.6,
 			},
 			{
 				way: [
-					[0.04, 1.6, 0.1],
-					[0.58, 1.76, 0.46],
-					[0.98, 1.26, 0.48],
-					[1.1, 0.78, 0.44],
-					[1.2, 0.42, 0, 0.36],
-					[1.36, 0.26, 0, 0.32],
-					[1.48, 0.42, 0, 0.3],
+					[0.04, 1.66, 0.14],
+					[0.44, 1.84, 0.46],
+					[0.88, 1.5, 0.5],
+					[1.06, 1.08, 0.44],
+					[1.24, 0.82, 0, 0.42],
+					[1.42, 0.7, 0, 0.4],
 				],
-				wide: 0.52,
-				long: 0.5,
-				ends: 0.7,
+				wide: 0.46,
+				long: 0.2,
+				ends: 0.74,
 				free: 0.68,
 			},
 			{
 				way: [
-					[0.05, 1.64, 0.1],
-					[0.82, 1.68, 0, 0.24],
-					[1.24, 1.1, 0, 0.08],
-					[1.29, 0.56, 0, 0.02],
-					[1.35, 0.12, 0, -0.02],
-					[1.49, -0.06, 0, -0.04],
-					[1.59, 0.12, 0, -0.04],
+					[0.05, 1.68, 0.1],
+					[0.72, 1.82, 0, 0.26],
+					[1.24, 1.3, 0, 0.12],
+					[1.36, 0.82, 0, 0.06],
+					[1.36, 0.46, 0, 0.04],
+					[1.52, 0.24, 0, 0.06],
 				],
-				wide: 0.54,
-				long: 0.8,
-				ends: 0.72,
+				wide: 0.48,
+				long: 0.35,
+				ends: 0.76,
+				free: 0.68,
+			},
+			{
+				way: [
+					[0.05, 1.7, 0.08],
+					[0.8, 1.74, 0, -0.28],
+					[1.3, 1.04, 0, -0.32],
+					[1.34, 0.5, 0, -0.38],
+					[1.3, 0.1, 0, -0.4],
+					[1.44, -0.16, 0, -0.38],
+				],
+				wide: 0.5,
+				long: 0.7,
+				ends: 0.76,
 				free: 0.7,
 			},
 			{
 				way: [
-					[0.05, 1.68, 0.08],
-					[0.84, 1.6, 0, -0.3],
-					[1.27, 0.86, 0, -0.36],
-					[1.27, 0.24, 0, -0.42],
-					[1.29, -0.26, 0, -0.44],
-					[1.42, -0.46, 0, -0.44],
-					[1.5, -0.3, 0, -0.42],
+					[0.04, 1.72, 0.06],
+					[0.74, 1.66, 0, -0.62],
+					[1.2, 0.9, 0, -0.8],
+					[1.22, 0.28, 0, -0.8],
+					[1.12, -0.24, 0, -0.76],
+					[1.18, -0.56, 0, -0.7],
 				],
-				wide: 0.58,
+				wide: 0.52,
 				long: 1,
-				ends: 0.74,
+				ends: 0.78,
 				free: 0.72,
 			},
-			{
-				way: [
-					[0.04, 1.7, 0.06],
-					[0.7, 1.56, 0, -0.7],
-					[1.13, 0.72, 0, -0.88],
-					[1.14, 0.06, 0, -0.88],
-					[1.07, -0.42, 0, -0.82],
-					[1.13, -0.76, 0, -0.78],
-					[1.26, -0.78, 0, -0.76],
-				],
-				wide: 0.62,
-				long: 1.1,
-				ends: 0.76,
-			},
 		],
-		back: { many: 4, from: 146, wide: 0.8, ends: 0.8 },
+		back: { many: 6, from: 142, wide: 0.6, ends: 0.66, rough: [6, 6] },
+		// Where the two in front part, the brow opens in a peak and not in a window.
 		loose: [
 			{
 				way: [
-					[0.1, 1.5, 0.24],
-					[0.3, 1.38, 0.42],
-					[0.3, 1.04, 0.32],
-					[0.2, 0.78, 0.22],
-				],
-				wide: 0.13,
-				only: "far",
-				fringe: 1,
-			},
-			{
-				way: [
-					[0.9, 1.4, 0.5],
-					[1.24, 1.04, 0, 0.4],
-					[1.37, 0.8, 0, 0.36],
-					[1.45, 0.86, 0, 0.34],
+					[0, 1.62, 0.16],
+					[0.05, 1.5, 0.26],
+					[0.15, 1.28, 0.26],
+					[0.24, 1.06, 0.2],
 				],
 				wide: 0.16,
 			},
+		],
+	},
+	/** Down to the chin in steps, each lock turned out to a point. */
+	layered: {
+		tips: { many: 2, long: 0.18, curl: 42, wide: 0.5 },
+		rows: 44,
+		blunt: 1.5,
+		open: 0.12,
+		side: [
 			{
 				way: [
-					[1.14, 0.7, 0, 0.1],
-					[1.36, 0.34, 0, 0.1],
-					[1.45, 0.16, 0, 0.1],
-					[1.52, 0.22, 0, 0.1],
+					[0.03, 1.52, 0.1],
+					[0.26, 1.66, 0.34],
+					[0.66, 1.3, 0.4],
+					[0.9, 0.84, 0.36],
+					[1.04, 0.34, 0.2],
+					[1.2, -0.12, 0, 0.6],
+					[1.27, -0.44, 0, 0.56],
 				],
-				wide: 0.14,
+				wide: 0.5,
+				fringe: 0.6,
+				ends: 0.78,
+				free: 0.6,
+			},
+			{
+				way: [
+					[0.03, 1.58, 0.1],
+					[0.52, 1.74, 0.4],
+					[1.04, 1.24, 0.42],
+					[1.26, 0.56, 0, 0.36],
+					[1.44, -0.14, 0, 0.32],
+					[1.56, -0.72, 0, 0.32],
+					[1.66, -1.08, 0, 0.32],
+				],
+				wide: 0.54,
+				long: 0.8,
+				ends: 0.8,
+				free: 0.64,
+			},
+			{
+				way: [
+					[0.04, 1.64, 0.1],
+					[0.72, 1.72, 0, 0.16],
+					[1.3, 1.12, 0, 0],
+					[1.6, 0.34, 0, -0.04],
+					[1.72, -0.4, 0, -0.06],
+					[1.78, -0.98, 0, -0.06],
+					[1.88, -1.38, 0, -0.04],
+				],
+				wide: 0.58,
+				long: 1,
+				ends: 0.82,
+				free: 0.68,
+			},
+			{
+				way: [
+					[0.04, 1.68, 0.08],
+					[0.76, 1.66, 0, -0.3],
+					[1.32, 0.96, 0, -0.44],
+					[1.54, 0.12, 0, -0.5],
+					[1.58, -0.6, 0, -0.5],
+					[1.56, -1.12, 0, -0.48],
+					[1.66, -1.54, 0, -0.44],
+				],
+				wide: 0.6,
+				long: 1,
+				ends: 0.82,
+				free: 0.7,
+			},
+		],
+		back: { many: 7, from: 132, wide: 0.66, ends: 0.76, rough: [9, 6] },
+		loose: [
+			{
+				way: [
+					[1.4, -0.3, 0, -0.2],
+					[1.56, -0.86, 0, -0.2],
+					[1.74, -1.14, 0, -0.18],
+					[1.88, -1.12, 0, -0.18],
+				],
+				wide: 0.13,
+				long: 1,
+			},
+		],
+	},
+	/** To the jaw, full at the cheeks, every end turned outward; a thin lock has come over the brow on either side. */
+	flicked: {
+		tips: { many: 2, long: 0.46, curl: 72, wide: 0.54 },
+		rows: 44,
+		blunt: 1.5,
+		open: 0.17,
+		side: [
+			{
+				way: [
+					[0.03, 1.52, 0.1],
+					[0.3, 1.66, 0.34],
+					[0.68, 1.3, 0.42],
+					[0.94, 0.78, 0.38],
+					[1.05, 0.2, 0, 0.62],
+					[1.06, -0.25, 0, 0.64],
+					[1.16, -0.6, 0, 0.62],
+					[1.36, -0.82, 0, 0.58],
+				],
+				wide: 0.5,
+				fringe: 0.6,
+				ends: 0.8,
+				free: 0.56,
+			},
+			{
+				way: [
+					[0.03, 1.58, 0.1],
+					[0.56, 1.76, 0.42],
+					[1.14, 1.26, 0.46],
+					[1.42, 0.56, 0, 0.36],
+					[1.5, -0.1, 0, 0.32],
+					[1.54, -0.5, 0, 0.32],
+					[1.68, -0.82, 0, 0.32],
+					[1.92, -1.02, 0, 0.3],
+				],
+				wide: 0.54,
+				ends: 0.82,
+				free: 0.6,
+			},
+			{
+				way: [
+					[0.04, 1.64, 0.1],
+					[0.76, 1.74, 0, 0.16],
+					[1.4, 1.16, 0, 0],
+					[1.68, 0.4, 0, -0.04],
+					[1.7, -0.25, 0, -0.06],
+					[1.73, -0.68, 0, -0.06],
+					[1.86, -1, 0, -0.04],
+					[2.1, -1.2, 0, -0.04],
+				],
+				wide: 0.58,
 				long: 0.6,
+				ends: 0.82,
+				free: 0.64,
+			},
+			{
+				way: [
+					[0.04, 1.68, 0.08],
+					[0.8, 1.66, 0, -0.3],
+					[1.38, 0.96, 0, -0.44],
+					[1.6, 0.1, 0, -0.5],
+					[1.6, -0.55, 0, -0.5],
+					[1.61, -0.98, 0, -0.48],
+					[1.73, -1.28, 0, -0.44],
+					[1.95, -1.48, 0, -0.4],
+				],
+				wide: 0.6,
+				long: 0.6,
+				ends: 0.82,
+				free: 0.66,
+			},
+		],
+		back: { many: 7, from: 132, wide: 0.66, ends: 0.76, rough: [9, 6] },
+		loose: [
+			{
+				way: [
+					[0.03, 1.46, 0.12],
+					[0.24, 1.26, 0.24],
+					[0.4, 0.92, 0.26],
+					[0.36, 0.52, 0.24],
+				],
+				wide: 0.11,
+				fringe: 0.6,
 			},
 		],
 	},
@@ -322,6 +503,7 @@ const sheets = {
 	},
 	/** The same, left to itself. */
 	messy: {
+		tips: { many: 3, long: 0.16, curl: 45, wide: 0.36 },
 		back: {
 			many: 15,
 			from: 0,
@@ -333,6 +515,10 @@ const sheets = {
 	},
 	/** All of it thrown over to one side, in waves down to the jaw; close on the other. */
 	tossed: {
+		tips: { many: 3, long: 0.3, curl: 74, wide: 0.36, layers: true },
+		temples: true,
+		rows: 48,
+		blunt: 1.5,
 		open: 0.3,
 		side: [
 			{
@@ -342,62 +528,79 @@ const sheets = {
 					[0.54, 1.26, 0.46],
 					[0.6, 0.8, 0.36],
 					[0.8, 0.42, 0.3],
-					[1.04, 0.2, 0, 0.72],
-					[1.06, -0.1, 0, 0.7],
+					[1.1, 0.16, 0, 0.66],
+					[1.2, -0.1, 0, 0.6],
 				],
 				wide: 0.5,
 				only: "far",
 				fringe: 1,
-				ends: 0.66,
-				free: 0.66,
+				ends: 0.8,
+				free: 0.64,
+			},
+			// Over the temple, where between the two one would look in beneath the hair.
+			{
+				way: [
+					[0.03, 1.5, 0.08],
+					[0.36, 1.7, 0.36],
+					[0.7, 1.24, 0.38],
+					[0.86, 0.78, 0.32],
+					[1.06, 0.42, 0, 0.68],
+					[1.2, 0.04, 0, 0.6],
+					[1.28, -0.24, 0, 0.56],
+				],
+				wide: 0.64,
+				only: "far",
+				long: 0.3,
+				ends: 0.8,
+				free: 0.68,
 			},
 			{
 				way: [
 					[0.03, 1.52, 0.08],
 					[0.52, 1.8, 0.46],
 					[1.04, 1.36, 0.5],
-					[1.2, 0.76, 0, 0.5],
-					[1.42, 0.28, 0, 0.44],
-					[1.34, -0.14, 0, 0.42],
-					[1.5, -0.4, 0, 0.4],
+					[1.32, 0.76, 0, 0.5],
+					[1.5, 0.24, 0, 0.44],
+					[1.52, -0.22, 0, 0.42],
+					[1.58, -0.56, 0, 0.4],
 				],
 				wide: 0.56,
 				only: "far",
 				long: 0.5,
-				ends: 0.68,
+				ends: 0.8,
 				free: 0.68,
 			},
 			{
 				way: [
 					[0.05, 1.6, 0.1],
 					[0.8, 1.84, 0, 0.3],
-					[1.44, 1.3, 0, 0.14],
-					[1.56, 0.7, 0, 0.1],
-					[1.66, 0.2, 0, 0.1],
-					[1.5, -0.3, 0, 0.12],
-					[1.66, -0.62, 0, 0.12],
+					[1.5, 1.3, 0, 0.14],
+					[1.72, 0.7, 0, 0.1],
+					[1.78, 0.14, 0, 0.1],
+					[1.72, -0.4, 0, 0.12],
+					[1.78, -0.84, 0, 0.12],
 				],
 				wide: 0.58,
 				only: "far",
 				long: 0.6,
-				ends: 0.7,
-				free: 0.68,
+				ends: 0.8,
+				free: 0.7,
 			},
 			{
 				way: [
 					[0.05, 1.66, 0.08],
 					[0.9, 1.72, 0, -0.2],
 					[1.5, 1.02, 0, -0.26],
-					[1.54, 0.4, 0, -0.26],
-					[1.5, -0.2, 0, -0.24],
-					[1.34, -0.7, 0, -0.18],
-					[1.46, -1.02, 0, -0.16],
+					[1.66, 0.4, 0, -0.26],
+					[1.68, -0.24, 0, -0.24],
+					[1.58, -0.78, 0, -0.18],
+					[1.62, -1.16, 0, -0.16],
 				],
 				wide: 0.58,
 				only: "far",
 				long: 0.8,
-				ends: 0.72,
-				free: 0.7,
+				ends: 0.82,
+				free: 0.72,
 			},
 			{
 				way: [
@@ -407,7 +610,7 @@ const sheets = {
 					[1.3, 0.1, 0, -0.76],
 					[1.16, -0.5, 0, -0.7],
 					[1.06, -0.92, 0, -0.64],
-					[1.2, -1.12, 0, -0.62],
+					[1.08, -1.22, 0, -0.62],
 				],
 				wide: 0.6,
 				only: "far",
@@ -455,6 +658,82 @@ const sheets = {
 			},
 		],
 		back: { many: 6, from: 128, wide: 0.74, ends: 0.76, rough: [6, 5] },
+		loose: [
+			{
+				way: [
+					[1.1, 1.5, 0, 0.36],
+					[1.5, 1.14, 0, 0.3],
+					[1.7, 0.86, 0, 0.26],
+					[1.84, 0.9, 0, 0.24],
+				],
+				wide: 0.14,
+				only: "far",
+			},
+		],
+	},
+	/** Combed from a parting low on one side up over the head, off the forehead; full above the ears. */
+	combedOver: {
+		open: 0.08,
+		blunt: 2.2,
+		rows: 34,
+		tips: { many: 2, long: 0.1, curl: 50, wide: 0.44 },
+		side: [
+			{
+				way: [
+					[-0.04, 1.44, 0.08],
+					[0.16, 1.7, 0.26],
+					[0.6, 1.54, 0.32],
+					[0.96, 1.06, 0.32],
+					[1.2, 0.54, 0, 0.36],
+					[1.26, 0.06, 0, 0.2],
+				],
+				wide: 0.5,
+				only: "far",
+				ends: 0.76,
+				free: 0.8,
+			},
+			{
+				way: [
+					[0.04, 1.44, 0.08],
+					[0.22, 1.52, 0.2],
+					[0.62, 1.24, 0.28],
+					[0.98, 0.84, 0.28],
+					[1.22, 0.48, 0, 0.3],
+					[1.28, 0.12, 0, 0.2],
+				],
+				wide: 0.44,
+				only: "near",
+				ends: 0.76,
+				free: 0.8,
+			},
+			{
+				way: [
+					[0, 1.52, 0.1],
+					[0.4, 1.86, 0.32],
+					[1.0, 1.5, 0, 0.34],
+					[1.38, 0.88, 0, 0.12],
+					[1.46, 0.36, 0, 0.02],
+					[1.36, 0.02, 0, -0.02],
+				],
+				wide: 0.52,
+				long: 0.5,
+				ends: 0.78,
+			},
+			{
+				way: [
+					[0.1, 1.6, 0.1],
+					[0.6, 1.84, 0, 0],
+					[1.18, 1.4, 0, -0.2],
+					[1.46, 0.7, 0, -0.3],
+					[1.44, 0.1, 0, -0.34],
+					[1.26, -0.24, 0, -0.34],
+				],
+				wide: 0.56,
+				long: 0.6,
+				ends: 0.8,
+			},
+		],
+		back: { many: 7, from: 122, wide: 0.7, ends: 0.76, rough: [5, 5] },
 	},
 	/** From a parting at one side over the brow to the other. */
 	swept: {
@@ -566,15 +845,60 @@ const sheets = {
 	},
 	/** Back over the whole head to the nape. */
 	backward: {
+		tips: { many: 2, long: 0.15, curl: 50, wide: 0.42 },
 		combed: {
-			many: 13,
+			many: 15,
 			span: 84,
 			to: [124, 0.5],
-			rise: [22, 20, 13],
-			lean: 5,
+			rise: [24, 22, 14],
+			lean: 16,
 			ends: 0.8,
+			uneven: 1,
 		},
 		rows: 34,
+		// Waves that go back over the ears and turn out behind them, and one that has come down over the brow.
+		loose: [
+			{
+				way: [
+					[0.5, 1.5, 0.3],
+					[0.86, 1.36, 0.3],
+					[1.08, 1.04, 0, 0.3],
+					[1.2, 0.78, 0, 0.02],
+					[1.34, 0.66, 0, -0.16],
+				],
+				wide: 0.24,
+			},
+			{
+				way: [
+					[0.76, 1.16, 0.26],
+					[1.02, 0.92, 0, 0.34],
+					[1.14, 0.62, 0, 0.06],
+					[1.22, 0.4, 0, -0.18],
+					[1.4, 0.34, 0, -0.3],
+				],
+				wide: 0.24,
+			},
+			{
+				way: [
+					[0.9, 0.86, 0, 0.44],
+					[1.06, 0.58, 0, 0.16],
+					[1.12, 0.3, 0, -0.12],
+					[1.16, 0.06, 0, -0.3],
+					[1.32, -0.04, 0, -0.4],
+				],
+				wide: 0.22,
+			},
+			{
+				way: [
+					[0.42, 1.44, 0.24],
+					[0.62, 1.2, 0.3],
+					[0.7, 0.98, 0.26],
+					[0.62, 0.8, 0.22],
+				],
+				wide: 0.12,
+				only: "far",
+			},
+		],
 	},
 	/** From the parting past the temples and down to below the shoulders. */
 	long: {
@@ -648,13 +972,14 @@ const sheets = {
 					[0.04, 1.56, 0.08],
 					[0.5, 1.5, 0.34],
 					[0.94, 1.02, 0.36],
-					[1.09, 0.46, 0, 0.5],
-					[1.13, -0.06, 0, 0.44],
-					[1.1, -0.42, 0, 0.46],
+					[1.12, 0.54, 0, 0.42],
+					[1.18, 0.2, 0, 0.2],
+					[1.18, -0.06, 0, 0.02],
 				],
 				wide: 0.54,
 				long: 0.5,
-				ends: 0.7,
+				ends: 0.62,
+				blunt: 1.1,
 				free: 0.62,
 			},
 			{
@@ -672,6 +997,21 @@ const sheets = {
 			},
 		],
 		back: { many: 7, from: 114, wide: 0.8, ends: 0.78, rough: [5, 4] },
+		// Grown out, a few hairs hang before the ears.
+		loose: [
+			{
+				way: [
+					[0.96, 0.72, 0.18],
+					[1.12, 0.3, 0, 0.44],
+					[1.15, -0.12, 0, 0.46],
+					[1.19, -0.46, 0, 0.42],
+					[1.27, -0.68, 0, 0.4],
+				],
+				wide: 0.06,
+				long: 0.5,
+				grown: 0.15,
+			},
+		],
 	},
 	/** Parted in the middle and drawn back over the ears to where it is tied. */
 	centre: {
@@ -726,16 +1066,27 @@ const sheets = {
 			},
 		],
 		loose: [
+			// From the temple it bows out past the cheek and comes back to the jaw.
 			{
 				way: [
-					[0.72, 0.92, 0.24],
-					[1.02, 0.5, 0.26],
-					[1.16, -0.06, 0, 0.6],
-					[1.1, -0.6, 0, 0.66],
-					[1.0, -0.94, 0, 0.7],
+					[0.6, 1.1, 0.26],
+					[0.98, 0.66, 0.3],
+					[1.24, 0.08, 0, 0.66],
+					[1.24, -0.52, 0, 0.7],
+					[1.06, -1.06, 0, 0.74],
 				],
-				wide: 0.13,
+				wide: 0.12,
 				long: 0.6,
+			},
+			{
+				way: [
+					[0.7, 0.96, 0.24],
+					[1, 0.4, 0.2],
+					[1.12, -0.12, 0, 0.6],
+					[1.2, -0.6, 0, 0.62],
+				],
+				wide: 0.07,
+				long: 0.5,
 			},
 			{
 				way: [
@@ -774,11 +1125,15 @@ function drawnBack(
 ) {
 	const far = how.part < 0 ? 1 : -1;
 	const full = 1 + 0.35 * how.full;
+	const { uneven = 0 } = of;
 	return Array.from(
 		{ length: of.many },
 		(_, k): { way: P[]; round: number } => {
 			// As a sheet goes that runs down: seen from its outside the next one lies to the same hand.
-			const t = 1 - (k / (of.many - 1)) * 2;
+			const t =
+				1 -
+				(k / (of.many - 1)) * 2 +
+				(k % (of.many - 1) ? ((next() - 0.5) * 1.1) / of.many : 0);
 			const round = t * of.span;
 			// From the face upward until hair grows.
 			let down = 104;
@@ -795,7 +1150,9 @@ function drawnBack(
 				1,
 				-0.1 - 0.35 * Math.abs(t),
 			]);
-			const beside = 1 - 0.55 * smooth(0.45, 1, Math.abs(t));
+			const beside =
+				(1 - 0.55 * smooth(0.45, 1, Math.abs(t))) *
+				(1 + uneven * 0.7 * (next() - 0.4));
 			const [brow, top, end] = of.rise;
 			const path: P[] = [];
 			for (let i = 0; i < 40; i++) {
@@ -803,7 +1160,7 @@ function drawnBack(
 				const d = turned(turned(from, over, s), turned(over, to, s), s);
 				if (skull.hidden?.(d)) continue;
 				const off =
-					mix(mix(2, brow, smooth(0, 0.16, s)), top, smooth(0.16, 0.5, s)) *
+					mix(mix(8, brow, smooth(0, 0.16, s)), top, smooth(0.16, 0.5, s)) *
 						(1 - smooth(0.5, 1, s)) +
 					end * smooth(0.5, 1, s);
 				path.push(skull.at(d, (off * full * beside) / 1000));
@@ -811,6 +1168,97 @@ function drawnBack(
 			return { way: path.length < 4 ? [] : evened(path, rows), round };
 		},
 	).filter(({ way }) => way.length);
+}
+
+/** With its corners cut off twice, first and last place kept. */
+function eased(path: P[]): P[] {
+	let now = path;
+	for (let turn = 0; turn < 2; turn++) {
+		const next = [now[0]!];
+		for (let i = 0; i + 1 < now.length; i++) {
+			const [a, b] = [now[i]!, now[i + 1]!];
+			next.push(add(a, sub(b, a), 0.25), add(a, sub(b, a), 0.75));
+		}
+		next.push(now.at(-1)!);
+		now = next;
+	}
+	return now;
+}
+
+/** The ends of a lock: thinner ones that leave it one beside the other and curl away from the head. */
+function tipped(
+	solids: Solids,
+	skull: Skull,
+	{ way, wide }: Lock,
+	{ many, long, curl, wide: part }: NonNullable<Sheet["tips"]>,
+	next: () => number,
+	[begin, end]: [number, number],
+) {
+	const last = way.length - 1;
+	const to = Math.floor(last * end);
+	for (let i = 0; i < many; i++) {
+		// Not all at one height, or one would see where they were set on.
+		const from = Math.max(1, Math.floor(last * (begin + 0.2 * (next() - 0.6))));
+		const u = many > 1 ? (2 * i) / (many - 1) - 1 : 0;
+		const path: P[] = [];
+		for (let j = from; j <= to; j += Math.max(3, Math.round(last / 9))) {
+			const t = (j - from) / (to - from);
+			const along = unit(sub(way[j + 1]!, way[j - 1]!));
+			const out = outward(skull, way[j]!);
+			const aside = unit(cross(out, along));
+			path.push(
+				add(
+					add(way[j]!, aside, u * wide * (0.34 + 0.08 * t)),
+					out,
+					0.006 * smooth(0, 0.4, t) - 0.003,
+				),
+			);
+		}
+		let at = path.at(-1)!;
+		// Over the crown an end would stand up from the rest.
+		if (downOf(unit(sub(at, skull.c))) < 44) continue;
+		let along = unit(sub(at, path.at(-2)!));
+		const out = outward(skull, at);
+		const flick = unit([out[0] * 1.2, -0.2, out[2] * 0.5]);
+		// One in seven goes the other way, or they would be a comb; but not where there is no hair behind,
+		// which would be seen through the ring that it makes with its neighbour.
+		const turn =
+			((next() < 0.14 && end < 1 ? -0.5 : 1) *
+				curl *
+				(0.6 + 0.7 * next()) *
+				Math.PI) /
+			180;
+		const steps = 7;
+		const step = (long * (0.65 + 0.7 * next())) / steps;
+		for (let k = 1; k <= steps; k++) {
+			// Toward `flick`, in the plane of the two.
+			const away = unit(add(flick, along, -dot(flick, along)));
+			const a = (turn * 2 * k) / (steps * (steps + 1));
+			along = unit(
+				add(
+					[
+						along[0] * Math.cos(a),
+						along[1] * Math.cos(a),
+						along[2] * Math.cos(a),
+					],
+					away,
+					Math.sin(a),
+				),
+			);
+			at = add(at, along, step);
+			path.push(at);
+		}
+		if (path.some((p) => skull.hidden?.(unit(sub(p, skull.c))))) continue;
+		solids.lock(evened(eased(path), 15), {
+			wide: (part * wide) / skull.big,
+			thick: (0.46 * part * wide) / skull.big,
+			root: 0.2,
+			full: 1.35,
+			strip: i,
+			line: 0.22,
+			slim: true,
+		});
+	}
 }
 
 export function sheeted(
@@ -830,7 +1278,10 @@ export function sheeted(
 		combed,
 		open = 1,
 		loose = [],
+		temples,
+		tips,
 		rows = 26,
+		blunt,
 	}: Sheet = sheets[name];
 	const wavy = flow?.wavy ?? ((path: P[]) => path);
 	const hangs = side.some((it) => it.hangs);
@@ -840,7 +1291,8 @@ export function sheeted(
 		side.flatMap((it, k) => {
 			const { only, wide, ends = 0.8, free = 1 } = it;
 			if (only && (only === "near") !== (s === near)) return [];
-			const places = place(it, s, (next() - 0.5) * 0.05);
+			// Locks that end apart are not alike on both sides.
+			const places = place(it, s, (next() - 0.5) * (blunt ? 0.13 : 0.05));
 			if (!places) return [];
 			if (it.hangs && flow) {
 				const [x, y, z] = places.at(-1)!;
@@ -863,7 +1315,16 @@ export function sheeted(
 					smooth(0.12, 0.5, j / (rows - 1)),
 				),
 			);
-			return [{ way, wide: wide * broad, thick, ends, free }];
+			return [
+				{
+					way,
+					wide: wide * broad,
+					thick,
+					ends,
+					free,
+					blunt: it.blunt ?? blunt,
+				},
+			];
 		});
 	// Gone round from behind to the front, who leaves the next one there is left by it.
 	const other = half(-1);
@@ -891,6 +1352,7 @@ export function sheeted(
 				way: evened(way, rows),
 				wide: wide * broad,
 				thick,
+				blunt,
 				ends: till,
 				// Some leave the next one long before they end.
 				free: till - (hangs ? 0.1 : 0.3) * next() ** 2 * smooth(0, 9, rough[1]),
@@ -901,20 +1363,69 @@ export function sheeted(
 		for (const { way, round } of drawnBack(skull, how, combed, next, rows))
 			locks.push({
 				way: wavy(way, round),
-				wide: 0.5 * broad,
+				wide:
+					(0.4 + 0.26 * next()) *
+					(1 + (combed.uneven ?? 0) * (next() - 0.5)) *
+					broad,
 				thick,
+				blunt,
 				ends: combed.ends + (next() - 0.5) * 0.16,
 				free: 1,
 			});
 	if (locks.length > 1)
 		loft(solids, skull, locks, !!back && (side.length > 0 || !back.from));
+	if (temples)
+		for (const s of [1, -1]) {
+			const under = [
+				[26, 46, 3],
+				[42, 62, 6],
+				[56, 73, 7],
+				[68, 81, 6],
+				[80, 89, 3],
+			].map(([down, round, off]): [P, number] => [
+				dirOf(down!, s * round!),
+				off! / 1000,
+			]);
+			if (under.some(([d]) => skull.hidden?.(d))) continue;
+			solids.lock(
+				through(
+					skull,
+					under.map(([d, off]) => skull.at(d, off)),
+					16,
+				),
+				{
+					wide: 0.036,
+					thick: 0.006,
+					root: 0.7,
+					full: 2.4,
+					strip: 1,
+					line: 0.3,
+				},
+			);
+		}
+	if (tips) {
+		const own = { ...tips, long: tips.long * broad };
+		for (const lock of locks) {
+			tipped(solids, skull, lock, own, next, [0.5, 0.86]);
+			if (tips.layers)
+				tipped(
+					solids,
+					skull,
+					lock,
+					{ ...own, many: 1, long: 0.6 * own.long, curl: 0.35 * own.curl },
+					next,
+					[0.28, 0.6],
+				);
+		}
+	}
 	// What has come loose lies over it.
 	for (const [strip, it] of loose.entries())
 		for (const s of [1, -1]) {
+			if (how.long < (it.grown ?? -1)) continue;
 			if (it.only && (it.only === "near") !== (s === near)) continue;
 			const places = place(it, s, (next() - 0.5) * 0.07);
 			if (places)
-				solids.lock(through(skull, places, 6 + 3 * it.way.length), {
+				solids.lock(through(skull, places, 8 + 4 * it.way.length), {
 					wide: (it.wide * broad) / skull.big,
 					thick: (0.12 * one) / skull.big,
 					root: 0.45,

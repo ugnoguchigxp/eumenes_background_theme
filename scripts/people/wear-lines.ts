@@ -24,6 +24,10 @@ export interface Inks {
 	light: string;
 	/** What is sewn to be seen. */
 	thread: string;
+	/** A pattern goes over all of the cloth: only slim shades leave it whole. */
+	busy: boolean;
+	/** The wearer fills it: nothing bunches about the waist. */
+	stout: boolean;
 }
 /** Golden on denim and on the colours of work clothes; on black, grey and pale cloth in its own tone. */
 function threadOn(colour: string, line: string) {
@@ -35,7 +39,12 @@ function threadOn(colour: string, line: string) {
 		? shade(colour, 0.24)
 		: "#b89a68";
 }
-export function inks(colour: string, trim: string): Inks {
+export function inks(
+	colour: string,
+	trim: string,
+	busy = false,
+	stout = false,
+): Inks {
 	const pale = lightness(colour) > 0.6;
 	// Only on what is quite black no darker line shows: there its seams catch a little light.
 	const black = lightness(colour) < 0.13;
@@ -47,6 +56,8 @@ export function inks(colour: string, trim: string): Inks {
 		thread: threadOn(colour, line),
 		fold: toned(colour),
 		light: shade(colour, pale ? 0.3 : 0.12),
+		busy,
+		stout,
 	};
 }
 
@@ -59,8 +70,8 @@ export function striped(
 	ink: Inks,
 ) {
 	for (const [off, colour, wide] of [
-		[0, ink.line, 0.0205],
-		[0, ink.trim, 0.0165],
+		[0, ink.line, 0.031],
+		[0, ink.trim, 0.0255],
 		[0, ink.line, 0.0024],
 	] as const)
 		pen.line(
@@ -114,7 +125,7 @@ function sleeves(pen: Pen, kind: Kind, cut: TopCut, ink: Inks) {
 			wide,
 		);
 	ring(-0.004, 0.0021);
-	sleeveFolds(pen, cut, ink.fold, end);
+	sleeveFolds(pen, cut, ink, end);
 	if (kind.details.includes("sideStripes"))
 		striped(pen, -0.034, 0, -end + 0.05, ink);
 	if (kind.details.includes("stitch"))
@@ -197,7 +208,7 @@ export function topLines(
 ) {
 	body.within(() => {
 		if (cut.collar === "crossed") crossedLines(body, cut, ink);
-		else bodyFolds(body, kind, cut, ink.fold);
+		else bodyFolds(body, kind, cut, ink);
 		if (kind.details.includes("shine")) gleam(body, ink);
 		// The knit lies under what is sewn onto it.
 		const order = [...kind.details].sort(

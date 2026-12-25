@@ -103,29 +103,28 @@ function strays(solids: Solids, skull: Skull, how: Hairdo, next: Dice) {
 	if (how.bald !== "none") return;
 	const s = how.part < 0 ? 1 : -1;
 	for (const [round, long, bend, wide] of [
-		[60, 52, 9, 0.0046],
+		[62, 44, 5, 0.0085],
 		[67, 38, -7, 0.0034],
-		[53, 30, 13, 0.003],
-		[-61, 47, -9, 0.0046],
+		[-63, 40, -5, 0.0085],
 		[-68, 34, 6, 0.0034],
-		[-55, 27, -12, 0.003],
 		[s * 13, 33, s * 17, 0.0042],
-		[s * 19, 25, s * 21, 0.003],
 	] as const) {
 		const at = round + (next() - 0.5) * 5;
 		let edge = 20;
 		while (edge < 110 && skull.within(dirOf(edge + 2, at), how) > 1) edge += 2;
 		if (skull.hidden?.(dirOf(edge - 3, at))) continue;
 		const far = long * (0.85 + 0.35 * next());
-		const path = Array.from({ length: 9 }, (_, i) => {
-			const t = i / 8;
+		const path = Array.from({ length: 14 }, (_, i) => {
+			const t = i / 13;
 			// Out from the middle in one sweep, and those before the ears back in at their ends.
-			const aside = bend * (t ** 1.4 - (long > 33 ? 0.9 * t ** 4 : 0));
+			const aside = bend * (t ** 1.4 - (long > 33 ? 1.1 * t ** 4 : 0));
 			return offEars(
 				skull,
 				skull.at(
 					dirOf(edge - 5 + (far + 5) * t, at + aside),
-					0.004 + 0.005 * Math.sin(t * Math.PI) - 0.002 * t,
+					0.004 +
+						(long > 39 ? 0.007 : 0.005) * Math.sin(t * Math.PI) -
+						0.002 * t,
 				),
 			);
 		});
@@ -246,7 +245,7 @@ function tail(
 ) {
 	capped(solids, skull, how, to, next, 5);
 	const d = dirOf(...to);
-	const tie = skull.at(d, 0.03);
+	const tie = skull.at(d, 0.022);
 	band(solids, tie, d, 0.024);
 	const end = height(skull, "shoulder") - 0.02 - how.long * 0.12;
 	if (how.bald === "none") drawn(solids, skull, how, "pulled", next);
@@ -256,13 +255,14 @@ function tail(
 		skull,
 		[
 			tie,
-			add(tie, [lean * 0.036, 0.034, -0.03]),
-			add(tie, [lean * 0.09, 0.004, -0.06]),
-			[lean * 0.142, mix(tie[1], end, 0.5), skull.c[2] - 0.08],
-			[lean * 0.126, mix(tie[1], end, 0.8), skull.c[2] - 0.08],
-			[lean * 0.14, end + 0.03, skull.c[2] - 0.08],
+			add(tie, [lean * 0.026, 0.026, -0.03]),
+			add(tie, [lean * 0.074, 0.008, -0.056]),
+			[lean * 0.122, mix(tie[1], end, 0.34), skull.c[2] - 0.08],
+			[lean * 0.136, mix(tie[1], end, 0.62), skull.c[2] - 0.08],
+			[lean * 0.112, mix(tie[1], end, 0.86), skull.c[2] - 0.08],
+			[lean * 0.13, end + 0.03, skull.c[2] - 0.08],
 		],
-		22,
+		34,
 	).map((p) => skull.clear(p, false, 0.02));
 	solids.lock(waved(skull, hang, 0.008, 0.3, 2), {
 		wide: 0.03 * full,
@@ -278,12 +278,13 @@ function tail(
 		const low = end + (0.02 + next() * 0.07) * (k % 4);
 		const places: P[] = [
 			add(tie, d, -0.004),
-			add(tie, [sx + lean * 0.036, 0.04 + sz, -0.03]),
-			add(tie, [sx * 1.6 + lean * 0.09, 0.01 + sz, -0.06 - Math.abs(sz)]),
-			[sx * 1.8 + lean * 0.142, mix(tie[1], low, 0.5), skull.c[2] - 0.08 + sz],
-			[sx * 1.8 + lean * 0.128, mix(tie[1], low, 0.8), skull.c[2] - 0.08 + sz],
+			add(tie, [sx + lean * 0.026, 0.032 + sz, -0.03]),
+			add(tie, [sx * 1.6 + lean * 0.074, 0.012 + sz, -0.056 - Math.abs(sz)]),
+			[sx * 1.8 + lean * 0.122, mix(tie[1], low, 0.34), skull.c[2] - 0.08 + sz],
+			[sx * 2.2 + lean * 0.136, mix(tie[1], low, 0.62), skull.c[2] - 0.08 + sz],
+			[sx * 1.8 + lean * 0.112, mix(tie[1], low, 0.86), skull.c[2] - 0.08 + sz],
 			[
-				sx * 2.4 + lean * 0.15 + (next() - 0.5) * 0.05,
+				sx * 2.4 + lean * 0.136 + (next() - 0.5) * 0.05,
 				low,
 				skull.c[2] - 0.07 + sz,
 			],
@@ -291,7 +292,7 @@ function tail(
 		// The ends part a little.
 		const last = places.length - 1;
 		places[last] = add(places[last]!, [((k % 3) - 1) * 0.022, 0, 0]);
-		const path = through(skull, places, 20).map((p) =>
+		const path = evened(through(skull, places, 60), 34).map((p) =>
 			skull.clear(p, false, 0.016),
 		);
 		const wide = (0.02 + 0.008 * next()) * full;
@@ -310,7 +311,10 @@ function tail(
 	strays(solids, skull, how, next);
 }
 
-/** A braid along a path: pointed lumps crossing from either side in turn, a band, and a tuft. */
+/**
+ * A braid of three along a path, a band, and a tuft. Every strand swings from side to side and passes over the
+ * middle on its way in, under it on its way out: only the ways in are seen, and only they are made.
+ */
 function braid(
 	solids: Solids,
 	skull: Skull,
@@ -321,16 +325,24 @@ function braid(
 	let long = 0;
 	for (let i = 1; i < path.length; i++)
 		long += Math.hypot(...sub(path[i]!, path[i - 1]!));
-	const step = wide * 0.62;
-	const count = Math.max(4, Math.round((long - 0.05) / step));
+	/** From one way in to the next, from the other side: three strands, twice in a whole swing. */
+	const count = Math.max(6, Math.round((long - 0.05) / (wide * 0.5)));
 	const fine = evened(path, count * 4 + 14);
 	const at = (i: number) => fine[Math.min(fine.length - 1, Math.max(0, i))]!;
+	const between = (i: number) => {
+		const low = Math.floor(i);
+		return add(at(low), sub(at(low + 1), at(low)), i - low);
+	};
 	const frame = (i: number) => {
-		const along = unit(sub(at(i + 1), at(i - 1)));
-		const out = outward(skull, at(i));
+		const along = unit(sub(between(i + 3), between(i - 3)));
+		const p = between(i);
+		// On the breast it lies as flat as what is under it.
+		const low = smooth(skull.chin + 0.03, skull.chin - 0.05, p[1]);
+		const round = outward(skull, p);
+		const out = unit([mix(round[0], 0, low), round[1], mix(round[2], 1, low)]);
 		return [unit(cross(out, along)), out] as const;
 	};
-	const slim = (k: number) => 1 - (0.3 * k) / count;
+	const slim = (i: number) => 1 - (0.3 * i) / (count * 4);
 	// A core, so that nothing is seen through.
 	solids.lock(evened(fine.slice(0, count * 4 + 3), count + 3), {
 		wide: wide * 0.6,
@@ -339,24 +351,26 @@ function braid(
 		line: 0.5,
 	});
 	for (let k = 0; k < count; k++) {
-		const i = k * 4;
-		const thin = slim(k);
 		const s = k % 2 ? 1 : -1;
-		const lump = [0, 2, 5, 9].map((o, n) => {
-			const [side, out] = frame(i + o);
+		const lies = Array.from({ length: 10 }, (_, n) => {
+			const swing = 0.34 + (0.84 * n) / 9;
+			// Steeper than a true one, as braids are drawn: each is as broad as it is long.
+			const i = (k + 3 * (swing - 0.5)) * 4;
+			const [side, out] = frame(i);
+			const much = wide * slim(Math.max(0, i));
 			return add(
-				add(at(i + o), side, s * wide * thin * [0.42, 0.4, 0.12, -0.2][n]!),
+				add(between(i), side, s * much * 0.34 * Math.sin(swing * Math.PI)),
 				out,
-				wide * [0, 0.2, 0.34, 0.1][n]!,
+				much * (0.1 - 0.34 * Math.sin(2 * swing * Math.PI)),
 			);
 		});
-		solids.lock(through(skull, lump, 8, 0.002), {
-			wide: wide * thin * 0.8,
-			thick: wide * thin * 0.56,
-			root: 0.35,
-			full: 2.6,
+		solids.lock(lies, {
+			wide: wide * slim(k * 4) * 0.72,
+			thick: wide * slim(k * 4) * 0.42,
+			root: 0.6,
+			full: 2.8,
 			strip: k,
-			line: 0.8,
+			line: 1,
 		});
 	}
 	const end = count * 4 + 3;
@@ -366,14 +380,18 @@ function braid(
 		const [side, out] = frame(end);
 		const tip = add(
 			add(
-				add(at(end), along, 0.05 + 0.02 * next()),
+				add(
+					at(end),
+					along,
+					wide * (1.05 + 0.13 * ((k * 3) % 5) + 0.3 * next()),
+				),
 				side,
-				(k - 2) * wide * 0.2,
+				(k - 2) * wide * 0.13,
 			),
 			out,
 			(next() - 0.5) * wide * 0.3,
 		);
-		solids.lock([at(end), add(at(end + 4), side, (k - 2) * wide * 0.2), tip], {
+		solids.lock([at(end), add(at(end + 4), side, (k - 2) * wide * 0.11), tip], {
 			wide: wide * 0.36,
 			thick: wide * 0.18,
 			root: 0.35,
@@ -392,19 +410,33 @@ function braided(
 	wide: number,
 ) {
 	const low = height(skull, "chest") - 0.03 - how.long * 0.11;
-	const ear = skull.ear;
-	const neck = skull.chin - 0.035;
+	const { ear, chin } = skull;
+	const thick = wide * (1 + 0.3 * how.full);
+	const over = chin - 0.075;
 	const places: P[] = [
 		skull.at(dirOf(100, s * 128), 0.004),
-		[s * (ear.x - 0.006), skull.chin + 0.006, ear.z - 0.028],
-		skull.clear([s * 0.078, neck, skull.c[2] - 0.005], true, 0.018),
-		skull.clear([s * 0.092, (neck + low) / 2, skull.c[2]], true, 0.022),
-		skull.clear([s * 0.085, low, skull.c[2]], true, 0.024),
+		[s * (ear.x - 0.004), chin + 0.03, ear.z - 0.034],
+		[s * (ear.x - 0.002), chin - 0.02, ear.z - 0.008],
+		[s * 0.095, over, ear.z + 0.036],
+		[s * 0.092, (over + low) / 2, ear.z + 0.05],
+		[s * 0.085, low, ear.z + 0.06],
 	];
-	const thick = wide * (1 + 0.3 * how.full);
-	const path = evened(through(skull, places, 40), 40).map((p) =>
-		skull.clear(offEars(skull, p), p[1] < skull.chin - 0.01, thick * 0.55),
+	const falls = evened(through(skull, places, 60), 60).map((p) =>
+		offEars(skull, p),
 	);
+	// What lies under it lifts it, and it does not follow every step of that.
+	const lifts = falls.map(
+		(p) => skull.clear(p, p[1] < chin - 0.03, thick * 0.5)[2] - p[2],
+	);
+	const path = falls.map((p, i): P => {
+		let [sum, all] = [0, 0];
+		for (let k = -7; k <= 7; k++) {
+			const near = lifts.slice(Math.max(0, i + k - 3), Math.max(0, i + k + 4));
+			sum += (8 - Math.abs(k)) * Math.max(0, ...near);
+			all += 8 - Math.abs(k);
+		}
+		return [p[0], p[1], p[2] + sum / all];
+	});
 	braid(solids, skull, path, thick, () => 0.5);
 }
 
@@ -483,16 +515,17 @@ function locs(
 		how,
 		{
 			...tight,
-			lift: [7, 5, 5, 5],
+			lift: long || twists ? [7, 5, 5, 5] : [15, 17, 9, 6],
 			past: [0, 0, long ? 4 : 18],
 			fine: [64, 14],
 		},
 		next,
 	);
 	// Those before the ears are laid out by hand.
-	const roots = spread(long ? 300 : twists ? 330 : 150, next()).filter(
+	const roots = spread(long ? 300 : twists ? 200 : 150, next()).filter(
 		(d) =>
-			skull.within(d, how) > 7 && (long || (d[2] < 0.1 && !skull.hidden?.(d))),
+			skull.within(d, how) > 7 &&
+			(long || (d[2] < (twists ? 0.1 : -0.25) && !skull.hidden?.(d))),
 	);
 	drawn(solids, skull, how, long ? "ropes" : twists ? "twists" : "locs", next);
 	const full = 1 + 0.3 * how.full;
@@ -502,18 +535,21 @@ function locs(
 		if (long && d[1] > 0.6 && d[2] > -0.2 && Math.abs(d[0] - parting) < 0.07)
 			continue;
 		const round = roundOf(d);
-		const thick = (long ? 0.0135 : 0.0125) * full * (0.8 + 0.4 * next());
+		const thick = (long ? 0.0135 : 0.0165) * full * (0.8 + 0.4 * next());
 		let path: P[];
-		if (long) {
+		if (!twists) {
 			// Those over the brow are laid aside, so that the face is free.
 			const aside =
 				Math.abs(round) < 85
 					? (d[0] < parting ? -1 : 1) * (80 + next() * 32)
 					: round;
 			const low =
-				height(skull, Math.abs(aside) < 100 ? "shoulder" : "chest") -
-				how.long * 0.1 +
-				(next() - 0.5) * 0.2;
+				height(
+					skull,
+					long ? (Math.abs(aside) < 100 ? "shoulder" : "chest") : "chin",
+				) -
+				how.long * (long ? 0.1 : 0.03) +
+				(next() - 0.5) * (long ? 0.2 : 0.1);
 			const off = 0.004 + 0.022 * next();
 			const top = downOf(d);
 			path = run(
@@ -525,40 +561,45 @@ function locs(
 					past: Number.POSITIVE_INFINITY,
 					hem: low,
 					via: dirOf(55, aside),
-					flare: 0.055 * next() - 0.012,
+					flare: long ? 0.055 * next() - 0.012 : 0.004 + 0.05 * next(),
 					// Close over the crown, where one that stood off would show what is behind.
 					lift: (down) =>
 						0.0095 +
 						off * smooth(Math.max(60, top), Math.max(60, top) + 40, down),
 				},
-				18,
+				long ? 18 : 12,
 			);
 		} else {
-			const root = skull.at(d, -0.004);
-			// Twists are short enough to stand; locs fall over by their weight.
-			const [stands, falls] = twists ? [0.72, 0.3] : [0.34, 0.78];
-			const reach =
-				(twists ? 0.036 + 0.014 * next() : 0.07 + 0.045 * next()) *
-				(1 + 0.5 * how.long);
-			const loose = twists ? 0.022 : 0.05;
-			const aside: P = [
-				(next() - 0.5) * loose,
-				0,
-				(next() - 0.5) * loose * 0.7,
-			];
-			const tip = add(
-				add(root, d, reach * stands),
-				add(aside, [d[0] * (twists ? 0.016 : 0.05), -reach * falls, 0.008]),
+			// Short ones lie one over the other, away from the crown, and stand off at their ends.
+			const from = downOf(d);
+			if (from > mix(80, 100, smooth(95, 140, Math.abs(round)))) continue;
+			const reach = (44 + 22 * next()) * (1 + 0.5 * how.long);
+			const lean = (next() - 0.5) * 26;
+			// Over the ears and behind they end at many heights, or it would be a cap's rim.
+			const low = mix(88, 108, smooth(95, 140, Math.abs(round))) + 18 * next();
+			const to = Math.max(from + 16, Math.min(from + reach, low));
+			const on = (t: number, off: number) =>
+				skull.at(
+					dirOf(mix(from, to, t), round + lean * t * smooth(0, 50, from)),
+					off * full,
+				);
+			path = through(
+				skull,
+				[
+					on(0, -0.004),
+					on(0.3, 0.02),
+					on(0.68, 0.024),
+					on(1, 0.02 + 0.03 * next()),
+				],
+				10,
+				0.008,
 			);
-			const bend = add(add(root, d, reach * 0.4), aside, 0.2);
-			path = through(skull, [root, bend, tip], twists ? 7 : 9, 0.008);
 		}
 		solids.lock(path, {
 			wide: thick,
 			thick: thick * 0.9,
 			root: 0.45,
-			// Twists end round, not in a point.
-			full: long ? 5 : twists ? 8 : 2.6,
+			full: long ? 5 : 2.4,
 			strip: k,
 			line: long ? 0.85 : 0.6,
 			slim: long,

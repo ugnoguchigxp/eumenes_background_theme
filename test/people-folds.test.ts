@@ -96,7 +96,8 @@ test("every dial of the body does something, and at its end does not fold the sk
 			const { creases, rest, largest } = folded(made, flat);
 			// Armpits fold anyway as soon as the arms hang down. The rest is out of some two square metres;
 			// four millimetres by four is the largest single spot.
-			return creases > 320 || rest > 140 || largest > 16
+			// The head has finer faces than the body, so that one crease of the jaw counts several times.
+			return creases > 320 || rest > 155 || largest > 16
 				? [
 						`${name} ${much}: ${[creases, rest, largest].map((n) => n.toFixed(0))} mm²`,
 					]

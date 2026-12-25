@@ -92,20 +92,21 @@ function wave(who: Who, pose: Pose): Motion {
 		const side: Side = free("left") || !free("right") ? "left" : "right";
 		const g = side === "left" ? 1 : -1;
 		const sway = Math.sin((second - 0.8) * turn * 2) * up;
-		if (free(side))
-			now.arms[side] = lifted(
-				now.arms[side],
-				{
-					out: 62,
-					fore: 22,
-					bend: 122 + 13 * sway,
-					turn: 88,
-					twist: 74,
-					wrist: -6 + 10 * sway,
-					grip: 0.04,
-				},
-				up,
-			);
+		// With both hands in their pockets one comes out for it.
+		if (!free(side)) now.arms[side].there = 1 - up;
+		now.arms[side] = lifted(
+			now.arms[side],
+			{
+				out: 62,
+				fore: 22,
+				bend: 122 + 13 * sway,
+				turn: 88,
+				twist: 74,
+				wrist: -6 + 10 * sway,
+				grip: 0.04,
+			},
+			up,
+		);
 		now.chest[0] -= g * 2.5 * up;
 		now.head[0] += g * 5 * up;
 		now.head[2] += 2 * Math.sin(second * turn) * up;

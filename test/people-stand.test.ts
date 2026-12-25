@@ -190,7 +190,7 @@ test("whoever runs leaves the ground, and whoever walks does not", () => {
 	expect(Math.max(...least(walk!))).toBeLessThan(0.01);
 });
 
-test("a free hand waves beside the head, and one in a pocket stays there", () => {
+test("one hand waves beside the head: a free one, or one that comes out of its pocket for it", () => {
 	const one = people[0]!;
 	const { joints } = one.made;
 	const at = (name: string, stance: Stance) => {
@@ -201,13 +201,15 @@ test("a free hand waves beside the head, and one in a pocket stays there", () =>
 			moved(rig, joints, stance),
 		)[1]!;
 	};
-	for (const [pose, up] of [
-		["plain", true],
-		["pockets", false],
-	] as const) {
-		const stance = doing(one, pose).wave!.at(1.8);
-		const [hand, elbow] = [at("left_hand", stance), at("left_arm", stance)];
-		expect(hand > elbow).toBe(up);
+	for (const pose of ["plain", "pocket", "pockets"] as const) {
+		const wave = doing(one, pose).wave!;
+		const raised = (second: number) =>
+			["left", "right"].filter(
+				(side) =>
+					at(`${side}_hand`, wave.at(second)) >
+					at(`${side}_arm`, wave.at(second)),
+			).length;
+		expect([pose, raised(0), raised(1.8)]).toEqual([pose, 0, 1]);
 	}
 });
 

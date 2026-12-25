@@ -338,7 +338,7 @@ export function patterned(
 						[c, bottom],
 						[c + height, chart.top],
 					],
-					faded(shade(colour, 0.45), 0.16),
+					faded(shade(colour, 0.45), 0.08),
 					0.0022,
 				);
 		else if (name === "cable") cables(own, size, colour);

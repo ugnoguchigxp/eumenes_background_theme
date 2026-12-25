@@ -59,6 +59,7 @@ function waist(pen: Pen, kind: Kind, cut: BottomCut, ink: Inks) {
 
 function pockets(pen: Pen, kind: Kind, cut: BottomCut, ink: Inks) {
 	const has = (d: Kind["details"][number]) => kind.details.includes(d);
+	if (has("seamless")) return;
 	const under = cut.top - 0.036;
 	const { thread } = ink;
 	if (has("fly") || cut.shape === "trousers") {
@@ -167,7 +168,7 @@ function legs(pen: Pen, kind: Kind, cut: BottomCut, ink: Inks) {
 		down(0.012, split, cut.hem, thread);
 		around(cut.hem + 0.016, thread, 0.0022);
 	} else if (!has("cuffRib")) around(cut.hem + 0.02, ink.line, 0.0024);
-	if (has("sideStripes")) striped(pen, -0.034, split, cut.hem, ink);
+	if (has("sideStripes")) striped(pen, -0.044, split, cut.hem, ink);
 	if (has("turnup")) {
 		pen.area(
 			[

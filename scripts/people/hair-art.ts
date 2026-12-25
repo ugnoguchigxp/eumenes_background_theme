@@ -28,6 +28,8 @@ export function blend(of: string, to: string, much: number) {
 
 const WIDE = 512;
 const HIGH = 512;
+/** Across the picture, where it is shade alone. */
+export const SHADE = 0.2475;
 
 /** A line that begins and ends in nothing, from (x, y) down to (x + lean, y + long). */
 function sliver(
@@ -54,7 +56,7 @@ export interface Tones {
 	/** Grey strands among the others, 0 to 1. */
 	grey: number;
 }
-function tonesOf(colour: string, grey: number): Tones {
+export function tonesOf(colour: string, grey: number): Tones {
 	// Black hair in a drawing is a deep slate, so that its shade and lines are still seen.
 	const value = Math.max(
 		...[1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16)),
@@ -220,6 +222,7 @@ export function hairArt(
 				}
 			}
 			on.fillStyle = tones.deep;
+			on.fillRect((SHADE - 0.0035) * WIDE, 0, 0.007 * WIDE, HIGH);
 			if (curled) hooks(on, tones);
 			if (grown === "twisted") turns(on, tones);
 			for (let k = 0; k < (curled ? 0 : 46); k++) {
@@ -245,6 +248,78 @@ export function hairArt(
 						1.3,
 					);
 			}
+		},
+	};
+}
+
+/** A beard that is built: across it from ear to ear, down it from the cheek to its ends, which are the darkest. */
+export function beardArt(colour: string, grey: number): Art {
+	return {
+		key: `beard ${colour} ${grey.toFixed(2)}`,
+		width: WIDE,
+		height: HIGH / 2,
+		draw(on) {
+			const { base, deep, light, mild } = tonesOf(colour, grey);
+			const d = thrown(83);
+			const high = HIGH / 2;
+			on.fillStyle = base;
+			on.fillRect(0, 0, WIDE, high);
+			// White hair is grey on the cheeks yet, and down from the lip it is not.
+			if (
+				[1, 3, 5].every((k) => Number.parseInt(base.slice(k, k + 2), 16) > 150)
+			)
+				for (const [from, to] of [
+					[0, 0.42],
+					[1, 0.58],
+				] as const) {
+					const fade = on.createLinearGradient(from * WIDE, 0, to * WIDE, 0);
+					fade.addColorStop(0, blend(base, "#807b78", 0.62));
+					fade.addColorStop(0.45, blend(base, "#807b78", 0.4));
+					fade.addColorStop(1, `${base}00`);
+					on.fillStyle = fade;
+					on.fillRect(Math.min(from, to) * WIDE, 0, 0.42 * WIDE, high);
+				}
+			const dark = deep !== base && Number.parseInt(base.slice(1, 3), 16) < 90;
+			// Long strokes over all of it, more of them light where it is dark.
+			for (let k = 0; k < 90; k++) {
+				on.fillStyle = blend(
+					base,
+					dark && k % 3 ? light : deep,
+					dark ? 0.6 : 0.42,
+				);
+				const y = d.in(-30, high * 0.7);
+				sliver(
+					on,
+					d.in(0, WIDE),
+					y,
+					d.in(40, 110),
+					d.in(-4, 4),
+					d.in(0.7, 1.6),
+				);
+			}
+			// Wedges of shade that stand up between its ends.
+			const pale = Number.parseInt(base.slice(5, 7), 16) > 150;
+			on.fillStyle = blend(base, deep, pale ? 0.42 : 0.72);
+			for (let x = 0; x < WIDE; x += pale ? d.in(9, 24) : d.in(5, 15)) {
+				const wide = d.in(1.6, 4.2);
+				const tall =
+					high * (d.next() < 0.3 ? d.in(0.45, 0.72) : d.in(0.2, 0.45));
+				on.beginPath();
+				on.moveTo(x - wide, high);
+				on.quadraticCurveTo(x, high - tall * 0.5, x + d.in(-3, 3), high - tall);
+				on.quadraticCurveTo(x + wide * 0.6, high - tall * 0.4, x + wide, high);
+				on.fill();
+			}
+			on.fillStyle = mild;
+			for (let k = 0; k < 16; k++)
+				sliver(
+					on,
+					d.in(0.2, 0.8) * WIDE,
+					d.in(0.2, 0.45) * high,
+					d.in(30, 80),
+					d.in(-3, 3),
+					d.in(1, 2.4),
+				);
 		},
 	};
 }

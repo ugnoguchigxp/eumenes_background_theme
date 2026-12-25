@@ -35,6 +35,8 @@ interface Arm {
 	};
 	/** The same as a place, once the body is known. */
 	goal?: [number, number, number];
+	/** How much of it is there yet: 1, or less on the way to where its angles have it. */
+	there?: number;
 }
 interface Leg {
 	/** Metres outward from under the hip and forward, and the heel off the floor. */
@@ -298,14 +300,12 @@ export function taken(
 	{ sex, body }: Pick<Person, "sex" | "body">,
 ): Pose {
 	const out = structuredClone(pose);
+	const strong = Math.min(1, Math.max(0, (body.muscle ?? 0) / 1.5));
+	const heavy = Math.min(1, Math.max(0, (body.weight ?? 0) / 2));
 	/** The slender stand with their feet close together, men and the heavy with them apart. */
-	const apart_ =
-		0.03 * Math.max(0, sex) +
-		0.02 * Math.min(1, Math.max(0, (body.weight ?? 0) / 2)) -
-		0.028;
+	const apart_ = 0.03 * Math.max(0, sex) + 0.02 * heavy - 0.028;
 	const [tilt, turn, nod] = [within(-5, 5), within(-6, 6), within(-2, 2)];
 	const settle = within(-1.5, 1.5);
-	const strong = Math.min(1, Math.max(0, (body.muscle ?? 0) - 0.9));
 	const at = (of: [number, number, number], by: [number, number, number]) =>
 		of.forEach((n, i) => (of[i] = n + by[i]!));
 	at(out.head, [tilt, turn, nod]);
@@ -325,8 +325,8 @@ export function taken(
 		leg.fore += step;
 		leg.turn += out_;
 		if (arm.to) continue;
-		// Strong arms hang further off the body and before it.
-		arm.out += aside + 2.5 * strong;
+		// Strong arms hang further off the body and before it, and those of the heavy off it as well.
+		arm.out += aside + 3 * strong + 2.5 * heavy;
 		arm.fore += ahead + 5 * strong;
 		arm.bend += bent;
 		arm.turn += round;
@@ -523,6 +523,7 @@ export function stood(
 		const hinge = X.clone().applyQuaternion(back);
 		const straight = new Quaternion().setFromUnitVectors(along, down);
 		let much = own.bend;
+		const freed = aim.clone();
 		if (own.goal) {
 			// The hand goes to a place, the elbow out of its way.
 			const from = new Vector3().setFromMatrixPosition(chest.at(`${side}_arm`));
@@ -559,6 +560,9 @@ export function stood(
 					new Matrix4().makeBasis(x, y, new Vector3().crossVectors(x, y)),
 				)
 				.multiply(hang);
+			const { there = 1 } = own;
+			aim.slerp(freed, 1 - there);
+			much = own.bend + (much - own.bend) * there;
 		}
 		// The collarbone gives a little, so that the shoulder does not cave in.
 		const give = about(Z, -g * 4);

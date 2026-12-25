@@ -85,7 +85,7 @@ export function wished(p: Person, own: Own): Sizes {
 			0.03 * old * side +
 			p.look.browUp / 80,
 		browThick:
-			(Math.max(...brow.thick) / 4.4) ** 1.25 *
+			(Math.max(...brow.thick) / 4.4) ** 0.35 *
 			(0.088 + 0.022 * side - 0.028 * grey * (1 - side)) *
 			Math.exp(p.look.browThick * 0.6),
 		browIn: 0.24 - 0.03 * side + (from - 12.5) / 80 + p.look.browApart / 80,

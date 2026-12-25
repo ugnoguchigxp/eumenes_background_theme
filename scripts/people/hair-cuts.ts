@@ -1,5 +1,6 @@
 /** Straight and wavy hair worn loose: a mass under, locks over it, and what falls on the face. */
 import type { Hairdo } from "./hair";
+import { SHADE } from "./hair-art";
 import { type Run, run, waved } from "./hair-flow";
 import {
 	dirOf,
@@ -31,6 +32,8 @@ export interface Cut {
 	fine?: [number, number];
 	/** Without lines in the mass. */
 	flat?: boolean;
+	/** It is all but hidden by what lies over it, and dark between. */
+	shade?: boolean;
 	/** Millimetres past the hairline. */
 	past: Three;
 	/** How far down the sides and the back hang; without it they end by the hairline. */
@@ -97,18 +100,18 @@ export const cuts = {
 		sheet: "messy",
 	},
 	waves: {
-		lift: [19, 18, 34, 26],
+		lift: [30, 24, 32, 24],
 		parted: true,
 		past: [-2, 4, 10],
 		sheet: "waves",
 		peak: true,
-		wave: [10, 58],
+		wave: [6, 92],
 	},
 	sweptWaves: {
 		lift: [26, 22, 17, 13],
 		parted: true,
 		past: [-2, 0, 10],
-		wave: [9, 62],
+		wave: [12, 74],
 		peak: true,
 		lean: 2.2,
 		sheet: "tossed",
@@ -118,7 +121,7 @@ export const cuts = {
 		lift: [20, 17, 11, 12],
 		whorl: [52, 180],
 		past: [-2, 0, 9],
-		wave: [9, 66],
+		wave: [6, 96],
 		sheet: "backward",
 	},
 	mediumWaves: {
@@ -126,11 +129,11 @@ export const cuts = {
 		parted: true,
 		past: [-2, 0, 0],
 		hem: ["mouth", "neck"],
-		frame: [50, 66],
+		frame: [64, 84],
 		flare: 16,
 		tuft: [12, 26],
-		wave: [11, 74],
-		sheet: "waves",
+		wave: [7, 100],
+		sheet: "layered",
 		peak: true,
 	},
 	pixie: {
@@ -149,7 +152,7 @@ export const cuts = {
 		frame: [64, 84],
 		flare: 8,
 		under: 46,
-		tuft: [15, 9],
+		tuft: [15, 3],
 		sheet: "bob",
 		peak: true,
 	},
@@ -161,7 +164,7 @@ export const cuts = {
 		frame: [62, 82],
 		flare: 4,
 		under: 36,
-		tuft: [15, 9],
+		tuft: [15, 3],
 		sheet: "bangs",
 		peak: true,
 	},
@@ -182,12 +185,12 @@ export const cuts = {
 		parted: true,
 		past: [-2, 0, 0],
 		hem: ["chin", "neck"],
-		frame: [44, 64],
+		frame: [64, 84],
 		flare: 30,
-		tuft: [12, 26],
-		wave: [11, 85],
+		tuft: [12, 10],
+		wave: [7, 84],
 		peak: true,
-		sheet: "bob",
+		sheet: "flicked",
 	},
 	long: {
 		lift: [18, 14, 19, 24],
@@ -213,12 +216,12 @@ export const cuts = {
 		peak: true,
 	},
 	elder: {
-		lift: [14, 13, 26, 22],
+		lift: [16, 13, 34, 26],
 		past: [-2, 8, 16],
 		wave: [5, 80],
 		peak: true,
 		parted: true,
-		sheet: "swept",
+		sheet: "combedOver",
 	},
 } satisfies Record<string, Cut>;
 
@@ -319,6 +322,40 @@ function over(skull: Skull, how: Hairdo, cut: Cut, p: P): P {
 	];
 }
 
+/** Close to the skin over the brow: what one sees between the locks that part there lies in their shade. */
+function shaded(solids: Solids, skull: Skull, how: Hairdo) {
+	const [wide, tall] = [17, 6];
+	const points: P[] = [];
+	const uvs: number[] = [];
+	const faces: number[] = [];
+	const seen: boolean[] = [];
+	for (let i = 0; i < wide; i++) {
+		const round = 56 * (1 - (2 * i) / (wide - 1));
+		let edge = 104;
+		while (edge > 30 && skull.within(dirOf(edge, round), how) < 0.5) edge--;
+		for (let j = 0; j < tall; j++) {
+			const t = j / (tall - 1);
+			const d = dirOf(mix(edge, Math.min(edge, 16), t), round);
+			points.push(skull.at(d, 0.0006 + 0.004 * smooth(0, 0.5, t)));
+			uvs.push(SHADE, 0.5);
+			seen.push(!skull.hidden?.(d));
+		}
+	}
+	for (let i = 0; i + 1 < wide; i++)
+		for (let j = 0; j + 1 < tall; j++) {
+			const a = i * tall + j;
+			const four = [a, a + tall, a + 1, a + tall + 1] as const;
+			if (four.every((v) => seen[v]))
+				faces.push(four[0], four[2], four[1], four[1], four[2], four[3]);
+		}
+	solids.plain(
+		points,
+		faces,
+		uvs,
+		points.map(() => 0),
+	);
+}
+
 export function grown(
 	solids: Solids,
 	skull: Skull,
@@ -347,8 +384,11 @@ export function grown(
 					(round * Math.PI) / 45,
 				)
 			: path;
+	const opens = !!cut.sheet && !!cut.parted;
 	const strands = Array.from({ length: many }, (_, i) => {
 		const round = signed((i / many) * 360);
+		if (opens && Math.abs(round) < 40)
+			return Array.from({ length: count }, () => skull.c);
 		const own = runOf(skull, how, cut, round);
 		// The lining of a sheet closes the view to the scalp from below.
 		if (cut.sheet) {
@@ -366,7 +406,8 @@ export function grown(
 			else {
 				const [from] = cut.frame ?? [38];
 				const a = Math.abs(round);
-				if (a < from) own.past = mix(-3, 30, smooth(from - 10, from, a));
+				if (a < from)
+					own.past = mix(cut.hem ? -3 : -15, 30, smooth(from - 10, from, a));
 			}
 		}
 		const tip =
@@ -381,7 +422,14 @@ export function grown(
 		else own.past += tip;
 		return wavy(run(skull, how, own, count), round);
 	});
-	solids.mass(strands, 0.006, 0.6, cut.flat, cut.hem !== undefined);
+	solids.mass(
+		strands,
+		0.006,
+		0.6,
+		cut.sheet || cut.shade ? "shade" : cut.flat,
+		cut.hem !== undefined,
+	);
+	if (opens) shaded(solids, skull, how);
 
 	// A head that has gone bare in front has nothing left to fall on the face.
 	if (how.bald === "none" || how.bald === "crown") {

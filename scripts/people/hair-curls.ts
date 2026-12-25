@@ -1,7 +1,7 @@
 /** Curls: a puffed mass with a scalloped edge, and curled locks over it or hanging from it. */
 import type { Hairdo } from "./hair";
 import { grown, height, type Level, type Cut, runOf } from "./hair-cuts";
-import { evened, offEars, run } from "./hair-flow";
+import { offEars, run } from "./hair-flow";
 import {
 	add,
 	cross,
@@ -28,28 +28,34 @@ interface Puff {
 	hung?: [number, number];
 	/** With locks combed up from the hairline. */
 	swept?: boolean;
+	/** Cut closer toward the nape, by so much of its height there. */
+	taper?: number;
+	/** It stays full for so many millimetres past the hairline beside the face and behind: a ball, not a cap. */
+	round?: number;
 }
 export const puffs = {
 	curly: {
 		lift: [20, 19, 32, 26],
 		past: [2, 2, 14],
-		bump: [12, 9],
-		curls: [190, 11.5],
-		hung: [46, 11],
+		bump: [15, 11],
+		curls: [120, 17],
+		hung: [34, 14],
 	},
 	shortAfro: {
 		lift: [26, 22, 21, 22],
 		past: [0, 0, 8],
-		bump: [14, 11],
-		curls: [105, 11.5],
+		bump: [17, 13],
+		curls: [70, 12],
 		swept: true,
+		taper: 0.72,
 	},
 	afro: {
 		lift: [46, 32, 60, 62],
-		past: [0, 30, 44],
-		bump: [27, 17],
-		curls: [120, 15],
+		past: [0, 50, 62],
+		bump: [30, 19],
+		curls: [26, 15],
 		swept: true,
+		round: 40,
 	},
 } satisfies Record<string, Puff>;
 
@@ -96,8 +102,13 @@ export function puffed(
 				? mix(front, side, smooth(25, 85, a))
 				: mix(side, back, smooth(100, 160, a));
 		const base = mix(top, low, smooth(20, 75, downOf(d))) / 1000;
-		const edge = Math.sqrt(smooth(-6, Math.min(40, 26 + top * 0.35), within));
-		return base * full * (0.15 + 0.85 * edge) + bumped(d) * (0.4 + 0.6 * edge);
+		const on = within + (puff.round ?? 0) * smooth(48, 84, a);
+		const edge = Math.sqrt(smooth(-6, Math.min(40, 26 + top * 0.35), on));
+		const short = 1 - (puff.taper ?? 0) * smooth(68, 118, downOf(d));
+		return (
+			short *
+			(base * full * (0.15 + 0.85 * edge) + bumped(d) * (0.4 + 0.6 * edge))
+		);
 	};
 	const many = 96;
 	const strands = Array.from({ length: many }, (_, i) => {
@@ -120,7 +131,8 @@ export function puffed(
 			30,
 		);
 	});
-	solids.mass(strands, 0.012, 0.25, false, "closed");
+	// Fine curls seen as one mass have no lines in it.
+	solids.mass(strands, 0.012, 0.25, puff.round !== undefined, "closed");
 	if (puff.hung && how.bald === "none") {
 		const [many, thick] = puff.hung;
 		for (let k = 0; k < many; k++) {
@@ -165,7 +177,7 @@ export function puffed(
 
 	if (puff.swept && how.bald === "none") {
 		// From the hairline it is combed up into the mass, all round the face.
-		const many = 30;
+		const many = 24;
 		for (let k = 0; k < many; k++) {
 			const round = -112 + (224 * (k + 0.3 + 0.4 * next())) / many;
 			let [on, off] = [10, 130];
@@ -180,16 +192,16 @@ export function puffed(
 				const t = i / 6;
 				const d = dirOf(on - long * t, round + lean * t);
 				const rise = lifted(d, skull.within(d, how));
-				return skull.at(d, mix(0.001, rise + 0.004, smooth(0, 0.62, t)));
+				return skull.at(d, mix(0.001, rise + 0.002, smooth(0, 0.62, t)));
 			});
 			if (skull.hidden?.(dirOf(on - 4, round))) continue;
 			solids.lock(path, {
-				wide: 0.017 + 0.008 * next(),
-				thick: 0.007,
-				root: 0.75,
-				full: 1.6,
+				wide: 0.011 + 0.006 * next(),
+				thick: 0.005,
+				root: 0.3,
+				full: 1.4,
 				strip: k,
-				line: 0.5,
+				line: 0.2,
 				slim: true,
 			});
 		}
@@ -223,9 +235,9 @@ function curl(
 	const two: P = cross(out, one);
 	const r = wide * (0.8 + 0.4 * next());
 	const turn = next() < 0.5 ? -1 : 1;
-	const path = Array.from({ length: 6 }, (_, i) => {
-		const t = i / 5;
-		const b = t * 3;
+	const path = Array.from({ length: 10 }, (_, i) => {
+		const t = i / 9;
+		const b = t * 3.6;
 		return add(
 			add(add(at, one, Math.sin(b) * r), two, (1 - Math.cos(b)) * r * turn),
 			out,
@@ -242,14 +254,19 @@ function curl(
 	});
 }
 
-interface Ringlets {
+interface Clumps {
 	cut: Cut;
 	/** Where they end. */
 	to: [Level, Level];
-	/** How many, how wide in millimetres; the radius of a turn and the fall of one. */
-	count: number;
+	/** How many lie side by side all round, and how far down the next row lies, in millimetres. */
+	round: number;
+	step: number;
+	/** How long and how wide one is, and how far its end stands off, in millimetres. */
+	long: number;
 	wide: number;
-	turn: [number, number];
+	flick: number;
+	/** How far it waves to either side, and the length of a wave, in millimetres. */
+	wave: [number, number];
 }
 const under = (hem: [Level, Level], lift: Cut["lift"]): Cut => ({
 	lift,
@@ -260,94 +277,125 @@ const under = (hem: [Level, Level], lift: Cut["lift"]): Cut => ({
 	tuft: [12, 30],
 	drawn: "longCurls",
 	peak: true,
+	shade: true,
 	wave: [8, 80],
 	fine: [72, 38],
 });
-export const ringlets = {
+export const clumps = {
 	fluffy: {
-		cut: under(["mouth", "chin"], [44, 32, 42, 44]),
-		to: ["mouth", "chin"],
-		count: 40,
-		wide: 34,
-		turn: [15, 78],
+		cut: under(["mouth", "chin"], [40, 26, 34, 36]),
+		to: ["mouth", "neck"],
+		round: 18,
+		step: 40,
+		long: 104,
+		wide: 42,
+		flick: 24,
+		wave: [9, 62],
 	},
 	/** Wide round the cheeks, down to the neck. */
 	cloudCurls: {
 		cut: {
-			...under(["nose", "neck"], [46, 26, 78, 62]),
-			flare: 26,
+			...under(["nose", "neck"], [42, 20, 68, 54]),
+			flare: 22,
 			under: 6,
 		},
-		to: ["mouth", "mouth"],
-		count: 60,
-		wide: 27,
-		turn: [10, 66],
+		to: ["mouth", "neck"],
+		round: 20,
+		step: 36,
+		long: 92,
+		wide: 38,
+		flick: 20,
+		wave: [8, 56],
 	},
 	bigCurls: {
-		cut: under(["shoulder", "chest"], [20, 17, 34, 40]),
+		cut: under(["shoulder", "chest"], [20, 14, 36, 36]),
 		to: ["shoulder", "chest"],
-		count: 38,
-		wide: 38,
-		turn: [17, 105],
+		round: 22,
+		step: 50,
+		long: 250,
+		wide: 34,
+		flick: 26,
+		wave: [12, 92],
 	},
-} satisfies Record<string, Ringlets>;
+} satisfies Record<string, Clumps>;
 
-/** A mass of waves with ringlets hanging all round it. */
-export function ringed(
+/** A mass of waves, and over it short pointed locks in rows, each row's ends over the roots of the next. */
+export function clumped(
 	solids: Solids,
 	skull: Skull,
 	how: Hairdo,
-	of: Ringlets,
+	of: Clumps,
 	next: () => number,
 ) {
 	grown(solids, skull, how, of.cut, next);
-	const [radius, fall] = of.turn.map((v) => v / 1000) as [number, number];
 	const full = 1 + 0.25 * how.full;
-	// All round, and more of them beside the face, where they fall before the shoulders.
-	const rounds = [
-		...Array.from(
-			{ length: of.count },
-			(_, k) => 58 + (244 * (k + next() * 0.8)) / of.count,
-		),
-		...[40, 48, 56, 64, 72, 80, 89, 98].flatMap((a) => [a, 360 - a]),
-	];
-	for (const [k, turn] of rounds.entries()) {
-		// Two rows: one from the side of the crown, one from underneath and longer.
-		const row = k < of.count ? k % 2 : Math.floor((k - of.count) / 2) % 2;
-		const round = (((turn % 360) + 180) % 360) - 180;
+	const [bow, turn] = of.wave.map((v) => v / 1000) as [number, number];
+	const [step, long] = [of.step / 1000, of.long / 1000];
+	for (let k = 0; k < 2 * of.round; k++) {
+		// Every other one begins half a row lower.
+		const angle = (360 * (k / 2 + 0.36 * (next() - 0.5))) / of.round;
+		const round = (((angle % 360) + 540) % 360) - 180;
 		const own = runOf(skull, how, of.cut, round);
-		const end = height(skull, of.to[Math.abs(round) < 110 ? 0 : 1]);
-		own.hem = end - how.long * 0.09 + (next() - 0.6) * 0.11 - row * 0.02;
-		const lift = own.lift;
-		own.lift = (down, within) =>
-			lift(down, within) + (row ? 0.002 : 0.012 * smooth(35, 75, down));
-		// Six corners to a turn, or it would go in zigzags.
-		const axis = evened(
-			run(skull, how, own, 40).slice(row ? 11 : 4),
-			fall < 0.07 ? 36 : 30,
-		);
-		// Neighbours turn nearly alike, so that the waves read as drawn ones.
-		const phase = round / 40 + next() * 1.2;
-		const way = round < 0 ? -1 : 1;
-		let far = 0;
-		const path = axis.map((p, i) => {
-			if (i) far += Math.hypot(...sub(p, axis[i - 1]!));
-			const out = outward(skull, p);
-			const side = unit(cross(out, [0, 1, 0]));
-			const a = (far / fall) * 2 * Math.PI * way + phase;
-			const r = radius * full * smooth(0.01, 0.07, far);
-			return offEars(
-				skull,
-				add(add(p, side, Math.sin(a) * r), out, (1 - Math.cos(a)) * r * 0.6),
-			);
-		});
-		solids.lock(path, {
-			wide: (of.wide / 1000) * full * (0.8 + 0.35 * next()),
-			thick: (of.wide / 2000) * full,
-			strip: k,
-			line: 0.7,
-			full: 3,
-			slim: true,
-		});
+		if (Math.abs(round) > 44) {
+			const end = height(skull, of.to[Math.abs(round) < 110 ? 0 : 1]);
+			own.hem = end - how.long * 0.09 + (next() - 0.6) * 0.05;
+		}
+		const axis = run(skull, how, own, 72);
+		const each = Math.hypot(...sub(axis[1]!, axis[0]!));
+		const total = each * 71;
+		const on = (far: number) => {
+			const i = Math.min(70, Math.max(0, Math.floor(far / each)));
+			return add(axis[i]!, sub(axis[i + 1]!, axis[i]!), far / each - i);
+		};
+		const hand = round < 0 ? -1 : 1;
+		for (
+			let end = total - (k % 2 ? 0.5 : 0) * 2 * step;
+			end > 0.045;
+			end -= 2 * step
+		) {
+			const much = 0.75 + 0.5 * next();
+			// The uppermost begin at the parting itself, and lie flat there.
+			const from = Math.max(0.002, end - long * much);
+			const flat = smooth(0.02, 0.1, end - 0.03);
+			const phase = round / 30 + next() * 2;
+			const off = 0.004 + 0.008 * next() * flat;
+			const aside = (next() < 0.7 ? 1 : -1) * hand * (0.5 + next());
+			// Over the top an end lies on the others: standing up it would be a horn.
+			const high = downOf(unit(sub(on(end), skull.c)));
+			const flick = (of.flick / 1000) * smooth(24, 92, high) * much;
+			const path = Array.from({ length: 16 }, (_, i) => {
+				const t = i / 15;
+				const p = on(mix(from, end, t));
+				const out = outward(skull, p);
+				const along = unit(sub(on(mix(from, end, t) + 0.004), p));
+				const side = unit(cross(along, out));
+				const a = phase + ((end - from) * t * 2 * Math.PI) / turn;
+				const tip = smooth(0.5, 1, t) ** 2;
+				const lift =
+					off * smooth(0, 0.4, t) +
+					bow * 0.5 * (1 - Math.cos(a)) * smooth(0, 0.3, t) * flat +
+					flick * tip -
+					(0.006 + off) * tip * smooth(70, 30, high);
+				const q = add(
+					add(p, side, bow * Math.sin(a) * smooth(0, 0.3, t)),
+					out,
+					lift * full,
+				);
+				return offEars(
+					skull,
+					add(q, side, (of.flick / 1000) * 0.6 * aside * tip),
+				);
+			});
+			const wide = (of.wide / 1000) * full * (0.75 + 0.5 * next());
+			solids.lock(path, {
+				wide,
+				thick: wide * mix(0.26, 0.42, flat),
+				root: from < 0.02 ? 0.8 : 0.35,
+				full: 1.9,
+				strip: Math.floor(next() * 4),
+				line: 0.45,
+				slim: true,
+			});
+		}
 	}
 }

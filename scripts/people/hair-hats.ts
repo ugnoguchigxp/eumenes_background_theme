@@ -360,10 +360,18 @@ function hijab(all: Solids, skull: Skull) {
 		jaw,
 	];
 	const falls = [0.1, 0.22, 0.35, 0.48, 0.62, 0.76, 0.9, 1];
-	/** Half the angle that is open for the face at this height. */
+	/** Half as wide as the face is at this height. */
+	const faceAt = (y: number) =>
+		Math.max(
+			...[0.7, 0.9, 1.1, 1.3, 1.5].map((a) => Math.sin(a) * headAt(a, y)),
+		);
+	/** Half the angle that is open for the face at this height: its edge is always covered. */
 	const open = (y: number) => {
 		const k = (y - (brow + jaw) / 2) / ((brow - jaw) / 2);
-		const wide = Math.abs(k) < 1 ? 0.068 * (1 - k * k) ** 0.45 : 0;
+		const wide =
+			Math.abs(k) < 1
+				? Math.min(0.068 * (1 - k * k) ** 0.45, 0.9 * faceAt(y))
+				: 0;
 		return wide ? Math.asin(Math.min(0.98, wide / headAt(0.7, y))) : 0;
 	};
 	const covered = (y: number, share: number, inner: number): P => {
@@ -377,7 +385,7 @@ function hijab(all: Solids, skull: Skull) {
 			low ? (bodyAt(a, y) + 0.012) * smooth(0.1, -0.5, Math.cos(a)) : 0,
 		);
 		// Its edge stands off the cheek, or that would come through.
-		const beside = 0.006 * smooth(0.05, 0, Math.min(share, 1 - share));
+		const beside = 0.01 * smooth(0.05, 0, Math.min(share, 1 - share));
 		return about(a, Math.max(0, far + (edge ? beside : 0) - inner), y);
 	};
 	/** How far out the body and clothes reach that way at that height. */

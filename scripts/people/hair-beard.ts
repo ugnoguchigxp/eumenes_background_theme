@@ -1,6 +1,7 @@
 /** Beards that stand off the face. The lips stay free. */
+import { randomOf } from "../../src/algorithms/random";
 import { add, dirOf, type P, type Skull, smooth, sub, unit } from "./hair-head";
-import { fallen, type Solids, solids } from "./hair-mesh";
+import { type Solids, solids } from "./hair-mesh";
 import type { Art, Piece } from "./piece";
 
 /** Those of the beards that are built and not only painted. */
@@ -34,61 +35,108 @@ const faced = (skull: Skull, x: number, y: number) =>
 const sided = (skull: Skull, down: number, round: number) =>
 	skull.at(dirOf(down, round), 0);
 
-/** Laid on the skin, `off` above it; below the chin it is left where it hangs. */
-function laid(skull: Skull, p: P, off: number, jaw = 0.005): P {
-	const rel = sub(p, skull.c);
-	const hung = smooth(skull.chin + 0.02, skull.chin - 0.005, p[1]);
+/**
+ * On the skin, `off` above it. What is `free` of it is left where it hangs below the edge of the jaw, but
+ * never within the skin.
+ */
+function laid(skull: Skull, p: P, off: number, proud: number, free: number): P {
+	const edge = skull.jaw(p[0] - skull.c[0]);
+	const hangs = free * smooth(edge + 0.01, edge - 0.002, p[1]);
+	const own: P = [p[0], p[1], p[2] + off * hangs];
+	// What hangs far below the chin lies before the breast.
+	const deep = hangs * smooth(skull.chin - 0.01, skull.chin - 0.035, p[1]);
+	const before = skull.clear(own, true, 0.008 + off);
+	const rel = sub(add(own, sub(before, own), deep), skull.c);
 	const d = unit(rel);
 	// Proud of the jaw, which the head's radius falls a little short of.
-	const on = add(skull.c, d, skull.radius(d) + off + jaw);
-	// What hangs below the chin lies before the breast.
-	const own = skull.clear([p[0], p[1], p[2] + off], true, 0.008 + off);
-	return add(on, sub(own, on), hung);
+	const least = skull.radius(d) + off + proud;
+	const far = Math.hypot(...rel);
+	return add(skull.c, d, least + Math.max(0, far - least) * hangs);
 }
 
-/** The shell between an upper and a lower edge, both sides alike. */
+/** Ends of hair along `count` places, uneven in length, breadth and lean: 0 between them, 1 at the longest. */
+function ends(count: number, seed: number, [least, most]: [number, number]) {
+	const next = randomOf(seed);
+	const out: number[] = [];
+	while (out.length < count) {
+		const wide = Math.round(least + (most - least) * next());
+		const [long, lean] = [0.3 + 0.7 * next(), 0.3 + 0.4 * next()];
+		for (let k = 0; k < wide; k++) {
+			const t = k / wide;
+			out.push(long * (t < lean ? t / lean : (1 - t) / (1 - lean)));
+		}
+	}
+	return out;
+}
+
+/** The shell between an upper and a lower edge, both sides alike but for the ends of its hair. */
 function shell(
 	all: Solids,
 	skull: Skull,
 	upper: Edge,
 	lower: Edge,
 	thick: number,
+	/** How far the ends of its hair stand out below, and to the side; and from where on it lies on the skin. */
+	[deep, wild, till]: [number, number, number],
 ) {
-	const columns = 36;
+	const columns = 96;
 	const rows = 10;
-	const inner = [rows - 1, rows - 3];
+	// Lined up to its upper edge: past the far cheek one looks into it.
+	const inner = [rows - 1, rows - 4, rows - 7, 1];
 	const points: P[] = [];
 	const uvs: number[] = [];
 	const lines: number[] = [];
+	const [tips, tufts, cheek] = [
+		ends(columns + 1, 5, [3, 8]),
+		ends(columns + 1, 17, [3, 6]),
+		ends(columns + 1, 29, [2, 5]),
+	];
 	for (let j = 0; j < rows + inner.length; j++)
 		for (let i = 0; i <= columns; i++) {
 			const k = (i / columns) * 2 - 1;
 			const s = Math.abs(k);
 			const t = (j < rows ? j : inner[j - rows]!) / (rows - 1);
-			const tuft = Math.abs(((i * 0.29) % 1) * 2 - 1) ** 1.6;
 			// The upper edge is ragged as well, where it crosses the cheek.
 			const from = add(
 				along(upper, s),
 				[0, 1, 0],
-				tuft * 0.0045 * smooth(0.36, 0.5, s) * smooth(0.95, 0.8, s),
+				cheek[i]! * 0.002 * smooth(0.4, 0.52, s) * smooth(0.95, 0.8, s),
 			);
 			const to = add(
 				along(lower, s),
 				[0, -1, 0],
-				tuft * 0.0065 * smooth(1, 0.8, s),
+				tips[i]! * deep * smooth(0.95, 0.5, s),
 			);
 			const place = add(from, sub(to, from), t);
 			// Close to the skin up beside the ear.
 			const close = 0.12 + 0.88 * smooth(1, 0.62, s);
+			// Beside the jaw single locks stand off it, and are seen against what lies behind.
+			const stray =
+				wild * tufts[(i + 5 * j) % columns]! * smooth(0.3, 0.8, t) * close;
 			const off =
 				j < rows
-					? 0.0015 + thick * close * Math.sin(Math.min(1, t * 0.85) * Math.PI)
+					? 0.0015 -
+						0.003 * smooth(0.12, 0, t) +
+						thick * close * Math.sin(Math.min(1, t * 0.85) * Math.PI) +
+						stray
 					: -0.001;
-			const own = laid(skull, place, off, 0.005 * smooth(1.05, 0.7, s));
+			const own = laid(
+				skull,
+				place,
+				off,
+				// It comes out of the painted one: with a gap one would look into it past the far cheek.
+				0.005 * smooth(1.05, 0.7, s) * smooth(-0.05, 0.3, t),
+				smooth(till + 0.12, till, s) * smooth(0, 0.35, t),
+			);
 			const p: P = k < 0 ? [2 * skull.c[0] - own[0], own[1], own[2]] : own;
 			points.push(p);
-			uvs.push(0.265 + (0.73 * i) / columns, fallen(skull, p));
-			lines.push(j === 0 ? 0.35 : j < rows ? 1 : 0);
+			uvs.push(i / columns, 0.02 + 0.96 * t);
+			// On the cheek and at the ear it begins without a line.
+			lines.push(
+				j < rows
+					? Math.min(1, Math.max(0, (j - 2) / 3)) * smooth(0.97, 0.88, s)
+					: 0,
+			);
 		}
 	const faces: number[] = [];
 	const wide = columns + 1;
@@ -104,62 +152,76 @@ function shell(
 function moustache(
 	all: Solids,
 	skull: Skull,
-	wide: number,
-	reach: number,
-	droop: number,
+	{
+		wide,
+		reach,
+		droop,
+		line = 0.45,
+		blunt = 2,
+		deep = 0.5,
+	}: {
+		wide: number;
+		reach: number;
+		droop: number;
+		line?: number;
+		blunt?: number;
+		/** How thick it is, as a part of how wide. */
+		deep?: number;
+	},
 ) {
 	const at = (skull.nose + skull.mouth) / 2;
 	for (const s of [1, -1]) {
 		const path = [
-			[0.0005, at + 0.001, -0.005],
-			[0.011, at + 0.002, -0.001],
+			[-0.0015, at + 0.001, -0.004],
+			[0.006, at + 0.0025, -0.001],
+			[0.014, at + 0.002, 0.001],
 			[0.022, at - 0.002, 0.003],
-			[0.03 + reach * 0.3, at - 0.009 - droop * 0.4, 0.007],
-			[0.033 + reach, at - 0.014 - droop, 0.008],
+			[0.029 + reach * 0.4, at - 0.007 - droop * 0.4, 0.005],
+			[0.033 + reach, at - 0.013 - droop, 0.005],
 		].map(([x, y, off]) => chinned(skull, s * x!, y!, off!));
 		all.lock(path, {
 			wide,
-			thick: wide * 0.55,
-			root: 0.75,
-			full: 2,
+			thick: wide * deep,
+			root: 0.82,
+			full: blunt,
 			strip: s + 1,
-			line: 0.45,
+			line,
 		});
 	}
 }
 
-/** Points of hair standing down from the lower edge. */
-function tufts(
-	all: Solids,
-	skull: Skull,
-	lower: Edge,
-	count: number,
-	wide: number,
-) {
-	for (let k = 0; k < count; k++) {
-		const across = (k / (count - 1)) * 2 - 1;
-		const own = along(lower, Math.abs(across) * 0.34);
-		const x = (own[0] - skull.c[0]) * Math.sign(across);
-		const path = [
-			laid(skull, [x * 0.86, own[1] + 0.024, own[2]], 0.009),
-			laid(skull, [x * 0.95, own[1] + 0.006, own[2]], 0.009),
-			laid(
-				skull,
-				[x * 0.9, own[1] - 0.012 + Math.abs(across) * 0.004, own[2]],
-				0.004,
-			),
-		];
-		all.lock(path, { wide, thick: wide * 0.4, root: 0.7, strip: k, line: 0.3 });
-	}
+/** Below the edge of the jaw, so far to the side and so high: hair that hangs from beside it. */
+function hung(skull: Skull, x: number, y: number): P {
+	const near = Math.min(x, 30) / 1000;
+	const [, , z] = skull.front(near, skull.jaw(near) + 0.004, 0);
+	const aside = x / 1000 - near;
+	return [
+		skull.c[0] + x / 1000,
+		y,
+		z + 0.004 - 0.9 * aside - 0.2 * Math.max(0, skull.chin - y),
+	];
 }
 
-export function bearded(skull: Skull, name: string, art: Art): Piece[] {
+/** `art` is the hair's own picture, `mass` that of what is built as a whole. */
+export function bearded(
+	skull: Skull,
+	name: string,
+	art: Art,
+	mass: Art,
+): Piece[] {
 	if (!fullBeards.some((b) => b.name === name)) return [];
 	// A beard goes with the head alone, however low it hangs.
-	const all = solids({ ...skull, held: () => skull.held(skull.crown) });
+	const own = { ...skull, held: () => skull.held(skull.crown) };
+	const [locks, all] = [solids(own), solids(own)];
 	const { chin, mouth } = skull;
 	if (name === "bigMoustache") {
-		moustache(all, skull, 0.025, 0.008, 0.002);
+		moustache(locks, skull, {
+			wide: 0.026,
+			reach: 0.012,
+			droop: -0.004,
+			blunt: 4,
+			deep: 0.32,
+		});
 	} else if (name === "longGoatee") {
 		const upper: Edge = [
 			[0, faced(skull, 0, mouth - 0.017)],
@@ -167,40 +229,57 @@ export function bearded(skull: Skull, name: string, art: Art): Piece[] {
 			[1, faced(skull, 27, mouth - 0.012)],
 		];
 		const lower: Edge = [
-			[0, faced(skull, 0, chin - 0.065)],
-			[0.6, faced(skull, 9, chin - 0.034)],
+			[0, hung(skull, 0, chin - 0.065)],
+			[0.3, hung(skull, 7, chin - 0.054)],
+			[0.6, hung(skull, 14, chin - 0.032)],
 			[1, faced(skull, 25, chin + 0.012)],
 		];
-		shell(all, skull, upper, lower, 0.012);
-		tufts(all, skull, lower, 3, 0.016);
-		moustache(all, skull, 0.011, 0.006, 0.008);
+		shell(all, skull, upper, lower, 0.012, [0.016, 0, 1]);
+		moustache(locks, skull, { wide: 0.011, reach: 0.006, droop: 0.008 });
 	} else {
-		const long = name === "longFull" ? 0.088 : 0.006;
+		const hangs = name === "longFull";
+		// It begins under the mouth, whose corners go where a smile takes them; on the cheek it lies low, and narrows
+		// to the ear.
 		const upper: Edge = [
 			[0, faced(skull, 0, mouth - 0.0125)],
-			[0.22, faced(skull, 11, mouth - 0.0105)],
-			[0.34, faced(skull, 21, mouth + 0.004)],
-			[0.52, faced(skull, 40, mouth + 0.001)],
-			[0.66, faced(skull, 50, mouth - 0.001)],
-			[0.8, faced(skull, 60, mouth + 0.008)],
-			[0.9, sided(skull, 104, 74)],
-			[1, sided(skull, 90, 82)],
+			[0.18, faced(skull, 11, mouth - 0.0135)],
+			[0.29, faced(skull, 22, mouth - 0.013)],
+			[0.37, faced(skull, 31, mouth - 0.012)],
+			[0.5, faced(skull, 38, mouth - 0.011)],
+			[0.63, faced(skull, 48, mouth - 0.008)],
+			[0.77, faced(skull, 58, mouth + 0.007)],
+			[0.89, sided(skull, 104, 76)],
+			[1, sided(skull, 90, 83)],
 		];
+		const under = (x: number, drop: number) =>
+			hung(skull, x, skull.jaw(x / 1000) - drop);
 		const lower: Edge = [
-			[0, faced(skull, 0, chin - long)],
-			[0.14, faced(skull, 12, chin - long * 0.93)],
-			[0.28, faced(skull, 23, chin - long * 0.68)],
-			[0.42, faced(skull, 34, chin - long * 0.28)],
-			[0.56, faced(skull, 44, chin + 0.006)],
+			...(hangs
+				? ([
+						[0, hung(skull, 0, chin - 0.086)],
+						[0.14, hung(skull, 14, chin - 0.079)],
+						[0.28, hung(skull, 32, chin - 0.074)],
+						[0.42, hung(skull, 49, chin - 0.053)],
+						[0.56, hung(skull, 61, chin - 0.018)],
+						[0.68, hung(skull, 64, chin + 0.02)],
+					] as Edge)
+				: ([
+						[0, under(0, 0.003)],
+						[0.14, under(12, 0.003)],
+						[0.28, under(23, 0.003)],
+						[0.42, under(34, 0.003)],
+						[0.56, under(44, 0.002)],
+					] as Edge)),
 			[0.8, sided(skull, 150, 56)],
 			[0.92, sided(skull, 139, 74)],
 			[1, sided(skull, 99, 83)],
 		];
-		shell(all, skull, upper, lower, long > 0.05 ? 0.016 : 0.0055);
-		if (long > 0.05) tufts(all, skull, lower, 9, 0.026);
-		// Cut short it leaves the corners of the mouth free, and their smile.
-		if (long > 0.05) moustache(all, skull, 0.019, 0.008, 0.012);
-		else moustache(all, skull, 0.016, 0.004, -0.005);
+		if (hangs) {
+			shell(all, skull, upper, lower, 0.018, [0.024, 0.007, 0.74]);
+			moustache(locks, skull, { wide: 0.029, reach: 0.017, droop: 0.018 });
+		}
+		// Cut short its moustache is painted alone: it leaves the mouth its smile.
+		else shell(all, skull, upper, lower, 0.0045, [0.006, 0.0052, 0.56]);
 	}
-	return all.piece("beard", art);
+	return [...all.piece("beard", mass), ...locks.piece("moustache", art)];
 }

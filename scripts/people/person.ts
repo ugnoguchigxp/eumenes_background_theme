@@ -188,7 +188,7 @@ export function maker(model: Model) {
 				(1.45 -
 					0.5 * part(muscle / 1.5) -
 					0.8 * part(-weight / 3) -
-					0.9 * part(weight / 2.4)) *
+					1.1 * part(weight / 2)) *
 					p.drawn,
 			shoulderDrop:
 				(p.body.shoulderDrop ?? 0) +

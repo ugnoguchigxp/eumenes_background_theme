@@ -5,6 +5,7 @@
  * head, `round` from the front toward the person's left.
  */
 import { type Hairline, within } from "./hairline";
+import { jawEdge, jawFront } from "./jaw";
 import type { Model } from "./model";
 import type { Made } from "./person";
 import type { Piece } from "./piece";
@@ -54,6 +55,8 @@ export interface Skull {
 	big: number;
 	/** So far off the skin in that direction. */
 	at(d: P, lift: number): P;
+	/** How high the edge of the jaw lies, so far to either side of the middle. */
+	jaw(x: number): number;
 	/** The place on the front of the head at this width and height, so far off the skin. */
 	front(x: number, y: number, lift: number): P;
 	/** Millimetres within the hair (./hairline.ts); below 0 the skin is bare. */
@@ -174,6 +177,11 @@ export function headReader(model: Model, rig: Rig) {
 			model.at[v * 3 + 1]! > 1.45,
 	);
 	const deep = depths(model, rig);
+	const edge = skin.filter((v) => {
+		const [x, y, z] = [0, 1, 2].map((k) => model.at[v * 3 + k]! * 1000);
+		const ax = Math.abs(x!);
+		return Math.abs(y! - jawEdge(ax)) < 2.5 && jawFront(ax) - z! < 8;
+	});
 	const bone = (name: string) => rig.names.indexOf(name);
 	const [head, neck, chest] = [bone("head"), bone("neck"), bone("spine_3")];
 
@@ -222,6 +230,17 @@ export function headReader(model: Model, rig: Rig) {
 			high: y("eartop_l"),
 			z: z("earroot_l"),
 		};
+		const jaw = (x: number) => {
+			let [sum, many] = [0, 0];
+			for (const v of edge) {
+				const far = (Math.abs(made.at[v * 3]! - c[0]) - Math.abs(x)) / 0.004;
+				const near = Math.exp(-far * far);
+				sum += near * made.at[v * 3 + 1]!;
+				many += near;
+			}
+			// Beyond its last corner it goes on up to the ear.
+			return many > 0.02 ? sum / many : y("chin") + 0.9 * (Math.abs(x) - 0.02);
+		};
 		const joint = (name: string) => made.joints[bone(name) * 3 + 1]!;
 		const body = deep(made, worn, c[1]);
 		const clear = (p: P, before: boolean, gap: number): P => {
@@ -242,18 +261,18 @@ export function headReader(model: Model, rig: Rig) {
 				? Math.max(0, Math.min(depth[0] - p[2], p[2] - depth[1]))
 				: 0;
 		};
-		const [top, jaw] = [y("chin") + 0.02, joint("neck")];
+		const [top, throat] = [y("chin") + 0.02, joint("neck")];
 		const low = joint("spine_3") + 0.04;
 		const held = (height: number): [number, number][] => {
 			if (height >= top) return [[head, 1]];
-			if (height >= jaw - 0.02) {
-				const t = smooth(jaw - 0.02, top, height);
+			if (height >= throat - 0.02) {
+				const t = smooth(throat - 0.02, top, height);
 				return [
 					[head, t],
 					[neck, 1 - t],
 				];
 			}
-			const t = smooth(low, jaw - 0.02, height);
+			const t = smooth(low, throat - 0.02, height);
 			return [
 				[neck, t],
 				[chest, 1 - t],
@@ -264,6 +283,7 @@ export function headReader(model: Model, rig: Rig) {
 			radius,
 			big,
 			at,
+			jaw,
 			front,
 			within: (d, how) =>
 				within(

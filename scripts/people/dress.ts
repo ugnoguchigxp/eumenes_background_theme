@@ -56,13 +56,18 @@ const shapeOf = (person: Person) => {
 	const { looks, kinds, face, mood } = person;
 	return [bodyOf(person), padded(person), looks, kinds, face, mood];
 };
+/** Brow and eye share the room there is: ./face-rules.ts. Too little of it moves for clothes to be made anew. */
+const faceOf = (person: Person) => {
+	const { brow, browUp, browThick, browApart } = person.look;
+	return [shapeOf(person), brow, browUp, browThick, browApart];
+};
 const extra = new Set(["glasses", "earrings", "watch", "necklace"]);
 const clothesOf = ({ wear }: Person) =>
 	Object.entries(wear).filter(([name]) => !extra.has(name));
 
 export function dresser(model: Model) {
 	const rig: Rig = rigOf(model);
-	const make = kept(maker(model), shapeOf);
+	const make = kept(maker(model), faceOf);
 	// A collar goes round the chin and jaw as well.
 	const wear = kept(tailor(model, rig), (_, person) => [
 		shapeOf(person),

@@ -102,7 +102,10 @@ export function underTop(
 			y > Math.min(line, neck.front) - margin
 		) {
 			if (
-				y < (z > 0.03 ? bareNeck.ahead : bareNeck.behind) &&
+				y <
+					bareNeck.behind +
+						(bareNeck.ahead - bareNeck.behind) *
+							Math.min(1, Math.max(0, (z - 0.03) / 0.03)) &&
 				neckward.has(body.model.same[v]!)
 			)
 				out[v] = 1;

@@ -540,6 +540,12 @@ function strewn(
 	}
 }
 
+/** What cloth it is that falls; more of it is in `Inks`, ./wear-lines.ts. */
+interface Cloth {
+	fold: string;
+	busy: boolean;
+	stout: boolean;
+}
 /** Draws them, each nudged a little by which way of falling this cloth has. */
 function laid(
 	pen: Pen,
@@ -656,7 +662,12 @@ export function hipFolds(
 	}
 }
 
-export function bodyFolds(pen: Pen, kind: Kind, cut: TopCut, colour: string) {
+export function bodyFolds(
+	pen: Pen,
+	kind: Kind,
+	cut: TopCut,
+	{ fold: colour, busy, stout }: Cloth,
+) {
 	const has = (d: Kind["details"][number]) => kind.details.includes(d);
 	const tucked = cut.waist !== undefined && cut.hem > cut.waist - 0.1;
 	const falls =
@@ -681,6 +692,8 @@ export function bodyFolds(pen: Pen, kind: Kind, cut: TopCut, colour: string) {
 			(it.one ?? side) === side * (it.one ? flip : 1) &&
 			(k < 1 || pen.roll(k * 5 + side, 51) > 0.2) &&
 			(cut.sleeve || it.way[0]![1] < 1.2) &&
+			// Of who fills it nothing lies across the waist.
+			!(stout && it.way.every(([, v]) => v > 0.94 && v < 1.09)) &&
 			// What falls from a seam at the waist has its flutes there instead.
 			!(
 				falls &&
@@ -693,7 +706,9 @@ export function bodyFolds(pen: Pen, kind: Kind, cut: TopCut, colour: string) {
 		const place = ([x, v]: Spot): Spot => [side * x, down(v)];
 		// Cloth that is gathered under the breast lies flat above it.
 		const flat = (cut.gathers ?? 0) > 8;
-		if (!flat) laid(pen, own, colour, 1.22, place, side + 4);
+		// A jacket that is cut to the shoulders keeps its shape.
+		const much = busy || cut.padded !== undefined ? 0.6 : 1.22;
+		if (!flat) laid(pen, own, colour, much, place, side + 4);
 		const low = falls ? 1.1 : tucked ? 1.05 : 0.93;
 		// Stiff cloth and heavy knits lie smooth over the chest.
 		const stiff = cut.padded !== undefined || (cut.open && cut.hem < 0.6);
@@ -751,12 +766,19 @@ export function bodyFolds(pen: Pen, kind: Kind, cut: TopCut, colour: string) {
 		);
 	});
 	laid(pen, { leaves: [], hairs: short }, colour, 1, (spot) => spot, 9);
+	// And every pleat has an edge, down to the hem.
+	const pleated = Array.from({ length: 22 }, (_, k) => {
+		const c = -0.45 + (k * 0.9) / 21;
+		const to = cut.hem + (top - cut.hem) * 0.45 * pen.roll(k, 33) ** 2;
+		return hair([c, top - 0.004], [c * 1.02, (top + to) / 2], [c * 1.05, to]);
+	});
+	laid(pen, { leaves: [], hairs: pleated }, colour, 1, (spot) => spot, 11);
 }
 
 export function sleeveFolds(
 	pen: Pen,
 	cut: TopCut,
-	colour: string,
+	{ fold: colour, busy }: Cloth,
 	end: number,
 ) {
 	const [set, long] =
@@ -769,7 +791,7 @@ export function sleeveFolds(
 					: ([sleeves.full, 0.505] as const);
 	for (const side of [1, -1] as const) {
 		const place = ([c, v]: Spot): Spot => [side * c, -v * (end / long)];
-		laid(pen, set, colour, 1.15, place, side + 11);
+		laid(pen, set, colour, busy ? 0.75 : 1.15, place, side + 11);
 		const many = Math.round(14 * long);
 		strewn(pen, colour, many, [0.05, long], 0.18, place, side + 29);
 	}

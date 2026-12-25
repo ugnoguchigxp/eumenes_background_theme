@@ -2,9 +2,9 @@
 import { randomOf } from "../../src/algorithms/random";
 import type { Person } from "./asked";
 import { hairs, undyed } from "./choices";
-import { hairArt } from "./hair-art";
+import { beardArt, hairArt } from "./hair-art";
 import { bearded } from "./hair-beard";
-import { puffed, puffs, ringed, ringlets } from "./hair-curls";
+import { clumped, clumps, puffed, puffs } from "./hair-curls";
 import { cuts, grown } from "./hair-cuts";
 import { covers, hatted, pressed } from "./hair-hats";
 import { headReader, type Skull } from "./hair-head";
@@ -123,7 +123,7 @@ const open: Partial<Record<string, number>> = {
 	bob: 3.6,
 	bangsBob: 3,
 	wavyBob: 3.6,
-	elder: 3.2,
+	elder: 9,
 	sidePart: 2.6,
 	shoulder: 3.4,
 	long: 3.4,
@@ -165,8 +165,8 @@ function headOfHair(skull: Skull, person: Person, art: Art): Piece[] {
 		grown(all, under, how, cuts[name as keyof typeof cuts], next);
 	else if (name in puffs)
 		puffed(all, under, how, puffs[name as keyof typeof puffs], next);
-	else if (name in ringlets)
-		ringed(all, under, how, ringlets[name as keyof typeof ringlets], next);
+	else if (name in clumps)
+		clumped(all, under, how, clumps[name as keyof typeof clumps], next);
 	else tied[name]?.(all, under, how, next);
 	return all.piece("hair", art);
 }
@@ -193,6 +193,7 @@ export function hairdresser(model: Model, rig: Rig) {
 				skull,
 				person.look.beard,
 				hairArt(undyed(person.look.hair), how.grey, "smooth"),
+				beardArt(undyed(person.look.hair), how.grey),
 			),
 			...hatted(skull, how),
 		];

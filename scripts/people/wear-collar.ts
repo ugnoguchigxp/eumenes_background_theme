@@ -301,7 +301,7 @@ function standing(
 			const t = clamp((ahead - 0.35) / 0.6);
 			lifted[1] = Math.max(
 				lifted[1],
-				0.012 + nape + (chin - nape) * t * t * (3 - 2 * t),
+				0.009 + nape + (chin - nape) * t * t * (3 - 2 * t),
 			);
 		}
 		return apart(lifted, side, far);
@@ -486,12 +486,12 @@ export function collar(
 			close,
 			from,
 		});
-	if (kind === "shirt" && cut.open) flaps(0.018, 0.038, 0.004, 0.08, 1.385);
+	if (kind === "shirt" && cut.open) flaps(0.018, 0.038, 0.004, 0.068, 1.385);
 	if (kind === "shirt" && !cut.open)
 		if (cut.neck === "unbuttoned")
 			flaps(0.021, 0.034, 0.002, 0.068, 1.405, 0.2);
 		else flaps(0.024, 0.038, 0.006, 0.05, 1.375);
-	if (kind === "open") flaps(0.014, 0.04, 0.02, 0.075, 1.315);
+	if (kind === "open") flaps(0.014, 0.04, 0.02, 0.058, 1.33);
 	if (kind === "band") standing(cloth, fit, torso, 0.019, { gap: 0.007 });
 	if (kind === "stand")
 		standing(cloth, fit, torso, 0.046, { gap: 0.006, out: 0.002 });

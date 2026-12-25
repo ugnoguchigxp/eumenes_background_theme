@@ -49,7 +49,7 @@ export const rules: Rule[] = [
 	...within("browThick", 0.035, 0.21),
 	...within("browIn", 0.1, 0.34),
 	// Farther out the head turns away, and the end of a brow would be drawn out over the temple.
-	...within("browOut", 0.62, 0.84),
+	...within("browOut", 0.5, 0.84),
 	...within("noseAt", 0.42, 0.78),
 	...within("noseHalf", 0.07, 0.31),
 	...within("mouthHalf", 0.27, 0.56),
@@ -69,7 +69,8 @@ export const rules: Rule[] = [
 	rule("the brow stays on the brow", { browUp: -1, eyeTall: 0.35 }, -0.42),
 	rule("a brow is less than its eye", { eyeTall: 0.9, browThick: -1 }),
 	rule("a brow begins before its eye", { eyeAt: 1, browIn: -1 }, 0.2),
-	rule("a brow ends past its eye", { browOut: 1, eyeAt: -1, eyeWide: -0.3 }),
+	rule("a brow ends past the middle of its eye", { browOut: 1, eyeAt: -1 }),
+	rule("a brow is wider than high", { browOut: 1, browIn: -1 }, 0.2),
 	rule("the nose ends under the eyes", { noseAt: 1, eyeTall: -0.5 }, 0.22),
 	rule("the nose stays between the eyes", { eyeAt: 0.6, noseHalf: -1 }),
 	rule("the mouth is wider than the nose", { mouthHalf: 1, noseHalf: -1.2 }),
