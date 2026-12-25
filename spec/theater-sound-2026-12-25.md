@@ -17,8 +17,11 @@
 
 | 所 | すること |
 | --- | --- |
-| `scripts/sound/larm.ts` | LARM に頼む。音と音楽は `POST /v1/music/generations` で頼み、できるまで待って受け取り、LARM の曲の一覧から消す。声は `POST /v1/audio/speech` ですぐ返る。頼み直しはしない |
-| `scripts/sound/wanted.ts` | 音の一覧。頼む文章、長さ、作る数、音量 |
+| `scripts/sound/larm.ts` | LARM に頼む。音と音楽は `POST /v1/music/generations` で頼み、できるまで待って受け取り、LARM の曲の一覧から消す。声は `POST /v1/audio/speech` ですぐ返る。頼み直しはしない。ただし、途中で切れた短すぎる声だけは、4回まで頼む |
+| `scripts/sound.ts`、`scripts/sound/scores.ts` | 作品を名前で選び、無い物を作って画面にする。作品の一覧 |
+| `scripts/sound/score.ts` | 作品1つに書く物の形（音、声、割り当て）と、出来事を言葉で指す決まり |
+| `scripts/sound/check.ts` | 混ぜた音の大きさを測る。声を聞き取らせて、台本と比べる |
+| `scripts/sound/wanted.ts` | 桃太郎の音の一覧。頼む文章、長さ、作る数、音量 |
 | `scripts/sound/momotaro.ts` | 桃太郎の割り当て。誰がどの声か、場面で鳴り続ける物、出来事の音、足音、読み間違える文の読み方 |
 | `scripts/sound/cut.ts` | 切りそろえる。音の頭を出す、音量をそろえる、環境音の終わりを頭につなぐ |
 | `src/player/cues.ts` | 時刻表から、何がいつ鳴るかを出す。計算だけ |
@@ -36,7 +39,7 @@
 
 ## 分かっていること
 
-- LARM の今の声は `lady`・`dandy`・`maid` の3つで、速さも高さも変えられない。老人の声は無い。話す速さは、作った後で遅くしている。
+- LARM のふつうの声は `lady`・`dandy`・`maid` の3つで、速さも高さも変えられない。老人の声は無い。話す速さは、作った後で遅くしている。ほかのモデルの声は、`model` を書けば使える。`high` で高さと響きを変えると、同じ声から別の人を作れる。
 - 口は、声の間だけ動く。言葉の音には合わない。
 - 0.5〜2倍の速さでは、音の高さも変わる。
 - 桃太郎の音は、見本として git に入れた（利用者の決定、2026-12-25）。先に利用条件を確かめた。音と音楽の Stable Audio 3 は、Stability AI Community License の共通の本文（2024-07-05）に「出力は作った人の物」とあり、配布の義務も出力には掛からない。ただし、出力を基盤モデルの学習には使えない。モデルに添えられた `LICENSE.md` は開けず、読めていない。声の `miyabi-tts` は Irodori-TTS が元で、MIT。

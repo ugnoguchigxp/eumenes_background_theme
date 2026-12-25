@@ -1,0 +1,855 @@
+{
+	"format": 2,
+	"title": "まだ無い会社への小切手（Google、1998年）",
+	"seed": 701,
+	"cast": [
+		{
+			"id": "larry",
+			"name": "ラリー・ペイジ",
+			"person": {
+				"seed": 7010,
+				"sex": 1,
+				"age": 25,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#95959b",
+					"overColour": "#95959b",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "sergey",
+			"name": "セルゲイ・ブリン",
+			"person": {
+				"seed": 7011,
+				"sex": 1,
+				"age": 25,
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "longTee",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#394367",
+					"overColour": "#394367",
+					"bottomColour": "#7c805b",
+					"shoeColour": "#42424a"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "andy",
+			"name": "ベクトルシャイム",
+			"person": {
+				"seed": 7012,
+				"sex": 1,
+				"age": 42,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "none",
+					"bottom": "chinos",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#688eb3",
+					"overColour": "#688eb3",
+					"bottomColour": "#bd8b57",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "friend",
+			"name": "学生仲間",
+			"person": {
+				"seed": 7013,
+				"sex": -1,
+				"age": 24,
+				"hair": {
+					"kind": "ponytail",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "hoodie",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#8c9b67",
+					"overColour": "#8c9b67",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "latin"
+			}
+		},
+		{
+			"id": "teller",
+			"name": "銀行の人",
+			"person": {
+				"seed": 7014,
+				"sex": -1,
+				"age": 47,
+				"hair": {
+					"kind": "bob",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#394367",
+					"shoeColour": "#302f34"
+				},
+				"blend": "afroEuropean"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "drawer",
+			"name": "机の引き出し（のつもりの箱）",
+			"prop": "chest",
+			"values": {
+				"wide": 0.45,
+				"deep": 0.3,
+				"high": 0.18,
+				"stuff": "walnut"
+			}
+		},
+		{
+			"id": "cheque",
+			"name": "十万ドルの小切手",
+			"prop": "letter",
+			"values": {
+				"wide": 0.18,
+				"deep": 0.08,
+				"says": "words"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "name",
+			"title": "名前の話",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"larry": "middle",
+					"sergey": "middle-beside",
+					"friend": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "一九九六年。大学院生のラリー・ペイジとセルゲイ・ブリンが、新しい検索の仕組みを作りました。名前は、『バックラブ』。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "startle",
+							"who": "friend",
+							"how": "back"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "friend",
+							"text": "背中を、さするの。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "larry",
+							"mood": "troubled"
+						},
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "laughing"
+						},
+						{
+							"id": "e6",
+							"do": "narrate",
+							"text": "ページの背中、つまり、よそから張られたリンクを調べる仕組みだからです。でも、どう聞いても、背中をさすっています。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e7",
+							"do": "narrate",
+							"text": "そこで、新しい名前。一のあとに、ゼロが百個続く数、『グーゴル』です。ところが、つづりを、間違えました。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "それが、『グーグル』です。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "look",
+							"who": "friend",
+							"at": "larry"
+						},
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "friend",
+							"text": "直さなかったの。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "feel",
+							"who": "larry",
+							"mood": "calm"
+						},
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "calm"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "直しませんでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "porch",
+			"title": "玄関先の朝",
+			"stage": "temple-veranda",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"larry": "near-beside",
+					"sergey": "middle",
+					"andy": "far",
+					"cheque": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "walk",
+							"who": "andy",
+							"to": "near",
+							"pace": "fast"
+						},
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "一九九八年八月。先生の家の玄関先で、二人は投資家に会います。有名な技術者、ベクトルシャイム。忙しい人です。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e16",
+							"do": "pickUp",
+							"who": "andy",
+							"what": "cheque"
+						},
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "仕組みを、少し見ただけでした。彼は、細かい相談を全部飛ばして、小切手を書きます。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e18",
+							"do": "feel",
+							"who": "larry",
+							"mood": "surprised"
+						},
+						{
+							"id": "e19",
+							"do": "startle",
+							"who": "sergey",
+							"how": "back"
+						},
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "十万ドル！"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e21",
+							"do": "give",
+							"who": "andy",
+							"what": "cheque",
+							"to": "larry"
+						},
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "受取人は、『グーグル・インク』。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e23",
+							"do": "walk",
+							"who": "andy",
+							"to": "step-stone",
+							"pace": "fast"
+						},
+						{
+							"id": "e24",
+							"do": "feel",
+							"who": "larry",
+							"mood": "glad"
+						},
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e26",
+							"do": "narrate",
+							"text": "急いでいるので、もう、行ってしまいました。二人は、小切手をながめて、大喜びです。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e27",
+							"do": "startle",
+							"who": "larry",
+							"how": "back"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "さて、問題が一つ。グーグル・インクという会社は、どこにもありません。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bank",
+			"title": "銀行へ行ったら",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"teller": "meeting",
+					"friend": "meeting-beside",
+					"cheque": "meeting"
+				}
+			},
+			"beats": [
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e29",
+							"do": "pickUp",
+							"who": "teller",
+							"what": "cheque"
+						},
+						{
+							"id": "e30",
+							"do": "narrate",
+							"text": "もし、友だちが、そのまま銀行へ持って行ったら。ここだけ、空想でお送りします。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "teller",
+							"text": "十万ドルですね。グーグルさんは、どちらの会社ですか。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "friend",
+							"mood": "calm"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "friend",
+							"text": "まだ、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "teller",
+							"text": "では、いつ、できますか。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "friend",
+							"text": "そのお金を、入れたら。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "teller",
+							"text": "会社が無いと、入れられません。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "friend",
+							"text": "お金が無いと、会社が作れません。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e38",
+							"do": "feel",
+							"who": "teller",
+							"mood": "surprised"
+						},
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "teller",
+							"text": "会社は無い。でも、十万ドルは、有る。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "friend",
+							"text": "はい。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "teller",
+							"text": "……その逆の方なら、毎日いらっしゃいます。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "teller",
+							"mood": "troubled"
+						},
+						{
+							"id": "e43",
+							"do": "say",
+							"who": "teller",
+							"text": "では、この小切手は、だれのものですか。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "friend",
+							"mood": "glad"
+						},
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "friend",
+							"text": "これから生まれる会社の、ものです。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e46",
+							"do": "give",
+							"who": "teller",
+							"what": "cheque",
+							"to": "friend"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "teller",
+							"text": "お帰りください。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "friend",
+							"text": "ですよね。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "waiting",
+			"title": "引き出しの二週間",
+			"stage": "old-house",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"larry": "table",
+					"sergey": "beside",
+					"drawer": "table"
+				}
+			},
+			"beats": [
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "十万ドルは、二週間、机の引き出しで寝ていました。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e50",
+							"do": "open",
+							"who": "larry",
+							"what": "drawer"
+						},
+						{
+							"id": "e51",
+							"do": "narrate",
+							"text": "あるかな。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "larry",
+							"mood": "glad"
+						},
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "ありました。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "その間に、二人は大急ぎで会社を作ります。九月四日、グーグル誕生。最初の事務所は、友人の家の車庫です。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "会社より先に、会社あての小切手がありました。順番が、逆です。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "ところが、次の年の初め、二人は、この仕組みを売ろうとします。大手の検索サイト『エキサイト』に、百万ドルで。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e58",
+							"do": "startle",
+							"who": "larry",
+							"how": "down"
+						},
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "断られました。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "では、七十五万ドルなら。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e62",
+							"do": "startle",
+							"who": "sergey",
+							"how": "back"
+						},
+						{
+							"id": "e63",
+							"do": "narrate",
+							"text": "それも、断られました。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e64",
+							"do": "feel",
+							"who": "larry",
+							"mood": "laughing"
+						},
+						{
+							"id": "e65",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "laughing"
+						},
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "今、その会社の値打ちは、断られた値段の、数百万倍です。世界一高い、『いりません』でした。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "名前と小切手と、売り損ねた話は、記録のとおり。銀行の場面と身ぶりは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

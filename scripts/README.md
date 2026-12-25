@@ -15,6 +15,7 @@
 | `household/` | 「小人の散歩」の家の物293品303点（食器、調理道具、玄関の物、布もの、文具、おもちゃ、庭の道具と、家具、家電、建具、食べ物、草木。名前の頭は品目の番号、開いた形と畳んだ形などは別の点。`src/parts/household/assets/`。画面で使っているのは約290点）。実寸で、1点 5,000 バイトを目指し、超える物は `specs.ts` に上限を書く | `make.ts` の先頭。確認の写真は `look.ts` の先頭 |
 | [`people/`](people/README.md) | 人の作り手。顔・体型・髪・服・表情・姿勢を数値と型で決めて、セル調の1人を作る。命令1つで、骨と動き（待機・歩き）の入った GLB を書き出す。つまみで作る画面と、確認の一覧の絵もある | `people/README.md` |
 | `mont/` | テーマ「モンサンミッシェル」の島の外（`src/themes/mont/assets/island.glb.gz`。600,000 バイトまで）、近くで見る通り（`street.glb.gz`）、修道院の部屋（`rooms.glb.gz`）。3つで 1,900,000 バイトまで。GLB を gzip で詰めた物で、テーマが読むときにほどく。フランス国土地理院の測量を初めの1回だけ取り、Blender で組み、光を焼き、道順と見える組を調べ、測量と比べた差を出す。全部で約3分 | `bun scripts/mont/make.ts`。光を焼かずに形だけなら `sketch`（約25秒）、比べるだけなら `check`、見るページを1つの HTML にするのは `page`（`verification-reports/mont/mont.html`） |
+| `stage-props/` | シアターの小道具のうち、Blender で作る4種7点（飾り箱3、どくろ、絵姿2、天秤の台。`src/props/modelled/assets/`。1点 90,000 バイトまで）。絵姿の元の絵は `pictures.ts` が、舞台の人の顔から描く | `bun scripts/stage-props/make.ts [名前…]`（全部で約6秒）。確認の絵は `bun scripts/stage-props/look.ts [小道具…]`（`verification-reports/stage-props/look.webp`） |
 | `logistics/` | Kakudo の物流の画面へ渡すモデル（`models/logistics/`）。フォークリフト、荷を載せたパレット、棚の柱の枠と梁。フォークリフトは Blender で作り、`forklift.blend` を隣に置く。部品の名前、親子、回転の中心は[設計書](../spec/logistics-sim-2026-12-25.md)の3章 | `make.ts` の先頭 |
 | `hangar/` | 整備ドックの機体31点（`build.py`）と小物16点（`goods.py`。砲塔、操作卓、椅子、固定具、ホース、台車、扉、制御盤など）、廃棄所の14点（`wrecks.py`。座った機体、残骸、くず鉄の山、塊、クレーンの爪）（`src/parts/hangar/assets/`。1点 40,000 バイトまで） | `make.ts` の先頭 |
 
@@ -33,11 +34,12 @@
 | `bun scripts/manhattan.ts data` | 島のファイル `src/parts/manhattan/assets/manhattan.bin` を、市と国勢調査局のデータから作り直す。元のファイル（2.5 GB）は初めの1回だけ取り、`verification-reports/manhattan/sources/` に取り置く | `src/parts/manhattan/assets/` |
 | `bun scripts/play.ts [作品.json 出力.html]` | 作品を、舞台・人・小道具に[演じさせる画面](../docs/play.md)を1つの HTML にする。サーバー無しで開ける。約 8 MB。見本の音がある作品（いまは `momotaro.json`）には、音も付ける | `verification-reports/play/play.html` |
 | `bun scripts/sound/sample.ts <作品>` | いまの音付きの画面（`play.html`）で鳴る音を、見本として写す。`bun scripts/play.ts` と試験が読む | `scripts/sound/samples/<作品>/` |
-| `bun scripts/sound.ts momotaro [名前…]` | 桃太郎の声・効果音・BGM を LARM の API で作り、[音の付いた画面](../spec/theater-sound-2026-12-25.md)（`play.html`）と、1つずつ聴く画面（`listen.html`）にする。頼む文章と音量は [`sound/wanted.ts`](sound/wanted.ts)、割り当ては [`sound/momotaro.ts`](sound/momotaro.ts)。無い物だけを作り、名前を付けた物は作り直す。`LARM_BASE_URL` と `LARM_API_TOKEN`、`ffmpeg` が要る | `verification-reports/sound/` |
+| `bun scripts/sound.ts <作品> [名前…]` | 作品（[`sound/scores.ts`](sound/scores.ts)。いまは `momotaro` と `three-caskets`）の声・歌・効果音・BGM を LARM の API で作り、[音の付いた画面](../spec/theater-sound-2026-12-25.md)（`play.html`）と、1つずつ聴く画面（`listen.html`）にする。頼む文章、音量、配役、割り当ては、作品ごとに `sound/<作品>.ts` へ書く（桃太郎だけ、頼む文章は [`sound/wanted.ts`](sound/wanted.ts)）。無い物だけを作り、名前を付けた物は作り直す。`LARM_BASE_URL` と `LARM_API_TOKEN`、`ffmpeg` が要る | `verification-reports/sound/` |
+| `bun scripts/sound/check.ts <作品> [hear [何番目から]]` | 作った音を、耳を使わずに確かめる。全編を1度描き、混ぜたときの最大の大きさと割れ、声がほかの音より何 dB 大きいか、長い無言、場面より先に終わる BGM、効果音と重なる言葉を出す。`hear` は、声を LARM に聞き取らせて台本と比べる | 画面 |
 | `bun scripts/play/shore.ts [<時刻>-<見る場所>…・steps・check]` | 作品の舞台「川辺」に人を立たせた絵。時刻と見る場所ごと、光を1段ずつ足した比較、1枚の時間 | `verification-reports/play/` |
 | `bun scripts/play/acting/look.ts [名前…]` | 人の演技（歩く・拾う・運ぶ・置く・話す）を並べた絵 | `verification-reports/play/` |
 | `bun scripts/write.ts "<頼み>" [--work=作品.json]`、`bun scripts/write.ts measure` | LLM（`claude` 命令）に作品を書かせるか直させ、検査を通す。`measure` は98の頼みで、通った割合・時間・トークン数を測る | 画面、`verification-reports/play/` |
-| `bun scripts/judge.ts rules・pictures・ask・sheet・agree [--from=測った結果.json] [--only=名前,…]` | 書かせた作品の良さを測る。`rules` は規則（無言の長さ、顔の大きさなど）、`pictures` と `ask` は絵の一覧とモデルの7つの答え、`sheet` は人が20本を採点する紙、`agree` は人とモデルが合う割合 | `verification-reports/judge/` |
+| `bun scripts/judge.ts rules・pictures・ask・sheet・agree [--from=測った結果か、作品1つの .json] [--only=名前,…]` | 書かせた作品の良さを測る。`rules` は規則（無言の長さ、顔の大きさなど）、`pictures` と `ask` は絵の一覧とモデルの7つの答え、`sheet` は人が20本を採点する紙、`agree` は人とモデルが合う割合 | `verification-reports/judge/` |
 
 ### レシピ
 

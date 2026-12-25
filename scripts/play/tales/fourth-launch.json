@@ -1,0 +1,795 @@
+{
+	"format": 2,
+	"title": "四度目の正直（イーロン・マスクとファルコン1）",
+	"seed": 501,
+	"cast": [
+		{
+			"id": "ann",
+			"name": "技術者の女性",
+			"person": {
+				"seed": 5010,
+				"sex": -1,
+				"age": 31,
+				"hair": {
+					"kind": "ponytail",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "trackJacket",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "latin"
+			}
+		},
+		{
+			"id": "ben",
+			"name": "技術者の男性",
+			"person": {
+				"seed": 5011,
+				"sex": 1,
+				"age": 38,
+				"hair": {
+					"kind": "buzz",
+					"hat": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#7c805b",
+					"overColour": "#7c805b",
+					"bottomColour": "#42424a",
+					"shoeColour": "#42424a"
+				},
+				"blend": "westAfrican",
+				"look": {
+					"beard": "moustache"
+				}
+			}
+		},
+		{
+			"id": "musk",
+			"name": "イーロン・マスク",
+			"person": {
+				"seed": 5012,
+				"sex": 1,
+				"age": 37,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#95959b",
+					"overColour": "#95959b",
+					"bottomColour": "#55719d",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "dunn",
+			"name": "若い技術者ダン",
+			"person": {
+				"seed": 5013,
+				"sex": 1,
+				"age": 25,
+				"blend": "northEuropean",
+				"look": {
+					"beard": "none"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#a85a43",
+					"overColour": "#a85a43",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1",
+					"top": "tee",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "sneakers"
+				}
+			}
+		},
+		{
+			"id": "sheehan",
+			"name": "技術者シーハン",
+			"person": {
+				"seed": 5014,
+				"sex": 1,
+				"age": 34,
+				"blend": "northEuropean",
+				"look": {
+					"beard": "stubble"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#8c9b67",
+					"bottomColour": "#bd8b57",
+					"shoeColour": "#42424a",
+					"top": "tee",
+					"over": "workJacket",
+					"bottom": "chinos",
+					"shoes": "sneakers"
+				}
+			}
+		}
+	],
+	"props": [],
+	"scenes": [
+		{
+			"id": "before",
+			"title": "三回の失敗",
+			"stage": "station-platform",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"ann": "waiting",
+					"ben": "waiting-beside",
+					"musk": "platform-right"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "二〇〇八年八月。このホームを、ロケット会社スペースXの管制室と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "startle",
+							"who": "ann",
+							"how": "back"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "マスク氏が用意したお金は、打ち上げ三回分。一回目、失敗。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "startle",
+							"who": "ben",
+							"how": "back"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "二回目、失敗。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "startle",
+							"who": "ann",
+							"how": "down"
+						},
+						{
+							"id": "e7",
+							"do": "startle",
+							"who": "ben",
+							"how": "down"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "三回目も、失敗です。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "musk",
+							"mood": "troubled"
+						},
+						{
+							"id": "e10",
+							"do": "narrate",
+							"text": "算数なら、ここで終わりです。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "ben",
+							"text": "三回目は、何がいけなかったんだ。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "ann",
+							"text": "切り離した一段目が、後ろから、二段目に追いついて、ぶつかった。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e13",
+							"do": "startle",
+							"who": "ben",
+							"how": "back"
+						},
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "ben",
+							"text": "ロケットが、ロケットに、追突したのか。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "feel",
+							"who": "ann",
+							"mood": "glad"
+						},
+						{
+							"id": "e16",
+							"do": "say",
+							"who": "ann",
+							"text": "切り離したあと、ほんの数秒、長く待てば直る。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "walk",
+							"who": "musk",
+							"to": "train-door-beside"
+						},
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "マスク氏は、四回目をやると決めました。ただし、時間もお金も、もうほとんどありません。船では遅いので、機体は軍の輸送機で運びます。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "plane",
+			"title": "飛行機の中で",
+			"stage": "old-house",
+			"time": "night",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"dunn": "beside",
+					"sheehan": "table",
+					"ann": "door"
+				}
+			},
+			"beats": [
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "startle",
+							"who": "dunn",
+							"how": "back"
+						},
+						{
+							"id": "e20",
+							"do": "startle",
+							"who": "sheehan",
+							"how": "back"
+						},
+						{
+							"id": "e21",
+							"do": "startle",
+							"who": "ann",
+							"how": "back"
+						},
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "この家を、その飛行機の中と思ってください。着陸に向けて下り始めた時、機体が、べこん、と鳴りました。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "ann",
+							"mood": "surprised"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "ann",
+							"text": "ロケットが、へこんでいく！"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "troubled"
+						},
+						{
+							"id": "e26",
+							"do": "narrate",
+							"text": "外の気圧が上がるのに、タンクは細い管でしか息ができない。飲み終えた紙パックを、ストローで吸ったのと同じです。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "パイロットが回り道をしてくれて、稼げた時間は、およそ十分。若い技術者ダンが、工具を握りました。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "dunn",
+							"text": "中に入って、弁を開ける。爆発しそうになったら、足首をつかんで、引っぱり出してくれ。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "surprised"
+						},
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "sheehan",
+							"text": "……分かった。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e31",
+							"do": "walk",
+							"who": "dunn",
+							"to": "stove",
+							"pace": "slow"
+						},
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "ダンは、暗いロケットの中を、腹ばいで進みます。弁を回すと、しゅうっと、空気が入りました。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "dunn",
+							"text": "出してくれ！"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e34",
+							"do": "startle",
+							"who": "sheehan",
+							"how": "back"
+						},
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "surprised"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "sheehan",
+							"text": "爆発だ！"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e37",
+							"do": "walk",
+							"who": "dunn",
+							"to": "beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "早とちりしたシーハンは、力いっぱい引っぱります。ダンは、とがった部品の上を、ずるずると引きずられました。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e39",
+							"do": "startle",
+							"who": "dunn",
+							"how": "down"
+						},
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "dunn",
+							"text": "痛い、痛い、痛い！"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "ロケットは、ぽこん、と元の形にふくらみました。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "glad"
+						},
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "laughing"
+						},
+						{
+							"id": "e44",
+							"do": "narrate",
+							"text": "ふつうに直せば、六週間。島に着いた技術者たちは、機体をばらばらにして、一週間で組み直しました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "launch",
+			"title": "四回目",
+			"stage": "station-platform",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"ann": "waiting",
+					"ben": "waiting-beside",
+					"musk": "platform-right"
+				}
+			},
+			"beats": [
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "ann",
+							"mood": "troubled"
+						},
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "ben",
+							"mood": "troubled"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "九月二十八日。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "ben",
+							"text": "これで、だめだったら。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e49",
+							"do": "say",
+							"who": "ann",
+							"text": "五回目は、ないと思う。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "発射。だれも、息をしていません。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e51",
+							"do": "narrate",
+							"text": "のちにマスク氏は、あれが最後のお金だった、と話しています。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e52",
+							"do": "narrate",
+							"text": "一段目、切り離し。一、二、三……。今度は、追突しません。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e53",
+							"do": "startle",
+							"who": "ann",
+							"how": "back"
+						},
+						{
+							"id": "e54",
+							"do": "startle",
+							"who": "ben",
+							"how": "back"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "ann",
+							"mood": "glad"
+						},
+						{
+							"id": "e56",
+							"do": "feel",
+							"who": "ben",
+							"mood": "glad"
+						},
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "musk",
+							"mood": "glad"
+						},
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "そして、軌道に乗りました。民間が開発した液体燃料ロケットで、世界で初めてです。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e59",
+							"do": "walk",
+							"who": "musk",
+							"to": "train-door"
+						},
+						{
+							"id": "e60",
+							"do": "narrate",
+							"text": "管制室は大騒ぎ。飛び上がり、抱き合い、叫びました。そこへ、マスク氏が来て、こう言います。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "musk",
+							"text": "無理だと思っていた人は、大勢いた。でも、ことわざにあるだろう。四度目の正直だ。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e62",
+							"do": "look",
+							"who": "ben",
+							"at": "ann"
+						},
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "ben",
+							"text": "……ことわざは、三度目だよな。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e64",
+							"do": "feel",
+							"who": "ann",
+							"mood": "laughing"
+						},
+						{
+							"id": "e65",
+							"do": "say",
+							"who": "ann",
+							"text": "三度目は、もう使ったの。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "三か月後、NASAは、十六億ドルの輸送契約を、この会社と結びます。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "マスク氏の言葉とロケットの話は、報道と取材の記録から。技術者たちの会話と身ぶりは、創作を交えています。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

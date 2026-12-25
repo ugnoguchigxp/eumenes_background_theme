@@ -1,0 +1,686 @@
+{
+	"format": 2,
+	"title": "引退に失敗した人（セルゲイ・ブリン）",
+	"seed": 705,
+	"cast": [
+		{
+			"id": "sergey",
+			"name": "セルゲイ・ブリン",
+			"person": {
+				"seed": 7050,
+				"sex": 1,
+				"age": 46,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "stubble"
+				},
+				"wear": {
+					"top": "longTee",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#42424a",
+					"overColour": "#42424a",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "waiter",
+			"name": "カフェの人",
+			"person": {
+				"seed": 7051,
+				"sex": -1,
+				"age": 27,
+				"hair": {
+					"kind": "looseBun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "auburn",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "waistcoat",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#446151",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "staff",
+			"name": "若い社員",
+			"person": {
+				"seed": 7052,
+				"sex": 1,
+				"age": 26,
+				"hair": {
+					"kind": "fluffy",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "sweatshirt",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#a0c3ac",
+					"overColour": "#a0c3ac",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "eastAsian"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "mug",
+			"name": "コーヒー",
+			"prop": "mug",
+			"values": {
+				"stuff": "porcelain"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "cafe",
+			"title": "夢の引退",
+			"stage": "stone-square",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"sergey": "tower",
+					"waiter": "meeting-beside",
+					"mug": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "二〇一九年十二月。グーグルを作ったセルゲイ・ブリンは、四十六歳で、仕事から退きました。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "walk",
+							"who": "sergey",
+							"to": "meeting"
+						},
+						{
+							"id": "e3",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "世界有数のお金持ちです。島で寝ていても、宇宙へ行ってもいい。その人の、引退後の計画が、こちらです。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "say",
+							"who": "sergey",
+							"text": "カフェに座って、物理を勉強するつもりでした。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "startle",
+							"who": "waiter",
+							"how": "back"
+						},
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "waiter",
+							"text": "……カフェで、物理。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "pickUp",
+							"who": "waiter",
+							"what": "mug"
+						},
+						{
+							"id": "e9",
+							"do": "narrate",
+							"text": "島でも、宇宙でもなく、町のカフェ。注文は、コーヒーが一杯。店の人も、とまどいます。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "give",
+							"who": "waiter",
+							"what": "mug",
+							"to": "sergey"
+						},
+						{
+							"id": "e11",
+							"do": "feel",
+							"who": "waiter",
+							"mood": "glad"
+						},
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "waiter",
+							"text": "ごゆっくり。何年でも、どうぞ。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e13",
+							"do": "putDown",
+							"who": "sergey",
+							"what": "mug"
+						},
+						{
+							"id": "e14",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "コーヒー一杯で、宇宙の始まりから、のんびり学ぶ。計画は、完璧でした。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "三か月だけ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "closed",
+			"title": "店が無い",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"sergey": "meeting",
+					"waiter": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "waiter",
+							"mood": "troubled"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "waiter",
+							"text": "お客さま。閉店です。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e19",
+							"do": "walk",
+							"who": "waiter",
+							"to": "glasshouse",
+							"pace": "fast"
+						},
+						{
+							"id": "e20",
+							"do": "startle",
+							"who": "sergey",
+							"how": "back"
+						},
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "waiter",
+							"text": "この店も、隣の店も、町じゅうの店も、世界じゅうの店も、閉店です！"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "新しい感染症が、広がったのです。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e23",
+							"do": "walk",
+							"who": "sergey",
+							"to": "square"
+						},
+						{
+							"id": "e24",
+							"do": "narrate",
+							"text": "計画に必要な物は、二つだけでした。物理と、カフェ。その片方が、地球から消えました。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "troubled"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "sergey",
+							"text": "うまく行きませんでした。カフェが、もう無かったので。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e27",
+							"do": "walk",
+							"who": "sergey",
+							"to": "meeting",
+							"pace": "slow"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "家にこもった彼は、ぐるぐると落ちこみ、自分の頭が鈍っていくのを感じた、と話しています。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e29",
+							"do": "walk",
+							"who": "sergey",
+							"to": "square",
+							"pace": "slow"
+						},
+						{
+							"id": "e30",
+							"do": "narrate",
+							"text": "お金は、余るほどある。時間も、余るほどある。足りないのは、やることでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "back",
+			"title": "会社の入り口",
+			"stage": "station-platform",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"staff": "waiting-beside",
+					"sergey": "platform-left"
+				}
+			},
+			"beats": [
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e31",
+							"do": "walk",
+							"who": "sergey",
+							"to": "waiting"
+						},
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "やがて、会社に少しずつ人が戻り始めます。このホームを、その入り口と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "staff",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "staff",
+							"text": "初めまして。新しい方ですか。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "laughing"
+						},
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "この会社を、作った人です。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e37",
+							"do": "startle",
+							"who": "staff",
+							"how": "down"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "staff",
+							"text": "えっ！"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e40",
+							"do": "narrate",
+							"text": "おりしも、AIの競争が始まっていました。彼は、週に三日も四日も来て、AIの『ジェミニ』作りに加わります。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e41",
+							"do": "feel",
+							"who": "staff",
+							"mood": "troubled"
+						},
+						{
+							"id": "e42",
+							"do": "say",
+							"who": "staff",
+							"text": "引退した人が、私より、会社に来ています。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "staff",
+							"mood": "surprised"
+						},
+						{
+							"id": "e44",
+							"do": "say",
+							"who": "staff",
+							"text": "あの、引退、されたんですよね。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "sergey",
+							"text": "引退したままだったら、大きな間違いだったと思います。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "staff",
+							"text": "カフェなら、社内に、たくさんありますよ。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e47",
+							"do": "startle",
+							"who": "sergey",
+							"how": "back"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e48",
+							"do": "feel",
+							"who": "staff",
+							"mood": "laughing"
+						},
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "町の店が閉まっても、ここなら開いています。しかも、ただです。探していた物は、自分の会社の中に、ありました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "talk",
+			"title": "大学の講演",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"sergey": "middle",
+					"staff": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "二〇二五年。大学で学生に話した時は、昔の失敗も、打ち明けています。まだ早いのに、眼鏡型の機械を売り出した時のことです。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "glad"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "sergey",
+							"text": "思ったんです。ぼくは、次のスティーブ・ジョブズだ。ぼくなら作れる。じゃじゃーん、と。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e53",
+							"do": "feel",
+							"who": "staff",
+							"mood": "laughing"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "staff",
+							"text": "……違ったんですね。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "laughing"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "違いました。でも、失敗を笑って話せる人は、引退の失敗も、笑って話せます。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "物理の勉強は、まだ途中かもしれません。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "ブリンさんの言葉は、大学での講演から。店の人と社員と、その会話は、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

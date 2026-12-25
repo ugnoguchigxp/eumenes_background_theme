@@ -1,0 +1,868 @@
+{
+	"format": 2,
+	"title": "二十年の遅刻と、動かない寝台（オデュッセイア）",
+	"seed": 204,
+	"cast": [
+		{
+			"id": "penelope",
+			"name": "ペネロペ",
+			"person": {
+				"seed": 2040,
+				"sex": -1,
+				"age": 42,
+				"hair": {
+					"kind": "looseBun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "gatheredDress",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#356c70",
+					"overColour": "#356c70",
+					"bottomColour": "#356c70",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "odysseus",
+			"name": "オデュッセウス",
+			"person": {
+				"seed": 2041,
+				"sex": 1,
+				"age": 49,
+				"body": {
+					"muscle": 1.2
+				},
+				"hair": {
+					"kind": "backWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "full"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "none",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "brown",
+					"tights": "none",
+					"topColour": "#c8c1b3",
+					"overColour": "#c8c1b3",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "nurse",
+			"name": "乳母",
+			"person": {
+				"seed": 2042,
+				"sex": -1,
+				"age": 78,
+				"body": {
+					"height": -1.5
+				},
+				"hair": {
+					"kind": "bun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "white",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "looseDress",
+					"over": "cardigan",
+					"bottom": "none",
+					"shoes": "flats",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#394367",
+					"overColour": "#42424a",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "beggar",
+			"name": "ぼろを着た老人（オデュッセウス）",
+			"person": {
+				"seed": 2041,
+				"sex": 1,
+				"age": 70,
+				"body": {
+					"muscle": 1.2
+				},
+				"hair": {
+					"kind": "backWaves",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "longFull"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#c8c1b3",
+					"overColour": "#78533b",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b",
+					"top": "tunic",
+					"over": "sleevelessHaori",
+					"bottom": "wide",
+					"shoes": "sandals"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "suitor",
+			"name": "求婚者",
+			"person": {
+				"seed": 2044,
+				"sex": 1,
+				"age": 31,
+				"blend": "southEuropean",
+				"look": {
+					"beard": "trimmed"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "tan",
+					"tights": "none",
+					"topColour": "#c79a4e",
+					"overColour": "#7a353f",
+					"bottomColour": "#c8c1b3",
+					"shoeColour": "#78533b",
+					"top": "tunic",
+					"over": "vest",
+					"bottom": "wide",
+					"shoes": "sandals"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "tub",
+			"name": "足を洗うたらい",
+			"prop": "tub"
+		},
+		{
+			"id": "mug",
+			"name": "ぶどう酒の杯",
+			"prop": "mug",
+			"values": {
+				"ear": "none",
+				"stuff": "stoneware",
+				"high": 0.12
+			}
+		},
+		{
+			"id": "bow",
+			"name": "弓（のつもりの棒）",
+			"prop": "staff",
+			"values": {
+				"long": 1.2,
+				"like": "branch",
+				"wood": "walnut"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "suitors",
+			"title": "百八人の客",
+			"stage": "old-house",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"penelope": "beside",
+					"suitor": "table",
+					"nurse": "stove",
+					"mug": "table"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "オデュッセウスは、戦争に出かけて、二十年帰ってきません。戦争が十年。帰り道が、十年です。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "道に迷うにも、ほどがあります。巨人に閉じこめられ、海の神を怒らせ、女神の島で七年も引き止められていました。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e3",
+							"do": "pickUp",
+							"who": "suitor",
+							"what": "mug"
+						},
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "その間に、妻のペネロペのもとへ、求婚者が押しかけます。百八人です。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "suitor",
+							"mood": "laughing"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "suitor",
+							"text": "夫は、もう死んだ。われわれから一人選べ。それと、肉のおかわりだ。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "angry"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "百八人が、毎日、ただで食べています。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "penelope",
+							"text": "では、この布を織り終えたら、選びましょう。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "putDown",
+							"who": "suitor",
+							"what": "mug"
+						},
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "suitor",
+							"text": "よかろう。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "penelope",
+							"mood": "glad"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "ペネロペは、昼に織って、夜、こっそりほどきました。布は、三年たっても、できあがりません。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "feel",
+							"who": "suitor",
+							"mood": "calm"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "suitor",
+							"text": "ずいぶん、手間のかかる布だな。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e16",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "laughing"
+						},
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "百八人いて、三年間、だれも気づきませんでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bow-test",
+			"title": "戸口の老人",
+			"stage": "old-house",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"beggar": "door",
+					"nurse": "stove",
+					"suitor": "beside",
+					"penelope": "table",
+					"tub": "stove",
+					"bow": "beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "そこへ、ぼろをまとった老人が現れます。女神の力で姿を変えた、オデュッセウス本人です。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e19",
+							"do": "narrate",
+							"text": "年老いた飼い犬だけは、二十年ぶりの主人が分かって、しっぽを振りました。人間は、だれも気づきません。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e20",
+							"do": "pickUp",
+							"who": "nurse",
+							"what": "tub"
+						},
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "nurse",
+							"text": "旅のお方、足を洗ってさしあげましょう。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e22",
+							"do": "startle",
+							"who": "nurse",
+							"how": "back"
+						},
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "surprised"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "nurse",
+							"text": "……この傷は。若だんな様が、いのししに突かれた傷！"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "beggar",
+							"text": "しいっ。ばあや、黙っていてくれ。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e26",
+							"do": "putDown",
+							"who": "nurse",
+							"what": "tub"
+						},
+						{
+							"id": "e27",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "glad"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "驚いた乳母は、たらいをひっくり返してしまいます。それでも、秘密は守りました。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "penelope",
+							"text": "夫の弓に弦を張り、十二本の斧の穴を射抜いた方と、結婚します。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e30",
+							"do": "pickUp",
+							"who": "suitor",
+							"what": "bow"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "suitor",
+							"text": "簡単だ。見ていろ。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "suitor",
+							"mood": "angry"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "suitor",
+							"text": "ぐっ……ぬぬぬ……。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e34",
+							"do": "putDown",
+							"who": "suitor",
+							"what": "bow"
+						},
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "曲がりも、しません。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e36",
+							"do": "startle",
+							"who": "suitor",
+							"how": "down"
+						},
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "suitor",
+							"text": "この弓は、壊れている！"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "老人が、弓を受け取りました。腰かけたまま、すいっと弦を張り、一本の矢で、十二の穴を全部通します。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "beggar",
+							"mood": "angry"
+						},
+						{
+							"id": "e40",
+							"do": "startle",
+							"who": "suitor",
+							"how": "back"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "beggar",
+							"text": "犬ども。私が、もう帰らないと思っていたな。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "surprised"
+						},
+						{
+							"id": "e43",
+							"do": "narrate",
+							"text": "このあとの食堂のようすは、お見せできません。片づけに、一晩かかりました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bed",
+			"title": "動かない寝台",
+			"stage": "old-house",
+			"time": "night",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"odysseus": "table",
+					"nurse": "stove",
+					"penelope": "door"
+				}
+			},
+			"beats": [
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "nurse",
+							"mood": "glad"
+						},
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "nurse",
+							"text": "奥様、奥様。だんな様の、お帰りですよ！"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "penelope",
+							"mood": "calm"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "penelope",
+							"text": "神々は、人の姿をまねるもの。簡単には信じません。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e48",
+							"do": "walk",
+							"who": "penelope",
+							"to": "beside"
+						},
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "オデュッセウスは、体を洗って、元の姿に戻りました。それでもペネロペは、じっと見るだけです。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e50",
+							"do": "feel",
+							"who": "odysseus",
+							"mood": "troubled"
+						},
+						{
+							"id": "e51",
+							"do": "say",
+							"who": "odysseus",
+							"text": "二十年ぶりに帰った夫に、こんなに冷たい妻が、ほかにいるか。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e52",
+							"do": "look",
+							"who": "penelope",
+							"at": "nurse"
+						},
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "penelope",
+							"text": "ばあや。あの人が作った寝台を、部屋の外に出してあげて。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e54",
+							"do": "startle",
+							"who": "odysseus",
+							"how": "back"
+						},
+						{
+							"id": "e55",
+							"do": "say",
+							"who": "odysseus",
+							"text": "動かしただと！だれが、あの寝台を！"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "ここから、寝台の説明が始まります。少し長いです。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "odysseus",
+							"mood": "angry"
+						},
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "odysseus",
+							"text": "庭に、太いオリーブの木があった。私は、その周りに壁を建て、屋根をかけて、部屋を作った。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e59",
+							"do": "say",
+							"who": "odysseus",
+							"text": "根の付いたままの幹を、寝台の足にしたんだ。金と、銀と、象牙で飾って。動かせるはずがない！"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "penelope",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "penelope",
+							"text": "ええ。動かしていません。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "odysseus",
+							"mood": "surprised"
+						},
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "odysseus",
+							"text": "……え。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "それを知っているのは、夫婦だけ。怒り方が、本物でした。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e65",
+							"do": "say",
+							"who": "penelope",
+							"text": "怒らないで。うまい話でだましに来る人が、多すぎたのです。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e66",
+							"do": "feel",
+							"who": "odysseus",
+							"mood": "laughing"
+						},
+						{
+							"id": "e67",
+							"do": "feel",
+							"who": "penelope",
+							"mood": "laughing"
+						},
+						{
+							"id": "e68",
+							"do": "narrate",
+							"text": "巨人も怪物もだましてきた英雄が、最後に、妻にだまされました。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e69",
+							"do": "narrate",
+							"text": "女神はその夜、夜明けを遅らせてくれたそうです。二十年分の話が、たまっていますから。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

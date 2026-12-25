@@ -1,0 +1,709 @@
+{
+	"format": 2,
+	"title": "天には、もう無い（タルムード）",
+	"seed": 802,
+	"cast": [
+		{
+			"id": "eliezer",
+			"name": "エリエゼル",
+			"person": {
+				"seed": 8020,
+				"sex": 1,
+				"age": 71,
+				"hair": {
+					"kind": "backWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "white",
+					"beard": "longFull"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#7a353f",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "joshua",
+			"name": "ヨシュア",
+			"person": {
+				"seed": 8021,
+				"sex": 1,
+				"age": 63,
+				"hair": {
+					"kind": "elder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "longGoatee"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#c8c1b3",
+					"overColour": "#446151",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "sage",
+			"name": "ほかの賢者",
+			"person": {
+				"seed": 8022,
+				"sex": 1,
+				"age": 49,
+				"body": {
+					"weight": 1
+				},
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "full"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#bd8b57",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		}
+	],
+	"props": [],
+	"scenes": [
+		{
+			"id": "oven",
+			"title": "かまどの話",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"eliezer": "washing-place",
+					"joshua": "bank",
+					"sage": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "昔、一つのかまどをめぐって、賢者たちが、大げんかになりました。切って、砂を挟んで、組み直したかまどは、清いのか。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "清いと言うのは、エリエゼル、ただ一人。ほかは、全員が反対です。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "たった一つの、かまどです。それが、天まで巻きこむ騒ぎになります。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "angry"
+						},
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "sage",
+							"mood": "calm"
+						},
+						{
+							"id": "e6",
+							"do": "narrate",
+							"text": "その日、彼は、世界中の理屈を、全部並べました。だれも、納得しません。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "narrate",
+							"text": "理屈で勝てないと、分かった人が、次に何をするか。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e8",
+							"do": "startle",
+							"who": "eliezer",
+							"how": "back"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "eliezer",
+							"text": "私が正しければ、あの木が、証明する！"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "sage",
+							"mood": "surprised"
+						},
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "sage",
+							"text": "木が。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "startle",
+							"who": "sage",
+							"how": "back"
+						},
+						{
+							"id": "e13",
+							"do": "startle",
+							"who": "joshua",
+							"how": "back"
+						},
+						{
+							"id": "e14",
+							"do": "narrate",
+							"text": "すると、いなご豆の木が、根から抜けて、五十メートル、飛んでいきました。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "見えないところで、飛んだと思ってください。百八十メートルだった、という説もあります。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e16",
+							"do": "feel",
+							"who": "sage",
+							"mood": "calm"
+						},
+						{
+							"id": "e17",
+							"do": "say",
+							"who": "sage",
+							"text": "……木は、証拠にならない。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "強い。びくともしません。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e19",
+							"do": "walk",
+							"who": "eliezer",
+							"to": "shallows"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "eliezer",
+							"text": "ならば、この川が、証明する！"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e21",
+							"do": "startle",
+							"who": "sage",
+							"how": "down"
+						},
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "川は、下から上へ、逆に流れました。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "glad"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "eliezer",
+							"text": "見たか！"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "sage",
+							"mood": "angry"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "sage",
+							"text": "か、川も、証拠にならない！"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "startle",
+							"who": "eliezer",
+							"how": "back"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "木と川が、味方です。ふつうなら、もう勝っています。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "angry"
+						},
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "eliezer",
+							"text": "ならば、学びの家の壁が、証明する！"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e31",
+							"do": "startle",
+							"who": "joshua",
+							"how": "back"
+						},
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "壁が、ぐらりと、傾きました。ここで、ヨシュアが、壁をしかります。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "joshua",
+							"mood": "angry"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "joshua",
+							"text": "学者が議論しているのに、壁が、何の関係がある！"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "壁は、困りました。ヨシュアに遠慮して、倒れるのをやめる。エリエゼルに遠慮して、まっすぐにも戻らない。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e36",
+							"do": "feel",
+							"who": "sage",
+							"mood": "laughing"
+						},
+						{
+							"id": "e37",
+							"do": "narrate",
+							"text": "それで、今も、傾いたままだそうです。いちばん気を使ったのは、壁でした。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e38",
+							"do": "feel",
+							"who": "sage",
+							"mood": "angry"
+						},
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "sage",
+							"text": "壁も、証拠にならない！"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "voice",
+			"title": "天の声",
+			"stage": "river-bank",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"eliezer": "shallows",
+					"joshua": "bank",
+					"sage": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "eliezer",
+							"text": "ならば、天が、証明する！"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "もう、これより上は、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e42",
+							"do": "startle",
+							"who": "sage",
+							"how": "down"
+						},
+						{
+							"id": "e43",
+							"do": "startle",
+							"who": "joshua",
+							"how": "back"
+						},
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "glad"
+						},
+						{
+							"id": "e45",
+							"do": "narrate",
+							"text": "天から、声がしました。『なぜ、エリエゼルに逆らうのか。いつも、彼が正しいのに』。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e46",
+							"do": "narrate",
+							"text": "神さま本人が、来てしまいました。ふつうの話なら、ここで終わりです。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "ヨシュアは、立ち上がりました。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e48",
+							"do": "feel",
+							"who": "joshua",
+							"mood": "angry"
+						},
+						{
+							"id": "e49",
+							"do": "startle",
+							"who": "eliezer",
+							"how": "back"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "joshua",
+							"text": "教えは、天には、ない！"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "joshua",
+							"mood": "calm"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "joshua",
+							"text": "もう、地上に渡されたのだ。決めるのは、私たちの多数決だ。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e53",
+							"do": "feel",
+							"who": "sage",
+							"mood": "glad"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "sage",
+							"text": "……天の声も、証拠に、ならない！"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "言ってしまいました。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e56",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "実は『教えは天にはない』と、教えの本に、書いてあるのです。神さまは、自分が渡した言葉で、言い返されました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "さて、言われた神さまは、どうしたか。あとで、預言者に会った人が、聞いてみました。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "joshua",
+							"mood": "surprised"
+						},
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "sage",
+							"mood": "surprised"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "神さまは、笑っていたそうです。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "joshua",
+							"mood": "laughing"
+						},
+						{
+							"id": "e63",
+							"do": "feel",
+							"who": "sage",
+							"mood": "laughing"
+						},
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "『わが子らに、負けた。わが子らに、負けた』。二回、言いました。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e65",
+							"do": "feel",
+							"who": "eliezer",
+							"mood": "laughing"
+						},
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "親が、子どもに言い負かされて、いちばんうれしい日の話です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

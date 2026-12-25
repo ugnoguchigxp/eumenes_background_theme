@@ -79,6 +79,10 @@ export type Grips = {
 export type PropDrawn = {
 	/** Its middle is where the object is; the player sets the object's matrix, `matrixAutoUpdate` being off. */
 	object: Object3D;
+	/** Over when all of it is there, if it has to be fetched first. */
+	ready?: Promise<void>;
+	/** It has a foot of its own that has it up as high as a table has what lies there. */
+	raised?: true;
 	grips: Grips;
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;

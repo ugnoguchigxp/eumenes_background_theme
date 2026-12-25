@@ -3,6 +3,7 @@ import type { Registered } from "../../src/play";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
 import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
+import { modelPlans } from "../../src/props/modelled/plans";
 import { stationPlatform } from "../../src/stages/station-platform/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
@@ -33,6 +34,7 @@ export const registered: Registered = {
 			room: () => ({ size: [0.302, 0.131, 0.145] }),
 		},
 		...plans,
+		...modelPlans,
 	},
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
 	people: { version: 2, misasked },

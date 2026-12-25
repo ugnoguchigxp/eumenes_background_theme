@@ -10,6 +10,7 @@ import {
 	Mesh,
 	MeshBasicMaterial,
 	MeshLambertMaterial,
+	type Texture,
 } from "three";
 import type { Mesh as Shape } from "../algorithms/mesh";
 
@@ -52,16 +53,30 @@ function geometryOf({ position, normal, index, extra }: Shape, paint: Paint) {
 	return geometry;
 }
 
-function painted({ shade, thin }: Paint) {
+type Painted = Pick<Paint, "shade" | "thin"> & {
+	colour?: Color;
+	map?: Texture;
+	/** How much of a metal it is, 0 to 1: it has the sky and the ground in it, as bands with an edge. */
+	metal?: number;
+};
+function painted({ shade, thin, colour, map, metal = 0 }: Painted) {
 	const material = new MeshLambertMaterial({
 		vertexColors: true,
 		side: thin ? DoubleSide : FrontSide,
+		...(colour && { color: colour }),
+		...(map && { map }),
 	});
 	const tone = { value: new Color(...shade) };
+	// (Three.js takes materials of the same words for one program: what differs has to be a number of theirs.)
+	const much = { value: metal };
 	material.onBeforeCompile = (shader) => {
 		shader.uniforms.celTone = tone;
+		shader.uniforms.celMetal = much;
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", "#include <common>\nuniform vec3 celTone;")
+			.replace(
+				"#include <common>",
+				"#include <common>\nuniform vec3 celTone;\nuniform float celMetal;",
+			)
 			.replace(
 				"#include <opaque_fragment>",
 				/* glsl */ `{
@@ -69,12 +84,21 @@ function painted({ shade, thin }: Paint) {
 					float l = dot(reflectedLight.directDiffuse / base, vec3(0.33333));
 					float lit = smoothstep(${AT - SOFT}, ${AT + SOFT}, l);
 					outgoingLight = base * mix(celTone, vec3(1.0), lit);
+					${SHINE}
 				}
 				#include <opaque_fragment>`,
 			);
 	};
 	return material;
 }
+/** The bands on a metal that looks up, down, or neither. */
+const SHINE = /* glsl */ `
+	float up = normalize(vNormal).y;
+	float sky = smoothstep(0.30, 0.36, up) - smoothstep(0.66, 0.74, up);
+	float ground = smoothstep(0.02, 0.10, -up) - smoothstep(0.52, 0.62, -up);
+	outgoingLight *= 1.0 + celMetal * (0.5 * sky * mix(0.5, 1.0, lit) - 0.34 * ground);
+	outgoingLight += 0.1 * celMetal * sky * lit;`;
+
 /** The shell behind a shape that shows as the line round it. */
 function lined() {
 	const material = new MeshBasicMaterial({
@@ -112,6 +136,47 @@ export function celled(parts: readonly (readonly [Shape, Paint])[]) {
 		object.add(mesh);
 		if (!paint.thin) object.add(new Mesh(geometry, line));
 		gone.push(geometry, material);
+	}
+	return {
+		object,
+		dispose() {
+			for (const each of gone) each.dispose();
+		},
+	};
+}
+
+/** What a modelled thing has of one stuff: its colour is this, times what is on its corners, times its picture. */
+type Piece = {
+	geometry: BufferGeometry;
+	colour: Color;
+	metal: number;
+	map?: Texture;
+};
+/** What shade makes of a stuff, and of a metal, which has more dark in it. */
+const SHADE = [0.6, 0.56, 0.6] as const;
+const METAL_SHADE = [0.5, 0.46, 0.53] as const;
+/** A picture is there to be seen, whatever light falls on it: it is held upright, where the sun hardly gets. */
+const PICTURE_SHADE = [0.92, 0.9, 0.92] as const;
+const PICTURE = 1.35;
+
+/** Pieces that were modelled, painted the same way. It has their shapes and pictures from now on, and disposes of them. */
+export function celledPieces(pieces: readonly Piece[]) {
+	const object = new Group();
+	const line = lined();
+	const gone: { dispose(): void }[] = [line];
+	for (const { geometry, colour, metal, map } of pieces) {
+		const material = painted({
+			shade: map ? PICTURE_SHADE : metal > 0.3 ? METAL_SHADE : SHADE,
+			colour: map ? colour.clone().multiplyScalar(PICTURE) : colour,
+			metal,
+			...(map && { map }),
+		});
+		const mesh = new Mesh(geometry, material);
+		mesh.castShadow = mesh.receiveShadow = true;
+		object.add(mesh);
+		// (A picture ends where its frame begins.)
+		if (!map) object.add(new Mesh(geometry, line));
+		gone.push(geometry, material, ...(map ? [map] : []));
 	}
 	return {
 		object,

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { heardIn } from "../scripts/sound/cut";
 import { createLarm, secondsOf } from "../scripts/sound/larm";
 
@@ -80,6 +80,19 @@ test("a sound is asked for once, waited for, fetched, and taken out of the owner
 	expect(new Set(asked.map(({ key }) => key))).toEqual(
 		new Set(["Bearer secret"]),
 	);
+});
+
+test("what is made is not lost when LARM keeps it as well", async () => {
+	const { larm } = larmOf([{ status: "completed", result: done }], {
+		"DELETE /v1/music/tracks/music_1": new Response(null, { status: 500 }),
+	});
+	const warned = spyOn(console, "warn").mockImplementation(() => {});
+	try {
+		expect((await larm.make(wanted)).bytes).toEqual(opus);
+		expect(warned).toHaveBeenCalledTimes(1);
+	} finally {
+		warned.mockRestore();
+	}
 });
 
 test("music is asked for without anybody singing", async () => {
@@ -172,18 +185,6 @@ test("a voice that breaks off is asked again, but not for ever", async () => {
 	expect(said).toHaveLength(2);
 	await expect(larmThat([0.2]).say(text, how)).rejects.toThrow("breaks off");
 	expect(said).toHaveLength(6);
-});
-
-test("a voice is asked to go higher or lower, and up and down, as far as is said", async () => {
-	const { larm, asked } = larmOf([], {
-		"POST /v1/audio/speech": new Response(wavOf(0.6)),
-	});
-	const how = { model: "mouth", voice: "youth", pitch: -0.1, lilt: 1.4 };
-	await larm.say("肉！", how);
-	expect(asked[0]!.body).toMatchObject({
-		pitch_scale: -0.1,
-		intonation_scale: 1.4,
-	});
 });
 
 test("a sound begins where it is first nearly as loud as it gets, and not with a click before it", () => {

@@ -1,6 +1,6 @@
 /**
  * Has LARM make a sound or a piece of music out of a description, for which a job is asked for once, waited for and
- * fetched; or say a text with one of its voices, which it does at once.
+ * fetched; or say a text with one of its voices, or tell what somebody says, which it does at once.
  * Where LARM is and its key come from whoever calls (../sound.ts reads them from the environment). Neither is ever
  * told or written down, and the key goes nowhere but there.
  */
@@ -16,16 +16,8 @@ export type Wanted = {
 	/** The language of the words, as "en". */
 	language?: string;
 };
-/** Who says a text, and how. Not every model does as it is told: one that cannot says so. */
-export type Said = {
-	model: string;
-	voice: string;
-	/** A manner that the model knows by this name. */
-	style?: string;
-	/** Higher or lower than usual, -0.15 to 0.15; and how far it goes up and down, 1 being usual. */
-	pitch?: number;
-	lilt?: number;
-};
+/** Who says a text. */
+export type Said = { model: string; voice: string };
 /** `bytes` is an Opus file. */
 export type Made = { bytes: Uint8Array; seconds: number; model: string };
 type Larm = {
@@ -39,6 +31,8 @@ type Known = Record<string, unknown>;
 
 /** Milliseconds that one request may take, and that a job may: the first of a kind has its model loaded. */
 const [REQUEST, JOB] = [30_000, 300_000];
+/** What LARM hears with. */
+const LISTENS = "qwen3-asr-1.7b";
 const at = (it: unknown, name: string): unknown =>
 	typeof it === "object" && it !== null ? (it as Known)[name] : undefined;
 
@@ -59,9 +53,14 @@ export function createLarm({ base, key, fetch: ask = fetch, pause }: Larm) {
 			method,
 			headers: {
 				Authorization: `Bearer ${key}`,
-				...(body !== undefined && { "Content-Type": "application/json" }),
+				...(body !== undefined &&
+					!(body instanceof FormData) && {
+						"Content-Type": "application/json",
+					}),
 			},
-			...(body !== undefined && { body: JSON.stringify(body) }),
+			...(body !== undefined && {
+				body: body instanceof FormData ? body : JSON.stringify(body),
+			}),
 			redirect: "error",
 			signal: AbortSignal.timeout(REQUEST),
 		});
@@ -118,8 +117,10 @@ export function createLarm({ base, key, fetch: ask = fetch, pause }: Larm) {
 		const bytes = await (await request(url)).bytes();
 		if (new TextDecoder().decode(bytes.subarray(0, 4)) !== "OggS")
 			throw new Error("LARM sent something that is no Opus file");
-		// It is kept here from now on, and not among the music that its owner listens to.
-		await request(`/v1/music/tracks/${encodeURIComponent(id)}`, "DELETE");
+		// It is kept here from now on, and not among the music that its owner listens to. (What is made is not lost for it.)
+		await request(`/v1/music/tracks/${encodeURIComponent(id)}`, "DELETE").catch(
+			() => console.warn(`LARM still has the track ${id}`),
+		);
 		return { bytes, seconds: Number(seconds), model: String(model) };
 	}
 
@@ -147,21 +148,37 @@ export function createLarm({ base, key, fetch: ask = fetch, pause }: Larm) {
 	}
 	async function once(
 		text: string,
-		{ model, voice, style, pitch, lilt }: Said,
+		{ model, voice }: Said,
 	): Promise<Uint8Array> {
 		const answer = await request("/v1/audio/speech", "POST", {
 			model,
 			voice,
 			input: text,
 			response_format: "wav",
-			...(style !== undefined && { style }),
-			...(pitch !== undefined && { pitch_scale: pitch }),
-			...(lilt !== undefined && { intonation_scale: lilt }),
 		});
 		const bytes = await answer.bytes();
 		if (new TextDecoder().decode(bytes.subarray(0, 4)) !== "RIFF")
 			throw new Error("LARM sent something that is no WAV file");
 		return bytes;
 	}
-	return { make, speaker, say };
+	/** What LARM hears somebody say in a WAV file, in Japanese. It hears one at a time: whoever comes meanwhile waits. */
+	async function hear(wav: Uint8Array<ArrayBuffer>): Promise<string> {
+		const last = performance.now() + JOB;
+		for (;;) {
+			const form = new FormData();
+			form.set("model", LISTENS);
+			form.set("language", "ja");
+			form.set("file", new Blob([wav], { type: "audio/wav" }), "said.wav");
+			try {
+				const answer = await request("/v1/audio/transcriptions", "POST", form);
+				return String(at(await answer.json(), "text"));
+			} catch (why) {
+				const busy =
+					why instanceof Error && /^LARM: (429|503)/.test(why.message);
+				if (!busy || performance.now() > last) throw why;
+			}
+			await Bun.sleep(pause ?? 3000);
+		}
+	}
+	return { make, speaker, say, hear };
 }

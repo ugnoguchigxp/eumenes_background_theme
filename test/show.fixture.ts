@@ -35,7 +35,8 @@ export function theatre(
 	const seen: Vector3[] = [];
 	const log: string[] = [];
 	const stages: StageDrawn[] = [];
-	const wait: { until?: Promise<void> } = {};
+	/** What a stage waits for to be ready, and what a prop has to be fetched by. */
+	const wait: { until?: Promise<void>; fetched?: Promise<void> } = {};
 	/** What was on a stage each time that it was drawn. */
 	const on: Object3D[][] = [];
 	const renderer = {
@@ -78,6 +79,7 @@ export function theatre(
 				const grips = { left: grip, right: grip };
 				return {
 					object,
+					...(wait.fetched && { ready: wait.fetched }),
 					grips,
 					lies: 0.2,
 					floats: 0.1,

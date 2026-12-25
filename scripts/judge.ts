@@ -6,7 +6,7 @@
  *   bun scripts/judge.ts ask        a model answers a few questions on each sheet  [--model=<name>]
  *   bun scripts/judge.ts sheet      a page on which twenty works are graded
  *   bun scripts/judge.ts agree      how often the two agree  [--people=<what the page has copied>]
- * Each takes [--from=<writing.json>] [--only=<name>,<name>]. All goes to verification-reports/judge (not kept by git).
+ * Each takes [--from=<writing.json, or one work>] [--only=<name>,<name>]. All goes to verification-reports/judge (not kept by git).
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";

@@ -1,0 +1,80 @@
+/** Fetches what was modelled in Blender: shapes with the colours on their corners, and pictures. */
+import {
+	BufferAttribute,
+	type BufferGeometry,
+	Color,
+	type InterleavedBufferAttribute,
+	Mesh,
+	type MeshStandardMaterial,
+	type Texture,
+} from "three";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+const files = {
+	"casket-gold": new URL("./assets/casket-gold.glb?no-inline", import.meta.url),
+	"casket-silver": new URL(
+		"./assets/casket-silver.glb?no-inline",
+		import.meta.url,
+	),
+	"casket-lead": new URL("./assets/casket-lead.glb?no-inline", import.meta.url),
+	skull: new URL("./assets/skull.glb?no-inline", import.meta.url),
+	"portrait-lady": new URL(
+		"./assets/portrait-lady.glb?no-inline",
+		import.meta.url,
+	),
+	"portrait-fool": new URL(
+		"./assets/portrait-fool.glb?no-inline",
+		import.meta.url,
+	),
+	scales: new URL("./assets/scales.glb?no-inline", import.meta.url),
+};
+export type FileName = keyof typeof files;
+export const fileNames = Object.keys(files) as FileName[];
+
+/** So much of a model as is of one stuff and moves as one. */
+export type Piece = {
+	geometry: BufferGeometry;
+	colour: Color;
+	/** How much of a metal it is, 0 to 1. */
+	metal: number;
+	map?: Texture;
+	/** It turns with the lid. */
+	lid: boolean;
+};
+
+const inFloats = (it: BufferAttribute | InterleavedBufferAttribute) =>
+	new BufferAttribute(
+		Float32Array.from({ length: it.count * 3 }, (_, i) =>
+			it.getComponent(Math.floor(i / 3), i % 3),
+		),
+		3,
+	);
+
+/** The caller disposes of the shapes and the pictures. */
+export async function fetched(name: FileName): Promise<Piece[]> {
+	const answer = await fetch(files[name]);
+	if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+	const { scene } = await loader.parseAsync(await answer.arrayBuffer(), "");
+	scene.updateMatrixWorld(true);
+	const pieces: Piece[] = [];
+	scene.traverse((it) => {
+		if (!(it instanceof Mesh)) return;
+		const material = it.material as MeshStandardMaterial;
+		const geometry = it.geometry as BufferGeometry;
+		// (A file that has been pressed small has whole numbers there: what is larger than 1 would not fit in them.)
+		for (const name of ["position", "normal"])
+			geometry.setAttribute(name, inFloats(geometry.getAttribute(name)));
+		geometry.applyMatrix4(it.matrixWorld);
+		pieces.push({
+			geometry,
+			colour: new Color().copy(material.color),
+			metal: material.metalness,
+			...(material.map && { map: material.map }),
+			lid: it.name.startsWith("lid") || it.parent?.name === "lid",
+		});
+		material.dispose();
+	});
+	return pieces;
+}

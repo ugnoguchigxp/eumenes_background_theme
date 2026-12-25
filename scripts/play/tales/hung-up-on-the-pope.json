@@ -1,0 +1,817 @@
+{
+	"format": 2,
+	"title": "窓口まで来てください（教皇レオ十四世と銀行）",
+	"seed": 901,
+	"cast": [
+		{
+			"id": "pope",
+			"name": "レオ十四世",
+			"person": {
+				"seed": 9010,
+				"sex": 1,
+				"age": 69,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "silver",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "bandShirt",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#ece9e1",
+					"bottomColour": "#ece9e1",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "clerk",
+			"name": "電話の係",
+			"person": {
+				"seed": 9011,
+				"sex": -1,
+				"age": 38,
+				"hair": {
+					"kind": "ponytail",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "cardigan",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#cf8c8f",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "latin"
+			}
+		},
+		{
+			"id": "priest",
+			"name": "仲間の神父",
+			"person": {
+				"seed": 9012,
+				"sex": 1,
+				"age": 68,
+				"hair": {
+					"kind": "elder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "turtleneck",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#302f34",
+					"overColour": "#302f34",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "president",
+			"name": "銀行の頭取",
+			"person": {
+				"seed": 9013,
+				"sex": 1,
+				"age": 59,
+				"hair": {
+					"kind": "slick",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "tie",
+					"glasses": "half",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#394367",
+					"shoeColour": "#302f34"
+				},
+				"blend": "afroEuropean"
+			}
+		},
+		{
+			"id": "teller",
+			"name": "友人の神父",
+			"person": {
+				"seed": 9014,
+				"sex": 1,
+				"age": 70,
+				"blend": "northEuropean",
+				"look": {
+					"beard": "none"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "square",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#302f34",
+					"overColour": "#42424a",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34",
+					"top": "turtleneck",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "form",
+			"name": "本人確認の紙",
+			"prop": "letter",
+			"values": {
+				"stuff": "paper"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "call",
+			"title": "電話の用件",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pope": "middle",
+					"clerk": "near",
+					"form": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "feel",
+							"who": "pope",
+							"mood": "glad"
+						},
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "二〇二五年、夏。アメリカ出身で初めての教皇が選ばれて、二か月がたちました。レオ十四世です。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "世界に、十四億人の信者がいます。仕事は、山ほど。その中の一つが、これでした。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "pope",
+							"mood": "calm"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "銀行に届けた、住所と電話番号を変えたい。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "pickUp",
+							"who": "clerk",
+							"what": "form"
+						},
+						{
+							"id": "e7",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "glad"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "この縁側の、左をローマ、右を、故郷シカゴの銀行の電話口と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "clerk",
+							"text": "ご本人かどうか、確認いたします。お名前は。お生まれは。ご職業は。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "pope",
+							"mood": "laughing"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "最後の一つを、本当に聞かれたかどうかは、分かりません。聞かれていれば、話は早かったのですが。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "pope",
+							"mood": "glad"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "お客さまは、質問に、すらすら答えました。全問、正解です。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "glad"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "clerk",
+							"text": "完璧です。では、窓口まで、来ていただけますか。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e16",
+							"do": "feel",
+							"who": "pope",
+							"mood": "surprised"
+						},
+						{
+							"id": "e17",
+							"do": "say",
+							"who": "pope",
+							"text": "それは、ちょっと、できそうにないですね。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "ローマからシカゴまで、およそ七千七百キロです。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "calm"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "clerk",
+							"text": "みなさん、そうおっしゃいます。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "narrate",
+							"text": "みなさんは、バチカンに住んでいません。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e22",
+							"do": "feel",
+							"who": "pope",
+							"mood": "troubled"
+						},
+						{
+							"id": "e23",
+							"do": "say",
+							"who": "pope",
+							"text": "電話では、だめですか。質問には、もう全部答えましたよ。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e24",
+							"do": "putDown",
+							"who": "clerk",
+							"what": "form"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "clerk",
+							"text": "申し訳ありません。決まりですので。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e26",
+							"do": "narrate",
+							"text": "決まりは、だれにでも平等です。そこは、教会と同じでした。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "とうとう教皇は、奥の手を出します。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "feel",
+							"who": "pope",
+							"mood": "calm"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "pope",
+							"text": "私が教皇レオだと言ったら、何か、変わりますか。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e30",
+							"do": "startle",
+							"who": "clerk",
+							"how": "back"
+						},
+						{
+							"id": "e31",
+							"do": "narrate",
+							"text": "変わりました。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "angry"
+						},
+						{
+							"id": "e33",
+							"do": "startle",
+							"who": "pope",
+							"how": "back"
+						},
+						{
+							"id": "e34",
+							"do": "narrate",
+							"text": "電話が、切れました。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "angry"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "clerk",
+							"text": "いたずら電話！今月で、いちばん、ひどいです！"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "second",
+			"title": "頭取の番",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"priest": "tower",
+					"president": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e37",
+							"do": "walk",
+							"who": "priest",
+							"to": "meeting",
+							"pace": "fast"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "そこで、別の手です。仲間の神父が、つてをたどって、とうとう、銀行の頭取にたどり着きました。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "priest",
+							"text": "教皇が、住所を変えたいのです。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e40",
+							"do": "feel",
+							"who": "president",
+							"mood": "surprised"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "president",
+							"text": "どなたの、ですか。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e42",
+							"do": "startle",
+							"who": "president",
+							"how": "back"
+						},
+						{
+							"id": "e43",
+							"do": "say",
+							"who": "priest",
+							"text": "教皇です。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "president",
+							"mood": "calm"
+						},
+						{
+							"id": "e45",
+							"do": "narrate",
+							"text": "さすが、頭取です。事の重さを、すぐに理解しました。そして、こう答えます。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e46",
+							"do": "startle",
+							"who": "priest",
+							"how": "back"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "president",
+							"text": "決まりですので、窓口まで、お越しください。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e48",
+							"do": "narrate",
+							"text": "ぶれません。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "priest",
+							"mood": "calm"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "priest",
+							"text": "では、教皇の口座は、よその銀行に移します。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e51",
+							"do": "startle",
+							"who": "president",
+							"how": "down"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "president",
+							"text": "お待ちください！"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e53",
+							"do": "feel",
+							"who": "president",
+							"mood": "glad"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "president",
+							"text": "お電話で、承ります。いま、すぐに。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "priest",
+							"mood": "laughing"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "住所は、無事に変わりました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "after",
+			"title": "後日の話",
+			"stage": "temple-veranda",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pope": "middle",
+					"teller": "middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "teller",
+							"mood": "calm"
+						},
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "この話を広めたのは、四十年以上の友人の、また別の神父です。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "pope",
+							"mood": "glad"
+						},
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "teller",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "ピザが好き。故郷の野球チームが好き。教皇も、私たちと同じ、ふつうの人だ、と伝えたかったそうです。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e62",
+							"do": "narrate",
+							"text": "その神父は、こう言って、みんなを笑わせました。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e63",
+							"do": "feel",
+							"who": "teller",
+							"mood": "laughing"
+						},
+						{
+							"id": "e64",
+							"do": "feel",
+							"who": "pope",
+							"mood": "laughing"
+						},
+						{
+							"id": "e65",
+							"do": "narrate",
+							"text": "『想像できますか。教皇の電話を切った人、と呼ばれるなんて』。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e66",
+							"do": "feel",
+							"who": "pope",
+							"mood": "glad"
+						},
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "その人は、決まりを守っただけです。次は、窓口で会えるかもしれません。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e68",
+							"do": "narrate",
+							"text": "教皇の言葉は、友人の神父の話から。銀行の人たちの会話と身ぶりは、創作を交えています。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

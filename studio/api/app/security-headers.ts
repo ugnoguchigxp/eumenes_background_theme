@@ -3,7 +3,8 @@ type CspDirectives = Record<string, string[]>;
 export const appContentSecurityPolicy: CspDirectives = {
 	defaultSrc: ["'self'"],
 	baseUri: ["'self'"],
-	connectSrc: ["'self'"],
+	// (The pictures of a model are read from what the page has unpacked itself.)
+	connectSrc: ["'self'", "blob:"],
 	fontSrc: ["'self'", "data:"],
 	formAction: ["'self'"],
 	frameAncestors: ["'self'"],

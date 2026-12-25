@@ -1,0 +1,761 @@
+{
+	"format": 2,
+	"title": "五日間の恋（ロミオとジュリエット）",
+	"seed": 103,
+	"cast": [
+		{
+			"id": "juliet",
+			"name": "ジュリエット",
+			"person": {
+				"seed": 1030,
+				"sex": -1,
+				"age": 20,
+				"hair": {
+					"kind": "braid",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "chestnut",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "gatheredDress",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#cf8c8f",
+					"overColour": "#cf8c8f",
+					"bottomColour": "#cf8c8f",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "romeo",
+			"name": "ロミオ",
+			"person": {
+				"seed": 1031,
+				"sex": 1,
+				"age": 21,
+				"hair": {
+					"kind": "curtain",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "bandShirt",
+					"over": "waistcoat",
+					"bottom": "slim",
+					"shoes": "tallBoots",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#394367",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "benvolio",
+			"name": "友人ベンヴォーリオ",
+			"person": {
+				"seed": 1032,
+				"sex": 1,
+				"age": 24,
+				"blend": "southEuropean",
+				"look": {
+					"beard": "stubble"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#8c9b67",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b",
+					"top": "bandShirt",
+					"over": "waistcoat",
+					"bottom": "straight",
+					"shoes": "leather"
+				}
+			}
+		},
+		{
+			"id": "friar",
+			"name": "ロレンス神父",
+			"person": {
+				"seed": 1033,
+				"sex": 1,
+				"age": 63,
+				"blend": "southEuropean",
+				"look": {
+					"beard": "full"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#78533b",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b",
+					"top": "bandShirt",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals"
+				}
+			}
+		}
+	],
+	"props": [],
+	"scenes": [
+		{
+			"id": "street",
+			"title": "別の人の話",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"romeo": "meeting",
+					"benvolio": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "ヴェローナの町に、仲の悪い家が二つありました。けんかの理由は、作者も書いていません。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "romeo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "その一方の息子、ロミオ。昼間から、恋に苦しんでいます。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "romeo",
+							"text": "ああ、恋は煙だ。ため息でできた、煙だ。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "benvolio",
+							"mood": "surprised"
+						},
+						{
+							"id": "e6",
+							"do": "narrate",
+							"text": "お相手は、ジュリエットではありません。ロザラインという、別の人です。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "benvolio",
+							"text": "今夜の宴で、ほかの人も見てみろ。おまえの白鳥が、からすに見えるぞ。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e8",
+							"do": "feel",
+							"who": "romeo",
+							"mood": "angry"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "romeo",
+							"text": "ありえない。世界が始まってから、太陽だって、彼女より美しい人を見たことがない。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "look",
+							"who": "romeo",
+							"at": "square"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "そして、その夜。宴でジュリエットを見たロミオの言葉が、こちらです。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "romeo",
+							"mood": "glad"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "romeo",
+							"text": "今まで、恋をしたことがあったか。いや、無い！"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "startle",
+							"who": "benvolio",
+							"how": "back"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "benvolio",
+							"text": "昼のあれは、何だったんだ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "night",
+			"title": "名前だけが敵",
+			"stage": "stone-square",
+			"time": "night",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"juliet": "square",
+					"romeo": "glasshouse"
+				}
+			},
+			"beats": [
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "ただし、そこは敵の家でした。ロミオは、帰ったふりをして、庭に隠れています。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "juliet",
+							"mood": "troubled"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "juliet",
+							"text": "ああ、ロミオ。どうしてあなたは、ロミオなの。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e19",
+							"do": "narrate",
+							"text": "『どこにいるの』という意味ではありません。『なぜ、敵の家の名前なの』と、嘆いているのです。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "juliet",
+							"text": "バラは、別の名前で呼んでも、同じように甘く香るのに。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e21",
+							"do": "walk",
+							"who": "romeo",
+							"to": "meeting-beside"
+						},
+						{
+							"id": "e22",
+							"do": "say",
+							"who": "romeo",
+							"text": "もっと聞いていようか。声をかけようか。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "名作でなければ、ただの立ち聞きです。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "juliet",
+							"text": "その名前を捨てて。代わりに、私の全部をあげる。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e25",
+							"do": "walk",
+							"who": "romeo",
+							"to": "meeting"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "romeo",
+							"text": "その言葉どおりに、受け取ります！"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e27",
+							"do": "startle",
+							"who": "juliet",
+							"how": "back"
+						},
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "juliet",
+							"text": "だれ！"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "romeo",
+							"text": "名前は言えません。あなたの敵の名前だから。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e30",
+							"do": "narrate",
+							"text": "ほとんど、名乗っています。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e31",
+							"do": "feel",
+							"who": "juliet",
+							"mood": "surprised"
+						},
+						{
+							"id": "e32",
+							"do": "say",
+							"who": "juliet",
+							"text": "高い塀を、どうやって越えたの。見つかったら、殺されるわ。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "romeo",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "romeo",
+							"text": "恋の翼で、飛び越えました。あなたに冷たく見られるほうが、剣より怖い。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "ロミオは月に誓おうとしますが、止められました。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "juliet",
+							"text": "月はだめ。毎晩、形が変わるもの。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e37",
+							"do": "narrate",
+							"text": "しっかりしているのは、ジュリエットのほうです。結婚の話を切り出したのも、彼女でした。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e38",
+							"do": "walk",
+							"who": "juliet",
+							"to": "tower"
+						},
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "juliet",
+							"text": "おやすみなさい。別れがこんなに甘いなら、朝まで言い続けたい。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e40",
+							"do": "walk",
+							"who": "juliet",
+							"to": "square",
+							"pace": "fast"
+						},
+						{
+							"id": "e41",
+							"do": "feel",
+							"who": "juliet",
+							"mood": "glad"
+						},
+						{
+							"id": "e42",
+							"do": "narrate",
+							"text": "おやすみと言ってから、彼女は二回、戻ってきます。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dawn",
+			"title": "神父の早朝",
+			"stage": "temple-veranda",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"friar": "middle",
+					"romeo": "far"
+				}
+			},
+			"beats": [
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e43",
+							"do": "walk",
+							"who": "romeo",
+							"to": "middle-beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e44",
+							"do": "narrate",
+							"text": "夜明け。ロミオは、寝ないで神父の所へ走りました。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "romeo",
+							"mood": "glad"
+						},
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "romeo",
+							"text": "神父さま。今日、結婚させてください！"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "friar",
+							"text": "相手は、ロザラインだな。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "romeo",
+							"text": "その名前は、もう忘れました。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e49",
+							"do": "startle",
+							"who": "friar",
+							"how": "back"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "friar",
+							"text": "なんと！昨日の涙の跡が、まだ、ほおに残っているぞ。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e51",
+							"do": "say",
+							"who": "friar",
+							"text": "いいかね。賢く、ゆっくりだ。走る者は、つまずく。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "romeo",
+							"text": "はい！"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e53",
+							"do": "walk",
+							"who": "romeo",
+							"to": "far",
+							"pace": "fast"
+						},
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "friar",
+							"mood": "troubled"
+						},
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "もう、走っています。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "end",
+			"title": "五日間",
+			"stage": "temple-veranda",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"friar": "middle",
+					"benvolio": "middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "神父が結婚を助けたのには、わけがあります。これで、両家の憎しみが、愛に変わるかもしれない。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "friar",
+							"mood": "troubled"
+						},
+						{
+							"id": "e58",
+							"do": "feel",
+							"who": "benvolio",
+							"mood": "troubled"
+						},
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "そのとおりになりました。ただし、だいじな手紙が一通届かず、二人が命を落とした、そのあとで。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e60",
+							"do": "narrate",
+							"text": "日曜の夜に出会って、木曜の夜明けには、もういない。世界一有名な恋は、たったの五日間です。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e61",
+							"do": "look",
+							"who": "friar",
+							"at": "benvolio"
+						},
+						{
+							"id": "e62",
+							"do": "narrate",
+							"text": "敵だったのは、名前だけでした。その名前を下ろすのに、町は、二人を失ったのです。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

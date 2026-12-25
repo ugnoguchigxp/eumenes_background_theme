@@ -1,0 +1,759 @@
+{
+	"format": 2,
+	"title": "チップの代わりに（アインシュタイン、1922年）",
+	"seed": 707,
+	"cast": [
+		{
+			"id": "einstein",
+			"name": "アインシュタイン",
+			"person": {
+				"seed": 7070,
+				"sex": 1,
+				"age": 43,
+				"hair": {
+					"kind": "messy",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "moustache"
+				},
+				"wear": {
+					"top": "shirtVest",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "tie",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#42424a",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "boy",
+			"name": "配達の人",
+			"person": {
+				"seed": 7071,
+				"sex": 1,
+				"age": 20,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "waistcoat",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#394367",
+					"shoeColour": "#302f34"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "auctioneer",
+			"name": "競売の人",
+			"person": {
+				"seed": 7072,
+				"sex": -1,
+				"age": 44,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "half",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#394367",
+					"bottomColour": "#394367",
+					"shoeColour": "#302f34"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "buyer",
+			"name": "買い手",
+			"person": {
+				"seed": 7073,
+				"sex": 1,
+				"age": 58,
+				"hair": {
+					"kind": "slick",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "silver",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "turtleneck",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#302f34",
+					"overColour": "#95959b",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "southEuropean"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "note",
+			"name": "一枚目のメモ",
+			"prop": "letter",
+			"values": {
+				"deep": 0.2
+			}
+		},
+		{
+			"id": "second",
+			"name": "二枚目のメモ",
+			"prop": "letter",
+			"values": {
+				"deep": 0.2
+			}
+		},
+		{
+			"id": "box",
+			"name": "メモの入った箱",
+			"prop": "chest",
+			"values": {
+				"wide": 0.32,
+				"deep": 0.22,
+				"high": 0.16,
+				"stuff": "walnut"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "hotel",
+			"title": "小銭が無い",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"einstein": "middle",
+					"boy": "far",
+					"note": "middle",
+					"second": "step-stone"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "feel",
+							"who": "einstein",
+							"mood": "glad"
+						},
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "一九二二年、秋。日本へ向かう船の旅の途中で、アインシュタインに、ノーベル賞の知らせが届きました。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "walk",
+							"who": "boy",
+							"to": "middle-beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "授賞式には、行きません。日本の旅を、選びました。東京では、どこへ行っても大騒ぎです。この縁側を、泊まっているホテルの部屋と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "boy",
+							"mood": "glad"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "boy",
+							"text": "先生！お届け物です！"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e7",
+							"do": "startle",
+							"who": "einstein",
+							"how": "back"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "欧米なら、ここでチップを渡します。ところが、小銭がありません。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "einstein",
+							"mood": "troubled"
+						},
+						{
+							"id": "e10",
+							"do": "narrate",
+							"text": "右のポケット。ありません。左のポケット。ありません。宇宙のことは分かっても、小銭の場所は、分かりません。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "boy",
+							"text": "チップは、けっこうです、先生。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "pickUp",
+							"who": "einstein",
+							"what": "note"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "若者が断った、という話もあります。とにかく、手ぶらで帰すわけにはいきません。先生は、ホテルの便せんを取りました。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "einstein",
+							"text": "静かで質素な暮らしは、成功を追う落ち着かない暮らしより、多くの喜びをもたらす。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "give",
+							"who": "einstein",
+							"what": "note",
+							"to": "boy"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "ドイツ語です。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "boy",
+							"mood": "surprised"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "boy",
+							"text": "……読めません。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "walk",
+							"who": "einstein",
+							"to": "step-stone"
+						},
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "すると先生は、机へ行って。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "putDown",
+							"who": "boy",
+							"what": "note"
+						},
+						{
+							"id": "e22",
+							"do": "pickUp",
+							"who": "einstein",
+							"what": "second"
+						},
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "もう一枚、書きました。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e24",
+							"do": "walk",
+							"who": "einstein",
+							"to": "middle"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "einstein",
+							"text": "意志のある所に、道は開ける。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e26",
+							"do": "give",
+							"who": "einstein",
+							"what": "second",
+							"to": "boy"
+						},
+						{
+							"id": "e27",
+							"do": "feel",
+							"who": "boy",
+							"mood": "troubled"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "これも、ドイツ語です。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "einstein",
+							"mood": "glad"
+						},
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "einstein",
+							"text": "取っておきなさい。いつか、ふつうのチップより、ずっと高い物になるかもしれない。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e31",
+							"do": "look",
+							"who": "boy",
+							"at": "second"
+						},
+						{
+							"id": "e32",
+							"do": "say",
+							"who": "boy",
+							"text": "この、紙がですか。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "boy",
+							"mood": "troubled"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "boy",
+							"text": "チップより、字が多い。母に、何と言えば……。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "einstein",
+							"mood": "laughing"
+						},
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "この若者の名前は、分かっていません。でも、二枚の紙は、九十五年間、大切に取ってありました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "auction",
+			"title": "九十五年後",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"auctioneer": "meeting",
+					"buyer": "square",
+					"box": "meeting"
+				}
+			},
+			"beats": [
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e37",
+							"do": "open",
+							"who": "auctioneer",
+							"what": "box"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "二〇一七年、エルサレムの競売会。売りに出したのは、若者の親族です。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e39",
+							"do": "narrate",
+							"text": "相対性理論の人が書いた、幸せの理論。式は、一つもありません。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "auctioneer",
+							"text": "ホテルの便せん、一枚。予想は、五千ドルから、八千ドル。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e41",
+							"do": "feel",
+							"who": "buyer",
+							"mood": "calm"
+						},
+						{
+							"id": "e42",
+							"do": "say",
+							"who": "buyer",
+							"text": "一万。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e43",
+							"do": "say",
+							"who": "auctioneer",
+							"text": "一万、出ました。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e44",
+							"do": "narrate",
+							"text": "二分後。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e45",
+							"do": "walk",
+							"who": "buyer",
+							"to": "square-beside"
+						},
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "buyer",
+							"text": "十万！"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e47",
+							"do": "startle",
+							"who": "auctioneer",
+							"how": "back"
+						},
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "auctioneer",
+							"text": "十万！"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e49",
+							"do": "walk",
+							"who": "buyer",
+							"to": "meeting-beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "競り合いは、二十五分間、続きました。だれも、落ち着いて質素に暮らす気が、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "buyer",
+							"mood": "angry"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "buyer",
+							"text": "まだまだ！"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e53",
+							"do": "startle",
+							"who": "auctioneer",
+							"how": "down"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "auctioneer",
+							"text": "ひ、百五十六万ドル！"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e55",
+							"do": "startle",
+							"who": "buyer",
+							"how": "back"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "予想の、およそ二百倍です。静かで質素な暮らし、とは、書いた紙の値段ではありません。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "auctioneer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "二枚目の、『意志のある所に、道は開ける』は、二十四万ドルでした。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "buyer",
+							"mood": "troubled"
+						},
+						{
+							"id": "e60",
+							"do": "say",
+							"who": "buyer",
+							"text": "質素な暮らしのほうが、六倍も高いのか。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e61",
+							"do": "feel",
+							"who": "auctioneer",
+							"mood": "laughing"
+						},
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "buyer",
+							"mood": "laughing"
+						},
+						{
+							"id": "e63",
+							"do": "narrate",
+							"text": "いちばん高くついた、質素のすすめです。先生の予想は、また、当たりました。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "メモの言葉と値段は、記録のとおり。若者と、競売の途中のやりとりは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

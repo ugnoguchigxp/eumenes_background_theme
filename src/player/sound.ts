@@ -37,6 +37,22 @@ const GIVES = 0.25;
 const bytesOf = (data: string) =>
 	Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer;
 
+/**
+ * How much of the music is left at a second of the work: it gives way to whoever speaks, and is silent for what is to
+ * be heard alone.
+ */
+export function musicLeft(
+	clips: Readonly<Record<string, Clip>>,
+	cues: readonly Cue[],
+	second: number,
+): number {
+	const now = cues.filter(
+		({ from, to }) => from - GIVES <= second && second < to,
+	);
+	if (now.some(({ clip }) => clips[clip]!.alone)) return 0;
+	return now.some(({ kind }) => kind === "voice") ? UNDER : 1;
+}
+
 export async function createSound(
 	context: AudioContext,
 	clips: Readonly<Record<string, Clip>>,
@@ -140,15 +156,8 @@ export async function createSound(
 				silence();
 				begin(second, speed, anew);
 			}
-			const goingOn = cues.filter(
-				({ from, to }) => from - GIVES <= second && second < to,
-			);
-			const alone = goingOn.some(
-				({ kind, clip }) => kinds[kind] && clips[clip]!.alone,
-			);
-			const speaks =
-				kinds.voice && goingOn.some(({ kind }) => kind === "voice");
-			if (kinds.music) level("music", alone ? 0 : speaks ? UNDER : 1);
+			const heardNow = cues.filter(({ kind }) => kinds[kind]);
+			if (kinds.music) level("music", musicLeft(clips, heardNow, second));
 		},
 		let(kind, is) {
 			kinds[kind] = is;

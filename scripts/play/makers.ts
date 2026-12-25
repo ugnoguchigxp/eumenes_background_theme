@@ -3,6 +3,7 @@ import type { Makers } from "../../src/player";
 import { createBaby } from "../../src/props/baby";
 import { createGiantPeach } from "../../src/props/giant-peach";
 import { drawnBy } from "../../src/props/made-drawn";
+import { modelled } from "../../src/props/modelled";
 import { createGardenPond } from "../../src/stages/garden-pond";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
@@ -28,6 +29,7 @@ export const createMakers = (model: Model): Makers => ({
 		...Object.fromEntries(
 			Object.entries(made).map(([name, { make }]) => [name, drawnBy(make)]),
 		),
+		...modelled,
 	},
 	...createActors(model),
 });

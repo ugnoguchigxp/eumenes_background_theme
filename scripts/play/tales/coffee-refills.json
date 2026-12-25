@@ -1,0 +1,839 @@
+{
+	"format": 2,
+	"title": "おかわり自由の席から（ジェンスン・フアンとNVIDIA）",
+	"seed": 710,
+	"cast": [
+		{
+			"id": "huang",
+			"name": "ジェンスン・フアン",
+			"person": {
+				"seed": 7101,
+				"sex": 1,
+				"age": 30,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#ece9e1",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "chris",
+			"name": "仲間の技術者",
+			"person": {
+				"seed": 7101,
+				"sex": 1,
+				"age": 34,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "sweater",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#446151",
+					"overColour": "#446151",
+					"bottomColour": "#bd8b57",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "curtis",
+			"name": "もう一人の仲間",
+			"person": {
+				"seed": 7102,
+				"sex": 1,
+				"age": 33,
+				"hair": {
+					"kind": "waves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBlond",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#688eb3",
+					"overColour": "#688eb3",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "waiter",
+			"name": "店の人",
+			"person": {
+				"seed": 7103,
+				"sex": -1,
+				"age": 45,
+				"hair": {
+					"kind": "looseBun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "auburn",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "waistcoat",
+					"bottom": "straight",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#a85a43",
+					"bottomColour": "#42424a",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "huang-later",
+			"name": "三十年後のフアン",
+			"person": {
+				"seed": 7101,
+				"sex": 1,
+				"age": 60,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "silver",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "leatherJacket",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "square",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#302f34",
+					"overColour": "#302f34",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "waiter-later",
+			"name": "今の店の人",
+			"person": {
+				"seed": 7105,
+				"sex": -1,
+				"age": 26,
+				"hair": {
+					"kind": "ponytail",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "waistcoat",
+					"bottom": "straight",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#a85a43",
+					"bottomColour": "#42424a",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "latin"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "pot",
+			"name": "コーヒーのポット",
+			"prop": "kettle"
+		},
+		{
+			"id": "mug",
+			"name": "コーヒーカップ",
+			"prop": "mug",
+			"values": {
+				"stuff": "porcelain"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "booth",
+			"title": "隅の席",
+			"stage": "old-house",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"huang": "table",
+					"chris": "beside",
+					"curtis": "door",
+					"waiter": "stove",
+					"pot": "stove"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "一九九三年、アメリカ。この家を、二十四時間開いている、ファミリーレストランと思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "huang",
+							"mood": "glad"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "隅の席で、三人の技術者が、会社を作る相談をしています。中心は、三十歳のジェンスン・フアン。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "chris",
+							"text": "どうして、いつも、この店なんだ。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "huang",
+							"mood": "glad"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "huang",
+							"text": "コーヒーは飲み放題。だれにも、追い出されない。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "feel",
+							"who": "waiter",
+							"mood": "angry"
+						},
+						{
+							"id": "e8",
+							"do": "startle",
+							"who": "huang",
+							"how": "back"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "waiter",
+							"text": "聞こえてますよ。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "pickUp",
+							"who": "waiter",
+							"what": "pot"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "しかも、フアンは十五歳のとき、これと同じ看板の店で、働いていました。皿洗い、片づけ、それから給仕です。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "huang",
+							"text": "カップを運ばせたら、だれにも負けないよ。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e13",
+							"do": "feel",
+							"who": "waiter",
+							"mood": "troubled"
+						},
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "waiter",
+							"text": "おかわり、いかがですか。……これで、十杯目ですけど。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "putDown",
+							"who": "waiter",
+							"what": "pot"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "作りたいのは、パソコンで、立体の絵を動かす部品です。まだ、だれも、必要だと言っていません。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "say",
+							"who": "curtis",
+							"text": "それで、会社って、どうやって作るんだ。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e18",
+							"do": "feel",
+							"who": "huang",
+							"mood": "laughing"
+						},
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "huang",
+							"text": "正直、分からない。三人とも、何も知らないんだ。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e20",
+							"do": "startle",
+							"who": "chris",
+							"how": "back"
+						},
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "chris",
+							"text": "今、何て言った。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e22",
+							"do": "startle",
+							"who": "curtis",
+							"how": "back"
+						},
+						{
+							"id": "e23",
+							"do": "startle",
+							"who": "huang",
+							"how": "back"
+						},
+						{
+							"id": "e24",
+							"do": "narrate",
+							"text": "会社の名前にも、困りました。考えた名前は、もう、トイレットペーパーの会社が使っていたのです。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "huang",
+							"mood": "glad"
+						},
+						{
+							"id": "e26",
+							"do": "feel",
+							"who": "chris",
+							"mood": "glad"
+						},
+						{
+							"id": "e27",
+							"do": "feel",
+							"who": "curtis",
+							"mood": "glad"
+						},
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "そこで、ラテン語の『ねたみ』から取って、エヌビディア。みんなに、ねたまれるほうを、選びました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "failure",
+			"title": "最初の失敗",
+			"stage": "old-house",
+			"time": "night",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"huang": "table",
+					"chris": "beside",
+					"curtis": "door"
+				}
+			},
+			"beats": [
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e29",
+							"do": "narrate",
+							"text": "二年後。最初の製品が、できました。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e30",
+							"do": "startle",
+							"who": "chris",
+							"how": "down"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "chris",
+							"text": "売れない！"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "のちに本人が、技術的にお粗末だった、と言うほどの、失敗作です。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "huang",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "feel",
+							"who": "chris",
+							"mood": "glad"
+						},
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "助けてくれたのは、日本のゲーム会社、セガでした。仕事を断る相手に、五百万ドルを、出してくれたのです。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "フアンさんは、あれで命が半年延びた、と話しています。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "curtis",
+							"mood": "troubled"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "curtis",
+							"text": "半年たったら、どうなるんだ。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e39",
+							"do": "narrate",
+							"text": "次の製品が出るころには、残りのお金は、給料の一か月分でした。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e40",
+							"do": "narrate",
+							"text": "そのころから、フアンが社員に言い続けた言葉が、こちらです。社長のあいさつとは、思えません。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e41",
+							"do": "startle",
+							"who": "chris",
+							"how": "back"
+						},
+						{
+							"id": "e42",
+							"do": "startle",
+							"who": "curtis",
+							"how": "back"
+						},
+						{
+							"id": "e43",
+							"do": "say",
+							"who": "huang",
+							"text": "うちの会社は、あと三十日でつぶれる。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e44",
+							"do": "startle",
+							"who": "chris",
+							"how": "back"
+						},
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "curtis",
+							"mood": "glad"
+						},
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "huang",
+							"mood": "glad"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "つぶれませんでした。次の製品が、四か月で、百万個売れたのです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "later",
+			"title": "三十年後",
+			"stage": "old-house",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"huang-later": "table",
+					"waiter-later": "beside",
+					"mug": "beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e48",
+							"do": "startle",
+							"who": "waiter-later",
+							"how": "back"
+						},
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "三十年後。会社の値打ちは、一兆ドルを超えます。その後、五兆ドルも超えました。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "あの隅の席には、記念の札が付いています。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "waiter-later",
+							"mood": "glad"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "waiter-later",
+							"text": "もし、三十歳に戻れたら。もう一度、作りますか。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e53",
+							"do": "feel",
+							"who": "huang-later",
+							"mood": "calm"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "huang-later",
+							"text": "やらない。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e55",
+							"do": "startle",
+							"who": "waiter-later",
+							"how": "down"
+						},
+						{
+							"id": "e56",
+							"do": "say",
+							"who": "waiter-later",
+							"text": "即答！"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "huang-later",
+							"mood": "laughing"
+						},
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "huang-later",
+							"text": "思っていたより、百万倍も大変だった。正気なら、だれもやらないよ。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "知らないから、始められた。それが起業家のすごい力だと、フアンさんは言います。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e60",
+							"do": "pickUp",
+							"who": "waiter-later",
+							"what": "mug"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "waiter-later",
+							"text": "……コーヒーの、おかわりは。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e62",
+							"do": "give",
+							"who": "waiter-later",
+							"what": "mug",
+							"to": "huang-later"
+						},
+						{
+							"id": "e63",
+							"do": "feel",
+							"who": "huang-later",
+							"mood": "glad"
+						},
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "それは、何杯でも。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e65",
+							"do": "narrate",
+							"text": "フアンさんの言葉と会社の話は、本人の話と報道から。仲間と店の人の会話は、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

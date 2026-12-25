@@ -21,6 +21,7 @@ import type { PropDrawn } from "../src/player";
 import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
 import { drawnBy } from "../src/props/made-drawn";
+import { modelled } from "../src/props/modelled";
 import {
 	bodies,
 	peachWork,
@@ -191,6 +192,10 @@ const PRINTS = {
 	"basket 1": "c4aaef7794a8",
 	"hammer 1": "13db2c85ec03",
 	"mug 1": "867b6867d07e",
+	"casket 1": "19777f13f6bf",
+	"skull 1": "af7040301524",
+	"portrait 1": "346a55fa5340",
+	"scales 1": "1ef26d6ddc24",
 	"people 2": "f1dedb7785dd",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");
@@ -240,6 +245,12 @@ test("nothing that a version stands for has changed since it got its number", as
 			Object.entries(things).map(([name, { make }]) => [
 				name,
 				heldOf(name, drawnBy(make)),
+			]),
+		),
+		...Object.fromEntries(
+			Object.entries(modelled).map(([name, make]) => [
+				name,
+				heldOf(name, make),
 			]),
 		),
 		people: people.map((asked) => [castOf(asked), bodyOf(asked)]),

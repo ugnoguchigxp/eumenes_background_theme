@@ -3,7 +3,7 @@
  * when somebody takes longer to say something: no second is written down anywhere.
  */
 import type { Step, Timetable } from "../play";
-import { reading, type Timing } from "../play/timetable";
+import { reading, type Span, type Timing } from "../play/timetable";
 
 /** `data` is an Opus file in base64. One that `loops` ends as it begins. */
 export type Clip = {
@@ -102,17 +102,14 @@ export function cuesOf(
 		const moves = [...table.people.values()].flatMap(({ moves }) => moves);
 		for (const { event, clip, after = 0 } of track.deeds) {
 			const own = table.events.find(({ id }) => id === event);
-			const has = moves.flatMap((it) =>
-				own && "has" in it && it.from >= own.from && it.to <= own.to
-					? [it.has]
-					: [],
-			)[0];
+			// (It ends with what hands do for it. Somebody else may have theirs on something meanwhile.)
+			const its = (it: Span) =>
+				!!own && it.from >= own.from && it.to === own.to;
+			const has = moves.find((it) => "has" in it && its(it));
 			// (What opens by itself has nobody's hands on it.)
 			const when =
-				has ??
-				[...table.opens.values()].find(
-					({ from }) => own && from >= own.from && from <= own.to,
-				)?.from ??
+				(has && "has" in has ? has.has : undefined) ??
+				[...table.opens.values()].find(its)?.from ??
 				own?.from;
 			if (when !== undefined) once(clip, "effect", when + after);
 		}

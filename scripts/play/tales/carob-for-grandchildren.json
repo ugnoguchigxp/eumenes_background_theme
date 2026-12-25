@@ -1,0 +1,734 @@
+{
+	"format": 2,
+	"title": "七十年の寝坊（タルムード）",
+	"seed": 803,
+	"cast": [
+		{
+			"id": "honi",
+			"name": "ホニ",
+			"person": {
+				"seed": 8030,
+				"sex": 1,
+				"age": 52,
+				"hair": {
+					"kind": "backWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "full"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#356c70",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "planter",
+			"name": "木を植える人",
+			"person": {
+				"seed": 8031,
+				"sex": 1,
+				"age": 66,
+				"hair": {
+					"kind": "elder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "longFull"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "none",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#7c805b",
+					"overColour": "#7c805b",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "grandson",
+			"name": "実を集める人",
+			"person": {
+				"seed": 8031,
+				"sex": 1,
+				"age": 30,
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "trimmed"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "none",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#a85a43",
+					"overColour": "#a85a43",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "pupil",
+			"name": "弟子",
+			"person": {
+				"seed": 8033,
+				"sex": 1,
+				"age": 24,
+				"blend": "middleEastern",
+				"look": {
+					"beard": "stubble"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#a0c3ac",
+					"bottomColour": "#c8c1b3",
+					"shoeColour": "#78533b",
+					"top": "tunic",
+					"over": "vest",
+					"bottom": "wide",
+					"shoes": "sandals"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "basket",
+			"name": "実を入れるかご",
+			"prop": "basket",
+			"values": {
+				"holds": "fruit"
+			}
+		},
+		{
+			"id": "sapling",
+			"name": "木の苗",
+			"prop": "staff",
+			"values": {
+				"like": "branch",
+				"long": 0.7
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "rain",
+			"title": "雨を呼ぶ人",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"honi": "meeting",
+					"pupil": "square"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "昔、ホニという、雨を呼ぶ名人がいました。日照りの年に、地面に丸い線を描いて、その中に立ちます。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "honi",
+							"mood": "angry"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "honi",
+							"text": "雨が降るまで、ここを動きません！"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "glad"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "神さまに向かって、すわりこみです。すると、ぽつ、ぽつ、と降りました。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "troubled"
+						},
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "pupil",
+							"text": "先生。これでは、足りません。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "say",
+							"who": "honi",
+							"text": "頼んだのは、こんな雨ではない。井戸も、ほら穴も、いっぱいになる雨です！"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "startle",
+							"who": "pupil",
+							"how": "down"
+						},
+						{
+							"id": "e10",
+							"do": "startle",
+							"who": "honi",
+							"how": "back"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "今度は、一粒が、樽の口ほどもある大雨が来ました。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "surprised"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "pupil",
+							"text": "先生！世界が、終わります！"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "feel",
+							"who": "honi",
+							"mood": "angry"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "honi",
+							"text": "これでもない！ちょうどいい、恵みの雨です！"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e16",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "laughing"
+						},
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "honi",
+							"mood": "glad"
+						},
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "注文の多い人です。でも、神さまは、三度目に、ちょうどよく降らせてくれました。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e19",
+							"do": "narrate",
+							"text": "偉い先生も、あきれました。『ほかの人なら、許さない。だが、父親にねだる子どもには、勝てないものだ』。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "planting",
+			"title": "七十年の木",
+			"stage": "river-bank",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"planter": "bank",
+					"honi": "washing-place",
+					"sapling": "bank"
+				}
+			},
+			"beats": [
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "そのホニには、長年の疑問がありました。古い歌に出てくる、七十年の夢。七十年も眠る人など、いるものだろうか。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "pickUp",
+							"who": "planter",
+							"what": "sapling"
+						},
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "ある日、木を植えている人に会います。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e23",
+							"do": "say",
+							"who": "honi",
+							"text": "その木は、何年で、実がなるのかね。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e24",
+							"do": "feel",
+							"who": "planter",
+							"mood": "glad"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "planter",
+							"text": "七十年です。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e26",
+							"do": "startle",
+							"who": "honi",
+							"how": "back"
+						},
+						{
+							"id": "e27",
+							"do": "say",
+							"who": "honi",
+							"text": "七十年！"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e28",
+							"do": "feel",
+							"who": "honi",
+							"mood": "laughing"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "honi",
+							"text": "自分で食べるつもりか。あと七十年、生きるのかね。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e30",
+							"do": "feel",
+							"who": "planter",
+							"mood": "calm"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "planter",
+							"text": "私が生まれた時、この世には、もう、いなご豆の木がありました。先祖が、植えてくれたのです。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "planter",
+							"mood": "glad"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "planter",
+							"text": "だから私も、子孫のために植えます。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e34",
+							"do": "feel",
+							"who": "honi",
+							"mood": "calm"
+						},
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "雨を待てなかった人は、すわって、パンを食べて、考えているうちに、眠くなりました。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e36",
+							"do": "putDown",
+							"who": "planter",
+							"what": "sapling"
+						},
+						{
+							"id": "e37",
+							"do": "narrate",
+							"text": "すると、岩が盛り上がって、彼を隠します。昼寝にしては、長くなりました。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "七十年です。七十年も眠る人は、いました。本人です。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "seventy",
+			"title": "目が覚めたら",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"honi": "washing-place",
+					"grandson": "bank",
+					"basket": "bank"
+				}
+			},
+			"beats": [
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "honi",
+							"mood": "glad"
+						},
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "honi",
+							"text": "ああ、よく寝た。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e41",
+							"do": "pickUp",
+							"who": "grandson",
+							"what": "basket"
+						},
+						{
+							"id": "e42",
+							"do": "walk",
+							"who": "honi",
+							"to": "bank-beside"
+						},
+						{
+							"id": "e43",
+							"do": "narrate",
+							"text": "目の前に、大きな木があります。さっきの人によく似た人が、実を集めていました。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "honi",
+							"mood": "surprised"
+						},
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "honi",
+							"text": "早いな！もう、実がなったのか。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "honi",
+							"text": "この木を植えたのは、君か。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "grandson",
+							"mood": "calm"
+						},
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "grandson",
+							"text": "いいえ。植えたのは、祖父です。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e49",
+							"do": "startle",
+							"who": "honi",
+							"how": "down"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "honi",
+							"text": "……祖父。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "grandson",
+							"mood": "laughing"
+						},
+						{
+							"id": "e52",
+							"do": "narrate",
+							"text": "自分のろばを見に行くと、子や孫が増えて、群れになっていました。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "家に帰って、私がホニだ、と言っても、だれも信じません。学びの家では、みんなが、昔のホニ先生をほめています。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "honi",
+							"mood": "troubled"
+						},
+						{
+							"id": "e55",
+							"do": "say",
+							"who": "honi",
+							"text": "その先生が、私です。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "それも、信じてもらえませんでした。知っている人の、いない世界は、さびしいものです。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e57",
+							"do": "give",
+							"who": "grandson",
+							"what": "basket",
+							"to": "honi"
+						},
+						{
+							"id": "e58",
+							"do": "feel",
+							"who": "honi",
+							"mood": "glad"
+						},
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "でも、木だけは、約束を守りました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "grandson",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "雨を三度も注文した人に、いちばん長く待つ話を教えたのは、名前も残っていない、木を植える人でした。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -5,18 +5,27 @@
  */
 import { join } from "node:path";
 
-/** All that `code`, a page's own script, asks for by name; `root` is the folder of this repository. */
-export async function carried(root: string, code: string): Promise<string> {
-	const parts = join(root, "src/parts");
+/**
+ * All that `code`, a page's own script, asks for by name, but for models that it has no use for: `without` has their
+ * names. `root` is the folder of this repository.
+ */
+export async function carried(
+	root: string,
+	code: string,
+	without: readonly string[] = [],
+): Promise<string> {
+	const src = join(root, "src");
 	const named = (sign: RegExp) => [
 		...new Set([...code.matchAll(sign)].map(([, name]) => name!)),
 	];
-	/** The one file of that name among the parts. */
+	/** The one file of that name among the parts and the props. */
 	const find = async (name: string) => {
-		const found = await Array.fromAsync(new Bun.Glob(`**/${name}`).scan(parts));
+		const found = await Array.fromAsync(
+			new Bun.Glob(`{parts,props}/**/${name}`).scan(src),
+		);
 		if (found.length !== 1)
 			throw new Error(`${found.length} files are called ${name}`);
-		return join(parts, found[0]!);
+		return join(src, found[0]!);
 	};
 	const threads = named(/"\.\/([\w-]+-worker)\.ts"/g).map(async (name) => {
 		const built = await Bun.build({
@@ -27,10 +36,12 @@ export async function carried(root: string, code: string): Promise<string> {
 		});
 		return [name, await built.outputs[0]!.text()] as const;
 	});
-	const models = named(/"\.\/assets\/([\w-]+\.glb)[?"]/g).map(
-		async (name) =>
-			[name, (await Bun.file(await find(name)).bytes()).toBase64()] as const,
-	);
+	const models = named(/"\.\/assets\/([\w-]+\.glb)[?"]/g)
+		.filter((name) => !without.includes(name))
+		.map(
+			async (name) =>
+				[name, (await Bun.file(await find(name)).bytes()).toBase64()] as const,
+		);
 	const [scripts, files] = (
 		await Promise.all([Promise.all(threads), Promise.all(models)])
 	).map((all) =>

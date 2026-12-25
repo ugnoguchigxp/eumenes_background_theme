@@ -1,0 +1,840 @@
+{
+	"format": 2,
+	"title": "八つの酒樽（ヤマタノオロチ）",
+	"seed": 402,
+	"cast": [
+		{
+			"id": "susanoo",
+			"name": "スサノオ",
+			"person": {
+				"seed": 4020,
+				"sex": 1,
+				"age": 28,
+				"body": {
+					"muscle": 1.8,
+					"height": 1.5
+				},
+				"hair": {
+					"kind": "longWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "trimmed"
+				},
+				"wear": {
+					"top": "shortKimono",
+					"over": "none",
+					"bottom": "hakama",
+					"shoes": "zori",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#ece2c9",
+					"bottomColour": "#394367",
+					"shoeColour": "#78533b"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "father",
+			"name": "アシナヅチ",
+			"person": {
+				"seed": 4021,
+				"sex": 1,
+				"age": 72,
+				"hair": {
+					"kind": "elder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "white",
+					"beard": "longGoatee"
+				},
+				"wear": {
+					"top": "noragi",
+					"over": "none",
+					"bottom": "momohiki",
+					"shoes": "zori",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#c8c1b3",
+					"overColour": "#42424a",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "mother",
+			"name": "テナヅチ",
+			"person": {
+				"seed": 4022,
+				"sex": -1,
+				"age": 70,
+				"body": {
+					"height": -1
+				},
+				"hair": {
+					"kind": "bun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "kimono",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "zori",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#95959b",
+					"overColour": "#95959b",
+					"bottomColour": "#394367",
+					"shoeColour": "#78533b"
+				},
+				"blend": "eastAsian"
+			}
+		},
+		{
+			"id": "kushinada",
+			"name": "クシナダヒメ",
+			"person": {
+				"seed": 4023,
+				"sex": -1,
+				"age": 20,
+				"hair": {
+					"kind": "lowTail",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "kimono",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "zori",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#cf8c8f",
+					"overColour": "#cf8c8f",
+					"bottomColour": "#7a353f",
+					"shoeColour": "#78533b"
+				},
+				"blend": "eastAsian"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "barrel",
+			"name": "酒の樽",
+			"prop": "barrel",
+			"values": {
+				"belly": 0,
+				"high": 0.44,
+				"wide": 0.38,
+				"wood": "beech"
+			}
+		},
+		{
+			"id": "sword",
+			"name": "スサノオの剣",
+			"prop": "sword",
+			"values": {
+				"blade": "straight",
+				"sheath": "walnut"
+			}
+		},
+		{
+			"id": "kusanagi",
+			"name": "草薙の剣",
+			"prop": "sword",
+			"values": {
+				"blade": "straight",
+				"sheath": "none",
+				"metal": "gold"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "tears",
+			"title": "泣いている家族",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "shallows",
+					"kushinada": "washing-place",
+					"father": "bank",
+					"mother": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "troubled"
+						},
+						{
+							"id": "e3",
+							"do": "feel",
+							"who": "father",
+							"mood": "troubled"
+						},
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "mother",
+							"mood": "troubled"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "日の神アマテラスの弟、スサノオ。姉の田んぼを壊し、御殿を汚し、とうとう天から追い出されたところです。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e6",
+							"do": "narrate",
+							"text": "姉は初め、『酔っていたのでしょう』と、かばってくれました。古事記に、そう書いてあります。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e7",
+							"do": "narrate",
+							"text": "出雲の川で、上から箸が流れてきました。人がいる。行ってみると、家族が泣いています。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e8",
+							"do": "say",
+							"who": "susanoo",
+							"text": "なぜ、泣いている。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "father",
+							"text": "娘は八人おりました。毎年、大蛇に食べられて、この子が最後です。名は、ヤマタノオロチ。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "mother",
+							"text": "目は、ほおずきのように真っ赤。体は一つで、頭が八つ、尾が八つ。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "father",
+							"text": "背中には、杉と、ひのきが生えております。長さは、谷を八つ、山を八つ、またぎます。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "startle",
+							"who": "susanoo",
+							"how": "back"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "susanoo",
+							"text": "……大きすぎないか。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "narrate",
+							"text": "ところが、次の言葉が、これでした。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e15",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "glad"
+						},
+						{
+							"id": "e16",
+							"do": "startle",
+							"who": "father",
+							"how": "back"
+						},
+						{
+							"id": "e17",
+							"do": "startle",
+							"who": "mother",
+							"how": "back"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "susanoo",
+							"text": "その娘を、私の妻にくれないか。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "feel",
+							"who": "father",
+							"mood": "surprised"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "father",
+							"text": "恐れながら、お名前も、存じません。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "susanoo",
+							"text": "アマテラスの弟だ。たった今、天から下りてきた。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "追い出された、とは言いませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "father",
+							"mood": "glad"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "father",
+							"text": "では、さしあげます。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "surprised"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "kushinada",
+							"text": "あの、私の、意見は。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "スサノオは、姫を小さなくしに変えて、自分の髪にさしました。いちばん安全な場所です。姫の意見は、記録に残っていません。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "brewing",
+			"title": "酒の支度",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "washing-place",
+					"father": "bank",
+					"mother": "bank-beside",
+					"barrel": "bank"
+				}
+			},
+			"beats": [
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "susanoo",
+							"text": "八回仕込んだ、強い酒を造れ。垣根に門を八つ。そこに、樽を八つ。頭の数だけだ。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e29",
+							"do": "pickUp",
+							"who": "father",
+							"what": "barrel"
+						},
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "father",
+							"text": "はい、ただいま！"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e31",
+							"do": "feel",
+							"who": "father",
+							"mood": "troubled"
+						},
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "mother",
+							"mood": "troubled"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "father",
+							"text": "一つ目……。これを、あと七つ。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e34",
+							"do": "putDown",
+							"who": "father",
+							"what": "barrel"
+						},
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "father",
+							"text": "こ、腰が！"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e36",
+							"do": "startle",
+							"who": "father",
+							"how": "down"
+						},
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "mother",
+							"mood": "surprised"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "お父さんは、もう、だいぶお年です。続きは、夜までかかりました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "drunk",
+			"title": "大蛇が来る",
+			"stage": "river-bank",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "washing-place",
+					"sword": "washing-place"
+				}
+			},
+			"beats": [
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e39",
+							"do": "startle",
+							"who": "susanoo",
+							"how": "back"
+						},
+						{
+							"id": "e40",
+							"do": "narrate",
+							"text": "地面が、揺れました。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e41",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e42",
+							"do": "narrate",
+							"text": "本当に来ました。八つの頭が、八つの門から入って、八つの樽へ。取り合いにならない、よい計画です。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e43",
+							"do": "pickUp",
+							"who": "susanoo",
+							"what": "sword"
+						},
+						{
+							"id": "e44",
+							"do": "narrate",
+							"text": "がぶ、がぶ、がぶ。八つの頭が、いっせいに飲んで、いっせいに酔って、いっせいに寝ました。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "calm"
+						},
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "susanoo",
+							"text": "……飲みすぎだ。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "酔って暴れたことにされた神が、酔いつぶれた相手を、静かに退治していきます。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e48",
+							"do": "putDown",
+							"who": "susanoo",
+							"what": "sword"
+						},
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "ところが、尾の一つを斬ったとき、剣の刃が欠けました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "tail",
+			"title": "尾の中の剣",
+			"stage": "river-bank",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "washing-place",
+					"kusanagi": "washing-place"
+				}
+			},
+			"beats": [
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e50",
+							"do": "pickUp",
+							"who": "susanoo",
+							"what": "kusanagi"
+						},
+						{
+							"id": "e51",
+							"do": "say",
+							"who": "susanoo",
+							"text": "何か、入っているぞ！"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "のちに三種の神器の一つとなる、草薙の剣です。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "susanoo",
+							"text": "これは、姉上にさしあげよう。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e55",
+							"do": "putDown",
+							"who": "susanoo",
+							"what": "kusanagi"
+						},
+						{
+							"id": "e56",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "glad"
+						},
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "田んぼのおわび、だったのかもしれません。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "house",
+			"title": "新しい家",
+			"stage": "river-bank",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "bank",
+					"kushinada": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "kushinada",
+							"text": "川が、静かです。それから、私、戻りました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "glad"
+						},
+						{
+							"id": "e60",
+							"do": "say",
+							"who": "susanoo",
+							"text": "ここは、すがすがしい。ここに、家を建てよう。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "すがすがしいから、地名も、須賀になりました。そこで詠んだのが、日本で最初の和歌といわれる一首です。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e62",
+							"do": "say",
+							"who": "susanoo",
+							"text": "八雲立つ、出雲八重垣、妻ごみに、八重垣作る、その八重垣を。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e63",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "laughing"
+						},
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "妻のために、垣根を八重に作るぞ。大蛇のときと、同じ工夫です。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e65",
+							"do": "startle",
+							"who": "susanoo",
+							"how": "back"
+						},
+						{
+							"id": "e66",
+							"do": "say",
+							"who": "kushinada",
+							"text": "次は、くしにする前に、ひとこと言ってくださいね。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

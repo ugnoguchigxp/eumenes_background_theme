@@ -1,0 +1,1212 @@
+{
+	"format": 2,
+	"title": "三つの箱と、肉一ポンド（ヴェニスの商人）",
+	"seed": 101,
+	"cast": [
+		{
+			"id": "portia",
+			"name": "ポーシャ",
+			"person": {
+				"seed": 1010,
+				"sex": -1,
+				"age": 26,
+				"hair": {
+					"kind": "longWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "honey",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "gatheredDress",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "pearls",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#7a353f",
+					"overColour": "#7a353f",
+					"bottomColour": "#7a353f",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "bassanio",
+			"name": "バサーニオ",
+			"person": {
+				"seed": 1011,
+				"sex": 1,
+				"age": 29,
+				"hair": {
+					"kind": "waves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "longCoat",
+					"bottom": "slim",
+					"shoes": "tallBoots",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#394367",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "antonio",
+			"name": "アントーニオ",
+			"person": {
+				"seed": 1012,
+				"sex": 1,
+				"age": 46,
+				"blend": "southEuropean",
+				"look": {
+					"beard": "full"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#7a353f",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34",
+					"top": "bandShirt",
+					"over": "wrapCoat",
+					"bottom": "straight",
+					"shoes": "leather"
+				}
+			}
+		},
+		{
+			"id": "doctor",
+			"name": "若い裁判官",
+			"person": {
+				"seed": 1010,
+				"sex": -1,
+				"age": 26,
+				"hair": {
+					"kind": "lowTail",
+					"hat": "flatCap",
+					"hatColour": "#302f34"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "honey"
+				},
+				"blend": "southEuropean",
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#302f34",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34",
+					"top": "bandShirt",
+					"over": "wrapCoat",
+					"bottom": "straight",
+					"shoes": "tallBoots"
+				}
+			}
+		},
+		{
+			"id": "morocco",
+			"name": "モロッコの王子",
+			"person": {
+				"seed": 1014,
+				"sex": 1,
+				"age": 35,
+				"blend": "middleEastern",
+				"look": {
+					"beard": "trimmed"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#c79a4e",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b",
+					"top": "tunic",
+					"over": "longCoat",
+					"bottom": "wide",
+					"shoes": "leather"
+				}
+			}
+		},
+		{
+			"id": "arragon",
+			"name": "アラゴンの王子",
+			"person": {
+				"seed": 1015,
+				"sex": 1,
+				"age": 41,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"blend": "southEuropean",
+				"look": {
+					"beard": "goatee"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#653554",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34",
+					"top": "bandShirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "gold",
+			"name": "金の箱",
+			"prop": "casket",
+			"values": {
+				"stuff": "gold"
+			}
+		},
+		{
+			"id": "silver",
+			"name": "銀の箱",
+			"prop": "casket",
+			"values": {
+				"stuff": "silver"
+			}
+		},
+		{
+			"id": "lead",
+			"name": "鉛の箱",
+			"prop": "casket",
+			"values": {
+				"stuff": "lead"
+			}
+		},
+		{
+			"id": "skull",
+			"name": "どくろ",
+			"prop": "skull"
+		},
+		{
+			"id": "fool",
+			"name": "あほうの絵",
+			"prop": "portrait",
+			"values": {
+				"shows": "fool"
+			}
+		},
+		{
+			"id": "lady",
+			"name": "ポーシャの絵姿",
+			"prop": "portrait",
+			"values": {
+				"shows": "lady"
+			}
+		},
+		{
+			"id": "letter",
+			"name": "手紙",
+			"prop": "letter",
+			"values": {
+				"stuff": "pages"
+			}
+		},
+		{
+			"id": "scales",
+			"name": "天秤",
+			"prop": "scales"
+		}
+	],
+	"scenes": [
+		{
+			"id": "debt",
+			"title": "借金は恋のために",
+			"stage": "stone-square",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"antonio": "meeting",
+					"bassanio": "tower"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "walk",
+							"who": "bassanio",
+							"to": "meeting-beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "水の都ベネチアの青年バサーニオには、困ったことが二つありました。恋をしていること。そして、お金が無いことです。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "bassanio",
+							"text": "アントーニオ、頼む。ポーシャに求婚しに行きたい。お金を貸してくれ。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "antonio",
+							"text": "この前、貸したお金は、どうした。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "bassanio",
+							"mood": "calm"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "bassanio",
+							"text": "使った。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e8",
+							"do": "startle",
+							"who": "antonio",
+							"how": "back"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "antonio",
+							"text": "使ったのか。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "bassanio",
+							"mood": "glad"
+						},
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "bassanio",
+							"text": "子どものころ、矢を一本なくしたら、同じほうへもう一本うった。すると、二本とも見つかったんだ。だから、もう一度貸してくれ。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "narrate",
+							"text": "原作でも、彼は本当に、この理屈で借金を申し込みます。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "antonio",
+							"text": "私のお金は、全部、海の上だ。私の名前で借りてこい。担保は、私の肉、一ポンド。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e14",
+							"do": "startle",
+							"who": "bassanio",
+							"how": "back"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "bassanio",
+							"text": "肉！"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e16",
+							"do": "walk",
+							"who": "bassanio",
+							"to": "glasshouse"
+						},
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "antonio",
+							"mood": "troubled"
+						},
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "返せなければ、体から四百五十グラム切り取られる約束です。それでもお金を借りて、バサーニオは恋人のもとへ向かいました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "princes",
+			"title": "王子たちの失敗",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"portia": "meeting",
+					"morocco": "tower",
+					"gold": "square-beside",
+					"silver": "square",
+					"lead": "meeting-beside",
+					"skull": "gold",
+					"fool": "silver",
+					"lady": "lead"
+				}
+			},
+			"beats": [
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e19",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "ポーシャの父の遺言です。娘の夫は、金、銀、鉛の箱から、正しい一つを選んだ者にする。婚活に、くじを持ちこんだ父親でした。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e21",
+							"do": "feel",
+							"who": "portia",
+							"mood": "troubled"
+						},
+						{
+							"id": "e22",
+							"do": "say",
+							"who": "portia",
+							"text": "好きな人を選ぶことも、嫌いな人を断ることも、できないなんて。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e23",
+							"do": "walk",
+							"who": "morocco",
+							"to": "square-beside"
+						},
+						{
+							"id": "e24",
+							"do": "narrate",
+							"text": "一人目は、モロッコの王子。金の箱の文句は、『多くの人が望むものを得る』。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "morocco",
+							"mood": "glad"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "morocco",
+							"text": "金だ。ポーシャほどの宝石が、鉛に入っているはずがない！"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "open",
+							"who": "morocco",
+							"what": "gold"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "pickUp",
+							"who": "morocco",
+							"what": "skull"
+						},
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "morocco",
+							"mood": "surprised"
+						},
+						{
+							"id": "e30",
+							"do": "narrate",
+							"text": "中に入っていたのは、どくろでした。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e31",
+							"do": "startle",
+							"who": "morocco",
+							"how": "back"
+						},
+						{
+							"id": "e32",
+							"do": "say",
+							"who": "morocco",
+							"text": "なんだ、これは！　目の穴に、手紙が！"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e33",
+							"do": "putDown",
+							"who": "morocco",
+							"what": "skull"
+						},
+						{
+							"id": "e34",
+							"do": "narrate",
+							"text": "手紙いわく、『光るもの、必ずしも金ならず』。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e35",
+							"do": "startle",
+							"who": "morocco",
+							"how": "down"
+						},
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "王子は、腰を抜かしました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "second",
+			"title": "二人目",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"portia": "tower",
+					"arragon": "meeting",
+					"gold": "square-beside",
+					"silver": "square",
+					"lead": "meeting-beside",
+					"skull": "gold",
+					"fool": "silver",
+					"lady": "lead"
+				}
+			},
+			"beats": [
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e37",
+							"do": "walk",
+							"who": "arragon",
+							"to": "square"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "二人目は、アラゴンの王子。銀の箱の文句は、『自分にふさわしいものを得る』。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "arragon",
+							"mood": "glad"
+						},
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "arragon",
+							"text": "私にふさわしいもの。つまり、最高のものだな。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e41",
+							"do": "open",
+							"who": "arragon",
+							"what": "silver"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e42",
+							"do": "pickUp",
+							"who": "arragon",
+							"what": "fool"
+						},
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "arragon",
+							"mood": "calm"
+						},
+						{
+							"id": "e44",
+							"do": "narrate",
+							"text": "中は、まばたきをする、あほうの絵でした。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e45",
+							"do": "startle",
+							"who": "arragon",
+							"how": "back"
+						},
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "arragon",
+							"text": "私にふさわしいのは、これだけか！"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "arragon",
+							"mood": "troubled"
+						},
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "arragon",
+							"text": "あほうの頭一つで来たのに、二つ持って帰るのか。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e49",
+							"do": "walk",
+							"who": "arragon",
+							"to": "meeting",
+							"pace": "slow"
+						},
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "しかも、外した人は、一生だれにも結婚を申し込めない約束です。景品のわりに、罰の重いくじでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "choice",
+			"title": "鉛の箱",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"portia": "meeting",
+					"bassanio": "glasshouse",
+					"gold": "square-beside",
+					"silver": "square",
+					"lead": "meeting-beside",
+					"skull": "gold",
+					"fool": "silver",
+					"lady": "lead"
+				}
+			},
+			"beats": [
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e51",
+							"do": "walk",
+							"who": "bassanio",
+							"to": "meeting-beside"
+						},
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "portia",
+							"mood": "troubled"
+						},
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "そこへ、バサーニオ。ポーシャは、この人に当ててほしい。でも、教えれば、誓いを破ることになります。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e54",
+							"do": "narrate",
+							"text": "そこで、歌を歌わせます。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e55",
+							"do": "look",
+							"who": "bassanio",
+							"at": "gold"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "♪ 教えて、恋心は、どこで生まれるの？"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e57",
+							"do": "look",
+							"who": "portia",
+							"at": "lead"
+						},
+						{
+							"id": "e58",
+							"do": "look",
+							"who": "bassanio",
+							"at": "lead"
+						},
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "♪ 胸の中？　それとも、頭の中？"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e60",
+							"do": "look",
+							"who": "portia",
+							"at": "bassanio"
+						},
+						{
+							"id": "e61",
+							"do": "feel",
+							"who": "portia",
+							"mood": "glad"
+						},
+						{
+							"id": "e62",
+							"do": "narrate",
+							"text": "歌詞の終わりは、ブレッドと、ヘッド。鉛は、英語でレッド。教えてはいません。歌っただけです。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e63",
+							"do": "look",
+							"who": "bassanio",
+							"at": "silver"
+						},
+						{
+							"id": "e64",
+							"do": "say",
+							"who": "bassanio",
+							"text": "金は、見かけで人をだます。銀は、人の手から手へ渡るだけの、青ざめた下働きだ。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e65",
+							"do": "look",
+							"who": "bassanio",
+							"at": "lead"
+						},
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "鉛の箱の文句は、『持ち物すべてを賭けよ』。彼が賭けているのは、友達のお金と、友達の肉です。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e67",
+							"do": "say",
+							"who": "bassanio",
+							"text": "飾りのないおまえが、いちばん胸に響く。これにする。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e68",
+							"do": "open",
+							"who": "bassanio",
+							"what": "lead"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e69",
+							"do": "pickUp",
+							"who": "bassanio",
+							"what": "lady"
+						},
+						{
+							"id": "e70",
+							"do": "feel",
+							"who": "bassanio",
+							"mood": "glad"
+						},
+						{
+							"id": "e71",
+							"do": "narrate",
+							"text": "中には、ポーシャの絵姿。当たりです。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e72",
+							"do": "look",
+							"who": "bassanio",
+							"at": "portia"
+						},
+						{
+							"id": "e73",
+							"do": "say",
+							"who": "portia",
+							"text": "家も、召し使いも、私自身も、みんな、あなたのものです。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e74",
+							"do": "putDown",
+							"who": "bassanio",
+							"what": "lady"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "after",
+			"title": "手紙",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"portia": "meeting-beside",
+					"bassanio": "meeting",
+					"letter": "meeting"
+				}
+			},
+			"beats": [
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e75",
+							"do": "pickUp",
+							"who": "bassanio",
+							"what": "letter"
+						},
+						{
+							"id": "e76",
+							"do": "narrate",
+							"text": "そこへ、手紙が届きました。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e77",
+							"do": "feel",
+							"who": "portia",
+							"mood": "surprised"
+						},
+						{
+							"id": "e78",
+							"do": "feel",
+							"who": "bassanio",
+							"mood": "surprised"
+						},
+						{
+							"id": "e79",
+							"do": "say",
+							"who": "bassanio",
+							"text": "アントーニオの船が、全部だめになった！"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e80",
+							"do": "startle",
+							"who": "bassanio",
+							"how": "back"
+						},
+						{
+							"id": "e81",
+							"do": "narrate",
+							"text": "借金は、期限切れ。担保は、肉一ポンドです。"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e82",
+							"do": "walk",
+							"who": "portia",
+							"to": "glasshouse",
+							"pace": "fast"
+						},
+						{
+							"id": "e83",
+							"do": "feel",
+							"who": "portia",
+							"mood": "calm"
+						},
+						{
+							"id": "e84",
+							"do": "narrate",
+							"text": "ここで動いたのは、バサーニオではなく、ポーシャでした。男に変装して、裁判官のかわりに、法廷へ乗りこみます。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "court",
+			"title": "法廷",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"doctor": "meeting",
+					"antonio": "square-beside",
+					"bassanio": "meeting-beside",
+					"scales": "square-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e85",
+							"do": "wait",
+							"long": "long"
+						},
+						{
+							"id": "e86",
+							"do": "look",
+							"who": "doctor",
+							"at": "antonio"
+						},
+						{
+							"id": "e87",
+							"do": "feel",
+							"who": "antonio",
+							"mood": "troubled"
+						},
+						{
+							"id": "e88",
+							"do": "look",
+							"who": "antonio",
+							"at": "scales"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e89",
+							"do": "say",
+							"who": "doctor",
+							"text": "証文どおり、肉は、切ってよい。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e90",
+							"do": "startle",
+							"who": "antonio",
+							"how": "back"
+						},
+						{
+							"id": "e91",
+							"do": "say",
+							"who": "doctor",
+							"text": "ただし、血は、一滴も流してはならぬ。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e92",
+							"do": "feel",
+							"who": "antonio",
+							"mood": "glad"
+						},
+						{
+							"id": "e93",
+							"do": "narrate",
+							"text": "そんなことは、だれにもできません。アントーニオは、助かりました。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e94",
+							"do": "feel",
+							"who": "bassanio",
+							"mood": "glad"
+						},
+						{
+							"id": "e95",
+							"do": "look",
+							"who": "bassanio",
+							"at": "doctor"
+						},
+						{
+							"id": "e96",
+							"do": "say",
+							"who": "bassanio",
+							"text": "りっぱなお方！　私と友は、あなたの知恵に救われました。"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e97",
+							"do": "feel",
+							"who": "doctor",
+							"mood": "laughing"
+						},
+						{
+							"id": "e98",
+							"do": "narrate",
+							"text": "あなたの、妻です。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e99",
+							"do": "narrate",
+							"text": "見かけにだまされなかった男を救ったのは、見かけで法廷じゅうをだました、妻でした。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,747 @@
+{
+	"format": 2,
+	"title": "ゲーム少年と、五十年の難問（デミス・ハサビス）",
+	"seed": 702,
+	"cast": [
+		{
+			"id": "student",
+			"name": "学生のハサビス",
+			"person": {
+				"seed": 7021,
+				"sex": 1,
+				"age": 20,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "sweatshirt",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#356c70",
+					"overColour": "#356c70",
+					"bottomColour": "#55719d",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "friend",
+			"name": "生物学の友人",
+			"person": {
+				"seed": 7022,
+				"sex": 1,
+				"age": 21,
+				"hair": {
+					"kind": "messy",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "lightBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#c79a4e",
+					"overColour": "#c79a4e",
+					"bottomColour": "#55719d",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "demis",
+			"name": "デミス・ハサビス",
+			"person": {
+				"seed": 7021,
+				"sex": 1,
+				"age": 44,
+				"hair": {
+					"kind": "buzz",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "square",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#42424a",
+					"overColour": "#394367",
+					"bottomColour": "#394367",
+					"shoeColour": "#302f34"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "colleague",
+			"name": "開発の仲間",
+			"person": {
+				"seed": 7023,
+				"sex": 1,
+				"age": 40,
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#7c805b",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "friend-later",
+			"name": "友人、三十年後",
+			"person": {
+				"seed": 7022,
+				"sex": 1,
+				"age": 50,
+				"hair": {
+					"kind": "messy",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "cardigan",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#688eb3",
+					"overColour": "#c79a4e",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "mug",
+			"name": "酒場の杯",
+			"prop": "mug",
+			"values": {
+				"stuff": "glaze",
+				"high": 0.13,
+				"wide": 0.09
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "pub",
+			"title": "酒場の話",
+			"stage": "old-house",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"student": "table",
+					"friend": "beside",
+					"mug": "beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "四歳の時、父とおじのチェスを横で見て、覚えてしまった子がいます。デミス・ハサビス。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "student",
+							"mood": "glad"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "チェスの賞金でコンピューターを買い、十七歳で、遊園地を経営するゲームを作りました。数百万本の大ヒットです。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "会社は、七桁のお金で引き止めました。彼は断って、大学へ行きます。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "startle",
+							"who": "friend",
+							"how": "back"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "friend",
+							"text": "もったいない！"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e7",
+							"do": "pickUp",
+							"who": "friend",
+							"what": "mug"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "この家を、その大学の近くの酒場と思ってください。ここに、いつでも同じ話をする友人がいました。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "student",
+							"text": "何に、乾杯しようか。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "friend",
+							"text": "タンパク質だよ。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e11",
+							"do": "feel",
+							"who": "student",
+							"mood": "surprised"
+						},
+						{
+							"id": "e12",
+							"do": "narrate",
+							"text": "乾杯より先に、タンパク質です。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e13",
+							"do": "feel",
+							"who": "friend",
+							"mood": "glad"
+						},
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "friend",
+							"text": "折りたたみさえ解ければ、生物学は、がらりと変わるんだ！"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e15",
+							"do": "putDown",
+							"who": "friend",
+							"what": "mug"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "玉突きの最中でも、この話でした。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "体の中では、ひものような分子が、一瞬で、決まった形に折りたたまれます。その形を、どう当てるのか。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e18",
+							"do": "startle",
+							"who": "friend",
+							"how": "back"
+						},
+						{
+							"id": "e19",
+							"do": "startle",
+							"who": "student",
+							"how": "back"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "friend",
+							"text": "こっちが、くるっと。あっちが、ぱたっと。全体が、ぐにゃっと！"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e21",
+							"do": "feel",
+							"who": "friend",
+							"mood": "troubled"
+						},
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "五十年、だれにも解けなかった難問です。酒場でも、解けませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e23",
+							"do": "look",
+							"who": "student",
+							"at": "friend"
+						},
+						{
+							"id": "e24",
+							"do": "narrate",
+							"text": "でも、この話は、二十年たっても、彼の頭のすみに残っていました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "seoul",
+			"title": "四勝一敗",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"demis": "meeting",
+					"colleague": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "colleague",
+							"mood": "troubled"
+						},
+						{
+							"id": "e26",
+							"do": "narrate",
+							"text": "二〇一六年、ソウル。彼の会社のAI『アルファ碁』が、囲碁の世界的な棋士、イ・セドルに挑みます。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "第二局。AIが、プロなら、まず打たない所に打ちました。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "startle",
+							"who": "colleague",
+							"how": "down"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "colleague",
+							"text": "間違えた！"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e30",
+							"do": "feel",
+							"who": "colleague",
+							"mood": "surprised"
+						},
+						{
+							"id": "e31",
+							"do": "narrate",
+							"text": "いいえ。解説者が、独創的だと、うなった一手でした。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e32",
+							"do": "startle",
+							"who": "colleague",
+							"how": "back"
+						},
+						{
+							"id": "e33",
+							"do": "narrate",
+							"text": "第四局。今度は、人間のほうが『神の一手』と呼ばれる手を打って、AIが負けます。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e34",
+							"do": "narrate",
+							"text": "それでも、四勝一敗。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "colleague",
+							"mood": "glad"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "colleague",
+							"text": "勝った、勝った！お祝いだ！"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "demis",
+							"text": "今が、その時だ。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "colleague",
+							"text": "そう、お祝いの時だ！"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "demis",
+							"text": "碁の直感の頂点を、まねできたんだ。それなら、タンパク質にも、できるはずだ。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e40",
+							"do": "startle",
+							"who": "colleague",
+							"how": "back"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "colleague",
+							"text": "……タンパク質。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e42",
+							"do": "narrate",
+							"text": "世界一の次に選んだのは、酒場の友人の宿題でした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "after",
+			"title": "宿題の答え",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"demis": "middle",
+					"friend-later": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e43",
+							"do": "narrate",
+							"text": "それまでは、一つの形を実験で調べるのに、何年もかかることがありました。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e44",
+							"do": "startle",
+							"who": "friend-later",
+							"how": "down"
+						},
+						{
+							"id": "e45",
+							"do": "narrate",
+							"text": "四年後。AI『アルファフォールド』は、原子の幅ほどの誤差で、形を当てます。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "friend-later",
+							"mood": "surprised"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "そして、知られているタンパク質、ほとんど全部、およそ二億種類の形を予測しました。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e48",
+							"do": "narrate",
+							"text": "五十年の宿題が、解けたのです。二〇二四年、ノーベル化学賞。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "demis",
+							"mood": "laughing"
+						},
+						{
+							"id": "e50",
+							"do": "narrate",
+							"text": "その知らせの電話を、奥さんは、何度も切ったそうです。相手は、あきらめずに、掛け直しました。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e51",
+							"do": "walk",
+							"who": "friend-later",
+							"to": "middle-beside"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "demis",
+							"text": "科学とAIへの興味は、ゲームから始まりました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "friend-later",
+							"text": "いや。酒場からだ。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "friend-later",
+							"mood": "glad"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "demis",
+							"mood": "glad"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "友人は今も大学で、タンパク質の形を調べています。同じ話が、まだ続いているのです。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "ハサビスさんの言葉と経歴は、報道と聞き取りから。友人と仲間の会話は、創作を交えています。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

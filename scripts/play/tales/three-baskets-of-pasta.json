@@ -1,0 +1,777 @@
+{
+	"format": 2,
+	"title": "お礼は、パスタ三かご（ディカプリオ、2026年）",
+	"seed": 902,
+	"cast": [
+		{
+			"id": "nikki",
+			"name": "ニッキー・グレイザー",
+			"person": {
+				"seed": 9020,
+				"sex": -1,
+				"age": 41,
+				"hair": {
+					"kind": "longWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "blond",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "gatheredDress",
+					"over": "none",
+					"bottom": "none",
+					"shoes": "flats",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#356c70",
+					"overColour": "#356c70",
+					"bottomColour": "#356c70",
+					"shoeColour": "#78533b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "leo",
+			"name": "ディカプリオ",
+			"person": {
+				"seed": 9021,
+				"sex": 1,
+				"age": 51,
+				"body": {
+					"weight": 0.6
+				},
+				"hair": {
+					"kind": "slick",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "stubble"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "bowTie",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#302f34",
+					"bottomColour": "#302f34",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "courier",
+			"name": "配達の人",
+			"person": {
+				"seed": 9022,
+				"sex": -1,
+				"age": 25,
+				"hair": {
+					"kind": "looseBun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "none",
+					"bottom": "chinos",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#c79a4e",
+					"overColour": "#c79a4e",
+					"bottomColour": "#42424a",
+					"shoeColour": "#ece9e1"
+				},
+				"blend": "southeastAsian"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "basket-a",
+			"name": "一つ目のかご",
+			"prop": "basket",
+			"values": {
+				"holds": "pasta"
+			}
+		},
+		{
+			"id": "basket-b",
+			"name": "二つ目のかご",
+			"prop": "basket",
+			"values": {
+				"holds": "pasta"
+			}
+		},
+		{
+			"id": "basket-c",
+			"name": "三つ目のかご",
+			"prop": "basket",
+			"values": {
+				"holds": "pasta"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "globes",
+			"title": "からかう司会者",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"nikki": "square",
+					"leo": "meeting"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "feel",
+							"who": "leo",
+							"mood": "calm"
+						},
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "二〇二六年一月。この広場を、映画の賞、ゴールデングローブの会場と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "glad"
+						},
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "司会は、ニッキー・グレイザー。会場のスターを、片っぱしからからかうのが、仕事です。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "look",
+							"who": "nikki",
+							"at": "leo"
+						},
+						{
+							"id": "e6",
+							"do": "startle",
+							"who": "leo",
+							"how": "back"
+						},
+						{
+							"id": "e7",
+							"do": "narrate",
+							"text": "次に目が合ったのは、レオナルド・ディカプリオ。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "主演した映画の題名まで、もじられました。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "leo",
+							"mood": "glad"
+						},
+						{
+							"id": "e10",
+							"do": "narrate",
+							"text": "私生活を、ほとんど語らない人です。からかう側は、材料に困ります。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "nikki",
+							"text": "レオ、私たち、あなたのことを、何も知らないの。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "laughing"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "nikki",
+							"text": "いちばん詳しい記事が、一九九一年の、十代向けの雑誌。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "nikki",
+							"text": "好きな食べ物は、パスタ、パスタ、もっとパスタ。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "startle",
+							"who": "leo",
+							"how": "down"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "三十五年前の、好きな食べ物です。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "feel",
+							"who": "leo",
+							"mood": "laughing"
+						},
+						{
+							"id": "e18",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "laughing"
+						},
+						{
+							"id": "e19",
+							"do": "narrate",
+							"text": "ディカプリオは、大笑いして、親指を立てました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "flowers",
+			"title": "お礼の花",
+			"stage": "old-house",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"nikki": "table"
+				}
+			},
+			"beats": [
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "ニッキーには、決まりがあります。からかった相手には、あとで必ず、花を贈る。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "glad"
+						},
+						{
+							"id": "e22",
+							"do": "say",
+							"who": "nikki",
+							"text": "うまくいったのは、笑ってくれた、みんなのおかげだから。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "からかわれたスターの家に、次々と花が届きます。さて、お返しは、あるのか。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e24",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "calm"
+						},
+						{
+							"id": "e25",
+							"do": "narrate",
+							"text": "ありません。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e26",
+							"do": "look",
+							"who": "nikki",
+							"at": "door"
+						},
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "ありません。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "一人だけ、ありました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "delivery",
+			"title": "三つの荷物",
+			"stage": "old-house",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"nikki": "table",
+					"courier": "door",
+					"basket-a": "door",
+					"basket-b": "stove",
+					"basket-c": "step"
+				}
+			},
+			"beats": [
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "courier",
+							"mood": "glad"
+						},
+						{
+							"id": "e30",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "glad"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "courier",
+							"text": "お届け物です！"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e32",
+							"do": "pickUp",
+							"who": "courier",
+							"what": "basket-a"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "courier",
+							"text": "まず、一つ。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e34",
+							"do": "walk",
+							"who": "courier",
+							"to": "beside"
+						},
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "courier",
+							"mood": "troubled"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "courier",
+							"text": "重い……。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e37",
+							"do": "give",
+							"who": "courier",
+							"what": "basket-a",
+							"to": "nikki"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "courier",
+							"text": "はい。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e39",
+							"do": "walk",
+							"who": "courier",
+							"to": "stove",
+							"pace": "fast"
+						},
+						{
+							"id": "e40",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "surprised"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "courier",
+							"text": "そして、二つ目です。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e42",
+							"do": "narrate",
+							"text": "同じ人からです。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e43",
+							"do": "walk",
+							"who": "courier",
+							"to": "step",
+							"pace": "fast"
+						},
+						{
+							"id": "e44",
+							"do": "putDown",
+							"who": "nikki",
+							"what": "basket-a"
+						},
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "courier",
+							"text": "最後に、三つ目です！"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e46",
+							"do": "startle",
+							"who": "nikki",
+							"how": "back"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "同じ人からです。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e48",
+							"do": "walk",
+							"who": "courier",
+							"to": "beside",
+							"pace": "fast"
+						},
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "courier",
+							"mood": "surprised"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "courier",
+							"text": "中身は……パスタだそうです。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e51",
+							"do": "startle",
+							"who": "courier",
+							"how": "down"
+						},
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "laughing"
+						},
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "courier",
+							"text": "ほかのは、パスタと……もっとパスタです！"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e54",
+							"do": "narrate",
+							"text": "パスタ、パスタ、もっとパスタ。三かごで、記事のとおりです。舞台の上の冗談に、三かご分の、返事が来ました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "show",
+			"title": "番組で",
+			"stage": "temple-veranda",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"nikki": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "glad"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "四月。ニッキーは、テレビの番組で、この話をします。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "laughing"
+						},
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "nikki",
+							"text": "お花を贈った中で、返してくれたのは、彼だけ。パスタを、三かごも。もう、おかしくて、最高。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "ところが、そこで、考えこみました。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "surprised"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "nikki",
+							"text": "ちょっと思ったのよ。もしかして、私に、気があるのかなって。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "calm"
+						},
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "nikki",
+							"text": "でも、好きな子に、パスタは送らない。しかも、乾いたパスタだった。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e64",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "troubled"
+						},
+						{
+							"id": "e65",
+							"do": "narrate",
+							"text": "乾いたパスタは、恋ではなく、保存食です。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e66",
+							"do": "feel",
+							"who": "nikki",
+							"mood": "laughing"
+						},
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "何も語らない人が、たった一つ、世間に認めた秘密。それは、三十五年前の記事が、正しかったことでした。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e68",
+							"do": "narrate",
+							"text": "ニッキーさんの言葉は、式と番組から、短くまとめて訳しました。配達の人は、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

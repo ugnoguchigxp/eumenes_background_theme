@@ -384,6 +384,54 @@ test("nothing is drawn before it is ready, and a work that has been replaced is 
 	expect(show.tables()).toHaveLength(2);
 });
 
+test("a stage is got ready once what lies there has been fetched", async () => {
+	const { show, log, wait } = theatre(registered);
+	let fetched = () => {};
+	wait.fetched = new Promise((then) => (fetched = then));
+	const first = show.put(judged(peachWork()), 0);
+	await Bun.sleep(1);
+	const two = twoScenes();
+	two.cast[0]!.person.age = 50;
+	const second = show.put(judged(two), 0);
+	await Bun.sleep(1);
+	expect(log.some((it) => it.startsWith("prepare"))).toBe(false);
+	expect(show.draw(0)).toBeUndefined();
+	fetched();
+	await Promise.all([first, second]);
+	// (Once, for the work that is there now.)
+	expect(log.filter((it) => it.startsWith("prepare"))).toEqual(["prepare 2"]);
+	expect(show.draw(0)).toBeDefined();
+});
+
+test("what could not be fetched is made anew for whoever asks next", async () => {
+	const { show, log, wait } = theatre(registered);
+	const lost = Promise.reject(new Error("404"));
+	lost.catch(() => {});
+	wait.fetched = lost;
+	await expect(show.put(judged(peachWork()), 0)).rejects.toThrow("404");
+	expect(show.draw(0)).toBeUndefined();
+	delete wait.fetched;
+	await show.put(judged(peachWork()), 0);
+	expect(log.filter((it) => it.startsWith("peach"))).toEqual([
+		"peach",
+		"peach goes",
+		"peach",
+	]);
+	expect(show.draw(0)).toBeDefined();
+});
+
+test("a stage that goes while something is fetched is not got ready", async () => {
+	const { show, log, wait } = theatre(registered);
+	let fetched = () => {};
+	wait.fetched = new Promise((then) => (fetched = then));
+	const put = show.put(judged(peachWork()), 0);
+	await Bun.sleep(1);
+	show.dispose();
+	fetched();
+	await put;
+	expect(log.some((it) => it.startsWith("prepare"))).toBe(false);
+});
+
 test("the marks are told of where they are on the picture", async () => {
 	const { show, log } = await playing();
 	show.resize(1600, 900, 1);

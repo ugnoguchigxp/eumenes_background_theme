@@ -23,7 +23,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `src/play/` | 作品の形、検査、編集、時刻表、場面の計算、LLM に渡す一覧。数と文字だけ | 自分、`algorithms`、Zod |
 | `src/player/` | 時計、見る場所、字幕、描く順番、描く物の受け口（`drawn.ts`） | 自分、`play`、`parts`、three.js |
 | `src/stages/<名前>/` | 舞台。`river-bank`（川辺）と `old-house`（昔の家）。`actors.ts` は、人と物に光と影を当てる共通の仕組み | 自分、`play` と `player` の型、`parts`、`places`（歩ける景色）、`algorithms`、three.js |
-| `src/props/<名前>/` | 小道具。`giant-peach`（大きな桃）と `baby`（赤ん坊）。`made.ts` と `made-drawn.ts` は、[関数で作る物](things.md)を小道具にする。`cel.ts` は共用の塗り | 自分、`play` と `player` の型、`things`、`parts`、`algorithms`、three.js |
+| `src/props/<名前>/` | 小道具。`giant-peach`（大きな桃）と `baby`（赤ん坊）。`made.ts` と `made-drawn.ts` は、[関数で作る物](things.md)を小道具にする。`modelled/` は、[Blender で作る物](#blender-で作る小道具)を小道具にする。`cel.ts` は共用の塗り | 自分、`play` と `player` の型、`things`、`parts`、`algorithms`、three.js |
 | `scripts/play/` | 登録の一覧、日本語の言い方、言葉を操作に変える所（`heard.ts`）、見る画面、人の演技（`acting/`） | 全部 |
 | `scripts/write/` | LLM に書かせる往復 | 全部 |
 | `studio/` | 制作画面。ここだけが React・Hono・データベースを使う | 全部。外を読む窓口は `studio/shared/` の3つ |
@@ -165,13 +165,28 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 
 ## 音
 
-`pageOf(作品, 根, 音)` に音（`Track`）を渡すと、声・効果音・BGM の付いた画面になります。渡さなければ、これまでどおり無音です。いま音があるのは桃太郎だけで、`bun scripts/sound.ts momotaro` が作ります（[設計](../spec/theater-sound-2026-12-25.md)）。
+`pageOf(作品, 根, 音)` に音（`Track`）を渡すと、声・効果音・BGM の付いた画面になります。渡さなければ、これまでどおり無音です。いま音があるのは桃太郎（`momotaro`）と「三つの箱と、肉一ポンド」（`three-caskets`）で、`bun scripts/sound.ts <作品>` が作ります（[設計](../spec/theater-sound-2026-12-25.md)）。
 
 - 音に秒は書きません。`timingOf(音)` が、声の長さ（`saying`）と冒頭の間（`prelude`、3秒）を時刻表に渡し、`cuesOf(時刻表, 音, 足音)` が、何がいつ鳴るかを出します。声は言葉の始まりに、出来事の音は手が届いた時か開き始め（ひとりでに開く物も）に、足音は足が着いた時に鳴ります。
+- 手も蓋も使わない出来事（驚く、見る、話す）に付けた音は、その出来事の始まりに鳴ります。`after` で、そこから何秒か遅らせます。
+- 話す間、BGM は小さくなります。`alone` の付いた音（緊張、外れ、歌）が鳴る間は、BGM が消えます。
+- 歌は、だれかの声と同じ扱いです。`♪` で始まる語りに、歌のどの秒からどの秒までかを割り当てます。
 - 冒頭の3秒は、環境音と BGM だけです。声だけが待ち、桃の流れや歩きは0秒から始まります。
 - `createSound` は作品の時計に従います。止めると消え、別の秒へ移ると、その秒の途中から鳴ります。台詞の頭へ移ったときは、頭が欠けないように、機器の遅れの分だけ遅らせて全部鳴らします。速さを変えると、音の高さも変わります。
 - 桃太郎の音は、見本として `scripts/sound/samples/momotaro/` にあります。`bun scripts/play.ts` は、作品のファイル名と同じ名前の見本があれば、音も付けます。LARM も ffmpeg も要りません。直した音は `bun scripts/sound/sample.ts momotaro` で見本に写します。
 - 音の付いた画面は、「再生」を押すまで始まりません。ブラウザーが、押される前の音を許さないためです。声、効果音、BGM は、画面で切り替えられます。
+
+作った物は、耳を使わずに2つの命令で確かめられます。`bun scripts/sound/check.ts <作品>` は、全部を混ぜたときの最大の大きさ、割れ、声がほかの音より何 dB 大きいか、だれも話さない長い間、場面より先に終わる BGM、効果音がどの言葉と重なるかを出します。その前に全編を1度描くので、描けない所もここで分かります。後ろに `hear` を付けると、LARM に声を1つずつ聞き取らせ、台本と違う所を出します。
+
+## Blender で作る小道具
+
+`src/props/modelled/` は、`scripts/stage-props/` の Blender のスクリプトで作った GLB を小道具にします。いまあるのは、台に載った飾り箱 `casket`（`stuff`: `gold`・`silver`・`lead`）、巻いた手紙の刺さったどくろ `skull`、絵姿 `portrait`（`shows`: `lady`・`fool`）、法廷の天秤の台 `scales` です。
+
+- 寸法、持つ所、蓋の軸、中の広さは `plans.ts` に書きます。`test/modelled.test.ts` が、GLB がそのとおりかを確かめます。座標は、+z が客の側、-z が持つ人・開ける人の側、+x が持つ人の左手です。
+- 塗りは舞台で付けます。GLB にあるのは、角の色、金属かどうか、絵だけです。金属には、明るい帯と暗い帯が付きます。
+- 取りに行く物なので、届くまで舞台は描かれません（`PropDrawn.ready`）。届かなければ `put` が失敗し、次の `put` で取り直します。
+- `raised` の物は自分の台を持っていて、テーブルの上の物と同じ高さで手を使います。
+- 1つの HTML にする画面には、その作品が使う物だけが入ります。
 
 ## 描く
 

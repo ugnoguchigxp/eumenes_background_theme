@@ -1,11 +1,15 @@
 /** What the pages call things and say of them, in Japanese. */
 import type { Event, Fault, Kind, Mood, Work } from "../../src/play";
+import { models } from "../../src/props/modelled/plans";
 import { made } from "./made";
 
 /** By the names in ./registered.ts. */
 const names: Record<string, string> = {
 	...Object.fromEntries(
-		Object.entries(made).map(([name, { label }]) => [name, label]),
+		Object.entries({ ...made, ...models }).map(([name, { label }]) => [
+			name,
+			label,
+		]),
 	),
 	"river-bank": "川辺",
 	bank: "土手の上",
@@ -139,6 +143,7 @@ const values: Record<string, string> = {
 	like: "形",
 	says: "書いてある物",
 	handle: "弦",
+	shows: "描かれた人",
 };
 const words: Record<string, string> = {
 	flat: "平ら",
@@ -186,6 +191,8 @@ const words: Record<string, string> = {
 	wicker: "籐",
 	"wicker-dark": "濃い籐",
 	straw: "わら",
+	lady: "貴婦人",
+	fool: "あほう",
 };
 const from =
 	(all: Record<string, string>): NameOf =>

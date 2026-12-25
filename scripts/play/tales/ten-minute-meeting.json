@@ -1,0 +1,740 @@
+{
+	"format": 2,
+	"title": "十分で終わる会議（マーク・ザッカーバーグ、2006年）",
+	"seed": 704,
+	"cast": [
+		{
+			"id": "mark",
+			"name": "マーク・ザッカーバーグ",
+			"person": {
+				"seed": 7040,
+				"sex": 1,
+				"age": 22,
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "hoodie",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#95959b",
+					"overColour": "#95959b",
+					"bottomColour": "#55719d",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "thiel",
+			"name": "ピーター・ティール",
+			"person": {
+				"seed": 7041,
+				"sex": 1,
+				"age": 38,
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "breyer",
+			"name": "ジム・ブライヤー",
+			"person": {
+				"seed": 7042,
+				"sex": 1,
+				"age": 45,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#688eb3",
+					"overColour": "#688eb3",
+					"bottomColour": "#bd8b57",
+					"shoeColour": "#78533b"
+				},
+				"blend": "southEuropean"
+			}
+		},
+		{
+			"id": "clerk",
+			"name": "書記",
+			"person": {
+				"seed": 7043,
+				"sex": -1,
+				"age": 25,
+				"blend": "eastAsian",
+				"look": {
+					"beard": "none"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#c79a4e",
+					"bottomColour": "#394367",
+					"shoeColour": "#78533b",
+					"top": "shirt",
+					"over": "cardigan",
+					"bottom": "slim",
+					"shoes": "loafers"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "minutes",
+			"name": "議事録",
+			"prop": "letter",
+			"values": {
+				"stuff": "paper"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "offer",
+			"title": "十億ドルの手紙",
+			"stage": "old-house",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"clerk": "stove",
+					"thiel": "beside",
+					"breyer": "door",
+					"minutes": "stove"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "二〇〇六年七月。この家を、フェイスブックの会議室と思ってください。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "大学の寮の部屋で生まれて、二年。社長は二十二歳。会社は、赤字です。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e3",
+							"do": "pickUp",
+							"who": "clerk",
+							"what": "minutes"
+						},
+						{
+							"id": "e4",
+							"do": "narrate",
+							"text": "この春には、七億五千万ドルの話も断った、と報じられています。そこへ、ヤフーが、買いたいと言ってきました。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "値段は、十億ドル。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e6",
+							"do": "startle",
+							"who": "clerk",
+							"how": "back"
+						},
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "clerk",
+							"text": "十億！"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e8",
+							"do": "say",
+							"who": "thiel",
+							"text": "少し、落ち着こうか。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "surprised"
+						},
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "clerk",
+							"text": "ゼロが、九つあります。三回、数えました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "board",
+			"title": "十分の会議",
+			"stage": "old-house",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"clerk": "stove",
+					"thiel": "beside",
+					"breyer": "door",
+					"mark": "step",
+					"minutes": "stove"
+				}
+			},
+			"beats": [
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e11",
+							"do": "walk",
+							"who": "mark",
+							"to": "table"
+						},
+						{
+							"id": "e12",
+							"do": "pickUp",
+							"who": "clerk",
+							"what": "minutes"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "会社のいちばん大事なことを決める、取締役会。集まったのは、三人です。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "mark",
+							"text": "これは、形だけの会議です。十分もかかりません。もちろん、売りません。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e15",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "calm"
+						},
+						{
+							"id": "e16",
+							"do": "say",
+							"who": "clerk",
+							"text": "開会。売らない。閉会。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e17",
+							"do": "startle",
+							"who": "thiel",
+							"how": "back"
+						},
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "書記の人、早すぎます。会議は、まだ三十秒です。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "thiel",
+							"text": "話し合ったほうがいい。十億ドルは、大金だよ。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e20",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "glad"
+						},
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "clerk",
+							"text": "大金です！"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e22",
+							"do": "say",
+							"who": "breyer",
+							"text": "四分の一は、君の物だ。そのお金で、いろいろなことができる。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "話が、具体的になってきました。計算しましょう。四分の一は、二億五千万ドル。当時の円で、およそ二百九十億円です。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e24",
+							"do": "putDown",
+							"who": "clerk",
+							"what": "minutes"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "clerk",
+							"text": "毎日百万円使っても、七十九年かかります！"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e26",
+							"do": "startle",
+							"who": "clerk",
+							"how": "down"
+						},
+						{
+							"id": "e27",
+							"do": "say",
+							"who": "clerk",
+							"text": "立っていられません。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e28",
+							"do": "feel",
+							"who": "mark",
+							"mood": "calm"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "mark",
+							"text": "そのお金で何をすればいいか、分かりません。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e30",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "glad"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "clerk",
+							"text": "私は、分かります！家と、車と、船と、あと、島！"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "surprised"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "mark",
+							"text": "また、交流サイトを作るだけです。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "mark",
+							"text": "それに、今のが、けっこう気に入っているんです。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "clerk",
+							"text": "十億ドルあれば、気に入ったのを、もう一つ買えます！"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e36",
+							"do": "feel",
+							"who": "breyer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "thiel",
+							"mood": "surprised"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "十億ドルもらったら、今と同じ物を作る。それなら、売らなくていい。筋は、通っています。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e39",
+							"do": "narrate",
+							"text": "社長には、もう一つ、言い分がありました。ヤフーは、まだ無い物に、正しい値段を付けられていない。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e40",
+							"do": "look",
+							"who": "clerk",
+							"at": "mark"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "clerk",
+							"text": "まだ無い物は、まだ無いです。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e42",
+							"do": "say",
+							"who": "breyer",
+							"text": "本当に、いいんだね。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "troubled"
+						},
+						{
+							"id": "e44",
+							"do": "say",
+							"who": "clerk",
+							"text": "よくないです。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "thiel",
+							"mood": "laughing"
+						},
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "breyer",
+							"mood": "laughing"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "会社は、売られませんでした。二十二歳の答えは、最初の一言から、一度も動いていません。残り時間は、ご想像にお任せします。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "after",
+			"title": "十五年後",
+			"stage": "old-house",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"clerk": "table"
+				}
+			},
+			"beats": [
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e48",
+							"do": "narrate",
+							"text": "十五年後の、二〇二一年六月。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "calm"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "clerk",
+							"text": "会社の値段、一兆ドル。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e51",
+							"do": "startle",
+							"who": "clerk",
+							"how": "down"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "clerk",
+							"text": "一兆！"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "ゼロが、十二個。断った値段の、千倍です。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "surprised"
+						},
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "では、買おうとしたヤフーは、どうなったか。二〇一七年、主な事業が、よその会社に、買われました。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "買おうとしたほうが、買われたのです。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "のちにティールは、この会議の話を、起業家へのお手本として語っています。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e58",
+							"do": "feel",
+							"who": "clerk",
+							"mood": "glad"
+						},
+						{
+							"id": "e59",
+							"do": "say",
+							"who": "clerk",
+							"text": "議事録、書き直します。開会。売らない。正解。閉会。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e60",
+							"do": "narrate",
+							"text": "会話は、ティールの回想から訳しました。書記の人と、部屋と、身ぶりは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

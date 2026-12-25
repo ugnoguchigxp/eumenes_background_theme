@@ -259,7 +259,12 @@ export function acting(built: Built) {
 				const at = new Vector3(a, 0, b).applyMatrix4(root);
 				return around.groundAt(at.x, at.z) - root.elements[13]!;
 			},
-			{ further: to, raised: lies.high !== undefined },
+			{
+				further: to,
+				raised:
+					lies.high !== undefined ||
+					!!around.prop(lies.in ?? now.lift!.what).raised,
+			},
 		);
 		all.set(key, plan);
 		return plan;

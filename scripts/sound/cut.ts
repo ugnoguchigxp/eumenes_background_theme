@@ -126,13 +126,18 @@ export async function cutSung(
 
 /** How loud a voice is, in LUFS. */
 const VOICE = -19;
-/** `pace`: how fast it is, of how fast it was said. Nothing is left of the silence before and after. */
+/** How fast and how high it is, of how it was said (./score.ts). Nothing is left of the silence before and after. */
 export async function cutVoice(
 	file: string,
-	pace: number,
+	{ pace, high = 1 }: { pace: number; high?: number },
 	out: string,
 ): Promise<Clip> {
-	const clean = `highpass=f=60,atempo=${pace}`;
+	const head = await Bun.file(file).slice(0, 44).arrayBuffer();
+	const rate = new DataView(head).getUint32(24, true);
+	// (Played faster it is higher, throat and all; then it is given its time back.)
+	const other =
+		high === 1 ? "" : `asetrate=${Math.round(rate * high)},aresample=48000,`;
+	const clean = `${other}highpass=f=60,atempo=${pace / high}`;
 	const { from, to } = await heard(file, clean, 40);
 	const part = `${clean},atrim=${Math.max(0, from - 0.01)}:${to + 0.06},asetpts=PTS-STARTPTS`;
 	const gain = VOICE - (await loudness(file, part));

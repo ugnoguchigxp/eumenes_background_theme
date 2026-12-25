@@ -1,0 +1,766 @@
+{
+	"format": 2,
+	"title": "一生、砂糖水を売るのか（スティーブ・ジョブズ、1983年）",
+	"seed": 703,
+	"cast": [
+		{
+			"id": "jobs",
+			"name": "スティーブ・ジョブズ",
+			"person": {
+				"seed": 7030,
+				"sex": 1,
+				"age": 28,
+				"body": {
+					"weight": -0.6
+				},
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "sneakers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#ece2c9",
+					"bottomColour": "#55719d",
+					"shoeColour": "#95959b"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "sculley",
+			"name": "ジョン・スカリー",
+			"person": {
+				"seed": 7031,
+				"sex": 1,
+				"age": 43,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "tie",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#394367",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		},
+		{
+			"id": "aide",
+			"name": "ペプシの部下",
+			"person": {
+				"seed": 7032,
+				"sex": -1,
+				"age": 33,
+				"hair": {
+					"kind": "shoulder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#7a353f",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "latin"
+			}
+		},
+		{
+			"id": "sculley-old",
+			"name": "老いたスカリー",
+			"person": {
+				"seed": 7031,
+				"sex": 1,
+				"age": 71,
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "silver",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece9e1",
+					"overColour": "#42424a",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				},
+				"blend": "northEuropean"
+			}
+		}
+	],
+	"props": [],
+	"scenes": [
+		{
+			"id": "caps",
+			"title": "跳ねるふた",
+			"stage": "old-house",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"jobs": "stove",
+					"sculley": "table",
+					"aide": "beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "一九八二年の暮れ。アップルは、新しい社長を探していました。会社を作ったジョブズは、まだ二十代です。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "glad"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "目を付けたのは、ペプシの社長、ジョン・スカリー。目隠しでコーラを飲み比べてもらう広告で、名を上げた、売り方の名人です。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "feel",
+							"who": "aide",
+							"mood": "calm"
+						},
+						{
+							"id": "e5",
+							"do": "say",
+							"who": "aide",
+							"text": "社長。りんごの会社から、お誘いです。果物は、間に合っておりますが。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "glad"
+						},
+						{
+							"id": "e7",
+							"do": "narrate",
+							"text": "コンピューターの会社です。スカリーが見に行くと、作りかけの『マッキントッシュ』が待っていました。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "画面の中で、ペプシのふたが、ぴょん、ぴょん、と跳ねています。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "startle",
+							"who": "aide",
+							"how": "back"
+						},
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "surprised"
+						},
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "aide",
+							"text": "うちのふたが！"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "aide",
+							"mood": "troubled"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "aide",
+							"text": "社長、しっかり。中身は、入っていません！"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "feel",
+							"who": "jobs",
+							"mood": "glad"
+						},
+						{
+							"id": "e15",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "laughing"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "技術者たちが、スカリー一人を喜ばせるために作りました。口説き方が、細かいのです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "weekends",
+			"title": "五か月の週末",
+			"stage": "garden-pond",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"jobs": "path",
+					"sculley": "bridge",
+					"aide": "bridge-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e17",
+							"do": "walk",
+							"who": "jobs",
+							"to": "path-end-beside"
+						},
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "それから五か月。ジョブズは、毎週末のように会いに来ました。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e19",
+							"do": "feel",
+							"who": "aide",
+							"mood": "troubled"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "aide",
+							"text": "社長。また、あの人が。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e21",
+							"do": "walk",
+							"who": "jobs",
+							"to": "path-end"
+						},
+						{
+							"id": "e22",
+							"do": "walk",
+							"who": "sculley",
+							"to": "bridge-far"
+						},
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "ニューヨークの美術館へ、公園へ。歩きながら、コンピューターの未来を語り続けます。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e24",
+							"do": "startle",
+							"who": "aide",
+							"how": "back"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "aide",
+							"text": "社長。今週も、あの人が。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e26",
+							"do": "feel",
+							"who": "jobs",
+							"mood": "glad"
+						},
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "断られても、来る。はぐらかされても、来る。仕事というより、求婚です。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "sunday",
+			"title": "最後の日曜日",
+			"stage": "temple-veranda",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"jobs": "step-stone",
+					"sculley": "middle",
+					"aide": "far"
+				}
+			},
+			"beats": [
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "一九八三年三月、最後の日曜日。スカリーは、ついに返事をします。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "sculley",
+							"text": "スティーブ、よく考えた。アップルには、行かない。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e30",
+							"do": "feel",
+							"who": "aide",
+							"mood": "glad"
+						},
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "aide",
+							"text": "勝った！砂糖の、いえ、ペプシの勝ちです！"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e32",
+							"do": "look",
+							"who": "jobs",
+							"at": "sculley"
+						},
+						{
+							"id": "e33",
+							"do": "narrate",
+							"text": "ジョブズは、黙りました。長い、長い沈黙です。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e34",
+							"do": "walk",
+							"who": "jobs",
+							"to": "middle-beside"
+						},
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "surprised"
+						},
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "それから、すたすたと近づいて、四十五センチの所で止まります。鼻の先です。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "jobs",
+							"text": "一生、砂糖水を売っていたいのか。それとも、ぼくと来て、世界を変えたいか。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e38",
+							"do": "startle",
+							"who": "sculley",
+							"how": "back"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e39",
+							"do": "startle",
+							"who": "aide",
+							"how": "down"
+						},
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "aide",
+							"text": "砂糖水って、うちのことですか！"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "うちのことです。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "aide",
+							"mood": "angry"
+						},
+						{
+							"id": "e43",
+							"do": "say",
+							"who": "aide",
+							"text": "うちは、炭酸も、入れてます！"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "glad"
+						},
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "jobs",
+							"mood": "glad"
+						},
+						{
+							"id": "e46",
+							"do": "narrate",
+							"text": "スカリーは、その夜から、この一言が頭を離れません。とうとう四月、アップルの社長になりました。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "aide",
+							"mood": "troubled"
+						},
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "aide",
+							"text": "砂糖水が、負けた……。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "after",
+			"title": "二年後",
+			"stage": "temple-veranda",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"jobs": "middle",
+					"sculley": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e49",
+							"do": "narrate",
+							"text": "ここで終われば、いい話です。続きが、あります。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e50",
+							"do": "feel",
+							"who": "jobs",
+							"mood": "angry"
+						},
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "sculley",
+							"mood": "angry"
+						},
+						{
+							"id": "e52",
+							"do": "narrate",
+							"text": "二年後、二人は会社の進め方で大げんかをして、一人が去りました。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "取締役会が味方をしたのは、スカリーでした。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e54",
+							"do": "walk",
+							"who": "jobs",
+							"to": "far",
+							"pace": "slow"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "jobs",
+							"mood": "troubled"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "去ったのは、誘ったほうの、ジョブズです。自分で作った会社でした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "old",
+			"title": "老いたスカリー",
+			"stage": "temple-veranda",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"sculley-old": "near"
+				}
+			},
+			"beats": [
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "ずっとあとになって、スカリーは、こう言っています。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e58",
+							"do": "feel",
+							"who": "sculley-old",
+							"mood": "troubled"
+						},
+						{
+							"id": "e59",
+							"do": "say",
+							"who": "sculley-old",
+							"text": "振り返れば、私が社長に雇われたこと自体が、大きな間違いだった。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "sculley-old",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "ジョブズは十二年後に会社へ戻り、電話を作りかえて、本当に、世界を変えました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e62",
+							"do": "narrate",
+							"text": "砂糖水のほうも、今も、よく売れています。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e63",
+							"do": "narrate",
+							"text": "二人の言葉は、スカリーの回想から。部下と、その嘆きは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

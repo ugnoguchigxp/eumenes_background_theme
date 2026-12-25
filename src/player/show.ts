@@ -192,8 +192,26 @@ export function createShow({
 	}
 	async function preparing(own: Made) {
 		const { stage, people, things } = own;
+		let waited = false;
 		while (own.ready < own.came && [...made.values()].includes(own)) {
 			const { came } = own;
+			const fetched = [...things].flatMap(([key, thing]) =>
+				thing.ready
+					? thing.ready.catch((why: unknown) => {
+							// What failed once may not fail again: it is made anew for whoever asks next.
+							if (things.get(key) === thing) things.delete(key);
+							thing.dispose();
+							throw why;
+						})
+					: [],
+			);
+			if (!waited && fetched.length) {
+				await Promise.all(fetched);
+				// (Others may have come meanwhile, or it may have gone.)
+				waited = own.came === came;
+				continue;
+			}
+			waited = false;
 			stage.actors.clear();
 			for (const { object } of [...people.values(), ...things.values()]) {
 				// (Even what is still shut in another: it is not to be made when that is opened.)

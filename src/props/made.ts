@@ -61,7 +61,7 @@ function edgeOf({ parts }: Thing, joint: string): { left: V; right: V } {
 const LEFT = 0.25;
 const REST = 0.12;
 /** How far the hands are with a lid that is so far open. */
-function followed(much: number) {
+export function followed(much: number) {
 	const over = Math.min(2 * REST, Math.max(0, much - LEFT));
 	return Math.min(much, LEFT) + over - over ** 2 / (4 * REST);
 }

@@ -54,6 +54,10 @@ describe("hono app", () => {
 		expect(response.headers.get("Content-Security-Policy")).toContain(
 			"default-src 'self'",
 		);
+		// (Else the pictures of a model would not be read, and nobody would be told.)
+		expect(response.headers.get("Content-Security-Policy")).toContain(
+			"connect-src 'self' blob:;",
+		);
 	});
 
 	it("answers only who calls this machine by a name of its own", async () => {

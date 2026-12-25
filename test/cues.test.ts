@@ -157,6 +157,31 @@ test("what is done without hands is heard when it begins", () => {
 	expect(cues[0]!.from).toBeGreaterThanOrEqual(from + 0.5);
 });
 
+test("somebody else's hands do not say when something is heard", () => {
+	const { tables } = played(2);
+	const table = tables.find(({ people }) =>
+		[...people.values()].some(({ moves }) => moves.some((it) => "has" in it)),
+	)!;
+	const hands = [...table.people.values()]
+		.flatMap(({ moves }) => moves)
+		.find((it) => "has" in it)!;
+	const heard = (to: number) =>
+		cuesOf(
+			[{ ...table, events: [{ id: "it", beat: "b", from: hands.from, to }] }],
+			{
+				clips: { ting: { data: "", seconds: 1 } },
+				voices: [],
+				scenes: {},
+				deeds: [{ event: "it", clip: "ting" }],
+				steps: {},
+				wet: [],
+			},
+			() => [],
+		)[0]!.from;
+	expect(heard(hands.to)).toBeGreaterThan(hands.from);
+	expect(heard(hands.to + 3)).toBe(hands.from);
+});
+
 test("a work begins without a voice, and nothing stands still for that", () => {
 	const { tables, cues } = played(2);
 	const { words, things } = tables[0]!;

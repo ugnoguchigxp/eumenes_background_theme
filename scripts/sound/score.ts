@@ -1,7 +1,7 @@
 /** What a work is heard with: the sounds, the music and the songs that are asked of LARM, the voices, and where each is heard. */
 import type { Track } from "../../src/player";
 import type { Event, Work } from "../../src/play";
-import type { Said, Wanted } from "./larm";
+import type { Wanted } from "./larm";
 
 export type Sound = Omit<Wanted, "seed"> & {
 	/** What people read of it. */
@@ -20,8 +20,16 @@ export type Sound = Omit<Wanted, "seed"> & {
 	/** The music is silent as long as this is heard. */
 	alone?: true;
 };
-/** `pace`: how fast it is to be, of how fast it was said. Without a model, LARM's usual one speaks. */
-export type Voice = Omit<Said, "model"> & { model?: string; pace: number };
+/**
+ * `pace`: how fast it is to be, of how fast it was said. `high`: how many times as high, which makes another person of
+ * the same voice: 0.85 is somebody large, 1.1 somebody slight. Without a model, LARM's usual one speaks.
+ */
+export type Voice = {
+	model?: string;
+	voice: string;
+	pace: number;
+	high?: number;
+};
 
 /** Where a track names an event, words that fit it alone do as well (`eventOf`). */
 export type Heard = Omit<Track, "clips" | "voices"> & {
@@ -83,6 +91,9 @@ export function eventOf(work: Work, said: string): string {
 	if (fits.length !== 1) throw new Error(`${fits.length} events are "${said}"`);
 	return fits[0]!.event.id;
 }
+/** What the file is called that a text is kept in: the same words said by the same voice are one file, in whatever work. */
+const fileOf = (read: string, { model, voice }: Voice) =>
+	`voice-${Bun.hash.xxHash32([voice, read, ...(model ? [model] : [])].join(" ")).toString(36)}`;
 /** All that is said in a work, each text once for whoever says it, with the voice and what that is given to read. */
 export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 	const all = new Map<
@@ -104,5 +115,8 @@ export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 				voice,
 			});
 		}
-	return [...all.values()];
+	return [...all.values()].map((it) => ({
+		...it,
+		name: fileOf(it.read, it.voice),
+	}));
 }

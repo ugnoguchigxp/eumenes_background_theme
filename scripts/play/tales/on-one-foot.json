@@ -1,0 +1,746 @@
+{
+	"format": 2,
+	"title": "怒らない先生と、片足の男（タルムード）",
+	"seed": 801,
+	"cast": [
+		{
+			"id": "man",
+			"name": "せっかちな男",
+			"person": {
+				"seed": 8010,
+				"sex": 1,
+				"age": 31,
+				"hair": {
+					"kind": "curly",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "stubble"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "none",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#b98a45",
+					"overColour": "#b98a45",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "shammai",
+			"name": "シャンマイ",
+			"person": {
+				"seed": 8011,
+				"sex": 1,
+				"age": 62,
+				"body": {
+					"muscle": 0.8
+				},
+				"hair": {
+					"kind": "backWaves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "full"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#c8c1b3",
+					"overColour": "#78533b",
+					"bottomColour": "#42424a",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "hillel",
+			"name": "ヒレル",
+			"person": {
+				"seed": 8012,
+				"sex": 1,
+				"age": 70,
+				"hair": {
+					"kind": "elder",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "white",
+					"beard": "longFull"
+				},
+				"wear": {
+					"top": "tunic",
+					"over": "wrapCoat",
+					"bottom": "wide",
+					"shoes": "sandals",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"topColour": "#ece2c9",
+					"overColour": "#394367",
+					"bottomColour": "#c8c1b3",
+					"shoeColour": "#78533b"
+				},
+				"blend": "middleEastern"
+			}
+		},
+		{
+			"id": "joker",
+			"name": "賭けをした男",
+			"person": {
+				"seed": 8013,
+				"sex": 1,
+				"age": 27,
+				"blend": "middleEastern",
+				"look": {
+					"beard": "goatee"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "cloth",
+					"tights": "none",
+					"topColour": "#c79a4e",
+					"overColour": "#a85a43",
+					"bottomColour": "#78533b",
+					"shoeColour": "#78533b",
+					"top": "tunic",
+					"over": "vest",
+					"bottom": "wide",
+					"shoes": "sandals"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "rule",
+			"name": "大工の物差し",
+			"prop": "staff",
+			"values": {
+				"like": "rule",
+				"long": 0.9
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "bet",
+			"title": "四百ズズの賭け",
+			"stage": "stone-square",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"joker": "tower",
+					"hillel": "glasshouse"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "昔、ヒレルという、絶対に怒らない先生がいました。本当に怒らないのか。賭けをした男がいます。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "joker",
+							"mood": "glad"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "joker",
+							"text": "怒らせたら、銀貨四百枚だ。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "walk",
+							"who": "joker",
+							"to": "meeting",
+							"pace": "fast"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "ねらったのは、休みの日の前の夕方。先生は、ちょうど、頭を洗っているところです。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "feel",
+							"who": "joker",
+							"mood": "angry"
+						},
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "joker",
+							"text": "ヒレルはいるか！ヒレルは、どこだ！"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "walk",
+							"who": "hillel",
+							"to": "meeting-beside"
+						},
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "hillel",
+							"mood": "calm"
+						},
+						{
+							"id": "e10",
+							"do": "narrate",
+							"text": "先生は、髪がぬれたまま、急いで上着をはおって、出てきます。怒っている様子は、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "hillel",
+							"text": "何か、ご用かな。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "joker",
+							"text": "バビロニアの人の頭は、なぜ、丸くないんだ！"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "ヒレルは、バビロニアの出身です。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "startle",
+							"who": "joker",
+							"how": "back"
+						},
+						{
+							"id": "e15",
+							"do": "feel",
+							"who": "hillel",
+							"mood": "glad"
+						},
+						{
+							"id": "e16",
+							"do": "say",
+							"who": "hillel",
+							"text": "それは、大事な質問だ。お産を手伝う人の腕が、よくないのだよ。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "男は、しばらくして、また来ました。先生は、また頭を洗っています。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e18",
+							"do": "feel",
+							"who": "joker",
+							"mood": "angry"
+						},
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "joker",
+							"text": "では、砂漠の町の人の目は、なぜ、しょぼしょぼしているんだ！"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "hillel",
+							"text": "それも、大事な質問だ。砂が、目に入るのだよ。"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e21",
+							"do": "narrate",
+							"text": "三度目も、来ました。答えは、三度とも、『大事な質問だ』から始まります。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e22",
+							"do": "feel",
+							"who": "hillel",
+							"mood": "glad"
+						},
+						{
+							"id": "e23",
+							"do": "say",
+							"who": "hillel",
+							"text": "まだあるなら、いくらでも、聞きなさい。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e24",
+							"do": "startle",
+							"who": "joker",
+							"how": "down"
+						},
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "joker",
+							"mood": "troubled"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "joker",
+							"text": "あんたのせいで、銀貨を四百枚、損したんだ！"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e27",
+							"do": "say",
+							"who": "hillel",
+							"text": "四百枚でも、もう四百枚でも、私が怒るよりは、ずっといい。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "narrate",
+							"text": "怒ったのは、男のほうでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "first",
+			"title": "厳しい先生",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"man": "square",
+					"shammai": "square-beside",
+					"hillel": "glasshouse",
+					"rule": "square-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "shammai",
+							"mood": "angry"
+						},
+						{
+							"id": "e30",
+							"do": "pickUp",
+							"who": "shammai",
+							"what": "rule"
+						},
+						{
+							"id": "e31",
+							"do": "narrate",
+							"text": "同じ町に、もう一人、厳しい先生がいました。シャンマイです。本業は、大工だとも、いわれます。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "そこへ、とても、せっかちな男が来ます。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "man",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "man",
+							"text": "私が片足で立っている間に、教えの全部を、教えてください。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "片足で立っていると、思ってください。教えは、本にすれば、何十冊もあります。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e36",
+							"do": "feel",
+							"who": "shammai",
+							"mood": "angry"
+						},
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "shammai",
+							"text": "片足で、だと。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e38",
+							"do": "startle",
+							"who": "man",
+							"how": "back"
+						},
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "shammai",
+							"text": "帰れ！"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e40",
+							"do": "walk",
+							"who": "man",
+							"to": "tower",
+							"pace": "fast"
+						},
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "原文によれば、手に持っていた大工の物差しで、男を追い払いました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "second",
+			"title": "怒らない先生",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"man": "tower",
+					"hillel": "meeting-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e42",
+							"do": "walk",
+							"who": "man",
+							"to": "meeting",
+							"pace": "fast"
+						},
+						{
+							"id": "e43",
+							"do": "narrate",
+							"text": "男は、あきらめません。片足のまま、ヒレルの所へ行きます。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e44",
+							"do": "say",
+							"who": "man",
+							"text": "片足で立っている間に、教えの全部を、教えてください！"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e45",
+							"do": "narrate",
+							"text": "怒らない先生は、やっぱり、怒りませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "man",
+							"mood": "surprised"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "hillel",
+							"text": "いいとも。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "hillel",
+							"text": "自分がされて嫌なことを、人にしてはいけない。これで、全部だ。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e49",
+							"do": "startle",
+							"who": "man",
+							"how": "back"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "man",
+							"text": "……え。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e51",
+							"do": "say",
+							"who": "man",
+							"text": "まだ、足が、疲れていません。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "hillel",
+							"mood": "glad"
+						},
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "hillel",
+							"text": "残りは、その説明だよ。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "man",
+							"mood": "glad"
+						},
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "何十冊が、一行になりました。男は、大喜びです。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e56",
+							"do": "say",
+							"who": "hillel",
+							"text": "さあ、行って、学びなさい。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e57",
+							"do": "startle",
+							"who": "man",
+							"how": "down"
+						},
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "その説明が、何十冊あるのです。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "man",
+							"mood": "laughing"
+						},
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "hillel",
+							"mood": "laughing"
+						},
+						{
+							"id": "e61",
+							"do": "narrate",
+							"text": "短い答えは、入り口でした。男は両足をついて、歩いて、学びに行きます。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -44,22 +44,16 @@ const takes = Object.entries(sounds).flatMap(([name, sound]) =>
 		anew: anew.includes(name),
 	})),
 );
-const said = saidIn(work, heard).map((it) => {
-	const { pace, ...how } = it.voice;
-	const { model, voice, ...more } = how;
-	// The same words said in the same way are the same file, in whatever work.
-	const key = [voice, it.read, ...(model ? [model] : [])]
-		.concat(Object.keys(more).length ? JSON.stringify(more) : [])
-		.join(" ");
-	const name = `voice-${Bun.hash.xxHash32(key).toString(36)}`;
-	return {
-		...it,
-		name,
-		file: join(out, "voices", `${name}.wav`),
-		pace,
-		how,
-	};
-});
+const said = saidIn(work, heard).map((it) => ({
+	...it,
+	file: join(out, "voices", `${it.name}.wav`),
+	// (Two may say the same with one voice, each in their own way.)
+	clip: [
+		it.name,
+		it.voice.pace,
+		...(it.voice.high ? [it.voice.high] : []),
+	].join("-"),
+}));
 
 /** One after the other: LARM has other work to do as well. */
 async function makeMissing() {
@@ -86,13 +80,15 @@ async function makeMissing() {
 	// (The voices first: how long they are says how long the music has to be.)
 	if (unsaid.length) {
 		const usual = await larm.speaker();
-		for (const { read, how, file } of unsaid)
+		for (const { read, voice: own, file } of unsaid) {
+			const { voice, model = usual } = own;
 			await Bun.write(
 				file,
-				await timed(`${how.voice}「${read}」`, () =>
-					larm.say(read, { model: usual, ...how }),
+				await timed(`${voice}「${read}」`, () =>
+					larm.say(read, { model, voice }),
 				),
 			);
+		}
 	}
 	for (const { name, file, sound, take } of missing) {
 		const make = async () =>
@@ -133,9 +129,9 @@ async function trackOf(): Promise<Track> {
 			const own = await cutSung(file, sound, part, clipOf(name));
 			return [name, { ...own, ...(sound.alone && { alone: true as const }) }];
 		}),
-		...said.map(async ({ name, file, pace }): Promise<[string, Clip]> => [
-			name,
-			await cutVoice(file, pace, clipOf(name)),
+		...said.map(async ({ clip, file, voice }): Promise<[string, Clip]> => [
+			clip,
+			await cutVoice(file, voice, clipOf(clip)),
 		]),
 	]);
 	return {
@@ -143,10 +139,10 @@ async function trackOf(): Promise<Track> {
 		deeds,
 		clips: Object.fromEntries(clips),
 		voices: [
-			...said.map(({ who, text, name }) => ({
+			...said.map(({ who, text, clip }) => ({
 				...(who && { who }),
 				text,
-				clip: name,
+				clip,
 			})),
 			...songs.map(({ text, name }) => ({ text, clip: name })),
 		],
