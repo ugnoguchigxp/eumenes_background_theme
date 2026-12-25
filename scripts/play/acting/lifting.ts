@@ -49,6 +49,7 @@ export function doing({ act, how, grasp }: Lift): Doing {
 	const down = clamp(how / grasp);
 	const up = clamp((how - grasp) / (1 - grasp));
 	if (act === "open") return opened(down, up, how < grasp);
+	if (act === "reach") return shied(down, up, how < grasp);
 	if (act === "pickUp")
 		return how < grasp
 			? {
@@ -122,6 +123,25 @@ function opened(down: number, up: number, going: boolean): Doing {
 			: 0.1 * eased(off, 0, 0.45),
 		up: 0,
 		looks: going ? eased(down, 0, 0.22) : 1 - eased(off, 0.55, 1),
+	};
+}
+
+/** Metres before a thing at which their hands are when it opens by itself. */
+const BEFORE = 0.1;
+/** Going for a thing as if to open it, and away from it at once as it does so without them. */
+function shied(down: number, up: number, going: boolean): Doing {
+	const bent = going ? span(down, 0, 1, FLAT) : 1 - eased(up, 0, 0.75);
+	return {
+		when: going ? down : 1 + up,
+		knees: bent,
+		back: bent,
+		reach: going ? span(down, 0, 1, FLAT) : 1 - eased(up, 0, 0.32),
+		busy: going ? eased(down, 0, 0.4) : 1 - eased(up, 0.6, 1),
+		off:
+			BEFORE +
+			(going ? 0.09 * (1 - eased(down, 0.4, 0.97)) : 0.12 * eased(up, 0, 0.3)),
+		up: 0,
+		looks: going ? eased(down, 0, 0.22) : 1 - eased(up, 0.75, 1),
 	};
 }
 

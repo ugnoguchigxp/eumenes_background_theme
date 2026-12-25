@@ -217,8 +217,11 @@ export function acting(built: Built) {
 	 */
 	function gripsOf(what: string, { lift }: PersonNow, around: Around) {
 		const { grips, opens } = around.prop(what);
-		if (lift?.act !== "open") return { at: grips, carried: true };
+		if (lift?.act !== "open" && lift?.act !== "reach")
+			return { at: grips, carried: true };
 		if (!opens) throw new RangeError(`${what} does not open`);
+		// (Hands that are never on it do not go with it.)
+		if (lift.act === "reach") return { at: opens.grips(0), carried: false };
 		return {
 			at: opens.grips(lift.open ?? 0),
 			further: { from: opens.grips(0), to: opens.grips(MOSTLY) },

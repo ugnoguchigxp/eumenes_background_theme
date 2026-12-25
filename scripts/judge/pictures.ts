@@ -22,6 +22,7 @@ const root = join(import.meta.dir, "../..");
 const FIRST: readonly Event["do"][] = [
 	"pickUp",
 	"open",
+	"comeOpen",
 	"give",
 	"putDown",
 	"startle",

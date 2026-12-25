@@ -9,12 +9,19 @@ import {
 } from "../../src/play";
 import {
 	createShow,
+	createSound,
 	createSubtitles,
+	type Cue,
+	cuesOf,
 	type Makers,
 	type Show,
 	type Shown,
+	type Sound,
 	type StageDrawn,
+	timingOf,
+	type Track,
 } from "../../src/player";
+import { footfallsOf } from "./acting/footfalls";
 import { readModel } from "./acting/people";
 import { nameOf, namesIn, speeds, told, wrong } from "./japanese";
 import { createMakers } from "./makers";
@@ -34,6 +41,8 @@ export type PlayPage = {
 	stage(name: string): StageDrawn;
 	/** Where everything is that can be seen of the people and the things, down to the last stick. */
 	placed(stage: StageDrawn): number[];
+	/** What is heard, if anything is. */
+	heard?: { sound: Sound; cues: readonly Cue[]; context: AudioContext };
 };
 declare global {
 	interface Window {
@@ -43,8 +52,8 @@ declare global {
 
 const element = <E extends HTMLElement>(id: string) =>
 	document.getElementById(id) as E;
-/** Those who make what is seen, once what they know of people has been unpacked. */
-const makers = (async () => {
+/** What is known of people, once it has been unpacked. */
+const model = (async () => {
 	const zipped = Uint8Array.from(
 		atob(element("model").textContent.trim()),
 		(c) => c.charCodeAt(0),
@@ -52,8 +61,10 @@ const makers = (async () => {
 	const whole = new Response(
 		new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip")),
 	);
-	return createMakers(readModel(new Uint8Array(await whole.arrayBuffer())));
+	return readModel(new Uint8Array(await whole.arrayBuffer()));
 })();
+/** Those who make what is seen. */
+const makers = model.then(createMakers);
 const button = (label: string, press: () => void) => {
 	const made = document.createElement("button");
 	made.textContent = label;
@@ -110,6 +121,58 @@ function watched(makers: Makers, instead?: (name: string) => StageDrawn) {
 	};
 }
 
+/** What is heard of a work that is shown, with what one chooses of it. */
+async function hearing(
+	track: Track,
+	show: Show,
+	{ cast }: Judgement["work"],
+	stage: (name: string) => StageDrawn,
+) {
+	const footfalls = footfallsOf(await model);
+	const walks = new Map(
+		cast.map(({ id, person }) => [id, footfalls(person)] as const),
+	);
+	const cues = cuesOf(show.tables(), track, (table, who, way) => {
+		const { groundAt, waterAt } = stage(table.stage);
+		return walks.get(who)!(way, groundAt).map(({ second, at: [x, z] }) => ({
+			second,
+			wet: waterAt(x, z) > groundAt(x, z) + 0.01,
+		}));
+	});
+	const context = new AudioContext();
+	const sound = await createSound(context, track.clips, cues);
+	const kind = (label: string, kind: Cue["kind"]) => {
+		const made = button(label, () => {
+			const on = made.getAttribute("aria-pressed") !== "true";
+			made.setAttribute("aria-pressed", String(on));
+			sound.let(kind, on);
+		});
+		made.setAttribute("aria-pressed", "true");
+		return made;
+	};
+	const many = Math.max(
+		0,
+		...Object.values(track.scenes).map(({ music }) => music.length),
+	);
+	const piece = document.createElement("select");
+	piece.ariaLabel = "BGM";
+	piece.append(
+		new Option("BGM なし", ""),
+		...Array.from(
+			{ length: many },
+			(_, i) => new Option(many > 1 ? `BGM ${i + 1}` : "BGM あり", String(i)),
+		),
+	);
+	const choose = () =>
+		sound.choose(piece.value === "" ? undefined : Number(piece.value));
+	piece.addEventListener("change", choose);
+	piece.value = many ? "0" : "";
+	choose();
+	element("heard").append(kind("声", "voice"), kind("効果音", "effect"), piece);
+	element("heard").hidden = false;
+	return { sound, cues, context };
+}
+
 /** Plays the work with buttons round it. */
 async function play(judged: Judgement) {
 	const { work } = judged;
@@ -124,10 +187,12 @@ async function play(judged: Judgement) {
 	const subtitles = createSubtitles(named);
 	picture.append(subtitles.element);
 	const { makers: all, stage } = watched(await makers);
+	const track = JSON.parse(element("track").textContent) as Track | null;
 	const show = createShow({
 		renderer,
 		registered,
 		makers: all,
+		...(track && timingOf(track)),
 		lost() {
 			show.clock.stop(now());
 			picture.hidden = true;
@@ -155,6 +220,11 @@ async function play(judged: Judgement) {
 	new ResizeObserver(fit).observe(room);
 	fit();
 	await show.put(judged, now());
+	const heard = track ? await hearing(track, show, work, stage) : undefined;
+	const listen = (t = now()) =>
+		heard?.sound.follow(clock.at(t), clock.playing(t), clock.speed());
+	if (heard)
+		addEventListener("click", () => heard.sound.wake(), { capture: true });
 
 	const start = element<HTMLButtonElement>("start");
 	const second = element<HTMLInputElement>("second");
@@ -187,6 +257,8 @@ async function play(judged: Judgement) {
 	// Nobody watches a page that is not to be seen.
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) clock.stop(now());
+		// (No picture tells of it any more.)
+		listen();
 	});
 
 	const own = work.scenes.flatMap(({ stage }) =>
@@ -215,7 +287,9 @@ async function play(judged: Judgement) {
 		whole.dataset.scene = table.scene;
 		head.append(whole);
 		element("events").append(line(head));
-		return table.events.map(({ id, from, to }) => {
+		// (A voice may be heard later than what is written after it.)
+		const inTurn = table.events.toSorted((a, b) => a.from - b.from);
+		return inTurn.map(({ id, from, to }) => {
 			const made = button("", () => {
 				clock.again(id, now());
 				clock.play(now());
@@ -243,6 +317,7 @@ async function play(judged: Judgement) {
 		requestAnimationFrame(frame);
 		const t = clock.at(now());
 		const goes = clock.playing(now());
+		listen();
 		start.textContent = goes ? "止める" : t < seconds ? "再生" : "最初から";
 		if (!changed && last?.second === t) return;
 		const drawn = show.draw(t);
@@ -275,8 +350,10 @@ async function play(judged: Judgement) {
 		shown: () => last,
 		stage,
 		placed,
+		...(heard && { heard }),
 	};
-	if (!document.hidden) clock.play(now());
+	// (Nothing could be heard yet: that takes somebody who presses a button.)
+	if (!document.hidden && !heard) clock.play(now());
 }
 
 const judged = check(JSON.parse(element("work").textContent), registered);

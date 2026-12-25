@@ -32,6 +32,7 @@
 | `bun scripts/manhattan.ts page` | 2016年のマンハッタン全島（[`parts/manhattan`](../docs/avatar-parts.md#マンハッタン全島)）を見るページを、1つの HTML にする。サーバー無しで開ける。約 5 MB | `verification-reports/manhattan.html` |
 | `bun scripts/manhattan.ts data` | 島のファイル `src/parts/manhattan/assets/manhattan.bin` を、市と国勢調査局のデータから作り直す。元のファイル（2.5 GB）は初めの1回だけ取り、`verification-reports/manhattan/sources/` に取り置く | `src/parts/manhattan/assets/` |
 | `bun scripts/play.ts [作品.json 出力.html]` | 作品を、舞台・人・小道具に[演じさせる画面](../docs/play.md)を1つの HTML にする。サーバー無しで開ける。約 8 MB | `verification-reports/play/play.html` |
+| `bun scripts/sound.ts momotaro [名前…]` | 桃太郎の声・効果音・BGM を LARM の API で作り、[音の付いた画面](../spec/theater-sound-2026-12-25.md)（`play.html`）と、1つずつ聴く画面（`listen.html`）にする。頼む文章と音量は [`sound/wanted.ts`](sound/wanted.ts)、割り当ては [`sound/momotaro.ts`](sound/momotaro.ts)。無い物だけを作り、名前を付けた物は作り直す。`LARM_BASE_URL` と `LARM_API_TOKEN`、`ffmpeg` が要る | `verification-reports/sound/` |
 | `bun scripts/play/shore.ts [<時刻>-<見る場所>…・steps・check]` | 作品の舞台「川辺」に人を立たせた絵。時刻と見る場所ごと、光を1段ずつ足した比較、1枚の時間 | `verification-reports/play/` |
 | `bun scripts/play/acting/look.ts [名前…]` | 人の演技（歩く・拾う・運ぶ・置く・話す）を並べた絵 | `verification-reports/play/` |
 | `bun scripts/write.ts "<頼み>" [--work=作品.json]`、`bun scripts/write.ts measure` | LLM（`claude` 命令）に作品を書かせるか直させ、検査を通す。`measure` は98の頼みで、通った割合・時間・トークン数を測る | 画面、`verification-reports/play/` |

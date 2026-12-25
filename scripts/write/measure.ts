@@ -135,7 +135,10 @@ const missedIn = ({ needs = [], hears }: Request, work: Work): string[] => {
 	const events = [...partsOf(work)].flatMap((part) =>
 		part.kind === "event" ? [part.it] : [],
 	);
-	const done = new Set<Event["do"]>(events.map((it) => it.do));
+	// (However it came to be open.)
+	const done = new Set<Event["do"]>(
+		events.map((it) => (it.do === "comeOpen" ? "open" : it.do)),
+	);
 	const heard = events
 		.map((it) => ("text" in it ? it.text.toLowerCase() : ""))
 		.join("\n");

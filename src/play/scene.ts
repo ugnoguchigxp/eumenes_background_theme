@@ -17,10 +17,11 @@ export type PersonNow = {
 	walk?: { gone: number; pace: number; way: readonly Step[] };
 	/**
 	 * While they pick something up, put it down or open it: how far they are with it, 0 to 1, how far they are when the
-	 * thing goes from where it lies to their hands or back, or begins to open, and how it lies there.
+	 * thing goes from where it lies to their hands or back, or begins to open, and how it lies there. `reach`: they put
+	 * their hands out to what opens by itself then, and are startled by that.
 	 */
 	lift?: {
-		act: "pickUp" | "putDown" | "open";
+		act: "pickUp" | "putDown" | "open" | "reach";
 		what: string;
 		how: number;
 		grasp: number;
@@ -183,8 +184,11 @@ function personAt(
 		};
 		if ("lies" in move) {
 			const { act, lies } = move;
-			const open = act === "open" && openAt(opens.get(what), t);
+			const open =
+				(act === "open" || act === "reach") && openAt(opens.get(what), t);
 			now.lift = { act, ...how, lies, ...(open && { open }) };
+			if (act === "reach" && t >= has)
+				now.startle = { how: "back", since: t - has, long: to - has };
 		} else {
 			const { act, with: other, turned } = move;
 			now.hands = { act, ...how, with: other, ...(turned && { turned }) };

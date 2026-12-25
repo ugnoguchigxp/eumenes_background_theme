@@ -515,13 +515,14 @@ test("the peach goes from the river to the table, and the baby from the peach to
 		"table, open",
 	]);
 	expect(wayOf("baby")).toEqual(["not here", "shut in", "table", he, she]);
-	// All that anybody can do is done in it.
+	// All that anybody can do is done in it, but that nobody opens the peach: it does so itself.
 	const deeds = new Set(
 		[...partsOf(all.work)].flatMap((part) =>
 			part.kind === "event" ? [part.it.do] : [],
 		),
 	);
-	expect(deeds.size).toBe(11);
+	expect(deeds.size).toBe(12);
+	expect(deeds.has("open")).toBe(false);
 });
 
 /** Whatever can be seen of a work at a time, in letters. */

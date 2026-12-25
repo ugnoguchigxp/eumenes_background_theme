@@ -147,6 +147,21 @@ export function ruling(
 					],
 				};
 			}
+			case "comeOpen": {
+				// (Whoever stands before it is seen with it, though they do nothing.)
+				const { at: places } = beat.before;
+				const mark = places.get(event.what);
+				const near = [...people.keys()].filter((it) => places.get(it) === mark);
+				if (!near.length) return "all";
+				const { at, spot, high = 0 } = stage.marks[mark!]!;
+				return {
+					heads: near.map((who) => ({ who, at })),
+					low: [
+						{ at, high },
+						{ at: spot, high },
+					],
+				};
+			}
 			case "startle": {
 				const one = alone(event.who, t, beat);
 				const { at } = spotOf(event.who, beat.before);

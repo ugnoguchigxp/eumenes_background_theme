@@ -275,15 +275,33 @@
 					"events": [
 						{
 							"id": "e24",
-							"do": "open",
-							"who": "grandfather",
-							"what": "peach"
+							"do": "comeOpen",
+							"what": "peach",
+							"who": "grandfather"
+						},
+						{
+							"id": "e39",
+							"do": "startle",
+							"who": "grandmother",
+							"how": "back"
 						}
 					]
 				},
 				{
 					"id": "b13",
 					"events": [
+						{
+							"id": "e40",
+							"do": "startle",
+							"who": "grandfather",
+							"how": "down"
+						},
+						{
+							"id": "e41",
+							"do": "startle",
+							"who": "grandmother",
+							"how": "down"
+						},
 						{
 							"id": "e25",
 							"do": "feel",

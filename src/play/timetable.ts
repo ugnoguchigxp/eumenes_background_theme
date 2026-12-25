@@ -40,7 +40,8 @@ export type Move = Span &
 	(
 		| { act: "walk"; steps: Step[] }
 		| {
-				act: "pickUp" | "putDown" | "open";
+				/** `reach`: they put their hands out to a thing, and start back as it opens before these are there. */
+				act: "pickUp" | "putDown" | "open" | "reach";
 				what: string;
 				has: number;
 				lies: Lying;
@@ -83,7 +84,7 @@ export type Timetable = Span & {
 	scene: string;
 	stage: string;
 	time: Time;
-	/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another. */
+	/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another, and for whoever is startled by what comes open. */
 	events: (Span & { id: string; beat: string })[];
 	/** Those who are in it, and nobody else. */
 	people: ReadonlyMap<string, PersonTrack>;
@@ -111,6 +112,8 @@ const START = 1.6;
 const FALL = 0.8;
 const SITS = [2.2, 9] as const;
 const RISE = 0.62;
+/** Seconds in which a thing opens by itself. */
+const SPRINGS = 1.4;
 /** Seconds that a scene is seen for in which nothing happens yet. */
 const STILL = 1;
 /** How many times as fast as usual. */
@@ -126,6 +129,8 @@ export type Timing = {
 	bodies: Readonly<Record<string, Body>>;
 	/** Seconds that a text takes; as long as one reads it, if there is no voice to tell. */
 	saying?: (text: string, who?: string) => number;
+	/** The second of the work before which no voice is heard. All else begins at once: nothing stands and waits for it. */
+	prelude?: number;
 };
 
 /**
@@ -190,7 +195,7 @@ function lay(
 	{ beats, seen }: SceneScript,
 	{ opening, plays }: Required<Pick<Judged, "opening" | "plays">>,
 	stage: StagePlan,
-	{ bodies, saying = reading }: Timing,
+	{ bodies, saying = reading, prelude = 0 }: Timing,
 	seed: number,
 ) {
 	const now = copied(opening);
@@ -207,11 +212,17 @@ function lay(
 		const heard = voices(events, from);
 		const quiet = Math.max(from, ...[...heard.values()].map(({ to }) => to));
 		const spans: Span[] = [];
+		/** When the first thing comes open that does so in this beat: that is what startles whoever is startled in it. */
+		const springs = events.flatMap((it) =>
+			it.do === "comeOpen" ? [springsAt(it, from)] : [],
+		);
+		const startles = springs.length ? Math.min(...springs) : from;
 		for (const event of events) {
+			const since = event.do === "startle" ? startles : from;
 			const span =
 				event.do === "narrate" || event.do === "say"
 					? heard.get(event)!
-					: { from, to: from + happens(event, from, before, quiet) };
+					: { from: since, to: since + happens(event, since, before, quiet) };
 			table.events.push({ id: event.id, beat, ...span });
 			spans.push(span);
 			end = Math.max(end, span.to);
@@ -221,10 +232,24 @@ function lay(
 		return end;
 	}
 
+	/** When a thing opens by itself: at once, or when the hands of whoever is about to open it are nearly on it. */
+	function springsAt({ who }: { who?: string | undefined }, from: number) {
+		if (who === undefined) return from;
+		const { lifting, grasp } = known(bodies, who, "body");
+		return from + lifting * grasp;
+	}
+	/** Has a thing open from one second to another, and what is in it be there from then on. */
+	function opened(what: string, { from, to }: Span, before: Standing) {
+		table.opens.set(what, { from, to });
+		for (const [inner, stays] of table.things)
+			if (shutIn(inner, before) === what)
+				stays.push({ from, ...lying(stage, inner, before) });
+	}
+
 	/** When each voice of a beat is heard: one after the other, as they are written. */
 	function voices(events: readonly Event[], from: number) {
 		const all = new Map<Event, Span>();
-		let next = from;
+		let next = Math.max(from, prelude);
 		for (const event of events) {
 			if (event.do !== "narrate" && event.do !== "say") continue;
 			const { text } = event;
@@ -312,11 +337,20 @@ function lay(
 				table.people
 					.get(who)!
 					.moves.push({ from, to, act: "open", what, has, lies });
-				table.opens.set(what, { from: has, to: has + (to - has) * OPENING });
-				for (const [inner, stays] of table.things)
-					if (shutIn(inner, before) === what)
-						stays.push({ from: has, ...lying(stage, inner, before) });
+				opened(what, { from: has, to: has + (to - has) * OPENING }, before);
 				return lifting;
+			}
+			case "comeOpen": {
+				const { who, what } = event;
+				const has = springsAt(event, from);
+				opened(what, { from: has, to: has + SPRINGS }, before);
+				if (who === undefined) return SPRINGS;
+				const to = has + START;
+				const lies = lying(stage, what, before);
+				table.people
+					.get(who)!
+					.moves.push({ from, to, act: "reach", what, has, lies });
+				return to - from;
 			}
 			case "startle": {
 				const { who, how } = event;

@@ -1,0 +1,199 @@
+import { expect, test } from "bun:test";
+import { heardIn } from "../scripts/sound/cut";
+import { createLarm, secondsOf } from "../scripts/sound/larm";
+
+const opus = new TextEncoder().encode("OggS and more");
+const done = {
+	id: "music_1",
+	audioUrl: "/v1/music/generations/music_1/audio",
+	model: "some-model",
+	durationSeconds: 3,
+};
+const wanted = {
+	task: "sound-effect",
+	prompt: "a stream",
+	seconds: 3,
+	seed: 7,
+} as const;
+
+/** A WAV file of silence: 16 bits, 8000 times a second. */
+function wavOf(seconds: number) {
+	const wav = new Uint8Array(44 + seconds * 16_000);
+	wav.set(new TextEncoder().encode("RIFF"));
+	new DataView(wav.buffer).setUint32(28, 16_000, true);
+	return wav;
+}
+
+/** A LARM that goes through these states, and a list of what it was asked. */
+function larmOf(states: object[], instead?: Record<string, Response>) {
+	const asked: { what: string; key: string | null; body?: unknown }[] = [];
+	const larm = createLarm({
+		base: "http://larm.test:1",
+		key: "secret",
+		pause: 0,
+		fetch: async (url, { method, headers, body }) => {
+			const what = `${method} ${url.pathname}`;
+			asked.push({
+				what,
+				key: new Headers(headers).get("Authorization"),
+				...(body && { body: JSON.parse(body as string) }),
+			});
+			if (instead?.[what]) return instead[what];
+			if (method === "DELETE") return new Response(null, { status: 204 });
+			if (method === "POST")
+				return Response.json({ jobId: "music_1" }, { status: 202 });
+			if (url.pathname.endsWith("/audio")) return new Response(opus);
+			return Response.json(states.shift());
+		},
+	});
+	return { larm, asked };
+}
+
+test("a sound is asked for once, waited for, fetched, and taken out of the owner's music", async () => {
+	const { larm, asked } = larmOf([
+		{ status: "queued" },
+		{ status: "generating" },
+		{ status: "completed", result: done },
+	]);
+	expect(await larm.make(wanted)).toEqual({
+		bytes: opus,
+		seconds: 3,
+		model: "some-model",
+	});
+	const job = "GET /v1/music/generations/music_1";
+	expect(asked.map(({ what }) => what)).toEqual([
+		"POST /v1/music/generations",
+		job,
+		job,
+		job,
+		`${job}/audio`,
+		"DELETE /v1/music/tracks/music_1",
+	]);
+	expect(asked[0]!.body).toEqual({
+		model: "auto",
+		task: "sound-effect",
+		prompt: "a stream",
+		durationSeconds: 3,
+		seed: 7,
+		outputFormat: "opus",
+	});
+	expect(new Set(asked.map(({ key }) => key))).toEqual(
+		new Set(["Bearer secret"]),
+	);
+});
+
+test("music is asked for without anybody singing", async () => {
+	const { larm, asked } = larmOf([{ status: "completed", result: done }]);
+	await larm.make({ ...wanted, task: "music", bpm: 70 });
+	expect(asked[0]!.body).toMatchObject({ instrumental: true, bpm: 70 });
+	expect(asked[0]!.body).not.toHaveProperty("lyrics");
+});
+
+test("music with words is a song that somebody sings", async () => {
+	const { larm, asked } = larmOf([{ status: "completed", result: done }]);
+	const lyrics = "Tell me where is fancy bred";
+	await larm.make({ ...wanted, task: "music", lyrics, language: "en" });
+	expect(asked[0]!.body).toMatchObject({
+		instrumental: false,
+		lyrics,
+		language: "en",
+	});
+});
+
+test("what goes wrong is told, without the key, and not asked for again", async () => {
+	const failed = larmOf([{ status: "failed" }]);
+	await expect(failed.larm.make(wanted)).rejects.toThrow("the job is failed");
+	const full = larmOf([], {
+		"POST /v1/music/generations": Response.json(
+			{ error: { code: "resource_exhausted", message: "secret" } },
+			{ status: 503 },
+		),
+	});
+	await expect(full.larm.make(wanted)).rejects.toThrow(
+		/^LARM: 503 resource_exhausted$/,
+	);
+	expect(full.asked).toHaveLength(1);
+});
+
+test("the key goes nowhere but to LARM, and only a sound is taken for one", async () => {
+	const away = larmOf([
+		{
+			status: "completed",
+			result: { ...done, audioUrl: "http://elsewhere.test/audio" },
+		},
+	]);
+	await expect(away.larm.make(wanted)).rejects.toThrow("not its own");
+	const other = larmOf([{ status: "completed", result: done }], {
+		"GET /v1/music/generations/music_1/audio": new Response("<html>"),
+	});
+	await expect(other.larm.make(wanted)).rejects.toThrow("no Opus file");
+	// (It stays where it is while it is not here.)
+	expect(other.asked.some(({ what }) => what.startsWith("DELETE"))).toBe(false);
+});
+
+test("LARM is asked who speaks, and says a text at once", async () => {
+	const wav = wavOf(0.6);
+	const { larm, asked } = larmOf([], {
+		"GET /v3/agent-profiles": Response.json({
+			profiles: [
+				{ providers: [{ capability: "speech.stt", model: "ears" }] },
+				{ providers: [{ capability: "speech.tts", model: "mouth" }] },
+			],
+		}),
+		"POST /v1/audio/speech": new Response(wav),
+	});
+	const model = await larm.speaker();
+	expect(await larm.say("まあ", { model, voice: "lady" })).toEqual(wav);
+	expect(asked.at(-1)!.body).toEqual({
+		model: "mouth",
+		voice: "lady",
+		input: "まあ",
+		response_format: "wav",
+	});
+});
+
+test("a voice that breaks off is asked again, but not for ever", async () => {
+	const said: number[] = [];
+	const larmThat = (seconds: number[]) =>
+		createLarm({
+			base: "http://larm.test:1",
+			key: "secret",
+			fetch: async () => {
+				said.push(seconds[0]!);
+				return new Response(
+					wavOf(seconds.length > 1 ? seconds.shift()! : seconds[0]!),
+				);
+			},
+		});
+	const text = "二つで帰るのか。";
+	const how = { model: "mouth", voice: "butler" };
+	const bytes = await larmThat([0.2, 1.5]).say(text, how);
+	expect(secondsOf(bytes)).toBeCloseTo(1.5);
+	expect(said).toHaveLength(2);
+	await expect(larmThat([0.2]).say(text, how)).rejects.toThrow("breaks off");
+	expect(said).toHaveLength(6);
+});
+
+test("a voice is asked to go higher or lower, and up and down, as far as is said", async () => {
+	const { larm, asked } = larmOf([], {
+		"POST /v1/audio/speech": new Response(wavOf(0.6)),
+	});
+	const how = { model: "mouth", voice: "youth", pitch: -0.1, lilt: 1.4 };
+	await larm.say("肉！", how);
+	expect(asked[0]!.body).toMatchObject({
+		pitch_scale: -0.1,
+		intonation_scale: 1.4,
+	});
+});
+
+test("a sound begins where it is first nearly as loud as it gets, and not with a click before it", () => {
+	const all = new Float32Array(24_000);
+	all.fill(0.01, 2400, 2640);
+	all.fill(0.5, 7200, 12_000);
+	const { from, to, loudest, peak } = heardIn(all, 10);
+	expect(from).toBeCloseTo(0.3);
+	expect(to).toBeCloseTo(0.5);
+	expect(loudest).toBeCloseTo(-6.02);
+	expect(peak).toBeCloseTo(-6.02);
+	expect(heardIn(all, 40).from).toBeCloseTo(0.1);
+});

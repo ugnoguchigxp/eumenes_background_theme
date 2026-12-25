@@ -85,6 +85,7 @@ export function createShow({
 	registered,
 	makers,
 	saying,
+	prelude,
 	lost,
 }: {
 	renderer: WebGLRenderer;
@@ -92,6 +93,8 @@ export function createShow({
 	makers: Makers;
 	/** Seconds that a text takes, if there is a voice that tells. */
 	saying?: Timing["saying"];
+	/** The second before which no voice is heard. */
+	prelude?: number;
 	/** Told when the graphics card has gone: nothing is drawn from then on, and another show has to be made. */
 	lost?: () => void;
 }): Show {
@@ -248,6 +251,7 @@ export function createShow({
 			const next = timetables(judged, registered, {
 				bodies,
 				...(saying && { saying }),
+				...(prelude !== undefined && { prelude }),
 			});
 			const mine = ++turn;
 			[work, tables] = [judged.work, next];

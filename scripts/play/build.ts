@@ -1,6 +1,7 @@
 /** Puts a work and all that plays it into one page, which opens without a server. */
 import { join } from "node:path";
 import type { Work } from "../../src/play";
+import type { Track } from "../../src/player";
 import { carried } from "./worker";
 
 /** All of the page but the work. It takes seconds to make, and does for every work. */
@@ -38,8 +39,12 @@ ${licence}`,
 	};
 }
 
-/** `root` is the folder of this repository. */
-export async function pageOf(work: Work, root: string): Promise<string> {
+/** `root` is the folder of this repository. Without a `track` nothing is heard. */
+export async function pageOf(
+	work: Work,
+	root: string,
+	track?: Track,
+): Promise<string> {
 	let frame = frames.get(root);
 	if (!frame) {
 		frame = frameOf(root);
@@ -48,9 +53,12 @@ export async function pageOf(work: Work, root: string): Promise<string> {
 		frame.catch(() => frames.delete(root));
 	}
 	const { text, inside } = await frame;
+	const written = (it: unknown) =>
+		JSON.stringify(it).replaceAll("<", "\\u003c");
 	const all: Record<string, string> = {
 		...inside,
-		"<!--work-->": JSON.stringify(work).replaceAll("<", "\\u003c"),
+		"<!--work-->": written(work),
+		"<!--track-->": written(track ?? null),
 	};
 	// (All at once: what is put in may have such a sign in it itself.)
 	return text.replace(/<!--\w+-->|\/\*\w+\*\//g, (sign) => all[sign] ?? sign);

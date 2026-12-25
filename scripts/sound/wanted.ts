@@ -1,0 +1,93 @@
+/** The sounds and the music of the peach's play that are asked of LARM. How it is heard with them is said in ./momotaro.ts. */
+import { close, place, type Sound, step } from "./score";
+
+const tale =
+	"instrumental, solo koto with soft shakuhachi, warm, sparse and unhurried, gentle Japanese folk tale, no drums, no vocals";
+export const sounds: Readonly<Record<string, Sound>> = {
+	river: {
+		means: "川の流れ",
+		task: "sound-effect",
+		prompt: `A shallow clear stream flowing gently over pebbles, steady soft babbling water, ${place}`,
+		seconds: 30,
+		takes: 2,
+		loud: -33,
+		goes: "steady",
+	},
+	birds: {
+		means: "鳥の鳴き声（春の朝）",
+		task: "sound-effect",
+		prompt: `Spring morning in the Japanese countryside, a Japanese bush warbler and a few small songbirds calling now and then in distant trees, quiet air between the calls, ${place}`,
+		seconds: 30,
+		takes: 2,
+		loud: -34,
+		goes: "steady",
+	},
+	splash: {
+		means: "桃を水から持ち上げる",
+		task: "sound-effect",
+		prompt: `Something large and round lifted slowly out of shallow water, water pouring and dripping off it, ${close}`,
+		seconds: 4,
+		takes: 1,
+		loud: -19,
+		goes: { once: 2.8 },
+	},
+	hearth: {
+		means: "いろりの火",
+		task: "sound-effect",
+		prompt: `A small wood fire in an open hearth, soft crackling and a few quiet pops, inside a quiet wooden house, ${place}`,
+		seconds: 30,
+		takes: 1,
+		loud: -36,
+		goes: "steady",
+		above: 250,
+	},
+	puts: {
+		means: "桃を台に置く",
+		task: "sound-effect",
+		prompt: `A large heavy soft fruit set down gently on a thick wooden table, one dull low thud, ${close}`,
+		seconds: 2,
+		takes: 1,
+		loud: -19,
+		goes: { once: 0.8 },
+	},
+	opens: {
+		means: "桃が割れる",
+		task: "sound-effect",
+		prompt: `A huge ripe fruit splitting open in two halves, one juicy crack and a soft wet parting, ${close}`,
+		seconds: 3,
+		takes: 2,
+		loud: -17,
+		goes: { once: 1.8 },
+	},
+	baby: {
+		means: "赤ん坊の声",
+		task: "sound-effect",
+		prompt:
+			"A healthy newborn baby crying briefly and then calming down, indoors, isolated sound effect, no music, no speech",
+		seconds: 6,
+		takes: 2,
+		loud: -18,
+		goes: { once: 5.2 },
+	},
+	"step-stones": step("足音（川原）", "on small river pebbles", -25),
+	"step-water": step("足音（浅瀬）", "into very shallow water", -22),
+	"step-earth": step("足音（土間）", "on a floor of packed earth", -29),
+	"music-river": {
+		means: "BGM（川の場面）",
+		task: "music",
+		prompt: `${tale}, bright calm spring morning by a river, a little wonder`,
+		seconds: 30,
+		bpm: 72,
+		takes: 1,
+		loud: -30,
+	},
+	"music-house": {
+		means: "BGM（家の場面）",
+		task: "music",
+		prompt: `${tale}, evening at home by the fire, tender, growing quietly joyful`,
+		seconds: 40,
+		bpm: 66,
+		takes: 1,
+		loud: -30,
+	},
+};

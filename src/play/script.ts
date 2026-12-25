@@ -33,7 +33,7 @@ const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
 	.describe("usual if it is not said");
-/** The thirteen things that can happen, each under an `id` of the form given. */
+/** The fourteen things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
 		z.strictObject({ id, do: z.literal("narrate"), text }),
@@ -50,6 +50,13 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			to: name,
 		}),
 		z.strictObject({ id, do: z.literal("open"), who: name, what: name }),
+		z.strictObject({
+			id,
+			/** It opens by itself; just before the hands of `who` are on it, if anybody was about to open it. */
+			do: z.literal("comeOpen"),
+			what: name,
+			who: name.optional(),
+		}),
 		z.strictObject({
 			id,
 			do: z.literal("feel"),

@@ -18,6 +18,8 @@ type Asked = {
 	of: (there: ThereIs) => readonly string[];
 	/** What it is called in an event, if not as here. */
 	key?: string;
+	/** What it is when nothing is said of it, if that is no choice like the others. */
+	none?: string;
 };
 const asked: Record<string, Asked> = {
 	who: { label: "だれが", of: ({ people }) => people },
@@ -29,6 +31,13 @@ const asked: Record<string, Asked> = {
 	what: { label: "何を", of: ({ things }) => things },
 	whom: { label: "だれに", of: ({ people }) => people, key: "to" },
 	box: { label: "何を", of: ({ boxes }) => boxes, key: "what" },
+	itself: { label: "何が", of: ({ boxes }) => boxes, key: "what" },
+	about: {
+		label: "手を伸ばす人",
+		of: ({ people }) => people,
+		key: "who",
+		none: "いない",
+	},
 	mood: { label: "表情", of: () => moods },
 	how: { label: "どう驚く", of: () => Object.keys(startles) },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
@@ -45,6 +54,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	putDown: ["who", "what"],
 	give: ["who", "what", "whom"],
 	open: ["who", "box"],
+	comeOpen: ["itself", "about"],
 	feel: ["who", "mood"],
 	startle: ["who", "how"],
 	drift: ["what", "along", "pace"],
@@ -72,16 +82,19 @@ export function Fields({
 	return (
 		<div className="fields">
 			{fields[event.do].map((name) => {
-				const { label, of, key = name } = asked[name]!;
+				const { label, of, key = name, none } = asked[name]!;
 				return (
 					<Choose
 						key={key}
 						label={label}
-						value={String(said[key] ?? "usual")}
-						options={of(there).map((value) => ({
-							value,
-							label: words[key]?.[value] ?? nameOf(value),
-						}))}
+						value={String(said[key] ?? (none ? "" : "usual"))}
+						options={[
+							...(none ? [{ value: "", label: none }] : []),
+							...of(there).map((value) => ({
+								value,
+								label: words[key]?.[value] ?? nameOf(value),
+							})),
+						]}
 						onChoose={(value) =>
 							session.edit([
 								{
@@ -89,7 +102,10 @@ export function Fields({
 									id: event.id,
 									// (Nothing is said of what is usual.)
 									set: {
-										[key]: key === "pace" && value === "usual" ? null : value,
+										[key]:
+											value === "" || (key === "pace" && value === "usual")
+												? null
+												: value,
 									},
 								},
 							])

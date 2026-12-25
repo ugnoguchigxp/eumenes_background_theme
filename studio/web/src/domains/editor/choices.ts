@@ -102,6 +102,8 @@ export function draftsOf(
 			return each(boxes, (what) =>
 				people.map((who) => ({ do: deed, who, what })),
 			);
+		case "comeOpen":
+			return boxes.map((what) => ({ do: deed, what }));
 		case "feel":
 			return people.map((who) => ({ do: deed, who, mood: "glad" }));
 		case "startle":

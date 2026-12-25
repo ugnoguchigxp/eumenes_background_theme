@@ -827,6 +827,18 @@ describe("two in the house", () => {
 		expect(options("大きな桃")).toEqual([]);
 		await user.selectOptions(field("赤ん坊"), "大きな桃の中");
 		expect(now().faults).toEqual([]);
+		// It opens by itself, alone or as somebody puts out their hands to it.
+		await user.click(button("ひとりでに開く"));
+		const opens = () => now().work.scenes[0]!.beats[0]!.events[0]!;
+		expect(opens()).toEqual({ id: opens().id, do: "comeOpen", what: "t1" });
+		await user.selectOptions(field("手を伸ばす人"), "おばあさん");
+		expect(opens()).toMatchObject({ who: "p1" });
+		expect(now().faults).toEqual([]);
+		await user.selectOptions(field("手を伸ばす人"), "いない");
+		expect(opens()).not.toHaveProperty("who");
+		await user.click(button("取り消す"));
+		await user.click(button("取り消す"));
+		await user.click(button("取り消す"));
 		await user.click(button("開ける"));
 		await user.click(button("拾う"));
 		await user.selectOptions(field("何を"), "赤ん坊");

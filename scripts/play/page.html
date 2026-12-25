@@ -71,6 +71,7 @@
 			font-variant-numeric: tabular-nums;
 			white-space: nowrap;
 		}
+		#heard,
 		#shots {
 			display: flex;
 			flex-wrap: wrap;
@@ -185,6 +186,7 @@
 		/>
 		<span id="clock"></span>
 		<select id="speed" aria-label="再生の速さ"></select>
+		<div id="heard" role="group" aria-label="音" hidden></div>
 		<div id="shots" role="group" aria-label="見る場所"></div>
 	</div>
 	<section id="faults" hidden>
@@ -193,6 +195,9 @@
 	</section>
 	<script type="application/json" id="work">
 		<!--work-->
+	</script>
+	<script type="application/json" id="track">
+		<!--track-->
 	</script>
 	<script type="text/plain" id="licence">
 		<!--licence-->

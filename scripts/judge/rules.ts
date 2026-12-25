@@ -179,7 +179,9 @@ function unusedIn(judged: Judgement) {
 		]),
 	);
 	const opened = new Set(
-		events.flatMap((it) => (it.do === "open" ? [it.what] : [])),
+		events.flatMap((it) =>
+			it.do === "open" || it.do === "comeOpen" ? [it.what] : [],
+		),
 	);
 	for (const { opening } of judged.scenes)
 		for (const [inner, box] of opening?.within ?? [])

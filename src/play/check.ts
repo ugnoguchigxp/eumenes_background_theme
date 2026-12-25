@@ -381,7 +381,8 @@ function misnamed(
 					: said("missing", [what, name], may);
 				faults.push({ step: 2, of: event.id, ...wrong });
 			};
-			if ("who" in event) one("person", event.who, people, cast);
+			if ("who" in event && event.who !== undefined)
+				one("person", event.who, people, cast);
 			if ("what" in event) one("thing", event.what, about, things);
 			if (event.do === "walk")
 				one("mark or thing", event.to, [...named, ...about], things);
@@ -450,6 +451,13 @@ function busyWith(event: Event): [part: Busy[0], name: string][] {
 				["body", event.who],
 				["thing", event.what],
 			];
+		case "comeOpen":
+			return [
+				...(event.who === undefined
+					? []
+					: [["body", event.who] as [Busy[0], string]]),
+				["thing", event.what],
+			];
 		case "give":
 			return [
 				["body", event.who],
@@ -487,7 +495,8 @@ export function done(
 		if (event.mood === "calm") now.moods.delete(event.who);
 		else now.moods.set(event.who, event.mood);
 	}
-	if (event.do === "open") now.opened.add(event.what);
+	if (event.do === "open" || event.do === "comeOpen")
+		now.opened.add(event.what);
 	if (event.do === "pickUp") now.holds.set(event.who, event.what);
 	if (event.do === "drift")
 		all(event.what, (it) =>
@@ -592,7 +601,9 @@ function wrongWith(
 	if ("what" in event) {
 		// (Whatever can be picked up can be given.)
 		const { do: deed, what } = event;
-		if (!can(what).includes(deed === "give" ? "pickUp" : deed))
+		const has =
+			deed === "give" ? "pickUp" : deed === "comeOpen" ? "open" : deed;
+		if (!can(what).includes(has))
 			return three(said("cannot", [what, deed], can(what)));
 		if (opened.has(what)) return three(said("openAlready", [what]));
 	}
@@ -629,15 +640,18 @@ function wrongWith(
 			);
 		}
 		case "pickUp":
-		case "open": {
+		case "open":
+		case "comeOpen": {
 			const { who, what } = event;
-			if (holds.has(who)) return three(said("held", [who, holds.get(who)!]));
-			const [here, there] = [at.get(who)!, at.get(what)!];
-			const floats = event.do === "open" && own(stage.marks, there)!.afloat;
+			const held = who !== undefined && holds.get(who);
+			if (held) return three(said("held", [who, held]));
+			const there = at.get(what)!;
+			const here = who === undefined ? there : at.get(who)!;
+			const floats = event.do !== "pickUp" && own(stage.marks, there)!.afloat;
 			return (
 				heldBy(what) ||
 				(floats && three(said("floating", [what, there]))) ||
-				(here === there
+				(who === undefined || here === there
 					? undefined
 					: four(said("apart", [who, here, what, there])))
 			);
@@ -677,8 +691,15 @@ function goThere(
 	{ at }: Standing,
 	{ cast }: Known,
 ): Edit[] | undefined {
-	if (event.do !== "pickUp" && event.do !== "open" && event.do !== "give")
+	if (
+		event.do !== "pickUp" &&
+		event.do !== "open" &&
+		event.do !== "comeOpen" &&
+		event.do !== "give"
+	)
 		return;
+	const { who } = event;
+	if (who === undefined) return;
 	const goals =
 		event.do === "give"
 			? Object.keys(stage.marks).filter((it) =>
@@ -688,10 +709,10 @@ function goThere(
 	const to = goals.find(
 		(goal) =>
 			!cast.some((it) => at.get(it) === goal) &&
-			routeOf(stage, at.get(event.who)!, goal),
+			routeOf(stage, at.get(who)!, goal),
 	);
 	if (to === undefined) return;
-	const walk = { do: "walk" as const, who: event.who, to };
+	const walk = { do: "walk" as const, who, to };
 	const place = last ? { after: last.id } : ("first" as const);
 	return [{ op: "addBeat", to: id, beat: { events: [walk] }, place }];
 }
@@ -761,7 +782,7 @@ function crowded(
 		const { id, other, mark } = pair;
 		const event = events?.findLast(
 			(event) =>
-				("who" in event && [id, other].includes(event.who)) ||
+				("who" in event && [id, other].includes(event.who ?? "")) ||
 				("what" in event && [id, other].includes(event.what)),
 		)?.id;
 		const wrong = said("crowded", [other, id, mark]);

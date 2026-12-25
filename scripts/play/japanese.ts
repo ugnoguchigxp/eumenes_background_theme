@@ -88,6 +88,7 @@ export const deeds = {
 	putDown: "置く",
 	give: "渡す",
 	open: "開ける",
+	comeOpen: "ひとりでに開く",
 	feel: "表情",
 	startle: "驚く動き",
 	drift: "流れる",
@@ -226,6 +227,8 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}が${nameOf(event.what)}を${nameOf(event.to)}に渡す`;
 		case "open":
 			return `${nameOf(event.who)}が${nameOf(event.what)}を開ける`;
+		case "comeOpen":
+			return `${event.who === undefined ? "" : `${nameOf(event.who)}が手を伸ばすと、`}${nameOf(event.what)}がひとりでに開く`;
 		case "feel":
 			return `${nameOf(event.who)}の表情を「${faces[event.mood]}」にする`;
 		case "startle":
