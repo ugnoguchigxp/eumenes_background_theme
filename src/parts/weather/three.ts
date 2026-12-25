@@ -5,6 +5,7 @@ import { createPrecipitation, type WeatherMotion } from "./precipitation";
 import type { Atmosphere } from "../climate/atmosphere";
 import type { Look } from "../vision/kinds";
 
+export { roofOver, type Dry } from "./precipitation";
 export type { WeatherMotion };
 
 /**

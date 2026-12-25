@@ -52,11 +52,11 @@ export function createPast(seconds: number) {
 		values,
 		/** Where `clock` is among the rows. */
 		row: 0,
-		/** The weather at `clock` seconds. If no time has gone by since the last call, it was never another. */
-		keep(clock: number, wind: number, rain: number) {
+		/** The weather at `clock` seconds. If no time has gone by since the last call, or with `always`, it was never another. */
+		keep(clock: number, wind: number, rain: number, always = false) {
 			const now = Math.floor(clock / STEP);
 			const before = Math.floor(last / STEP);
-			const first = clock <= last ? now + 2 - rows : before + 2;
+			const first = always || clock <= last ? now + 2 - rows : before + 2;
 			// The moment to come is as it is now, until it has come.
 			for (
 				let i = Math.max(now + 2 - rows, Math.min(first, now + 1));

@@ -254,7 +254,7 @@ test("a scene is handed to those who draw it, and the picture taken from the vie
 	expect(drawn[0]).toMatchObject({
 		from: { eye: wide.eye },
 		second: 3,
-		time: "morning",
+		hour: { time: "morning", weather: "clear" },
 	});
 	show.view.choose("medium");
 	expect(show.draw(3)!.shot).toBe("medium");
@@ -298,7 +298,7 @@ test("each scene has its own light and its own people on the one stage", async (
 		["72", "peach"],
 		["80"],
 	]);
-	expect(drawn.map(({ time }) => time)).toEqual([
+	expect(drawn.map(({ hour }) => hour.time)).toEqual([
 		"morning",
 		"evening",
 		"morning",

@@ -9,7 +9,10 @@ import type { Pose } from "../parts/walking/walker";
 export type Place = {
 	/** For whoever is put into it; none where nobody can be. */
 	people?: Shone | undefined;
-	/** Has the scene's places count from there in the world. */
+	/**
+	 * Has the scene's places count from there in the world, for whoever stays: rain and snow go by the clock alone from
+	 * then on.
+	 */
 	settle(x: number, z: number): void;
 	/** Degrees from the top of the picture to its bottom. */
 	lens(degrees: number): void;

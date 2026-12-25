@@ -20,7 +20,7 @@ import { createSceneSky } from "../../parts/sky/three";
 import type { TreeStock } from "../../parts/trees/stock";
 import type { ShadowMap, Shone } from "../../parts/sun-shadows";
 import type { Look } from "../../parts/vision/kinds";
-import { createWeather } from "../../parts/weather/three";
+import { createWeather, type WeatherMotion } from "../../parts/weather/three";
 import { trainHaunt, trainPassage } from "./birds";
 import { landOf } from "./city";
 import { fieldsOf, harvestAt } from "./farmland";
@@ -60,6 +60,8 @@ export type View = {
 	half: number;
 	/** How fast the eye goes along the line, in m/s. */
 	speed: number;
+	/** For who stays there: rain and snow go by the clock alone, and none falls under the `roof`. */
+	stays?: { roof: WeatherMotion["roof"] };
 };
 /** What the land by the line is drawn with. */
 type Drawn = {
@@ -261,7 +263,16 @@ export function createRailway(
 		mountains,
 		/** `clock` seconds since the theme began, in the given light. */
 		draw(
-			{ origin: distance, eye, camera, spread, forward, half, speed }: View,
+			{
+				origin: distance,
+				eye,
+				camera,
+				spread,
+				forward,
+				half,
+				speed,
+				stays,
+			}: View,
 			clock: number,
 			light: Atmosphere,
 			/** One picture that stays: every chunk in view is made now. */
@@ -355,6 +366,7 @@ export function createRailway(
 				dt,
 				still,
 				...shelterAt(route, distance),
+				...(stays && { clocked: true, roof: stays.roof }),
 			});
 			if (!prepared && !still) void prepare(light, distance, camera);
 		},

@@ -32,7 +32,7 @@ export const createStationPlatform = cutOut({
 	groundAt,
 	waterAt: () => -Infinity,
 	beyond: 1,
-	used: 1,
+	light: { sunset: -90, night: { sky: 2, moon: 1 }, lamps: 0.35 },
 	floor: [0.47, 0.46, 0.43],
 	lamps: ({ uNight, uPlatformLamps }) => ({
 		glsl: /* glsl */ `

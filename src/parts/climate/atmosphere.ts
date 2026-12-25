@@ -206,6 +206,8 @@ export type Inputs = {
 	/** Share of the windows lit at night: fewer after midnight. */
 	lit: number;
 	weather: Weather;
+	/** Degrees that the sun's and the moon's way over the land is turned round, for who does not look along -z. */
+	turned?: number;
 };
 
 /** The season of a date: 0 at the start of March, 1 of June, 2 of September, 3 of December. */
@@ -248,8 +250,12 @@ function hourOf(season: number, turn: number) {
 const moonOf = (season: number, turn: number, month: number) =>
 	placeOf((season + 4 * month) % 4, hourOf(season, turn) - 24 * month);
 
-/** Towards something at a height (degrees) on its way round. */
-function towards(elevation: number, turn: number): [number, number, number] {
+/** Towards something at a height (degrees) on its way round, which is itself turned by so many degrees. */
+function towards(
+	elevation: number,
+	turn: number,
+	turned = 0,
+): [number, number, number] {
 	const up = elevation * (Math.PI / 180);
 	const across = -Math.cos(Math.PI * turn);
 	// The sun is behind the train for most of the day, so the walls facing the window take its
@@ -257,11 +263,10 @@ function towards(elevation: number, turn: number): [number, number, number] {
 	// night it goes round under the land ahead.
 	const deep = -0.3 + 0.95 * Math.sin(Math.PI * turn);
 	const flat = Math.hypot(across, deep);
-	return [
-		(across / flat) * Math.cos(up),
-		Math.sin(up),
-		(deep / flat) * Math.cos(up),
-	];
+	const [x, z] = [(across / flat) * Math.cos(up), (deep / flat) * Math.cos(up)];
+	if (!turned) return [x, Math.sin(up), z];
+	const [c, s] = [Math.cos, Math.sin].map((of) => of((turned * Math.PI) / 180));
+	return [x * c! - z * s!, Math.sin(up), x * s! + z * c!];
 }
 
 /** Each chosen time of day as the sun's height, its way round, and the windows lit. */
@@ -549,7 +554,7 @@ function greyed(colour: Rgb, amount: number, level = 1): Rgb {
 
 /** Every colour and amount the window needs, from the numbers. */
 export function atmosphere(inputs: Inputs): Atmosphere {
-	const { elevation, turn, month, season, weather } = inputs;
+	const { elevation, turn, month, season, weather, turned: round } = inputs;
 	let index = 0;
 	while (index < keys.length - 2 && elevation > keys[index + 1]!.at) index++;
 	const a = keys[index]!;
@@ -574,8 +579,8 @@ export function atmosphere(inputs: Inputs): Atmosphere {
 	const sky = skyOf(
 		plainAir,
 		{
-			sun: towards(elevation, turn),
-			moon: towards(moon.elevation, moon.turn),
+			sun: towards(elevation, turn, round),
+			moon: towards(moon.elevation, moon.turn, round),
 			month,
 		},
 		{ grey, mist: haze, cloud: weather.cloud },
@@ -604,8 +609,8 @@ export function atmosphere(inputs: Inputs): Atmosphere {
 	const toNight = Math.min(1, Math.max(0, (-8 - elevation) / 4));
 	const turned = toNight * toNight * (3 - 2 * toNight);
 	const lamps: LandLamps = {
-		sun: towards(Math.max(elevation, 8), turn),
-		moon: towards(Math.max(moon.elevation, 8), moon.turn),
+		sun: towards(Math.max(elevation, 8), turn, round),
+		moon: towards(Math.max(moon.elevation, 8), moon.turn, round),
 		bySun: 1 - turned,
 		byMoon: (turned * moonlit) / (moonlit + moonless),
 	};

@@ -17,10 +17,13 @@ export {
 	moods,
 	uses,
 	name,
+	weathers,
 	type Event,
+	type Hour,
 	type Mood,
 	type Time,
 	type Use,
+	type Weather,
 	type Work,
 } from "./script";
 export { insideOf } from "./standing";

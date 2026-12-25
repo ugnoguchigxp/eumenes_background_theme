@@ -18,6 +18,9 @@ export const ROOM = {
 	eaves: 2.95,
 } as const;
 
+/** From here on the yard lies out from under the eaves. */
+export const YARD = 2.15;
+
 /** The doorway in the left wall, from the floor up, between these two places along z. */
 export const DOOR = { from: -2.15, to: -1.05, high: 1.9 } as const;
 /** The lattice windows: one in the back wall over the stove, one in the right wall. */

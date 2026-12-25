@@ -5,6 +5,7 @@ import {
 	nameOf as called,
 	registered,
 	times,
+	weathers,
 	type Edit,
 	type Work,
 } from "@shared/play";
@@ -17,6 +18,7 @@ import { useFocusNext } from "./focus";
 
 type SceneScript = Work["scenes"][number];
 const AWAY = "";
+const SAME = "";
 
 export function Scenes({
 	open,
@@ -89,6 +91,7 @@ export function Scenes({
 								</span>{" "}
 								<small>
 									{times[scene.time]}
+									{scene.weather && `・${weathers[scene.weather]}`}
 									{wrong > 0 && <em>間違い {wrong}</em>}
 								</small>
 							</button>
@@ -166,7 +169,7 @@ function Settings({
 	const { session } = useEditor();
 	const { judged } = useEditing();
 	const { work } = judged;
-	const { id, title, stage, time, begins, seen } = scene;
+	const { id, title, stage, time, weather, begins, seen } = scene;
 	const nameOf = namesIn(work);
 	const change = (set: Record<string, unknown>) =>
 		session.edit([{ op: "change", id, set }]);
@@ -207,6 +210,18 @@ function Settings({
 					label,
 				}))}
 				onChoose={(value) => change({ time: value })}
+			/>
+			<Choose
+				label="天気"
+				value={weather ?? (at ? "clear" : SAME)}
+				options={[
+					...(at ? [] : [{ value: SAME, label: "前の場面と同じ" }]),
+					...Object.entries(weathers).map(([value, label]) => ({
+						value,
+						label,
+					})),
+				]}
+				onChoose={(value) => change({ weather: value === SAME ? null : value })}
 			/>
 			<label className="check">
 				<input

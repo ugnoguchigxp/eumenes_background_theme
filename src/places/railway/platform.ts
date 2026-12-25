@@ -4,6 +4,8 @@ import type { Atmosphere } from "../../parts/climate/atmosphere";
 import { calm, type Finish } from "../../parts/post";
 import type { TreeStock } from "../../parts/trees/stock";
 import type { Pose } from "../../parts/walking/walker";
+import { type Dry, roofOver } from "../../parts/weather/three";
+import { shelterOf } from "./halt";
 import type { Route } from "./route";
 import { createRailway } from "./scene";
 import { trainShadowMap } from "./shadows";
@@ -45,6 +47,7 @@ export function createPlatform(
 	const forward = new Vector3();
 	const turned = new Matrix4();
 	let origin = 0;
+	let dry: Dry | undefined;
 	let whole = false;
 	return {
 		people: railway.people,
@@ -52,6 +55,8 @@ export function createPlatform(
 		settle(x: number, z: number) {
 			if (z) throw new RangeError("a line's places count from the line");
 			origin = x;
+			const [stop] = route.between(x - 1, x + 1);
+			dry = stop?.halt && shelterOf(route.seed, stop);
 		},
 		lens(degrees: number) {
 			camera.fov = degrees;
@@ -102,6 +107,7 @@ export function createPlatform(
 					forward: [forward.x, forward.z],
 					half,
 					speed,
+					stays: { roof: dry && roofOver(dry, eye) },
 				},
 				clock,
 				light,

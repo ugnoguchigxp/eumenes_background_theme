@@ -23,7 +23,14 @@ export const createStoneSquare = cutOut({
 	groundAt,
 	waterAt: () => -Infinity,
 	beyond: 1,
-	used: 0.7,
+	// (Its walls keep out much of the sun: a closed sky takes little from them.)
+	light: {
+		sunset: 0,
+		dull: -0.1,
+		least: [1.3, 0],
+		night: { sky: 1.7, moon: 1 },
+		lamps: 0.6,
+	},
 	floor: [0.42, 0.39, 0.33],
 	lamps: ({ uLamps, uGlowLeft, uGlowRight }) => ({
 		glsl: /* glsl */ `

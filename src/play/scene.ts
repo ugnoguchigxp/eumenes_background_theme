@@ -2,7 +2,7 @@
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
 import type { Spot } from "./registered";
-import type { Mood, Time, Use } from "./script";
+import type { Hour, Mood, Use } from "./script";
 import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
 import { stepAt, type Step } from "./ways";
 
@@ -88,7 +88,7 @@ export type Scene = {
 	/** What is to be seen there from near, if that is made up. */
 	of?: Subject;
 	/** The light it is seen in. */
-	time: Time;
+	hour: Hour;
 };
 
 /** The scene at a second of the work; before it begins it is as it begins, and afterwards as it ends. */
@@ -122,7 +122,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		}),
 		shot,
 		...(of && { of }),
-		time: table.time,
+		hour: { time: table.time, weather: table.weather },
 	};
 }
 

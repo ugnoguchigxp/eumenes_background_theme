@@ -51,6 +51,7 @@ export {
 	times,
 	told,
 	valueOf,
+	weathers,
 	wordOf,
 	wrong,
 	type NameOf,

@@ -91,6 +91,9 @@ function createTextures(models: number) {
 	return { data, places, pictures };
 }
 
+/** With `always` it was never another: what is in the air hangs on the time alone, and not on what was drawn before. */
+export type Blowing = { wind: number; rain: number; always?: boolean };
+
 /**
  * The petals and leaves in the air round the eye (./shed.ts), all in one draw; none at all when no tree near
  * by lets anything go. They are drawn after all that is solid, and hidden by it.
@@ -232,16 +235,12 @@ export function createShed(
 			choose();
 		},
 		/** Before each picture: the weather, and how late it is; whether there is anything to be seen of them at all. */
-		blow(
-			{ wind, rain }: { wind: number; rain: number },
-			clock: number,
-			visible: boolean,
-		) {
+		blow({ wind, rain, always }: Blowing, clock: number, visible: boolean) {
 			const at = clock / PERIOD;
 			own.uShedAt.value = at - Math.floor(at);
 			own.uShedGone.value = Math.floor(at) % 65536;
 			own.uGusts.value.fromArray(wavesAt(clock));
-			past.keep(clock, wind, rain);
+			past.keep(clock, wind, rain, always);
 			own.uPastRow.value = past.row;
 			geometry.instanceCount = Math.max(count, ready ? 0 : 1);
 			mesh.visible = !ready || (visible && count > 0);

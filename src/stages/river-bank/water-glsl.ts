@@ -1,6 +1,8 @@
 /** The river's face: which way it goes, what it throws back, and what is seen through it. */
+import { rainRings } from "../../parts/waters/rain-rings";
 
 const ripples = /* glsl */ `
+${rainRings}
 /** One layer of ripples, longer across the stream than along it, \`size\` metres from one to the next. */
 float rippled(vec2 p, vec2 way, float size) {
 	vec2 q = vec2(dot(p, way), dot(p, vec2(-way.y, way.x)) * 0.62) / size;
@@ -70,7 +72,7 @@ void main() {
 	float dist = length(toEye);
 	vec3 view = toEye / dist;
 	float px = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
-	vec2 lean = leaning(vWorld.xz, vWater.yz, px);
+	vec2 lean = leaning(vWorld.xz, vWater.yz, px) + rained(vWorld.xz, px);
 	vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y));
 	float up = max(dot(n, view), 0.02);
 	vec3 back = reflect(-view, n);

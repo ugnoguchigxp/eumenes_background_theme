@@ -359,7 +359,14 @@ export function createSceneTour(
 		) {
 			climate.set(day, clock);
 			bamboo.light(day, pixelOf(renderer, camera));
-			grove.light(day, clock, place, forward, shadows.casters);
+			grove.light(
+				day,
+				road.kept !== undefined,
+				clock,
+				place,
+				forward,
+				shadows.casters,
+			);
 			shrubs.light(day.season, camera);
 			far.light(place);
 			lamps.light(

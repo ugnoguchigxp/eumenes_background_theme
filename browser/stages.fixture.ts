@@ -1,8 +1,8 @@
 /** Every stage, played on with somebody on every mark. */
-import { WebGLRenderer } from "three";
-import { check, type Registered, type StagePlan } from "../src/play";
+import { PerspectiveCamera, Vector3, WebGLRenderer } from "three";
+import { check, type Registered, type StagePlan, weathers } from "../src/play";
 import { createShow, type MakeStage, type Show } from "../src/player";
-import type { StageDrawn } from "../src/player/drawn";
+import type { Seen, StageDrawn } from "../src/player/drawn";
 import { readModel } from "../scripts/play/acting/people";
 import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
@@ -31,14 +31,14 @@ const times = ["morning", "day", "evening", "night"] as const;
 const people = [
 	{ seed: 12, sex: -1, age: 72 },
 	{ seed: 5, sex: 1, age: 76 },
-	{ seed: 3, sex: -1, age: 18 },
+	{ seed: 3, sex: -1, age: 18, wear: { blocks: "none" } },
 	{ seed: 8, sex: -1, age: 30 },
 	{ seed: 21, sex: 1, age: 40 },
 	{ seed: 33, sex: 1, age: 9 },
 	{ seed: 41, sex: 1, age: 25 },
 ];
 
-/** Somebody on each mark that one can stand on, at each time of day; `apart` only on the first so many. */
+/** Somebody on each mark that one can stand on, at each time of day in clear weather, and then in each other; `apart` only on the first so many. */
 function workOn(
 	name: string,
 	plan: StagePlan,
@@ -61,19 +61,25 @@ function workOn(
 		seed,
 		cast,
 		props: [],
-		scenes: times.map((time) => ({
-			id: time,
-			title: time,
-			stage: name,
-			time,
-			begins: { at },
-			beats: [
-				{
-					id: `${time}-rest`,
-					events: [{ id: `${time}-wait`, do: "wait", long: "long" }],
-				},
-			],
-		})),
+		scenes: weathers.flatMap((weather) =>
+			times.map((time) => {
+				const id = weather === "clear" ? time : `${time}-${weather}`;
+				return {
+					id,
+					title: id,
+					stage: name,
+					time,
+					...(weather !== "clear" && { weather }),
+					begins: { at },
+					beats: [
+						{
+							id: `${id}-rest`,
+							events: [{ id: `${id}-wait`, do: "wait", long: "long" }],
+						},
+					],
+				};
+			}),
+		),
 	};
 }
 
@@ -95,6 +101,19 @@ export function pixels() {
 	gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, all);
 	return all;
 }
+const lit = (all: Uint8Array, i: number) =>
+	0.21 * all[i]! + 0.72 * all[i + 1]! + 0.07 * all[i + 2]!;
+/** The stage without anybody on it, as it is in that scene. */
+function empty(scene: number, seen: Seen, second: number) {
+	const { actors } = drawn!;
+	actors.visible = false;
+	const { from, time, weather } = show!.tables()[scene]!;
+	drawn!.draw(seen, from + second, { time, weather });
+	actors.visible = true;
+	return pixels();
+}
+const shotOf = (name: string, shot: string | Seen) =>
+	typeof shot === "string" ? own[name]![0].shots[shot]! : shot;
 const stages = {
 	names: Object.keys(own),
 	shots: (name: string) => Object.keys(own[name]![0].shots),
@@ -163,6 +182,61 @@ const stages = {
 			share: bright.length / (all.length / 4),
 			bright: bright[Math.floor(0.8 * bright.length)] ?? 0,
 		};
+	},
+	/** Of a picture in which nobody is: how bright it is, 0 to 255, and how much more red than blue there is in it. */
+	tone(name: string, scene: number, shot: string) {
+		const all = empty(scene, shotOf(name, shot), 1);
+		let [red, blue, bright] = [0, 0, 0];
+		for (let i = 0; i < all.length; i += 4) {
+			red += all[i]!;
+			blue += all[i + 2]!;
+			bright += lit(all, i);
+		}
+		return { red: red / blue, bright: bright / (all.length / 4) };
+	},
+	/** The share of such a picture that is another a fifth of a second later. */
+	stirs(name: string, scene: number, shot: string | Seen) {
+		const [first, second] = [1, 1.2].map((at) =>
+			empty(scene, shotOf(name, shot), at),
+		);
+		let many = 0;
+		for (let i = 0; i < first!.length; i += 4)
+			if (Math.abs(lit(first!, i) - lit(second!, i)) > 6) many++;
+		return many / (first!.length / 4);
+	},
+	/** The ground from `x` to `x` and from `z` to `z`, where it is in the picture: how bright it is, and how much of it is white. */
+	ground(
+		name: string,
+		scene: number,
+		shot: string,
+		x: readonly [number, number],
+		z: readonly [number, number],
+	) {
+		const seen = shotOf(name, shot);
+		const all = empty(scene, seen, 1);
+		const [wide, high] = [canvas.width, canvas.height];
+		const lens = new PerspectiveCamera(seen.fov, wide / high, 0.1, 100);
+		lens.position.set(...seen.eye);
+		lens.lookAt(...seen.to);
+		lens.updateMatrixWorld();
+		const at = new Vector3();
+		let [many, white, bright] = [0, 0, 0];
+		for (let i = 0; i < 900; i++) {
+			const [px, pz] = [(i % 30) / 29, Math.floor(i / 30) / 29];
+			const [gx, gz] = [x[0] + px * (x[1] - x[0]), z[0] + pz * (z[1] - z[0])];
+			at.set(gx, drawn!.groundAt(gx, gz), gz).project(lens);
+			if (Math.max(Math.abs(at.x), Math.abs(at.y)) >= 1) continue;
+			const [col, row] = [(at.x + 1) * wide, (at.y + 1) * high].map((n) =>
+				Math.floor(n / 2),
+			);
+			const spot = 4 * (row! * wide + col!);
+			const rgb = all.subarray(spot, spot + 3);
+			many++;
+			bright += lit(all, spot);
+			if (Math.min(...rgb) > 150 && Math.min(...rgb) > 0.85 * Math.max(...rgb))
+				white++;
+		}
+		return { many, white: white / many, bright: bright / many };
 	},
 	/** Milliseconds that the middling and the longest of 48 pictures took, at the pace that they are shown. */
 	async pace(time: number, shot: string) {

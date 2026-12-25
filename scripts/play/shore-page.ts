@@ -94,7 +94,7 @@ async function draw({ time, shot, second = 5, from, steps, at }: Asked) {
 	const half = Math.tan((seen.fov * Math.PI) / 360);
 	const dots = Math.max(1.6, Math.min(HIGH / 250, 1.3 + HIGH / 600));
 	woman.line.value = (dots * 2 * half) / HIGH;
-	stage.draw(seen, second, time);
+	stage.draw(seen, second, { time, weather: "clear" });
 	return stage;
 }
 const gl = renderer.getContext();

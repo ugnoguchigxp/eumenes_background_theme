@@ -1,6 +1,6 @@
 /** Stages, people and things that only write down what they are told, for whatever is registered. */
 import { Group, Matrix4, Object3D, Vector3, type WebGLRenderer } from "three";
-import type { Registered } from "../src/play";
+import type { Hour, Registered } from "../src/play";
 import {
 	createShow,
 	type Around,
@@ -25,7 +25,7 @@ export function theatre(
 	registered: Registered,
 	saying?: (text: string) => number,
 ) {
-	const drawn: { from: Seen; second: number; time: string }[] = [];
+	const drawn: { from: Seen; second: number; hour: Hour }[] = [];
 	const stood: {
 		who: Asked;
 		now: Parameters<PersonDrawn["stand"]>[0];
@@ -61,8 +61,8 @@ export function theatre(
 						await wait.until;
 					},
 					resize: (...size) => void log.push(`size ${size.join()}`),
-					draw(from, second, time) {
-						drawn.push({ from, second, time });
+					draw(from, second, hour) {
+						drawn.push({ from, second, hour });
 						on.push([...actors.children]);
 					},
 					dispose: () => void log.push(`stage ${seed} goes`),

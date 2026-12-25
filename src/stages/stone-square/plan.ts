@@ -41,7 +41,7 @@ const marks = {
 } satisfies StagePlan["marks"];
 
 export const stoneSquare: StagePlan = {
-	version: 2,
+	version: 3,
 	means:
 		"The square of an old town of stone: cobbles and tram rails, street lamps, a glasshouse, a tower and the arches of a viaduct",
 	marks,

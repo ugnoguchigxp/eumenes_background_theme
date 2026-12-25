@@ -237,9 +237,13 @@ export function createGrove(
 			)
 				plant(road, here, eye, trained());
 		},
-		/** Then, before the `casters` are drawn into the map of shadows. `place` and `forward` are in the scene. */
+		/**
+		 * Then, before the `casters` are drawn into the map of shadows. `place` and `forward` are in the scene. For who
+		 * `stays` in it the wind was always as it is.
+		 */
 		light(
 			day: Atmosphere,
+			stays: boolean,
 			clock: number,
 			place: Vector3,
 			forward: Vector3,
@@ -250,7 +254,7 @@ export function createGrove(
 			wide.lookAt(aim.copy(place).add(forward));
 			wide.updateMatrixWorld();
 			kit.closeUp(wide);
-			kit.blow(day, clock);
+			kit.blow({ ...day, always: stays }, clock);
 			kit.paint("", clock, false);
 			for (const { mesh, caster } of kit.draws) {
 				if (!caster) continue;

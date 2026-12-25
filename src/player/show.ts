@@ -317,7 +317,7 @@ export function createShow({
 			stage.draw(
 				view.seen(scene, plan, heightsOn(table)),
 				second,
-				scene.time,
+				scene.hour,
 				standing(scene),
 			);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };

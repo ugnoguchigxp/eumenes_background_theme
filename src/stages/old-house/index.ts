@@ -30,12 +30,17 @@ import type { Heap } from "../../parts/household/pile";
 import { CUBE, noiseCube } from "../../parts/household/skin-glsl";
 import { calm, createBackdropPost, type Finish } from "../../parts/post";
 import { createSunShadows } from "../../parts/sun-shadows";
-import type { Time } from "../../play";
+import {
+	createPrecipitation,
+	roofOver,
+} from "../../parts/weather/precipitation";
+import type { Hour } from "../../play";
 import type { MakeStage, Seen, Standing } from "../../player/drawn";
 import { createActors } from "../actors";
+import { perHour } from "../hours";
 import type { Top } from "../contact";
 import { build, fireOf } from "./build";
-import { FLOOR, ROOM, TABLE } from "./layout";
+import { FLOOR, ROOM, TABLE, YARD } from "./layout";
 import { type Light, lightAt } from "./light";
 import { oldHouse } from "./plan";
 import {
@@ -60,6 +65,16 @@ const finish: Finish = {
 	asDrawn: true,
 	shade: { strength: 0.35, wide: 0.3, reach: 45, even: true },
 };
+/** Rain and snow fall in the yard, and past the doorway and the windows. */
+const DRY = {
+	left: ROOM.left - ROOM.thick,
+	right: ROOM.right + ROOM.thick,
+	back: ROOM.back - ROOM.thick,
+	front: YARD,
+	eaves: ROOM.high,
+};
+/** What it is made ready in. */
+const FIRST: Hour = { time: "day", weather: "clear" };
 /** On what things lie here besides the floor. */
 const tops: readonly Top[] = [
 	{ ...TABLE, high: TABLE.top },
@@ -128,6 +143,8 @@ function values() {
 		uClock: number(),
 		uBurns: number(),
 		uGlows: number(),
+		uWet: number(),
+		uCover: number(),
 	};
 }
 
@@ -141,7 +158,7 @@ const flickering = (second: number) =>
 function set(shared: ReturnType<typeof values>, light: Light, second: number) {
 	const { outside } = light;
 	shared.uSunDir.value.set(...light.sun);
-	shared.uSunColour.value.set(...outside.sunColour);
+	shared.uSunColour.value.set(...light.sunColour);
 	shared.uSunStrength.value = light.strength;
 	shared.uSkyAmbient.value.set(...outside.skyAmbient).multiplyScalar(2.2);
 	shared.uGroundAmbient.value.set(...outside.groundAmbient).multiplyScalar(1.6);
@@ -156,6 +173,8 @@ function set(shared: ReturnType<typeof values>, light: Light, second: number) {
 	shared.uClock.value = second % 3600;
 	shared.uBurns.value = light.burns * flicker;
 	shared.uGlows.value = 0.35 + 0.65 * light.burns;
+	shared.uWet.value = outside.wet;
+	shared.uCover.value = outside.cover;
 }
 
 const groundAt = () => 0;
@@ -214,8 +233,9 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 		side: DoubleSide,
 	});
 	const post = createBackdropPost(renderer, undefined, finish);
-	const made: { dispose(): void }[] = [room, sky, flame, dark, post];
-	const lights = new Map<Time, Light>();
+	const falling = createPrecipitation();
+	const made: { dispose(): void }[] = [room, sky, flame, dark, post, falling];
+	const lights = perHour(lightAt);
 	const turning = new Matrix4();
 	const origin = new Vector3();
 	let built: Promise<void> | undefined;
@@ -261,11 +281,10 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 	function draw(
 		{ eye, to, fov }: Seen,
 		second: number,
-		time: Time,
+		hour: Hour,
 		standing?: readonly Standing[],
 	) {
-		const light = lights.get(time) ?? lightAt(time);
-		lights.set(time, light);
+		const light = lights(hour);
 		camera.position.set(...eye);
 		camera.fov = fov;
 		camera.updateProjectionMatrix();
@@ -280,7 +299,19 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 		fireShown.value.copy(shared.uFire.value).multiplyScalar(0.45);
 		if (shadows.aim(light.shadowing, SHADOWS, origin)) shadows.draw();
 		onPeople.value = 0.5 * shared.uShadowStrength.value;
-		post.render(() => renderer.render(scene, camera), {
+		const show = () => {
+			renderer.render(scene, camera);
+			falling.render(renderer, camera, light.outside, second, {
+				origin: eye,
+				velocity: [0, 0, 0],
+				speed: 0,
+				dt: 0,
+				still: false,
+				clocked: true,
+				roof: roofOver(DRY, eye),
+			});
+		};
+		post.render(show, {
 			bloomStrength: 0,
 			bloomThreshold: 1,
 			view: { camera, clock: second },
@@ -296,7 +327,7 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 			await built;
 			for (const shot of Object.values(oldHouse.shots)) {
 				if (gone) return;
-				await drawAhead(renderer, () => draw(shot, 0, "day"));
+				await drawAhead(renderer, () => draw(shot, 0, FIRST));
 			}
 		},
 		resize(width, height, pixels) {

@@ -28,6 +28,8 @@ export type WeatherMotion = {
 	dt: number;
 	/** Reduced-motion static picture mode. */
 	still: boolean;
+	/** What falls goes by the clock alone, `still` or not: a picture is the same whatever was drawn before it. */
+	clocked?: boolean;
 	/** 0..1: how strongly the glass/viewer is sheltered by a roof or tunnel (suppresses new glass drops). */
 	shelter?: number;
 	/** 0..1: inside a tunnel (cuts off outdoor rain and snow). */
@@ -45,6 +47,26 @@ export type Roof = {
 	right: number;
 	up: number;
 };
+/** Metres of a scene that a roof keeps dry, from the ground up to its eaves. */
+export type Dry = {
+	left: number;
+	right: number;
+	back: number;
+	front: number;
+	eaves: number;
+};
+/** The roof over those as one sees it from `eye`. */
+export const roofOver = (
+	{ left, right, back, front, eaves }: Dry,
+	[x, y, z]: WeatherMotion["origin"],
+): Roof => ({
+	way: [1, 0],
+	behind: x - left,
+	ahead: right - x,
+	left: z - back,
+	right: front - z,
+	up: eaves - y,
+});
 
 /** 1 for what falls where the viewer's roof is: `rel` is counted from the viewer. */
 const roofGlsl = /* glsl */ `
@@ -66,6 +88,18 @@ const RAIN_FAR = new Vector3(42, 20, 42);
 const SNOW_NEAR = new Vector3(14, 10, 14);
 const SNOW_FAR = new Vector3(36, 18, 36);
 const STILL_CLOCK = 12.7;
+/** From where on a flake is seen, in metres. */
+const CLOSE = [0.65, 1.55] as const;
+const CLEAR = [2, 3.4] as const;
+
+/** The breeze, which comes and goes, along x and z; and how far it has carried anything in so many seconds. */
+const breezeAt = (t: number) =>
+	[0.45 + 0.35 * Math.sin(t * 0.23), -0.2 + 0.28 * Math.cos(t * 0.19)] as const;
+const carriedBy = (t: number) =>
+	[
+		0.45 * t + (0.35 * (1 - Math.cos(t * 0.23))) / 0.23,
+		-0.2 * t + (0.28 * Math.sin(t * 0.19)) / 0.19,
+	] as const;
 
 const wrap01 = (value: number, span: number) => {
 	const r = (value % span) / span;
@@ -206,6 +240,8 @@ const snowVertex = /* glsl */ `
 attribute vec4 aSeed;
 attribute vec4 aParam;
 
+/** Nearer than the first none is seen, and from the second on all of it, in metres. */
+uniform vec2 uNear;
 uniform vec3 uOriginNear;
 uniform vec3 uOriginFar;
 uniform vec3 uFallNearSlow;
@@ -315,7 +351,7 @@ void main() {
 
 	float boxEdge = max(abs(cell.x), max(abs(cell.y), abs(cell.z)));
 	float edgeFade = 1.0 - smoothstep(0.36, 0.5, boxEdge);
-	float nearFade = smoothstep(0.65, 1.55, dist);
+	float nearFade = smoothstep(uNear.x, uNear.y, dist);
 	float stretchEnergy = 1.0 / sqrt(stretch);
 	float bokehFade = mix(1.0, 0.5, bokeh);
 	float layerAlpha = mix(0.88, 0.62, isFar);
@@ -434,6 +470,7 @@ export function createPrecipitation() {
 	};
 
 	const snowUniforms = {
+		uNear: { value: new Vector2() },
 		uOriginNear: { value: new Vector3() },
 		uOriginFar: { value: new Vector3() },
 		uFallNearSlow: { value: new Vector3() },
@@ -523,16 +560,29 @@ export function createPrecipitation() {
 					roof.right,
 				);
 
-			const time = motion.still ? STILL_CLOCK : clock % 1e4;
+			const { clocked } = motion;
+			const time = motion.still && !clocked ? STILL_CLOCK : clock % 1e4;
 			const dt = motion.still ? 0 : Math.min(Math.max(motion.dt, 0), 0.1);
 
 			// Gentle ambient breeze varying slowly over time so stationary views still breathe.
-			const breezeX = 0.45 + 0.35 * Math.sin(time * 0.23);
-			const breezeZ = -0.2 + 0.28 * Math.cos(time * 0.19);
+			const [breezeX, breezeZ] = breezeAt(time);
 			rainUniforms.uWind.value.set(breezeX * 0.9, 0, breezeZ * 0.9);
 			snowUniforms.uWind.value.set(breezeX * 0.75, 0, breezeZ * 0.65);
+			// (In a picture that somebody has framed no flake right before the eye hides a face.)
+			const [none, whole] = clocked ? CLEAR : CLOSE;
+			snowUniforms.uNear.value.set(none, whole);
 
-			if (motion.still) {
+			if (clocked) {
+				const [x, z] = carriedBy(time);
+				rainDriftX = x * 0.9;
+				rainDriftYSlow = -11.6 * time;
+				rainDriftYFast = -16.4 * time;
+				rainDriftZ = z * 0.9;
+				snowDriftX = x * 0.75;
+				snowDriftYSlow = -0.92 * time;
+				snowDriftYFast = -1.52 * time;
+				snowDriftZ = z * 0.65;
+			} else if (motion.still) {
 				rainDriftX = breezeX * 0.9 * STILL_CLOCK;
 				rainDriftYSlow = -11.6 * STILL_CLOCK;
 				rainDriftYFast = -16.4 * STILL_CLOCK;

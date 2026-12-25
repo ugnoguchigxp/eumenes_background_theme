@@ -1,5 +1,13 @@
 /** What the pages call things and say of them, in Japanese. */
-import type { Event, Fault, Kind, Mood, Use, Work } from "../../src/play";
+import type {
+	Event,
+	Fault,
+	Kind,
+	Mood,
+	Use,
+	Weather,
+	Work,
+} from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
 import { made } from "./made";
 
@@ -76,6 +84,13 @@ export const times = {
 	evening: "夕方",
 	night: "夜",
 };
+export const weathers = {
+	clear: "晴れ",
+	cloudy: "くもり",
+	rain: "雨",
+	snow: "雪",
+	fog: "霧",
+} satisfies Record<Weather, string>;
 export const pauses = { short: "短い", usual: "ふつう", long: "長い" };
 /** How many times as fast as usual a work can be watched. */
 export const speeds = [0.5, 1, 1.5, 2].map((speed) => ({

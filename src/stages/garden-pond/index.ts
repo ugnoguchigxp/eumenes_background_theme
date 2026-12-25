@@ -24,7 +24,12 @@ export const createGardenPond = cutOut({
 	groundAt,
 	waterAt: () => WATER,
 	beyond: 1,
-	used: 0.7,
+	light: {
+		sunset: 0,
+		night: { sky: 1.7, moon: 1 },
+		lamps: 0.35,
+		least: [0, 0.98],
+	},
 	floor: [0.46, 0.45, 0.41],
 	lamps: ({ uNight, uClock, uLamps }) => ({
 		glsl: /* glsl */ `

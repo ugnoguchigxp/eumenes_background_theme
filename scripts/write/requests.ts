@@ -4,6 +4,7 @@ import {
 	partsOf,
 	type Event,
 	type Use,
+	type Weather,
 	type Work,
 } from "../../src/play";
 import { registered } from "../play/registered";
@@ -28,6 +29,8 @@ export type Request = {
 	uses?: Use[];
 	/** What is to be heard in it: one of these, however it is written. */
 	hears?: readonly string[];
+	/** The weather of one of its scenes; without it that of all is clear. */
+	weather?: Weather;
 	/** A thing that has to be in it: of one of the words, or between the two numbers. */
 	wants?: {
 		prop: string;
@@ -86,6 +89,36 @@ const fresh: Request[] = [
 		kind: "plain",
 		text: "夕暮れの川辺。仕事帰りの女の人が、流れてきた大きな桃を見つけて、少し迷ってから抱き上げる。",
 		...drifting,
+	},
+	{
+		name: "rain-at-the-station",
+		kind: "plain",
+		text: "雨の日の駅のホーム。傘を忘れた女の子を、お父さんが迎えに来る。",
+		weather: "rain",
+	},
+	{
+		name: "snowed-in",
+		kind: "plain",
+		text: "雪のふる夜、昔の家におじいさんが帰ってきて、おばあさんが温かいやかんを台に置いて迎える。",
+		weather: "snow",
+	},
+	{
+		name: "in-the-fog",
+		kind: "plain",
+		text: "霧の深い朝の川辺で、男の子がおばあさんを探して歩く。二人が会えて、ほっとする話。",
+		weather: "fog",
+	},
+	{
+		name: "shower",
+		kind: "plain",
+		text: "お寺の縁側で二人が話していると、2つ目の場面で急に雨が降ってくる。二人はそのまま雨やどりをする。",
+		weather: "rain",
+	},
+	{
+		name: "grey-square",
+		kind: "plain",
+		text: "Two old friends meet on the square of a stone town under a grey, overcast sky and part again. In English, short.",
+		weather: "cloudy",
 	},
 	{
 		name: "morning",

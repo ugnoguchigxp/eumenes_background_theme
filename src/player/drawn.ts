@@ -4,7 +4,7 @@
  * and lie by the stage's own x and z.
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
-import type { Body, Lying, PersonNow, Time, Use } from "../play";
+import type { Body, Hour, Lying, PersonNow, Use } from "../play";
 
 type V = readonly [number, number, number];
 /** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
@@ -45,13 +45,13 @@ export type StageDrawn = {
 	resize(width: number, height: number, pixels: number): void;
 	/**
 	 * Draws the whole picture, actors and all. What moves by itself (water, leaves) hangs on `second` alone, and the
-	 * light on `time`: one stage does for all the scenes that are played on it. `standing`: all that is to be seen of
+	 * light on the `hour` and its weather: one stage does for all the scenes that are played on it. `standing`: all that is to be seen of
 	 * `actors`; what is not said of anybody is not seen of their shade.
 	 */
 	draw(
 		from: Seen,
 		second: number,
-		time: Time,
+		hour: Hour,
 		standing?: readonly Standing[],
 	): void;
 	dispose(): void;

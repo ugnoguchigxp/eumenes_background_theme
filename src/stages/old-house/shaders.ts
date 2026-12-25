@@ -7,7 +7,7 @@ import { landLight } from "../../parts/climate/glsl";
 import { looks } from "../../parts/household/kinds";
 import { skinFragment, skinVertex } from "../../parts/household/skin-glsl";
 import { shadowGlsl, type ShadowMap } from "../../parts/sun-shadows";
-import { DOOR, FLOOR, ROOM, type V, WINDOWS } from "./layout";
+import { DOOR, FLOOR, ROOM, type V, WINDOWS, YARD } from "./layout";
 
 /** The sun's map over the house: a texel to 6 mm. */
 export const shadowMap: ShadowMap = {
@@ -86,6 +86,9 @@ uniform vec3 uSunColour;
 uniform float uSunStrength;
 uniform vec3 uSkyAmbient;
 uniform vec3 uGroundAmbient;
+/** How wet it is out there, and how far snow covers the ground. */
+uniform float uWet;
+uniform float uCover;
 `;
 
 export const roomFragment = /* glsl */ `
@@ -96,6 +99,7 @@ ${common}
 uniform vec3 uOpenLight;
 uniform vec3 uBounce;
 uniform float uOutdoors;
+uniform vec3 uHorizon;
 uniform vec3 uFireAt;
 uniform vec3 uFire;
 ${skinFragment}
@@ -152,7 +156,19 @@ void main() {
 
 	bool indoors = vAt.x > ${(left - 0.02).toFixed(2)} && vAt.x < ${(right + 0.02).toFixed(2)} && vAt.z > ${(back - 0.02).toFixed(2)} && vAt.z < ${front.toFixed(2)};
 	vec3 light;
-	if (!indoors) light = litWith(n, shade) * uOutdoors;
+	float puddle = 0.0;
+	if (!indoors) {
+		light = litWith(n, shade) * uOutdoors;
+		// (Not under the eaves all round, nor on what stands upright.)
+		float beyond = max(vAt.z - ${front.toFixed(2)}, max(${left.toFixed(2)} - vAt.x, vAt.x - ${right.toFixed(2)}));
+		float out_ = smoothstep(${(YARD - ROOM.front - 0.2).toFixed(2)}, ${(YARD - ROOM.front + 0.3).toFixed(2)}, beyond + 0.25 * (noiseOf(vAt * 1000.0, 300.0, 2, 0.5) - 0.5));
+		out_ *= smoothstep(0.45, 0.85, face.y);
+		colour *= mix(vec3(1.0), vec3(0.52, 0.53, 0.56), uWet * mix(0.25, 1.0, out_));
+		puddle = uWet * out_ * smoothstep(0.52, 0.62, noiseOf(vAt * 1000.0, 1300.0, 2, 0.5));
+		vec3 snow = vec3(0.52, 0.535, 0.57) * (0.93 + 0.1 * noiseOf(vAt * 1000.0, 420.0, 2, 0.5));
+		colour = mix(colour, snow, uCover * out_);
+		n = normalize(mix(n, face, uCover * out_));
+	}
 	else {
 		// Where things meet less of the light from all round comes.
 		float near = mix(0.3, 1.0, vFace.a);
@@ -172,6 +188,9 @@ void main() {
 	// A little is mirrored off what is smooth.
 	float gloss = pow(1.0 - clamp(s.rough, 0.0, 1.0), 3.0);
 	lit_ += gloss * light * (0.04 + pow(1.0 - max(dot(n, view), 0.0), 4.0) * 0.6);
+	// (A wet yard shows the sky, most where water stands.)
+	float back = pow(1.0 - max(dot(face, view), 0.0), 3.0);
+	lit_ = mix(lit_, uHorizon * uOutdoors * 0.6, puddle * (0.12 + 0.6 * back));
 	gl_FragColor = vec4(shown(lit_), 1.0);
 }
 `;
@@ -204,8 +223,8 @@ void main() {
 	float round_ = atan(d.x, d.z);
 	vec3 colour = mix(uHorizon, uSkyTop, smoothstep(0.0, 0.5, d.y)) * 1.5;
 	vec3 lit_ = litWith(vec3(0.0, 1.0, 0.0), 0.0);
-	if (d.y < hill(round_)) colour = mix(vec3(0.07, 0.11, 0.08) * lit_, uHorizon * 1.4, 0.35 + 0.2 * smoothstep(0.0, 0.1, d.y));
-	if (d.y < 0.012) colour = mix(vec3(0.18, 0.15, 0.11) * lit_, uHorizon, smoothstep(-0.12, 0.012, d.y) * 0.5);
+	if (d.y < hill(round_)) colour = mix(mix(vec3(0.07, 0.11, 0.08), vec3(0.45, 0.48, 0.52), 0.75 * uCover) * lit_, uHorizon * 1.4, 0.35 + 0.2 * smoothstep(0.0, 0.1, d.y));
+	if (d.y < 0.012) colour = mix(mix(vec3(0.18, 0.15, 0.11) * (1.0 - 0.4 * uWet), vec3(0.6, 0.62, 0.66), uCover) * lit_, uHorizon, smoothstep(-0.12, 0.012, d.y) * 0.5);
 	gl_FragColor = vec4(shown(colour * uOutdoors), 1.0);
 }
 `;

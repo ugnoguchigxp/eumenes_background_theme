@@ -23,7 +23,7 @@ export const createTempleVeranda = cutOut({
 	groundAt,
 	waterAt: () => -Infinity,
 	beyond: 1,
-	used: 0.7,
+	light: { sunset: 150, night: { sky: 1.7, moon: 1 }, lamps: 0.35 },
 	floor: [0.4, 0.32, 0.25],
 	lamps: ({ uNight, uClock, uLamps }) => ({
 		glsl: /* glsl */ `

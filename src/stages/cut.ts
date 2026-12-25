@@ -4,17 +4,13 @@
  * says; whoever comes onto the stage is lit as the place is.
  */
 import { Group, type Vector3, type WebGLRenderer } from "three";
-import {
-	type Atmosphere,
-	atmosphere,
-	inputsOf,
-} from "../parts/climate/atmosphere";
 import { drawAhead } from "../parts/compile-ahead";
 import { type Place, poseFrom } from "../places/place";
 import type { Sight } from "../parts/sights";
-import type { StagePlan, Time } from "../play";
+import type { Hour, StagePlan } from "../play";
 import type { MakeStage, Seen, StageDrawn, Standing } from "../player/drawn";
 import { createActors, type Surroundings } from "./actors";
+import { lightAt, madeOut, type Own, perHour } from "./hours";
 
 export type Cut = Pick<StageDrawn, "groundAt" | "waterAt"> & {
 	/** What tells this stage's programs from another's. */
@@ -30,27 +26,14 @@ export type Cut = Pick<StageDrawn, "groundAt" | "waterAt"> & {
 	at: readonly [x: number, z: number];
 	/** Metres along the way through the place to where one stands: what is round there gets made. */
 	along: number;
-	/** How much more of a night's light eyes make out that have got used to it: what a place itself does not allow for. */
-	used: number;
+	/** What of its light the place itself does not allow for. */
+	light: Own;
 	/** The lamps of the place on whoever is there, by the values that its shaders share. */
 	lamps?: (shared: Record<string, { value: unknown }>) => Surroundings["lamps"];
 } & Pick<Surroundings, "beyond" | "floor">;
 
-/** A day in April. (Of the date only the moon and what grows hang on it.) */
-const DAY = new Date(Date.UTC(2026, 3, 12, 3));
-function lightAt(time: Time, used: number): Atmosphere {
-	const light = atmosphere(
-		inputsOf(DAY, { time, season: "spring", weather: "clear" }),
-	);
-	const much = 1 + used * light.night;
-	const more = ([r, g, b]: Atmosphere["skyAmbient"]) =>
-		[r * much, g * much, b * much] as Atmosphere["skyAmbient"];
-	return {
-		...light,
-		skyAmbient: more(light.skyAmbient),
-		groundAmbient: more(light.groundAmbient),
-	};
-}
+/** What it is made ready in. */
+const FIRST: Hour = { time: "day", weather: "clear" };
 /** The pictures are as wide as this for their height. */
 const WIDE = 16 / 9;
 /** What a stage's shots look at, from where they do: all that stands there, from its feet on. */
@@ -71,7 +54,7 @@ export const cutOut =
 	(cut: Cut): MakeStage =>
 	(renderer, { seed }) => {
 		const { plan, along, at } = cut;
-		const lights = new Map<Time, ReturnType<typeof lightAt>>();
+		const lights = perHour((hour) => lightAt(hour, cut.light));
 		const size: [width: number, height: number, pixels: number] = [1, 1, 1];
 		let made:
 			{ place: Place; actors: ReturnType<typeof createActors> } | undefined;
@@ -83,17 +66,16 @@ export const cutOut =
 		function draw(
 			{ eye, to, fov }: Seen,
 			second: number,
-			time: Time,
+			hour: Hour,
 			standing?: readonly Standing[],
 		) {
 			if (!made) return;
 			const { place, actors } = made;
-			const light = lights.get(time) ?? lightAt(time, cut.used);
-			lights.set(time, light);
-			const own = place.on?.(light) ?? light;
+			const { seen: light, people, least } = lights(hour);
+			const own = place.on?.(people) ?? people;
 			// (Said before the place says it: they are turned to it first.)
 			(place.people!.shared.uSunDir!.value as Vector3).set(...own.sun);
-			actors.update(own, standing);
+			actors.update(madeOut(own, least), standing);
 			place.lens(fov);
 			const [there, towards] = [eye, to].map(
 				([x, y, z]) => [x + at[0], y, z + at[1]] as const,
@@ -140,7 +122,7 @@ export const cutOut =
 				await making;
 				for (const shot of Object.values(plan.shots)) {
 					if (gone) return;
-					await drawAhead(renderer, () => draw(shot, 0, "day"));
+					await drawAhead(renderer, () => draw(shot, 0, FIRST));
 				}
 			},
 			resize(...asked) {

@@ -45,7 +45,7 @@ const marks = {
 } satisfies StagePlan["marks"];
 
 export const stationPlatform: StagePlan = {
-	version: 2,
+	version: 3,
 	means:
 		"The platform of a small station by the sea, under the open sky; no train is there or comes",
 	marks,

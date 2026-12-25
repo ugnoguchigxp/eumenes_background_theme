@@ -136,6 +136,10 @@ test("what was let go keeps to the wind it was let go in, however the weather tu
 		for (let ago = 0; ago < PERIOD; ago += 0.7)
 			expect(windThen(past, ago)).toBeCloseTo(clock + 1, 3);
 	}
+	// And so does one of a scene on a stage, whatever was drawn a moment before.
+	past.keep(5001, 3, 0, true);
+	for (let ago = 0; ago < PERIOD; ago += 0.7)
+		expect(windThen(past, ago)).toBeCloseTo(3, 4);
 });
 
 test("every weather blows, rain hardest and fog hardly", () => {

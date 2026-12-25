@@ -13,18 +13,14 @@ import {
 	Vector3,
 	type WebGLRenderer,
 } from "three";
-import {
-	type Atmosphere,
-	atmosphere,
-	inputsOf,
-} from "../../parts/climate/atmosphere";
 import { drawAhead } from "../../parts/compile-ahead";
 import { calm, type Finish } from "../../parts/post";
 import { createSunShadows } from "../../parts/sun-shadows";
 import { closeTreeStock } from "../../parts/trees/stock";
 import { createWeather } from "../../parts/weather/three";
-import type { Time } from "../../play";
+import type { Hour } from "../../play";
 import type { MakeStage, Seen, StageDrawn, Standing } from "../../player/drawn";
+import { lightAt, madeOut, type Own, perHour } from "../hours";
 import { createActors, type Steps } from "./actors";
 import { sorts } from "./growing";
 import { gridOf, standing, WATER } from "./land";
@@ -35,13 +31,19 @@ import { createWater } from "./water";
 
 /** The middle of the land's shadows: what stands about the stone, and what throws a shadow there, lies round it. */
 const SHADOWS = new Vector3(0, 0, -5);
-/** A day in April. (Of the date only the moon and what grows hang on it.) */
-const DAY = new Date(Date.UTC(2026, 3, 12, 3));
-
-/** Where a night stands in the moon's month: just before it is full, so that there is light to act in. */
-const MOON = 0.46;
-/** So many times more than there is eyes make out at night that have got used to it: of the sky's light, and of the moon's. */
-const used = { sky: 3, moon: 3 };
+/**
+ * The evening's sun goes down over the river, and shines on the bank. Under the trees it is dim, and eyes get used to
+ * that. The nights stand just before the moon is full, so that there is light to act in.
+ */
+const own: Own = {
+	sunset: 165,
+	day: 2,
+	night: { sky: 3, moon: 3 },
+	moon: 0.46,
+	least: [0.76, 0.82],
+};
+/** What it is made ready in. */
+const FIRST: Hour = { time: "day", weather: "clear" };
 
 /** Round the stones, and where the bank meets them, it is dark. */
 const finish: Finish = {
@@ -49,27 +51,12 @@ const finish: Finish = {
 	shade: { strength: 0.4, wide: 0.5, reach: 30, even: true },
 };
 
-/** The light of a time of day: `outside` as it is, `day` as it is seen, and `shadowing` as shadows are thrown in it. */
-function lightAt(time: Time) {
-	const { month, ...inputs } = inputsOf(DAY, {
-		time,
-		season: "spring",
-		weather: "clear",
-	});
-	const dark = time === "night";
-	const outside = atmosphere({ ...inputs, month: dark ? MOON : month });
-	const more = ([r, g, b]: Atmosphere["skyAmbient"]) => {
-		const much = 1 + (used.sky - 1) * outside.night;
-		return [r * much, g * much, b * much] as Atmosphere["skyAmbient"];
-	};
-	const day: Atmosphere = {
-		...outside,
-		skyAmbient: more(outside.skyAmbient),
-		groundAmbient: more(outside.groundAmbient),
-		sunStrength: outside.sunStrength * (dark ? used.moon : 1),
-	};
+/** The light of an hour: `outside` as it is, `day` as it is seen, and on `people`, and `shadowing` as shadows are thrown in it. */
+function lit(hour: Hour) {
+	const { outside, seen: day, people, least } = lightAt(hour, own);
 	// (By day the sun throws them, and once that is down the moon.)
-	return { outside, day, shadowing: dark ? { ...day, night: 0 } : day };
+	const shadowing = hour.time === "night" ? { ...day, night: 0 } : day;
+	return { outside, day, shadowing, people: madeOut(people, least) };
 }
 
 /** The stage; `steps`: how much of its light whoever is on it is given, if not all, to compare. */
@@ -78,7 +65,7 @@ export function riverBankWith(
 	{ seed }: Parameters<MakeStage>[1],
 	steps: Steps,
 ): StageDrawn {
-	const lights = new Map<Time, ReturnType<typeof lightAt>>();
+	const lights = perHour(lit);
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(38, 16 / 9, 0.1, 6000);
 	const grid = gridOf();
@@ -102,6 +89,8 @@ export function riverBankWith(
 	});
 	const weather = createWeather(renderer, false, undefined, finish);
 	let trees: ReturnType<typeof createTrees> | undefined;
+	/** The one that the trees and the plants are in. */
+	let season: number | undefined;
 	let gone = false;
 	const origin = new Vector3();
 	const turning = new Matrix4();
@@ -109,12 +98,10 @@ export function riverBankWith(
 	function draw(
 		{ eye, to, fov }: Seen,
 		second: number,
-		time: Time,
+		hour: Hour,
 		standing?: readonly Standing[],
 	) {
-		const hour = lights.get(time) ?? lightAt(time);
-		lights.set(time, hour);
-		const { outside, day, shadowing } = hour;
+		const { outside, day, shadowing, people } = lights(hour);
 		camera.position.set(...eye);
 		camera.fov = fov;
 		camera.updateProjectionMatrix();
@@ -123,11 +110,16 @@ export function riverBankWith(
 		turning.extractRotation(camera.matrixWorld);
 		unproject.copy(camera.projectionMatrixInverse).premultiply(turning);
 		light.set(day, second);
+		if (season !== day.season && trees) {
+			({ season } = day);
+			trees.kit.season(season);
+			bank.season(season);
+		}
 		bank.keep(eye[0], eye[2]);
 		if (trees) {
 			trees.keep(eye[0], eye[2], SHADOWS);
 			trees.kit.closeUp(camera);
-			trees.kit.blow(day, second);
+			trees.kit.blow({ ...day, always: true }, second);
 			trees.kit.paint("", second, false);
 			for (const { mesh, caster } of trees.kit.draws) {
 				if (!caster) continue;
@@ -135,7 +127,7 @@ export function riverBankWith(
 				caster.position.copy(mesh.position);
 			}
 		}
-		actors.update(day, standing);
+		actors.update(people, standing);
 		if (shadows.aim(shadowing, SHADOWS, origin)) shadows.draw();
 		sky.render({
 			light: outside,
@@ -153,6 +145,7 @@ export function riverBankWith(
 			speed: 0,
 			dt: 0,
 			still: false,
+			clocked: true,
 			tunnel: 0,
 		});
 	}
@@ -166,12 +159,9 @@ export function riverBankWith(
 				const stock = await closeTreeStock(sorts);
 				if (gone) return;
 				trees = createTrees(scene, renderer, shared, stock, seed, groundAt);
-				const { season } = lightAt("day").day;
-				trees.kit.season(season);
-				bank.season(season);
 			}
 			for (const shot of Object.values(riverBank.shots)) {
-				await drawAhead(renderer, () => draw(shot, 0, "day"));
+				await drawAhead(renderer, () => draw(shot, 0, FIRST));
 				if (gone) return;
 			}
 		},

@@ -235,12 +235,15 @@ test("clothes in the shade are two thirds as bright as in the sun", async () => 
 	}
 });
 
-/** How bright the cheeks of the third of them were, morning to night, before there was any shade on anybody. */
+/**
+ * How bright the cheeks of the third of them were, morning to night, before there was any shade on anybody. (But for the
+ * evenings of three: their sun has been low and red since, and it is by that light that faces are seen there.)
+ */
 const was = {
 	"garden-pond": [132, 139, 133, 100],
-	"old-house": [130, 144, 137, 114],
-	"river-bank": [125, 139, 140, 99],
-	"station-platform": [126, 140, 140, 121],
+	"old-house": [130, 144, 116, 114],
+	"river-bank": [125, 139, 115, 99],
+	"station-platform": [126, 140, 115, 121],
 	"stone-square": [108, 118, 110, 106],
 	"temple-veranda": [133, 139, 137, 128],
 } as const;
@@ -257,7 +260,8 @@ for (const [name, cheeks] of Object.entries(was))
 			async ([name, cast]) => {
 				const { stages, shading } = window;
 				await stages.open(name, 7, [1920, 1080], cast.length, cast);
-				return [0, 1, 2, 3].flatMap((time) =>
+				// (Four times of day in each of five weathers.)
+				return Array.from({ length: 20 }, (_, time) => time).flatMap((time) =>
 					stages
 						.shots(name)
 						.flatMap((shot) =>
@@ -271,7 +275,7 @@ for (const [name, cheeks] of Object.entries(was))
 		for (const { time, shot, who, top, bright } of all) {
 			const said = `${time} ${shot} ${who}`;
 			expect.soft(top, said).toBeGreaterThan(60);
-			if (who === 2 && shot === "wide")
+			if (who === 2 && shot === "wide" && time < 4)
 				expect.soft(bright, said).toBeGreaterThan(0.95 * cheeks[time]!);
 		}
 	});

@@ -115,9 +115,18 @@ for (const name of [
 		await page.evaluate(() => {
 			for (let i = 0; i < 24; i++)
 				window.stages.picture(1, "wide", 1.2 + i / 12);
-			window.stages.picture(3, "above", 2);
+			for (const scene of [3, 9, 13]) window.stages.picture(scene, "above", 2);
 		});
 		expect((await again()) === first).toBe(true);
+		// Nor does it matter whether one comes to it from before or from after, out of another weather and another wind.
+		const [before, after] = await page.evaluate(() => {
+			const { picture } = window.stages;
+			return [7, 12].map((from) => {
+				picture(from, "wide", 1);
+				return picture(8, "wide", 1);
+			});
+		});
+		expect(before === after).toBe(true);
 		for (const [time, shot] of [
 			[1, "wide"],
 			[3, "medium"],
@@ -131,4 +140,60 @@ for (const name of [
 		}
 		console.log(`${name}: ${said.join(", ")}`);
 		expect(await page.evaluate(() => window.stages.error())).toBe(0);
+	});
+
+/** Where in a shot open ground is seen, from left to right and from back to front. */
+const open = {
+	"garden-pond": ["above", [0.5, 5], [-1.5, 1.5]],
+	"old-house": ["wide", [-2.5, 2.5], [2.5, 3.2]],
+	"river-bank": ["above", [-3, 4], [-5.5, -2]],
+	"station-platform": ["above", [-6, 0], [-8.5, -3.2]],
+	"stone-square": ["above", [-5, 5], [2.5, 7]],
+	"temple-veranda": ["wide", [-4, 4], [3.2, 6]],
+} as const;
+/** Whoever looks from there to there sees only what is under a roof. */
+const under = {
+	"station-platform": { eye: [3.2, 11, -7.1], to: [3.2, 9.05, -8.3], fov: 40 },
+	"old-house": { eye: [0, 1.6, 1.2], to: [1.8, 0, -0.6], fov: 40 },
+	"temple-veranda": { eye: [0, 1.4, 1.2], to: [1.5, 0.2, -1.2], fov: 40 },
+} as const;
+/** The numbers of the fixture's scenes: by day under a cloudy sky, in rain and in snow. */
+const closed = [5, 9, 13] as const;
+for (const [name, [shot, x, z]] of Object.entries(open))
+	test(`${name}: the evening is an evening, and it rains and snows where the sky is open`, async () => {
+		const got = await page.evaluate(
+			async ([name, shot, x, z, under, scenes]) => {
+				const { stages } = window;
+				await stages.open(name, 7, [960, 540]);
+				const ground = (scene: number) =>
+					stages.ground(name, scene, shot, x, z);
+				const stirs = (from: typeof shot | typeof under) =>
+					scenes.map((scene) => (from ? stages.stirs(name, scene, from) : 0));
+				return {
+					tones: [1, 2, 3].map((scene) => stages.tone(name, scene, "wide")),
+					ground: scenes.map(ground),
+					open: stirs("wide"),
+					above: stirs("above"),
+					under: stirs(under),
+				};
+			},
+			[name, shot, x, z, under[name as keyof typeof under], closed] as const,
+		);
+		console.log(name, JSON.stringify(got));
+		const [day, evening, night] = got.tones;
+		if (name === "stone-square") {
+			// (No sky is seen there, and its walls are yellow by day: its evening is told by the lamps.)
+			expect.soft(evening!.bright).toBeLessThan(0.95 * day!.bright);
+			expect.soft(evening!.red).toBeGreaterThan(1.25 * night!.red);
+		} else expect.soft(evening!.red).toBeGreaterThan(1.25 * day!.red);
+		expect.soft(evening!.bright).toBeGreaterThan(1.3 * night!.bright);
+
+		const [dull, wet, white] = got.ground;
+		expect.soft(dull!.many).toBeGreaterThan(200);
+		expect.soft(wet!.bright).toBeLessThan(0.95 * dull!.bright);
+		expect.soft(white!.white).toBeGreaterThan(0.6);
+		for (const [still, ...falls] of [got.open, got.above])
+			for (const fall of falls)
+				expect.soft(fall).toBeGreaterThan(still! + 0.004);
+		for (const fall of got.under) expect.soft(fall).toBeLessThan(0.002);
 	});

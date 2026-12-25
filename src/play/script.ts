@@ -29,6 +29,8 @@ export const moods = [
 	"angry",
 	"troubled",
 ] as const;
+/** What it is like out of doors. In snow it is winter: nothing is in leaf or in flower. */
+export const weathers = ["clear", "cloudy", "rain", "snow", "fog"] as const;
 /** What may be done with a thing that somebody holds; what each thing is good for, it says itself (./registered.ts). */
 export const uses = ["drink", "call", "show", "cut", "swing"] as const;
 const pace = z
@@ -109,6 +111,8 @@ export function partsWith<I extends z.ZodType>(id: I) {
 			title: shown,
 			stage: name,
 			time: z.enum(["morning", "day", "evening", "night"]),
+			/** If it is not said it is as in the scene before for one that goes on from that, and else clear. */
+			weather: z.enum(weathers).optional(),
 			/** All as the scene before it leaves them, or each who is in it at a mark, or in a thing that can be opened. */
 			begins: z.union([
 				z.literal("as-left"),
@@ -173,6 +177,9 @@ export type SceneScript = Work["scenes"][number];
 export type Beat = SceneScript["beats"][number];
 export type Event = Beat["events"][number];
 export type Time = SceneScript["time"];
+export type Weather = (typeof weathers)[number];
+/** What the light on a stage goes by. */
+export type Hour = { time: Time; weather: Weather };
 export type Mood = (typeof moods)[number];
 export type Use = (typeof uses)[number];
 

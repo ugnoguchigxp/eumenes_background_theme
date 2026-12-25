@@ -13,7 +13,7 @@ import {
 import { sheet } from "../src/props/sheet";
 import { celled } from "../src/props/cel";
 import type { StageDrawn, Standing } from "../src/player/drawn";
-import type { Time } from "../src/play";
+import type { Hour, Time } from "../src/play";
 import { pixels, played } from "./stages.fixture";
 
 type V = readonly [number, number, number];
@@ -65,6 +65,7 @@ function placeOf(object: Object3D, name: string) {
 	return found && new Vector3().setFromMatrixPosition(found.matrixWorld);
 }
 
+const clear = (time: Time): Hour => ({ time, weather: "clear" });
 /** Has the colours of all that is there so many times brighter; what it returns takes that back. */
 function painted(of: Object3D, much: number) {
 	const known = new Set<MeshBasicMaterial>();
@@ -182,10 +183,10 @@ export const shading = {
 			bulks: [],
 			...(head && { head: { at, round: r * 1.2, skin: GREY } }),
 		};
-		stage.draw(seen, 1, time, [standing]);
+		stage.draw(seen, 1, clear(time), [standing]);
 		if (but) {
 			changed(ball.object, but);
-			stage.draw(seen, 1, time, [standing]);
+			stage.draw(seen, 1, clear(time), [standing]);
 		}
 		const all = pixels();
 		const on = lens([seen]);
@@ -231,7 +232,7 @@ export const shading = {
 		const on = lens([seen]);
 		const [without, dark] = [[], [{ from: at, to: at, round: 0.02 }]].map(
 			(bulks) => {
-				stage.draw(seen, 1, time, [{ object: ball.object, bulks }]);
+				stage.draw(seen, 1, clear(time), [{ object: ball.object, bulks }]);
 				const all = pixels();
 				return Array.from({ length: 81 }, (_, i) => {
 					const [a, b] = [(i % 9) - 4, Math.floor(i / 9) - 4];
@@ -251,7 +252,7 @@ export const shading = {
 		const { stage } = stageNow();
 		const seen = { eye, to, fov: 40 };
 		stage.actors.visible = false;
-		stage.draw(seen, 1, time, []);
+		stage.draw(seen, 1, clear(time), []);
 		const all = pixels();
 		stage.actors.visible = true;
 		const on = lens([seen]);

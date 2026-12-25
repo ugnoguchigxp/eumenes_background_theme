@@ -101,6 +101,19 @@ float gathered(vec2 p) {
 }
 `;
 
+/** How far snow covers the ground at `p` that is `h` up and faces `up`: none lies where the water laps, `dry` metres from it. */
+const lies = /* glsl */ `
+float snowyAt(vec2 p, float h, float up, float dry) {
+	return snowAt(patchesAt(p), h) * smoothstep(0.35, 0.75, up + 0.1) * smoothstep(0.12, 0.55, dry + 0.5 * (noise2(p * 2.1) - 0.5));
+}
+/** The sky in wet ground, in puddles where it is trodden. */
+vec3 wetted(vec3 colour, vec2 p, vec3 n, vec3 view, float snowy, float trodden) {
+	float puddle = trodden * smoothstep(0.5, 0.62, fbm2(p * 1.1 + 2.0));
+	float sheen = uWet * (1.0 - snowy) * pow(1.0 - max(dot(view, n), 0.0), 3.0) * (0.12 + 0.75 * puddle);
+	return mix(colour, skyAt(reflect(-view, mix(n, vec3(0.0, 1.0, 0.0), puddle))) * 0.8, sheen);
+}
+`;
+
 /** `far`: the hills, whose woods are seen as a roof of crowns. */
 export const groundFragment = (far: boolean) => /* glsl */ `
 varying vec3 vWorld;
@@ -117,6 +130,7 @@ float patchesAt(vec2 p) {
 }
 ${noiseMapGlsl}
 ${mapped(`
+${lies}
 ${far ? canopyGlsl : `${litterGlsl}\n${mossGlsl}\n${cobblesGlsl}\n${shingle}\n${trodden}\n${caustics}`}
 ${far ? farMain : nearMain}`)}`;
 
@@ -158,11 +172,15 @@ void main() {
 		colour = mix(colour, shingleAt(p, covers, dry, own), shore);
 		tilt = mix(tilt, own, shore);
 	}
-	n = normalize(n + vec3(tilt.x, 0.0, tilt.y));
+	// (Along the path it is trodden down.)
+	float snowy = snowyAt(p, vWorld.y, normalize(vNormal).y, dry) * (1.0 - 0.6 * worn * smoothstep(0.35, 0.6, rough));
+	colour = mix(colour * (1.0 - 0.3 * uWet), snowColour, snowy);
+	n = normalize(n + vec3(tilt.x, 0.0, tilt.y) * (1.0 - 0.8 * snowy));
 	float shade = shadowAt(vWorld, normalize(vNormal));
 	vec3 light = litWith(n, shade);
 	if (dry < 0.0) light += uSunColour * uSunStrength * (0.62 * gathered(p) - 0.16) * smoothstep(0.0, -0.25, dry) * smoothstep(-5.0, -1.0, dry) * (1.0 - shade * uShadowStrength) * smoothstep(0.1, 0.6, uSunDir.y);
 	colour *= light;
+	if (uWet > 0.0) colour = wetted(colour, p, normalize(vNormal), view, snowy, max(worn, 0.5 * shore));
 	gl_FragColor = vec4(fogged(colour, distance, view), 1.0);
 }
 `;
@@ -194,6 +212,9 @@ void main() {
 	}
 	// (In the river's own bed far up.)
 	colour = mix(colour, vec3(0.3, 0.3, 0.25), smoothstep(0.6, -0.4, vInfo.y));
+	// (On a wood's roof it lies in the crowns, and between them one sees the dark.)
+	float snowy = snowyAt(p, vWorld.y, normalize(vNormal).y, vInfo.y);
+	colour = mix(colour * (1.0 - 0.26 * uWet), snowColour, snowy * mix(1.0, 0.62, wooded));
 	colour *= litWith(n, 0.0);
 	gl_FragColor = vec4(fogged(colour, distance, view), 1.0);
 }

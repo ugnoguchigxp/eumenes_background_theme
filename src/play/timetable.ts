@@ -13,7 +13,7 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
-import type { Beat, Event, Mood, SceneScript, Time, Use, Work } from "./script";
+import type { Beat, Event, Hour, Mood, SceneScript, Use, Work } from "./script";
 import {
 	copied,
 	done,
@@ -83,22 +83,22 @@ export type Stay = { from: number } & (
 	| { shut: true }
 );
 /** One scene. All seconds are counted from the beginning of the work: so nothing jumps where one scene goes on from another. */
-export type Timetable = Span & {
-	/** Its id. */
-	scene: string;
-	stage: string;
-	time: Time;
-	/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another, and for whoever is startled by what comes open. */
-	events: (Span & { id: string; beat: string })[];
-	/** Those who are in it, and nobody else. */
-	people: ReadonlyMap<string, PersonTrack>;
-	things: ReadonlyMap<string, Stay[]>;
-	/** When each thing opens that does; what is open to begin with has done so. */
-	opens: Map<string, Span>;
-	words: (Span & { who?: string; text: string })[];
-	/** `of`: what is to be seen from near, if the shot is made up (./by-rule.ts). */
-	shots: { from: number; shot: string; of?: Subject }[];
-};
+export type Timetable = Span &
+	Hour & {
+		/** Its id. */
+		scene: string;
+		stage: string;
+		/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another, and for whoever is startled by what comes open. */
+		events: (Span & { id: string; beat: string })[];
+		/** Those who are in it, and nobody else. */
+		people: ReadonlyMap<string, PersonTrack>;
+		things: ReadonlyMap<string, Stay[]>;
+		/** When each thing opens that does; what is open to begin with has done so. */
+		opens: Map<string, Span>;
+		words: (Span & { who?: string; text: string })[];
+		/** `of`: what is to be seen from near, if the shot is made up (./by-rule.ts). */
+		shots: { from: number; shot: string; of?: Subject }[];
+	};
 
 /** Seconds that eyes take to turn, that a face takes to change, and that a pause lasts. */
 const LOOK = 0.6;
@@ -517,7 +517,7 @@ const had = (by: string, what: string, { turned }: Standing) => ({
 
 /** All as a scene begins, in which nothing has happened yet. `last` is the one it goes on from, if it does. */
 function begun(
-	{ id, stage: name, time }: SceneScript,
+	{ id, stage: name, time, weather }: SceneScript,
 	opening: Standing,
 	{ cast, props }: Work,
 	stage: StagePlan,
@@ -547,6 +547,7 @@ function begun(
 		scene: id,
 		stage: name,
 		time,
+		weather: weather ?? last?.weather ?? "clear",
 		from,
 		to: from + STILL,
 		events: [],

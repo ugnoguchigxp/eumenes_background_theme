@@ -14,6 +14,7 @@ import {
 	type Writer,
 } from "../../parts/buildings/writer";
 import { mostAt } from "../../parts/sights";
+import type { Dry } from "../../parts/weather/three";
 import { type Land, WATER } from "./land";
 import { DECK } from "./parts";
 import { mix, type Landscape, type LineEvent } from "./route";
@@ -262,6 +263,50 @@ function crowns(
 	}
 }
 
+/** What a station is made of, and where its shelter stands. (Alike for each chunk that it lies in: it hangs on the station alone.) */
+function laidOut(seed: number, event: LineEvent) {
+	const random = createRandom(mix(seed + 107, Math.round(event.start)));
+	const [wood, roof, fence, slab] = [
+		pick(woods, random),
+		pick(roofs, random),
+		pick(fences, random),
+		pick(slabs, random),
+	];
+	// Nothing stands before what is to be seen. (One looks from over the rails: past what lies further back than that.)
+	const sights = event.halt?.sights ?? [];
+	const clear = (x: number, z: number, wide: number) =>
+		mostAt(
+			sights.filter(({ eye, to }) => z > Math.min(eye[1], to[1])),
+			x,
+			z,
+			wide / 2,
+		) >
+		TOP + 3;
+	const middle = (event.start + event.end) / 2;
+	const off = 3 + 0.4 * random();
+	const first = random() < 0.5 ? -1 : 1;
+	const side = [first, -first].find((way) =>
+		clear(middle + way * off, SHELTER.front, SHELTER.wide),
+	);
+	if (!side) throw new RangeError("a halt has no room for its shelter");
+	const at = middle + side * off;
+	return { wood, roof, fence, slab, clear, middle, side, at, random };
+}
+
+/** Where the station's shelter keeps off rain and snow, in metres along the line and across it. */
+export function shelterOf(seed: number, event: LineEvent): Dry {
+	const { at } = laidOut(seed, event);
+	const { wide, back, front, eaves } = SHELTER;
+	const half = wide / 2 + 0.4;
+	return {
+		left: at - half,
+		right: at + half,
+		back: back - 0.5,
+		front: front + 0.5,
+		eaves: TOP + eaves,
+	};
+}
+
 export function halt(
 	out: Writer,
 	land: Land,
@@ -283,15 +328,12 @@ export function halt(
 		b,
 		variant: stationVariant(event, landscape),
 	};
-	// (Drawn alike for each chunk that it lies in: what each thing is hangs on the station alone.)
-	const random = createRandom(mix(land.seed + 107, Math.round(event.start)));
-	const [wood, roof, fence] = [
-		pick(woods, random),
-		pick(roofs, random),
-		pick(fences, random),
-	];
+	const { wood, roof, fence, slab, clear, middle, side, at, random } = laidOut(
+		land.seed,
+		event,
+	);
 	const mid = (a + b) / 2 - from;
-	platform(scope, mid, b - a, pick(slabs, random));
+	platform(scope, mid, b - a, slab);
 	face(scope);
 	out.put(
 		"box",
@@ -316,24 +358,6 @@ export function halt(
 	for (let x = event.start + LAMPS.first; x < event.end; x += LAMPS.apart)
 		lamp(scope, x);
 
-	// Nothing stands before what is to be seen. (One looks from over the rails: past what lies further back than that.)
-	const sights = event.halt?.sights ?? [];
-	const clear = (x: number, z: number, wide: number) =>
-		mostAt(
-			sights.filter(({ eye, to }) => z > Math.min(eye[1], to[1])),
-			x,
-			z,
-			wide / 2,
-		) >
-		TOP + 3;
-	const middle = (event.start + event.end) / 2;
-	const off = 3 + 0.4 * random();
-	const first = random() < 0.5 ? -1 : 1;
-	const side = [first, -first].find((way) =>
-		clear(middle + way * off, SHELTER.front, SHELTER.wide),
-	);
-	if (!side) throw new RangeError("a halt has no room for its shelter");
-	const at = middle + side * off;
 	shelter(scope, at, wood, roof);
 	const beside = at + side * (SHELTER.wide / 2 + 1.1);
 	if (clear(beside, -8.3, 2.4)) vendingArea(scope, beside, beside + 1.1 * side);

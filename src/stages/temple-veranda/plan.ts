@@ -40,7 +40,7 @@ const marks = {
 } satisfies StagePlan["marks"];
 
 export const templeVeranda: StagePlan = {
-	version: 2,
+	version: 3,
 	means:
 		"The veranda of a temple's hall: boards under wide eaves, doors of paper behind them, a garden of raked sand before them",
 	marks,

@@ -132,7 +132,7 @@ function strayedIn({ work, changes = [], adds }: Request, after: Work) {
 }
 
 const missedIn = (
-	{ needs = [], uses = [], hears }: Request,
+	{ needs = [], uses = [], hears, weather }: Request,
 	work: Work,
 ): string[] => {
 	const events = [...partsOf(work)].flatMap((part) =>
@@ -146,10 +146,15 @@ const missedIn = (
 		.map((it) => ("text" in it ? it.text.toLowerCase() : ""))
 		.join("\n");
 	const used = events.map((it) => (it.do === "use" ? it.how : undefined));
+	const skies = work.scenes.map((scene) => scene.weather ?? "clear");
+	const right = weather
+		? skies.includes(weather)
+		: skies.every((it) => it === "clear");
 	return [
 		...needs.filter((it) => !done.has(it)),
 		...uses.filter((it) => !used.includes(it)),
 		...(hears && !hears.some((it) => heard.includes(it)) ? [hears[0]!] : []),
+		...(right ? [] : [weather ?? "clear"]),
 	];
 };
 /** What is asked of a thing and no such thing in the work is like. */

@@ -39,7 +39,7 @@ const marks = {
 } satisfies StagePlan["marks"];
 
 export const gardenPond: StagePlan = {
-	version: 2,
+	version: 3,
 	means:
 		"The pond of a temple's garden: a path of laid stones that leads onto a low bridge of stone slabs",
 	marks,

@@ -27,7 +27,7 @@ import { createImpostorBaker } from "./impostor";
 import type { Surface, TreeModel } from "./mesh";
 import { barks, close, drawnAt } from "./nearness";
 import { foliageAt } from "./seasons";
-import { createShed } from "./shed-three";
+import { type Blowing, createShed } from "./shed-three";
 import {
 	barkFragment,
 	barkShadowFragment,
@@ -491,7 +491,7 @@ export function createTreeKit(
 		 * air is always the same. In a vision, which paints anew what stands there, there is nothing in the air.
 		 */
 		blow: (
-			weather: { wind: number; rain: number },
+			weather: Blowing,
 			clock: number,
 			still = false,
 			vision: Vision = "none",

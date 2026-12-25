@@ -134,6 +134,7 @@ export function createCityScene<D extends string>(
 	let ready = false;
 	let raising = false;
 	let disposed = false;
+	let stays = false;
 	/** How many roads were left before they were ready. */
 	let left = 0;
 	function draw(
@@ -178,6 +179,7 @@ export function createCityScene<D extends string>(
 				dt,
 				still,
 				tunnel: city.coveredAt(walked),
+				clocked: stays,
 				roof: roofOver(walked, eye),
 			},
 			// The boards' signs are only painted on them.
@@ -186,9 +188,10 @@ export function createCityScene<D extends string>(
 	}
 	return {
 		people: city.people,
-		/** Has the scene's places count from there in the world: they do so until one is far from it. */
+		/** (They count from there until one is far from it.) */
 		settle(x: number, z: number) {
 			city.rebase(...([base[0], base[1]] = [x, z]));
+			stays = true;
 		},
 		/** Degrees from the top of the picture to its bottom, for one who looks closer than the walk does. */
 		lens(degrees: number) {
