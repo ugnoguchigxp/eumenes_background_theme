@@ -1,13 +1,35 @@
-import { meshOf, solid } from "../algorithms/solid";
+import {
+	bent,
+	meshOf,
+	rounds,
+	solid,
+	spun,
+	type Row,
+	type Solid,
+} from "../algorithms/solid";
 import { rolled } from "./kit/cloths";
-import { alike, thing } from "./kit/thing";
+import { thing } from "./kit/thing";
 
-/** The rolls that one cloth is gathered into: how far each is turned, how far it lies from the middle, and how high up. */
-const rolls = [
-	{ turn: 0.1, off: -0.55, up: 0 },
-	{ turn: -0.12, off: 0.55, up: 0 },
-	{ turn: 0.04, off: 0, up: 0.72 },
-] as const;
+/** The fold on top, the same from either end. */
+function upperFold(cloth: Solid, room: number, thick: number) {
+	const first = cloth.position.length / 3;
+	const end = room - thick * 0.28;
+	const half = rounds(
+		[
+			[0, -end],
+			[0.32 * thick, -0.88 * end],
+			[0.48 * thick, -0.48 * end],
+			[0.42 * thick, 0],
+		],
+		3,
+	);
+	const other = half
+		.slice(0, -1)
+		.reverse()
+		.map(([far, up, out, along]): Row => [far, -up, out, -along]);
+	spun(cloth, [...half, ...other], 12);
+	bent(cloth, ([x, y, z]) => [y, 1.24 * thick - 1.12 * x, z], first);
+}
 
 export const laundry = thing({
 	means: "One piece of washing, gathered up in both hands: a cloth or a shirt",
@@ -27,22 +49,40 @@ export const laundry = thing({
 	make({ wide, stuff }, chance) {
 		const thick = 0.022 + wide * 0.13;
 		const cloth = solid();
-		for (const { turn, off, up } of rolls)
-			rolled(cloth, {
-				turn,
-				off: off * thick,
-				room: wide / 2,
-				thick,
-				up: thick * (0.52 + up),
-				chance,
-			});
-		const high = thick * 0.9;
+		const room = wide / 2;
+		const {
+			palm: [x, y, z],
+			into: [a, b, c],
+		} = rolled(cloth, {
+			turn: 0.1,
+			off: -0.55 * thick,
+			room,
+			thick,
+			up: 0.52 * thick,
+			chance,
+		});
+		// (The other fold is the same turned round, so it is held alike from either side.)
+		const corners = cloth.position.length / 3;
+		const opposite = (values: readonly number[]) =>
+			values.map((value, i) => (i % 3 === 1 ? value : -value));
+		cloth.position.push(...opposite(cloth.position));
+		cloth.normal.push(...opposite(cloth.normal));
+		cloth.index.push(...cloth.index.map((it) => it + corners));
+		upperFold(cloth, room, thick);
+		let foot = Infinity;
+		for (let i = 1; i < cloth.position.length; i += 3)
+			foot = Math.min(foot, cloth.position[i]!);
+		for (let i = 1; i < cloth.position.length; i += 3)
+			cloth.position[i] = cloth.position[i]! - foot;
 		return {
 			parts: [{ name: "cloth", stuff, shape: meshOf(cloth) }],
 			grips: {
-				both: alike({ palm: [wide * 0.46, high, 0], into: [-1, 0, 0] }),
+				both: {
+					left: { palm: [x, y - foot, z], into: [a, b, c] },
+					right: { palm: [-x, y - foot, -z], into: [-a, b, -c] },
+				},
 			},
-			uses: { wash: { at: [0, high * 0.6, 0] } },
+			uses: { wash: { at: [0, 0.54 * thick - foot, 0] } },
 		};
 	},
 });

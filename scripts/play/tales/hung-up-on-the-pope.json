@@ -44,8 +44,10 @@
 					"shoulderWidth": 0.2
 				},
 				"mood": {
-					"smile": 0.35
+					"smile": 0.35,
+					"squint": 0.12
 				},
+				"pose": "open",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",

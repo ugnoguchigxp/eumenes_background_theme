@@ -100,6 +100,7 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 		["「うまく行きません", "lose-1", 4.8],
 		["「お金は、余る", "tick-1", 8.1],
 		["back startle staff", "stone-1", 0.35],
+		["back startle staff", "rimshot-2", 1.8],
 		["「カフェなら、社内", "gasp-2", 3.2],
 		["「町の店が", "espresso-1", 1.8],
 		["「思ったんです", "tada-1", 6.9],

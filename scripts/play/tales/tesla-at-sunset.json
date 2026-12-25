@@ -35,12 +35,14 @@
 					"jawWide": -0.35,
 					"cheekboneOut": 0.45,
 					"cheekFull": -0.6,
+					"chinForward": 0.3,
 					"chinLong": 0.35,
 					"chinWide": -0.25,
 					"eyeSize": -0.35,
 					"eyeDepth": 0.9,
 					"noseLength": 0.8,
-					"noseBridge": 0.9
+					"noseBridge": 1,
+					"noseForward": 0.65
 				},
 				"body": {
 					"weight": -1.35,
@@ -48,8 +50,10 @@
 					"shoulderWidth": 0.15
 				},
 				"mood": {
-					"smile": 0.1
+					"smile": 0.08,
+					"squint": 0.14
 				},
+				"pose": "behind",
 				"hair": {
 					"kind": "sidePart",
 					"hat": "none",

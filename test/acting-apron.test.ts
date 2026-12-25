@@ -314,6 +314,42 @@ test.each([
 	},
 );
 
+test("a skirt stays over the thighs of somebody stout who sits with their knees over their hips", () => {
+	const actor = player(
+		{
+			seed: 57,
+			sex: -1,
+			age: 30,
+			body: { weight: 3.2 },
+			wear: { top: "tee", bottom: "closeSkirt" },
+		},
+		{
+			first: 1,
+			beats: [
+				[{ do: "walk", to: "shallows" }],
+				[{ do: "startle", how: "down" }],
+			],
+		},
+	);
+	const cloth = actor.dressed.pieces.find(({ name }) => name === "closeSkirt")!;
+	const { from, to } = actor.table.events[1]!;
+	const { shape } = placed(actor, actor.at((from + to) / 2));
+	const at = shape(cloth);
+	/** How high the middle of its front or of its back is, down at the hem. */
+	const high = (way: number) => {
+		const all = Array.from(
+			{ length: at.length / 3 },
+			(_, v) =>
+				[0, 1, 2].map((k) => cloth.at[v * 3 + k]!) as [number, number, number],
+		).flatMap(([x, y, z], v) =>
+			Math.abs(x) < 0.06 && y < 0.6 && way * z > 0 ? [at[v * 3 + 1]!] : [],
+		);
+		return all.reduce((sum, y) => sum + y, 0) / all.length;
+	};
+	// (Their thighs had turned half round in it: what was before them lay under them.)
+	expect(high(1) - high(-1)).toBeGreaterThan(0.2);
+});
+
 /** How much of what hangs under the lowest of another garment stands out of that, by two centimetres and more. */
 function outside(
 	shape: ReturnType<typeof placed>["shape"],

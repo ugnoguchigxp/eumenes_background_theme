@@ -34,10 +34,25 @@ export function silent(schema: object): object {
 			const all = it.allOf as unknown[];
 			if (all.length === 1) return without(all[0]);
 		}
-		const own = Object.entries(it).map(([name, one]): [string, unknown] => [
-			name,
-			name === "properties" ? fields(one as Schema) : without(one),
-		]);
+		// (String literals already require a string.)
+		const literal =
+			"type" in it &&
+			it.type === "string" &&
+			(("const" in it && typeof it.const === "string") ||
+				("enum" in it &&
+					Array.isArray(it.enum) &&
+					it.enum.every((value) => typeof value === "string")));
+		const own = Object.entries(it).flatMap(
+			([name, one]): [string, unknown][] =>
+				literal && name === "type"
+					? []
+					: [
+							[
+								name,
+								name === "properties" ? fields(one as Schema) : without(one),
+							],
+						],
+		);
 		return Object.fromEntries(own);
 	};
 	const fields = (all: Schema) =>

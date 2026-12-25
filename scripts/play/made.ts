@@ -124,7 +124,7 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(sword, {
 			means:
 				"A sword that lies on both hands, in its sheath or bare: curved like a samurai's, or straight like those of old tales; nobody here can draw it or strike with it",
-			most: { long: 1.1 },
+			most: { long: 1 },
 		}),
 	},
 	blade: {
@@ -134,7 +134,7 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(blade, {
 			hand: "one",
 			means: "A sword that is drawn, held in one hand, to strike with",
-			most: { long: 1.1 },
+			most: { long: 1 },
 		}),
 	},
 	scabbard: {
@@ -145,7 +145,7 @@ export const made: Readonly<Record<string, Made>> = {
 			wears: "waist",
 			means:
 				"A sword in its sheath, or the sheath alone, that somebody has on from the beginning of a scene; nobody can draw it",
-			most: { long: 1.1 },
+			most: { long: 1 },
 		}),
 	},
 	staff: {

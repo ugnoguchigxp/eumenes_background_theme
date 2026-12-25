@@ -35,11 +35,12 @@
 					"faceLength": 0.6,
 					"jawWide": -0.12,
 					"cheekFull": -0.15,
+					"chinForward": 0.2,
 					"chinWide": -0.1,
 					"eyeSize": -0.4,
 					"eyeUpper": -0.25,
 					"noseLength": 0.3,
-					"noseBridge": 0.35
+					"noseBridge": 0.4
 				},
 				"body": {
 					"weight": -0.3,
@@ -47,8 +48,9 @@
 					"shoulderWidth": 0.1
 				},
 				"mood": {
-					"smile": 0.25
+					"smile": 0.26
 				},
+				"pose": "plain",
 				"hair": {
 					"kind": "short",
 					"hat": "none",
@@ -160,11 +162,12 @@
 					"faceLength": 0.6,
 					"jawWide": -0.12,
 					"cheekFull": -0.15,
+					"chinForward": 0.2,
 					"chinWide": -0.1,
 					"eyeSize": -0.4,
 					"eyeUpper": -0.25,
 					"noseLength": 0.3,
-					"noseBridge": 0.35
+					"noseBridge": 0.4
 				},
 				"body": {
 					"weight": -0.3,
@@ -172,8 +175,9 @@
 					"shoulderWidth": 0.1
 				},
 				"mood": {
-					"smile": 0.25
+					"smile": 0.26
 				},
+				"pose": "plain",
 				"hair": {
 					"kind": "short",
 					"hat": "none",

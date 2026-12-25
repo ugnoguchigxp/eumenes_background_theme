@@ -1,16 +1,17 @@
 /** The work of every day: eating something, wiping, stirring what is in a cup, and washing hands or things. */
-import type { PropPlan, Spot, StagePlan } from "./registered";
+import type { Mark, PropPlan, Spot, StagePlan } from "./registered";
 import type { Event, Use } from "./script";
 import { whereOf, type Standing } from "./standing";
 import type { Lying } from "./timetable";
+import { gap } from "./ways";
 
 export type Chore = "eat" | "wipe" | "stir" | "wash";
 /** Seconds that each takes. */
 export const CHORES: Readonly<Record<Chore, number>> = {
 	eat: 4.8,
-	wipe: 5.6,
-	stir: 4.8,
-	wash: 6.4,
+	wipe: 6,
+	stir: 5.2,
+	wash: 7,
 };
 /** The part of it in which a bite is gone; the others leave all as it was. */
 export const BITES: Readonly<Record<Chore, readonly [number, number]>> = {
@@ -25,26 +26,27 @@ export const chores = (how: Use): how is Chore => Object.hasOwn(CHORES, how);
 export const isBasin = ({ uses, states }: PropPlan) =>
 	!!states && !!uses?.includes("wash");
 
-/** Metres by which a cloth goes to one side or the other of what stands where it would wipe, and that it keeps from that. */
+/**
+ * Metres by which a cloth goes to one side or the other of what stands where it would wipe, that it keeps from that, and
+ * that it is before somebody at the most: nobody lies on a table to wipe it.
+ */
 const ASIDE = 0.3;
 const CLEAR = 0.2;
-/** Where a cloth wipes that would lie `at` that place, for somebody who looks that way: there, or beside what stands there. */
+const AHEAD = 0.48;
+/** Where a cloth wipes, for somebody at that mark who looks that way: before them, or beside what stands there. */
 function wiped(
-	at: Spot,
+	{ at: [x, z], spot, wipes = spot }: Mark,
 	yaw: number,
-	what: string,
-	stage: StagePlan,
-	now: Standing,
+	others: readonly Spot[],
 ): Spot {
-	const others = [...now.at.keys()]
-		.filter((it) => it !== what && !now.people.has(it))
-		.map((it) => whereOf(it, stage, now).at);
+	const [dx, dz] = [wipes[0] - x, wipes[1] - z];
+	const near = Math.min(1, AHEAD / Math.hypot(dx, dz));
 	const goes = [0, 1, -1].map((to): Spot => [
-		at[0] + to * ASIDE * Math.cos(yaw),
-		at[1] - to * ASIDE * Math.sin(yaw),
+		x + near * dx + to * ASIDE * Math.cos(yaw),
+		z + near * dz - to * ASIDE * Math.sin(yaw),
 	]);
-	const free = ([x, z]: Spot) =>
-		Math.min(CLEAR, ...others.map(([a, b]) => Math.hypot(a - x, b - z)));
+	const free = (it: Spot) =>
+		Math.min(CLEAR, ...others.map((other) => gap(it, other)));
 	return goes.reduce((best, it) => (free(it) > free(best) ? it : best));
 }
 
@@ -60,7 +62,10 @@ export function choreLies(
 ): Lying | undefined {
 	if (how !== "wipe" && how !== "wash") return undefined;
 	const lies = down({ id: "", do: "putDown", who, what });
-	const { water } = stage.marks[before.at.get(who)!]!;
-	if (how === "wash") return { ...lies, ...water, afloat: false };
-	return { ...lies, at: wiped(lies.at, lies.yaw, what, stage, before) };
+	const mark = stage.marks[before.at.get(who)!]!;
+	if (how === "wash") return { ...lies, ...mark.water, afloat: false };
+	const others = [...before.at.keys()]
+		.filter((it) => it !== what && !before.people.has(it))
+		.map((it) => whereOf(it, stage, before).at);
+	return { ...lies, at: wiped(mark, lies.yaw, others) };
 }

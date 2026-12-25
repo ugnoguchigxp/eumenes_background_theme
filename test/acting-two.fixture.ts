@@ -34,6 +34,7 @@ export const names = [
 	"tub",
 	"letter",
 	"sword",
+	"blade",
 	"staff",
 	"barrel",
 	"basket",

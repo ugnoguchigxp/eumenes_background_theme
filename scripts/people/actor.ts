@@ -127,7 +127,18 @@ export function actor(
 		"thin" | "thick",
 		{ cel: THREE.MeshLambertMaterial; line: THREE.MeshBasicMaterial }[]
 	> = { thin: [], thick: [] };
-	let used = { thin: 0, thick: 0 };
+	const glasses: THREE.MeshBasicMaterial[] = [];
+	let used = { thin: 0, thick: 0, glass: 0 };
+	const tinted = (map: THREE.Texture) => {
+		const it = (glasses[used.glass++] ??= new THREE.MeshBasicMaterial({
+			map,
+			transparent: true,
+			depthWrite: false,
+			side: THREE.DoubleSide,
+		}));
+		it.map = map;
+		return it;
+	};
 	const painted = (thin: boolean, map: THREE.Texture) => {
 		const kind = thin ? "thin" : "thick";
 		const it = (known[kind][used[kind]++] ??= {
@@ -154,6 +165,14 @@ export function actor(
 		g.setAttribute("line", list(line, 1));
 		hold(g, piece);
 		g.setIndex(new THREE.BufferAttribute(piece.index, 1));
+		if (piece.translucent) {
+			const it = mesh(g, tinted(arts.of(piece.art)));
+			it.castShadow = false;
+			it.receiveShadow = false;
+			it.name = piece.name;
+			worn.push(it);
+			return;
+		}
 		const { cel, line: round } = painted(!!piece.thin, arts.of(piece.art));
 		const it = mesh(g, cel);
 		it.castShadow = !piece.shadowless;
@@ -182,7 +201,7 @@ export function actor(
 				it.removeFromParent();
 			}
 			worn = [];
-			used = { thin: 0, thick: 0 };
+			used = { thin: 0, thick: 0, glass: 0 };
 			place.array.set(at);
 			normal.array.set(made.normal);
 			round.array.set(softened(model, made));

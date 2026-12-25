@@ -97,9 +97,12 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	const things = here(work.props);
 	const kinds = work.props.map(({ id, prop }) => [id, prop] as const);
 	const built = builtInto(scene.stage);
-	const fills = statesIn(work, scene).flatMap(({ id, states }) =>
-		states[1] === "full" ? [id] : [],
-	);
+	const planned = [...kinds.filter(([id]) => things.includes(id)), ...built];
+	const those = (are: (plan: PropPlan) => boolean | undefined) =>
+		planned.flatMap(([id, prop]) => {
+			const plan = registered.props[prop];
+			return plan && are(plan) ? [id] : [];
+		});
 	const possibleSeats = [
 		...Object.entries(stage?.fixtures ?? {}).map(([id, fixture]) => ({
 			id,
@@ -110,10 +113,12 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	return {
 		people: here(work.cast),
 		things,
-		uses: usesOf([...kinds.filter(([id]) => things.includes(id)), ...built]),
-		/** What is built in, and what something can be poured into. */
+		uses: usesOf(planned),
+		/** What is built in; what something can be poured into; what a cloth can wipe; and in what one can wash. */
 		built: built.map(([id]) => id),
-		fills: things.filter((id) => fills.includes(id)),
+		fills: those((it) => it.states?.[1] === "full" && !isBasin(it)),
+		tops: those(({ wiped }) => wiped),
+		basins: those(isBasin),
 		places: Object.keys(stage?.places ?? {}),
 		seats: [
 			...Object.keys(stage?.seats ?? {}),
@@ -151,7 +156,13 @@ export type Using = Extract<Draft, { do: "use" }>;
 /** To whom or to what something can be done, and what it is called if it is done to nobody and nothing: that is no choice for all. */
 export function doneTo(
 	{ who, what, how }: Pick<Using, "who" | "what" | "how">,
-	{ people, things, fills }: Pick<ThereIs, "people" | "things" | "fills">,
+	{
+		people,
+		things,
+		fills,
+		tops,
+		basins,
+	}: Pick<ThereIs, "people" | "things" | "fills" | "tops" | "basins">,
 ): { of: string[]; none?: string } {
 	const others = things.filter((it) => it !== what);
 	switch (how) {
@@ -164,7 +175,15 @@ export function doneTo(
 		case "cut":
 			return { of: others };
 		case "pour":
+		case "stir":
 			return { of: fills.filter((it) => it !== what) };
+		case "wipe":
+			return { of: tops, none: "目の前の台" };
+		case "wash":
+			// (Hands are washed in what has water; and what is held may be washed in a river, too.)
+			return basins.includes(what)
+				? { of: [] }
+				: { of: basins, none: "目の前の水" };
 		default:
 			return { of: [] };
 	}
@@ -177,7 +196,7 @@ const usings = (there: ThereIs): Using[] =>
 				const own = { do: "use", who, what, how } as const;
 				const { of, none } = doneTo(own, there);
 				const to = of.map((on) => ({ ...own, on }));
-				return none || (how !== "cut" && how !== "pour") ? [own, ...to] : to;
+				return none || !needsOn(how) ? [own, ...to] : to;
 			}),
 		),
 	);

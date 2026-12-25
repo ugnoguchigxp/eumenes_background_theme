@@ -38,7 +38,8 @@
 					"eyeSize": -0.3,
 					"eyeTilt": -0.3,
 					"noseLength": 0.45,
-					"noseBridge": 0.55
+					"noseBridge": 0.7,
+					"noseForward": 0.6
 				},
 				"body": {
 					"weight": -0.5,
@@ -46,8 +47,10 @@
 					"shoulderWidth": 0.05
 				},
 				"mood": {
-					"smile": 0.25
+					"smile": 0.3,
+					"browsUp": 0.08
 				},
+				"pose": "pockets",
 				"hair": {
 					"kind": "short",
 					"hat": "none",

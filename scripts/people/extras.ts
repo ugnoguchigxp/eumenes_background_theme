@@ -147,7 +147,7 @@ export function adorner(model: Model, rig: Rig) {
 		const { wear, seed } = person;
 		const stone = dice(seed * 131 + 7).of(stones);
 		return [
-			face.glasses(made, wear.glasses, wear.frameColour),
+			...face.glasses(made, wear.glasses, wear.frameColour),
 			face.earrings(
 				made,
 				wear.earrings,

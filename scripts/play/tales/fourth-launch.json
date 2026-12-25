@@ -114,14 +114,16 @@
 					"jawWide": 0.2,
 					"jawCorner": 0,
 					"cheekboneOut": 0.35,
+					"chinForward": 0.6,
 					"chinOut": 0.05,
 					"chinWide": 0.3,
 					"eyeSize": -0.55,
 					"eyeUpper": -0.45,
 					"eyeDepth": 0.55,
 					"browOut": 0.4,
+					"browRidge": 0.8,
 					"noseLength": 0.35,
-					"noseBridge": 0.45,
+					"noseBridge": 0.6,
 					"mouthWide": 0.15,
 					"mouthCorner": -0.1
 				},
@@ -132,8 +134,11 @@
 					"chestDepth": 0.55
 				},
 				"mood": {
-					"smile": 0.15
+					"browsDown": 0.2,
+					"squint": 0.24,
+					"pout": 0.12
 				},
+				"pose": "open",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",

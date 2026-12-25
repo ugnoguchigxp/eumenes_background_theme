@@ -80,7 +80,7 @@ test("exports a work and an episode at 30 fps with the saved audio", async ({
 	baseURL,
 }) => {
 	test.setTimeout(160_000);
-	const tools = videoTools();
+	const tools = await videoTools();
 	test.skip(typeof tools === "string", String(tools));
 	if (typeof tools === "string") return;
 	const post = async (path: string, body?: unknown) => {

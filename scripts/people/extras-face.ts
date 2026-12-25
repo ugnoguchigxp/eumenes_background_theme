@@ -1,9 +1,10 @@
 /** Glasses that sit on this face, and earrings that hang from these ears. */
 import { Vector3 } from "three";
-import { shadeArt, swatch } from "./extras-art";
+import { lensArt, shadeArt, swatch } from "./extras-art";
 import { type Bind, builder, lerp, type Point } from "./extras-mesh";
 import type { Model } from "./model";
 import type { Made } from "./person";
+import type { Piece } from "./piece";
 import type { Rig } from "./rig";
 
 /** Half width and half height of a lens in metres, and how square it is: 2 is round. */
@@ -35,9 +36,9 @@ function optician(model: Model, rig: Rig) {
 	const mark = (made: Made, name: string) =>
 		new Vector3().fromArray(made.at, marks[name]! * 3);
 
-	function glasses(made: Made, kind: string, frame: string) {
+	function glasses(made: Made, kind: string, frame: string): Piece[] {
 		const lens = lenses[kind];
-		if (!lens) return;
+		if (!lens) return [];
 		const [a, b, square] = lens;
 		const irises = [mark(made, "iris_l"), mark(made, "iris_r")] as const;
 		const mid = (irises[0].x + irises[1].x) / 2;
@@ -76,6 +77,7 @@ function optician(model: Model, rig: Rig) {
 		const dark = kind === "sunglasses";
 		const thin = kind === "rimlessRound" || kind === "thinSquare";
 		const mesh = builder();
+		const clearLens = dark ? undefined : builder();
 		const uv = (): Point => (dark ? [0.75, 0.5] : [0.5, 0.5]);
 		const how = { uv, bind: () => hold, line: thin ? 0.04 : 0.12 };
 		const round = 20;
@@ -101,26 +103,26 @@ function optician(model: Model, rig: Rig) {
 				4,
 				{ ...how, loop: true },
 			);
-			if (dark) {
-				const rings = [0.02, 0.99].map((much) =>
-					Array.from({ length: round }, (_, i) =>
-						place(g, (i / round) * Math.PI * 2, much),
-					),
-				);
-				mesh.loft(rings, {
-					closed: true,
-					toward: new Vector3(0, 0, 1),
-					line: 0,
-					uv: (i, k) => {
-						const p = rings[i]![k]!;
-						return [
-							0.25 + (0.23 * (p.x - mid - g * spread)) / half,
-							0.5 - (0.45 * (p.y - cy)) / b,
-						];
-					},
-					bind: () => hold,
-				});
-			}
+			const pane = dark ? mesh : clearLens!;
+			const rings = [0.02, 0.99].map((much) =>
+				Array.from({ length: round }, (_, i) =>
+					place(g, (i / round) * Math.PI * 2, much),
+				),
+			);
+			pane.loft(rings, {
+				closed: true,
+				toward: new Vector3(0, 0, 1),
+				line: 0,
+				uv: (i, k) => {
+					const p = rings[i]![k]!;
+					return [
+						(dark ? 0.25 : 0.5) +
+							((dark ? 0.23 : 0.45) * (p.x - mid - g * spread)) / half,
+						0.5 - (0.45 * (p.y - cy)) / b,
+					];
+				},
+				bind: () => hold,
+			});
 		}
 		// Over the nose.
 		const inner = spread - half;
@@ -175,7 +177,14 @@ function optician(model: Model, rig: Rig) {
 			dark ? shadeArt("#2b2f38", frame) : swatch([frame]).art,
 		);
 		// Thin frames would shade the eyes as if the glass were dark.
-		return { ...frames, shadowless: true };
+		const out: Piece[] = [{ ...frames, shadowless: true }];
+		if (clearLens)
+			out.push({
+				...clearLens.piece("lens", lensArt()),
+				translucent: true,
+				shadowless: true,
+			});
+		return out;
 	}
 
 	return glasses;

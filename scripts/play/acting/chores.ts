@@ -5,7 +5,7 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { V } from "../../../src/algorithms/vector";
 import { BITES, type Chore, type PersonNow } from "../../../src/play";
-import type { Around, Grip, Hold, PropDrawn } from "../../../src/player";
+import type { Around, Grip, Hold, PropDrawn, Used } from "../../../src/player";
 import { arm, between, handAt, laid, type Touch } from "./arms";
 import type { Built } from "./built";
 import { type Lifting, lifting, REACHING } from "./lifting";
@@ -19,9 +19,9 @@ type Bends = Using["bends"];
 const [OPENS, SHUT] = BITES.eat;
 /** Down to what they do from `from` to `on`, there until `off`, and up again. */
 const PARTS = {
-	wipe: { on: 0.2, off: 0.82 },
-	stir: { on: 0.26, off: 0.78 },
-	wash: { on: 0.2, off: 0.82 },
+	wipe: { on: 0.22, off: 0.76 },
+	stir: { on: 0.28, off: 0.74 },
+	wash: { on: 0.22, off: 0.76 },
 } as const;
 
 /** How far somebody is with it, `t` being the part of it that is over. */
@@ -58,19 +58,19 @@ const DIPS = 4;
 const WIDE = 0.14;
 
 /** How a thing is turned that is just now where it is used, `goes` being how far that has gone. */
-function turnedTo({ grips }: Tool, how: Chore, goes: number): Quaternion {
+function turnedTo({ grips, used }: Tool, how: Chore, goes: number): Quaternion {
 	const side = handOf(grips);
 	const g = side === "left" ? 1 : -1;
 	const grip = side && grips[side]!;
 	switch (how) {
 		case "eat": {
-			// (What has been bitten off is on its left, and that comes to their face.)
+			// (The side that is bitten off comes to their face.)
 			const flat = grip!.into[1] < -0.7;
 			return all(
 				about(X, DROOPS),
 				about(Z, -g * ROLLS[flat ? "flat" : "round"]),
 				new Quaternion().setFromUnitVectors(
-					new Vector3(-1, 0, 0),
+					new Vector3(Math.sign(used.at[0]), 0, 0),
 					new Vector3(0, 0, -1),
 				),
 			);
@@ -161,11 +161,11 @@ export function choreOn(how: Chore, on: PropDrawn, top: () => number): V {
 export const wipedBy = ({ left }: Hold) =>
 	left ? clamp(Math.abs(left.palm[0]) - 0.05, 0.02, WIDE) : WIDE;
 
-/** How a spoon is in a hand that would have it by the other end: it is turned round in the fingers on the way. */
-export function turnedIn(grips: Hold, much: number): Hold {
+/** How a spoon is in a hand whose fingers go to its other end: it is turned round in them on the way to where it stirs. */
+export function turnedIn(grips: Hold, { at }: Used, much: number): Hold {
 	const side = handOf(grips)!;
 	const { along, ...grip } = grips[side]!;
-	if (along![0] < 0) return grips;
+	if (new Vector3(...along!).dot(new Vector3(...at)) > 0) return grips;
 	const way = new Vector3(...along!).applyAxisAngle(
 		new Vector3(...grip.into),
 		Math.PI * much,

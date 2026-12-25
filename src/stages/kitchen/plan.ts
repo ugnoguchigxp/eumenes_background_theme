@@ -16,6 +16,7 @@ const marks = {
 			"Before the sink, under the window; what lies there lies on bars over it",
 		at: [-0.55, -1.09],
 		spot: [-0.55, -1.6],
+		wipes: [-0.26, -1.46],
 		high: COUNTER,
 		tight: true,
 	},
@@ -24,6 +25,7 @@ const marks = {
 			"Before the stove, where one cooks; what lies there stands over its fire",
 		at: [0.81, -1.08],
 		spot: [0.81, -1.65],
+		wipes: [0.5, -1.46],
 		high: BARS,
 		tight: true,
 	},
@@ -164,6 +166,8 @@ export const kitchen: StagePlan = {
 			closed: true,
 			yaw: Math.PI,
 			prop: "tap",
+			// (The water falls into the middle of the sink, where hands get to it.)
+			values: { reach: 0.28 },
 		},
 		fire: {
 			means: "The fire of the stove, under what stands on it",

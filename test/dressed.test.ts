@@ -120,7 +120,13 @@ test("nothing is worn that is no such thing, nor by whoever has one on or stands
 	expect(wrong({ at: on, beats: [[takes]] })).toEqual([["e000", "worn"]]);
 	expect(wrong({ beats: [[use(one, "veil", "lift")]] })).toHaveLength(1);
 	const peach = { one: "here", "giant-peach": one };
-	expect(wrong({ at: peach, beats: [[waits]] })).toHaveLength(1);
+	expect(
+		wrong({ at: peach, beats: [[use(one, "giant-peach", "put-on")]] }),
+	).toHaveLength(1);
+	const [table] = played({ at: peach, beats: [[waits]] });
+	const scene = sceneAt(table!, table!.from);
+	expect(scene.people.get(one)?.holds).toBe("giant-peach");
+	expect(scene.things.get("giant-peach")).not.toHaveProperty("worn");
 });
 
 test("whoever looks at what somebody has on looks at the thing that they are changed into, in the next scene as well", () => {

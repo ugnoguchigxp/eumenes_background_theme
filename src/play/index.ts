@@ -5,8 +5,8 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
-export { BITES, type Chore, chores } from "./chores";
-export { BITE } from "./deeds";
+export { BITES, type Chore, chores, isBasin } from "./chores";
+export { BITE, needsOn } from "./deeds";
 export type { Gesture } from "./gestures";
 export { digest } from "./digest";
 export { type Dress, dresses } from "./dressing";

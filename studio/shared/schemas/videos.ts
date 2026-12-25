@@ -18,6 +18,8 @@ export const videoRequest = z.strictObject({
 
 export const videoJob = z.object({
 	id: z.uuid(),
+	title: z.string(),
+	version: z.int().optional(),
 	orientation: videoOrientation,
 	state: z.enum([
 		"queued",

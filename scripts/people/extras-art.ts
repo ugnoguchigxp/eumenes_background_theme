@@ -78,6 +78,33 @@ export function shadeArt(tint: string, frame: string): Art {
 	};
 }
 
+/** A clear eyeglass lens with a faint cool tint and two soft diagonal specular streaks. */
+export function lensArt(): Art {
+	return {
+		key: "lens:clear",
+		width: 64,
+		height: 64,
+		draw: (on) => {
+			on.clearRect(0, 0, 64, 64);
+			on.fillStyle = "rgba(225, 238, 250, 0.14)";
+			on.fillRect(0, 0, 64, 64);
+			on.lineCap = "round";
+			on.strokeStyle = "rgba(255, 255, 255, 0.44)";
+			on.lineWidth = 6;
+			on.beginPath();
+			on.moveTo(24, 10);
+			on.lineTo(10, 38);
+			on.stroke();
+			on.strokeStyle = "rgba(255, 255, 255, 0.24)";
+			on.lineWidth = 3;
+			on.beginPath();
+			on.moveTo(35, 14);
+			on.lineTo(24, 34);
+			on.stroke();
+		},
+	};
+}
+
 /** Cloth: plain, or with slanting stripes, or with bands and a fringe at the ends. */
 export function clothArt(
 	colour: string,

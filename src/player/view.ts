@@ -2,7 +2,7 @@
  * Where a scene is seen from: as the work has it, unless the viewer has chosen otherwise for it. One view follows
  * another with a cut, so the picture hangs on nothing but the scene and the choice.
  */
-import type { Scene, StagePlan } from "../play";
+import type { Scene, StagePlan, Subject } from "../play";
 import { known, own } from "../play/registered";
 import type { Seen } from "./drawn";
 import { near, portraitAngle, type Heights } from "./near";
@@ -32,6 +32,7 @@ export type View = {
 		stage: Whole,
 		heights: Heights,
 		aspect: number,
+		subjects: (shot: Seen) => Subject | undefined,
 	): Seen | undefined;
 };
 
@@ -65,13 +66,21 @@ export function createView(): View {
 			const { eye, to, fov } = known(stage.shots, shot, "shot");
 			return { eye, to, fov };
 		},
-		portrait(scene, stage, heights, aspect) {
+		portrait(scene, stage, heights, aspect, subjects) {
 			const shot = shotOf(scene, stage);
 			if (scene.of && shot !== chosen)
 				return near(scene.of, stage, heights, aspect);
-			const { eye, to, fov } = known(stage.shots, shot, "shot");
-			const angle = portraitAngle(fov, aspect);
-			if (angle !== undefined) return { eye, to, fov: angle };
+			const authored = known(stage.shots, shot, "shot");
+			const angle = portraitAngle(authored.fov, aspect);
+			if (angle !== undefined) return { ...authored, fov: angle };
+			const of = shot === "above" ? undefined : subjects(authored);
+			if (of)
+				return near(
+					of,
+					{ ...stage, shots: { [shot]: authored } },
+					heights,
+					aspect,
+				);
 		},
 	};
 }

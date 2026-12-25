@@ -427,11 +427,12 @@ function openingOf(
 			if (!lost.has(what)) fault(2, said("missing", ["thing", what], all));
 			continue;
 		}
-		if (things.includes(what) && opening(can(what)) && state === "open") {
+		const opens = !own(fixtures, what) && opening(can(what));
+		if (opens && state === "open") {
 			now.opened.add(what);
 			continue;
 		}
-		const { states = [] } = known.plan(what, stage);
+		const { states = opens ? ["open"] : [] } = known.plan(what, stage);
 		const much = (states as readonly string[]).indexOf(state);
 		if (much < 0) fault(3, said("state", [what, state], states));
 		else now.much.set(what, much);

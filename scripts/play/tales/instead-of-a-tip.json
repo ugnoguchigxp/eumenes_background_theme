@@ -39,10 +39,13 @@
 					"eyeTilt": -0.65,
 					"eyeOuterLift": -0.55,
 					"eyeHood": 0.35,
+					"browRidge": 0.6,
 					"noseSize": 0.7,
 					"noseTip": 0.35,
 					"noseLength": 0.55,
-					"noseWidth": 0.4
+					"noseWidth": 0.4,
+					"noseBridge": 0.7,
+					"noseForward": 0.9
 				},
 				"body": {
 					"weight": 0.15,
@@ -50,8 +53,10 @@
 					"shoulderWidth": -0.05
 				},
 				"mood": {
-					"smile": 0.2
+					"smile": 0.34,
+					"squint": 0.18
 				},
+				"pose": "behind",
 				"hair": {
 					"kind": "wildElder",
 					"hat": "none",

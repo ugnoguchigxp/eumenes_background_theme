@@ -43,6 +43,7 @@
 				"mood": {
 					"smile": 0.45
 				},
+				"pose": "hip",
 				"hair": {
 					"kind": "tightCurls",
 					"hat": "none",

@@ -472,7 +472,7 @@ export function acting(
 						: shown
 							? shownBy(holdable, use.much, rounds)
 							: now.use!.how === "stir"
-								? turnedIn(holdable, use.much)
+								? turnedIn(holdable, tool!.used, use.much)
 								: one
 									? holdable
 									: rubbing(holdable, use);
@@ -656,7 +656,7 @@ export function acting(
 		if (!used) throw new RangeError(`${what} is not there to ${how}`);
 		const own = {
 			built,
-			grips: how === "stir" ? turnedIn(grips, 1) : grips,
+			grips: how === "stir" ? turnedIn(grips, used, 1) : grips,
 			used,
 			...(how === "eat" && { bite: Math.round(much / BITE) - 1 }),
 		};
@@ -709,8 +709,9 @@ export function acting(
 			.toArray()
 			.map((it) => it.toFixed(3))}`;
 		const { thick = 0 } = around.prop(on ?? what).grips;
-		// (Water in a river is no higher than they stand: they do not lean over to it.)
-		const raised = lies!.high !== undefined && (how !== "wash" || !!on);
+		/** A river, that is: no higher than they stand. */
+		const squats = how === "wash" && on === undefined;
+		const raised = lies!.high !== undefined && !squats;
 		const plan =
 			all.get(key) ??
 			lifting(
@@ -725,6 +726,7 @@ export function acting(
 					over: true,
 					closed: !!lies!.closed,
 					aside: at.x,
+					squats,
 					...((how === "pour" || (raised && chores(how))) && { leans: true }),
 				},
 			);
@@ -841,7 +843,7 @@ export function acting(
 		}
 		const { middle, turn } = carried(bones, built, carry!, act ? act.up : 1);
 		// Up a slope their knees come higher, and what they carry goes over them.
-		if (walks) middle.y += 0.09 * (walks.quick - 1);
+		if (walks) middle.y += 0.09 * walks.goes * (walks.quick - 1);
 		return upright(bones, grips, carry!, middle, turn, act, lies);
 	}
 

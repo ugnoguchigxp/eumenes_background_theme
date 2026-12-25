@@ -92,10 +92,16 @@ function skinned(
 	}
 	return out;
 }
-function clothed({ dressed, cloth }: Parts, thin: boolean) {
+function clothed(
+	{ dressed, cloth }: Parts,
+	thin: boolean,
+	translucent = false,
+) {
 	const out = sheet();
 	for (const piece of dressed.pieces) {
-		if (!!piece.thin !== thin) continue;
+		if (translucent) {
+			if (!piece.translucent) continue;
+		} else if (piece.translucent || !!piece.thin !== thin) continue;
 		const first = out.at.length / 3;
 		const [x, y, w, h] = cloth!.place(piece.art.key);
 		for (const n of piece.at) out.at.push(n);
@@ -251,6 +257,7 @@ export async function fileOf(parts: Parts): Promise<Uint8Array<ArrayBuffer>> {
 	const eyes = skinned(parts, model.parts.eye, made.normal);
 	const worn = cloth ? clothed(parts, false) : sheet();
 	const single = cloth ? clothed(parts, true) : sheet();
+	const glass = cloth ? clothed(parts, false, true) : sheet();
 	/** The dark shell round a sheet, on the same bones. */
 	const outlined = (it: Sheet, wide: number): Sheet => ({
 		...it,
@@ -297,9 +304,15 @@ export async function fileOf(parts: Parts): Promise<Uint8Array<ArrayBuffer>> {
 		const dyed = material("clothes", cloth);
 		const both = dyed.clone().setName("clothes, both sides");
 		both.setDoubleSided(true);
+		const panes = dyed
+			.clone()
+			.setName("clothes, glass")
+			.setDoubleSided(true)
+			.setAlphaMode("BLEND");
 		for (const [it, of] of [
 			[worn, dyed],
 			[single, both],
+			[glass, panes],
 		] as const)
 			if (it.index.length) wear.addPrimitive(primitive(it, of));
 		if (!plain && worn.index.length)

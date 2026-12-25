@@ -140,6 +140,13 @@ export function VideoView({
 			)}
 			{job && (
 				<section className="video-section" aria-label="書き出し状況">
+					{(job.version !== info.data?.version ||
+						job.title !== info.data?.title) && (
+						<p className="hint">
+							{job.title} ・{" "}
+							{job.version === undefined ? "元の台本" : `第${job.version}版`}
+						</p>
+					)}
 					<p role="status">
 						{labels[job.orientation]}　{job.message ?? states[job.state]}
 					</p>
@@ -167,7 +174,7 @@ export function VideoView({
 						</>
 					)}
 					{job.state === "done" && (
-						<a className="tool primary" href={downloadVideo(job.id)} download>
+						<a className="tool primary" href={downloadVideo(job.id)}>
 							MP4 を保存
 						</a>
 					)}

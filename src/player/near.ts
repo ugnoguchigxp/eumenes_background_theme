@@ -46,7 +46,10 @@ const WIDER = 1.5;
 /** Nothing, if no shot of the stage has all of it. */
 export function near(
 	{ heads, low, by = [] }: Subject,
-	{ shots, marks }: Pick<StagePlan, "shots" | "marks">,
+	{
+		shots,
+		marks,
+	}: { shots: Readonly<Record<string, Seen>>; marks: StagePlan["marks"] },
 	{ groundAt, eyes }: Heights,
 	aspect = WIDE,
 ): Seen | undefined {
@@ -225,5 +228,19 @@ function brought(
 	const distance = off(angle);
 	if (aspect !== WIDE && distance > most) return undefined;
 	const back = eye.sub(to).setLength(Math.min(most, distance));
-	return { eye: to.clone().add(back).toArray(), to: to.toArray(), fov: angle };
+	const where = to.clone().add(back);
+	if (aspect !== WIDE) {
+		const { fore, right, up } = axes(where, to.toArray());
+		const half = halfAngle(angle);
+		for (const it of points) {
+			const way = it.clone().sub(where);
+			const deep = way.dot(fore) * half;
+			if (
+				Math.abs(way.dot(right)) + ASIDE > deep * aspect ||
+				Math.abs(way.dot(up)) > deep
+			)
+				return undefined;
+		}
+	}
+	return { eye: where.toArray(), to: to.toArray(), fov: angle };
 }

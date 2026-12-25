@@ -22,6 +22,8 @@ export interface Piece extends Held {
 	art: Art;
 	/** Seen from behind as well, as single sheets are. */
 	thin?: boolean;
+	/** Drawn semi-transparently without depth write or outline shell (e.g. clear eyeglass lenses). */
+	translucent?: boolean;
 	/** It throws no shadow, where that would fall on itself, or on the eyes. */
 	shadowless?: boolean;
 	/** Of what hangs about the legs: it ends over the knees, and goes with the thighs, as does whatever lies on it. */

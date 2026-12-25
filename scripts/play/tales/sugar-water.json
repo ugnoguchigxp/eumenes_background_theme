@@ -35,16 +35,18 @@
 					"jawWide": -0.25,
 					"cheekboneOut": 0.25,
 					"cheekFull": -0.5,
+					"chinForward": 0.4,
 					"chinLong": 0.25,
 					"chinWide": -0.15,
 					"eyeSize": -0.35,
 					"eyeUpper": -0.25,
 					"eyeDepth": 0.85,
 					"browOut": 0.45,
-					"noseHump": 0.6,
+					"noseHump": 0.7,
 					"noseTipOut": 0.25,
 					"noseLength": 0.8,
-					"noseBridge": 0.65,
+					"noseBridge": 1.1,
+					"noseForward": 0.8,
 					"mouthCorner": -0.1
 				},
 				"body": {
@@ -53,8 +55,11 @@
 					"shoulderWidth": 0.1
 				},
 				"mood": {
-					"smile": 0.2
+					"smile": 0.06,
+					"browsDown": 0.16,
+					"squint": 0.22
 				},
+				"pose": "front",
 				"hair": {
 					"kind": "sidePart",
 					"hat": "none",

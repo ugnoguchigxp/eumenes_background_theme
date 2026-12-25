@@ -1,5 +1,5 @@
 /** Draws an embedded theater page and streams full-size RGBA frames to FFmpeg. No server is needed. */
-import { chromium, type Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { open, truncate } from "node:fs/promises";
 import { turn } from "../shared/making";
@@ -10,16 +10,17 @@ const SAMPLES_PER_FRAME = RATE / VIDEO_FPS;
 const PCM_BATCH = RATE;
 const PAGE = "https://theater-capture.invalid/";
 
-export type VideoTools = { ffmpeg: string; ffprobe: string; chromium: string };
+export type VideoTools = { ffmpeg: string; ffprobe: string };
 
-export function videoTools(): VideoTools | string {
+export async function videoTools(): Promise<VideoTools | string> {
 	const ffmpeg = Bun.which("ffmpeg");
 	const ffprobe = Bun.which("ffprobe");
-	const executable = chromium.executablePath();
+	const playwright = await import("@playwright/test").catch(() => undefined);
+	const executable = playwright?.chromium.executablePath();
 	const missing = [
 		!ffmpeg && "FFmpeg",
 		!ffprobe && "ffprobe",
-		!existsSync(executable) && "Chromium",
+		(!executable || !existsSync(executable)) && "Chromium",
 	].filter(Boolean);
 	if (missing.length)
 		return `動画を書き出すには ${missing.join("、")} が必要です。`;
@@ -32,7 +33,7 @@ export function videoTools(): VideoTools | string {
 		!/\baac\b/.test(encoders.stdout.toString())
 	)
 		return "動画を書き出すには H.264（libx264）と AAC を使える FFmpeg が必要です。";
-	return { ffmpeg: ffmpeg!, ffprobe: ffprobe!, chromium: executable };
+	return { ffmpeg: ffmpeg!, ffprobe: ffprobe! };
 }
 
 type Size = { width: number; height: number };
@@ -219,15 +220,15 @@ export async function captureVideo({
 		process.platform === "darwin"
 			? await turn("browser", 2, signal)
 			: undefined;
-	let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+	let browser: Browser | undefined;
 	const close = () => {
 		void browser?.close().catch(() => {});
 	};
 	signal.addEventListener("abort", close, { once: true });
 	try {
+		const { chromium } = await import("@playwright/test");
 		signal.throwIfAborted();
 		browser = await chromium.launch({
-			executablePath: tools.chromium,
 			args: [
 				"--mute-audio",
 				"--use-gl=angle",
@@ -238,7 +239,10 @@ export async function captureVideo({
 			],
 		});
 		signal.throwIfAborted();
-		const page = await browser.newPage();
+		const page = await browser.newPage({
+			viewport: size,
+			deviceScaleFactor: 1,
+		});
 		await page.route("**/*", (route) =>
 			route.request().url() === PAGE
 				? route.fulfill({ contentType: "text/html", body: html })

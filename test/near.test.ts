@@ -211,3 +211,41 @@ test("nobody walks past behind somebody who stands by, if they can be seen from 
 });
 
 const marks = (name: string) => registered.stages.kitchen!.marks[name]!.at;
+
+test("a portrait contains both people and the prop, or leaves the shot wide when they cannot fit", () => {
+	const aspect = 9 / 16;
+	const how = { groundAt: () => 0, eyes: () => 1.5 };
+	const stage = {
+		marks: {},
+		shots: { wide: { eye: [0, 1.6, 5], to: [0, 1.1, 0], fov: 48 } } as const,
+	};
+	const of: Subject = {
+		heads: [
+			{ who: "one", at: [-0.5, 0] },
+			{ who: "two", at: [0.5, 0] },
+		],
+		low: [{ at: [0, 0.8], high: 0.6 }],
+	};
+	const found = near(of, stage, how, aspect)!;
+	const camera = new PerspectiveCamera(found.fov, aspect);
+	camera.position.set(...found.eye);
+	camera.lookAt(...found.to);
+	camera.updateMatrixWorld();
+	for (const point of [
+		[-0.5, 1.8, 0],
+		[0.5, 1.8, 0],
+		[0, 0.6, 0.8],
+	] as const) {
+		const { x, y } = new Vector3(...point).project(camera);
+		expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThan(1);
+	}
+	const spread: Subject = {
+		...of,
+		heads: [
+			{ who: "one", at: [-3.4, 0] },
+			{ who: "two", at: [3.4, 0] },
+		],
+	};
+	expect(near(spread, stage, how)).toBeDefined();
+	expect(near(spread, stage, how, aspect)).toBeUndefined();
+});

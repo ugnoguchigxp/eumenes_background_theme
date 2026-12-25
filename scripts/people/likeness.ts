@@ -17,6 +17,7 @@ import {
 	critiqueLikeness,
 	hasLarm,
 	makeFeatureCard,
+	observeGeometry,
 } from "./likeness-critic";
 import { shootFour, stackProgress } from "./likeness-sheet";
 import { openStudio } from "./studio";
@@ -33,7 +34,7 @@ for (const a of args) {
 }
 if (!ids.length) {
 	console.error(
-		"Usage: bun scripts/people/likeness.ts <id...> [--rounds=3] [--critic=llm|larm|both] [--ref=<image>] [--blind]",
+		"Usage: bun scripts/people/likeness.ts <id...> [--rounds=3] [--critic=llm|larm|both|two-stage] [--ref=<image>] [--blind] [--from-tales] [--observe-only]",
 	);
 	process.exit(1);
 }
@@ -43,9 +44,12 @@ const requestedCritic = flags.get("critic") ?? "llm";
 if (
 	requestedCritic !== "llm" &&
 	requestedCritic !== "larm" &&
-	requestedCritic !== "both"
+	requestedCritic !== "both" &&
+	requestedCritic !== "two-stage"
 ) {
-	console.error("Use --critic=llm, --critic=larm, or --critic=both.");
+	console.error(
+		"Use --critic=llm, --critic=larm, --critic=both, or --critic=two-stage.",
+	);
 	process.exit(1);
 }
 const fallback = requestedCritic === "larm" && !hasLarm();
@@ -56,6 +60,7 @@ const critic: CriticKind = fallback ? "llm" : requestedCritic;
 const refPath = flags.get("ref");
 const doBlind = flags.has("blind");
 const fromTales = flags.has("from-tales");
+const observeOnly = flags.has("observe-only");
 
 const TALE_SOURCE: Record<string, [file: string, castId: string]> = {
 	"mark:2006": ["ten-minute-meeting.json", "mark"],
@@ -166,6 +171,22 @@ try {
 			).json()) as { cast: { id: string; person: Asked }[] };
 			const actor = work.cast.find((c) => c.id === castId);
 			if (actor) current = actor.person;
+		}
+
+		if (observeOnly) {
+			const sheetPath = join(folder, "observe.webp");
+			await shootFour(studio, current, sheetPath);
+			const sheet = new Uint8Array(await Bun.file(sheetPath).arrayBuffer());
+			const backend = critic === "larm" && hasLarm() ? "larm" : "llm";
+			const obs = await observeGeometry(backend, { sheet, refImage });
+			await Bun.write(
+				join(folder, "observation.json"),
+				JSON.stringify(obs, null, 2),
+			);
+			console.log(
+				`[observe:${backend}] ${id}:${chosenVariant} -> ${obs.topDiffs.join(" / ")}`,
+			);
+			continue;
 		}
 
 		if (doBlind) {

@@ -168,11 +168,13 @@ vec3 painted(vec3 p) {
 		if (seen > 0.) c = mix(c, mix(mark * .72, dark * vec3(.14, .08, .08), b.z), seen * front * mix(.85, 1., b.z) * drawn(b.w > .5 ? m : side, a, b, w));
 	}
 	// Hair cut to the skin, with an edge.
-	float scalp = smoothstep(-1.2, 1.2, within(p, line) + 1.6 * (mist(p * .8) - .5)) * step(vZone.y, .5);
+	float softEdge = 1.2 + 3.5 * more.z;
+	float scalp = smoothstep(-softEdge, softEdge, within(p, line) + 1.6 * (mist(p * .8) - .5)) * step(vZone.y, .5);
 	// Light lies on it in a bow of short strokes, high on the side that it comes from.
 	float bow = abs(length(p.xy - vec2(-6., 1560.)) - 124. - 5. * mist(vec3(p.x * .5, 3., 1.)));
 	float shine = smoothstep(9., 7.5, bow) * smoothstep(-74., -58., p.x) * smoothstep(26., 4., p.x) * step(.42, die(vec3(floor(p.x * .42), 7., 2.))) * smoothstep(20., 50., p.z);
-	c = mix(c, mix(hairTone, hairTone * 1.55 + .02, .75 * shine * smoothstep(1.4, .5, fine)), scalp * more.x);
+	float rootFade = 1. - .35 * more.z * smoothstep(14., 0., within(p, line));
+	c = mix(c, mix(hairTone, hairTone * 1.55 + .02, .75 * shine * smoothstep(1.4, .5, fine)), scalp * more.x * rootFade);
 	/** How high over the edge of the jaw. */
 	float edge = p.y - jawEdge(ax);
 	if (beardA.x + beardA.y + beardA.w > 0.) c = bearded(c, p, m, edge);
@@ -239,10 +241,10 @@ vec3 painted(vec3 p) {
  */
 const looking = (at: string) => `vGaze = gaze; vGaze.x += .17 * sign(${at}.x);`;
 const eyeHead = /* glsl */ `
-uniform vec3 iris, pale; uniform float wide; varying vec3 vGaze;
+uniform vec3 iris, pale; uniform float wide, like; varying vec3 vGaze;
 /** The place is counted in the iris's own radii. */
 vec3 eyed(vec2 at) {
-	vec2 r = at / wide, g = r / vec2(.95, 1.28); float q = length(g), w = max(fwidth(q), .01);
+	vec2 r = at / wide, g = r / vec2(.95, mix(1.28, 1.06, like)); float q = length(g), w = max(fwidth(q), .01);
 	/** Seen from afar an eye is a dark spot with its light: what is smaller in it goes. */
 	float far = smoothstep(.12, .45, w);
 	vec3 white = mix(pale, pale * vec3(.64, .57, .59), smoothstep(.55, .75, at.y));
@@ -254,8 +256,8 @@ vec3 eyed(vec2 at) {
 	c = mix(vec3(.010, .007, .007), c, smoothstep(.40 - w, .40 + w, length((r - vec2(0., .04)) * vec2(1., .84))));
 	c = mix(c, iris * .16, far * .85);
 	c = mix(c, white, smoothstep(1. - w * .7, 1. + w, q));
-	c = mix(c, vec3(1.), (1. - .45 * far) * (1. - smoothstep(.24 - w * .8, .24 + w * .8, length((r - vec2(-.28, .40)) * vec2(1., 1.4)))));
-	c = mix(c, mix(c, vec3(1.), .8), (1. - far) * (1. - smoothstep(.11 - w, .11 + w, length(r - vec2(.32, -.52)))));
+	c = mix(c, vec3(1.), mix(1., .65, like) * (1. - .45 * far) * (1. - smoothstep(mix(.24, .14, like) - w * .8, mix(.24, .14, like) + w * .8, length((r - vec2(-.28, .40)) * vec2(1., 1.4)))));
+	c = mix(c, mix(c, vec3(1.), mix(.8, .3, like)), (1. - far) * (1. - smoothstep(mix(.11, .06, like) - w, mix(.11, .06, like) + w, length(r - vec2(.32, -.52)))));
 	return c;
 }
 `;
@@ -340,7 +342,8 @@ export function paints(model: Model) {
 		shut: number,
 	) => {
 		const { look, age } = person;
-		// Of the old they are thin again.
+		// Of the old they are thin again; adult men with likeness turned up also get finer lashes.
+		const adult = 1 - 0.42 * person.likeness * Math.max(0, person.sex);
 		const much =
 			(look.lash + 0.5 * look.liner) *
 			Math.min(1, Math.max(0.45, (84 - age) / 30));
@@ -356,14 +359,14 @@ export function paints(model: Model) {
 			spots.forEach((spot, i) => {
 				const x = spot[0]!;
 				const y = spot[1]! + (floor + laughs[0][i]! * span - spot[1]!) * glad;
-				const open = lashes[0][i]! + lashes[1][i]! * much;
+				const open = (lashes[0][i]! + lashes[1][i]! * much) * adult;
 				const shut = 0.9 + (laughs[1][i]! * span - 0.9) * glad;
 				const half = 1.2 * (open + (shut - open) * closed * (0.8 + 0.2 * glad));
 				// It grows upward from the edge, not into the eye.
 				rim[side * 8 + i]!.set(x, y + half * 0.5, half, 0);
 			});
 			const [x, y] = spots[6]!;
-			const long = (2 + 4 * much) * (1 - 0.5 * closed) * (1 - glad);
+			const long = (2 + 4 * much) * adult * (1 - 0.5 * closed) * (1 - glad);
 			rim[side * 8 + 7]!.set(
 				x! + g * long,
 				// It goes on as the eye is set: up, or down of one that droops.
@@ -436,6 +439,7 @@ export function paints(model: Model) {
 		iris: { value: new THREE.Color() },
 		pale: { value: new THREE.Color() },
 		wide: { value: 1 },
+		like: { value: 0 },
 		/** How far the irises are from the middle, the left one first. */
 		glance: { value: [new THREE.Vector2(), new THREE.Vector2()] },
 	};
@@ -668,14 +672,21 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 			own.makeup.value.set(look.shadow, look.liner, look.lipColour, look.fold);
 			// Whoever ties a turban has long hair under it, not stubble at its edge.
 			const scalp = person.hair.hat === "turban" ? 0 : look.scalp;
-			own.more.value.set(scalp, drawn, 0, 0.84 + look.browDark * 0.16);
+			own.more.value.set(
+				scalp,
+				drawn,
+				person.likeness * Math.max(0.2, grown.recess),
+				0.84 + look.browDark * 0.16,
+			);
 			iris.iris.value.set(irises[look.iris][1]);
+			iris.like.value = person.likeness;
 			// The white of an eye takes something of the skin round it, or it shines out of a dark face.
 			iris.pale.value.setRGB(0.95, 0.93, 0.91).lerp(own.skinTone.value, 0.2);
 			// It is as high as the eye is open: its rim goes under both lids.
 			iris.wide.value =
-				(drawing.sizes.eyeTall * unit * (0.84 + 0.045 * look.irisSize)) /
-				(1.28 * 5.9 * ballOf(at));
+				((drawing.sizes.eyeTall * unit * (0.84 + 0.045 * look.irisSize)) /
+					((1.28 - 0.22 * person.likeness) * 5.9 * ballOf(at))) *
+				(1 - 0.12 * person.likeness);
 		},
 	};
 }

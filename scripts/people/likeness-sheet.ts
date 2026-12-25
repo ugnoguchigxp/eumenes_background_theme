@@ -15,11 +15,12 @@ const FOUR_VIEWS: readonly Pick<
 	Sheet,
 	"view" | "turns" | "width" | "height"
 >[] = [
-	{ view: "face", turns: [0, 28, 80], width: 280, height: 320 },
-	{ view: "bust", turns: [14], width: 280, height: 320 },
+	{ view: "face", turns: [0, 28, 80], width: 260, height: 300 },
+	{ view: "bust", turns: [14], width: 260, height: 300 },
+	{ view: "upper", turns: [35], width: 220, height: 300 },
 ];
 
-/** Four views of one person stitched horizontally: front (0), 3/4 (28), profile (80), and bust (14). */
+/** Five views of one person stitched horizontally: front (0), 3/4 (28), profile (80), bust (14), and mid-shot (35). */
 export async function shootFour(
 	studio: Studio,
 	person: Asked,

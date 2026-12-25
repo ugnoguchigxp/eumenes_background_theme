@@ -43,6 +43,7 @@
 				"mood": {
 					"smile": 0.35
 				},
+				"pose": "plain",
 				"hair": {
 					"kind": "bun",
 					"hat": "none",

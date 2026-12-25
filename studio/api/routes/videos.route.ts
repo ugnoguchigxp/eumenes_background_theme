@@ -14,11 +14,16 @@ import type { Works } from "../modules/works/works";
 import { namedAfter, sent, unread } from "./sent";
 
 export function createVideoRoute(works: Works, voices: Voices, videos: Videos) {
-	function input(kind: string, id: string) {
+	async function input(kind: string, id: string) {
 		const read = videoKind.safeParse(kind);
 		if (!read.success)
 			throw new HttpError(404, "書き出す作品が見つかりませんでした。");
-		return videoInput({ kind: read.data, id }, works, voices, videos.problem());
+		return videoInput(
+			{ kind: read.data, id },
+			works,
+			voices,
+			await videos.problem(),
+		);
 	}
 	const route = new Hono()
 		.use(async (c, next) => {
@@ -59,7 +64,14 @@ export function createVideoRoute(works: Works, voices: Voices, videos: Videos) {
 					);
 				if (info.problem) throw new HttpError(409, info.problem, { faults });
 				return c.json(
-					videos.start({ work, track, key, stamp, orientation }),
+					await videos.start({
+						work,
+						track,
+						key,
+						stamp,
+						orientation,
+						version: info.version,
+					}),
 					202,
 				);
 			},

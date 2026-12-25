@@ -245,6 +245,7 @@ export function lifting(
 		leans = closed,
 		aside = 0,
 		low,
+		squats,
 	}: {
 		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
 		further?: Hold;
@@ -256,6 +257,8 @@ export function lifting(
 		low?: number;
 		/** Metres to their left that its middle is. */
 		aside?: number;
+		/** They squat to it, whatever it is: it is as low as their feet, and before what they stand on. */
+		squats?: boolean;
 		/** They stay upright on their legs. */
 		leans?: boolean;
 		/** Their hands are over something that stands there, and not at what lies on the ground. */
@@ -367,8 +370,9 @@ export function lifting(
 		return most;
 	};
 	/** Somebody small would lie on a big thing with their face: they squat to it, by no more than it takes. */
-	const squat =
-		low === undefined
+	const squat = squats
+		? 1
+		: low === undefined
 			? 0
 			: ([0, 0.25, 0.5, 0.75].find(
 					(squat) => bentTo(low, squat).clear(solved(low, squat)) >= 0,

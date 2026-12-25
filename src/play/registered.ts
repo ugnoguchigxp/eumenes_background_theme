@@ -23,6 +23,8 @@ export type Mark = {
 	afloat?: boolean;
 	/** Metres from the ground up to where a thing lies there: on a table. */
 	high?: number;
+	/** Where a cloth wipes there, if not where things lie: beside a sink or a fire. */
+	wipes?: Spot;
 	/** Water within reach from there, to wash things in: where, and how high it stands over its bed. */
 	water?: { at: Spot; high: number };
 	/** There is no room behind who stands there to fall flat on their back. */

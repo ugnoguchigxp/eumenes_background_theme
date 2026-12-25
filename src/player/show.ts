@@ -29,13 +29,14 @@ import type {
 	MakeStage,
 	PersonDrawn,
 	PropDrawn,
+	Seen,
 	SpellDrawn,
 	StageDrawn,
 } from "./drawn";
-import type { Heights } from "./near";
+import { WIDE, type Heights } from "./near";
 import { obeyed } from "./orders";
+import { inShot } from "./portrait";
 import { setting, type Setting } from "./scene";
-import { WIDE } from "./near";
 import { sample, spellKey } from "./spells";
 import { createView, type View } from "./view";
 
@@ -223,6 +224,10 @@ export function createShow({
 	let size: Parameters<StageDrawn["resize"]> | undefined;
 	let captured:
 		{ stage: StageDrawn; width: number; height: number } | undefined;
+	const portraits = new Map<
+		Timetable["shots"][number],
+		{ aspect: number; seen: Seen | undefined }
+	>();
 	let last: Shown | undefined;
 	/** Counts the works that have been put: one that is no longer the last need not be finished. */
 	let turn = 0;
@@ -352,6 +357,31 @@ export function createShow({
 	function forget() {
 		for (const own of settings.values()) own.dispose();
 		settings = new Map();
+		portraits.clear();
+	}
+
+	function framePortrait(
+		second: number,
+		table: Timetable,
+		scene: Scene,
+		heights: Heights,
+		aspect: number,
+	) {
+		const cut =
+			table.shots.findLast(({ from }) => from <= second) ?? table.shots[0]!;
+		const found = portraits.get(cut);
+		if (found?.aspect === aspect) return found.seen;
+		const seen = view.portrait(scene, planOf(table), heights, aspect, (shot) =>
+			inShot(
+				table,
+				cut,
+				shot,
+				heights,
+				new Set(work!.props.map(({ id }) => id)),
+			),
+		);
+		portraits.set(cut, { aspect, seen });
+		return seen;
 	}
 
 	return {
@@ -420,7 +450,13 @@ export function createShow({
 			const heights = heightsOn(table);
 			const portrait = picture && picture.width < picture.height;
 			const fitted = portrait
-				? view.portrait(scene, plan, heights, picture.width / picture.height)
+				? framePortrait(
+						second,
+						table,
+						scene,
+						heights,
+						picture.width / picture.height,
+					)
 				: undefined;
 			if (picture) {
 				const { width } = picture;

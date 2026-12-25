@@ -117,6 +117,7 @@ function staged(
 		Object.entries(all),
 	) as [[string, Place][], [string, Fixture][]];
 	const alone = unreached(stage);
+	const wet = Object.keys(marks).filter((it) => marks[it]!.water);
 	const tight = Object.keys(marks).filter(
 		(it) => marks[it]!.tight && !alone.includes(it),
 	);
@@ -158,6 +159,9 @@ function staged(
 		...(alone.length ? [`Nobody can be at: ${alone.join(", ")}`] : []),
 		...(tight.length
 			? [`There is no room to fall flat at: ${tight.join(", ")}`]
+			: []),
+		...(wet.length
+			? [`There is water to wash a thing in before: ${wet.join(", ")}`]
 			: []),
 		...(Object.keys(streams).length
 			? ["Streams, which carry a thing from one mark to another:"]

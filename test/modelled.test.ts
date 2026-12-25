@@ -135,6 +135,48 @@ test.each(all)(
 	},
 );
 
+test.each(all.filter(({ model }) => model.falls))(
+	"$file: what is cut off it falls clear of the rest, comes to lie on the ground, and never goes through it",
+	async ({ file, name, model }) => {
+		const own = await trianglesOf(file);
+		const [off, rest] = [true, false].map((moves) =>
+			own
+				.filter(({ lid }) => lid === moves)
+				.flatMap(({ face: { a, b, c } }) => [a, b, c]),
+		) as [Vector3[], Vector3[]];
+		expect(off.length).toBeGreaterThan(300);
+		expect(rest.length).toBeGreaterThan(300);
+		const { object, opens, dispose } = modelled[name]!();
+		const half = model.size[1] / 2;
+		const at = (much: number) => {
+			opens!.set(much);
+			// (What comes off is a group of its own, and they are drawn from their middle.)
+			const { matrix } = object.children.find((it) => it.type === "Group")!;
+			return off.map(({ x, y, z }) => {
+				const to = new Vector3(x, y - half, z).applyMatrix4(matrix);
+				return to.setY(to.y + half);
+			});
+		};
+		const lowest = (all: Vector3[]) =>
+			all.reduce((low, { y }) => Math.min(low, y), 9);
+		// Shut, it is where it was made.
+		for (const [i, to] of at(0).entries())
+			expect(to.distanceTo(off[i]!)).toBeLessThan(1e-6);
+		for (let much = 0; much <= 1; much += 0.05) {
+			// (A tongue that hangs out is soft: that alone may be bent by the ground.)
+			const under = at(much).filter(({ y }) => y < -0.04).length;
+			expect(under / off.length).toBeLessThan(0.03);
+		}
+		expect(lowest(at(0.3))).toBeGreaterThan(0.03);
+		const lies = at(1);
+		expect(lowest(lies)).toBeLessThan(0.03);
+		const gap = new Box3().setFromPoints(rest);
+		const clear = lies.filter((it) => !gap.containsPoint(it)).length;
+		expect(clear / lies.length).toBeGreaterThan(0.9);
+		dispose();
+	},
+);
+
 test("what is taken out of a casket has room in it", () => {
 	const { room } = models.casket.opens;
 	for (const { size } of [models.skull, models.portrait]) {

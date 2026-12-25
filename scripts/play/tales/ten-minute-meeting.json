@@ -50,8 +50,9 @@
 					"shoulderWidth": -0.15
 				},
 				"mood": {
-					"smile": 0.15
+					"smile": 0.05
 				},
+				"pose": "pockets",
 				"hair": {
 					"kind": "tightCurls",
 					"hat": "none",
@@ -128,8 +129,10 @@
 					"shoulderWidth": 0.2
 				},
 				"mood": {
-					"smile": 0.1
+					"smile": 0.08,
+					"browsDown": 0.12
 				},
+				"pose": "front",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",

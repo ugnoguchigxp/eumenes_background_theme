@@ -7,7 +7,17 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export type CriticKind = "llm" | "larm" | "both";
+export type CriticKind = "llm" | "larm" | "both" | "two-stage";
+
+export interface GeometryObservation {
+	eyeAspect: string;
+	browGap: string;
+	noseProfile: string;
+	jawAndCheeks: string;
+	hairlineAndVolume: string;
+	midShotReadability: string;
+	topDiffs: string[];
+}
 
 export interface FeatureCard {
 	id: string;
@@ -249,6 +259,69 @@ const critiqueSchema = {
 	},
 };
 
+const observationSchema = {
+	type: "object",
+	additionalProperties: false,
+	required: [
+		"eyeAspect",
+		"browGap",
+		"noseProfile",
+		"jawAndCheeks",
+		"hairlineAndVolume",
+		"midShotReadability",
+		"topDiffs",
+	],
+	properties: {
+		eyeAspect: { type: "string" },
+		browGap: { type: "string" },
+		noseProfile: { type: "string" },
+		jawAndCheeks: { type: "string" },
+		hairlineAndVolume: { type: "string" },
+		midShotReadability: { type: "string" },
+		topDiffs: { type: "array", items: { type: "string" } },
+	},
+};
+
+/**
+ * Pure geometric & silhouette observation (avoids personal-identity refusal policies).
+ * Ideal for LARM local VLM comparing a rendered 5-view sheet against a reference photo.
+ */
+export async function observeGeometry(
+	backend: "llm" | "larm",
+	{
+		sheet,
+		refImage,
+		card,
+	}: {
+		sheet: Uint8Array;
+		refImage?: { bytes: Uint8Array; mediaType: string };
+		card?: FeatureCard;
+	},
+): Promise<GeometryObservation> {
+	const system = `あなたは3Dキャラクター造形の幾何検査官です。実在人物の個人特定は一切行わず、与えられた5面図（左から正面0°・斜め28°・横顔80°・上半身14°・舞台中景35°）のパーツ比率・横顔シルエット・中景での視認性だけを${refImage ? "参照写真と比較して" : "設計仕様と比較して"}日本語で客観的にJSON出力してください。
+確認項目：eyeAspect(目の縦横比・開き・垂れ/つり), browGap(眉と目の距離・太さ), noseProfile(横顔の鼻筋・高さ・長さ・鼻先), jawAndCheeks(輪郭・頬骨・顎先・えらの角), hairlineAndVolume(生え際・M字後退・髪の広がり/馴染み), midShotReadability(一番右の中景コマで眼鏡・髪・ひげ・輪郭の特徴が残るか), topDiffs(直す優先順位が高い幾何差3点)。`;
+	const text = card
+		? `目標の造形仕様（特徴メモ）:\nfaceShape: ${card.faceShape}\neyesAndBrows: ${card.eyesAndBrows}\nnoseAndMouth: ${card.noseAndMouth}\nhairAndHairline: ${card.hairAndHairline}\nbeardAndGlasses: ${card.beardAndGlasses}\nbuildAndStyle: ${card.buildAndStyle}`
+		: "5面図の幾何バランス、横顔シルエット、中景での視認性の改善点を列挙してください。";
+	if (backend === "larm") {
+		const parts: Array<
+			| { type: "text"; text: string }
+			| { type: "image_url"; image_url: { url: string } }
+		> = [
+			larmImage(sheet),
+			...(refImage ? [larmImage(refImage.bytes, refImage.mediaType)] : []),
+			{ type: "text", text },
+		];
+		return askLarm<GeometryObservation>(system, parts);
+	}
+	const content: unknown[] = [
+		imageBlock(sheet),
+		...(refImage ? [imageBlock(refImage.bytes, refImage.mediaType)] : []),
+		{ type: "text", text },
+	];
+	return askClaude<GeometryObservation>(system, content, observationSchema);
+}
+
 export async function critiqueLikeness(
 	critic: CriticKind,
 	{
@@ -266,14 +339,37 @@ export async function critiqueLikeness(
 	},
 ): Promise<Critique> {
 	const system = `あなたはセル調似顔絵の造形ディレクターです。
-左から「正面・斜め28度・横顔80度・上半身」の4面図を見て、本人らしさのズレ上位3点(gaps)と、現在の Asked JSON に浅くマージする改善差分(patch)を返してください。
+左から「正面0°・斜め28°・横顔80°・上半身14°・舞台中景35°」の5面図を見て、本人らしさのズレ上位3点(gaps)と、現在の Asked JSON に浅くマージする改善差分(patch)を返してください。
 約束：
 - カタログにある型名・キー名・数値範囲のみを使う。
 - セル調のまま幼顔を避けるため likeness は原則 0.8〜1.0、成人男性で不要なら look.blush は 0 にする。
 - 破綻する極端値（目が潰れる、顎が折れる等）は避け、1巡ごとに大きく効く2〜6項目へ絞る。
+- 横顔の鼻背(noseBridge, noseForward, noseHump)・顎先(chinForward, chinOut)・眉骨(browRidge)と、中景コマの視認性も重視する。
 - patch は JSON オブジェクト（例: {"kinds":{"nose":"hooked"},"face":{"eyeSize":-0.5},"hair":{"recess":0.4},"look":{"foreheadLines":0.5}}）。
 ${catalog}`;
 	const userText = `特徴カード:\n${JSON.stringify(card, null, 2)}\n\n現在の JSON:\n${JSON.stringify(current, null, 2)}`;
+
+	if (critic === "two-stage") {
+		const backend = hasLarm() ? "larm" : "llm";
+		const obs = await observeGeometry(backend, { sheet, refImage, card });
+		const stage2Content: unknown[] = [
+			imageBlock(sheet),
+			{
+				type: "text",
+				text: `${userText}\n\n[Stage 1 幾何観察 (${backend})]:\n${JSON.stringify(obs, null, 2)}\n\nこの幾何観察の topDiffs を解消するよう patch を生成してください。`,
+			},
+		];
+		const mapped = await askClaude<Critique>(
+			system,
+			stage2Content,
+			critiqueSchema,
+		);
+		return {
+			...mapped,
+			gaps: obs.topDiffs.length ? obs.topDiffs : mapped.gaps,
+			notes: `[two-stage:${backend}] ${obs.midShotReadability}\n${mapped.notes}`,
+		};
+	}
 
 	if (critic === "larm") {
 		const parts: Array<

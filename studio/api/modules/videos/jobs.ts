@@ -26,6 +26,7 @@ import {
 type Input = {
 	key: string;
 	stamp: string;
+	version?: number;
 	work: Work;
 	track: Track | undefined;
 	orientation: VideoOrientation;
@@ -34,22 +35,21 @@ type Job = {
 	view: VideoJob;
 	stop: AbortController;
 	stamp: string;
-	title: string;
 };
 
 export function createVideos(
 	database: string,
 	stopping: AbortSignal,
 	render = captureVideo,
-	check = videoTools,
+	check: () => VideoTools | string | Promise<VideoTools | string> = videoTools,
 ) {
 	const folder = join(dirname(resolve(database)), "exports", "videos");
 	const saved = (id: string) => join(folder, `${id}.mp4`);
 	const all = new Map<string, Job>();
 	const last = new Map<string, Job>();
-	let tools: VideoTools | string | undefined;
+	let tools: Promise<VideoTools | string> | undefined;
 	let tail = Promise.resolve();
-	const available = () => (tools ??= check());
+	const available = () => (tools ??= Promise.resolve(check()));
 
 	async function run(job: Job, input: Input, tools: VideoTools) {
 		const { view } = job;
@@ -122,13 +122,13 @@ export function createVideos(
 		return job;
 	}
 	return {
-		problem() {
-			const found = available();
+		async problem() {
+			const found = await available();
 			return typeof found === "string" ? found : undefined;
 		},
 		latest: (key: string) => last.get(key)?.view,
-		start(input: Input) {
-			const found = available();
+		async start(input: Input) {
+			const found = await available();
 			if (typeof found === "string") throw new HttpError(503, found);
 			const active = last.get(input.key);
 			if (active && videoRunning(active.view)) {
@@ -145,6 +145,8 @@ export function createVideos(
 			const id = crypto.randomUUID();
 			const view: VideoJob = {
 				id,
+				title: input.work.title || "作品",
+				version: input.version,
 				orientation: input.orientation,
 				state: "queued",
 				frames: 0,
@@ -154,7 +156,6 @@ export function createVideos(
 				view,
 				stop: new AbortController(),
 				stamp: input.stamp,
-				title: input.work.title,
 			};
 			all.set(id, job);
 			last.set(input.key, job);
@@ -171,7 +172,7 @@ export function createVideos(
 			return view;
 		},
 		async file(id: string) {
-			const { view, title } = open(id);
+			const { view } = open(id);
 			if (view.state !== "done")
 				throw new HttpError(409, "動画の書き出しが完了してから保存できます。");
 			const file = Bun.file(saved(id));
@@ -179,7 +180,7 @@ export function createVideos(
 				throw new HttpError(404, "保存した MP4 が見つかりませんでした。");
 			return {
 				file,
-				title: `${title || "作品"}_${view.orientation === "wide" ? "通常" : "ショート"}_${VIDEO_FPS}fps`,
+				title: `${view.title}_${view.orientation === "wide" ? "通常" : "ショート"}_${VIDEO_FPS}fps`,
 			};
 		},
 	};
