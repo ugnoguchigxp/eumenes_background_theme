@@ -1,7 +1,7 @@
 /** Things that a function makes, as props of a stage: how they are held, how they open, and that they are drawn just so. */
 import { expect, test } from "bun:test";
 import { Box3, type Mesh, type Object3D, Raycaster, Vector3 } from "three";
-import { made } from "../scripts/play/made";
+import { made, plans } from "../scripts/play/made";
 import { anyOf } from "../scripts/things/all";
 import { randomOf } from "../src/algorithms/random";
 import type { V } from "../src/algorithms/vector";
@@ -129,28 +129,75 @@ test("what is in it has room there: its walls are round that, and its lid over i
 	}
 });
 
-test("of what cannot be had it is the nearest that can, and what no two hands can hold is no prop", () => {
-	const drawn = drawnBy(stool)({ high: 9, wood: "gold", hight: 1 });
-	const { size } = stool({ high: stool.values.high.most });
-	expect(heldOf(stool, { high: 9 }).thing.size).toEqual(size);
-	drawn.dispose();
+test("what no two hands can hold is no prop", () => {
 	expect(() => drawnBy(mug)()).toThrow("nobody can hold this: A mug");
 });
 
-test("on a stage a thing goes no further than it can be held, and is else the same", () => {
-	for (const [name, make] of all) {
-		const own = { chest, kettle: undefined, stool }[name];
-		for (const [value, it] of Object.entries(make.values)) {
-			if ("of" in it) continue;
-			expect(it.usual).toBeWithin(it.least, it.most + 1e-9);
-			const free = own?.values[value as never] as typeof it | undefined;
-			if (free) expect(it).toEqual({ ...free, most: it.most });
-			if (free) expect(it.most).toBeLessThanOrEqual(free.most);
+test("on a stage a thing goes no further than it can be held, and of what cannot be had it is the nearest that can", () => {
+	for (const { make } of Object.values(made))
+		for (const it of Object.values(make.values))
+			if (!("of" in it)) expect(it.usual).toBeWithin(it.least, it.most + 1e-9);
+	const { make } = made.stool!;
+	const { high } = make.values as typeof stool.values;
+	expect(high).toEqual({ ...stool.values.high, most: 0.6 as never });
+	expect(make({ high: 0.3 }, 4)).toEqual(stool({ high: 0.3 }, 4));
+	const highest = stool({ high: 0.6 });
+	const drawn = drawnBy(make)({ high: 9, wood: "gold", hight: 1 });
+	expect(drawn.lies).toBeCloseTo(heldOf(stool, { high: 0.6 }).middle, 9);
+	drawn.dispose();
+	expect(make({ high: 0.7, constructor: "x" })).toEqual(highest);
+	expect(plans.stool!.room!({ high: 9 }).size[1]).toBe(highest.size[1]);
+});
+
+test("what is said to be alike from both sides is, while it is shut", () => {
+	const alike = Object.values(made).filter((it) => it.alike);
+	expect(alike).not.toEqual([]);
+	/** Where its corners are, to a tenth of a millimetre, whichever way it is turned. */
+	const corners = (drawn: PropDrawn, turned: 1 | -1) =>
+		new Set(
+			shapes(drawn).flatMap(({ geometry }) => {
+				const { array } = geometry.getAttribute("position");
+				return Array.from({ length: array.length / 3 }, (_, i) =>
+					[
+						turned * array[i * 3]!,
+						array[i * 3 + 1]!,
+						turned * array[i * 3 + 2]!,
+					]
+						.map((v) => Math.round(v * 1e4) + 0)
+						.join(),
+				);
+			}),
+		);
+	for (const { make } of alike)
+		for (const own of asked(make)) {
+			const drawn = drawnBy(make)(own);
+			const [one, other] = [corners(drawn, 1), corners(drawn, -1)];
+			// (A few lie right between two tenths.)
+			const lone = [...one].filter((it) => !other.has(it));
+			expect(lone.length).toBeLessThan(one.size / 50);
+			const { left, right } = drawn.grips;
+			for (const [i, much] of left.palm.entries())
+				expect(right.palm[i]).toBeCloseTo(i === 1 ? much : -much, 9);
+			drawn.dispose();
 		}
-	}
-	expect(heldOf(made.stool!.make, { high: 0.8 }).thing.size[1]).toBeCloseTo(
-		0.6,
-		3,
+});
+
+test("what the check knows of a thing's room is what is drawn", () => {
+	const { size, in: room } = plans.chest!.room!({ wide: 0.4 });
+	for (const [i, much] of chest({ wide: 0.4 }).size.entries())
+		expect(size[i]).toBeCloseTo(much, 5);
+	// Something that stands out to one side takes as much to the other: it lies by its middle.
+	const far = Math.max(
+		...made
+			.kettle!.make({ spout: 0.09 })
+			.parts.flatMap(({ shape: { position } }) =>
+				Array.from(position).filter((_, i) => i % 3 === 2),
+			),
 	);
-	expect(made.stool!.make({ high: 0.3 }, 4)).toEqual(stool({ high: 0.3 }, 4));
+	const [, , deep] = plans.kettle!.room!({ spout: 0.09 }).size;
+	expect(deep).toBeCloseTo(2 * far, 5);
+	const { opens } = heldOf(chest, { wide: 0.4 });
+	expect(room).toEqual(opens!.room);
+	for (const [i, much] of room!.entries())
+		expect(much).toBeWithin(size[i]! * 0.5, size[i]!);
 });

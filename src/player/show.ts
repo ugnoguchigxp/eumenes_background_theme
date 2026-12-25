@@ -27,7 +27,7 @@ type Asked = Readonly<Record<string, unknown>>;
 /** Who makes what is seen, by the names that are registered. */
 export type Makers = {
 	stages: Readonly<Record<string, MakeStage>>;
-	props: Readonly<Record<string, () => PropDrawn>>;
+	props: Readonly<Record<string, (values?: Asked) => PropDrawn>>;
 	person(asked: Asked): PersonDrawn;
 	/** How somebody moves, without anybody being drawn. */
 	body(asked: Asked): Body;
@@ -116,10 +116,9 @@ export function createShow({
 	/** What somebody or something is kept by, on their stage: whoever is asked for otherwise is another. */
 	const keyOf = (id: string) => {
 		const { cast, props } = work!;
-		const it =
-			cast.find((one) => one.id === id)?.person ??
-			props.find((one) => one.id === id)!.prop;
-		return `${id} ${JSON.stringify(it)}`;
+		const person = cast.find((one) => one.id === id)?.person;
+		const thing = props.find((one) => one.id === id);
+		return `${id} ${JSON.stringify(person ?? [thing!.prop, thing!.values])}`;
 	};
 	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
 
@@ -172,9 +171,10 @@ export function createShow({
 					own.came++;
 				}
 				for (const id of table.things.keys()) {
-					const { prop } = work!.props.find((one) => one.id === id)!;
+					const { prop, values } = work!.props.find((one) => one.id === id)!;
 					if (things.has(keyOf(id))) continue;
-					things.set(keyOf(id), known(makers.props, prop, "maker of a prop")());
+					const make = known(makers.props, prop, "maker of a prop");
+					things.set(keyOf(id), make(values));
 					own.came++;
 				}
 			}

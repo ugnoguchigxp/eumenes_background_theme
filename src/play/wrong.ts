@@ -12,6 +12,7 @@ type Missing =
 	| "mark, thing or person"
 	| "stream"
 	| "shot"
+	| "value"
 	| "part of the work";
 
 /** Told to whoever writes: a program as a rule. */
@@ -24,6 +25,15 @@ const sentences = {
 	twice: (name: string) => `two are called ${name}`,
 	likeAMark: (name: string) => `a mark of the stage is called ${name} too`,
 	person: (who: string, what: string) => `the person of ${who}: ${what}`,
+	word: (what: string, name: string, given: string) =>
+		`${name} of ${what} cannot be ${given}`,
+	range: (
+		what: string,
+		name: string,
+		given: string,
+		least: string,
+		most: string,
+	) => `${name} of ${what} goes from ${least} to ${most}, not ${given}`,
 	version: (
 		what: "stage" | "prop" | "people",
 		name: string,
@@ -55,6 +65,8 @@ const sentences = {
 		`${what} floats at ${at}: it can only be opened where it lies on something`,
 	cannotHold: (what: string, inner: string) =>
 		`${inner} cannot be in ${what}: one thing can be in one that can be opened, is in the scene and is itself in none`,
+	tooLarge: (inner: string, what: string, size: string, room: string) =>
+		`${inner} does not fit into ${what}: it takes ${size} metres, wide, high and deep, and there is room for ${room}`,
 	outOfReach: (who: string, at: string, to: string, there: string) =>
 		`${who} at ${at} cannot reach ${to} at ${there}`,
 	played: (scene: string, beat: string) =>

@@ -69,9 +69,9 @@ export function theatre(
 				stages.push(stage);
 				return stage;
 			}),
-			props: made(registered.props, (name, { can }) => (): PropDrawn => {
+			props: made(registered.props, (name, { can }) => (asked): PropDrawn => {
 				const called = name.split("-").at(-1)!;
-				log.push(called);
+				log.push(asked ? `${called} ${JSON.stringify(asked)}` : called);
 				const object = new Object3D();
 				object.name = called;
 				object.matrixAutoUpdate = false;

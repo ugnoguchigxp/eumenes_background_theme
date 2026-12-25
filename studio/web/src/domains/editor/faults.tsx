@@ -1,6 +1,14 @@
 import { wrong, type Fault, type NameOf } from "@shared/play";
 import { useEditing, useEditor } from "./context";
 
+/** What putting it right does. */
+const labels: Partial<Record<Fault["kind"], string>> = {
+	version: "今の版に替える",
+	missing: "使える値に直す",
+	word: "使える値に直す",
+	range: "使える値に直す",
+};
+
 /** What is wrong with one part of the work, with a way to put it right where that is plain. */
 export function Faults({ of, nameOf }: { of: string; nameOf: NameOf }) {
 	const { session } = useEditor();
@@ -14,9 +22,7 @@ export function Faults({ of, nameOf }: { of: string; nameOf: NameOf }) {
 					{wrong(fault, nameOf)}
 					{fault.fix && (
 						<button type="button" onClick={() => session.edit(fault.fix!)}>
-							{fault.kind === "version"
-								? "今の版に替える"
-								: "「歩く」を足して直す"}
+							{labels[fault.kind] ?? "「歩く」を足して直す"}
 						</button>
 					)}
 				</li>

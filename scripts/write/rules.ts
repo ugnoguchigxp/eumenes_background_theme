@@ -18,6 +18,10 @@ There is nothing else. Use only these names, spelled as they are here.
 Ask of a "person" only what matters to the story:
 ${traits}
 
+# Things
+- Ask in the "values" of a thing only for what matters to the story, such as { "wide": 0.3 }, and leave them out if it is as usual. A prop has those values that are listed under it, and no others: what else is asked for of it is not to be had.
+- What is in another has to fit into it.
+
 # Events
 - narrate: a voice tells "text". say: "who" speaks "text".
 - walk: "who" goes to a mark, or to the mark where a thing is. "pace": slow, usual or fast.
@@ -51,9 +55,9 @@ ${traits}
 
 # Edits
 A work is changed by a list of edits, done one after the other, all or none:
-- addCast: "person" is the new { id, name, person }. addProp: "thing" is the new { id, name, prop }.
+- addCast: "person" is the new { id, name, person }. addProp: "thing" is the new { id, name, prop, values }.
 - addScene: "scene" is a whole scene with its beats. addBeat: "beat" goes into the scene "to". addEvent: "event" goes into the beat "to".
-- change: sets the fields in "set" of what has the "id"; null takes one out. What a field says is replaced as a whole: to change one trait of a person, give all of "person" again. It cannot change "id", "do" or a list: for another kind of event, add one and remove the old. Without "id" it changes the "title" of the work.
+- change: sets the fields in "set" of what has the "id"; null takes one out. What a field says is replaced as a whole: to change one trait of a person, give all of "person" again, and all of "values" for one value of a thing. It cannot change "id", "do" or a list: for another kind of event, add one and remove the old. Without "id" it changes the "title" of the work.
 - move: puts what has the "id" elsewhere in its list, or into another "to": a beat into a scene, an event into a beat, or an event into a scene as a beat of its own.
 - remove: takes out what has the "id". A beat without events goes by itself. A person or a thing goes with all that they do and where they begin if you say "deeds": true, and alone if not.
 - "place" is where in the list something goes: "first", "last" or { "after": id }. If it is not said, last.

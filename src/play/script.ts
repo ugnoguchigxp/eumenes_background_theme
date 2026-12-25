@@ -102,7 +102,19 @@ export function partsWith<I extends z.ZodType>(id: I) {
 					"too much is asked of one person",
 				),
 		}),
-		thing: z.strictObject({ id, name: shown, prop: name }),
+		thing: z.strictObject({
+			id,
+			name: shown,
+			prop: name,
+			/** What is asked of whoever makes the prop, where one can be had in more ways than one; the rest is as usual. */
+			values: z
+				.record(name, z.union([z.number(), z.string().max(40)]))
+				.refine(
+					(it) => Object.keys(it).length <= 24,
+					"too much is asked of one thing",
+				)
+				.optional(),
+		}),
 	};
 }
 

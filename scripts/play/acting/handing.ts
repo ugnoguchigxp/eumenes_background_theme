@@ -30,6 +30,7 @@ const turned = new WeakMap<Grips, Grips>();
  */
 export function mirrored(grips: Grips): Grips {
 	const made = turned.get(grips) ?? {
+		...grips,
 		left: turnedRound(grips.right),
 		right: turnedRound(grips.left),
 	};
@@ -142,6 +143,7 @@ const between = (a: Grip, b: Grip, t: number): Grip => {
 export function taking(grips: Grips, slid: number): Grips {
 	if (slid >= 1) return grips;
 	return {
+		...grips,
 		left: between(under(grips.left), grips.left, slid),
 		right: between(under(grips.right), grips.right, slid),
 	};

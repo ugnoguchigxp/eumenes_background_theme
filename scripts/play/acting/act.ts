@@ -55,7 +55,7 @@ export function acting(built: Built) {
 	const { footing, posture } = going(built);
 	const lifts = new WeakMap<object, Map<string, Lifting>>();
 	const carries = new WeakMap<object, Carrying>();
-	const leans = new Map<string, number>();
+	const leans = new WeakMap<object, Map<string, number>>();
 
 	return (now: PersonNow, second: number, around: Around): Acted => {
 		const on = footing(now, second, around);
@@ -126,12 +126,14 @@ export function acting(built: Built) {
 				meet = new Matrix4().setPosition(middle);
 				const taken =
 					now.hands!.act === "take" ? taking(holdable, 0) : holdable;
-				const key = `${now.hands!.act} ${now.hands!.what} ${wrong} ${middle
+				// (By its grips: a thing of the same name may be of another size by now.)
+				const own = kept(leans, holdable, () => new Map<string, number>());
+				const key = `${now.hands!.act} ${middle
 					.toArray()
 					.map((it) => it.toFixed(4))}`;
-				const much = leans.get(key) ?? leant(built, taken, middle, feet);
-				if (leans.size > 32) leans.clear();
-				leans.set(key, much);
+				const much = own.get(key) ?? leant(built, taken, middle, feet);
+				if (own.size > 32) own.clear();
+				own.set(key, much);
 				standing = new Bones(built, bones.stance());
 				standing.hips.y -= on.sunk ?? 0;
 				stood(standing, built, feet, bent);

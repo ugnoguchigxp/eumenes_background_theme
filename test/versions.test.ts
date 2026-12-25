@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "bun:test";
 import { bodiesOf, castOf } from "../scripts/play/acting";
 import { readModel } from "../scripts/play/acting/people";
+import { made as things } from "../scripts/play/made";
 import momotaro from "../scripts/play/momotaro-river.json" with { type: "json" };
 import { registered as everything } from "../scripts/play/registered";
 import {
@@ -19,6 +20,7 @@ import {
 import type { PropDrawn } from "../src/player";
 import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
+import { drawnBy } from "../src/props/made-drawn";
 import {
 	bodies,
 	peachWork,
@@ -178,6 +180,9 @@ const PRINTS = {
 	"station-platform 1": "dc2c87faa8be",
 	"giant-peach 1": "da70f71bb7d2",
 	"baby 1": "7a606bba6140",
+	"chest 1": "e8c934047be0",
+	"stool 1": "a3e8aa67a8ee",
+	"kettle 1": "478db75bd55b",
 	"people 2": "f1dedb7785dd",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");
@@ -223,6 +228,12 @@ test("nothing that a version stands for has changed since it got its number", as
 		...everything.stages,
 		"giant-peach": heldOf("giant-peach", createGiantPeach),
 		baby: heldOf("baby", createBaby),
+		...Object.fromEntries(
+			Object.entries(things).map(([name, { make }]) => [
+				name,
+				heldOf(name, drawnBy(make)),
+			]),
+		),
 		people: people.map((asked) => [castOf(asked), bodyOf(asked)]),
 	};
 	const versions: Record<string, number> = {

@@ -99,6 +99,7 @@ export const drawnBy =
 				},
 				grips: opens.grips,
 				inside: opens.inside,
+				floor: true,
 			},
 			dispose() {
 				still.dispose();

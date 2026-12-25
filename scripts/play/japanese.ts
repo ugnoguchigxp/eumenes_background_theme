@@ -1,8 +1,12 @@
 /** What the pages call things and say of them, in Japanese. */
 import type { Event, Fault, Kind, Mood, Work } from "../../src/play";
+import { made } from "./made";
 
 /** By the names in ./registered.ts. */
 const names: Record<string, string> = {
+	...Object.fromEntries(
+		Object.entries(made).map(([name, { label }]) => [name, label]),
+	),
 	"river-bank": "川辺",
 	bank: "土手の上",
 	"washing-place": "洗い場",
@@ -99,6 +103,46 @@ export const faces = {
 	troubled: "困る",
 } satisfies Record<Mood, string>;
 
+/** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
+const values: Record<string, string> = {
+	wide: "幅",
+	deep: "奥行き",
+	high: "高さ",
+	lid: "蓋",
+	bands: "帯",
+	stuff: "材料",
+	seat: "座面",
+	legs: "脚の数",
+	splay: "脚の開き",
+	wood: "木の種類",
+	spout: "注ぎ口の長さ",
+	grip: "持ち手",
+};
+const words: Record<string, string> = {
+	flat: "平ら",
+	round: "丸い",
+	square: "四角い",
+	none: "なし",
+	iron: "鉄",
+	brass: "真鍮",
+	tin: "ブリキ",
+	enamel: "ほうろう",
+	oak: "オーク",
+	walnut: "くるみ",
+	beech: "ぶな",
+	lacquer: "漆塗り",
+	wood: "木",
+	bare: "金属のまま",
+	three: "3本",
+	four: "4本",
+};
+const from =
+	(all: Record<string, string>): NameOf =>
+	(name) =>
+		Object.hasOwn(all, name) ? all[name]! : name;
+export const valueOf = from(values);
+export const wordOf = from(words);
+
 export type NameOf = (name: string) => string;
 /** What a stage, a mark, a shot and all else that is registered is called; what has no such name goes by its own. */
 export const nameOf: NameOf = (name) =>
@@ -154,6 +198,7 @@ const parts: Record<string, string> = {
 	"mark, thing or person": "見る相手",
 	stream: "流れ",
 	shot: "見る場所",
+	value: "小道具の値",
 	"part of the work": "部分",
 };
 type Telling = (nameOf: NameOf, ...names: string[]) => string;
@@ -166,10 +211,14 @@ const sentences: Record<Kind, Telling> = {
 	likeAMark: (_, name) => `番号「${name}」が、舞台の立ち位置の名前と同じです`,
 	person: (of, who, what) =>
 		`${of(who)}の特徴に、使えない物があります（${what}）`,
+	word: (of, what, name, given) =>
+		`${of(what)}の${valueOf(name)}は「${wordOf(given)}」にできません`,
+	range: (of, what, name, given, least, most) =>
+		`${of(what)}の${valueOf(name)}は${least}〜${most}です。${given}にはできません`,
 	version: (of, what, name, had, here) =>
 		`この作品は${what === "people" ? "人の作り手" : `${parts[what]}「${of(name)}」`}の版${had}で作られていて、ここにあるのは版${here}です。絵や秒数が変わることがあります`,
 	missing: (of, what, name) =>
-		`${parts[what] ?? what}「${of(name)}」は、ここにはありません`,
+		`${parts[what] ?? what}「${(what === "value" ? valueOf : of)(name)}」は、ここにはありません`,
 	away: (of, name) => `${of(name)}は、この場面に出ていません`,
 	nothingBefore: () => "最初の場面なので、始まりの立ち位置を決めてください",
 	elsewhere: () => "前の場面と舞台が違うので、始まりの立ち位置を決めてください",
@@ -195,6 +244,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}は${of(at)}に浮いているので、開けられません`,
 	cannotHold: (of, what, inner) =>
 		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
+	tooLarge: (of, inner, what, size, room) =>
+		`${of(inner)}は${of(what)}に入りません（大きさは${size}、中の広さは${room}。幅×高さ×奥行き、メートル）`,
 	outOfReach: (of, who, at, to, there) =>
 		`${of(at)}にいる${of(who)}は、${of(there)}にいる${of(to)}に手が届きません`,
 	played: () => "もう演じた所は変えられません。直せるのは、この先だけです",
@@ -212,9 +263,12 @@ const sentences: Record<Kind, Telling> = {
 		`${of(one)}と${of(other)}が、どちらも${of(at)}にいます`,
 };
 /** What is wrong, to be read beside what it is about. */
-export const wrong = ({ kind, names, may }: Fault, nameOf: NameOf) =>
-	`${sentences[kind](nameOf, ...names)}。${
+export function wrong({ kind, names, may }: Fault, nameOf: NameOf) {
+	const value = kind === "missing" && names[0] === "value";
+	const of = kind === "word" ? wordOf : value ? valueOf : nameOf;
+	return `${sentences[kind](nameOf, ...names)}。${
 		may?.length && kind !== "cannot"
-			? `使えるのは、${may.map(nameOf).join("、")}です。`
+			? `使えるのは、${may.map(of).join("、")}です。`
 			: ""
 	}`;
+}

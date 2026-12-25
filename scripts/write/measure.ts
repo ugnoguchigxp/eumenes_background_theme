@@ -91,7 +91,10 @@ async function resultOf(
 			...("right" in request
 				? { fits: fits(request, work, written) }
 				: { strayed: strayedIn(request, written.work) }),
-			missed: missedIn(request, written.work),
+			missed: [
+				...missedIn(request, written.work),
+				...unmet(request, written.work, registered),
+			],
 			...played(written.work, registered),
 		};
 	} catch (error) {
@@ -132,6 +135,23 @@ const missedIn = ({ needs = [] }: Request, work: Work) => {
 	);
 	return needs.filter((it) => !done.has(it));
 };
+/** What is asked of a thing and no such thing in the work is like. */
+function unmet({ wants }: Request, { props }: Work, registered: Registered) {
+	if (!wants) return [];
+	const { prop, values = {} } = wants;
+	const usual = registered.props[prop]?.values ?? {};
+	const met = props.some(
+		(thing) =>
+			thing.prop === prop &&
+			Object.entries(values).every(([name, want]) => {
+				const is = thing.values?.[name] ?? usual[name]?.usual;
+				return typeof want === "string"
+					? is === want
+					: typeof is === "number" && is >= want[0] && is <= want[1];
+			}),
+	);
+	return met ? [] : [`${prop} ${JSON.stringify(values)}`];
+}
 function fits(
 	{ right }: Aside,
 	before: Work,
@@ -202,7 +222,7 @@ function summed(results: readonly Result[]) {
 			({ kind, written }) =>
 				kind !== "plain" && written && !written.without.length,
 		).length,
-		/** Works in which something is not done that had to be. */
+		/** Works in which something is not done, or not to be seen, that had to be. */
 		missed: results.filter(({ missed }) => missed?.length).length,
 		/** Of what was asked while the work was watched: answers of the right kind, about the right thing. */
 		fits: results.filter(({ fits }) => fits).length,
@@ -233,7 +253,7 @@ export function report({ results, ...sums }: Measured, model: string): string {
 		row(["1回の返事の中で形を出し直した", sums.calledAgain]),
 		row(["頼んでいない所が変わった", sums.strayed]),
 		row(["無い物を頼まれて、無いと言わなかった", sums.untold]),
-		row(["頼んだ動作が入っていない", sums.missed]),
+		row(["頼んだ動作や物が入っていない", sums.missed]),
 		row([
 			"上演中の頼みで、正しい種類の答え（1回目で通った、直し1回で通った）",
 			`${sums.watched.fits} / ${sums.watched.asked}（${sums.watched.atOnce}、${sums.watched.afterOneCorrection}）`,
@@ -254,7 +274,7 @@ export function report({ results, ...sums }: Measured, model: string): string {
 			"結果",
 			"作品の秒",
 			"せりふの無い最長の秒",
-			"頼んでいないのに変わった所、足りない動作、合わない答え",
+			"頼んでいないのに変わった所、足りない動作や物、合わない答え",
 			"無しで済ませた物",
 			"指摘",
 		]),

@@ -4,6 +4,8 @@
  * radians about the way up, and 0 looks along +z.
  */
 
+import type { Values } from "../algorithms/values";
+
 /** A place on the ground. */
 export type Spot = readonly [x: number, z: number];
 
@@ -78,7 +80,24 @@ export const near = ({ reach = [] }: StagePlan, a: string, b: string) =>
 
 /** What a work may have done to a thing. What can be picked up can be given; in what can be opened, something may be. */
 export type Deed = "pickUp" | "putDown" | "drift" | "open";
-export type PropPlan = Version & { means: string; can: readonly Deed[] };
+/** Wide, high and deep, in metres. */
+type Size = readonly [number, number, number];
+export type PropPlan = Version & {
+	means: string;
+	can: readonly Deed[];
+	/**
+	 * Shut, it is the same after half a turn: handed over it is the right way round for whoever has it now, and opens
+	 * towards them.
+	 */
+	alike?: true;
+	/** What may be asked of one, if there is anything to choose. */
+	values?: Values;
+	/**
+	 * How much room one takes, as far to one side of its middle as to the other, and how much there is in it once it is
+	 * open: for whatever is asked, however wrong.
+	 */
+	room?(asked: Readonly<Record<string, unknown>>): { size: Size; in?: Size };
+};
 
 /** All that there is to choose from. */
 export type Registered = {

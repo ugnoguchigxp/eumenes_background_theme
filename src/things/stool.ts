@@ -21,7 +21,7 @@ export const stool = thing({
 	values: {
 		high: {
 			means:
-				"how high: a quarter of the height of whoever sits on it, and 0.65 or more at a counter",
+				"how high: a quarter of the height of whoever sits on it, and more at a counter",
 			usual: 0.43,
 			least: 0.2,
 			most: 0.8,

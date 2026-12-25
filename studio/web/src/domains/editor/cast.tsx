@@ -6,6 +6,8 @@ import {
 	nameOf as called,
 	namesIn,
 	registered,
+	valueOf,
+	wordOf,
 	type Choice,
 	type Edit,
 	type Work,
@@ -70,9 +72,13 @@ export function Cast({ scene }: { scene: Work["scenes"][number] | undefined }) {
 								label: called(value),
 							}))}
 							onChoose={(prop) =>
-								session.edit([{ op: "change", id: it.id, set: { prop } }])
+								// (Another kind of thing has other values.)
+								session.edit([
+									{ op: "change", id: it.id, set: { prop, values: null } },
+								])
 							}
 						/>
+						<Values it={it} />
 						<Remove id={it.id} does={remove} />
 					</Row>
 				))}
@@ -231,6 +237,43 @@ function Traits({ it: { id, person } }: { it: Person }) {
 	);
 }
 
+type Asked = NonNullable<Thing["values"]>;
+/** What may be asked of a thing: how large it is, and what it is like. */
+function Values({ it: { id, prop, values = {} } }: { it: Thing }) {
+	const { session } = useEditor();
+	const set = (name: string, value: Asked[string] | undefined) => {
+		const { [name]: _, ...others } = values;
+		const next = value === undefined ? others : { ...others, [name]: value };
+		const none = !Object.keys(next).length;
+		session.edit([{ op: "change", id, set: { values: none ? null : next } }]);
+	};
+	const own = Object.hasOwn(registered.props, prop)
+		? registered.props[prop]!.values
+		: undefined;
+	return Object.entries(own ?? {}).map(([name, value]) => {
+		const label = valueOf(name);
+		const asked = values[name];
+		return "of" in value ? (
+			<Choose
+				key={name}
+				label={label}
+				value={String(asked ?? value.usual)}
+				options={value.of.map((word) => ({ value: word, label: wordOf(word) }))}
+				onChoose={(word) => set(name, word === value.usual ? undefined : word)}
+			/>
+		) : (
+			<Amount
+				key={name}
+				choice={{ low: value.least, high: value.most, step: 0.005 }}
+				label={label}
+				usual={value.usual}
+				value={asked}
+				onChoose={(much) => set(name, much as number | undefined)}
+			/>
+		);
+	});
+}
+
 /** Each trait can be left to whoever makes the people. */
 function Trait({
 	choice,
@@ -271,15 +314,19 @@ const middle = (low: number, high: number, step: number) =>
 function Amount({
 	choice: { low, high, step },
 	label,
+	usual,
 	value,
 	onChoose,
 }: {
-	choice: Extract<Choice, { low: number }>;
+	choice: Pick<Extract<Choice, { low: number }>, "low" | "high" | "step">;
 	label: string;
+	/** What it is if nothing is asked; without it, whoever makes them chooses. */
+	usual?: number;
 	value: unknown;
 	onChoose: (value: unknown) => void;
 }) {
 	const asked = typeof value === "number";
+	const left = usual ?? middle(low, high, step);
 	/** While it is being moved: whoever it is about is made anew only when it is let go. */
 	const [moved, move] = useState<number>();
 	const settle = () => {
@@ -293,7 +340,7 @@ function Amount({
 					type="checkbox"
 					checked={asked}
 					onChange={(event) =>
-						onChoose(event.target.checked ? middle(low, high, step) : undefined)
+						onChoose(event.target.checked ? left : undefined)
 					}
 				/>
 				{label}
@@ -305,13 +352,19 @@ function Amount({
 				max={high}
 				step={step}
 				disabled={!asked}
-				value={moved ?? (asked ? value : middle(low, high, step))}
+				value={moved ?? (asked ? value : left)}
 				onChange={(event) => move(Number(event.target.value))}
 				onPointerUp={settle}
 				onKeyUp={settle}
 				onBlur={settle}
 			/>
-			<output>{asked ? (moved ?? value) : "おまかせ"}</output>
+			<output>
+				{asked
+					? (moved ?? value)
+					: usual === undefined
+						? "おまかせ"
+						: `ふつう（${usual}）`}
+			</output>
 		</div>
 	);
 }

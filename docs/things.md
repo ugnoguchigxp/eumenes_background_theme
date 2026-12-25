@@ -26,6 +26,8 @@ mug.values; // 変えられる値の表
 
 範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。
 
+このうち `chest`・`stool`・`kettle` は、シアターの小道具として使えます（[小道具の値](play.md#小道具の値)）。両手で持てる物（`grips.both` がある物）だけが、小道具になります。
+
 ## 返る物（`Thing`）
 
 | 項目 | 中身 |

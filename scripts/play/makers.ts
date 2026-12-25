@@ -2,6 +2,7 @@
 import type { Makers } from "../../src/player";
 import { createBaby } from "../../src/props/baby";
 import { createGiantPeach } from "../../src/props/giant-peach";
+import { drawnBy } from "../../src/props/made-drawn";
 import { createGardenPond } from "../../src/stages/garden-pond";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
@@ -10,6 +11,7 @@ import { createStoneSquare } from "../../src/stages/stone-square";
 import { createTempleVeranda } from "../../src/stages/temple-veranda";
 import { createActors } from "./acting";
 import type { Model } from "./acting/people";
+import { made } from "./made";
 
 export const createMakers = (model: Model): Makers => ({
 	stages: {
@@ -20,6 +22,12 @@ export const createMakers = (model: Model): Makers => ({
 		"stone-square": createStoneSquare,
 		"station-platform": createStationPlatform,
 	},
-	props: { "giant-peach": createGiantPeach, baby: createBaby },
+	props: {
+		"giant-peach": createGiantPeach,
+		baby: createBaby,
+		...Object.fromEntries(
+			Object.entries(made).map(([name, { make }]) => [name, drawnBy(make)]),
+		),
+	},
 	...createActors(model),
 });

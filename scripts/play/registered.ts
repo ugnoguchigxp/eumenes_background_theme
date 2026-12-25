@@ -7,6 +7,7 @@ import { stationPlatform } from "../../src/stages/station-platform/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
 import { misasked } from "./asked";
+import { plans } from "./made";
 
 export const registered: Registered = {
 	stages: {
@@ -23,12 +24,15 @@ export const registered: Registered = {
 			means:
 				"A peach so large that it takes both arms, and has room for a baby in it",
 			can: ["pickUp", "putDown", "drift", "open"],
+			room: () => ({ size: [0.4, 0.36, 0.36], in: [0.31, 0.14, 0.15] }),
 		},
 		baby: {
 			version: 1,
 			means: "A newborn, wrapped up, who sleeps",
 			can: ["pickUp", "putDown"],
+			room: () => ({ size: [0.302, 0.131, 0.145] }),
 		},
+		...plans,
 	},
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
 	people: { version: 2, misasked },

@@ -3,12 +3,14 @@
  * done can be done then, and whether one can get there. Only what has not the form is no work at all: of any other it
  * is said how far each scene can be played, and what is wrong with it, so that whoever wrote it can put it right.
  */
+import { mended, misfits } from "../algorithms/values";
 import type { Edit } from "./edit";
 import {
 	near,
 	own,
 	unreached,
 	type Deed,
+	type PropPlan,
 	type Registered,
 	type StagePlan,
 } from "./registered";
@@ -45,6 +47,8 @@ export type Standing = {
 	moods: Map<string, Mood>;
 	/** Things that are the wrong way round for whoever has them or stands before them: they were handed over face to face. */
 	turned: Set<string>;
+	/** Things that have no wrong way round. */
+	alike: ReadonlySet<string>;
 	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
 	within: Map<string, string>;
 	/** Things that have been opened. */
@@ -138,9 +142,13 @@ type Known = {
 	cast: string[];
 	things: string[];
 	can(what: string): readonly Deed[];
+	/** Things that have no wrong way round. */
+	alike: readonly string[];
+	/** How large a thing is and what it has room for, if that is known. */
+	room(what: string): ReturnType<NonNullable<PropPlan["room"]>> | undefined;
 	/** Things that nobody knows how to make: where one is, nothing can be shown. */
 	lost: Set<string>;
-	/** Whoever is wanted otherwise than they can be had: where one is, nothing is played. */
+	/** Whoever and whatever is wanted otherwise than they can be had: where one is, nothing is played. */
 	odd: Set<string>;
 	/** Scenes, people and things that were made with another version than there is. */
 	others: Set<string>;
@@ -165,11 +173,27 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			faults.push({ step: 2, of: id, ...said("person", [id, why], may) });
 			odd.add(id);
 		}
-	for (const { id, prop } of things) {
-		if (own(props, prop)) continue;
-		const wrong = said("missing", ["prop", prop], Object.keys(props));
-		faults.push({ step: 2, of: id, ...wrong });
-		lost.add(id);
+	for (const { id, prop, values: asked = {} } of things) {
+		const plan = own(props, prop);
+		if (!plan) {
+			const wrong = said("missing", ["prop", prop], Object.keys(props));
+			faults.push({ step: 2, of: id, ...wrong });
+			lost.add(id);
+			continue;
+		}
+		const { values = {} } = plan;
+		const nearest = mended(values, asked);
+		const set = { values: Object.keys(nearest).length ? nearest : null };
+		for (const { name, given, of, range } of misfits(values, asked)) {
+			const wrong = of
+				? said("word", [id, name, `${given}`], of)
+				: range
+					? said("range", [id, name, `${given}`, `${range[0]}`, `${range[1]}`])
+					: said("missing", ["value", name], Object.keys(values));
+			const fix: Edit[] = [{ op: "change", id, set }];
+			faults.push({ step: 2, of: id, ...wrong, fix });
+			odd.add(id);
+		}
 	}
 	const marks = new Set(
 		scenes.flatMap(({ stage }) => Object.keys(own(stages, stage)?.marks ?? {})),
@@ -180,11 +204,16 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			odd.add(id);
 		}
 	const kinds = new Map(things.map(({ id, prop }) => [id, prop]));
+	const asked = new Map(things.map(({ id, values = {} }) => [id, values]));
 	return {
 		stages,
 		cast: cast.map(({ id }) => id),
 		things: things.map(({ id }) => id),
 		can: (what) => own(props, kinds.get(what)!)!.can,
+		alike: things.flatMap(({ id, prop }) =>
+			own(props, prop)?.alike ? [id] : [],
+		),
+		room: (what) => own(props, kinds.get(what)!)?.room?.(asked.get(what)!),
 		lost,
 		odd,
 		others,
@@ -239,7 +268,7 @@ function openingOf(
 	{ id, stage: name, begins }: SceneScript,
 	{ marks }: StagePlan,
 	last: { stage: string; end?: Standing } | undefined,
-	{ cast, things, lost, can }: Known,
+	{ cast, things, lost, can, alike }: Known,
 	faults: Fault[],
 ): Standing | undefined {
 	const fault = (step: 2 | 3, wrong: Said) =>
@@ -300,7 +329,8 @@ function openingOf(
 			if (now.turned.has(where)) now.turned.add(who);
 		}
 	}
-	return faults.length > named ? undefined : now;
+	if (faults.length > named) return undefined;
+	return { ...now, alike: new Set(alike.filter((it) => at.has(it))) };
 }
 const nothing = (): Standing => ({
 	at: new Map(),
@@ -308,6 +338,7 @@ const nothing = (): Standing => ({
 	looks: new Map(),
 	moods: new Map(),
 	turned: new Set(),
+	alike: new Set(),
 	within: new Map(),
 	opened: new Set(),
 });
@@ -379,6 +410,19 @@ function badlyPlaced(
 				...said("noPlace", [who, at], may),
 			});
 	}
+	for (const [inner, box] of now.within) {
+		// (What somebody brings has been judged where it was put in.)
+		if (scene.begins !== "as-left" && !own(scene.begins.at, inner)) continue;
+		const [size, room] = [known.room(inner)?.size, known.room(box)?.in];
+		if (!size || !room || size.every((much, i) => much <= room[i]!)) continue;
+		const told = (all: readonly number[]) =>
+			all.map((much) => much.toFixed(2)).join(" × ");
+		faults.push({
+			step: 3,
+			of: scene.id,
+			...said("tooLarge", [inner, box, told(size), told(room)]),
+		});
+	}
 	crowded(now, known, scene.id, faults);
 }
 
@@ -444,9 +488,10 @@ export function done(
 		all(event.what, (it) => now.at.set(it, before.at.get(event.who)!));
 	if (event.do === "give") {
 		now.holds.set(event.to, event.what);
-		all(event.what, (it) => {
-			if (!now.turned.delete(it)) now.turned.add(it);
-		});
+		if (!now.alike.has(event.what))
+			all(event.what, (it) => {
+				if (!now.turned.delete(it)) now.turned.add(it);
+			});
 	}
 	if (event.do === "putDown" || event.do === "give")
 		now.holds.delete(event.who);
@@ -465,6 +510,7 @@ export const copied = (it: Standing): Standing => ({
 	looks: new Map(it.looks),
 	moods: new Map(it.moods),
 	turned: new Set(it.turned),
+	alike: it.alike,
 	within: new Map(it.within),
 	opened: new Set(it.opened),
 });

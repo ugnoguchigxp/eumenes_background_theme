@@ -36,8 +36,10 @@ export function placing(
 			const { in: box, ...own } = lie;
 			const { opens } = prop(box);
 			if (!opens) throw new RangeError(`nothing can be in ${box}`);
+			const [x, y, z] = opens.inside;
+			const up = opens.floor ? prop(name).lies : 0;
 			return lying(box, own, t).multiply(
-				new Matrix4().makeTranslation(...opens.inside),
+				new Matrix4().makeTranslation(x, y + up, z),
 			);
 		}
 		const { lies, floats } = prop(name);

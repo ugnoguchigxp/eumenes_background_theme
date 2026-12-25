@@ -6,30 +6,31 @@
  */
 import { mended } from "../algorithms/values";
 import { about, add, clamp, sub, type V } from "../algorithms/vector";
+import type { Grips } from "../player/drawn";
 import type { Grip, Joint, Making, Thing } from "../things/kit/thing";
 
 type Asked = Readonly<Record<string, unknown>>;
 type Most = Readonly<Record<string, number>>;
-type Hands = { left: Grip; right: Grip };
-/** Wide, high and deep. */
-export type Room = V;
 export type Held = {
 	thing: Thing;
 	/** From a place on the thing to the same as it is on the stage, from its middle. */
 	placed(at: V): V;
-	grips: Hands;
+	grips: Grips;
 	/** How far its middle is above its foot. */
 	middle: number;
 	/** There if it has a lid that turns and a place in it. */
 	opens?: {
 		joint: Joint & { turns: NonNullable<Joint["turns"]> };
-		grips(much: number): Hands;
+		grips(much: number): Grips;
 		/** What something in it lies on. */
 		inside: V;
-		room: Room;
+		/** Wide, high and deep. */
+		room: V;
 	};
 };
 
+/** Metres between it and whoever holds it. */
+const CLEAR = 0.01;
 /** Metres that hands are above or below the middle, at the most. */
 const NEAR = 0.1;
 /** Turned half round, and that alone: ways, and places from its middle. */
@@ -83,6 +84,7 @@ export function held(thing: Thing): Held | undefined {
 		grips: {
 			left: turned(grips.both.right),
 			right: turned(grips.both.left),
+			thick: size[2] / 2 + CLEAR,
 		},
 		middle,
 	};
@@ -113,10 +115,13 @@ export function held(thing: Thing): Held | undefined {
 	};
 }
 
-/** The same thing for a stage: told of otherwise, or no larger than people there can hold. */
+/**
+ * The same thing for a stage: told of otherwise, or no larger than people there can hold. Of what cannot be had it makes
+ * the nearest that can: a stage goes on with a work that has something wrong in it.
+ */
 export function onStage(
 	make: Making,
-	{ means = make.means, most = {} }: { means?: string; most?: Most },
+	{ means = make.means, most = {} }: { means?: string; most?: Most } = {},
 ): Making {
 	const values = Object.fromEntries(
 		Object.entries(make.values).map(([name, own]) => {
@@ -127,17 +132,29 @@ export function onStage(
 			];
 		}),
 	);
-	return Object.assign((asked?: Asked, seed?: number) => make(asked, seed), {
-		means,
-		values,
-	});
+	return Object.assign(
+		(asked: Asked = {}, seed?: number) => make(mended(values, asked), seed),
+		{ means, values },
+	);
 }
 
-/** The same of whatever is asked for: of what cannot be had, the nearest that can. */
-export function heldOf(make: Making, asked: Asked = {}): Held {
-	const own = held(make(mended(make.values, asked)));
+/** The same of whatever is asked for. */
+export function heldOf(make: Making, asked?: Asked): Held {
+	const own = held(make(asked));
 	if (!own) throw new RangeError(`nobody can hold this: ${make.means}`);
 	return own;
+}
+
+/** What a thing has to have round its middle to lie anywhere, however far it stands out to one side; and what there is in it. */
+export function roomOf({ thing: { parts, size }, opens }: Held) {
+	let [wide, deep] = [0, 0];
+	for (const { shape } of parts)
+		for (let i = 0; i < shape.position.length; i += 3) {
+			wide = Math.max(wide, Math.abs(shape.position[i]!));
+			deep = Math.max(deep, Math.abs(shape.position[i + 2]!));
+		}
+	const own: V = [2 * wide, size[1], 2 * deep];
+	return { size: own, ...(opens && { in: opens.room }) };
 }
 
 /** How much of a thing is under water when it floats: wood, or a vessel with air in it. */

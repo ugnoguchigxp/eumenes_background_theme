@@ -4,6 +4,7 @@ import {
 	edited,
 	emptyWork,
 	recorded,
+	type Registered,
 	type StagePlan,
 	type Work,
 } from "../src/play";
@@ -55,11 +56,20 @@ test("the digest names all that is registered, with what it means, and nothing e
 
 test("the digest has no places in numbers, is short, and always the same", () => {
 	const text = digest(everything);
-	expect(text).not.toMatch(/\d/);
 	const { stages, props } = everything;
+	const long = (all: string[]) =>
+		new TextEncoder().encode(all.join("\n")).length;
+	// (What may be asked of a thing is told by itself, and has numbers.)
+	const [asked, rest] = [true, false].map((of) =>
+		text.split("\n").filter((line) => line.startsWith("  ") === of),
+	) as [string[], string[]];
+	expect(rest.join("\n")).not.toMatch(/\d/);
 	const many = 1 + Object.keys(stages).length;
-	expect(new TextEncoder().encode(text).length).toBeLessThan(1024 * many);
-	expect(digest(structuredClone({ stages, props }))).toBe(text);
+	expect(long(rest)).toBeLessThan(1024 * many);
+	const things = Object.values(props).filter(({ values }) => values);
+	expect(long(asked)).toBeLessThan(640 * things.length);
+	const same = JSON.parse(JSON.stringify({ stages, props })) as Registered;
+	expect(digest(same)).toBe(text);
 });
 
 test("the digest lists the ways one can walk, unless they lead from everywhere to everywhere past nobody", () => {

@@ -45,6 +45,8 @@ export {
 	speeds,
 	times,
 	told,
+	valueOf,
+	wordOf,
 	wrong,
 	type NameOf,
 } from "../../scripts/play/japanese";

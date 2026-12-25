@@ -420,6 +420,49 @@ describe("scenes and cast", () => {
 		expect(person()).toMatchObject({ seed: 13 });
 	});
 
+	it("has things as large and of such a kind as they are asked for", async () => {
+		const { user, now } = await opened(emptyWork());
+		await user.click(button("木の箱を足す"));
+		const thing = () => now().work.props[0]!;
+		expect(thing()).not.toHaveProperty("values");
+		expect(screen.getByText("ふつう（0.6）")).toBeVisible();
+		await user.selectOptions(field("蓋"), "丸い");
+		await user.click(field("幅"));
+		const wide = field("幅の値");
+		expect(wide).toHaveValue("0.6");
+		fireEvent.change(wide, { target: { value: "0.4" } });
+		// (It is made anew only when it is let go.)
+		expect(thing().values).toEqual({ lid: "round", wide: 0.6 });
+		fireEvent.pointerUp(wide);
+		expect(thing().values).toEqual({ lid: "round", wide: 0.4 });
+		await user.selectOptions(field("蓋"), "平ら");
+		expect(thing().values).toEqual({ wide: 0.4 });
+		await user.click(field("幅"));
+		expect(thing()).not.toHaveProperty("values");
+		await user.selectOptions(field("材料"), "漆塗り");
+		await user.selectOptions(field("種類"), "やかん");
+		expect(thing()).toMatchObject({ prop: "kettle" });
+		expect(thing()).not.toHaveProperty("values");
+		expect(screen.queryByLabelText("蓋")).toBeNull();
+		expect(now().faults).toEqual([]);
+	});
+
+	it("puts a thing right that cannot be had as it is asked for", async () => {
+		const work = emptyWork();
+		work.props.push({
+			id: "box",
+			name: "箱",
+			prop: "chest",
+			values: { wide: 3, lid: "round" },
+		});
+		const { user, now } = await opened(work);
+		await user.click(button(/^箱 /));
+		expect(screen.getByText(/箱の幅は0.25〜0.65です/)).toBeVisible();
+		await user.click(button("使える値に直す"));
+		expect(now().faults).toEqual([]);
+		expect(now().work.props[0]!.values).toEqual({ wide: 0.65, lid: "round" });
+	});
+
 	it("takes somebody out with all that they do", async () => {
 		const { user, now } = await opened();
 		await user.click(button(/^おばあさん 人/));

@@ -6,6 +6,7 @@ import { LET } from "../scripts/play/acting/lifting";
 import { castOf } from "../scripts/play/acting/index";
 import { dresser } from "../scripts/play/acting/people";
 import { readModel } from "../scripts/people/model";
+import { made } from "../scripts/play/made";
 import { registered } from "../scripts/play/registered";
 import {
 	check,
@@ -18,12 +19,19 @@ import type { Around, PersonDrawn } from "../src/player";
 import { placing } from "../src/player/places";
 import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
+import { drawnBy } from "../src/props/made-drawn";
 import { asked, palmOf, placed, soleOf } from "./acting.fixture";
 
 const file = `${import.meta.dir}/../scripts/people/people.bin`;
 const { rig, dress } = dresser(readModel(await Bun.file(file).bytes()));
 
-export const things = { peach: createGiantPeach(), baby: createBaby() };
+export const things = {
+	peach: createGiantPeach(),
+	baby: createBaby(),
+	chest: drawnBy(made.chest!.make)(),
+	stool: drawnBy(made.stool!.make)(),
+	kettle: drawnBy(made.kettle!.make)(),
+};
 export type Thing = keyof typeof things;
 
 const tall = { seed: 22, sex: 1, age: 30, body: { height: 2.4 } };
@@ -137,10 +145,13 @@ export function played(
 				name: "",
 				person: {},
 			})),
-			props: [
-				{ id: "peach", name: "", prop: "giant-peach" },
-				{ id: "baby", name: "", prop: "baby" },
-			].filter(({ id }) => id in at),
+			props: Object.keys(things)
+				.filter((id) => id in at)
+				.map((id) => ({
+					id,
+					name: "",
+					prop: id === "peach" ? "giant-peach" : id,
+				})),
 			scenes: [
 				{
 					id: "s1",

@@ -24,6 +24,9 @@ import {
 type Lift = NonNullable<PersonNow["lift"]>;
 type Grips = PropDrawn["grips"];
 
+/** How far a thing stands out toward whoever holds it: as a ball does, if nothing else is said of it. */
+const thickOf = ({ thick, left }: Grips) => thick ?? Math.hypot(...left.palm);
+
 /** How far each part of them is with it. The parts do not go together: that is what tells a person from a hinge. */
 export type Doing = {
 	/** 0 to 1 while they go down, 1 to 2 while they come up. */
@@ -208,7 +211,7 @@ export function lifting(
 		raised?: boolean;
 	} = {},
 ): Lifting {
-	const thick = Math.hypot(...grips.left.palm);
+	const thick = thickOf(grips);
 	const front: Side =
 		Math.abs(built.feet.left.stands.z - built.feet.right.stands.z) > 0.01
 			? built.feet.left.stands.z > built.feet.right.stands.z
@@ -375,7 +378,7 @@ export function leaning(bones: Bones, much: number) {
 export function carrying(built: Built, grips: Grips): Carrying {
 	const bones = new Bones(built, built.idle.at(0));
 	leaning(bones, 1);
-	const thick = Math.hypot(...grips.left.palm);
+	const thick = thickOf(grips);
 	const elbow = bones
 		.at("left_arm")
 		.addScaledVector(
