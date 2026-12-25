@@ -11,7 +11,10 @@ export const isWatch = (path: string) => /^\/works\/[^/]+\/play$/.test(path);
 
 const hashOf = (text: string) =>
 	`'sha256-${createHash("sha256").update(text).digest("base64")}'`;
-/** Lets run what is written in this page, and nothing else. (A work has no "<" in it there: it can add no script.) */
+/**
+ * Lets run what is written in this page, and nothing else. (A work has no "<" in it there: it can add no script.) Its
+ * models are unpacked by WebAssembly that it has with it, which needs leave of its own; no text can be run as a script.
+ */
 const policyOf = (page: string) =>
 	serializeContentSecurityPolicy({
 		defaultSrc: ["'none'"],
@@ -21,8 +24,11 @@ const policyOf = (page: string) =>
 		connectSrc: ["data:", "blob:"],
 		imgSrc: ["data:", "blob:"],
 		scriptSrc: [
-			...page.matchAll(/<script(?: type="module")?>([^]*?)<\/script>/g),
-		].map(([, code]) => hashOf(code!)),
+			...[
+				...page.matchAll(/<script(?: type="module")?>([^]*?)<\/script>/g),
+			].map(([, code]) => hashOf(code!)),
+			"'wasm-unsafe-eval'",
+		],
 		styleSrc: ["'unsafe-inline'"],
 		workerSrc: ["blob:"],
 	});

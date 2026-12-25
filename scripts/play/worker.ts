@@ -1,31 +1,64 @@
 /**
- * The trees are grown on threads of their own (../../src/parts/trees/stock.ts), whose script a page that is one file
- * cannot fetch. This is a script to run before the page's own: from then on the thread is made of what the page has
- * with it.
+ * What a page that is one file cannot fetch: the scripts of the threads that trees and mountains are made on, and the
+ * models that stand on a stage. This is a script to run before the page's own: from then on both are made of what the
+ * page has with it.
  */
 import { join } from "node:path";
 
-/** `root` is the folder of this repository. */
-export async function treeWorker(root: string) {
-	const built = await Bun.build({
-		entrypoints: [join(root, "src/parts/trees/tree-worker.ts")],
-		target: "browser",
-		format: "iife",
-		minify: true,
+/** All that `code`, a page's own script, asks for by name; `root` is the folder of this repository. */
+export async function carried(root: string, code: string): Promise<string> {
+	const parts = join(root, "src/parts");
+	const named = (sign: RegExp) => [
+		...new Set([...code.matchAll(sign)].map(([, name]) => name!)),
+	];
+	/** The one file of that name among the parts. */
+	const find = async (name: string) => {
+		const found = await Array.fromAsync(new Bun.Glob(`**/${name}`).scan(parts));
+		if (found.length !== 1)
+			throw new Error(`${found.length} files are called ${name}`);
+		return join(parts, found[0]!);
+	};
+	const threads = named(/"\.\/([\w-]+-worker)\.ts"/g).map(async (name) => {
+		const built = await Bun.build({
+			entrypoints: [await find(`${name}.ts`)],
+			target: "browser",
+			format: "iife",
+			minify: true,
+		});
+		return [name, await built.outputs[0]!.text()] as const;
 	});
-	const code = JSON.stringify(await built.outputs[0]!.text()).replaceAll(
-		"<",
-		"\\u003c",
+	const models = named(/"\.\/assets\/([\w-]+\.glb)[?"]/g).map(
+		async (name) =>
+			[name, (await Bun.file(await find(name)).bytes()).toBase64()] as const,
+	);
+	const [scripts, files] = (
+		await Promise.all([Promise.all(threads), Promise.all(models)])
+	).map((all) =>
+		JSON.stringify(Object.fromEntries(all)).replaceAll("<", "\\u003c"),
 	);
 	return `(() => {
+	const nameOf = (from) => String(from).split(/[?#]/)[0].split("/").pop();
+	const threads = Object.entries(${scripts}).map(([name, code]) => [
+		name + ".ts",
+		URL.createObjectURL(new Blob([code], { type: "text/javascript" })),
+	]);
+	const scripts = new Map(threads);
+	const models = new Map(Object.entries(${files}));
 	const Own = Worker;
-	const trees = URL.createObjectURL(new Blob([${code}], { type: "text/javascript" }));
 	window.Worker = class extends Own {
 		constructor(from, how) {
+			const own = scripts.get(nameOf(from));
 			// (A module of its own may not be read from there in a page without a server.)
-			if (String(from).includes("tree-worker")) super(trees);
+			if (own) super(own);
 			else super(from, how);
 		}
+	};
+	const fetched = fetch;
+	window.fetch = async (from, how) => {
+		const own = models.get(nameOf(from?.url ?? from));
+		if (own === undefined) return fetched(from, how);
+		const bytes = Uint8Array.from(atob(own), (sign) => sign.charCodeAt(0));
+		return new Response(bytes, { headers: { "content-type": "model/gltf-binary" } });
 	};
 })();`;
 }

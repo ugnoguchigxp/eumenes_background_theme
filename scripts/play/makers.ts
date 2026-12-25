@@ -2,13 +2,24 @@
 import type { Makers } from "../../src/player";
 import { createBaby } from "../../src/props/baby";
 import { createGiantPeach } from "../../src/props/giant-peach";
+import { createGardenPond } from "../../src/stages/garden-pond";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
+import { createStationPlatform } from "../../src/stages/station-platform";
+import { createStoneSquare } from "../../src/stages/stone-square";
+import { createTempleVeranda } from "../../src/stages/temple-veranda";
 import { createActors } from "./acting";
 import type { Model } from "./acting/people";
 
 export const createMakers = (model: Model): Makers => ({
-	stages: { "river-bank": createRiverBank, "old-house": createOldHouse },
+	stages: {
+		"river-bank": createRiverBank,
+		"old-house": createOldHouse,
+		"garden-pond": createGardenPond,
+		"temple-veranda": createTempleVeranda,
+		"stone-square": createStoneSquare,
+		"station-platform": createStationPlatform,
+	},
 	props: { "giant-peach": createGiantPeach, baby: createBaby },
 	...createActors(model),
 });

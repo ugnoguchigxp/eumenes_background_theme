@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { turn } from "../workshop";
 import type { Asked } from "./shore-page";
-import { treeWorker } from "./worker";
+import { carried } from "./worker";
 
 const out = join(import.meta.dir, "../../verification-reports/play");
 const shots = ["wide", "medium", "above"];
@@ -24,10 +24,7 @@ async function page() {
 		target: "browser",
 		minify: true,
 	});
-	const code = (await built.outputs[0]!.text()).replaceAll(
-		"</script",
-		"<\\/script",
-	);
+	const code = await built.outputs[0]!.text();
 	const people = Buffer.from(
 		await Bun.file(join(import.meta.dir, "../people/people.bin")).bytes(),
 	).toString("base64");
@@ -36,8 +33,8 @@ async function page() {
 		path,
 		`<!doctype html><meta charset="utf-8"><title>River bank</title><style>body{margin:0}</style>
 <script type="text/plain" id="people">${people}</script>
-<script>${await treeWorker(join(import.meta.dir, "../.."))}</script>
-<script type="module">${code}</script>`,
+<script>${await carried(join(import.meta.dir, "../.."), code)}</script>
+<script type="module">${code.replaceAll("</script", "<\\/script")}</script>`,
 	);
 	return path;
 }

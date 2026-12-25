@@ -79,7 +79,7 @@
 | `src/themes/` | テーマ6つ（`flight`・`mont`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、場所、アルゴリズム、部品、three.js |
 | `src/play/` | 作品の形・検査・編集・時刻表・場面の計算。数と文字だけ（[説明](docs/play.md)） | 自分、アルゴリズム、Zod |
 | `src/player/` | 作品の再生：時計、見る場所、字幕、描く順番 | 自分、`play`、部品、three.js |
-| `src/stages/`、`src/props/` | 作品の舞台（いまは川辺）と小道具（いまは大きな桃） | 自分、`play` と `player` の型、場所、部品、アルゴリズム、three.js |
+| `src/stages/`、`src/props/` | 作品の舞台（川辺、昔の家と、景色から切り出した4つ）と小道具 | 自分、`play` と `player` の型、場所、部品、アルゴリズム、three.js |
 | `src/testing.ts` | 人物と背景を合わせて試すときに使うもの。画面のコードからは読まない | テーマ、部品 |
 | `test/` | 固定試験（`bun test`） | このリポジトリの中 |
 | `browser/` | 部品とテーマを1つずつ描く見本のページと、そのブラウザー試験 | このリポジトリの中 |

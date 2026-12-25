@@ -172,6 +172,10 @@ test("whoever knows of it can have it made with what there is, and nobody can sa
 const PRINTS = {
 	"river-bank 1": "960d3a6d926e",
 	"old-house 1": "a901fc168c67",
+	"garden-pond 1": "cc8baa9f57f5",
+	"temple-veranda 1": "d44a49b05759",
+	"stone-square 1": "afea98322ce9",
+	"station-platform 1": "dc2c87faa8be",
 	"giant-peach 1": "da70f71bb7d2",
 	"baby 1": "7a606bba6140",
 	"people 2": "f1dedb7785dd",

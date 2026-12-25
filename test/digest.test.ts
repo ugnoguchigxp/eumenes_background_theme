@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { digest, edited, emptyWork, recorded, type Work } from "../src/play";
+import {
+	digest,
+	edited,
+	emptyWork,
+	recorded,
+	type StagePlan,
+	type Work,
+} from "../src/play";
 import { registered as everything } from "../scripts/play/registered";
 import { choices, traits } from "../scripts/write/people";
 import { round } from "../scripts/write/round";
@@ -43,9 +50,6 @@ test("the digest names all that is registered, with what it means, and nothing e
 		expect(new Set(named)).toEqual(names);
 		for (const { means } of may.flatMap((some) => Object.values(some)))
 			expect(text).toContain(means);
-		for (const { ways } of stages)
-			for (const { between } of ways)
-				expect(text).toContain(between.join(" and "));
 	}
 });
 
@@ -56,6 +60,22 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	const many = 1 + Object.keys(stages).length;
 	expect(new TextEncoder().encode(text).length).toBeLessThan(1024 * many);
 	expect(digest(structuredClone({ stages, props }))).toBe(text);
+});
+
+test("the digest lists the ways one can walk, unless they lead from everywhere to everywhere past nobody", () => {
+	const told = (stage: StagePlan) => digest({ stages: { stage }, props: {} });
+	const bank = registered.stages["river-bank"]!;
+	const { "garden-pond": pond } = everything.stages;
+	for (const [stage, all] of [
+		[bank, false],
+		[pond!, true],
+		[{ ...pond!, ways: pond!.ways.slice(1) }, false],
+	] as const) {
+		const [text] = told(stage).split("One can hand");
+		expect(text!.includes("from every mark to every other")).toBe(all);
+		for (const { between } of stage.ways)
+			expect(text!.includes(`- ${between.join(" and ")}\n`)).toBe(!all);
+	}
 });
 
 test("the digest says where nobody can walk, and what nothing can be done to", () => {

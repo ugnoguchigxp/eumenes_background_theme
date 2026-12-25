@@ -1,7 +1,7 @@
 /** Puts a work and all that plays it into one page, which opens without a server. */
 import { join } from "node:path";
 import type { Work } from "../../src/play";
-import { treeWorker } from "./worker";
+import { carried } from "./worker";
 
 /** All of the page but the work. It takes seconds to make, and does for every work. */
 type Frame = { text: string; inside: Record<string, string> };
@@ -11,13 +11,12 @@ async function frameOf(root: string): Promise<Frame> {
 	const [play, people] = ["scripts/play", "scripts/people"].map((folder) =>
 		join(root, folder),
 	) as [string, string];
-	const [built, worker, licence, model, text] = await Promise.all([
+	const [built, licence, model, text] = await Promise.all([
 		Bun.build({
 			entrypoints: [join(play, "page.ts")],
 			target: "browser",
 			minify: true,
 		}),
-		treeWorker(root),
 		Bun.file(join(people, "GNM-LICENSE.txt")).text(),
 		Bun.file(join(people, "people.bin")).bytes(),
 		Bun.file(join(play, "page.html")).text(),
@@ -33,7 +32,7 @@ ${licence}`,
 			"<!--model-->": Buffer.from(Bun.gzipSync(model, { level: 9 })).toString(
 				"base64",
 			),
-			"/*worker*/": worker,
+			"/*worker*/": await carried(root, code),
 			"/*code*/": code.replaceAll("</script", "<\\/script"),
 		},
 	};

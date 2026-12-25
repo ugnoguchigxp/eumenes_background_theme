@@ -10,7 +10,8 @@ export const appContentSecurityPolicy: CspDirectives = {
 	imgSrc: ["'self'", "data:", "blob:"],
 	manifestSrc: ["'self'"],
 	objectSrc: ["'none'"],
-	scriptSrc: ["'self'"],
+	// (What unpacks the stages' models is WebAssembly. No text can be run as a script for it.)
+	scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
 	styleSrc: ["'self'", "'unsafe-inline'"],
 	workerSrc: ["'self'", "blob:"],
 };

@@ -40,12 +40,14 @@ describe("the page of a work", () => {
 			...page.matchAll(/<script(?: type="module")?>([^]*?)<\/script>/g),
 		];
 		expect(code).toHaveLength(2);
-		expect(allowed).toEqual(
-			code.map(
+		expect(allowed).toEqual([
+			...code.map(
 				([, text]) =>
 					`'sha256-${createHash("sha256").update(text!).digest("base64")}'`,
 			),
-		);
+			// (What unpacks the models. No text is run as a script for it.)
+			"'wasm-unsafe-eval'",
+		]);
 		expect(policy).toContain("default-src 'none'");
 		expect(response.headers.get("x-content-type-options")).toBe("nosniff");
 		// All other pages keep the rules of the studio.

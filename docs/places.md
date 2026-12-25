@@ -49,4 +49,13 @@
 
 - `test/stages-cut.test.ts`: どの舞台でも、道が人を通り抜けない、歩く所に段が無い、`wide` と `above` に全員が入る、手が届く組の顔が大きく写る見る場所がある。
 - `browser/stages.spec.ts`: 全部の見る場所を4つの時刻で描き、人が見分けられる明るさで写ること、Full HD で毎秒24コマに足りること、秒を戻すと同じ絵になることを確かめる。絵は `verification-reports/stages/` に出る。
-- 舞台を足すときは、この2つの試験の一覧と、`scripts/judge/acting.ts` の `grounds` に1行ずつ足す。
+- `studio/tests/e2e/stages.spec.ts`: 登録した舞台が全部、制作画面の試写と、書き出す1枚の HTML に出ることを確かめる。
+
+## 舞台を足すとき
+
+1. `scripts/play/registered.ts` に計画、`makers.ts` に作る関数を1行ずつ足す。
+2. `scripts/play/japanese.ts` に、舞台・立ち位置・見る場所の日本語の名前を足す。名前の表は全部の舞台で1つなので、ほかの舞台と同じ名前（`wide`・`medium`・`above` を除く）は使わない。
+3. `test/versions.test.ts` の `PRINTS` と、`test/stages-cut.test.ts`・`browser/stages.spec.ts` の一覧、`scripts/judge/acting.ts` の `grounds` に1行ずつ足す。
+4. `bun scripts/write.ts measure` で、前に書けていた頼みが落ちないことを確かめる。
+
+場所が読むモデル（GLB）とスレッドは、名前を書き足さなくても、書き出す HTML に入ります（`scripts/play/worker.ts` が、束ねたコードから名前を拾います）。

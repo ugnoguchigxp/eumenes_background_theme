@@ -1,6 +1,6 @@
 # 作品を演じる仕組み
 
-LLM や人が書いた作品（JSON）を、登録済みの舞台・人・小道具が three.js の画面で演じます。いま用意があるのは、川辺と昔の家の舞台、作り手が作る人、開く大きな桃、赤ん坊です。作品を画面で作るのは[制作画面](../studio/README.md)です。計画とこれからの段は[実装計画](../spec/generative-3d-2026-12-25/plan.md)と[制作画面の計画](../spec/theater-studio-plan-2026-12-25.md)にあります。
+LLM や人が書いた作品（JSON）を、登録済みの舞台・人・小道具が three.js の画面で演じます。いま用意があるのは、6つの舞台（川辺、昔の家、庭の池、お寺の縁側、石畳の広場、駅のホーム）、作り手が作る人、開く大きな桃、赤ん坊です。作品を画面で作るのは[制作画面](../studio/README.md)です。計画とこれからの段は[実装計画](../spec/generative-3d-2026-12-25/plan.md)と[制作画面の計画](../spec/theater-studio-plan-2026-12-25.md)にあります。
 
 ```sh
 bun scripts/play.ts                        # verification-reports/play/play.html に出す。サーバー無しで開ける
@@ -153,6 +153,12 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 人と小道具に光と影を当てる所は、川辺と同じ `src/stages/actors.ts` です。舞台は、影の地図の読み方と、場所ごとの光（`Surroundings`）を渡します。
 
 絵を撮る試験は `browser/old-house.spec.ts` です。
+
+### 景色から切り出した舞台（`garden-pond`、`temple-veranda`、`stone-square`、`station-platform`）
+
+散歩と車窓の景色の数 m を、そのまま舞台にした物です。どれも立ち位置は6つで、どの立ち位置の間も、ほかの人の前を通って歩けます。物を渡せる組は2つずつ、見る場所は5つか6つです。流れはありません。作り方と、足し方は[場所と、そこから切り出す舞台](places.md)にあります。
+
+絵を撮る試験は `browser/stages.spec.ts` です。
 
 ### 人の演技
 
