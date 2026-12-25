@@ -172,6 +172,9 @@ try {
 			await seek("scripts/play/momotaro-river.json", 225);
 			await audio();
 			break;
+		case "quake":
+			await seek("examples/film/quake/main.ts", 75);
+			break;
 		case "motion":
 			await seek("examples/film/orrery/main.ts", 111, true);
 			await seek("works/autumn-train/main.ts", 225);

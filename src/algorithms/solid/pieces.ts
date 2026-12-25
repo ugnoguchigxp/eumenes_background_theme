@@ -102,13 +102,33 @@ export function spun(out: Solid, rows: readonly Row[], sides = 36) {
 	);
 }
 
-/** A flat face, level, of an outline that has no bays. */
-function level(out: Solid, ring: readonly Flat[], up: number, look: 1 | -1) {
+/** A flat face, level, of an outline: one that has bays needs more care. */
+function level(
+	out: Solid,
+	ring: readonly Flat[],
+	up: number,
+	look: 1 | -1,
+	bays: boolean,
+) {
 	const own = ring.map(([x, z]) => corner(out, [x, up, z], [0, look, 0]));
+	if (bays) {
+		const cut = triangulated([ring.flat()]);
+		for (let t = 0; t < cut.length; t += 3)
+			face(out, own[cut[t]!]!, own[cut[t + 1]!]!, own[cut[t + 2]!]!);
+		return;
+	}
 	for (let i = 2; i < own.length; i++) face(out, own[0]!, own[i - 1]!, own[i]!);
 }
-/** A section carried round an outline: how far out of it (less than 0: in), and how high. It is closed below its first row and above its last. */
-export function boxed(out: Solid, outline: Outline, rows: readonly Row[]) {
+/**
+ * A section carried round an outline: how far out of it (less than 0: in), and how high. It is closed below its first row
+ * and above its last, if it is not to be `open` there. `bays`: its outline goes in again somewhere.
+ */
+export function boxed(
+	out: Solid,
+	outline: Outline,
+	rows: readonly Row[],
+	{ open, bays = false }: { open?: "below" | "both"; bays?: boolean } = {},
+) {
 	listed("rows of a section", rows, 2, MANY);
 	joined(
 		out,
@@ -125,9 +145,10 @@ export function boxed(out: Solid, outline: Outline, rows: readonly Row[]) {
 			outline(-far).map(({ at }) => at),
 			up,
 			look,
+			bays,
 		);
-	end(rows[0]!, -1);
-	end(rows.at(-1)!, 1);
+	if (!open) end(rows[0]!, -1);
+	if (open !== "both") end(rows.at(-1)!, 1);
 }
 
 /** The ways that are square to a line all along it, `side` and `over`, without a twist. */

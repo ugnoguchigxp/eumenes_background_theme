@@ -8,9 +8,16 @@ import {
 	scenery,
 	sidesOf,
 } from "../../algorithms/grounds";
-import { mended, understood, type Values } from "../../algorithms/values";
+import {
+	type Choice,
+	mended,
+	type Range,
+	understood,
+	type Values,
+} from "../../algorithms/values";
 import type { StagePlan } from "../../play";
-import { groundPlans } from "./plan";
+import { opens } from "../../algorithms/bridge";
+import { bridged, groundPlans } from "./plan";
 
 type Preset = {
 	layout: LayoutName;
@@ -190,13 +197,205 @@ export const presets = {
 		},
 		look: 7,
 	},
+	"stone-bridge": {
+		layout: "river",
+		means:
+			"A canal between old stone houses, with an arched bridge of stone over it, gas lamps and rowing boats",
+		values: {
+			houses: "sides",
+			water: 6,
+			trees: "none",
+			lamps: "row",
+			bridgeLamps: 2,
+			boats: 2,
+			planters: 4,
+			benches: 1,
+		},
+		look: 7,
+	},
+	"edo-canal": {
+		layout: "river",
+		means:
+			"A canal in a town of old Japan: a round red bridge of wood, town houses, flat boats and cherry trees",
+		values: {
+			town: "machiya",
+			houses: "sides",
+			floors: 2,
+			gaps: 0,
+			floor: "gravel",
+			water: 5.6,
+			bridge: "japanese",
+			arch: 0.9,
+			bank: "wall",
+			trees: "row",
+			tree: "cherry",
+			tall: 5,
+			lamp: "stone",
+			lamps: "row",
+			boats: 2,
+			boat: "wasen",
+			bins: 0,
+			planters: 0,
+		},
+		look: 5,
+	},
+	"water-town": {
+		layout: "river",
+		means:
+			"A town on the water in the south of old China: a white stone bridge with steps, black boats under mats, and tiled houses",
+		values: {
+			town: "machiya",
+			houses: "sides",
+			floors: 2,
+			gaps: 0.1,
+			shops: 0.2,
+			floor: "slabs",
+			water: 6.4,
+			bridge: "chinese",
+			arch: 1,
+			trees: "corners",
+			tree: "maple",
+			lamps: "none",
+			boats: 2,
+			boat: "sampan",
+			bins: 0,
+			planters: 4,
+		},
+		look: 9,
+	},
+	"bascule-bridge": {
+		layout: "river",
+		means:
+			"A waterway in a harbour town of today, with a steel bridge that opens in the middle to let ships through",
+		values: {
+			town: "offices",
+			houses: "sides",
+			floors: 5,
+			gaps: 0.5,
+			beyond: "city",
+			floor: "tiles",
+			water: 7,
+			bridge: "bascule",
+			arch: 0.4,
+			trees: "row",
+			tall: 5,
+			lamp: "modern",
+			lamps: "row",
+			bridgeLamps: 2,
+			boats: 1,
+			boat: "motor",
+			bollards: 4,
+		},
+		look: 7,
+	},
+	"dutch-canal": {
+		layout: "river",
+		means:
+			"A canal between brick houses in the Netherlands, with a white wooden bridge that is drawn up for boats",
+		values: {
+			town: "brick",
+			houses: "sides",
+			gaps: 0,
+			beyond: "fields",
+			floor: "tiles",
+			water: 5.6,
+			bridge: "dutch",
+			trees: "avenue",
+			tree: "beech",
+			tall: 6,
+			lamps: "corners",
+			boats: 1,
+			boat: "sail",
+			benches: 1,
+			bollards: 4,
+		},
+		look: 4,
+	},
+	"lily-pond": {
+		layout: "pond",
+		means:
+			"A pond in a garden, covered with water lilies, with a green arched bridge at its far end and reeds round it",
+		values: {
+			town: "none",
+			beyond: "forest",
+			floor: "gravel",
+			water: 18,
+			winding: 0.7,
+			bank: "reeds",
+			lilies: 0.6,
+			bridge: "japanese",
+			paint: "green",
+			arch: 0.9,
+			trees: "ring",
+			tree: "maple",
+			lamps: "none",
+			boats: 1,
+			planters: 0,
+			bins: 0,
+		},
+		look: 3,
+	},
+	"forest-pond": {
+		layout: "pond",
+		means:
+			"A quiet pond deep in the woods, with a jetty and a rowing boat, and stones along its bank",
+		values: {
+			town: "none",
+			beyond: "forest",
+			floor: "earth",
+			water: 24,
+			winding: 1,
+			bank: "stones",
+			lilies: 0.15,
+			bridge: "none",
+			trees: "scattered",
+			tree: "cedar",
+			tall: 9,
+			lamps: "none",
+			boats: 1,
+			benches: 0,
+			planters: 0,
+			bins: 0,
+		},
+		look: 6,
+	},
 } as const satisfies Record<string, Preset>;
 export type PresetName = keyof typeof presets;
 const presetNames = Object.keys(presets) as PresetName[];
 
+/** What only a river or a pond has. */
+const watery = [
+	"water",
+	"winding",
+	"bank",
+	"lilies",
+	"bridge",
+	"arch",
+	"rail",
+	"paint",
+	"bridgeLamps",
+	"boats",
+	"boat",
+] as const satisfies readonly (keyof Scenery)[];
 /** What may be asked of one: the same of all, less what makes no difference to its layout; and each has its own ways if nothing is asked. */
 function valuesOf({ layout, values }: Preset): Values {
-	const { rows, stairs }: Layout = layouts[layout];
+	const { rows, stairs, water }: Layout = layouts[layout];
+	const river = water?.is === "river";
+	/** What a river or a pond has otherwise. */
+	const other: Partial<Record<keyof Scenery, Partial<Range | Choice>>> = water
+		? {
+				water: { least: water.least, most: water.most, usual: water.usual },
+				bridge: {
+					of: scenery.bridge.of.filter((it) =>
+						river ? it !== "none" : !opens(it),
+					),
+				},
+				// (Its own water goes on to where one sees no further.)
+				beyond: {
+					of: scenery.beyond.of.filter((it) => it !== "sea" && it !== "lake"),
+				},
+			}
+		: {};
 	const houses = scenery.houses.of.filter((it) =>
 		sidesOf[it].every((side) => rows[side]),
 	);
@@ -204,12 +403,21 @@ function valuesOf({ layout, values }: Preset): Values {
 	return Object.fromEntries(
 		Object.entries(all).flatMap(([name, value]) =>
 			("of" in value && value.of.length < 2) ||
-			(name === "steps" && (!stairs || stairs.least === stairs.most))
+			(name === "steps" && (!stairs || stairs.least === stairs.most)) ||
+			(!water && (watery as readonly string[]).includes(name)) ||
+			(river && name === "lilies")
 				? []
 				: [
 						[
 							name,
-							{ ...value, usual: values[name as keyof Scenery] ?? value.usual },
+							{
+								...value,
+								...other[name as keyof Scenery],
+								usual:
+									values[name as keyof Scenery] ??
+									other[name as keyof Scenery]?.usual ??
+									value.usual,
+							},
 						],
 					],
 		),
@@ -219,6 +427,11 @@ const values = Object.fromEntries(
 	presetNames.map((name) => [name, valuesOf(presets[name])]),
 ) as Record<PresetName, Values>;
 
+/** What of its plan is otherwise for what is asked. */
+export const planFor = (
+	name: PresetName,
+	asked: Readonly<Record<string, unknown>> = {},
+) => bridged(presets[name].layout, understood(scenery, sceneryOf(name, asked)));
 /** All that one is, as it is asked for: what will not do is left as it is without it. */
 export const sceneryOf = (
 	name: PresetName,
@@ -253,6 +466,7 @@ export const grounds = Object.fromEntries(
 		const { layout, means } = presets[name];
 		const plan: StagePlan = {
 			...groundPlans[layout],
+			...planFor(name),
 			means,
 			values: values[name],
 		};
@@ -269,6 +483,7 @@ export const grounds = Object.fromEntries(
 					const own = told(asked);
 					const made = {
 						...plan,
+						...planFor(name, asked),
 						...(own && { means: `${plan.means} (${own})` }),
 						...(other && { instead: other }),
 					};

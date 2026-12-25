@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "窓口まで来てください（教皇レオ十四世と銀行）",
 	"seed": 901,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "pope",
@@ -247,28 +242,87 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
-			"id": "form",
-			"name": "本人確認の紙",
-			"prop": "letter",
+			"id": "pope-phone",
+			"name": "教皇の電話",
+			"prop": "phone",
 			"values": {
-				"stuff": "paper"
+				"like": "handset",
+				"long": 0.2,
+				"stuff": "white-plastic"
+			}
+		},
+		{
+			"id": "clerk-phone",
+			"name": "銀行の電話",
+			"prop": "phone",
+			"values": {
+				"like": "handset",
+				"long": 0.2
 			}
 		}
 	],
+	"stages": {
+		"palazzo": {
+			"name": "宮殿の書斎",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"high": 4,
+				"windows": 3,
+				"window": "casement",
+				"windowHead": "arch",
+				"windowHigh": 2.5,
+				"windowLow": 0.6,
+				"pillars": 4,
+				"wallStuff": "red-wall",
+				"floorStuff": "herring-floor",
+				"lamps": 2,
+				"door": "double",
+				"doorWide": 1.4,
+				"doorStuff": "walnut"
+			}
+		},
+		"president": {
+			"name": "頭取の部屋",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.6,
+				"high": 3,
+				"windows": 2,
+				"windowWide": 1.3,
+				"windowHigh": 1.7,
+				"wallStuff": "timber-wall",
+				"floorStuff": "carpet-floor",
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "call",
 			"title": "電話の用件",
-			"stage": "temple-veranda",
+			"stage": "palazzo",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"pope": "middle",
-					"clerk": "near",
-					"form": "near"
+					"pope": "floor-middle",
+					"clerk": "behind-table",
+					"pope-phone": "pope",
+					"clerk-phone": "behind-table"
 				}
 			},
 			"beats": [
@@ -288,6 +342,12 @@
 							"voice": {
 								"read": "二〇二五年、夏。アメリカ出身で初めてのきょうこうが選ばれて、二か月がたちました。レオ十四世です。"
 							}
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "clerk",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -314,6 +374,13 @@
 							"id": "e5",
 							"do": "narrate",
 							"text": "銀行に届けた、住所と電話番号を変えたい。"
+						},
+						{
+							"id": "c1",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -324,7 +391,7 @@
 							"id": "e6",
 							"do": "pickUp",
 							"who": "clerk",
-							"what": "form"
+							"what": "clerk-phone"
 						},
 						{
 							"id": "e7",
@@ -335,7 +402,7 @@
 						{
 							"id": "e8",
 							"do": "narrate",
-							"text": "この縁側の、左をローマ、右を、故郷シカゴの銀行の電話口と思ってください。"
+							"text": "舞台の左はローマ、右は、故郷シカゴの、銀行の電話口です。"
 						}
 					]
 				},
@@ -347,6 +414,20 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "ご本人かどうか、確認いたします。お名前は。お生まれは。ご職業は。"
+						},
+						{
+							"id": "c2",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c3",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -379,6 +460,20 @@
 							"id": "e13",
 							"do": "narrate",
 							"text": "お客さまは、質問に、すらすら答えました。全問、正解です。"
+						},
+						{
+							"id": "c4",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c5",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -396,6 +491,20 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "完璧です。では、窓口まで、来ていただけますか。"
+						},
+						{
+							"id": "c6",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c7",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -413,6 +522,20 @@
 							"do": "say",
 							"who": "pope",
 							"text": "それは、ちょっと、できそうにないですね。"
+						},
+						{
+							"id": "c8",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c9",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -440,6 +563,20 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "みなさん、そうおっしゃいます。"
+						},
+						{
+							"id": "c10",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c11",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -467,6 +604,20 @@
 							"do": "say",
 							"who": "pope",
 							"text": "電話では、だめですか。質問には、もう全部答えましたよ。"
+						},
+						{
+							"id": "c12",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c13",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -474,16 +625,16 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e24",
-							"do": "putDown",
-							"who": "clerk",
-							"what": "form"
-						},
-						{
 							"id": "e25",
 							"do": "say",
 							"who": "clerk",
 							"text": "申し訳ありません。決まりですので。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "refuse"
 						}
 					]
 				},
@@ -527,6 +678,20 @@
 							"voice": {
 								"read": "私が、きょうこうレオだと言ったら、何か、変わりますか。"
 							}
+						},
+						{
+							"id": "c14",
+							"do": "use",
+							"who": "pope",
+							"what": "pope-phone",
+							"how": "call"
+						},
+						{
+							"id": "c15",
+							"do": "use",
+							"who": "clerk",
+							"what": "clerk-phone",
+							"how": "call"
 						}
 					]
 				},
@@ -551,16 +716,21 @@
 					"events": [
 						{
 							"id": "e32",
-							"do": "feel",
+							"do": "putDown",
 							"who": "clerk",
-							"mood": "angry"
+							"what": "clerk-phone"
 						},
 						{
 							"id": "e33",
 							"do": "startle",
 							"who": "pope",
 							"how": "back"
-						},
+						}
+					]
+				},
+				{
+					"id": "cut-off",
+					"events": [
 						{
 							"id": "e34",
 							"do": "narrate",
@@ -582,6 +752,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "いたずら電話！今月で、いちばん、ひどいです！"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "clench"
 						}
 					]
 				}
@@ -590,13 +766,13 @@
 		{
 			"id": "second",
 			"title": "頭取の番",
-			"stage": "stone-square",
+			"stage": "president",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"priest": "tower",
-					"president": "meeting-beside"
+					"priest": "inside-door",
+					"president": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -607,8 +783,8 @@
 							"id": "e37",
 							"do": "walk",
 							"who": "priest",
-							"to": "meeting",
-							"pace": "fast"
+							"to": "floor-middle",
+							"pace": "run"
 						},
 						{
 							"id": "e38",
@@ -628,6 +804,12 @@
 							"voice": {
 								"read": "教皇が住所を変えたいのです。"
 							}
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "priest",
+							"how": "pray"
 						}
 					]
 				},
@@ -695,6 +877,12 @@
 							"do": "say",
 							"who": "president",
 							"text": "決まりですので、窓口まで、お越しください。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "president",
+							"how": "refuse"
 						}
 					]
 				},
@@ -759,6 +947,12 @@
 							"voice": {
 								"read": "お電話で、うけたまわります。いま、すぐに。"
 							}
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "president",
+							"how": "bow"
 						}
 					]
 				},
@@ -775,6 +969,12 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "住所は、無事に変わりました。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "priest",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -783,13 +983,13 @@
 		{
 			"id": "after",
 			"title": "後日の話",
-			"stage": "temple-veranda",
+			"stage": "palazzo",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"pope": "middle",
-					"teller": "middle-beside"
+					"pope": "behind-table",
+					"teller": "behind-table-beside"
 				}
 			},
 			"beats": [
@@ -806,6 +1006,18 @@
 							"id": "e58",
 							"do": "narrate",
 							"text": "この話を広めたのは、四十年以上の友人の、また別の神父です。"
+						},
+						{
+							"id": "g8",
+							"do": "sit",
+							"who": "pope",
+							"on": "table-seat"
+						},
+						{
+							"id": "g9",
+							"do": "sit",
+							"who": "teller",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -841,6 +1053,12 @@
 							"id": "e62",
 							"do": "narrate",
 							"text": "その神父は、こう言って、みんなを笑わせました。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "teller",
+							"how": "whisper"
 						}
 					]
 				},
@@ -866,6 +1084,12 @@
 							"voice": {
 								"read": "『想像できますか。きょうこうの電話を切った人、と呼ばれるなんて』。"
 							}
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "pope",
+							"how": "clap"
 						}
 					]
 				},

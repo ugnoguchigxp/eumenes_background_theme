@@ -17,7 +17,7 @@ export type Gait = {
 const calm: Gait = { steps: 1, arms: 1, fore: 0, down: 0 };
 const glad: Gait = { steps: 1, arms: 1.2, fore: -2, down: -3 };
 const angry: Gait = { steps: 1, arms: 1.35, fore: 5, down: 4 };
-/** Whoever is troubled goes with short steps and looks at the ground; whoever is angry swings their arms. */
+/** Whoever is troubled or sad goes with short steps and looks at the ground; whoever is angry swings their arms. */
 const gaits: Readonly<Record<Mood, Gait>> = {
 	calm,
 	glad,
@@ -27,6 +27,8 @@ const gaits: Readonly<Record<Mood, Gait>> = {
 	angry,
 	blazing: angry,
 	troubled: { steps: 1.24, arms: 0.5, fore: 7, down: 15 },
+	sad: { steps: 1.3, arms: 0.4, fore: 9, down: 19 },
+	relieved: calm,
 };
 /** How they go: whoever runs or keeps low has no way about them but that. */
 export function gaitOf({

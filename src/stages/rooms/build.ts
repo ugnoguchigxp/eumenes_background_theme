@@ -29,19 +29,44 @@ function openness(
 	const walls = own.flatMap(({ away }, i) =>
 		away ? [] : [wallAt({ outline }, i)],
 	);
-	const toWalls = (x: number, z: number) =>
+	/** What stands on the floor of each wall: nothing where a gate is up. */
+	const feet = own.flatMap(({ away, openings }, i) => {
+		if (away) return [];
+		const { from, along, long } = wallAt({ outline }, i);
+		const up = openings
+			.filter(({ is, open }) => is === "gate" && open)
+			.toSorted((a, b) => a.at - b.at);
+		const stops = up.flatMap(({ at, wide }) => [at - wide / 2, at + wide / 2]);
+		const all = [0, ...stops, long];
+		return Array.from({ length: all.length / 2 }, (_, k) => ({
+			from,
+			along,
+			start: all[k * 2]!,
+			end: all[k * 2 + 1]!,
+		}));
+	});
+	const toWalls = (x: number, z: number, of: typeof feet) =>
 		Math.min(
-			...walls.map(({ from, along, long }) => {
+			...of.map(({ from, along, start, end }) => {
 				const [dx, dz] = [x - from[0], z - from[1]];
-				const on = Math.min(long, Math.max(0, dx * along[0] + dz * along[1]));
+				const on = Math.min(
+					end,
+					Math.max(start, dx * along[0] + dz * along[1]),
+				);
 				return Math.hypot(dx - along[0] * on, dz - along[1] * on);
 			}),
 		);
+	const heads = walls.map(({ from, along, long }) => ({
+		from,
+		along,
+		start: 0,
+		end: long,
+	}));
 	return ([x, y, z]: V, [nx, ny, nz]: V) => {
 		const at: P = [x, z];
 		let open = 1;
 		if (Math.abs(ny) > 0.5) {
-			open *= kept(toWalls(x, z));
+			open *= kept(toWalls(x, z, ny > 0 ? feet : heads));
 			if (ny > 0)
 				for (const it of things) {
 					const off = Math.hypot(

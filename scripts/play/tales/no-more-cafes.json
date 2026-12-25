@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "引退に失敗した人（セルゲイ・ブリン）",
 	"seed": 705,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "sergey",
@@ -180,6 +175,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "mug",
@@ -190,18 +190,93 @@
 			}
 		}
 	],
+	"stages": {
+		"cafe": {
+			"name": "町のカフェ",
+			"like": "room",
+			"values": {
+				"wide": 7,
+				"deep": 5.4,
+				"high": 3,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.8,
+				"windowHigh": 1.8,
+				"windowLow": 0.5,
+				"wallStuff": "brick-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 4,
+				"lamp": "pendant",
+				"door": "glazed",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		},
+		"lobby": {
+			"name": "会社の入り口",
+			"like": "room",
+			"values": {
+				"wide": 8.4,
+				"deep": 6,
+				"high": 3.4,
+				"windows": 4,
+				"window": "fixed",
+				"windowWide": 1.7,
+				"windowHigh": 2.4,
+				"windowLow": 0.2,
+				"wallStuff": "white-wall",
+				"floorStuff": "slab-floor",
+				"lamps": 4,
+				"lamp": "pendant",
+				"door": "glazed",
+				"doorWide": 1.2,
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		},
+		"lecture": {
+			"name": "大学の講堂",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6.4,
+				"high": 3.6,
+				"windows": 3,
+				"window": "casement",
+				"windowHead": "arch",
+				"windowHigh": 2,
+				"wallStuff": "cream-wall",
+				"dado": "timber-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "cafe",
 			"title": "夢の引退",
-			"stage": "stone-square",
+			"stage": "cafe",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"sergey": "tower",
-					"waiter": "meeting-beside",
-					"mug": "meeting-beside"
+					"sergey": "inside-door",
+					"waiter": "behind-table-beside",
+					"mug": "behind-table-beside"
+				},
+				"are": {
+					"mug": "full"
 				}
 			},
 			"beats": [
@@ -225,7 +300,7 @@
 							"id": "e2",
 							"do": "walk",
 							"who": "sergey",
-							"to": "meeting"
+							"to": "behind-table"
 						},
 						{
 							"id": "e3",
@@ -248,6 +323,12 @@
 							"do": "say",
 							"who": "sergey",
 							"text": "カフェに座って、物理を勉強するつもりでした。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "sergey",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -256,9 +337,9 @@
 					"events": [
 						{
 							"id": "e6",
-							"do": "startle",
+							"do": "gesture",
 							"who": "waiter",
-							"how": "back"
+							"how": "think"
 						},
 						{
 							"id": "e7",
@@ -313,9 +394,10 @@
 					"events": [
 						{
 							"id": "e13",
-							"do": "putDown",
+							"do": "use",
 							"who": "sergey",
-							"what": "mug"
+							"what": "mug",
+							"how": "drink"
 						},
 						{
 							"id": "e14",
@@ -327,6 +409,13 @@
 							"id": "e15",
 							"do": "narrate",
 							"text": "コーヒー一杯で、宇宙の始まりから、のんびり学ぶ。計画は、完璧でした。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "waiter",
+							"how": "bow",
+							"to": "sergey"
 						}
 					]
 				},
@@ -337,6 +426,12 @@
 							"id": "e16",
 							"do": "narrate",
 							"text": "三か月だけ。"
+						},
+						{
+							"id": "g3",
+							"do": "putDown",
+							"who": "sergey",
+							"what": "mug"
 						}
 					]
 				}
@@ -345,13 +440,13 @@
 		{
 			"id": "closed",
 			"title": "店が無い",
-			"stage": "stone-square",
+			"stage": "cafe",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"sergey": "meeting",
-					"waiter": "meeting-beside"
+					"sergey": "behind-table",
+					"waiter": "behind-table-beside"
 				}
 			},
 			"beats": [
@@ -369,6 +464,18 @@
 							"do": "say",
 							"who": "waiter",
 							"text": "お客さま。閉店です。"
+						},
+						{
+							"id": "g4",
+							"do": "sit",
+							"who": "sergey",
+							"on": "table-seat"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "waiter",
+							"how": "refuse"
 						}
 					]
 				},
@@ -379,14 +486,14 @@
 							"id": "e19",
 							"do": "walk",
 							"who": "waiter",
-							"to": "glasshouse",
-							"pace": "fast"
+							"to": "inside-door",
+							"pace": "run"
 						},
 						{
 							"id": "e20",
-							"do": "startle",
+							"do": "gesture",
 							"who": "sergey",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e21",
@@ -403,6 +510,11 @@
 							"id": "e22",
 							"do": "narrate",
 							"text": "新しい感染症が、広がったのです。"
+						},
+						{
+							"id": "g6",
+							"do": "stand",
+							"who": "sergey"
 						}
 					]
 				},
@@ -413,7 +525,7 @@
 							"id": "e23",
 							"do": "walk",
 							"who": "sergey",
-							"to": "square"
+							"to": "floor-middle"
 						},
 						{
 							"id": "e24",
@@ -436,6 +548,12 @@
 							"do": "say",
 							"who": "sergey",
 							"text": "うまく行きませんでした。カフェが、もう無かったので。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -446,7 +564,7 @@
 							"id": "e27",
 							"do": "walk",
 							"who": "sergey",
-							"to": "meeting",
+							"to": "floor-middle-beside",
 							"pace": "slow"
 						},
 						{
@@ -463,7 +581,7 @@
 							"id": "e29",
 							"do": "walk",
 							"who": "sergey",
-							"to": "square",
+							"to": "floor-middle",
 							"pace": "slow"
 						},
 						{
@@ -478,13 +596,13 @@
 		{
 			"id": "back",
 			"title": "会社の入り口",
-			"stage": "station-platform",
+			"stage": "lobby",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"staff": "waiting-beside",
-					"sergey": "platform-left"
+					"staff": "floor-middle-beside",
+					"sergey": "inside-door"
 				}
 			},
 			"beats": [
@@ -495,12 +613,12 @@
 							"id": "e31",
 							"do": "walk",
 							"who": "sergey",
-							"to": "waiting"
+							"to": "floor-middle"
 						},
 						{
 							"id": "e32",
 							"do": "narrate",
-							"text": "やがて、会社に少しずつ人が戻り始めます。このホームを、その入り口と思ってください。"
+							"text": "やがて、会社に少しずつ人が戻り始めます。ここは、その入り口です。"
 						}
 					]
 				},
@@ -518,6 +636,12 @@
 							"do": "say",
 							"who": "staff",
 							"text": "初めまして。新しい方ですか。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "staff",
+							"how": "bow"
 						}
 					]
 				},
@@ -534,6 +658,12 @@
 							"id": "e36",
 							"do": "narrate",
 							"text": "この会社を、作った人です。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "pose"
 						}
 					]
 				},
@@ -584,6 +714,12 @@
 							"do": "say",
 							"who": "staff",
 							"text": "引退した人が、私より、会社に来ています。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "staff",
+							"how": "think"
 						}
 					]
 				},
@@ -623,6 +759,12 @@
 							"do": "say",
 							"who": "staff",
 							"text": "カフェなら、社内に、たくさんありますよ。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "staff",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -631,9 +773,9 @@
 					"events": [
 						{
 							"id": "e47",
-							"do": "startle",
+							"do": "gesture",
 							"who": "sergey",
-							"how": "back"
+							"how": "despair"
 						}
 					]
 				},
@@ -653,6 +795,12 @@
 							"voice": {
 								"read": "町の店が閉まっても、ここならあいています。しかも、ただです。探していた物は、自分の会社の中に、ありました。"
 							}
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -661,13 +809,13 @@
 		{
 			"id": "talk",
 			"title": "大学の講演",
-			"stage": "temple-veranda",
+			"stage": "lecture",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"sergey": "middle",
-					"staff": "near"
+					"sergey": "floor-middle-beside",
+					"staff": "behind-table"
 				}
 			},
 			"beats": [
@@ -681,6 +829,12 @@
 							"voice": {
 								"read": "にせんにじゅうごねん。大学で学生に話した時は、昔の失敗も、打ち明けています。まだ早いのに、眼鏡型の機械を売り出した時のことです。"
 							}
+						},
+						{
+							"id": "g13",
+							"do": "sit",
+							"who": "staff",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -698,6 +852,12 @@
 							"do": "say",
 							"who": "sergey",
 							"text": "思ったんです。ぼくは、次のスティーブ・ジョブズだ。ぼくなら作れる。じゃじゃーん、と。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "pose"
 						}
 					]
 				},
@@ -715,6 +875,12 @@
 							"do": "say",
 							"who": "staff",
 							"text": "……違ったんですね。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "staff",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -731,6 +897,12 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "違いました。でも、失敗を笑って話せる人は、引退の失敗も、笑って話せます。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "shy"
 						}
 					]
 				},
@@ -741,6 +913,12 @@
 							"id": "e57",
 							"do": "narrate",
 							"text": "物理の勉強は、まだ途中かもしれません。"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "think"
 						}
 					]
 				},
@@ -751,6 +929,12 @@
 							"id": "e58",
 							"do": "narrate",
 							"text": "ブリンさんの言葉は、大学での講演から。店の人と社員と、その会話は、創作です。"
+						},
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "staff",
+							"how": "clap"
 						}
 					]
 				}

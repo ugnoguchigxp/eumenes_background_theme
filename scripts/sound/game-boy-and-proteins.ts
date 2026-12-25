@@ -3,10 +3,10 @@ import tale from "../play/tales/game-boy-and-proteins.json" with { type: "json" 
 import {
 	cash,
 	fallOn,
-	garden,
 	hall,
 	hangUp,
 	modern,
+	office,
 	rimshot,
 	ring,
 } from "./common";
@@ -14,7 +14,7 @@ import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
-	walks: ["temple-veranda"],
+	walks: ["dark-floor", "oak-floor"],
 	sounds: {
 		pub: around(
 			"酒場",
@@ -22,7 +22,7 @@ export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
 			-37,
 		),
 		hall,
-		garden,
+		office,
 		bleeps: once("ゲームの音", "A cheerful old video game bleeping", 2.2, -25, {
 			above: 200,
 			takes: 3,
@@ -52,7 +52,7 @@ export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
 			-18,
 			{ above: 200, takes: 3 },
 		),
-		"fall-stone": fallOn.stone,
+		"fall-carpet": fallOn.carpet,
 		"fall-wood": fallOn.wood,
 		cash,
 		ring,
@@ -82,7 +82,7 @@ export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
 	scenes: {
 		pub: { around: ["pub-1"], music: ["music-pub-1"] },
 		seoul: { around: ["hall-1"], music: ["music-seoul-1"] },
-		after: { around: ["garden-1"], music: ["music-after-1"] },
+		after: { around: ["office-1"], music: ["music-after-1"] },
 	},
 	deeds: [
 		["「チェスの賞金で", "bleeps-1", 5],
@@ -92,7 +92,7 @@ export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
 		["「玉突きの", "billiards-1", 0.2],
 		["「こっちが、くるっ", "boing-1", 5.6],
 		["「第二局", "stone-2", 5.4],
-		["seoul startle colleague down", "fall-stone-1", 0.35],
+		["seoul startle colleague down", "fall-carpet-1", 0.35],
 		["「第四局", "stone-3", 4.4],
 		["「それでも、四勝", "glad-1", 1.9],
 		["「……タンパク質", "gasp-2"],

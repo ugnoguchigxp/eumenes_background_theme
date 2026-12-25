@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const band =
 	"instrumental, retro space age lounge, vibraphone, electric organ, plucked bass and brushes, clear melody, no vocals";
 export const spacePlumber = taleScore("space-plumber", tale, {
-	walks: ["old-house"],
+	walks: ["slab-floor"],
 	sounds: {
 		ship: around(
 			"宇宙船の中",
@@ -46,7 +46,7 @@ export const spacePlumber = taleScore("space-plumber", tale, {
 			-20,
 			{ above: 150, takes: 3 },
 		),
-		wood: fallOn.wood,
+		stone: fallOn.stone,
 		rocket,
 		cheer,
 		rimshot,
@@ -82,7 +82,7 @@ export const spacePlumber = taleScore("space-plumber", tale, {
 		["「月へ行く船では", "flush-1", 4.4],
 		["「その自慢の", "dying-1", 3.2],
 		["fault startle koch", "alarm-1"],
-		["fault startle mate down", "wood-1", 0.35],
+		["fault startle mate down", "stone-1", 0.35],
 		["fault startle mate down", "lose-2", 1.5],
 		["「まだ、一時間", "radio-2", 4.6],
 		["「故障したのは", "float-1", 9.2],

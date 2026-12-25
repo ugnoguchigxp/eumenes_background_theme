@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "一生、砂糖水を売るのか（スティーブ・ジョブズ、1983年）",
 	"seed": 703,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "jobs",
@@ -304,7 +299,21 @@
 			}
 		}
 	],
-	"props": [],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "sofa",
+			"name": "居間のソファ",
+			"prop": "sofa",
+			"values": {
+				"cover": "brown-leather"
+			}
+		}
+	],
 	"stages": {
 		"park": {
 			"name": "ニューヨークの公園",
@@ -313,20 +322,93 @@
 				"beyond": "city",
 				"bins": 2
 			}
+		},
+		"apple": {
+			"name": "アップルの会社",
+			"like": "room",
+			"values": {
+				"wide": 7,
+				"deep": 5.4,
+				"windows": 3,
+				"window": "sliding",
+				"windowWide": 1.8,
+				"windowHigh": 1.4,
+				"wallStuff": "cream-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "tube",
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak",
+				"crown": "no"
+			}
+		},
+		"penthouse": {
+			"name": "最上階の部屋",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"high": 3,
+				"windows": 4,
+				"window": "fixed",
+				"windowWide": 2,
+				"windowHigh": 2.3,
+				"windowLow": 0.15,
+				"wallStuff": "white-wall",
+				"floorStuff": "herring-floor",
+				"door": "flush",
+				"crown": "no"
+			}
+		},
+		"board": {
+			"name": "役員の会議室",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 5.6,
+				"high": 2.8,
+				"windows": 2,
+				"window": "fixed",
+				"windowWide": 1.6,
+				"windowHigh": 1.5,
+				"wallStuff": "timber-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		},
+		"den": {
+			"name": "老後の居間",
+			"like": "room",
+			"values": {
+				"wide": 6.6,
+				"deep": 5.2,
+				"windows": 3,
+				"windowWide": 1.2,
+				"windowHigh": 1.5,
+				"wallStuff": "sage-wall",
+				"floorStuff": "oak-floor"
+			}
 		}
 	},
 	"scenes": [
 		{
 			"id": "caps",
 			"title": "跳ねるふた",
-			"stage": "old-house",
+			"stage": "apple",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"jobs": "stove",
-					"sculley": "table",
-					"aide": "beside"
+					"jobs": "behind-table",
+					"sculley": "floor-middle",
+					"aide": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -353,6 +435,12 @@
 							"id": "e3",
 							"do": "narrate",
 							"text": "目を付けたのは、ペプシの社長、ジョン・スカリー。目隠しでコーラを飲み比べてもらう広告で、名を上げた、売り方の名人です。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "sculley",
+							"how": "pose"
 						}
 					]
 				},
@@ -370,6 +458,12 @@
 							"do": "say",
 							"who": "aide",
 							"text": "社長。りんごの会社から、お誘いです。果物は、間に合っておりますが。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "aide",
+							"how": "refuse"
 						}
 					]
 				},
@@ -396,6 +490,13 @@
 							"id": "e8",
 							"do": "narrate",
 							"text": "画面の中で、ペプシのふたが、ぴょん、ぴょん、と跳ねています。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "point",
+							"to": "table-middle"
 						}
 					]
 				},
@@ -436,6 +537,12 @@
 							"do": "say",
 							"who": "aide",
 							"text": "社長、しっかり。中身は、入っていません！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "aide",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -461,6 +568,18 @@
 							"voice": {
 								"read": "技術者たちが、スカリー一人を喜ばせるために作りました。くどきかたが、細かいのです。"
 							}
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "sculley",
+							"how": "clap"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -510,6 +629,13 @@
 							"do": "say",
 							"who": "aide",
 							"text": "社長。また、あの人が。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "aide",
+							"how": "point",
+							"to": "jobs"
 						}
 					]
 				},
@@ -540,9 +666,9 @@
 					"events": [
 						{
 							"id": "e24",
-							"do": "startle",
+							"do": "gesture",
 							"who": "aide",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e25",
@@ -565,6 +691,12 @@
 							"id": "e27",
 							"do": "narrate",
 							"text": "断られても、来る。はぐらかされても、来る。仕事というより、求婚です。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "beckon"
 						}
 					]
 				}
@@ -573,14 +705,14 @@
 		{
 			"id": "sunday",
 			"title": "最後の日曜日",
-			"stage": "temple-veranda",
+			"stage": "penthouse",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"jobs": "step-stone",
-					"sculley": "middle",
-					"aide": "far"
+					"jobs": "by-the-window",
+					"sculley": "behind-table",
+					"aide": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -602,6 +734,12 @@
 							"do": "say",
 							"who": "sculley",
 							"text": "スティーブ、よく考えた。アップルには、行かない。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "sculley",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -619,6 +757,12 @@
 							"do": "say",
 							"who": "aide",
 							"text": "勝った！砂糖の、いえ、ペプシの勝ちです！"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "aide",
+							"how": "cheer"
 						}
 					]
 				},
@@ -645,7 +789,7 @@
 							"id": "e34",
 							"do": "walk",
 							"who": "jobs",
-							"to": "middle-beside"
+							"to": "behind-table-beside"
 						},
 						{
 							"id": "e35",
@@ -668,6 +812,13 @@
 							"do": "say",
 							"who": "jobs",
 							"text": "一生、砂糖水を売っていたいのか。それとも、ぼくと来て、世界を変えたいか。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "point",
+							"to": "sculley"
 						}
 					]
 				},
@@ -723,6 +874,12 @@
 							"do": "say",
 							"who": "aide",
 							"text": "うちは、炭酸も、入れてます！"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "aide",
+							"how": "clench"
 						}
 					]
 				},
@@ -748,6 +905,12 @@
 							"voice": {
 								"read": "スカリーは、その夜から、このひとことが頭を離れません。とうとう四月、アップルの社長になりました。"
 							}
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "sculley",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -765,6 +928,12 @@
 							"do": "say",
 							"who": "aide",
 							"text": "砂糖水が、負けた……。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "aide",
+							"how": "despair"
 						}
 					]
 				}
@@ -773,13 +942,13 @@
 		{
 			"id": "after",
 			"title": "二年後",
-			"stage": "temple-veranda",
+			"stage": "board",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"jobs": "middle",
-					"sculley": "near"
+					"jobs": "floor-middle",
+					"sculley": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -812,6 +981,19 @@
 							"id": "e52",
 							"do": "narrate",
 							"text": "二年後、二人は会社の進め方で大げんかをして、一人が去りました。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "point",
+							"to": "sculley"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "sculley",
+							"how": "clench"
 						}
 					]
 				},
@@ -822,6 +1004,12 @@
 							"id": "e53",
 							"do": "narrate",
 							"text": "取締役会が味方をしたのは、スカリーでした。"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "jobs",
+							"how": "despair"
 						}
 					]
 				},
@@ -832,7 +1020,7 @@
 							"id": "e54",
 							"do": "walk",
 							"who": "jobs",
-							"to": "far",
+							"to": "inside-door",
 							"pace": "slow"
 						},
 						{
@@ -853,12 +1041,13 @@
 		{
 			"id": "old",
 			"title": "老いたスカリー",
-			"stage": "temple-veranda",
+			"stage": "den",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"sculley-old": "near"
+					"sculley-old": "behind-table",
+					"sofa": "by-the-window"
 				}
 			},
 			"beats": [
@@ -869,6 +1058,12 @@
 							"id": "e57",
 							"do": "narrate",
 							"text": "ずっとあとになって、スカリーは、こう言っています。"
+						},
+						{
+							"id": "g18",
+							"do": "sit",
+							"who": "sculley-old",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -886,6 +1081,12 @@
 							"do": "say",
 							"who": "sculley-old",
 							"text": "振り返れば、私が社長に雇われたこと自体が、大きな間違いだった。"
+						},
+						{
+							"id": "g19",
+							"do": "gesture",
+							"who": "sculley-old",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -912,6 +1113,12 @@
 							"id": "e62",
 							"do": "narrate",
 							"text": "砂糖水のほうも、今も、よく売れています。"
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "sculley-old",
+							"how": "shy"
 						}
 					]
 				},

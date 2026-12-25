@@ -156,6 +156,45 @@ export function cornered(
 	};
 }
 
+/**
+ * Any outline by its places, one after another round it. Where it turns by less than `soft` degrees it looks round, and
+ * elsewhere it has an edge. It can be drawn in by as much as its sides are long, about.
+ */
+export function sided(places: readonly Flat[], soft = 35): Outline {
+	listed("places of an outline", places, 3, MANY);
+	for (const [i, place] of places.entries())
+		for (const v of place) placed(`place ${i} of an outline`, v);
+	const next = (i: number) => places[(i + 1) % places.length]!;
+	const area = places.reduce(
+		(sum, [a, b], i) => sum + a * next(i)[1] - next(i)[0] * b,
+		0,
+	);
+	const looks = places.map(([a, b], i): Flat => {
+		const [c, d] = next(i);
+		const long = Math.hypot(c - a, d - b) * Math.sign(area);
+		if (!long) throw new RangeError(`places ${i} and the next are one`);
+		return [(d - b) / long, (a - c) / long];
+	});
+	const least = Math.cos((soft * Math.PI) / 180);
+	return (inward) =>
+		places.flatMap(([x, z], i) => {
+			const own = looks[i]!;
+			const last = looks[(i + looks.length - 1) % looks.length]!;
+			const both = [own[0] + last[0], own[1] + last[1]] as const;
+			const same = own[0] * last[0] + own[1] * last[1];
+			// (Each side stays as far from where it was, whatever the corner between them is.)
+			const by = inward / Math.max(0.2, 1 + same);
+			const at = [x - both[0] * by, z - both[1] * by] as const;
+			const long = Math.hypot(...both);
+			return same > least
+				? [{ at, look: [both[0] / long, both[1] / long] as const }]
+				: [
+						{ at, look: last },
+						{ at, look: own },
+					];
+		});
+}
+
 /** A circle, or one drawn out: `wide` along x and `deep` along z. */
 export function oval(wide: number, deep: number, sides = 40): Outline {
 	positive("an outline's width", wide);

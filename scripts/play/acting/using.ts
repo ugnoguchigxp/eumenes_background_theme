@@ -9,7 +9,9 @@ import type { Grip, Hold, PropDrawn, Used } from "../../../src/player";
 import { arm, type How } from "./arms";
 import type { Built } from "./built";
 import { armed } from "./arming";
+import { bladed, crossed } from "./blades";
 import { choreAt, choreFrom, choreNow } from "./chores";
+import type { Opponent } from "./fighting";
 import { type Doing, touched } from "./lifting";
 import type { Side } from "./people";
 import { handOf, middleBy, turnedBy } from "./single";
@@ -42,7 +44,7 @@ export type Using = {
 };
 /** Seconds in which a thing is raised that is then held there. */
 const RAISES = 1.1;
-/** How often a blade goes there and back. */
+/** How often a knife goes there and back. */
 const STROKES = 3;
 
 /** From 0 at `a` to 1 at `b`, ever faster: so a blow falls. */
@@ -82,6 +84,14 @@ export function using({ how, since, long, lies }: Use): Using {
 				bends: { when: 0, knees: 0.42 * deep, back: 0.3 * deep },
 			};
 		}
+		case "ready": {
+			const much = span(since, 0, RAISES) * span(long - since, 0, LOWERS);
+			const bends = { when: 0, knees: 0.3 * much, back: 0.12 * much };
+			return { ...none, much, looks: much, bends };
+		}
+		case "slash":
+		case "parry":
+			return { ...none, ...crossed({ how, since, long }) };
 		case "cut":
 			return {
 				...none,
@@ -129,11 +139,14 @@ export function using({ how, since, long, lies }: Use): Using {
 				bends: bent(on, off),
 			};
 		}
-		// (Getting something on or off is another matter: ./dressing.ts.)
+		// (These are other matters: ./dressing.ts, ./pocketing.ts; and whoever drives does so all the while: ./driving.ts.)
 		case "put-on":
 		case "take-off":
 		case "lower":
 		case "lift":
+		case "drive":
+		case "take-out":
+		case "put-away":
 			throw new RangeError(`nothing is used by ${how}`);
 	}
 }
@@ -188,7 +201,7 @@ export const sipping = (use: PersonNow["use"], { goes }: Using) =>
 	about(X, ((use && NODS[use.how]) ?? 0) * goes);
 
 /** A thing with the hand that has it, as it is turned and where the hand is. */
-type Placed = { turn: Quaternion; palm: Vector3 };
+export type Placed = { turn: Quaternion; palm: Vector3 };
 const ONE = new Vector3(1, 1, 1);
 
 /** Degrees that a kettle is tipped at the most, and what has no spout; and how far its mouth is over a brim. */
@@ -214,6 +227,8 @@ export type Tool = {
 	on?: Vector3 | undefined;
 	/** The eyes of whoever it is held out at. */
 	to?: Vector3;
+	/** Whom a blade is to strike, and how far before the middle of them it stops. */
+	other?: Opponent | undefined;
 	/** Metres to either side that a cloth goes there, if not as far as on a table. */
 	wide?: number;
 	/** How many times it had been bitten off before. */
@@ -369,9 +384,17 @@ export function usedAt(
 					armed(bones, built, side, grip, how, tool.to),
 					use.much,
 				);
+			case "ready":
+			case "slash":
+			case "parry": {
+				const at = { built, grip, side, used, use, other: tool.other };
+				return bladed(bones, how, carried, at, { round, toward });
+			}
 			case "eat":
 			case "wipe":
 			case "stir":
+			case "write":
+			case "mend":
 			case "wash": {
 				const lips = bones.carried("head", built.lips);
 				const own = choreAt(tool, how, use, how === "eat" ? lips : undefined);

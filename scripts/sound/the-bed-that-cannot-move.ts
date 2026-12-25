@@ -10,7 +10,7 @@ export const theBedThatCannotMove = taleScore(
 	"the-bed-that-cannot-move",
 	tale,
 	{
-		walks: ["old-house"],
+		walks: ["clay-pavers"],
 		sounds: {
 			hall: around(
 				"館の広間",
@@ -74,7 +74,7 @@ export const theBedThatCannotMove = taleScore(
 				3.4,
 				-26,
 			),
-			wood: fallOn.wood,
+			stone: fallOn.stone,
 			gasp: lyres.gasp,
 			lose: lyres.lose,
 			glad: lyres.glad,
@@ -112,7 +112,7 @@ export const theBedThatCannotMove = taleScore(
 			["「驚いた乳母は", "tub-1", 1.6],
 			["「ぐっ……", "strain-1", 0.4],
 			["「曲がりも", "lose-2", 1.9],
-			["bow-test startle suitor down", "wood-1", 0.35],
+			["bow-test startle suitor down", "stone-1", 0.35],
 			["「老人が、弓を", "arrow-1", 6.2],
 			["「このあとの", "havoc-1", 1.4],
 			["bed startle odysseus", "gasp-2"],

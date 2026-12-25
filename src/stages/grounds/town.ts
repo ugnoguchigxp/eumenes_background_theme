@@ -17,6 +17,7 @@ import {
 } from "../../algorithms/house/pieces";
 import { randomOf } from "../../algorithms/random";
 import { furnish } from "./furnished";
+import { bridgeOf, waterside } from "./waterside";
 
 const stone: Rgb = [0.6, 0.58, 0.53];
 /** What a step, a wall's foot or a quay is of: `k` tells it from the next. */
@@ -232,12 +233,25 @@ export function townOf(plan: GroundPlan, land: Land) {
 	stairs(small, plan);
 	quayWall(small, plan);
 	edges(small, plan, land);
-	for (const { name, asked, x, z, turn, seed } of plan.things)
-		furnish(small, frame([x, land.at(x, z), z], turn), name, asked, seed);
+	waterside(small, plan, land);
+	for (const { name, asked, x, z, turn, seed, up } of plan.things)
+		furnish(small, frame([x, up ?? land.at(x, z), z], turn), name, asked, seed);
+	const over = bridgeOf(plan);
 	for (const it of plan.houses) plinth(small, land, it);
 	if (plan.scenery.beyond === "city") city(small, land, plan.seed);
 	return [
 		{ shape: small, x: 0, y: 0, z: 0, turn: 0 },
+		...(over
+			? [
+					{
+						shape: over.shape,
+						x: plan.bridge!.x,
+						y: 0,
+						z: plan.bridge!.z,
+						turn: 0,
+					},
+				]
+			: []),
 		...plan.houses.map(({ x, z, turn, asked, seed }) => ({
 			shape: house(asked, seed).shape,
 			x,

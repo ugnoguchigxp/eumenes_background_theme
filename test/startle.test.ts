@@ -1,6 +1,6 @@
 /** What startles somebody: in the work, on the clock, and in how their body goes. */
 import { expect, test } from "bun:test";
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
 import { check, sceneAt, timetables, type Judgement } from "../src/play";
 import { player, placed, times, FRAME, both } from "./acting.fixture";
 import { bodies, houseWork, registered } from "./house.fixture";
@@ -98,6 +98,36 @@ test.each(["back", "down"])(
 	},
 	60_000,
 );
+
+test("startle back keeps elbows below shoulders and wrists naturally bent", () => {
+	for (const who of people) {
+		const actor = player(who, { beats: one("back"), first: 1 });
+		const [first] = actor.table.events;
+		const acted = actor.at(first!.from + 0.5);
+		const { bones } = acted;
+		for (const side of both) {
+			const shoulder = bones.at(`${side}_arm`);
+			const elbow = bones.at(`${side}_elbow`);
+			expect(elbow.y).toBeLessThan(shoulder.y - 0.15);
+			const qHand = bones.turns.get(`${side}_hand`)!;
+			const lower = bones
+				.rest(`${side}_hand`)
+				.clone()
+				.sub(bones.rest(`${side}_elbow`))
+				.normalize();
+			const spin =
+				2 *
+				Math.atan2(new Vector3(qHand.x, qHand.y, qHand.z).dot(lower), qHand.w);
+			const round = Math.atan2(Math.sin(spin), Math.cos(spin));
+			const swing = qHand
+				.clone()
+				.multiply(new Quaternion().setFromAxisAngle(lower, round).invert());
+			const swingDeg =
+				(2 * Math.acos(Math.min(1, Math.abs(swing.w))) * 180) / Math.PI;
+			expect(swingDeg).toBeLessThan(55);
+		}
+	}
+});
 
 test("whoever has fallen sits on the ground with both hands on it, and stands where they stood when they are up", () => {
 	for (const who of people) {

@@ -1,9 +1,9 @@
 /**
  * Shows the rooms that are made from values (../src/rooms).
  *   bun scripts/room.ts                                       what may be asked of a room, and what is usual in each style
- *   bun scripts/room.ts page                                  one HTML to try them out by hand: it opens without a server
+ *   bun scripts/room.ts page [--<value>=...]                   one HTML to try them out by hand, starting with the requested values
  *   bun scripts/room.ts <style>...                            a sheet of each style: by day, in the evening, at night and from above
- *   bun scripts/room.ts <style> --<value>=<number or word>... [--seed=<whole number>] [--hour=<time>]     one picture of the one that is asked for
+ *   bun scripts/room.ts <style> --<value>=<number or word>... [--seed=<whole number>] [--hour=<time>] [--weather=<weather>] [--close]     one picture of the one that is asked for
  *   bun scripts/room.ts <plan.json>                           the same of a plan that was saved, or written by hand
  *   ... --glb                                                 and a GLB of it, that any program reads
  * All go to verification-reports/interior (not kept by git).
@@ -12,11 +12,17 @@ import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import sharp from "sharp";
-import type { Hour, Time } from "../src/play";
+import { type Hour, type Time, type Weather, weathers } from "../src/play";
+import {
+	apartFromRoom,
+	chosenOutside,
+	outsideValues,
+} from "../src/algorithms/outside";
 import {
 	buildRoom,
 	type Planned,
 	planRoom,
+	roomAsked,
 	type StyleName,
 	styleNames,
 	styles,
@@ -32,7 +38,7 @@ const out = join(import.meta.dir, "../verification-reports/interior");
 const args = process.argv.slice(2);
 const names = args.filter((arg) => !arg.startsWith("--"));
 if (!names.length) {
-	for (const [name, own] of Object.entries(roomValues))
+	for (const [name, own] of Object.entries({ ...roomValues, ...outsideValues }))
 		console.log(
 			`--${name}=${own.usual} (${"of" in own ? own.of.join(", ") : `${own.least} to ${own.most}`}): ${own.means}`,
 		);
@@ -41,16 +47,12 @@ if (!names.length) {
 	process.exit();
 }
 mkdirSync(out, { recursive: true });
-const html = await roomPage();
-if (names[0] === "page") {
-	await Bun.write(join(out, "rooms.html"), html);
-	console.log(join(out, "rooms.html"));
-	process.exit();
-}
 
 const {
 	seed: said,
 	hour: at,
+	weather,
+	close,
 	glb,
 	...asked
 } = Object.fromEntries(
@@ -63,6 +65,31 @@ const {
 		}),
 ) as Record<string, number | string>;
 const seed = Number(said ?? 1);
+const { room, outside } = apartFromRoom(asked);
+const view = chosenOutside(outside);
+if (weather !== undefined && !weathers.includes(weather as Weather))
+	throw new RangeError(`weather is one of ${weathers.join(", ")}`);
+if (
+	at !== undefined &&
+	!["morning", "day", "evening", "night"].includes(String(at))
+)
+	throw new RangeError("hour is one of morning, day, evening, night");
+
+const hour: Hour = {
+	time: (at as Time) ?? "day",
+	weather: (weather as Weather) ?? "clear",
+};
+if (names[0] === "page") {
+	roomAsked(room);
+	const file = join(out, "rooms.html");
+	await Bun.write(
+		file,
+		await roomPage({ values: asked, seed, hour, close: close !== undefined }),
+	);
+	console.log(file);
+	process.exit();
+}
+const html = await roomPage();
 
 type Picture = { hour: Hour; look?: Look };
 const clear = (time: Time): Picture => ({ hour: { time, weather: "clear" } });
@@ -85,7 +112,7 @@ const wanted = await Promise.all(
 			);
 		return {
 			name: [name, ...Object.values(asked)].join("-"),
-			plan: planRoom({ style: name, ...asked } as Asked, seed),
+			plan: planRoom({ style: name, ...room } as Asked, seed),
 		};
 	}),
 );
@@ -122,24 +149,42 @@ try {
 				join(out, `${name}.glb`),
 				await roomFile(name, buildRoom(plan)),
 			);
-		const one = Object.keys(asked).length > 0 || at !== undefined;
-		const pictures = one ? [clear((at as Time) ?? "day")] : sheet;
+		const one =
+			Object.keys(asked).length > 0 ||
+			at !== undefined ||
+			weather !== undefined ||
+			close !== undefined;
+		const pictures: readonly Picture[] = one
+			? [
+					{
+						hour,
+						...(close !== undefined && {
+							look: { window: true, round: 0, up: 0, far: 1 },
+						}),
+					},
+				]
+			: sheet;
 		const [wide, high] = one ? [1280, 720] : [960, 540];
 		const shown = await page.evaluate(
-			async ([plan, seed, pictures, [wide, high]]) => {
+			async ([plan, seed, view, pictures, [wide, high]]) => {
 				const bench = window.roomBench!;
 				bench.size(wide, high);
 				const began = performance.now();
-				await bench.open(plan, seed);
+				await bench.open(plan, seed, view);
 				const ready = performance.now() - began;
 				return {
 					ready,
 					urls: pictures.map(({ hour, look }) => bench.picture(hour, look)),
 				};
 			},
-			[plan, seed, pictures, [wide, high] as [number, number]] as const,
+			[plan, seed, view, pictures, [wide, high] as [number, number]] as const,
 		);
-		const file = join(out, `${name}.webp`);
+		const suffix = [
+			view || weather !== undefined || close !== undefined ? at : undefined,
+			weather,
+			close !== undefined ? "close" : undefined,
+		].filter(Boolean);
+		const file = join(out, [name, ...suffix].join("-") + ".webp");
 		await sharp({
 			create: {
 				width: wide * Math.min(2, pictures.length),

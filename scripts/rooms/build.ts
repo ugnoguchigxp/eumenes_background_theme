@@ -1,9 +1,19 @@
 /** The page on which rooms are tried out, in one file that opens without a server. */
 import { join } from "node:path";
+import type { Hour } from "../../src/play";
+import type { Asked } from "./bench";
 
-export async function roomPage() {
+export type Preview = {
+	values?: Asked;
+	seed?: number;
+	hour?: Hour;
+	close?: boolean;
+};
+
+export async function roomPage(first: Preview = {}) {
 	const built = await Bun.build({
 		entrypoints: [join(import.meta.dir, "page.ts")],
+		define: { ROOM_PREVIEW: JSON.stringify(first) },
 		target: "browser",
 		minify: true,
 	});

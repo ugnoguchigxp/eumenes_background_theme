@@ -9,20 +9,24 @@ import {
 } from "three";
 import {
 	boundsOf,
+	leadsIn,
 	lightsOf,
+	type Opening,
 	type Piece,
 	type Sight,
 	sightOf,
 } from "../../algorithms/rooms";
 import { randomOf } from "../../algorithms/random";
+import { type Outside, planOutside } from "../../algorithms/outside";
 import { pause } from "../../parts/compile-ahead";
+import { createOutside } from "../../parts/outside/three";
 import { type RoomStuff, roomTable } from "../../parts/rooms/kinds";
 import type { StagePlan } from "../../play";
 import type { MakeStage } from "../../player/drawn";
 import { buildRoom, type Planned } from "../../rooms";
 import type { Top } from "../contact";
 import { type Room, roomStage } from "../room";
-import { roomVertex, skyVertex } from "../room-glsl";
+import { roomVertex, skyVertex, shownGlsl } from "../room-glsl";
 import { heapsOf, type Standing } from "./build";
 import { lampLights, type Light, lightOf, litAt } from "./light";
 import { type Lit, shadersOf, shadowMapOf, skyFragment } from "./shaders";
@@ -39,6 +43,15 @@ function mapOf({ data, size }: Sight) {
 /** Nobody who looks in is rained on. */
 const BEFORE = 12;
 
+/** A paper screen admits light. Only an open one would show the view behind it.
+ * Sectional gates may have glazed panels even when shut. */
+function seesOutside(opening: Opening) {
+	const { kind, open = 0 } = opening;
+	return (
+		!leadsIn(opening) && (open > 0 || (kind !== "shoji" && kind !== "lattice"))
+	);
+}
+
 /** What stands in it besides: its pieces, what it takes of the light on the floor, and what a thing can lie on. */
 export type Furnished = {
 	pieces: readonly Piece<RoomStuff>[];
@@ -49,8 +62,11 @@ export type Furnished = {
 export function roomDrawn(
 	planned: Planned,
 	stage: StagePlan,
-	furnished?: Furnished,
-	toggled = false,
+	{
+		furnished,
+		toggled = false,
+		view,
+	}: { furnished?: Furnished; toggled?: boolean; view?: Outside } = {},
 ): MakeStage {
 	return roomStage((): Room<Light> => {
 		const built = buildRoom(planned);
@@ -76,9 +92,25 @@ export function roomDrawn(
 			lamps.map(({ at }) => at),
 		);
 		const map = mapOf(sight);
+		const yard = planned.walls.some(({ openings }) =>
+			openings.some(({ is }) => is === "gate"),
+		);
+		const outside =
+			view && planned.walls.some(({ openings }) => openings.some(seesOutside))
+				? createOutside(
+						planOutside(
+							{ ...view, clear: Math.hypot(right - left, front - back) / 2 },
+							view.outsideSeed,
+						),
+						middle,
+						yard,
+						shownGlsl,
+					)
+				: undefined;
 		const shadow = shadowMapOf(reach);
 		const { fragment, people } = shadersOf(shadow, lights, lamps, sight);
 		const own = {
+			...outside?.uniforms,
 			uSight: { value: map },
 			uLamp: { value: 0 },
 			uLampShown: { value: 0 },
@@ -87,9 +119,10 @@ export function roomDrawn(
 		const light = lightOf(
 			planned,
 			lamps.reduce((sum, { much }) => sum + much, 0),
+			view,
 		);
 		return {
-			name: `room ${JSON.stringify([lights, lamps, sight.size, sight.from, reach])}`,
+			name: `room ${JSON.stringify([lights, lamps, sight.size, sight.from, reach, yard])}`,
 			plan: stage,
 			shadow,
 			middle,
@@ -104,10 +137,15 @@ export function roomDrawn(
 			},
 			shaders: {
 				room: { vertex: roomVertex, fragment },
-				sky: { vertex: skyVertex, fragment: skyFragment },
+				sky: {
+					vertex: skyVertex,
+					fragment: outside?.sky ?? skyFragment(yard),
+					afterOpaque: !!outside,
+				},
 			},
 			own,
-			set({ lamp, shown, lampBounce }) {
+			set({ lamp, shown, lampBounce, outside: air }, second) {
+				outside?.set(air, second);
 				own.uLamp.value = lamp;
 				own.uLampShown.value = shown;
 				own.uLampBounce.value.set(...lampBounce);
@@ -126,7 +164,7 @@ export function roomDrawn(
 				glsl: people,
 				uniforms: { uLampShown: own.uLampShown, uSight: own.uSight },
 			},
-			async build(seed) {
+			async build(seed, shared) {
 				await pause();
 				const { pieces = [], standing } = furnished ?? {};
 				const heaps = heapsOf(
@@ -134,7 +172,15 @@ export function roomDrawn(
 					randomOf(seed, 307),
 					standing,
 				);
-				return { ...heaps, dispose: () => map.dispose() };
+				const scenery = outside?.build(shared);
+				return {
+					...heaps,
+					more: scenery?.meshes,
+					dispose: () => {
+						map.dispose();
+						scenery?.dispose();
+					},
+				};
 			},
 		};
 	});

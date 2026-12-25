@@ -18,17 +18,23 @@ const onGravel = {
 	name: "step-gravel",
 	sound: step("足音（庭の道）", "on a fine gravel path", -26),
 };
+const onConcrete = {
+	name: "step-platform",
+	sound: step("足音（ホーム）", "of a leather sole on smooth concrete", -26),
+};
+const onBoards = {
+	name: "step-wood",
+	sound: step("足音（板の間）", "on an old wooden floor", -27),
+};
+const onCarpet = {
+	name: "step-carpet",
+	sound: step("足音（じゅうたん）", "of a shoe on a thick soft carpet", -30),
+};
 /** What feet are heard on: by the stage, or by what is laid there if a work asks for that itself. */
 export const feet = {
 	"stone-square": onStone,
-	"station-platform": {
-		name: "step-platform",
-		sound: step("足音（ホーム）", "of a leather sole on smooth concrete", -26),
-	},
-	"temple-veranda": {
-		name: "step-wood",
-		sound: step("足音（板の間）", "on an old wooden floor", -27),
-	},
+	"station-platform": onConcrete,
+	"temple-veranda": onBoards,
 	"old-house": onEarth,
 	"river-bank": {
 		name: "step-stones",
@@ -53,6 +59,19 @@ export const feet = {
 	grass: onEarth,
 	sand: onEarth,
 	gravel: onGravel,
+	"oak-floor": onBoards,
+	"dark-floor": onBoards,
+	"herring-floor": onBoards,
+	"slab-floor": onStone,
+	"checked-floor": onStone,
+	"grey-pavers": onStone,
+	"clay-pavers": onStone,
+	"star-tiles": onStone,
+	"carpet-floor": onCarpet,
+	"tatami-floor": onCarpet,
+	"painted-floor": onConcrete,
+	// (A room that does not say what is laid there.)
+	room: onBoards,
 } as const;
 export const inWater = step("足音（浅瀬）", "into very shallow water", -22);
 
@@ -67,6 +86,7 @@ const falls = (on: string, where: string): Sound =>
 export const fallOn = {
 	stone: falls("石", "stone paving"),
 	wood: falls("床", "a wooden floor"),
+	carpet: falls("じゅうたん", "a thick soft carpet"),
 	grass: once(
 		"草の上に尻もち",
 		"A heavy person falling on their backside on grass, one soft thud",
@@ -170,6 +190,17 @@ export const hall = around(
 	"広い部屋",
 	"A large quiet indoor hall with a soft echoing room tone",
 	-38,
+);
+
+export const home = around(
+	"静かな部屋",
+	"A quiet living room in the evening with a clock ticking softly",
+	-39,
+);
+export const cafe = around(
+	"食事やお茶の店",
+	"A small diner with cups and plates clinking softly and a coffee machine",
+	-37,
 );
 
 export const typing = once(

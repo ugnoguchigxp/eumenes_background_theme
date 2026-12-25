@@ -31,9 +31,9 @@ export type Grip = { palm: V; into: V; about?: number };
  * The right hand of whoever stands before its front has it alone. `along`: which way the fingers point from the wrist, for
  * the thing is turned as the hand is; away from them, if it is not said. The thumb is then on the side of -x: of what has
  * a handle, the end that is used is there, and its edge or its face looks along the fingers. `hangs`: it is carried at the
- * end of a hanging arm, and not upright before one.
+ * end of a hanging arm, and not upright before one; and `low`, if it is so long that its end points at the ground.
  */
-export type OneGrip = Grip & { along?: V; hangs?: true };
+export type OneGrip = Grip & { along?: V; hangs?: true | "low" };
 /**
  * The place on it that something is done with. It may be any so far from there, if that is `round`; and what is long has
  * its far end so many degrees down as it strikes (`leans`): so nobody has to kneel for what lies on the ground. Of what is
@@ -93,6 +93,12 @@ export type Made = {
 	pours?: { at: V; way: V; stuff?: StuffName };
 	fills?: Fills;
 	works?: Working;
+	/**
+	 * One steers by it who sits on it: how far the middle of the rim is from that of the wheel, and how thick it is. It turns
+	 * on the joint `wheel`, about the line that goes to whoever sits there; and all of it, on the joint `arm`, out of
+	 * their way, as it stands while nobody does.
+	 */
+	steers?: { round: number; thick: number };
 	seconds?: readonly Second[];
 };
 export type Thing = Made & {

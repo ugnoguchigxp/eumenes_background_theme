@@ -2,11 +2,15 @@
 import type { Floor } from "../../algorithms/grounds";
 import { meadowGround } from "../grass/glsl";
 import { masonryGlsl } from "../masonry/glsl";
-import { rainedGlsl } from "../works/glsl";
 import { cobblesGlsl, litterGlsl, mossGlsl } from "../woodland/floor";
 import { lampsGlsl } from "./lamps";
+import { snowGlsl, wetGlsl } from "./lying";
 
-export const floorVertex = /* glsl */ `
+/** `light`: `common`, `groundNoise` and `landLight`; `overhead`: see ./lying.ts. The snow raises it. */
+export const floorVertex = (light: string, overhead: string) => /* glsl */ `
+${light}
+${overhead}
+${snowGlsl}
 /** Metres in from the paving's edge (less than 0 outside), metres from the shore, and how thick the woods are. */
 attribute vec3 aInfo;
 varying vec3 vWorld;
@@ -14,6 +18,8 @@ varying vec3 vNormal;
 varying vec3 vInfo;
 void main() {
 	vec4 world = modelMatrix * vec4(position, 1.0);
+	if (uCover > 0.0)
+		world.y += uCover * snowDeep(world.xz) * smoothstep(0.0, 0.8, aInfo.y) * smoothstep(54.0, 40.0, max(abs(world.x), abs(world.z)));
 	vWorld = world.xyz;
 	vNormal = normal;
 	vInfo = aInfo;
@@ -91,14 +97,44 @@ const laid: Record<Floor, string> = {
 	return Laid(c, 0.012 * wave * distinct(0.15, px), 0.5);`,
 };
 
+/** How smooth each is when it is wet, for what one sees in it. */
+const smooth: Record<Floor, string> = {
+	cobbles: "0.8",
+	slabs: "1.0",
+	tiles: "0.85",
+	asphalt: "0.9",
+	earth: "0.3",
+	gravel: "0.2",
+	grass: "0.0",
+	sand: "0.25",
+};
+/** Down at the water the turf gives way to wet earth and pebbles. */
+const muddy = /* glsl */ `
+	float mud = smoothstep(0.62, 0.12, vInfo.y + 0.7 * (fbm2(p * 1.3 + 9.0) - 0.5));
+	if (mud > 0.0) {
+		vec3 earth_ = mix(vec3(0.33, 0.29, 0.23), vec3(0.47, 0.43, 0.35), fbm2(p * 2.1)) * (0.86 + 0.28 * noise2(p * 19.0) * distinct(0.06, px));
+		vec2 lie_;
+		vec4 pebbles_ = strewnStones(p + 7.0, 0.07, covers, 29.0, lie_);
+		earth_ = mix(earth_, vec3(0.5, 0.48, 0.43) * pebbles_.x, 0.7 * max(lie_.x, lie_.y) * smoothstep(0.42, 0.66, fbm2(p * 1.1 + 3.0)));
+		// Wet, and so the darker, where the water laps.
+		earth_ *= mix(0.72, 1.0, smoothstep(0.02, 0.4, vInfo.y));
+		s = Laid(mix(s.colour, earth_, mud), mix(s.relief, 0.004 * pebbles_.x, mud), s.joint);
+	}
+`;
+
 export const floorFragment = (
 	light: string,
+	overhead: string,
 	floor: Floor,
 	land: "turf" | "earth" | "sand",
+	/** How it ends at a river or a pond, if there is one: cut off at the edge, or as a slope that goes on under the water. */
+	bank?: "cut" | "slope",
 ) => /* glsl */ `
 ${light}
 ${masonryGlsl}
-${rainedGlsl}
+${overhead}
+${snowGlsl}
+${wetGlsl}
 ${cobblesGlsl}
 ${mossGlsl}
 ${litterGlsl}
@@ -118,6 +154,7 @@ Laid laidAt(vec2 p, float px, float covers) {${laid[floor]}
 }
 ${floor === "sand" || land === "turf" ? "" : `Laid landAt(vec2 p, float px, float covers) {${laid[land]}\n}`}
 void main() {
+	${bank === "cut" ? "if (vInfo.y < 0.0) discard;" : ""}
 	vec3 flat_ = normalize(vNormal);
 	vec3 toEye = cameraPosition - vWorld;
 	float dist = length(toEye);
@@ -140,14 +177,31 @@ void main() {
 		}
 		s = Laid(mix(out_.colour, s.colour, paved), mix(out_.relief, s.relief, paved), mix(out_.joint, s.joint, paved));
 	}
+	${bank === "slope" ? muddy : ""}
 	// Trodden paler in the middle, dirt and moss along the edges.
 	s.colour *= 0.9 + 0.2 * fbm2(p * 0.33 + 3.0);
-	vec3 n = reliefNormal(flat_, dFdx(vWorld), dFdy(vWorld), dFdx(s.relief), dFdy(s.relief), 1.0);
+	float roofed = overheadAt(p).b;
+	float snowy = 0.0;
+	vec3 snow = SNOW;
+	if (uCover > 0.0) {
+		float deep = snowDeep(p);
+		float gone = troddenAt(p, overheadAt(p).g);
+		snowy = uCover * smoothstep(0.35, 0.75, flat_.y) * smoothstep(0.02, 0.09, deep / max(uDeep, 0.001)) * step(0.0005, uDeep) * smoothstep(-0.05, 0.25, vInfo.y);
+		// Where they have gone it is pressed down and grey, and here and there one sees what lies under it.
+		float steps_ = gone > 0.0 ? footprints(p) * smoothstep(0.1, 0.7, gone) * distinct(0.05, px) : 0.0;
+		float through = gone * smoothstep(0.56, 0.74, fbm2(p * 1.9 + 4.0)) * smoothstep(0.2, 0.05, uDeep);
+		snow = mix(SNOW * (0.95 + 0.07 * noise2(p * 1.3)), vec3(0.69, 0.7, 0.735) * (0.88 + 0.24 * fbm2(p * 3.1)), 0.85 * gone);
+		snow *= 1.0 - 0.2 * steps_;
+		snow = mix(snow, s.colour * 0.8, 0.42 * max(through, 0.3 * steps_));
+		float lies = deep * smoothstep(0.0, 0.8, vInfo.y) - 0.009 * steps_ + (0.006 * noise2(p * 7.0) + 0.002 * noise2(p * 31.0)) * distinct(0.04, px);
+		s.relief = mix(s.relief, lies, snowy);
+	}
+	vec3 n = reliefNormal(vec3(0.0, 1.0, 0.0) * step(0.999, flat_.y) + flat_ * step(flat_.y, 0.999), dFdx(vWorld), dFdy(vWorld), dFdx(s.relief), dFdy(s.relief), 1.0);
 	float shade = shadowAt(vWorld, flat_);
 	vec3 fall = litWith(n, shade) + lampsOn(vWorld, n);
-	float snowy = uCover * smoothstep(0.35, 0.75, flat_.y) * (0.82 + 0.18 * smoothstep(0.3, 0.6, fbm2(p * 0.9 + 2.0)));
-	vec3 seen = mix(s.colour * (1.0 - 0.24 * uWet), vec3(0.88, 0.89, 0.92), snowy) * fall;
-	seen = rained(seen, p, flat_, view, px);
+	vec3 seen = mix(s.colour * (1.0 - 0.2 * uWet * (1.0 - roofed)), snow, snowy) * fall;
+	if (snowy > 0.0) seen += snowy * uSunColour * uSunStrength * glinting(p, view, px) * (1.0 - shade * uShadowStrength) * 0.6;
+	seen = wetted(seen, vWorld, flat_, view, px, mix(${land === "turf" ? "0.0" : "0.2"}, ${smooth[floor]}, paved) * (1.0 - 0.5 * s.joint), mix(${land === "turf" ? "0.0" : "0.8"}, ${floor === "grass" ? "0.0" : "1.0"}, paved) * smoothstep(0.0, 0.5, vInfo.y), roofed);
 	gl_FragColor = vec4(fogged(seen, dist, view), 1.0);
 }
 `;

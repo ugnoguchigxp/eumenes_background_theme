@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "二十年の遅刻と、動かない寝台（オデュッセイア）",
 	"seed": 204,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "penelope",
@@ -212,6 +207,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "tub",
@@ -237,21 +237,81 @@
 				"like": "branch",
 				"wood": "walnut"
 			}
+		},
+		{
+			"id": "olive-bed",
+			"name": "オリーブの木の寝台",
+			"prop": "bed",
+			"values": {
+				"posts": "tall",
+				"wood": "walnut",
+				"bedding": "quilt"
+			}
 		}
 	],
+	"stages": {
+		"megaron": {
+			"name": "館の広間",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"wide": 8.4,
+				"deep": 6.4,
+				"high": 3.6,
+				"ceiling": "flat",
+				"windows": 3,
+				"window": "screen",
+				"windowHead": "flat",
+				"windowWide": 0.8,
+				"windowHigh": 0.8,
+				"windowLow": 1.4,
+				"pillars": 4,
+				"pillar": "column",
+				"pillarStuff": "vermilion",
+				"door": "double",
+				"doorHead": "flat",
+				"wallStuff": "loam-wall",
+				"floorStuff": "clay-pavers"
+			}
+		},
+		"bedchamber": {
+			"name": "寝台の部屋",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"wide": 8,
+				"deep": 6,
+				"high": 3.2,
+				"ceiling": "flat",
+				"windows": 2,
+				"window": "screen",
+				"windowHead": "flat",
+				"windowWide": 0.8,
+				"windowHigh": 0.8,
+				"windowLow": 1.4,
+				"door": "double",
+				"doorHead": "flat",
+				"wallStuff": "stone-wall",
+				"floorStuff": "clay-pavers"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "suitors",
 			"title": "百八人の客",
-			"stage": "old-house",
+			"stage": "megaron",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"penelope": "beside",
-					"suitor": "table",
-					"nurse": "stove",
-					"mug": "table"
+					"nurse": "floor-middle",
+					"penelope": "floor-middle-beside",
+					"suitor": "behind-table",
+					"mug": "behind-table"
+				},
+				"are": {
+					"mug": "full"
 				}
 			},
 			"beats": [
@@ -262,6 +322,12 @@
 							"id": "e1",
 							"do": "narrate",
 							"text": "オデュッセウスは、戦争に出かけて、二十年帰ってきません。戦争が十年。帰り道が、十年です。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "suitor",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -321,6 +387,19 @@
 							"id": "e8",
 							"do": "narrate",
 							"text": "百八人が、毎日、ただで食べています。"
+						},
+						{
+							"id": "g2",
+							"do": "use",
+							"who": "suitor",
+							"what": "mug",
+							"how": "drink"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "nurse",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -332,6 +411,12 @@
 							"do": "say",
 							"who": "penelope",
 							"text": "では、この布を織り終えたら、選びましょう。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "penelope",
+							"how": "bow"
 						}
 					]
 				},
@@ -365,6 +450,12 @@
 							"id": "e13",
 							"do": "narrate",
 							"text": "ペネロペは、昼に織って、夜、こっそりほどきました。布は、三年たっても、できあがりません。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "penelope",
+							"how": "whisper"
 						}
 					]
 				},
@@ -398,6 +489,12 @@
 							"id": "e17",
 							"do": "narrate",
 							"text": "百八人いて、三年間、だれも気づきませんでした。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "nurse",
+							"how": "clap"
 						}
 					]
 				}
@@ -406,17 +503,17 @@
 		{
 			"id": "bow-test",
 			"title": "戸口の老人",
-			"stage": "old-house",
+			"stage": "megaron",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"beggar": "door",
-					"nurse": "stove",
-					"suitor": "beside",
-					"penelope": "table",
-					"tub": "stove",
-					"bow": "beside"
+					"beggar": "inside-door",
+					"nurse": "floor-middle",
+					"suitor": "floor-middle-beside",
+					"penelope": "behind-table",
+					"tub": "floor-middle",
+					"bow": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -494,6 +591,12 @@
 							"do": "say",
 							"who": "beggar",
 							"text": "しいっ。ばあや、黙っていてくれ。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "beggar",
+							"how": "whisper"
 						}
 					]
 				},
@@ -530,6 +633,13 @@
 							"voice": {
 								"read": "夫の弓に、弦を張り、十二本の斧の穴を、射抜いた、かたと、結婚します。"
 							}
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "penelope",
+							"how": "point",
+							"to": "bow"
 						}
 					]
 				},
@@ -607,6 +717,12 @@
 							"id": "e38",
 							"do": "narrate",
 							"text": "老人が、弓を受け取りました。腰かけたまま、すいっと弦を張り、一本の矢で、十二の穴を全部通します。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "beggar",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -630,6 +746,13 @@
 							"do": "say",
 							"who": "beggar",
 							"text": "犬ども。私が、もう帰らないと思っていたな。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "beggar",
+							"how": "point",
+							"to": "suitor"
 						}
 					]
 				},
@@ -646,6 +769,12 @@
 							"id": "e43",
 							"do": "narrate",
 							"text": "このあとの食堂のようすは、お見せできません。片づけに、一晩かかりました。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "nurse",
+							"how": "shake-head"
 						}
 					]
 				}
@@ -654,14 +783,15 @@
 		{
 			"id": "bed",
 			"title": "動かない寝台",
-			"stage": "old-house",
+			"stage": "bedchamber",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"odysseus": "table",
-					"nurse": "stove",
-					"penelope": "door"
+					"odysseus": "floor-middle",
+					"nurse": "behind-table",
+					"penelope": "inside-door",
+					"olive-bed": "by-the-window"
 				}
 			},
 			"beats": [
@@ -679,6 +809,12 @@
 							"do": "say",
 							"who": "nurse",
 							"text": "奥様、奥様。だんな様の、お帰りですよ！"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "nurse",
+							"how": "cheer"
 						}
 					]
 				},
@@ -706,7 +842,7 @@
 							"id": "e48",
 							"do": "walk",
 							"who": "penelope",
-							"to": "beside"
+							"to": "floor-middle-beside"
 						},
 						{
 							"id": "e49",
@@ -729,6 +865,12 @@
 							"do": "say",
 							"who": "odysseus",
 							"text": "二十年ぶりに帰った夫に、こんなに冷たい妻が、ほかにいるか。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "odysseus",
+							"how": "stamp"
 						}
 					]
 				},
@@ -776,6 +918,11 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "ここから、寝台の説明が始まります。少し長いです。"
+						},
+						{
+							"id": "g14",
+							"do": "shot",
+							"shot": "at-the-window"
 						}
 					]
 				},
@@ -793,6 +940,13 @@
 							"do": "say",
 							"who": "odysseus",
 							"text": "庭に、太いオリーブの木があった。私は、その周りに壁を建て、屋根をかけて、部屋を作った。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "odysseus",
+							"how": "point",
+							"to": "olive-bed"
 						}
 					]
 				},
@@ -804,6 +958,12 @@
 							"do": "say",
 							"who": "odysseus",
 							"text": "根の付いたままの幹を、寝台の足にしたんだ。金と、銀と、象牙で飾って。動かせるはずがない！"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "odysseus",
+							"how": "stamp"
 						}
 					]
 				},
@@ -821,6 +981,18 @@
 							"do": "say",
 							"who": "penelope",
 							"text": "ええ。動かしていません。"
+						},
+						{
+							"id": "g17",
+							"do": "look",
+							"who": "odysseus",
+							"at": "penelope"
+						},
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "penelope",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -881,6 +1053,13 @@
 							"id": "e68",
 							"do": "narrate",
 							"text": "巨人も怪物もだましてきた英雄が、最後に、妻にだまされました。"
+						},
+						{
+							"id": "g19",
+							"do": "together",
+							"who": "penelope",
+							"with": "odysseus",
+							"how": "hug"
 						}
 					]
 				},
@@ -891,6 +1070,12 @@
 							"id": "e69",
 							"do": "narrate",
 							"text": "女神はその夜、夜明けを遅らせてくれたそうです。二十年分の話が、たまっていますから。"
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "nurse",
+							"how": "bow"
 						}
 					]
 				}

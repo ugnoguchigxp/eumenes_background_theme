@@ -70,6 +70,7 @@ export {
 export { choices, type Choice } from "../../scripts/write/people";
 export { clips, feet, sounds, voices } from "../../scripts/sound/shelf";
 export { cuesOf, timingOf, type Cue } from "../../src/player/cues";
+export { readOut } from "../../src/player/reading";
 export {
 	linesOf,
 	trackOf,

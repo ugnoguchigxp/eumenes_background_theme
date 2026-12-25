@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "チップの代わりに（アインシュタイン、1922年）",
 	"seed": 707,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "einstein",
@@ -227,6 +222,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "note",
@@ -254,21 +254,84 @@
 				"high": 0.16,
 				"stuff": "walnut"
 			}
+		},
+		{
+			"id": "hotel-bed",
+			"name": "ホテルの寝台",
+			"prop": "bed",
+			"values": {
+				"bedding": "folded",
+				"fabric": "cushion-red",
+				"wood": "walnut"
+			}
+		},
+		{
+			"id": "gavel",
+			"name": "競売の木槌",
+			"prop": "hammer",
+			"values": {
+				"long": 0.5,
+				"head": 0.12,
+				"shape": "round",
+				"stuff": "oak"
+			}
 		}
 	],
+	"stages": {
+		"hotel": {
+			"name": "ホテルの部屋",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.6,
+				"high": 3,
+				"windows": 2,
+				"window": "casement",
+				"windowWide": 1.2,
+				"windowHigh": 1.8,
+				"wallStuff": "striped-wall",
+				"dado": "timber-wall",
+				"floorStuff": "herring-floor",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		},
+		"auction": {
+			"name": "競売の会場",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6.4,
+				"high": 3.6,
+				"windows": 0,
+				"wallStuff": "blue-wall",
+				"dado": "timber-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"door": "double",
+				"doorWide": 1.5,
+				"sun": "none",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "hotel",
 			"title": "小銭が無い",
-			"stage": "temple-veranda",
+			"stage": "hotel",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"einstein": "middle",
-					"boy": "far",
-					"note": "middle",
-					"second": "step-stone"
+					"einstein": "floor-middle-beside",
+					"boy": "inside-door",
+					"note": "behind-table",
+					"second": "table-middle",
+					"hotel-bed": "by-the-window"
 				}
 			},
 			"beats": [
@@ -295,13 +358,13 @@
 							"id": "e3",
 							"do": "walk",
 							"who": "boy",
-							"to": "middle-beside",
-							"pace": "fast"
+							"to": "floor-middle",
+							"pace": "run"
 						},
 						{
 							"id": "e4",
 							"do": "narrate",
-							"text": "授賞式には、行きません。日本の旅を、選びました。東京では、どこへ行っても大騒ぎです。この縁側を、泊まっているホテルの部屋と思ってください。"
+							"text": "授賞式には、行きません。日本の旅を、選びました。東京では、どこへ行っても大騒ぎ。やっと、ホテルの部屋に戻ったところです。"
 						}
 					]
 				},
@@ -319,6 +382,12 @@
 							"do": "say",
 							"who": "boy",
 							"text": "先生！お届け物です！"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "boy",
+							"how": "bow"
 						}
 					]
 				},
@@ -351,6 +420,12 @@
 							"id": "e10",
 							"do": "narrate",
 							"text": "右のポケット。ありません。左のポケット。ありません。宇宙のことは分かっても、小銭の場所は、分かりません。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "einstein",
+							"how": "despair"
 						}
 					]
 				},
@@ -362,6 +437,12 @@
 							"do": "say",
 							"who": "boy",
 							"text": "チップは、けっこうです、先生。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "boy",
+							"how": "refuse"
 						}
 					]
 				},
@@ -370,14 +451,25 @@
 					"events": [
 						{
 							"id": "e12",
-							"do": "pickUp",
+							"do": "walk",
 							"who": "einstein",
-							"what": "note"
+							"to": "behind-table"
 						},
 						{
 							"id": "e13",
 							"do": "narrate",
 							"text": "若者が断った、という話もあります。とにかく、手ぶらで帰すわけにはいきません。先生は、ホテルの便せんを取りました。"
+						}
+					]
+				},
+				{
+					"id": "g6",
+					"events": [
+						{
+							"id": "g7",
+							"do": "pickUp",
+							"who": "einstein",
+							"what": "note"
 						}
 					]
 				},
@@ -389,6 +481,12 @@
 							"do": "say",
 							"who": "einstein",
 							"text": "静かで質素な暮らしは、成功を追う落ち着かない暮らしより、多くの喜びをもたらす。"
+						},
+						{
+							"id": "g4",
+							"do": "walk",
+							"who": "boy",
+							"to": "behind-table-beside"
 						}
 					]
 				},
@@ -431,26 +529,20 @@
 					"events": [
 						{
 							"id": "e19",
-							"do": "walk",
-							"who": "einstein",
-							"to": "step-stone"
+							"do": "putDown",
+							"who": "boy",
+							"what": "note"
 						},
 						{
 							"id": "e20",
 							"do": "narrate",
-							"text": "すると先生は、机へ行って。"
+							"text": "すると先生は、また、ペンを取って。"
 						}
 					]
 				},
 				{
 					"id": "b12",
 					"events": [
-						{
-							"id": "e21",
-							"do": "putDown",
-							"who": "boy",
-							"what": "note"
-						},
 						{
 							"id": "e22",
 							"do": "pickUp",
@@ -469,9 +561,9 @@
 					"events": [
 						{
 							"id": "e24",
-							"do": "walk",
+							"do": "feel",
 							"who": "einstein",
-							"to": "middle"
+							"mood": "calm"
 						},
 						{
 							"id": "e25",
@@ -518,6 +610,12 @@
 							"do": "say",
 							"who": "einstein",
 							"text": "取っておきなさい。いつか、ふつうのチップより、ずっと高い物になるかもしれない。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "einstein",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -576,14 +674,15 @@
 		{
 			"id": "auction",
 			"title": "九十五年後",
-			"stage": "stone-square",
+			"stage": "auction",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"auctioneer": "meeting",
-					"buyer": "square",
-					"box": "meeting"
+					"auctioneer": "behind-table",
+					"buyer": "inside-door",
+					"box": "table-middle",
+					"gavel": "behind-table"
 				}
 			},
 			"beats": [
@@ -624,6 +723,12 @@
 							"do": "say",
 							"who": "auctioneer",
 							"text": "ホテルの便せん、一枚。予想は、五千ドルから、八千ドル。"
+						},
+						{
+							"id": "g9",
+							"do": "pickUp",
+							"who": "auctioneer",
+							"what": "gavel"
 						}
 					]
 				},
@@ -641,6 +746,12 @@
 							"do": "say",
 							"who": "buyer",
 							"text": "一万。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "buyer",
+							"how": "wave"
 						}
 					]
 				},
@@ -652,6 +763,13 @@
 							"do": "say",
 							"who": "auctioneer",
 							"text": "一万、出ました。"
+						},
+						{
+							"id": "g10",
+							"do": "use",
+							"who": "auctioneer",
+							"what": "gavel",
+							"how": "swing"
 						}
 					]
 				},
@@ -672,7 +790,7 @@
 							"id": "e45",
 							"do": "walk",
 							"who": "buyer",
-							"to": "square-beside"
+							"to": "floor-middle"
 						},
 						{
 							"id": "e46",
@@ -706,8 +824,8 @@
 							"id": "e49",
 							"do": "walk",
 							"who": "buyer",
-							"to": "meeting-beside",
-							"pace": "fast"
+							"to": "floor-middle-beside",
+							"pace": "run"
 						},
 						{
 							"id": "e50",
@@ -733,6 +851,12 @@
 							"do": "say",
 							"who": "buyer",
 							"text": "まだまだ！"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "buyer",
+							"how": "clench"
 						}
 					]
 				},
@@ -741,9 +865,10 @@
 					"events": [
 						{
 							"id": "e53",
-							"do": "startle",
+							"do": "use",
 							"who": "auctioneer",
-							"how": "down"
+							"what": "gavel",
+							"how": "swing"
 						},
 						{
 							"id": "e54",
@@ -760,7 +885,7 @@
 							"id": "e55",
 							"do": "startle",
 							"who": "buyer",
-							"how": "back"
+							"how": "down"
 						},
 						{
 							"id": "e56",
@@ -802,6 +927,12 @@
 							"do": "say",
 							"who": "buyer",
 							"text": "質素な暮らしのほうが、六倍も高いのか。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "buyer",
+							"how": "think"
 						}
 					]
 				},

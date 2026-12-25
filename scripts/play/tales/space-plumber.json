@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "宇宙の配管工（アルテミス2、2026年4月）",
 	"seed": 601,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "koch",
@@ -167,19 +162,61 @@
 			}
 		}
 	],
-	"props": [],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "toilet",
+			"name": "船のトイレ",
+			"prop": "toilet",
+			"values": {
+				"stuff": "steel"
+			}
+		}
+	],
+	"stages": {
+		"capsule": {
+			"name": "月へ行く船の中",
+			"like": "room",
+			"values": {
+				"wide": 6,
+				"deep": 5,
+				"high": 2.3,
+				"windows": 4,
+				"window": "fixed",
+				"windowHead": "round",
+				"windowWide": 0.55,
+				"windowHigh": 0.55,
+				"windowLow": 1.4,
+				"door": "flush",
+				"wallStuff": "white-wall",
+				"floorStuff": "slab-floor",
+				"lamps": 3,
+				"lamp": "tube",
+				"sun": "none",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "fault",
 			"title": "黄色い警告灯",
-			"stage": "old-house",
+			"stage": "capsule",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"koch": "table",
-					"mate": "beside",
-					"houston": "door"
+					"koch": "floor-middle-beside",
+					"mate": "floor-middle",
+					"houston": "behind-table",
+					"toilet": "by-the-window"
 				}
 			},
 			"beats": [
@@ -214,10 +251,13 @@
 						{
 							"id": "e4",
 							"do": "narrate",
-							"text": "この家を、その狭い船の中と思ってください。戸口の人は、地上の管制室です。",
-							"voice": {
-								"read": "この家を、その狭い船の中と思ってください。戸口の人は、地上のかんせいしつです。"
-							}
+							"text": "この狭い所が、その船の中です。机の人だけは、地上の管制室にいます。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "houston",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -234,6 +274,12 @@
 							"id": "e6",
 							"do": "narrate",
 							"text": "月へ行く船では初めての、本物のトイレも付いています。アポロには、ありませんでした。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "koch",
+							"how": "clap"
 						}
 					]
 				},
@@ -276,7 +322,14 @@
 						{
 							"id": "e11",
 							"do": "narrate",
-							"text": "トイレは、床にある、物入れほどの小部屋です。"
+							"text": "本物のトイレは、床にある、物入れほどの小部屋です。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "koch",
+							"how": "point",
+							"to": "toilet"
 						}
 					]
 				},
@@ -311,6 +364,12 @@
 							"do": "say",
 							"who": "mate",
 							"text": "まだ、一時間ですよ。旅は、九日もあるんです。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "mate",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -331,6 +390,12 @@
 							"voice": {
 								"read": "こちらかんせいしつ。原因を、調べています。"
 							}
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "houston",
+							"how": "think"
 						}
 					]
 				},
@@ -339,9 +404,9 @@
 					"events": [
 						{
 							"id": "e18",
-							"do": "startle",
+							"do": "gesture",
 							"who": "mate",
-							"how": "back"
+							"how": "think"
 						},
 						{
 							"id": "e19",
@@ -355,9 +420,9 @@
 					"events": [
 						{
 							"id": "e20",
-							"do": "startle",
+							"do": "gesture",
 							"who": "mate",
-							"how": "back"
+							"how": "refuse"
 						},
 						{
 							"id": "e21",
@@ -388,6 +453,12 @@
 							"id": "e24",
 							"do": "narrate",
 							"text": "月まで行った人たちの、正式な交信記録です。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "houston",
+							"how": "whisper"
 						}
 					]
 				},
@@ -399,6 +470,12 @@
 							"do": "say",
 							"who": "mate",
 							"text": "今は、うんちのほうは、使えるんですよね。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "mate",
+							"how": "pray"
 						}
 					]
 				},
@@ -410,6 +487,12 @@
 							"do": "say",
 							"who": "houston",
 							"text": "はい。使えないのは、おしっこのほうだけです。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "houston",
+							"how": "refuse"
 						}
 					]
 				},
@@ -430,22 +513,30 @@
 							"voice": {
 								"read": "いちにちに、何回もあるほうじゃないですか！"
 							}
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "mate",
+							"how": "stamp"
 						}
 					]
 				}
-			]
+			],
+			"weather": "fog"
 		},
 		{
 			"id": "repair",
 			"title": "六時間の修理",
-			"stage": "old-house",
+			"stage": "capsule",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"koch": "table",
-					"mate": "beside",
-					"houston": "door"
+					"koch": "floor-middle-beside",
+					"mate": "floor-middle",
+					"houston": "behind-table",
+					"toilet": "by-the-window"
 				}
 			},
 			"beats": [
@@ -462,6 +553,18 @@
 							"id": "e30",
 							"do": "narrate",
 							"text": "立ち上がったのは、クリスティーナ・コック。女性で最も長い、一続き三百二十八日の宇宙滞在の記録を持つ人です。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "koch",
+							"how": "clench"
+						},
+						{
+							"id": "g11",
+							"do": "sit",
+							"who": "houston",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -472,7 +575,7 @@
 							"id": "e31",
 							"do": "walk",
 							"who": "koch",
-							"to": "stove"
+							"to": "by-the-window"
 						},
 						{
 							"id": "e32",
@@ -506,6 +609,12 @@
 							"do": "say",
 							"who": "mate",
 							"text": "家のテレビと、同じ直し方だ。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "mate",
+							"how": "think"
 						}
 					]
 				},
@@ -516,6 +625,12 @@
 							"id": "e36",
 							"do": "narrate",
 							"text": "月へ行く船でも、まず、切って、入れます。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "mate",
+							"how": "clap"
 						}
 					]
 				},
@@ -532,6 +647,12 @@
 							"id": "e38",
 							"do": "narrate",
 							"text": "その間、飛行士は、非常用の袋で用を足しました。アポロの時代に、逆戻りです。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "mate",
+							"how": "despair"
 						}
 					]
 				},
@@ -560,6 +681,12 @@
 							"do": "say",
 							"who": "mate",
 							"text": "急がなくて、いいですよ。本当に。全然。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "mate",
+							"how": "refuse"
 						}
 					]
 				},
@@ -580,19 +707,21 @@
 						}
 					]
 				}
-			]
+			],
+			"weather": "fog"
 		},
 		{
 			"id": "fixed",
 			"title": "使用よし",
-			"stage": "old-house",
+			"stage": "capsule",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"koch": "stove",
-					"mate": "beside",
-					"houston": "door"
+					"koch": "by-the-window",
+					"mate": "floor-middle",
+					"houston": "behind-table",
+					"toilet": "by-the-window"
 				}
 			},
 			"beats": [
@@ -603,6 +732,12 @@
 							"id": "e44",
 							"do": "narrate",
 							"text": "およそ六時間後。"
+						},
+						{
+							"id": "g16",
+							"do": "sit",
+							"who": "houston",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -623,6 +758,12 @@
 							"voice": {
 								"read": "うれしいお知らせです。トイレ、使用、よし！"
 							}
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "houston",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -637,9 +778,9 @@
 						},
 						{
 							"id": "e48",
-							"do": "startle",
+							"do": "gesture",
 							"who": "mate",
-							"how": "back"
+							"how": "cheer"
 						},
 						{
 							"id": "e49",
@@ -652,6 +793,12 @@
 							"do": "say",
 							"who": "koch",
 							"text": "やった！"
+						},
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "koch",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -693,6 +840,12 @@
 							"do": "say",
 							"who": "mate",
 							"text": "寄付。"
+						},
+						{
+							"id": "g19",
+							"do": "gesture",
+							"who": "mate",
+							"how": "think"
 						}
 					]
 				},
@@ -725,7 +878,7 @@
 							"id": "e58",
 							"do": "walk",
 							"who": "koch",
-							"to": "table"
+							"to": "floor-middle-beside"
 						},
 						{
 							"id": "e59",
@@ -748,6 +901,12 @@
 							"do": "say",
 							"who": "koch",
 							"text": "誇りを持って言います。私が、宇宙の配管工です。"
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "koch",
+							"how": "pose"
 						}
 					]
 				},
@@ -781,6 +940,19 @@
 							"id": "e65",
 							"do": "narrate",
 							"text": "人類が半世紀ぶりに月へ向かった、その最初の大仕事は、トイレの修理でした。"
+						},
+						{
+							"id": "g21",
+							"do": "gesture",
+							"who": "houston",
+							"how": "clap"
+						},
+						{
+							"id": "g22",
+							"do": "gesture",
+							"who": "mate",
+							"how": "bow",
+							"to": "koch"
 						}
 					]
 				},
@@ -797,7 +969,8 @@
 						}
 					]
 				}
-			]
+			],
+			"weather": "fog"
 		}
 	]
 }

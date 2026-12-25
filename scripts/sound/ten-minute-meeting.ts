@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const combo =
 	"instrumental, light comic jazz, clarinet, pizzicato bass, vibraphone and brushes, clear melody, no vocals";
 export const tenMinuteMeeting = taleScore("ten-minute-meeting", tale, {
-	walks: ["old-house"],
+	walks: ["carpet-floor"],
 	sounds: {
 		office,
 		adding: once(
@@ -17,7 +17,7 @@ export const tenMinuteMeeting = taleScore("ten-minute-meeting", tale, {
 			-25,
 			{ above: 150, takes: 3 },
 		),
-		wood: fallOn.wood,
+		carpet: fallOn.carpet,
 		cash,
 		gavel,
 		rimshot,
@@ -54,11 +54,11 @@ export const tenMinuteMeeting = taleScore("ten-minute-meeting", tale, {
 		["「開会。売らない。閉会", "gavel-1", 3.3],
 		["「書記の人、早すぎ", "tick-1", 4.6],
 		["「話が、具体的に", "adding-1", 3.6],
-		["board startle clerk", "wood-1", 0.35],
+		["board startle clerk", "carpet-1", 0.35],
 		["「十億ドルあれば", "rimshot-1", 4.6],
 		["「よくないです", "lose-2", 1.4],
 		["「会社は、売られ", "gavel-1", 2],
-		["after startle clerk", "wood-2", 0.35],
+		["after startle clerk", "carpet-2", 0.35],
 		["「一兆！", "cash-2", 0.8],
 		["「買おうとしたほう", "gasp-2", 2.5],
 		["「議事録、書き直し", "gavel-1", 5.9],

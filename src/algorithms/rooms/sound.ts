@@ -2,6 +2,7 @@
 import { within } from "../limits";
 import {
 	doors,
+	gates,
 	heads,
 	lampKinds,
 	pillarKinds,
@@ -48,8 +49,14 @@ export function sound(plan: RoomPlan) {
 			known(
 				`a ${o.is}`,
 				o.kind,
-				Object.keys(o.is === "window" ? windows : doors),
+				o.is === "gate"
+					? gates
+					: Object.keys(o.is === "window" ? windows : doors),
 			);
+			if (o.is === "gate" && (o.head !== "flat" || o.low))
+				throw new RangeError(
+					`a gate of ${what} is not flat above, or does not begin at the floor`,
+				);
 			within(`how wide an opening of ${what} is`, o.wide, 0.2, long);
 			within(`how high an opening of ${what} begins`, o.low, 0, high - 0.2);
 			within(`how high an opening of ${what} is`, o.high, 0.2, high - o.low);

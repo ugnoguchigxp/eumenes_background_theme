@@ -1,6 +1,6 @@
 /** The room that is made from values, as a stage: whatever is asked for, one finds one's way in it, is seen, and all in it has the same name. */
 import { expect, test } from "bun:test";
-import { inside, toWalls } from "../src/algorithms/rooms";
+import { inside, toWalls, wallAt } from "../src/algorithms/rooms";
 import { randomOf } from "../src/algorithms/random";
 import type { Values } from "../src/algorithms/values";
 import { buildRoom, styleNames } from "../src/rooms";
@@ -90,6 +90,8 @@ test("whatever is asked for can be built, and nothing stands in the table", () =
 		{ doorHead: "round" },
 		{ style: "japanese", doorHead: "round" },
 		{ door: "lattice", doorHead: "pointed", doorWide: 2.6, doorHigh: 2.8 },
+		{ style: "garage", gateOpen: 1 },
+		{ style: "warehouse", gates: 3, gate: "sectional", gateOpen: 0.7 },
 	];
 	for (const [n, asked] of [...rooms, ...more].entries()) {
 		const { planned, placed } = roomFor(asked);
@@ -167,6 +169,23 @@ test("whoever stands anywhere in any room is seen, and nothing but the room is",
 				}
 	}
 	expect(wrong).toEqual([]);
+});
+
+test("one looks out of a window, and in a hall whose windows are high up at the gate that is open", () => {
+	const lookout = (asked: Record<string, number | string>) => {
+		const { stage, planned } = roomFor(asked);
+		const { at } = stage.marks["by-the-window"]!;
+		return planned.walls
+			.flatMap(({ openings }, i) =>
+				openings.map((it) => ({
+					...it,
+					far: apart(at, wallAt(planned, i).on(it.at)),
+				})),
+			)
+			.toSorted((a, b) => a.far - b.far)[0]!;
+	};
+	expect(lookout({ style: "garage" }).is).toBe("window");
+	expect(lookout({ style: "warehouse", gateOpen: 1 }).is).toBe("gate");
 });
 
 test("whoever is at the switch gets to it, and what is asked for wrongly is put right", () => {

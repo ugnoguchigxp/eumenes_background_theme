@@ -16,6 +16,7 @@ import {
 } from "three";
 import type { Mesh as Shape } from "../algorithms/mesh";
 import type { V } from "../algorithms/vector";
+import { type Grain, grained, grainNumber } from "./grain-glsl";
 
 /** As a page writes colours. */
 type Rgb = readonly [number, number, number];
@@ -29,6 +30,10 @@ type Paint = {
 	thin?: boolean;
 	/** How much of what is behind it one does not see, if some of that shows through. */
 	covers?: number;
+	/** How much of a metal it is, 0 to 1: it has the sky and the ground in it, as bands with an edge. */
+	metal?: number;
+	/** What is seen on it of what it is of. Its shape says of each corner to which `piece` that belongs. */
+	grain?: Grain;
 };
 
 /** How far from the lamp a face may be turned before it lies in shade, and how soft the edge is. */
@@ -56,19 +61,27 @@ function geometryOf({ position, normal, index, extra }: Shape, paint: Paint) {
 	geometry.setAttribute("color", new BufferAttribute(colours, 3));
 	geometry.setIndex(new BufferAttribute(index, 1));
 	// (Where a corner is on the flat cloth: whoever has it on goes by that.)
-	const { sheet } = extra;
+	const { sheet, piece } = extra;
+	if (piece && paint.grain)
+		geometry.setAttribute("piece", new BufferAttribute(piece.data, piece.size));
 	if (sheet)
 		geometry.setAttribute("sheet", new BufferAttribute(sheet.data, sheet.size));
 	return geometry;
 }
 
-type Painted = Pick<Paint, "shade" | "thin" | "covers"> & {
+type Painted = Pick<Paint, "shade" | "thin" | "covers" | "metal" | "grain"> & {
 	colour?: Color;
 	map?: Texture;
-	/** How much of a metal it is, 0 to 1: it has the sky and the ground in it, as bands with an edge. */
-	metal?: number;
 };
-function painted({ shade, thin, covers, colour, map, metal = 0 }: Painted) {
+function painted({
+	shade,
+	thin,
+	covers,
+	colour,
+	map,
+	metal = 0,
+	grain,
+}: Painted) {
 	const material = new MeshLambertMaterial({
 		vertexColors: true,
 		side: thin ? DoubleSide : FrontSide,
@@ -79,7 +92,11 @@ function painted({ shade, thin, covers, colour, map, metal = 0 }: Painted) {
 	const tone = { value: new Color(...shade) };
 	// (Three.js takes materials of the same words for one program: what differs has to be a number of theirs.)
 	const much = { value: metal };
+	// (But one that has a grain is another program.)
+	if (grain) material.defines = { CEL_GRAIN: grainNumber(grain) };
+	if (grain === "glass") material.depthWrite = false;
 	material.onBeforeCompile = (shader) => {
+		if (grain) grained(shader, grain);
 		shader.uniforms.celTone = tone;
 		shader.uniforms.celMetal = much;
 		shader.fragmentShader = shader.fragmentShader
@@ -203,9 +220,11 @@ export function celled(
 		if (eaten) material.side = DoubleSide;
 		materials.push(material);
 		const mesh = new Mesh(geometry, material);
-		mesh.castShadow = mesh.receiveShadow = true;
+		const clear = paint.grain === "glass";
+		mesh.castShadow = !clear;
+		mesh.receiveShadow = true;
 		object.add(mesh);
-		if (!paint.thin) object.add(new Mesh(geometry, line));
+		if (!paint.thin && !clear) object.add(new Mesh(geometry, line));
 		gone.push(geometry, material);
 	}
 	return {
@@ -225,8 +244,8 @@ type Piece = {
 	map?: Texture;
 };
 /** What shade makes of a stuff, and of a metal, which has more dark in it. */
-const SHADE = [0.6, 0.56, 0.6] as const;
-const METAL_SHADE = [0.5, 0.46, 0.53] as const;
+export const SHADE = [0.6, 0.56, 0.6] as const;
+export const METAL_SHADE = [0.5, 0.46, 0.53] as const;
 /** A picture is there to be seen, whatever light falls on it: it is held upright, where the sun hardly gets. */
 const PICTURE_SHADE = [0.92, 0.9, 0.92] as const;
 const PICTURE = 1.35;

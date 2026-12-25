@@ -169,8 +169,8 @@ vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) {
 	return { fragment, people };
 }
 
-/** Past the windows, out of focus: the sky, a hill, and the leaves of a garden. What is out there is no matter of a room's. */
-export const skyFragment = /* glsl */ `
+/** Past the windows, out of focus: the sky, a hill, and the leaves of a garden. What is out there is no matter of a room's; but before a gate the ground is paved (`yard`), for a car to come in. */
+export const skyFragment = (yard: boolean) => /* glsl */ `
 varying vec3 vRay;
 ${outGlsl}
 uniform vec3 uHorizon;
@@ -196,6 +196,17 @@ void main() {
 	vec3 leaves = mix(vec3(0.1, 0.145, 0.085), vec3(0.23, 0.28, 0.16), smoothstep(0.35, 0.7, clump));
 	leaves = mix(leaves, white, uCover * smoothstep(0.4, 0.6, clump)) * lit_;
 	colour = mix(colour, leaves, 1.0 - smoothstep(-0.02, 0.02, at.y - top));
+${
+	yard
+		? `
+	// (Where the way there meets the ground, reckoned from the height of an eye.)
+	vec2 ground = vec2(at.x, 1.0) * 1.45 / max(-at.y, 0.02);
+	float worn = textureLod(uNoise, vec3(ground * 0.13, 0.5), 1.0).r;
+	vec3 paving = mix(vec3(0.225, 0.222, 0.212), vec3(0.275, 0.272, 0.26), worn) * mix(1.0, 0.7, uWet);
+	paving = mix(paving, white, 0.85 * uCover) * lit_;
+	colour = mix(colour, paving, smoothstep(0.075, 0.115, -at.y));`
+		: ""
+}
 	// (Whoever looks down past the walls sees nothing but dusk there.)
 	colour = mix(colour, mix(vec3(0.16, 0.18, 0.16), white, 0.5 * uCover) * lit_, smoothstep(0.25, 0.6, -d.y));
 	gl_FragColor = vec4(shown(colour * uOutdoors), 1.0);

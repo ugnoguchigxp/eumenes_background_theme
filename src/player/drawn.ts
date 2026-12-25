@@ -90,13 +90,13 @@ export type Grips = {
 };
 /**
  * How somebody has a thing in their hands. What takes one hand has a grip for that alone, which says how the fingers point:
- * the thing is turned as the hand is. `hangs`: it is carried at the end of a hanging arm, and not before one. `over`: the
- * hand has it from above, by a handle over it, and it hangs under that.
+ * the thing is turned as the hand is. `hangs`: it is carried at the end of a hanging arm, and not before one, or `low`, its
+ * end down to the ground. `over`: the hand has it from above, by a handle over it, and it hangs under that.
  */
 export type Hold = Omit<Grips, "left" | "right"> & {
 	left?: Grip;
 	right?: Grip;
-	hangs?: true;
+	hangs?: true | "low";
 	over?: true;
 };
 /** The hand that works a thing where it stands; `tips`: it is the tips of its fingers that are there, and not the palm. */
@@ -136,6 +136,14 @@ export type PropDrawn = {
 	 * `shuts` it again.
 	 */
 	works?(much: number, shuts?: boolean): Working;
+	/**
+	 * There if one steers by it who sits on it: has the wheel be so near to them, 0 to 1, and turned so many radians to the
+	 * left; and says where each hand is that has hold of it then.
+	 */
+	steers?: {
+		set(near: number, turned: number): void;
+		grips(near: number, turned: number): { left: Grip; right: Grip };
+	};
 	/** There if something can be poured into it: how high its brim is over its middle, how high what is in it, and the colour of that. */
 	fills?: { brim: number; top(much: number): number; colour: V };
 	/** There if one pours from it: has something of that colour run from its mouth to a place, from its own middle; or nothing. */

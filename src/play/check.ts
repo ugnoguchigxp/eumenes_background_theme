@@ -6,7 +6,15 @@
 import { mended, misfits, type Values } from "../algorithms/values";
 import { busyWith } from "./deeds";
 import { withOwn } from "./own-stages";
-import { bodyOf, getUp, goThere, type Known, over, wrongWith } from "./doable";
+import {
+	bodyOf,
+	drivenBack,
+	getUp,
+	goThere,
+	type Known,
+	over,
+	wrongWith,
+} from "./doable";
 import type { Edit } from "./edit";
 import {
 	opening,
@@ -277,6 +285,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			return plan;
 		},
 		room: (what) => own(props, kinds.get(what)!)?.room?.(asked.get(what)!),
+		bears: (what) => own(props, kinds.get(what)!)?.bears?.(asked.get(what)!),
 		sits: sittable(work, props),
 		lost,
 		odd,
@@ -399,6 +408,11 @@ function openingOf(
 		now.wears.set(what, who);
 		bring(what, who);
 	}
+	for (const [what, who] of end?.keeps ?? []) {
+		if (!comes(what, who)) continue;
+		now.keeps.set(what, who);
+		bring(what, who);
+	}
 
 	const named = faults.length;
 	const all = [...cast, ...things];
@@ -427,12 +441,18 @@ function openingOf(
 				([it, by]) => by === where && known.plan(it, stage).wears === wears,
 			);
 			const carried = !wears && can(who).includes("pickUp");
-			const held = carried ? now.holds.get(where) : undefined;
+			const kept = own(begins.are ?? {}, who) === "kept";
+			const held = carried && !kept ? now.holds.get(where) : undefined;
 			if (!wears && !carried)
 				fault(2, said("cannotWear", [who], [...rest, ...may]));
 			else if (!at.has(where)) fault(2, said("away", [where]));
 			else if (held !== undefined) fault(3, said("held", [where, held]));
-			else if (carried) {
+			else if (kept) {
+				if (!(known.plan(who, stage).uses ?? []).includes("take-out"))
+					fault(3, said("noPocket", [who]));
+				now.keeps.set(who, where);
+				at.set(who, at.get(where)!);
+			} else if (carried) {
 				now.holds.set(where, who);
 				at.set(who, at.get(where)!);
 			} else if (worn) fault(3, said("worn", [where, worn[0]]));
@@ -463,6 +483,7 @@ function openingOf(
 			if (!lost.has(what)) fault(2, said("missing", ["thing", what], all));
 			continue;
 		}
+		if (state === "kept" && now.keeps.has(what)) continue;
 		const opens = !own(fixtures, what) && opening(can(what));
 		if (opens && state === "open") {
 			now.opened.add(what);
@@ -481,6 +502,12 @@ function openingOf(
 		people: here(cast),
 		alike: here(alike),
 		seenInto: here(seenInto),
+		bears: new Map(
+			things.flatMap((it) => {
+				const top = at.has(it) && known.bears(it);
+				return top ? [[it, top] as const] : [];
+			}),
+		),
 	};
 }
 /** Tells of all names that are none, and says in which beat the first of them is: how many beats there are, if none is. */
@@ -538,6 +565,8 @@ function misnamed(
 				);
 			if (event.do === "walk")
 				one("mark or thing", event.to, [...named, ...about], things);
+			if (event.do === "walk" && event.beside !== undefined)
+				one("person", event.beside, people, cast);
 			if (event.do === "sit") {
 				const all = [...Object.keys(stage.seats ?? {}), ...built, ...about];
 				one("seat", event.on, all, [...all, ...things]);
@@ -609,20 +638,36 @@ function badlyPlaced(
 				...said("noPlace", [who, at], may),
 			});
 	}
+	const { marks, places = {} } = stage;
+	const level = Object.keys({ ...marks, ...places }).filter((name) => {
+		const { high, afloat } = placeOf(stage, name)!;
+		return !high && !afloat;
+	});
+	for (const it of known.things) {
+		// (Only furniture is meant: nobody carries it, and people sit at it or on it.)
+		const at = now.at.get(it);
+		if (at === undefined || known.lost.has(it)) continue;
+		if (known.can(it).includes("pickUp")) continue;
+		if (!known.sits(it, stage) && !now.bears.has(it)) continue;
+		if (level.includes(at)) continue;
+		faults.push({
+			step: 4,
+			of: scene.id,
+			...said("standsOn", [it, at], level),
+		});
+	}
 	for (const [inner, box] of now.within) {
 		// (What somebody brings has been judged where it was put in.)
 		if (scene.begins !== "as-left" && !own(scene.begins.at, inner)) continue;
 		const [size, room] = [known.room(inner)?.size, known.room(box)?.in];
 		if (!size || !room || size.every((much, i) => much <= room[i]!)) continue;
-		const told = (all: readonly number[]) =>
-			all.map((much) => much.toFixed(2)).join(" × ");
 		faults.push({
 			step: 3,
 			of: scene.id,
-			...said("tooLarge", [inner, box, told(size), told(room)]),
+			...said("tooLarge", [inner, box, inMetres(size), inMetres(room)]),
 		});
 	}
-	crowded(now, known, scene.id, faults);
+	crowded(now, known, scene.id, faults, { stage });
 }
 
 /** Has `beats` done in `now`, and says in which of them the first thing is that cannot be done. */
@@ -640,6 +685,7 @@ function undoable(
 		const before = copied(now);
 		const busy = new Map<string, string>();
 		const walks: Walk[] = [];
+		const driven = new Map<string, [Spot, Spot]>();
 		const changes = (event: Event) =>
 			isChange(event, before.people, known.spells);
 		for (const event of events) {
@@ -655,7 +701,9 @@ function undoable(
 			}
 			for (const it of busyWith(event, before.wears))
 				busy.set(it.join(), event.id);
-			const wrong = wrongWith(event, stage, before, known);
+			const wrong =
+				wrongWith(event, stage, before, known) ??
+				alongside(event, events, stage);
 			if (wrong) {
 				const fix =
 					wrong.kind === "sits" || wrong.kind === "lies"
@@ -668,6 +716,8 @@ function undoable(
 			// is ever where no way leads. And whoever is to be a thing is taken for it, whatever is wrong: it is named later.)
 			if ((wrong?.step !== 3 && wrong?.kind !== "noWay") || changes(event))
 				done(event, stage, before, now);
+			if (event.do === "startle" && event.how === "stagger" && !wrong)
+				driven.set(event.who, drivenBack(event.who, stage, before));
 			if (event.do !== "walk" || wrong) continue;
 			const from = before.at.get(event.who)!;
 			const to = goalOf(event, stage, before);
@@ -683,10 +733,39 @@ function undoable(
 			for (const [it, body] of bodies)
 				if (it !== who && over(line, body))
 					faults.push({ step: 4, of: id, ...said("liesAcross", [it, who]) });
+		for (const { id, who, line } of walks)
+			for (const [it, way] of driven)
+				if (over(line, way))
+					faults.push({
+						step: 4,
+						of: id,
+						...said("staggersAcross", [it, who]),
+					});
 		crowded(now, known, scene.id, faults, { before, events, stage });
 		if (faults.length > had) first ??= k;
 	}
 	return first;
+}
+
+/** What keeps somebody from walking beside another. */
+function alongside(
+	event: Event,
+	events: readonly Event[],
+	{ narrow }: StagePlan,
+) {
+	if (event.do !== "walk" || event.beside === undefined) return undefined;
+	const { who, beside } = event;
+	const goes = events.some(
+		(it) =>
+			it.do === "walk" &&
+			it.who === beside &&
+			it.who !== who &&
+			it.beside === undefined,
+	);
+	if (!goes) return { step: 3 as const, ...said("notWalking", [who, beside]) };
+	return narrow
+		? { step: 4 as const, ...said("noRoomBeside", [who]) }
+		: undefined;
 }
 
 type Walk = {
@@ -731,21 +810,47 @@ function blocked(
 	}
 }
 
-/** A mark has room for one person and one thing, and a place for one thing: tells of all that are at one with another, but not of those `before`. */
+/** In metres, as whoever asked for it reads it. */
+const inMetres = (all: readonly number[]) =>
+	all.map((much) => much.toFixed(2)).join(" × ");
+/** Of two things at one mark, how the one lies on the other: not at all if they are in each other's way, and `wrong` if it is too large for that. */
+function borne(
+	[one, other]: readonly [string, string],
+	{ can, sits, room, lost }: Known,
+	stage: StagePlan,
+	/** Those that stood there as the scene began: under what somebody turns into nothing comes to lie. */
+	bears: Standing["bears"],
+): { wrong?: Said } | undefined {
+	const [table, on] = bears.has(one) ? [one, other] : [other, one];
+	const top = bears.get(table);
+	// (Whoever has a chair and a table at one mark means it to stand at that, and not on it.)
+	if (!top || lost.has(on) || !can(on).includes("pickUp") || sits(on, stage))
+		return undefined;
+	const [wide, , deep] = room(on)?.size ?? [0, 0, 0];
+	if (wide <= top.wide && deep <= top.deep) return {};
+	const [size, most] = [inMetres([wide, deep]), inMetres([top.wide, top.deep])];
+	return { wrong: said("overhangs", [on, table, size, most]) };
+}
+/** A mark has room for one person and one thing, and for another on that if it is a table; a place for one thing: tells of all that are at one with another, but not of those `before`. */
 function crowded(
 	now: Standing,
-	{ cast, things }: Known,
+	known: Known,
 	scene: string,
 	faults: Fault[],
 	{
 		before,
 		events,
 		stage,
-	}: { before?: Standing; events?: readonly Event[]; stage?: StagePlan } = {},
+	}: { before?: Standing; events?: readonly Event[]; stage: StagePlan },
 ) {
+	const { cast, things } = known;
 	const pairs = (standing: Standing) => {
-		const { at, holds, wears } = standing;
-		const held = new Set([...holds.values(), ...wears.keys()]);
+		const { at, holds, wears, keeps } = standing;
+		const held = new Set([
+			...holds.values(),
+			...wears.keys(),
+			...keeps.keys(),
+		]);
 		return [cast, things].flatMap((all) =>
 			all
 				.filter(
@@ -775,12 +880,19 @@ function crowded(
 		// (What is put down may lie somewhere else that is as near.)
 		const at = event?.do === "putDown" && now.at.get(event.who);
 		const taken = things.map((it) => now.at.get(it));
-		const free =
-			at && stage
-				? Object.keys(stage.places ?? {}).filter(
-						(it) => placeOf(stage, it)!.by.includes(at) && !taken.includes(it),
-					)
-				: [];
+		const free = at
+			? Object.keys(stage.places ?? {}).filter(
+					(it) => placeOf(stage, it)!.by.includes(at) && !taken.includes(it),
+				)
+			: [];
+		const lies = things.includes(id)
+			? borne([id, other], known, stage, now.bears)
+			: undefined;
+		if (lies) {
+			const { wrong } = lies;
+			if (wrong) faults.push({ step: 3, of: event?.id ?? scene, ...wrong });
+			continue;
+		}
 		const wrong = said(
 			"crowded",
 			[other, id, mark],

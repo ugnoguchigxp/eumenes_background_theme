@@ -1,6 +1,6 @@
 /** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
 
-type Part = "body" | "eyes" | "face" | "thing" | "picture";
+type Part = "body" | "hands" | "eyes" | "face" | "thing" | "picture";
 type Missing =
 	| "stage"
 	| "mark"
@@ -57,7 +57,7 @@ const sentences = {
 		'the scene before it is on another stage: it begins with "at"',
 	unwritten: () => "the words are not written yet",
 	busy: (part: Part, name: string, with_: string) =>
-		`${{ picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
+		`${{ picture: "the picture", thing: name, body: `the body of ${name}`, hands: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	byItself: (what: string) =>
 		`nobody opens ${what} with their hands: it comes open without "who"`,
@@ -66,23 +66,38 @@ const sentences = {
 	worn: (who: string, what: string) => `${who} has ${what} on`,
 	notWorn: (who: string, what: string) => `${who} does not have ${what} on`,
 	nobodyWears: (what: string) => `nobody has ${what} on`,
+	kept: (who: string, what: string) =>
+		`${who} has ${what} in a pocket: it has to be used to "take-out" first`,
+	notKept: (who: string, what: string) =>
+		`${who} does not have ${what} in a pocket: it begins with them, and is "kept", or is "put-away" before`,
+	noPocket: (what: string) => `${what} does not go into a pocket`,
 	cannotWear: (what: string) =>
 		`${what} is nothing that one has on: it begins at a mark`,
 	lies: (who: string) =>
 		`${who} lies on the ground: for that they have to "stand" up first`,
 	sits: (who: string, on: string) =>
 		`${who} sits on ${on}: for that they have to "stand" up first`,
+	notWalking: (who: string, other: string) =>
+		`${who} can only walk beside ${other} if ${other} walks somewhere in the same beat, and not beside anybody`,
+	noRoomBeside: (who: string) =>
+		`the ways of this stage are too narrow for ${who} to walk beside anybody`,
 	stands: (who: string) => `${who} stands already`,
 	toppled: (what: string) => `${what} has gone over, and lies there`,
 	noLap: (how: string) =>
 		`"${how}" is only for whoever sits on a chair or on an edge: they have to "sit" down first`,
+	notAtWheel: (who: string, what: string) =>
+		`${who} drives only on something with a wheel that they sit on: they have to "sit" down on ${what} first`,
 	noSeat: (what: string) => `nobody can sit on ${what} as it is there`,
 	noRoom: (who: string, at: string) =>
-		`there is no room behind ${who} at ${at} to fall flat`,
+		`there is no room behind ${who} at ${at} to fall flat or stagger back`,
 	noRoomAhead: (who: string, at: string) =>
 		`there is no room before ${who} at ${at} to fall on their face`,
 	fallsOn: (who: string, other: string) =>
 		`${who} would fall on ${other}, which is right there`,
+	staggersInto: (who: string, other: string) =>
+		`${who} would stagger into ${other}, who is right behind them`,
+	staggersAcross: (who: string, other: string) =>
+		`${who} staggers back across the way that ${other} goes in the same beat`,
 	liesAt: (who: string, at: string) =>
 		`${who} lies flat on the ground at ${at}, where nobody can stand now`,
 	liesAcross: (who: string, other: string) =>
@@ -136,6 +151,8 @@ const sentences = {
 		`${who} is at ${at}, from which nobody gets to ${place}`,
 	tooLarge: (inner: string, what: string, size: string, room: string) =>
 		`${inner} does not fit into ${what}: it takes ${size} metres, wide, high and deep, and there is room for ${room}`,
+	overhangs: (inner: string, what: string, size: string, room: string) =>
+		`${inner} is too large to lie on ${what}: it takes ${size} metres, wide and deep, and there is room for ${room}`,
 	outOfReach: (who: string, at: string, to: string, there: string) =>
 		`${who} at ${at} cannot reach ${to} at ${there}`,
 	played: (scene: string, beat: string) =>
@@ -146,6 +163,8 @@ const sentences = {
 	apart: (who: string, at: string, what: string, there: string) =>
 		`${who} is at ${at}, and ${what} at ${there}`,
 	noPlace: (who: string, at: string) => `${who} cannot be at ${at}`,
+	standsOn: (what: string, at: string) =>
+		`${what} is nothing that stands on a table or in water: it cannot be at ${at}`,
 	inTheWay: (who: string, at: string, walker: string) =>
 		`${who} stands at ${at}, which ${walker} has to walk past`,
 	towards: (one: string, other: string) =>

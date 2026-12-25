@@ -1,4 +1,5 @@
 /** What people do with their hands, their head and their back alone, to be seen by others: what each says, and what it takes. */
+import { BLOWS } from "./blows";
 
 type Plan = {
 	/** What it says, in a few words: whoever writes a script chooses by it. */
@@ -12,10 +13,12 @@ type Plan = {
 	needs?: true;
 	/** Only whoever sits on something with their feet down does it; or, if it is not so, only whoever stands. */
 	seated?: boolean;
+	/** It can be done on the way somewhere. */
+	walks?: true;
 };
 const all = {
 	bow: { means: "to greet, to thank or to beg pardon", hands: 0, long: 3 },
-	wave: { means: "to greet from afar or to see off", hands: 1, long: 3 },
+	wave: { means: "to greet from afar or to see off", hands: 1, long: 3, walks: true },
 	point: {
 		means: "at whom or what is meant",
 		hands: 1,
@@ -23,8 +26,8 @@ const all = {
 		held: true,
 		needs: true,
 	},
-	beckon: { means: "to call somebody nearer", hands: 1, long: 3 },
-	clap: { means: "in praise or for joy", hands: 2, long: 3 },
+	beckon: { means: "to call somebody nearer", hands: 1, long: 3, walks: true },
+	clap: { means: "in praise or for joy", hands: 2, long: 3, walks: true },
 	cheer: { means: "both arms go up, twice", hands: 2, long: 3.6 },
 	pray: {
 		means: "palms together: to a god or for the dead, before a meal, or to beg",
@@ -32,16 +35,17 @@ const all = {
 		long: 3.4,
 		held: true,
 	},
-	think: { means: "a hand at the chin", hands: 1, long: 3.2, held: true },
-	"shake-head": { means: "for a no", hands: 0, long: 2.2 },
+	think: { means: "a hand at the chin", hands: 1, long: 3.2, held: true, walks: true },
+	"shake-head": { means: "for a no", hands: 0, long: 2.2, walks: true },
 	refuse: {
 		means: "both hands and the head say no: not me, not that",
 		hands: 1,
 		long: 2.8,
+		walks: true,
 	},
-	"thumbs-up": { means: "well done, or all is well", hands: 1, long: 2.6 },
-	"thumbs-down": { means: "no good", hands: 1, long: 2.6 },
-	"fist-pump": { means: "a fist drawn in: done it!", hands: 1, long: 2.6 },
+	"thumbs-up": { means: "well done, or all is well", hands: 1, long: 2.6, walks: true },
+	"thumbs-down": { means: "no good", hands: 1, long: 2.6, walks: true },
+	"fist-pump": { means: "a fist drawn in: done it!", hands: 1, long: 2.6, walks: true },
 	clench: {
 		means: "a fist that shakes, with anger or regret held back",
 		hands: 1,
@@ -83,12 +87,14 @@ const all = {
 		hands: 1,
 		long: 3.2,
 		held: true,
+		walks: true,
 	},
 	"call-out": {
 		means: "hands round the mouth, to call somebody far off",
 		hands: 1,
 		long: 3.2,
 		held: true,
+		walks: true,
 	},
 	brood: {
 		means:
@@ -97,6 +103,74 @@ const all = {
 		long: 4,
 		held: true,
 		seated: true,
+	},
+	laugh: {
+		means: "doubled up with laughter, holding their belly",
+		hands: 1,
+		long: 4,
+		held: true,
+	},
+	weep: {
+		means: "to weep, and wipe their eyes",
+		hands: 1,
+		long: 4.2,
+		held: true,
+		walks: true,
+	},
+	relief: {
+		means: "a hand on the breast and a long breath out: thank goodness",
+		hands: 1,
+		long: 3.8,
+	},
+	stretch: {
+		means: "both arms high over the head, after sleep or long work",
+		hands: 2,
+		long: 4.4,
+	},
+	doze: {
+		means: "to nod off, and wake with a start",
+		hands: 0,
+		long: 4.8,
+		held: true,
+	},
+	"one-foot": {
+		means: "to stand on one leg, the arms out; only of whoever stands",
+		hands: 0,
+		long: 4.2,
+		held: true,
+		seated: false,
+	},
+	"square-up": {
+		means: "ready to fight with bare fists; only of whoever stands",
+		hands: 2,
+		long: 3.4,
+		held: true,
+		seated: false,
+	},
+	punch: {
+		means:
+			"a blow with the fist, at whoever is named; whoever is hit reels, staggers or falls in the same group",
+		hands: 1,
+		long: BLOWS.punch.long,
+		seated: false,
+	},
+	kick: {
+		means: "a kick straight ahead, as a blow is",
+		hands: 0,
+		long: BLOWS.kick.long,
+		seated: false,
+	},
+	block: {
+		means: "both arms before the face, against a blow in the same group",
+		hands: 2,
+		long: 1.9,
+		seated: false,
+	},
+	dodge: {
+		means: "to duck aside from a blow in the same group",
+		hands: 0,
+		long: 1.8,
+		seated: false,
 	},
 } as const satisfies Record<string, Plan>;
 export type Gesture = keyof typeof all;

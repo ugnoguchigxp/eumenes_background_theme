@@ -18,6 +18,7 @@ description: シアターの人に新しい動き（身ぶり、物の構え方�
 | 物の使い方 | `script.ts` の `uses` → `deeds.ts` の `ON` → `uses.ts`（秒） → `acting/using.ts` の `using`・`usedAt` → `act.ts` の `mannerIn` → `japanese.ts` の `doings`・`usedSo` → `studio/web/src/domains/editor/choices.ts` の `doneTo` → 物の `uses` | `guard`（`arming.ts`） |
 | 表情 | `script.ts` の `mood` → `manners.ts` → `acting/faces.ts`・`feeling.ts`・`gaits.ts` → `japanese.ts` | `smirk` |
 | 歩き方 | `ways.ts` の `walking`・`paced` → `script.ts` の `pace` → `acting/gaits.ts` の `gaitOf`。足の着く時刻は `steps.ts`、姿は `going.ts` の `posture` | `run`、`crouch` |
+| 立ったまま崩れる（ぐらつく、よろける） | `script.ts` → `falling.ts`（秒と歩幅） → `doable.ts` → `acting/rocking.ts` → `src/player/fallen.ts`（頭の場所） | `totter`、`stagger` |
 | 全身（倒れる、起きる、床の上） | `script.ts` → `falling.ts`（秒と場所） → `doable.ts`（できる条件） → `acting/tumbling.ts` のキー → `src/player/fallen.ts`（頭の場所） | `prone`、`slip` |
 
 型検査が忘れた所を教えるのは一部だけ。最後に、手本の名前で `grep` して、同じ所が全部埋まったかを見る。

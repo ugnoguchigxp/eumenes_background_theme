@@ -16,7 +16,7 @@ export {
 	type Stance,
 } from "../../people/rig";
 export type { Side } from "../../people/rig";
-export { aproned, wound } from "../../people/wear-kinds";
+export { aproned, breasted, wound } from "../../people/wear-kinds";
 export { understood } from "../../people/understood";
 export { pins } from "../../people/worn-hair";
 export { collars, type Laid } from "../../people/worn-neck";

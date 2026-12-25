@@ -3,9 +3,9 @@ import tale from "../play/tales/sugar-water.json" with { type: "json" };
 import {
 	door,
 	doorbell,
-	evening,
 	fallOn,
 	garden,
+	home,
 	modern,
 	office,
 	tick,
@@ -14,11 +14,11 @@ import { music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const sugarWater = taleScore("sugar-water", tale, {
-	walks: ["city-park", "temple-veranda"],
+	walks: ["city-park", "herring-floor", "carpet-floor"],
 	sounds: {
 		office,
 		garden,
-		evening,
+		home,
 		fizz: once(
 			"びんのふたが開く",
 			"A soda bottle opened with a pop and a fizz",
@@ -67,9 +67,9 @@ export const sugarWater = taleScore("sugar-water", tale, {
 	scenes: {
 		caps: { around: ["office-1"], music: ["music-caps-1"] },
 		weekends: { around: ["garden-1"], music: ["music-weekends-1"] },
-		sunday: { around: ["garden-1"], music: ["music-sunday-1"] },
-		after: { around: ["evening-1"], music: ["music-after-1"] },
-		old: { around: ["evening-1"], music: ["music-after-1"] },
+		sunday: { around: ["office-1"], music: ["music-sunday-1"] },
+		after: { around: ["office-1"], music: ["music-after-1"] },
+		old: { around: ["home-1"], music: ["music-after-1"] },
 	},
 	deeds: [
 		["「画面の中で", "hops-3", 2.4],

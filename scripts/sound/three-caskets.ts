@@ -1,4 +1,5 @@
 /** How the three caskets (../play/tales/three-caskets.json) are heard. */
+import { hall } from "./common";
 import { music, once, stings } from "./kinds";
 import {
 	type Heard,
@@ -32,6 +33,7 @@ const sounds = {
 		loud: -37,
 		goes: "steady",
 	},
+	hall,
 	bells: once(
 		"遠くの教会の鐘",
 		"A distant church bell tolling slowly three times over a city, soft and far away",
@@ -184,7 +186,7 @@ const sounds = {
 	"music-court": music(
 		"BGM（法廷）",
 		`${lute}, a merry triumphant little dance of relief, recorder and tambourine, ending clearly`,
-		24,
+		28,
 		112,
 	),
 } satisfies Record<string, Sound>;
@@ -217,8 +219,16 @@ const heard: Heard = {
 		},
 	},
 	readings: {
+		"ポーシャの父の遺言です。娘の夫は、金、銀、鉛の箱から、正しい一つを選んだ者にする。婚活に、くじを持ちこんだ父親でした。":
+			"ポーシャの父の遺言です。娘の夫は、きん、ぎん、なまりの箱から、正しい一つを選んだ者にする。婚活に、くじを持ちこんだ父親でした。",
+		"一人目は、モロッコの王子。金の箱の文句は、『多くの人が望むものを得る』。":
+			"一人目は、モロッコの王子。きんの箱の文句は、『多くの人が望むものを得る』。",
 		"金だ。ポーシャほどの宝石が、鉛に入っているはずがない！":
-			"金だ。ポーシャほどの宝石が、ナマリに入っているはずがない！",
+			"きんだ。ポーシャほどの宝石が、ナマリに入っているはずがない！",
+		"手紙いわく、『光るもの、必ずしも金ならず』。":
+			"手紙いわく、『光るもの、必ずしもきんならず』。",
+		"金は、見かけで人をだます。銀は、人の手から手へ渡るだけの、青ざめた下働きだ。":
+			"きんは、見かけで人をだます。ぎんは、人の手から手へ渡るだけの、青ざめた下働きだ。",
 		"中に入っていたのは、どくろでした。": "中に入っていたのは、ドクロでした。",
 		"しかも、外した人は、一生だれにも結婚を申し込めない約束です。景品のわりに、罰の重いくじでした。":
 			"しかも、外した人は、一生だれにも結婚を申し込めない約束です。景品のわりに、罰の重い、クジでした。",
@@ -237,7 +247,7 @@ const heard: Heard = {
 		second: { around: day, music: ["music-princes-1"] },
 		choice: { around: dusk, music: ["music-choice-1"] },
 		after: { around: dusk, music: ["music-after-1"] },
-		court: { around: day, music: ["music-court-1"] },
+		court: { around: ["hall-1"], music: ["music-court-1"] },
 	},
 	deeds: [
 		{ event: "「使った。", clip: "coin-1", after: 0.6 },

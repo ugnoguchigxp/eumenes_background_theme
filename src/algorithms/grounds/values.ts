@@ -1,4 +1,6 @@
 /** What may be asked of what stands round a square: none of it moves where one stands or goes. */
+import { boatNames } from "../boat";
+import { bridgeNames, type Paint, paints, rails } from "../bridge";
 import { type StyleName, styles } from "../house/styles";
 import type { Asked, Values } from "../values";
 import { patterns } from "./layouts/kind";
@@ -85,7 +87,92 @@ export const scenery = {
 		usual: "hills",
 		of: beyonds,
 	},
+	water: {
+		means:
+			"how many metres the river or the pond is across: a river from 4 to 7, a pond from 12 to 30",
+		usual: 6,
+		least: 4,
+		most: 30,
+	},
+	winding: {
+		means:
+			"how much the river winds further off, or how far the pond's edge goes in and out, from 0 to 1",
+		usual: 0.5,
+		least: 0,
+		most: 1,
+	},
+	bank: {
+		means:
+			"what its edge is: a wall of stone, stones as they lie, grass, reeds, or wooden piles",
+		usual: "wall",
+		of: ["wall", "stones", "grass", "reeds", "piles"],
+	},
+	lilies: {
+		means: "how much of it water lilies cover, from 0 to 1",
+		usual: 0,
+		least: 0,
+		most: 1,
+	},
+	bridge: {
+		means:
+			"the bridge over it: of cut stone, of brick or of iron as in old Europe, a white one of stone with steps as in China, a red one of wood as in Japan, one of planks, a plain one of today, or one that opens for ships: of steel in two leaves (bascule), or of wood under a gate (dutch); or none",
+		usual: "stone",
+		of: ["none", ...bridgeNames],
+	},
+	arch: {
+		means:
+			"how round the bridge is, from 0, flat, to 1; ships with something high on them need room under it. Those that open are nearly flat",
+		usual: 0.6,
+		least: 0,
+		most: 1,
+	},
+	rail: {
+		means:
+			"what keeps one from falling off the bridge: as such bridges have it (own), nothing, a kerb, iron bars, an iron lattice, rails from post to post, stone balusters, stone panels, or a low wall",
+		usual: "own",
+		of: ["own", ...rails],
+	},
+	paint: {
+		means:
+			"the colour of what is of wood or iron on the bridge: as such bridges have it (own), bare, red, green, white or black",
+		usual: "own",
+		of: ["own", ...(Object.keys(paints) as Paint[])],
+	},
+	bridgeLamps: {
+		means: "how many lamps stand at the ends of the bridge",
+		usual: 0,
+		least: 0,
+		most: 4,
+		whole: true,
+	},
+	boats: {
+		means: "how many boats lie by the bank",
+		usual: 1,
+		least: 0,
+		most: 4,
+		whole: true,
+	},
+	boat: {
+		means:
+			"what boats they are: rowing boats, narrow flat ones of old Japan (wasen), black ones under a mat of the Chinese water towns (sampan), Japanese ones with a roof (yakata), long canal boats, small sailing boats, or motor boats",
+		usual: "rowing",
+		of: boatNames,
+	},
 	floor: { means: "what one walks on", usual: "cobbles", of: floors },
+	puddles: {
+		means:
+			"how much of the ground puddles cover when it rains, from 0 to 1; there are none on grass",
+		usual: 0.35,
+		least: 0,
+		most: 1,
+	},
+	snow: {
+		means:
+			"how many metres deep the snow lies when it snows, where nobody has trodden it; on what is narrow or steep less stays",
+		usual: 0.1,
+		least: 0,
+		most: 0.35,
+	},
 	border: {
 		means: "what goes along its edge where no houses stand",
 		usual: "none",

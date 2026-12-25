@@ -64,6 +64,7 @@ export const builtIn = [
 	"settle",
 	"sofa",
 	"bed",
+	"table",
 ] as const;
 type MadeName = (typeof names | typeof builtIn)[number];
 /** The same, as large and as full as it can be asked for. */

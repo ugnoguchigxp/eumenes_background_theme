@@ -7,6 +7,7 @@ import { laidLooks } from "./kinds";
 
 const { planks, herring, slabs, checks, brick, stripes, pavers } = laidLooks;
 const { stars, paint, boards, stone, tiles, tatami } = laidLooks;
+const { ribs, blocks, cast } = laidLooks;
 
 export const laidGlsl = /* glsl */ `
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -118,6 +119,41 @@ vec3 laid(vec3 colour, int look, float up) {
 		vec2 at = on + vec2(0.5 * cell.x * mod(floor(on.y / cell.y), 2.0), 0.0);
 		vec2 off = toEdge(at, cell);
 		return colour * mix(0.93, 1.04, hash2(floor(at / cell))) * (1.0 - 0.3 * (1.0 - smoothstep(1.0, 1.2 + fine, min(off.x, off.y))));
+	}
+	if (look == ${ribs}) {
+		// (Under a roof they are twice as far apart, and lie across what bears them.)
+		bool over = abs(up) > 0.5;
+		float each = over ? 300.0 : 150.0;
+		float x = over ? on.y : on.x;
+		float p = fract(x / each), soft_ = fine / each;
+		// A rib that stands out, with a side that is lit and one in shade, and its shadow beside it.
+		float rib = smoothstep(0.30 - soft_, 0.36 + soft_, p) * (1.0 - smoothstep(0.64 - soft_, 0.70 + soft_, p));
+		float lit_ = smoothstep(0.26 - soft_, 0.32, p) * (1.0 - smoothstep(0.32, 0.38 + soft_, p));
+		float dark_ = smoothstep(0.62 - soft_, 0.68, p) * (1.0 - smoothstep(0.70, 0.84 + soft_, p));
+		float much = seen(each * 0.35);
+		vec3 sheet = colour * mix(0.96, 1.04, noiseOf(vec3(on, 0.0), 700.0, 2, 0.55));
+		sheet *= 1.0 + much * (0.05 * rib + 0.10 * lit_ - 0.30 * dark_);
+		// (One sheet laps over the next.)
+		float lap = min(fract(x / 900.0), 1.0 - fract(x / 900.0)) * 900.0;
+		return sheet * (1.0 - 0.22 * (1.0 - smoothstep(1.0, 1.6 + fine, lap)) * seen(6.0));
+	}
+	if (look == ${blocks}) {
+		vec2 cell = vec2(400.0, 200.0);
+		vec2 at = on + vec2(0.5 * cell.x * mod(floor(on.y / cell.y), 2.0), 0.0);
+		vec2 off = toEdge(at, cell);
+		float joint = 1.0 - smoothstep(4.0, 5.5 + fine, min(off.x, off.y));
+		vec3 one = colour * mix(0.9, 1.08, hash2(floor(at / cell))) * mix(0.9, 1.08, noiseOf(vec3(on, 0.0), 22.0, 3, 0.65));
+		return one * mix(1.0, 0.74, joint);
+	}
+	if (look == ${cast}) {
+		// Boards of 0.9 by 1.8 m, with the dimples of six ties in each.
+		vec2 size = vec2(1800.0, 900.0), off = toEdge(on, size);
+		float joint = 1.0 - smoothstep(1.4, 2.4 + fine, min(off.x, off.y));
+		vec2 tie = (fract(on / vec2(600.0, 450.0)) - 0.5) * vec2(600.0, 450.0);
+		float hole = 1.0 - smoothstep(12.0 - fine, 14.0 + fine, length(tie));
+		float cloud = noiseOf(vec3(on, 0.0), 620.0, 3, 0.55);
+		vec3 one = colour * mix(0.94, 1.05, hash2(floor(on / size))) * mix(0.82, 1.14, cloud) * mix(0.96, 1.04, noiseOf(vec3(on, 0.0), 18.0, 2, 0.6));
+		return one * (1.0 - 0.32 * joint) * (1.0 - 0.4 * hole * seen(24.0));
 	}
 	if (look == ${stone}) {
 		// Blocks in courses, each course as long as it likes.

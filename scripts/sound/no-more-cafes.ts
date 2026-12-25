@@ -1,24 +1,20 @@
 /** How the man who failed to retire (../play/tales/no-more-cafes.json) is heard. */
 import tale from "../play/tales/no-more-cafes.json" with { type: "json" };
-import { fallOn, garden, hall, modern, rimshot, tick } from "./common";
+import { cafe, fallOn, hall, modern, office, rimshot, tick } from "./common";
 import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const noMoreCafes = taleScore("no-more-cafes", tale, {
-	walks: ["stone-square", "station-platform"],
+	walks: ["oak-floor", "slab-floor"],
 	sounds: {
-		cafe: around(
-			"町のカフェ",
-			"A quiet outdoor cafe with cups clinking softly and pigeons cooing",
-			-37,
-		),
-		empty: around(
-			"だれもいない町",
-			"Lonely wind blowing through an empty town square",
-			-37,
+		diner: cafe,
+		deserted: around(
+			"客のいないカフェ",
+			"A nearly empty diner at night with a humming refrigerator",
+			-38,
 		),
 		hall,
-		garden,
+		office,
 		cup: once("カップを置く", "A coffee cup set down on a saucer", 1, -21, {
 			above: 200,
 			takes: 3,
@@ -79,10 +75,10 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 		),
 	},
 	scenes: {
-		cafe: { around: ["cafe-1"], music: ["music-cafe-1"] },
-		closed: { around: ["empty-1"], music: ["music-closed-1"] },
-		back: { around: ["hall-1"], music: ["music-back-1"] },
-		talk: { around: ["garden-1"], music: ["music-talk-1"] },
+		cafe: { around: ["diner-1"], music: ["music-cafe-1"] },
+		closed: { around: ["deserted-1"], music: ["music-closed-1"] },
+		back: { around: ["office-1"], music: ["music-back-1"] },
+		talk: { around: ["hall-1"], music: ["music-talk-1"] },
 	},
 	deeds: [
 		["「……カフェで", "gasp-1"],

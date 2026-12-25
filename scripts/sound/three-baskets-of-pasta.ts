@@ -13,7 +13,7 @@ import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const threeBasketsOfPasta = taleScore("three-baskets-of-pasta", tale, {
-	walks: ["old-house"],
+	walks: ["dark-floor", "oak-floor"],
 	sounds: {
 		party: around(
 			"授賞式の会場",
@@ -42,7 +42,6 @@ export const threeBasketsOfPasta = taleScore("three-baskets-of-pasta", tale, {
 			-23,
 			{ above: 200, takes: 3 },
 		),
-		stone: fallOn.stone,
 		wood: fallOn.wood,
 		audience,
 		applause,
@@ -84,8 +83,7 @@ export const threeBasketsOfPasta = taleScore("three-baskets-of-pasta", tale, {
 		["「司会は、ニッキー", "applause-1", 1.6],
 		["globes startle leo back", "gasp-1"],
 		["「好きな食べ物は", "audience-1", 4.2],
-		["globes startle leo down", "stone-1", 0.35],
-		["look nikki door", "crickets-1", 1.2],
+		["look nikki inside-door", "crickets-1", 1.2],
 		["「一人だけ", "doorbell-1", 2],
 		["「まず、一つ", "basket-1", 0.6],
 		["「はい。", "basket-2", 0.6],

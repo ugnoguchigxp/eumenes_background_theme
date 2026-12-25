@@ -4,6 +4,7 @@ import {
 	cornered,
 	type Flat,
 	meshOf,
+	post,
 	rounds,
 	solid,
 	spun,
@@ -22,17 +23,18 @@ const stuffs = {
 	vermilion: "vermilion",
 	lacquer: "lacquer",
 	iron: "iron",
+	"grey-body": "grey-body",
 } as const;
 
 export const pillar = thing({
 	means:
-		"A pillar that holds up a ceiling: square, round, a column with a foot and a head, a round one of wood on a drum of stone, or a slender one",
+		"A pillar that holds up a ceiling: square, round, a column with a foot and a head, a round one of wood on a drum of stone, a slender one, or a beam of steel",
 	values: {
 		kind: {
 			means:
-				"what it is like: square, round, column (with a foot, a head, and a shaft that gets thinner), drum (round, of wood, on a stone) or slender (a thin one with a broad head, as in a Moorish hall)",
+				"what it is like: square, round, column (with a foot, a head, and a shaft that gets thinner), drum (round, of wood, on a stone), slender (a thin one with a broad head, as in a Moorish hall) or h-beam (a beam of steel that stands on a plate, as in a warehouse)",
 			usual: "square",
-			of: ["square", "round", "column", "drum", "slender"],
+			of: ["square", "round", "column", "drum", "slender", "h-beam"],
 		},
 		wide: {
 			means: "how thick it is, without its foot and its head",
@@ -109,6 +111,39 @@ export const pillar = thing({
 					[0, high],
 				]),
 			);
+		} else if (kind === "h-beam") {
+			// (Its two flanges look to the sides, and the web between them to the front.)
+			const flange = Math.max(0.009, wide * 0.055);
+			const web = flange * 0.7;
+			for (const s of [-1, 1])
+				block(
+					own,
+					[s * r, 0.02, -r],
+					[s * (r - flange), high - 0.012, r],
+					0.0015,
+				);
+			block(
+				own,
+				[-r + flange, 0.02, -web / 2],
+				[r - flange, high - 0.012, web / 2],
+				0,
+			);
+			const foot = r * 1.5;
+			block(own, [-foot, 0, -foot], [foot, 0.022, foot], 0.003);
+			block(
+				own,
+				[-r * 1.2, high - 0.014, -r * 1.2],
+				[r * 1.2, high, r * 1.2],
+				0.002,
+			);
+			// What holds it down.
+			for (const x of [-1, 1])
+				for (const z of [-1, 1]) {
+					const [px, pz] = [x * r * 1.26, z * r * 1.26];
+					post(own, [px, 0.02, pz], [px, 0.05, pz], [0.022, 0.022], {
+						sides: 6,
+					});
+				}
 		} else {
 			const thin = kind === "slender";
 			const [foot, head] = thin

@@ -1,6 +1,6 @@
 /**
- * The work of every day: how a thing is turned, and where it is, while somebody eats it, wipes or stirs with it or washes
- * it; and two hands that wash each other. All places are in their own frame.
+ * The work of every day: how a thing is turned, and where it is, while somebody eats it, wipes, stirs, writes or mends with
+ * it or washes it; and two hands that wash each other. All places are in their own frame.
  */
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { V } from "../../../src/algorithms/vector";
@@ -43,9 +43,11 @@ export function choreNow(
 	};
 }
 
-/** Degrees that the far edge of a slice is lower than the one at their lips, and that the hand goes up round it. */
-const DROOPS = 12;
-const ROLLS = { flat: 14, round: 48 };
+/**
+ * Degrees that something is turned as it is bitten: to the side of the hand, for that not to be right before their mouth;
+ * down at its far edge; and over, so that a slice lies on the hand.
+ */
+const BITTEN = { flat: [8, 4, 168], round: [44, 30, 40] } as const;
 /** Degrees that a spoon is off upright in a cup, its end away from them; metres that this is beyond the middle, and goes round there. */
 const LEANS = 28;
 const BEYOND = 0.013;
@@ -57,6 +59,34 @@ const wayTo = ({ on }: Tool) =>
 const WIPES = 3;
 const STIRS = 3;
 const DIPS = 4;
+/** Degrees that a pen leans back to whoever writes; how many lines they write, how wide, and how far one is below another. */
+const SLANTS = 34;
+const LINES = 4;
+const [LINE, BELOW] = [0.12, 0.022];
+/** How often a tool goes there and back, and degrees that it goes round what it turns. */
+const PULLS = 5;
+const SWEEP = 24;
+/** Where a pen is on its lines, to the right of their middle and nearer to whoever writes, and how far off the sheet. */
+function penned(goes: number): Vector3 {
+	const at = clamp(goes) * LINES;
+	const line = Math.min(LINES - 1, Math.floor(at));
+	const t = at - line;
+	// (Along the line, and back over it to where the next begins.)
+	const along = t < 0.8 ? t / 0.8 : 1 - eased(t, 0.8, 1);
+	const back = line < LINES - 1 ? eased(t, 0.8, 1) : 0;
+	const writes = t < 0.8 ? ends(t / 0.8) : 0;
+	return new Vector3(
+		(0.5 - along) * LINE,
+		0.012 * (t > 0.8 ? Math.sin((Math.PI * (t - 0.8)) / 0.2) : 0),
+		((LINES - 1) / 2 - line - back) * BELOW +
+			0.004 * writes * Math.sin(2 * Math.PI * 7 * t),
+	);
+}
+/** How far round a tool is: on slowly, and back a little faster. */
+const pulled = (goes: number) => {
+	const t = (clamp(goes) * PULLS) % 1;
+	return ends(goes) * (2 * (eased(t, 0, 0.6) - eased(t, 0.62, 1)) - 1);
+};
 /** Metres to either side that a cloth goes on a table, and how much of that its middle is on the side of the hand: it does not get as far across. */
 const WIDE = 0.13;
 const OWN = 0.5;
@@ -70,10 +100,12 @@ function turnedTo(tool: Tool, how: Chore, goes: number): Quaternion {
 	switch (how) {
 		case "eat": {
 			// (The side that is bitten off comes to their face.)
-			const flat = grip!.into[1] < -0.7;
+			const [aside, down, over] =
+				BITTEN[grip!.into[1] < -0.7 ? "flat" : "round"];
 			return all(
-				about(X, DROOPS),
-				about(Z, -g * ROLLS[flat ? "flat" : "round"]),
+				about(Y, g * aside),
+				about(X, down),
+				about(Z, -g * over),
 				new Quaternion().setFromUnitVectors(
 					new Vector3(Math.sign(used.at[0]), 0, 0),
 					new Vector3(0, 0, -1),
@@ -94,6 +126,22 @@ function turnedTo(tool: Tool, how: Chore, goes: number): Quaternion {
 			const looks = new Vector3(-g, 0, 0).applyQuaternion(way);
 			return turnedBy(grip!, looks, down);
 		}
+		case "write": {
+			// (The end of the pen comes back over the hand, and to its side.)
+			const down = new Vector3(0, -1, 0)
+				.applyQuaternion(about(X, -SLANTS))
+				.applyQuaternion(about(Z, g * 14));
+			return turnedBy(grip!, new Vector3(-g, -0.25, 0.1).normalize(), down);
+		}
+		case "mend":
+			// (It lies flat, across before them, and the hand is at its far end.)
+			return turnedBy(
+				grip!,
+				new Vector3(0, -1, 0),
+				new Vector3(0, 0, 1).applyQuaternion(
+					about(Y, SWEEP * pulled(goes) + g * 20),
+				),
+			);
 		case "wash":
 			return about(
 				X,
@@ -127,6 +175,8 @@ function offBy(tool: Tool, how: Chore, goes: number): Vector3 {
 			)
 				.multiplyScalar(part)
 				.add(new Vector3(0, 0, BEYOND).applyQuaternion(wayTo(tool)));
+		case "write":
+			return penned(goes);
 		case "wash":
 			return new Vector3(
 				0,
@@ -168,7 +218,8 @@ export function choreFrom(tool: Tool, how: Chore) {
 /** Where on what lies there something is done, from the middle of that. */
 export function choreOn(how: Chore, on: PropDrawn, top: () => number): V {
 	if (how === "wash") return on.uses!.wash!.at;
-	if (how === "wipe") return [0, top(), 0];
+	if (how === "wipe" || how === "write") return [0, top(), 0];
+	if (how === "mend") return [0, top() + 0.012, 0];
 	// (The end of a spoon is not on the bottom, or it would scrape.)
 	const { fills } = on;
 	return [0, mix(fills!.top(0), fills!.top(1), 0.2), 0];

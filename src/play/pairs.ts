@@ -25,6 +25,11 @@ const all = {
 		means: "hand in hand they step and sway from side to side, for joy",
 		long: 9.4,
 	},
+	grapple: {
+		means:
+			"they take each other by the shoulders and push, now one ahead and now the other: a wrestling match",
+		long: 6,
+	},
 } as const satisfies Record<string, Plan>;
 export type Pairing = keyof typeof all;
 export const pairings = Object.keys(all) as [Pairing, ...Pairing[]];
@@ -33,11 +38,31 @@ export const PAIRS: Readonly<Record<Pairing, Plan>> = all;
 /** Metres that are left between two who hug, and how far they stand from each other else, as a part of what both reach. */
 const LEFT = 0.02;
 const APART = 0.62;
+const GRIPPED = 0.76;
 const nearFor = (how: Pairing, a: Body, b: Body) =>
-	how === "hug" ? a.front + b.front + LEFT : APART * (a.reach + b.reach);
+	how === "hug"
+		? a.front + b.front + LEFT
+		: (how === "grapple" ? GRIPPED : APART) * (a.reach + b.reach);
 /** Nobody takes a step for less, in metres; and how fast they take it, as a part of how fast they walk. */
-const STEP = 0.03;
+export const STEP = 0.03;
 const SLOW = 0.5;
+type Own = {
+	bodyOf(who: string): Body;
+	lastYaw(track: PersonTrack): number;
+};
+/** Has somebody go a step straight on or straight back, so fast of how fast they walk, and says when they have. */
+export const stepping =
+	(table: Timetable, { bodyOf, lastYaw }: Own) =>
+	(who: string, from: Spot, to: Spot, when: number, fast = SLOW) => {
+		const track = table.people.get(who)!;
+		const yaw = lastYaw(track);
+		const body = bodyOf(who);
+		const paced = { ...body, speed: fast * body.speed };
+		const steps = walked([from, to], when, yaw, yaw, paced, yaw);
+		const end = steps.at(-1)!.when;
+		track.moves.push({ from: when, to: end, act: "walk", steps });
+		return end;
+	};
 
 export function pairing(
 	table: Timetable,
@@ -53,21 +78,9 @@ export function pairing(
 			from: number,
 			now: Standing,
 		): { begins: number; back(when: number): number };
-		bodyOf(who: string): Body;
-		lastYaw(track: PersonTrack): number;
-	},
+	} & Own,
 ) {
-	/** Somebody goes a step straight on or straight back, and says when they have. */
-	function steps(who: string, from: Spot, to: Spot, when: number) {
-		const track = table.people.get(who)!;
-		const yaw = lastYaw(track);
-		const body = bodyOf(who);
-		const slow = { ...body, speed: SLOW * body.speed };
-		const steps = walked([from, to], when, yaw, yaw, slow, yaw);
-		const end = steps.at(-1)!.when;
-		track.moves.push({ from: when, to: end, act: "walk", steps });
-		return end;
-	}
+	const steps = stepping(table, { bodyOf, lastYaw });
 
 	/** Two do it from `from` on, or for as long as it is not `quiet`. Says when all of it is over. */
 	return function paired(

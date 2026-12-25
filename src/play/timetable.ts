@@ -17,6 +17,7 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
+import { striking, type Struck } from "./blows";
 import { type Gesture, lasting } from "./gestures";
 import { mannering, type Manners, onward } from "./manners";
 import { pairing, type Pairing } from "./pairs";
@@ -28,6 +29,7 @@ import type {
 	Lies,
 	Mood,
 	SceneScript,
+	Starts,
 	Use,
 	Work,
 } from "./script";
@@ -43,7 +45,8 @@ import {
 	type Standing,
 } from "./standing";
 import { falling, FLAT, START, type Was } from "./falling";
-import { HELD, isHeldUp, LOWERS, TOWARD, TURNS, USES } from "./uses";
+import { GETS, pockets } from "./pocketing";
+import { FOR_NOW, HELD, isHeldUp, LOWERS, TOWARD, TURNS, USES } from "./uses";
 import { carried, facing, type Goes, paced, type Step, walked } from "./ways";
 
 export type Span = { from: number; to: number };
@@ -56,6 +59,8 @@ export type Lying = {
 	in?: string;
 	/** What it lies on goes down to the ground. */
 	closed?: true;
+	/** It is a table itself: what is done on it is done so high up. */
+	top?: number;
 	/** It is the wrong way round for whoever stands before it. */
 	turned?: true;
 	/** Its lid goes over until it is flat, for it would stand before those who watch. */
@@ -93,6 +98,7 @@ export type Move = Span &
 				/** Of what is done to a thing that another has on: whoever that is. */
 				on?: string;
 				lies?: Lying;
+				blow?: Struck;
 		  }
 		/** `has`: when what is put on or taken off goes from their hands to where it is worn, or back. */
 		| {
@@ -101,6 +107,7 @@ export type Move = Span &
 				how: Use;
 				on?: string;
 				lies?: never;
+				blow?: never;
 				has: number;
 		  }
 		/** Another, `by`, puts something on them, or lowers or lifts what they have on. */
@@ -108,11 +115,12 @@ export type Move = Span &
 		| { act: "dressed"; what: string; how: Use; by: string; has: number }
 		/** A spell gathers before their hand and leaves it. */
 		| ({ act: "cast" } & Pick<Cast, "how" | "on" | "leaves">)
-		| { act: "gesture"; how: Gesture; at?: string }
+		| { act: "gesture"; how: Gesture; at?: string; blow?: Struck }
 		/** `leads`: it was written of them, and not of the other. */
 		| { act: "together"; how: Pairing; with: string; leads?: true }
-		/** `rises`: when whoever has sat down begins to get up. */
-		| { act: "startle"; how: "back" }
+		| { act: "startle"; how: Starts | "totter" }
+		/** `rises`: when whoever has staggered back begins to come to where they stood; or whoever has sat down, to get up. */
+		| { act: "startle"; how: "stagger"; rises: number }
 		/** `at`: where they come to sit on the ground who have slid off what they sat on. */
 		| {
 				act: "startle";
@@ -122,7 +130,8 @@ export type Move = Span &
 				was?: Was;
 		  }
 		/** Until they get up, they stay on the ground: if nothing comes after it, for good. */
-		| { act: "startle"; how: Lies }
+		// (`was`: where they stood who lay down by themselves; that is where their feet come to be.)
+		| { act: "startle"; how: Lies; was?: Was }
 		/** They get up there, turned so. */
 		| { act: "rise"; how: Lies; at: Spot; yaw: number; was: Was }
 	);
@@ -184,6 +193,8 @@ const FEEL = 0.6;
 const pauses = { short: 0.5, usual: 1.2, long: 2.5 };
 /** Of the time from when hands are on a thing until they have left it again, the part in which it opens. */
 const OPENING = 0.62;
+/** Seconds after somebody has set out in which they begin to do something else on the way. */
+const SETS_OFF = 0.35;
 /** Seconds between two voices of one beat. */
 const BREATH = 0.35;
 /** Seconds in which a thing opens by itself. */
@@ -307,7 +318,7 @@ function lay(
 		const before = copied(now);
 		const heard = voices(events, from);
 		const quiet = Math.max(from, ...[...heard.values()].map(({ to }) => to));
-		const spans: Span[] = [];
+		const all = new Map<Event, Span>();
 		for (const it of events)
 			if (it.do === "comeOpen" && it.who !== undefined) {
 				const { at } = whereOf(it.what, stage, before);
@@ -320,22 +331,37 @@ function lay(
 		const startles = springs.length ? Math.min(...springs) : from;
 		const by = { table, stage, spells, from, before, seed, faces };
 		const { ends, changed, strikes } = casting(events, by);
+		const blows = striking(events, { ...by, bodyOf, lastYaw });
 		const lines = linesOf(events, stage, before);
-		for (const event of events) {
+		const walks = new Set(
+			events.flatMap((it) => (it.do === "walk" ? [it.who] : [])),
+		);
+		/** What goes along with a walk is laid down when that is. */
+		const late = (it: Event) =>
+			it.do === "walk" && it.beside !== undefined
+				? 1
+				: it.do === "gesture" && walks.has(it.who)
+					? 2
+					: 0;
+		for (const event of events.toSorted((a, b) => late(a) - late(b))) {
 			const since =
-				strikes(event) ?? (event.do === "startle" ? startles : from);
+				strikes(event) ??
+				blows.hits(event) ??
+				blows.keepsOff(event) ??
+				(event.do === "startle" ? startles : from);
 			const span =
 				event.do === "narrate" || event.do === "say"
 					? heard.get(event)!
-					: event.do === "cast"
-						? { from, to: ends.get(event)! }
+					: event.do === "cast" || blows.ends.has(event)
+						? { from, to: (ends.get(event) ?? blows.ends.get(event))! }
 						: {
 								from: since,
 								to: since + happens(event, since, before, quiet, lines),
 							};
-			spans.push(span);
+			all.set(event, span);
 			done(event, stage, before, now);
 		}
+		const spans = events.map((it) => all.get(it)!);
 		passed(events, asides, spans, table.people);
 		for (const [i, { id }] of events.entries())
 			table.events.push({ id, beat, ...spans[i]! });
@@ -408,10 +434,23 @@ function lay(
 				const yaw = lastYaw(track);
 				const body = paced(known(bodies, who, "body"), pace);
 				const begins = rises(who, from);
-				const speed = body.speed * slowed(before.holds.get(who));
-				const { line, aside } = lines.get(event)!;
+				const speedOf = ({ who, pace }: typeof event) =>
+					paced(known(bodies, who, "body"), pace).speed *
+					slowed(before.holds.get(who));
+				const { line, aside, mate } = lines.get(event)!;
+				// (Two side by side go as fast as the slower of them, and are there at once.)
+				let speed = Math.min(...[event, mate ?? event].map(speedOf));
 				const goes = (line: readonly Spot[]) =>
 					walked(line, begins, yaw, facing(at, spot, yaw), { ...body, speed });
+				const first =
+					mate && event.beside !== undefined
+						? table.people.get(mate.who)!.moves.at(-1)
+						: undefined;
+				for (let i = 0; first && i < 5; i++) {
+					const part =
+						(goes(line).at(-1)!.when - begins) / (first.to - begins);
+					speed *= Math.min(1.25, Math.max(0.8, part));
+				}
 				const steps = goes(line);
 				if (aside) asides.set(event, goes(aside));
 				const to = steps.at(-1)!.when;
@@ -503,8 +542,13 @@ function lay(
 				);
 			case "gesture": {
 				const { who, how, to } = event;
-				const begins =
-					to === undefined
+				const goes = [...lines.keys()].some(
+					(it) => it.do === "walk" && it.who === who,
+				);
+				const { moves } = table.people.get(who)!;
+				const begins = goes
+					? moves.at(-1)!.from + SETS_OFF
+					: to === undefined
 						? from
 						: faces(who, struckAt(to, stage, before), from, before);
 				const ends = begins + lasting(how, quiet - begins);
@@ -575,8 +619,30 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 		before: Standing,
 		quiet: number,
 	): number {
-		const { who, what, how, on } = event;
+		const { who, what, how } = event;
+		const top = before.bears.get(event.on!);
+		// (On a table they do it before them, beside what lies there: as if nothing had been said of it.)
+		const clears = top && (how === "wipe" || how === "write");
+		const on = clears ? undefined : event.on;
 		const track = table.people.get(who)!;
+		if (how === "drive") {
+			// (From then on, whatever else they do, until they get up.)
+			track.sits!.at(-1)!.drives ??= from;
+			return Math.max(quiet, from + USES.drive);
+		}
+		if (pockets(how)) {
+			const to = from + USES[how];
+			const has = from + GETS[how] * USES[how];
+			track.moves.push({ from, to, act: "use", what, how, has });
+			table.things
+				.get(what)!
+				.push(
+					how === "take-out"
+						? { from: has, by: who }
+						: { from: has, shut: true },
+				);
+			return to;
+		}
 		const { at } = stage.marks[before.at.get(who)!]!;
 		const yaw = lastYaw(track);
 		const shows = TOWARD.has(how);
@@ -589,9 +655,13 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 			: WORKS[how] !== undefined || before.holds.get(who) !== what
 				? what
 				: on;
-		const lies =
+		const lies: Lying | undefined =
 			there !== undefined
-				? lying(stage, there, before)
+				? {
+						...lying(stage, there, before),
+						...(top && { top: top.high }),
+						...(top?.closed && { closed: top.closed }),
+					}
 				: choreLies(event, before, stage, (down) =>
 						lying(stage, what, after(down, before)),
 					);
@@ -627,7 +697,7 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 			own.push({ ...span, much: turns.much });
 			table.turns.set(turns.what, own);
 		}
-		return shows ? turned(who, ends, yaw, at) : ends;
+		return FOR_NOW.has(how) ? turned(who, ends, yaw, at) : ends;
 	}
 
 	/** Two turn to each other, one gives what the other takes, and both turn back. Says when that is over. */
@@ -720,6 +790,7 @@ function begun(
 	{ from, last }: { from: number; last: Timetable | undefined },
 ): Timetable {
 	const { at: marks, holds, wears, down, looks, moods, opened, much } = opening;
+	const { keeps } = opening;
 	const here = (all: readonly { id: string }[]) =>
 		all.map(({ id }) => id).filter((id) => marks.has(id));
 	const track = (who: string): PersonTrack => {
@@ -728,21 +799,44 @@ function begun(
 		const seen = last?.people.get(who)?.looks.at(-1)?.at ?? looks.get(who);
 		const mood = moods.get(who);
 		const before = last?.people.get(who);
+		const felt = before?.moods.at(-1);
+		const slept =
+			down.get(who) === "asleep"
+				? before?.moves.findLast(({ act }) => act === "startle")
+				: undefined;
 		const manners = before && onward(before, from, made === "by-rule");
 		const sits = before && sitting(before);
 		return {
 			...(manners && { manners }),
 			...(sits && { sits: [sits] }),
-			at,
+			// (Whoever sleeps does so a step behind their mark.)
+			at: slept ? lastAt(before!) : at,
 			yaw: before ? lastYaw(before) : facing(at, spot, 0),
 			// (Whoever lies there has fallen long ago.)
-			moves: down.has(who)
-				? [{ from: from - FLAT, to: from, act: "startle", how: down.get(who)! }]
-				: [],
+			moves: slept
+				? [slept]
+				: down.has(who)
+					? [
+							{
+								from: from - FLAT,
+								to: from,
+								act: "startle",
+								how: down.get(who)!,
+							},
+						]
+					: [],
 			// (Their eyes are there already.)
 			looks:
 				seen === undefined ? [] : [{ from: from - LOOK, to: from, at: seen }],
-			moods: mood === undefined ? [] : [{ from: from - FEEL, to: from, mood }],
+			// (Whoever goes on laughing from the scene before does not begin again.)
+			moods:
+				mood === undefined
+					? []
+					: [
+							felt?.mood === mood
+								? felt
+								: { from: from - FEEL, to: from, mood },
+						],
 		};
 	};
 	const by = new Map([...holds].map(([who, what]) => [what, who]));
@@ -773,7 +867,7 @@ function begun(
 						];
 					const worn = wears.get(what);
 					if (worn !== undefined) return [what, [{ from, worn }]];
-					if (shutIn(what, opening) !== undefined)
+					if (keeps.has(what) || shutIn(what, opening) !== undefined)
 						return [what, [{ from, shut: true }]];
 					return [what, [{ from, ...lying(stage, what, opening) }]];
 				},
@@ -787,6 +881,11 @@ function begun(
 		words: [],
 		shots: [{ from, shot: stage.opening }],
 	};
+}
+/** Where somebody is when all they have been given to do is over. */
+function lastAt({ at, moves }: PersonTrack) {
+	const walk = moves.findLast((move) => move.act === "walk");
+	return walk?.act === "walk" ? walk.steps.at(-1)!.at : at;
 }
 /** How somebody is turned when all they have been given to do is over. */
 function lastYaw({ yaw, moves }: PersonTrack) {

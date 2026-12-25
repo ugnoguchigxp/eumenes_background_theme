@@ -1,6 +1,6 @@
 /** What is said of the voice or the sound that is chosen in the timeline; without one, of the whole work. */
 import { Headphones, Trash2 } from "lucide-react";
-import { sounds, type Edit } from "@shared/play";
+import { readOut, sounds, type Edit } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import { Much } from "../../components/ui/much";
 import { useEditing, useEditor } from "../editor/context";
@@ -173,7 +173,7 @@ function Reading({
 			読み（読み違えるとき）
 			<input
 				maxLength={150}
-				placeholder={text}
+				placeholder={readOut(text)}
 				defaultValue={read}
 				onBlur={({ target }) => {
 					const next = target.value.trim();

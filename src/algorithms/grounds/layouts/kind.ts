@@ -12,6 +12,8 @@ type Shot = {
 	eye: readonly [x: number, y: number, z: number];
 	to: readonly [x: number, y: number, z: number];
 	fov: number;
+	/** How much it goes up with the middle of the bridge: 1, as much as that does. */
+	rides?: number;
 };
 type Seat = {
 	means: string;
@@ -37,6 +39,36 @@ export const patterns = [
 	"single",
 ] as const;
 export type Pattern = (typeof patterns)[number];
+
+/** A river or a pond that one acts by: how it may be, and what holds of it however it is (../waters.ts). */
+export type WaterSide = {
+	is: "river" | "pond";
+	/** Metres across: at the least, at the most and usually. */
+	least: number;
+	most: number;
+	usual: number;
+	/** How high it stands, and its bed; over so many metres the ground goes down to it, if nobody has built its edge. */
+	level: number;
+	bed: number;
+	slope: number;
+	/** Whether water or a slope down to it may be there, however broad it is: there nobody goes. */
+	wet(x: number, z: number): boolean;
+	/** Where one turns on the way over a bridge or onto a jetty. */
+	turns: readonly Spot[];
+	/** So far from x = 0 a bridge may go up or down, by steps too: there one goes straight along x. */
+	rises?: readonly [from: number, to: number];
+	/** Where one works a bridge that opens; it takes its room whether there is one or not. */
+	lever?: { by: string; at: Spot };
+	/** A jetty of boards over it: from one side to the other, and from the bank to its end. */
+	jetty?: { from: number; to: number; begins: number; ends: number };
+	/** Where boats lie, the best places first; one that is too near the bank lies along it. */
+	moorings: readonly Place[];
+	/** So far to either side of x = 0 a ship that goes through has its way. */
+	lane?: number;
+};
+/** On the water, for a boat alone. */
+type Berth = Mark & { afloat: true };
+type Stream = { means: string; from: string; to: string; speed: number };
 
 export type Layout = {
 	means: string;
@@ -64,6 +96,12 @@ export type Layout = {
 	ends?: number;
 	/** Behind this line lies water, from `from` to `to` along x: a quay's wall goes down to it. */
 	quay?: { z: number; from: number; to: number };
+	/** Water that is part of it, and the ways of boats on that. */
+	water?: WaterSide;
+	berths?: Readonly<Record<string, Berth>>;
+	streams?: Readonly<Record<string, Stream>>;
+	/** So far out woods may begin, if nearer than elsewhere. */
+	woods?: number;
 	/** Where houses stand; a row that is not there has no room for any. */
 	rows: Readonly<Partial<Record<Side, Row>>>;
 	/** What a wall or a fence goes along, on each side that has no houses, and at the water. */
@@ -93,8 +131,9 @@ export function offWay(it: Spot, from: Spot, to: Spot) {
 	const part = Math.min(1, Math.max(0, along / (x * x + z * z || 1)));
 	return gap(it, [from[0] + part * x, from[1] + part * z]);
 }
-/** So near does nobody go by whoever stands at another mark. */
+/** So near does nobody go by whoever stands at another mark, nor by a lever that stands there. */
 const CLEAR = 0.8;
+const PAST = 0.45;
 /** A broad bend between neighbours, with enough room at its top to pass in either direction. */
 const BOW = [
 	[0.18, 0.48],
@@ -114,6 +153,33 @@ export function withWays(
 	const near = (a: string, b: string) =>
 		drawn.reach.some((pair) => pair.includes(a) && pair.includes(b));
 	const seat = drawn.bench;
+	const { water } = drawn;
+	/** Whether one gets along there with dry feet, past the lever, and up a bridge as its steps go. */
+	const dryShod = (from: Spot, to: Spot) => {
+		if (!water) return true;
+		const { wet, lever, rises } = water;
+		if (lever && offWay(lever.at, from, to) < PAST) return false;
+		const many = Math.ceil(gap(from, to) / 0.1);
+		const over = Array.from({ length: many + 1 }, (_, k): Spot => {
+			const t = many ? k / many : 0;
+			return [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])];
+		});
+		if (over.some((at) => wet(...at))) return false;
+		return (
+			!rises ||
+			Math.abs(from[1] - to[1]) < 1e-6 ||
+			!over.some(([x]) => Math.abs(x) > rises[0] && Math.abs(x) < rises[1])
+		);
+	};
+	/** (Of the same places it is asked for each pair of marks.) */
+	const known = new Map<Spot, Map<Spot, boolean>>();
+	const firm = (from: Spot, to: Spot) => {
+		const own = known.get(from) ?? new Map<Spot, boolean>();
+		known.set(from, own);
+		let is = own.get(to);
+		if (is === undefined) own.set(to, (is = dryShod(from, to)));
+		return is;
+	};
 	/** Whether one can go so, from the one mark to the other. */
 	const free = (line: readonly Spot[], a: string, b: string) =>
 		marks.every(
@@ -137,16 +203,20 @@ export function withWays(
 								to,
 							) > 0.32,
 					),
-				));
+				)) &&
+		line.slice(1).every((to, i) => firm(line[i]!, to));
 	/** Where one turns off to go round somebody: aside of each mark, before it and behind it. */
-	const around = marks.flatMap(([, { at }]) =>
-		[-1, 1].flatMap((side) =>
-			[-1, 1].flatMap((on): Spot[] => [
-				[at[0] + side * 0.5, at[1] + on * 0.84],
-				[at[0] + side * 0.92, at[1] + on * 0.12],
-			]),
+	const around = [
+		...(water?.turns ?? []),
+		...marks.flatMap(([, { at }]) =>
+			[-1, 1].flatMap((side) =>
+				[-1, 1].flatMap((on): Spot[] => [
+					[at[0] + side * 0.5, at[1] + on * 0.84],
+					[at[0] + side * 0.92, at[1] + on * 0.12],
+				]),
+			),
 		),
-	);
+	];
 	/** The shortest way from one place to another that passes no other mark: from corner to corner, the nearest first. */
 	const found = (from: Spot, to: Spot, a: string, b: string): Spot[] => {
 		if (free([from, to], a, b)) return [];
@@ -218,7 +288,12 @@ export const fallsFrom = ({ at, spot }: Stand): readonly [Spot, Spot] => {
 type Stand = { at: Spot; spot: Spot };
 /** Whether there is room to fall behind a mark, and before it: on level ground, off the bench and out of the water. */
 export function roomToFall(
-	{ bench, quay, stairs }: Pick<Layout, "bench" | "quay" | "stairs">,
+	{
+		bench,
+		quay,
+		stairs,
+		water,
+	}: Pick<Layout, "bench" | "quay" | "stairs" | "water">,
 	mark: Stand,
 ) {
 	const flights = (stairs?.flights ?? []).map(({ from, share }) => {
@@ -233,6 +308,8 @@ export function roomToFall(
 			([x, z]) =>
 				!flights.some(([low, high]) => z < low && z > high - 0.02) &&
 				!(quay && z < quay.z + 0.2 && x > quay.from - 0.2) &&
+				!water?.wet(x, z) &&
+				!(water?.lever && gap(water.lever.at, [x, z]) < PAST) &&
 				!(
 					bench &&
 					Math.abs(x - bench.at[0]) < 1.4 &&

@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "八つの酒樽（ヤマタノオロチ）",
 	"seed": 402,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "susanoo",
@@ -190,6 +185,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "chopsticks",
@@ -489,6 +489,12 @@
 							"id": "e2",
 							"do": "narrate",
 							"text": "太陽の神、アマテラスの弟、スサノオ。姉の田んぼを壊して、とうとう、天から追い出されたところです。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "susanoo",
+							"how": "despair"
 						}
 					]
 				},
@@ -623,6 +629,12 @@
 							"voice": {
 								"read": "目は、ホオズキのように真っ赤。体は一つで、頭が八つ、しっぽが八つ。"
 							}
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "mother",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -634,6 +646,12 @@
 							"do": "say",
 							"who": "father",
 							"text": "背中には、杉が生えております。長さは、谷を八つ、山を八つ、またぎます。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "father",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -714,6 +732,12 @@
 							"do": "say",
 							"who": "susanoo",
 							"text": "アマテラスの弟だ。たった今、天から下りてきた。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "susanoo",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -770,6 +794,12 @@
 							"do": "say",
 							"who": "kushinada",
 							"text": "あの、私の、意見は。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "kushinada",
+							"how": "refuse"
 						}
 					]
 				}
@@ -983,6 +1013,12 @@
 							"voice": {
 								"read": "何度も仕込んだ、強い酒をつくれ。垣根に門を八つ。そこに、樽を八つ。頭の数だけだ。"
 							}
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "susanoo",
+							"how": "beckon"
 						}
 					]
 				}
@@ -1078,6 +1114,12 @@
 							"id": "e68",
 							"do": "narrate",
 							"text": "お父さんは、もう、お年です。続きは、夕方までかかりました。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "mother",
+							"how": "pray"
 						}
 					]
 				}
@@ -1692,6 +1734,12 @@
 							"do": "say",
 							"who": "susanoo",
 							"text": "ここは、すがすがしい。ここに、家を建てよう。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "susanoo",
+							"how": "cheer"
 						}
 					]
 				},
@@ -1716,6 +1764,12 @@
 							"voice": {
 								"read": "やくも、たつ。いずも、やえがき。つまごみに。やえがき、つくる。その、やえがきを。"
 							}
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "susanoo",
+							"how": "call-out"
 						}
 					]
 				},
@@ -1732,6 +1786,12 @@
 							"id": "e116",
 							"do": "narrate",
 							"text": "妻のために、垣根を何重にも作る、という歌です。蛇のときと、同じ工夫です。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "kushinada",
+							"how": "clap"
 						}
 					]
 				},
@@ -1794,6 +1854,12 @@
 							"do": "say",
 							"who": "kushinada",
 							"text": "あなた、追い出されたんですって？"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "kushinada",
+							"how": "whisper"
 						}
 					]
 				},
@@ -1817,6 +1883,12 @@
 							"do": "say",
 							"who": "kushinada",
 							"text": "次は、くしにする前に、ひとこと言ってくださいね。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "kushinada",
+							"how": "refuse"
 						}
 					]
 				},

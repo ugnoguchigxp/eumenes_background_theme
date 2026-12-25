@@ -5,8 +5,11 @@
  */
 import {
 	type Asked,
+	BEND,
 	type DoorKind,
 	type Frame,
+	gateIn,
+	HEAD,
 	type Lamp,
 	type LampKind,
 	lampKinds,
@@ -18,16 +21,20 @@ import {
 	plan,
 	type RoomPlan,
 	shell,
+	trackOf,
 	type WindowKind,
 } from "../algorithms/rooms";
+import type { Mesh } from "../algorithms/mesh";
+import { meshOf, post, solid } from "../algorithms/solid";
 import type { V } from "../algorithms/vector";
 import type { RoomStuff } from "../parts/rooms/kinds";
 import { door } from "../things/door";
+import { gate } from "../things/gate";
 import type { Making, Thing } from "../things/kit/thing";
 import { lamp } from "../things/lamp";
 import { pillar } from "../things/pillar";
 import { window } from "../things/window";
-import { roomAsked, type RoomValues } from "./values";
+import { gateStuffs, roomAsked, type RoomValues } from "./values";
 
 export {
 	roomAsked,
@@ -55,6 +62,12 @@ const beams = {
 	battens: { each: 0.455, size: [0.03, 0.036] },
 	beams: { each: 0.95, size: [0.12, 0.16] },
 	heavy: { each: 1.8, size: [0.2, 0.26] },
+	steel: {
+		each: 2.6,
+		size: [0.17, 0.3],
+		web: 0.012,
+		over: { each: 0.9, size: [0.06, 0.1] },
+	},
 } as const;
 const lampStuffs = {
 	chandelier: "brass",
@@ -65,6 +78,7 @@ const lampStuffs = {
 	lantern: "vermilion",
 	pierced: "brass",
 	candles: "iron",
+	highbay: "alu",
 } as const satisfies Record<LampKind, RoomStuff>;
 
 /** What the values come to for whoever plans a room out of them. */
@@ -129,10 +143,13 @@ export function buildRoom(plan: Planned): Room {
 		up: number,
 		is: "opening" | "lamp" | "pillar",
 	) => {
-		for (const { name, stuff, shape } of parts)
+		for (const { name, stuff, shape: own } of parts) {
+			// (Of what is overhead one sees the underside alone, as of the ceiling: from high up one looks in past it.)
+			const over = name.endsWith("-over");
+			const shape = over ? fromUnder(own) : own;
 			all.push({
 				name: `${what}-${name}`,
-				role: stuff === "pane" ? "clear" : "solid",
+				role: stuff === "pane" ? "clear" : over ? "wall" : "solid",
 				stuff: is === "pillar" ? stuff : inRoom(is, name, stuff),
 				shape: moved(
 					{ ...shape, extra: { on: onItself(shape, 0) } },
@@ -140,8 +157,31 @@ export function buildRoom(plan: Planned): Room {
 					up,
 				),
 			});
+		}
 	};
-	for (const { opening, frame } of openings) {
+	for (const { opening, wall, frame } of openings) {
+		if (opening.is === "gate") {
+			const { open, rails } = gateIn(plan, wall, opening);
+			// (It is painted grey where what the trim is of is nothing for a gate.)
+			const { trim } = plan.finish;
+			const usual = gateStuffs.find((it) => it === trim) ?? "grey-body";
+			const { kind, wide, high, stuff = usual } = opening;
+			const asked = { kind, wide, high, open, stuff };
+			const own = made("gate", gate as Making, {
+				...asked,
+				...(rails && { rails }),
+			});
+			set("gate", own, frame, 0, "opening");
+			if (rails) {
+				const shape = hangers(opening, rails, (at) => {
+					const [x, , z] = placed(frame, at);
+					return sky.up([x, z]);
+				});
+				const of = [{ name: "hangers", stuff: "zinc" as const, shape }];
+				set("gate", { parts: of, size: [0, 0, 0] }, frame, 0, "opening");
+			}
+			continue;
+		}
 		const own = filled(plan, opening);
 		if (!own) continue;
 		const { make, asked, back } = own;
@@ -166,6 +206,40 @@ export function buildRoom(plan: Planned): Room {
 		return lightOf(own, thing, up);
 	});
 	return { plan, pieces: all, lamps, over: sky.up };
+}
+
+/** The faces of a shape that do not look up. */
+function fromUnder(shape: Mesh): Mesh {
+	const { index, normal } = shape;
+	const up = (i: number) => normal[i * 3 + 1]! > 0.5;
+	const kept: number[] = [];
+	for (let i = 0; i < index.length; i += 3) {
+		const three = [index[i]!, index[i + 1]!, index[i + 2]!];
+		if (!three.every(up)) kept.push(...three);
+	}
+	return { ...shape, index: Uint32Array.from(kept) };
+}
+/** What the rails of a gate hang from the ceiling by: two at each, at their ends and half way. */
+function hangers(
+	{ wide, high }: Opening<RoomStuff>,
+	rails: number,
+	over: (at: V) => number,
+) {
+	const out = solid();
+	const way = trackOf(high);
+	const bend = high - HEAD + (BEND * Math.PI) / 2;
+	for (const s of [-1, 1])
+		for (const part of [0.45, 0.97]) {
+			const { y, z } = way(bend + rails * part);
+			const x = s * (wide / 2 - 0.068);
+			const top = over([x, y, z]);
+			if (top - y > 0.06)
+				post(out, [x, y + 0.02, z], [x, top + 0.01, z], [0.02, 0.02], {
+					sides: 4,
+					bevel: 0,
+				});
+		}
+	return meshOf(out);
 }
 
 /** What a hole in a wall is filled with, and how far back in it that stands. */

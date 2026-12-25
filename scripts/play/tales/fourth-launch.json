@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "四度目の正直（イーロン・マスクとファルコン1）",
 	"seed": 501,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "ann",
@@ -255,19 +250,73 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [],
+	"stages": {
+		"control": {
+			"name": "管制室",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"windows": 0,
+				"wallStuff": "slate-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 4,
+				"lamp": "tube",
+				"door": "double",
+				"doorWide": 1.4,
+				"sun": "none",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		},
+		"cargo": {
+			"name": "輸送機の中",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 4.4,
+				"high": 2.5,
+				"windows": 3,
+				"window": "fixed",
+				"windowHead": "round",
+				"windowWide": 0.55,
+				"windowHigh": 0.55,
+				"windowLow": 1.2,
+				"wallStuff": "slate-wall",
+				"floorStuff": "grey-pavers",
+				"beams": "beams",
+				"posts": 1.2,
+				"lamps": 2,
+				"lamp": "tube",
+				"door": "flush",
+				"sun": "none",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "before",
 			"title": "三回の失敗",
-			"stage": "station-platform",
+			"stage": "control",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"ann": "waiting",
-					"ben": "waiting-beside",
-					"musk": "platform-right"
+					"ann": "behind-table",
+					"ben": "behind-table-beside",
+					"musk": "floor-middle"
 				}
 			},
 			"beats": [
@@ -277,7 +326,19 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "二〇〇八年八月。このホームを、ロケット会社スペースXの管制室と思ってください。"
+							"text": "二〇〇八年八月。ロケット会社、スペースXの管制室です。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "ann",
+							"on": "table-seat"
+						},
+						{
+							"id": "g2",
+							"do": "sit",
+							"who": "ben",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -318,15 +379,15 @@
 					"events": [
 						{
 							"id": "e6",
-							"do": "startle",
+							"do": "gesture",
 							"who": "ann",
-							"how": "down"
+							"how": "despair"
 						},
 						{
 							"id": "e7",
-							"do": "startle",
+							"do": "gesture",
 							"who": "ben",
-							"how": "down"
+							"how": "despair"
 						},
 						{
 							"id": "e8",
@@ -348,6 +409,12 @@
 							"id": "e10",
 							"do": "narrate",
 							"text": "算数なら、ここで終わりです。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "musk",
+							"how": "think"
 						}
 					]
 				},
@@ -359,6 +426,12 @@
 							"do": "say",
 							"who": "ben",
 							"text": "三回目は、何がいけなかったんだ。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "ben",
+							"how": "think"
 						}
 					]
 				},
@@ -395,9 +468,10 @@
 					"events": [
 						{
 							"id": "e15",
-							"do": "feel",
+							"do": "gesture",
 							"who": "ann",
-							"mood": "glad"
+							"how": "point",
+							"to": "ben"
 						},
 						{
 							"id": "e16",
@@ -411,15 +485,15 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e17",
-							"do": "walk",
-							"who": "musk",
-							"to": "train-door-beside"
-						},
-						{
 							"id": "e18",
 							"do": "narrate",
 							"text": "マスク氏は、四回目をやると決めました。ただし、時間もお金も、もうほとんどありません。船では遅いので、機体は軍の輸送機で運びます。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "musk",
+							"how": "clench"
 						}
 					]
 				}
@@ -428,14 +502,14 @@
 		{
 			"id": "plane",
 			"title": "飛行機の中で",
-			"stage": "old-house",
+			"stage": "cargo",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"dunn": "beside",
-					"sheehan": "table",
-					"ann": "door"
+					"dunn": "floor-middle-beside",
+					"sheehan": "floor-middle",
+					"ann": "behind-table-beside"
 				}
 			},
 			"beats": [
@@ -463,7 +537,7 @@
 						{
 							"id": "e22",
 							"do": "narrate",
-							"text": "この家を、その飛行機の中と思ってください。着陸に向けて下り始めた時、機体が、べこん、と鳴りました。"
+							"text": "その輸送機の中です。着陸に向けて下り始めた時、機体が、べこん、と鳴りました。"
 						}
 					]
 				},
@@ -481,6 +555,13 @@
 							"do": "say",
 							"who": "ann",
 							"text": "ロケットが、へこんでいく！"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "ann",
+							"how": "point",
+							"to": "by-the-window"
 						}
 					]
 				},
@@ -489,9 +570,9 @@
 					"events": [
 						{
 							"id": "e25",
-							"do": "feel",
+							"do": "gesture",
 							"who": "sheehan",
-							"mood": "troubled"
+							"how": "despair"
 						},
 						{
 							"id": "e26",
@@ -513,6 +594,12 @@
 							"voice": {
 								"read": "パイロットが回り道をしてくれて、稼げた時間は、およそじゅっぷん。若い技術者ダンが、工具を握りました。"
 							}
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "dunn",
+							"how": "clench"
 						}
 					]
 				},
@@ -544,6 +631,12 @@
 							"do": "say",
 							"who": "sheehan",
 							"text": "……分かった。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "sheehan",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -554,8 +647,8 @@
 							"id": "e31",
 							"do": "walk",
 							"who": "dunn",
-							"to": "stove",
-							"pace": "slow"
+							"to": "by-the-window",
+							"pace": "crouch"
 						},
 						{
 							"id": "e32",
@@ -608,7 +701,7 @@
 							"id": "e37",
 							"do": "walk",
 							"who": "dunn",
-							"to": "beside",
+							"to": "floor-middle-beside",
 							"pace": "fast"
 						},
 						{
@@ -628,7 +721,7 @@
 							"id": "e39",
 							"do": "startle",
 							"who": "dunn",
-							"how": "down"
+							"how": "prone"
 						},
 						{
 							"id": "e40",
@@ -645,6 +738,17 @@
 							"id": "e41",
 							"do": "narrate",
 							"text": "ロケットは、ぽこん、と元の形にふくらみました。"
+						},
+						{
+							"id": "g9",
+							"do": "stand",
+							"who": "dunn"
+						},
+						{
+							"id": "g10",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "troubled"
 						}
 					]
 				},
@@ -667,6 +771,12 @@
 							"id": "e44",
 							"do": "narrate",
 							"text": "ふつうに直せば、六週間。島に着いた技術者たちは、機体をばらばらにして、一週間で組み直しました。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "ann",
+							"how": "clap"
 						}
 					]
 				}
@@ -675,14 +785,14 @@
 		{
 			"id": "launch",
 			"title": "四回目",
-			"stage": "station-platform",
+			"stage": "control",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"ann": "waiting",
-					"ben": "waiting-beside",
-					"musk": "platform-right"
+					"ann": "behind-table",
+					"ben": "behind-table-beside",
+					"musk": "floor-middle"
 				}
 			},
 			"beats": [
@@ -705,6 +815,18 @@
 							"id": "e47",
 							"do": "narrate",
 							"text": "九月二十八日。"
+						},
+						{
+							"id": "g12",
+							"do": "sit",
+							"who": "ann",
+							"on": "table-seat"
+						},
+						{
+							"id": "g13",
+							"do": "sit",
+							"who": "ben",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -737,6 +859,12 @@
 							"id": "e50",
 							"do": "narrate",
 							"text": "発射。だれも、息をしていません。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "ann",
+							"how": "pray"
 						}
 					]
 				},
@@ -765,15 +893,13 @@
 					"events": [
 						{
 							"id": "e53",
-							"do": "startle",
-							"who": "ann",
-							"how": "back"
+							"do": "stand",
+							"who": "ann"
 						},
 						{
 							"id": "e54",
-							"do": "startle",
-							"who": "ben",
-							"how": "back"
+							"do": "stand",
+							"who": "ben"
 						},
 						{
 							"id": "e55",
@@ -801,18 +927,48 @@
 					]
 				},
 				{
+					"id": "g17",
+					"events": [
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "ann",
+							"how": "cheer"
+						},
+						{
+							"id": "g19",
+							"do": "gesture",
+							"who": "ben",
+							"how": "cheer"
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "musk",
+							"how": "fist-pump"
+						}
+					]
+				},
+				{
 					"id": "b31",
 					"events": [
 						{
 							"id": "e59",
 							"do": "walk",
 							"who": "musk",
-							"to": "train-door"
+							"to": "floor-middle-beside"
 						},
 						{
 							"id": "e60",
 							"do": "narrate",
 							"text": "管制室は大騒ぎ。飛び上がり、抱き合い、叫びました。そこへ、マスク氏が来て、こう言います。"
+						},
+						{
+							"id": "g15",
+							"do": "together",
+							"who": "ann",
+							"with": "ben",
+							"how": "hug"
 						}
 					]
 				},
@@ -824,6 +980,12 @@
 							"do": "say",
 							"who": "musk",
 							"text": "無理だと思っていた人は、大勢いた。でも、ことわざにあるだろう。四度目の正直だ。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "musk",
+							"how": "fist-pump"
 						}
 					]
 				},

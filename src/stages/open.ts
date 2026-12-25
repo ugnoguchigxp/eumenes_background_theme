@@ -28,6 +28,8 @@ import { lightAt, madeOut, type Own, perHour } from "./hours";
 import { createOpenLight, type Shared, shadowMap } from "./open-light";
 import { createTrees, type Trees } from "./open-trees";
 
+/** Nothing is turned. */
+const none: ReadonlyMap<string, number> = new Map();
 /** What it is made ready in. */
 const FIRST: Hour = { time: "day", weather: "clear" };
 
@@ -37,6 +39,8 @@ export type Land = {
 	waterAt(x: number, z: number): number;
 	/** What throws shadows on it beside the trees and those who act. */
 	casts: readonly BufferGeometry[];
+	/** What moves while one watches, and throws a shadow where it is. */
+	moving?: readonly Mesh[];
 	/** Its trees, asked for once those of their kinds are there. */
 	trees(): Trees;
 	/** Before the first picture, and whenever the season is another. */
@@ -53,6 +57,8 @@ export type Land = {
 		day: Atmosphere;
 		standing: readonly Standing[];
 	}): void;
+	/** Before each picture: how far its fixtures are turned, each by its name. */
+	turn?(turned: ReadonlyMap<string, number>): void;
 	dispose(): void;
 };
 export type Asked = {
@@ -117,6 +123,12 @@ export function openStage(
 		cast.frustumCulled = false;
 		shadows.casters.add(cast);
 	}
+	const moving = (land.moving ?? []).map((mesh) => {
+		const cast = new Mesh(mesh.geometry, dark);
+		cast.frustumCulled = false;
+		shadows.casters.add(cast);
+		return { mesh, cast };
+	});
 	const actors = createActors(
 		renderer,
 		scene,
@@ -139,7 +151,7 @@ export function openStage(
 		second: number,
 		hour: Hour,
 		standing: readonly Standing[] = [],
-		_turned?: ReadonlyMap<string, number>,
+		turned: ReadonlyMap<string, number> = none,
 		shines?: readonly Shine[],
 	) {
 		const { outside, day, shadowing, people } = lights(hour);
@@ -152,6 +164,11 @@ export function openStage(
 		unproject.copy(camera.projectionMatrixInverse).premultiply(turning);
 		light.set(day, second);
 		land.light?.(day, second);
+		land.turn?.(turned);
+		for (const { mesh, cast } of moving) {
+			cast.position.copy(mesh.position);
+			cast.quaternion.copy(mesh.quaternion);
+		}
 		if (season !== day.season && trees) {
 			({ season } = day);
 			trees.kit.season(season);

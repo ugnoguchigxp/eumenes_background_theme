@@ -2,7 +2,9 @@
 import { expect, test } from "bun:test";
 import { Vector3 } from "three";
 import { acting } from "../scripts/play/acting/act";
+import { borneBy, pondered } from "../scripts/play/acting/manners";
 import { deepIn } from "../scripts/play/acting/trunk";
+import { Bones } from "../scripts/play/acting/turns";
 import type { PersonNow } from "../src/play";
 import {
 	bearings,
@@ -144,5 +146,38 @@ test("most people can stand in every way", () => {
 	for (const how of bearings) {
 		const can = people.filter(({ built }) => built.body.bears!.includes(how));
 		expect(can.length).toBeGreaterThan(0.8 * people.length);
+	}
+});
+
+test("forearms stay clear of the trunk in think and folded poses", () => {
+	for (const [who, one] of people.entries()) {
+		const { built } = one;
+		const checkForearm = (label: string, apply: (bones: Bones) => void) => {
+			const bones = new Bones(built, built.idle.at(0));
+			apply(bones);
+			for (const side of both) {
+				const elbow = bones.at(`${side}_elbow`);
+				const hand = bones.at(`${side}_hand`);
+				for (let k = 2; k <= 10; k++) {
+					const depth = deepIn(built.trunk, elbow.clone().lerp(hand, k / 10));
+					expect([who, label, side, k, depth < 0.02, depth]).toEqual([
+						who,
+						label,
+						side,
+						k,
+						true,
+						depth,
+					]);
+				}
+			}
+		};
+		checkForearm("think", (bones) => pondered(bones, built, "right", 1, false));
+		if (built.body.bears!.includes("folded"))
+			checkForearm("folded", (bones) =>
+				borneBy(bones, built, {
+					arms: [{ how: "folded", much: 1 }],
+					weight: 0,
+				}),
+			);
 	}
 });

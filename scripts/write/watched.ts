@@ -64,12 +64,15 @@ function standing(
 		const box = insideOf(one, now);
 		const holder = by.get(one);
 		const wearer = now.wears.get(one);
+		const keeper = now.keeps.get(one);
 		const { states } = registered.props[kinds.get(one) ?? ""] ?? {};
 		return [
 			holder
 				? `- ${one}: in the arms of ${holder}`
 				: wearer !== undefined
 					? `- ${one}: worn by ${wearer}`
+					: keeper !== undefined
+						? `- ${one}: in a pocket of ${keeper}`
 					: box !== undefined
 						? `- ${one}: in ${box}${now.opened.has(box) ? "" : ", which is shut"}`
 						: `- ${one}: at ${mark}`,

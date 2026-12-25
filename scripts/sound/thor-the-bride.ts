@@ -1,6 +1,7 @@
 /** How the bride with the beard (../play/tales/thor-the-bride.json) is heard; its voices are written there. */
 import tale from "../play/tales/thor-the-bride.json" with { type: "json" };
 import { form } from "../../src/play";
+import { fallOn, feet } from "./common";
 import { music, once, stings } from "./kinds";
 import { place, type Score, type Sound, step, takesOf } from "./score";
 import { writtenIn } from "./written";
@@ -9,6 +10,7 @@ const sting = stings("Nordic folk, nyckelharpa and jaw harp, dry");
 const folk =
 	"instrumental, Nordic folk music, nyckelharpa, wooden flute, jaw harp and hand drum, clear melody, acoustic, comic, no vocals";
 
+const slabs = feet["slab-floor"];
 const sounds = {
 	pond: {
 		means: "雪の日の、神々の国の水辺",
@@ -19,10 +21,10 @@ const sounds = {
 		loud: -36,
 		goes: "steady",
 	},
-	court: {
-		means: "雪の夜の、巨人の館の庭",
+	fire: {
+		means: "冬の夜の、巨人の館の広間",
 		task: "sound-effect",
-		prompt: `A torch fire crackling softly in a quiet stone courtyard on a winter night, faint wind, ${place}`,
+		prompt: `A wood fire crackling in a large old hall, wind outside, ${place}`,
 		seconds: 30,
 		takes: 2,
 		loud: -36,
@@ -33,6 +35,7 @@ const sounds = {
 		"of a heavy boot crunching into fresh snow",
 		-25,
 	),
+	"step-stone": slabs.sound,
 	wings: once(
 		"羽の衣で飛ぶ",
 		"A large bird flapping its wings and flying away",
@@ -73,6 +76,7 @@ const sounds = {
 		1.2,
 		-18,
 	),
+	"fall-stone": fallOn.stone,
 	reveal: sting(
 		"花嫁の登場",
 		"A proud wedding fanfare on one old wooden horn that cracks on its last note, comic",
@@ -104,9 +108,9 @@ const sounds = {
 		-18,
 		{ above: 40, takes: 3 },
 	),
-	drop: once(
+	slam: once(
 		"巨人が倒れる",
-		"A giant heavy body falling flat into deep snow, one deep thud",
+		"A giant heavy body falling flat on a stone floor, one deep thud",
 		1.8,
 		-16,
 		{ above: 30, takes: 3 },
@@ -192,15 +196,18 @@ export const thorTheBride: Score = {
 	sounds,
 	heard: {
 		...writtenIn(form.parse(tale), {
-			steps: { "log-yard": snow, "stone-square": snow },
+			steps: {
+				"log-yard": snow,
+				"slab-floor": takesOf(slabs.name, slabs.sound),
+			},
 			wet: [],
 		}),
 		scenes: {
 			stolen: { around: ["pond-1"], music: ["music-stolen-1"] },
 			dressed: { around: ["pond-1"], music: ["music-dressed-1"] },
-			wedding: { around: ["court-2"], music: ["music-wedding-1"] },
-			eaten: { around: ["court-2"], music: ["music-eaten-1"] },
-			bringing: { around: ["court-2"], music: ["music-bringing-1"] },
+			wedding: { around: ["fire-1"], music: ["music-wedding-1"] },
+			eaten: { around: ["fire-1"], music: ["music-eaten-1"] },
+			bringing: { around: ["fire-1"], music: ["music-bringing-1"] },
 			home: { around: ["pond-1"], music: ["music-home-1"] },
 		},
 		deeds: [
@@ -222,7 +229,7 @@ export const thorTheBride: Score = {
 			{ event: "「かわいいやつ", clip: "charm-1", after: 0.8 },
 			{ event: "eaten use veil", clip: "cloth-2", after: 1.4 },
 			{ event: "eaten wait usual", clip: "eyes-2" },
-			{ event: "eaten startle down", clip: "fall-2", after: 0.35 },
+			{ event: "eaten startle down", clip: "fall-stone-1", after: 0.35 },
 			{ event: "「なんと、いじらしい", clip: "charm-2", after: 1 },
 			{ event: "bringing pickUp hammer", clip: "lift-1", after: 0.9 },
 			{ event: "「原作によれば", clip: "laugh-3", after: 2.2 },
@@ -230,7 +237,7 @@ export const thorTheBride: Score = {
 			{ event: "bringing use veil", clip: "cloth-1", after: 1.1 },
 			{ event: "bringing cast hammer", clip: "crack-3" },
 			{ event: "bringing cast thrym", clip: "thunder-1" },
-			{ event: "bringing startle flat", clip: "drop-3", after: 0.9 },
+			{ event: "bringing startle flat", clip: "slam-1", after: 0.9 },
 			{ event: "home pickUp hammer", clip: "lift-2", after: 0.9 },
 			{ event: "home wait long", clip: "end-2" },
 		],

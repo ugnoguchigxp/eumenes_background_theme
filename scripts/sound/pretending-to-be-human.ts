@@ -1,4 +1,5 @@
 /** How the machine that pretends to be human (../play/tales/pretending-to-be-human.json) is heard. */
+import { feet, home, office } from "./common";
 import { music, once, stings } from "./kinds";
 import {
 	type Heard,
@@ -13,6 +14,8 @@ const sting = stings("1940s light orchestra, dry, no drums");
 const orchestra =
 	"instrumental, 1940s British light comedy, clarinet, pizzicato strings and upright bass, clear melody, acoustic, no vocals";
 
+const boards = feet["oak-floor"];
+const tiles = feet["checked-floor"];
 const sounds = {
 	platform: {
 		means: "海のそばの駅のホーム（朝）",
@@ -23,34 +26,15 @@ const sounds = {
 		loud: -36,
 		goes: "steady",
 	},
-	garden: {
-		means: "温室のある石の広場（昼）",
-		task: "sound-effect",
-		prompt: `A quiet stone courtyard with a garden at noon, small birds chirping, light wind in leaves, very calm, ${place}`,
-		seconds: 30,
-		takes: 2,
-		loud: -36,
-		goes: "steady",
-	},
-	dusk: {
-		means: "温室のある石の広場（夕方）",
-		task: "sound-effect",
-		prompt: `A quiet stone courtyard in the evening, a few crickets, faint wind, very calm, ${place}`,
-		seconds: 30,
-		takes: 2,
-		loud: -37,
-		goes: "steady",
-	},
+	home,
+	office,
 	"step-platform": step(
 		"足音（ホーム）",
 		"of a leather sole on smooth concrete",
 		-26,
 	),
-	"step-stone": step(
-		"足音（石畳）",
-		"of a leather sole on hard stone paving",
-		-26,
-	),
+	"step-wood": boards.sound,
+	"step-stone": tiles.sound,
 	mask: once(
 		"ガスマスクの息",
 		"One slow muffled breath in and out through a rubber gas mask filter, hollow and hissing",
@@ -211,9 +195,9 @@ const heard: Heard = {
 	},
 	scenes: {
 		oddities: { around: ["platform-1"], music: ["music-oddities-1"] },
-		cup: { around: ["garden-1"], music: ["music-cup-1"] },
-		game: { around: ["garden-1"], music: ["music-game-1"] },
-		later: { around: ["dusk-1"], music: ["music-later-1"] },
+		cup: { around: ["home-1"], music: ["music-cup-1"] },
+		game: { around: ["office-1"], music: ["music-game-1"] },
+		later: { around: ["office-1"], music: ["music-later-1"] },
 	},
 	deeds: [
 		{ event: "oddities startle", clip: "mask-1", after: 0.4 },
@@ -238,12 +222,13 @@ const heard: Heard = {
 		{ event: "open ring", clip: "lid-2", after: 0.8 },
 		{ event: "pickUp key", clip: "key-1", after: 0.6 },
 		{ event: "「機械！", clip: "wrong-1", after: 0.5 },
-		{ event: "later startle down", clip: "fall-1", after: 0.35 },
+		{ event: "later startle prone", clip: "fall-1", after: 0.9 },
 		{ event: "later wait", clip: "wind-1" },
 	],
 	steps: {
 		"station-platform": takesOf("step-platform", sounds["step-platform"]),
-		"stone-square": takesOf("step-stone", sounds["step-stone"]),
+		"oak-floor": takesOf(boards.name, boards.sound),
+		"checked-floor": takesOf(tiles.name, tiles.sound),
 	},
 	wet: [],
 };

@@ -220,6 +220,14 @@ export const movingRequests: Request[] = [
 		stage: "station-platform",
 	},
 	{
+		name: "moving-quake",
+		kind: "plain",
+		text: "石畳の広場で立ち話をしていた二人が急な地震に遭い、一人はその場でぐらつき、もう一人は後ろへよろけて踏ん張り、収まってからほっとする話。",
+		shows: ["totter", "stagger"],
+		needs: ["say", "startle"],
+		stage: cobbled,
+	},
+	{
 		name: "moving-chair-over",
 		kind: "plain",
 		text: "石畳の広場で椅子に座って自慢話をしていた男が、椅子ごと後ろにひっくり返り、しばらくして起き上がる話。",

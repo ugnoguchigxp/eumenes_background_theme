@@ -36,9 +36,13 @@ export const digest = ({ stages, props, spells = {} }: Registered): string =>
 			const { means, can, built, values = {} } = prop;
 			if (built) return [];
 			const all =
-				[...can, ...usesOf(prop), ...wornOf(prop), ...seatFor(prop)].join(
-					", ",
-				) || "nothing";
+				[
+					...can,
+					...usesOf(prop),
+					...wornOf(prop),
+					...seatFor(prop),
+					...topFor(prop),
+				].join(", ") || "nothing";
 			return [
 				`- ${name} (${all}${statesOf(prop)}): ${means}`,
 				...valuesOf(values),
@@ -131,6 +135,7 @@ const worn = {
 };
 const wornOf = ({ wears }: PropPlan) => (wears ? [worn[wears]] : []);
 const seatFor = ({ sits }: PropPlan) => (sits ? ["to sit on"] : []);
+const topFor = ({ bears }: PropPlan) => (bears ? ["to lay one thing on"] : []);
 /** What it may be, as it is to begin with first. */
 const statesOf = ({ states }: PropPlan) =>
 	states ? `; ${states.join(" or ")}` : "";

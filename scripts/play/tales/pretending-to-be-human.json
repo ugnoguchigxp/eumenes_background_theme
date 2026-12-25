@@ -239,6 +239,47 @@
 			"prop": "winding-key"
 		}
 	],
+	"stages": {
+		"hut": {
+			"name": "暗号の職場",
+			"like": "room",
+			"values": {
+				"wide": 6.6,
+				"deep": 5,
+				"high": 2.6,
+				"windows": 3,
+				"windowWide": 1,
+				"windowHigh": 1.2,
+				"windowLow": 0.95,
+				"wallStuff": "boarded-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 2,
+				"lamp": "pendant",
+				"door": "plank",
+				"trimStuff": "paint-green",
+				"windowStuff": "paint-green",
+				"doorStuff": "paint-green",
+				"crown": "no"
+			}
+		},
+		"quiz": {
+			"name": "まねっこゲームの部屋",
+			"like": "room",
+			"values": {
+				"wide": 9.4,
+				"deep": 7,
+				"high": 3.6,
+				"windows": 0,
+				"wallStuff": "sage-wall",
+				"floorStuff": "checked-floor",
+				"lamps": 6,
+				"lamp": "pendant",
+				"door": "double",
+				"doorWide": 1.4,
+				"sun": "none"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "oddities",
@@ -395,14 +436,14 @@
 		{
 			"id": "cup",
 			"title": "カップの鎖",
-			"stage": "stone-square",
+			"stage": "hut",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"turing": "meeting",
-					"radiator": "meeting",
-					"other": "glasshouse"
+					"turing": "floor-middle",
+					"radiator": "floor-middle",
+					"other": "inside-door"
 				}
 			},
 			"beats": [
@@ -412,13 +453,13 @@
 						{
 							"id": "e18",
 							"do": "shot",
-							"shot": "at-the-meeting"
+							"shot": "medium"
 						},
 						{
 							"id": "e19",
 							"do": "walk",
 							"who": "other",
-							"to": "meeting-beside"
+							"to": "floor-middle-beside"
 						},
 						{
 							"id": "e20",
@@ -473,6 +514,12 @@
 							"id": "e26",
 							"do": "narrate",
 							"text": "機械は、人間のふりができるのか。その確かめ方を考えたのは、この人です。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "turing",
+							"how": "think"
 						}
 					]
 				}
@@ -481,18 +528,18 @@
 		{
 			"id": "game",
 			"title": "まねっこゲーム",
-			"stage": "stone-square",
+			"stage": "quiz",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"turing": "meeting-beside",
-					"judge": "meeting",
-					"first": "square",
-					"other": "square-beside",
-					"teleprinter": "meeting",
-					"ring": "square",
-					"wedge": "square-beside",
+					"turing": "behind-table",
+					"judge": "inside-door",
+					"first": "floor-middle",
+					"other": "floor-middle-beside",
+					"teleprinter": "inside-door",
+					"ring": "floor-middle",
+					"wedge": "floor-middle-beside",
 					"key": "ring"
 				}
 			},
@@ -581,6 +628,12 @@
 							"do": "say",
 							"who": "first",
 							"text": "それは、勘弁してください。詩を書くのは、昔から苦手で。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "first",
+							"how": "refuse"
 						}
 					]
 				},
@@ -648,6 +701,12 @@
 							"do": "say",
 							"who": "other",
 							"text": "……隣から、歯車の音、しますけど。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "other",
+							"how": "whisper"
 						}
 					]
 				},
@@ -692,6 +751,13 @@
 							"do": "say",
 							"who": "judge",
 							"text": "百だけ、間違っています。この人は、人間です！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "judge",
+							"how": "point",
+							"to": "first"
 						}
 					]
 				},
@@ -736,6 +802,12 @@
 							"do": "say",
 							"who": "first",
 							"text": "ルークで、チェックメイトです。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "first",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -780,6 +852,12 @@
 							"do": "say",
 							"who": "turing",
 							"text": "機械は、人を混乱させるために、わざと間違えることもできる。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "turing",
+							"how": "clench"
 						}
 					]
 				},
@@ -807,6 +885,12 @@
 							"do": "say",
 							"who": "judge",
 							"text": "どうするんですか。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "judge",
+							"how": "refuse"
 						}
 					]
 				},
@@ -842,18 +926,17 @@
 		{
 			"id": "later",
 			"title": "七十五年後",
-			"stage": "stone-square",
+			"stage": "quiz",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"turing": "meeting",
-					"judge": "meeting-beside",
-					"first": "square",
-					"other": "square-beside",
-					"teleprinter": "meeting",
-					"ring": "square",
-					"wedge": "square-beside",
+					"turing": "behind-table",
+					"judge": "inside-door",
+					"first": "floor-middle",
+					"other": "floor-middle-beside",
+					"ring": "floor-middle",
+					"wedge": "floor-middle-beside",
 					"key": "ring"
 				}
 			},
@@ -954,6 +1037,12 @@
 							"do": "say",
 							"who": "first",
 							"text": "すみません。ぜんまいを、巻いてもらえますか。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "first",
+							"how": "bow"
 						}
 					]
 				},
@@ -968,9 +1057,9 @@
 						},
 						{
 							"id": "e79",
-							"do": "startle",
+							"do": "gesture",
 							"who": "judge",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e80",
@@ -1010,6 +1099,12 @@
 							"do": "say",
 							"who": "other",
 							"text": "……本物の人間は、私だったんですけど。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "other",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -1020,7 +1115,7 @@
 							"id": "e85",
 							"do": "startle",
 							"who": "judge",
-							"how": "down"
+							"how": "prone"
 						},
 						{
 							"id": "e86",
@@ -1032,6 +1127,11 @@
 							"id": "e87",
 							"do": "narrate",
 							"text": "本物より、人間らしい。間違え方まで、上手になりました。"
+						},
+						{
+							"id": "g10",
+							"do": "shot",
+							"shot": "at-the-door"
 						}
 					]
 				},
@@ -1094,6 +1194,11 @@
 							"do": "say",
 							"who": "turing",
 							"text": "先のことは、少ししか見えない。それでも、やるべきことは、たくさん見える。"
+						},
+						{
+							"id": "g11",
+							"do": "stand",
+							"who": "judge"
 						}
 					]
 				},

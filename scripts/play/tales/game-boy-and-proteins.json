@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "ゲーム少年と、五十年の難問（デミス・ハサビス）",
 	"seed": 702,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "student",
@@ -307,6 +302,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "mug",
@@ -319,18 +319,96 @@
 			}
 		}
 	],
+	"stages": {
+		"pub": {
+			"name": "大学の近くの酒場",
+			"like": "room",
+			"values": {
+				"wide": 6.6,
+				"deep": 5,
+				"high": 2.5,
+				"beams": "heavy",
+				"windows": 2,
+				"window": "grid",
+				"windowWide": 1.2,
+				"windowHigh": 1.1,
+				"windowLow": 1,
+				"wallStuff": "red-wall",
+				"dado": "timber-wall",
+				"dadoHigh": 1.3,
+				"floorStuff": "dark-floor",
+				"ceilingStuff": "dark-ceiling",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "plank",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut",
+				"crown": "no"
+			}
+		},
+		"match": {
+			"name": "対局の会場",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"high": 3,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.8,
+				"windowHigh": 2,
+				"windowLow": 0.4,
+				"wallStuff": "striped-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "flush",
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		},
+		"institute": {
+			"name": "ロンドンの研究所",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.6,
+				"high": 3.2,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.7,
+				"windowHigh": 1.9,
+				"windowLow": 0.5,
+				"wallStuff": "white-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "glazed",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "pub",
 			"title": "酒場の話",
-			"stage": "old-house",
+			"stage": "pub",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"student": "table",
-					"friend": "beside",
-					"mug": "beside"
+					"student": "behind-table",
+					"friend": "behind-table-beside",
+					"mug": "behind-table-beside"
+				},
+				"are": {
+					"mug": "full"
 				}
 			},
 			"beats": [
@@ -341,6 +419,18 @@
 							"id": "e1",
 							"do": "narrate",
 							"text": "四歳の時、父とおじのチェスを横で見て、覚えてしまった子がいます。デミス・ハサビス。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "student",
+							"on": "table-seat"
+						},
+						{
+							"id": "g2",
+							"do": "sit",
+							"who": "friend",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -370,6 +460,12 @@
 							"voice": {
 								"read": "会社は、ななけたのお金で引き止めました。彼は断って、大学へ行きます。"
 							}
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "student",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -402,7 +498,7 @@
 						{
 							"id": "e8",
 							"do": "narrate",
-							"text": "この家を、その大学の近くの酒場と思ってください。ここに、いつでも同じ話をする友人がいました。"
+							"text": "大学の近くの酒場に、いつでも同じ話をする友人がいました。"
 						}
 					]
 				},
@@ -458,6 +554,12 @@
 							"do": "say",
 							"who": "friend",
 							"text": "折りたたみさえ解ければ、生物学は、がらりと変わるんだ！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "friend",
+							"how": "clench"
 						}
 					]
 				},
@@ -492,9 +594,9 @@
 					"events": [
 						{
 							"id": "e18",
-							"do": "startle",
+							"do": "gesture",
 							"who": "friend",
-							"how": "back"
+							"how": "cheer"
 						},
 						{
 							"id": "e19",
@@ -523,6 +625,12 @@
 							"id": "e22",
 							"do": "narrate",
 							"text": "五十年、だれにも解けなかった難問です。酒場でも、解けませんでした。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "friend",
+							"how": "despair"
 						}
 					]
 				},
@@ -530,15 +638,15 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e23",
-							"do": "look",
-							"who": "student",
-							"at": "friend"
-						},
-						{
 							"id": "e24",
 							"do": "narrate",
 							"text": "でも、この話は、二十年たっても、彼の頭のすみに残っていました。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "student",
+							"how": "think"
 						}
 					]
 				}
@@ -547,13 +655,13 @@
 		{
 			"id": "seoul",
 			"title": "四勝一敗",
-			"stage": "stone-square",
+			"stage": "match",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"demis": "meeting",
-					"colleague": "meeting-beside"
+					"demis": "floor-middle",
+					"colleague": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -573,6 +681,12 @@
 							"voice": {
 								"read": "二〇一六年、ソウル。彼の会社のAI『アルファ碁』が、いごの、世界的な棋士、イ・セドルに挑みます。"
 							}
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "colleague",
+							"how": "clench"
 						}
 					]
 				},
@@ -619,6 +733,12 @@
 							"voice": {
 								"read": "いいえ。解説者が、独創的だと、うなった、一手でした。"
 							}
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "demis",
+							"how": "think"
 						}
 					]
 				},
@@ -627,9 +747,9 @@
 					"events": [
 						{
 							"id": "e32",
-							"do": "startle",
+							"do": "gesture",
 							"who": "colleague",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e33",
@@ -668,6 +788,12 @@
 							"do": "say",
 							"who": "colleague",
 							"text": "勝った、勝った！お祝いだ！"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "colleague",
+							"how": "cheer"
 						}
 					]
 				},
@@ -679,6 +805,12 @@
 							"do": "say",
 							"who": "demis",
 							"text": "今が、その時だ。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "demis",
+							"how": "clench"
 						}
 					]
 				},
@@ -690,6 +822,12 @@
 							"do": "say",
 							"who": "colleague",
 							"text": "そう、お祝いの時だ！"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "colleague",
+							"how": "clap"
 						}
 					]
 				},
@@ -739,13 +877,13 @@
 		{
 			"id": "after",
 			"title": "宿題の答え",
-			"stage": "temple-veranda",
+			"stage": "institute",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"demis": "middle",
-					"friend-later": "near"
+					"demis": "floor-middle",
+					"friend-later": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -801,6 +939,12 @@
 							"voice": {
 								"read": "五十年の宿題が、解けたのです。にせんにじゅうよねん、ノーベル化学賞。"
 							}
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "demis",
+							"how": "bow"
 						}
 					]
 				},
@@ -825,9 +969,9 @@
 					"events": [
 						{
 							"id": "e51",
-							"do": "walk",
+							"do": "look",
 							"who": "friend-later",
-							"to": "middle-beside"
+							"at": "demis"
 						},
 						{
 							"id": "e52",
@@ -845,6 +989,13 @@
 							"do": "say",
 							"who": "friend-later",
 							"text": "いや。酒場からだ。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "friend-later",
+							"how": "point",
+							"to": "demis"
 						}
 					]
 				},
@@ -877,6 +1028,18 @@
 							"id": "e57",
 							"do": "narrate",
 							"text": "ハサビスさんの言葉と経歴は、報道と聞き取りから。友人と仲間の会話は、創作を交えています。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "friend-later",
+							"how": "thumbs-up"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "demis",
+							"how": "thumbs-up"
 						}
 					]
 				}

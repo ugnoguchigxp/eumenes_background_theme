@@ -11,6 +11,7 @@ import {
 	type RoomPlan,
 	toWalls,
 } from "../../algorithms/rooms";
+import { outsideValues } from "../../algorithms/outside";
 import { mended, type Values } from "../../algorithms/values";
 import type { StagePlan } from "../../play";
 import {
@@ -31,9 +32,10 @@ const values: Values = {
 	wide: { ...wide, least: 4.6 },
 	deep: { ...deep, least: 4 },
 };
+const choices = { ...outsideValues, ...values };
 
 /** Of these there is a whole number. */
-const counts = ["windows", "doors", "pillars", "lamps"];
+const counts = ["windows", "doors", "gates", "pillars", "lamps"];
 
 /** Metres from what the camera goes by, and how high it is there. */
 const PAST = 0.3;
@@ -153,6 +155,8 @@ const styles: Record<string, string> = {
 	"middle-eastern": "a house of the Middle East",
 	medieval: "a castle or an old inn",
 	loft: "a workshop of brick and steel",
+	garage: "a garage, with a wide door for a car",
+	warehouse: "a warehouse: a high hall of steel with a shutter",
 	western: "a Western house",
 };
 
@@ -163,6 +167,8 @@ const plates: Record<string, string> = {
 	"middle-eastern": "brass",
 	medieval: "brass",
 	loft: "steel",
+	garage: "steel",
+	warehouse: "steel",
 };
 function staged(plan: Planned, whole: View, placed: Placed, style: string) {
 	const low = isLow(plan);
@@ -323,9 +329,9 @@ function otherwise(
 	{ walls, pillars, lamps }: Planned,
 ): StagePlan["instead"] {
 	const openings = walls.flatMap((wall) => wall.openings);
-	const many = (what: "window" | "door") =>
+	const many = (what: "window" | "door" | "gate") =>
 		openings.filter(({ is }) => is === what).length;
-	const { shape, doorOpen } = got;
+	const { shape, doorOpen, gateOpen } = got;
 	const all = {
 		shape,
 		wide: Math.round(got.wide * 100) / 100,
@@ -333,6 +339,8 @@ function otherwise(
 		windows: many("window"),
 		doors: many("door"),
 		doorOpen,
+		gates: many("gate"),
+		gateOpen,
 		pillars: pillars.length,
 		lamps: lamps.length,
 	};
@@ -347,25 +355,31 @@ function otherwise(
 /** A room so small, or so full of doors and pillars, that people do not find a place in it gets larger and emptier until they do. */
 function roomy(own: Readonly<Record<string, string | number>>): RoomStage {
 	const asked = roomAsked(own);
-	const { wide, deep, windows, doors, pillars } = asked;
+	const { wide, deep, windows, doors, gates, pillars } = asked;
 	const larger = (by: number) => ({
 		...own,
 		wide: Math.min(roomValues.wide.most, wide * by),
 		deep: Math.min(roomValues.deep.most, deep * by),
 	});
 	const fewer = (
-		most: readonly [windows: number, doors: number, pillars: number],
+		most: readonly [
+			windows: number,
+			doors: number,
+			pillars: number,
+			gates: number,
+		],
 	) => ({
 		doorOpen: 0,
 		windows: Math.min(most[0], windows),
 		doors: Math.min(most[1], doors),
 		pillars: Math.min(most[2], pillars),
+		gates: Math.min(most[3], gates),
 	});
-	const least = fewer([3, 1, 0]);
+	const least = fewer([3, 1, 0, 1]);
 	const tries = [
 		...[1, 1.12, 1.25].map(larger),
-		{ ...larger(1.25), ...fewer([8, 2, 4]) },
-		{ ...larger(1.25), ...fewer([5, 1, 2]) },
+		{ ...larger(1.25), ...fewer([8, 2, 4, 2]) },
+		{ ...larger(1.25), ...fewer([5, 1, 2, 1]) },
 		{ ...larger(1.25), ...least },
 		{ ...larger(1.6), ...least },
 		{ ...own, ...least, shape: "box", wide: 6, deep: 5 },
@@ -383,7 +397,7 @@ function roomy(own: Readonly<Record<string, string | number>>): RoomStage {
 		return {
 			planned,
 			placed,
-			stage: { ...stage, ...(instead && { instead }) },
+			stage: { ...stage, values: choices, ...(instead && { instead }) },
 		};
 	}
 	throw new RangeError("a room in which nobody finds a place to stand");
@@ -409,6 +423,5 @@ export function roomFor(
 
 export const room: StagePlan = {
 	...roomFor().stage,
-	values,
 	as: (asked) => roomFor(asked).stage,
 };

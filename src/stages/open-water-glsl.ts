@@ -1,5 +1,5 @@
 /** The river's face: which way it goes, what it throws back, and what is seen through it. */
-import { rainRings } from "../../parts/waters/rain-rings";
+import { rainRings } from "../parts/waters/rain-rings";
 
 /** Of so many things that stand in it at a time the water knows. */
 export const WADING = 12;

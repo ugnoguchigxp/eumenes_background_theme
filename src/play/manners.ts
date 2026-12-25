@@ -1,6 +1,7 @@
 /**
- * What those do of themselves who stand and who speak, where a scene leaves it to be made up (`seen: "by-rule"`): how
- * they bear their arms and on which foot they stand, and what their hands say with their words. All of it is over or
+ * What those do of themselves who stand, who sit and who speak, where a scene leaves it to be made up (`seen: "by-rule"`):
+ * how they bear their arms and on which foot they stand, how they hold themselves on a seat, and what their hands say
+ * with their words. All of it is over or
  * let go of as soon as they have something to do, and nothing waits for it: it takes no time.
  *
  * It is made up beat by beat, as pictures are (./by-rule.ts), and of nothing that comes later.
@@ -21,6 +22,15 @@ export const bearings = [
 	"behind",
 ] as const;
 export type Bearing = (typeof bearings)[number];
+/** How those hold themselves who sit. */
+export const sittings = [
+	"upright",
+	"forward",
+	"back",
+	"folded",
+	"crossed",
+] as const;
+export type Sitting = (typeof sittings)[number];
 /** What hands, head and breast say with words. */
 export const tellings = [
 	"one",
@@ -42,13 +52,17 @@ export type Bears = Span & {
 	/** On which foot their weight is: 1 the left, -1 the right, 0 both. */
 	weight: number;
 };
+/** The same of whoever sits. */
+export type Rests = Span & { how: Sitting };
 export type Tells = Span & { how: Telling; much: number };
 /** What somebody does of themselves in one scene. */
-export type Manners = { bears: Bears[]; tells: Tells[] };
+export type Manners = { bears: Bears[]; tells: Tells[]; rests?: Rests[] };
 /** The same at a time: how far their arms are in each way, the rest hangs; and what they tell with, if they do. */
 export type MannersNow = {
 	arms: readonly { how: Bearing; much: number }[];
 	weight: number;
+	/** How far they are in each way to sit; the rest is upright. */
+	rests?: readonly { how: Sitting; much: number }[];
 	/** Seconds since it began, and seconds that it takes. */
 	tells?: { how: Telling; much: number; since: number; long: number };
 };
@@ -64,6 +78,9 @@ const ARMS = 0.6;
 const APART = 0.8;
 const BEFORE = 1;
 const AFTER = [0.3, 1.1] as const;
+/** The same of those who sit, and where their draws begin: far from any of those who stand. */
+const SITS = [6, 14] as const;
+const SEATS = 1e6;
 /** What everybody else keeps still for. */
 const SEEN: readonly Move["act"][] = [
 	"open",
@@ -92,7 +109,32 @@ const often: Readonly<Record<Mood, Often>> = {
 	angry: cross,
 	blazing: cross,
 	troubled: { clasped: 4, folded: 1, hanging: 1 },
+	sad: { clasped: 4, hanging: 3 },
+	relieved: { hanging: 3, clasped: 2, hips: 1 },
 	smirk: { folded: 3, hips: 3, hanging: 2 },
+};
+/** How often somebody of that mood sits in each way. */
+type Seated = Readonly<Partial<Record<Sitting, number>>>;
+const eased: Seated = {
+	upright: 3,
+	forward: 2,
+	back: 2,
+	crossed: 2,
+	folded: 1,
+};
+const tense: Seated = { folded: 3, forward: 2, upright: 1 };
+const low: Seated = { forward: 4, upright: 1 };
+const seated: Readonly<Record<Mood, Seated>> = {
+	calm: eased,
+	glad: { upright: 2, forward: 2, back: 2, crossed: 1 },
+	laughing: { back: 2, forward: 2, upright: 1 },
+	surprised: { forward: 2, upright: 2 },
+	angry: tense,
+	blazing: tense,
+	troubled: low,
+	sad: low,
+	relieved: { back: 4, upright: 1 },
+	smirk: { crossed: 3, back: 2, folded: 2 },
 };
 const strength: Readonly<Record<Mood, number>> = {
 	calm: 0.9,
@@ -102,6 +144,8 @@ const strength: Readonly<Record<Mood, number>> = {
 	angry: 1.12,
 	blazing: 1.12,
 	troubled: 0.75,
+	sad: 0.65,
+	relieved: 0.85,
 	smirk: 0.8,
 };
 
@@ -169,6 +213,11 @@ export function sentences(text: string, long: number) {
 	return out;
 }
 
+const upright = (from: number): Rests => ({
+	from,
+	to: from + LETS,
+	how: "upright",
+});
 const hangs = ({ arms, weight }: Bears) => arms === "hanging" && !weight;
 const letGo = (from: number): Bears => ({
 	from,
@@ -183,11 +232,16 @@ export function onward(
 	on: boolean,
 ): Manners | undefined {
 	const last = manners?.bears.at(-1);
-	if (!last) return undefined;
+	const sat = manners?.rests?.at(-1);
+	if (!last && !sat) return undefined;
 	const bears = manners!.bears.slice(-KEPT);
+	const rests = manners!.rests?.slice(-KEPT) ?? [];
 	return {
-		bears: on || hangs(last) ? bears : [...bears, letGo(from)],
+		bears: on || !last || hangs(last) ? bears : [...bears, letGo(from)],
 		tells: [],
+		...(sat && {
+			rests: on || sat.how === "upright" ? rests : [...rests, upright(from)],
+		}),
 	};
 }
 
@@ -275,7 +329,13 @@ export function mannering(
 				: (bodies[who]?.bears ?? bearings);
 			const arms =
 				!was || random() < ARMS || !suits.includes(was.arms)
-					? pickedOf(often[moodAt(track, t)], suits, was?.arms, random())
+					? (pickedOf<Bearing>(
+							often[moodAt(track, t)],
+							suits,
+							was?.arms,
+							random(),
+							goesTo,
+						) ?? "hanging")
 					: was.arms;
 			const side = random() < 0.5 ? 1 : -1;
 			// (From one foot to the other, or to both.)
@@ -290,6 +350,53 @@ export function mannering(
 			one.t = t + SHIFTS + between(STANDS, random());
 		}
 		for (const [who, { t }] of waiting) next.set(who, t);
+	}
+
+	/** When each who sits is to sit in another way, at the earliest, and how often each has; and when anybody last did. */
+	const rested = new Map<string, number>();
+	const turns = new Map<string, number>();
+	let settled = -Infinity;
+	/** Has those sit in one way or another who do so all the while: those who stand know nothing of it. */
+	function sitting({ before, now, from, to }: Beat) {
+		for (const [who, track] of people) {
+			if (!now.at.has(who) || (track.until ?? Infinity) <= to) continue;
+			// (Whoever has a wheel before them has their hands on it.)
+			if (track.sits?.at(-1)?.steers) continue;
+			const rests = (track.manners!.rests ??= []);
+			const moves = track.moves.filter((it) => it.to > from && it.from < to);
+			const last = rests.at(-1);
+			if (moves.length) {
+				const { from: when } = moves[0]!;
+				if (last && last.how !== "upright")
+					rests.push(upright(Math.max(when, last.from)));
+			}
+			if (!before.sits.has(who) || !now.sits.has(who)) {
+				rested.delete(who);
+				continue;
+			}
+			const quiet = Math.max(from, ...moves.map((it) => it.to + AFTER[1]));
+			const count = turns.get(who) ?? 0;
+			const random = drawn(who, SEATS + count);
+			const at = Math.max(
+				quiet,
+				rested.get(who) ?? from + FIRST * random(),
+				settled + APART,
+			);
+			if (at >= to) {
+				rested.set(who, at);
+				continue;
+			}
+			const full = before.holds.has(who) || now.holds.has(who);
+			const suits = full ? (["upright", "back"] as const) : sittings;
+			const was = rests.at(-1)?.how ?? "upright";
+			const how =
+				pickedOf<Sitting>(seated[moodAt(track, at)], suits, was, random()) ??
+				was;
+			rests.push({ from: at, to: at + SHIFTS, how });
+			turns.set(who, count + 1);
+			settled = at;
+			rested.set(who, at + SHIFTS + between(SITS, random()));
+		}
 	}
 
 	/** Has whoever speaks tell it with their hands as well, or their head. */
@@ -337,6 +444,7 @@ export function mannering(
 	}
 	return (beat) => {
 		standing(beat);
+		sitting(beat);
 		telling(beat);
 	};
 }
@@ -349,26 +457,28 @@ const goesTo = (was: Bearing | undefined, next: Bearing) =>
 		? next === "hanging"
 		: next !== "behind" || !was || was === "hanging";
 /** One of those that suit them, by how often each is, and not the last once more. */
-function pickedOf(
-	often: Often,
-	suits: readonly Bearing[],
-	was: Bearing | undefined,
+function pickedOf<How extends string>(
+	often: Readonly<Partial<Record<How, number>>>,
+	suits: readonly How[],
+	was: How | undefined,
 	draw: number,
-): Bearing {
+	goes: (was: How | undefined, next: How) => boolean = () => true,
+): How | undefined {
 	const all = suits.flatMap((it) =>
-		it !== was && often[it] && goesTo(was, it)
-			? [[it, often[it]!] as const]
-			: [],
+		it !== was && often[it] && goes(was, it) ? [[it, often[it]!] as const] : [],
 	);
 	let left = draw * all.reduce((sum, [, much]) => sum + much, 0);
 	for (const [it, much] of all) if ((left -= much) <= 0) return it;
-	return was ?? "hanging";
+	return was;
 }
 
 /** So many of how they stood before are not quite over yet, at the most. */
 const KEPT = 6;
 /** What they do at a time: whatever they were going over to goes on from where it was. */
-export function mannersAt({ bears, tells }: Manners, t: number): MannersNow {
+export function mannersAt(
+	{ bears, tells, rests }: Manners,
+	t: number,
+): MannersNow {
 	const arms = new Map<Bearing, number>();
 	let weight = 0;
 	const last = bears.findLastIndex(({ from }) => from <= t);
@@ -378,12 +488,22 @@ export function mannersAt({ bears, tells }: Manners, t: number): MannersNow {
 		arms.set(it.arms, (arms.get(it.arms) ?? 0) + part);
 		weight = mix(weight, it.weight, part);
 	}
+	const sat = new Map<Sitting, number>();
+	for (const it of rests?.filter(({ from }) => from <= t).slice(-KEPT) ?? []) {
+		const part = gently(Math.min(1, (t - it.from) / (it.to - it.from)));
+		for (const [how, much] of sat) sat.set(how, much * (1 - part));
+		sat.set(it.how, (sat.get(it.how) ?? 0) + part);
+	}
+	const sits = [...sat].flatMap(([how, much]) =>
+		how === "upright" || much < 1e-4 ? [] : [{ how, much }],
+	);
 	const told = tells.findLast(({ from }) => from <= t);
 	return {
 		arms: [...arms].flatMap(([how, much]) =>
 			how === "hanging" || much < 1e-4 ? [] : [{ how, much }],
 		),
 		weight,
+		...(sits.length && { rests: sits }),
 		...(told &&
 			t < told.to && {
 				tells: {

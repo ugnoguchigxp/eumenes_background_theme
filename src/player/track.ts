@@ -3,6 +3,7 @@ import { madeOf } from "../play/own-stages";
 import { own, type Registered } from "../play/registered";
 import type { Work } from "../play";
 import type { Clip, Track } from "./cues";
+import { readOut } from "./reading";
 
 export type { Track };
 
@@ -32,7 +33,7 @@ export function linesOf({ cast, scenes, sound }: Work): Line[] {
 				const who = event.do === "say" ? event.who : undefined;
 				const voice = voices.get(who);
 				const { id, text } = event;
-				const read = event.voice?.read ?? text;
+				const read = readOut(event.voice?.read ?? text);
 				if (!voice || !read.trim()) return [];
 				const { name, pace = 1, high = 1 } = voice;
 				const asked = { name, pace, high, read };
@@ -50,7 +51,8 @@ export const stepsIn = (
 	Object.fromEntries(
 		work.scenes.flatMap(({ stage }) => {
 			const { like, values } = madeOf(work, stage);
-			const laid = own(steps, `${values?.floor ?? like}`);
+			// (Out of doors, and in a room.)
+			const laid = own(steps, `${values?.floor ?? values?.floorStuff ?? like}`);
 			return laid ? [[stage, laid]] : [];
 		}),
 	);

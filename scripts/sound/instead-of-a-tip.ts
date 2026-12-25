@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const salon =
 	"instrumental, 1920s hotel salon orchestra, violin, clarinet, piano and double bass, clear melody, acoustic, no vocals";
 export const insteadOfATip = taleScore("instead-of-a-tip", tale, {
-	walks: ["temple-veranda", "stone-square"],
+	walks: ["herring-floor", "carpet-floor"],
 	sounds: {
 		room: around(
 			"ホテルの部屋",
@@ -43,7 +43,7 @@ export const insteadOfATip = taleScore("instead-of-a-tip", tale, {
 			3.6,
 			-28,
 		),
-		stone: fallOn.stone,
+		carpet: fallOn.carpet,
 		pen,
 		gavel,
 		cash,
@@ -77,12 +77,11 @@ export const insteadOfATip = taleScore("instead-of-a-tip", tale, {
 		["「……読めません", "lose-1", 1.1],
 		["「すると先生は", "pen-2", 1.6],
 		["hotel give einstein second", "paper-2"],
-		["open auctioneer box", "gavel-1"],
-		["「一万、出ました", "gavel-1", 1.1],
+		["g10", "gavel-1", 1.6],
 		["auction startle auctioneer back", "gasp-2", 0.8],
 		["「競り合いは", "murmur-1", 1],
-		["auction startle auctioneer down", "stone-1", 0.35],
-		["「ひ、百五十六", "gavel-1", 2.7],
+		["e53", "gavel-1", 1.6],
+		["auction startle buyer down", "carpet-1", 0.35],
 		["「二枚目の", "cash-1", 5.8],
 		["「いちばん高く", "rimshot-1", 7.3],
 	],

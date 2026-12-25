@@ -24,7 +24,7 @@ import {
 	type To,
 } from "./kit/soft";
 import { alike, seatsOf, thing } from "./kit/thing";
-import { grains, woods } from "./kit/woods";
+import { finishes, grains } from "./kit/woods";
 
 /** How wide each kind of arm is; and how much there has to be between them. */
 const ARMS = { none: 0, square: 0.16, round: 0.19, wood: 0.05 };
@@ -130,9 +130,10 @@ export const sofa = thing({
 			of: covers,
 		},
 		wood: {
-			means: "what wood its legs are of, and its arms if they are of wood",
+			means:
+				"what wood its legs are of, and its arms if they are of wood, or what that is painted with",
 			usual: "walnut",
-			of: woods,
+			of: finishes,
 		},
 	},
 	make({

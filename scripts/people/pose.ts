@@ -581,6 +581,7 @@ export function stood(
 		const spin = (part: number) =>
 			new Quaternion().setFromAxisAngle(along, g * own.twist * part * deg);
 		turns.set(`${side}_forearm_twist`, spin(0.5));
+		turns.set(`${side}_forearm_wrist`, spin(1));
 		const knuckles = place(`${side}_hand_middle_1`).sub(c).normalize();
 		const palm = new Vector3()
 			.crossVectors(

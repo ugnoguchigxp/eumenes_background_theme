@@ -2,9 +2,10 @@
  * Pictures of people acting, to look at: bun scripts/play/acting/look.ts [names…], or all of them. They go to
  * verification-reports/play/acting-<name>.webp (not kept by git).
  */
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { chromium } from "@playwright/test";
 import { turn } from "../../workshop";
+import { actings } from "./look-actings";
 import type { Moment, Sheet } from "./look-page";
 
 const root = join(import.meta.dir, "../../..");
@@ -218,6 +219,37 @@ const seated = (what: string): Sheet => ({
 	moments: [0.3, 0.6, 1].map((part): Moment => [0, part]),
 	angles: [25, 90],
 });
+/** Something is taken from a table and laid back on it, or used on that. */
+const laidOn = (
+	what: string,
+	values: Record<string, unknown>,
+	how?: string,
+): Sheet => ({
+	level: true,
+	people: [young, old, { seed: 22, sex: 1, age: 30, body: { height: 2.4 } }],
+	things: {
+		table: { prop: "table", at: "square", values },
+		[what]: { prop: what, at: "square" },
+	},
+	events: [
+		{ do: "pickUp", who, what },
+		how
+			? { do: "use", who, what, how, on: "table" }
+			: { do: "putDown", who, what },
+	],
+	moments: [
+		[0, 0],
+		[0, 0.5],
+		[0, 1],
+		[1, 0.6],
+	],
+	angles: [35, 90],
+	size: 2.1,
+	middle: 0.86,
+	width: 300,
+	height: 380,
+	columns: 8,
+});
 /** Whoever goes so over the square, from one part of the way to another. */
 const paced = (
 	pace: string,
@@ -271,9 +303,28 @@ const tumbles = (
 		ahead,
 	};
 };
+/** Who keeps their feet as the ground shakes. */
+const rocks = (
+	how: string,
+	from: number,
+	to: number,
+	count: number,
+	angle: number,
+): Sheet => ({
+	...tumbles(how, from, to, count, { angle, ahead: -0.25 }),
+	width: 230,
+	height: 230,
+	size: 2.2,
+	middle: 0.95,
+});
 Object.assign(sheets, {
 	slip: tumbles("slip", 0, 0.32, 12),
 	"slip-up": tumbles("slip", 0.4, 1, 12),
+	totter: rocks("totter", 0, 1, 12, 20),
+	"totter-side": rocks("totter", 0, 1, 12, 90),
+	stagger: rocks("stagger", 0, 0.32, 12, 90),
+	"stagger-front": rocks("stagger", 0, 0.32, 12, 25),
+	"stagger-back": rocks("stagger", 0.34, 1, 12, 90),
 	slide: tumbles("down", 0, 0.2, 12, { chair: true }),
 	prone: tumbles("prone", 0, 0.8, 12, { ahead: 0.6 }),
 	"prone-up": tumbles("prone", 0, 1, 24, { rises: true }),
@@ -297,6 +348,11 @@ Object.assign(sheets, {
 	"sit-settle": seated("settle"),
 	"sit-sofa": seated("sofa"),
 	"sit-bed": seated("bed"),
+	"table-mug": laidOn("mug", { top: "round", wide: 0.8, deep: 0.8 }),
+	"table-low": laidOn("mug", { high: 0.33, stuff: "lacquer-red" }),
+	"table-cloth": laidOn("basket", { cloth: "full" }),
+	"table-swing": laidOn("hammer", {}, "swing"),
+	"table-box": laidOn("plate", { stands: "box", high: 0.95, stuff: "marble" }),
 	"gestures-sat": sat(["brood", "despair"]),
 	"gestures-fists": shown([
 		"refuse",
@@ -374,6 +430,8 @@ Object.assign(sheets, {
 	},
 } satisfies Record<string, Sheet>);
 
+Object.assign(sheets, actings);
+
 const names = process.argv.slice(2);
 for (const name of names)
 	if (!sheets[name])
@@ -402,6 +460,11 @@ try {
 	await page.route("http://127.0.0.1/**", (route) => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === "/people.bin") return route.fulfill({ body: model });
+		// (What people hold too may be in a file.)
+		if (path.startsWith("/assets/"))
+			return route.fulfill({
+				path: join(root, "src/parts/household/assets", basename(path)),
+			});
 		return path === "/page.js"
 			? route.fulfill({ contentType: "text/javascript", body: code })
 			: route.fulfill({

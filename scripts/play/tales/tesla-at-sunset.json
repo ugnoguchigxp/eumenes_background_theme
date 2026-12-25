@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "夕日と、回る磁石（ニコラ・テスラ）",
 	"seed": 708,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "tesla",
@@ -208,6 +203,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "stick",
@@ -227,19 +227,69 @@
 				"lamp": "gas",
 				"trees": "avenue"
 			}
+		},
+		"graz": {
+			"name": "工科の教室",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"high": 3.6,
+				"windows": 3,
+				"window": "grid",
+				"windowWide": 1.2,
+				"windowHigh": 2,
+				"wallStuff": "cream-wall",
+				"dado": "timber-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 2,
+				"lamp": "pendant",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		},
+		"works": {
+			"name": "エジソンの工場",
+			"like": "room",
+			"values": {
+				"style": "loft",
+				"floorStuff": "slab-floor"
+			}
+		},
+		"society": {
+			"name": "学会の講堂",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6.4,
+				"high": 4,
+				"windows": 3,
+				"window": "casement",
+				"windowHead": "arch",
+				"windowHigh": 2.2,
+				"wallStuff": "sage-wall",
+				"dado": "timber-wall",
+				"pillars": 4,
+				"floorStuff": "herring-floor",
+				"lamps": 3,
+				"door": "double",
+				"doorWide": 1.4,
+				"doorStuff": "walnut"
+			}
 		}
 	},
 	"scenes": [
 		{
 			"id": "lecture",
 			"title": "決してできない",
-			"stage": "stone-square",
+			"stage": "graz",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"professor": "meeting",
-					"tesla": "meeting-beside"
+					"professor": "floor-middle-beside",
+					"tesla": "behind-table"
 				}
 			},
 			"beats": [
@@ -250,6 +300,12 @@
 							"id": "e1",
 							"do": "narrate",
 							"text": "学生のころのニコラ・テスラは、始めたことを、やめられない性格でした。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "tesla",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -258,9 +314,9 @@
 					"events": [
 						{
 							"id": "e2",
-							"do": "startle",
+							"do": "gesture",
 							"who": "tesla",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e3",
@@ -321,6 +377,13 @@
 							"do": "say",
 							"who": "tesla",
 							"text": "火花の出る所は、無くせるはずです。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "point",
+							"to": "professor"
 						}
 					]
 				},
@@ -348,6 +411,12 @@
 							"do": "say",
 							"who": "professor",
 							"text": "テスラ君は、偉大なことを成しとげるだろう。だが、これだけは、決してできない。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "professor",
+							"how": "think"
 						}
 					]
 				},
@@ -365,6 +434,12 @@
 							"do": "say",
 							"who": "professor",
 							"text": "それは、永久機関だ。不可能な考えだ。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "professor",
+							"how": "refuse"
 						}
 					]
 				},
@@ -381,6 +456,12 @@
 							"id": "e17",
 							"do": "narrate",
 							"text": "やめられない性格の人に、いちばん言ってはいけない言葉でした。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "clench"
 						}
 					]
 				}
@@ -433,6 +514,12 @@
 							"voice": {
 								"read": "日は沈み、いちにちの仕事は終わる。光は去って、新しい命の野へ急ぐ。"
 							}
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "pose"
 						}
 					]
 				},
@@ -547,6 +634,12 @@
 							"do": "say",
 							"who": "szigeti",
 							"text": "どこにも、何も無いぞ。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "szigeti",
+							"how": "think"
 						}
 					]
 				},
@@ -612,6 +705,12 @@
 							"do": "say",
 							"who": "szigeti",
 							"text": "……拍手、したほうが、いいか。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "szigeti",
+							"how": "clap"
 						}
 					]
 				},
@@ -642,13 +741,13 @@
 		{
 			"id": "joke",
 			"title": "五万ドルの冗談",
-			"stage": "old-house",
+			"stage": "works",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"tesla": "table",
-					"manager": "beside"
+					"tesla": "floor-middle",
+					"manager": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -659,6 +758,12 @@
 							"id": "e45",
 							"do": "narrate",
 							"text": "テスラは、アメリカへ渡り、エジソンの会社で働きます。朝の十時半から、次の日の朝五時まで。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "clench"
 						}
 					]
 				},
@@ -669,6 +774,12 @@
 							"id": "e46",
 							"do": "narrate",
 							"text": "エジソンは、働き者はたくさん見たが、君は一番だ、と言いました。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "manager",
+							"how": "clap"
 						}
 					]
 				},
@@ -686,6 +797,13 @@
 							"do": "say",
 							"who": "manager",
 							"text": "この仕事を仕上げたら、五万ドル出そう。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "manager",
+							"how": "point",
+							"to": "tesla"
 						}
 					]
 				},
@@ -703,6 +821,12 @@
 							"do": "say",
 							"who": "tesla",
 							"text": "仕上げました！二十四種類です。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -726,6 +850,12 @@
 							"do": "say",
 							"who": "manager",
 							"text": "あれは、冗談だよ。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "manager",
+							"how": "refuse"
 						}
 					]
 				},
@@ -736,7 +866,7 @@
 							"id": "e54",
 							"do": "walk",
 							"who": "tesla",
-							"to": "door",
+							"to": "inside-door",
 							"pace": "fast"
 						},
 						{
@@ -757,13 +887,13 @@
 		{
 			"id": "proof",
 			"title": "回るモーター",
-			"stage": "stone-square",
+			"stage": "society",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"tesla": "meeting",
-					"professor": "square"
+					"tesla": "behind-table",
+					"professor": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -780,6 +910,12 @@
 							"id": "e58",
 							"do": "narrate",
 							"text": "砂の図から、六年後。同じ図が、アメリカの学会で発表されます。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "pose"
 						}
 					]
 				},
@@ -810,6 +946,12 @@
 							"voice": {
 								"read": "ひばなの出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。"
 							}
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "professor",
+							"how": "clap"
 						}
 					]
 				},
@@ -826,6 +968,12 @@
 							"id": "e63",
 							"do": "narrate",
 							"text": "決してできない、と言われた物だけは、冗談では、ありませんでした。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "bow"
 						}
 					]
 				},
@@ -836,6 +984,12 @@
 							"id": "e64",
 							"do": "narrate",
 							"text": "テスラと先生の言葉は、自伝から。友人と支配人の会話、先生のその後の姿は、創作です。"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "professor",
+							"how": "bow"
 						}
 					]
 				}

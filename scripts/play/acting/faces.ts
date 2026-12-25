@@ -9,6 +9,7 @@ import type { Mood, PersonNow } from "../../../src/play";
 import { chewing } from "./chores";
 import type { actor, Person, maker } from "./people";
 import { startled } from "./startling";
+import { eased } from "./turns";
 
 /** The moods beside calm, which is somebody's own, as the makers of faces count them. */
 const moods = [
@@ -18,6 +19,8 @@ const moods = [
 	"angry",
 	"troubled",
 	"smirk",
+	"sad",
+	"relieved",
 ] as const;
 const made: Record<(typeof moods)[number], Person["mood"]> = {
 	glad: { smile: 0.75 },
@@ -27,6 +30,9 @@ const made: Record<(typeof moods)[number], Person["mood"]> = {
 	angry: { browsDown: 1, squint: 0.4 },
 	troubled: { browsDown: -1.3, pout: 1, squint: 0.3 },
 	smirk: { squint: 0.55, browsDown: 0.2 },
+	// (Brows that are drawn up in the middle open the eyes, too: these are heavy.)
+	sad: { browsDown: -1.4, smile: -0.9, pout: 0.35, squint: 1.6 },
+	relieved: { smile: 0.7, squint: 1.35, browsUp: 0.5 },
 };
 /** What only the left side of a face does as well, for no maker of faces knows one side alone; and what only the right one does. */
 const aside: Partial<
@@ -41,6 +47,18 @@ const faceFor = (mood: Mood) =>
 	moods.indexOf(
 		(mood === "blazing" ? "angry" : mood) as (typeof moods)[number],
 	);
+/** The face that goes with what somebody does. */
+const SHOWS: Partial<Record<string, (typeof moods)[number]>> = {
+	laugh: "laughing",
+	weep: "sad",
+	relief: "relieved",
+	"square-up": "angry",
+	punch: "angry",
+	kick: "angry",
+	ready: "angry",
+	slash: "angry",
+	parry: "angry",
+};
 /** A mouth a little open and one drawn together: speaking goes between them, and to neither word. */
 const mouths: Person["mood"][] = [{ laugh: 0.42 }, { pout: 0.45 }];
 
@@ -51,7 +69,8 @@ export function weights(
 		says,
 		startle,
 		use,
-	}: Pick<PersonNow, "feels" | "says" | "startle" | "use">,
+		gesture,
+	}: Pick<PersonNow, "feels" | "says" | "startle" | "use" | "gesture">,
 	seed: number,
 ): number[] {
 	const out = moods.map(() => 0);
@@ -64,10 +83,17 @@ export function weights(
 		if (before >= 0) out[before]! += 1 - how;
 		if (mood >= 0) out[mood]! += how;
 	}
-	// (Whoever is startled looks surprised, but for what their face is told to say.)
+	// (What they do shows in their face, but for what that is told to say.)
+	const left = 1 - out.reduce((sum, it) => sum + it, 0);
+	const does = gesture ?? use;
+	const shows = does && SHOWS[does.how];
 	if (startle)
-		out[moods.indexOf("surprised")]! +=
-			startled(startle).face * (1 - out.reduce((sum, it) => sum + it, 0));
+		out[moods.indexOf("surprised")]! += startled(startle).face * left;
+	else if (shows)
+		out[moods.indexOf(shows)]! +=
+			left *
+			eased(does.since, 0, 0.45) *
+			(1 - eased(does.since, does.long - 0.5, does.long));
 	if (!says) return [...out, ...(use?.how === "eat" ? chewing(use) : [0, 0])];
 	const { since: t, long } = says;
 	const talks = gently(t / 0.1) * (1 - gently((t - (long - 0.2)) / 0.18)) || 0;

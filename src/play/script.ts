@@ -31,6 +31,9 @@ export const moods = [
 	"surprised",
 	"angry",
 	"troubled",
+	"sad",
+	// (What they feared is over.)
+	"relieved",
 	// (One corner of the mouth alone: at others, or at how things are.)
 	"smirk",
 	// (Angry, and their eyes burn.)
@@ -60,6 +63,14 @@ export const uses = [
 	"wash",
 	"aim",
 	"guard",
+	"write",
+	"mend",
+	"ready",
+	"slash",
+	"parry",
+	"drive",
+	"take-out",
+	"put-away",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
 export const states = [
@@ -71,6 +82,8 @@ export const states = [
 	"open",
 	"lowered",
 	"raised",
+	// (Of what is small, and with somebody as a scene begins: in their pocket, and not in their hand.)
+	"kept",
 ] as const;
 const paces = ["slow", "usual", "fast"] as const;
 const usual = "usual if it is not said";
@@ -103,6 +116,8 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 				.enum([...paces, "run", "crouch"])
 				.optional()
 				.describe(usual),
+			/** At the side of another who walks in the same beat, and as fast. */
+			beside: name.optional(),
 		}),
 		z.strictObject({ id, ...deed, do: z.literal("look"), who: name, at: name }),
 		z.strictObject({
@@ -180,11 +195,24 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			do: z.literal("startle"),
 			who: name,
 			/**
-			 * They start back; or their legs give way, or they slip: they sit on the ground, and get up again by themselves. Or
+			 * They start back, or no more than flinch; or whoever is hit reels, their face knocked aside; or their legs give way, or they slip: they sit on the ground, and get up again by themselves. Or
 			 * they fall flat on their back, or on their face, and lie there until they are to stand, or the scene is over.
-			 * Whoever sits slides off that (`down`), or goes over backwards with it (`flat`).
+			 * Whoever sits slides off that (`down`), or goes over backwards with it (`flat`). As the ground shakes they may
+			 * keep their feet: they totter where they stand, or stagger two steps back, hold out there and come back. And they
+			 * fall asleep: they lie down for it by themselves, and lie there until they are to stand.
 			 */
-			how: z.enum(["back", "down", "flat", "slip", "prone"]),
+			how: z.enum([
+				"back",
+				"flinch",
+				"reel",
+				"down",
+				"flat",
+				"slip",
+				"prone",
+				"asleep",
+				"totter",
+				"stagger",
+			]),
 		}),
 		z.strictObject({
 			id,
@@ -319,11 +347,18 @@ export type Work = z.infer<typeof form>;
 export type SceneScript = Work["scenes"][number];
 export type Beat = SceneScript["beats"][number];
 export type Event = Beat["events"][number];
-/** How somebody lies who has fallen: on their back, or on their face. */
-export type Lies = "flat" | "prone";
+/** How somebody lies who has fallen: on their back, or on their face; or who has lain down to sleep. */
+export type Lies = "flat" | "prone" | "asleep";
 type Falls = Extract<Event, { do: "startle" }>["how"];
 export const isDown = (how: Falls): how is Lies =>
-	how === "flat" || how === "prone";
+	how === "flat" || how === "prone" || how === "asleep";
+/** Whether they stay on their feet: then they need no hand for the ground, and what they hold stays with them. */
+export const staysUp = (how: Falls) => isStart(how) || isRocked(how);
+/** What startles them for a moment where they are, sitting or standing. */
+export type Starts = "back" | "flinch" | "reel";
+export const isStart = (how: Falls): how is Starts =>
+	how === "back" || how === "flinch" || how === "reel";
+const isRocked = (how: Falls) => how === "totter" || how === "stagger";
 export type Time = SceneScript["time"];
 export type Weather = (typeof weathers)[number];
 /** What the light on a stage goes by. */

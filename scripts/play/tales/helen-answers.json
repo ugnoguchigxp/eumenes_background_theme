@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "舞台の上の一問一答（ヘレン・ケラー、1920年）",
 	"seed": 706,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "helen",
@@ -201,19 +196,47 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [],
+	"stages": {
+		"vaudeville": {
+			"name": "寄席の舞台",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6.6,
+				"high": 4.4,
+				"windows": 0,
+				"doors": 2,
+				"door": "double",
+				"doorHead": "arch",
+				"doorWide": 1.5,
+				"doorHigh": 2.5,
+				"wallStuff": "red-wall",
+				"dado": "timber-wall",
+				"floorStuff": "oak-floor",
+				"pillars": 6,
+				"lamps": 3,
+				"sun": "none"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "bill",
 			"title": "寄席の番組表",
-			"stage": "temple-veranda",
+			"stage": "vaudeville",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"guest": "near",
-					"helen": "far",
-					"anne": "step-stone"
+					"guest": "floor-middle-beside",
+					"helen": "inside-door",
+					"anne": "by-the-window"
 				}
 			},
 			"beats": [
@@ -223,10 +246,7 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "一九二〇年、ニューヨーク。この縁側を、にぎやかな寄席の舞台と思ってください。",
-							"voice": {
-								"read": "一九二〇年、ニューヨーク。この縁側を、にぎやかなよせの舞台と思ってください。"
-							}
+							"text": "一九二〇年、ニューヨーク。にぎやかな、演芸場の舞台です。"
 						}
 					]
 				},
@@ -254,6 +274,12 @@
 							"do": "say",
 							"who": "guest",
 							"text": "並びが、おかしい！"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "guest",
+							"how": "refuse"
 						}
 					]
 				},
@@ -264,13 +290,13 @@
 							"id": "e5",
 							"do": "walk",
 							"who": "helen",
-							"to": "middle"
+							"to": "behind-table"
 						},
 						{
 							"id": "e6",
 							"do": "walk",
 							"who": "anne",
-							"to": "middle-beside"
+							"to": "behind-table-beside"
 						},
 						{
 							"id": "e7",
@@ -298,6 +324,18 @@
 							"id": "e10",
 							"do": "narrate",
 							"text": "お客の質問は、先生のアン・サリバンが、手のひらに指でつづって伝えます。答えるのは、本人の声です。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "helen",
+							"how": "bow"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "anne",
+							"how": "bow"
 						}
 					]
 				}
@@ -306,14 +344,14 @@
 		{
 			"id": "stage",
 			"title": "一問一答",
-			"stage": "temple-veranda",
+			"stage": "vaudeville",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"helen": "middle",
-					"anne": "middle-beside",
-					"guest": "near"
+					"helen": "behind-table",
+					"anne": "behind-table-beside",
+					"guest": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -348,6 +386,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "たぶん。起きていて確かめたことは、ありませんけれど。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "helen",
+							"how": "think"
 						}
 					]
 				},
@@ -412,6 +456,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "おしゃべりに疲れた女の人なんて、聞いたことがありますか。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "helen",
+							"how": "cheek"
 						}
 					]
 				},
@@ -429,6 +479,12 @@
 							"do": "say",
 							"who": "guest",
 							"text": "ありません！うちの妻も、です！"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "guest",
+							"how": "clap"
 						}
 					]
 				},
@@ -463,6 +519,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "舞台の上に、年齢はありません。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "helen",
+							"how": "pose"
 						}
 					]
 				},
@@ -541,6 +603,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "いいえ。でも、においなら、分かります。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "helen",
+							"how": "whisper"
 						}
 					]
 				},
@@ -638,6 +706,12 @@
 							"voice": {
 								"read": "革命家と、発明家と、きげき役者。客席が、ざわつきます。遠慮は、しない人でした。"
 							}
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "anne",
+							"how": "despair"
 						}
 					]
 				},
@@ -699,6 +773,12 @@
 							"do": "say",
 							"who": "guest",
 							"text": "最後に。結婚を、考えたことは。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "guest",
+							"how": "shy"
 						}
 					]
 				},
@@ -758,6 +838,12 @@
 							"voice": {
 								"read": "実は、よく出る質問には、前もって答えを考えてあったそうです。芸人と、同じです。だから、まが、すばらしい。"
 							}
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "helen",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -766,14 +852,14 @@
 		{
 			"id": "pulse",
 			"title": "温かい脈",
-			"stage": "temple-veranda",
+			"stage": "vaudeville",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"helen": "middle",
-					"anne": "middle-beside",
-					"guest": "near"
+					"helen": "behind-table",
+					"anne": "behind-table-beside",
+					"guest": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -790,6 +876,12 @@
 							"id": "e63",
 							"do": "narrate",
 							"text": "気の毒な人を見に来たはずの客席が、おなかを抱えて笑っています。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "guest",
+							"how": "clap"
 						}
 					]
 				},
@@ -857,6 +949,12 @@
 							"voice": {
 								"read": "きょくげいしと、猿と、オウムに挟まれて、彼女は、客席を笑わせる側に立ちました。"
 							}
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "guest",
+							"how": "clap"
 						}
 					]
 				},
@@ -867,6 +965,18 @@
 							"id": "e71",
 							"do": "narrate",
 							"text": "ケラーの言葉は、記録から訳しました。お客の役は、創作です。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "helen",
+							"how": "bow"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "anne",
+							"how": "bow"
 						}
 					]
 				}

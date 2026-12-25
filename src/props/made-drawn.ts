@@ -7,24 +7,34 @@ import { stuffNames, type StuffName, stuffOf } from "../parts/household/kinds";
 import { fetchThings } from "../parts/household/read";
 import type { Bulk, PropDrawn } from "../player/drawn";
 import type { Part } from "../things/kit/thing";
-import { celled } from "./cel";
+import { celled, METAL_SHADE, SHADE } from "./cel";
 import { colourOf, content, isLit, stream, turning } from "./changing";
 import type { HouseholdFile } from "./household";
+import { grainOf } from "./grain-glsl";
 import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
 
 type Rgb = readonly [number, number, number];
-/** What shade makes of any stuff: a little towards the blue. */
-const SHADE: Rgb = [0.6, 0.56, 0.6];
 /** How much darker a thing is towards its foot. */
 const FOOT = 0.84;
 
-/** A stuff of the household without its pattern: one colour, and what it is lower down. */
-function paintOf(stuff: StuffName) {
-	const { colour } = stuffOf(stuff);
+/** So much of a metal is what furniture has of one, and so much of what is behind it glass hides on a stage. */
+const METAL = 0.55;
+const GLASS = 0.34;
+/** A stuff of the household without its pattern: one colour, and what it is lower down; `grained`: with what is seen of that. */
+function paintOf(stuff: StuffName, grained: boolean) {
+	const { colour, look, metal } = stuffOf(stuff);
 	const rgb = (k: number) => colour.map((c) => (c / 255) * k) as never as Rgb;
 	if (isLit(stuff))
 		return { from: rgb(1), to: rgb(1), shade: [1, 1, 1] as const, thin: true };
-	return { from: rgb(1), to: rgb(FOOT), shade: SHADE };
+	const grain = grained ? grainOf(look, metal) : undefined;
+	return {
+		from: rgb(1),
+		to: rgb(FOOT),
+		shade: grain === "metal" ? METAL_SHADE : SHADE,
+		...(grain && { grain }),
+		...(grain === "metal" && { metal: METAL }),
+		...(grain === "glass" && { covers: GLASS }),
+	};
 }
 
 type Shaped = Pick<Part, "stuff" | "shape">;
@@ -34,9 +44,11 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 	const faces = parts.reduce((n, { shape }) => n + shape.index.length, 0);
 	const [position, normal] = [new Float32Array(many), new Float32Array(many)];
 	const much = new Float32Array(many / 3);
+	const piece = new Float32Array(many / 3);
 	const index = new Uint32Array(faces);
 	let [corner, face] = [0, 0];
-	for (const { shape } of parts) {
+	for (const [k, { shape }] of parts.entries()) {
+		piece.fill(k, corner, corner + shape.position.length / 3);
 		for (let i = 0; i < shape.index.length; i++)
 			index[face++] = shape.index[i]! + corner;
 		for (let i = 0; i < shape.position.length; i += 3) {
@@ -51,17 +63,24 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 		position,
 		normal,
 		index,
-		extra: { much: { size: 1, data: much } },
+		extra: { much: { size: 1, data: much }, piece: { size: 1, data: piece } },
 	} satisfies Mesh;
 }
 
-/** All that has the same colour is drawn at once. */
-function drawn(parts: readonly Shaped[], held: Held, within?: StuffName) {
-	const kinds = Map.groupBy(parts, ({ stuff }) => stuffOf(stuff).colour.join());
+/** All that is painted the same is drawn at once. */
+function drawn(
+	parts: readonly Shaped[],
+	held: Held,
+	grained = false,
+	within?: StuffName,
+) {
+	const kinds = Map.groupBy(parts, ({ stuff }) =>
+		JSON.stringify(paintOf(stuff, grained)),
+	);
 	const { bites, round = 0 } = held.uses?.eat ?? {};
 	return celled(
 		[...kinds.values()].map(
-			(same) => [joined(same, held), paintOf(same[0]!.stuff)] as const,
+			(same) => [joined(same, held), paintOf(same[0]!.stuff, grained)] as const,
 		),
 		bites && within && { bites, round, within: colourOf(within) },
 	);
@@ -126,6 +145,7 @@ export const drawnBy =
 		const held = heldOf(make, asked);
 		const { thing, grips, uses, works, middle, opens, placed, turned } = held;
 		const { joints = [], seconds = [], fills, pours } = thing;
+		const { steers } = held;
 		const object = new Group();
 		object.matrixAutoUpdate = false;
 		const bulks = [bulkOf(held)];
@@ -137,7 +157,7 @@ export const drawnBy =
 		};
 		/** What turns: as a hand works it where it stands, or as it is opened. */
 		const moving = joints.flatMap(({ name, at, turns }) => {
-			if (!turns || !(works || name === opens?.joint.name)) return [];
+			if (!turns || !(works || steers || name === opens?.joint.name)) return [];
 			const parts = thing.parts.filter(({ on }) => on === name);
 			const turn = turning(placed(at), turned(turns.about));
 			return [{ name, parts, most: turns.most, turn }];
@@ -151,7 +171,7 @@ export const drawnBy =
 			make.file &&
 			shapesIn(make.file).then((parts) => {
 				if (over) return;
-				({ bite } = put(drawn(parts, held, make.within)));
+				({ bite } = put(drawn(parts, held, make.grained, make.within)));
 				bite?.(eaten);
 			});
 		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
@@ -163,12 +183,14 @@ export const drawnBy =
 						({ on }) => on === undefined || !names.includes(on),
 					),
 					held,
+					make.grained,
 				),
 			);
 		const lids = moving.map(({ parts, ...rest }) => ({
 			...rest,
-			lid: put(drawn(parts, held)).object,
+			lid: put(drawn(parts, held, make.grained)).object,
 		}));
+		type Lid = (typeof lids)[number];
 		const turnTo = (by: (most: number) => number) => {
 			for (const { lid, most, turn } of lids) {
 				turn(lid.matrix, by(most));
@@ -200,6 +222,20 @@ export const drawnBy =
 			}
 		};
 		turns(0);
+		const steered = steers && {
+			/** The wheel goes round with its arm. */
+			set(near: number, by: number) {
+				const [arm, wheel] = ["arm", "wheel"].map((it) =>
+					lids.find(({ name }) => name === it)!,
+				) as [Lid, Lid];
+				arm.turn(arm.lid.matrix, arm.most * (1 - near));
+				wheel.turn(wheel.lid.matrix, by);
+				wheel.lid.matrix.premultiply(arm.lid.matrix);
+				for (const { lid } of [arm, wheel]) lid.matrixWorldNeedsUpdate = true;
+			},
+			grips: steers,
+		};
+		steered?.set(0, 0);
 		return {
 			object,
 			...(ready && { ready }),
@@ -210,6 +246,7 @@ export const drawnBy =
 			floats: floatsOf(held),
 			...(changes && { turns }),
 			...(works && { works }),
+			...(steered && { steers: steered }),
 			...(make.wears && { wears: { on: make.wears } }),
 			...(within && {
 				fills: {

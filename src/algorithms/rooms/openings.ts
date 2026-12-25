@@ -184,11 +184,26 @@ export const isCircle = (o: Shaped) =>
 export const grown = (o: Shaped, by: number) => outlineOf(o, -by);
 
 /** How far it is round an outline. */
-export const aroundOf = (outline: readonly P[]) =>
+const aroundOf = (outline: readonly P[]) =>
 	outline.reduce((sum, a, i) => {
 		const b = outline[(i + 1) % outline.length]!;
 		return sum + Math.hypot(b[0] - a[0], b[1] - a[1]);
 	}, 0);
+
+/** No further round goes what lies on its stuff in one piece: numbers stay small, for whoever draws it to pack them. */
+const LONGEST = 12.8;
+/** Where on its stuff each side of an outline begins: one goes on where that before it ends, round the middle of all of it; and of a very large one each lies by itself. */
+export function startsOf(outline: readonly P[]): number[] {
+	const all = aroundOf(outline);
+	let along = -all / 2;
+	return outline.map((a, i) => {
+		const b = outline[(i + 1) % outline.length]!;
+		const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+		const start = along;
+		along += long;
+		return all > LONGEST ? -long / 2 : start;
+	});
+}
 
 /** What a wall wants to know of a hole. */
 export type Hole = Pick<ReturnType<typeof edges>, "low" | "high"> & {
@@ -252,13 +267,13 @@ export function framed(
 		);
 	};
 	const n = outer.length;
-	// (It lies on its stuff round the middle of that.)
-	let along = -aroundOf(outer) / 2;
+	const starts = startsOf(outer);
 	for (let i = open ? 1 : 0; i < n; i++) {
 		const [a, b] = [outer[i]!, outer[(i + 1) % n]!];
 		const [d, c] = [inner[i]!, inner[(i + 1) % n]!];
 		const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
 		if (long < 1e-6) continue;
+		const along = starts[i]!;
 		const out: V = [(b[1] - a[1]) / long, -(b[0] - a[0]) / long, 0];
 		const wide = Math.hypot(a[0] - d[0], a[1] - d[1]);
 		const v = ([x, y]: P, z: number): V => [x, y, z];
@@ -285,7 +300,6 @@ export function framed(
 				side,
 				along,
 			);
-		along += long;
 	}
 	return {
 		position: Float32Array.from(position),

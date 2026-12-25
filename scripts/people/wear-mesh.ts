@@ -400,6 +400,20 @@ export function weigher(body: Anatomy) {
 	const armR = field(at, groups.armR, rig);
 	const legLeft = field(at, sided(1), rig);
 	const legRight = field(at, sided(-1), rig);
+	const sleeves = {
+		armL: {
+			wrist: rig.names.indexOf("left_forearm_wrist"),
+			hand: rig.names.flatMap((name, j) =>
+				/^left_hand(_|$)/.test(name) ? [j] : [],
+			),
+		},
+		armR: {
+			wrist: rig.names.indexOf("right_forearm_wrist"),
+			hand: rig.names.flatMap((name, j) =>
+				/^right_hand(_|$)/.test(name) ? [j] : [],
+			),
+		},
+	};
 	const from: Record<Part, [ReturnType<typeof field>, number][]> = {
 		torso: [[torso, 1]],
 		skirt: [[torso, 1]],
@@ -430,6 +444,13 @@ export function weigher(body: Anatomy) {
 			own.fill(0);
 			for (const [at, much] of from[cloth.part[v]!]) at(p, much, own);
 			const part = cloth.part[v]!;
+			if (part === "armL" || part === "armR") {
+				const { wrist, hand } = sleeves[part];
+				for (const j of hand) {
+					own[wrist]! += own[j]!;
+					own[j] = 0;
+				}
+			}
 			if (isHanging(part)) {
 				// It leaves the hips where the legs under it do.
 				let held = 0;

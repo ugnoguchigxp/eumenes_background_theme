@@ -1,6 +1,8 @@
 /** How long people take to do something with a thing, and when in that time it becomes otherwise. */
+import { BLOWS } from "./blows";
 import { BITES, CHORES } from "./chores";
 import { DRESSES, PARTS } from "./dressing";
+import { POCKETS } from "./pocketing";
 
 /** Seconds that it takes to drink, to cut, to swing and to pour something, to press something, to draw a door, and to dress. */
 export const USES = {
@@ -12,8 +14,12 @@ export const USES = {
 	"turn-off": 2.8,
 	open: 3.4,
 	close: 3.4,
+	slash: BLOWS.slash.long,
+	parry: 2.1,
+	drive: 4.8,
 	...CHORES,
 	...DRESSES,
+	...POCKETS,
 };
 /** From when to when, of all the time that a use takes, what it is done to or with becomes otherwise. */
 export const TURNS: Readonly<
@@ -27,15 +33,29 @@ export const TURNS: Readonly<
 	"turn-off": [0.44, 0.5],
 	open: [0.36, 0.76],
 	close: [0.3, 0.72],
+	slash: [0, 0],
+	parry: [0, 0],
+	drive: [0, 0],
+	"take-out": [0, 0],
+	"put-away": [0, 0],
 	...BITES,
 	...PARTS,
 };
-/** What is only held up: to an ear, or to somebody or against them, and then they turn there. */
-export const TOWARD: ReadonlySet<string> = new Set(["show", "aim", "guard"]);
-export const isHeldUp = (
-	how: string,
-): how is "call" | "show" | "aim" | "guard" =>
-	how === "call" || TOWARD.has(how);
+/** What is only held up: to an ear, or to somebody or against them. */
+const held = ["call", "show", "aim", "guard", "ready"] as const;
+const heldUp: ReadonlySet<string> = new Set(held);
+export const isHeldUp = (how: string): how is (typeof held)[number] =>
+	heldUp.has(how);
+/** What is done to somebody, or against them: they turn there; and for these they turn back after it. */
+export const TOWARD: ReadonlySet<string> = new Set([
+	"show",
+	"aim",
+	"guard",
+	"ready",
+	"slash",
+	"parry",
+]);
+export const FOR_NOW: ReadonlySet<string> = new Set(["show", "aim", "guard"]);
 /** It stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
 export const HELD = 3.6;
 export const LOWERS = 1.1;

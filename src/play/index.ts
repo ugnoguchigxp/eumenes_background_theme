@@ -8,12 +8,13 @@ export type { Subject } from "./by-rule";
 export { moodAt } from "./manners";
 export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
-export { isDown } from "./script";
+export { isDown, isStart } from "./script";
 export type { Gesture } from "./gestures";
 export type { Pairing } from "./pairs";
 export { digest } from "./digest";
 export { type Dress, dresses } from "./dressing";
 export { sceneFrom, tableAt } from "./finding";
+export { pocketable, type Pocketing, pockets } from "./pocketing";
 export { edited, editForm, type Edit, type Edited } from "./edit";
 export { orderForm, type Order } from "./order";
 export { madeOf, withOwn } from "./own-stages";
@@ -24,6 +25,7 @@ export type {
 	Registered,
 	Spot,
 	StagePlan,
+	Tabletop,
 	Way,
 	Worn,
 	Wrong,

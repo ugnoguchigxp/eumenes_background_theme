@@ -191,6 +191,8 @@ export type PropPlan = Version & {
 	sits?(asked: Readonly<Record<string, unknown>>): Perch | undefined;
 	/** It has a top that one can wipe. */
 	wiped?: true;
+	/** Nobody moves it, and another thing at the same mark lies on it: how high its top is, and how much room there is. */
+	bears?(asked: Readonly<Record<string, unknown>>): Tabletop;
 	/** It is a part of a stage (`fixtures`), and nothing that a work brings. */
 	built?: true;
 	/** What can be done with it: by whoever holds it, or, if it can be turned or drawn, where it stands. */
@@ -207,7 +209,26 @@ export type PropPlan = Version & {
 };
 
 /** Where one sits on a thing: how high that is, and how far before its middle, for what is deep is sat on near its edge. */
-export type Perch = { high: number; ahead: number };
+export type Perch = {
+	high: number;
+	ahead: number;
+	/** One has a wheel before one there, and can drive. */
+	steers?: true;
+};
+
+/**
+ * A top that something may lie on: how high it is, and how wide and how deep that may be at the most, in metres. (It may
+ * stand out over the edge a little.)
+ */
+export type Tabletop = {
+	high: number;
+	wide: number;
+	deep: number;
+	/** Metres from where that lies to the nearer end of it. */
+	aside: number;
+	/** It goes down to the ground before whoever stands at it: no foot gets under it. */
+	closed?: true;
+};
 
 /** Where one has a thing on: round the neck, over the head and before the face, in the hair, or at the side as a sword. */
 export type Worn = "neck" | "face" | "hair" | "waist";

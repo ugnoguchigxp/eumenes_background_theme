@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "おかわり自由の席から（ジェンスン・フアンとNVIDIA）",
 	"seed": 710,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "huang",
@@ -351,6 +346,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "pot",
@@ -364,22 +364,54 @@
 			"values": {
 				"stuff": "porcelain"
 			}
+		},
+		{
+			"id": "corner-chair",
+			"name": "席の椅子",
+			"prop": "chair",
+			"values": {
+				"back": "padded",
+				"top": "padded",
+				"cover": "cushion-red"
+			}
 		}
 	],
+	"stages": {
+		"diner": {
+			"name": "二十四時間の食堂",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.6,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.8,
+				"windowHigh": 1.3,
+				"wallStuff": "cream-wall",
+				"dado": "red-wall",
+				"floorStuff": "checked-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "glazed",
+				"crown": "no"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "booth",
 			"title": "隅の席",
-			"stage": "old-house",
+			"stage": "diner",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"huang": "table",
-					"chris": "beside",
-					"curtis": "door",
-					"waiter": "stove",
-					"pot": "stove"
+					"huang": "behind-table",
+					"chris": "behind-table-beside",
+					"curtis": "by-the-window",
+					"waiter": "floor-middle-beside",
+					"pot": "waiter",
+					"corner-chair": "by-the-window"
 				}
 			},
 			"beats": [
@@ -389,10 +421,25 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "一九九三年、アメリカ。この家を、二十四時間開いている、ファミリーレストランと思ってください。",
-							"voice": {
-								"read": "一九九三年、アメリカ。この家を、二十四時間あいている、ファミリーレストランと思ってください。"
-							}
+							"text": "一九九三年、アメリカ。二十四時間開いている、ファミリーレストランです。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "huang",
+							"on": "table-seat"
+						},
+						{
+							"id": "g2",
+							"do": "sit",
+							"who": "chris",
+							"on": "table-seat-beside"
+						},
+						{
+							"id": "g3",
+							"do": "sit",
+							"who": "curtis",
+							"on": "corner-chair"
 						}
 					]
 				},
@@ -460,6 +507,13 @@
 							"do": "say",
 							"who": "waiter",
 							"text": "聞こえてますよ。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "waiter",
+							"how": "point",
+							"to": "huang"
 						}
 					]
 				},
@@ -468,9 +522,9 @@
 					"events": [
 						{
 							"id": "e10",
-							"do": "pickUp",
-							"who": "waiter",
-							"what": "pot"
+							"do": "gesture",
+							"who": "huang",
+							"how": "pose"
 						},
 						{
 							"id": "e11",
@@ -487,6 +541,12 @@
 							"do": "say",
 							"who": "huang",
 							"text": "カップを運ばせたら、だれにも負けないよ。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "huang",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -511,12 +571,6 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e15",
-							"do": "putDown",
-							"who": "waiter",
-							"what": "pot"
-						},
-						{
 							"id": "e16",
 							"do": "narrate",
 							"text": "作りたいのは、パソコンで、立体の絵を動かす部品です。まだ、だれも、必要だと言っていません。"
@@ -531,6 +585,12 @@
 							"do": "say",
 							"who": "curtis",
 							"text": "それで、会社って、どうやって作るんだ。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "curtis",
+							"how": "think"
 						}
 					]
 				},
@@ -548,6 +608,12 @@
 							"do": "say",
 							"who": "huang",
 							"text": "正直、分からない。三人とも、何も知らないんだ。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "huang",
+							"how": "refuse"
 						}
 					]
 				},
@@ -573,15 +639,15 @@
 					"events": [
 						{
 							"id": "e22",
-							"do": "startle",
+							"do": "gesture",
 							"who": "curtis",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e23",
-							"do": "startle",
+							"do": "gesture",
 							"who": "huang",
-							"how": "back"
+							"how": "think"
 						},
 						{
 							"id": "e24",
@@ -595,15 +661,15 @@
 					"events": [
 						{
 							"id": "e25",
-							"do": "feel",
+							"do": "gesture",
 							"who": "huang",
-							"mood": "glad"
+							"how": "thumbs-up"
 						},
 						{
 							"id": "e26",
-							"do": "feel",
+							"do": "gesture",
 							"who": "chris",
-							"mood": "glad"
+							"how": "clap"
 						},
 						{
 							"id": "e27",
@@ -623,14 +689,15 @@
 		{
 			"id": "failure",
 			"title": "最初の失敗",
-			"stage": "old-house",
+			"stage": "diner",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"huang": "table",
-					"chris": "beside",
-					"curtis": "door"
+					"huang": "behind-table",
+					"chris": "floor-middle-beside",
+					"curtis": "by-the-window",
+					"corner-chair": "by-the-window"
 				}
 			},
 			"beats": [
@@ -641,6 +708,18 @@
 							"id": "e29",
 							"do": "narrate",
 							"text": "二年後。最初の製品が、できました。"
+						},
+						{
+							"id": "g8",
+							"do": "sit",
+							"who": "huang",
+							"on": "table-seat"
+						},
+						{
+							"id": "g9",
+							"do": "sit",
+							"who": "curtis",
+							"on": "corner-chair"
 						}
 					]
 				},
@@ -690,6 +769,12 @@
 							"id": "e35",
 							"do": "narrate",
 							"text": "助けてくれたのは、日本のゲーム会社、セガでした。仕事を断る相手に、五百万ドルを、出してくれたのです。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "huang",
+							"how": "pray"
 						}
 					]
 				},
@@ -745,9 +830,9 @@
 					"events": [
 						{
 							"id": "e41",
-							"do": "startle",
+							"do": "gesture",
 							"who": "chris",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e42",
@@ -768,21 +853,21 @@
 					"events": [
 						{
 							"id": "e44",
-							"do": "startle",
+							"do": "gesture",
 							"who": "chris",
-							"how": "back"
+							"how": "cheer"
 						},
 						{
 							"id": "e45",
-							"do": "feel",
+							"do": "gesture",
 							"who": "curtis",
-							"mood": "glad"
+							"how": "fist-pump"
 						},
 						{
 							"id": "e46",
-							"do": "feel",
+							"do": "gesture",
 							"who": "huang",
-							"mood": "glad"
+							"how": "thumbs-up"
 						},
 						{
 							"id": "e47",
@@ -796,14 +881,18 @@
 		{
 			"id": "later",
 			"title": "三十年後",
-			"stage": "old-house",
+			"stage": "diner",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"huang-later": "table",
-					"waiter-later": "beside",
-					"mug": "beside"
+					"huang-later": "behind-table",
+					"waiter-later": "floor-middle-beside",
+					"mug": "behind-table-beside",
+					"corner-chair": "by-the-window"
+				},
+				"are": {
+					"mug": "full"
 				}
 			},
 			"beats": [
@@ -823,6 +912,12 @@
 							"voice": {
 								"read": "三十年後。会社のねうちは、一兆ドルを超えます。その後、五兆ドルも超えました。"
 							}
+						},
+						{
+							"id": "g11",
+							"do": "sit",
+							"who": "huang-later",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -833,6 +928,13 @@
 							"id": "e50",
 							"do": "narrate",
 							"text": "あの隅の席には、記念の札が付いています。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "waiter-later",
+							"how": "bow",
+							"to": "huang-later"
 						}
 					]
 				},
@@ -867,6 +969,12 @@
 							"do": "say",
 							"who": "huang-later",
 							"text": "やらない。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "huang-later",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -914,6 +1022,12 @@
 							"id": "e59",
 							"do": "narrate",
 							"text": "知らないから、始められた。それが起業家のすごい力だと、フアンさんは言います。"
+						},
+						{
+							"id": "g14",
+							"do": "walk",
+							"who": "waiter-later",
+							"to": "behind-table-beside"
 						}
 					]
 				},
@@ -964,6 +1078,13 @@
 							"id": "e65",
 							"do": "narrate",
 							"text": "フアンさんの言葉と会社の話は、本人の話と報道から。仲間と店の人の会話は、創作です。"
+						},
+						{
+							"id": "g15",
+							"do": "use",
+							"who": "huang-later",
+							"what": "mug",
+							"how": "drink"
 						}
 					]
 				}

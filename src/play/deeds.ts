@@ -1,4 +1,5 @@
 /** What an event has to do with: what it keeps busy, and what it is done to. */
+import { GESTURES } from "./gestures";
 import type { Event, Use } from "./script";
 import type { said } from "./wrong";
 
@@ -19,6 +20,10 @@ export const UPRIGHT: readonly Use[] = [
 	"lift",
 	"wipe",
 	"wash",
+	"mend",
+	"ready",
+	"slash",
+	"parry",
 ];
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
@@ -32,10 +37,15 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 	wipe: "thing",
 	stir: "thing",
 	wash: "thing",
+	write: "thing",
+	mend: "thing",
+	ready: "person",
+	slash: "person",
+	parry: "person",
 };
 /** What has to be said in "on", and cannot be left out. */
 export const needsOn = (how: Use) =>
-	how === "cut" || how === "pour" || how === "stir";
+	how === "cut" || how === "pour" || how === "stir" || how === "mend";
 /**
  * What is done to a thing where it stands, with a hand that is free, and how much of its second state it is in then.
  * All other things that are used are held.
@@ -81,7 +91,12 @@ export function made(
 
 type Busy = Parameters<typeof said<"busy">>[1];
 const bodyOf = (who: string | undefined): [Busy[0], string][] =>
-	who === undefined ? [] : [["body", who]];
+	who === undefined
+		? []
+		: [
+				["body", who],
+				["hands", who],
+			];
 /** What an event keeps busy: nothing can be busy twice at once. `wears`: who has each thing on, by the thing. */
 export function busyWith(
 	event: Event,
@@ -89,20 +104,24 @@ export function busyWith(
 ): [part: Busy[0], name: string][] {
 	switch (event.do) {
 		case "walk":
-		case "startle":
+			// (Whoever runs or creeps has their arms in it too.)
+			return event.pace === "run" || event.pace === "crouch"
+				? bodyOf(event.who)
+				: [["body", event.who]];
 		case "gesture":
+			return GESTURES[event.how].walks
+				? [["hands", event.who]]
+				: bodyOf(event.who);
+		case "startle":
 		case "sit":
 		case "stand":
-			return [["body", event.who]];
+			return bodyOf(event.who);
 		case "look":
 			return [["eyes", event.who]];
 		case "pickUp":
 		case "putDown":
 		case "open":
-			return [
-				["body", event.who],
-				["thing", event.what],
-			];
+			return [...bodyOf(event.who), ["thing", event.what]];
 		case "comeOpen":
 			return [...bodyOf(event.who), ["thing", event.what]];
 		case "cast":
@@ -117,25 +136,20 @@ export function busyWith(
 			const on = struck(event);
 			const wearer = wearerOf(event, wears);
 			return [
-				["body", event.who],
-				...(wearer === undefined || wearer === event.who
-					? []
-					: [["body", wearer] as [Busy[0], string]]),
+				...bodyOf(event.who),
+				...(wearer === event.who ? [] : bodyOf(wearer)),
 				["thing", event.what],
 				...(on === undefined ? [] : [["thing", on] as [Busy[0], string]]),
 			];
 		}
 		case "give":
 			return [
-				["body", event.who],
-				["body", event.to],
+				...bodyOf(event.who),
+				...bodyOf(event.to),
 				["thing", event.what],
 			];
 		case "together":
-			return [
-				["body", event.who],
-				["body", event.with],
-			];
+			return [...bodyOf(event.who), ...bodyOf(event.with)];
 		case "feel":
 			return [["face", event.who]];
 		case "drift":

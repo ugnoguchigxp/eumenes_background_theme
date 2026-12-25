@@ -25,20 +25,22 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 		left: {
 			high: 0.02,
 			round: 3,
-			off: 0.012,
+			off: 0.025,
 			into: [0, -0.05, -1],
 			along: [-0.75, -0.65, 0.1],
-			aside: 60,
+			aside: 86,
 			curl: 0.45,
+			low: 0.5,
 		},
 		right: {
 			high: 0.05,
 			round: -3,
-			off: 0.042,
+			off: 0.055,
 			into: [0, -0.05, -1],
 			along: [-0.75, -0.65, 0.1],
-			aside: 60,
+			aside: 86,
 			curl: 0.4,
+			low: 0.5,
 		},
 	},
 	hips: both((_, g) => ({
@@ -54,24 +56,24 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 	// (The left hand goes in under the other arm, and the right one lies on the left arm.)
 	folded: {
 		left: {
-			high: 0.35,
-			round: -27,
-			off: 0.004,
+			high: 0.36,
+			round: -18,
+			off: 0.035,
 			into: [0.55, 0, -0.85],
 			along: [-0.85, 0.1, -0.55],
-			aside: 88,
+			aside: 108,
 			curl: 0.5,
-			low: 1.1,
+			low: 0.45,
 		},
 		right: {
-			high: 0.43,
-			round: 20,
-			off: 0.085,
+			high: 0.44,
+			round: 16,
+			off: 0.105,
 			into: [0.8, -0.1, -0.6],
 			along: [-0.6, 0.25, -0.8],
-			aside: 88,
+			aside: 108,
 			curl: 0.8,
-			low: 1.1,
+			low: 0.45,
 		},
 	},
 	behind: {
@@ -167,6 +169,13 @@ export function bearingsOf(
 				let most = -Infinity;
 				for (let k = 0; k < at.length; k += 3)
 					most = Math.max(most, deepIn(trunk, new Vector3().fromArray(at, k)));
+				const elbow = bones.at(`${side}_elbow`);
+				const hand = bones.at(`${side}_hand`);
+				for (let k = 1; k <= 10; k++)
+					most = Math.max(
+						most,
+						deepIn(trunk, elbow.clone().lerp(hand, k / 10)),
+					);
 				return most;
 			});
 			const worst = Math.max(deep.left, deep.right);
@@ -438,7 +447,7 @@ export function pondered(
 	// (Up and down before their breast, and not through it.)
 	for (const { side } of sides)
 		if (side === hand || !alone)
-			away(bones, side, 56 * much * (1 - much), -64 * much * (1 - much));
+			away(bones, side, 36 * much * (1 - much), -42 * much * (1 - much));
 }
 /** An open hand towards what they look at. */
 function offered(
@@ -471,8 +480,8 @@ function chinned(bones: Bones, built: Built, side: Side): Turns {
 	return palmAt(bones, built, side, at, {
 		into: [-0.25, 0.75, -0.65],
 		along: [-0.3, 0.75, 0.55],
-		aside: 12,
+		aside: 125,
 		curl: 0.75,
-		low: 1.3,
+		low: 0.85,
 	}).turns;
 }

@@ -6,27 +6,24 @@ import {
 	garden,
 	hall,
 	modern,
+	office,
 	pen,
 	rimshot,
 	tick,
 	typing,
 	wrong,
 } from "./common";
-import { around, music, once } from "./kinds";
+import { music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 const jazz =
 	"instrumental, light comic jazz, vibraphone, upright bass, brushes and piano, clear melody, no vocals";
 export const checkForNoCompany = taleScore("check-for-no-company", tale, {
-	walks: ["temple-veranda", "front-steps"],
+	walks: ["front-steps", "oak-floor", "checked-floor"],
 	sounds: {
 		garden,
 		hall,
-		home: around(
-			"夜の家",
-			"A quiet living room in the evening with a clock ticking softly",
-			-39,
-		),
+		office,
 		rub: once(
 			"背中をさする",
 			"A hand rubbing cloth back and forth quickly",
@@ -89,10 +86,10 @@ export const checkForNoCompany = taleScore("check-for-no-company", tale, {
 		),
 	},
 	scenes: {
-		name: { around: ["garden-1"], music: ["music-name-1"] },
+		name: { around: ["office-1"], music: ["music-name-1"] },
 		porch: { around: ["garden-1"], music: ["music-porch-1"] },
 		bank: { around: ["hall-1"], music: ["music-bank-1"] },
-		waiting: { around: ["home-1"], music: ["music-waiting-1"] },
+		waiting: { around: ["office-1"], music: ["music-waiting-1"] },
 	},
 	deeds: [
 		["「背中を、", "rub-1", 1.9],

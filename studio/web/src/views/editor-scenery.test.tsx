@@ -86,6 +86,17 @@ it("a room is asked for by the names that its values have", async () => {
 	await user.click(screen.getByText("部屋のつくり"));
 	await user.selectOptions(screen.getByLabelText("様式"), "和風");
 	expect(now().work.stages?.["room-1"]?.values).toEqual({ style: "japanese" });
+	await user.selectOptions(screen.getByLabelText("窓の種類"), "引き違い窓");
+	await user.selectOptions(screen.getByLabelText("窓の外"), "池");
+	await user.selectOptions(screen.getByLabelText("季節"), "秋");
+	await user.selectOptions(screen.getByLabelText("遠景"), "山");
+	expect(now().work.stages?.["room-1"]?.values).toEqual({
+		style: "japanese",
+		window: "sliding",
+		outside: "pond",
+		season: "autumn",
+		farView: "mountains",
+	});
 	expect(now().faults.filter(({ step }) => step === 2)).toEqual([]);
 });
 

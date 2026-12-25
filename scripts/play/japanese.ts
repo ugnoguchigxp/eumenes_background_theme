@@ -269,6 +269,14 @@ export const doings = {
 	wash: "洗う",
 	aim: "狙って構える",
 	guard: "構えて身を守る",
+	write: "書く",
+	mend: "直す",
+	ready: "剣を構える",
+	slash: "斬りかかる",
+	parry: "剣で受ける",
+	drive: "運転する",
+	"take-out": "懐から出す",
+	"put-away": "懐へしまう",
 } satisfies Record<Use, string>;
 
 /** How a thing may be that has two states. */
@@ -281,14 +289,20 @@ export const states = {
 	open: "開いている",
 	lowered: "下りている",
 	raised: "めくってある",
+	kept: "懐の中",
 } satisfies Record<State, string>;
 
 export const startles = {
 	back: "のけぞる",
+	flinch: "小さくびくっとする",
+	reel: "打たれて顔がそれる",
 	down: "腰を抜かす",
 	flat: "仰向けに倒れる",
 	slip: "すっころぶ",
 	prone: "前にばったり倒れる",
+	asleep: "横になって眠る",
+	totter: "ぐらついてこらえる",
+	stagger: "2歩よろけて踏ん張る",
 } satisfies Record<Extract<Event, { do: "startle" }>["how"], string>;
 
 export const gestures = {
@@ -314,12 +328,24 @@ export const gestures = {
 	whisper: "口に手を添えて、ひそひそ話す",
 	"call-out": "口に手を添えて、大声で呼ぶ",
 	brood: "考える人のポーズをする",
+	laugh: "腹を抱えて笑う",
+	weep: "目をぬぐって泣く",
+	relief: "胸をなで下ろす",
+	stretch: "伸びをする",
+	doze: "こっくりして、はっと起きる",
+	"one-foot": "片足で立つ",
+	"square-up": "拳を構える",
+	punch: "殴りかかる",
+	kick: "蹴る",
+	block: "両腕で受ける",
+	dodge: "身をかわす",
 } satisfies Record<Gesture, string>;
 
 export const pairings = {
 	"hold-hands": "手を取り合う",
 	hug: "抱き合う",
 	dance: "手を取って踊る",
+	grapple: "組み合って押し合う",
 } satisfies Record<Pairing, string>;
 
 export const faces = {
@@ -329,6 +355,8 @@ export const faces = {
 	surprised: "驚く",
 	angry: "怒る",
 	troubled: "困る",
+	sad: "悲しい",
+	relieved: "ほっとする",
 	smirk: "ニヒルに笑う",
 	blazing: "怒って目が燃える",
 } satisfies Record<Mood, string>;
@@ -349,12 +377,12 @@ const values: Record<string, string> = {
 	rise: "背もたれの高さ",
 	lean: "背もたれの傾き",
 	arms: "ひじ掛け",
-	top: "座面の形",
+	top: "上の面",
 	stands: "脚の形",
 	cover: "張り地",
 	legs: "脚の数",
 	splay: "脚の開き",
-	wood: "木の種類",
+	wood: "木の種類・塗り",
 	spout: "注ぎ口の長さ",
 	grip: "持ち手",
 	side: "側の高さ",
@@ -392,6 +420,12 @@ const values: Record<string, string> = {
 	posts: "四隅の柱",
 	bedding: "寝具",
 	headside: "頭の側",
+	thickness: "天板の厚み（1がふつう）",
+	trim: "天板の縁",
+	base: "脚の材料",
+	leg: "脚の太さ",
+	below: "天板の下",
+	cloth: "掛ける布",
 	town: "家並み",
 	houses: "家を建てる側",
 	floors: "家の階数（最大）",
@@ -503,7 +537,29 @@ const words: Record<string, string> = {
 	rungs: "横木付きの脚",
 	splayed: "外に開いた脚",
 	panels: "板脚",
-	runners: "鋼製フレーム脚",
+	runners: "枠の形の脚",
+	turned: "先が細い丸い脚",
+	posts: "四角い脚",
+	crossed: "X形の脚",
+	pedestal: "1本脚",
+	rounded: "角の丸い四角",
+	capsule: "両端が半円の長い形",
+	half: "半円（壁に付ける）",
+	slab: "木の縁を残した一枚板",
+	eased: "角を軽く落とした縁",
+	thin: "薄く見せる縁",
+	bullnose: "半円の縁",
+	moulded: "段のある縁",
+	banded: "金属の帯を巻いた縁",
+	planks: "板をはいだ面",
+	marble: "白い大理石",
+	"black-marble": "黒い大理石",
+	glass: "ガラス",
+	same: "天板と同じ",
+	shelf: "棚板",
+	runner: "細長い布",
+	short: "短く垂れる布",
+	full: "床まで垂れる布",
 	upholstery: "椅子張り布",
 	felt: "フェルト",
 	"nap-blue": "青い起毛布",
@@ -644,7 +700,7 @@ export function told(event: Event, nameOf: NameOf): string {
 		case "say":
 			return `${nameOf(event.who)}「${event.text}」`;
 		case "walk":
-			return `${nameOf(event.who)}が${nameOf(event.to)}へ${how}歩く`;
+			return `${nameOf(event.who)}が${event.beside === undefined ? "" : `${nameOf(event.beside)}と並んで`}${nameOf(event.to)}へ${how}歩く`;
 		case "look":
 			return `${nameOf(event.who)}が${nameOf(event.at)}を見る`;
 		case "pickUp":
@@ -731,6 +787,24 @@ function usedSo(
 			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}拭く`;
 		case "stir":
 			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}混ぜる`;
+		case "write":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}に`}書く`;
+		case "mend":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}直す`;
+		case "ready":
+			return `${own}が${on === undefined ? "" : `${nameOf(on)}に向かって`}${tool}を構える`;
+		case "slash":
+			return on === undefined
+				? `${own}が${tool}で斬り下ろす`
+				: `${own}が${tool}で${nameOf(on)}に斬りかかる`;
+		case "parry":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}受け止める`;
+		case "drive":
+			return `${own}が${tool}で運転する`;
+		case "take-out":
+			return `${own}が懐から${tool}を出す`;
+		case "put-away":
+			return `${own}が${tool}を懐へしまう`;
 		case "wash":
 			return on === undefined
 				? `${own}が洗う（${tool}）`
@@ -799,23 +873,38 @@ const sentences: Record<Kind, Telling> = {
 	worn: (of, who, what) => `${of(who)}が${of(what)}を着けています`,
 	notWorn: (of, who, what) => `${of(who)}は${of(what)}を着けていません`,
 	nobodyWears: (of, what) => `${of(what)}は、だれも着けていません`,
+	kept: (of, who, what) =>
+		`${of(what)}は${of(who)}の懐の中です。先に「懐から出す」を入れてください`,
+	notKept: (of, who, what) =>
+		`${of(who)}の懐に${of(what)}はありません。場面の始まりで懐に入れておくか、先に「懐へしまう」を入れてください`,
+	noPocket: (of, what) => `${of(what)}は大きくて懐に入りません`,
 	cannotWear: (of, what) =>
 		`${of(what)}は身に着ける物ではないので、立ち位置に置いて始めます`,
 	lies: (of, who) =>
 		`${of(who)}は倒れています。先に「立ち上がる」を入れてください`,
 	sits: (of, who, on) =>
 		`${of(who)}は${of(on)}に座っています。先に「立ち上がる」を入れてください`,
+	notWalking: (of, who, other) =>
+		`${of(who)}が並んで歩けるのは、同じグループで${of(other)}も歩くときだけです`,
+	noRoomBeside: (of, who) =>
+		`この舞台の道は狭いので、${of(who)}は並んで歩けません`,
 	stands: (of, who) => `${of(who)}はもう立っています`,
 	toppled: (of, what) => `${of(what)}は倒れています`,
 	noLap: (_, how) =>
 		`「${gestures[how as Gesture]}」のは、椅子や縁に腰掛けている人だけです。先に「座る」を入れてください`,
+	notAtWheel: (of, who, what) =>
+		`運転できるのは、ハンドルのある席に座っている人だけです。先に${of(who)}を${of(what)}に座らせてください`,
 	noSeat: (of, what) => `いまの${of(what)}には座れません`,
 	noRoom: (of, who, at) =>
-		`${of(at)}にいる${of(who)}の後ろには、倒れる場所がありません`,
+		`${of(at)}にいる${of(who)}の後ろには、倒れたりよろけたりする場所がありません`,
 	noRoomAhead: (of, who, at) =>
 		`${of(at)}にいる${of(who)}の前には、倒れる場所がありません`,
 	fallsOn: (of, who, other) =>
 		`${of(who)}が、そばの${of(other)}の上に倒れてしまいます`,
+	staggersInto: (of, who, other) =>
+		`${of(who)}が、すぐ後ろの${of(other)}にぶつかってしまいます`,
+	staggersAcross: (of, who, other) =>
+		`同じ組で${of(other)}が歩く途中へ、${of(who)}がよろけて下がってしまいます`,
 	liesAt: (of, who, at) =>
 		`${of(at)}には${of(who)}が倒れていて、立つ場所がありません`,
 	liesAcross: (of, who, other) =>
@@ -872,6 +961,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
 	tooLarge: (of, inner, what, size, room) =>
 		`${of(inner)}は${of(what)}に入りません（大きさは${size}、中の広さは${room}。幅×高さ×奥行き、メートル）`,
+	overhangs: (of, inner, what, size, room) =>
+		`${of(inner)}は大きすぎて${of(what)}に載りません（大きさは${size}、載る広さは${room}。幅×奥行き、メートル）`,
 	outOfReach: (of, who, at, to, there) =>
 		`${of(at)}にいる${of(who)}は、${of(there)}にいる${of(to)}に手が届きません`,
 	played: () => "もう演じた所は変えられません。直せるのは、この先だけです",
@@ -881,6 +972,8 @@ const sentences: Record<Kind, Telling> = {
 	apart: (of, who, at, what, there) =>
 		`${of(who)}は${of(at)}に、${of(what)}は${of(there)}にあります`,
 	noPlace: (of, who, at) => `${of(who)}は${of(at)}に立てません`,
+	standsOn: (of, what, at) =>
+		`${of(what)}は床や地面に置く物なので、${of(at)}には置けません`,
 	inTheWay: (of, who, at, walker) =>
 		`${of(at)}に立つ${of(who)}が、${of(walker)}の通り道をふさいでいます`,
 	towards: (of, one, other) =>

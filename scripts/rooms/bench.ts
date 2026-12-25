@@ -1,6 +1,11 @@
 /** One room at a time on a canvas, from any side and at any hour: what the page (./page.ts), the pictures (../room.ts) and the tests look at. */
 import { WebGLRenderer } from "three";
-import { boundsOf, type RoomPlan } from "../../src/algorithms/rooms";
+import { boundsOf, type RoomPlan, wallAt } from "../../src/algorithms/rooms";
+import {
+	apartFromRoom,
+	chosenOutside,
+	type Outside,
+} from "../../src/algorithms/outside";
 import type { Hour, StagePlan } from "../../src/play";
 import type { StageDrawn } from "../../src/player/drawn";
 import type { RoomStuff } from "../../src/parts/rooms/kinds";
@@ -10,13 +15,34 @@ import { wholeOf } from "../../src/stages/rooms/view";
 
 export type Asked = Readonly<Record<string, number | string>>;
 /** Where one looks from: degrees to the right of the front, and up; and how far away, next to where all of it is seen. */
-export type Look = { round: number; up: number; far: number };
+export type Look = { round: number; up: number; far: number; window?: boolean };
 export const FRONT: Look = { round: 0, up: 0, far: 1 };
 
 export function viewOf(
 	plan: RoomPlan,
-	{ round, up, far }: Look = FRONT,
+	{ round, up, far, window }: Look = FRONT,
 ): StagePlan["shots"]["wide"] {
+	if (window) {
+		for (const [i, wall] of plan.walls.entries()) {
+			const pane = wall.openings.find((it) => it.is === "window");
+			if (!pane) continue;
+			const { at } = wallAt(plan, i);
+			const y = pane.low + pane.high / 2;
+			const d = Math.max(0.7, pane.high * 1.65) * far;
+			return {
+				means: "",
+				eye: [
+					...at(
+						pane.at + Math.sin((round * Math.PI) / 180) * d,
+						y + Math.sin((up * Math.PI) / 180) * d,
+						d,
+					),
+				],
+				to: [...at(pane.at, y)],
+				fov: 42,
+			};
+		}
+	}
 	const { eye, to, fov } = wholeOf(plan);
 	const { back, front } = boundsOf(plan.outline);
 	if (!round && !up && far === 1) return { means: "", eye, to, fov };
@@ -55,9 +81,11 @@ export function createBench(canvas: HTMLCanvasElement) {
 	let plan: RoomPlan<RoomStuff> = planRoom();
 	let turn = 0;
 	/** Draws a plan from now on; the one before stays until this one is ready. */
-	async function open(next: RoomPlan<RoomStuff>, seed = 1) {
+	async function open(next: RoomPlan<RoomStuff>, seed = 1, view?: Outside) {
 		const own = ++turn;
-		const made = roomDrawn(next, bare(viewOf(next)))(renderer, { seed });
+		const made = roomDrawn(next, bare(viewOf(next)), { view })(renderer, {
+			seed,
+		});
 		made.resize(...size);
 		await made.prepare();
 		if (own !== turn) {
@@ -69,15 +97,16 @@ export function createBench(canvas: HTMLCanvasElement) {
 		plan = next;
 		return true;
 	}
-	const draw = (hour: Hour, look?: Look) =>
-		drawn?.draw(viewOf(plan, look), 1, hour);
+	const draw = (hour: Hour, look?: Look, second = 1) =>
+		drawn?.draw(viewOf(plan, look), second, hour);
 	return {
 		renderer,
 		open,
 		draw,
 		plan: () => plan,
 		async ask(asked: Asked, seed = 1) {
-			await open(planRoom(asked, seed), seed);
+			const { room, outside } = apartFromRoom(asked);
+			await open(planRoom(room, seed), seed, chosenOutside(outside));
 			const { told, walls, lamps, pillars } = plan;
 			return {
 				told,
@@ -91,8 +120,8 @@ export function createBench(canvas: HTMLCanvasElement) {
 			size = [wide, high, pixels];
 			drawn?.resize(...size);
 		},
-		picture(hour: Hour, look?: Look) {
-			draw(hour, look);
+		picture(hour: Hour, look?: Look, second?: number) {
+			draw(hour, look, second);
 			return canvas.toDataURL("image/webp", 0.92);
 		},
 		/** Milliseconds that a picture takes: the middle one of many. */

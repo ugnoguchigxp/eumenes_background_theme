@@ -1,6 +1,6 @@
 /** Falling over, lying there and getting up again: how long each takes, where on the ground it leads, and what of it is on the clock. */
 import type { Body, Mark, Spot, StagePlan } from "./registered";
-import { isDown, type Event, type Lies } from "./script";
+import { isDown, isStart, type Event, type Lies, type Starts } from "./script";
 import { type SatNow, satAt, sitting } from "./seats";
 import type { Standing } from "./standing";
 import type { PersonTrack, Timetable } from "./timetable";
@@ -9,8 +9,13 @@ import { facing, gap, walked } from "./ways";
 /** Where somebody was when they began to fall or to get up, and how they were turned; and how they sat, if they did. */
 export type Was = { at: Spot; yaw: number; sits?: SatNow };
 
-/** Seconds that somebody starts back for. */
+/** Seconds that somebody starts back for; and that all takes that startles them for a moment, or knocks their face aside. */
 export const START = 1.6;
+const STARTS: Readonly<Record<Starts, number>> = {
+	back: START,
+	flinch: 1,
+	reel: 1.9,
+};
 /**
  * Seconds that they take to fall; and that they sit there at the least and at the most: between these it is for as long
  * as somebody is heard. They get up in this part of the time that a lift takes them.
@@ -22,11 +27,27 @@ const RISE = 0.62;
 const SLIPS = 1.7;
 /** Seconds in which somebody falls flat, or on their face. */
 export const FLAT = 1.5;
-/** How many times as long as a lift it takes to get up from one's back, from one's face, and from a chair that has gone over. */
-const RISES = { flat: 1.02, prone: 0.98, over: 1.5 } as const;
+/** Seconds that somebody totters for, at the least and at the most: between these for as long as somebody is heard. */
+const TOTTERS = [2.8, 9] as const;
+/**
+ * Seconds until whoever staggers has caught themselves with their second step; those that they hold out there, as long as
+ * somebody is heard; and those in which they come back to where they stood.
+ */
+export const CATCHES = 1;
+const HOLDS = [1.5, 9] as const;
+const GATHERS = 1.4;
+/** How far their first step takes them back, and their second from there: parts of the height of their eyes. */
+export const STAGGERS = [0.22, 0.34] as const;
+/** Metres from an ankle to the end of the heel, and a little more. */
+const SHOE = 0.15;
+/** Seconds in which whoever has sat down on the ground to sleep comes to lie there; until then it takes them as long as to get up from there. */
+export const LAYS = 2;
+/** How many times as long as a lift it takes to get up from one's back, from one's face, from sleep, and from a chair that has gone over. */
+const RISES = { flat: 1.02, prone: 0.98, asleep: 1.2, over: 1.5 } as const;
 
 /** Metres up to the eyes of whoever does not say it; the other measures here are parts of that. */
 const TALL = 1.55;
+const TALLEST = 1.8;
 /** Metres before their mark at which somebody sits who has slid off a chair: that is behind them. */
 const OFF = 0.3;
 /** How far behind their mark whoever lay on their back gets up, and how far before it whoever lay on their face. */
@@ -54,6 +75,14 @@ export function fallsTo(
 	return [by(0), by(1)];
 }
 
+/** How far back whoever staggers comes at the most: as far as the tallest. */
+export function staggersTo({ at, spot }: Pick<Mark, "at" | "spot">): Spot {
+	const far = (STAGGERS[0] + STAGGERS[1]) * TALLEST + SHOE;
+	const long = gap(at, spot) || 1;
+	const by = (i: 0 | 1) => at[i] - ((spot[i] - at[i]) / long) * far;
+	return [by(0), by(1)];
+}
+
 /** So many metres before somebody who stands there and faces so, and to their left. */
 export const ahead = (
 	[x, z]: Spot,
@@ -64,6 +93,9 @@ export const ahead = (
 	x + far * Math.sin(yaw) + aside * Math.cos(yaw),
 	z + far * Math.cos(yaw) - aside * Math.sin(yaw),
 ];
+
+const within = (seconds: number, [least, most]: readonly [number, number]) =>
+	Math.min(most, Math.max(least, seconds));
 
 /** Has people fall and get up: each says when that is over. */
 export function falling(
@@ -137,9 +169,35 @@ export function falling(
 			const { moves } = track;
 			const { at, spot } = stage.marks[before.at.get(who)!]!;
 			const sat = sitting(track);
-			if (how === "back") {
-				moves.push({ from, to: from + START, act: "startle", how });
-				return from + START;
+			if (isStart(how)) {
+				const to = from + STARTS[how];
+				moves.push({ from, to, act: "startle", how });
+				return to;
+			}
+			if (how === "totter") {
+				const to = from + within(quiet - from, TOTTERS);
+				moves.push({ from, to, act: "startle", how });
+				return to;
+			}
+			if (how === "stagger") {
+				// (There is room behind the mark, and not wherever they have turned their back to since.)
+				const begins = turned(who, from, facing(at, spot, lastYaw(track)), at);
+				const caught = begins + CATCHES;
+				const rises = caught + within(quiet - caught, HOLDS);
+				const to = rises + GATHERS;
+				moves.push({ from: begins, to, act: "startle", how, rises });
+				return to;
+			}
+			if (how === "asleep") {
+				// (They lie down where they will get up: a step behind their mark, away from what is before that.)
+				const yaw = facing(at, spot, lastYaw(track));
+				const begins = turned(who, from, yaw, at);
+				const { tall = TALL, lifting } = bodyOf(who);
+				const there = ahead(at, yaw, -BEHIND * tall);
+				const sits = back(who, [at, there], begins, yaw);
+				const to = sits + RISE * lifting + LAYS;
+				moves.push({ from: sits, to, act: "startle", how, was: { at, yaw } });
+				return to;
 			}
 			if (isDown(how)) {
 				const begins = turned(who, from, facing(at, spot, lastYaw(track)), at);
@@ -150,11 +208,10 @@ export function falling(
 				if (last && "at" in last) stays!.push({ ...last, from, topples: to });
 				return to;
 			}
-			const [least, most] = SITS;
 			const rises =
 				how === "slip"
 					? from + SLIPS
-					: from + FALL + Math.min(most, Math.max(least, quiet - from - FALL));
+					: from + FALL + within(quiet - from - FALL, SITS);
 			const to = rises + RISE * bodyOf(who).lifting;
 			const yaw = lastYaw(track);
 			const sits = leaves(track, from);
@@ -190,7 +247,7 @@ export function falling(
 					was,
 				});
 			if (!sits) {
-				const far = how === "flat" ? -BEHIND * tall : BEFORE * tall;
+				const far = how === "prone" ? BEFORE * tall : -BEHIND * tall;
 				const there = ahead(at, yaw, far);
 				rises(there);
 				return back(who, [there, at], to, yaw);

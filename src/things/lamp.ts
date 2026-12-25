@@ -18,7 +18,7 @@ export const lamp = thing({
 	values: {
 		kind: {
 			means:
-				"what it is like: chandelier (glass globes on brass arms), pendant (one shade on a cord), tube (two tubes under a plate), flush (a flat bowl close to the ceiling), paper (a ball of paper on hoops), lantern (six sides of paper in a wooden frame, with a tassel), pierced (a ball of brass with holes, on a chain) or candles (an iron ring with candles)",
+				"what it is like: chandelier (glass globes on brass arms), pendant (one shade on a cord), tube (two tubes under a plate), flush (a flat bowl close to the ceiling), paper (a ball of paper on hoops), lantern (six sides of paper in a wooden frame, with a tassel), pierced (a ball of brass with holes, on a chain), candles (an iron ring with candles) or highbay (a deep bell of metal under its housing, as high up in a warehouse)",
 			usual: "pendant",
 			of: [
 				"chandelier",
@@ -29,6 +29,7 @@ export const lamp = thing({
 				"lantern",
 				"pierced",
 				"candles",
+				"highbay",
 			],
 		},
 		wide: { means: "how wide it is", usual: 0.4, least: 0.2, most: 1.4 },
@@ -48,6 +49,7 @@ export const lamp = thing({
 				"walnut",
 				"vermilion",
 				"white-metal",
+				"alu",
 			],
 		},
 	},
@@ -410,6 +412,72 @@ export const lamp = thing({
 						[r - 0.012, y + 0.008],
 					]),
 					36,
+				);
+			}
+		} else if (kind === "highbay") {
+			const own = tall(wide * 0.95);
+			const [bell, neck] = [own * 0.62, r * 0.36];
+			hung(own - 0.006, 0.012);
+			// (A bell that is open below, and over it the housing with ribs that keep it cool.)
+			spun(
+				holds,
+				rounds(
+					[
+						[r - 0.012, 0],
+						[r, 0],
+						[r, 0.012],
+						[r * 0.9, bell * 0.35, r * 0.5],
+						[neck, bell, 0.01],
+						[0, bell],
+					],
+					5,
+				),
+				28,
+			);
+			spun(
+				more,
+				rounds(
+					[
+						[0, bell * 0.72],
+						[neck * 0.95, bell * 0.72],
+						[r * 0.86, bell * 0.33, r * 0.45],
+						[r - 0.012, 0],
+					],
+					5,
+				),
+				28,
+			);
+			other = "white-metal";
+			spun(
+				lit,
+				rounds([
+					[0, bell * 0.3],
+					[r * 0.78, bell * 0.3],
+					[r * 0.74, bell * 0.38],
+					[0, bell * 0.38],
+				]),
+				20,
+			);
+			const housing = own - bell;
+			spun(
+				holds,
+				rounds([
+					[neck * 0.8, bell - 0.002],
+					[neck * 0.8, own - housing * 0.12],
+					[neck * 0.55, own, 0.004],
+					[0, own],
+				]),
+				12,
+			);
+			for (let i = 0; i < 10; i++) {
+				const a = (i / 10) * TAU;
+				const [x, z] = [Math.sin(a) * neck * 0.84, Math.cos(a) * neck * 0.84];
+				post(
+					holds,
+					[x, bell - 0.002, z],
+					[x, own - housing * 0.14, z],
+					[neck * 0.16, neck * 0.16],
+					{ sides: 4, bevel: 0 },
 				);
 			}
 		} else {

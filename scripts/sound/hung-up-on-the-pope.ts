@@ -1,24 +1,23 @@
 /** How the bank that hung up on the pope (../play/tales/hung-up-on-the-pope.json) is heard. */
 import tale from "../play/tales/hung-up-on-the-pope.json" with { type: "json" };
 import {
-	evening,
 	fallOn,
-	garden,
 	hall,
 	hangUp,
 	modern,
+	office,
 	right,
+	ring,
 	typing,
 } from "./common";
 import { music, once, stings } from "./kinds";
 import { taleScore } from "./tale";
 
 export const hungUpOnThePope = taleScore("hung-up-on-the-pope", tale, {
-	walks: ["stone-square"],
+	walks: ["herring-floor", "carpet-floor"],
 	sounds: {
-		garden,
+		office,
 		hall,
-		evening,
 		dial: once(
 			"電話をかける",
 			"A telephone dialing with quick touch tones",
@@ -50,9 +49,10 @@ export const hungUpOnThePope = taleScore("hung-up-on-the-pope", tale, {
 			-21,
 			{ above: 200, alone: true },
 		),
-		stone: fallOn.stone,
+		carpet: fallOn.carpet,
 		typing,
 		right,
+		ring,
 		"hang-up": hangUp,
 		gasp: modern.gasp,
 		glad: modern.glad,
@@ -76,22 +76,24 @@ export const hungUpOnThePope = taleScore("hung-up-on-the-pope", tale, {
 		),
 	},
 	scenes: {
-		call: { around: ["garden-1"], music: ["music-call-1"] },
-		second: { around: ["hall-1"], music: ["music-second-1"] },
-		after: { around: ["evening-1"], music: ["music-after-1"] },
+		call: { around: ["office-1"], music: ["music-call-1"] },
+		second: { around: ["office-1"], music: ["music-second-1"] },
+		after: { around: ["hall-1"], music: ["music-after-1"] },
 	},
 	deeds: [
-		["「銀行に届けた", "dial-1", 3.2],
+		["「銀行に届けた", "dial-1", 1.2],
+		// (It has rung out by the time she has it at her ear.)
+		["call pickUp clerk", "ring-1", -1.6],
 		["「ご本人かどうか", "typing-1", 6.4],
 		["「お客さまは、質問", "right-1", 4.6],
 		["「とうとう教皇は", "organ-1", 2.5],
 		["call startle clerk", "gasp-1"],
-		["call startle pope", "hang-up-1"],
+		["call putDown clerk-phone", "hang-up-1"],
 		["「電話が、切れました", "busy-1", 1.8],
 		["「教皇です", "organ-2", 1],
 		["second startle priest", "gasp-2"],
 		["「決まりですので、窓口", "bell-1", 3],
-		["second startle president down", "stone-1", 0.35],
+		["second startle president down", "carpet-1", 0.35],
 		["「お電話で、承り", "typing-2", 4.6],
 		["「住所は、無事に", "glad-1", 2],
 		["「『想像できますか", "laugh-1", 5],

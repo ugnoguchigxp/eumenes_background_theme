@@ -22,7 +22,7 @@ import {
 	inOrder,
 } from "./kit/soft";
 import { alike, seatsOf, thing } from "./kit/thing";
-import { grains, woods } from "./kit/woods";
+import { finishes, grains } from "./kit/woods";
 
 /** How thick each kind of seat is. */
 const THICK = { board: 0.026, slats: 0.024, woven: 0.036, padded: 0.062 };
@@ -90,18 +90,29 @@ export const chair = thing({
 		},
 		stands: {
 			means:
-				"what it stands on: straight legs with rungs, legs that stand out, a board at each end, or a frame of black steel at each end",
+				"what it stands on: straight legs with rungs, legs that stand out, a board at each end, or a frame of metal at each end",
 			usual: "rungs",
 			of: ["rungs", "splayed", "panels", "runners"],
 		},
-		wood: { means: "what wood it is of", usual: "oak", of: woods },
+		base: {
+			means: "what the frames that it stands on are of, if it has any",
+			usual: "black-steel",
+			of: ["black-steel", "steel", "brass", "white-paint"],
+		},
+		wood: {
+			means: "what wood it is of, or what that is painted with",
+			usual: "oak",
+			of: finishes,
+		},
 		cover: {
 			means: "what its pads are covered with, if it has any",
 			usual: "upholstery",
 			of: covers,
 		},
 	},
-	make({ seat, wide, deep, back, rise, lean, arms, top, stands, wood, cover }) {
+	make(asked) {
+		const { seat, wide, deep, back, rise, lean, arms } = asked;
+		const { top, stands, base, wood, cover } = asked;
 		const under = seat - THICK[top];
 		const high = back === "none" ? seat : seat + rise;
 		const [x, z] = [wide / 2 - 0.026, deep / 2 - 0.026];
@@ -436,7 +447,7 @@ export const chair = thing({
 				["rails", wood, across],
 				["sides", grains[wood].in, along],
 				["pads", cover, soft],
-				["steel", "black-steel", steel],
+				["steel", base, steel],
 			]),
 			grips: { both: alike({ palm: [wide / 2, palm, 0], into: [-1, 0, 0] }) },
 			spots: {

@@ -5,6 +5,7 @@
 import {
 	ceilings,
 	doors,
+	gates,
 	heads,
 	lampKinds,
 	pillarKinds,
@@ -47,6 +48,9 @@ export const wallStuffs = stuffs([
 	"stone-wall",
 	"tiled-wall",
 	"star-tiles",
+	"ribbed-wall",
+	"block-wall",
+	"concrete-wall",
 ]);
 const floorStuffs = stuffs([
 	"oak-floor",
@@ -59,11 +63,13 @@ const floorStuffs = stuffs([
 	"star-tiles",
 	"tatami-floor",
 	"carpet-floor",
+	"painted-floor",
 ]);
 const ceilingStuffs = stuffs([
 	"white-ceiling",
 	"cedar-ceiling",
 	"dark-ceiling",
+	"steel-ceiling",
 ]);
 /** What boards, frames and leaves are of. */
 const joinery = [
@@ -77,6 +83,16 @@ const joinery = [
 	"paint-green",
 	"paint-blue",
 	"iron",
+	"grey-body",
+] as const satisfies readonly RoomStuff[];
+export const gateStuffs = [
+	"grey-body",
+	"white-paint",
+	"alu",
+	"zinc",
+	"black-steel",
+	"paint-green",
+	"paint-blue",
 ] as const satisfies readonly RoomStuff[];
 const pillarStuffs = [
 	"white-paint",
@@ -89,6 +105,7 @@ const pillarStuffs = [
 	"vermilion",
 	"lacquer",
 	"iron",
+	"grey-body",
 ] as const satisfies readonly RoomStuff[];
 
 export const styleNames = [
@@ -98,13 +115,15 @@ export const styleNames = [
 	"middle-eastern",
 	"medieval",
 	"loft",
+	"garage",
+	"warehouse",
 ] as const;
 export type StyleName = (typeof styleNames)[number];
 
 export const roomValues = {
 	style: {
 		means:
-			"the kind of house, which says what is usual for all else here: japanese has tatami, shoji and sliding doors; chinese lattices, a moon gate and red pillars; middle-eastern horseshoe arches, pierced screens and tiles; medieval stone and candles; loft brick and steel",
+			"the kind of house, which says what is usual for all else here: japanese has tatami, shoji and sliding doors; chinese lattices, a moon gate and red pillars; middle-eastern horseshoe arches, pierced screens and tiles; medieval stone and candles; loft brick and steel; garage a wide door for a car, walls of blocks and a floor of concrete; warehouse a high hall of steel with a shutter",
 		usual: "western",
 		of: styleNames,
 	},
@@ -124,9 +143,9 @@ export const roomValues = {
 	rise: number("rise", "how much higher a ceiling that rises gets", 1.2),
 	beams: {
 		means:
-			"what lies under the ceiling: battens are thin and close together, heavy ones far apart",
+			"what lies under the ceiling: battens are thin and close together, heavy ones far apart, steel ones have flanges and bear thinner ones",
 		usual: "none",
-		of: ["none", "battens", "beams", "heavy"],
+		of: ["none", "battens", "beams", "heavy", "steel"],
 	},
 	windows: number("windows", "how many windows, as far as there is room", 2),
 	window: {
@@ -162,10 +181,32 @@ export const roomValues = {
 	doorWide: number("doorWide", "how wide a door is", 0.88),
 	doorHigh: number("doorHigh", "how high a door is", 2.04),
 	doorOpen: number("doorOpen", "how far the doors stand open, 0 to 1", 0),
+	gates: number(
+		"gates",
+		"how many wide doors that go up, as for a car: it has them besides its doors",
+		0,
+	),
+	gate: {
+		means:
+			"what these are like: a shutter rolls up into a box, a sectional one is of panels that run back under the ceiling",
+		usual: "shutter",
+		of: gates,
+	},
+	gateWide: number("gateWide", "how wide such a one is", 2.7),
+	gateHigh: number(
+		"gateHigh",
+		"how high it is, with the 0.3 m that it goes up into",
+		2.5,
+	),
+	gateOpen: number(
+		"gateOpen",
+		"how far they are up, 0 to 1: daylight comes in under them",
+		0,
+	),
 	pillars: number("pillars", "how many pillars stand along the walls", 0),
 	pillar: {
 		means:
-			"what its pillars are like: a column has a foot and a head, a drum is of wood on a stone",
+			"what its pillars are like: a column has a foot and a head, a drum is of wood on a stone, an h-beam of steel",
 		usual: "column",
 		of: pillarKinds,
 	},
@@ -173,7 +214,7 @@ export const roomValues = {
 	lamps: number("lamps", "how many lamps hang from the ceiling", 1),
 	lamp: {
 		means:
-			"what its lamps are like: flush is close to the ceiling, paper a ball, lantern Chinese, pierced of brass with holes, candles on an iron ring",
+			"what its lamps are like: flush is close to the ceiling, paper a ball, lantern Chinese, pierced of brass with holes, candles on an iron ring, highbay a bell of metal high up in a hall",
 		usual: "chandelier",
 		of: keys(lampKinds),
 	},
@@ -218,6 +259,11 @@ export const roomValues = {
 		means: "what its doors are of",
 		usual: "white-paint",
 		of: joinery,
+	},
+	gateStuff: {
+		means: "what the wide doors that go up are of",
+		usual: "grey-body",
+		of: gateStuffs,
 	},
 	pillarStuff: {
 		means: "what its pillars are of",
@@ -402,6 +448,68 @@ export const styles: Readonly<Record<StyleName, RoomAsked>> = {
 		skirting: 0,
 		casing: 0,
 		crown: "no",
+	},
+	garage: {
+		wide: 6,
+		deep: 5.6,
+		high: 2.8,
+		windows: 2,
+		window: "sliding",
+		windowWide: 1.2,
+		windowHigh: 0.7,
+		windowLow: 1.3,
+		door: "flush",
+		gates: 1,
+		gate: "sectional",
+		gateStuff: "white-paint",
+		pillar: "square",
+		lamps: 2,
+		lamp: "tube",
+		wallStuff: "white-wall",
+		dado: "block-wall",
+		dadoHigh: 1.2,
+		floorStuff: "slab-floor",
+		trimStuff: "grey-body",
+		windowStuff: "grey-body",
+		doorStuff: "grey-body",
+		pillarStuff: "concrete",
+		skirting: 0,
+		casing: 0.05,
+		crown: "no",
+	},
+	warehouse: {
+		wide: 11,
+		deep: 8.6,
+		high: 4.6,
+		ceiling: "gable",
+		rise: 1.3,
+		beams: "steel",
+		windows: 4,
+		window: "fixed",
+		windowWide: 2,
+		windowHigh: 0.8,
+		windowLow: 3.2,
+		door: "flush",
+		gates: 1,
+		gateWide: 3.6,
+		gateHigh: 3.5,
+		pillar: "h-beam",
+		pillarWide: 0.25,
+		lamps: 6,
+		lamp: "highbay",
+		wallStuff: "ribbed-wall",
+		dado: "block-wall",
+		dadoHigh: 1.2,
+		floorStuff: "painted-floor",
+		ceilingStuff: "steel-ceiling",
+		trimStuff: "grey-body",
+		windowStuff: "grey-body",
+		doorStuff: "grey-body",
+		pillarStuff: "grey-body",
+		skirting: 0,
+		casing: 0.05,
+		crown: "no",
+		posts: 2.4,
 	},
 };
 

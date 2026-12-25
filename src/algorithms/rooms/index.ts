@@ -9,6 +9,7 @@ import { type Shell, shellOf } from "./shell";
 import { sound } from "./sound";
 
 export { ceilingOf } from "./ceiling";
+export { BEND, gateIn, HEAD, PLANE, railsOf, trackOf } from "./gates";
 export {
 	type Asked,
 	type Ceiling,
@@ -16,6 +17,7 @@ export {
 	type DoorKind,
 	doors,
 	type Finish,
+	gates,
 	type Head,
 	heads,
 	type Lamp,

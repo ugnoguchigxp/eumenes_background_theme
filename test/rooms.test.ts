@@ -7,6 +7,8 @@ import {
 	edges,
 	endOf,
 	framed,
+	gateIn,
+	gates,
 	heads,
 	inside,
 	lampKinds,
@@ -26,6 +28,7 @@ import {
 	wallAt,
 	windows,
 } from "../src/algorithms/rooms";
+import { crossedGates } from "../src/algorithms/rooms/gates";
 import type { Mesh } from "../src/algorithms/mesh";
 import {
 	cross,
@@ -35,6 +38,7 @@ import {
 	unit,
 	type V,
 } from "../src/algorithms/vector";
+import { buildRoom, planRoom } from "../src/rooms";
 import { door } from "../src/things/door";
 import { window } from "../src/things/window";
 import { aloneOf } from "./alone";
@@ -58,6 +62,11 @@ const usual: Asked = {
 	doorHigh: 2.02,
 	doorHead: "flat",
 	doorOpen: 0,
+	gates: 0,
+	gate: "shutter",
+	gateWide: 2.7,
+	gateHigh: 2.4,
+	gateOpen: 0,
 	pillars: 0,
 	pillar: "square",
 	pillarWide: 0.2,
@@ -79,7 +88,7 @@ function any(seed: number): Asked {
 	const chance = randomOf(seed, 5);
 	const of = <T>(list: readonly T[]) =>
 		list[Math.floor(chance() * list.length)]!;
-	const whole = ["windows", "doors", "pillars", "lamps"];
+	const whole = ["windows", "doors", "gates", "pillars", "lamps"];
 	const numbers = Object.fromEntries(
 		Object.entries(ranges).map(([name, [low, high]]) => {
 			const at = low + (high - low) * chance();
@@ -97,6 +106,9 @@ function any(seed: number): Asked {
 		head: of(heads),
 		door: of(Object.keys(doors)) as Asked["door"],
 		doorHead: of(heads),
+		gate: of(gates),
+		// (Most rooms have none.)
+		...maybe(0.6, { gates: 0 }),
 		pillar: of(pillarKinds),
 		lamp: of(Object.keys(lampKinds)) as Asked["lamp"],
 		sun: of(suns),
@@ -105,6 +117,10 @@ function any(seed: number): Asked {
 				stuff: "oak",
 				each: 0.6 + chance(),
 				size: [0.12, 0.18] as const,
+				...maybe(0.3, {
+					web: 0.012,
+					over: { each: 0.9, size: [0.06, 0.1] as const },
+				}),
 			},
 		}),
 		finish: {
@@ -189,7 +205,7 @@ function* faultsOfRoom(asked: Asked, seed: number) {
 		walls.flatMap(({ openings }) => openings).filter((o) => o.is === what);
 	const missing = (what: string) =>
 		told.filter((it) => it.includes(`room for ${what}`)).length;
-	for (const what of ["window", "door"] as const)
+	for (const what of ["window", "door", "gate"] as const)
 		if (is(what).length + missing(what) !== asked[`${what}s`])
 			yield `a ${what} is missing, and nothing is told`;
 	if (!walls.some(({ away }) => away)) yield "one cannot look in";
@@ -206,8 +222,53 @@ function* faultsOfRoom(asked: Asked, seed: number) {
 	for (const { at } of [...pillars, ...lamps])
 		if (!inside(outline, at)) yield "something stands outside";
 	const { pieces, openings, sky } = shell(own);
-	if (openings.length !== is("window").length + is("door").length)
+	if (openings.length !== walls.flatMap((it) => it.openings).length)
 		yield "an opening is left out";
+	for (const [i, { openings }] of walls.entries())
+		for (const it of openings) {
+			if (it.is !== "gate") continue;
+			const { clear, rails } = gateIn(own, i, it);
+			if (clear < 0 || clear > it.high) yield `a gate is up by ${clear}`;
+			// (Its rails end in the room, and nothing stands before it.)
+			for (const s of [-1, 1])
+				if (
+					rails &&
+					!inside(
+						outline,
+						wallAt(own, i).on(it.at + (s * it.wide) / 2, rails + 0.2),
+					)
+				)
+					yield `the rails of a gate go ${rails} m, and out of the room`;
+			const { from, along, inward } = wallAt(own, i);
+			/** Whether what is so wide there is less than that far before it. */
+			const before = (at: P, wide: number, far: number) => {
+				const [dx, dz] = [at[0] - from[0], at[1] - from[1]];
+				const x = dx * along[0] + dz * along[1];
+				const out = dx * inward[0] + dz * inward[1];
+				return (
+					out > 0 &&
+					out < far + wide / 2 &&
+					Math.abs(x - it.at) < (it.wide + wide) / 2
+				);
+			};
+			const over = rails && rails + 0.175;
+			if (pillars.some((p) => before(p.at, p.wide, Math.max(2.4, over))))
+				yield "a pillar stands before a gate";
+			if (
+				rails &&
+				lamps.some((lamp) => before(lamp.at, lampKinds[lamp.kind][1], over))
+			)
+				yield "a lamp hangs in the rails of a gate";
+		}
+	if (crossedGates(own).length) yield "gates run into one another";
+	for (const [i, { openings }] of walls.entries())
+		for (const it of openings) {
+			if (it.is !== "gate") continue;
+			const { beams } = own.ceiling;
+			const down = beams ? beams.size[1] + (beams.over?.size[1] ?? 0) : 0;
+			if (it.high > own.high - down + 1e-9 && it.high > 1.8)
+				yield `a gate in wall ${i} goes up into the beams`;
+		}
 	for (const { name, shape } of pieces) yield* faultsOf(name, shape);
 	const floor = areaOfPlan(own);
 	const near = (what: string, found: number, right: number) =>
@@ -307,6 +368,104 @@ test("light goes round no corner: in the arm of an L it is dark behind the wall"
 	// What the walls throw back does get there, and is less than at the lamp.
 	expect(at([3.5, -3.2], which + 2)).toBeGreaterThan(0.1);
 	expect(at([-3, 0.5], which + 2)).toBeGreaterThan(at([3.5, -3.2], which + 2));
+});
+
+test("daylight comes in under a gate as far as that is up, and by none that is shut", () => {
+	const asked = { ...usual, windows: 0, doors: 0, gates: 1, gateHigh: 2.4 };
+	const by = (gateOpen: number, gate: Asked["gate"] = "shutter") =>
+		lightsOf(plan({ ...asked, gate, gateOpen }, 1));
+	// (The other is where one looks in.)
+	expect(by(0).length).toBe(1);
+	for (const kind of gates) {
+		expect(by(0.5, kind).length).toBe(2);
+		const [half, all] = [0.5, 1].map((open) =>
+			Math.min(...by(open, kind).map(({ corners }) => corners[1][1])),
+		) as [number, number];
+		expect(half).toBeCloseTo(1.05, 2);
+		expect(all).toBeCloseTo(2.1, 2);
+	}
+});
+
+test("a gate gets narrower where no wall has room for it, and one whose panels have no room goes up less: that is told of", () => {
+	const small = { ...usual, wide: 3, deep: 3, windows: 0, doors: 0, gates: 1 };
+	const gateOf = (own: RoomPlan) =>
+		own.walls.flatMap((it) => it.openings).find(({ is }) => is === "gate")!;
+	const own = plan({ ...small, gateWide: 5 }, 1);
+	expect(gateOf(own).wide).toBeCloseTo(2.6, 5);
+	expect(own.told).toEqual([]);
+	const high = { ...small, high: 5, gateHigh: 4, gateOpen: 1 };
+	expect(plan(high, 1).told).toEqual([]);
+	const [said] = plan({ ...high, gate: "sectional" }, 1).told;
+	expect(said).toContain("a gate goes up by");
+	const none = plan({ ...small, wide: 12, deep: 10, gates: 3, doors: 1 }, 1);
+	expect(none.told).toEqual([]);
+	expect(() =>
+		shell({
+			...own,
+			walls: own.walls.map((wall) => ({
+				...wall,
+				openings: wall.openings.map((it) => ({ ...it, head: "arch" as const })),
+			})),
+		}),
+	).toThrow("not flat above");
+});
+
+test("gates whose panels would meet under the ceiling do not: the later one rolls up, and that is told of", () => {
+	const two = { ...usual, deep: 5.6, windows: 0, doors: 0, gates: 2 };
+	const kinds = (asked: Asked) => {
+		const own = plan(asked, 1);
+		const all = own.walls.flatMap((it) => it.openings);
+		return [
+			own.told.length,
+			...all.filter(({ is }) => is === "gate").map(({ kind }) => kind),
+		];
+	};
+	expect(kinds({ ...two, gate: "sectional" })).toEqual([
+		1,
+		"sectional",
+		"shutter",
+	]);
+	expect(kinds(two)).toEqual([0, "shutter", "shutter"]);
+	const far = { ...two, wide: 12, deep: 10, gate: "sectional" as const };
+	expect(kinds(far)).toEqual([0, "sectional", "sectional"]);
+});
+
+test("sheets under a roof lie across what bears them, whichever way it rises", () => {
+	const steel = {
+		stuff: "trim",
+		each: 2.6,
+		size: [0.17, 0.3],
+		web: 0.012,
+		over: { each: 0.9, size: [0.06, 0.1] },
+	} as const;
+	for (const [ceiling, along] of [
+		["gable", 0],
+		["shed", 2],
+		["flat", 2],
+	] as const) {
+		const asked = { ...usual, ceiling, high: 3, beams: steel };
+		const { pieces } = shell(plan(asked, 1));
+		const { position, extra } = pieces.find(
+			({ name }) => name === "ceiling",
+		)!.shape;
+		const on = extra.on!.data;
+		for (let i = 0; i < position.length / 3; i++)
+			expect(on[i * 3]).toBeCloseTo(position[i * 3 + along]!, 5);
+	}
+});
+
+test("a gate that was put into a plan by hand is painted grey where the trim is of wood", () => {
+	const own = planRoom({ style: "garage", trimStuff: "oak" });
+	const bare = {
+		...own,
+		walls: own.walls.map((wall) => ({
+			...wall,
+			openings: wall.openings.map((it) => ({ ...it, stuff: undefined })),
+		})),
+	};
+	const { pieces } = buildRoom(bare);
+	const leaf = pieces.find(({ name }) => name === "gate-leaf");
+	expect(leaf?.stuff).toBe("grey-body");
 });
 
 test("a window and a door of every kind can be made in every shape, at any size", () => {

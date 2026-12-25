@@ -4,6 +4,7 @@
  */
 import { Matrix4, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
+import { LAYS } from "../../../src/play/falling";
 import type { Around } from "../../../src/player";
 import { LANDS, overAt } from "../../../src/player/fallen";
 import type { Acted } from "./act";
@@ -21,7 +22,7 @@ import {
 	seenFrom,
 } from "./keys";
 import { handDown, hangs, lain, type Lain, planted, shoulders } from "./lying";
-import { type Side, sides } from "./people";
+import { bent, moved, type Side, sides } from "./people";
 import { Bones, mix } from "./turns";
 
 /** How somebody is at the same time, but for some of what the scene says of them. */
@@ -30,6 +31,8 @@ type Rises = NonNullable<PersonNow["rises"]>;
 
 /** Seconds after which whoever has fallen sits or lies there quietly. */
 const QUIET = 9;
+/** Seconds from breath to breath of whoever sleeps. */
+const BREATH = 4.6;
 /** Seconds until whoever slips, or slides off a chair, sits on the ground. */
 const SITS = { slip: 0.7, slides: 0.78 };
 /** Of the time that it takes to get up from one's back: the part in which they sit up. */
@@ -447,8 +450,51 @@ export function tumbling(built: Built) {
 				);
 			return [lies, key(0.55 * over, half, { legs: 0, arms: 0.03 }), sits];
 		};
+		/** On their back, as whoever has fallen so, but with their hands on their belly; it goes up and down. */
+		const sleeps = (was: Rises["was"], since = 0) => {
+			const startle = { how: "flat", since: QUIET, long: QUIET } as const;
+			const bones = seenFrom(built, self({ ...was, startle }), root);
+			const breath = 0.006 * Math.sin((2 * Math.PI * since) / BREATH);
+			const { rig, joints, front } = built;
+			const skin = bent(front.at, front, moved(rig, joints, bones.stance()));
+			const middle = bones.at("spine_2").lerp(bones.at("spine_1"), 0.4);
+			each((side, g) => {
+				const [x, z] = [
+					middle.x + g * 0.05,
+					middle.z + (side === "left" ? 0.035 : -0.045),
+				];
+				let high = middle.y + 0.08;
+				for (let i = 0; i < skin.length; i += 3)
+					if (Math.hypot(skin[i]! - x, skin[i + 2]! - z) < 0.06)
+						high = Math.max(high, skin[i + 1]!);
+				const to = {
+					palm: new Vector3(x, high + 0.008 + breath, z),
+					into: new Vector3(-g * 0.12, -1, 0).normalize(),
+				};
+				const along = new Vector3(-g, 0, 0.35).normalize();
+				const how = { aside: 62, curl: 0.3, along, firm: 0.85, low: 0 };
+				laid(bones, arm(bones, built, side, to, how).turns, 1);
+			});
+			return bones;
+		};
+		/** To the ground as they would get up from it, and onto their back there: backwards from that. */
+		const liesDown = (
+			was: Rises["was"],
+			since: number,
+			long: number,
+		): Bones => {
+			const sits = long - LAYS;
+			if (since >= long) return sleeps(was, since - long);
+			if (since <= sits) return down(sits - since, sits);
+			const keys = sitsUp(
+				key(0, () => sleeps(was)),
+				LAYS,
+			);
+			return cleared(built, keys, long - since, ground);
+		};
 		const rises = ({ how, long, was }: Rises): Key[] => {
 			const lies = key(0, () => {
+				if (how === "asleep") return sleeps(was);
 				const startle = { how, since: QUIET, long: QUIET };
 				return seenFrom(built, self({ ...was, startle }), root);
 			});
@@ -494,7 +540,7 @@ export function tumbling(built: Built) {
 				...upright(0.54 * long, long),
 			];
 		};
-		return { down, pitches, slips, slides, topples, rises };
+		return { down, pitches, slips, slides, topples, rises, liesDown };
 	}
 
 	return (now: PersonNow, self: Self, around: Around): Acted | undefined => {
@@ -515,6 +561,8 @@ export function tumbling(built: Built) {
 			return done(
 				goes.topples(sits, around.prop(sits.on).topples!, startle.since),
 			);
+		if (startle?.how === "asleep")
+			return done(goes.liesDown(startle.was!, startle.since, startle.long));
 		const { since, long } = (rises ?? startle)!;
 		const keys = rises
 			? goes.rises(rises)

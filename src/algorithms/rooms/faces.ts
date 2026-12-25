@@ -5,7 +5,7 @@
 import type { V } from "../vector";
 import { triangulated } from "../triangles";
 import type { P } from "./kinds";
-import { aroundOf, type Hole } from "./openings";
+import { type Hole, startsOf } from "./openings";
 import { after, boundsOf, doubled, inside } from "./outline";
 import { growing } from "./pieces";
 
@@ -36,10 +36,13 @@ export function level(
 		up = () => 0,
 		looks = 1,
 		side,
+		turned = false,
 	}: {
 		up?: (p: P) => number;
 		looks?: 1 | -1;
 		side?: ((p: P) => number) | undefined;
+		/** Whether its stuff lies along z, not along x. */
+		turned?: boolean;
 	} = {},
 ) {
 	const out = growing();
@@ -72,7 +75,12 @@ export function level(
 		const own = shape.map((p) => {
 			const key = keyOf(p[0] - left, p[1] - back) * 2 + half;
 			const there =
-				ids.get(key) ?? out.corner([p[0], up(p), p[1]], look, [p[0], p[1], 0]);
+				ids.get(key) ??
+				out.corner([p[0], up(p), p[1]], look, [
+					p[turned ? 1 : 0],
+					p[turned ? 0 : 1],
+					0,
+				]);
 			ids.set(key, there);
 			return there;
 		});
@@ -235,13 +243,13 @@ export function face({
 /** The sides of a hole, as deep as a wall is thick. */
 export function reveal({ outline }: Hole, thick: number) {
 	const out = growing();
-	let along = -aroundOf(outline) / 2;
+	const starts = startsOf(outline);
 	for (const [i, a] of outline.entries()) {
 		const b = after(outline, i);
 		const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
 		if (long < 1e-6) continue;
 		const look: V = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long, 0];
-		const [s, t] = [along, along + long];
+		const [s, t] = [starts[i]!, starts[i]! + long];
 		out.quad(
 			[
 				[a[0], a[1], 0],
@@ -257,7 +265,6 @@ export function reveal({ outline }: Hole, thick: number) {
 				[s, -thick, 0],
 			],
 		);
-		along = t;
 	}
 	return out.mesh();
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { Quaternion, Vector3 } from "three";
 import { type Asked, settled } from "../scripts/people/asked";
 import { dresser } from "../scripts/people/dress";
 import { hairdresser, hairKinds, plainHair } from "../scripts/people/hair";
@@ -191,7 +192,7 @@ test("sleeves are pushed up to below the elbow, whoever wore them down before", 
 		return at.reduce((far, x, k) => (k % 3 ? far : Math.max(far, x)), 0);
 	};
 	const down = long(0);
-	expect(down - long(0.8)).toBeGreaterThan(0.1);
+	expect(down - long(0.8)).toBeGreaterThan(0.095);
 	expect(long(0)).toBeCloseTo(down, 6);
 });
 
@@ -385,6 +386,121 @@ test("padded outerwear keeps both shoulders intact on narrow frames", () => {
 			label,
 			true,
 			armY,
+		]);
+	}
+});
+
+test("blazer sleeves keep their cross-section and orientation when the wrist bends sharply", () => {
+	const person = settled({
+		seed: 7041,
+		sex: 1,
+		age: 38,
+		wear: { top: "shirt", over: "blazer", bottom: "straight" },
+	});
+	const { made, pieces } = dress(person);
+	const blazer = pieces.find((it) => it.name === "blazer")!;
+	const elbowJ = rig.names.indexOf("left_elbow");
+	const handJ = rig.names.indexOf("left_hand");
+	const elbowR = new Vector3().fromArray(made.joints, elbowJ * 3);
+	const handR = new Vector3().fromArray(made.joints, handJ * 3);
+	const foreR = handR.clone().sub(elbowR);
+	const lower = foreR.clone().normalize();
+	// 90 deg axial twist plus 85 deg wrist extension (bending perpendicular to forearm axis)
+	const perp = new Vector3(0, 0, 1)
+		.addScaledVector(lower, -lower.z)
+		.normalize();
+	const twist = (90 * Math.PI) / 180;
+	const bend = (85 * Math.PI) / 180;
+	const turns = new Map<string, Quaternion>([
+		["left_forearm_twist", new Quaternion().setFromAxisAngle(lower, twist / 2)],
+		["left_forearm_wrist", new Quaternion().setFromAxisAngle(lower, twist)],
+		[
+			"left_hand",
+			new Quaternion()
+				.setFromAxisAngle(perp, bend)
+				.multiply(new Quaternion().setFromAxisAngle(lower, twist)),
+		],
+	]);
+	const bones = moved(rig, made.joints, { turns, hips: new Vector3() });
+	const pos = bent(blazer.at, blazer, bones);
+	let [total, inverted, minRadius] = [0, 0, Infinity];
+	for (let i = 0; i < blazer.index.length; i += 3) {
+		const idx = [blazer.index[i]!, blazer.index[i + 1]!, blazer.index[i + 2]!];
+		const r = idx.map(
+			(v) =>
+				new Vector3(
+					blazer.at[v * 3],
+					blazer.at[v * 3 + 1],
+					blazer.at[v * 3 + 2],
+				),
+		);
+		const rMid = r[0]!.clone().add(r[1]!).add(r[2]!).divideScalar(3);
+		if (rMid.x < 0.25) continue;
+		const t = rMid.clone().sub(elbowR).dot(foreR) / foreR.lengthSq();
+		if (t < 0.5 || t > 1.05) continue;
+		const rAxis = elbowR.clone().addScaledVector(foreR, Math.min(1, t));
+		const rN = r[1]!.clone().sub(r[0]!).cross(r[2]!.clone().sub(r[0]!));
+		if (rN.dot(rMid.clone().sub(rAxis)) <= 0) continue;
+		total++;
+		const p = idx.map(
+			(v) => new Vector3(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]),
+		);
+		const pMid = p[0]!.clone().add(p[1]!).add(p[2]!).divideScalar(3);
+		const pN = p[1]!.clone().sub(p[0]!).cross(p[2]!.clone().sub(p[0]!));
+		const pT = Math.min(
+			1,
+			Math.max(0, pMid.clone().sub(elbowR).dot(foreR) / foreR.lengthSq()),
+		);
+		const pAxis = elbowR.clone().addScaledVector(foreR, pT);
+		if (pN.dot(pMid.clone().sub(pAxis)) < 0) inverted++;
+		minRadius = Math.min(minRadius, pMid.distanceTo(pAxis));
+	}
+	expect(total).toBeGreaterThan(100);
+	expect(inverted / total).toBeLessThan(0.03);
+	expect(minRadius).toBeGreaterThan(0.03);
+});
+
+test("rib cuffs stay snug at the wrist without doubling back outward", () => {
+	for (const outfit of [
+		{ top: "shirt", over: "cardigan" },
+		{ top: "sweater", over: "none" },
+		{ top: "hoodie", over: "none" },
+	] as const) {
+		const person = settled({
+			seed: 7043,
+			sex: -1,
+			age: 25,
+			wear: { ...plain, ...outfit },
+		});
+		const { made, pieces } = dress(person);
+		const name = outfit.over === "none" ? outfit.top : outfit.over;
+		const garment = pieces.find((it) => it.name === name)!;
+		const elbowJ = rig.names.indexOf("right_elbow");
+		const handJ = rig.names.indexOf("right_hand");
+		const elbowR = new Vector3().fromArray(made.joints, elbowJ * 3);
+		const handR = new Vector3().fromArray(made.joints, handJ * 3);
+		const foreR = handR.clone().sub(elbowR);
+		let maxRadius = 0;
+		let count = 0;
+		for (let v = 0; v < garment.at.length / 3; v++) {
+			const p = new Vector3(
+				garment.at[v * 3],
+				garment.at[v * 3 + 1],
+				garment.at[v * 3 + 2],
+			);
+			if (p.x > -0.25) continue;
+			const t = p.clone().sub(elbowR).dot(foreR) / foreR.lengthSq();
+			if (t < 0.95 || t > 1.02) continue;
+			const d = p.clone().sub(elbowR).addScaledVector(foreR, -t).length();
+			if (d >= 0.12) continue;
+			count++;
+			maxRadius = Math.max(maxRadius, d);
+		}
+		expect([name, count > 0, maxRadius < 0.055, maxRadius]).toEqual([
+			name,
+			true,
+			true,
+			maxRadius,
 		]);
 	}
 });

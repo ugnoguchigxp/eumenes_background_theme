@@ -2,11 +2,23 @@
  * A square from a few values: where its houses, its trees, its lamps and all the rest stand. The layout says where one stands
  * and goes, and nothing here gets into the way of that; what finds no room is told of.
  */
+import { boats as boatKinds } from "../boat";
+import { deckOf, HALF } from "../bridge";
 import type { HouseAsked } from "../house";
 import { type Style, type StyleName, styles } from "../house/styles";
 import { seeded } from "../limits";
 import { randomOf } from "../random";
 import { understood } from "../values";
+import {
+	alongBank,
+	boardsOf,
+	type BoatPut,
+	type BridgePut,
+	bridgeOver,
+	mooredOn,
+	type PlantPut,
+	plantsOf,
+} from "./by-the-water";
 import {
 	type Layout,
 	type LayoutName,
@@ -17,6 +29,7 @@ import {
 import { type Item, roomOf, type Taken } from "./put";
 import { stairsOf, type Step, upAt } from "./stairs";
 import { crowns, type Scenery, scenery } from "./values";
+import { shoreAt, watersOf } from "./waters";
 
 export type HousePut = {
 	x: number;
@@ -36,7 +49,11 @@ export type ThingPut = {
 	z: number;
 	turn: number;
 	seed: number;
+	/** How high its foot is, if it is not on the ground: on a bridge, or in the water. */
+	up?: number;
 };
+/** Where a lamp gives light, and how high up that is over its foot; `up`: as above. */
+export type LampPut = { x: number; z: number; high: number; up?: number };
 /** What goes along an edge, from one end to the other. */
 export type EdgePut = { from: Spot; to: Spot };
 export type GroundPlan = {
@@ -46,10 +63,13 @@ export type GroundPlan = {
 	steps: readonly Step[];
 	houses: readonly HousePut[];
 	trees: readonly TreePut[];
-	/** Where a lamp gives light, and how high up that is over the ground there. */
-	lamps: readonly { x: number; z: number; high: number }[];
+	lamps: readonly LampPut[];
 	things: readonly ThingPut[];
 	edges: readonly EdgePut[];
+	/** Of a river or a pond: its bridge, the boats that lie there, and what grows or lies along it. */
+	bridge?: BridgePut;
+	boats: readonly BoatPut[];
+	plants: readonly PlantPut[];
 	/** All that takes room on the ground, but for the houses. */
 	taken: readonly Taken[];
 	/** What was asked for and is not there, or not all of it. */
@@ -64,6 +84,8 @@ const lampOf = {
 	stone: { high: 1.8, light: 1.2 },
 	torch: { high: 2.1, light: 1.95 },
 } as const;
+/** Of all lamps so many give light: no more of them stand there. */
+const LIGHTS = 8;
 /** What may stand in the middle: as wide and as high as that. */
 const centres = {
 	fountain: { round: 1.75, high: 2.3, asked: { high: 2.3, wide: 3.4 } },
@@ -163,6 +185,10 @@ export function planned(
 	seeded(seed);
 	const own = understood(scenery, asked);
 	const layout: Layout = layouts[name];
+	const { water } = layout;
+	const waters = watersOf(layout, own, seed);
+	const bridge = waters && bridgeOver(own, waters);
+	const boards = boardsOf(layout, bridge);
 	const chance = randomOf(seed, 11);
 	const { stairs } = layout;
 	// (Broad steps are there in any case; the low ones of a square only if they are asked for.)
@@ -174,7 +200,7 @@ export function planned(
 				? 0
 				: Math.max(stairs.least, own.steps);
 	const steps = stairsOf(layout, high);
-	const room = roomOf(layout, steps);
+	const room = roomOf(layout, steps, waters, boards);
 	const told: { what: keyof Scenery; asked: number; there: number }[] = [];
 	const things: ThingPut[] = [];
 	if (own.steps && !stairs) told.push({ what: "steps", asked: 1, there: 0 });
@@ -255,29 +281,69 @@ export function planned(
 		if (there < stands.length)
 			told.push({ what: "trees", asked: stands.length, there });
 	}
-	const lamps: { x: number; z: number; high: number }[] = [];
+	const lamps: LampPut[] = [];
+	const { high: lampHigh, light } = lampOf[own.lamp];
+	const lampRound = own.lamp === "stone" ? 0.4 : 0.2;
+	const lit = ([x, z]: Spot, up?: number) => {
+		const foot = up === undefined ? {} : { up };
+		lamps.push({ x, z, high: light, ...foot });
+		things.push({
+			name: "lamppost",
+			asked: { high: lampHigh, kind: own.lamp },
+			x,
+			z,
+			turn: 0,
+			seed,
+			...foot,
+		});
+	};
+	if (bridge && own.bridgeLamps) {
+		// On blocks of stone against its ends, as high as one stands there: those behind it first.
+		const { style, span, round } = bridge.asked;
+		const deck = deckOf(style, span, round);
+		for (const [side, on] of [
+			[-1, -1],
+			[1, -1],
+			[1, 1],
+			[-1, 1],
+		] as const) {
+			if (lamps.length >= own.bridgeLamps) break;
+			const spot = [0.9, 0.7, 1.1, 0.5, 1.3, 0.3, 1.5]
+				.map((more) => {
+					const x = side * (span / 2 + more);
+					return {
+						x: bridge.x + x,
+						z: bridge.z + on * (HALF + 0.22),
+						up: deck.at(x),
+					};
+				})
+				.find(({ x, z, up }) =>
+					room.clear({ round: lampRound, high: up + lampHigh }, x, z),
+				);
+			if (!spot) continue;
+			const { x, z, up } = spot;
+			room.taken.push({ round: lampRound, high: up + lampHigh, x, z });
+			bridge.lamps.push(spot);
+			lit([x, z], up);
+		}
+		if (lamps.length < own.bridgeLamps)
+			told.push({
+				what: "bridgeLamps",
+				asked: own.bridgeLamps,
+				there: lamps.length,
+			});
+	}
 	if (own.lamps !== "none") {
-		const { high, light } = lampOf[own.lamp];
+		const before = lamps.length;
 		const stands = layout.lamps[own.lamps];
 		for (const at of stands) {
-			const found = room.put(
-				{ round: own.lamp === "stone" ? 0.4 : 0.2, high },
-				at,
-				1.7,
-			);
-			if (!found) continue;
-			lamps.push({ x: found[0], z: found[1], high: light });
-			things.push({
-				name: "lamppost",
-				asked: { high, kind: own.lamp },
-				x: found[0],
-				z: found[1],
-				turn: 0,
-				seed,
-			});
+			if (lamps.length >= LIGHTS) break;
+			const found = room.put({ round: lampRound, high: lampHigh }, at, 1.7);
+			if (found) lit(found);
 		}
-		if (lamps.length < stands.length)
-			told.push({ what: "lamps", asked: stands.length, there: lamps.length });
+		const there = lamps.length - before;
+		if (there < stands.length)
+			told.push({ what: "lamps", asked: stands.length, there });
 	}
 	/** So many of something, at the first of its places that there are. */
 	const some = (
@@ -364,6 +430,35 @@ export function planned(
 		alone("bollard", { kind: town === "none" ? "wood" : "iron" }, true),
 	);
 
+	const boats =
+		water && waters
+			? mooredOn(water, own, waters, bridge, room.sights, seed)
+			: [];
+	if (water && boats.length < own.boats)
+		told.push({ what: "boats", asked: own.boats, there: boats.length });
+	for (const it of boats)
+		things.push({
+			name: "boat",
+			asked: { kind: own.boat },
+			...it,
+			up: waters!.level - boatKinds[own.boat].draught,
+		});
+	const plants = waters
+		? plantsOf(layout, own, waters, boards, boats, room.sights, seed)
+		: [];
+	const banks =
+		waters && own.border !== "none"
+			? alongBank(
+					waters,
+					!!bridge,
+					(x, z) =>
+						room.clear({ round: 0.25, high: 1 }, x, z) &&
+						room.taken.every(
+							(it) => Math.hypot(it.x - x, it.z - z) > it.round + 0.3,
+						),
+				)
+			: [];
+
 	const edges =
 		own.border === "none"
 			? []
@@ -384,13 +479,24 @@ export function planned(
 		trees,
 		lamps,
 		things,
-		edges,
+		edges: [...edges, ...banks],
+		...(bridge && { bridge }),
+		boats,
+		plants,
 		taken: room.taken,
 		told,
 	};
 }
-/** How high one stands on a square that is planned so. */
+/** How high one stands on a square that is planned so: on a bridge and on a jetty too. */
 export const standsAt = (plan: GroundPlan) => {
-	const half = (layouts[plan.layout] as Layout).stairs?.half ?? 0;
-	return (x: number, z: number) => upAt(plan.steps, half, x, z);
+	const layout: Layout = layouts[plan.layout];
+	const half = layout.stairs?.half ?? 0;
+	const waters = watersOf(layout, plan.scenery, plan.seed);
+	const boards = boardsOf(layout, plan.bridge);
+	return (x: number, z: number) => {
+		const high = upAt(plan.steps, half, x, z);
+		return waters
+			? (boards(x, z) ?? shoreAt(waters, waters.dry(x, z), high))
+			: high;
+	};
 };

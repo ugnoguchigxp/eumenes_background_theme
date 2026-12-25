@@ -25,6 +25,7 @@ bun run film frame examples/film/cup/main.ts --at 1.5
 | [天体模型](../examples/film/orrery/main.ts) と [動き](../examples/film/orrery/motion.ts) | 6秒。固定カメラ、蝶番、伸縮する支柱、親子の回転、ループ |
 | [字幕と効果音](../examples/film/sound/main.ts) | 天体模型に手元の音を重ねる |
 | [カット編集](../examples/film/edit/main.ts) | 8秒。2素材の切り出しと連結 |
+| [地震で揺れるカメラ](../examples/film/quake/main.ts) | 8秒。同じ部屋を弱い・強い・激しいの3通りで撮り比べる |
 | [海沿いを走る列車](../works/autumn-train/main.ts) | 15秒。着席、視線、表情、寄り、車窓、反射の比較 |
 
 新しいフォルダーにマグの `main.ts` を写す場合は、`examples/film/cup/` より1階層浅くなる。`../../../` を `../../` に直す。作品を公開パッケージの exports やメニューに登録する必要はない。
@@ -32,10 +33,37 @@ bun run film frame examples/film/cup/main.ts --at 1.5
 [Film の型](../film/types.ts) に合わせて duration を秒、fps を正の整数、size を幅と高さ、seed を整数で指定して `export default` する。`create` でシーンと素材を準備し、Shot の `draw({frame, time})` でその瞬間の状態を作り、渡された renderer に描く。独自の合成結果は同じ寸法の canvas を返してもよい。`dispose` で作品が持つ形、材質、テクスチャーや描画先を解放する。レンダラーはホストが解放する。
 
 - [動き](../film/animation.ts) は秒から直接評価する。数値は `keyframes`、速度付きの軌道は `trajectory`、向きは `rotations`、繰り返しは `loop`。骨の局所回転を合成する `blendPose` とクリップを任意の秒で評価する `clipAt` の使い方は [film-animation](../.agents/skills/film-animation/SKILL.md) にある。
+- [地震の揺れ](../film/quake.ts) は、できあがったカメラに後から重ねる。値の一覧は[下の表](#地震の揺れ)。
 - 履歴のある動きには `simulation` の固定刻みを使える。初期状態は複製可能な値にし、速度や乱数の状態も含める。途中状態はこの実行のメモリー上で1秒ごとに保存する。
 - [登場人物](../film/cast.ts) は作り手ごとにモデルを共有する。舞台座標の目標点と PersonNow を `pose` に渡す。目と首を別々に調べる手順は `bun run film guide film-acting`。
 - ファイルは `new URL("./scene.glb", import.meta.url)` のように相対パスの文字列リテラルで指定する。WebP やバイナリも同じ。Worker のエントリーは別に束ねる。入れ子の Worker は扱わない。ブラウザーにはビルド済みのファイルだけを渡す。
 - [音](../film/audio.ts) は用意済みの音源を `sound` に渡し、Shot の audio に置く。字幕は Film の `subtitle` で表示中だけ文字列を返す。音が無い作品には音声トラックを付けない。
+
+## 地震の揺れ
+
+`quake` に値を渡し、描く直前にカメラを通す。小刻みな縦揺れで始まり、大きな揺れに変わって収まる。渡したカメラは書き換えないので、止まったカメラにも動くカメラにも使え、どの秒から描いても同じ絵になる。
+
+```ts
+const shake = quake({ seed, from: 2, lasts: 6, strength: 0.8 });
+// three.js のカメラ
+renderer.render(scene, shake.camera(camera, time));
+// 舞台（src/stages）の視点
+stage.draw(shake.seen(view, time), time, hour);
+```
+
+| 値 | 決めること | 省いたとき |
+| --- | --- | --- |
+| `seed` | 揺れ方の種。同じ値なら同じ揺れ | 必須 |
+| `from`・`lasts` | 始まる秒と、収まるまでの秒数 | 0・必須 |
+| `strength` | 全体の強さ。0で止まり、2で2倍 | 1（強い揺れ） |
+| `rattles` | 大きな揺れの前の、小刻みな縦揺れの秒数。0ならすぐ大きく揺れる | `lasts` の15% |
+| `grows`・`fades` | 大きくなる秒数と、収まっていく秒数。`rattles` との合計は `lasts` まで | 10%・40% |
+| `hz` | 1秒に揺れるおよその回数。細かい揺れはこの約4倍まで速くなるので、4倍しても fps の半分に届かない値にする | 2.5 |
+| `rough` | 大きな揺れに混ぜる細かい揺れの割合。0〜1 | 0.3 |
+| `sway`・`heave` | 左右と上下に動く最大の距離（m）。被写体が数十 cm の寄りでは小さくする | 0.1・0.05 |
+| `turn`・`roll` | 上下左右に振れる最大の角度と、横に傾く最大の角度（度） | 1.6・1.2 |
+
+揺れるのはカメラだけで、つり下げた照明などは動かない。舞台の視点には傾きの欄が無いので、`seen` では `roll` が効かない。余震は、2つめの `quake` に1つめの結果を渡して重ねる。`at(time)` はその秒のずれを返すので、`inspect` に載せて確かめられる。
 
 ## 候補を比べて書き出す
 

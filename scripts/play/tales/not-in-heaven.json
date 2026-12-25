@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "天には、もう無い（タルムード）",
 	"seed": 802,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "eliezer",
@@ -132,6 +127,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [],
 	"stages": {
 		"waterside": {
@@ -226,6 +226,12 @@
 							"id": "e6",
 							"do": "narrate",
 							"text": "その日、彼は、世界中の理屈を、全部並べました。だれも、納得しません。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "sage",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -244,9 +250,9 @@
 					"events": [
 						{
 							"id": "e8",
-							"do": "startle",
+							"do": "gesture",
 							"who": "eliezer",
-							"how": "back"
+							"how": "stamp"
 						},
 						{
 							"id": "e9",
@@ -322,6 +328,12 @@
 							"do": "say",
 							"who": "sage",
 							"text": "……木は、証拠にならない。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "sage",
+							"how": "refuse"
 						}
 					]
 				},
@@ -343,7 +355,7 @@
 							"do": "walk",
 							"who": "eliezer",
 							"to": "by-the-water",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e20",
@@ -383,6 +395,12 @@
 							"do": "say",
 							"who": "eliezer",
 							"text": "見たか！"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -400,6 +418,12 @@
 							"do": "say",
 							"who": "sage",
 							"text": "か、川も、証拠にならない！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "sage",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -408,9 +432,9 @@
 					"events": [
 						{
 							"id": "e27",
-							"do": "startle",
+							"do": "gesture",
 							"who": "eliezer",
-							"how": "back"
+							"how": "fist-pump"
 						},
 						{
 							"id": "e28",
@@ -433,6 +457,12 @@
 							"do": "say",
 							"who": "eliezer",
 							"text": "ならば、学びの家の壁が、証明する！"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "beckon"
 						}
 					]
 				},
@@ -466,6 +496,12 @@
 							"do": "say",
 							"who": "joshua",
 							"text": "学者が議論しているのに、壁が、何の関係がある！"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "joshua",
+							"how": "stamp"
 						}
 					]
 				},
@@ -492,6 +528,12 @@
 							"id": "e37",
 							"do": "narrate",
 							"text": "それで、今も、傾いたままだそうです。いちばん気を使ったのは、壁でした。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "sage",
+							"how": "clap"
 						}
 					]
 				},
@@ -509,6 +551,12 @@
 							"do": "say",
 							"who": "sage",
 							"text": "壁も、証拠にならない！"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "sage",
+							"how": "thumbs-down"
 						}
 					]
 				}
@@ -536,6 +584,12 @@
 							"do": "say",
 							"who": "eliezer",
 							"text": "ならば、天が、証明する！"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "pray"
 						}
 					]
 				},
@@ -617,6 +671,12 @@
 							"do": "say",
 							"who": "joshua",
 							"text": "教えは、天には、ない！"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "joshua",
+							"how": "stamp"
 						}
 					]
 				},
@@ -651,6 +711,12 @@
 							"do": "say",
 							"who": "sage",
 							"text": "……天の声も、証拠に、ならない！"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "sage",
+							"how": "refuse"
 						}
 					]
 				},
@@ -677,6 +743,12 @@
 							"id": "e57",
 							"do": "narrate",
 							"text": "実は『教えは天にはない』と、教えの本に、書いてあるのです。神さまは、自分が渡した言葉で、言い返されました。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "despair"
 						}
 					]
 				},
@@ -709,6 +781,12 @@
 							"id": "e61",
 							"do": "narrate",
 							"text": "神さまは、笑っていたそうです。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "sage",
+							"how": "think"
 						}
 					]
 				},
@@ -731,6 +809,12 @@
 							"id": "e64",
 							"do": "narrate",
 							"text": "『わが子らに、負けた。わが子らに、負けた』。二回、言いました。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "joshua",
+							"how": "clap"
 						}
 					]
 				},
@@ -750,6 +834,12 @@
 							"voice": {
 								"read": "親が、子どもにいいまかされて、いちばんうれしい日の話です。"
 							}
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "shy"
 						}
 					]
 				}

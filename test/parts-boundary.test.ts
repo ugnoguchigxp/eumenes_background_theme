@@ -73,6 +73,7 @@ const drawing = [
 	"models/morph.ts",
 	"models/read.ts",
 	"mountains/three.ts",
+	"outside/three.ts",
 	"paths/three.ts",
 	"post.ts",
 	"ringtown/bubbles.ts",

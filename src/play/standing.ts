@@ -1,7 +1,13 @@
 /** How things stand in a scene: where all are and who has what, by names alone; and what an event changes of that. */
 import { made } from "./deeds";
-import { type Laid, own, placeOf, type StagePlan } from "./registered";
-import { isDown, type Event, type Lies, type Mood } from "./script";
+import {
+	type Laid,
+	own,
+	placeOf,
+	type StagePlan,
+	type Tabletop,
+} from "./registered";
+import { isDown, staysUp, type Event, type Lies, type Mood } from "./script";
 
 export type Standing = {
 	/** The mark that each person of the scene is at, and the mark or the place of each thing: who is not here is not in it. Of a thing that is held, the last it was at. */
@@ -18,6 +24,8 @@ export type Standing = {
 	holds: Map<string, string>;
 	/** By thing: who has it on. */
 	wears: Map<string, string>;
+	/** By thing: who has it about them where nobody sees it. */
+	keeps: Map<string, string>;
 	/** By person: how those lie who have fallen, on the ground or in what they sat on. */
 	down: Map<string, Lies>;
 	/** Things to sit on that have gone over: they lie there. */
@@ -34,6 +42,8 @@ export type Standing = {
 	alike: ReadonlySet<string>;
 	/** Things that those who watch are to see into when they are opened. */
 	seenInto: ReadonlySet<string>;
+	/** Things that another one at the same mark lies on, as a table: how each is. */
+	bears: ReadonlyMap<string, Tabletop>;
 	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
 	within: Map<string, string>;
 	/** Things that have been opened. */
@@ -42,11 +52,14 @@ export type Standing = {
 /** What a thing lies in, if in anything: whoever takes it out may lay it back. */
 export function insideOf(
 	what: string,
-	{ at, holds, wears, within }: Standing,
+	{ at, holds, wears, keeps, within }: Standing,
 ): string | undefined {
 	const box = within.get(what);
 	const there = box !== undefined && at.get(box) === at.get(what);
-	const lies = !wears.has(what) && ![...holds.values()].includes(what);
+	const lies =
+		!wears.has(what) &&
+		!keeps.has(what) &&
+		![...holds.values()].includes(what);
 	return there && lies ? box : undefined;
 }
 /** The same, if that is still shut: nobody can see the thing then, or do anything with it. */
@@ -64,6 +77,7 @@ export const nothing = (): Standing => ({
 	much: new Map(),
 	holds: new Map(),
 	wears: new Map(),
+	keeps: new Map(),
 	down: new Map(),
 	toppled: new Set(),
 	sits: new Map(),
@@ -72,13 +86,33 @@ export const nothing = (): Standing => ({
 	turned: new Set(),
 	alike: new Set(),
 	seenInto: new Set(),
+	bears: new Map(),
 	within: new Map(),
 	opened: new Set(),
 });
 
+/** A place as a thing finds it that comes to lie there: on a table, if one stands there. */
+export function restOf(
+	name: string,
+	what: string,
+	stage: StagePlan,
+	{ at, bears }: Standing,
+): Laid | undefined {
+	const place = placeOf(stage, name);
+	const under = [...bears].find(([it]) => it !== what && at.get(it) === name);
+	if (!place || !under || bears.has(what)) return place;
+	const [, { high, closed }] = under;
+	return {
+		...place,
+		high: (place.high ?? 0) + high,
+		...(closed && { closed }),
+	};
+}
 /** Where a thing lies or is built in. */
-export const whereOf = (what: string, stage: StagePlan, { at }: Standing) =>
-	placeOf(stage, own(stage.fixtures ?? {}, what) ? what : at.get(what)!)!;
+export const whereOf = (what: string, stage: StagePlan, now: Standing) =>
+	own(stage.fixtures ?? {}, what)
+		? placeOf(stage, what)!
+		: restOf(now.at.get(what)!, what, stage, now)!;
 /** Whom a thing that lies there is turned to, by their mark. */
 export const facedBy = (what: string, stage: StagePlan, now: Standing) =>
 	now.faces.get(what) ?? whereOf(what, stage, now).by[0];
@@ -159,11 +193,21 @@ export function done(
 		now.wears.delete(event.what);
 		now.holds.set(event.who, event.what);
 	}
+	if (event.do === "use" && event.how === "take-out") {
+		now.keeps.delete(event.what);
+		now.holds.set(event.who, event.what);
+	}
+	if (event.do === "use" && event.how === "put-away") {
+		now.holds.delete(event.who);
+		now.keeps.set(event.what, event.who);
+		// (As they get it out again, it is the right way round for them.)
+		now.turned.delete(event.what);
+	}
 	if (event.do === "startle" && isDown(event.how)) {
 		now.down.set(event.who, event.how);
 		const on = before.sits.get(event.who);
 		if (on !== undefined) now.toppled.add(on);
-	} else if (event.do === "startle" && event.how !== "back")
+	} else if (event.do === "startle" && !staysUp(event.how))
 		now.sits.delete(event.who);
 	if (event.do === "cast" && event.into !== undefined)
 		become(event.on!, event.into);
@@ -201,16 +245,16 @@ export function done(
 	}
 }
 /** Whether it is gone with whoever had it on, and is a thing now. */
-export function goneWith(what: string, { people, wears }: Standing) {
-	const by = wears.get(what);
+export function goneWith(what: string, { people, wears, keeps }: Standing) {
+	const by = wears.get(what) ?? keeps.get(what);
 	return by !== undefined && !people.has(by);
 }
 /** How a scene begins that goes on where the last has ended: what has gone there is not in it. */
 export function goingOn(end: Standing): Standing {
 	const now = copied(end);
-	for (const it of end.wears.keys())
+	for (const it of [...end.wears.keys(), ...end.keeps.keys()])
 		if (goneWith(it, end))
-			for (const own of [now.wears, now.at]) own.delete(it);
+			for (const own of [now.wears, now.keeps, now.at]) own.delete(it);
 	return now;
 }
 export const copied = (it: Standing): Standing => ({
@@ -221,6 +265,7 @@ export const copied = (it: Standing): Standing => ({
 	much: new Map(it.much),
 	holds: new Map(it.holds),
 	wears: new Map(it.wears),
+	keeps: new Map(it.keeps),
 	down: new Map(it.down),
 	toppled: new Set(it.toppled),
 	sits: new Map(it.sits),
@@ -229,6 +274,7 @@ export const copied = (it: Standing): Standing => ({
 	turned: new Set(it.turned),
 	alike: it.alike,
 	seenInto: it.seenInto,
+	bears: it.bears,
 	within: new Map(it.within),
 	opened: new Set(it.opened),
 });

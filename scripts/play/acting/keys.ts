@@ -106,6 +106,10 @@ function twisted(bones: Bones, side: Side) {
 		`${side}_forearm_twist`,
 		new Quaternion().setFromAxisAngle(along, round / 2),
 	);
+	bones.turns.set(
+		`${side}_forearm_wrist`,
+		new Quaternion().setFromAxisAngle(along, round),
+	);
 }
 
 /** Degrees that a hem goes forward with the legs under it, from how it hangs: above the knee, and below that. */

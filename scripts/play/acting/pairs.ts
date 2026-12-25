@@ -1,5 +1,5 @@
 /**
- * What two do together: they hold hands, hug or dance. Each finds by themselves where the two meet, from how both are built,
+ * What two do together: they hold hands, hug, dance or wrestle. Each finds by themselves where the two meet, from how both are built,
  * so that their hands are at the same places. All places are from the middle between their own feet, on the ground there;
  * the other stands before them, and faces them.
  */
@@ -8,6 +8,7 @@ import type { PersonNow } from "../../../src/play";
 import type { Stature } from "../../../src/player";
 import { arm, laid, type How, type Touch } from "./arms";
 import type { Built } from "./built";
+import { grappling } from "./grappling";
 import { stood } from "./legs";
 import { leastBent } from "./lifting";
 import { type Side, sides } from "./people";
@@ -25,15 +26,18 @@ const TIMES = {
 	"hold-hands": [1.3, 1.1],
 	hug: [1.5, 1.4],
 	dance: [1.3, 1.1],
+	grapple: [1.1, 1.1],
 } as const satisfies Record<Together["how"], unknown>;
 /** Seconds from one step to that side to the next, and in which a dance begins and ends. */
 const SWAYS = 1.9;
+/** And from one push of whoever wrestles to the next. */
+const PUSHES = 2.7;
 const BEGINS = 1.1;
 
 export type Pair = Together & {
 	/** How far they are with it. */
 	much: number;
-	/** How far they sway to their left just now, -1 to 1. */
+	/** How far they sway to their left just now, -1 to 1; or how far they push the other back. */
 	sway: number;
 };
 export function pairNow(now: Together): Pair {
@@ -43,11 +47,12 @@ export function pairNow(now: Together): Pair {
 		span(since, 0, comes, 0.35) * (1 - span(since, long - goes, long, 0.35));
 	const [first, last] = [comes, long - goes];
 	const part =
-		how === "dance"
+		how === "dance" || how === "grapple"
 			? eased(since, first, first + BEGINS) *
 				(1 - eased(since, last - BEGINS, last))
 			: 0;
-	const turn = (2 * Math.PI * (since - first)) / SWAYS;
+	const often = how === "grapple" ? PUSHES : SWAYS;
+	const turn = (2 * Math.PI * (since - first)) / often;
 	return { ...now, much, sway: (leads ? 1 : -1) * part * Math.sin(turn) };
 }
 
@@ -319,6 +324,8 @@ export function pairing(built: Built) {
 	 * and has their hands do it once all else of them is as it will be.
 	 */
 	return (bones: Bones, pair: Pair, other: Other, feet: Feet) => {
+		if (pair.how === "grapple")
+			return grappling(bones, built, pair, other, feet);
 		const { much, sway } = pair;
 		const { lean, hugs } = planOf(pair, other, feet);
 		const own = { pitch: much * lean.pitch, sinks: much * lean.sinks };
@@ -354,6 +361,9 @@ export function pairing(built: Built) {
 
 /** What their head does of it. */
 export function nodded({ how, much, sway }: Pair): Quaternion {
+	// (Their brow is beside that of the other.)
+	if (how === "grapple")
+		return about(X, 4 * much).multiply(about(Z, -13 * much));
 	if (how === "hug")
 		return about(X, 6 * much).multiply(about(Z, -PAST.head * much));
 	return about(Z, mix(0, -4, Math.abs(sway)) * Math.sign(sway));

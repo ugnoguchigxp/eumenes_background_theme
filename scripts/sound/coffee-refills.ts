@@ -1,18 +1,15 @@
 /** How the firm that began at a table with free refills (../play/tales/coffee-refills.json) is heard. */
 import tale from "../play/tales/coffee-refills.json" with { type: "json" };
-import { cash, fallOn, modern, tick } from "./common";
+import { cafe, cash, fallOn, modern, tick } from "./common";
 import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 const diner =
 	"instrumental, warm 1990s American diner jazz, electric piano, upright bass, brushes and guitar, clear melody, no vocals";
 export const coffeeRefills = taleScore("coffee-refills", tale, {
+	walks: ["checked-floor"],
 	sounds: {
-		diner: around(
-			"ファミリーレストラン",
-			"A small diner with cups and plates clinking softly and a coffee machine",
-			-37,
-		),
+		diner: cafe,
 		night: around(
 			"夜のファミリーレストラン",
 			"A nearly empty diner at night with a humming refrigerator",
@@ -46,7 +43,7 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 			-27,
 			{ above: 200 },
 		),
-		wood: fallOn.wood,
+		stone: fallOn.stone,
 		cash,
 		tick,
 		gasp: modern.gasp,
@@ -83,13 +80,13 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 		["「おかわり、いかが", "pour-1", 1.5],
 		["「正直、分からない", "gasp-2", 4.6],
 		["「会社の名前にも", "roll-1", 5.2],
-		["failure startle chris down", "wood-1", 0.35],
+		["failure startle chris down", "stone-1", 0.35],
 		["「売れない", "lose-2", 1.3],
 		["「助けてくれた", "cash-1", 7.4],
 		["「フアンさんは、あれで", "pulse-1", 0.8],
 		["「うちの会社は", "tick-1", 3.3],
 		["「つぶれませんでした", "glad-1", 5.9],
-		["later startle waiter-later down", "wood-2", 0.35],
+		["later startle waiter-later down", "stone-2", 0.35],
 		["「即答", "gasp-1", 0.9],
 		["pickUp waiter-later mug", "pour-2", 0.6],
 		["「それは、何杯でも", "end-2", 1.6],

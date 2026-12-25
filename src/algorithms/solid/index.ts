@@ -27,6 +27,7 @@ export {
 	curve,
 	oval,
 	rounds,
+	sided,
 	walled,
 	type Flat,
 	type Outline,

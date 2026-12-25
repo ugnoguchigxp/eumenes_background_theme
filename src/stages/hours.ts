@@ -1,5 +1,5 @@
 /**
- * The light on a stage at an hour and in a weather: the sun and the sky of a day in April (../parts/climate), as eyes
+ * The light on a stage at an hour and in a weather: the sun and sky of the chosen season (April by default), as eyes
  * see it that have got used to it.
  */
 import {
@@ -9,6 +9,7 @@ import {
 	inputsOf,
 } from "../parts/climate/atmosphere";
 import type { Hour } from "../play";
+import type { ScenerySeason } from "../parts/climate/choice";
 
 /** A day in April. (Of the date only the moon and what grows hang on it.) */
 const DAY = new Date(Date.UTC(2026, 3, 12, 3));
@@ -16,7 +17,7 @@ const DAY = new Date(Date.UTC(2026, 3, 12, 3));
 const LOW = { elevation: 5, turn: 0.93 } as const;
 /** So much cloud is out in a clear evening's sky, for the sun to colour. */
 const TINGED = { cloud: 0.3, thick: 0.4 } as const;
-/** Snow lies in winter: nothing is in leaf or in flower under it. */
+/** When the season is left to the weather, snow means winter. */
 const WINTER = 3.5;
 
 /** What is a stage's own in its light. */
@@ -57,12 +58,17 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export function lightAt(
 	{ time, weather }: Hour,
 	{ sunset, day = 1, dull = DULL, night, moon, lamps = 0, least = [0, 0] }: Own,
+	season: ScenerySeason = "auto",
 ) {
-	const inputs: Inputs = inputsOf(DAY, { time, season: "spring", weather });
+	const inputs: Inputs = inputsOf(DAY, {
+		time,
+		season: season === "auto" ? "spring" : season,
+		weather,
+	});
 	const evening = time === "evening";
 	/** How much of the sun gets through. */
 	const through = inputs.weather.sun;
-	if (weather === "snow") inputs.season = WINTER;
+	if (season === "auto" && weather === "snow") inputs.season = WINTER;
 	if (evening) {
 		Object.assign(inputs, LOW, { turned: sunset });
 		if (weather === "clear") Object.assign(inputs.weather, TINGED);

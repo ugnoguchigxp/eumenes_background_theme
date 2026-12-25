@@ -1,7 +1,8 @@
 /**
- * The light of each time of day in a room that is made from values: the sun and sky of a day in April, what comes back
+ * The light of each time of day in a room that is made from values: the sun and sky outside, what comes back
  * from its own walls and floor by their colours, and its lamps.
  */
+import type { Outside } from "../../algorithms/outside";
 import type { LampKind, RoomPlan } from "../../algorithms/rooms";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 import { roomAlbedo, type RoomStuff } from "../../parts/rooms/kinds";
@@ -100,6 +101,8 @@ export const lampLights: Record<LampKind, { colour: Rgb; much: number }> = {
 	lantern: { colour: [1, 0.8, 0.58], much: 0.8 },
 	pierced: { colour: [1, 0.78, 0.52], much: 0.75 },
 	candles: { colour: [1, 0.72, 0.44], much: 1 },
+	// (It hangs far over whatever it is to light.)
+	highbay: { colour: white, much: 2.6 },
 };
 
 const times = (by: number, [r, g, b]: Rgb): Rgb => [r * by, g * by, b * by];
@@ -116,7 +119,11 @@ export type Light = RoomLight & {
 };
 
 /** `lamps`: how much light all of them give together, next to one chandelier. */
-export function lightOf(plan: RoomPlan<RoomStuff>, lamps: number) {
+export function lightOf(
+	plan: RoomPlan<RoomStuff>,
+	lamps: number,
+	view?: Outside,
+) {
 	const { finish, sun: from } = plan;
 	const { wall, floor, ceiling, dado } = finish;
 	const share = dado ? dado.high / plan.high : 0;
@@ -147,10 +154,12 @@ export function lightOf(plan: RoomPlan<RoomStuff>, lamps: number) {
 			? [(from === "right" ? 1 : -1) * z, y * 0.8, Math.abs(x) * 0.6 + 0.12]
 			: [x, y, z];
 	const sealed = from === "none";
+	const space = view?.outside === "space";
 	const at = perHour((hour) => {
 		const { outside } = outOfDoors(
 			sealed ? { time: "day", weather: "clear" } : hour,
 			own,
+			sealed || space ? "auto" : view?.season,
 		);
 		const now = sealed ? hours.sealed : hours[hour.time];
 		const way = turned(now.sun);
@@ -180,7 +189,12 @@ export function lightOf(plan: RoomPlan<RoomStuff>, lamps: number) {
 		]);
 		return {
 			now,
-			outside,
+			outside:
+				sealed && view
+					? outOfDoors(hour, own, space ? "auto" : view.season).outside
+					: outside,
+			strength: outside.sunStrength * now.strikes,
+			sunColour: outside.sunColour,
 			shadowing,
 			sun,
 			open,
@@ -198,12 +212,12 @@ export function lightOf(plan: RoomPlan<RoomStuff>, lamps: number) {
 	});
 	/** `much`: how far the lamps have come on, 0 to 1. */
 	return (hour: Hour, much: number): Light => {
-		const { now, off, on, lampBounce, ...rest } = at(hour);
+		const { now, off, on, lampBounce, ...rest } = at(
+			space ? { time: hour.time, weather: "clear" } : hour,
+		);
 		const [dark, lit] = now.exposure;
 		return {
 			...rest,
-			strength: rest.outside.sunStrength * now.strikes,
-			sunColour: rest.outside.sunColour,
 			outdoors: now.outdoors,
 			exposure: mix(dark, lit, much) * used,
 			lamp: now.lamp * much,

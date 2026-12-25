@@ -1,6 +1,7 @@
 /** Draws people acting on the river's bank, many moments side by side, for look.ts. */
 import * as THREE from "three";
 import { check, sceneAt, timetables } from "../../../src/play";
+import type { Rests } from "../../../src/play/manners";
 import type { PersonDrawn, PropDrawn } from "../../../src/player";
 import { setting } from "../../../src/player/scene";
 import { createBaby } from "../../../src/props/baby";
@@ -16,7 +17,8 @@ import { createActors } from "./index";
 export type Moment = readonly [event: number, part: number];
 export type Sheet = {
 	people: Record<string, unknown>[];
-	events: Record<string, unknown>[];
+	/** One after the other; those that are listed together happen at once. */
+	events: (Record<string, unknown> | Record<string, unknown>[])[];
 	moments: Moment[];
 	/** Degrees that they are seen from: 0 is from the front, 90 from their left. */
 	angles: number[];
@@ -32,8 +34,13 @@ export type Sheet = {
 	other?: Record<string, unknown>;
 	/** Where all are to begin with; else one at the washing place and the peach before them. */
 	begins?: Record<string, string>;
-	/** Other things that are there, by the name of what each is; and where. */
-	things?: Record<string, { prop: string; at: string }>;
+	/** Other things that are there, by the name of what each is; where, and what is asked of it. */
+	things?: Record<
+		string,
+		{ prop: string; at: string; values?: Record<string, unknown> }
+	>;
+	/** How those sit of themselves, by who they are: else it is made up. */
+	rests?: Record<string, Rests[]>;
 	/** They are on the stone square, whose ground is level and open to all sides, one of them at `square` if nothing else is said. */
 	level?: true;
 	/** The camera looks at the head of one, or between the two, and not at where one stands. */
@@ -122,9 +129,11 @@ export async function draw(sheet: Sheet) {
 						["baby", createBaby()],
 					] as const)),
 			...Object.entries(more).map(
-				([id, { prop }]) => [id, drawnBy(makes[prop]!.make)()] as const,
+				([id, { prop, values }]) =>
+					[id, drawnBy(makes[prop]!.make)(values)] as const,
 			),
 		]);
+		await Promise.all([...things.values()].map(({ ready }) => ready));
 		const begun = performance.now();
 		cast.set("one", actors.person(who));
 		made += performance.now() - begun;
@@ -142,7 +151,8 @@ export async function draw(sheet: Sheet) {
 								{ id: "peach", name: "", prop: "giant-peach" },
 								{ id: "baby", name: "", prop: "baby" },
 							]),
-					...Object.entries(more).map(([id, { prop }]) => ({
+					...Object.entries(more).map(([id, { prop, values }]) => ({
+						...(values && { values }),
 						id,
 						name: "",
 						prop,
@@ -164,7 +174,9 @@ export async function draw(sheet: Sheet) {
 						},
 						beats: events.map((it, i) => ({
 							id: `b${i}`,
-							events: [{ id: `e${i}`, ...it }],
+							events: [it]
+								.flat()
+								.map((one, k) => ({ id: k ? `e${i}-${k}` : `e${i}`, ...one })),
 						})),
 					},
 				],
@@ -177,6 +189,10 @@ export async function draw(sheet: Sheet) {
 			bodies: Object.fromEntries([...cast].map(([id, { body }]) => [id, body])),
 		});
 		if (!table) throw new Error("there is no scene");
+		for (const [id, rests] of Object.entries(sheet.rests ?? {})) {
+			const track = table.people.get(id)!;
+			track.manners = { ...(track.manners ?? { bears: [], tells: [] }), rests };
+		}
 		const there = setting({
 			table,
 			plan: stage,

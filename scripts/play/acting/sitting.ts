@@ -40,6 +40,11 @@ export type Seated = {
 	tips: Record<Side, number>;
 	bent: Bent;
 	over: Over;
+	/** How far their hands are out towards their knees; and the leg that is over the other, and how far it is. */
+	out?: number;
+	/** No foot of theirs is on the ground. */
+	hangs?: boolean;
+	crossed?: { side: Side; much: number };
 };
 /** Where the joints of the hips and the ankles end up. */
 type Goal = {
@@ -254,6 +259,7 @@ export function sitting(built: Built) {
 					eased(drawn));
 			return {
 				...done,
+				hangs: goal.feet.left.tip > 16,
 				feet: both((side) => {
 					const { from, to, tip } = goal.feet[side];
 					const hangs = tip > 0;
@@ -485,8 +491,8 @@ function weightOf({ of, hold }: Built["front"], v: number, bone: number) {
 	return sum / 255;
 }
 /** Where a hand lies on a thigh: on the line from the hip to the knee, a little to the middle. */
-function onThigh(bones: Bones, side: Side) {
-	const at = bones.at(`${side}_leg`).lerp(bones.at(`${side}_knee`), 0.68);
+function onThigh(bones: Bones, side: Side, far = 0.68) {
+	const at = bones.at(`${side}_leg`).lerp(bones.at(`${side}_knee`), far);
 	at.x -= sideOf(side) * 0.01;
 	return at;
 }
@@ -498,16 +504,38 @@ const LAP = {
 	curl: 0.35,
 	low: 0.25,
 } as const;
+/** One hand on the knee before them, as the other gets something from the ground: so far as their back is bent. */
+export function kneed(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	{ back }: { back: number },
+) {
+	const palm = onThigh(bones, side, 0.86);
+	palm.y += 0.1 * (built.leg / LEG);
+	const { turns } = palmAt(bones, built, side, palm, { ...LAP, aside: 60 });
+	laid(bones, turns, eased(back, 0.3, 0.95));
+}
+/** Which way their fingers point on a leg that is over the other, and how much nearer to it they are: cloth lies tight there. */
+const ACROSS = [-0.95, -0.25, 0.3] as const;
+const NEARER = 0.86;
 /** Hands that have nothing to do lie on their thighs; as they get down to the floor they prop them. Says where they lie. */
 export function resting(
 	bones: Bones,
 	built: Built,
-	{ lap, props, over }: Seated,
+	{ lap, props, over, out = 0, crossed }: Seated,
 	groundAt: Ground,
 ) {
 	const size = built.leg / LEG;
 	return both((side, g) => {
-		const palm = onThigh(bones, side);
+		const palm = onThigh(bones, side, mix(0.68, 0.84, out));
+		// (Both on the knee that is over the other.)
+		if (crossed)
+			palm.lerp(
+				onThigh(bones, crossed.side, side === crossed.side ? 0.6 : 0.8),
+				crossed.much,
+			);
+		const off = over[side] * (1 - (1 - NEARER) * (crossed?.much ?? 0));
 		const hip = bones.at(`${side}_leg`);
 		if (props > 0) {
 			const x = hip.x + g * 0.2 * size;
@@ -521,10 +549,19 @@ export function resting(
 			} as const;
 			laid(bones, palmAt(bones, built, side, floor, how).turns, props);
 		}
-		palm.y += over[side];
+		palm.y += off;
 		// (Bent down over them, there is no room for an elbow but to the side.)
 		const clear = eased(bones.at(`${side}_arm`).y - palm.y, 0.05, 0.3);
-		const lies = { ...LAP, aside: mix(88, LAP.aside, clear) };
+		const lies = {
+			...LAP,
+			aside: mix(88, LAP.aside, clear),
+			...(crossed && {
+				along: LAP.along.map((it, i) =>
+					mix(it, ACROSS[i]!, crossed.much),
+				) as [number, number, number],
+				curl: mix(LAP.curl, 0.7, crossed.much),
+			}),
+		};
 		if (lap > 0) laid(bones, palmAt(bones, built, side, palm, lies).turns, lap);
 		const { into, along, ...how } = lies;
 		const fingers = ways(g, along);

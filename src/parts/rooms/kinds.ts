@@ -26,6 +26,11 @@ export const laidLooks = {
 	stone: 110,
 	tiles: 111,
 	tatami: 112,
+	/** Sheets of steel with a rib every so often: upright in a wall, and along x under a roof. */
+	ribs: 115,
+	blocks: 116,
+	/** Cast in boards, whose joints and ties show. */
+	cast: 117,
 	/** Bright themselves: what is lit, and paper that light comes through from out of doors. */
 	lit: 113,
 	paper: 114,
@@ -53,6 +58,9 @@ export const laid = {
 	"stone-wall": [[170, 160, 144], 0.95, "stone"],
 	"tiled-wall": [[206, 212, 208], 0.2, "tiles"],
 	"star-tiles": [[206, 198, 178], 0.24, "stars"],
+	"ribbed-wall": [[190, 188, 180], 0.5, "ribs"],
+	"block-wall": [[166, 162, 154], 0.95, "blocks"],
+	"concrete-wall": [[160, 158, 152], 0.9, "cast"],
 	"oak-floor": [[152, 110, 74], 0.45, "planks"],
 	"dark-floor": [[104, 74, 54], 0.42, "planks"],
 	"herring-floor": [[148, 106, 72], 0.4, "herring"],
@@ -62,9 +70,11 @@ export const laid = {
 	"clay-pavers": [[164, 108, 82], 0.7, "pavers"],
 	"tatami-floor": [[178, 172, 128], 0.9, "tatami"],
 	"carpet-floor": [[128, 118, 108], 0.98, "nap"],
+	"painted-floor": [[128, 132, 124], 0.36, "slabs"],
 	"white-ceiling": [[228, 225, 217], 0.95, "paint"],
 	"cedar-ceiling": [[172, 134, 96], 0.7, "planks"],
 	"dark-ceiling": [[92, 68, 52], 0.65, "planks"],
+	"steel-ceiling": [[194, 194, 188], 0.55, "ribs"],
 	"lit-glass": [[238, 234, 224], 0.4, "lit"],
 	"lit-shade": [[232, 222, 200], 0.95, "lit"],
 	"lit-paper": [[232, 228, 214], 0.95, "paper"],

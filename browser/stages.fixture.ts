@@ -1,6 +1,12 @@
 /** Every stage, played on with somebody on every mark. */
 import { PerspectiveCamera, Vector3, WebGLRenderer } from "three";
-import { check, type Registered, type StagePlan, weathers } from "../src/play";
+import {
+	check,
+	type Registered,
+	type StagePlan,
+	weathers,
+	type Work,
+} from "../src/play";
 import { createShow, type MakeStage, type Show } from "../src/player";
 import type { Seen, StageDrawn } from "../src/player/drawn";
 import { readModel } from "../scripts/play/acting/people";
@@ -28,7 +34,20 @@ import { templeVeranda } from "../src/stages/temple-veranda/plan";
 import { createWaterfallBasin } from "../src/stages/waterfall-basin";
 import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 
-const own: Record<string, [StagePlan, MakeStage]> = {
+const autumn = {
+	outside: "pond",
+	farView: "mountains",
+	season: "autumn",
+	window: "fixed",
+	windowWide: 2.4,
+};
+type Variant = NonNullable<Work["stages"]>[string];
+const own: Record<string, [StagePlan, MakeStage, Variant?]> = {
+	"room-outside": [
+		room.as!(autumn),
+		createRoom,
+		{ like: "room", values: autumn },
+	],
 	"garden-pond": [gardenPond, createGardenPond],
 	kitchen: [kitchen, createKitchen],
 	...Object.fromEntries(
@@ -154,9 +173,10 @@ const stages = {
 		show?.dispose();
 		document.body.replaceChildren(canvas);
 		renderer ??= new WebGLRenderer({ canvas, antialias: true });
-		const [plan, make] = own[name]!;
+		const [plan, make, variant] = own[name]!;
+		const source = variant?.like ?? name;
 		const all: Registered = {
-			stages: { [name]: plan },
+			stages: { [source]: variant ? registered.stages[source]! : plan },
 			props: registered.props,
 		};
 		const model = await (await fetch("/people.bin")).arrayBuffer();
@@ -166,12 +186,16 @@ const stages = {
 			makers: {
 				...createMakers(readModel(new Uint8Array(model))),
 				stages: {
-					[name]: (...asked) => (drawn = make(...asked)),
+					[source]: (...asked) => (drawn = make(...asked)),
 				},
 			},
 		});
 		show.resize(...size, 1);
-		const judged = check(workOn(name, plan, seed, many, who), all);
+		const work = workOn(name, plan, seed, many, who);
+		const judged = check(
+			variant ? { ...work, stages: { [name]: variant } } : work,
+			all,
+		);
 		if (!judged.work || judged.faults.length)
 			throw new Error(JSON.stringify(judged.faults));
 		const began = performance.now();

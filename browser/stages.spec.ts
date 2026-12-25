@@ -82,6 +82,7 @@ for (const name of [
 	"temple-veranda",
 	"waterfall-basin",
 	...styleNames.map((style) => `room-${style}`),
+	"room-outside",
 	...Object.keys(presets),
 ])
 	test(`${name}: people are made out in every shot at any time of day, 24 pictures a second at Full HD`, async () => {

@@ -20,6 +20,8 @@ const TABLE = { before: 0.33, aside: 0.46 };
 const [BESIDE, BEHIND, PAIR] = [0.92, 0.35, 0.95] as const;
 /** Metres from the middle of the switch into the room to who stands at it, and aside. */
 const SWITCH = { ahead: 0.44, aside: 0.3, high: 1.1 };
+/** Nobody looks out of a window that begins higher than this. */
+const LOOKS = 1.45;
 /** Metres to either side of whoever falls flat, and how long they are. */
 const FALLEN = { wide: 0.45, long: 1.9 };
 
@@ -207,16 +209,22 @@ function switches(plan: RoomPlan, shown: (at: P) => boolean, free: Block) {
 			found.push(it);
 	return found;
 }
-/** Where one stands to look out: the nearest to the middle of a window, or before a wall where there is none. */
+/** Where one stands to look out: the nearest to the middle of a window; or at a gate that is up, or before a wall, where there is none that one can look out of. */
 function lookouts(plan: RoomPlan, shown: (at: P) => boolean, free: Block) {
 	const { left, right } = boundsOf(plan.outline);
 	return best(
 		plan.walls.flatMap(({ openings, away }, i) => {
 			if (away) return [];
 			const wall = wallAt(plan, i);
-			const own = openings.filter(({ is }) => is === "window");
+			const own = openings.flatMap(({ is, at, low, open }) =>
+				is === "window"
+					? [{ x: at, more: low > LOOKS ? 4 : 0 }]
+					: is === "gate" && open
+						? [{ x: at, more: 3 }]
+						: [],
+			);
 			const middles = own.length
-				? own.map(({ at }) => ({ x: at, more: 0 }))
+				? own
 				: Array.from({ length: Math.floor(wall.long / 0.4) }, (_, k) => ({
 						x: (k + 0.5) * 0.4,
 						more: 5,

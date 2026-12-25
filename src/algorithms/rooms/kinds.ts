@@ -43,6 +43,9 @@ export const doors = {
 	none: 0,
 } as const;
 export type DoorKind = keyof typeof doors;
+/** Wide doors that go up out of the way, as for a car, to out of doors: one that rolls up, and one in panels that run back under the ceiling. */
+export const gates = ["shutter", "sectional"] as const;
+export type GateKind = (typeof gates)[number];
 export const ceilings = ["flat", "shed", "gable"] as const;
 export const pillarKinds = [
 	"square",
@@ -50,6 +53,7 @@ export const pillarKinds = [
 	"column",
 	"drum",
 	"slender",
+	"h-beam",
 ] as const;
 export type PillarKind = (typeof pillarKinds)[number];
 /** The kinds of lamps, each with how far it hangs down from the ceiling, and how wide it is. */
@@ -62,17 +66,18 @@ export const lampKinds = {
 	lantern: [0.95, 0.42],
 	pierced: [0.95, 0.36],
 	candles: [0.9, 0.9],
+	highbay: [0.62, 0.46],
 } as const;
 export type LampKind = keyof typeof lampKinds;
 
 export type Opening<Stuff extends string = string> = {
-	is: "window" | "door";
-	kind: WindowKind | DoorKind;
+	is: "window" | "door" | "gate";
+	kind: WindowKind | DoorKind | GateKind;
 	/** Metres from the wall's left end, as one in the room sees it, to its middle. */
 	at: number;
 	wide: number;
 	high: number;
-	/** How high it begins: a door at the floor. */
+	/** How high it begins: a door and a gate at the floor. */
 	low: number;
 	head: Head;
 	/** 0 shut, 1 open. */
@@ -115,6 +120,10 @@ export type Ceiling<Stuff extends string = string> = {
 		stuff: Stuff;
 		each: number;
 		size: readonly [wide: number, high: number];
+		/** They are of steel, with a flange above and below a web so thick. */
+		web?: number;
+		/** Thinner ones lie across them, right under the roof. */
+		over?: { each: number; size: readonly [wide: number, high: number] };
 	};
 };
 export type Finish<Stuff extends string = string> = {
@@ -177,6 +186,12 @@ export type Asked<Stuff extends string = string> = {
 	doorHead: Head;
 	doorOpen: number;
 	doorStuff?: Stuff;
+	gates: number;
+	gate: GateKind;
+	gateWide: number;
+	gateHigh: number;
+	gateOpen: number;
+	gateStuff?: Stuff;
 	pillars: number;
 	pillar: PillarKind;
 	pillarWide: number;
@@ -195,11 +210,15 @@ export const ranges = {
 	windows: [0, 12],
 	windowWide: [0.4, 2.6],
 	windowHigh: [0.4, 2.6],
-	windowLow: [0, 1.4],
+	windowLow: [0, 3.4],
 	doors: [0, 3],
 	doorWide: [0.7, 2.6],
 	doorHigh: [1.8, 2.8],
 	doorOpen: [0, 1],
+	gates: [0, 3],
+	gateWide: [1.8, 5],
+	gateHigh: [2, 4],
+	gateOpen: [0, 1],
 	pillars: [0, 8],
 	pillarWide: [0.12, 0.6],
 	lamps: [0, 8],

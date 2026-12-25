@@ -1,0 +1,219 @@
+/** Gestures of whoever cannot help it: they hold their belly for laughing, wipe their tears, let go of a breath, stretch, and nod off. */
+import { Vector3 } from "three";
+import { arm, laid, onTheWay } from "./arms";
+import { by, type Goes, onHead } from "./at-head";
+import type { Built } from "./built";
+import { laughs } from "./feeling";
+import { type Side, sides } from "./people";
+import { put, sideOf, type Way, ways } from "./poses";
+import { onTrunk } from "./trunk";
+import { about, all, Bones, eased, mix, X, Y, Z } from "./turns";
+
+const wave = (t: number, often: number) => Math.sin(2 * Math.PI * often * t);
+/** Up from 0 and down again between two times. */
+const bump = (t: number, from: number, to: number) =>
+	eased(t, from, (from + to) / 2) * (1 - eased(t, (from + to) / 2, to));
+
+/** Brings a palm to their own trunk, wherever the bone has gone that it lies over: so many metres over the hips, and degrees round to its side. */
+function onSelf(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	{ bone, up, round, off }: Record<"up" | "round" | "off", number> & {
+		bone: string;
+	},
+	{ along, aside, low }: { along: Way; aside: number; low: number },
+	{ much, lap }: Goes,
+) {
+	const g = sideOf(side);
+	const stands = new Bones(built, built.idle.at(0));
+	const high = stands.at("hips").y + up;
+	const { at, out } = onTrunk(built.trunk, high, g * round, off);
+	const turn = bones.turn(bone).multiply(stands.turn(bone).invert());
+	const touch = {
+		palm: at.sub(stands.at(bone)).applyQuaternion(turn).add(bones.at(bone)),
+		into: out.negate().applyQuaternion(turn),
+		along: ways(g, along).applyQuaternion(turn),
+	};
+	const how = { aside, low, curl: 0.25, firm: 1, along: touch.along };
+	if (!lap)
+		return laid(bones, arm(bones, built, side, touch, how).turns, much);
+	const way = onTheWay(lap[side], touch, how, much);
+	laid(bones, arm(bones, built, side, ...way).turns, 1);
+}
+
+/** How hard they laugh so many seconds after they began: again and again, for as long as they hold their belly. */
+const shakes = (since: number) =>
+	Math.max(0.35 * laughs(since % 4.6), laughs(since % 6.9));
+/** Doubles them up; their shoulders go with it. */
+export function doubled(bones: Bones, much: number, since: number) {
+	const hard = much * shakes(since);
+	bones.add("spine_2", about(X, 7 * hard + 2.6 * hard * wave(since, 4.3)));
+	for (const { side, g } of sides)
+		bones.add(
+			`${side}_shoulder`,
+			about(Z, g * (4 * much + 4 * hard * wave(since, 4.3))),
+		);
+}
+export const laughing = (much: number, since: number) => {
+	const hard = much * shakes(since);
+	return all(
+		about(Y, 7 * much * wave(since, 0.31)),
+		about(X, mix(-9, 9, hard) * much + 3 * hard * wave(since, 4.3)),
+	);
+};
+/** The belly in both hands, one over the other. */
+export function held(
+	bones: Bones,
+	built: Built,
+	free: readonly Side[],
+	goes: Goes,
+) {
+	for (const side of free)
+		onSelf(
+			bones,
+			built,
+			side,
+			{
+				bone: "spine_1",
+				up: side === "left" ? 0.13 : 0.07,
+				round: side === "left" ? 16 : 22,
+				off: 0.022,
+			},
+			{ along: [-1, 0.1, 0.1], aside: 62, low: 0.5 },
+			goes,
+		);
+}
+
+/** How far a sob goes through them so many seconds after they began: two short ones, and a long breath. */
+const sobs = (since: number) => {
+	const t = since % 2.1;
+	return bump(t, 0.1, 0.5) + 0.8 * bump(t, 0.5, 0.95);
+};
+export function sobbed(bones: Bones, much: number, since: number) {
+	const now = much * sobs(since);
+	bones.add("spine_2", about(X, -3 * now));
+	for (const { side, g } of sides)
+		bones.add(`${side}_shoulder`, about(Z, g * (3 * much + 8 * now)));
+}
+export const weeping = (much: number, since: number) =>
+	about(X, much * (15 - 4 * sobs(since)));
+/** Both eyes wiped with the backs of the hands, or one after the other with the one that is free. */
+export function wiped(
+	bones: Bones,
+	built: Built,
+	free: readonly Side[],
+	goes: Goes,
+	since: number,
+) {
+	const { eyes, lift, lips } = built;
+	for (const side of free) {
+		const rubs = wave(since, 1.05 + (side === "left" ? 0.12 : 0));
+		onHead(
+			bones,
+			built,
+			side,
+			by(new Vector3(0, eyes - lift, lips.z), side, [
+				0.052 + 0.012 * rubs,
+				-0.022 + 0.004 * rubs,
+				0.012,
+			]),
+			{
+				into: [-0.25, 0.1, -1],
+				along: [-0.55, 1, 0.1],
+				aside: 88,
+				curl: 1.9,
+				low: 1,
+			},
+			goes,
+		);
+	}
+}
+
+/** Seconds in which whoever is relieved breathes in, and out. */
+const [IN, OUT] = [
+	[0.35, 1.15],
+	[1.25, 2.3],
+] as const;
+const breath = (since: number) => eased(since, ...IN) - eased(since, ...OUT);
+/** How far their eyes are shut for it. */
+export const sighs = (since: number) =>
+	0.85 * eased(since, 0.7, 1.2) * (1 - eased(since, OUT[1], OUT[1] + 0.35));
+export function breathed(bones: Bones, much: number, since: number) {
+	const [full, gone] = [breath(since), eased(since, ...OUT)];
+	bones.add("spine_2", about(X, much * (7 * gone - 6 * full)));
+	for (const { side, g } of sides)
+		bones.add(`${side}_shoulder`, about(Z, g * much * (9 * full - 5 * gone)));
+}
+export const eases = (much: number, since: number) =>
+	about(X, much * (13 * eased(since, ...OUT) - 9 * breath(since)));
+/** A hand flat on the breast. */
+export const onBreast = (
+	bones: Bones,
+	built: Built,
+	side: Side,
+	goes: Goes,
+) =>
+	onSelf(
+		bones,
+		built,
+		side,
+		{ bone: "spine_3", up: 0.33 * (built.eyes / 1.5), round: -4, off: 0.02 },
+		{ along: [-1, 0.35, 0.05], aside: 58, low: 0.6 },
+		goes,
+	);
+
+/** Both arms high over the head, where they pull for a while. */
+export function stretched(
+	bones: Bones,
+	built: Built,
+	much: number,
+	since: number,
+) {
+	const x = Math.abs(bones.at("left_arm").x) / built.arm;
+	const pulls = eased(since, 1.2, 2) * (1 - eased(since, 2.6, 3.1));
+	const shakes = 0.004 * pulls * wave(since, 6.1);
+	for (const { side, g } of sides) {
+		bones.add(`${side}_shoulder`, about(Z, g * 13 * much));
+		laid(
+			bones,
+			put(bones, built, side, {
+				at: [-x + 0.07 + shakes, 1.02 + 0.1 * pulls, 0.02 - 0.06 * pulls],
+				into: [-0.5, 0.75, 0.1],
+				along: [-0.8, 0.5, 0.05 * g],
+				aside: 96,
+				curl: 0.9,
+				low: 0.5,
+			}),
+			much,
+		);
+	}
+}
+/** Degrees that they lean over to one side and then to the other while they pull. */
+export const leansOver = (much: number, since: number) =>
+	much * 7 * eased(since, 1.1, 1.9) * (1 - 2 * eased(since, 2, 2.9));
+
+/** Seconds from one time that whoever nods off wakes with a start to the next, and for which they are awake at the end. */
+const NODS = 3.6;
+const AWAKE = 0.6;
+/** How far their head has sunk, and how far a start goes through them. */
+export function nodsOff({ since, long }: { since: number; long: number }) {
+	const left = long - since - AWAKE;
+	const woke = left < 0 ? -left : NODS - (left % NODS);
+	const begins = eased(since, 0, 0.9);
+	const sinks = left < 0 ? 0 : eased(woke, 0.8, 3.2);
+	return {
+		sunk: begins * Math.max(1 - eased(woke, 0, 0.32), sinks),
+		start: begins * bump(woke, 0.02, 0.6),
+	};
+}
+export function dozed(bones: Bones, now: { since: number; long: number }) {
+	const { sunk, start } = nodsOff(now);
+	bones.add("spine_2", about(X, 9 * sunk - 5 * start));
+	for (const { side, g } of sides)
+		bones.add(`${side}_shoulder`, about(Z, g * (6 * start - 4 * sunk)));
+}
+export const dozing = (now: { since: number; long: number }) => {
+	const { sunk, start } = nodsOff(now);
+	return all(about(Z, 7 * sunk), about(X, 27 * sunk - 7 * start));
+};

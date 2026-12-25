@@ -1,5 +1,6 @@
 /** Sitting down: on what a stage has for it, or on a thing that is there to sit on; from when to when, and how far off that is. */
 import { gently } from "../algorithms/vector";
+import { type Road, roadAt } from "./driving";
 import {
 	known,
 	own,
@@ -19,6 +20,8 @@ export type Sat = Pick<Seat, "kind"> & {
 	on: string;
 	high: number;
 	back: number;
+	/** They draw a wheel before them there once they are down, and put it from them before they get up. */
+	steers?: true;
 };
 /** A seat as things stand: from which marks one gets to it, which way whoever sits there looks, and how far they draw it up. */
 export type SeatNow = Sat & {
@@ -82,6 +85,7 @@ export function seatOf(
 		yaw: facing(at, mark, 0),
 		back: gap(at, mark) - perch.ahead,
 		draws: built?.draws ?? 0,
+		...(perch.steers && { steers: true }),
 	};
 }
 /**
@@ -132,6 +136,8 @@ export type Sits = Sat & {
 	drawn: number;
 	/** Metres that they draw it up. */
 	draws: number;
+	/** From when on they drive. */
+	drives?: number;
 	rises?: number;
 	returned?: number;
 	up?: number;
@@ -175,13 +181,13 @@ export function sitter(
 	return {
 		sits(
 			who: string,
-			{ on, kind, high, back, yaw, draws }: SeatNow,
+			{ on, kind, high, back, yaw, draws, steers }: SeatNow,
 			from: number,
 			at: Spot,
 		) {
 			const begins = turned(who, from, yaw, at);
 			const down = begins + DOWN[kind];
-			const drawn = down + (draws ? DRAWS : 0);
+			const drawn = down + (draws || steers ? DRAWS : 0);
 			const track = table.people.get(who)!;
 			(track.sits ??= []).push({
 				on,
@@ -190,6 +196,7 @@ export function sitter(
 				back,
 				yaw,
 				draws,
+				...(steers && { steers }),
 				from: begins,
 				down,
 				drawn,
@@ -202,7 +209,7 @@ export function sitter(
 			const last = sitting(table.people.get(who)!);
 			if (!last) return from;
 			last.rises = from;
-			last.returned = from + (last.draws ? DRAWS : 0);
+			last.returned = from + (last.draws || last.steers ? DRAWS : 0);
 			last.up = last.returned + UP[last.kind];
 			slides(last.on, from, last.returned, -last.draws, last.yaw);
 			return last.up;
@@ -218,6 +225,8 @@ export type SatNow = Sat & {
 	/** Metres that the seat is drawn up, and how far they are with that, 0 to 1, as time goes. */
 	draws: number;
 	drawn: number;
+	/** How near the wheel is, 0 to 1, as time goes; and, once they have driven off, the road. */
+	wheel?: { near: number; road?: Road };
 };
 export function satAt({ sits }: PersonTrack, t: number): SatNow | undefined {
 	const now = sits?.findLast(({ from }) => from <= t);
@@ -228,6 +237,8 @@ export function satAt({ sits }: PersonTrack, t: number): SatNow | undefined {
 		high,
 		back,
 		draws,
+		steers,
+		drives,
 		from,
 		down,
 		drawn,
@@ -238,6 +249,8 @@ export function satAt({ sits }: PersonTrack, t: number): SatNow | undefined {
 	const part = (a: number, b: number) =>
 		b > a ? Math.max(0, Math.min(1, (t - a) / (b - a))) : t < a ? 0 : 1;
 	const gets = rises !== undefined && t >= rises;
+	const near = gets ? 1 - part(rises, returned!) : part(down, drawn);
+	const goes = drives !== undefined && t >= drives;
 	return {
 		on,
 		kind,
@@ -246,7 +259,13 @@ export function satAt({ sits }: PersonTrack, t: number): SatNow | undefined {
 		how: gets ? 1 - part(returned!, up!) : part(from, down),
 		...(gets && { rises: gets }),
 		draws,
-		drawn: !draws ? 0 : gets ? 1 - part(rises, returned!) : part(down, drawn),
+		drawn: draws ? near : 0,
+		...(steers && {
+			wheel: {
+				near,
+				...(goes && { road: roadAt(t - drives, (rises ?? Infinity) - t) }),
+			},
+		}),
 	};
 }
 /** Where somebody is who has drawn their seat up: so far before the mark. */

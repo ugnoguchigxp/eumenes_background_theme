@@ -5,6 +5,7 @@ import type { Stature } from "../../../src/player";
 import {
 	aproned,
 	bent,
+	breasted,
 	type Dressed,
 	idle,
 	type Motion,
@@ -73,6 +74,8 @@ export type Built = {
 	apron: boolean;
 	/** Cloth is wound round both their legs: they take short steps in it, and either leg holds it back from the other. */
 	wound: boolean;
+	/** What they wear is open or crossed over at the breast. */
+	breasted: boolean;
 	/** Degrees that a thigh goes forward before it touches the cloth that hangs over it. */
 	slack: number;
 	/** And how many more the shin does then, before it touches that. */
@@ -142,6 +145,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		),
 		apron: aproned(person.wear),
 		wound: wound(person.wear),
+		breasted: breasted(person.wear),
 		...slackOf(rig, joints, made, pieces),
 		wide: wideOf(rig, joints, own.idle.at(0), worn),
 		trunk,
@@ -176,7 +180,9 @@ const handsOf = (rig: Rig, made: Held) =>
 	both((side) => {
 		const own = new Set(
 			rig.names.flatMap((name, j) =>
-				name.startsWith(side) && /_hand|forearm_twist/.test(name) ? [j] : [],
+				name.startsWith(side) && /_hand|forearm_(twist|wrist)/.test(name)
+					? [j]
+					: [],
 			),
 		);
 		const all: { piece: Held; v: number }[] = [];

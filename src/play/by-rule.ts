@@ -12,7 +12,7 @@ import type { Mark, Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
 import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
-import { isDown, type Event } from "./script";
+import { isDown, isStart, type Event } from "./script";
 import type { Lying, PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
 
@@ -92,6 +92,13 @@ function joined(all: readonly Picture[]): Picture | undefined {
 	};
 }
 
+/** What is done with a thing to somebody, or against them, that is seen with them. */
+const AGAINST: ReadonlySet<string> = new Set([
+	"show",
+	"ready",
+	"slash",
+	"parry",
+]);
 /** Whoever is nearest to a place, if they are near. */
 const nearest = (heads: Subject["heads"], to: Spot): Subject[] =>
 	heads
@@ -123,7 +130,7 @@ function lowOf(
 	sits: boolean,
 ) {
 	const feet = { at: mark.at, high: 0 };
-	if (how === "back") return [];
+	if (isStart(how)) return [];
 	return isDown(how)
 		? [feet, { at: fallsTo(mark, how, sits), high: 0 }]
 		: [feet];
@@ -198,9 +205,10 @@ export function ruling(
 		return at === undefined ? one : withIt(one, at, beat);
 	}
 	/** Whether it is a thing, and nobody has it in their hands or on. */
-	const lies = (what: string, { before: { holds, wears } }: Laid) =>
+	const lies = (what: string, { before: { holds, wears, keeps } }: Laid) =>
 		!people.has(what) &&
 		!wears.has(what) &&
+		!keeps.has(what) &&
 		![...holds.values()].includes(what);
 	function withIt(one: Subject, what: string, beat: Laid): Subject {
 		const built = stage.fixtures?.[what];
@@ -284,7 +292,7 @@ export function ruling(
 				}
 				const there = WORKS[how] === undefined ? on : what;
 				if (there === undefined) return one;
-				if (how === "show") return joined([one, alone(there, t, beat)]);
+				if (AGAINST.has(how)) return joined([one, alone(there, t, beat)]);
 				return at(who, whereOf(there, stage, beat.before), beat);
 			}
 			case "sit":

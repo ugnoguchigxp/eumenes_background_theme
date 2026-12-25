@@ -157,6 +157,15 @@ export function hangs(
 	{ fore, bend = 12, out = 6 }: { fore: number; bend?: number; out?: number },
 ) {
 	const g = side === "left" ? 1 : -1;
+	aimed(bones, side, about(Z, g * out).multiply(about(X, -fore)), bend);
+}
+/** Turns an arm that hangs straight down so, its elbow bent by so many degrees. */
+export function aimed(
+	bones: Bones,
+	side: Side,
+	goes: Quaternion,
+	bend: number,
+) {
 	const [a, b, c] = ["arm", "elbow", "hand"].map((name) =>
 		bones.rest(`${side}_${name}`),
 	) as [Vector3, Vector3, Vector3];
@@ -169,12 +178,12 @@ export function hangs(
 		c.clone().sub(b).normalize(),
 		down,
 	);
-	const goes = about(Z, g * out).multiply(about(X, -fore));
 	bones.face(`${side}_arm`, goes.clone().multiply(upper));
-	const fores = about(Z, g * out).multiply(about(X, -fore - bend));
-	bones.face(`${side}_elbow`, fores.clone().multiply(lower));
+	const fore = goes.clone().multiply(about(X, -bend));
+	bones.face(`${side}_elbow`, fore.multiply(lower));
 	bones.turns.set(`${side}_hand`, new Quaternion());
 	bones.turns.set(`${side}_forearm_twist`, new Quaternion());
+	bones.turns.set(`${side}_forearm_wrist`, new Quaternion());
 }
 /** Where the joint between two parts of a person is, over the ground as it is there. */
 export const shoulders = (bones: Bones) =>

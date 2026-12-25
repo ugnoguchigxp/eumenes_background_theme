@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "十分で終わる会議（マーク・ザッカーバーグ、2006年）",
 	"seed": 704,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "mark",
@@ -287,6 +282,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "minutes",
@@ -297,19 +297,43 @@
 			}
 		}
 	],
+	"stages": {
+		"facebook": {
+			"name": "会議室",
+			"like": "room",
+			"values": {
+				"wide": 7,
+				"deep": 5.4,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.7,
+				"windowHigh": 1.7,
+				"windowLow": 0.6,
+				"wallStuff": "white-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "tube",
+				"door": "glazed",
+				"trimStuff": "black-steel",
+				"windowStuff": "black-steel",
+				"doorStuff": "black-steel",
+				"crown": "no"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "offer",
 			"title": "十億ドルの手紙",
-			"stage": "old-house",
+			"stage": "facebook",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"clerk": "stove",
-					"thiel": "beside",
-					"breyer": "door",
-					"minutes": "stove"
+					"clerk": "floor-middle",
+					"thiel": "behind-table",
+					"breyer": "behind-table-beside",
+					"minutes": "floor-middle"
 				}
 			},
 			"beats": [
@@ -319,10 +343,19 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "二〇〇六年七月。この家を、フェイスブックの会議室と思ってください。",
-							"voice": {
-								"read": "にせんろくねん七月。この家を、フェイスブックの会議室と思ってください。"
-							}
+							"text": "二〇〇六年七月。フェイスブックの、会議室です。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "thiel",
+							"on": "table-seat"
+						},
+						{
+							"id": "g2",
+							"do": "sit",
+							"who": "breyer",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -359,6 +392,13 @@
 							"id": "e5",
 							"do": "narrate",
 							"text": "値段は、十億ドル。"
+						},
+						{
+							"id": "g3",
+							"do": "use",
+							"who": "clerk",
+							"what": "minutes",
+							"how": "show"
 						}
 					]
 				},
@@ -387,6 +427,12 @@
 							"do": "say",
 							"who": "thiel",
 							"text": "少し、落ち着こうか。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "thiel",
+							"how": "refuse"
 						}
 					]
 				},
@@ -407,6 +453,12 @@
 							"voice": {
 								"read": "ゼロが、ここのつあります。三回、数えました。"
 							}
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "breyer",
+							"how": "think"
 						}
 					]
 				}
@@ -415,16 +467,16 @@
 		{
 			"id": "board",
 			"title": "十分の会議",
-			"stage": "old-house",
+			"stage": "facebook",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"clerk": "stove",
-					"thiel": "beside",
-					"breyer": "door",
-					"mark": "step",
-					"minutes": "stove"
+					"clerk": "floor-middle-beside",
+					"thiel": "behind-table",
+					"breyer": "behind-table-beside",
+					"mark": "inside-door",
+					"minutes": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -435,7 +487,7 @@
 							"id": "e11",
 							"do": "walk",
 							"who": "mark",
-							"to": "table"
+							"to": "floor-middle"
 						},
 						{
 							"id": "e12",
@@ -447,6 +499,18 @@
 							"id": "e13",
 							"do": "narrate",
 							"text": "会社のいちばん大事なことを決める、取締役会。集まったのは、三人です。"
+						},
+						{
+							"id": "g6",
+							"do": "sit",
+							"who": "thiel",
+							"on": "table-seat"
+						},
+						{
+							"id": "g7",
+							"do": "sit",
+							"who": "breyer",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -461,6 +525,12 @@
 							"voice": {
 								"read": "これは、形だけの会議です。じゅっぷんもかかりません。もちろん、売りません。"
 							}
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "mark",
+							"how": "refuse"
 						}
 					]
 				},
@@ -508,6 +578,12 @@
 							"voice": {
 								"read": "話し合ったほうがいい。十億ドルは、たいきんだよ。"
 							}
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "thiel",
+							"how": "think"
 						}
 					]
 				},
@@ -539,6 +615,13 @@
 							"do": "say",
 							"who": "breyer",
 							"text": "四分の一は、君の物だ。そのお金で、いろいろなことができる。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "breyer",
+							"how": "point",
+							"to": "mark"
 						}
 					]
 				},
@@ -600,6 +683,12 @@
 							"do": "say",
 							"who": "mark",
 							"text": "そのお金で何をすればいいか、分かりません。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "mark",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -617,6 +706,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "私は、分かります！家と、車と、船と、あと、島！"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "cheer"
 						}
 					]
 				},
@@ -645,6 +740,12 @@
 							"do": "say",
 							"who": "mark",
 							"text": "それに、今のが、けっこう気に入っているんです。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "mark",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -656,6 +757,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "十億ドルあれば、気に入ったのを、もう一つ買えます！"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "pray"
 						}
 					]
 				},
@@ -681,6 +788,12 @@
 							"voice": {
 								"read": "十億ドルもらったら、今と同じ物を作る。それなら、売らなくていい。すじは、通っています。"
 							}
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "breyer",
+							"how": "despair"
 						}
 					]
 				},
@@ -708,6 +821,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "まだ無い物は、まだ無いです。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -736,6 +855,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "よくないです。"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "despair"
 						}
 					]
 				},
@@ -761,6 +886,12 @@
 							"voice": {
 								"read": "会社は、売られませんでした。二十二歳の答えは、最初のひとことから、一度も動いていません。残り時間は、ご想像にお任せします。"
 							}
+						},
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "thiel",
+							"how": "clap"
 						}
 					]
 				}
@@ -769,12 +900,12 @@
 		{
 			"id": "after",
 			"title": "十五年後",
-			"stage": "old-house",
+			"stage": "facebook",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"clerk": "table"
+					"clerk": "floor-middle"
 				}
 			},
 			"beats": [
@@ -815,7 +946,7 @@
 							"id": "e51",
 							"do": "startle",
 							"who": "clerk",
-							"how": "down"
+							"how": "flat"
 						},
 						{
 							"id": "e52",
@@ -832,6 +963,11 @@
 							"id": "e53",
 							"do": "narrate",
 							"text": "ゼロが、十二個。断った値段の、千倍です。"
+						},
+						{
+							"id": "g19",
+							"do": "stand",
+							"who": "clerk"
 						}
 					]
 				},
@@ -851,6 +987,12 @@
 							"voice": {
 								"read": "では、買おうとしたヤフーは、どうなったか。にせんじゅうななねん、主な事業が、よその会社に、買われました。"
 							}
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "think"
 						}
 					]
 				},
@@ -888,6 +1030,12 @@
 							"do": "say",
 							"who": "clerk",
 							"text": "議事録、書き直します。開会。売らない。正解。閉会。"
+						},
+						{
+							"id": "g21",
+							"do": "gesture",
+							"who": "clerk",
+							"how": "thumbs-up"
 						}
 					]
 				},

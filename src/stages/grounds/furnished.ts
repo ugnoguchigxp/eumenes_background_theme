@@ -16,6 +16,7 @@ import {
 } from "../../parts/household/kinds";
 import { bench } from "../../things/bench";
 import { bin } from "../../things/bin";
+import { boat } from "../../things/boat";
 import { bollard } from "../../things/bollard";
 import { clock } from "../../things/clock";
 import { fence } from "../../things/fence";
@@ -32,6 +33,7 @@ import { well } from "../../things/well";
 const things: Readonly<Record<string, Making>> = {
 	bench,
 	bin,
+	boat,
 	bollard,
 	clock,
 	fence,

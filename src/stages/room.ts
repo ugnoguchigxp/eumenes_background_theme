@@ -82,7 +82,10 @@ export type Room<L extends RoomLight> = {
 	/** Where no rain falls. */
 	dry: Parameters<typeof roofOver>[0];
 	/** How its stuffs are drawn, and what is seen past its openings. */
-	shaders: Record<"room" | "sky", { vertex: string; fragment: string }>;
+	shaders: {
+		room: { vertex: string; fragment: string };
+		sky: { vertex: string; fragment: string; afterOpaque?: boolean };
+	};
 	/** Values of its own for them, which `set` has as they are at a second. */
 	own: Uniforms;
 	set(light: L, second: number): void;
@@ -243,7 +246,7 @@ export const roomStage =
 			vertexShader: shaders.sky.vertex,
 			fragmentShader: shaders.sky.fragment,
 			depthWrite: false,
-			depthTest: false,
+			depthTest: !!shaders.sky.afterOpaque,
 		});
 		const post = createBackdropPost(renderer, undefined, its.finish ?? inRoom);
 		const falling = createPrecipitation();
@@ -284,7 +287,7 @@ export const roomStage =
 				shadows.casters.add(mesh);
 				made.push(geometry);
 			}
-			// What is behind everything, drawn before it.
+			// A detailed sky at the far plane only needs shading where the room and the landscape leave a gap.
 			const behind = new BufferGeometry();
 			behind.setAttribute(
 				"position",
@@ -295,7 +298,7 @@ export const roomStage =
 			);
 			const backdrop = new Mesh(behind, sky);
 			backdrop.frustumCulled = false;
-			backdrop.renderOrder = -1;
+			backdrop.renderOrder = sky.depthTest ? 2 : -1;
 			scene.add(backdrop, ...(all.more ?? []));
 			made.push(behind);
 		}

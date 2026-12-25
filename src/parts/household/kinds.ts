@@ -46,6 +46,7 @@ export const looks = [
 	"crumb",
 	"earth",
 	"granite",
+	"marble",
 ] as const;
 export type Look = (typeof looks)[number];
 
@@ -308,6 +309,11 @@ export const stuffs = {
 	cedar: { colour: [158, 118, 82], rough: 0.6, look: "wood" },
 	"cedar-up": { colour: [158, 118, 82], rough: 0.6, look: "woodUp" },
 	vermilion: { colour: [140, 72, 58], rough: 0.4 },
+	"walnut-in": { colour: [112, 78, 56], rough: 0.5, look: "woodIn" },
+	"beech-in": { colour: [205, 175, 138], rough: 0.55, look: "woodIn" },
+	"cedar-in": { colour: [158, 118, 82], rough: 0.6, look: "woodIn" },
+	marble: { colour: [216, 213, 207], rough: 0.2, look: "marble" },
+	"black-marble": { colour: [52, 53, 57], rough: 0.18, look: "marble" },
 } as const satisfies Record<string, Stuff>;
 export type StuffName = keyof typeof stuffs;
 export const stuffNames = Object.keys(stuffs) as StuffName[];

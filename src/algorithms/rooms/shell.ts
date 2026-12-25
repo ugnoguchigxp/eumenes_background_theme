@@ -3,8 +3,9 @@
  * walls and goes round the openings, and what one sees past an open door. What fills the openings, stands in the room or
  * hangs in it is not here: `openings` says where that goes.
  */
-import { beams, ceilingOf, type Sky } from "./ceiling";
+import { beams, ceilingOf, runOf, type Sky } from "./ceiling";
 import { face, level, reveal } from "./faces";
+import { gateIn } from "./gates";
 import { doors, type Opening, type P, type RoomPlan } from "./kinds";
 import {
 	framed,
@@ -54,7 +55,15 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 		"ceiling",
 		"wall",
 		finish.ceiling,
-		level(outline, 0.3, { up: sky.up, looks: -1, side: sky.side }),
+		level(outline, 0.3, {
+			up: sky.up,
+			looks: -1,
+			side: sky.side,
+			// (Sheets lie across what bears them.)
+			turned:
+				!!plan.ceiling.beams?.over &&
+				Math.abs(runOf(plan.ceiling, sky)[1]) > 0.5,
+		}),
 	);
 	beams(plan, out, sky);
 	shades(plan, out, sky);
@@ -97,10 +106,10 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 				frame,
 			);
 			cased(plan, out, opening, frame);
-			if (leadsIn(opening)) {
+			if (leadsIn(opening) || opening.is === "gate")
 				threshold(plan, out, opening, frame);
-				if (seenPast(opening)) hall(plan, out, opening, at, frame);
-			}
+			if (leadsIn(opening) && seenPast(opening))
+				hall(plan, out, opening, at, frame);
 			const [x, , z] = at.at(opening.at, 0);
 			openings.push({ opening, wall: i, frame: { at: [x, z], turn: at.turn } });
 		}
@@ -184,9 +193,13 @@ function shades<S extends string>(plan: RoomPlan<S>, out: Pieces<S>, sky: Sky) {
 		const [before, end] = [past[i]!, after(past, i)];
 		const [shape] = face({
 			long: at.long + before + end,
-			// (Past a door that is shut there is no daylight.)
+			// (Past a door that is shut there is no daylight, and past a gate as far as it is up.)
 			holes: openings
-				.filter((it) => !leadsIn(it) || seenPast(it))
+				.flatMap((it) => {
+					if (it.is !== "gate") return !leadsIn(it) || seenPast(it) ? [it] : [];
+					const { clear } = gateIn(plan, i, it);
+					return clear > 0.02 ? [{ ...it, high: clear }] : [];
+				})
 				.map((opening) => {
 					const { from, to, low, high, breaks } = holeOf(opening);
 					return {
@@ -327,7 +340,7 @@ function cased<S extends string>(
 		),
 		frame,
 	);
-	if (opening.is === "door" || round || opening.low < 0.1) return;
+	if (opening.is !== "window" || round || opening.low < 0.1) return;
 	const [a, b] = [-1, 1].map(
 		(s) => opening.at + s * (opening.wide / 2 + casing + 0.03),
 	) as [number, number];
@@ -527,7 +540,7 @@ function posted<S extends string>(
 		stand.add(Math.min(long - half, Math.max(half, (long * k) / many)));
 	// (One stands at each side of a door.)
 	for (const { at, wide, is } of openings)
-		if (is === "door")
+		if (is !== "window")
 			for (const s of [-1, 1]) stand.add(at + s * (wide / 2 + half));
 	const own: number[] = [];
 	for (const a of [...stand].toSorted((a, b) => a - b)) {
@@ -553,7 +566,7 @@ function posted<S extends string>(
 	);
 	const over = Math.max(
 		1.78,
-		...openings.filter(({ is }) => is === "door").map((o) => o.high),
+		...openings.filter(({ is }) => is !== "window").map((o) => o.high),
 	);
 	const rails: (readonly [V, V])[] = [
 		[

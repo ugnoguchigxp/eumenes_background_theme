@@ -10,7 +10,7 @@ const LEANS = 30;
 
 export const blade = thing({
 	means:
-		"A sword out of its sheath, for one hand, to strike with: curved like a samurai's, or straight like those of old tales",
+		"A sword out of its sheath, to strike with and to fight: curved like a samurai's, or straight like those of old tales",
 	values: {
 		long: swords.long,
 		blade: swords.blade,
@@ -36,6 +36,7 @@ export const blade = thing({
 		const [x, y, z] = on(hand);
 		const strikes = Math.min(hand + STRIKES, tip - 0.1);
 		const [, high, aside] = on(strikes);
+		const point = { at: round(on(tip)) };
 		return {
 			parts: parts.map(({ shape, ...part }) => ({
 				...part,
@@ -50,7 +51,7 @@ export const blade = thing({
 					palm: round([x, y + HANDLE / 2, z]),
 					into: [0, -1, 0],
 					about: HANDLE,
-					hangs: true,
+					hangs: "low",
 				},
 			},
 			uses: {
@@ -58,6 +59,9 @@ export const blade = thing({
 					at: round([strikes, high, aside + wide / 2]),
 					leans: LEANS,
 				},
+				ready: point,
+				slash: point,
+				parry: point,
 			},
 		};
 	},

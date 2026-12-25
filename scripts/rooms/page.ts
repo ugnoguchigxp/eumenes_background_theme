@@ -1,14 +1,22 @@
 /** The page on which rooms are tried out by hand; `window.roomBench` is what pictures and tests are taken with. */
 import type { Choice, Range } from "../../src/algorithms/values";
+import {
+	apartFromRoom,
+	chosenOutside,
+	outsideValues,
+	type Outside,
+} from "../../src/algorithms/outside";
 import type { Hour, Time, Weather } from "../../src/play";
 import {
 	planRoom,
+	roomAsked,
 	type RoomValues,
 	type StyleName,
 	styleNames,
 	valuesIn,
 } from "../../src/rooms";
 import { type Asked, createBench, FRONT, type Look } from "./bench";
+import type { Preview } from "./build";
 import { roomWords, wordFor } from "./words";
 
 const element = <E extends HTMLElement>(id: string) =>
@@ -23,33 +31,76 @@ declare global {
 }
 window.roomBench = bench;
 
-let style: StyleName = "western";
-let asked: Record<string, number | string> = {};
-let seed = 1;
-let hour: Hour = { time: "day", weather: "clear" };
-let look: Look = FRONT;
+/** The same starting view as a still requested on the command line. */
+declare const ROOM_PREVIEW: Preview;
+const first = ROOM_PREVIEW;
+const { room, outside } = apartFromRoom(first.values ?? {});
+let style = roomAsked(room).style;
+let { style: _, ...asked } = room;
+let seed = first.seed ?? 1;
+let hour: Hour = first.hour ?? { time: "day", weather: "clear" };
+let look: Look = first.close ? { ...FRONT, window: true } : FRONT;
 
 let wanted = 0;
+let running = false;
+let second = 1;
+let last = 0;
 /** Draws again with the next picture: as often as something moves, and no oftener. */
 function show() {
 	cancelAnimationFrame(wanted);
-	wanted = requestAnimationFrame(() => bench.draw(hour, look));
+	wanted = requestAnimationFrame((now) => {
+		if (running) {
+			if (last) second += Math.min(0.1, (now - last) / 1000);
+			last = now;
+			show();
+		}
+		bench.draw(hour, look, second);
+	});
 }
 let waiting: ReturnType<typeof setTimeout> | undefined;
 function make(wait = 120) {
 	const all: Asked = { style, ...asked };
-	element("code").textContent =
-		`planRoom(${JSON.stringify(all, null, 1)}, ${seed})`;
+	const view = chosenOutside(outside);
+	const space = view?.outside === "space";
+	for (const field of document.querySelectorAll<
+		HTMLButtonElement | HTMLInputElement | HTMLSelectElement
+	>(
+		'#weathers button, [name="season"], [name="farView"], [name="outsideHeight"]',
+	))
+		field.disabled = space;
+	element("code").textContent = view
+		? JSON.stringify({ like: "room", values: { ...all, ...outside } }, null, 1)
+		: `planRoom(${JSON.stringify(all, null, 1)}, ${seed})`;
+	element("how").textContent = view ? "作品の舞台" : "頼む値";
 	clearTimeout(waiting);
 	waiting = setTimeout(async () => {
 		const plan = planRoom(all, seed);
-		if (!(await bench.open(plan, seed))) return;
+		if (!(await bench.open(plan, seed, view))) return;
 		const openings = plan.walls.flatMap((wall) => wall.openings);
-		const windows = openings.filter(({ is }) => is === "window").length;
+		const [windows, doors, gates] = (["window", "door", "gate"] as const).map(
+			(what) => openings.filter(({ is }) => is === what).length,
+		);
+		element<HTMLButtonElement>("closer").disabled = !windows;
+		if (!windows && look.window) look = FRONT;
 		element("told").textContent = [
-			`窓 ${windows}、扉 ${openings.length - windows}、柱 ${plan.pillars.length}、灯り ${plan.lamps.length}`,
-			...(plan.told.length ? ["場所が足りず、頼んだ数より少ない物がある"] : []),
+			`窓 ${windows}、扉 ${doors}、シャッター ${gates}、柱 ${plan.pillars.length}、灯り ${plan.lamps.length}`,
+			...(plan.told.length
+				? ["場所が足りず、頼んだとおりにできなかった物がある"]
+				: []),
 		].join("。");
+		element("note").textContent = [
+			...(space ? ["宇宙では地上の天気と季節は使いません。"] : []),
+			...(view && !windows ? ["この部屋に窓がありません。"] : []),
+			...(view &&
+			openings.some(
+				(p) =>
+					p.is === "window" && (p.kind === "shoji" || p.kind === "lattice"),
+			)
+				? [
+						"障子と中華の格子は光だけを通します。景色を見るには窓の種類を引き違い窓などに替えてください。",
+					]
+				: []),
+		].join("");
 		show();
 	}, wait);
 }
@@ -61,7 +112,7 @@ function fields() {
 		),
 	);
 }
-function fieldOf(name: keyof RoomValues, own: Range | Choice) {
+function fieldOf(name: keyof RoomValues | keyof Outside, own: Range | Choice) {
 	const [label, called, shown] = [
 		document.createElement("label"),
 		document.createElement("span"),
@@ -70,8 +121,15 @@ function fieldOf(name: keyof RoomValues, own: Range | Choice) {
 	called.textContent = roomWords[name];
 	label.title = own.means;
 	const field = document.createElement("of" in own ? "select" : "input");
+	field.name = name;
+	const exterior = Object.hasOwn(outsideValues, name);
+	const values = exterior ? outside : asked;
 	const whole =
-		"least" in own && ["windows", "doors", "pillars", "lamps"].includes(name);
+		"least" in own &&
+		(own.whole ||
+			["windows", "doors", "gates", "pillars", "lamps", "outsideTurn"].includes(
+				name,
+			));
 	if ("of" in own)
 		field.append(
 			...own.of.map((word) => new Option(wordFor(name, word), word)),
@@ -81,17 +139,21 @@ function fieldOf(name: keyof RoomValues, own: Range | Choice) {
 			type: "range",
 			min: own.least,
 			max: own.most,
-			step: whole ? 1 : 0.01,
+			step: whole ? 1 : exterior ? 0.1 : 0.01,
 		});
-	const now = asked[name] ?? own.usual;
+	const now = values[name] ?? own.usual;
 	field.value = String(now);
 	const tell = () => {
-		label.classList.toggle("own", name in asked);
+		label.classList.toggle("own", name in values);
 		if (!("of" in own))
-			shown.textContent = Number(field.value).toFixed(whole ? 0 : 2);
+			shown.textContent = Number(field.value).toFixed(
+				whole ? 0 : exterior ? 1 : 2,
+			);
 	};
 	field.addEventListener("input", () => {
-		asked[name] = "of" in own ? field.value : Number(field.value);
+		const next = "of" in own ? field.value : Number(field.value);
+		if (exterior && next === own.usual) delete values[name];
+		else values[name] = next;
 		tell();
 		make();
 	});
@@ -137,7 +199,7 @@ choices<StyleName>(
 choices<Time>(
 	"hours",
 	{ morning: "朝", day: "昼", evening: "夕方", night: "夜" },
-	"day",
+	hour.time,
 	(time) => {
 		hour = { ...hour, time };
 		show();
@@ -146,7 +208,7 @@ choices<Time>(
 choices<Weather>(
 	"weathers",
 	{ clear: "晴れ", cloudy: "曇り", rain: "雨", snow: "雪", fog: "霧" },
-	"clear",
+	hour.weather,
 	(weather) => {
 		hour = { ...hour, weather };
 		show();
@@ -154,6 +216,16 @@ choices<Weather>(
 );
 element("front").addEventListener("click", () => {
 	look = FRONT;
+	show();
+});
+element("closer").addEventListener("click", () => {
+	look = { ...FRONT, window: true };
+	show();
+});
+element("motion").addEventListener("click", () => {
+	running = !running;
+	last = 0;
+	element("motion").textContent = running ? "動きを止める" : "動かす";
 	show();
 });
 element("other").addEventListener("click", () => {
@@ -217,6 +289,11 @@ new ResizeObserver(() => {
 
 /** Whoever takes pictures of it says what is to be drawn. */
 if (!new URLSearchParams(location.search).has("still")) {
+	element("outside").replaceChildren(
+		...Object.entries(outsideValues).map(([name, own]) =>
+			fieldOf(name as keyof Outside, own),
+		),
+	);
 	fields();
 	make(0);
 }

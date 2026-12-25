@@ -3,7 +3,7 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import type { Model } from "./model";
 import type { Held } from "./piece";
 
-/** The bones of the model, with one more in each forearm and four that long hems hang on. */
+/** The bones of the model, with two more in each forearm and four that long hems hang on. */
 export interface Rig extends Held {
 	names: string[];
 	parents: number[];
@@ -31,6 +31,8 @@ export function rigOf(model: Model): Rig {
 		const hand = names.indexOf(`${side}_hand`);
 		const twist = names.push(`${side}_forearm_twist`) - 1;
 		parents.push(elbow);
+		const wrist = names.push(`${side}_forearm_wrist`) - 1;
+		parents.push(elbow);
 		const [a, b] = [elbow, hand].map((j) =>
 			new Vector3().fromArray(model.bones.at, j * 3),
 		) as [Vector3, Vector3];
@@ -51,7 +53,7 @@ export function rigOf(model: Model): Rig {
 			const s = Math.min(1, Math.max(0, (t - 0.12) / 0.8)) * 2;
 			own.set(elbow, held * Math.max(0, 1 - s));
 			own.set(twist, held * (1 - Math.abs(1 - s)));
-			own.set(hand, (own.get(hand) ?? 0) + held * Math.max(0, s - 1));
+			own.set(wrist, (own.get(wrist) ?? 0) + held * Math.max(0, s - 1));
 			const best = [...own].sort((p, q) => q[1] - p[1]).slice(0, 4);
 			const sum = best.reduce((n, [, w]) => n + w, 0);
 			const whole = best.map(([, w]) => Math.round((w / sum) * 255));
@@ -75,11 +77,21 @@ export function jointsOf(rig: Rig, joints: Float32Array) {
 	const out = new Float32Array(rig.names.length * 3);
 	out.set(joints);
 	for (const { side } of sides) {
-		const [a, b, t] = ["elbow", "hand", "forearm_twist"].map((n) =>
-			rig.names.indexOf(`${side}_${n}`),
-		) as [number, number, number];
-		for (let k = 0; k < 3; k++)
+		const [a, b, t, w] = [
+			"elbow",
+			"hand",
+			"forearm_twist",
+			"forearm_wrist",
+		].map((n) => rig.names.indexOf(`${side}_${n}`)) as [
+			number,
+			number,
+			number,
+			number,
+		];
+		for (let k = 0; k < 3; k++) {
 			out[t * 3 + k] = (joints[a * 3 + k]! + joints[b * 3 + k]!) / 2;
+			out[w * 3 + k] = joints[b * 3 + k]!;
+		}
 	}
 	for (const { hem } of hems)
 		for (const [name, by] of [

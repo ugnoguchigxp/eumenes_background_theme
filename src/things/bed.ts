@@ -24,7 +24,7 @@ import {
 	type To,
 } from "./kit/soft";
 import { alike, seatsOf, thing } from "./kit/thing";
-import { grains, woods } from "./kit/woods";
+import { finishes, grains } from "./kit/woods";
 
 /** How thick its boards are, and the posts at its corners. */
 const BOARD = 0.026;
@@ -106,7 +106,11 @@ export const bed = thing({
 			usual: "nap-blue",
 			of: cloths,
 		},
-		wood: { means: "what wood it is of", usual: "oak", of: woods },
+		wood: {
+			means: "what wood it is of, or what that is painted with",
+			usual: "oak",
+			of: finishes,
+		},
 	},
 	make(
 		{
@@ -352,7 +356,8 @@ export const bed = thing({
 				linen,
 				from + 0.012,
 				seat + 0.006,
-				side + 0.004,
+				// (It is bent at other places than the quilt under it.)
+				side + 0.012,
 				-(from + x) + 0.2,
 				down * 0.9,
 				0.013,

@@ -4,7 +4,7 @@ import type { V } from "../../../src/algorithms/vector";
 import type { Grip, Hold } from "../../../src/player";
 import type { Built } from "./built";
 import type { Side } from "./people";
-import { type Bones, frame, inverse } from "./turns";
+import { about, type Bones, frame, inverse, X, Y } from "./turns";
 
 /** The hand that has a thing, if it is one alone. */
 export const handOf = ({ left, right }: Hold): Side | undefined =>
@@ -86,19 +86,24 @@ export function carriedSo(
 	bones: Bones,
 	built: Built,
 	side: Side,
-	hangs: boolean,
+	hangs: boolean | "low",
 	over = false,
 ): { palm: Vector3; looks: Vector3; points: Vector3 } {
 	const g = side === "left" ? 1 : -1;
 	if (hangs) {
+		// (What is long points at the ground before them, and a little aside.)
 		const points = new Vector3(0, -1, -0.24).normalize();
+		const looks = new Vector3(-g, 0, 0);
+		if (hangs === "low")
+			for (const way of [points, looks])
+				way.applyQuaternion(about(X, 22)).applyQuaternion(about(Y, g * 12));
 		return {
 			// (Hardly less stretched than an arm that has nothing.)
 			palm: bones
 				.at(`${side}_hand`)
 				.addScaledVector(points, built.hands[side].palm.length())
 				.add(new Vector3(g * 0.015, 0.02, 0.03)),
-			looks: new Vector3(-g, 0, 0),
+			looks,
 			points,
 		};
 	}

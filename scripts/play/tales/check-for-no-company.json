@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "まだ無い会社への小切手（Google、1998年）",
 	"seed": 701,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "larry",
@@ -327,6 +322,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "drawer",
@@ -358,20 +358,63 @@
 				"beyond": "hills",
 				"floors": 2
 			}
+		},
+		"lab": {
+			"name": "大学の研究室",
+			"like": "room",
+			"values": {
+				"wide": 6.6,
+				"deep": 5,
+				"windows": 2,
+				"window": "grid",
+				"windowWide": 1.3,
+				"wallStuff": "white-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 2,
+				"lamp": "tube",
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak",
+				"crown": "no"
+			}
+		},
+		"bank": {
+			"name": "銀行の窓口",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 6,
+				"high": 3.8,
+				"windows": 3,
+				"window": "casement",
+				"windowHead": "arch",
+				"windowHigh": 2.2,
+				"windowLow": 0.7,
+				"pillars": 4,
+				"wallStuff": "cream-wall",
+				"dado": "timber-wall",
+				"floorStuff": "checked-floor",
+				"lamps": 2,
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
 		}
 	},
 	"scenes": [
 		{
 			"id": "name",
 			"title": "名前の話",
-			"stage": "temple-veranda",
+			"stage": "lab",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"larry": "middle",
-					"sergey": "middle-beside",
-					"friend": "near"
+					"larry": "behind-table",
+					"sergey": "behind-table-beside",
+					"friend": "floor-middle"
 				}
 			},
 			"beats": [
@@ -382,6 +425,18 @@
 							"id": "e1",
 							"do": "narrate",
 							"text": "一九九六年。大学院生のラリー・ペイジとセルゲイ・ブリンが、新しい検索の仕組みを作りました。名前は、『バックラブ』。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "larry",
+							"on": "table-seat"
+						},
+						{
+							"id": "g2",
+							"do": "sit",
+							"who": "sergey",
+							"on": "table-seat-beside"
 						}
 					]
 				},
@@ -427,6 +482,12 @@
 							"voice": {
 								"read": "ページの背中、つまり、よそから張られたリンクを調べる仕組みだからです。でも、どう聞いても、背中を、さすって、います。"
 							}
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "larry",
+							"how": "despair"
 						}
 					]
 				},
@@ -467,6 +528,13 @@
 							"do": "say",
 							"who": "friend",
 							"text": "直さなかったの。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "friend",
+							"how": "point",
+							"to": "larry"
 						}
 					]
 				},
@@ -489,6 +557,12 @@
 							"id": "e13",
 							"do": "narrate",
 							"text": "直しませんでした。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "larry",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -517,7 +591,7 @@
 							"do": "walk",
 							"who": "andy",
 							"to": "foot",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e15",
@@ -589,7 +663,7 @@
 							"do": "walk",
 							"who": "andy",
 							"to": "foot-left",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e24",
@@ -607,6 +681,12 @@
 							"id": "e26",
 							"do": "narrate",
 							"text": "急いでいるので、もう、行ってしまいました。二人は、小切手をながめて、大喜びです。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "cheer"
 						}
 					]
 				},
@@ -631,14 +711,14 @@
 		{
 			"id": "bank",
 			"title": "銀行へ行ったら",
-			"stage": "stone-square",
+			"stage": "bank",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"teller": "meeting",
-					"friend": "meeting-beside",
-					"cheque": "meeting"
+					"teller": "behind-table",
+					"friend": "floor-middle-beside",
+					"cheque": "behind-table"
 				}
 			},
 			"beats": [
@@ -686,6 +766,12 @@
 							"do": "say",
 							"who": "friend",
 							"text": "まだ、ありません。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "friend",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -697,6 +783,12 @@
 							"do": "say",
 							"who": "teller",
 							"text": "では、いつ、できますか。"
+						},
+						{
+							"id": "g8",
+							"do": "putDown",
+							"who": "teller",
+							"what": "cheque"
 						}
 					]
 				},
@@ -719,6 +811,12 @@
 							"do": "say",
 							"who": "teller",
 							"text": "会社が無いと、入れられません。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "teller",
+							"how": "refuse"
 						}
 					]
 				},
@@ -730,6 +828,12 @@
 							"do": "say",
 							"who": "friend",
 							"text": "お金が無いと、会社が作れません。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "friend",
+							"how": "refuse"
 						}
 					]
 				},
@@ -789,6 +893,12 @@
 							"do": "say",
 							"who": "teller",
 							"text": "では、この小切手は、だれのものですか。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "teller",
+							"how": "think"
 						}
 					]
 				},
@@ -806,6 +916,12 @@
 							"do": "say",
 							"who": "friend",
 							"text": "これから生まれる会社の、ものです。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "friend",
+							"how": "pose"
 						}
 					]
 				},
@@ -814,9 +930,9 @@
 					"events": [
 						{
 							"id": "e46",
-							"do": "give",
+							"do": "gesture",
 							"who": "teller",
-							"what": "cheque",
+							"how": "bow",
 							"to": "friend"
 						},
 						{
@@ -835,6 +951,12 @@
 							"do": "say",
 							"who": "friend",
 							"text": "ですよね。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "friend",
+							"how": "bow"
 						}
 					]
 				}
@@ -843,14 +965,14 @@
 		{
 			"id": "waiting",
 			"title": "引き出しの二週間",
-			"stage": "old-house",
+			"stage": "lab",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"larry": "table",
-					"sergey": "beside",
-					"drawer": "table"
+					"larry": "behind-table",
+					"sergey": "behind-table-beside",
+					"drawer": "behind-table"
 				}
 			},
 			"beats": [
@@ -912,6 +1034,12 @@
 							"voice": {
 								"read": "その間に、二人は大急ぎで会社を作ります。くがつよっか、グーグル誕生。最初の事務所は、友人の家のしゃこです。"
 							}
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -932,6 +1060,12 @@
 							"id": "e57",
 							"do": "narrate",
 							"text": "ところが、次の年の初め、二人は、この仕組みを売ろうとします。大手の検索サイト『エキサイト』に、百万ドルで。"
+						},
+						{
+							"id": "g15",
+							"do": "walk",
+							"who": "larry",
+							"to": "floor-middle"
 						}
 					]
 				},
@@ -972,9 +1106,9 @@
 					"events": [
 						{
 							"id": "e62",
-							"do": "startle",
+							"do": "gesture",
 							"who": "sergey",
-							"how": "back"
+							"how": "despair"
 						},
 						{
 							"id": "e63",
@@ -1005,6 +1139,18 @@
 							"voice": {
 								"read": "今、その会社のねうちは、断られた値段の、数百万倍です。世界一高い、『いりません』でした。"
 							}
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "larry",
+							"how": "thumbs-up"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "clap"
 						}
 					]
 				},

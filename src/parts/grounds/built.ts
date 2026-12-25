@@ -2,6 +2,7 @@
 import { type HouseStuff, stuffs } from "../../algorithms/house/stuffs";
 import { masonryGlsl } from "../masonry/glsl";
 import { lampsGlsl } from "./lamps";
+import { snowGlsl, wetGlsl } from "./lying";
 
 export const builtVertex = /* glsl */ `
 attribute vec2 aGrain;
@@ -16,7 +17,7 @@ flat varying vec2 vStuff;
 void main() {
 	vec4 world = modelMatrix * vec4(position, 1.0);
 	vWorld = world.xyz;
-	vNormal = normal;
+	vNormal = mat3(modelMatrix) * normal;
 	vGrain = aGrain;
 	vTint = aTint;
 	vStuff = floor(aLook.xy * 255.0 + 0.5);
@@ -186,9 +187,14 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 }
 `;
 
-/** `light`: `common`, `groundNoise`, `shadowGlsl` and `landLight`. */
-export const builtFragment = (light: string) => /* glsl */ `
+/** How much what is wet shines, whichever way it looks: paint and iron, tiles, wood, stone, and what drinks it up. */
+const slick = `${is("paint", "iron", "slate", "smoked-tile")} ? 0.8 : ${is("timber", "planks", "flat-tile", "clay", "siding", "slats")} ? 0.42 : ${is("ashlar", "concrete")} ? 0.24 : ${is("glass", "water", "lamp", "paper", "leaves", "cloth", "facade")} ? 0.0 : 0.13`;
+/** `light`: `common`, `groundNoise`, `shadowGlsl` and `landLight`; `overhead`: see ./lying.ts. */
+export const builtFragment = (light: string, overhead: string) => /* glsl */ `
 ${light}
+${overhead}
+${snowGlsl}
+${wetGlsl}
 ${masonryGlsl}
 ${lampsGlsl}
 varying vec3 vWorld;
@@ -215,7 +221,30 @@ void main() {
 	// What the sun throws on the ground comes up again, on walls in the shade too.
 	vec3 thrown = uSunColour * uSunStrength * max(uSunDir.y, 0.0) * vec3(0.2, 0.185, 0.16) * (0.5 - 0.5 * flat_.y);
 	vec3 fall = (litWith(n, shade) + thrown) * mix(0.42, 1.0, vOpen) + lampsOn(vWorld, n);
-	vec3 seen = weathered(colour * fall, flat_, view, fall, s.lies * vOpen);
+	float roofed = uWet > 0.0 ? roofedAt(vWorld) : 0.0;
+	vec3 seen = weathered(colour * fall, flat_, view, fall, s.lies * vOpen * (1.0 - roofed));
+	float level = smoothstep(0.93, 0.99, flat_.y) * smoothstep(3.0, 1.5, vWorld.y);
+	float drenched = uWet * (1.0 - uCover) * (1.0 - roofed) * vOpen;
+	if (drenched > 0.02) {
+		float slick = ${slick};
+		if (level > 0.0 && slick > 0.0) seen = mix(seen, wetted(seen, vWorld, flat_, view, px, 0.45 + 0.5 * slick, 0.0, roofed), level);
+		// Drops that hang on it, each with a light in it; and the lamps, drawn out where it is smooth.
+		vec2 bead = vGrain * 95.0;
+		vec2 id = floor(bead);
+		vec2 off = fract(bead) - 0.5 - 0.5 * (vec2(hash(vec3(id, 3.0)), hash(vec3(id, 9.0))) - 0.5);
+		float size = 0.1 + 0.26 * hash(vec3(id, 5.0));
+		float round_ = max(0.0, 1.0 - dot(off, off) / (size * size));
+		float drop = step(0.45, hash(vec3(id, 7.0))) * sqrt(round_) * distinct(0.007, px) * (1.0 - level);
+		float high = drop * size / 95.0;
+		vec3 wet_ = reliefNormal(n, dFdx(vWorld), dFdy(vWorld), dFdx(high), dFdy(high), 0.8);
+		float thrown = 0.03 + 0.97 * pow(1.0 - max(dot(wet_, view), 0.0), 5.0);
+		vec3 back = reflect(-view, wet_);
+		vec3 way;
+		vec3 lamp = lampsAt(vWorld, way);
+		float glance = pow(max(dot(wet_, normalize(way + view)), 0.0), 90.0);
+		seen = mix(seen, skyAt(vec3(back.x, abs(back.y), back.z)) * 0.8, drenched * slick * (1.0 - level) * min(0.75 * thrown + 0.3 * drop, 1.0));
+		seen += drenched * slick * lamp * glance * 1.6;
+	}
 	if (s.gloss > 0.0) seen += uSunColour * uSunStrength * pow(max(dot(n, normalize(uSunDir + view)), 0.0), 60.0) * s.gloss * (1.0 - shade * uShadowStrength);
 	seen += s.own;
 	gl_FragColor = vec4(fogged(seen, dist, view), 1.0);

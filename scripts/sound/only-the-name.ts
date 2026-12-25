@@ -1,13 +1,13 @@
 /** How Romeo and Juliet love for five days (../play/tales/only-the-name.json) is heard. */
 import tale from "../play/tales/only-the-name.json" with { type: "json" };
-import { harp, lutes } from "./common";
+import { hall, harp, lutes } from "./common";
 import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 const lute =
 	"instrumental, Italian Renaissance, lute, recorder and viola da gamba, clear melody, acoustic, no vocals";
 export const onlyTheName = taleScore("only-the-name", tale, {
-	walks: ["gravel", "temple-veranda"],
+	walks: ["gravel", "slab-floor"],
 	sounds: {
 		town: around(
 			"ヴェローナの広場",
@@ -56,6 +56,7 @@ export const onlyTheName = taleScore("only-the-name", tale, {
 			7,
 			-27,
 		),
+		hall,
 		harp,
 		gasp: lutes.gasp,
 		lose: lutes.lose,
@@ -88,7 +89,7 @@ export const onlyTheName = taleScore("only-the-name", tale, {
 		street: { around: ["town-1"], music: ["music-street-1"] },
 		night: { around: ["night-1"], music: ["music-night-1"] },
 		dawn: { around: ["dawn-1"], music: ["music-dawn-1"] },
-		end: { around: ["night-1"], music: ["music-end-1"] },
+		end: { around: ["hall-1"], music: ["music-end-1"] },
 	},
 	deeds: [
 		["「その一方の", "sigh-1", 5.7],

@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "花嫁トール（スリュムの歌）",
 	"seed": 301,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "thor",
@@ -294,6 +289,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "hammer",
@@ -335,6 +335,22 @@
 			}
 		}
 	],
+	"stages": {
+		"giant": {
+			"name": "巨人の館",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"wide": 10,
+				"deep": 8,
+				"high": 4.4,
+				"rise": 2.4,
+				"windows": 3,
+				"lamps": 3,
+				"floorStuff": "slab-floor"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "stolen",
@@ -382,6 +398,12 @@
 							"id": "e4",
 							"do": "narrate",
 							"text": "雷の神、トール。神々でいちばんの力持ちです。ハンマーが無いと、ただの、力持ちです。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "thor",
+							"how": "clench"
 						}
 					]
 				},
@@ -447,6 +469,12 @@
 							"do": "say",
 							"who": "thor",
 							"text": "よし。フレイヤ、花嫁衣装を着ろ。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "thor",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -492,6 +520,12 @@
 							"do": "say",
 							"who": "freyja",
 							"text": "絶対に、いや！"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "freyja",
+							"how": "stamp"
 						}
 					]
 				},
@@ -518,6 +552,12 @@
 							"id": "e21",
 							"do": "narrate",
 							"text": "見張りの神ヘイムダルが、思いつきます。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "heimdall",
+							"how": "think"
 						}
 					]
 				},
@@ -624,6 +664,12 @@
 							"id": "e34",
 							"do": "narrate",
 							"text": "なぜか、こちらは乗り気でした。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "loki",
+							"how": "pose"
 						}
 					]
 				}
@@ -749,6 +795,12 @@
 							"do": "say",
 							"who": "heimdall",
 							"text": "……よく、お似合いです。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "heimdall",
+							"how": "clap"
 						}
 					]
 				},
@@ -784,6 +836,12 @@
 							"id": "e127",
 							"do": "narrate",
 							"text": "顔は、隠れました。ひげは、隠れませんでした。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "maid",
+							"how": "whisper"
 						}
 					]
 				},
@@ -815,18 +873,18 @@
 		{
 			"id": "wedding",
 			"title": "大きな花嫁",
-			"stage": "stone-square",
+			"stage": "giant",
 			"time": "evening",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "square",
+					"bride": "floor-middle",
 					"necklace": "bride",
 					"veil": "bride",
-					"feast": "square",
-					"maid": "meeting",
-					"thrym": "tower"
+					"feast": "floor-middle",
+					"maid": "inside-door",
+					"thrym": "behind-table"
 				}
 			},
 			"beats": [
@@ -860,6 +918,12 @@
 							"do": "say",
 							"who": "thrym",
 							"text": "宝石も、牛も、なんでもある。足りないのは、フレイヤ、おまえだけだった！"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "cheer"
 						}
 					]
 				},
@@ -888,7 +952,7 @@
 						{
 							"id": "e60",
 							"do": "shot",
-							"shot": "on-the-square"
+							"shot": "medium"
 						},
 						{
 							"id": "e61",
@@ -908,18 +972,18 @@
 		{
 			"id": "eaten",
 			"title": "八日間",
-			"stage": "stone-square",
+			"stage": "giant",
 			"time": "night",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "square",
+					"bride": "floor-middle",
 					"necklace": "bride",
 					"veil": "bride",
-					"bones": "square",
-					"maid": "meeting",
-					"thrym": "tower"
+					"bones": "floor-middle",
+					"maid": "inside-door",
+					"thrym": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -929,7 +993,7 @@
 						{
 							"id": "e63",
 							"do": "shot",
-							"shot": "on-the-square"
+							"shot": "medium"
 						},
 						{
 							"id": "e64",
@@ -1003,6 +1067,12 @@
 							"do": "say",
 							"who": "maid",
 							"text": "フレイヤ様は、八日間、何も食べていらっしゃらないのです。お式が、楽しみで、楽しみで。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "maid",
+							"how": "pray"
 						}
 					]
 				},
@@ -1014,12 +1084,6 @@
 							"do": "feel",
 							"who": "thrym",
 							"mood": "glad"
-						},
-						{
-							"id": "e76",
-							"do": "walk",
-							"who": "thrym",
-							"to": "square-beside"
 						},
 						{
 							"id": "e75",
@@ -1105,6 +1169,12 @@
 							"do": "say",
 							"who": "maid",
 							"text": "八日間、眠っていらっしゃらないのです。お式が、楽しみで、楽しみで。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "maid",
+							"how": "pray"
 						}
 					]
 				},
@@ -1132,6 +1202,12 @@
 							"do": "say",
 							"who": "thrym",
 							"text": "なんと、いじらしい！"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "clap"
 						}
 					]
 				},
@@ -1150,18 +1226,18 @@
 		{
 			"id": "bringing",
 			"title": "返ってきたハンマー",
-			"stage": "stone-square",
+			"stage": "giant",
 			"time": "night",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "square",
+					"bride": "floor-middle",
 					"necklace": "bride",
 					"veil": "bride",
-					"maid": "meeting",
-					"thrym": "square-beside",
-					"hammer": "square-beside"
+					"maid": "inside-door",
+					"thrym": "floor-middle-beside",
+					"hammer": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -1230,6 +1306,12 @@
 							"id": "e98",
 							"do": "narrate",
 							"text": "原作によれば、花嫁の心は、胸の中で大笑いしたそうです。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "maid",
+							"how": "clap"
 						}
 					]
 				},
@@ -1305,7 +1387,7 @@
 						{
 							"id": "e135",
 							"do": "shot",
-							"shot": "on-the-square"
+							"shot": "medium"
 						},
 						{
 							"id": "e137",
@@ -1420,6 +1502,12 @@
 							"do": "say",
 							"who": "loki",
 							"text": "もちろんです。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "loki",
+							"how": "bow"
 						}
 					]
 				},

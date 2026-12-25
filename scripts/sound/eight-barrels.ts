@@ -1,15 +1,18 @@
 /** How the serpent with eight heads (../play/tales/eight-barrels.json) is heard; its voices are written there. */
 import tale from "../play/tales/eight-barrels.json" with { type: "json" };
 import { form } from "../../src/play";
+import { feet } from "./common";
 import { music, once, stings } from "./kinds";
-import { place, type Score, type Sound } from "./score";
+import { place, type Score, type Sound, takesOf } from "./score";
 import { writtenIn } from "./written";
 
 const sting = stings("Japanese folk, shamisen and wooden clappers, dry");
 const folk =
 	"instrumental, Japanese folk music, shamisen, koto, bamboo flute and small taiko drum, clear melody, acoustic, comic, no vocals";
 
+const pebbles = feet["river-bank"];
 const sounds = {
+	"step-stones": pebbles.sound,
 	river: {
 		means: "昼の川",
 		task: "sound-effect",
@@ -211,7 +214,10 @@ export const eightBarrels: Score = {
 	sounds,
 	heard: {
 		// (Nobody walks in it.)
-		...writtenIn(form.parse(tale), { steps: {}, wet: [] }),
+		...writtenIn(form.parse(tale), {
+			steps: { "river-bank": takesOf(pebbles.name, pebbles.sound) },
+			wet: [],
+		}),
 		scenes: {
 			exile: { around: ["river-2"], music: ["music-exile-1"] },
 			tears: { around: ["river-2"], music: ["music-tears-1"] },

@@ -1,5 +1,6 @@
 /** What a work is heard with: the sounds, the music and the songs that are asked of LARM, the voices, and where each is heard. */
 import type { Track } from "../../src/player";
+import { readOut } from "../../src/player/reading";
 import type { Event, Work } from "../../src/play";
 import { spoken } from "./hearing";
 import type { Wanted } from "./larm";
@@ -114,7 +115,7 @@ export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 			const { text } = event;
 			if (Object.hasOwn(sung, text)) continue;
 			const who = event.do === "say" ? event.who : undefined;
-			const read = readings[text] ?? text;
+			const read = readOut(readings[text] ?? text);
 			if (!spoken(read)) continue;
 			const voice = voices[who ?? ""];
 			if (!voice) throw new Error(`${who} has no voice`);

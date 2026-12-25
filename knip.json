@@ -6,7 +6,7 @@
 		"scripts/*.ts",
 		"scripts/film/page.ts",
 		"scripts/rooms/page.ts",
-		"film/{animation,audio,play}.ts",
+		"film/{animation,audio,play,quake}.ts",
 		"examples/film/**/*.ts",
 		"works/autumn-train/main.ts",
 		"works/wishing-bridge/main.ts",

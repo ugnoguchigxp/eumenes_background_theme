@@ -3,24 +3,36 @@
  * frame that all stages under the open sky have (../open.ts).
  */
 import { Mesh, ShaderMaterial, Vector2, Vector3, Vector4 } from "three";
-import { type GroundPlan, landOf, planned } from "../../algorithms/grounds";
+import {
+	type GroundPlan,
+	type Layout,
+	landOf,
+	layouts,
+	planned,
+} from "../../algorithms/grounds";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
+import { common, groundNoise } from "../../parts/climate/glsl";
 import { builtFragment, builtVertex } from "../../parts/grounds/built";
 import { floorFragment, floorVertex } from "../../parts/grounds/floor";
 import { LAMPS, lampsGlsl } from "../../parts/grounds/lamps";
 import { calm, type Finish } from "../../parts/post";
+import { gently } from "../../algorithms/vector";
 import { createOpenWater } from "../../parts/waters/open";
 import type { MakeStage } from "../../player/drawn";
 import type { Own } from "../hours";
 import { type Asked, openStage } from "../open";
 import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
+import { createMirrorWater } from "../open-water";
 import { growing, sortsOf } from "./growing";
 import { beyondGlsl } from "./hills";
+import { createLying, overhead } from "./lying";
 import { groundPlans } from "./plan";
-import { type PresetName, presets, sceneryOf } from "./presets";
+import { planFor, type PresetName, presets, sceneryOf } from "./presets";
 import { builtGeometry, groundGeometries, waterGeometry } from "./shapes";
 import { townOf } from "./town";
+import { faceOf } from "./water-face";
+import { bridgeOf } from "./waterside";
 
 const own: Own = {
 	/** The evening's sun goes down behind whoever watches, to their left: it shines on the faces and on the fronts at the back. */
@@ -67,7 +79,7 @@ export const createGround =
 					return lamp
 						? new Vector4(
 								lamp.x,
-								land.at(lamp.x, lamp.z) + lamp.high,
+								(lamp.up ?? land.at(lamp.x, lamp.z)) + lamp.high,
 								lamp.z,
 								FAR,
 							)
@@ -92,36 +104,59 @@ export const createGround =
 					uniforms: lamps,
 				},
 			},
-			shots: Object.values(groundPlans[layout].shots),
+			shots: Object.values(
+				planFor(name, asked.values).shots ?? groundPlans[layout].shots,
+			),
 			sorts: sortsOf(plan),
 			land({ scene, renderer, shared, sky }) {
 				const uniforms = Object.assign(shared, lamps, {
 					uMeadow: { value: new Vector2(-1, 1) },
-					uRain: { value: 0 },
 				});
 				const shapes = groundGeometries(plan, land);
 				const town = builtGeometry(townOf(plan, land));
+				const looks = new ShaderMaterial({
+					uniforms,
+					vertexShader: builtVertex,
+					fragmentShader: builtFragment(lighting, overhead),
+				});
+				// What of a bridge goes up: each piece about the line that it is hung on.
+				const leaves = (bridgeOf(plan)?.moves ?? []).map((it) => {
+					const [x, y] = it.hangs ? [0, 0] : it.at;
+					const mesh = new Mesh(
+						builtGeometry([{ shape: it.shape, x: -x, y: -y, z: 0, turn: 0 }]),
+						looks,
+					);
+					return { ...it, mesh };
+				});
+				const lying = createLying(scene, uniforms, {
+					plan,
+					land,
+					town,
+					leaves: leaves.map(({ mesh, at, hangs }) => ({
+						mesh,
+						x: plan.bridge!.x + (hangs ? 0 : at[0]),
+						y: hangs ? 0 : at[1],
+						z: plan.bridge!.z,
+					})),
+				});
+				const near = new Mesh(
+					shapes.near,
+					new ShaderMaterial({
+						uniforms,
+						vertexShader: floorVertex(`${common}\n${groundNoise}`, overhead),
+						fragmentShader: floorFragment(
+							lighting,
+							overhead,
+							floor,
+							landUnder(plan.scenery),
+							land.by && (land.by.sheer ? "cut" : "slope"),
+						),
+					}),
+				);
 				const drawn = [
-					new Mesh(
-						town,
-						new ShaderMaterial({
-							uniforms,
-							vertexShader: builtVertex,
-							fragmentShader: builtFragment(lighting),
-						}),
-					),
-					new Mesh(
-						shapes.near,
-						new ShaderMaterial({
-							uniforms,
-							vertexShader: floorVertex,
-							fragmentShader: floorFragment(
-								lighting,
-								floor,
-								landUnder(plan.scenery),
-							),
-						}),
-					),
+					new Mesh(town, looks),
+					...leaves.map(({ mesh }) => mesh),
+					near,
 					new Mesh(
 						shapes.far,
 						new ShaderMaterial({
@@ -135,7 +170,7 @@ export const createGround =
 					),
 				];
 				const water =
-					land.water === undefined
+					land.water === undefined || land.by
 						? undefined
 						: createOpenWater(renderer, uniforms, sky.picture, false);
 				if (water)
@@ -150,27 +185,77 @@ export const createGround =
 					mesh.renderOrder = k + 1;
 				}
 				scene.add(...drawn);
+				const mirror =
+					land.by &&
+					createMirrorWater(
+						scene,
+						uniforms,
+						faceOf(
+							land,
+							land.by,
+							(layouts[layout] as Layout).water?.is === "river",
+						),
+					);
+				/** What of it is water: a wet ground does not throw that back. */
+				const waters = [
+					...(water ? [drawn.at(-1)!] : []),
+					...(mirror ? [mirror.face] : []),
+				];
 				return {
-					groundAt: land.at,
+					groundAt: land.stands,
 					waterAt: () => land.water ?? -99,
 					casts: [town],
+					moving: leaves.map(({ mesh }) => mesh),
+					turn(turned) {
+						const much = gently(turned.get("bridge") ?? 0);
+						lying.tilt(much);
+						for (const { mesh, at, most, hangs } of leaves) {
+							const [c, s] = [Math.cos(most * much), Math.sin(most * much)];
+							const [x, y] = at;
+							// (What hangs goes where the end that it hangs from does.)
+							const gone = hangs
+								? ([c * x - s * y - x, s * x + c * y - y] as const)
+								: at;
+							mesh.position.set(
+								plan.bridge!.x + gone[0],
+								gone[1],
+								plan.bridge!.z,
+							);
+							mesh.rotation.z = hangs ? 0 : most * much;
+						}
+					},
 					trees: () => growing(plan, land),
 					light(day) {
 						const on = lampsIn(day);
 						lamps.uLampColour.value.set(...LAMPLIGHT).multiplyScalar(on);
-						uniforms.uRain.value = day.rain;
+						lying.set(day);
 					},
-					water: ({ eye, second, day }) =>
+					water({ eye, camera, second, day, standing }) {
 						water?.update([0, 0], [...eye], second, day, {
 							sea: 24,
 							river: 60,
-						}),
+						});
+						mirror?.wade(standing.flatMap(({ bulks }) => bulks));
+						lying.reflect(
+							renderer,
+							camera,
+							day,
+							[near, ...waters, ...sky.meshes],
+							() =>
+								mirror?.reflect(renderer, camera, [
+									lying.splashes,
+									...sky.meshes,
+								]),
+						);
+					},
 					dispose() {
 						for (const { geometry, material } of drawn) {
 							geometry.dispose();
 							material.dispose();
 						}
 						water?.dispose();
+						mirror?.dispose();
+						lying.dispose();
 					},
 				};
 			},

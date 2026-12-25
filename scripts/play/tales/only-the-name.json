@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "五日間の恋（ロミオとジュリエット）",
 	"seed": 103,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "juliet",
@@ -159,6 +154,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [],
 	"stages": {
 		"verona": {
@@ -189,6 +189,37 @@
 				"tall": 8,
 				"planters": 6,
 				"bins": 0
+			}
+		},
+		"cell": {
+			"name": "神父の部屋",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"wide": 6,
+				"deep": 5,
+				"high": 2.8,
+				"windows": 2,
+				"windowWide": 0.7,
+				"windowHigh": 1.4,
+				"lamps": 1,
+				"floorStuff": "slab-floor"
+			}
+		},
+		"chapel": {
+			"name": "礼拝堂",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"wide": 8,
+				"deep": 7,
+				"high": 4.2,
+				"windows": 3,
+				"windowWide": 1,
+				"windowHigh": 2.6,
+				"pillars": 4,
+				"lamps": 2,
+				"floorStuff": "slab-floor"
 			}
 		}
 	},
@@ -240,6 +271,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "ああ、恋は煙だ。ため息でできた、煙だ。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "despair"
 						}
 					]
 				},
@@ -270,6 +307,12 @@
 							"voice": {
 								"read": "今夜のうたげで、ほかの人も見てみろ。おまえの白鳥が、からすに見えるぞ。"
 							}
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "benvolio",
+							"how": "beckon"
 						}
 					]
 				},
@@ -287,6 +330,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "ありえない。世界が始まってから、太陽だって、彼女より美しい人を見たことがない。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -323,6 +372,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "今まで、恋をしたことがあったか。いや、無い！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "cheer"
 						}
 					]
 				},
@@ -382,6 +437,12 @@
 							"do": "say",
 							"who": "juliet",
 							"text": "ああ、ロミオ。どうしてあなたは、ロミオなの。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "juliet",
+							"how": "pray"
 						}
 					]
 				},
@@ -433,6 +494,12 @@
 							"id": "e23",
 							"do": "narrate",
 							"text": "名作でなければ、ただの立ち聞きです。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "think"
 						}
 					]
 				},
@@ -454,7 +521,8 @@
 							"id": "e25",
 							"do": "walk",
 							"who": "romeo",
-							"to": "foot"
+							"to": "foot",
+							"pace": "run"
 						},
 						{
 							"id": "e26",
@@ -489,6 +557,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "名前は言えません。あなたの敵の名前だから。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "bow"
 						}
 					]
 				},
@@ -533,6 +607,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "恋の翼で、飛び越えました。あなたに冷たく見られるほうが、剣より怖い。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "pose"
 						}
 					]
 				},
@@ -554,6 +634,12 @@
 							"do": "say",
 							"who": "juliet",
 							"text": "月はだめ。毎晩、形が変わるもの。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "juliet",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -564,6 +650,12 @@
 							"id": "e37",
 							"do": "narrate",
 							"text": "しっかりしているのは、ジュリエットのほうです。結婚の話を切り出したのも、彼女でした。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "juliet",
+							"how": "pose"
 						}
 					]
 				},
@@ -613,13 +705,13 @@
 		{
 			"id": "dawn",
 			"title": "神父の早朝",
-			"stage": "temple-veranda",
+			"stage": "cell",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"friar": "middle",
-					"romeo": "far"
+					"friar": "floor-middle-beside",
+					"romeo": "inside-door"
 				}
 			},
 			"beats": [
@@ -630,8 +722,8 @@
 							"id": "e43",
 							"do": "walk",
 							"who": "romeo",
-							"to": "middle-beside",
-							"pace": "fast"
+							"to": "floor-middle",
+							"pace": "run"
 						},
 						{
 							"id": "e44",
@@ -654,6 +746,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "神父さま。今日、結婚させてください！"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "pray"
 						}
 					]
 				},
@@ -707,6 +805,12 @@
 							"do": "say",
 							"who": "friar",
 							"text": "いいかね。賢く、ゆっくりだ。走る者は、つまずく。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "friar",
+							"how": "refuse"
 						}
 					]
 				},
@@ -718,6 +822,12 @@
 							"do": "say",
 							"who": "romeo",
 							"text": "はい！"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "romeo",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -728,8 +838,8 @@
 							"id": "e53",
 							"do": "walk",
 							"who": "romeo",
-							"to": "far",
-							"pace": "fast"
+							"to": "inside-door",
+							"pace": "run"
 						},
 						{
 							"id": "e54",
@@ -741,6 +851,12 @@
 							"id": "e55",
 							"do": "narrate",
 							"text": "もう、走っています。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "friar",
+							"how": "despair"
 						}
 					]
 				}
@@ -749,13 +865,13 @@
 		{
 			"id": "end",
 			"title": "五日間",
-			"stage": "temple-veranda",
+			"stage": "chapel",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"friar": "middle",
-					"benvolio": "middle-beside"
+					"friar": "floor-middle",
+					"benvolio": "floor-middle-beside"
 				}
 			},
 			"beats": [
@@ -766,6 +882,12 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "神父が結婚を助けたのには、わけがあります。これで、両家の憎しみが、愛に変わるかもしれない。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "friar",
+							"how": "pray"
 						}
 					]
 				},
@@ -798,6 +920,12 @@
 							"id": "e60",
 							"do": "narrate",
 							"text": "日曜の夜に出会って、木曜の夜明けには、もういない。世界一有名な恋は、たったの五日間です。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "benvolio",
+							"how": "despair"
 						}
 					]
 				},
@@ -814,6 +942,12 @@
 							"id": "e62",
 							"do": "narrate",
 							"text": "敵だったのは、名前だけでした。その名前を下ろすのに、町は、二人を失ったのです。"
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "friar",
+							"how": "pray"
 						}
 					]
 				}

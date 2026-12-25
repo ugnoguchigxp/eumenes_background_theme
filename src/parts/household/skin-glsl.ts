@@ -256,6 +256,13 @@ ${cases({
 	granite: `
 		tone = mix(0.3, 1.5, noiseAt(at, 2.4).a);
 		h = noiseOf(at, 2.4, 2, 0.5); deep = 0.1;`,
+	marble: `
+		vec3 bend = at + (noiseAt(at, 90.0).rgb - 0.5) * 120.0;
+		float vein = abs(noiseOf(bend, 130.0, 2, 0.5) - 0.5);
+		float cloud = noiseOf(at, 170.0, 2, 0.5) - 0.5;
+		// (White has dark veins in it, and black has white ones.)
+		float dark = step(0.3, vStuff.g);
+		tone = 1.0 + cloud * 0.12 + smoothstep(0.045, 0.0, vein) * mix(2.6, -0.26, dark);`,
 	leaves: `
 		h = noiseOf(at * vec3(0.02, 1.0, 0.02), 0.32, 0, 0.5) * 0.7 + noiseOf(at * vec3(0.02, 1.0, 0.02), 2.4, 1, 0.5) * 0.3; deep = 0.15;
 		tone = mix(0.6, 1.24, h);`,

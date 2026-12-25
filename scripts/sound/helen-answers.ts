@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const rag =
 	"instrumental, 1920 vaudeville theatre, ragtime piano, clarinet, tuba and light drums, clear melody, acoustic, no vocals";
 export const helenAnswers = taleScore("helen-answers", tale, {
-	walks: ["temple-veranda"],
+	walks: ["oak-floor"],
 	sounds: {
 		theatre: around(
 			"寄席の客席",
@@ -59,7 +59,7 @@ export const helenAnswers = taleScore("helen-answers", tale, {
 	deeds: [
 		["「今日の出し物", "animals-1", 3.4],
 		["「並びが", "gasp-1"],
-		["walk helen middle", "applause-1", 0.4],
+		["bill walk helen", "applause-1", 0.4],
 		["「たぶん。起きて", "audience-1", 4.5],
 		["「おしゃべりに疲れた", "audience-2", 4.6],
 		["「舞台の上に、年齢", "audience-3", 3.7],

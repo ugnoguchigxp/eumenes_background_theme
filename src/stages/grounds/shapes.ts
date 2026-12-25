@@ -164,10 +164,15 @@ export function groundGeometries(plan: GroundPlan, land: Land) {
 		...flights.map(({ z }) => z),
 		...(quay ? [quay.z + 0.2] : []),
 	]);
-	const near = sheet(zs.length, xs.length, (r, k) => [xs[k]!, zs[r]!], land, {
-		low: under,
-		flat: true,
-	});
+	// (Where a bank goes straight down the ground ends at its edge, and whoever draws it leaves out what is beyond.)
+	const sheer = land.by?.sheer;
+	const near = sheet(
+		zs.length,
+		xs.length,
+		(r, k) => [xs[k]!, zs[r]!],
+		sheer ? { ...land, at: land.over } : land,
+		{ low: under, flat: !land.by || sheer },
+	);
 	const around = 640;
 	const far = sheet(
 		plan.scenery.beyond === "mountains" ? 132 : 100,

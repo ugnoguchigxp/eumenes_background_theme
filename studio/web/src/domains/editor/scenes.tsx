@@ -18,6 +18,7 @@ import { before, Tool } from "./cards";
 import {
 	best,
 	boxesFor,
+	goesAway,
 	hadIn,
 	marksOf,
 	placesIn,
@@ -314,7 +315,15 @@ function Settings({
 									})),
 							]}
 							onChoose={(mark) => {
-								if (mark !== AWAY) return begin({ ...at, [it.id]: mark }, are);
+								if (mark !== AWAY) {
+									// (Nothing is in a pocket but with somebody.)
+									const { [it.id]: is, ...others } = are ?? {};
+									const with_ = work.cast.some(({ id }) => id === mark);
+									return begin(
+										{ ...at, [it.id]: mark },
+										is === "kept" && !with_ ? others : are,
+									);
+								}
 								// (What they have on, or what is in it, goes with them.)
 								const goes = (id: string) => id === it.id || at[id] === it.id;
 								const left = <T,>(all: Record<string, T> = {}) =>
@@ -327,6 +336,28 @@ function Settings({
 					))}
 				</fieldset>
 			)}
+			{at &&
+				work.props
+					.filter(
+						({ id }) =>
+							goesAway(work, id) && work.cast.some((it) => it.id === at[id]),
+					)
+					.map(({ id: it }) => (
+						<label key={it} className="check">
+							<input
+								type="checkbox"
+								checked={are?.[it] === "kept"}
+								onChange={({ target }) => {
+									const { [it]: _, ...others } = are ?? {};
+									begin(
+										at,
+										target.checked ? { ...others, [it]: "kept" } : others,
+									);
+								}}
+							/>
+							{nameOf(it)}を懐に入れておく
+						</label>
+					))}
 			{at && changing.length > 0 && (
 				<fieldset className="places">
 					<legend>始まりの様子</legend>

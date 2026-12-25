@@ -82,14 +82,16 @@ export const putAt = (work: Stages, stage: string) => [
 export const statesNow = (
 	work: Work,
 	scene: SceneScript,
-	{ much, opened }: Standing,
-): Record<string, State> =>
-	Object.fromEntries(
+	{ much, opened, keeps }: Standing,
+): Record<string, State> => ({
+	...Object.fromEntries(
 		statesIn(work, scene).flatMap(({ id, states, usual }) => {
 			const is = states[much.get(id) || opened.has(id) ? 1 : 0];
 			return is === usual ? [] : [[id, is]];
 		}),
-	);
+	),
+	...Object.fromEntries([...keeps.keys()].map((id) => [id, "kept" as const])),
+});
 
 /** How somebody has this thing as a scene begins, in place of a mark: on, or in their hands. Nothing, if nobody can. */
 export function hadIn({ props }: Work, thing: string) {
@@ -99,13 +101,23 @@ export function hadIn({ props }: Work, thing: string) {
 	return plan?.can.includes("pickUp") ? "持っている" : undefined;
 }
 
+/** Whether this thing goes into a pocket. */
+export function goesAway({ props }: Work, thing: string) {
+	const kind = props.find(({ id }) => id === thing)?.prop;
+	const { uses } = (kind !== undefined && registered.props[kind]) || {};
+	return !!uses?.includes("take-out");
+}
+
 /** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are, and what they have on stays on them. */
 export function placesIn(now: Standing) {
 	const by = new Map([...now.holds].map(([who, what]) => [what, who]));
 	return Object.fromEntries(
 		[...now.at.keys()].map((it) => [
 			it,
-			insideOf(it, now) ?? now.wears.get(it) ?? now.at.get(by.get(it) ?? it)!,
+			insideOf(it, now) ??
+				now.wears.get(it) ??
+				now.keeps.get(it) ??
+				now.at.get(by.get(it) ?? it)!,
 		]),
 	);
 }
@@ -192,6 +204,9 @@ export function doneTo(
 			return { of: people.filter((it) => it !== who), none: "客席" };
 		case "aim":
 		case "guard":
+		case "ready":
+		case "slash":
+		case "parry":
 			return { of: people.filter((it) => it !== who), none: "正面" };
 		case "put-on":
 			return { of: people.filter((it) => it !== who), none: "自分" };
@@ -202,6 +217,10 @@ export function doneTo(
 		case "pour":
 		case "stir":
 			return { of: fills.filter((it) => it !== what) };
+		case "mend":
+			return { of: others };
+		case "write":
+			return { of: others, none: "目の前" };
 		case "wipe":
 			return { of: tops, none: "目の前の台" };
 		case "wash":

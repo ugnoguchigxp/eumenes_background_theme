@@ -158,6 +158,7 @@ export function arm(
 			`${side}_forearm_twist`,
 			new Quaternion().setFromAxisAngle(lower, round / 2),
 		],
+		[`${side}_forearm_wrist`, new Quaternion().setFromAxisAngle(lower, round)],
 		[`${side}_hand`, wristTurn],
 		...fingers(built, side, about ? curl * closed(about) : curl),
 	]);
@@ -177,7 +178,7 @@ const closed = (about: number) =>
 /** How far a thumb bends where fingers close round something thin: out, to lie along it. */
 const ALONG = -1.5;
 /** Fingers a little apart, laid round something wide. */
-function fingers(built: Pick<Built, "hands">, side: Side, curl: number) {
+export function fingers(built: Pick<Built, "hands">, side: Side, curl: number) {
 	const { across, faces } = built.hands[side];
 	const out: [string, Quaternion][] = [];
 	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())

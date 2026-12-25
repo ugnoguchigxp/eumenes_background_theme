@@ -17,7 +17,7 @@ export type Lap = Readonly<
 /** What is at hand for all of these: how far they are in it, and from where their hands come if they sit. */
 export type Goes = { much: number; lap: Lap | undefined };
 /** Brings a palm so far to a place of the shape's own head, from which it also looks and points. */
-function onHead(
+export function onHead(
 	bones: Bones,
 	built: Built,
 	side: Side,
@@ -45,7 +45,7 @@ function onHead(
 	laid(bones, arm(bones, built, side, ...way).turns, 1);
 }
 /** Metres outwards, up and ahead of an ear, or of the middle of the lips. */
-const by = (from: Vector3, side: Side, [out, up, ahead]: Put["at"]) =>
+export const by = (from: Vector3, side: Side, [out, up, ahead]: Put["at"]) =>
 	from.clone().add(new Vector3(sideOf(side) * out, up, ahead));
 
 /** The head in both hands. */

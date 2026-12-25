@@ -1,13 +1,22 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
+import { drawnNear } from "./driving";
 import type { Was } from "./falling";
+import type { Struck } from "./blows";
 import type { Gesture } from "./gestures";
 import { WORKS, WORN } from "./deeds";
 import { mannersAt, type MannersNow, moodAt } from "./manners";
 import type { Pairing } from "./pairs";
 import type { Spot } from "./registered";
-import { isDown, type Hour, type Lies, type Mood, type Use } from "./script";
+import {
+	isDown,
+	type Hour,
+	type Lies,
+	type Mood,
+	type Starts,
+	type Use,
+} from "./script";
 import { drawnUp, satAt, type SatNow } from "./seats";
 import type { Lying, Move, PersonTrack, Stay, Timetable } from "./timetable";
 import { type Goes, stepAt, type Step } from "./ways";
@@ -71,6 +80,7 @@ export type PersonNow = {
 		much?: number;
 		/** At what part of it the thing goes from their hands to where it is worn, or back. */
 		grasp?: number;
+		blow?: Struck;
 	};
 	/**
 	 * While they cast a spell: seconds since it began to gather, seconds that all of it takes them, and when it leaves
@@ -84,7 +94,13 @@ export type PersonNow = {
 		leaves: number;
 	};
 	/** While they do something with their hands, their head or their back alone, to somebody or something or as they stand. */
-	gesture?: { how: Gesture; to?: string; since: number; long: number };
+	gesture?: {
+		how: Gesture;
+		to?: string;
+		since: number;
+		long: number;
+		blow?: Struck;
+	};
 	/** While they do something `with` another whom they face; `leads`: what is not the same for both is told by it. */
 	together?: {
 		how: Pairing;
@@ -103,10 +119,12 @@ export type PersonNow = {
 	/**
 	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
 	 * after which they get up, and seconds that all of it takes. Whoever falls flat or on their face stays so when it is
-	 * over. `was`: where they sat, if they slide off that.
+	 * over. `was`: where they sat, if they slide off that. Whoever staggers is `at` the place all the while that they are
+	 * driven back from, and to which they come again from `rises` on.
 	 */
 	startle?: { since: number; long: number; was?: Was } & (
-		{ how: "back" | Lies } | { how: "down" | "slip"; rises: number }
+		| { how: Starts | "totter" | Lies }
+		| { how: "down" | "slip" | "stagger"; rises: number }
 	);
 	/** While they get up from where they lay: seconds since they began, seconds that it takes, and where that was. */
 	rises?: { how: Lies; since: number; long: number; was: Was };
@@ -118,8 +136,17 @@ export type PersonNow = {
 	turned?: true;
 	/** What they look at, and how far their eyes have turned to it from `before`, or from straight ahead. */
 	looks?: { at: string; how: number; before?: string };
-	/** What their face says, if it is not their own, and how far it has changed to that from `before`; calm is their own. */
-	feels?: { mood: Mood; how: number; before: Mood };
+	/**
+	 * What their face says, if it is not their own, and how far it has changed to that from `before`; calm is their own. And
+	 * seconds since that began, and since what was `before` it did: without these, nothing of it stays in their body.
+	 */
+	feels?: {
+		mood: Mood;
+		how: number;
+		before: Mood;
+		since?: number;
+		was?: number;
+	};
 	/** While they speak: seconds since they began, and seconds that it takes. */
 	says?: { since: number; long: number };
 	/** While they nod: how far they are with it, 0 to 1. */
@@ -131,6 +158,8 @@ type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow = {
 	/** Of what has two states, how much of the second it is in, if any: a cup is full at 1. */
 	much?: number;
+	/** While somebody sits on what has a wheel: how near to them that is, 0 to 1, and how many radians it is turned to the left. */
+	steered?: { near: number; turned: number };
 } &
 	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
 	(
@@ -160,6 +189,15 @@ export function sceneAt(table: Timetable, second: number): Scene {
 	const t = Math.min(table.to, Math.max(table.from, second));
 	const said = table.words.find(({ from, to }) => from <= t && t < to);
 	const { shot, of } = lastOf(table.shots, t)!;
+	/** How the wheel is of what somebody sits on. */
+	const steered = new Map(
+		[...table.people.values()].flatMap((track) => {
+			const { on, wheel } = satAt(track, t) ?? {};
+			if (on === undefined || !wheel) return [];
+			const { near, road } = wheel;
+			return [[on, { near: drawnNear(near), turned: road?.wheel ?? 0 }]];
+		}),
+	);
 	return {
 		people: new Map(
 			[...table.people].map(([id, track]) => [
@@ -183,6 +221,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 						...thingAt(stays, t),
 						...(open && { open }),
 						...(much && { much }),
+						...(steered.has(id) && { steered: steered.get(id) }),
 					} as ThingNow,
 				];
 			}),
@@ -286,11 +325,16 @@ function personAt(
 	if (move?.act === "startle" && (t < move.to || isDown(move.how))) {
 		const { from, to } = move;
 		const long = { since: t - from, long: to - from };
-		if ("rises" in move) {
+		if (move.how === "stagger")
+			now.startle = { ...long, how: move.how, rises: move.rises - from };
+		else if ("rises" in move) {
 			const { how, rises, at, was } = move;
 			now.startle = { ...long, how, rises: rises - from, ...(was && { was }) };
 			if (at) now.at = at;
-		} else now.startle = { ...long, how: move.how };
+		} else {
+			const { how } = move;
+			now.startle = { ...long, how, ...("was" in move && { was: move.was }) };
+		}
 	} else if (move?.act === "rise" && t < move.to) {
 		const { from, to, how, at, yaw, was } = move;
 		now.rises = { how, since: t - from, long: to - from, was };
@@ -302,6 +346,7 @@ function personAt(
 			how,
 			...(on !== undefined && { on }),
 			...(move.lies && { lies: move.lies }),
+			...(move.blow && { blow: move.blow }),
 			...doneAt(move, t, turns),
 		};
 	} else if (move?.act === "dressed" && t < move.to) {
@@ -312,6 +357,7 @@ function personAt(
 		now.gesture = {
 			how,
 			...(at !== undefined && { to: at }),
+			...(move.blow && { blow: move.blow }),
 			since: t - from,
 			long: to - from,
 		};
@@ -378,9 +424,16 @@ function personAt(
 	if (feel) {
 		const { mood } = feel;
 		const how = partOf(feel, t);
-		const before = moods[moods.indexOf(feel) - 1]?.mood ?? "calm";
+		const last = moods[moods.indexOf(feel) - 1];
+		const before = last?.mood ?? "calm";
 		if (mood !== "calm" || (how < 1 && before !== mood))
-			now.feels = { mood, how, before };
+			now.feels = {
+				mood,
+				how,
+				before,
+				since: t - feel.from,
+				was: last ? t - last.from : 0,
+			};
 	}
 	return now;
 }

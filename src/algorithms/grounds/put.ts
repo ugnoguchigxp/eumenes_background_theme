@@ -9,6 +9,7 @@ import {
 	type Spot,
 } from "./layouts/kind";
 import type { Step } from "./stairs";
+import type { Waters } from "./waters";
 
 /** What is to be put somewhere: how far it goes round its middle, and how high it is. */
 export type Item = {
@@ -33,8 +34,16 @@ const EAVES = 0.45;
 /** What a post right behind a head is worth, in metres. */
 const BEHIND = 1.5;
 
-/** The room that a layout leaves. */
-export function roomOf(layout: Layout, steps: readonly Step[]) {
+/** From the edge of a pond or a river, or from the slope down to it, so far off something stands. */
+const ASHORE = 0.2;
+
+/** The room that a layout leaves; `boards`: how high one stands on a bridge or a jetty, if there is one there. */
+export function roomOf(
+	layout: Layout,
+	steps: readonly Step[],
+	waters?: Waters,
+	boards: (x: number, z: number) => number | undefined = () => undefined,
+) {
 	const sights = sightsOf(layout);
 	const [level, over] = [
 		sights.filter(({ up }) => up < 3.5),
@@ -79,6 +88,9 @@ export function roomOf(layout: Layout, steps: readonly Step[]) {
 			return false;
 		if (seat && Math.hypot(seat.at[0] - x, seat.at[1] - z) < round + 1.05)
 			return false;
+		const lever = layout.water?.lever;
+		if (lever && Math.hypot(lever.at[0] - x, lever.at[1] - z) < round + 0.6)
+			return false;
 		const low = crown && crown.low < OVER;
 		if (mostAt(level, x, z, low ? crown.round : round) < high) return false;
 		return mostAt(over, x, z, crown?.round ?? round) >= high;
@@ -103,6 +115,13 @@ export function roomOf(layout: Layout, steps: readonly Step[]) {
 		}
 		if (quay && z < quay.z + round + 0.15 && x > quay.from - round - 0.15)
 			return false;
+		if (waters) {
+			if (waters.dry(x, z) < waters.slope + round + ASHORE) return false;
+			const off = round + 0.3;
+			for (const a of [-off, 0, off])
+				for (const b of [-off, 0, off])
+					if (boards(x + a, z + b) !== undefined) return false;
+		}
 		return (
 			(Math.abs(x) <= half + 0.01 &&
 				// (What is broad stays off the houses' walls.)
@@ -132,12 +151,30 @@ export function roomOf(layout: Layout, steps: readonly Step[]) {
 				aside < Math.min(half, (0.17 + round) / Math.max(on, 1) + 0.13 / long)
 			);
 		}).length;
+	/** Where something is wanted that would be in the water there: right by it. */
+	function ashore({ round }: Item, [x, z]: Spot): Spot {
+		if (!waters) return [x, z];
+		for (let i = 0; i < 6; i++) {
+			const e = 0.1;
+			const off = waters.slope + round + ASHORE + 0.05 - waters.dry(x, z);
+			if (off <= 0) break;
+			const [dx, dz] = [
+				waters.dry(x + e, z) - waters.dry(x - e, z),
+				waters.dry(x, z + e) - waters.dry(x, z - e),
+			];
+			const long = Math.hypot(dx, dz) || 1;
+			[x, z] = [x + (dx / long) * off, z + (dz / long) * off];
+		}
+		return [x, z];
+	}
 	return {
 		taken,
 		clear,
 		behind,
+		sights,
 		/** Puts it as near to where it is wanted as there is room for it, and answers where; nothing if there is none. */
-		put(item: Item, [x, z]: Spot, far = FAR): Spot | undefined {
+		put(item: Item, wanted: Spot, far = FAR): Spot | undefined {
+			const [x, z] = ashore(item, wanted);
 			let best: Spot | undefined;
 			let least = Infinity;
 			for (let k = 0; k < TRIES; k++) {

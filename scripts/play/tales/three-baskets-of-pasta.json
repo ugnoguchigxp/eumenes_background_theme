@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "お礼は、パスタ三かご（ディカプリオ、2026年）",
 	"seed": 902,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "nikki",
@@ -206,6 +201,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "basket-a",
@@ -230,19 +230,82 @@
 			"values": {
 				"holds": "pasta"
 			}
+		},
+		{
+			"id": "home-sofa",
+			"name": "ニッキーのソファ",
+			"prop": "sofa",
+			"values": {
+				"pillows": "two"
+			}
 		}
 	],
+	"stages": {
+		"ballroom": {
+			"name": "授賞式の会場",
+			"like": "room",
+			"values": {
+				"wide": 9.6,
+				"deep": 7,
+				"high": 4,
+				"windows": 0,
+				"wallStuff": "blue-wall",
+				"floorStuff": "dark-floor",
+				"pillars": 6,
+				"lamps": 4,
+				"door": "double",
+				"doorWide": 1.6,
+				"doorHigh": 2.4,
+				"sun": "none"
+			}
+		},
+		"home": {
+			"name": "ニッキーの家",
+			"like": "room",
+			"values": {
+				"wide": 7.6,
+				"deep": 5.8,
+				"windows": 3,
+				"windowWide": 1.4,
+				"windowHigh": 1.6,
+				"wallStuff": "sage-wall",
+				"floorStuff": "oak-floor"
+			}
+		},
+		"studio": {
+			"name": "テレビの番組",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.6,
+				"high": 3,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 2,
+				"windowHigh": 1.7,
+				"windowLow": 0.6,
+				"wallStuff": "slate-wall",
+				"dado": "timber-wall",
+				"floorStuff": "dark-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "globes",
 			"title": "からかう司会者",
-			"stage": "stone-square",
+			"stage": "ballroom",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"nikki": "square",
-					"leo": "meeting"
+					"nikki": "floor-middle-beside",
+					"leo": "behind-table"
 				}
 			},
 			"beats": [
@@ -258,10 +321,13 @@
 						{
 							"id": "e2",
 							"do": "narrate",
-							"text": "二〇二六年一月。この広場を、映画の賞、ゴールデングローブの会場と思ってください。",
-							"voice": {
-								"read": "にせんにじゅうろくねん一月。この広場を、映画の賞、ゴールデングローブの会場と思ってください。"
-							}
+							"text": "二〇二六年一月。映画の賞、ゴールデングローブの会場です。"
+						},
+						{
+							"id": "g1",
+							"do": "sit",
+							"who": "leo",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -278,6 +344,12 @@
 							"id": "e4",
 							"do": "narrate",
 							"text": "司会は、ニッキー・グレイザー。会場のスターを、片っぱしからからかうのが、仕事です。"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "wave"
 						}
 					]
 				},
@@ -310,6 +382,12 @@
 							"id": "e8",
 							"do": "narrate",
 							"text": "主演した映画の題名まで、もじられました。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "leo",
+							"how": "despair"
 						}
 					]
 				},
@@ -326,6 +404,12 @@
 							"id": "e10",
 							"do": "narrate",
 							"text": "私生活を、ほとんど語らない人です。からかう側は、材料に困ります。"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "think"
 						}
 					]
 				},
@@ -354,6 +438,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "いちばん詳しい記事が、一九九一年の、十代向けの雑誌。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "whisper"
 						}
 					]
 				},
@@ -365,6 +455,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "好きな食べ物は、パスタ、パスタ、もっとパスタ。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "pose"
 						}
 					]
 				},
@@ -373,9 +469,9 @@
 					"events": [
 						{
 							"id": "e15",
-							"do": "startle",
+							"do": "gesture",
 							"who": "leo",
-							"how": "down"
+							"how": "shy"
 						},
 						{
 							"id": "e16",
@@ -403,6 +499,12 @@
 							"id": "e19",
 							"do": "narrate",
 							"text": "ディカプリオは、大笑いして、親指を立てました。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "leo",
+							"how": "thumbs-up"
 						}
 					]
 				}
@@ -411,12 +513,13 @@
 		{
 			"id": "flowers",
 			"title": "お礼の花",
-			"stage": "old-house",
+			"stage": "home",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"nikki": "table"
+					"nikki": "behind-table",
+					"home-sofa": "by-the-window"
 				}
 			},
 			"beats": [
@@ -430,6 +533,12 @@
 							"voice": {
 								"read": "ニッキーには、決まりがあります。揶揄った相手には、あとで必ず、花を贈る。"
 							}
+						},
+						{
+							"id": "g8",
+							"do": "sit",
+							"who": "nikki",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -447,6 +556,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "うまくいったのは、笑ってくれた、みんなのおかげだから。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "clap"
 						}
 					]
 				},
@@ -460,6 +575,12 @@
 							"voice": {
 								"read": "カラカワレタ、スターの家に、次々と花が届きます。さて、お返しは、あるのか。"
 							}
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "pray"
 						}
 					]
 				},
@@ -476,6 +597,12 @@
 							"id": "e25",
 							"do": "narrate",
 							"text": "ありません。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "brood"
 						}
 					]
 				},
@@ -486,7 +613,7 @@
 							"id": "e26",
 							"do": "look",
 							"who": "nikki",
-							"at": "door"
+							"at": "inside-door"
 						},
 						{
 							"id": "e27",
@@ -502,6 +629,12 @@
 							"id": "e28",
 							"do": "narrate",
 							"text": "一人だけ、ありました。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "cheer"
 						}
 					]
 				}
@@ -510,16 +643,17 @@
 		{
 			"id": "delivery",
 			"title": "三つの荷物",
-			"stage": "old-house",
+			"stage": "home",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"nikki": "table",
-					"courier": "door",
-					"basket-a": "door",
-					"basket-b": "stove",
-					"basket-c": "step"
+					"nikki": "behind-table-beside",
+					"courier": "inside-door",
+					"basket-a": "inside-door",
+					"basket-b": "floor-middle",
+					"basket-c": "floor-middle-beside",
+					"home-sofa": "by-the-window"
 				}
 			},
 			"beats": [
@@ -543,6 +677,12 @@
 							"do": "say",
 							"who": "courier",
 							"text": "お届け物です！"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "courier",
+							"how": "wave"
 						}
 					]
 				},
@@ -570,7 +710,8 @@
 							"id": "e34",
 							"do": "walk",
 							"who": "courier",
-							"to": "beside"
+							"to": "behind-table",
+							"pace": "slow"
 						},
 						{
 							"id": "e35",
@@ -611,7 +752,7 @@
 							"id": "e39",
 							"do": "walk",
 							"who": "courier",
-							"to": "stove",
+							"to": "floor-middle",
 							"pace": "fast"
 						},
 						{
@@ -645,8 +786,8 @@
 							"id": "e43",
 							"do": "walk",
 							"who": "courier",
-							"to": "step",
-							"pace": "fast"
+							"to": "floor-middle-beside",
+							"pace": "run"
 						},
 						{
 							"id": "e44",
@@ -683,10 +824,9 @@
 					"events": [
 						{
 							"id": "e48",
-							"do": "walk",
+							"do": "look",
 							"who": "courier",
-							"to": "beside",
-							"pace": "fast"
+							"at": "basket-c"
 						},
 						{
 							"id": "e49",
@@ -722,6 +862,12 @@
 							"do": "say",
 							"who": "courier",
 							"text": "ほかのは、パスタと……もっとパスタです！"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "clap"
 						}
 					]
 				},
@@ -735,6 +881,12 @@
 							"voice": {
 								"read": "パスタ、パスタ、もっとパスタ。三、かごで、記事のとおりです。舞台の上の冗談に、三、かご分の、返事が来ました。"
 							}
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "cheer"
 						}
 					]
 				}
@@ -743,12 +895,12 @@
 		{
 			"id": "show",
 			"title": "番組で",
-			"stage": "temple-veranda",
+			"stage": "studio",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"nikki": "near"
+					"nikki": "behind-table"
 				}
 			},
 			"beats": [
@@ -765,6 +917,12 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "四月。ニッキーは、テレビの番組で、この話をします。"
+						},
+						{
+							"id": "g16",
+							"do": "sit",
+							"who": "nikki",
+							"on": "table-seat"
 						}
 					]
 				},
@@ -785,6 +943,12 @@
 							"voice": {
 								"read": "お花を贈った中で、返してくれたのは、彼だけ。パスタを、さん、籠も。もう、おかしくて、最高。"
 							}
+						},
+						{
+							"id": "g17",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "clap"
 						}
 					]
 				},
@@ -795,6 +959,12 @@
 							"id": "e59",
 							"do": "narrate",
 							"text": "ところが、そこで、考えこみました。"
+						},
+						{
+							"id": "g18",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "brood"
 						}
 					]
 				},
@@ -812,6 +982,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "ちょっと思ったのよ。もしかして、私に、気があるのかなって。"
+						},
+						{
+							"id": "g19",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "cheek"
 						}
 					]
 				},
@@ -829,6 +1005,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "でも、好きな子に、パスタは送らない。しかも、乾いたパスタだった。"
+						},
+						{
+							"id": "g20",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -861,6 +1043,12 @@
 							"id": "e67",
 							"do": "narrate",
 							"text": "何も語らない人が、たった一つ、世間に認めた秘密。それは、三十五年前の記事が、正しかったことでした。"
+						},
+						{
+							"id": "g21",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "pose"
 						}
 					]
 				},

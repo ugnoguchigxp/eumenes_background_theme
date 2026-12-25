@@ -90,18 +90,29 @@
 			output {
 				text-align: right;
 			}
-			#values label {
+			aside label {
 				display: grid;
 				grid-template-columns: 7em 1fr 3em;
 				align-items: center;
 				gap: 0.5rem;
 				padding: 0.15rem 0;
 			}
-			#values label.own span {
+			aside label.own span {
 				color: var(--chosen);
 			}
-			#values select {
+			aside select {
 				grid-column: span 2;
+			}
+			#outside {
+				padding-bottom: 0.75rem;
+				border-bottom: 1px solid var(--line);
+			}
+			:disabled {
+				cursor: default;
+				opacity: 0.5;
+			}
+			#note {
+				color: var(--chosen);
 			}
 			h2 {
 				margin: 0.8rem 0 0.2rem;
@@ -137,20 +148,26 @@
 				<div class="row">
 					<span id="hours" class="row" role="group" aria-label="時刻"></span>
 					<span id="weathers" class="row" role="group" aria-label="天気"></span>
+					<button id="motion" type="button">動かす</button>
+					<button id="closer" type="button">窓に寄る</button>
 					<button id="front" type="button">正面に戻す</button>
 					<button id="other" type="button">別の配置</button>
 				</div>
 				<p class="quiet" id="told" aria-live="polite"></p>
-				<h2>頼む値</h2>
+				<p id="note" class="quiet" aria-live="polite"></p>
+				<h2 id="how">頼む値</h2>
 				<pre id="code"></pre>
 			</section>
 			<aside>
 				<p class="quiet">
 					絵はドラッグで回り、ホイールで近づきます。色の付いた名前は、様式の普段の値から変えた物です。
 				</p>
+				<h2>窓からの眺め</h2>
+				<div id="outside"></div>
+				<h2>部屋のつくり</h2>
 				<div id="values"></div>
 				<div class="row">
-					<button id="plan" type="button">計画を JSON で保存</button>
+					<button id="plan" type="button">部屋の計画を JSON で保存</button>
 				</div>
 			</aside>
 		</main>

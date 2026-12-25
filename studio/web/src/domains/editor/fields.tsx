@@ -80,6 +80,11 @@ const asked: Record<string, Asked> = {
 		key: "to",
 		none: "なし",
 	},
+	beside: {
+		label: "だれと並んで",
+		of: ({ people }) => people,
+		none: "ひとりで",
+	},
 	partner: { label: "だれと", of: ({ people }) => people, key: "with" },
 	pairing: { label: "何をする", of: () => Object.keys(pairings), key: "how" },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
@@ -95,7 +100,7 @@ const asked: Record<string, Asked> = {
 const fields: Record<Event["do"], readonly string[]> = {
 	narrate: [],
 	say: ["who"],
-	walk: ["who", "to", "pace"],
+	walk: ["who", "to", "pace", "beside"],
 	look: ["who", "at"],
 	pickUp: ["who", "what"],
 	putDown: ["who", "what", "where"],

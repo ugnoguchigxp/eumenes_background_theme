@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const band =
 	"instrumental, suspenseful heist comedy, plucked bass, muted trumpet, vibraphone and ticking hi-hat, clear melody, no vocals";
 export const fourthLaunch = taleScore("fourth-launch", tale, {
-	walks: ["station-platform", "old-house"],
+	walks: ["grey-pavers", "carpet-floor"],
 	sounds: {
 		control: around(
 			"管制室",
@@ -108,16 +108,15 @@ export const fourthLaunch = taleScore("fourth-launch", tale, {
 	deeds: [
 		["「マスク氏が用意した", "boom-1", 4.9],
 		["「二回目、失敗", "boom-2", 1.7],
-		["before startle ann down", "stone-1", 0.35],
 		["「三回目も、失敗", "boom-3", 1.9],
 		["「算数なら", "lose-2", 2.4],
 		["「切り離した一段目", "clang-1", 4.9],
-		["「この家を、その飛行機", "dent-1", 7.4],
+		["「その輸送機の中", "dent-1", 6.2],
 		["「外の気圧が", "straw-1", 8.6],
 		["「ダンは、暗い", "hiss-1", 6.4],
 		["「爆発だ", "gasp-1"],
 		["「早とちりした", "drag-1", 6],
-		["plane startle dunn down", "stone-2", 0.35],
+		["plane startle dunn prone", "stone-2", 0.9],
 		["「ロケットは、ぽこん", "pop-3", 1],
 		["「ふつうに直せば", "wrench-1", 5.4],
 		["「発射", "rocket-1", 0.8],

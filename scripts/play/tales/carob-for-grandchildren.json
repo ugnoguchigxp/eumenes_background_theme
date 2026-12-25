@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "七十年の寝坊（タルムード）",
 	"seed": 803,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "honi",
@@ -164,6 +159,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "basket",
@@ -240,6 +240,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "雨が降るまで、ここを動きません！"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "honi",
+							"how": "stamp"
 						}
 					]
 				},
@@ -259,6 +265,12 @@
 							"voice": {
 								"read": "神さまに向かって、すわりこみです。すると、ぽつ、ぽつ、とふりました。"
 							}
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "pupil",
+							"how": "cheer"
 						}
 					]
 				},
@@ -276,6 +288,12 @@
 							"do": "say",
 							"who": "pupil",
 							"text": "先生。これでは、足りません。"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "pupil",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -287,6 +305,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "頼んだのは、こんな雨ではない。井戸も、ほら穴も、いっぱいになる雨です！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "honi",
+							"how": "call-out"
 						}
 					]
 				},
@@ -326,6 +350,12 @@
 							"do": "say",
 							"who": "pupil",
 							"text": "先生！世界が、終わります！"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "pupil",
+							"how": "despair"
 						}
 					]
 				},
@@ -343,6 +373,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "これでもない！ちょうどいい、恵みの雨です！"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "honi",
+							"how": "refuse"
 						}
 					]
 				},
@@ -365,6 +401,18 @@
 							"id": "e18",
 							"do": "narrate",
 							"text": "注文の多い人です。でも、神さまは、三度目に、ちょうどよく降らせてくれました。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "honi",
+							"how": "pray"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "pupil",
+							"how": "clap"
 						}
 					]
 				},
@@ -428,6 +476,13 @@
 							"do": "say",
 							"who": "honi",
 							"text": "その木は、何年で、実がなるのかね。"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "honi",
+							"how": "point",
+							"to": "planter"
 						}
 					]
 				},
@@ -479,6 +534,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "自分で食べるつもりか。あと七十年、生きるのかね。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "honi",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -532,6 +593,12 @@
 							"id": "e35",
 							"do": "narrate",
 							"text": "雨を待てなかった人は、すわって、パンを食べて、考えているうちに、眠くなりました。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "honi",
+							"how": "think"
 						}
 					]
 				},
@@ -591,6 +658,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "ああ、よく寝た。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "honi",
+							"how": "cheer"
 						}
 					]
 				},
@@ -718,6 +791,12 @@
 							"do": "say",
 							"who": "honi",
 							"text": "その先生が、私です。"
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "honi",
+							"how": "shy"
 						}
 					]
 				},
@@ -728,6 +807,12 @@
 							"id": "e56",
 							"do": "narrate",
 							"text": "それも、信じてもらえませんでした。知っている人の、いない世界は、さびしいものです。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "honi",
+							"how": "despair"
 						}
 					]
 				},

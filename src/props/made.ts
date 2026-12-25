@@ -5,7 +5,7 @@
  * It is turned round: its front looks at whoever stands before it, and its left is on the side of their left.
  */
 import { type Choice, mended, type Range } from "../algorithms/values";
-import { about, add, clamp, sub, type V } from "../algorithms/vector";
+import { about, add, clamp, scale, sub, type V } from "../algorithms/vector";
 import type { StuffName } from "../parts/household/kinds";
 import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
 import type { State, Worn } from "../play";
@@ -28,6 +28,8 @@ export type Held = {
 	middle: number;
 	/** There if a hand works it where it stands: where that is when it is so far on, or open. */
 	works?(much: number, shuts?: boolean): Working;
+	/** There if one steers by it: where each hand is on the wheel when that is so near, 0 to 1, and turned so far to the left. */
+	steers?(near: number, turned: number): { left: Grip; right: Grip };
 	/** There if it has a lid that turns and a place in it. */
 	opens?: {
 		joint: Joint & { turns: NonNullable<Joint["turns"]> };
@@ -42,9 +44,10 @@ export type Held = {
 /**
  * A thing as a stage has it: with `hand`, whoever holds it has it in one alone; `wears`: where somebody has it on from the
  * beginning of a scene; with `file`, its look is in that (./household.ts), and `within` is what one sees of it where it is
- * bitten off.
+ * bitten off. `grained`: one sees on it what it is of, as grain and veins and gleam (./grain-glsl.ts).
  */
 export type Staged = Making & {
+	grained?: true;
 	hand?: "one";
 	wears?: Worn;
 	file?: HouseholdFile;
@@ -101,6 +104,36 @@ export function followed(much: number) {
 export const overOf = (much: number) =>
 	Math.max(0, (much - LEFT - 2 * REST) / (1 - LEFT - 2 * REST)) ** 2;
 
+/** Radians over the middle of a wheel at which each hand has hold of it. */
+const HANDS_ON = 0.3;
+/** Which way a palm lies on it: so much of it to the middle, and so much away from whoever drives. */
+const [INWARD, AHEAD_OF] = [0.8, 0.6];
+/** Where hands are on a wheel, as the thing itself has it. */
+function steering({ joints = [], steers }: Thing) {
+	const [arm, wheel] = ["arm", "wheel"].map((it) =>
+		joints.find(({ name }) => name === it),
+	) as [Joint, Joint];
+	const { round: far, thick } = steers!;
+	const { about: axis } = wheel.turns!;
+	/** Up along the wheel: square to its axis, and to what is beside it. */
+	const up: V = [0, -axis[2], axis[1]];
+	return (g: number, near: number, turned: number): Grip => {
+		const at = HANDS_ON * g + (g > 0 ? 0 : Math.PI) - turned;
+		const out: V = [Math.cos(at), Math.sin(at) * up[1], Math.sin(at) * up[2]];
+		const by = arm.turns!.most * (1 - near);
+		const turn = (it: V) => about(arm.turns!.about, by, it);
+		// (The palm is on the side that looks at them and a little outside, and the fingers go round behind it.)
+		const into = add(scale(out, -INWARD), axis, -AHEAD_OF);
+		const place = add(add(wheel.at, out, far), into, -thick / 2);
+		return {
+			palm: add(arm.at, turn(sub(place, arm.at))),
+			into: turn(into),
+			along: turn(add(scale(out, AHEAD_OF), axis, -INWARD)),
+			about: thick,
+		};
+	};
+}
+
 /** What a function made, or nothing if two hands cannot take hold of it, or `hand` alone cannot. */
 export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 	const { grips = {}, size, joints = [], spots = {}, uses = {}, works } = thing;
@@ -128,7 +161,7 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 				? {
 						right: turned({ along: AHEAD, ...one! }),
 						thick: SMALL,
-						...(one!.hangs && { hangs: true }),
+						...(one!.hangs && { hangs: one!.hangs }),
 						...(way === aside && { over: true }),
 					}
 				: {
@@ -162,6 +195,14 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 			},
 		}),
 	};
+	if (thing.steers) {
+		const at = steering(thing);
+		// (Turned round, what was its left is still that of whoever sits on it: they have their back to where one stands before it.)
+		own.steers = (near, by) => ({
+			left: turned(at(1, near, by)),
+			right: turned(at(-1, near, by)),
+		});
+	}
 	const lid = joints.find(({ name }) => name === "lid");
 	const { inside } = spots;
 	if (!lid?.turns || !inside) return own;
@@ -220,6 +261,8 @@ function setBack(
 	};
 }
 
+/** How far down from the top of a table its edge goes, at the most, where it is measured how far that stands out. */
+const EDGE = 0.06;
 /**
  * The same thing for a stage: told of otherwise, no larger than people there can hold, or `usual` as one of its kinds. Of
  * what cannot be had it makes the nearest that can: a stage goes on with a work that has something wrong in it. `front`:
@@ -233,6 +276,7 @@ export function onStage(
 		most = {},
 		usual = {},
 		front = Infinity,
+		grained,
 		hand,
 		wears,
 	}: {
@@ -241,6 +285,7 @@ export function onStage(
 		most?: Ends;
 		usual?: Readonly<Record<string, number | string>>;
 		front?: number;
+		grained?: true;
 		hand?: Staged["hand"];
 		wears?: Worn;
 	} = {},
@@ -269,13 +314,22 @@ export function onStage(
 		(asked: Asked = {}, seed?: number) => {
 			const own = make({ ...other, ...mended(values, asked) }, seed);
 			if (front === Infinity) return own;
+			// (Of a table that is its top: a cloth hangs before that in folds.)
+			const top = own.spots?.top?.at[1] ?? 0;
 			let far = 0;
 			for (const { shape } of own.parts)
-				for (let i = 2; i < shape.position.length; i += 3)
-					far = Math.max(far, shape.position[i]!);
+				for (let i = 0; i < shape.position.length; i += 3)
+					if (shape.position[i + 1]! > top - EDGE)
+						far = Math.max(far, shape.position[i + 2]!);
 			return far > front ? setBack(own, far - front) : own;
 		},
-		{ means, values, ...(hand && { hand }), ...(wears && { wears }) },
+		{
+			means,
+			values,
+			...(grained && { grained }),
+			...(hand && { hand }),
+			...(wears && { wears }),
+		},
 	);
 }
 

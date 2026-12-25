@@ -74,10 +74,33 @@ function kept(line: readonly Spot[]): Spot[] {
 	});
 }
 
+/** Metres that each of two who walk side by side is from the middle between them, and in which they come together. */
+const ABREAST = 0.31;
+const JOINS = 1.2;
+/** The way of one of them: along that of both, so far to its left, from where they stand to where they go. */
+function abreast(
+	line: readonly Spot[],
+	left: number,
+	[from, to]: readonly [Spot, Spot],
+): Spot[] {
+	const { long, places } = along(line);
+	const joins = Math.min(JOINS, long / 3);
+	const gently = (t: number) => t * t * (3 - 2 * t);
+	return places.map(({ at: [x, z], yaw, gone }) => {
+		const own: Spot = [x + left * Math.cos(yaw), z - left * Math.sin(yaw)];
+		const [first, last] = [gone, long - gone].map((far) =>
+			gently(Math.min(1, far / joins)),
+		) as [number, number];
+		return between(to, between(from, own, first), last);
+	});
+}
+
 type Lines = {
 	line: readonly Spot[];
 	/** The same kept to the left where another would come towards them. */
 	aside?: readonly Spot[];
+	/** Who walks at their side. */
+	mate?: Extract<Event, { do: "walk" }>;
 };
 /** Which way each of those goes who are to walk in a beat, by the event. */
 export function linesOf(
@@ -90,9 +113,32 @@ export function linesOf(
 		const from = before.at.get(event.who)!;
 		return [{ event, ...routeOf(stage, from, goalOf(event, stage, before))! }];
 	});
+	/** Of two who walk side by side, the way of each. */
+	const pairs = new Map<Event, Lines>();
+	for (const { event, line } of walks) {
+		const first =
+			event.beside !== undefined &&
+			walks.find((it) => it.event.who === event.beside);
+		if (!first || line.length < 2 || first.line.length < 2) continue;
+		if (pairs.has(first.event)) continue;
+		const { places } = along(first.line);
+		const [{ at, yaw }] = places as [(typeof places)[number]];
+		const [x, z] = [line[0]![0] - at[0], line[0]![1] - at[1]];
+		const g = x * Math.cos(yaw) - z * Math.sin(yaw) < 0 ? -1 : 1;
+		for (const [own, mate, left] of [
+			[{ event, line }, first.event, g],
+			[first, event, -g],
+		] as const) {
+			const ends = [own.line[0]!, own.line.at(-1)!] as const;
+			const way = abreast(first.line, left * ABREAST, ends);
+			pairs.set(own.event, { line: way, mate });
+		}
+	}
 	return new Map(
 		walks.map((walk) => {
 			const { event, line } = walk;
+			const own = pairs.get(event);
+			if (own) return [event, own] as const;
 			// (Whoever is where they are to go to walks no way at all.)
 			const others = walks.filter(
 				(it) => !stage.narrow && it !== walk && it.line.length > 1,
@@ -219,5 +265,12 @@ export function passed(
 		const [from, to] = [steps[0]!.when, steps.at(-1)!.when];
 		moves[k] = { ...move, steps, from, to };
 		spans[i]!.to = to;
+		// (What they do on the way waits with them.)
+		const next = moves[k + 1];
+		if (!next || !by[n]) continue;
+		moves[k + 1] = { ...next, from: next.from + by[n]!, to: next.to + by[n]! };
+		const { who } = events[i] as Extract<Event, { do: "walk" }>;
+		const own = events.findIndex((it) => it.do === "gesture" && it.who === who);
+		if (own >= 0) spans[own]!.to += by[n]!;
 	}
 }

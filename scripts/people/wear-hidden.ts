@@ -71,9 +71,11 @@ export function underTop(
 	const seen =
 		cut.cuff === "hanging"
 			? 0.085
-			: /rib|shirt/.test(cut.cuff ?? "plain")
-				? 0.008
-				: 0.008 + loose * 1.8;
+			: margin <= 0
+				? 0.004
+				: /rib|shirt/.test(cut.cuff ?? "plain")
+					? 0.008
+					: Math.max(0.055, 0.008 + loose * 1.8);
 	const end = cut.sleeve ? sleeveEnd(cut.sleeve) - seen : 0;
 	const neckward = new Set(body.groups.torso);
 	const past = Math.max(0, -margin);

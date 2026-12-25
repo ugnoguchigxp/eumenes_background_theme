@@ -51,9 +51,20 @@ export type Doing = {
 	looks: number;
 };
 
-export function doing({ act, how, grasp }: Lift): Doing {
-	const down = clamp(how / grasp);
-	const up = clamp((how - grasp) / (1 - grasp));
+/** Of the time that it takes to get what has weight, the part that is over before they go down for what has none, and by which they are up again. */
+const LIGHT = [0.3, 0.62] as const;
+/** `light`: one hand gets it, and at once. */
+export function doing({ act, how, grasp }: Lift, light = false): Doing {
+	const own = clamp(how / grasp);
+	const rest = clamp((how - grasp) / (1 - grasp));
+	if (light) {
+		const down = clamp((own - LIGHT[0]) / (1 - LIGHT[0]));
+		const did = doing({ act, how: how < grasp ? down * grasp * 0.9999 : grasp + clamp(rest / LIGHT[1]) * (1 - grasp), grasp } as Lift);
+		// (They look at it before they go down for it, and then at what they have.)
+		const looks = how < grasp ? eased(own, 0, 0.2) : 1 - eased(rest, act === "pickUp" ? 0.75 : 0.3, act === "pickUp" ? 1 : 0.7);
+		return { ...did, looks };
+	}
+	const [down, up] = [own, rest];
 	if (act === "open") return opened(down, up, how < grasp);
 	if (act === "reach") return shied(down, up, how < grasp);
 	if (act === "pickUp")
@@ -219,6 +230,12 @@ export function leastBent(
 /** Who only leans over to a thing: so little of what bends them goes into their knees; and so far forward go their hips, if their feet cannot. */
 const LEANS = { knees: 0.1, on: 0.22, most: 3.4 };
 
+/**
+ * Who gets something that has no weight: how much of a bend goes into their knees and into their back, how far that arm is
+ * stretched, and degrees that they turn that shoulder down.
+ */
+const LIGHTLY = { knees: 0.62, back: 1, arm: 0.985, turns: 26 };
+
 export type Lifting = {
 	/** How much of a bend goes into their knees, and into their back. */
 	knees: number;
@@ -228,6 +245,10 @@ export type Lifting = {
 	feet(doing: Pick<Doing, "when" | "knees">): Record<Side, FootNow>;
 	/** How far before where they stand their weight is, if it takes so much. */
 	ahead(when: number, much: number): number;
+	/** Turns the shoulder down of the hand that gets it, if it is one alone, `back` being how far they are bent. */
+	rolls(bones: Bones, back: number): void;
+	/** The foot that goes before. */
+	front: Side;
 };
 
 /** All that is the same for the whole of one lift. The thing lies `far` before them; places are in their own frame. */
@@ -246,6 +267,7 @@ export function lifting(
 		aside = 0,
 		low,
 		squats,
+		light,
 	}: {
 		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
 		further?: Hold;
@@ -259,6 +281,8 @@ export function lifting(
 		aside?: number;
 		/** They squat to it, whatever it is: it is as low as their feet, and before what they stand on. */
 		squats?: boolean;
+		/** It has no weight, and one hand gets it: they go down no farther than that arm has to. */
+		light?: Side;
 		/** They stay upright on their legs. */
 		leans?: boolean;
 		/** Their hands are over something that stands there, and not at what lies on the ground. */
@@ -266,7 +290,8 @@ export function lifting(
 	} = {},
 ): Lifting {
 	const thick = thickOf(grips);
-	const front: Side =
+	// (The foot across from the hand that gets it goes before.)
+	const front: Side = light ? (light === "left" ? "right" : "left") :
 		Math.abs(built.feet.left.stands.z - built.feet.right.stands.z) > 0.01
 			? built.feet.left.stands.z > built.feet.right.stands.z
 				? "left"
@@ -310,7 +335,7 @@ export function lifting(
 		);
 	});
 	/** Who squats has their weight over the foot before, and their back the more upright for it. */
-	const upright = (squat: number) => 1 - 0.2 * squat;
+	const upright = (squat: number) => (light ? LIGHTLY.back : 1 - 0.2 * squat);
 	const ahead = (when: number, much: number, squat: number) =>
 		(step * (0.5 + 0.4 * squat) + (leans ? LEANS.on * clamp(much / 1.2) : 0)) *
 		eased(when, 0.05, 0.6) *
@@ -321,11 +346,15 @@ export function lifting(
 			const now = footAt(falls[side], foot, when);
 			if (side === front || step <= 0.03) return now;
 			// The heel of the foot behind comes off the ground.
-			const tip = 26 * knees * clamp(step / 0.2);
+			const tip = (light ? 40 : 26) * knees * clamp(step / 0.2);
 			return raisedHeel(falls[side][0]!.print, foot, tip);
 		});
 
-	const knees = leans ? LEANS.knees : 1;
+	const knees = leans ? LEANS.knees : light ? LIGHTLY.knees : 1;
+	const enough = light ? LIGHTLY.arm : 0.925;
+	const rolls = (bones: Bones, back: number) => {
+		if (light) rolled(bones, light, back);
+	};
 	const known = new Map<number, number>();
 	/** Bent so much to it: how far their arms are stretched, and how clear of it their face is. */
 	const bentTo = (high: number, squat: number) => {
@@ -336,7 +365,9 @@ export function lifting(
 		const posed = (much: number) => {
 			const bones = new Bones(built, built.idle.at(0));
 			const on = ahead(1, much, squat);
-			stood(bones, built, down, crouched(bones, built, at, much, on));
+			const bent = crouched(bones, built, at, much, on);
+			rolls(bones, 1);
+			stood(bones, built, down, bent);
 			return bones;
 		};
 		return {
@@ -361,10 +392,10 @@ export function lifting(
 		let [least, most] = [0.1, 3];
 		// What is high up may be got further from again by bending more, and so may what is beyond a thing.
 		if (raised || (over && stretched(most) > 0.925))
-			return leastBent(stretched, 0.925, leans ? LEANS.most : MOST);
+			return leastBent(stretched, enough, leans ? LEANS.most : MOST);
 		for (let i = 0; i < 10; i++) {
 			const middle = (least + most) / 2;
-			if (stretched(middle) > 0.925) least = middle;
+			if (stretched(middle) > enough) least = middle;
 			else most = middle;
 		}
 		return most;
@@ -394,7 +425,15 @@ export function lifting(
 		},
 		feet,
 		ahead: (when, much) => ahead(when, much, squat),
+		rolls,
+		front,
 	};
+}
+/** Lets the shoulder down whose hand gets something light. */
+function rolled(bones: Bones, side: Side, back: number) {
+	const g = side === "left" ? 1 : -1;
+	for (const name of ["spine_1", "spine_2", "spine_3"])
+		bones.add(name, about(Y, (g * -LIGHTLY.turns * back) / 3));
 }
 /** The hands that have a thing, each with its grip. */
 export const gripped = (grips: Hold) =>

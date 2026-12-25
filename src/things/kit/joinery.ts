@@ -27,6 +27,7 @@ export const joinery = {
 	"paint-green": "paint-green",
 	"paint-blue": "paint-blue",
 	iron: "iron",
+	"grey-body": "grey-body",
 } as const satisfies Partial<Record<StuffName, StuffName>>;
 export type Joined = keyof typeof joinery;
 export const joined = Object.keys(joinery) as [Joined, ...Joined[]];

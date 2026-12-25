@@ -4,7 +4,8 @@
  */
 import type { PropPlan } from "../../src/play/registered";
 import type { V } from "../../src/algorithms/vector";
-import { uses, type State, type Use } from "../../src/play";
+import { pocketable, uses, type State, type Use } from "../../src/play";
+import { bearingOf } from "../../src/props/bearing";
 import { household } from "../../src/props/household";
 import {
 	heldOf,
@@ -19,6 +20,7 @@ import { bed } from "../../src/things/bed";
 import { blade } from "../../src/things/blade";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
+import { drivingSeat } from "../../src/things/driving-seat";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
 import { hob } from "../../src/things/hob";
@@ -27,6 +29,7 @@ import { knife } from "../../src/things/knife";
 import { laundry } from "../../src/things/laundry";
 import { letter } from "../../src/things/letter";
 import { mug } from "../../src/things/mug";
+import { pen } from "../../src/things/pen";
 import { phone } from "../../src/things/phone";
 import { pistol } from "../../src/things/pistol";
 import { plate } from "../../src/things/plate";
@@ -36,10 +39,12 @@ import { sofa } from "../../src/things/sofa";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
 import { sword } from "../../src/things/sword";
+import { table } from "../../src/things/table";
 import { tap } from "../../src/things/tap";
 import { toggle } from "../../src/things/toggle";
 import { toilet } from "../../src/things/toilet";
 import { tub } from "../../src/things/tub";
+import { wrench } from "../../src/things/wrench";
 
 type Made = Pick<
 	PropPlan,
@@ -52,6 +57,8 @@ type Made = Pick<
 const both = ["pickUp", "putDown"] as const;
 /** Metres that furniture goes before its place, at the most: whoever stands at its mark has their heels as near as that. */
 const FRONT = 0.43;
+/** The same of a table: whoever stands at it has their feet under its edge, and what lies there is near that. */
+const EDGE = 0.17;
 /** Where one bites off a slice of bread and an apple, from the left as far as to the hand that has it. */
 const SLICE: readonly V[] = [
 	[-0.06, 0.0085, 0],
@@ -100,6 +107,7 @@ export const made: Readonly<Record<string, Made>> = {
 			means:
 				"A chair with a frame of wood, for one, to sit on where it stands: for a dining table, with arms, with a pad",
 			most: { wide: 0.42, deep: 0.44, seat: 0.52, rise: 0.55 },
+			grained: true,
 		}),
 	},
 	settle: {
@@ -112,6 +120,7 @@ export const made: Readonly<Record<string, Made>> = {
 			least: { wide: 0.8 },
 			most: { wide: 1.8, seat: 0.52 },
 			usual: { wide: 1.3, back: "none", stands: "panels" },
+			grained: true,
 		}),
 	},
 	sofa: {
@@ -123,6 +132,17 @@ export const made: Readonly<Record<string, Made>> = {
 				"A soft armchair, or a sofa if it is wide, for indoors: it takes up the floor to both sides of its mark, nobody can move it, and one alone sits on it",
 			most: { wide: 2.2, deep: 0.95 },
 			front: FRONT,
+			grained: true,
+		}),
+	},
+	"driving-seat": {
+		version: 1,
+		label: "運転席",
+		can: [],
+		make: onStage(drivingSeat, {
+			means:
+				"A seat out of a car, a lorry or a bus with a wheel, to drive on: it stands where it is, and only the wheel and whoever drives move. While nobody sits there the wheel stands on its arm to the left of whoever comes to it. Without a wheel it is the seat beside",
+			grained: true,
 		}),
 	},
 	bed: {
@@ -134,7 +154,22 @@ export const made: Readonly<Record<string, Made>> = {
 				"A bed for one, for indoors: one sits on its edge, and nobody lies in it or can move it; it takes up a metre of the floor to both sides of its mark",
 			most: { wide: 1, seat: 0.52 },
 			front: FRONT,
+			grained: true,
 		}),
+	},
+	table: {
+		version: 1,
+		label: "机",
+		can: [],
+		make: onStage(table, {
+			means:
+				"A table of any shape and stuff, high or low; what is at the same mark lies on it. It takes up the ground to both sides of that, and nobody can move it",
+			most: { wide: 1.8, deep: 1, high: 1.1 },
+			usual: { wide: 1.2, deep: 0.7 },
+			front: EDGE,
+			grained: true,
+		}),
+		wiped: true,
 	},
 	toilet: {
 		version: 1,
@@ -194,7 +229,8 @@ export const made: Readonly<Record<string, Made>> = {
 		can: both,
 		make: onStage(blade, {
 			hand: "one",
-			means: "A sword that is drawn, held in one hand, to strike with",
+			means:
+				"A sword that is drawn, held in one hand, to strike with and to fight: of iron, it cuts nobody here",
 			most: { long: 1 },
 		}),
 	},
@@ -276,6 +312,22 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "包丁",
 		can: both,
 		make: onStage(knife, { hand: "one" }),
+	},
+	pen: {
+		version: 1,
+		label: "書く物",
+		can: both,
+		make: onStage(pen, {
+			hand: "one",
+			means:
+				"Something to write with: a pen, a pencil, a brush for ink, a quill, or a stick to draw in the sand with; nothing stays to be read",
+		}),
+	},
+	wrench: {
+		version: 1,
+		label: "工具",
+		can: both,
+		make: onStage(wrench, { hand: "one" }),
 	},
 	phone: {
 		version: 1,
@@ -391,23 +443,30 @@ const WORKED: Partial<Record<State, Use[]>> = {
 /** Metres up to a seat on which one sits down without climbing onto it. */
 const HIGHEST = 0.56;
 /** What it is good for on a stage, and how it may be: of what the thing says of itself, all that a script can say. */
-function known(make: Staged): Partial<PropPlan> {
+function known({ make, can }: Made): Partial<PropPlan> {
 	const held = heldOf(make);
 	const seat = make().spots?.seat && {
 		sits(asked: Readonly<Record<string, unknown>>) {
-			const { spots, seats } = make(asked);
+			const { spots, seats, steers } = make(asked);
 			const [, high] = spots!.seat!.at;
 			const ahead = seats?.[0]?.[2] ?? 0;
-			return high > HIGHEST ? undefined : { high, ahead };
+			return high > HIGHEST
+				? undefined
+				: { high, ahead, ...(steers && { steers: true as const }) };
 		},
 	};
 	const states = statesOf(held);
+	const top = !can.includes("pickUp") && bearingOf(make());
 	const own = [
 		...((held.works && WORKED[states![1]]) || []),
+		...(held.steers ? (["drive"] as const) : []),
 		...uses.filter((how) => Object.hasOwn(held.uses ?? {}, how)),
 	];
+	const room = () => roomOf(held);
+	if (pocketable({ can, uses: own, room })) own.push("take-out", "put-away");
 	return {
 		...seat,
+		...(top && { bears: (asked) => bearingOf(make(asked)) ?? top }),
 		...(own.length && { uses: own }),
 		...(states && { states }),
 		...(held.works && { built: true }),
@@ -418,8 +477,9 @@ function known(make: Staged): Partial<PropPlan> {
 
 /** The same as whoever writes a script and whoever checks it have to know them. */
 export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
-	Object.entries(made).map(
-		([name, { version, can, alike, seenInto, wiped, slows, make }]) => [
+	Object.entries(made).map(([name, one]) => {
+		const { version, can, alike, seenInto, wiped, slows, make } = one;
+		return [
 			name,
 			{
 				version,
@@ -428,11 +488,11 @@ export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 				...(seenInto && { seenInto }),
 				...(wiped && { wiped }),
 				...(slows && { slows }),
-				...known(make),
+				...known(one),
 				means: make.means,
 				values: make.values,
 				room: (asked) => roomOf(heldOf(make, asked)),
 			},
-		],
-	),
+		];
+	}),
 );

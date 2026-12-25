@@ -5,6 +5,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { registered } from "../scripts/play/registered";
+import { feet } from "../scripts/sound/common";
 import { scores } from "../scripts/sound/scores";
 import { check, lulls, timetables } from "../src/play";
 import { stepsIn } from "../src/player";
@@ -48,15 +49,41 @@ test.each(files)("%s can be played, without a long silence", async (file) => {
 	const heard = tables.map((table) => ({ ...table, people: new Map() }));
 	expect(lulls(heard)).toEqual([]);
 	expect(tables.at(-1)!.to).toBeWithin(140, 220);
-	// Wherever somebody is told to walk, their feet are heard.
+	// Wherever somebody walks, or steps round to face another, their feet are heard.
 	const { steps } = scores[file.replace(".json", "")]!.heard;
 	const there = stepsIn(judged.work, steps);
-	const mute = judged.work.scenes.filter(
-		({ stage, beats }) =>
+	const mute = tables.filter(
+		({ stage, people }) =>
 			!there[stage] &&
-			beats.some(({ events }) => events.some((it) => it.do === "walk")),
+			[...people.values()].some(({ moves }) =>
+				moves.some(({ act }) => act === "walk"),
+			),
 	);
-	expect(mute.map(({ id }) => id)).toEqual([]);
+	expect(mute.map(({ scene }) => scene)).toEqual([]);
+});
+
+test("feet in a room are heard as its floor is, whichever a work lays there", () => {
+	const usual = registered.stages.room!.values!.floorStuff!;
+	const floors = "of" in usual ? usual.of : [];
+	expect(floors.length).toBeGreaterThan(5);
+	const steps = Object.fromEntries(
+		Object.entries(feet).map(([on, { name }]) => [on, [name]]),
+	);
+	const heardOn = (values?: Record<string, string>) =>
+		stepsIn(
+			{
+				stages: {
+					own: { name: "own", like: "room", ...(values && { values }) },
+				},
+				scenes: [{ stage: "own" }],
+			} as unknown as Parameters<typeof stepsIn>[0],
+			steps,
+		).own?.[0];
+	for (const floorStuff of floors) {
+		expect(steps[floorStuff]).toBeDefined();
+		expect([heardOn({ floorStuff })]).toEqual(steps[floorStuff]!);
+	}
+	expect([heardOn()]).toEqual(steps[String(usual.usual)]!);
 });
 
 test.each(real)("%s says at its end what of it is made up", async (name) => {

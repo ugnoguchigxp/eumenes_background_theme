@@ -9,11 +9,12 @@ import type { MakeStage, StageDrawn } from "../../player/drawn";
 import type { Steps } from "../actors";
 import type { Own } from "../hours";
 import { openStage } from "../open";
+import { createMirrorWater } from "../open-water";
 import { sorts, treesOf } from "./growing";
 import { gridOf, standing as standingOn, WATER } from "./land";
 import { createBank, MEADOW } from "./looks";
 import { riverBank } from "./plan";
-import { createWater } from "./water";
+import { faceOf } from "./water";
 
 /**
  * The evening's sun goes down over the river, and shines on the bank. Under the trees it is dim, and eyes get used to
@@ -53,7 +54,7 @@ export const riverBankWith = (
 			const grid = gridOf();
 			const groundAt = standingOn(grid);
 			const bank = createBank(scene, shared, seed, grid, groundAt);
-			const water = createWater(scene, shared, grid);
+			const water = createMirrorWater(scene, shared, faceOf(grid));
 			return {
 				groundAt,
 				waterAt: () => WATER,

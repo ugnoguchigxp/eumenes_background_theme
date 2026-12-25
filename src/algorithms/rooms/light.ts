@@ -3,6 +3,7 @@
  * any height: one map of the floor says it for all of the room.
  */
 import { clamp, cross, dot, length, scale, sub, unit, type V } from "../vector";
+import { gateIn } from "./gates";
 import { doors, type P, type RoomPlan, windows } from "./kinds";
 import { endOf } from "./openings";
 import { after, boundsOf, crosses, inside, isOpen, wallAt } from "./outline";
@@ -49,15 +50,19 @@ export function lightsOf(plan: RoomPlan): Light[] {
 		}
 		return wall.openings.flatMap((o): Light[] => {
 			const { is, kind, at, wide, low } = o;
+			/** (By a gate it comes in as far as that is up.) */
+			const clear = is === "gate" ? gateIn(plan, i, o).clear : o.high;
 			const through =
-				is === "window"
-					? windows[kind as keyof typeof windows]
-					: doors[kind as keyof typeof doors];
+				is === "gate"
+					? Number(clear > 0.02)
+					: is === "window"
+						? windows[kind as keyof typeof windows]
+						: doors[kind as keyof typeof doors];
 			if (!through) return [];
 			// (The foot of a door lets none in.)
 			const foot = is === "door" ? 0.4 : low;
 			const [a, b] = [at - wide / 2, at + wide / 2];
-			const top = low + o.high;
+			const top = low + clear;
 			return [
 				{
 					corners: [w.at(a, foot), w.at(a, top), w.at(b, top), w.at(b, foot)],

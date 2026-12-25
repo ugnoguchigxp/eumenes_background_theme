@@ -22,6 +22,7 @@ import {
 	plate,
 	post,
 	rounds,
+	sided,
 	solid,
 	spun,
 	swept,
@@ -63,6 +64,28 @@ const share = (sides: number) =>
 test("each piece is closed, looks outwards, and holds as much as it should", () => {
 	const pieces: Record<string, [Mesh, number]> = {
 		block: [made((out) => block(out, [1, 0, 2], [0, 0.5, 0], 0)), 1],
+		// (Three quarters of a square: its outline goes in again.)
+		bent: [
+			made((out) =>
+				boxed(
+					out,
+					sided([
+						[0, 0],
+						[0, 2],
+						[1, 2],
+						[1, 1],
+						[2, 1],
+						[2, 0],
+					]),
+					rounds([
+						[0, 0],
+						[0, 0.5],
+					]),
+					{ bays: true },
+				),
+			),
+			1.5,
+		],
 		turned: [
 			made((out) =>
 				spun(
@@ -180,6 +203,56 @@ test("a section is as round at its corners as is asked, and sharp where nothing 
 		if (x > 0.8001 && y < 0.1999)
 			expect(Math.hypot(x - 0.8, y - 0.2)).toBeCloseTo(0.2, 6);
 	expect(rows.filter(([x, y]) => x === 1 && y === 1).length).toBe(2);
+});
+
+test("an outline of any places is drawn in evenly, whichever way round it is told", () => {
+	const places = [
+		[1, -1],
+		[1, 1],
+		[-1, 1],
+		[-1, -1],
+	] as const;
+	for (const all of [places, places.toReversed()]) {
+		const corners = sided(all)(0.25);
+		// (Each corner is there twice: it is an edge, and each side looks its own way.)
+		expect(corners).toHaveLength(8);
+		for (const { at, look } of corners) {
+			expect(at.map(Math.abs)).toEqual([0.75, 0.75]);
+			expect(Math.hypot(...look)).toBeCloseTo(1, 9);
+			expect(look[0] * at[0] + look[1] * at[1]).toBeCloseTo(0.75, 9);
+		}
+	}
+	const round = sided(
+		Array.from({ length: 24 }, (_, i) => {
+			const turn = (i / 24) * 2 * Math.PI;
+			return [Math.cos(turn), Math.sin(turn)] as const;
+		}),
+	)(0.1);
+	expect(round).toHaveLength(24);
+	for (const { at } of round) expect(Math.hypot(...at)).toBeCloseTo(0.9, 2);
+});
+
+test("a section round an outline is left open where that is asked", () => {
+	const outline = cornered(2, 1, 0);
+	const rows = rounds([
+		[0, 0],
+		[0, 0.1],
+	]);
+	const up = (open?: "below" | "both") => {
+		const { position, index } = made((out) =>
+			boxed(out, outline, rows, open && { open }),
+		);
+		const at = (i: number) => position[index[i]! * 3 + 1]!;
+		const level = Array.from({ length: index.length / 3 }, (_, i) =>
+			[0, 1, 2].map((k) => at(i * 3 + k)),
+		).filter(([a, b, c]) => a === b && b === c);
+		return [0, 0.1].map((high) =>
+			level.some(([a]) => Math.abs(a! - high) < 1e-6),
+		);
+	};
+	expect(up()).toEqual([true, true]);
+	expect(up("below")).toEqual([false, true]);
+	expect(up("both")).toEqual([false, false]);
 });
 
 test("a wall is as thick as is asked all along, and its edge is half round", () => {

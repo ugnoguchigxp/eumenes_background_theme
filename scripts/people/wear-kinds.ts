@@ -49,6 +49,13 @@ export const sleeveless = (wear: Record<keyof typeof garments, string>) =>
 		(part) =>
 			!garments[part].find(({ name }) => name === wear[part])?.top?.sleeve,
 	);
+/** Whether something of it is open at the breast, or crossed over there: a hand goes in between. */
+export const breasted = (wear: Record<"top" | "over", string>) =>
+	(["top", "over"] as const).some((part) => {
+		const { top: cut } =
+			garments[part].find(({ name }) => name === wear[part]) ?? {};
+		return !!cut && (!!cut.open || cut.collar === "crossed");
+	});
 /** An apron hangs over their lap. */
 export const aproned = ({ top }: { top: string }) =>
 	garments.top.some(

@@ -137,7 +137,7 @@ function tipped(
 	to: Touch,
 	manner: Parameters<typeof arm>[4],
 ): Touch {
-	const names = ["arm", "elbow", "forearm_twist", "hand"].map(
+	const names = ["arm", "elbow", "forearm_twist", "forearm_wrist", "hand"].map(
 		(name) => `${side}_${name}`,
 	);
 	const finger = [1, 2, 3].map((k) => `${side}_hand_index_${k}`);

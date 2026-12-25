@@ -1,23 +1,14 @@
 /** How a magnet turns that nobody sees (../play/tales/tesla-at-sunset.json) is heard. */
 import tale from "../play/tales/tesla-at-sunset.json" with { type: "json" };
-import {
-	cash,
-	courtyard,
-	door,
-	evening,
-	fallOn,
-	hall,
-	oldtime,
-} from "./common";
+import { cash, door, evening, fallOn, hall, oldtime } from "./common";
 import { music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 const salon =
 	"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals";
 export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
-	walks: ["city-park", "old-house"],
+	walks: ["oak-floor", "city-park", "slab-floor"],
 	sounds: {
-		courtyard,
 		evening,
 		hall,
 		book: once("厚い本を閉じる", "A thick heavy book slammed shut", 0.9, -20, {
@@ -52,7 +43,7 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 			takes: 3,
 		}),
 		grass: fallOn.grass,
-		stone: fallOn.stone,
+		wood: fallOn.wood,
 		cash,
 		door,
 		gasp: oldtime.gasp,
@@ -83,10 +74,10 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		),
 	},
 	scenes: {
-		lecture: { around: ["courtyard-1"], music: ["music-lecture-1"] },
+		lecture: { around: ["hall-1"], music: ["music-lecture-1"] },
 		park: { around: ["evening-1"], music: ["music-park-1"] },
 		joke: { around: ["hall-1"], music: ["music-joke-1"] },
-		proof: { around: ["courtyard-1"], music: ["music-proof-1"] },
+		proof: { around: ["hall-1"], music: ["music-proof-1"] },
 	},
 	deeds: [
 		["「ある作家の", "book-1", 9.9],
@@ -101,7 +92,7 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		["「この仕事を仕上げ", "cash-1", 3.6],
 		["「あれは、冗談", "gasp-2", 2.1],
 		["joke walk tesla", "door-1", 1.6],
-		["proof startle professor", "stone-1", 0.35],
+		["proof startle professor", "wood-1", 0.35],
 		["「火花の出ない", "motor-2", 1.4],
 	],
 });

@@ -1,4 +1,4 @@
-/** People who slip, slide off a chair, go over with it or fall on their face, and get up again: in numbers alone. */
+/** People who slip, slide off a chair, go over with it or fall on their face, and get up again, or who just keep their feet: in numbers alone. */
 import { expect, test } from "bun:test";
 import { Matrix4, Vector3 } from "three";
 import { registered } from "../scripts/play/registered";
@@ -13,6 +13,8 @@ const stands = { do: "stand", who };
 const all = {
 	slip: [falls("slip")],
 	prone: [falls("prone"), stands],
+	totter: [falls("totter")],
+	stagger: [falls("stagger")],
 	flat: [falls("flat"), stands],
 	slide: [sits, falls("down")],
 	over: [sits, falls("flat"), stands],

@@ -1,7 +1,7 @@
-/** Where whoever falls, lies there or gets up has their head, and how a thing goes over with them. */
+/** Where whoever falls, staggers, lies there or gets up has their head, and how a thing goes over with them. */
 import { MathUtils, Matrix4 } from "three";
 import { headOf, type PersonNow, type Spot } from "../play";
-import { ahead, FLAT } from "../play/falling";
+import { ahead, FLAT, LAYS } from "../play/falling";
 import type { PropDrawn } from "./drawn";
 
 /** Seconds after which whoever falls flat begins to tip over, and lies there. */
@@ -35,6 +35,29 @@ const SLIPS: Trail = [
 	[0.2, -0.04, 0.87],
 	[0.4, -0.13, 0.71],
 	[0.7, -0.29, 0.48],
+];
+/** How much lower the head is of whoever totters, of the height of their eyes: how far it goes from side to side is theirs alone. */
+const LOWER = 0.07;
+/** Two steps back, and as they hold out there; and from there to where they stood, in all of that. */
+const STAGGERS: Trail = [
+	[0, 0, 1],
+	[0.1, -0.03, 1],
+	[0.2, -0.17, 0.95],
+	[0.3, -0.25, 0.93],
+	[0.5, -0.35, 0.93],
+	[0.6, -0.36, 0.97],
+	[0.7, -0.29, 0.97],
+	[0.8, -0.24, 0.92],
+	[1, -0.23, 0.85],
+	[1.2, -0.22, 0.88],
+];
+const GATHERS: Trail = [
+	[0, -0.22, 0.88],
+	[0.3, -0.16, 0.91],
+	[0.5, -0.1, 0.94],
+	[0.7, -0.04, 0.97],
+	[0.85, 0, 1],
+	[1, 0, 1],
 ];
 const PITCHES: Trail = [
 	[0, 0, 1],
@@ -120,8 +143,8 @@ function over(
 
 /**
  * Over which place of the stage the head is of somebody who falls, lies there or gets up, and how high their eyes are
- * over the ground there: `eyes` as they stand. Undefined if nothing of that is so, or as they fall flat from where they
- * stood, or their legs give way there.
+ * over the ground there: `eyes` as they stand. The same of whoever totters or staggers back. Undefined if nothing of that
+ * is so, or as they fall flat from where they stood, or their legs give way there.
  */
 export function headDown(who: PersonNow, eyes: number): Head | undefined {
 	const { startle, rises, sits } = who;
@@ -144,8 +167,28 @@ export function headDown(who: PersonNow, eyes: number): Head | undefined {
 	}
 	if (!startle) return undefined;
 	const { how, since, long, was } = startle;
+	if (how === "asleep") {
+		// (The way that they will get up, backwards.)
+		const left = long - since;
+		const lies = SITS_UP.at(-1)![0];
+		if (left > LAYS)
+			return by(GETS_UP, (left - LAYS) / (long - LAYS));
+		return by(SITS_UP, (Math.max(0, left) / LAYS) * lies);
+	}
 	if (how === "prone") return by(PITCHES, since);
 	if (how === "flat") return sits && over(who, eyes, overAt(since));
+	if (how === "totter") {
+		const { smoothstep } = MathUtils;
+		const much =
+			smoothstep(since, 0, 0.3) - smoothstep(since, long - 0.9, long);
+		return { at: who.at, eyes: (1 - LOWER * much) * eyes };
+	}
+	if (how === "stagger") {
+		const back = since - startle.rises;
+		return back > 0
+			? by(GATHERS, back / (long - startle.rises))
+			: by(STAGGERS, since);
+	}
 	if (!("rises" in startle) || (how === "down" && !was)) return undefined;
 	const up = since - startle.rises;
 	if (up > 0) return by(GETS_UP, up / (long - startle.rises));

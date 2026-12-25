@@ -65,8 +65,7 @@ function stations(cut: TopCut): Ring[] {
 			{ s: last + 0.018, tight: 0.009 },
 			{ s: end, tight: 0.008 },
 		);
-	}
-	if (cut.cuff === "shirt")
+	} else if (cut.cuff === "shirt")
 		out.push(
 			{ s: last - 0.006 },
 			{ s: last + 0.004, tight: 0.013 },
@@ -285,6 +284,38 @@ export function sleeve(
 	}
 	const end = rings.at(-1)!.s;
 	const [way] = arm.frame(end);
-	cloth.hemmed(last, () => arm.at(end), [-way[0], -way[1], -way[2]], 0.007);
+	const rim = cloth.hemmed(
+		last,
+		() => arm.at(end),
+		[-way[0], -way[1], -way[2]],
+		0.007,
+	);
+	const deep = Math.min(0.035, end * 0.35);
+	const innerS = end - deep;
+	const innerAt = arm.at(innerS);
+	const [, innerUp, innerAhead] = arm.frame(innerS);
+	const endAt = arm.at(end);
+	const before = all.findLast((it) => it.s <= innerS) ?? all[0]!;
+	const after = all.find((it) => it.s >= innerS) ?? all.at(-1)!;
+	const blend =
+		after.s > before.s ? (innerS - before.s) / (after.s - before.s) : 0;
+	const lining = cloth.fold(
+		rim,
+		(p, i) => {
+			const k = i % n;
+			const d = sub(p, endAt);
+			const [u, w] = [dot(d, innerUp), dot(d, innerAhead)];
+			const rimR = Math.hypot(u, w) || 1;
+			const [du, dw] = [u / rimR, w / rimR];
+			const dir = unit(add(add([0, 0, 0], innerUp, du), innerAhead, dw));
+			const pOuter = mix(before.points[k]!, after.points[k]!, blend);
+			const o = sub(pOuter, innerAt);
+			const outerR = Math.hypot(dot(o, innerUp), dot(o, innerAhead));
+			const r = Math.max(0.01, Math.min(rimR, outerR - 0.004));
+			return add(innerAt, dir, r);
+		},
+		(p) => unit(sub(p, endAt)),
+	);
+	for (const v of lining) cloth.line[v] = 0;
 	return last;
 }

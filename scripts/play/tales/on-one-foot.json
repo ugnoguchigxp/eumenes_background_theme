@@ -2,11 +2,6 @@
 	"format": 2,
 	"title": "怒らない先生と、片足の男（タルムード）",
 	"seed": 801,
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"cast": [
 		{
 			"id": "man",
@@ -167,6 +162,11 @@
 			}
 		}
 	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"props": [
 		{
 			"id": "rule",
@@ -234,6 +234,12 @@
 							"do": "say",
 							"who": "joker",
 							"text": "怒らせたら、銀貨四百枚だ。"
+						},
+						{
+							"id": "g1",
+							"do": "gesture",
+							"who": "joker",
+							"how": "fist-pump"
 						}
 					]
 				},
@@ -268,6 +274,12 @@
 							"do": "say",
 							"who": "joker",
 							"text": "ヒレルはいるか！ヒレルは、どこだ！"
+						},
+						{
+							"id": "g2",
+							"do": "gesture",
+							"who": "joker",
+							"how": "call-out"
 						}
 					]
 				},
@@ -312,6 +324,13 @@
 							"do": "say",
 							"who": "joker",
 							"text": "バビロニアの人の頭は、なぜ、丸くないんだ！"
+						},
+						{
+							"id": "g3",
+							"do": "gesture",
+							"who": "joker",
+							"how": "point",
+							"to": "hillel"
 						}
 					]
 				},
@@ -330,9 +349,9 @@
 					"events": [
 						{
 							"id": "e14",
-							"do": "startle",
+							"do": "gesture",
 							"who": "joker",
-							"how": "back"
+							"how": "clench"
 						},
 						{
 							"id": "e15",
@@ -372,6 +391,12 @@
 							"do": "say",
 							"who": "joker",
 							"text": "では、砂漠の町の人の目は、なぜ、しょぼしょぼしているんだ！"
+						},
+						{
+							"id": "g4",
+							"do": "gesture",
+							"who": "joker",
+							"how": "stamp"
 						}
 					]
 				},
@@ -383,6 +408,12 @@
 							"do": "say",
 							"who": "hillel",
 							"text": "それも、大事な質問だ。砂が、目に入るのだよ。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "hillel",
+							"how": "think"
 						}
 					]
 				},
@@ -410,6 +441,12 @@
 							"do": "say",
 							"who": "hillel",
 							"text": "まだあるなら、いくらでも、聞きなさい。"
+						},
+						{
+							"id": "g6",
+							"do": "gesture",
+							"who": "hillel",
+							"how": "beckon"
 						}
 					]
 				},
@@ -454,6 +491,12 @@
 							"id": "e28",
 							"do": "narrate",
 							"text": "怒ったのは、男のほうでした。"
+						},
+						{
+							"id": "g7",
+							"do": "gesture",
+							"who": "joker",
+							"how": "despair"
 						}
 					]
 				}
@@ -523,6 +566,12 @@
 							"do": "say",
 							"who": "man",
 							"text": "私が片足で立っている間に、教えの全部を、教えてください。"
+						},
+						{
+							"id": "g8",
+							"do": "gesture",
+							"who": "man",
+							"how": "pray"
 						}
 					]
 				},
@@ -578,7 +627,7 @@
 							"do": "walk",
 							"who": "man",
 							"to": "left",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e41",
@@ -610,7 +659,7 @@
 							"do": "walk",
 							"who": "man",
 							"to": "mid-street-beside",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e43",
@@ -627,6 +676,12 @@
 							"do": "say",
 							"who": "man",
 							"text": "片足で立っている間に、教えの全部を、教えてください！"
+						},
+						{
+							"id": "g9",
+							"do": "gesture",
+							"who": "man",
+							"how": "pray"
 						}
 					]
 				},
@@ -654,6 +709,12 @@
 							"do": "say",
 							"who": "hillel",
 							"text": "いいとも。"
+						},
+						{
+							"id": "g10",
+							"do": "gesture",
+							"who": "hillel",
+							"how": "thumbs-up"
 						}
 					]
 				},
@@ -693,6 +754,12 @@
 							"do": "say",
 							"who": "man",
 							"text": "まだ、足が、疲れていません。"
+						},
+						{
+							"id": "g11",
+							"do": "gesture",
+							"who": "man",
+							"how": "shake-head"
 						}
 					]
 				},
@@ -710,6 +777,12 @@
 							"do": "say",
 							"who": "hillel",
 							"text": "残りは、その説明だよ。"
+						},
+						{
+							"id": "g12",
+							"do": "gesture",
+							"who": "hillel",
+							"how": "whisper"
 						}
 					]
 				},
@@ -729,6 +802,12 @@
 							"voice": {
 								"read": "何十冊が、いちぎょうになりました。男は、大喜びです。"
 							}
+						},
+						{
+							"id": "g13",
+							"do": "gesture",
+							"who": "man",
+							"how": "cheer"
 						}
 					]
 				},
@@ -778,6 +857,12 @@
 							"id": "e61",
 							"do": "narrate",
 							"text": "短い答えは、入り口でした。男は両足をついて、歩いて、学びに行きます。"
+						},
+						{
+							"id": "g14",
+							"do": "gesture",
+							"who": "man",
+							"how": "bow"
 						}
 					]
 				}

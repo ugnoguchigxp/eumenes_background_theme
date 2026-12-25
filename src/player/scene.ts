@@ -83,8 +83,9 @@ export function setting({
 	function stood(second: number) {
 		const scene = sceneAt(table, second);
 		const { around, where } = placesAt(scene, second);
-		for (const [id, { opens, turns }] of things) {
-			const { open = 0, much = 0, ...it } = scene.things.get(id)!;
+		for (const [id, { opens, turns, steers }] of things) {
+			const { open = 0, much = 0, steered, ...it } = scene.things.get(id)!;
+			steers?.set(steered?.near ?? 0, steered?.turned ?? 0);
 			opens?.set(open, "flat" in it);
 			turns?.(much);
 		}
