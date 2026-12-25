@@ -3,7 +3,8 @@ import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
 import type { Gesture } from "./gestures";
 import { WORKS, WORN } from "./deeds";
-import { mannersAt, type MannersNow } from "./manners";
+import { mannersAt, type MannersNow, moodAt } from "./manners";
+import type { Pairing } from "./pairs";
 import type { Spot } from "./registered";
 import type { Hour, Mood, Use } from "./script";
 import { drawnUp, satAt, type SatNow } from "./seats";
@@ -18,9 +19,9 @@ export type PersonNow = {
 	gone?: true;
 	/**
 	 * While they walk: metres gone on this walk, metres a second, and the whole walk from its beginning to its end, by
-	 * which it is known where each foot has come down and will come down.
+	 * which it is known where each foot has come down and will come down; and how they felt as they set out.
 	 */
-	walk?: { gone: number; pace: number; way: readonly Step[] };
+	walk?: { gone: number; pace: number; way: readonly Step[]; mood: Mood };
 	/**
 	 * While they pick something up, put it down or open it: how far they are with it, 0 to 1, how far they are when the
 	 * thing goes from where it lies to their hands or back, or begins to open, and how it lies there. `reach`: they put
@@ -76,6 +77,14 @@ export type PersonNow = {
 	};
 	/** While they do something with their hands, their head or their back alone, to somebody or something or as they stand. */
 	gesture?: { how: Gesture; to?: string; since: number; long: number };
+	/** While they do something `with` another whom they face; `leads`: what is not the same for both is told by it. */
+	together?: {
+		how: Pairing;
+		with: string;
+		leads?: true;
+		since: number;
+		long: number;
+	};
 	/** What they have on, how far each has come to lie as it is worn, 0 to 1, and how much of its second state it is in. */
 	wears?: readonly { what: string; laid: number; much: number }[];
 	/** While another, `by`, does that to something that they have on, or get to have on: the same. */
@@ -253,7 +262,12 @@ function personAt(
 		const step = stepAt(going.steps, t);
 		Object.assign(now, { at: step.at, yaw: step.yaw });
 		if (t < going.to)
-			now.walk = { gone: step.gone, pace: step.pace, way: going.steps };
+			now.walk = {
+				gone: step.gone,
+				pace: step.pace,
+				way: going.steps,
+				mood: moodAt(track, going.from),
+			};
 	}
 	const sits = satAt(track, t);
 	if (sits) Object.assign(now, { sits, at: drawnUp(sits, now.at, now.yaw) });
@@ -284,6 +298,9 @@ function personAt(
 			since: t - from,
 			long: to - from,
 		};
+	} else if (move?.act === "together" && t < move.to) {
+		const { act: _, from, to, ...does } = move;
+		now.together = { ...does, since: t - from, long: to - from };
 	} else if (move?.act === "cast" && t < move.to) {
 		const { how, on, from, to, leaves } = move;
 		now.cast = {
@@ -298,6 +315,7 @@ function personAt(
 		move.act !== "walk" &&
 		move.act !== "cast" &&
 		move.act !== "gesture" &&
+		move.act !== "together" &&
 		move.act !== "startle" &&
 		move.act !== "use" &&
 		move.act !== "dressed" &&

@@ -11,7 +11,7 @@ import type { Solids } from "./hair-mesh";
 export function hijab(all: Solids, skull: Skull, hood = false) {
 	const [cx, cy, cz] = skull.c;
 	const top = cy + skull.radius([0, 1, 0]) + 0.012;
-	const brow = skull.brow + 0.033;
+	const brow = skull.brow + 0.038;
 	const jaw = skull.chin - 0.004;
 	/** How far from the upright axis the cloth over the head is at this height, the ears covered. */
 	const headAt = (a: number, y: number) => {
@@ -79,7 +79,7 @@ export function hijab(all: Solids, skull: Skull, hood = false) {
 		const k = (y - (brow + jaw) / 2) / ((brow - jaw) / 2);
 		const wide =
 			Math.abs(k) < 1
-				? Math.min(0.068 * (1 - k * k) ** 0.45, 0.9 * faceAt(y))
+				? Math.min(0.078 * (1 - k * k) ** 0.45, 0.96 * faceAt(y))
 				: 0;
 		return wide ? Math.asin(Math.min(0.98, wide / headAt(0.7, y))) : 0;
 	};
@@ -95,7 +95,7 @@ export function hijab(all: Solids, skull: Skull, hood = false) {
 		);
 		// Its edge stands off the cheek, or that would come through.
 		const beside =
-			(hood ? 0.026 : 0.01) *
+			(hood ? 0.024 : 0.006) *
 			smooth(hood ? 0.1 : 0.05, 0, Math.min(share, 1 - share));
 		return about(a, Math.max(0, far + (edge ? beside : 0) - inner), y);
 	};

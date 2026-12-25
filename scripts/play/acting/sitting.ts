@@ -395,7 +395,7 @@ export function sitting(built: Built) {
 			const round = roundTo(goal.hips.z, new Vector3(x, 0, z));
 			const stretched = (much: number) => {
 				const { bones, seated } = posed({ ...sits, how: 1, drawn: 0 }, goal);
-				bentTo(bones, 1, much, round);
+				bentTo(bones, 1, much, round, comesOn(sits));
 				stood(bones, built, seated.feet, seated.bent);
 				return Math.max(
 					...gripped(grips).map(
@@ -416,6 +416,10 @@ export function sitting(built: Built) {
 /** Degrees that a place is to their left, seen from where they sit. */
 const roundTo = (z: number, at: Vector3) =>
 	(Math.atan2(at.x, Math.max(0.05, at.z - z)) * 180) / Math.PI;
+/** Metres that somebody comes forward on a seat for what is far off: nobody does who sits on their heels. */
+const SLIDES = 0.15;
+export const comesOn = ({ kind }: Pick<Sits, "kind">) =>
+	kind === "floor" ? 0 : SLIDES;
 /** How far they lean over to one side for each degree that they would bend forward. */
 const SIDE = 0.42;
 /** Bends them from the hips to what is `round` to their left, so far; says how many degrees of it are in their hips. */
@@ -424,12 +428,17 @@ export function bentTo(
 	part: number,
 	much: number,
 	round: number,
+	slides = 0,
 ) {
+	const angle = (clamp(round, -90, 90) * Math.PI) / 180;
+	const slide = part * slides * eased(much, 1, 1.7);
+	bones.hips.x += slide * Math.sin(angle);
+	bones.hips.z += slide * Math.cos(angle);
 	const all = part * within(62 * much, 108, 0.8);
 	// (They turn to it, and put out their shoulders, before they bend far.)
 	const turn = part * clamp(round, -70, 70) * mix(0.6, 1, clamp(much / 0.35));
 	// (To what is beside them they lean over to that side as well.)
-	const beside = Math.sin((clamp(round, -90, 90) * Math.PI) / 180);
+	const beside = Math.sin(angle);
 	const far = all * (1 - 0.2 * beside ** 2);
 	const aside = -SIDE * beside * all;
 	bones.add("hips", about(Y, 0.2 * turn).multiply(about(X, 0.45 * far)));

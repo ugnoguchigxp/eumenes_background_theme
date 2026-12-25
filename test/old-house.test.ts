@@ -41,10 +41,6 @@ const routes = names.flatMap((from) =>
 				speed: 1,
 				quickening: 1,
 				turning: 3,
-				// (What the hands take does not come into walking.)
-				lifting: 1,
-				grasp: 0.5,
-				handing: 1,
 			}).map(({ at }) => at);
 			return { from, to, passes: route.marks, places };
 		}),

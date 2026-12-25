@@ -2,12 +2,33 @@
 import { Quaternion, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
 import { laid } from "./arms";
+import {
+	bowedOver,
+	brooded,
+	cheeked,
+	cupped,
+	type Goes,
+	despaired,
+	hidden,
+	posed,
+	squirms,
+} from "./at-head";
 import type { Built } from "./built";
+import {
+	clenched,
+	drummed,
+	pumped,
+	PUMPS,
+	stampedBy,
+	stamps,
+	thumbed,
+} from "./fists";
 import { away, pondered } from "./manners";
 import { type Side, sides } from "./people";
 import { palmAt, type Put, put, sideOf } from "./poses";
+import type { FootNow } from "./steps";
 import { farAt, onTrunk } from "./trunk";
-import { about, Bones, clamp, mix, span, X, Y, Z } from "./turns";
+import { about, Bones, clamp, eased, mix, span, X, Y, Z } from "./turns";
 
 type Gesture = NonNullable<PersonNow["gesture"]>;
 export type Gesturing = Gesture & {
@@ -20,6 +41,9 @@ export type Gesturing = Gesture & {
 	/** How much they look at whom or what it is for, and whether they look down before them, or up. */
 	looks: number;
 	down: number;
+	/** Whether a hand of it is at the head, which so has to be as it stays first; and degrees that it leans on that hand. */
+	atHead: boolean;
+	leans: number;
 };
 
 /** Seconds in which they come to it, and in which they leave it. */
@@ -33,11 +57,62 @@ const TIMES: Readonly<Record<Gesture["how"], readonly [number, number]>> = {
 	pray: [0.95, 1],
 	think: [1.05, 1.1],
 	"shake-head": [0.3, 0.4],
+	refuse: [0.75, 0.8],
+	"thumbs-up": [0.8, 0.85],
+	"thumbs-down": [0.8, 0.85],
+	"fist-pump": [0.7, 0.9],
+	clench: [0.8, 0.9],
+	stamp: [0.6, 0.7],
+	despair: [1.15, 1.2],
+	shy: [1.05, 1.1],
+	pose: [1.35, 1.35],
+	cheek: [1.2, 1.25],
+	whisper: [1.15, 1.15],
+	"call-out": [1.1, 1.15],
+	brood: [1.3, 1.35],
+};
+/** Those whose hands are at the head; and degrees that this leans on the one hand. */
+const LEANS: Partial<Record<Gesture["how"], number>> = {
+	despair: 0,
+	shy: 0,
+	pose: 3,
+	cheek: 11,
+	whisper: 4,
+	"call-out": 0,
+	brood: 3,
+};
+/** Degrees that others bow, or bend back if it is less than 0. */
+const BENDS: Partial<Record<Gesture["how"], number>> = {
+	clench: 5,
+	stamp: 7,
+	despair: 18,
+	shy: 9,
+	pose: -4,
+	whisper: 9,
+	"call-out": -5,
 };
 /** Degrees that somebody bows who greets, and with something in their arms; and with their palms together. */
 const BOWS = 40;
 const LADEN = 20;
 const PRAYS = 10;
+/** Those in which nobody looks at whom it is for, and how much they look down before them in some. */
+const AWAY: ReadonlySet<Gesture["how"]> = new Set([
+	"bow",
+	"pray",
+	"think",
+	"clench",
+	"despair",
+	"shy",
+	"brood",
+]);
+const DOWN: Partial<Record<Gesture["how"], number>> = {
+	bow: 1,
+	pray: 0.7,
+	clench: 0.35,
+	despair: 0.9,
+	shy: 0.6,
+	brood: 0.7,
+};
 const wave = (t: number, often: number) => Math.sin(2 * Math.PI * often * t);
 
 /** `load`: how far their arms are taken by what they hold. */
@@ -54,22 +129,52 @@ export function gesturing(now: Gesture, load: number): Gesturing {
 		pray: () => about(X, 11 * much),
 		think: () => about(X, 7 * much).multiply(about(Z, 5 * much)),
 		"shake-head": () => about(Y, 17 * much * wave(since, 1.15)),
+		refuse: () => about(Y, 13 * much * wave(since, 1.4)),
+		"thumbs-up": () =>
+			about(X, 9 * eased(since, 0.8, 1.1) * (1 - eased(since, 1.1, 1.6))),
+		"thumbs-down": () =>
+			about(Z, 5 * much).multiply(about(Y, 6 * much * wave(since, 0.9))),
+		"fist-pump": () => about(X, much * mix(-5, 9, eased(since, ...PUMPS))),
+		clench: () => about(X, 9 * much),
+		stamp: () => about(Y, 9 * much * wave(since, 0.85)),
+		despair: () =>
+			about(X, 17 * much).multiply(about(Y, 5 * much * wave(since, 0.5))),
+		shy: () => about(X, 9 * much).multiply(about(Y, 15 * much)),
+		pose: () => about(X, -5 * much).multiply(about(Y, 6 * much)),
+		"call-out": () => about(X, -5 * much),
+		brood: () => about(X, 6 * much),
 	};
+	const bends = BENDS[how] ?? 0;
 	return {
 		...now,
 		much,
 		bows:
 			much *
-			(how === "bow" ? mix(BOWS, LADEN, load) : how === "pray" ? PRAYS : 0),
-		back: how === "cheer" ? 7 * much : 0,
+			(how === "bow"
+				? mix(BOWS, LADEN, load)
+				: how === "pray"
+					? PRAYS
+					: Math.max(0, bends)),
+		back: how === "cheer" ? 7 * much : much * Math.max(0, -bends),
 		nod: nods[how]?.() ?? new Quaternion(),
-		looks: ["bow", "pray", "think"].includes(how) ? 0 : much,
-		down: how === "bow" ? much : how === "pray" ? 0.7 * much : 0,
+		looks: AWAY.has(how) ? 0 : much,
+		down: (DOWN[how] ?? 0) * much,
+		atHead: how in LEANS,
+		leans: (LEANS[how] ?? 0) * much,
 	};
 }
 
 /** Bends them for it, before their legs are set under them; says how. */
-export function bows(bones: Bones, { bows, back }: Gesturing, sits?: boolean) {
+export function bows(
+	bones: Bones,
+	built: Built,
+	{ how, much, since, bows, back }: Gesturing,
+	sits?: boolean,
+) {
+	if (how === "stamp" && !sits) stamps(bones, { much, since });
+	if (how === "shy") squirms(bones, much, since);
+	if (how === "brood" && sits)
+		return { deep: 0, open: 0, pitch: bowedOver(bones, built, much) };
 	const pitch = 0.62 * bows;
 	bones.add("hips", about(X, pitch));
 	for (const name of ["spine_1", "spine_2", "spine_3"])
@@ -78,12 +183,24 @@ export function bows(bones: Bones, { bows, back }: Gesturing, sits?: boolean) {
 	return { deep: 0, open: 0, pitch };
 }
 
+/** Their feet as they stand, but for whoever stamps with them. */
+export const stamped = (
+	feet: Record<Side, FootNow>,
+	built: Built,
+	shows: Gesturing,
+) => (shows.how === "stamp" ? stampedBy(feet, built, shows) : feet);
+/** How the head leans on the hand that is at it. */
+export const leaned = ({ leans }: Gesturing, hand: Side) =>
+	about(Z, -sideOf(hand) * leans);
+
 type At = {
 	/** The hand that does it, or begins it, and whether the other is free as well. */
 	hand: Side;
 	both: boolean;
 	/** Where whom or what it is for is, in their own frame. */
 	to: Vector3 | undefined;
+	/** Where their hands lie, if they sit. */
+	lap: Goes["lap"];
 };
 
 /** Has their hands do it. */
@@ -91,9 +208,10 @@ export function gestured(
 	bones: Bones,
 	built: Built,
 	{ how, much, since }: Gesturing,
-	{ hand, both, to }: At,
+	{ hand, both, to, lap }: At,
 ) {
 	if (much <= 0) return;
+	const goes = { much, lap };
 	const lay = (side: Side, pose: Put) =>
 		laid(bones, put(bones, built, side, pose), much);
 	switch (how) {
@@ -170,6 +288,44 @@ export function gestured(
 		}
 		case "think":
 			return pondered(bones, built, hand, much, !both);
+		case "refuse":
+			for (const { side } of sides)
+				if (both || side === hand)
+					lay(side, {
+						at: [-0.02 + 0.14 * wave(since, 1.4), -0.22, 0.62],
+						into: [0, -0.1, 1],
+						along: [-0.05 + 0.25 * wave(since, 1.4), 1, 0.15],
+						aside: 50,
+						curl: 0.2,
+						low: 0.8,
+					});
+			return;
+		case "thumbs-up":
+		case "thumbs-down":
+			return thumbed(bones, built, hand, much, since, how === "thumbs-up");
+		case "fist-pump":
+			return pumped(bones, built, hand, much, since);
+		case "clench":
+			return clenched(bones, built, hand, much, since);
+		case "stamp":
+			for (const { side } of sides) drummed(bones, built, side, much, since);
+			return;
+		case "despair":
+			return despaired(bones, built, goes, since);
+		case "shy":
+			return hidden(bones, built, goes);
+		case "pose":
+			return posed(bones, built, hand, goes, since, both);
+		case "cheek":
+			return cheeked(bones, built, hand, goes);
+		case "whisper":
+			return cupped(bones, built, hand, goes, false);
+		case "call-out":
+			for (const { side } of sides)
+				if (both || side === hand) cupped(bones, built, side, goes, true);
+			return;
+		case "brood":
+			return brooded(bones, built, hand, goes, both);
 	}
 }
 /** Of an arm's length: how far before a shoulder two palms are clear of the breast, so high over that. */

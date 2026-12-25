@@ -52,7 +52,7 @@
 					"smile": 0.36,
 					"squint": 0.12
 				},
-				"pose": "hip",
+				"pose": "left",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",
@@ -261,7 +261,7 @@
 					"smile": 0.36,
 					"squint": 0.12
 				},
-				"pose": "hip",
+				"pose": "left",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",

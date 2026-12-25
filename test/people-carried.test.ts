@@ -5,6 +5,7 @@ import { hull, type Point } from "../scripts/people/extras-mesh";
 import { motions } from "../scripts/people/motion";
 import type { Held } from "../scripts/people/piece";
 import { bent, moved } from "../scripts/people/rig";
+import { anatomy, fitted } from "../scripts/people/wear-body";
 import { model } from "./people.fixture";
 
 const { rig, dress } = dresser(model);
@@ -172,17 +173,21 @@ test("gloves are on both hands, and nothing else is at the wrists", () => {
 });
 
 test("what is unbuttoned stands apart, and what is rolled up ends above the ankle", () => {
+	const body = anatomy(model, rig);
 	const lies = (wear: Asked["wear"], name: string) => {
-		const { pieces } = dress(
+		const { made, pieces } = dress(
 			settled({ ...bare, seed: 4, wear: { ...plain, ...wear } }),
 		);
-		return pieces.find((it) => it.name === name)!.at;
+		return {
+			at: pieces.find((it) => it.name === name)!.at,
+			belly: fitted(body, made).y(1.05),
+		};
 	};
 	/** Half the opening at the belly. */
-	const gap = (at: Float32Array) => {
+	const gap = ({ at, belly }: ReturnType<typeof lies>) => {
 		let least = 9;
 		for (let i = 0; i < at.length; i += 3)
-			if (Math.abs(at[i + 1]! - 1.05) < 0.1 && at[i + 2]! > 0.05)
+			if (Math.abs(at[i + 1]! - belly) < 0.1 && at[i + 2]! > 0.05)
 				least = Math.min(least, Math.abs(at[i]!));
 		return least;
 	};
@@ -192,7 +197,9 @@ test("what is unbuttoned stands apart, and what is rolled up ends above the ankl
 	const low = (at: Float32Array) =>
 		at.reduce((n, y, i) => (i % 3 === 1 ? Math.min(n, y) : n), 9);
 	const [down, up] = [0, 1].map((rolled) =>
-		low(lies({ top: "tee", over: "none", bottom: "chinos", rolled }, "chinos")),
+		low(
+			lies({ top: "tee", over: "none", bottom: "chinos", rolled }, "chinos").at,
+		),
 	) as [number, number];
 	expect(up - down).toBeGreaterThan(0.03);
 });

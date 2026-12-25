@@ -11,7 +11,14 @@ import type { actor, Person, maker } from "./people";
 import { startled } from "./startling";
 
 /** The moods beside calm, which is somebody's own, as the makers of faces count them. */
-const moods = ["glad", "laughing", "surprised", "angry", "troubled"] as const;
+const moods = [
+	"glad",
+	"laughing",
+	"surprised",
+	"angry",
+	"troubled",
+	"smirk",
+] as const;
 const made: Record<(typeof moods)[number], Person["mood"]> = {
 	glad: { smile: 0.75 },
 	// (Laughing all out, the eyes are shut and their lines gone: from afar there is nobody there.)
@@ -19,7 +26,16 @@ const made: Record<(typeof moods)[number], Person["mood"]> = {
 	surprised: { browsUp: 1, laugh: 0.46, pout: 0.9 },
 	angry: { browsDown: 1, squint: 0.4 },
 	troubled: { browsDown: -1.3, pout: 1, squint: 0.3 },
+	smirk: { squint: 0.55, browsDown: 0.2 },
 };
+/** What only the left side of a face does as well, for no maker of faces knows one side alone; and what only the right one does. */
+const aside: Partial<
+	Record<(typeof moods)[number], readonly [Person["mood"], Person["mood"]]>
+> = {
+	smirk: [{ smile: 2.3 }, { browsUp: 1.3, browsDown: -0.2 }],
+};
+/** Metres to either side of the middle of a face over which the one side goes over into the other. */
+const SEAM = 0.012;
 /** Which of these a face makes for what it is told to say: eyes that blaze are in an angry one. */
 const faceFor = (mood: Mood) =>
 	moods.indexOf(
@@ -78,8 +94,18 @@ export function shapes(make: ReturnType<typeof maker>, person: Person) {
 	const still = of({});
 	const from = (at: Float32Array, base: Float32Array) =>
 		at.map((it, i) => it - base[i]!);
+	/** That much of a face more on its one side, and that much on the other. */
+	const sided = (name: (typeof moods)[number], all: Float32Array) => {
+		const more = aside[name]?.map((mood) => from(of(mood), still));
+		if (!more) return all;
+		const [left, right] = more as [Float32Array, Float32Array];
+		return all.map((it, i) => {
+			const part = gently((still[i - (i % 3)]! / SEAM + 1) / 2);
+			return it + part * left[i]! + (1 - part) * right[i]!;
+		});
+	};
 	return [
-		...moods.map((name) => from(of(made[name]), own)),
+		...moods.map((name) => sided(name, from(of(made[name]), own))),
 		...mouths.map((mouth) => from(of(mouth), still)),
 	];
 }

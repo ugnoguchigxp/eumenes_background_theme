@@ -253,7 +253,11 @@ export function figure(model: Model, facing: Float32Array) {
 		const by: By = (name) => dials[name] ?? 0;
 		limbs(at, joints, by);
 		flesh(at, by);
-		broad(at, joints, by("muscle"), by("weight"));
+		const heavyScale = Math.max(
+			0.65,
+			1 + 0.14 * Math.min(0, dials.height ?? 0),
+		);
+		broad(at, joints, by("muscle"), by("weight") * heavyScale);
 		slope(at, joints, by("shoulderDrop"));
 	};
 }

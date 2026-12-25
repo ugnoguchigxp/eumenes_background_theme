@@ -53,7 +53,7 @@
 					"smile": 0.08,
 					"squint": 0.14
 				},
-				"pose": "behind",
+				"pose": "plain",
 				"hair": {
 					"kind": "sidePart",
 					"hat": "none",

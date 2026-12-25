@@ -4,12 +4,18 @@
 	"entry": [
 		"browser/*-page.ts",
 		"scripts/*.ts",
+		"scripts/film/page.ts",
+		"film/{animation,audio,play}.ts",
+		"examples/film/**/*.ts",
+		"works/autumn-train/main.ts",
 		"scripts/play/{shore,stills,*page}.ts",
 		"scripts/play/acting/look*.ts",
 		"studio/shared/{play,stage,making}.ts"
 	],
 	"project": [
 		"src/**",
+		"film/**",
+		"scripts/film/**",
 		"scripts/play/**",
 		"scripts/write/**",
 		"scripts/judge/**"

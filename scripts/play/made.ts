@@ -16,6 +16,7 @@ import {
 import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
 import { blade } from "../../src/things/blade";
+import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
@@ -26,18 +27,21 @@ import { laundry } from "../../src/things/laundry";
 import { letter } from "../../src/things/letter";
 import { mug } from "../../src/things/mug";
 import { phone } from "../../src/things/phone";
+import { pistol } from "../../src/things/pistol";
 import { plate } from "../../src/things/plate";
 import { scabbard } from "../../src/things/scabbard";
+import { shield } from "../../src/things/shield";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
 import { sword } from "../../src/things/sword";
 import { tap } from "../../src/things/tap";
 import { toggle } from "../../src/things/toggle";
+import { toilet } from "../../src/things/toilet";
 import { tub } from "../../src/things/tub";
 
 type Made = Pick<
 	PropPlan,
-	"version" | "can" | "alike" | "seenInto" | "wiped"
+	"version" | "can" | "alike" | "seenInto" | "wiped" | "slows"
 > & {
 	/** What people read. */
 	label: string;
@@ -84,6 +88,24 @@ export const made: Readonly<Record<string, Made>> = {
 			most: { wide: 0.4, high: 0.6 },
 		}),
 	},
+	chair: {
+		version: 1,
+		label: "椅子",
+		can: both,
+		make: onStage(chair, {
+			means: "A wooden chair with a back, to sit on where it stands",
+			most: { wide: 0.42, high: 0.95 },
+		}),
+	},
+	toilet: {
+		version: 1,
+		label: "便器",
+		can: [],
+		make: onStage(toilet, {
+			means:
+				"A toilet, to sit on where it stands, with clothes on; nobody can move it",
+		}),
+	},
 	kettle: {
 		version: 2,
 		label: "やかん",
@@ -118,7 +140,7 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(letter, { most: { wide: 0.4, deep: 0.34 } }),
 	},
 	sword: {
-		version: 1,
+		version: 2,
 		label: "刀",
 		can: both,
 		make: onStage(sword, {
@@ -135,6 +157,25 @@ export const made: Readonly<Record<string, Made>> = {
 			hand: "one",
 			means: "A sword that is drawn, held in one hand, to strike with",
 			most: { long: 1 },
+		}),
+	},
+	pistol: {
+		version: 1,
+		label: "拳銃",
+		can: both,
+		make: onStage(pistol, {
+			hand: "one",
+			means: "A pistol, held in one hand, to aim with; nobody here can fire it",
+		}),
+	},
+	shield: {
+		version: 1,
+		label: "盾",
+		can: both,
+		make: onStage(shield, {
+			hand: "one",
+			means: "A shield, held in one hand, to stand behind",
+			most: { wide: 0.62 },
 		}),
 	},
 	scabbard: {
@@ -155,9 +196,10 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(staff, { most: { long: 1.2 } }),
 	},
 	barrel: {
-		version: 1,
+		version: 2,
 		label: "樽",
 		can: both,
+		slows: 0.7,
 		make: onStage(barrel, { most: { wide: 0.4, high: 0.6 } }),
 	},
 	basket: {
@@ -261,7 +303,7 @@ export const made: Readonly<Record<string, Made>> = {
 		}),
 	},
 	spoon: {
-		version: 1,
+		version: 2,
 		label: "スプーン",
 		can: both,
 		make: household("D19_spoon", {
@@ -336,7 +378,7 @@ function known(make: Staged): Partial<PropPlan> {
 /** The same as whoever writes a script and whoever checks it have to know them. */
 export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 	Object.entries(made).map(
-		([name, { version, can, alike, seenInto, wiped, make }]) => [
+		([name, { version, can, alike, seenInto, wiped, slows, make }]) => [
 			name,
 			{
 				version,
@@ -344,6 +386,7 @@ export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 				...(alike && { alike }),
 				...(seenInto && { seenInto }),
 				...(wiped && { wiped }),
+				...(slows && { slows }),
 				...known(make),
 				means: make.means,
 				values: make.values,

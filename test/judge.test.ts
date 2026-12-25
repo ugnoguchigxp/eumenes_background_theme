@@ -38,6 +38,8 @@ const body: Body = {
 	lifting: 2,
 	grasp: 0.5,
 	handing: 2,
+	reach: 0.55,
+	front: 0.16,
 };
 const acting = {
 	bodies: { a: body, b: body },

@@ -159,15 +159,18 @@ export function riverBankWith(
 		air: actors.air,
 		groundAt,
 		waterAt,
-		async prepare() {
+		async prepare(progress) {
 			if (!trees) {
 				const stock = await closeTreeStock(sorts);
 				if (gone) return;
 				trees = createTrees(scene, renderer, shared, stock, seed, groundAt);
 			}
-			for (const shot of Object.values(riverBank.shots)) {
+			if (gone) return;
+			progress?.(1);
+			for (const [index, shot] of Object.values(riverBank.shots).entries()) {
 				await drawAhead(renderer, () => draw(shot, 0, FIRST));
 				if (gone) return;
+				progress?.(index + 2);
 			}
 		},
 		resize(width, height, pixels) {

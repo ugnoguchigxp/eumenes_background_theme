@@ -184,6 +184,9 @@ export function doneTo(
 	switch (how) {
 		case "show":
 			return { of: people.filter((it) => it !== who), none: "客席" };
+		case "aim":
+		case "guard":
+			return { of: people.filter((it) => it !== who), none: "正面" };
 		case "put-on":
 			return { of: people.filter((it) => it !== who), none: "自分" };
 		case "swing":

@@ -21,7 +21,10 @@ const now = (how: Gesture, since: number): PersonNow => ({
 	gesture: { how, to: "it", since, long: GESTURES[how].long },
 });
 
-test.each(gestures)(
+/** Those that somebody does who stands. */
+const upright = gestures.filter((how) => !GESTURES[how].seated);
+
+test.each(upright)(
 	"nothing jumps: %s",
 	(how) => {
 		const most: Record<string, number> = { hand: 0, head: 0, foot: 0, hips: 0 };
@@ -49,12 +52,13 @@ test.each(gestures)(
 		expect(most.hand).toBeLessThan(how === "cheer" ? 0.045 : 0.03);
 		expect(most.head).toBeLessThan(0.02);
 		expect(most.hips).toBeLessThan(0.01);
-		expect(most.foot).toBeLessThan(0.0005);
+		// (Feet that stamp come down hard, but not through the ground.)
+		expect(most.foot).toBeLessThan(how === "stamp" ? 0.045 : 0.0005);
 	},
 	60_000,
 );
 
-test.each(gestures)(
+test.each(upright)(
 	"no palm goes into what they wear: %s",
 	(how) => {
 		const worst = { much: -Infinity, who: "" };

@@ -9,7 +9,6 @@ import type { DbRuntime } from "../db";
 import { createSqliteDbRuntime } from "../db";
 import { createHostGuard } from "../middleware/own-host";
 import { createRequestLogger } from "../middleware/request-logger";
-import { larmOfEumenes } from "../modules/sounds/neighbour";
 import {
 	createVoices,
 	speakerOf,
@@ -20,7 +19,7 @@ import { createThumbnails, takeThumbnail } from "../modules/works/thumbnails";
 import { createVideos } from "../modules/videos/jobs";
 import { createWorks, type Works } from "../modules/works/works";
 import { createWriter } from "../modules/works/writer";
-import { claude, type Ask } from "../../shared/making";
+import { claude, larmOfEumenes, type Ask } from "../../shared/making";
 import { createHealthRoute } from "../routes/health.route";
 import { createMcpRoute } from "../routes/mcp.route";
 import { createSoundsRoute, createVoicesRoute } from "../routes/sounds.route";

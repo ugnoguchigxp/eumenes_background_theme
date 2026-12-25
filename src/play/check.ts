@@ -35,6 +35,7 @@ import {
 } from "./standing";
 import { sittable } from "./seats";
 import { RENEW, usedIn } from "./versions";
+import { meets } from "./passing";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
 
@@ -376,18 +377,25 @@ function openingOf(
 	for (const who of Object.keys(begins.at))
 		if (!all.includes(who))
 			fault(2, said("missing", ["person or thing", who], all));
-	const boxes = things.filter(
-		(it) => at.has(it) && !lost.has(it) && opening(can(it)),
-	);
 	const taken = new Set(now.within.values());
-	for (const [who, where] of Object.entries(begins.at)) {
+	// (What somebody has comes first: something may be in that.)
+	const has = ([, where]: [string, string]) => +cast.includes(where);
+	const begun = Object.entries(begins.at).sort((a, b) => has(b) - has(a));
+	for (const [who, where] of begun) {
 		if (lies(who, where)) continue;
-		const may = boxes.filter((it) => it !== who && !taken.has(it));
+		const may = things.filter(
+			(it) =>
+				at.has(it) &&
+				!lost.has(it) &&
+				opening(can(it)) &&
+				it !== who &&
+				!taken.has(it),
+		);
 		const rest = things.includes(who) ? places : Object.keys(marks);
 		if (things.includes(who) && cast.includes(where)) {
 			if (lost.has(who)) continue;
 			const { wears } = known.plan(who, stage);
-			const has = [...now.wears].find(
+			const worn = [...now.wears].find(
 				([it, by]) => by === where && known.plan(it, stage).wears === wears,
 			);
 			const carried = !wears && can(who).includes("pickUp");
@@ -399,7 +407,7 @@ function openingOf(
 			else if (carried) {
 				now.holds.set(where, who);
 				at.set(who, at.get(where)!);
-			} else if (has) fault(3, said("worn", [where, has[0]]));
+			} else if (worn) fault(3, said("worn", [where, worn[0]]));
 			else {
 				now.wears.set(who, where);
 				at.set(who, at.get(where)!);
@@ -546,6 +554,7 @@ function misnamed(
 				}
 			}
 			if (event.do === "give") one("person", event.to, people, cast);
+			if (event.do === "together") one("person", event.with, people, cast);
 			if (event.do === "drift")
 				one("stream", event.along, Object.keys(streams));
 			if (event.do === "shot") one("shot", event.shot, Object.keys(shots));
@@ -636,7 +645,7 @@ function undoable(
 			const to = goalOf(event, stage, before);
 			walks.push({ ...event, ...routeOf(stage, from, to)! });
 		}
-		blocked(walks, before, known, faults);
+		blocked(walks, before, known, faults, stage);
 		// (Whoever falls in this beat may be down before the others have gone by.)
 		for (const { id, who, line } of walks)
 			for (const it of now.down)
@@ -654,15 +663,14 @@ type Walk = {
 	marks: readonly string[];
 	line: readonly Spot[];
 };
-/** Nobody walks through anybody: tells of who stands where another goes past, and of two who go towards each other. */
+/** Nobody walks through anybody: tells of who stands where another goes past, and of two who go towards each other where there is no room for it. */
 function blocked(
 	walks: readonly Walk[],
 	{ at }: Standing,
 	{ cast }: Known,
 	faults: Fault[],
+	{ narrow }: StagePlan,
 ) {
-	const legs = ({ marks }: Walk) =>
-		marks.slice(1).map((mark, i) => [marks[i]!, mark] as const);
 	for (const [i, walk] of walks.entries()) {
 		const fault = (wrong: Said) =>
 			faults.push({ step: 4, of: walk.id, ...wrong });
@@ -676,11 +684,7 @@ function blocked(
 				fault(said("inTheWay", [id, mark, walk.who]));
 		}
 		for (const other of walks.slice(0, i))
-			if (
-				legs(walk).some(([a, b]) =>
-					legs(other).some(([c, d]) => a === d && b === c),
-				)
-			)
+			if (narrow && meets(walk, other))
 				fault(said("towards", [walk.who, other.who]));
 	}
 }

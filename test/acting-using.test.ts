@@ -25,7 +25,9 @@ const uses = {
 	show: { what: "letter" },
 	cut: { what: "knife", on: "barrel" },
 	swing: { what: "hammer", on: "barrel" },
-} satisfies Partial<Record<Use, { what: Thing; on?: Thing }>>;
+	aim: { what: "pistol", at: "one" },
+	guard: { what: "shield", at: "one" },
+} satisfies Partial<Record<Use, { what: Thing; on?: Thing; at?: Id }>>;
 /** All but what is poured, and what is built in: those are in ./acting-working.test.ts. */
 type Used = keyof typeof uses;
 
@@ -36,11 +38,17 @@ const quickest = {
 	show: 0.04,
 	cut: 0.055,
 	swing: 0.2,
+	aim: 0.05,
+	guard: 0.04,
 };
 
 /** Both use it, one after the other; what is cut or struck lies before the second of them. */
 function using(how: Used, pair: (typeof pairs)[number]) {
-	const { what, on } = uses[how] as { what: Thing; on?: Thing };
+	const { what, on, at } = uses[how] as {
+		what: Thing;
+		on?: Thing;
+		at?: Id;
+	};
 	const s = played(
 		pair,
 		[
@@ -48,7 +56,7 @@ function using(how: Used, pair: (typeof pairs)[number]) {
 			// (Nothing lies before the first: they swing at nothing.)
 			...(how === "cut" ? [] : [{ do: "use", who: "one", what, how }]),
 			{ do: "give", who: "one", what, to: "two" },
-			{ do: "use", who: "two", what, how, ...(on && { on }) },
+			{ do: "use", who: "two", what, how, ...((on || at) && { on: on ?? at }) },
 		],
 		{
 			one: "here",
@@ -198,6 +206,49 @@ test.each(fives)(
 					found.push(`${i} ${id}: it is far down`);
 			}
 		}
+		expect(found).toEqual([]);
+	},
+);
+
+test.each(fives)(
+	"a pistol is aimed at the breast of whoever is there, with both hands, and a shield is between them: from the pair %i on",
+	(first) => {
+		const found: string[] = [];
+		for (const [i, pair] of five(first))
+			for (const how of ["aim", "guard"] as const) {
+				const { s, what, all } = using(how, pair);
+				const { from, to } = all.at(-1)!;
+				const second = (from + to) / 2;
+				const { acted, around } = s.at("two", second);
+				const own = acted.root.clone().invert();
+				const way = new Vector3(...(how === "aim" ? [0, 0, -1] : [0, -1, 0]))
+					.transformDirection(acted.holds!)
+					.normalize();
+				const at = usedOf(what, how, acted.holds!);
+				const eyes = around.seen("one");
+				if (how === "aim") {
+					// (As far as they are, it passes them this far from their breast.)
+					const breast = eyes.clone().sub(new Vector3(0, 0.32, 0));
+					const past = at
+						.clone()
+						.addScaledVector(way, breast.clone().sub(at).dot(way))
+						.distanceTo(breast);
+					if (!(past < 0.2)) found.push(`${i} aim: ${past} past them`);
+					const body = placed(s.cast.two, acted);
+					const [a, b] = SIDES.map((side) =>
+						middleOf(body.shape(palmOf(s.cast.two, side))),
+					) as [Vector3, Vector3];
+					if (!(a.distanceTo(b) < 0.12))
+						found.push(`${i} aim: hands are ${a.distanceTo(b)} apart`);
+				} else {
+					const flat = eyes.clone().sub(at).setY(0).normalize();
+					if (!(way.dot(flat) > 0.9))
+						found.push(`${i} guard: it looks away, ${way.dot(flat)}`);
+					const { x, z } = at.applyMatrix4(own);
+					if (!(Math.abs(x) < 0.16 && z > 0.2))
+						found.push(`${i} guard: it is at ${x}, ${z}`);
+				}
+			}
 		expect(found).toEqual([]);
 	},
 );

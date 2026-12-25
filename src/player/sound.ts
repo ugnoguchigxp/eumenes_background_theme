@@ -187,16 +187,20 @@ export async function createSound(
 	context: AudioContext,
 	clips: Clips,
 	cues: readonly Cue[],
+	loaded?: (done: number) => void,
 ): Promise<Sound> {
 	const buffers = new Map<string, AudioBuffer>();
-	const unpacked = (clips: Clips) =>
-		Promise.all(
+	const unpacked = (clips: Clips, report?: (done: number) => void) => {
+		let done = 0;
+		return Promise.all(
 			Object.entries(clips).map(async ([name, { data }]) => {
 				if (!buffers.has(name))
 					buffers.set(name, await context.decodeAudioData(bytesOf(data)));
+				report?.(++done);
 			}),
 		);
-	await unpacked(clips);
+	};
+	await unpacked(clips, loaded);
 	const kinds = { voice: true, effect: true, music: true };
 	const outs = Object.fromEntries(
 		Object.keys(kinds).map((kind) => {

@@ -10,6 +10,8 @@ type Plan = {
 	held?: true;
 	/** It is nothing without somebody or something that it is done to. */
 	needs?: true;
+	/** Only whoever sits on something with their feet down does it; or, if it is not so, only whoever stands. */
+	seated?: boolean;
 };
 const all = {
 	bow: { means: "to greet, to thank or to beg pardon", hands: 0, long: 3 },
@@ -32,6 +34,70 @@ const all = {
 	},
 	think: { means: "a hand at the chin", hands: 1, long: 3.2, held: true },
 	"shake-head": { means: "for a no", hands: 0, long: 2.2 },
+	refuse: {
+		means: "both hands and the head say no: not me, not that",
+		hands: 1,
+		long: 2.8,
+	},
+	"thumbs-up": { means: "well done, or all is well", hands: 1, long: 2.6 },
+	"thumbs-down": { means: "no good", hands: 1, long: 2.6 },
+	"fist-pump": { means: "a fist drawn in: done it!", hands: 1, long: 2.6 },
+	clench: {
+		means: "a fist that shakes, with anger or regret held back",
+		hands: 1,
+		long: 3.2,
+		held: true,
+	},
+	stamp: {
+		means: "both feet stamp, in a temper; only of whoever stands",
+		hands: 2,
+		long: 3.2,
+		seated: false,
+	},
+	despair: {
+		means: "the head in both hands: all is lost",
+		hands: 2,
+		long: 3.6,
+		held: true,
+	},
+	shy: {
+		means: "bashful: the mouth behind both hands, turned aside",
+		hands: 2,
+		long: 3.6,
+		held: true,
+	},
+	pose: {
+		means: "to look smart: a hand through the hair, the other at the hip",
+		hands: 1,
+		long: 4.2,
+		held: true,
+	},
+	cheek: {
+		means: "a hand at the cheek: charmed, or at a loss",
+		hands: 1,
+		long: 3.2,
+		held: true,
+	},
+	whisper: {
+		means: "a hand beside the mouth, for a secret",
+		hands: 1,
+		long: 3.2,
+		held: true,
+	},
+	"call-out": {
+		means: "hands round the mouth, to call somebody far off",
+		hands: 1,
+		long: 3.2,
+		held: true,
+	},
+	brood: {
+		means:
+			"as Rodin's Thinker: bent over, an elbow on a knee and the chin on that hand; only of whoever sits on a chair or an edge",
+		hands: 1,
+		long: 4,
+		held: true,
+		seated: true,
+	},
 } as const satisfies Record<string, Plan>;
 export type Gesture = keyof typeof all;
 export const gestures = Object.keys(all) as [Gesture, ...Gesture[]];

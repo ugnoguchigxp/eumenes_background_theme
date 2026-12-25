@@ -7,7 +7,7 @@ import type { NameOf } from "./japanese";
 const RATE = 48_000;
 const letters = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-function caption(context: CanvasRenderingContext2D, nameOf: NameOf) {
+export function caption(context: CanvasRenderingContext2D, nameOf: NameOf) {
 	const { canvas } = context;
 	let previous = "";
 	let lines: string[] = [];
@@ -82,20 +82,26 @@ export function captureOf(
 	const subtitle = caption(context, nameOf);
 	let audio: AudioBuffer | undefined;
 	let gain = 1;
+	const paint = (second: number, width: number, height: number) => {
+		if (canvas.width !== width || canvas.height !== height) {
+			canvas.width = width;
+			canvas.height = height;
+		}
+		const drawn = show.draw(second, { width, height });
+		if (!drawn) throw new Error("場面を描けませんでした。");
+		context.fillStyle = "#14161a";
+		context.fillRect(0, 0, width, height);
+		context.drawImage(picture, 0, Math.round((height - picture.height) / 2));
+		subtitle(drawn.scene.words);
+		return drawn;
+	};
 	return {
+		canvas,
+		paint,
 		seconds: show.clock.seconds(),
 		hasSound: cues.length > 0,
 		frame(second: number, width: number, height: number) {
-			if (canvas.width !== width || canvas.height !== height) {
-				canvas.width = width;
-				canvas.height = height;
-			}
-			const drawn = show.draw(second, { width, height });
-			if (!drawn) throw new Error("場面を描けませんでした。");
-			context.fillStyle = "#14161a";
-			context.fillRect(0, 0, width, height);
-			context.drawImage(picture, 0, Math.round((height - picture.height) / 2));
-			subtitle(drawn.scene.words);
+			paint(second, width, height);
 			return new Uint8Array(
 				context.getImageData(0, 0, width, height).data.buffer,
 			).toBase64();

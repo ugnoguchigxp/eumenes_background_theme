@@ -69,10 +69,20 @@ function slice(
 		);
 	const [start, end] = [nearest(from[0]), nearest(from[1])];
 	const path: [number, number][] = [];
-	for (let i = start; ; i = (i + 1) % poly.length) {
+	for (let step = 0; step <= poly.length; step++) {
+		const i = (start + step) % poly.length;
 		path.push(poly[i]!);
-		if (i === end) return { path, bare };
+		if (step > 0 && i === end) break;
 	}
+	// If start/end still fell on the bottom chord without passing over the shoulder peak, walk the full upper arch.
+	const peak = Math.max(...poly.map((p) => p[1]));
+	if (poly.length >= 3 && Math.max(...path.map((p) => p[1])) < peak - 0.03) {
+		const full: [number, number][] = [];
+		for (let step = 0; step <= poly.length; step++)
+			full.push(poly[(start + step) % poly.length]!);
+		return { path: full, bare };
+	}
+	return { path, bare };
 }
 /**
  * What of a path lies on its own side of the neck: past that it bridges the neck to the other side.

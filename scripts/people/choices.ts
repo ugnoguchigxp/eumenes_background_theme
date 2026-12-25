@@ -66,12 +66,12 @@ export const kinds = {
 		}),
 		kind("strongChin", "長いあご", {
 			chinLong: 0.9,
-			chinOut: 0.6,
+			chinOut: 0.32,
 			chinWide: 0.2,
 		}),
 		kind("shortChin", "小さいあご", {
 			chinLong: -0.6,
-			chinOut: -0.6,
+			chinOut: -0.28,
 			chinWide: -0.3,
 		}),
 		kind("plump", "ふっくら", {
@@ -127,11 +127,11 @@ export const kinds = {
 			noseRoot: 0.4,
 		}),
 		kind("flat", "はれぼったい", {
-			eyeDepth: -1.6,
-			browOut: -0.7,
+			eyeDepth: -1.0,
+			browOut: -0.35,
 			eyeUpper: -0.48,
 			eyeHood: 0.48,
-			eyeOut: 0.3,
+			eyeOut: 0.1,
 		}),
 		kind("narrow", "細い", { eyeUpper: -1.12, eyeLower: -0.8, eyeOuter: 0.48 }),
 		kind("wide", "離れた", { eyeApart: 1.28, eyeSize: 0.24 }),
@@ -146,9 +146,9 @@ export const kinds = {
 			nostrils: -0.3,
 		}),
 		kind("low", "低い", {
-			noseBridge: -2.25,
-			noseRoot: -0.75,
-			noseTipOut: -0.75,
+			noseBridge: -1.6,
+			noseRoot: -0.5,
+			noseTipOut: -0.3,
 			noseBridgeWidth: 0.45,
 		}),
 		kind("hooked", "わし鼻", {
@@ -180,10 +180,10 @@ export const kinds = {
 		kind("long", "長い", {
 			noseLength: 2.4,
 			noseTipHeight: -0.6,
-			noseTipOut: 0.6,
+			noseTipOut: 0.35,
 		}),
 		kind("button", "小さい", {
-			noseSize: -1.2,
+			noseSize: -0.85,
 			noseTipHeight: 0.52,
 			noseHump: -0.45,
 		}),
@@ -193,15 +193,15 @@ export const kinds = {
 	mouth: [
 		kind("own", "そのまま"),
 		kind("thin", "薄い", {
-			lipUpperFull: -1.63,
-			lipLowerFull: -1.63,
-			upperLip: -1.86,
-			lowerLip: -1.4,
+			lipUpperFull: -1.15,
+			lipLowerFull: -1.15,
+			upperLip: -1.35,
+			lowerLip: -1.05,
 		}),
 		kind("full", "厚い", {
 			lipUpperFull: 0.93,
 			lipLowerFull: 1.08,
-			mouthOut: 0.46,
+			mouthOut: 0.18,
 		}),
 		kind("small", "小さい", { mouthSize: -1.86 }),
 		kind("wide", "大きい", { mouthWide: 0.93, mouthSize: 0.16 }),
@@ -213,7 +213,7 @@ export const kinds = {
 			lipUpperFull: 0.7,
 			mouthWide: -0.7,
 		}),
-		kind("forward", "口もとが出た", { mouthOut: 1.85, chinOut: -0.7 }),
+		kind("forward", "口もとが出た", { mouthOut: 0.4, chinOut: -0.15 }),
 	],
 	ears: [
 		kind("own", "そのまま"),

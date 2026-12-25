@@ -158,7 +158,7 @@ const missedIn = (
 	const used = events.map((it) => (it.do === "use" ? it.how : undefined));
 	const cast = events.map((it) => (it.do === "cast" ? it.how : undefined));
 	const shown = events.flatMap((it) =>
-		it.do === "startle" || it.do === "gesture"
+		it.do === "startle" || it.do === "gesture" || it.do === "together"
 			? [it.how]
 			: it.do === "feel"
 				? [it.mood]

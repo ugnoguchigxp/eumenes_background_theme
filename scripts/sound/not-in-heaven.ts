@@ -30,7 +30,7 @@ export const notInHeaven = taleScore("not-in-heaven", tale, {
 		),
 		reverse: once(
 			"川が逆に流れる",
-			"A river rushing and gurgling loudly",
+			"A big wave of water crashing and splashing",
 			3.2,
 			-24,
 		),

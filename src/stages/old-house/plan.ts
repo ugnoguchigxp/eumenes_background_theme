@@ -121,6 +121,7 @@ export const oldHouse: StagePlan = {
 		})),
 		{ between: ["step", "step-beside"], by: [[2.85, -0.82]] },
 	],
+	narrow: true,
 	reach: [
 		["table", "beside"],
 		["step", "step-beside"],

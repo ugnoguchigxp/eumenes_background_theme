@@ -23,6 +23,8 @@ export const UPRIGHT: readonly Use[] = [
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
 	show: "person",
+	aim: "person",
+	guard: "person",
 	cut: "thing",
 	swing: "thing",
 	pour: "thing",
@@ -128,6 +130,11 @@ export function busyWith(
 				["body", event.who],
 				["body", event.to],
 				["thing", event.what],
+			];
+		case "together":
+			return [
+				["body", event.who],
+				["body", event.with],
 			];
 		case "feel":
 			return [["face", event.who]];

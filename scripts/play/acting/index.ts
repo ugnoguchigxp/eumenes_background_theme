@@ -100,6 +100,7 @@ export function createActors(model: Model) {
 				body: built.body,
 				eyes: built.eyes,
 				reach: built.reach,
+				stature: built.stature,
 				stand(now, second, around) {
 					last = act(now, second, around);
 					const { stance, root, holds } = last;

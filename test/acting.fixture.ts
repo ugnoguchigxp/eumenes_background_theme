@@ -15,6 +15,7 @@ import { readModel } from "../scripts/people/model";
 import { registered } from "../scripts/play/registered";
 import {
 	check,
+	type Mood,
 	sceneAt,
 	tableAt,
 	timetables,
@@ -242,6 +243,9 @@ export const frontOf = (one: Pick<Player, "dressed">) =>
 		clothes: true,
 		every: 9,
 	});
+/** Head and trunk with what they have on, a corner here and there: but not their hair, that gives. */
+export const trunkOf = (one: Pick<Player, "dressed">) =>
+	corners(one, /hips|spine|neck|head/, () => true, { clothes: true, every: 5 });
 /** The four corners of the skin round the middle of a palm. */
 export function palmOf(
 	{ dressed: { made } }: Pick<Player, "dressed">,
@@ -303,13 +307,23 @@ export function placed(
 	};
 }
 
-/** Those of `acts` who go at this pace, each with their place in it. */
-export const walking = (pace?: "slow" | "fast") =>
-	acts.flatMap((act, i) =>
-		act.pace === pace
-			? [[i, player(act.who, undefined, pace)] as [number, Player]]
-			: [],
-	);
+/** The same scene by somebody who feels so all the while. */
+export const felt = (mood: Mood): Does => ({
+	first: usual.first + 1,
+	beats: [[{ do: "feel", mood }], ...usual.beats],
+});
+/** All of `acts`, each with how they go and their place in it; and some of them who walk as they feel. */
+export const walking = [
+	...acts.map(
+		({ who, pace }, i) =>
+			[pace ?? "usual", i, () => player(who, undefined, pace)] as const,
+	),
+	...(["troubled", "angry"] as const).flatMap((mood) =>
+		[2, 20, 21, 23].map(
+			(i) => [mood, i, () => player(asked[i]!, felt(mood))] as const,
+		),
+	),
+];
 export const both = ["left", "right"] as const;
 export const FRAME = 1 / 60;
 /** Every so many seconds of somebody's scene, or of one kind of what they do in it. */

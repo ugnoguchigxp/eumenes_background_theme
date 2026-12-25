@@ -275,6 +275,8 @@ interface Clumps {
 	flick: number;
 	/** How far it waves to either side, and the length of a wave, in millimetres. */
 	wave: [number, number];
+	/** Sweeps front-facing curls back slightly so eyes remain readable in profile. */
+	clearFace?: boolean;
 }
 const under = (hem: [Level, Level], lift: Cut["lift"]): Cut => ({
 	lift,
@@ -299,6 +301,7 @@ export const clumps = {
 		wide: 42,
 		flick: 24,
 		wave: [9, 62],
+		clearFace: true,
 	},
 	/** Wide round the cheeks, down to the neck. */
 	cloudCurls: {
@@ -314,6 +317,7 @@ export const clumps = {
 		wide: 38,
 		flick: 20,
 		wave: [8, 56],
+		clearFace: true,
 	},
 	bigCurls: {
 		cut: under(["shoulder", "chest"], [20, 14, 36, 36]),
@@ -324,6 +328,7 @@ export const clumps = {
 		wide: 34,
 		flick: 26,
 		wave: [12, 92],
+		clearFace: true,
 	},
 	wildElder: {
 		cut: {
@@ -358,6 +363,8 @@ export function clumped(
 		const angle = (360 * (k / 2 + 0.36 * (next() - 0.5))) / of.round;
 		const round = (((angle % 360) + 540) % 360) - 180;
 		const own = runOf(skull, how, of.cut, round);
+		if (of.clearFace && Math.abs(round) < 38)
+			own.hem = Math.max(own.hem, skull.brow + 0.004);
 		if (Math.abs(round) > 44) {
 			const end = height(skull, of.to[Math.abs(round) < 110 ? 0 : 1]);
 			own.hem = end - how.long * 0.09 + (next() - 0.6) * 0.05;
@@ -370,6 +377,8 @@ export function clumped(
 			return add(axis[i]!, sub(axis[i + 1]!, axis[i]!), far / each - i);
 		};
 		const hand = round < 0 ? -1 : 1;
+		const frontFace = of.clearFace ? smooth(82, 32, Math.abs(round)) : 0;
+		const calm = 1 - 0.55 * frontFace;
 		for (
 			let end = total - (k % 2 ? 0.5 : 0) * 2 * step;
 			end > 0.045;
@@ -384,7 +393,7 @@ export function clumped(
 			const aside = (next() < 0.7 ? 1 : -1) * hand * (0.5 + next());
 			// Over the top an end lies on the others: standing up it would be a horn.
 			const high = downOf(unit(sub(on(end), skull.c)));
-			const flick = (of.flick / 1000) * smooth(24, 92, high) * much;
+			const flick = (of.flick / 1000) * smooth(24, 92, high) * much * calm;
 			const path = Array.from({ length: 16 }, (_, i) => {
 				const t = i / 15;
 				const p = on(mix(from, end, t));
@@ -395,18 +404,30 @@ export function clumped(
 				const tip = smooth(0.5, 1, t) ** 2;
 				const lift =
 					off * smooth(0, 0.4, t) +
-					bow * 0.5 * (1 - Math.cos(a)) * smooth(0, 0.3, t) * flat +
+					bow * calm * 0.5 * (1 - Math.cos(a)) * smooth(0, 0.3, t) * flat +
 					flick * tip -
 					(0.006 + off) * tip * smooth(70, 30, high);
 				const q = add(
-					add(p, side, bow * Math.sin(a) * smooth(0, 0.3, t)),
+					add(p, side, bow * calm * Math.sin(a) * smooth(0, 0.3, t)),
 					out,
 					lift * full,
 				);
-				return offEars(
-					skull,
-					add(q, side, (of.flick / 1000) * 0.6 * aside * tip),
+				const nudged = add(
+					q,
+					side,
+					(of.flick / 1000) * 0.6 * aside * tip * calm,
 				);
+				const lowFace = frontFace
+					? frontFace * smooth(skull.brow + 0.02, skull.brow - 0.025, nudged[1])
+					: 0;
+				const cleared: P = lowFace
+					? [
+							nudged[0] + hand * 0.008 * lowFace,
+							nudged[1],
+							nudged[2] - 0.024 * lowFace,
+						]
+					: nudged;
+				return offEars(skull, cleared);
 			});
 			const wide = (of.wide / 1000) * full * (0.75 + 0.5 * next());
 			solids.lock(path, {

@@ -6,7 +6,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { repositoryRoot } from "../../../shared/root";
+import { createLarm } from "./larm";
 
 const SETTINGS = "api/domains/settings/index.ts";
 const asks = `const { readStoredLarm } = await import("./${SETTINGS}");
@@ -15,7 +15,7 @@ const address = z.url({ protocol: /^https?$/ });
 
 /** Nothing, if there is no Eumenes, or it does not say so within `patience` milliseconds. */
 export async function larmOfEumenes(
-	folder = join(repositoryRoot(), "../eumenes"),
+	folder = join(import.meta.dir, "../../../eumenes"),
 	patience = 5_000,
 ): Promise<string | undefined> {
 	if (!existsSync(join(folder, SETTINGS))) return undefined;
@@ -31,4 +31,15 @@ export async function larmOfEumenes(
 	return (await asked.exited) === 0
 		? address.safeParse(said.trim()).data
 		: undefined;
+}
+
+/** LARM as the environment says it, or as Eumenes knows where it is. Its key is only ever in the environment. */
+export async function larmHere() {
+	const { LARM_BASE_URL, LARM_API_TOKEN: key } = process.env;
+	const base = LARM_BASE_URL || (key && (await larmOfEumenes()));
+	if (!base || !key)
+		throw new Error(
+			"LARM_API_TOKEN has to be set, and LARM_BASE_URL if there is no Eumenes beside this that knows it",
+		);
+	return createLarm({ base, key });
 }

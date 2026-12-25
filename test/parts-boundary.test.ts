@@ -284,7 +284,8 @@ test("its tests and its own pages stay within the package and out of the studio,
 							? /^(\.\.|studio)(\/|$)/.test(
 									relative(root, resolve(root, folder, dirname(path), to)),
 								)
-							: !/^(node|bun):/.test(to) &&
+							: to !== "bun" &&
+								!/^(node|bun):/.test(to) &&
 								!named.some((name) => to === name || to.startsWith(`${name}/`)),
 					)
 					.map((to) => `${folder}/${path} -> ${to}`),

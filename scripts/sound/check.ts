@@ -15,7 +15,8 @@ import type { Track } from "../../src/player";
 import { musicLeft } from "../../src/player/sound";
 import type {} from "../play/page";
 import { turn } from "../workshop";
-import { createLarm } from "./larm";
+import { differs } from "./hearing";
+import { larmHere } from "./neighbour";
 import { saidIn } from "./score";
 import { scoreOf } from "./score-of";
 
@@ -28,27 +29,20 @@ const LOOK = 0.25;
 
 const root = join(import.meta.dir, "../..");
 const [asked = "", way, first = "1"] = process.argv.slice(2);
-const { work: file, out, heard } = await scoreOf(asked);
-
-/** What a text is without signs, which nobody hears. */
-const bare = (text: string) => text.replace(/[\p{P}\p{Z}\p{S}]/gu, "");
+const { work: file, script, out, heard } = await scoreOf(asked);
 
 async function hearBack() {
-	const { LARM_BASE_URL: base, LARM_API_TOKEN: key } = process.env;
-	if (!base || !key)
-		throw new Error("LARM_BASE_URL and LARM_API_TOKEN have to be set");
-	const larm = createLarm({ base, key });
-	const work: Work = await Bun.file(join(root, file)).json();
+	const larm = await larmHere();
+	const work: Work = script ?? (await Bun.file(join(root, file)).json());
 	const all = saidIn(work, heard);
 	for (const [i, { who, text, name }] of all.entries()) {
 		if (i + 1 < Number(first)) continue;
 		const said = await Bun.file(
 			join(root, out, "voices", `${name}.mp3`),
 		).bytes();
-		const told = await larm.hear(said);
-		const same = bare(told) === bare(text);
+		const told = differs(text, await larm.hear(said));
 		console.log(
-			`${same ? "=" : "≠"} ${i + 1}/${all.length} ${who ?? ""}「${text}」${same ? "" : `\n    → ${told}`}`,
+			`${told === undefined ? "=" : "≠"} ${i + 1}/${all.length} ${who ?? ""}「${text}」${told === undefined ? "" : `\n    → ${told}`}`,
 		);
 	}
 }

@@ -46,7 +46,7 @@ Studio が動く環境に、`libx264` と AAC を使える `ffmpeg`、`ffprobe`�
 
 ## 声
 
-声を作るには、LARM の番地と鍵が要ります。番地は、このリポジトリの隣に `eumenes` があれば、その設定に保存した接続先を、サーバーが立つときに読みます（[neighbour.ts](api/modules/sounds/neighbour.ts)）。無いとき、別の LARM を使うときは、`LARM_BASE_URL` に書きます。鍵は、環境変数か `studio/.env` の `LARM_API_TOKEN` です。サーバーのある Mac に `ffmpeg` と `ffprobe` も要ります。どれかが無いと「声を作る」が出ませんが、ほかは全部使えます。
+声を作るには、LARM の番地と鍵が要ります。番地は、このリポジトリの隣に `eumenes` があれば、その設定に保存した接続先を、サーバーが立つときに読みます（[neighbour.ts](../scripts/sound/neighbour.ts)）。無いとき、別の LARM を使うときは、`LARM_BASE_URL` に書きます。鍵は、環境変数か `studio/.env` の `LARM_API_TOKEN` です。サーバーのある Mac に `ffmpeg` と `ffprobe` も要ります。どれかが無いと「声を作る」が出ませんが、ほかは全部使えます。
 
 - 選べる声は、LARM の `theater-ja` の20声です。だれにどれが合うかは[配役と台詞の声](../docs/voices.md)にあります。1文を作るのに、声の長さの2〜3倍（5秒の声で10〜15秒）かかります。
 - 1つでも声のある作品では、台詞を直すと、手を止めて1.5秒で、その1文だけを自動で作り直します。声の無い作品では、「声を作る」を押すまで頼みません。作っている間も、直すのと試写は止まりません。

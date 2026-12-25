@@ -144,6 +144,11 @@ export function placing(
 				if (reach === undefined) throw new RangeError(`${who} has no arms`);
 				return reach;
 			},
+			stature(who) {
+				const { stature } = people.get(who)!;
+				if (!stature) throw new RangeError(`${who} has no body`);
+				return stature;
+			},
 			seen(name) {
 				const wearer = scene.things.get(name)?.worn;
 				const who = scene.people.get(wearer ?? name);

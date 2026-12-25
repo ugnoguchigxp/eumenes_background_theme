@@ -1,7 +1,7 @@
 /** The page that plays a work (../scripts/play.ts), as it opens from the disk: nothing serves it. */
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
@@ -76,6 +76,10 @@ test("it opens and plays to its end by itself, and stays there", async ({
 }) => {
 	test.setTimeout(90_000);
 	await open(page);
+	await expect(page.locator("#wait")).toBeHidden();
+	await expect(page.locator("#wait-progress")).toHaveJSProperty("max", 4);
+	await expect(page.locator("#wait-progress")).toHaveJSProperty("value", 4);
+	await expect(page.locator("#start")).toBeEnabled();
 	const said = page.locator("#picture p");
 	await expect(said).toHaveText(/桃が流れてきました/);
 	const long = await page.evaluate(() => window.play!.show.clock.seconds());
@@ -342,6 +346,153 @@ for (const deviceScaleFactor of [1, 2])
 		await page.close();
 	});
 
+test("the wait stays in the middle and nothing takes focus while the picture grows", async ({
+	page,
+}) => {
+	// The real page before its scripts run, with a link as it has in the studio.
+	const template = readFileSync(join(root, "scripts/play/page.html"), "utf8");
+	await page.setContent(
+		template.replace(
+			"<!--header-->",
+			'<header id="watch-header"><a href="/">メニューに戻る</a></header>',
+		),
+	);
+	const wait = page.locator("#wait");
+	const progress = page.getByRole("progressbar", { name: "再生の準備" });
+	await expect(page.getByRole("status")).toHaveText("台本と人物を準備中…");
+	await expect(progress).toHaveJSProperty("value", 0);
+	for (const [width, height] of [
+		[1280, 600],
+		[390, 750],
+	] as const) {
+		await page.setViewportSize({ width, height });
+		await page.locator("#picture").evaluate((picture) => {
+			picture.style.height = `${picture.parentElement!.clientHeight}px`;
+		});
+		await expect(wait).toBeInViewport({ ratio: 1 });
+		expect(await wait.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+		await expect(progress).toBeInViewport({ ratio: 1 });
+		await page.keyboard.press("Tab");
+		await expect(page.locator(":focus")).toHaveCount(0);
+	}
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(progress).toHaveCSS("animation-name", "none");
+});
+
+test("a script that fails before playback starts replaces the progress bar with the error", async ({
+	page,
+}) => {
+	const template = readFileSync(join(root, "scripts/play/page.html"), "utf8");
+	await page.setContent(
+		template.replace("/*code*/", "void process.env.BROODS;"),
+	);
+	await expect(page.getByRole("alert")).toHaveText(
+		"描けませんでした：ReferenceError: process is not defined",
+	);
+	await expect(page.getByRole("progressbar")).toBeHidden();
+	expect(bad.splice(0)).toEqual(["process is not defined"]);
+});
+
+declare global {
+	interface Window {
+		loadingTest?: {
+			decode: (() => void)[];
+			reports: { phase: string; detail: string; value: number }[];
+		};
+	}
+}
+
+test("the progress bar counts warmed shots, prepared moves, and decoded audio files", async ({
+	page,
+}) => {
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 390, height: 750 });
+	await page.addInitScript(() => {
+		const decode = AudioContext.prototype.decodeAudioData;
+		const loading: NonNullable<Window["loadingTest"]> = {
+			decode: [],
+			reports: [],
+		};
+		window.loadingTest = loading;
+		AudioContext.prototype.decodeAudioData = function (...args) {
+			return new Promise<void>((ready) => loading.decode.push(ready)).then(() =>
+				decode.apply(this, args),
+			);
+		};
+		document.addEventListener("DOMContentLoaded", () => {
+			const wait = document.querySelector("#wait")!;
+			const bar = wait.querySelector("progress")!;
+			const phase = wait.querySelector("#wait-phase")!;
+			const detail = wait.querySelector("#wait-detail")!;
+			new MutationObserver(() =>
+				loading.reports.push({
+					phase: phase.textContent!,
+					detail: detail.textContent!,
+					value: bar.value,
+				}),
+			).observe(wait, { attributes: true, childList: true, subtree: true });
+		});
+	});
+	await page.goto(pageOf(tale));
+	const clips = await page.locator("#track").evaluate((track) => {
+		const { clips } = JSON.parse(track.textContent!);
+		return Object.keys(clips).length;
+	});
+	expect(clips).toBeGreaterThan(1);
+	const bar = page.getByRole("progressbar", { name: "再生の準備" });
+	const detail = page.locator("#wait-detail");
+	await expect(page.getByRole("status")).toHaveText("音声を読み込み中…", {
+		timeout: 60_000,
+	});
+	await expect(detail).toHaveText(`0 / ${clips} ファイル`);
+	await expect(bar).toHaveJSProperty("value", 3);
+	await page.waitForFunction(
+		(clips) => window.loadingTest?.decode.length === clips,
+		clips,
+	);
+	// The last file requested finishes first. Only that decoded file should count.
+	await page.evaluate(() => window.loadingTest!.decode.pop()!());
+	await expect(detail).toHaveText(`1 / ${clips} ファイル`);
+	await expect(bar).toHaveJSProperty("value", 3 + 1 / clips);
+	await expect(page.locator("#start")).toBeDisabled();
+	await page.evaluate(() => {
+		for (const ready of window.loadingTest!.decode.splice(0)) ready();
+	});
+	await page.waitForFunction(() => window.play?.shown());
+	await expect(bar).toBeHidden();
+	await expect(page.locator("#wait-progress")).toHaveJSProperty("value", 5);
+	await expect(
+		page.getByRole("button", { name: "再生", exact: true }),
+	).toBeEnabled();
+	const reports = await page.evaluate(() => window.loadingTest!.reports);
+	const stages = reports.filter(
+		({ phase, detail }) =>
+			phase.startsWith("舞台") && /^[1-9]\d* \/ \d+ ショット$/.test(detail),
+	);
+	expect([...new Set(stages.map(({ phase }) => phase))]).toEqual([
+		"舞台「川辺」を準備中…",
+		"舞台「昔の家」を準備中…",
+	]);
+	expect(reports).toContainEqual(
+		expect.objectContaining({
+			phase: "動きを用意中…",
+			detail: expect.stringMatching(/^[1-9]\d* \/ \d+ 件$/),
+		}),
+	);
+	const values = reports.map(({ value }) => value);
+	expect(values).toEqual(values.toSorted((a, b) => a - b));
+});
+
+test("an empty work shows an error in place of the progress bar", async ({
+	page,
+}) => {
+	await page.goto(pageOf({ ...peach, scenes: [] }));
+	await expect(page.getByRole("alert")).toHaveText(
+		"上演できる場面がありません。",
+	);
+	await expect(page.getByRole("progressbar")).toBeHidden();
+});
+
 test("a work that cannot be played says what is wrong with it", async ({
 	page,
 }) => {
@@ -349,6 +500,8 @@ test("a work that cannot be played says what is wrong with it", async ({
 	Object.assign(broken.scenes[0]!.beats[1]!.events[0]!, { to: "nowhere" });
 	await page.goto(pageOf(broken));
 	await expect(page.locator("#faults li")).toHaveText([/e4.*nowhere.*浅瀬/]);
+	await expect(page.locator("#wait")).toBeHidden();
+	await expect(page.locator("#side")).toBeHidden();
 });
 
 test("whatever the words are, they are words, and all of them are to be seen", async ({
@@ -395,6 +548,7 @@ test("when the graphics card is lost it says so, and stops", async ({
 	await open(page);
 	await page.evaluate(() => window.play!.renderer.forceContextLoss());
 	await expect(page.locator("#wait")).toHaveText(/開き直してください/);
+	await expect(page.locator("#wait")).toHaveRole("alert");
 	await expect(page.locator("canvas")).toBeHidden();
 	const { second } = await shown(page);
 	await page.waitForTimeout(300);

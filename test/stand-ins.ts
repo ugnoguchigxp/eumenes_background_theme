@@ -817,6 +817,11 @@ export function standIn(answers: Answers = {}) {
 		brushes,
 		/** `webgl: false` is a page without a card. */
 		state,
+		/** Waits for the simulated threads to work and for their posted replies to arrive. */
+		async settleThreads() {
+			await working;
+			await new Promise<void>((done) => setTimeout(done));
+		},
 		/** An area of the page this large, for a theme to be put into. */
 		host(width = 640, height = 360) {
 			const host = document.createElement("div");

@@ -121,16 +121,19 @@ export const cutOut =
 			},
 			groundAt: cut.groundAt,
 			waterAt: cut.waterAt,
-			async prepare() {
+			async prepare(progress) {
 				// (What failed once may not fail again.)
 				making ??= make().catch((reason: unknown) => {
 					making = undefined;
 					throw reason;
 				});
 				await making;
-				for (const shot of Object.values(plan.shots)) {
-					if (gone) return;
+				if (gone) return;
+				progress?.(1);
+				for (const [index, shot] of Object.values(plan.shots).entries()) {
 					await drawAhead(renderer, () => draw(shot, 0, FIRST));
+					if (gone) return;
+					progress?.(index + 2);
 				}
 			},
 			resize(...asked) {

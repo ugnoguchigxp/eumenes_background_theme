@@ -61,7 +61,7 @@ export function buildOf(d: Dice, man: boolean): Person["body"] {
 	const round = (n: number) => Math.round(n * 100) / 100 || 0;
 	const some = (much: number, most: number) =>
 		round(Math.min(most, Math.max(-most, d.bell() * much)));
-	const height = round(Math.min(2, Math.max(-2.6, tall * 2.1)));
+	const height = round(Math.min(1.35, Math.max(-1.8, tall * 1.15)));
 	// The same weight on somebody small is more of it, and so is the same strength.
 	const stout = weight > 0 ? weight * (1 + 0.2 * Math.min(0, height)) : weight;
 	const muscle =

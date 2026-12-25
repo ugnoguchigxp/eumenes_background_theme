@@ -19,5 +19,14 @@
 		"noUncheckedIndexedAccess": true,
 		"noImplicitOverride": true
 	},
-	"include": ["src", "test", "browser", "scripts", "*.config.ts"]
+	"include": [
+		"src",
+		"test",
+		"browser",
+		"scripts",
+		"film",
+		"examples/film",
+		"works/autumn-train",
+		"*.config.ts"
+	]
 }

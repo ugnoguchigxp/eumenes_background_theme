@@ -145,7 +145,113 @@ const start = (how: "back" | "down"): Omit<Sheet, "moments"> => ({
 	size: 1.95,
 	middle: 0.8,
 });
+/** Each a row for everybody: how they come to it, are at it and leave it. */
+const shown = (hows: string[], angles: number[] = [20]): Sheet => ({
+	people: [young, { ...old, wear: { top: "apronKimono" } }],
+	events: hows.map((how) => ({ do: "gesture", who, how })),
+	moments: hows.flatMap((_, i) =>
+		[0.12, 0.24, 0.36, 0.5, 0.64, 0.88].map((part): Moment => [i, part]),
+	),
+	angles,
+	width: 230,
+	height: 270,
+	columns: 6 * angles.length,
+	size: 1.95,
+	middle: 0.86,
+});
+/** The same from near, as each is at its middle: from before them and from their right. */
+const near = (hows: string[]): Sheet => ({
+	...shown(hows, [10, -55]),
+	people: [young, old, { seed: 23, sex: 1, age: 50, body: { weight: 3 } }],
+	moments: hows.map((_, i): Moment => [i, 0.55]),
+	width: 260,
+	height: 260,
+	columns: 10,
+	size: 0.85,
+	framing: "face",
+});
+/** The same of somebody who sits on a stool. */
+const sat = (hows: string[]): Sheet => ({
+	...shown(hows, [25, -60]),
+	people: [
+		young,
+		old,
+		{ seed: 23, sex: 1, age: 50, body: { weight: 3 } },
+		{ seed: 22, sex: 1, age: 30, body: { height: 2.4 } },
+	],
+	things: { stool: { prop: "stool", at: "washing-place" } },
+	events: [
+		{ do: "sit", who, on: "stool" },
+		...hows.map((how) => ({ do: "gesture", who, how })),
+	],
+	moments: hows.flatMap((_, i) =>
+		[0.15, 0.3, 0.55].map((part): Moment => [i + 1, part]),
+	),
+	size: 1.6,
+	middle: 0.66,
+	columns: 12,
+});
+/** Something is picked up and held out, at nobody. */
+const armedWith = (what: string, how: string): Sheet => ({
+	...shown([], [20, -70]),
+	people: [young, old, { seed: 22, sex: 1, age: 30, body: { height: 2.4 } }],
+	things: { [what]: { prop: what, at: "washing-place" } },
+	events: [
+		{ do: "pickUp", who, what },
+		{ do: "use", who, what, how },
+	],
+	moments: [
+		[0, 0.6],
+		[0, 1],
+		[1, 0.12],
+		[1, 0.25],
+		[1, 0.55],
+		[1, 0.9],
+	],
+	columns: 12,
+});
+/** Who sits on something, from before them and from their side. */
+const seated = (what: string): Sheet => ({
+	...sat([]),
+	things: { [what]: { prop: what, at: "washing-place" } },
+	events: [{ do: "sit", who, on: what }],
+	moments: [0.3, 0.6, 1].map((part): Moment => [0, part]),
+	angles: [25, 90],
+});
 Object.assign(sheets, {
+	aim: armedWith("pistol", "aim"),
+	guard: armedWith("shield", "guard"),
+	"sit-chair": seated("chair"),
+	"sit-toilet": seated("toilet"),
+	"gestures-sat": sat(["brood", "despair"]),
+	"gestures-fists": shown([
+		"refuse",
+		"thumbs-up",
+		"thumbs-down",
+		"fist-pump",
+		"clench",
+		"stamp",
+	]),
+	"gestures-head": shown([
+		"despair",
+		"shy",
+		"pose",
+		"cheek",
+		"whisper",
+		"call-out",
+	]),
+	"gestures-near": near([
+		"despair",
+		"shy",
+		"pose",
+		"cheek",
+		"whisper",
+		"call-out",
+		"thumbs-up",
+		"thumbs-down",
+		"fist-pump",
+		"clench",
+	]),
 	open: two(0, 12, [70], undefined),
 	"open-front": two(0, 6, [0], undefined),
 	baby: { ...two(1, 6, [35], undefined), size: 1.4, middle: 0.45 },
@@ -163,6 +269,24 @@ Object.assign(sheets, {
 		],
 		moments: [...through(0, 6), ...through(1, 6)],
 		size: 1.0,
+	},
+	smirk: {
+		...faces(young),
+		people: [
+			young,
+			{ seed: 16 },
+			{ seed: 2 },
+			old,
+			{ seed: 23, sex: 1, age: 50 },
+			{ seed: 7, sex: 1 },
+		],
+		events: ["smirk", "calm", "glad"].map((mood) => ({
+			do: "feel",
+			who,
+			mood,
+		})),
+		moments: [0, 1, 2].map((i): Moment => [i, 0.99]),
+		columns: 6,
 	},
 	mouth: {
 		...faces(young),

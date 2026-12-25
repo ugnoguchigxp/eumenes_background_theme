@@ -27,6 +27,7 @@ mug.values; // 変えられる値の表
 | `kettle` やかん | `high`・`wide`、`spout`（注ぎ口の長さ）、`grip`（木・金属のまま）、`stuff` | 蓋が外れる、つるが倒れる |
 | `knife` 包丁 | `long`、`blade`（幅の広い・細い）、`wood`（柄） | |
 | `letter` 1枚の紙。手紙・書き付け・地図 | `wide`・`deep`、`says`（細かい字・大きな字・地図・なし）、`stuff`（白い紙・古い紙・茶色い紙） | |
+| `laundry` 両手で集めた洗濯物1枚 | `wide`、`stuff`（白い布・綿・青い綿・麻） | |
 | `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`drink`（注ぐと入る物。紅茶・緑茶・コーヒー・牛乳・水）、`stuff` | |
 | `phone` 電話 | `like`（画面の付いた板・受話器）、`long`、`stuff`（黒・白・青のプラスチック） | |
 | `plate` 皿。高くすると鉢 | `wide`・`high`、`rim`（縁の幅）、`uneven`（手作りのゆがみ）、`stuff` | |
@@ -50,7 +51,7 @@ mug.values; // 変えられる値の表
 | `parts` | 部位ごとの `name`・`stuff`（[日用品の材料の表](../src/parts/household/kinds.ts)の名前）・`shape`（[`Mesh`](algorithms.md#形mesh)）。`on` があれば、その名前の `joints` と一緒に動く |
 | `size` | 閉じたときの大きさ（幅・高さ・奥行き）。出来た形から計算する |
 | `grips` | 手のひらの場所 `palm` と、そこから物への向き `into`。片手は `one`（右手。指の向き `along` と、腕を下ろして提げる物の `hangs` も）、両手は `both` の `left`・`right`。指を回して握る所には、太さ `about`。`both` の `tilt` は、持ったときに奥の縁を起こす角度（ラジアン。紙を読む向き） |
-| `uses` | 使い方（`drink`・`call`・`show`・`cut`・`swing`・`pour`）ごとに、使う所の場所 `at`。まわりのどこでもよければ、そこからの距離 `round` |
+| `uses` | 使い方（`drink`・`call`・`show`・`cut`・`swing`・`pour`・`eat`・`wipe`・`stir`・`wash`）ごとに、使う所の場所 `at`。まわりのどこでもよければ、そこからの距離 `round` |
 | `joints` | 動く所の中心 `at`。回るなら `turns` に、軸 `about`（右ねじの向き）と、いちばん開いた角度 `most`（ラジアン）。`turns` が無ければ、外れるだけ |
 | `spots` | 物を載せる所、入れる所。まん中 `at`、広さ `wide`・`deep`、上に限りがあれば高さ `high` |
 | `pours` | 注ぎ口の場所 `at` と向き `way` |

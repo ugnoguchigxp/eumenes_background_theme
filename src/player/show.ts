@@ -18,6 +18,7 @@ import {
 	type Judgement,
 	type Registered,
 	type Scene,
+	type StagePlan,
 	type Timetable,
 	type Timing,
 	type Work,
@@ -59,12 +60,26 @@ export type Shown = {
 	/** The shot it is seen in. */
 	shot: string;
 };
+export type ShowPreparation =
+	| {
+			phase: "stage";
+			stage: string;
+			done: number;
+			total: number;
+			shots?: { done: number; total: number };
+	  }
+	| { phase: "motion"; done: number; total: number };
+type ReportPreparation = (progress: ShowPreparation) => void;
 export type Show = {
 	/**
 	 * From now on this work is played: what of it is new gets made. It is over when all of it can be drawn, or another
 	 * work has come meanwhile.
 	 */
-	put(judged: Judgement, now: number): Promise<void>;
+	put(
+		judged: Judgement,
+		now: number,
+		report?: ReportPreparation,
+	): Promise<void>;
 	/** The scenes that can be shown, one after the other. */
 	tables(): readonly Timetable[];
 	clock: Clock;
@@ -133,7 +148,11 @@ function release(
 	}
 }
 /** Gets ready all who have come onto a stage, for as long as it is `kept`. */
-async function preparing(own: Made, kept: () => boolean) {
+async function preparing(
+	own: Made,
+	kept: () => boolean,
+	report?: (done: number) => void,
+) {
 	const { stage, people, things, spells } = own;
 	let waited = false;
 	while (own.ready < own.came && kept()) {
@@ -170,7 +189,7 @@ async function preparing(own: Made, kept: () => boolean) {
 			stage.actors.add(solid);
 			stage.air.add(object);
 		}
-		await stage.prepare();
+		await stage.prepare(report);
 		own.ready = came;
 	}
 }
@@ -194,8 +213,129 @@ function wornIn(
 	return all;
 }
 
+/** The same portrait framing lasts throughout its shot. */
+function portraitFrames(view: View) {
+	const portraits = new Map<
+		Timetable["shots"][number],
+		{ aspect: number; seen: Seen | undefined }
+	>();
+	return {
+		clear: () => portraits.clear(),
+		frame(
+			second: number,
+			table: Timetable,
+			scene: Scene,
+			plan: StagePlan,
+			heights: Heights,
+			aspect: number,
+			props: Work["props"],
+		) {
+			const cut =
+				table.shots.findLast(({ from }) => from <= second) ?? table.shots[0]!;
+			const found = portraits.get(cut);
+			if (found?.aspect === aspect) return found.seen;
+			const seen = view.portrait(scene, plan, heights, aspect, (shot) =>
+				inShot(table, cut, shot, heights, new Set(props.map(({ id }) => id))),
+			);
+			portraits.set(cut, { aspect, seen });
+			return seen;
+		},
+	};
+}
+
+/** Where the marks are within the camera's picture. */
+function marksIn(
+	marks: StagePlan["marks"],
+	{ eye, to, fov }: Seen,
+	aspect: number,
+	groundAt: Heights["groundAt"],
+): Marked[] {
+	const camera = new PerspectiveCamera(fov, aspect);
+	camera.position.set(...eye);
+	camera.lookAt(...to);
+	camera.updateMatrixWorld();
+	return Object.entries(marks).flatMap(
+		([
+			mark,
+			{
+				at: [x, z],
+			},
+		]) => {
+			const at = new Vector3(x, groundAt(x, z), z).project(camera);
+			return Math.max(Math.abs(at.x), Math.abs(at.y), Math.abs(at.z)) < 1
+				? [{ mark, x: (at.x + 1) / 2, y: (1 - at.y) / 2 }]
+				: [];
+		},
+	);
+}
+
 /** Gives the page its turn. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
+
+/** Gets each stage ready before proceeding to the next one. */
+async function prepareStages(
+	stages: {
+		name: string;
+		steps: number;
+		prepare(report?: (done: number) => void): Promise<void>;
+	}[],
+	current: () => boolean,
+	report?: ReportPreparation,
+) {
+	const total = stages.reduce((sum, { steps }) => sum + steps, 0);
+	let done = 0;
+	for (const { name, steps, prepare } of stages) {
+		let last = -1;
+		const stageReady =
+			report &&
+			((ready: number) => {
+				if (!current() || ready <= last) return;
+				last = ready;
+				report({
+					phase: "stage",
+					stage: name,
+					done: done + ready,
+					total,
+					...(ready > 0 && { shots: { done: ready - 1, total: steps - 1 } }),
+				});
+			});
+		stageReady?.(0);
+		if (!current()) return;
+		await prepare(stageReady);
+		if (!current()) return;
+		stageReady?.(steps);
+		done += steps;
+	}
+}
+
+/** Lets everyone who plans ahead, as for a whole walk, do so before they are drawn. */
+async function prepareMotion(
+	tables: readonly Timetable[],
+	settingOf: (table: Timetable) => Setting,
+	current: () => boolean,
+	report?: ReportPreparation,
+) {
+	const total = report
+		? tables.reduce(
+				(sum, { people }) =>
+					[...people.values()].reduce(
+						(count, { moves }) => count + moves.length,
+						sum,
+					),
+				0,
+			)
+		: 0;
+	let done = 0;
+	if (total) report?.({ phase: "motion", done, total });
+	for (const table of tables)
+		for (const { moves } of table.people.values())
+			for (const { from } of moves) {
+				if (!current()) return;
+				settingOf(table).set(from);
+				report?.({ phase: "motion", done: ++done, total });
+				await pause();
+			}
+}
 
 export function createShow({
 	renderer,
@@ -224,10 +364,7 @@ export function createShow({
 	let size: Parameters<StageDrawn["resize"]> | undefined;
 	let captured:
 		{ stage: StageDrawn; width: number; height: number } | undefined;
-	const portraits = new Map<
-		Timetable["shots"][number],
-		{ aspect: number; seen: Seen | undefined }
-	>();
+	const portraits = portraitFrames(view);
 	let last: Shown | undefined;
 	/** Counts the works that have been put: one that is no longer the last need not be finished. */
 	let turn = 0;
@@ -320,11 +457,13 @@ export function createShow({
 		}
 	}
 	/** Gets ready whoever is on a stage, one lot after another: a stage is never at it twice at once. */
-	function prepared(own: Made): Promise<void> {
+	function prepared(own: Made, report?: (done: number) => void): Promise<void> {
 		if (own.ready === own.came) return Promise.resolve();
-		own.busy ??= preparing(own, () => [...made.values()].includes(own)).finally(
-			() => (own.busy = undefined),
-		);
+		own.busy ??= preparing(
+			own,
+			() => [...made.values()].includes(own),
+			report,
+		).finally(() => (own.busy = undefined));
 		return own.busy;
 	}
 	/** What the view has to know of a scene to go near to somebody. */
@@ -360,30 +499,6 @@ export function createShow({
 		portraits.clear();
 	}
 
-	function framePortrait(
-		second: number,
-		table: Timetable,
-		scene: Scene,
-		heights: Heights,
-		aspect: number,
-	) {
-		const cut =
-			table.shots.findLast(({ from }) => from <= second) ?? table.shots[0]!;
-		const found = portraits.get(cut);
-		if (found?.aspect === aspect) return found.seen;
-		const seen = view.portrait(scene, planOf(table), heights, aspect, (shot) =>
-			inShot(
-				table,
-				cut,
-				shot,
-				heights,
-				new Set(work!.props.map(({ id }) => id)),
-			),
-		);
-		portraits.set(cut, { aspect, seen });
-		return seen;
-	}
-
 	return {
 		clock,
 		view,
@@ -398,7 +513,7 @@ export function createShow({
 				now,
 			);
 		},
-		async put(judged, now) {
+		async put(judged, now, report) {
 			const bodies = Object.fromEntries(
 				judged.work.cast.map(({ id, person }) => [id, makers.body(person)]),
 			);
@@ -416,19 +531,27 @@ export function createShow({
 			gather();
 			// The scene that is to be seen now comes first.
 			const first = tableAt(tables, clock.at(now));
-			const order = [...(first ? [first] : []), ...tables].map(stageOf);
-			for (const key of new Set(order)) {
-				await prepared(made.get(key)!);
-				if (mine !== turn) return;
-			}
-			// Whoever plans ahead (a whole walk) does, before it is asked for.
-			for (const table of tables)
-				for (const { moves } of table.people.values())
-					for (const { from } of moves) {
-						settingOf(table).set(from);
-						await pause();
-						if (mine !== turn) return;
-					}
+			const order = new Map(
+				[...(first ? [first] : []), ...tables].map((table) => [
+					stageOf(table),
+					table,
+				]),
+			);
+			const current = () => mine === turn;
+			const reportCurrent =
+				report &&
+				((progress: ShowPreparation) => {
+					if (current() && !gone) report(progress);
+				});
+			const stages = [...order].map(([key, table]) => ({
+				name: table.stage,
+				steps: report ? Object.keys(planOf(table).shots).length + 1 : 0,
+				prepare: (stageReady?: (done: number) => void) =>
+					prepared(made.get(key)!, stageReady),
+			}));
+			await prepareStages(stages, current, reportCurrent);
+			if (current())
+				await prepareMotion(tables, settingOf, current, reportCurrent);
 		},
 		resize(...now) {
 			size = now;
@@ -450,12 +573,14 @@ export function createShow({
 			const heights = heightsOn(table);
 			const portrait = picture && picture.width < picture.height;
 			const fitted = portrait
-				? framePortrait(
+				? portraits.frame(
 						second,
 						table,
 						scene,
+						plan,
 						heights,
 						picture.width / picture.height,
+						work!.props,
 					)
 				: undefined;
 			if (picture) {
@@ -488,28 +613,12 @@ export function createShow({
 		marks() {
 			if (!last || !size) return [];
 			const plan = planOf(last.table);
-			const { stage } = made.get(stageOf(last.table))!;
-			const { eye, to, fov } = view.seen(
-				last.scene,
-				plan,
-				heightsOn(last.table),
-			);
-			const camera = new PerspectiveCamera(fov, size[0] / size[1]);
-			camera.position.set(...eye);
-			camera.lookAt(...to);
-			camera.updateMatrixWorld();
-			return Object.entries(plan.marks).flatMap(
-				([
-					mark,
-					{
-						at: [x, z],
-					},
-				]) => {
-					const at = new Vector3(x, stage.groundAt(x, z), z).project(camera);
-					return Math.max(Math.abs(at.x), Math.abs(at.y), Math.abs(at.z)) < 1
-						? [{ mark, x: (at.x + 1) / 2, y: (1 - at.y) / 2 }]
-						: [];
-				},
+			const heights = heightsOn(last.table);
+			return marksIn(
+				plan.marks,
+				view.seen(last.scene, plan, heights),
+				size[0] / size[1],
+				heights.groundAt,
 			);
 		},
 		dispose() {

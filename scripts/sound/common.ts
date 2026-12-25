@@ -122,7 +122,7 @@ export const river = around(
 );
 export const courtyard = around(
 	"石の広場（昼）",
-	"A quiet stone courtyard with a garden at noon, small birds chirping, light wind in leaves, very calm",
+	"Sparrows chirping in a quiet town courtyard on a sunny day",
 );
 export const dusk = around(
 	"石の広場（夕方）",

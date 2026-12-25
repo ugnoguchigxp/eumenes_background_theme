@@ -72,7 +72,7 @@ export const sugarWater = taleScore("sugar-water", tale, {
 		old: { around: ["evening-1"], music: ["music-after-1"] },
 	},
 	deeds: [
-		["「画面の中で", "hops-1", 2.4],
+		["「画面の中で", "hops-3", 2.4],
 		["caps startle aide", "gasp-1"],
 		["「社長、しっかり", "fizz-1", 4],
 		["「それから五か月", "doorbell-1", 5.2],

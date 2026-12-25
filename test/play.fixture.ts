@@ -69,6 +69,8 @@ export const body: Body = {
 	lifting: 2.4,
 	grasp: 0.55,
 	handing: 1.8,
+	reach: 0.55,
+	front: 0.16,
 };
 export const bodies = { grandmother: body };
 

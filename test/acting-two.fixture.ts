@@ -30,12 +30,15 @@ export const { rig, dress } = dresser(readModel(await Bun.file(file).bytes()));
 export const names = [
 	"chest",
 	"stool",
+	"chair",
 	"kettle",
 	"tub",
 	"letter",
 	"sword",
 	"blade",
 	"staff",
+	"pistol",
+	"shield",
 	"barrel",
 	"basket",
 	"hammer",
@@ -52,7 +55,7 @@ export const names = [
 	"dish-towel",
 ] as const;
 /** And what is built into stages. */
-export const builtIn = ["tap", "hob", "fridge", "toggle"] as const;
+export const builtIn = ["tap", "hob", "fridge", "toggle", "toilet"] as const;
 type MadeName = (typeof names | typeof builtIn)[number];
 /** The same, as large and as full as it can be asked for. */
 type Largest = `largest-${MadeName}`;
@@ -238,7 +241,7 @@ export function played(
 	const drawn = new Map(
 		Object.entries(cast).map(([id, { built }]) => [
 			id,
-			{ eyes: built.eyes } as PersonDrawn,
+			{ eyes: built.eyes, stature: built.stature } as PersonDrawn,
 		]),
 	);
 	const places = placing(

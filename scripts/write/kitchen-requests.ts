@@ -88,7 +88,7 @@ const asked: Omit<Request, "stage">[] = [
 		name: "kitchen-wash-hands",
 		kind: "plain",
 		text: "5歳の子に見せる、手の洗い方。蛇口をひねって、洗って、止めるまで。やさしい言葉で。",
-		uses: ["turn-on", "turn-off"],
+		uses: ["turn-on", "wash", "turn-off"],
 	},
 	{
 		name: "kitchen-roommates",
@@ -133,6 +133,7 @@ const asked: Omit<Request, "stage">[] = [
 		name: "kitchen-dishes",
 		kind: "lacks",
 		text: "夕食のあと、夫が皿をスポンジで洗って、妻がふきんで拭いて棚にしまう。",
+		uses: ["wash", "wipe"],
 		needs: ["say"],
 	},
 ];

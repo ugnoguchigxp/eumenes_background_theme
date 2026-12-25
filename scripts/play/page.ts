@@ -15,6 +15,7 @@ import {
 	cuesOf,
 	type Show,
 	type Shown,
+	type ShowPreparation,
 	type Sound,
 	type StageDrawn,
 	timingOf,
@@ -48,11 +49,70 @@ declare global {
 	interface Window {
 		play?: PlayPage;
 		capture?: ReturnType<typeof captureOf>;
+		playbackFailed(message: string): void;
 	}
 }
 
 const element = <E extends HTMLElement>(id: string) =>
 	document.getElementById(id) as E;
+const wait = element("wait");
+
+/** The bar follows completed work across the preparation phases. */
+function playbackProgress(clips: number) {
+	const bar = element<HTMLProgressElement>("wait-progress");
+	const phase = element("wait-phase");
+	const detail = element("wait-detail");
+	const picture = clips > 0 ? 4 : 3;
+	bar.max = picture + 1;
+	function show(value: number, label: string, count = "") {
+		if (
+			wait.hidden ||
+			wait.getAttribute("role") === "alert" ||
+			value < bar.value
+		)
+			return;
+		bar.value = value;
+		if (phase.textContent !== label) phase.textContent = label;
+		detail.textContent = count;
+		detail.hidden = !count;
+	}
+	return {
+		prepare(progress: ShowPreparation) {
+			const part = progress.done / progress.total;
+			if (progress.phase === "motion") {
+				show(
+					2 + part,
+					"動きを用意中…",
+					`${progress.done} / ${progress.total} 件`,
+				);
+			} else {
+				const { shots, stage } = progress;
+				show(
+					1 + part,
+					`舞台「${nameOf(stage)}」を準備中…`,
+					shots && shots.total > 0
+						? `${shots.done} / ${shots.total} ショット`
+						: "素材を読み込み中…",
+				);
+			}
+		},
+		audio(done: number) {
+			show(
+				3 + done / clips,
+				"音声を読み込み中…",
+				`${done} / ${clips} ファイル`,
+			);
+		},
+		picture: () => show(picture, "最初の映像を描画中…"),
+		ready() {
+			bar.value = bar.max;
+			wait.hidden = true;
+		},
+	};
+}
+
+const paint = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 /** What is known of people, once it has been unpacked. */
 const model = (async () => {
 	const zipped = Uint8Array.from(
@@ -110,11 +170,12 @@ async function hearing(
 	show: Show,
 	work: Judgement["work"],
 	stage: (name: string) => StageDrawn,
+	loaded?: (done: number) => void,
 ) {
 	const feet = createFeet(await model, stage);
 	const cues = cuesOf(show.tables(), track, feet(work));
 	const context = new AudioContext();
-	const sound = await createSound(context, track.clips, cues);
+	const sound = await createSound(context, track.clips, cues, loaded);
 	const kind = (label: string, kind: Cue["kind"]) => {
 		const made = button(label, () => {
 			const on = made.getAttribute("aria-pressed") !== "true";
@@ -169,10 +230,9 @@ async function play(judged: Judgement) {
 		...(track && timingOf(track)),
 		lost() {
 			show.clock.stop(now());
-			picture.hidden = true;
-			element("wait").hidden = false;
-			element("wait").textContent =
-				"絵を描く装置が使えなくなりました。画面を開き直してください。";
+			window.playbackFailed(
+				"絵を描く装置が使えなくなりました。画面を開き直してください。",
+			);
 		},
 	});
 	const { clock, view } = show;
@@ -184,6 +244,8 @@ async function play(judged: Judgement) {
 		window.capture = captureOf(show, renderer.domElement, track, cues, named);
 		return;
 	}
+	const clips = Object.keys(track?.clips ?? {}).length;
+	const progress = playbackProgress(clips);
 
 	/** Each time the picture has to be drawn though the second is the same. */
 	let changed = true;
@@ -201,8 +263,26 @@ async function play(judged: Judgement) {
 	};
 	new ResizeObserver(fit).observe(room);
 	fit();
-	await show.put(judged, now());
-	const heard = track ? await hearing(track, show, work, stage) : undefined;
+	await show.put(judged, now(), progress.prepare);
+	if (picture.hidden) return;
+	if (show.tables().length === 0) {
+		window.playbackFailed("上演できる場面がありません。");
+		return;
+	}
+	if (clips > 0) {
+		progress.audio(0);
+		await paint();
+	}
+	const heard = track
+		? await hearing(
+				track,
+				show,
+				work,
+				stage,
+				clips > 0 ? progress.audio : undefined,
+			)
+		: undefined;
+	if (picture.hidden) return;
 	const listen = (t = now()) =>
 		heard?.sound.follow(clock.at(t), clock.playing(t), clock.speed());
 	if (heard)
@@ -295,8 +375,7 @@ async function play(judged: Judgement) {
 	);
 
 	let last: Shown | undefined;
-	function frame() {
-		requestAnimationFrame(frame);
+	function draw() {
 		const t = clock.at(now());
 		const goes = clock.playing(now());
 		listen();
@@ -304,6 +383,7 @@ async function play(judged: Judgement) {
 		if (!changed && last?.second === t) return;
 		const drawn = show.draw(t);
 		if (!drawn) return;
+		const first = !last;
 		changed = false;
 		last = drawn;
 		subtitles.show(drawn.scene.words);
@@ -314,10 +394,19 @@ async function play(judged: Judgement) {
 			made.setAttribute("aria-current", String(from <= t && t < to));
 		for (const { shot, made } of shots)
 			made.setAttribute("aria-pressed", String(shot === view.chosen()));
+		if (first) {
+			start.disabled = second.disabled = false;
+			progress.ready();
+		}
 	}
+	function frame() {
+		if (picture.hidden) return;
+		draw();
+		requestAnimationFrame(frame);
+	}
+	progress.picture();
+	await paint();
 	frame();
-	element("wait").hidden = true;
-	start.disabled = second.disabled = false;
 	window.play = {
 		judged,
 		show,
@@ -346,12 +435,12 @@ async function play(judged: Judgement) {
 const judged = check(JSON.parse(element("work").textContent), registered);
 if (judged.work && !judged.faults.length)
 	play(judged).catch((error: unknown) => {
-		element("wait").hidden = false;
-		element("wait").textContent = `描けませんでした：${String(error)}`;
+		window.playbackFailed(`描けませんでした：${String(error)}`);
 		throw error;
 	});
 else {
 	const named = judged.work ? namesIn(judged.work) : nameOf;
+	wait.hidden = true;
 	element("faults").hidden = false;
 	element("faults")
 		.querySelector("ol")!

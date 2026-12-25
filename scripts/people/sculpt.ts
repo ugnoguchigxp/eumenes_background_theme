@@ -199,7 +199,7 @@ export const shapings = {
 			whole: [27, 11, 26],
 			none: [46, 25, 46],
 			middle: true,
-			size: 0.22,
+			size: [0.22, 0.22, 0.08],
 			about: "lip2",
 		},
 	],

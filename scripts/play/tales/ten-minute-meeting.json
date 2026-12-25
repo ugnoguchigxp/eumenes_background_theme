@@ -52,7 +52,7 @@
 				"mood": {
 					"smile": 0.05
 				},
-				"pose": "pockets",
+				"pose": "plain",
 				"hair": {
 					"kind": "tightCurls",
 					"hat": "none",
@@ -132,7 +132,7 @@
 					"smile": 0.08,
 					"browsDown": 0.12
 				},
-				"pose": "front",
+				"pose": "left",
 				"hair": {
 					"kind": "sweptBack",
 					"hat": "none",

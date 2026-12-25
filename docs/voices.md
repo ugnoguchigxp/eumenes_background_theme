@@ -93,11 +93,24 @@
 
 いちばん簡単なのは、[制作画面](../studio/README.md#声)で作品を開き、「声を作る」を押す方法です。人ごとの声の選び直しも、直した台詞だけの作り直しも、そこでできます。
 
-命令で作るときは、次を実行します。`<作品>` は、[`scripts/sound/scores.ts`](../scripts/sound/scores.ts) にある名前か、題材（`scripts/play/tales/`）のファイル名です。台帳がまだ無い題材は、声だけの画面になります。番地と鍵は環境変数 `LARM_BASE_URL` と `LARM_API_TOKEN` で渡し、ファイルにも画面にも書きません。
+命令で作るときは、台本のファイルを1つ渡します。配役、声の生成、切りそろえ、画面、聞き取りの確認までを、この1つで済ませます。
+
+```sh
+bun scripts/sound.ts <台本.json>
+```
+
+- 台本はどこにあってもよく、書き換えない。`verification-reports/sound/<ファイル名>/` に、声の付いた画面（`play.html`）と、台詞を1つずつ聴く画面（`listen.html`）が出る。
+- `voice` の無い人には、性別と年齢が合い、同じ場面の人と聞き分けやすい声を選ぶ（[`casting.ts`](../scripts/sound/casting.ts)）。同じ `seed` で同じ場面に出ない人は、変装か何年か後の同じ人とみなして、同じ声にする（若くなる人は、子や孫とみなして別の声にする）。語りは `young-woman-calm`。性格は台本から分からないので、威厳のある王のように決めたい役だけ、台本に `voice` を書く。子どもの声は自動では選ばない（舞台の人は18歳から）。
+- 台本に間違いがあれば、声を作る前に止まり、どこが違うかを出す。
+- 2回目からは、無い声だけを作る。台詞を1つ直せば、その1つだけが新しくなる。
+- 付くのは声と、台本が名前で呼ぶ見本の音（`river-1` など）。場面に合わせた効果音・環境音・BGM は、題材ごとの台帳に書く。台詞の無い間は、無音で進む。
+- 最後に、いま作った声を LARM に聞き取らせ、書いた字と違う物を `≠` で出す。漢字と仮名の違いだけの物が多い。
+
+`<作品>` には、台本の代わりに、[`scripts/sound/scores.ts`](../scripts/sound/scores.ts) にある名前か、題材（`scripts/play/tales/`）の名前も書けます。鍵は環境変数 `LARM_API_TOKEN` で渡します。番地は `LARM_BASE_URL` か、無ければ隣の `eumenes` の設定から読みます（[`neighbour.ts`](../scripts/sound/neighbour.ts)）。どちらも、ファイルにも画面にも書きません。
 
 ```sh
 bun scripts/sound.ts <作品>              # まだ無い声と音だけを作り、音の付いた画面にする
-bun scripts/sound/check.ts <作品> hear   # 声を1つずつ聞き取らせ、台本と比べる
+bun scripts/sound/check.ts <作品> hear   # 声を全部、もう一度聞き取らせ、台本と比べる
 bun scripts/sound/catalog.ts             # 声の目録を取り直す
 ```
 

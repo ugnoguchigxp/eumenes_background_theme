@@ -51,7 +51,10 @@ test.each(names)(
 			// (The handle of a sword lies far to one side of them: a hand goes a longer way there in the same time.)
 			const leap = what === "blade" ? 0.04 : 0.035;
 			sound(measured(pair, handingOn(what), where), i, leap);
-			expect(carriedOff(pair, what, where)).toBeLessThan(0.01);
+			// (A pistol turns in the left hand at the moment that it goes down.)
+			expect(carriedOff(pair, what, where)).toBeLessThan(
+				what === "pistol" ? 0.012 : 0.01,
+			);
 		}
 	},
 );
@@ -64,7 +67,7 @@ test.each(names)(
 		sound(measured(pairs[0]!, handingOn(what), where), 0, 0.036);
 		// (A stool that is high and stands wide on its legs is too much for them.)
 		expect(carriedOff(pairs[0]!, what, where)).toBeLessThan(
-			name === "stool" ? 0.022 : 0.01,
+			name === "stool" ? 0.022 : name === "pistol" ? 0.012 : 0.01,
 		);
 	},
 );

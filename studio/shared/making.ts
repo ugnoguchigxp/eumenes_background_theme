@@ -4,6 +4,13 @@ export { bodiesOf } from "../../scripts/play/acting";
 export { readModel } from "../../scripts/play/acting/people";
 export { pageOf } from "../../scripts/play/build";
 export { turn } from "../../scripts/workshop";
+export { buildWithNeighbours } from "../../scripts/film/neighbours";
+export {
+	encodeMovie,
+	checkVideo,
+	videoTools,
+	type VideoTools,
+} from "../../scripts/film/video";
 export { claude } from "../../scripts/write/claude";
 export { round, type Ask, type Round } from "../../scripts/write/round";
 export { craft } from "../../scripts/write/rules";
@@ -19,4 +26,5 @@ export {
 	voiceFile,
 } from "../../scripts/sound/kept";
 export { createLarm } from "../../scripts/sound/larm";
+export { larmOfEumenes } from "../../scripts/sound/neighbour";
 export { timingOf, type Clip } from "../../src/player";

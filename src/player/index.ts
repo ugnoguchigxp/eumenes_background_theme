@@ -13,6 +13,7 @@ export {
 	type Makers,
 	type Marked,
 	type Show,
+	type ShowPreparation,
 	type Shown,
 } from "./show";
 export { createSound, type Sound } from "./sound";

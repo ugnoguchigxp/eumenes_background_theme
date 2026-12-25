@@ -29,16 +29,18 @@ export const registered: Registered = {
 	},
 	props: {
 		"giant-peach": {
-			version: 1,
+			version: 2,
 			means:
 				"A peach so large that it takes both arms, and has room for a baby in it",
 			can: ["pickUp", "putDown", "drift", "open"],
+			slows: 0.7,
 			room: () => ({ size: [0.4, 0.36, 0.36], in: [0.31, 0.14, 0.15] }),
 		},
 		baby: {
-			version: 1,
+			version: 2,
 			means: "A newborn, wrapped up, who sleeps",
 			can: ["pickUp", "putDown"],
+			slows: 0.85,
 			room: () => ({ size: [0.302, 0.131, 0.145] }),
 		},
 		veil,
@@ -58,7 +60,7 @@ export const registered: Registered = {
 		]),
 	),
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
-	people: { version: 3, misasked },
+	people: { version: 5, misasked },
 	sounds,
 	voices,
 };

@@ -1,5 +1,5 @@
 /** What is heard of people's feet on the stages that a work is shown on: the same on a page of its own and in the studio. */
-import type { Work } from "../../src/play";
+import { moodAt, type Work } from "../../src/play";
 import type { Feet, Makers, StageDrawn } from "../../src/player";
 import { footfallsOf } from "./acting/footfalls";
 import type { Model } from "./acting/people";
@@ -46,10 +46,13 @@ export function createFeet(
 		);
 		return (table, who, way) => {
 			const { groundAt, waterAt } = stage(table.stage);
-			return walks.get(who)!(way, groundAt).map(({ second, at: [x, z] }) => ({
-				second,
-				wet: waterAt(x, z) > groundAt(x, z) + WET,
-			}));
+			const mood = moodAt(table.people.get(who)!, way[0]!.when);
+			return walks.get(who)!(way, groundAt, mood).map(
+				({ second, at: [x, z] }) => ({
+					second,
+					wet: waterAt(x, z) > groundAt(x, z) + WET,
+				}),
+			);
 		};
 	};
 }

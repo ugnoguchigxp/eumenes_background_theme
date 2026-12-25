@@ -8,7 +8,12 @@ import {
 	type Judgement,
 	type Timetable,
 } from "../src/play";
-import { createSubtitles, type Around, type StageDrawn } from "../src/player";
+import {
+	createSubtitles,
+	type Around,
+	type ShowPreparation,
+	type StageDrawn,
+} from "../src/player";
 import { createClock } from "../src/player/clock";
 import { createView } from "../src/player/view";
 import {
@@ -361,11 +366,13 @@ test("nothing is drawn before it is ready, and a work that has been replaced is 
 	const { show, log, wait, drawn } = theatre(registered);
 	let open = () => {};
 	wait.until = new Promise((then) => (open = then));
-	const first = show.put(judged(peachWork()), 0);
+	const before: ShowPreparation[] = [];
+	const after: ShowPreparation[] = [];
+	const first = show.put(judged(peachWork()), 0, (ready) => before.push(ready));
 	expect(show.draw(0)).toBeUndefined();
 	const two = twoScenes();
 	two.cast[0]!.person.age = 50;
-	const second = show.put(judged(two), 0);
+	const second = show.put(judged(two), 0, (ready) => after.push(ready));
 	expect(show.draw(0)).toBeUndefined();
 	open();
 	await Promise.all([first, second]);
@@ -382,6 +389,19 @@ test("nothing is drawn before it is ready, and a work that has been replaced is 
 	expect(show.draw(0)!.table.scene).toBe("river");
 	expect(drawn).toHaveLength(1);
 	expect(show.tables()).toHaveLength(2);
+	const shots = Object.keys(bank.shots).length;
+	const started = {
+		phase: "stage" as const,
+		stage: "river-bank",
+		done: 0,
+		total: 1 + shots,
+	};
+	expect(before).toEqual([started]);
+	// Both scenes use the same stage, and only the current work finishes it.
+	expect(after.filter(({ phase }) => phase === "stage")).toEqual([
+		started,
+		{ ...started, done: 1 + shots, shots: { done: shots, total: shots } },
+	]);
 });
 
 test("a stage is got ready once what lies there has been fetched", async () => {

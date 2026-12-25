@@ -21,8 +21,9 @@ function faceOf({ dressed: { made }, built }: ReturnType<typeof player>) {
 	};
 }
 
-test("no face goes into the peach that is picked up and put down", () => {
-	const near = asked.map((who) => {
+test.each(asked)(
+	"no face goes into the peach that is picked up and put down: %j",
+	(who) => {
 		const one = player(who);
 		const face = faceOf(one);
 		let least = Infinity;
@@ -43,7 +44,6 @@ test("no face goes into the peach that is picked up and put down", () => {
 					least = Math.min(least, far - out);
 				}
 			}
-		return least;
-	});
-	expect(Math.min(...near)).toBeGreaterThan(0.04);
-});
+		expect(least).toBeGreaterThan(0.04);
+	},
+);

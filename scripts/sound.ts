@@ -1,12 +1,15 @@
 /**
  * Has LARM make the sounds, the music and the voices for a work, and has it played with them.
+ *   bun scripts/sound.ts <script.json>       has any script said, from choosing the voices to a page that plays it
  *   bun scripts/sound.ts <work>              makes what is not there yet, and writes the pages
  *   bun scripts/sound.ts <work> <name>...    makes these sounds anew, and the rest as above
- * ./sound/scores.ts has the works; what is asked for a work and where it is heard is in its score beside that. A tale
- * (./play/tales) that has no score yet is heard with its voices alone.
- * play.html is the work as it is heard; listen.html has every sound by itself, as LARM made it. LARM_BASE_URL and
- * LARM_API_TOKEN say where LARM is and what lets one in. ffmpeg cuts the sounds. All goes to verification-reports/sound
- * (not kept by git).
+ * ./sound/scores.ts has the works; what is asked for a work and where it is heard is in its score beside that. A script
+ * that has none is heard with its voices, and with the kept sounds that it names itself (./sound/score-of.ts).
+ * play.html is the work as it is heard; listen.html has every sound by itself (of a script without a score, every line),
+ * as LARM made it. What has been said now
+ * is heard back at the end, and told where that is not what is written.
+ * LARM_API_TOKEN lets one into LARM; where that is, LARM_BASE_URL says, or the Eumenes beside this (./sound/neighbour.ts).
+ * ffmpeg cuts the sounds. All goes to verification-reports/sound (not kept by git).
  */
 import { mkdirSync } from "node:fs";
 import { copyFile } from "node:fs/promises";
@@ -17,14 +20,24 @@ import { known } from "../src/play/registered";
 import { pageOf } from "./play/build";
 import { registered } from "./play/registered";
 import { cut, cutSung, cutVoice, keepVoice } from "./sound/cut";
-import { createLarm } from "./sound/larm";
+import { differs } from "./sound/hearing";
+import { trackFor } from "./sound/kept";
+import { larmHere } from "./sound/neighbour";
 import { clipOf, eventOf, saidIn, type Sound, takesOf } from "./sound/score";
 import { scoreOf } from "./sound/score-of";
 import { scores } from "./sound/scores";
 import { voices } from "./sound/shelf";
 
 const [asked = "", ...anew] = process.argv.slice(2);
-const { title, work: file, out: folder, sounds, heard } = await scoreOf(asked);
+const {
+	title,
+	work: file,
+	out: folder,
+	sounds,
+	heard,
+	script,
+	chosen = [],
+} = await scoreOf(asked);
 for (const name of anew)
 	if (!Object.hasOwn(sounds, name)) throw new Error(`no such sound: ${name}`);
 
@@ -32,7 +45,7 @@ const root = join(import.meta.dir, "..");
 const out = join(root, folder);
 for (const each of ["voices", "clips"])
 	mkdirSync(join(out, each), { recursive: true });
-const work: Work = await Bun.file(join(root, file)).json();
+const work: Work = script ?? (await Bun.file(join(root, file)).json());
 // (Before anything is asked of LARM: a sound may be meant for something that is not there.)
 const deeds = heard.deeds.map((it) => ({
 	...it,
@@ -73,20 +86,17 @@ async function madeAlready(words: string) {
 		}
 	return undefined;
 }
-/** One after the other: LARM has other work to do as well. */
-async function makeMissing() {
+/** One after the other: LARM has other work to do as well. Tells what has been said now. */
+async function makeMissing(): Promise<typeof said> {
 	const isThere = (file: string) => Bun.file(file).exists();
 	const missing = [];
 	for (const it of takes)
 		if (it.anew || !(await isThere(it.file))) missing.push(it);
 	const unsaid = [];
 	for (const it of said) if (!(await isThere(it.file))) unsaid.push(it);
-	if (!missing.length && !unsaid.length) return;
+	if (!missing.length && !unsaid.length) return [];
 
-	const { LARM_BASE_URL: base, LARM_API_TOKEN: key } = process.env;
-	if (!base || !key)
-		throw new Error("LARM_BASE_URL and LARM_API_TOKEN have to be set");
-	const larm = createLarm({ base, key });
+	const larm = await larmHere();
 	const timed = async (name: string, make: () => Promise<Uint8Array>) => {
 		const began = performance.now();
 		const bytes = await make();
@@ -98,9 +108,10 @@ async function makeMissing() {
 	// (The voices first: how long they are says how long the music has to be.)
 	if (unsaid.length) {
 		const usual = await larm.speaker();
-		for (const { read, voice: own, file } of unsaid) {
+		for (const [i, { read, voice: own, file }] of unsaid.entries()) {
 			const { voice, model = usual } = own;
-			const said = await timed(`${voice}「${read}」`, () =>
+			const nth = `${i + 1}/${unsaid.length}`;
+			const said = await timed(`${nth} ${voice}「${read}」`, () =>
 				larm.say(read, { model, voice }),
 			);
 			await keepVoice(said, file);
@@ -117,6 +128,22 @@ async function makeMissing() {
 		words[name] = own;
 		await Bun.write(wordsIn(folder), JSON.stringify(words, null, "\t"));
 	}
+	return unsaid;
+}
+
+/** Has LARM listen to what it has said, for whoever has no time to listen to all of it. */
+async function hearBack(lines: typeof said) {
+	const larm = await larmHere();
+	let other = 0;
+	for (const { text, voice, file } of lines) {
+		const told = differs(text, await larm.hear(await Bun.file(file).bytes()));
+		if (told === undefined) continue;
+		other++;
+		console.log(`≠ ${voice.voice}「${text}」\n    → ${told}`);
+	}
+	console.log(
+		`${lines.length} heard back, ${other} of them written otherwise (often but in other signs)`,
+	);
 }
 
 async function heardWith(): Promise<Track> {
@@ -157,6 +184,7 @@ async function heardWith(): Promise<Track> {
 		]),
 	]);
 	const all = Object.fromEntries(clips);
+	if (script) return (await trackFor(script, root, async (it) => all[it]))!;
 	const { steps, wet } = heard;
 	// (A work that names its sounds itself says it in more words than a score has. One may name but its voices.)
 	const own = trackOf(
@@ -189,18 +217,29 @@ async function heardWith(): Promise<Track> {
 }
 
 async function listening() {
+	const named = new Map(work.cast.map(({ id, name }) => [id, name || id]));
+	const all = [
+		...takes.map(({ file, sound, take }) => ({
+			file,
+			called: `${sound.means}${sound.takes > 1 ? ` ${take}` : ""}`,
+		})),
+		// (Of a script that is only said, there is nothing else.)
+		...(script ? said : []).map(({ file, who, text }) => ({
+			file,
+			called: `${who ? named.get(who) : "語り"}「${text}」`,
+		})),
+	];
 	const rows = await Promise.all(
-		takes.map(async ({ file, sound, take }) => {
+		all.map(async ({ file, called }) => {
 			const data = Buffer.from(await Bun.file(file).bytes()).toString("base64");
-			const called = `${sound.means}${sound.takes > 1 ? ` ${take}` : ""}`;
-			return `<li><span>${called}</span><audio controls preload="metadata" src="data:audio/mpeg;base64,${data}"></audio></li>`;
+			return `<li><span>${Bun.escapeHTML(called)}</span><audio controls preload="metadata" src="data:audio/mpeg;base64,${data}"></audio></li>`;
 		}),
 	);
 	return `<!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>${title}の音の候補</title>
+<title>${Bun.escapeHTML(title)}の${script ? "声" : "音の候補"}</title>
 <style>
 body { margin: 0 auto; max-width: 46em; padding: 24px; background: #23262b; color: #e6e4df; font: 15px/1.7 system-ui }
 ul { padding: 0; list-style: none }
@@ -208,13 +247,15 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding
 span { flex: 1 1 14em }
 audio { flex: 1 1 20em; height: 36px }
 </style>
-<h1>${title}の音の候補（作ったまま。音量はそろえていません）</h1>
+<h1>${Bun.escapeHTML(title)}の${script ? "声" : "音の候補"}（作ったまま。音量はそろえていません）</h1>
 <ul>${rows.join("\n")}</ul>
 </html>
 `;
 }
 
-await makeMissing();
+for (const { id, name, voice } of chosen)
+	console.log(`${id ? name || id : "(who tells)"}: ${voices[voice]!.label}`);
+const now = await makeMissing();
 const track = await heardWith();
 const pages = {
 	"play.html": await pageOf(work, root, track),
@@ -224,3 +265,4 @@ for (const [name, text] of Object.entries(pages)) {
 	await Bun.write(join(out, name), text);
 	console.log(join(out, name));
 }
+if (now.length) await hearBack(now);

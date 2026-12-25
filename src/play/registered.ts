@@ -105,6 +105,8 @@ export type StagePlan = Version & {
 	fixtures?: Readonly<Record<string, Fixture>>;
 	seats?: Readonly<Record<string, Seat>>;
 	ways: readonly Way[];
+	/** Its ways have no room for two to go by each other. */
+	narrow?: true;
 	/** Pairs of marks so near to each other that a thing can be handed over from one to the other. */
 	reach?: readonly (readonly [string, string])[];
 	streams: Readonly<Record<string, Stream>>;
@@ -169,6 +171,8 @@ export type PropPlan = Version & {
 	 * until it is flat, and does not stand before what is in it.
 	 */
 	seenInto?: true;
+	/** It is heavy: how fast one walks with it, as a part of how fast one does else. */
+	slows?: number;
 	/** Whoever has it has a hand free. */
 	hand?: "one";
 	/** One can have it on. */
@@ -239,6 +243,9 @@ export type Body = {
 	grasp: number;
 	/** Seconds to hand a thing to somebody whom they face, or to take it from them. */
 	handing: number;
+	/** Metres from their shoulders to the middle of their palms, and from where they stand to the front of them, clothes and all. */
+	reach: number;
+	front: number;
 	/** The ways in which they can bear their arms with nothing going into them or what they wear: all, if it is not said. */
 	bears?: readonly Bearing[];
 };

@@ -50,7 +50,7 @@
 					"smile": 0.12,
 					"squint": 0.1
 				},
-				"pose": "behind",
+				"pose": "right",
 				"hair": {
 					"kind": "sidePart",
 					"hat": "none",
@@ -132,7 +132,7 @@
 					"smile": 0.3,
 					"browsUp": 0.08
 				},
-				"pose": "pockets",
+				"pose": "open",
 				"hair": {
 					"kind": "messy",
 					"hat": "none",

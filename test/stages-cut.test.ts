@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { PerspectiveCamera, Vector3 } from "three";
-import type { StagePlan } from "../src/play";
+import type { Event, StagePlan } from "../src/play";
+import { linesOf } from "../src/play/passing";
+import type { Standing } from "../src/play/standing";
 import { routeOf, walked } from "../src/play/ways";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
@@ -98,6 +100,40 @@ each("$name: one walks on even ground", ({ plan, ground }) => {
 	for (const [a, b] of plan.reach ?? [])
 		expect(apart(plan.marks[a]!.at, plan.marks[b]!.at)).toBeWithin(0.85, 1.1);
 });
+
+each(
+	"$name: two who go by each other step over no edge",
+	({ plan, ground }) => {
+		const all = stoodOn(plan).map(([name]) => name);
+		const found: string[] = [];
+		for (const from of all)
+			for (const to of all) {
+				if (from === to) continue;
+				const goes = (who: string, to: string): Event => ({
+					id: who,
+					do: "walk",
+					who,
+					to,
+				});
+				const events = [goes("one", to), goes("two", from)];
+				const at = new Map(Object.entries({ one: from, two: to }));
+				const lines = linesOf(events, plan, { at } as Standing);
+				const { aside } = lines.get(events[0]!)!;
+				// (In a small room they do not.)
+				expect(!aside).toBe(!!plan.narrow);
+				if (!aside) continue;
+				for (const { at, yaw } of walked(aside, 0, 0, 0, body)) {
+					const [x, z] = [Math.cos(yaw), -Math.sin(yaw)];
+					// (As far as the outer edges of their feet.)
+					const off = [-0.13, 0.13].map((far) =>
+						Math.abs(ground(at[0] + far * x, at[1] + far * z) - ground(...at)),
+					);
+					if (!(Math.max(...off) < 0.1)) found.push(`${from} ${to}: ${at}`);
+				}
+			}
+		expect(found).toEqual([]);
+	},
+);
 
 each(
 	"$name: all who stand there are in the shots of all of it",

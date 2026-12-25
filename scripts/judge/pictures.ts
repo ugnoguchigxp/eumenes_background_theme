@@ -31,6 +31,7 @@ const FIRST: readonly Event["do"][] = [
 	"putDown",
 	"startle",
 	"gesture",
+	"together",
 	"sit",
 	"stand",
 	"say",

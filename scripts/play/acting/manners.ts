@@ -55,20 +55,20 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 	folded: {
 		left: {
 			high: 0.35,
-			round: -34,
-			off: 0.02,
-			into: [0.35, 0, -1],
-			along: [-1, 0.1, -0.4],
+			round: -27,
+			off: 0.004,
+			into: [0.55, 0, -0.85],
+			along: [-0.85, 0.1, -0.55],
 			aside: 88,
 			curl: 0.5,
 			low: 1.1,
 		},
 		right: {
-			high: 0.42,
-			round: 30,
+			high: 0.43,
+			round: 20,
 			off: 0.085,
-			into: [0.45, -0.1, -1],
-			along: [-1, 0.25, -0.5],
+			into: [0.8, -0.1, -0.6],
+			along: [-0.6, 0.25, -0.8],
 			aside: 88,
 			curl: 0.8,
 			low: 1.1,
@@ -254,6 +254,7 @@ export function borneBy(
 	bones: Bones,
 	built: Built,
 	{ arms, weight }: Pick<MannersNow, "arms" | "weight">,
+	bow = 0,
 ) {
 	const hang = 1 - arms.reduce((all, { much }) => all + much, 0);
 	let sum = hang;
@@ -272,9 +273,9 @@ export function borneBy(
 	for (const { how, much } of arms)
 		for (const [i, most] of ROUND[how as Arms].entries())
 			round[i]! += most * 4 * much * (1 - much);
-	// (And an arm that hangs beside a hip that comes out goes with that.)
+	// (And hanging arms clear the body as it bends or leans to one side.)
 	for (const { side, g } of sides) {
-		const aside = round[0]! + 7 * hang * Math.max(0, g * weight);
+		const aside = round[0]! + hang * (7 * Math.max(0, g * weight) + 0.25 * bow);
 		if (aside) away(bones, side, aside, round[1]!);
 	}
 }

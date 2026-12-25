@@ -1,6 +1,7 @@
 /** What acting has to know of somebody once they are dressed: how long, how thick, how fast, and how they stand. */
 import { Matrix4, Vector3 } from "three";
 import type { Body } from "../../../src/play";
+import type { Stature } from "../../../src/player";
 import {
 	aproned,
 	bent,
@@ -15,7 +16,7 @@ import {
 	wound,
 } from "./people";
 import { bearingsOf, type Borne } from "./manners";
-import { type Trunk, trunkOf } from "./trunk";
+import { furthestOf, type Trunk, trunksOf } from "./trunk";
 import { Bones, both, clamp, mix } from "./turns";
 
 export type Foot = {
@@ -75,6 +76,8 @@ export type Built = {
 	wide: readonly number[];
 	/** How far their trunk goes each way, as they stand. */
 	trunk: Trunk;
+	/** What another has to know of them. */
+	stature: Stature;
 	/** Where their hands lie in each way in which they bear their arms. */
 	borne: Borne;
 	body: Body;
@@ -105,6 +108,10 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 	const hands = both((side, g) => handOf(stands, made, side, g));
 	const arm =
 		between("left_arm", "left_elbow") + between("left_elbow", "left_hand");
+	const { trunk, whole } = trunksOf(rig, joints, stands, worn);
+	const front = frontOf(rig, stands, worn);
+	const reach = arm + hands.left.palm.length();
+	const hips = stands.at("hips");
 	const built = {
 		rig,
 		joints,
@@ -117,14 +124,21 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		hands,
 		leg: between("left_leg", "left_knee") + between("left_knee", "left_foot"),
 		arm,
-		reach: arm + hands.left.palm.length(),
-		front: frontOf(rig, stands, worn),
+		reach,
+		front,
 		back: backOf(rig, made),
 		apron: aproned(person.wear),
 		wound: wound(person.wear),
 		...slackOf(rig, joints, made, pieces),
 		wide: wideOf(rig, joints, own.idle.at(0), worn),
-		trunk: trunkOf(rig, joints, stands, worn),
+		trunk,
+		stature: {
+			eyes: nose.y + lift,
+			face: nose.z + 0.05,
+			shoulders: stands.at("left_arm").y + lift,
+			hips: [hips.x, hips.y + lift, hips.z] as const,
+			trunk: { ...whole, low: whole.low + lift },
+		},
 		body: {
 			speed: own.walk.speed,
 			quickening: mix(1.2, 0.85, old),
@@ -132,6 +146,8 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 			lifting: mix(4.1, 5.2, old),
 			grasp: 0.45,
 			handing: mix(3.7, 4.3, old),
+			reach,
+			front: Math.max(furthestOf(trunk), nose.z + 0.05),
 		},
 		eyes: nose.y + lift,
 		...faceOf(rig, made.at),

@@ -42,8 +42,8 @@ export type StageDrawn = {
 	groundAt(x: number, z: number): number;
 	/** How high the water stands where something floats. */
 	waterAt(x: number, z: number): number;
-	/** Makes all that its shots show, bit by bit: the page goes on meanwhile. Draws nothing on the screen. */
-	prepare(): Promise<void>;
+	/** Makes what its shots show. Reports one completed step for the assets, then one for each warmed shot. */
+	prepare(progress?: (done: number) => void): Promise<void>;
 	/** The picture's size on the page, and how many of its pixels go to one of the page's. */
 	resize(width: number, height: number, pixels: number): void;
 	/**
@@ -163,6 +163,18 @@ export type Fitted = {
 	 */
 	hem?(much: number, aside: number): { at: Vector3; out: Vector3 };
 };
+/** What another has to know of somebody to put their arms round them, who stands upright: all from the middle between their feet, on the ground. */
+export type Stature = {
+	/** How high their eyes and their shoulders are. */
+	eyes: number;
+	shoulders: number;
+	/** How far before them their nose is. */
+	face: number;
+	/** The joint that they bend at. */
+	hips: V;
+	/** How far they go from the middle of their trunk each way, clothes and all: rings of it from below, each from straight ahead round by the left. */
+	trunk: { middle: number; low: number; rings: readonly Float32Array[] };
+};
 /** What somebody has to know of what is round them. */
 export type Around = {
 	groundAt(x: number, z: number): number;
@@ -175,6 +187,7 @@ export type Around = {
 	worn(name: string, who: string, bowed?: boolean): Fitted;
 	/** How far somebody reaches: metres from their shoulders to the middle of their palms. */
 	reach(who: string): number;
+	stature(who: string): Stature;
 };
 export type PersonDrawn = {
 	object: Object3D;
@@ -184,6 +197,7 @@ export type PersonDrawn = {
 	eyes: number;
 	/** Metres from their shoulders to the middle of their palms. */
 	reach?: number;
+	stature?: Stature;
 	/**
 	 * Has them stand, walk, lift and look as the scene has it at `second`. It may be called more than once for one
 	 * picture: whatever they look at, their hands are where they were.

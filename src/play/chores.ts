@@ -6,12 +6,12 @@ import type { Lying } from "./timetable";
 import { gap } from "./ways";
 
 export type Chore = "eat" | "wipe" | "stir" | "wash";
-/** Seconds that each takes. */
+/** Seconds that each takes, at a table. */
 export const CHORES: Readonly<Record<Chore, number>> = {
 	eat: 4.8,
-	wipe: 6,
-	stir: 5.2,
-	wash: 7,
+	wipe: 6.4,
+	stir: 5.6,
+	wash: 7.2,
 };
 /** The part of it in which a bite is gone; the others leave all as it was. */
 export const BITES: Readonly<Record<Chore, readonly [number, number]>> = {
@@ -21,6 +21,15 @@ export const BITES: Readonly<Record<Chore, readonly [number, number]>> = {
 	wash: [0, 0],
 };
 export const chores = (how: Use): how is Chore => Object.hasOwn(CHORES, how);
+/** Up to so many metres one has to get right down to a thing; and seconds that this takes them, and as many up again. */
+const LOW = 0.4;
+const DOWN = { table: 1.6, ground: 2.5 };
+/** Seconds in which somebody bends to where they do it. */
+export const bendsIn = (lies: Lying) =>
+	DOWN[(lies.high ?? 0) < LOW ? "ground" : "table"];
+/** Seconds that it takes there, all in all. */
+export const choreLong = (how: Chore, lies: Lying | undefined) =>
+	CHORES[how] + (lies ? 2 * (bendsIn(lies) - DOWN.table) : 0);
 
 /** Whether one can wash in it: it has water in it, or running from it, in its second state. */
 export const isBasin = ({ uses, states }: PropPlan) =>
@@ -31,7 +40,7 @@ export const isBasin = ({ uses, states }: PropPlan) =>
  * that it is before somebody at the most: nobody lies on a table to wipe it.
  */
 const ASIDE = 0.3;
-const CLEAR = 0.2;
+const CLEAR = 0.26;
 const AHEAD = 0.48;
 /** Where a cloth wipes, for somebody at that mark who looks that way: before them, or beside what stands there. */
 function wiped(

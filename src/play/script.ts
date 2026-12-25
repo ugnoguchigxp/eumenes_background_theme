@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { gestures } from "./gestures";
 import { heardWith } from "./heard";
+import { pairings } from "./pairs";
 
 /** What people, things, places, scenes and events are called by. */
 export const name = z
@@ -30,6 +31,8 @@ export const moods = [
 	"surprised",
 	"angry",
 	"troubled",
+	// (One corner of the mouth alone: at others, or at how things are.)
+	"smirk",
 	// (Angry, and their eyes burn.)
 	"blazing",
 ] as const;
@@ -55,6 +58,8 @@ export const uses = [
 	"wipe",
 	"stir",
 	"wash",
+	"aim",
+	"guard",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
 export const states = [
@@ -192,6 +197,14 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			how: z.enum(gestures),
 			/** Whom it is done to, or at what: they turn there. */
 			to: name.optional(),
+		}),
+		z.strictObject({
+			id,
+			...deed,
+			do: z.literal("together"),
+			who: name,
+			with: name,
+			how: z.enum(pairings),
 		}),
 		z.strictObject({
 			id,

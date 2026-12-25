@@ -80,6 +80,42 @@
 		}
 		#wait {
 			text-align: center;
+			overflow-wrap: anywhere;
+		}
+		#wait:not([role="alert"]) {
+			position: fixed;
+			inset: 0;
+			z-index: 2;
+			display: grid;
+			grid-template-rows: minmax(1.6em, auto) auto minmax(1.6em, auto);
+			place-content: center;
+			place-items: center;
+			gap: 16px;
+			padding-inline: 1rem;
+			background: #14161a;
+			font-size: 16px;
+		}
+		#wait p {
+			margin: 0;
+		}
+		#wait progress {
+			width: min(22rem, 80vw);
+			height: 0.85rem;
+			accent-color: #d9c08f;
+			color-scheme: dark;
+		}
+		#wait-detail {
+			color: #c7c4bd;
+			font-size: 14px;
+			font-variant-numeric: tabular-nums;
+		}
+		/* Keep the space used to size the picture, but take the controls out of the tab order. */
+		body:has(#wait:not([hidden], [role="alert"])) #watch-header a,
+		body:has(#wait:not([hidden])) :is(#bar, #side) {
+			visibility: hidden;
+		}
+		body:has(#faults:not([hidden])) :is(main, #bar, #side) {
+			display: none;
 		}
 		#bar {
 			grid-row: 3;
@@ -204,7 +240,16 @@
 	<!--header-->
 	<main>
 		<div id="picture"></div>
-		<div id="wait">用意しています…</div>
+		<div id="wait">
+			<p id="wait-phase" role="status">台本と人物を準備中…</p>
+			<progress
+				id="wait-progress"
+				aria-label="再生の準備"
+				aria-describedby="wait-phase wait-detail"
+				value="0"
+			></progress>
+			<p id="wait-detail" hidden></p>
+		</div>
 	</main>
 	<aside id="side">
 		<h2>もう一度見る所</h2>
@@ -229,7 +274,7 @@
 		<div id="heard" role="group" aria-label="音" hidden></div>
 		<div id="shots" role="group" aria-label="見る場所"></div>
 	</div>
-	<section id="faults" hidden>
+	<section id="faults" role="alert" hidden>
 		<h2>この作品は上演できません</h2>
 		<ol></ol>
 	</section>
@@ -246,6 +291,20 @@
 		<!--model-->
 	</script>
 	<script>
+		(() => {
+			const wait = document.getElementById("wait");
+			window.playbackFailed = (message) => {
+				document.getElementById("picture").hidden = true;
+				wait.setAttribute("role", "alert");
+				wait.textContent = message;
+				wait.hidden = false;
+			};
+			// The module can fail before its own code starts running.
+			addEventListener("error", ({ error }) => {
+				if (error && !wait.hidden && wait.getAttribute("role") !== "alert")
+					window.playbackFailed(`描けませんでした：${error}`);
+			});
+		})();
 		/*worker*/
 	</script>
 	<script type="module">

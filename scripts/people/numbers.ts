@@ -68,6 +68,15 @@ const sane: Record<string, [number, number]> = {
 	chinWide: [-0.7, 0.8],
 	cheekboneOut: [-1, 0.8],
 	chinLong: [-1, 0.9],
+	mouthOut: [-0.5, 0.55],
+	chinOut: [-0.5, 0.7],
+	noseTipOut: [-0.5, 0.8],
+	noseRoot: [-0.75, 0.95],
+	noseSize: [-1.65, 1.4],
+	browOut: [-0.7, 1.0],
+	eyeOut: [-0.8, 0.35],
+	lipUpperFull: [-1.6, 1.4],
+	lipLowerFull: [-1.6, 1.5],
 };
 
 /** The face's numbers, and the steps of the shapings that come on top. */
@@ -233,7 +242,12 @@ export function bodyOf(model: Model, p: Person) {
 	dials.waistWidth! -= 0.45 * power;
 	dials.hipWidth! -= 0.6 * power;
 	// Heavy or light, on the whole: more to the sides than ahead, as drawn people are.
-	const heavy = d.bell() * 0.55 * p.variety + (p.body.weight ?? 0);
+	const reqH = p.body.height ?? 0;
+	// Short frames scale down in overall build rather than compressing an average-width torso vertically.
+	const petite = Math.max(-2.5, Math.min(0, reqH + Math.min(0, p.sex) * 0.35));
+	const extra = d.bell() * 0.55 * p.variety;
+	const heavy =
+		(extra > 0 ? extra * (1 + 0.2 * petite) : extra) + (p.body.weight ?? 0);
 	for (const [name, much] of Object.entries({
 		belly: 0.6,
 		waistWidth: 1.35,
@@ -249,6 +263,34 @@ export function bodyOf(model: Model, p: Person) {
 		// Who is thin is so all over, and not at the waist most of all.
 		dials[name] =
 			(dials[name] ?? 0) + Math.min(much, heavy < 0 ? 0.35 : much) * heavy;
+	// Share the height change with the legs so the torso does not take it all.
+	// The height dial already scales the arms, and their own length is set separately.
+	const limbH = Math.max(-2.5, Math.min(0, reqH));
+	dials.legLength = (dials.legLength ?? 0) + limbH * 0.7;
+	if (petite < 0)
+		for (const [name, much] of Object.entries({
+			hipWidth: 0.72,
+			waistWidth: 0.6,
+			belly: 0.46,
+			chestDepth: 0.42,
+			thigh: 0.58,
+			calf: 0.42,
+			armThickness: 0.38,
+			shoulderWidth: 0.3,
+			bust: 0.18,
+		}))
+			dials[name] = (dials[name] ?? 0) + much * petite;
+	const tall = Math.min(2, Math.max(0, reqH));
+	if (tall > 0)
+		for (const [name, much] of Object.entries({
+			hipWidth: 0.32,
+			waistWidth: 0.28,
+			chestDepth: 0.22,
+			thigh: 0.28,
+			calf: 0.2,
+			shoulderWidth: 0.18,
+		}))
+			dials[name] = (dials[name] ?? 0) + much * tall;
 	for (const { name } of model.measures.body)
 		dials[name] = (dials[name] ?? 0) + (p.body[name] ?? 0);
 	return towards(now, model.measures.body, dials, 0.25);

@@ -5,6 +5,7 @@ import type {
 	Gesture,
 	Kind,
 	Mood,
+	Pairing,
 	State,
 	Use,
 	Weather,
@@ -173,6 +174,7 @@ export const deeds = {
 	sit: "座る",
 	stand: "立ち上がる",
 	gesture: "身ぶり",
+	together: "2人で",
 	drift: "流れる",
 	cast: "魔法",
 	shot: "見る場所",
@@ -199,6 +201,8 @@ export const doings = {
 	wipe: "拭く",
 	stir: "混ぜる",
 	wash: "洗う",
+	aim: "狙って構える",
+	guard: "構えて身を守る",
 } satisfies Record<Use, string>;
 
 /** How a thing may be that has two states. */
@@ -229,7 +233,26 @@ export const gestures = {
 	pray: "手を合わせる",
 	think: "あごに手を当てて考える",
 	"shake-head": "首を横に振る",
+	refuse: "いやいやと手を振る",
+	"thumbs-up": "親指を立てる",
+	"thumbs-down": "親指を下に向ける",
+	"fist-pump": "ガッツポーズをする",
+	clench: "拳を震わせる",
+	stamp: "じだんだを踏む",
+	despair: "頭を抱える",
+	shy: "恥ずかしがる",
+	pose: "かっこつける",
+	cheek: "頬に手を添える",
+	whisper: "口に手を添えて、ひそひそ話す",
+	"call-out": "口に手を添えて、大声で呼ぶ",
+	brood: "考える人のポーズをする",
 } satisfies Record<Gesture, string>;
+
+export const pairings = {
+	"hold-hands": "手を取り合う",
+	hug: "抱き合う",
+	dance: "手を取って踊る",
+} satisfies Record<Pairing, string>;
 
 export const faces = {
 	calm: "いつもの顔",
@@ -238,6 +261,7 @@ export const faces = {
 	surprised: "驚く",
 	angry: "怒る",
 	troubled: "困る",
+	smirk: "ニヒルに笑う",
 	blazing: "怒って目が燃える",
 } satisfies Record<Mood, string>;
 
@@ -435,6 +459,8 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}が立ち上がる`;
 		case "gesture":
 			return `${nameOf(event.who)}が${event.to === undefined ? "" : `${nameOf(event.to)}${event.how === "point" ? "を" : "に向かって"}`}${gestures[event.how]}`;
+		case "together":
+			return `${nameOf(event.who)}と${nameOf(event.with)}が${pairings[event.how]}`;
 		case "drift":
 			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
 		case "cast": {
@@ -465,6 +491,9 @@ function usedSo(
 			return `${own}が${tool}で話す`;
 		case "show":
 			return `${own}が${tool}を${on === undefined ? "客席" : nameOf(on)}に見せる`;
+		case "aim":
+		case "guard":
+			return `${own}が${on === undefined ? "" : `${nameOf(on)}に向かって`}${tool}を構える`;
 		case "cut":
 			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}切る`;
 		case "swing":
@@ -551,6 +580,8 @@ const sentences: Record<Kind, Telling> = {
 		Object.hasOwn(doings, deed!) && !Object.hasOwn(deeds, deed!)
 			? `${of(what)}は「${doings[deed as Use]}」のには使えません`
 			: `${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
+	byItself: (of, what) =>
+		`${of(what)}は手では開きません。「だれが」を無しにすると、ひとりでに開きます`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
 	notHeld: (of, who, what) => `${of(who)}は${of(what)}を持っていません`,
 	worn: (of, who, what) => `${of(who)}が${of(what)}を着けています`,
@@ -562,6 +593,8 @@ const sentences: Record<Kind, Telling> = {
 	sits: (of, who, on) =>
 		`${of(who)}は${of(on)}に座っています。先に「立ち上がる」を入れてください`,
 	stands: (of, who) => `${of(who)}は座っていません`,
+	noLap: (_, how) =>
+		`「${gestures[how as Gesture]}」のは、椅子や縁に腰掛けている人だけです。先に「座る」を入れてください`,
 	noSeat: (of, what) => `いまの${of(what)}には座れません`,
 	noRoom: (of, who, at) =>
 		`${of(at)}にいる${of(who)}の後ろには、倒れる場所がありません`,
@@ -581,7 +614,9 @@ const sentences: Record<Kind, Telling> = {
 					? "自分や、自分が持っている物には放てません"
 					: deed === "gesture"
 						? "自分には向けられません。相手がいないなら、書かなくてかまいません"
-						: "自分には渡せません",
+						: deed === "together"
+							? "自分とはできません。相手を決めてください"
+							: "自分には渡せません",
 	castThrough: (of, who, at, caster) =>
 		`${of(at)}に立つ${of(who)}が、${of(caster)}と相手の間にいて、魔法が突き抜けてしまいます`,
 	castAtNothing: () =>

@@ -57,6 +57,8 @@ const sentences = {
 	busy: (part: Part, name: string, with_: string) =>
 		`${{ picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
+	byItself: (what: string) =>
+		`nobody opens ${what} with their hands: it comes open without "who"`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
 	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,
 	worn: (who: string, what: string) => `${who} has ${what} on`,
@@ -69,6 +71,8 @@ const sentences = {
 	sits: (who: string, on: string) =>
 		`${who} sits on ${on}: for that they have to "stand" up first`,
 	stands: (who: string) => `${who} does not sit`,
+	noLap: (how: string) =>
+		`"${how}" is only for whoever sits on a chair or on an edge: they have to "sit" down first`,
 	noSeat: (what: string) => `nobody can sit on ${what} as it is there`,
 	noRoom: (who: string, at: string) =>
 		`there is no room behind ${who} at ${at} to fall flat`,
@@ -79,13 +83,14 @@ const sentences = {
 	liesAcross: (who: string, other: string) =>
 		`${who} lies flat on the ground across the way that ${other} goes`,
 	atWhat: (how: string) => `to ${how}, "to" has to say at whom or at what`,
-	oneself: (deed: "look" | "give" | "show" | "cast" | "gesture") =>
+	oneself: (deed: "look" | "give" | "show" | "cast" | "gesture" | "together") =>
 		({
 			gesture:
 				'nobody does it to themselves: without "to" it is done as they stand',
 			look: "nobody looks at themselves",
 			cast: 'nobody casts a spell at themselves, or at what they have: without "who" it comes down on that by itself',
 			give: "nobody gives a thing to themselves",
+			together: 'nobody does it with themselves: "with" is another person',
 			show: "nobody shows a thing to themselves",
 		})[deed],
 	castThrough: (who: string, at: string, caster: string) =>

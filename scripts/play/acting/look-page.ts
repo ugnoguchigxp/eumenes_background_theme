@@ -1,11 +1,13 @@
 /** Draws people acting on the river's bank, many moments side by side, for look.ts. */
 import * as THREE from "three";
 import { check, sceneAt, timetables } from "../../../src/play";
-import type { PersonDrawn } from "../../../src/player";
+import type { PersonDrawn, PropDrawn } from "../../../src/player";
 import { setting } from "../../../src/player/scene";
 import { createBaby } from "../../../src/props/baby";
 import { createGiantPeach } from "../../../src/props/giant-peach";
+import { drawnBy } from "../../../src/props/made-drawn";
 import { gridOf, standing } from "../../../src/stages/river-bank/land";
+import { made as makes } from "../made";
 import { readModel } from "./people";
 import { registered } from "../registered";
 import { createActors } from "./index";
@@ -28,6 +30,8 @@ export type Sheet = {
 	other?: Record<string, unknown>;
 	/** Where all are to begin with; else one at the washing place and the peach before them. */
 	begins?: Record<string, string>;
+	/** Other things that are there, by the name of what each is; and where. */
+	things?: Record<string, { prop: string; at: string }>;
 	/** The camera looks at the head of one, or between the two, and not at where one stands. */
 	framing?: "face" | "both";
 };
@@ -97,12 +101,15 @@ export async function draw(sheet: Sheet) {
 	let cell = 0;
 	let long = 0;
 	let made = 0;
-	const { other, framing, begins } = sheet;
+	const { other, framing, begins, things: more = {} } = sheet;
 	for (const who of people) {
 		const cast = new Map<string, PersonDrawn>();
-		const things = new Map([
+		const things = new Map<string, PropDrawn>([
 			["peach", createGiantPeach()],
 			["baby", createBaby()],
+			...Object.entries(more).map(
+				([id, { prop }]) => [id, drawnBy(makes[prop]!.make)()] as const,
+			),
 		]);
 		const begun = performance.now();
 		cast.set("one", actors.person(who));
@@ -117,6 +124,11 @@ export async function draw(sheet: Sheet) {
 				props: [
 					{ id: "peach", name: "", prop: "giant-peach" },
 					{ id: "baby", name: "", prop: "baby" },
+					...Object.entries(more).map(([id, { prop }]) => ({
+						id,
+						name: "",
+						prop,
+					})),
 				],
 				scenes: [
 					{
@@ -125,10 +137,15 @@ export async function draw(sheet: Sheet) {
 						stage: "river-bank",
 						time: "day",
 						begins: {
-							at: begins ?? {
-								one: "washing-place",
-								peach: "shallows",
-								baby: "peach",
+							at: {
+								...(begins ?? {
+									one: "washing-place",
+									peach: "shallows",
+									baby: "peach",
+								}),
+								...Object.fromEntries(
+									Object.entries(more).map(([id, { at }]) => [id, at]),
+								),
 							},
 						},
 						beats: events.map((it, i) => ({

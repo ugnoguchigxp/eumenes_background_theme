@@ -86,8 +86,11 @@ const say = (text: string, who = "other") => ({ do: "say", who, text });
 const LONG =
 	"これから、とても長い話をひとつ、ゆっくりと聞いていただきます。".repeat(2);
 
+/** Those that somebody does who stands. */
+const upright = gestures.filter((how) => !GESTURES[how].seated);
+
 test("each can be done as somebody stands, but for one that is nothing without a whom", () => {
-	for (const how of gestures) {
+	for (const how of upright) {
 		const faults = wrong([does(how)]);
 		expect(faults).toEqual(
 			GESTURES[how].needs ? [["e0-0", "atWhat", [how]]] : [],
@@ -112,7 +115,7 @@ test("nobody does one to themselves, to what there is not, or while they do some
 
 test("with one hand full the other does it; with two of them wanted, or both full, nobody does", () => {
 	const takes = (who: string, what: string) => [{ do: "pickUp", who, what }];
-	for (const how of gestures) {
+	for (const how of upright) {
 		const { hands } = GESTURES[how];
 		const to = { to: "bank" };
 		expect(wrong(takes("one", "cup"), [does(how, to)])).toEqual(
@@ -130,7 +133,7 @@ test("with one hand full the other does it; with two of them wanted, or both ful
 });
 
 test("they turn there first, look there, and what is held is held until the last word", () => {
-	for (const how of gestures) {
+	for (const how of upright) {
 		const { long, held } = GESTURES[how];
 		if (how !== "point") {
 			const [alone] = tableOf([[does(how)]]).events;

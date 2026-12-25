@@ -4,10 +4,11 @@
  * to be: at their lips, at their ear, on the other thing. All places are in their own frame.
  */
 import { Matrix4, type Object3D, Quaternion, Raycaster, Vector3 } from "three";
-import { chores, LOWERS, type PersonNow } from "../../../src/play";
+import { bendsIn, chores, LOWERS, type PersonNow } from "../../../src/play";
 import type { Grip, Hold, PropDrawn, Used } from "../../../src/player";
 import { arm, type How } from "./arms";
 import type { Built } from "./built";
+import { armed } from "./arming";
 import { choreAt, choreFrom, choreNow } from "./chores";
 import { type Doing, touched } from "./lifting";
 import type { Side } from "./people";
@@ -48,7 +49,7 @@ const STROKES = 3;
 const falling = (t: number, a: number, b: number) =>
 	clamp((t - a) / (b - a)) ** 2;
 
-export function using({ how, since, long }: Use): Using {
+export function using({ how, since, long, lies }: Use): Using {
 	const t = clamp(since / long);
 	const none = { goes: 0, back: 0, bends: { when: 0, knees: 0, back: 0 } };
 	/** Down to it until `a`, and up again from `b` on. */
@@ -56,7 +57,8 @@ export function using({ how, since, long }: Use): Using {
 		const [down, up] = [eased(t, 0, a), eased(t, b, 1)];
 		return { when: down + up, knees: down * (1 - up), back: down * (1 - up) };
 	};
-	if (chores(how)) return { ...none, ...choreNow(how, t, bent) };
+	const down = lies && bendsIn(lies) / long;
+	if (chores(how)) return { ...none, ...choreNow(how, t, bent, down) };
 	switch (how) {
 		case "drink": {
 			const much = span(t, 0.02, 0.36) * (1 - span(t, 0.7, 0.98));
@@ -67,6 +69,18 @@ export function using({ how, since, long }: Use): Using {
 		case "show": {
 			const much = span(since, 0, RAISES) * span(long - since, 0, LOWERS);
 			return { ...none, much, looks: how === "call" ? 0.8 * much : 0 };
+		}
+		case "aim":
+		case "guard": {
+			const much = span(since, 0, RAISES) * span(long - since, 0, LOWERS);
+			// (Behind a shield knees give, and a back is round.)
+			const deep = how === "guard" ? much : 0.3 * much;
+			return {
+				...none,
+				much,
+				looks: much,
+				bends: { when: 0, knees: 0.42 * deep, back: 0.3 * deep },
+			};
 		}
 		case "cut":
 			return {
@@ -198,6 +212,8 @@ export type Tool = {
 	used: Used;
 	/** The top of what is cut or struck, or the place where something is wiped, stirred or washed. */
 	on?: Vector3 | undefined;
+	/** The eyes of whoever it is held out at. */
+	to?: Vector3;
 	/** Metres to either side that a cloth goes there, if not as far as on a table. */
 	wide?: number;
 	/** How many times it had been bitten off before. */
@@ -341,9 +357,22 @@ export function usedAt(
 				const ear = bones.carried("head", built.ears[side]);
 				return toward(carried, by(held, at, ear), use.much);
 			}
+			case "aim":
+				return round(
+					carried,
+					armed(bones, built, side, grip, how, tool.to),
+					use.much,
+				);
+			case "guard":
+				return toward(
+					carried,
+					armed(bones, built, side, grip, how, tool.to),
+					use.much,
+				);
 			case "eat":
 			case "wipe":
-			case "stir": {
+			case "stir":
+			case "wash": {
 				const lips = bones.carried("head", built.lips);
 				const own = choreAt(tool, how, use, how === "eat" ? lips : undefined);
 				return toward(

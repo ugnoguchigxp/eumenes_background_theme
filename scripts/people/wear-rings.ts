@@ -133,15 +133,18 @@ export function rings(
 }
 /** Which way each column points, from where it stands on the ring under the arms. */
 function angles(poly: [number, number][], cols: Column[], xs: number[]) {
+	const xsPoly = poly.map(([px]) => px);
+	const [minX, maxX] = [Math.min(...xsPoly), Math.max(...xsPoly)];
 	const toward = (x: number, face: number) => {
+		const qx = clamp(x, minX * 0.88, maxX * 0.88);
 		let z = face > 0 ? -9 : 9;
 		poly.forEach((a, i) => {
 			const b = poly[(i + 1) % poly.length]!;
-			if ((a[0] - x) * (b[0] - x) > 0 || a[0] === b[0]) return;
-			const at = a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+			if ((a[0] - qx) * (b[0] - qx) > 0 || a[0] === b[0]) return;
+			const at = a[1] + ((b[1] - a[1]) * (qx - a[0])) / (b[0] - a[0]);
 			z = face > 0 ? Math.max(z, at) : Math.min(z, at);
 		});
-		if (Math.abs(z) > 1) z = face * 0.07;
+		if (Math.abs(z) > 1 || face * z < 0.02) z = face * 0.06;
 		return Math.atan2(x, z);
 	};
 	const turns = cols.map((col, i) => {

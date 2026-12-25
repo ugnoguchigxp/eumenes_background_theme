@@ -6,6 +6,7 @@
 import { Quaternion, Vector3 } from "three";
 import { stepAt, type Step } from "../../../src/play";
 import type { Built, Foot } from "./built";
+import { type Gait, gaits } from "./gaits";
 import { type Side, sides } from "./people";
 import { about, clamp, eased, mix, X, Y } from "./turns";
 
@@ -273,6 +274,7 @@ export function planned(
 	way: readonly Step[],
 	built: Built,
 	groundAt: Ground,
+	gait: Gait = gaits.calm,
 ): Walk {
 	const [first, last] = [way[0]!, way.at(-1)!];
 	const long = Math.max(1e-6, last.when - first.when);
@@ -284,7 +286,7 @@ export function planned(
 	const { speed } = built.body;
 	const often = 2 / built.walk.seconds;
 	/** So many times as often they step to come as far. */
-	const short = built.wound ? 1.4 : 1;
+	const short = (built.wound ? 1.4 : 1) * gait.steps;
 	const rate = at.map(({ pace, yaw, at: [x, z] }, i) => {
 		const turns = Math.abs(yaw - at[Math.max(0, i - 1)]!.yaw) / tick / ROUND;
 		// Up and down a slope the steps are shorter.

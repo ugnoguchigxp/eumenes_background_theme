@@ -92,6 +92,7 @@ const often: Readonly<Record<Mood, Often>> = {
 	angry: cross,
 	blazing: cross,
 	troubled: { clasped: 4, folded: 1, hanging: 1 },
+	smirk: { folded: 3, hips: 3, hanging: 2 },
 };
 const strength: Readonly<Record<Mood, number>> = {
 	calm: 0.9,
@@ -101,6 +102,7 @@ const strength: Readonly<Record<Mood, number>> = {
 	angry: 1.12,
 	blazing: 1.12,
 	troubled: 0.75,
+	smirk: 0.8,
 };
 
 /** What words are told with, the first that fits. */
@@ -128,7 +130,8 @@ const LONG = 4.2;
 const letters = (it: string) => [...it].map((one) => one.codePointAt(0)!);
 const between = ([a, b]: readonly [number, number], part: number) =>
 	mix(a, b, part);
-const moodAt = ({ moods }: PersonTrack, t: number): Mood =>
+/** How somebody feels at a time. */
+export const moodAt = ({ moods }: PersonTrack, t: number): Mood =>
 	moods.findLast(({ from }) => from <= t)?.mood ?? "calm";
 
 /** What is said, sentence by sentence, and a long one at its commas: with the part of the whole that each begins and ends at. */
@@ -308,7 +311,8 @@ export function mannering(
 				);
 				const draw = random();
 				const does = track.moves.filter((m) => m.from < until && since < m.to);
-				if (does.some(({ act }) => act === "gesture")) continue;
+				if (does.some(({ act }) => act === "gesture" || act === "together"))
+					continue;
 				const busy = does.length > 0;
 				const said = wordsFit(it.text);
 				const fits =

@@ -217,7 +217,7 @@ export function leastBent(
 }
 
 /** Who only leans over to a thing: so little of what bends them goes into their knees; and so far forward go their hips, if their feet cannot. */
-const LEANS = { knees: 0.1, on: 0.2, most: 3.4 };
+const LEANS = { knees: 0.1, on: 0.22, most: 3.4 };
 
 export type Lifting = {
 	/** How much of a bend goes into their knees, and into their back. */
@@ -369,14 +369,16 @@ export function lifting(
 		}
 		return most;
 	};
-	/** Somebody small would lie on a big thing with their face: they squat to it, by no more than it takes. */
+	/** Squat far enough to reach with both hands while keeping the face clear. */
 	const squat = squats
 		? 1
 		: low === undefined
 			? 0
-			: ([0, 0.25, 0.5, 0.75].find(
-					(squat) => bentTo(low, squat).clear(solved(low, squat)) >= 0,
-				) ?? 1);
+			: ([0, 0.25, 0.5, 0.75].find((squat) => {
+					const bend = solved(low, squat);
+					const { clear, stretched } = bentTo(low, squat);
+					return stretched(bend) <= 1 && clear(bend) >= 0;
+				}) ?? 1);
 	const cell = 0.03;
 	const at = (i: number) => {
 		const old = known.get(i) ?? solved(i * cell, squat);

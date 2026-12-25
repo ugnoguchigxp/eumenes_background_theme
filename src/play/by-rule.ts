@@ -7,11 +7,12 @@
  */
 import { randomOf } from "../algorithms/random";
 import { fallsTo, type Standing, whereOf } from "./standing";
-import type { Laid as Lies, Mark, Spot, StagePlan } from "./registered";
+import type { Mark, Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
+import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
 import type { Event } from "./script";
-import type { PersonTrack, Span, Timetable } from "./timetable";
+import type { Lying, PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
 
 /** What a picture is to hold. From where it is seen follows from the shots of the stage (../player/near.ts). */
@@ -203,7 +204,11 @@ export function ruling(
 	}
 
 	/** Somebody at what lies before them: both, and their legs as high up as that is. */
-	function at(who: string, { at, high = 0 }: Lies, beat: Laid): Subject {
+	function at(
+		who: string,
+		{ at, high = 0 }: Pick<Lying, "at" | "high">,
+		beat: Laid,
+	): Subject {
 		const { at: own } = spotOf(who, beat.before);
 		return {
 			heads: [{ who, at: own, ...seated(people, who, beat.from) }],
@@ -262,6 +267,14 @@ export function ruling(
 				const one = alone(who, t, beat);
 				const wearer = wearerOf(event, beat.before.wears);
 				if (wearer !== undefined) return joined([one, alone(wearer, t, beat)]);
+				if (chores(how)) {
+					// (What they do it on may be no more than a place on a table, or in a river.)
+					const move = people
+						.get(who)!
+						.moves.findLast(({ act, from }) => act === "use" && from <= t);
+					const lies = move?.act === "use" ? move.lies : undefined;
+					return lies ? at(who, lies, beat) : one;
+				}
 				const there = WORKS[how] === undefined ? on : what;
 				if (there === undefined) return one;
 				if (how === "show") return joined([one, alone(there, t, beat)]);
@@ -315,6 +328,8 @@ export function ruling(
 			}
 			case "give":
 				return joined([alone(event.who, t, beat), alone(event.to, t, beat)]);
+			case "together":
+				return joined([alone(event.who, t, beat), alone(event.with, t, beat)]);
 			default:
 				return undefined;
 		}

@@ -58,7 +58,7 @@ async function aquarium() {
 		});
 	return { shoals, seen, update };
 }
-const rest = () => new Promise((resume) => setTimeout(resume, 30));
+const rest = () => page.settleThreads();
 const sardines = plan({ key: "open", count: 200 });
 const reef = plan({
 	key: "reef",

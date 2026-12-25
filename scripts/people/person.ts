@@ -9,6 +9,7 @@ import type { Model } from "./model";
 import { jointsOf, rigOf } from "./rig";
 import type { Drawing } from "./face-lines";
 import { bodyOf, faceOf } from "./numbers";
+import { profileGuard } from "./profile-guard";
 import { sculptor, type ShapingName } from "./sculpt";
 import { padded } from "./wear-overs";
 
@@ -116,6 +117,8 @@ export function maker(model: Model) {
 			at[model.marks.iris_l! * 3]! - at[model.marks.iris_r! * 3]!;
 		const pupilsApart = apart() * (1 - slim);
 		sculpt(at, late);
+		const guard = profileGuard(model, at, p);
+		if (Object.keys(guard).length) sculpt(at, guard);
 		const under = at[model.marks.chin! * 3 + 1]! - 0.055;
 		for (let v = 0; v < model.head; v++) {
 			const t = Math.min(1, Math.max(0, (at[v * 3 + 1]! - under) / 0.05));

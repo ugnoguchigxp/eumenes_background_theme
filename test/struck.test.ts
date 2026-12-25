@@ -112,12 +112,11 @@ test("what is struck falls apart in a later beat, by nobody's hands, and then gi
 		"shutIn",
 	]);
 	// Nobody opens it as they open a chest, nor puts out their hands to it.
-	for (const own of [{ do: "open" }, { do: "comeOpen" }])
-		expect(
-			faults(work(at, [[{ ...own, who: "girl", what: "tail" }]])).map(
-				([step]) => step,
-			),
-		).toEqual([3]);
+	const by = (own: string) => [[{ do: own, who: "girl", what: "tail" }]];
+	expect(faults(work(at, by("open")))).toEqual([
+		[3, "cannot", ["tail", "open"]],
+	]);
+	expect(faults(work(at, by("comeOpen")))).toEqual([[3, "byItself", ["tail"]]]);
 });
 
 test("what has fallen apart lies there so as another scene begins, with what is in it to be seen", () => {
@@ -134,6 +133,21 @@ test("what has fallen apart lies there so as another scene begins, with what is 
 	expect(
 		faults(work(start, [[falls]], { tail: "open" })).map(([, kind]) => kind),
 	).toEqual(["openAlready"]);
+});
+
+test("a scene begins with a box in somebody's hands, and something in the box, in whatever order that is written", () => {
+	const box = { chest: "god" };
+	const people = { god: "fall-path", girl: "fall-path-beside" };
+	for (const at of [
+		{ ...people, ...box, fruit: "chest" },
+		{ fruit: "chest", ...box, ...people },
+	]) {
+		const own = work(at, [[wait]]);
+		own.props.push(thing("chest", "chest"), thing("fruit", "apple"));
+		expect(faults(own)).toEqual([]);
+		const { people: now } = sceneAt(tablesOf(own)[0]!, 0);
+		expect(now.get("god")!.holds).toBe("chest");
+	}
 });
 
 test("a sword at a side and one in a hand go along to the next scene, if nothing else is said", () => {

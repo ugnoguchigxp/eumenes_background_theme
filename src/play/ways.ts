@@ -135,16 +135,24 @@ function paced(line: readonly Spot[], yaw: number): Place[] {
 
 /**
  * Somebody walks along `line` from `when` on: turns to it from `yaw`, quickens, slows down before the end, and turns
- * to `towards`. Nowhere is it faster than their body lets them go or turn.
+ * to `towards`. Nowhere is it faster than their body lets them go or turn. `looks`: they are turned so all the way,
+ * wherever they go.
  */
 export function walked(
 	line: readonly Spot[],
 	when: number,
 	yaw: number,
 	towards: number,
-	{ speed, quickening, turning }: Body,
+	{
+		speed,
+		quickening,
+		turning,
+	}: Pick<Body, "speed" | "quickening" | "turning">,
+	looks?: number,
 ): Step[] {
-	const places = paced(line, yaw);
+	const places = paced(line, yaw).map((it) =>
+		looks === undefined ? it : { ...it, yaw: looks },
+	);
 	const paces = pacesOf(places, speed, quickening, turning);
 	const steps: Step[] = [{ when, at: line[0]!, yaw, gone: 0, pace: 0 }];
 	const put = (at: Spot, yaw: number, pace: number) => {

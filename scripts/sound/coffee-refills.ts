@@ -79,7 +79,7 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 	},
 	deeds: [
 		["「聞こえてますよ", "gasp-1"],
-		["「しかも、フアン", "dishes-1", 7.4],
+		["「しかも、フアン", "dishes-2", 7.4],
 		["「おかわり、いかが", "pour-1", 1.5],
 		["「正直、分からない", "gasp-2", 4.6],
 		["「会社の名前にも", "roll-1", 5.2],

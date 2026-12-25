@@ -1,5 +1,12 @@
 # eumenes_background_theme 作業規則
 
+## 3D 映像を作るとき
+
+- 新作の原本は `works/<作品名>/main.ts` とその依存ファイル。エージェントが自分で TypeScript と three.js を書き、撮影、比較、修正、動画の検査まで行う。人の画面操作、Studio、作品登録、MCP、別の AI は要らない。
+- `bun run film guide` で手引きを選び、必要なものだけ `bun run film guide film-start` のように開く。手引きの実体は `.agents/skills/film-*/SKILL.md`。素材は `bun run film catalog 検索語`、動きの実装は `film-animation`。[制作と出力](docs/film.md) と [動く見本](examples/film/) も参照できる。
+- 手持ちの表現で足りなければ作品の隣にコードを足す。共通に使うブラウザーの関数は `film/`、Bun の処理は `scripts/film/` に置く。作品は配布物に含めず、`src/` から制作側を読まない。
+- 同じ時刻を直接描けるようにする。前後の絵と試写を見て、採用した原本と検査済みの MP4 を返す。画像・動画・途中の生成物は `verification-reports/film/` に置く。音は事前に用意したものをオフラインで合成し、制作中に端末で鳴らさない。
+
 ## Eumenes から移ってきたエージェントへ
 
 2026-12-24に、会話背景の作業場所は Eumenes の `packages/backdrops/` からこのリポジトリへ移った。続きの作業はここで行う。
@@ -51,7 +58,7 @@
 - `src/things/` は名前のある物を作る層。読むのは `src/algorithms/` と、日用品の材料の名前の型だけ。1点は、ファイル1つと `exports` の1行で足す（[足し方](docs/things.md)）。
 - `src/spells/` は魔法の見た目を出す層。読むのは `src/algorithms/`・`src/parts/`・three.js だけ。場所と秒だけで絵が決まり、前のコマを覚えない。1種は、`plans.ts` の1項目、ファイル1つ、`exports` と `scripts/play/spells.ts` の1行ずつで足す（[足し方](docs/spells.md)）。
 - 会話、感情、声、設定、API、React、会話の人物の GLB を持ち込まない。それらは Eumenes にある。`scripts/people/` で作るモブの人物はよい。
-- 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。Eumenes には入れず、MCP で使ってもらう（利用者の決定、2026-12-25）。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
+- 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。既存の制作画面は Eumenes に入れず、新作の制作経路からも独立させる。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
 - 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。git に置く音は、見本の桃太郎の分（`scripts/sound/samples/momotaro/`）だけ（利用者の決定、2026-12-25）。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。
 - テーマ「モンサンミッシェル」（`src/themes/mont`）は Eumenes に入れない（利用者の決定、2026-12-25）。`package.json` の `files` で除いてあり、Eumenes の `api/application/vendor.test.ts` も確かめる。Eumenes のメニューや設定にも足さない。

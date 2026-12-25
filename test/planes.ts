@@ -39,7 +39,12 @@ const boundsOf = (ps: readonly V[]): Bounds => {
 	return { low: of(Math.min), high: of(Math.max) };
 };
 const meet = (a: Bounds, b: Bounds, by = 0) =>
-	a.low.every((v, i) => v - by < b.high[i]! && b.low[i]! - by < a.high[i]!);
+	a.low[0] - by < b.high[0] &&
+	b.low[0] - by < a.high[0] &&
+	a.low[1] - by < b.high[1] &&
+	b.low[1] - by < a.high[1] &&
+	a.low[2] - by < b.high[2] &&
+	b.low[2] - by < a.high[2];
 
 type Face = Bounds & { corners: V[]; middle: V; out: V };
 /** A box as it is drawn, or one of the pieces that it is drawn in along a bend. */
@@ -160,7 +165,12 @@ export const walked = ({ road, cuts, build, ...look }: Town): Scene => ({
 });
 
 const within = (piece: Piece, p: V) =>
-	p.every((v, i) => v > piece.low[i]! && v < piece.high[i]!) &&
+	p[0] > piece.low[0] &&
+	p[0] < piece.high[0] &&
+	p[1] > piece.low[1] &&
+	p[1] < piece.high[1] &&
+	p[2] > piece.low[2] &&
+	p[2] < piece.high[2] &&
 	piece.faces.every(({ middle, out }) => dot(less(p, middle), out) < 0);
 /** Whether `p`, in the plane of a face, lies on it. */
 function covers({ corners, out }: Face, p: V) {
@@ -174,11 +184,14 @@ function covers({ corners, out }: Face, p: V) {
 /** Whether a piece stands somewhere on the line from `p` to `eye`. */
 function hides(piece: Piece, p: V, eye: V) {
 	let [enters, leaves] = [0, 1];
+	const way = less(eye, p);
 	for (const { middle, out } of piece.faces) {
-		const [off, by] = [dot(less(p, middle), out), dot(less(eye, p), out)];
+		const by = dot(way, out);
+		const off = dot(less(p, middle), out);
 		if (by > 0) leaves = Math.min(leaves, -off / by);
 		else if (by < 0) enters = Math.max(enters, -off / by);
 		else if (off > 0) return false;
+		if (enters >= leaves) return false;
 	}
 	return enters < leaves;
 }
@@ -290,24 +303,31 @@ export function flickers(scene: Scene, first: number, count: number) {
 						const { out } = one;
 						/** Whether from `eye` nobody can tell which of the two is nearer at a place. */
 						const torn = ({ p, gap }: Place, eye: V) => {
-							const way = less(eye, p);
-							const far = Math.hypot(...way);
-							const slant = dot(way, out) / far;
+							const x = eye[0] - p[0];
+							const y = eye[1] - p[1];
+							const z = eye[2] - p[2];
+							const along = x * out[0] + y * out[1] + z * out[2];
+							if (along <= 0) return false;
+							const far = Math.hypot(x, y, z);
+							const slant = along / far;
 							return (
-								slant > 0 &&
 								far < NEAR &&
 								thin * slant > far * PIXEL &&
 								gap < (2 * slant * far ** 2) / depths
 							);
 						};
-						const open = places
-							.filter((place) => eyes.some((eye) => torn(place, eye)))
-							.filter(({ p, gap }) => {
-								const outside = on(p, out, gap + 0.02);
-								return !solid.some(
-									(c) => c !== a && c !== b && within(c, outside),
-								);
-							});
+						const visible = places.filter((place) =>
+							eyes.some((eye) => torn(place, eye)),
+						);
+						if (visible.length === 0) continue;
+						const outside = visible.map(({ p, gap }) => on(p, out, gap + 0.02));
+						const bounds = boundsOf(outside);
+						const obstacles = solid.filter(
+							(c) => c !== a && c !== b && meet(c, bounds),
+						);
+						const open = visible.filter(
+							(_, i) => !obstacles.some((c) => within(c, outside[i]!)),
+						);
 						const shows = (area * open.length) / places.length;
 						if (!(shows >= LEAST)) continue;
 						const seen = eyes.some((eye) =>

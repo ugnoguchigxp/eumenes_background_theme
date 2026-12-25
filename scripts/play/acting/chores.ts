@@ -10,32 +10,31 @@ import { arm, between, handAt, laid, type Touch } from "./arms";
 import type { Built } from "./built";
 import { type Lifting, lifting, REACHING } from "./lifting";
 import { handOf, turnedBy } from "./single";
-import { about, all, both, clamp, eased, mix, span, X, Z } from "./turns";
+import { about, all, both, clamp, eased, mix, span, X, Y, Z } from "./turns";
 import type { Tool, Using } from "./using";
 
 type Use = NonNullable<PersonNow["use"]>;
 type Bends = Using["bends"];
 
 const [OPENS, SHUT] = BITES.eat;
-/** Down to what they do from `from` to `on`, there until `off`, and up again. */
-const PARTS = {
-	wipe: { on: 0.22, off: 0.76 },
-	stir: { on: 0.28, off: 0.74 },
-	wash: { on: 0.22, off: 0.76 },
-} as const;
-
-/** How far somebody is with it, `t` being the part of it that is over. */
+/** How far somebody is with it, `t` being the part of it that is over, and `down` the part in which they bend to it. */
 export function choreNow(
 	how: Chore,
 	t: number,
 	bent: (a: number, b: number) => Bends,
+	down = 0,
 ): Omit<Using, "back"> {
 	if (how === "eat") {
 		const much = span(t, 0.01, OPENS - 0.03) * (1 - span(t, SHUT + 0.03, 0.74));
 		const bites = eased(t, OPENS - 0.06, OPENS) * (1 - eased(t, SHUT, 0.46));
-		return { much, goes: bites, looks: 0, bends: bent(1, 1) };
+		return {
+			much,
+			goes: bites,
+			looks: 0,
+			bends: { when: 0, knees: 0, back: 0 },
+		};
 	}
-	const { on, off } = PARTS[how];
+	const [on, off] = [down, 1 - down];
 	return {
 		much: span(t, 0, on) * (1 - span(t, off, 1)),
 		goes: clamp((t - on) / (off - on)),
@@ -47,18 +46,24 @@ export function choreNow(
 /** Degrees that the far edge of a slice is lower than the one at their lips, and that the hand goes up round it. */
 const DROOPS = 12;
 const ROLLS = { flat: 14, round: 48 };
-/** Degrees that a spoon is off upright in a cup, and metres from its middle that its end goes round there. */
-const LEANS = 14;
+/** Degrees that a spoon is off upright in a cup, its end away from them; metres that this is beyond the middle, and goes round there. */
+const LEANS = 28;
+const BEYOND = 0.013;
 const ROUND = 0.012;
+/** Which way a cup is from them. */
+const wayTo = ({ on }: Tool) =>
+	new Quaternion().setFromAxisAngle(Y, Math.atan2(on!.x, Math.max(0.1, on!.z)));
 /** How often a cloth goes there and back, a spoon round, and what is washed up and down. */
 const WIPES = 3;
 const STIRS = 3;
 const DIPS = 4;
-/** Metres to either side that a cloth goes on a table. */
-const WIDE = 0.14;
+/** Metres to either side that a cloth goes on a table, and how much of that its middle is on the side of the hand: it does not get as far across. */
+const WIDE = 0.13;
+const OWN = 0.5;
 
 /** How a thing is turned that is just now where it is used, `goes` being how far that has gone. */
-function turnedTo({ grips, used }: Tool, how: Chore, goes: number): Quaternion {
+function turnedTo(tool: Tool, how: Chore, goes: number): Quaternion {
+	const { grips, used } = tool;
 	const side = handOf(grips);
 	const g = side === "left" ? 1 : -1;
 	const grip = side && grips[side]!;
@@ -82,8 +87,12 @@ function turnedTo({ grips, used }: Tool, how: Chore, goes: number): Quaternion {
 				new Vector3(-0.4 * g, 0, 1).normalize(),
 			);
 		case "stir": {
-			const down = new Vector3(0, -1, 0).applyQuaternion(about(X, -LEANS));
-			return turnedBy(grip!, new Vector3(-g, 0, 0), down);
+			const way = wayTo(tool);
+			const down = new Vector3(0, -1, 0)
+				.applyQuaternion(about(X, -LEANS))
+				.applyQuaternion(way);
+			const looks = new Vector3(-g, 0, 0).applyQuaternion(way);
+			return turnedBy(grip!, looks, down);
 		}
 		case "wash":
 			return about(
@@ -92,18 +101,21 @@ function turnedTo({ grips, used }: Tool, how: Chore, goes: number): Quaternion {
 			);
 	}
 }
+/** 1 for the left hand. */
+const sideOf = ({ grips }: Tool) => (handOf(grips) === "left" ? 1 : -1);
 /** From nothing to all and back to nothing: what goes to and fro begins and ends at rest. */
 const ends = (goes: number) =>
 	eased(goes, 0, 0.12) * (1 - eased(goes, 0.88, 1));
 
 /** How far off its place on the other thing, or on the table, it is then. */
-function offBy({ wide = WIDE }: Tool, how: Chore, goes: number): Vector3 {
+function offBy(tool: Tool, how: Chore, goes: number): Vector3 {
+	const { wide = WIDE } = tool;
 	const part = ends(goes);
 	const turn = 2 * Math.PI * goes;
 	switch (how) {
 		case "wipe":
 			return new Vector3(
-				wide * Math.sin(WIPES * turn),
+				wide * (Math.sin(WIPES * turn) + OWN * sideOf(tool)),
 				0,
 				0.2 * wide * Math.sin(2 * WIPES * turn),
 			).multiplyScalar(part);
@@ -112,7 +124,9 @@ function offBy({ wide = WIDE }: Tool, how: Chore, goes: number): Vector3 {
 				ROUND * Math.sin(STIRS * turn),
 				0,
 				ROUND * Math.cos(STIRS * turn),
-			).multiplyScalar(part);
+			)
+				.multiplyScalar(part)
+				.add(new Vector3(0, 0, BEYOND).applyQuaternion(wayTo(tool)));
 		case "wash":
 			return new Vector3(
 				0,
@@ -143,9 +157,11 @@ export function choreAt(
 	if (!lips) to.y += (how === "wipe" ? 0.05 : 0.1) * off;
 	return { turn, middle: to.sub(at) };
 }
-/** The same as a place, when it has just come there. */
+/** The same as a place, where it is the furthest across. */
 export function choreFrom(tool: Tool, how: Chore) {
 	const { turn, middle } = choreAt(tool, how, { goes: 0, much: 1 });
+	if (how === "wipe")
+		middle.x -= (1 - OWN) * (tool.wide ?? WIDE) * sideOf(tool);
 	return new Matrix4().compose(middle, turn, ONE);
 }
 

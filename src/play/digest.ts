@@ -21,7 +21,7 @@ export const digest = ({ stages, props, spells = {} }: Registered): string =>
 		...Object.entries(stages).flatMap(([name, stage]) =>
 			staged(name, stage, props),
 		),
-		'Props, with what may be done to them, and what each may be asked for in "values" (in metres, if it is not said otherwise):',
+		'Props, their uses and "values" (metres unless noted):',
 		...Object.entries(props).flatMap(([name, prop]) => {
 			const { means, can, built, values = {} } = prop;
 			if (built) return [];
@@ -125,11 +125,7 @@ function staged(
 		`Stage ${name}: ${means}`,
 		"Marks:",
 		...Object.entries(marks).map(([mark, { means }]) => `- ${mark}: ${means}`),
-		...(places.length
-			? [
-					"Places for things besides, and the marks from which one gets to each:",
-				]
-			: []),
+		...(places.length ? ["Places for things, with their access marks:"] : []),
 		...places.map(
 			([place, { means, by }]) => `- ${place} (${by.join(", ")}): ${means}`,
 		),

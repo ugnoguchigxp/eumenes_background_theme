@@ -315,8 +315,8 @@ test("nobody walks through anybody", () => {
 	const down = { who: "grandmother", to: "shallows" };
 	const up = { who: "grandmother", to: "bank" };
 	const comes = { who: "grandfather", to: "washing-place" };
-	expect(two("bank", [comes, up])).toMatchObject([{ step: 4, of: "w1" }]);
-	// One after the other, and all the same way, they may.
+	// Towards each other, one after the other, and all the same way, they may.
+	expect(two("bank", [comes, up])).toEqual([]);
 	expect(two("bank", [comes, down])).toEqual([]);
 	const wading = changed(
 		(scene) =>

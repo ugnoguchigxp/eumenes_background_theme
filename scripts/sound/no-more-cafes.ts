@@ -1,7 +1,7 @@
 /** How the man who failed to retire (../play/tales/no-more-cafes.json) is heard. */
 import tale from "../play/tales/no-more-cafes.json" with { type: "json" };
 import { fallOn, garden, hall, modern, rimshot, tick } from "./common";
-import { around, music, once, stings } from "./kinds";
+import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const noMoreCafes = taleScore("no-more-cafes", tale, {
@@ -32,7 +32,7 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 		),
 		shutter: once(
 			"シャッターが下りる",
-			"A metal roller shutter pulled down with a slam",
+			"A metal garage door rolling down and slamming shut",
 			1.8,
 			-22,
 			{ takes: 3 },
@@ -47,17 +47,12 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 			-26,
 			{ above: 150 },
 		),
-		tada: stings("trumpet and piano, no drums")(
-			"じゃじゃーん",
-			"A proud ta-da fanfare",
-			1.8,
-			-21,
-		),
 		stone: fallOn.stone,
 		tick,
 		rimshot,
 		gasp: modern.gasp,
 		lose: modern.lose,
+		glad: modern.glad,
 		"music-cafe": music(
 			"BGM（完璧な計画）",
 			"instrumental, sunny relaxed bossa nova, nylon guitar, flute and soft shaker, a perfect holiday, clear melody, no vocals",
@@ -95,7 +90,7 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 		["「三か月だけ", "scratch-1", 0.9],
 		["「お客さま。閉店", "shutter-1", 2.5],
 		["「この店も、隣", "shutter-2", 1.1],
-		["「この店も、隣", "shutter-3", 3.4],
+		["「この店も、隣", "shutter-1", 3.4],
 		["「計画に必要", "wind-1", 7.6],
 		["「うまく行きません", "lose-1", 4.8],
 		["「お金は、余る", "tick-1", 8.1],
@@ -103,7 +98,7 @@ export const noMoreCafes = taleScore("no-more-cafes", tale, {
 		["back startle staff", "rimshot-2", 1.8],
 		["「カフェなら、社内", "gasp-2", 3.2],
 		["「町の店が", "espresso-1", 1.8],
-		["「思ったんです", "tada-1", 6.9],
+		["「思ったんです", "glad-1", 6.9],
 		["「……違ったん", "lose-2", 1.7],
 		["「物理の勉強は", "rimshot-1", 3.3],
 	],

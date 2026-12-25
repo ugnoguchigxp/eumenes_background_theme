@@ -4,13 +4,10 @@
  *   bun scripts/sound/catalog.ts
  */
 import { join } from "node:path";
-import { createLarm } from "./larm";
+import { larmHere } from "./neighbour";
 import before from "./theater-voices.json" with { type: "json" };
 
-const { LARM_BASE_URL: base, LARM_API_TOKEN: key } = process.env;
-if (!base || !key)
-	throw new Error("LARM_BASE_URL and LARM_API_TOKEN have to be set");
-const now = await createLarm({ base, key }).catalog(before.model);
+const now = await (await larmHere()).catalog(before.model);
 await Bun.write(
 	join(import.meta.dir, "theater-voices.json"),
 	`${JSON.stringify(now, null, "\t")}\n`,

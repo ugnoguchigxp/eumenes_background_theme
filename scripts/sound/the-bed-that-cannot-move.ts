@@ -38,7 +38,12 @@ export const theBedThatCannotMove = taleScore(
 					takes: 3,
 				},
 			),
-			loom: once("機を織る", "A wooden weaving loom clacking steadily", 3, -25),
+			loom: once(
+				"機を織る",
+				"Wooden sticks clacking together in a steady rhythm",
+				3,
+				-25,
+			),
 			dog: once("老犬が気づく", "An old dog whining happily", 2, -24, {
 				above: 150,
 				takes: 3,
@@ -100,7 +105,7 @@ export const theBedThatCannotMove = taleScore(
 		deeds: [
 			["「その間に、妻", "feast-1", 3],
 			["「夫は、もう死んだ", "burp-1", 8.1],
-			["「ペネロペは、昼", "loom-1", 0.8],
+			["「ペネロペは、昼", "loom-2", 0.8],
 			["「百八人いて", "lose-1", 4],
 			["「年老いた飼い犬", "dog-1", 3.6],
 			["bow-test startle nurse", "gasp-1"],

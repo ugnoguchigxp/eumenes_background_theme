@@ -347,16 +347,19 @@ export const roomStage =
 			air: actors.air,
 			groundAt,
 			waterAt,
-			async prepare() {
+			async prepare(progress) {
 				built ??= make().catch((reason: unknown) => {
 					// (What had to be fetched and did not come may come the next time.)
 					built = undefined;
 					throw reason;
 				});
 				await built;
-				for (const shot of Object.values(plan.shots)) {
-					if (gone) return;
+				if (gone) return;
+				progress?.(1);
+				for (const [index, shot] of Object.values(plan.shots).entries()) {
 					await drawAhead(renderer, () => draw(shot, 0, FIRST));
+					if (gone) return;
+					progress?.(index + 2);
 				}
 			},
 			resize(width, height, pixels) {

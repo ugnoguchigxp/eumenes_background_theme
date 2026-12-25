@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "bun:test";
-import { larmOfEumenes } from "./neighbour";
+import { larmOfEumenes } from "../scripts/sound/neighbour";
 
 let folder: string;
 beforeEach(() => {
-	folder = mkdtempSync(join(tmpdir(), "studio-neighbour-"));
+	folder = mkdtempSync(join(tmpdir(), "sound-neighbour-"));
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 /** An Eumenes whose settings are read so. */

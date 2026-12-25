@@ -26,6 +26,8 @@ const motions: Record<Exclude<Feels["mood"], "calm">, (t: number) => Motion> = {
 	// (It is in their eyes: the head hardly shakes, and comes down so that they look from under their brows.)
 	blazing: (t) => ({ fore: 6, up: 9, nod: [10, 1.5 * wave(t, 5.1), 0] }),
 	troubled: () => ({ fore: 6, up: -5, nod: [9, 0, 11] }),
+	// (A short breath through the nose, and the chin comes up.)
+	smirk: () => ({ fore: -3, up: 5, nod: [-6, -5, -6] }),
 };
 
 export type Felt = {

@@ -1,6 +1,7 @@
 /** What a work is heard with: the sounds, the music and the songs that are asked of LARM, the voices, and where each is heard. */
 import type { Track } from "../../src/player";
 import type { Event, Work } from "../../src/play";
+import { spoken } from "./hearing";
 import type { Wanted } from "./larm";
 
 export type Sound = Omit<Wanted, "seed"> & {
@@ -101,7 +102,7 @@ export const clipOf = (read: string, voice: Voice) =>
 		voice.pace,
 		...(voice.high && voice.high !== 1 ? [voice.high] : []),
 	].join("-");
-/** All that is said in a work, each text once for whoever says it, with the voice and what that is given to read. */
+/** All that is said in a work, each text once for whoever says it, with the voice and what that is given to read. (Of "……" nothing is heard.) */
 export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 	const all = new Map<
 		string,
@@ -113,12 +114,14 @@ export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 			const { text } = event;
 			if (Object.hasOwn(sung, text)) continue;
 			const who = event.do === "say" ? event.who : undefined;
+			const read = readings[text] ?? text;
+			if (!spoken(read)) continue;
 			const voice = voices[who ?? ""];
 			if (!voice) throw new Error(`${who} has no voice`);
 			all.set(`${who} ${text}`, {
 				...(who && { who }),
 				text,
-				read: readings[text] ?? text,
+				read,
 				voice,
 			});
 		}

@@ -1,5 +1,17 @@
 # eumenes_background_theme
 
+コーディングエージェントが TypeScript と three.js で3D映像を作れるリポジトリです。作品ごとにモデルやアニメーション、カメラ、光を直接書き、消音した Chromium で撮影して MP4 にします。サーバーや制作画面の操作は不要です。
+
+```sh
+bun run film guide film-start
+bun run film contact examples/film/orrery/main.ts --at 0,1.2,2.1,3,4.8 --last
+bun run film render works/autumn-train/main.ts
+```
+
+[制作と出力](docs/film.md) · [最小の見本](examples/film/cup/main.ts) · [動く天体模型](examples/film/orrery/) · [15秒の列車の短編](works/autumn-train/) · [作業別の手引き](.agents/skills/)
+
+## 配布している背景と部品
+
 [Eumenes](https://github.com/ugnoguchigxp/eumenes) の会話背景のテーマ5つと、それを組み立てる three.js 向けの部品です。パッケージ名は `@eumenes/backdrops` です。会話、感情、声、設定、人物のモデルは何も知りません。
 
 - 6つのテーマが何をどう描くか：[背景テーマの見え方](docs/themes.md)

@@ -5,9 +5,11 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
-export { BITES, type Chore, chores, isBasin } from "./chores";
+export { moodAt } from "./manners";
+export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
 export type { Gesture } from "./gestures";
+export type { Pairing } from "./pairs";
 export { digest } from "./digest";
 export { type Dress, dresses } from "./dressing";
 export { sceneFrom, tableAt } from "./finding";
@@ -24,6 +26,7 @@ export type {
 	Worn,
 	Wrong,
 } from "./registered";
+export { opening } from "./registered";
 export { sceneAt, type PersonNow, type Scene } from "./scene";
 export {
 	emptyWork,

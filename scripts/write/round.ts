@@ -216,6 +216,8 @@ const usual: Body = {
 	lifting: 4.6,
 	grasp: 0.45,
 	handing: 4,
+	reach: 0.55,
+	front: 0.16,
 };
 /** Where nobody is heard for long in a work, and that was not so before. */
 function quietIn(work: Work, before: Work, registered: Registered): Quiet[] {

@@ -6,7 +6,7 @@ import { expect, test } from "bun:test";
 import { Vector3, type Vector3Tuple } from "three";
 import { backOf } from "../scripts/play/acting/flat";
 import { registered } from "../scripts/play/registered";
-import { gestures } from "../src/play/gestures";
+import { GESTURES, type Gesture, gestures } from "../src/play/gestures";
 import { groundAt as platform } from "../src/stages/station-platform/ground";
 import { groundAt as veranda } from "../src/stages/temple-veranda/ground";
 import { asked, palmOf, placed, soleOf } from "./acting.fixture";
@@ -292,7 +292,9 @@ const does: Record<
 > = {
 	"with their hands alone": [
 		{},
-		gestures.map((how) => ({ do: "gesture", who: "one", how, to: "two" })),
+		gestures
+			.filter((how) => GESTURES[how].seated !== false)
+			.map((how) => ({ do: "gesture", who: "one", how, to: "two" })),
 	],
 	"with a phone": [
 		{ phone: "lies" },
@@ -317,7 +319,11 @@ test.each(
 	),
 )("whoever sits does something %s, on the %s: without a leap", (what, it) => {
 	const { stage, on, at, next, other } = seats[it];
-	const [lies, events] = does[what]!;
+	const [lies, all] = does[what]!;
+	// (On the floor there is no lap to lean on.)
+	const events = all.filter(
+		({ how }) => it !== "boards" || !GESTURES[how as Gesture]?.seated,
+	);
 	const worst = worsts();
 	for (const i of [0, 9]) {
 		const s = played(

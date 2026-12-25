@@ -30,6 +30,12 @@ export const TURNS: Readonly<
 	...BITES,
 	...PARTS,
 };
-/** What is held up stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
+/** What is only held up: to an ear, or to somebody or against them, and then they turn there. */
+export const TOWARD: ReadonlySet<string> = new Set(["show", "aim", "guard"]);
+export const isHeldUp = (
+	how: string,
+): how is "call" | "show" | "aim" | "guard" =>
+	how === "call" || TOWARD.has(how);
+/** It stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
 export const HELD = 3.6;
 export const LOWERS = 1.1;

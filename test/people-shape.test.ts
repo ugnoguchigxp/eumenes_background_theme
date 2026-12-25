@@ -259,3 +259,133 @@ test("the bones of the eyes stay in the middle of the eyeballs", () => {
 				expect(Math.abs(n - off(flat, g)[k]!) * 1000).toBeLessThan(0.4);
 			});
 });
+
+test("short women scale in width and torso length instead of becoming stocky", () => {
+	const bone = (name: string) => model.bones.names.indexOf(name);
+	const trunk = new Set(["hips", "spine_1", "spine_2", "spine_3"].map(bone));
+	const primary = (v: number) => {
+		let best = 0;
+		let weight = 0;
+		for (let k = 0; k < 4; k++) {
+			const w = model.bones.hold[v * 4 + k]!;
+			if (w > weight) {
+				weight = w;
+				best = k;
+			}
+		}
+		return model.bones.of[v * 4 + best]!;
+	};
+	const measure = (made: Made) => {
+		const band = (name: string) => {
+			const yc = made.joints[bone(name) * 3 + 1]!;
+			let [minX, maxX, minZ, maxZ] = [9, -9, 9, -9];
+			for (let v = 0; v < made.at.length / 3; v++) {
+				if (!trunk.has(primary(v))) continue;
+				if (Math.abs(made.at[v * 3 + 1]! - yc) > 0.03) continue;
+				const [x, z] = [made.at[v * 3]!, made.at[v * 3 + 2]!];
+				minX = Math.min(minX, x);
+				maxX = Math.max(maxX, x);
+				minZ = Math.min(minZ, z);
+				maxZ = Math.max(maxZ, z);
+			}
+			return { w: (maxX - minX) / made.height, d: (maxZ - minZ) / made.height };
+		};
+		const hips = band("hips");
+		const waist = band("spine_1");
+		const torso =
+			(made.joints[bone("neck") * 3 + 1]! -
+				made.joints[bone("hips") * 3 + 1]!) /
+			made.height;
+		return { waistW: waist.w, bellyD: waist.d, hipW: hips.w, torso };
+	};
+	const woman = (height: number) =>
+		measure(
+			make(
+				settled({
+					seed: 100,
+					sex: -1,
+					age: 28,
+					body: {
+						height,
+						weight: 0,
+						shoulderWidth: 0,
+						hipWidth: 0,
+						legLength: 0,
+						muscle: 0,
+					},
+				}),
+			),
+		);
+	const average = woman(0);
+	for (const h of [-2, -2.6]) {
+		const short = woman(h);
+		expect(short.waistW / average.waistW).toBeLessThan(1.1);
+		expect(short.hipW / average.hipW).toBeLessThan(1.1);
+		expect(short.bellyD / average.bellyD).toBeLessThan(1.1);
+	}
+	const ann = measure(make(settled({ seed: 5010, sex: -1, age: 31 })));
+	expect(ann.waistW).toBeLessThan(0.225);
+	expect(ann.bellyD).toBeLessThan(0.165);
+	expect(ann.torso).toBeGreaterThan(0.245);
+
+	const shortWaists: number[] = [];
+	const tallWaists: number[] = [];
+	for (let seed = 1; seed <= 40; seed++) {
+		const made = make(settled({ seed, sex: -1, age: 28 }));
+		const { waistW } = measure(made);
+		if (made.height < 1.56) shortWaists.push(waistW);
+		else if (made.height >= 1.62) tallWaists.push(waistW);
+	}
+	const mean = (list: number[]) =>
+		list.reduce((s, x) => s + x, 0) / list.length;
+	expect(shortWaists.length).toBeGreaterThan(0);
+	expect(tallWaists.length).toBeGreaterThan(0);
+	expect(mean(shortWaists) / mean(tallWaists)).toBeLessThan(1.1);
+});
+
+test("side profiles stay proportionate across forward mouths and random mobs", () => {
+	const measureProfile = (made: Made) => {
+		const z = (name: string) => made.at[model.marks[name]! * 3 + 2]!;
+		const y = (name: string) => made.at[model.marks[name]! * 3 + 1]!;
+		const lipZ = Math.max(z("lip1"), z("lip2"), z("lip3"), z("lip4"));
+		const noseZ = z("nosetip");
+		const pogonionZ = z("pogonion");
+		const noseY = y("nosetip");
+		const pogonionY = y("pogonion");
+		const lipY = (y("lip1") + y("lip4")) / 2;
+		const eLineZ =
+			pogonionZ +
+			((noseZ - pogonionZ) * (lipY - pogonionY)) / (noseY - pogonionY || 1);
+		const eyeZ = (z("iris_l") + z("iris_r")) / 2;
+		return {
+			lipMinusNose: lipZ - noseZ,
+			lipPastELine: lipZ - eLineZ,
+			lipMinusChin: lipZ - pogonionZ,
+			noseProj: noseZ - z("subnasale"),
+			eyeMinusBrow: eyeZ - z("glabella"),
+		};
+	};
+	const sheehan = measureProfile(
+		make(settled({ seed: 5014, sex: 1, age: 34 })),
+	);
+	expect(sheehan.lipMinusNose).toBeLessThan(-0.005);
+	expect(sheehan.lipPastELine).toBeLessThan(0.005);
+	expect(sheehan.lipMinusChin).toBeLessThan(0.016);
+
+	for (let seed = 1; seed <= 200; seed++) {
+		const made = make(settled({ seed, age: 30 }));
+		const profile = measureProfile(made);
+		expect([seed, made.height >= 1.42 && made.height <= 2.01]).toEqual([
+			seed,
+			true,
+		]);
+		expect([seed, profile.lipMinusNose < -0.002]).toEqual([seed, true]);
+		expect([
+			seed,
+			profile.lipPastELine > -0.0135 && profile.lipPastELine < 0.006,
+		]).toEqual([seed, true]);
+		expect([seed, profile.lipMinusChin < 0.016]).toEqual([seed, true]);
+		expect([seed, profile.noseProj > 0.0105]).toEqual([seed, true]);
+		expect([seed, profile.eyeMinusBrow < -0.0095]).toEqual([seed, true]);
+	}
+});

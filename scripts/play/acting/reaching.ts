@@ -150,7 +150,11 @@ function tipped(
 		laid(bones, turns, 1);
 		const [before, last] = [bones.at(finger[1]!), bones.at(finger[2]!)];
 		const tip = last.clone().addScaledVector(last.clone().sub(before), TIP);
-		palm.add(to.palm).sub(tip);
+		// Use the finger's offset from the actual palm, even when the arm cannot reach the target.
+		palm
+			.copy(to.palm)
+			.add(handAt(bones, built, side).palm)
+			.sub(tip);
 	}
 	for (const [name, turn] of kept) bones.turns.set(name, turn);
 	return { ...to, palm };

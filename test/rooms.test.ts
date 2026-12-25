@@ -1,0 +1,342 @@
+import { expect, test } from "bun:test";
+import { randomOf } from "../src/algorithms/random";
+import {
+	type Asked,
+	ceilings,
+	doors,
+	edges,
+	endOf,
+	framed,
+	heads,
+	inside,
+	lampKinds,
+	lightsOf,
+	type Opening,
+	outlineOf,
+	type P,
+	pillarKinds,
+	plan,
+	ranges,
+	type RoomPlan,
+	shapes,
+	type Shaped,
+	shell,
+	sightOf,
+	suns,
+	wallAt,
+	windows,
+} from "../src/algorithms/rooms";
+import type { Mesh } from "../src/algorithms/mesh";
+import {
+	cross,
+	dot,
+	length,
+	sub,
+	unit,
+	type V,
+} from "../src/algorithms/vector";
+import { aloneOf } from "./alone";
+
+const usual: Asked = {
+	shape: "box",
+	wide: 6,
+	deep: 5,
+	high: 2.6,
+	ceiling: "flat",
+	rise: 1,
+	windows: 2,
+	window: "sash",
+	windowWide: 1.2,
+	windowHigh: 1.3,
+	windowLow: 0.85,
+	head: "flat",
+	doors: 1,
+	door: "panelled",
+	doorWide: 0.86,
+	doorHigh: 2.02,
+	doorHead: "flat",
+	doorOpen: 0,
+	pillars: 0,
+	pillar: "square",
+	pillarWide: 0.2,
+	pillarStuff: "oak",
+	lamps: 1,
+	lamp: "pendant",
+	finish: {
+		wall: "plaster",
+		floor: "boards",
+		ceiling: "white",
+		trim: "wood",
+		skirting: 0.08,
+		casing: 0.07,
+	},
+	sun: "front",
+};
+/** Any room at all: each value is anywhere that it may be. */
+function any(seed: number): Asked {
+	const chance = randomOf(seed, 5);
+	const of = <T>(list: readonly T[]) =>
+		list[Math.floor(chance() * list.length)]!;
+	const whole = ["windows", "doors", "pillars", "lamps"];
+	const numbers = Object.fromEntries(
+		Object.entries(ranges).map(([name, [low, high]]) => {
+			const at = low + (high - low) * chance();
+			return [name, whole.includes(name) ? Math.round(at) : at];
+		}),
+	) as Record<keyof typeof ranges, number>;
+	const maybe = <T>(share: number, it: T) => chance() < share && it;
+	const ceiling = of(ceilings);
+	return {
+		...usual,
+		...numbers,
+		shape: of(shapes),
+		ceiling,
+		window: of(Object.keys(windows)) as Asked["window"],
+		head: of(heads),
+		door: of(Object.keys(doors)) as Asked["door"],
+		doorHead: of(heads),
+		pillar: of(pillarKinds),
+		lamp: of(Object.keys(lampKinds)) as Asked["lamp"],
+		sun: of(suns),
+		...maybe(0.5, {
+			beams: {
+				stuff: "oak",
+				each: 0.6 + chance(),
+				size: [0.12, 0.18] as const,
+			},
+		}),
+		finish: {
+			...usual.finish,
+			skirting: of([0, 0.08, 0.14]),
+			casing: of([0, 0.07, 0.12]),
+			...maybe(0.4, { dado: { stuff: "tiles", high: 0.7 + chance() * 0.6 } }),
+			...maybe(0.4, { crown: true as const }),
+			...maybe(0.3, { posts: { stuff: "cedar", each: 0.9 + chance() * 0.9 } }),
+		},
+	};
+}
+
+const cornersOf = ({ position, index }: Mesh, i: number) =>
+	[0, 1, 2].map((k) => {
+		const at = index[i + k]! * 3;
+		return [position[at]!, position[at + 1]!, position[at + 2]!] as V;
+	}) as [V, V, V];
+/** How large a shape is, each triangle as `by` weighs the way it faces. */
+function areaOf(shape: Mesh, by: (look: V) => number = () => 1) {
+	let sum = 0;
+	for (let i = 0; i < shape.index.length; i += 3) {
+		const [a, b, c] = cornersOf(shape, i);
+		const across = cross(sub(b, a), sub(c, a));
+		sum += (length(across) / 2) * by(unit(across));
+	}
+	return sum;
+}
+/** What is wrong with a shape in itself. */
+function* faultsOf(name: string, shape: Mesh) {
+	const { position, normal, index, extra } = shape;
+	if (!position.every(Number.isFinite)) yield `${name}: a corner is nowhere`;
+	if (extra.on?.data.length !== position.length)
+		yield `${name}: not all of it lies on its stuff`;
+	else if (extra.on.data.some((v) => Math.abs(v) > 6.5))
+		yield `${name}: it lies too far out on its stuff`;
+	for (let i = 0; i < normal.length; i += 3) {
+		const long = Math.hypot(normal[i]!, normal[i + 1]!, normal[i + 2]!);
+		if (Math.abs(long - 1) > 1e-3) {
+			yield `${name}: it looks nowhere`;
+			break;
+		}
+	}
+	for (let i = 0; i < index.length; i += 3) {
+		const [a, b, c] = cornersOf(shape, i);
+		const way = cross(sub(b, a), sub(c, a));
+		if (length(way) < 1e-6) continue;
+		const looks = [0, 1, 2].map((k) => {
+			const at = index[i + k]! * 3;
+			return dot(unit(way), [normal[at]!, normal[at + 1]!, normal[at + 2]!]);
+		});
+		if (Math.min(...looks) < 0.5) {
+			yield `${name}: a face looks another way than it goes round`;
+			break;
+		}
+	}
+}
+/** How much of a wall an opening takes, reckoned across it at many heights. */
+function areaOfHole(o: Shaped) {
+	const { across } = edges(o);
+	const many = 400;
+	let sum = 0;
+	for (let k = 0; k < many; k++) {
+		const [a, b] = across(o.low + (o.high * (k + 0.5)) / many);
+		sum += b - a;
+	}
+	return (sum * o.high) / many;
+}
+const areaOfPlan = ({ outline }: RoomPlan) =>
+	Math.abs(
+		outline.reduce((sum, [x, z], i) => {
+			const [a, b] = outline[(i + 1) % outline.length]!;
+			return sum + x * b - a * z;
+		}, 0),
+	) / 2;
+
+/** All that is wrong with a room. */
+function* faultsOfRoom(asked: Asked, seed: number) {
+	const own = plan(asked, seed);
+	const { outline, walls, pillars, lamps, told } = own;
+	const is = (what: Opening["is"]) =>
+		walls.flatMap(({ openings }) => openings).filter((o) => o.is === what);
+	const missing = (what: string) =>
+		told.filter((it) => it.includes(`room for ${what}`)).length;
+	for (const what of ["window", "door"] as const)
+		if (is(what).length + missing(what) !== asked[`${what}s`])
+			yield `a ${what} is missing, and nothing is told`;
+	if (!walls.some(({ away }) => away)) yield "one cannot look in";
+	for (const [i, { openings }] of walls.entries()) {
+		const { long } = wallAt(own, i);
+		for (const { at, wide, low, high } of openings)
+			if (
+				at - wide / 2 < 0.1 ||
+				at + wide / 2 > long - 0.1 ||
+				low + high > own.high - 0.1
+			)
+				yield `an opening of wall ${i + 1} is too near to its edge`;
+	}
+	for (const { at } of [...pillars, ...lamps])
+		if (!inside(outline, at)) yield "something stands outside";
+	const { pieces, openings, sky } = shell(own);
+	if (openings.length !== is("window").length + is("door").length)
+		yield "an opening is left out";
+	for (const { name, shape } of pieces) yield* faultsOf(name, shape);
+	const floor = areaOfPlan(own);
+	const near = (what: string, found: number, right: number) =>
+		Math.abs(found - right) > 0.004 * right + 0.002 &&
+		`${what} is ${found.toFixed(3)}, not ${right.toFixed(3)} m²`;
+	const all = (...names: string[]) =>
+		pieces.filter(({ name }) => names.includes(name)).map((it) => it.shape);
+	const sum = (shapes: Mesh[], by?: (look: V) => number) =>
+		shapes.reduce((total, shape) => total + areaOf(shape, by), 0);
+	yield near("the floor", sum(all("floor")), floor);
+	yield near(
+		"the ceiling",
+		sum(all("ceiling"), (look) => -look[1]),
+		floor,
+	);
+	// The walls are as high as the ceiling over them, less the openings.
+	const right = walls.reduce((total, wall, i) => {
+		const w = wallAt(own, i);
+		const many = 2000;
+		let area = 0;
+		for (let k = 0; k < many; k++)
+			area += (sky.up(w.on(((k + 0.5) / many) * w.long)) * w.long) / many;
+		return (
+			total +
+			area -
+			(wall.away
+				? w.long * 0.84 * own.high * 0.82
+				: wall.openings.reduce((o, it) => o + areaOfHole(it), 0))
+		);
+	}, 0);
+	yield near("the walls", sum(all("wall", "dado")), right);
+	const lights = lightsOf(own);
+	if (lights.length > 8) yield `${lights.length} lights are too many`;
+}
+
+test("a room in any of 200 ways is whole: all its openings are there or told of, and no wall has a gap or a lap", () => {
+	const faults: string[] = [];
+	for (let seed = 1; seed <= 200; seed++)
+		for (const fault of faultsOfRoom(any(seed), seed))
+			if (fault) faults.push(`${seed}: ${fault}`);
+	expect(faults).toEqual([]);
+});
+
+test("the same values and seed make the same room, and there is nothing but the language in it", async () => {
+	const alone = await aloneOf<{ plan: typeof plan; shell: typeof shell }>(
+		"rooms",
+	);
+	const asked = any(7);
+	const own = plan(asked, 3);
+	expect(JSON.stringify(alone.plan(asked, 3))).toBe(JSON.stringify(own));
+	const [a, b] = [shell(own), alone.shell(own)];
+	expect(b.pieces.map(({ shape }) => Array.from(shape.position))).toEqual(
+		a.pieces.map(({ shape }) => Array.from(shape.position)),
+	);
+});
+
+test("a plan goes through a file and comes back as it was, and one that no room comes of is told of", () => {
+	const own = plan({ ...usual, shape: "L", windows: 4 }, 1);
+	const back = JSON.parse(JSON.stringify(own)) as RoomPlan;
+	expect(shell(back).pieces.length).toBe(shell(own).pieces.length);
+	const stop = (change: Partial<RoomPlan>) =>
+		expect(() => shell({ ...own, ...change }));
+	stop({ outline: own.outline.toReversed() }).toThrow("the wrong way");
+	stop({ walls: own.walls.slice(1) }).toThrow("walls");
+	stop({ high: 100 }).toThrow("how high a room is");
+	stop({ lamps: [{ kind: "pendant", at: [40, 0], drop: 0.5 }] }).toThrow(
+		"a lamp hangs outside",
+	);
+	expect(() => plan({ ...usual, wide: 40 }, 1)).toThrow("wide goes from");
+	expect(() => plan({ ...usual, windows: 1.5 }, 1)).toThrow("whole number");
+});
+
+test("light goes round no corner: in the arm of an L it is dark behind the wall", () => {
+	const own = plan(
+		{ ...usual, shape: "L", wide: 8, deep: 7, windows: 0, doors: 0 },
+		1,
+	);
+	const lamp: P = [-3, 1.5];
+	const { data, size, from, step } = sightOf(
+		own,
+		lightsOf(own),
+		[lamp].map(([x, z]): V => [x, 1.6, z]),
+	);
+	const at = ([x, z]: P, value: number) => {
+		const [i, j] = [
+			Math.round((x - from[0]) / step),
+			Math.round((z - from[1]) / step),
+		];
+		const place = Math.floor(value / 4) * size[0] * size[1] + j * size[0] + i;
+		return data[place * 4 + (value % 4)]! / 255;
+	};
+	const which = lightsOf(own).length;
+	expect(at([-3, 0.5], which)).toBe(1);
+	expect(at([3.5, 1.5], which)).toBe(1);
+	expect(at([3.5, -3.2], which)).toBe(0);
+	// What the walls throw back does get there, and is less than at the lamp.
+	expect(at([3.5, -3.2], which + 2)).toBeGreaterThan(0.1);
+	expect(at([-3, 0.5], which + 2)).toBeGreaterThan(at([3.5, -3.2], which + 2));
+});
+
+test("an opening is as wide where it is measured as where it is drawn, whatever it ends in", () => {
+	for (const head of heads)
+		for (const [wide, high] of [
+			[1.2, 1.4],
+			[0.9, 2.1],
+			[1.6, 1.6],
+			[2.4, 1],
+		] as const)
+			for (const low of [0, 0.8]) {
+				const o: Shaped = { at: 0.3, wide, high, low, head };
+				for (const less of [0, 0.05]) {
+					const { across, low: under, high: over } = edges(o, less);
+					for (const [x, y] of outlineOf(o, less)) {
+						const [a, b] = across(y);
+						const off = Math.min(Math.abs(a - x), Math.abs(b - x));
+						const flat = Math.min(
+							Math.abs(under(x) - y),
+							Math.abs(over(x) - y),
+						);
+						expect([head, wide, high, Math.min(off, flat) < 2e-3]).toEqual([
+							head,
+							wide,
+							high,
+							true,
+						]);
+					}
+				}
+				const [out, within] = [outlineOf(o), outlineOf(o, 0.05)];
+				expect(within.length).toBe(out.length);
+				expect([
+					...faultsOf(`${endOf(o)}`, framed(out, within, [0, 0.03], !low)),
+				]).toEqual([]);
+			}
+});

@@ -34,9 +34,15 @@ export const onlyTheName = taleScore("only-the-name", tale, {
 			-23,
 			{ above: 200 },
 		),
-		nightingale: once("夜の鳥", "A nightingale singing at night", 4, -28, {
-			above: 300,
-		}),
+		nightingale: once(
+			"夜の鳥",
+			"A small songbird chirping and trilling",
+			4,
+			-28,
+			{
+				above: 300,
+			},
+		),
 		stumble: once(
 			"つまずく",
 			"Someone tripping over a wooden bucket",

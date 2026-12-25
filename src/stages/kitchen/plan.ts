@@ -125,7 +125,7 @@ const stool = (means: string, by: Name, [dx, dz]: Spot): Fixture => {
 };
 
 export const kitchen: StagePlan = {
-	version: 2,
+	version: 3,
 	means:
 		"The kitchen of a small house of today: a counter with a sink and a stove under a window, a fridge, and a dining table",
 	marks,
@@ -199,6 +199,7 @@ export const kitchen: StagePlan = {
 		"table-stool-end": stool("The one at the left end", "dining-end", [1, 0]),
 	},
 	ways,
+	narrow: true,
 	reach: [["dining", "dining-beside"]],
 	streams: {},
 	shots: {

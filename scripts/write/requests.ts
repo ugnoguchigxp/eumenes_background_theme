@@ -33,7 +33,7 @@ export type Request = {
 	uses?: Use[];
 	/** The spells that somebody has to cast in it, or that come down by themselves. */
 	casts?: string[];
-	/** How somebody has to fall or start back in it, or to look. */
+	/** How somebody has to fall or start back in it, or to look, and what they have to do with their body, alone or with another. */
 	shows?: string[];
 	/** What is to be heard in it: one of these, however it is written. */
 	hears?: readonly string[];
@@ -181,8 +181,9 @@ const fresh: Request[] = [
 	},
 	{
 		name: "dance",
-		kind: "lacks",
+		kind: "plain",
 		text: "桃を家に持って帰ったおばあさんとおじいさんが、うれしくて手をつないで踊りだす場面。",
+		shows: ["dance"],
 	},
 	{
 		name: "cut-open",

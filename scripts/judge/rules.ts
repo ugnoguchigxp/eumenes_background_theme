@@ -207,6 +207,7 @@ function unusedIn(judged: Judgement) {
 			"who" in it ? it.who : undefined,
 			"what" in it ? it.what : undefined,
 			it.do === "give" || it.do === "gesture" ? it.to : undefined,
+			it.do === "together" ? it.with : undefined,
 			it.do === "use" || it.do === "cast" || it.do === "sit"
 				? it.on
 				: undefined,
