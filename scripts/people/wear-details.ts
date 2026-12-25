@@ -3,7 +3,8 @@ import { sash } from "./wear-attach";
 import { along } from "./wear-body";
 import type { Detail, TopCut } from "./wear-kind";
 import type { Inks } from "./wear-lines";
-import { cables, lightness, type Pen, shade, type Spot } from "./wear-paint";
+import { cables } from "./wear-cloth";
+import { lightness, type Pen, shade, type Spot } from "./wear-paint";
 import { necks, sideNeck } from "./wear-rings";
 
 /** Zips, studs and buckles. */
@@ -89,6 +90,61 @@ const pocket = (
 		ink.line,
 		0.0032,
 	);
+
+/** Rows of seams with something soft between them: each swells over the next, and lies in shade below. */
+export function quilted(
+	pen: Pen,
+	[left, right]: Spot,
+	[from, to]: [number, number],
+	ink: Inks,
+) {
+	const step = (to - from) / Math.round((to - from) / 0.068);
+	for (let v = to; v > from + step / 2; v -= step) {
+		pen.area(
+			[
+				[left, v],
+				[right, v],
+				[right, v + 0.017],
+				[left, v + 0.017],
+			],
+			ink.fold,
+		);
+		pen.line(
+			[
+				[left, v],
+				[right, v],
+			],
+			ink.line,
+			0.0028,
+		);
+	}
+}
+/** A band of another colour along a lower edge. */
+export function banded(
+	pen: Pen,
+	[left, right]: Spot,
+	low: number,
+	ink: Inks,
+	deep = 0.03,
+) {
+	pen.area(
+		[
+			[left, low],
+			[right, low],
+			[right, low + deep],
+			[left, low + deep],
+		],
+		ink.trim,
+	);
+	pen.line(
+		[
+			[left, low + deep],
+			[right, low + deep],
+		],
+		ink.line,
+		0.0026,
+	);
+}
 
 type Drawn = (pen: Pen, cut: TopCut, ink: Inks) => void;
 /** What each detail puts on the front; the back is the plain other half of the ring. */
@@ -551,6 +607,19 @@ export const onBody: Partial<Record<Detail, Drawn>> = {
 		if (cut.hem < 0.6) onBody.ribHem!(pen, cut, ink);
 	},
 	embroidery: (pen, cut, ink) => embroidered(pen, cut, ink),
+	aslant: (pen, cut, ink) => {
+		const way: Spot[] = [
+			[-0.048, 1.46],
+			[-0.044, 1.36],
+			[0.074, cut.hem],
+		];
+		pen.line(way, ink.line, 0.009);
+		pen.line(way, ink.trim, 0.0042);
+	},
+	hemBand: (pen, cut, ink) =>
+		banded(pen, [-0.5, 0.5], cut.hem, ink, cut.hem < 0.3 ? 0.05 : 0.034),
+	quilt: (pen, cut, ink) =>
+		quilted(pen, [-0.5, 0.5], [cut.hem + 0.05, 1.36], ink),
 	seamWaist: (pen, cut, ink) => {
 		pen.line(
 			[

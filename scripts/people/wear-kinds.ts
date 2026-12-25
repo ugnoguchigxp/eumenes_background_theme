@@ -1,15 +1,24 @@
 /** Every garment there is, and the other lists a choice is made from. */
+import { worlds } from "./costumes";
 import { bottoms } from "./wear-bottoms";
 import { type Choice, type Detail, type Kind, kind } from "./wear-kind";
-import { oldBottoms, oldOvers, oldTops } from "./wear-old";
 import { overs } from "./wear-overs";
 import { tops } from "./wear-tops";
 
 const none: Kind = kind({ name: "none", label: "なし", colours: [] });
+/** What is worn in one world only, after what may be seen in any. */
+const far = (slot: "top" | "over" | "bottom") =>
+	worlds.flatMap(({ garments }) => garments?.[slot] ?? []);
 export const garments: Record<"top" | "over" | "bottom", Kind[]> = {
-	top: [none, ...tops, ...oldTops],
-	over: [none, ...overs, ...oldOvers],
-	bottom: [none, ...bottoms, ...oldBottoms],
+	top: [none, ...tops, ...far("top")],
+	over: [none, ...overs, ...far("over")],
+	bottom: [none, ...bottoms, ...far("bottom")],
+};
+/** What may be seen in more than one world. */
+export const common = {
+	top: [none, ...tops],
+	over: [none, ...overs],
+	bottom: [none, ...bottoms],
 };
 const hipPockets: Detail[] = [
 	"slant",
@@ -53,6 +62,15 @@ export const patterns: Choice[] = [
 	{ name: "cable", label: "ケーブル編み" },
 	{ name: "uprights", label: "縦じま" },
 	{ name: "splashed", label: "かすり" },
+	{ name: "gingham", label: "ギンガム" },
+	{ name: "houndstooth", label: "千鳥格子" },
+	{ name: "argyle", label: "アーガイル" },
+	{ name: "checks", label: "市松" },
+	{ name: "diagonal", label: "斜めじま" },
+	{ name: "bands", label: "幾何の帯" },
+	{ name: "paisley", label: "ペイズリー風" },
+	{ name: "tieDye", label: "絞り染め" },
+	{ name: "hemmed", label: "裾の花" },
 ];
 export const belts: Choice[] = [
 	{ name: "none", label: "なし" },

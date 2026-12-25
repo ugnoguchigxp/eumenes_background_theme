@@ -28,6 +28,7 @@ import {
 	mouthOf,
 	noseLight,
 } from "./face-lines";
+import { gloveEnds } from "./extras-wrist";
 import { jawGlsl } from "./jaw";
 import { beardGlsl } from "./paint-beard";
 import { celled } from "./toon";
@@ -36,7 +37,7 @@ const skinHead = /* glsl */ `
 varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen;
 uniform vec4 rim[16]; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
 uniform vec4 brow[9]; uniform vec4 beardA; uniform vec4 beardB;
-uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights;
+uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights; uniform vec2 legs; uniform vec4 glove;
 float die(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float mist(vec3 p) {
 	vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -218,7 +219,10 @@ vec3 painted(vec3 p) {
 	c = mix(c, seam, step(p.y, 1470.) * drawn_ * .64);
 	float mark_ = step(limb.x, 480.) * step(150., ax) * step(900., p.y) * tattooed(limb, inked_);
 	c = mix(c, c * .22 + vec3(.012, .018, .022), mark_ * .95);
-	c = mix(c, tights.rgb, tights.a * step(p.y, 900.) * step(ax, 330.));
+	// Tights and long socks, with three rings at the top of some; and gloves.
+	float ring_ = legs.y * step(legs.x - 66., p.y) * step(.5, fract((legs.x - p.y) / 22.));
+	c = mix(c, mix(tights.rgb, vec3(.78, .75, .68), ring_), tights.a * step(p.y, legs.x) * step(ax, 330.));
+	c = mix(c, glove.rgb, step(1., glove.a) * step(glove.a, limb.x) * step(150., ax) * step(abs(limb.y), 120.));
 	// What is worn next to the skin.
 	vec3 o_ = p * .001;
 	float worn = step(o_.y, 1.385 - .8 * max(0., .10 - abs(o_.x))) * step(.80, o_.y) * step(abs(o_.x), .13);
@@ -408,6 +412,8 @@ export function paints(model: Model) {
 		strong: { value: 0 },
 		inked: { value: new THREE.Vector4() },
 		tights: { value: new THREE.Vector4() },
+		legs: { value: new THREE.Vector2() },
+		glove: { value: new THREE.Vector4() },
 		cheek: { value: new THREE.Vector4(1, 0, 1, 1) },
 	};
 	const skin = celled(new THREE.MeshLambertMaterial(), shade, {
@@ -547,6 +553,15 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 			);
 			const { r, g, b } = new THREE.Color(legs.colour ?? "#000000");
 			own.tights.value.set(r, g, b, legs.colour ? 1 : 0);
+			own.legs.value.set(legs.to ?? 900, legs.ringed ? 1 : 0);
+			const { gloves, glovesColour } = person.wear;
+			const leather = new THREE.Color(glovesColour);
+			own.glove.value.set(
+				leather.r,
+				leather.g,
+				leather.b,
+				gloveEnds[gloves] ?? 0,
+			);
 			browed(own.brow.value, person, drawing);
 			inked(own.lines.value, person, drawing);
 			own.beardA.value.set(

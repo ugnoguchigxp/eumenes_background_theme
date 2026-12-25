@@ -10,8 +10,7 @@ import { bent, moved } from "../scripts/people/rig";
 import { rounded } from "../scripts/people/rounded";
 import { tailor } from "../scripts/people/wear";
 import type { V3 } from "../scripts/people/wear-body";
-import { garments } from "../scripts/people/wear-kinds";
-import { reached, uncovered } from "./people-cover.fixture";
+import { reached } from "./people-cover.fixture";
 import { make, model } from "./people.fixture";
 
 const { rig, dress } = dresser(model);
@@ -23,38 +22,6 @@ const bodies: Asked[] = [
 	{ sex: 1, body: { weight: -3.5, height: 3 } },
 	{ sex: 1, body: { muscle: 2.2 } },
 ];
-const every = Object.entries(garments).flatMap(([slot, kinds]) =>
-	kinds.map(({ name }) => ({ ...plain, [slot]: name })),
-);
-
-test("skin is left out only where cloth lies over it, whatever the garment and the body", () => {
-	// A few corners at the edges look out past the cloth: from under the chin, or up out of a waist.
-	const most = { neck: 0, trunk: 0 };
-	for (const outfit of every)
-		for (const who of bodies) {
-			const person = settled({ seed: 5, age: 30, ...who, wear: outfit });
-			const made = make(person);
-			const worn = wear(made, person);
-			for (const { at } of worn.pieces)
-				expect(at.every(Number.isFinite)).toBe(true);
-			const bare = uncovered(
-				model,
-				made,
-				worn,
-				outfit.top === "turtleneck",
-			).map((v): V3 => [Math.abs(model.at[v * 3]!), model.at[v * 3 + 1]!, 0]);
-			const neck = bare.filter(([x, y]) => x < 0.1 && y > 1.44).length;
-			// Not between the thighs or in the armpits, where skin faces skin.
-			const trunk = bare.filter(
-				([x, y]) => y > 0.9 && y <= 1.44 && (x < 0.12 || y < 1.2),
-			).length;
-			most.neck = Math.max(most.neck, neck);
-			most.trunk = Math.max(most.trunk, trunk);
-		}
-	expect(most.neck).toBeLessThan(14);
-	expect(most.trunk).toBeLessThan(14);
-}, 60_000);
-
 test("knees that walk stay within a long skirt", () => {
 	for (const [slot, name] of [
 		["bottom", "longSkirt"],

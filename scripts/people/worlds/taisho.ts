@@ -1,0 +1,148 @@
+/** Japan of about 1890 to 1926: what came from over the sea is worn beside what always was. */
+import { c, type Kind, kind } from "../wear-kind";
+import { jacket } from "../wear-overs";
+import { sashes } from "./old-japan";
+import { modernHair, type World } from "./world";
+
+const overs: Kind[] = [
+	kind({
+		name: "highCollar",
+		label: "詰め襟",
+		style: "formal",
+		top: {
+			...jacket,
+			hem: 0.8,
+			ease: 0.02,
+			loose: 0.7,
+			flare: 0.06,
+			neck: "band",
+			collar: "stand",
+			padded: 0.026,
+			sleeveEase: 0.023,
+			cuff: "plain",
+		},
+		details: ["placket", "buttons", "breast"],
+		colours: c("black", "navy", "charcoal"),
+	}),
+];
+const brass = c("ochre", "mustard");
+export const taisho: World = {
+	name: "taisho",
+	label: "明治・大正の日本",
+	garments: { over: overs },
+	blend: "eastAsian",
+	leathers: ["#35302f", "#4a3a30", "#5a3d2c"],
+	never: ["watch", "tights", "earrings"],
+	glasses: [2, ["round"]],
+	unknown: modernHair.filter((it) => !/sidePart|[bB]ob/.test(it)),
+	roles: [
+		{
+			name: "schoolwoman",
+			label: "はかまの女学生",
+			ages: [18, 26],
+			slung: [3, ["shoulderBag"]],
+			often: [6, 0],
+			women: {
+				top: ["shortKimono"],
+				bottom: ["hakama"],
+				shoes: ["ankleBoots"],
+				patterns: ["splashed", "uprights", "flowers", "argyle", "checks"],
+			},
+			hairs: { women: ["lowTail", "braid", "looseBun"] },
+			colours: {
+				top: c("wisteria", "cream", "azuki", "paleIndigo", "sage"),
+				bottom: c("azuki", "indigo", "wine", "plum"),
+				shoes: ["#4a3a30", "#5a3d2c"],
+				trim: sashes,
+			},
+			necklace: [0, [], []],
+		},
+		{
+			name: "schoolman",
+			label: "詰め襟の学生",
+			ages: [18, 26],
+			slung: [7, ["shoulderBag"]],
+			often: [0, 6],
+			hat: [8, ["peakedCap"]],
+			hatLike: "over",
+			men: {
+				top: ["shirt"],
+				over: [10, ["highCollar"]],
+				bottom: ["straight"],
+				shoes: ["leather"],
+			},
+			suit: "always",
+			overPatterns: ["plain"],
+			hairs: { men: ["buzz", "short", "sidePart"] },
+			beard: [0, ["none"]],
+			colours: {
+				slung: c("stone", "camel", "cream"),
+				bottom: c("black", "navy"),
+				trim: brass,
+			},
+			necklace: [0, [], []],
+		},
+		{
+			name: "gentleman",
+			label: "町の紳士",
+			ages: [26, 80],
+			often: [0, 6],
+			hat: [6, ["fedora", "bowler"]],
+			hatColours: c("charcoal", "brown", "mouse"),
+			men: {
+				top: ["kimono"],
+				over: [8, ["haori"]],
+				bottom: ["none"],
+				shoes: ["zori"],
+				patterns: ["plain", "uprights"],
+			},
+			hairs: { men: ["sidePart", "slick", "short", "elder"] },
+			beard: [5, ["moustache", "bigMoustache"]],
+			glasses: [5, ["round"]],
+			colours: {
+				top: c("mouse", "indigo", "tea"),
+				over: c("charcoal", "kite", "indigo"),
+				shoes: ["#cdbf9f", "#6b4d43"],
+				trim: sashes,
+			},
+			necklace: [0, [], []],
+		},
+		{
+			name: "waitress",
+			label: "給仕",
+			ages: [18, 45],
+			often: [4, 0],
+			women: {
+				top: ["apronKimono"],
+				bottom: ["none"],
+				shoes: ["zori"],
+				patterns: ["uprights", "splashed", "uprights", "checks"],
+			},
+			hairs: { women: ["looseBun", "bun", "lowTail"] },
+			colours: {
+				top: c("azuki", "wisteria", "indigo", "persimmon"),
+				trim: c("cream", "hemp"),
+				shoes: ["#cdbf9f"],
+			},
+			necklace: [0, [], []],
+		},
+		{
+			name: "townswoman",
+			label: "町の女性",
+			ages: [18, 70],
+			often: [6, 0],
+			hat: [3, ["cloche"]],
+			hatColours: c("azuki", "teal", "mouse", "charcoal"),
+			shoulders: [2, ["shawl"]],
+			women: {
+				top: ["flapperDress", "kimono", "blouse"],
+				over: [3, ["haori", "longCoat"]],
+				bottom: ["longSkirt"],
+				shoes: ["flats", "ankleBoots"],
+				patterns: ["plain", "flowers", "uprights", "argyle", "diagonal"],
+			},
+			hairs: { women: ["bob", "bangsBob", "wavyBob", "looseBun"] },
+			necklace: [3, ["pearls", "chain"], []],
+		},
+	],
+};

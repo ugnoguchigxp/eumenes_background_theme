@@ -63,6 +63,10 @@ export type Detail =
 	| "waistcoat"
 	| "belted"
 	| "shine"
+	/** Sewn through in rows, with something soft between. */
+	| "quilt"
+	/** Closed from one side of the neck to the other side of the hem. */
+	| "aslant"
 	| "seamWaist"
 	| "tiers"
 	| "wrap"
@@ -137,6 +141,8 @@ export interface BottomCut {
 	end?: number;
 	/** Its legs break over the shoe. */
 	stacked?: boolean;
+	/** Its legs go into tall boots, and nothing of them is made that is within. */
+	booted?: boolean;
 	/** Skirts: outward for each metre down. */
 	flare?: number;
 	pleats?: number;
@@ -232,3 +238,18 @@ export const kind = (own: Own): Kind => ({
 	details: [],
 	...own,
 });
+/** Whether it is laid round the legs, and goes with them: a wide skirt under a crossed collar swings as any does. */
+export const wrapped = (cut: TopCut) =>
+	cut.collar === "crossed" && (cut.flare ?? 0) < 0.12;
+/** Whether these are trousers that come down to the shoes and lie over their laces. */
+export const overLaces = (cut?: BottomCut) =>
+	cut?.shape === "trousers" && cut.hem < 0.12;
+/** Close trousers, and those that end below the knee, go into a tall boot. */
+export const inBoots = (cut: BottomCut | undefined, shoes: string) =>
+	shoes === "tallBoots" &&
+	cut?.shape === "trousers" &&
+	cut.hem < 0.48 &&
+	(cut.end! < 0.02 || !overLaces(cut));
+/** The others come down over boots. */
+export const overBoots = (cut: BottomCut | undefined, shoes: string) =>
+	shoes.endsWith("Boots") && overLaces(cut) && !inBoots(cut, shoes);

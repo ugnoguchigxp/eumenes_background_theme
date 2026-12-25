@@ -23,8 +23,10 @@ import {
 	moodDials,
 	type Range,
 	jewelDials,
+	patternDials,
 	wearDials,
 } from "./dials";
+import { worlds } from "./costumes";
 import { examples } from "./examples";
 import { hairKinds, hats } from "./hair";
 import { baldness } from "./hairline";
@@ -51,7 +53,14 @@ const colourNames: Record<string, string> = {
 	overColour: "羽織り",
 	bottomColour: "下",
 	shoeColour: "靴",
-	trimColour: "飾りと柄",
+	trimColour: "飾り",
+	patternColour: "柄",
+	blocksColour: "切り替え",
+	overBlocksColour: "切り替え",
+	shouldersColour: "肩の布",
+	waistColour: "腰の布",
+	slungColour: "かばんと帯",
+	glovesColour: "手袋",
 	frameColour: "縁",
 	jewelColour: "金具",
 };
@@ -344,6 +353,13 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 		origin,
 	});
 
+	/** All of a costume but the wearer: what is on the head goes with the clothes. */
+	const costumed = (one: Person, costume: string) => {
+		const { wear, hair } = settled({ ...others(one), seed: one.seed, costume });
+		Object.assign(one, { costume, wear });
+		Object.assign(one.hair, { hat: hair.hat, hatColour: hair.hatColour });
+	};
+
 	return {
 		whole,
 		contour: [
@@ -478,6 +494,24 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 			),
 		],
 		wear: [
+			heading("衣装を選ぶ"),
+			...worlds.map(({ name: world, label, roles }) =>
+				group(
+					label,
+					false,
+					each(
+						roles.map(({ name, label }) => ({
+							name: `${world}.${name}`,
+							label,
+						})),
+						"body",
+						0.3,
+						({ costume }) => costume ?? "",
+						costumed,
+						[84, 150],
+					),
+				),
+			),
 			heading("着こなしを選ぶ"),
 			pictures(
 				outfits.map((seed) => ({
@@ -505,7 +539,13 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 				...cloth("topColour"),
 				heading("柄"),
 				garment("pattern", 0.2, "upper"),
-				...cloth("trimColour"),
+				...cloth("patternColour"),
+				...ranges(patternDials, () => now().wear, 0),
+				heading("切り替え"),
+				garment("blocks", 0.2, "upper"),
+				...cloth("blocksColour"),
+				heading("胸の印"),
+				garment("mark", 0.2, "upper"),
 			),
 			group(
 				"羽織り",
@@ -514,6 +554,22 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 				...cloth("overColour"),
 				heading("柄"),
 				garment("overPattern", 0.2, "upper"),
+				heading("切り替え"),
+				garment("overBlocks", 0.2, "upper"),
+				...cloth("overBlocksColour"),
+			),
+			group(
+				"肩と腰に着ける物、かばん",
+				false,
+				heading("肩"),
+				garment("shoulders", 0.3),
+				...cloth("shouldersColour"),
+				heading("腰"),
+				garment("waist", 0.3),
+				...cloth("waistColour"),
+				heading("かばんと帯"),
+				garment("slung", 0.3),
+				...cloth("slungColour"),
 			),
 			group(
 				"下",
@@ -525,7 +581,13 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 				heading("ベルト"),
 				garment("belt", 0.2, "upper"),
 			),
-			group("靴", false, garment("shoes", 0.6, "feet"), ...cloth("shoeColour")),
+			group(
+				"靴",
+				false,
+				garment("shoes", 0.6, "feet"),
+				...cloth("shoeColour"),
+				...cloth("trimColour"),
+			),
 			group(
 				"小物",
 				false,
@@ -540,7 +602,10 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 				garment("necklace", 0.2, "bust"),
 				heading("手首"),
 				garment("watch"),
-				heading("タイツ"),
+				heading("手袋"),
+				garment("gloves"),
+				...cloth("glovesColour"),
+				heading("タイツと長い靴下"),
 				garment("tights", 0.2, "lower"),
 			),
 		],

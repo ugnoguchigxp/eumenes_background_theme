@@ -4,6 +4,7 @@ import { dice, type Person } from "./asked";
 import { adorner } from "./extras";
 import { cane } from "./extras-cane";
 import { hairdresser } from "./hair";
+import { layer } from "./laid-over";
 import type { Model } from "./model";
 import { type Made, maker } from "./person";
 import type { Piece } from "./piece";
@@ -61,7 +62,14 @@ const faceOf = (person: Person) => {
 	const { brow, browUp, browThick, browApart } = person.look;
 	return [shapeOf(person), brow, browUp, browThick, browApart];
 };
-const extra = new Set(["glasses", "earrings", "watch", "necklace"]);
+const extra = new Set([
+	"glasses",
+	"earrings",
+	"watch",
+	"necklace",
+	"gloves",
+	"glovesColour",
+]);
 const clothesOf = ({ wear }: Person) =>
 	Object.entries(wear).filter(([name]) => !extra.has(name));
 
@@ -81,6 +89,7 @@ export function dresser(model: Model) {
 		shapeOf(person),
 		person.wear,
 	]);
+	const over = kept(layer(rig), (_, person) => [shapeOf(person), person.wear]);
 	const hair = kept(hairdresser(model, rig), (_, person) => [
 		shapeOf(person),
 		person.wear,
@@ -113,11 +122,14 @@ export function dresser(model: Model) {
 				);
 				if (!under) for (let k = 0; k < 3; k++) bare[count++] = skin[i + k]!;
 			}
+			const laid = over(made, person, worn.pieces);
+			const dressed = [...worn.pieces, ...laid.over];
 			const pieces = [
 				...worn.pieces,
+				...laid.pieces,
 				...shod.pieces,
 				...adorn(made, person, worn.pieces),
-				...hair(made, person, worn.pieces),
+				...hair(made, person, dressed),
 			];
 			const sewn = new Set(worn.pieces);
 			const { joints } = made;
@@ -133,6 +145,11 @@ export function dresser(model: Model) {
 				person,
 				gives(person),
 			);
+			// Arms swing past what hangs behind them, and not into it.
+			const { slung, shoulders } = person.wear;
+			if (shoulders === "cloak" || shoulders === "shawl")
+				fit.arms.left.back = fit.arms.right.back = 0.4;
+			if (slung === "shoulderBag") fit.arms.left.back = 0.2;
 			if (person.pose === "cane")
 				pieces.push(cane(rig, joints, fit, person.age, shod.lift));
 			return {

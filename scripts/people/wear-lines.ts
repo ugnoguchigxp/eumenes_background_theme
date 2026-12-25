@@ -2,17 +2,18 @@
 import { draped } from "./wear-attach";
 import { along } from "./wear-body";
 import { crossedLines } from "./wear-crossed-lines";
-import { button, onBody, ridges, underNeck } from "./wear-details";
+import {
+	banded,
+	button,
+	onBody,
+	quilted,
+	ridges,
+	underNeck,
+} from "./wear-details";
 import { bodyFolds, sleeveFolds } from "./wear-folds";
 import type { Kind, TopCut } from "./wear-kind";
-import {
-	cables,
-	lightness,
-	type Pen,
-	shade,
-	type Spot,
-	toned,
-} from "./wear-paint";
+import { cables } from "./wear-cloth";
+import { lightness, type Pen, shade, type Spot, toned } from "./wear-paint";
 import { round, sleeveEnd } from "./wear-sleeve";
 
 export interface Inks {
@@ -138,6 +139,8 @@ function sleeves(pen: Pen, kind: Kind, cut: TopCut, ink: Inks) {
 			0.0024,
 		);
 	if (kind.details.includes("knit")) cables(pen, [round, end], ink.colour);
+	if (kind.details.includes("quilt"))
+		quilted(pen, [-half, half], [-end + 0.05, -0.05], ink);
 	if (kind.details.includes("shine"))
 		for (const [c, v, dc, dv, wide] of [
 			[-0.05, -0.04, 0.025, -0.15, 0.014],
@@ -176,7 +179,10 @@ function sleeves(pen: Pen, kind: Kind, cut: TopCut, ink: Inks) {
 		ring(-end + 0.056, 0.0045);
 		ring(-end + 0.03, 0.003);
 	} else {
-		ring(-end + 0.018, 0.0026);
+		// (A sleeve as short as a cap slants, and has none.)
+		if (kind.details.includes("hemBand") && cut.sleeve > 0.4)
+			banded(pen, [-half, half], -end, ink);
+		else ring(-end + 0.018, 0.0026);
 		if (kind.details.includes("embroidery")) {
 			pen.line(
 				[

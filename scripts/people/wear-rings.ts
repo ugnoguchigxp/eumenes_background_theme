@@ -166,6 +166,10 @@ function draped(
 	cut: TopCut,
 ) {
 	const out: number[][] = [];
+	// Tied under the arms it is close down to the hips: whoever bends would else stand in a tent.
+	const flare = (rest: number) =>
+		(cut.flare ?? 0) *
+		(cut.collar === "crossed" && cut.waist! > 1.14 && rest > 0.98 ? 0.2 : 1);
 	let hang: number[] | undefined;
 	let above = 0;
 	for (let k = cuts.length - 1; k >= 0; k--) {
@@ -182,9 +186,7 @@ function draped(
 			(a) => reach(poly, Math.sin(a), Math.cos(a)) + eased,
 		);
 		hang = near.map((r, i) =>
-			tied || !hang
-				? r
-				: Math.max(r, hang[i]! + (cut.flare ?? 0) * (above - y)),
+			tied || !hang ? r : Math.max(r, hang[i]! + flare(rest) * (above - y)),
 		);
 		above = y;
 		// Down the sides cloth follows the ribs and the waist more than before and behind.

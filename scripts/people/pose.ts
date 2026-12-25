@@ -35,6 +35,8 @@ interface Arm {
 	};
 	/** The same as a place, once the body is known. */
 	goal?: [number, number, number];
+	/** How much of its usual way back it swings in a walk: less where a bag or a cloak hangs behind it. */
+	back?: number;
 	/** How much of it is there yet: 1, or less on the way to where its angles have it. */
 	there?: number;
 }
@@ -677,30 +679,34 @@ export function clear(
 		Math.floor(y / cell) * 64 + Math.floor(z / cell);
 	const out = structuredClone(pose);
 	const hips = rig.names.indexOf("hips") * 3;
-	const now = moved(
-		rig,
-		joints,
-		stood(rig, joints, { ...out, arms: { left: arm(), right: arm() } }, age),
+	const own = worn.map((piece) =>
+		Uint8Array.from({ length: piece.at.length / 3 }, (_, v) =>
+			held(piece, v, limbs) > 0.02 ? 1 : 0,
+		),
 	);
-	const still = worn.map((piece) => ({
-		piece,
-		at: bent(piece.at, piece, now),
-	}));
+	const as = (pose: Pose) => {
+		const bones = moved(rig, joints, stood(rig, joints, pose, age));
+		return {
+			bones,
+			worn: worn.map((piece) => bent(piece.at, piece, bones)),
+		};
+	};
+	let down: ReturnType<typeof as> | undefined;
+	let first: ReturnType<typeof as> | undefined;
 	/** A place beside or before the body, however wide it and its clothes are. */
 	const reached = (
 		{ by, off, up, fore = 0 }: NonNullable<Arm["to"]>,
 		g: number,
 	): [number, number, number] => {
+		// With the arms let down, whatever they will do.
+		down ??= as({ ...pose, arms: { left: arm(), right: arm() } });
 		const y =
-			new Vector3().fromArray(joints, hips).applyMatrix4(now[hips / 3]!).y + up;
+			new Vector3().fromArray(joints, hips).applyMatrix4(down.bones[hips / 3]!)
+				.y + up;
 		let [side, front, back] = [0, 0, 0];
-		for (const { piece, at } of still)
+		for (const [n, at] of down.worn.entries())
 			for (let v = 0; v < at.length / 3; v++) {
-				if (
-					Math.abs(at[v * 3 + 1]! - y) > 0.035 ||
-					held(piece, v, limbs) > 0.02
-				)
-					continue;
+				if (Math.abs(at[v * 3 + 1]! - y) > 0.035 || own[n]![v]) continue;
 				side = Math.max(side, at[v * 3]! * g);
 				if (Math.abs(at[v * 3]!) > 0.08) continue;
 				front = Math.max(front, at[v * 3 + 2]!);
@@ -712,31 +718,27 @@ export function clear(
 			: [g * 0.062, y, by === "front" ? front + off : back - off];
 	};
 	for (const [i, { side, g }] of sides.entries()) {
-		const own = out.arms[side];
-		if (own.to) {
-			own.goal = [...reached(own.to, g)];
+		const mine = out.arms[side];
+		if (mine.to) {
+			mine.goal = [...reached(mine.to, g)];
 			continue;
 		}
 		const wide = new Map<number, number>();
 		const highest = joints[rig.names.indexOf(`${side}_arm`) * 3 + 1]! - 0.1;
-		const bones = moved(rig, joints, stood(rig, joints, pose, age));
-		for (const piece of worn) {
-			const at = bent(piece.at, piece, bones);
+		first ??= as(pose);
+		for (const [n, { index = [] }] of worn.entries()) {
+			const [at, limb] = [first.worn[n]!, own[n]!];
 			const put = (x: number, y: number, z: number) => {
 				if (x < 0 || y > highest || z < -0.06) return;
 				const spot = spotOf(y, z);
 				wide.set(spot, Math.max(wide.get(spot) ?? 0, x));
 			};
-			const own = Uint8Array.from({ length: at.length / 3 }, (_, v) =>
-				held(piece, v, limbs) > 0.02 ? 1 : 0,
-			);
-			for (let v = 0; v < own.length; v += 2)
-				if (!own[v]) put(at[v * 3]! * g, at[v * 3 + 1]!, at[v * 3 + 2]!);
+			for (let v = 0; v < limb.length; v += 2)
+				if (!limb[v]) put(at[v * 3]! * g, at[v * 3 + 1]!, at[v * 3 + 2]!);
 			// A skirt has few corners, far apart: what lies between them counts as well.
-			const { index = [] } = piece;
 			for (let i = 0; i < index.length; i++) {
 				const [a, b] = [index[i]!, index[i % 3 === 2 ? i - 2 : i + 1]!];
-				if (a > b || own[a] || own[b] || at[a * 3]! * g < 0) continue;
+				if (a > b || limb[a] || limb[b] || at[a * 3]! * g < 0) continue;
 				const long = Math.hypot(
 					...[0, 1, 2].map((k) => at[a * 3 + k]! - at[b * 3 + k]!),
 				);
@@ -752,17 +754,17 @@ export function clear(
 			}
 		}
 		// The farther out the elbow, the more the forearm comes back in: it hangs straight down.
-		const { bend, turn } = own;
+		const { bend, turn } = mine;
 		const [ahead, aside] = [
 			bend * Math.cos(turn * deg),
 			-bend * Math.sin(turn * deg),
 		];
 		let back = 1.15;
 		const opened = (angle: number) => {
-			own.out = angle;
+			mine.out = angle;
 			const inward = aside + Math.max(0, angle - 2) * back;
-			own.bend = Math.hypot(ahead, inward);
-			own.turn = -Math.atan2(inward, ahead) / deg;
+			mine.bend = Math.hypot(ahead, inward);
+			mine.turn = -Math.atan2(inward, ahead) / deg;
 		};
 		// Cloth gives: an arm may press into it as deep as this, but the hand lies on it.
 		const deep =
@@ -771,46 +773,44 @@ export function clear(
 				0.03 * soft -
 				0.008 * Math.min(1, Math.max(0, body.muscle ?? 0)));
 		const firm = Math.max(deep, -0.018);
+		/** Every third corner of what goes with the forearm, and whether it is the hand's own. */
+		const lower = worn.flatMap((piece) => {
+			const picked: number[] = [];
+			for (let v = 0; v < piece.at.length / 3; v += 3)
+				if (held(piece, v, arms[i]!) > 0.6) picked.push(v);
+			if (!picked.length) return [];
+			const of = Uint8Array.from(
+				picked.flatMap((v) => [0, 1, 2, 3].map((k) => piece.of[v * 4 + k]!)),
+			);
+			const hold = Uint8Array.from(
+				picked.flatMap((v) => [0, 1, 2, 3].map((k) => piece.hold[v * 4 + k]!)),
+			);
+			const at = Float32Array.from(
+				picked.flatMap((v) => [0, 1, 2].map((k) => piece.at[v * 3 + k]!)),
+			);
+			// The skin comes without triangles: a cuff gives as the rest of a sleeve does.
+			const hand = picked.map(
+				(_, v) => !piece.index && held({ of, hold }, v, hands[i]!) > 0.5,
+			);
+			return [{ of, hold, at, hand }];
+		});
 		/** Whether the arm, or no more than its hand, lies no deeper in what is worn than it may. */
 		const free = (angle: number, all = true) => {
 			opened(angle);
 			const now = moved(rig, joints, stood(rig, joints, out, age));
-			for (const piece of worn) {
-				const picked: number[] = [];
-				for (let v = 0; v < piece.at.length / 3; v += 3)
-					if (held(piece, v, arms[i]!) > 0.6) picked.push(v);
-				const some = {
-					of: Uint8Array.from(
-						picked.flatMap((v) =>
-							[0, 1, 2, 3].map((k) => piece.of[v * 4 + k]!),
-						),
-					),
-					hold: Uint8Array.from(
-						picked.flatMap((v) =>
-							[0, 1, 2, 3].map((k) => piece.hold[v * 4 + k]!),
-						),
-					),
-				};
-				const at = bent(
-					Float32Array.from(
-						picked.flatMap((v) => [0, 1, 2].map((k) => piece.at[v * 3 + k]!)),
-					),
-					some,
-					now,
-				);
+			for (const piece of lower) {
+				const at = bent(piece.at, piece, now);
 				for (let v = 0; v < at.length / 3; v++) {
 					const body = wide.get(spotOf(at[v * 3 + 1]!, at[v * 3 + 2]!));
 					if (body === undefined) continue;
-					// The skin comes without triangles: a cuff gives as the rest of a sleeve does.
-					const hand = !piece.index && held(some, v, hands[i]!) > 0.5;
-					const least = hand ? firm : all ? deep : -1;
+					const least = piece.hand[v] ? firm : all ? deep : -1;
 					if (at[v * 3]! * g - body <= least) return false;
 				}
 			}
 			return true;
 		};
-		const least = own.out;
-		let most = Math.max(own.out + 4, 12);
+		const least = mine.out;
+		let most = Math.max(mine.out + 4, 12);
 		if (free(least)) continue;
 		// Over a wide skirt the hands cannot come back in so far.
 		while (back > 0.1 && !free(most)) back -= 0.35;

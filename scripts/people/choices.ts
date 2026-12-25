@@ -648,12 +648,29 @@ export const tattoos = [
 	inked("forearm", "右のひじから下", [0, 0, 282, 456]),
 	inked("forearms", "両方のひじから下", [282, 456, 282, 456]),
 ];
-/** Tights and long socks: painted on the legs, below what is worn over them. */
-export const tights: { name: string; label: string; colour?: string }[] = [
+/** Tights and long socks: painted on the legs, below what is worn over them, up to so many millimetres. */
+export const tights: {
+	name: string;
+	label: string;
+	colour?: string;
+	to?: number;
+	ringed?: boolean;
+}[] = [
 	{ name: "none", label: "なし" },
 	{ name: "black", label: "黒", colour: "#2b2a2e" },
 	{ name: "grey", label: "灰色", colour: "#6a6a70" },
 	{ name: "navy", label: "紺", colour: "#343b52" },
 	{ name: "brown", label: "茶", colour: "#5b4438" },
 	{ name: "wine", label: "えんじ", colour: "#5c3039" },
+	{ name: "white", label: "白", colour: "#ded9cd" },
+	{ name: "whiteSocks", label: "白の長い靴下", colour: "#ded9cd", to: 432 },
+	{ name: "navySocks", label: "紺の長い靴下", colour: "#343b52", to: 432 },
+	{ name: "greySocks", label: "灰色の長い靴下", colour: "#77767a", to: 432 },
+	{
+		name: "ringedSocks",
+		label: "線の入った長い靴下",
+		colour: "#5c3039",
+		to: 432,
+		ringed: true,
+	},
 ];

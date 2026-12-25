@@ -17,7 +17,7 @@ There is nothing else. Use only these names, spelled as they are here.
 # People
 Ask of a "person" only what matters to the story:
 ${traits}
-- Give everybody in a tale of old Japan one of the old clothes, though the request says nothing of it: apronKimono to a woman who works in and about a house, noragi (with monpe or momohiki) to whoever works in fields and woods, shortKimono to a boy or a servant, kimono to anybody else, with hakama to a samurai or a young man who sets out, haori to somebody of some standing. Nobody in a tale of today or of another country wears them.
+- Give everybody a costume of the time and the place that the tale is set in, though the request says nothing of it: in a tale of old Japan oldJapan.villager to a woman or a man of the house, oldJapan.farmer to whoever works in fields and woods, oldJapan.samurai to a young man who sets out; in a fairy tale of Europe one of medieval; and so on. All of one tale are of one world, unless somebody comes from elsewhere. Two who are seldom told apart by their costume differ in age, build or hair.
 - A person is told by the first look: let age, build and clothes fit who they are.
 
 # Things

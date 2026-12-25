@@ -11,9 +11,10 @@ import {
 	type Origin,
 	tattoos,
 } from "./choices";
-import { type About, type Closet, dressedAs } from "./personas";
+import { type About, type Closet, dressedAs } from "./dressing";
 import { footwear } from "./shoes-kinds";
 import { garments } from "./wear-kinds";
+import type { Role, World } from "./worlds/world";
 
 type Dice = ReturnType<typeof dice>;
 
@@ -134,6 +135,30 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 	};
 }
 
+/** The same face as it was seen in another world, or in a role that asks for something of it. */
+export function lookIn(
+	d: Dice,
+	look: Look,
+	its: Its,
+	{ world, role, man }: { world: World; role: Role; man: boolean },
+): Look {
+	const own = d.of(its.hair);
+	const [often, names] = role.beard ?? [];
+	const [bearded, beard] = [d.next() * 10, d.of(names ?? ["none"])];
+	const dyed = (dyes as readonly string[]).includes(look.hair);
+	return {
+		...look,
+		...(dyed && (!world.now || world.sober) && { hair: own }),
+		...(!world.now && {
+			tattoo: "none",
+			shadow: 0,
+			liner: 0,
+		}),
+		...(man &&
+			often !== undefined && { beard: bearded < often ? beard : "none" }),
+	};
+}
+
 const every = Object.values(garments).flat();
 const closet: Closet = {
 	colours: (name) =>
@@ -148,8 +173,8 @@ const closet: Closet = {
 export function wornBy(
 	d: Dice,
 	about: Omit<About, "coily"> & { coily: [number, number] },
-): Pick<Asked, "hair" | "wear"> {
-	const { wear, hair } = dressedAs(
+): Pick<Asked, "hair" | "wear"> & { role: Role } {
+	const { role, wear, hair } = dressedAs(
 		d,
 		{ ...about, coily: d.in(...about.coily) },
 		closet,
@@ -160,5 +185,5 @@ export function wornBy(
 		jewelColour: d.of(metals),
 		jewelSize: d.next(),
 	};
-	return { hair: { grey, ...hair }, wear: { ...wear, ...trinkets } };
+	return { role, hair: { grey, ...hair }, wear: { ...wear, ...trinkets } };
 }

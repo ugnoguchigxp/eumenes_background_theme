@@ -81,6 +81,8 @@ export interface Skull {
 	sunk(p: P): number;
 	/** Whether a hat sits on the head there, so that nothing may stand up from it. */
 	hidden?(d: P): boolean;
+	/** Where a place of the hair goes so that it stays under the hat. */
+	kept?(p: P): P;
 	/** The bones a corner at this height goes with: head, neck and chest. */
 	held(y: number): [number, number][];
 }

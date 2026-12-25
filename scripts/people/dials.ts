@@ -262,6 +262,12 @@ export const hairDials: Range[] = [
 export const wearDials: Range[] = [
 	["fit", "ゆったり", -1, 1],
 	["pushed", "袖まくり", 0, 1],
+	["undone", "前を開ける", 0, 1],
+	["rolled", "裾を折る", 0, 1],
+];
+export const patternDials: Range[] = [
+	["patternSize", "柄の大きさ", 0.5, 2.5],
+	["patternBold", "柄の太さ", 0, 1],
 ];
 export const jewelDials: Range[] = [["jewelSize", "耳かざりの大きさ", 0, 1]];
 /** Whole expressions; they add up. */

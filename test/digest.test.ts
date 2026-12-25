@@ -9,7 +9,9 @@ import {
 	type Work,
 } from "../src/play";
 import { registered as everything } from "../scripts/play/registered";
-import { choices, traits } from "../scripts/write/people";
+import { common } from "../scripts/people/wear-kinds";
+import { closet } from "../scripts/people/understood";
+import { choices, spare, traits } from "../scripts/write/people";
 import { round } from "../scripts/write/round";
 import { canned } from "./canned";
 import { peachWork, registered, twoScenes, type Raw } from "./play.fixture";
@@ -216,7 +218,7 @@ test("what nobody can be made to have is told of, not dropped", async () => {
 	const work = peachWork();
 	Object.assign(work.cast[0]!.person, {
 		age: 6,
-		hair: { kind: "bun", hat: "crown" },
+		hair: { kind: "bun", hat: "wreath" },
 	});
 	const { ask } = canned(answered(writes(work)), good);
 	const { tries } = await round(nothing, everything, ask);
@@ -229,7 +231,7 @@ test("what nobody can be made to have is told of, not dropped", async () => {
 		},
 		{
 			step: 2,
-			why: 'the person of grandmother: cannot have hair.hat "crown"',
+			why: 'the person of grandmother: cannot have hair.hat "wreath"',
 		},
 	]);
 	expect(tries[1]!.faults).toEqual([]);
@@ -326,7 +328,15 @@ test("all that may be chosen of a person is understood by whoever makes them", (
 				value,
 			);
 			expect(everything.people!.misasked(person as never)).toEqual([]);
-			if (typeof value === "string") expect(traits).toContain(value);
+			// (Of a costume the role stands beside its world, and what only one world wears is had by its costumes.)
+			if (typeof value !== "string") continue;
+			const slot = way[1] as keyof typeof common;
+			if (
+				!spare.has(value) &&
+				(way[0] !== "wear" ||
+					(common[slot] ?? closet[slot]).some((it) => it.name === value))
+			)
+				expect(traits).toContain(value.split(".").at(-1)!);
 		}
 	}
 });

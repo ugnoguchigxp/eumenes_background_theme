@@ -1,38 +1,8 @@
-/** Who goes about in what: the hair and clothes that belong together, for people nobody has dressed by hand. */
-import type { dice } from "./asked";
-import { type Hairdo, hairKinds } from "./hair";
-import type { Outfit } from "./outfit";
-
-type Dice = ReturnType<typeof dice>;
-/** Names out of the lists; the same name more than once comes up more often. */
-interface Set {
-	top: string[];
-	/** With how many of ten people something goes over it. */
-	over?: [often: number, names: string[]];
-	bottom: string[];
-	shoes: string[];
-	patterns?: string[];
-}
-interface Persona {
-	name: string;
-	label: string;
-	ages: [from: number, to: number];
-	/** How usual for women and for men. */
-	often: [women: number, men: number];
-	women?: Set;
-	men?: Set;
-	/** Hats, for so many of ten. */
-	hat?: [often: number, names: string[]];
-	/** What of these goes with it, for so many of ten each. */
-	necklace?: [often: number, women: string[], men: string[]];
-	belt?: boolean;
-	/** Colours held together: the over and the bottom in one. */
-	suit?: boolean;
-	fit?: [low: number, high: number];
-}
+/** The clothes of today, as they are seen in a street. Whoever nobody has dressed goes about in one of these. */
+import type { Role, World } from "./world";
 
 const casualShoes = ["sneakers", "sneakers", "runners", "slipOns"];
-export const personas: Persona[] = [
+const roles: Role[] = [
 	{
 		name: "everyday",
 		label: "ふだん着",
@@ -58,6 +28,7 @@ export const personas: Persona[] = [
 		name: "student",
 		label: "学生",
 		ages: [18, 26],
+		slung: [7, ["rucksack", "rucksack", "shoulderBag"]],
 		often: [6, 6],
 		women: {
 			top: ["hoodie", "sweatshirt", "sweater", "tee", "shirt"],
@@ -79,6 +50,7 @@ export const personas: Persona[] = [
 		name: "office",
 		label: "勤め人",
 		ages: [23, 64],
+		slung: [4, ["shoulderBag"]],
 		often: [6, 6],
 		women: {
 			top: ["blouse", "shirtTucked", "turtleneck"],
@@ -172,6 +144,7 @@ export const personas: Persona[] = [
 		name: "worker",
 		label: "作業着",
 		ages: [20, 66],
+		gloves: [4, ["workGloves"]],
 		often: [2, 5],
 		women: {
 			top: ["longTee", "tee", "shirtRolled"],
@@ -194,6 +167,8 @@ export const personas: Persona[] = [
 		name: "hiker",
 		label: "山歩き",
 		ages: [20, 78],
+		slung: [9, ["rucksack"]],
+		tights: [5, ["greySocks", "navySocks"]],
 		often: [3, 4],
 		women: {
 			top: ["longTee", "sweater", "shirt"],
@@ -387,172 +362,10 @@ export const personas: Persona[] = [
 	},
 ];
 
-const jeanCuts = new Set(["straight", "slim", "wide", "overalls", "shorts"]);
-const denims = ["#4c658c", "#8ea6c2", "#333c5c", "#4c658c", "#3b3b42"];
-const knotted = /[bB]un$|[tT]ails?$|braid/;
-const tweeds = new Set(["blazer", "longCoat", "waistcoat"]);
-
-const light = (hex: string) => {
-	const [r, g, b] = [1, 3, 5].map((i) =>
-		Number.parseInt(hex.slice(i, i + 2), 16),
-	) as [number, number, number];
-	return (0.3 * r + 0.59 * g + 0.11 * b) / 255;
+export const today: World = {
+	name: "today",
+	label: "今のふだん着",
+	now: true,
+	stocked: true,
+	roles,
 };
-export interface About {
-	sex: number;
-	age: number;
-	coily: number;
-}
-/** What the lists say of a garment by its name. */
-export interface Closet {
-	colours: (name: string) => string[];
-	trims: (name: string) => string[];
-	dress: (name: string) => boolean;
-	alone: (name: string) => boolean;
-}
-
-/** Hair and clothes for somebody. The same dice give the same ones; every throw is made for everybody. */
-export function dressedAs(d: Dice, about: About, closet: Closet) {
-	const { sex, age, coily } = about;
-	const man = sex > 0;
-	const usual = personas.map(({ ages, often, women, men }) =>
-		age < ages[0] || age > ages[1] || !(man ? men : women)
-			? 0
-			: often[man ? 1 : 0],
-	);
-	const pick = <T>(list: T[], much: number[]) => {
-		let left = d.next() * much.reduce((a, b) => a + b, 0);
-		return list.find((_, i) => (left -= much[i]!) < 0) ?? list[0]!;
-	};
-	const who = pick(personas, usual);
-	const set = (man ? who.men : who.women)!;
-	const top = d.of(set.top);
-	const [mayOver, over] = [d.next() * 10, d.of(set.over?.[1] ?? ["none"])];
-	const bottom = d.of(set.bottom);
-	const worn = {
-		top: closet.alone(bottom) ? "none" : top,
-		over: mayOver < (set.over?.[0] ?? 0) ? over : "none",
-		bottom: closet.dress(top) ? "none" : bottom,
-		shoes: d.of(set.shoes),
-	};
-	/** A colour of the garment's own that stands apart from the one beside it. */
-	const apart = (name: string, from: string | undefined, by: number) => {
-		const all = closet.colours(name);
-		const first = d.next();
-		if (!all.length) return;
-		const some = from
-			? all.filter((it) => Math.abs(light(it) - light(from)) >= by)
-			: all;
-		const list = some.length ? some : all;
-		return list[Math.floor(first * list.length)]!;
-	};
-	const [mayJeans, woven, blue] = [d.next(), d.next(), d.of(denims)];
-	const jeans = !who.suit && jeanCuts.has(worn.bottom) && mayJeans < 0.55;
-	const dyed = apart(worn.bottom, undefined, 0) ?? "#4b5058";
-	const bottomColour = jeans ? blue : dyed;
-	const topColour =
-		apart(worn.top, worn.bottom === "none" ? undefined : bottomColour, 0.15) ??
-		"#ece9e1";
-	const own = apart(worn.over, topColour, 0.14) ?? bottomColour;
-	const matched = d.next() < 0.75;
-	const suited = !!who.suit && worn.over !== "none" && matched;
-	const shoeColour = apart(worn.shoes, undefined, 0) ?? "#4a3a30";
-	const trims = closet.trims(worn.shoes);
-	const trim = d.next();
-	const [low, high] = who.fit ?? [-0.3, 0.5];
-	const cloth = woven < 0.16 ? "pinstripe" : woven < 0.34 ? "tweed" : "plain";
-	const skirt = !worn.bottom.endsWith("Skirt")
-		? "plain"
-		: who.name === "kilt" || woven > 0.75
-			? "plaid"
-			: woven > 0.6
-				? "flowers"
-				: "plain";
-	const jewels = who.necklace ?? [1, ["chain"], ["scarf"]];
-	const [mayJewel, mayGlasses, mayRings, mayWatch, mayHat] = [
-		d.next() * 10,
-		d.next(),
-		d.next(),
-		d.next(),
-		d.next() * 10,
-	];
-	const jewel = d.next();
-	// Bare legs show under these.
-	const skirted =
-		!man && (worn.bottom === "none" || /Skirt|culottes/.test(worn.bottom));
-	const [mayTights, legwear] = [
-		d.next(),
-		d.of(["black", "black", "grey", "navy", "brown", "wine"]),
-	];
-	const mine = man ? jewels[2] : jewels[1];
-	const wear: Omit<Outfit, "frameColour" | "jewelColour" | "jewelSize"> = {
-		...worn,
-		topColour,
-		overColour: suited ? bottomColour : own,
-		bottomColour,
-		shoeColour,
-		// The waistcoat over a shirt goes with the trousers.
-		trimColour:
-			worn.top === "shirtVest"
-				? bottomColour
-				: (trims[Math.floor(trim * trims.length)] ?? "#d9d3c6"),
-		pattern: d.of(set.patterns ?? ["plain"]),
-		overPattern: suited || tweeds.has(worn.over) ? cloth : "plain",
-		bottomPattern: jeans ? "denim" : suited ? cloth : skirt,
-		fit: d.in(low, high),
-		// By the same throw as the watch, so that nothing else about anybody changes.
-		pushed: mayWatch > 0.85 ? 0.8 : 0,
-		glasses:
-			mayGlasses < (age > 50 ? 0.45 : 0.2)
-				? d.of(["round", "square", "square", "half"])
-				: "none",
-		earrings:
-			mayRings < (man ? 0.08 : 0.6)
-				? d.of(["hoops", "studs", "drops"])
-				: "none",
-		watch: mayWatch < 0.35 ? d.of(["watch", "watch", "bangles"]) : "none",
-		necklace:
-			mayJewel < jewels[0] && mine.length
-				? mine[Math.floor(jewel * mine.length)]!
-				: "none",
-		belt: who.belt ? d.of(["none", "brown", "black", "tan"]) : "none",
-		tights: skirted && mayTights < 0.45 ? legwear : "none",
-	};
-	const kind = pick(
-		hairKinds,
-		hairKinds.map(({ women, men, ages, coily: [low, high] }) =>
-			age < ages[0] || age > ages[1] || coily < low || coily > high
-				? 0
-				: man
-					? men
-					: women,
-		),
-	).name;
-	const balding = d.next();
-	const which = d.of(["receding", "crown", "horseshoe"] as const);
-	const old = man ? Math.max(0, (age - 36) / 60) : 0;
-	const hats = who.hat ?? [0.4, ["beanie"]];
-	const hair: Partial<Hairdo> = {
-		kind,
-		long: d.in(-0.6, 0.6),
-		full: d.in(-0.5, 0.6),
-		part: d.of([-1, 1, -0.6, 0.6, 0]),
-		fringe: d.in(-0.7, 0.7),
-		line: d.in(-0.6, 0.6),
-		recess: d.next() * (man ? 0.2 + old : 0.15),
-		// Nobody ties up what does not grow on the crown.
-		bald: balding >= old || knotted.test(kind) ? "none" : which,
-		hat: mayHat < hats[0] ? d.of(hats[1]) : "none",
-		hatColour: d.of([
-			"#c08a34",
-			"#6d2f38",
-			"#3d5748",
-			"#333c5c",
-			"#85858a",
-			"#6b4a35",
-			"#b3aca0",
-			"#2f6064",
-		]),
-	};
-	return { persona: who.name, wear, hair };
-}

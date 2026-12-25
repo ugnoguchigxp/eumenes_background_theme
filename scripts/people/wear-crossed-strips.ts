@@ -1,26 +1,15 @@
 /** The pictures of a kimono's band, of the white under it, and of its sash and apron. */
 import { parts } from "./wear-crossed";
+import { patterned, type Woven } from "./wear-cloth";
 import type { Kind } from "./wear-kind";
 import { inks } from "./wear-lines";
 import { ppm, strips } from "./wear-mesh";
-import {
-	type On,
-	type Pen,
-	patterned,
-	pen,
-	shade,
-	type Spot,
-} from "./wear-paint";
+import { type On, type Pen, pen, shade, type Spot } from "./wear-paint";
 
 const white = "#e9e4d6";
 
-export function crossedStrips(
-	on: On,
-	kind: Kind,
-	colour: string,
-	pattern: string,
-	trim: string,
-) {
+export function crossedStrips(on: On, kind: Kind, woven: Woven, trim: string) {
+	const { colour } = woven;
 	const has = (d: Kind["details"][number]) => kind.details.includes(d);
 	const dark = shade(colour, -0.55);
 	const strip = (
@@ -42,13 +31,10 @@ export function crossedStrips(
 	const cloth = has("darkBand") ? dark : colour;
 	strip("collar", [0, 1], cloth, (at, own) => {
 		if (!has("darkBand"))
-			patterned(
-				own,
-				pattern,
-				[strips.collar.wide / ppm, strips.collar.long / ppm],
-				colour,
-				trim,
-			);
+			patterned(own, woven, [
+				strips.collar.wide / ppm,
+				strips.collar.long / ppm,
+			]);
 		const { line } = inks(cloth, trim);
 		for (const across of [0.03, 0.97])
 			own.line([at(across, 0), at(across, 1)], line, 0.0062);

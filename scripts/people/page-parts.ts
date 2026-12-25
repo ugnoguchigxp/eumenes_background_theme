@@ -81,7 +81,7 @@ export const parts: Part[] = [
 		look: ["hair", "scalp"],
 	},
 	{ name: "body", label: "体", view: "body", whole: ["body", "bodySeed"] },
-	{ name: "wear", label: "服と小物", view: "body", whole: ["wear"] },
+	{ name: "wear", label: "服と小物", view: "body", whole: ["wear", "costume"] },
 	{ name: "mood", label: "表情と姿勢", view: "face", whole: ["mood", "pose"] },
 ];
 
@@ -105,8 +105,13 @@ export function carry(part: Part, from: Person, to: Person): Person {
 	for (const name of part.look ?? []) look[name] = from.look[name];
 	return all;
 }
-/** Somebody else who has the sex, years and origins of this person. */
-const kin = ({ sex, age, origin }: Person): Asked => ({ sex, age, origin });
+/** Somebody else who has the sex, years and origins of this person, and the same costume. */
+const kin = ({ sex, age, origin, costume }: Person): Asked => ({
+	sex,
+	age,
+	origin,
+	...(costume && { costume }),
+});
 
 /** The part as the person's own number gives it. */
 export const reset = (part: Part, person: Person) =>
@@ -140,9 +145,12 @@ export function thrown(part: Part, person: Person, seed: number) {
 export function another(person: Person, held: Set<string>, seed: number) {
 	const kept = parts.filter(({ name }) => held.has(name));
 	const face = kept.some((part) => part.face);
-	let out = settled(
-		face || held.has("whole") ? { ...kin(person), seed } : { seed },
-	);
+	let out = settled({
+		...((face || held.has("whole")) && kin(person)),
+		// Whoever is to have other clothes is not to have them out of the same costume.
+		costume: held.has("wear") ? person.costume : undefined,
+		seed,
+	});
 	if (face) out = { ...out, bodySeed: seed, seed: person.seed };
 	for (const part of kept) {
 		out = carry(part, person, out);

@@ -4,17 +4,22 @@
  * They go to verification-reports/people (not kept by git).
  */
 import { join } from "node:path";
-import { beards, blends, brows, type Feature, kinds } from "./choices";
+import { beards, blends, brows, type Feature, kinds, tights } from "./choices";
 import type { Asked } from "./asked";
+import { worlds } from "./costumes";
 import { crowd } from "./crowd";
 import { examples } from "./examples";
 import { oldNames } from "./folk";
+import { waists } from "./aprons";
+import { shoulders } from "./capes";
 import { hairKinds, hats } from "./hair";
 import { poses } from "./pose";
 import type { Sheet } from "./sheet-page";
 import { shoes } from "./shoes";
 import { footwear } from "./shoes-kinds";
+import { slungs } from "./slung";
 import { openStudio } from "./studio";
+import { blockings, marks } from "./wear-blocks";
 import { garments, patterns } from "./wear-kinds";
 
 const own = {
@@ -53,6 +58,12 @@ const plain: Asked = {
 		necklace: "none",
 		belt: "none",
 		tights: "none",
+		waist: "none",
+		slung: "none",
+		shoulders: "none",
+		gloves: "none",
+		undone: 0,
+		rolled: 0,
 		fit: 0,
 	},
 	look: {
@@ -106,6 +117,28 @@ const sheets: Record<string, Sheet> = {
 				...body,
 				people: examples.slice(i * 12, i * 12 + 12).map(({ asked }) => asked),
 				columns: 6,
+			},
+		]),
+	),
+	// Everybody of every world but today's: a woman and a man of each role, or two of whom it is for.
+	...Object.fromEntries(
+		worlds.slice(1).map(({ name, roles }) => [
+			`world-${name}`,
+			{
+				...body,
+				people: roles.flatMap((role, i) =>
+					(role.women && role.men
+						? [-0.8, 0.8]
+						: role.men
+							? [0.8, 0.8]
+							: [-0.8, -0.8]
+					).map((sex, k) => ({
+						seed: 500 + i * 7 + k * 3,
+						sex,
+						costume: `${name}.${role.name}`,
+					})),
+				),
+				columns: 10,
 			},
 		]),
 	),
@@ -188,6 +221,96 @@ const sheets: Record<string, Sheet> = {
 		})),
 		height: 280,
 		columns: 5,
+	},
+	shoulders: {
+		...body,
+		turns: [25, 155],
+		people: wearing(shoulders.slice(1), (shoulders) => ({
+			wear: { shoulders, over: "none" },
+		})),
+		columns: 6,
+	},
+	waists: {
+		...body,
+		turns: [25, 155],
+		people: wearing(waists.slice(1), (waist) => ({
+			wear: { waist, waistColour: "#3d5748", over: "none" },
+		})),
+		columns: 6,
+	},
+	slungs: {
+		...body,
+		turns: [25, 155],
+		people: wearing(slungs.slice(1), (slung) => ({
+			wear: { slung, slungColour: "#6d5238", over: "none" },
+		})),
+		columns: 6,
+	},
+	ways: {
+		...body,
+		people: (
+			[
+				{ gloves: "gloves", glovesColour: "#3f342e", over: "longCoat" },
+				{ gloves: "workGloves", glovesColour: "#d8c9a6", top: "tee" },
+				{ gloves: "longGloves", top: "wrapDress", bottom: "none" },
+				...tights
+					.filter(({ to }) => to)
+					.map(({ name }) => ({ tights: name, bottom: "shorts" })),
+				{ undone: 1, over: "blazer" },
+				{ undone: 1, top: "shirt" },
+				{ over: "openShirt", overPattern: "plaid", top: "tee" },
+				{ rolled: 1 },
+			] as Asked["wear"][]
+		).map((wear, i): Asked => ({
+			...plain,
+			sex: wear?.bottom === "none" ? -0.8 : i % 2 ? 0.8 : -0.8,
+			wear: { ...plain.wear, bottom: "chinos", over: "none", ...wear },
+		})),
+		columns: 6,
+	},
+	blocks: {
+		...body,
+		people: [
+			{ top: "sweatshirt", topColour: "#4c658c" },
+			{ top: "tee", over: "trackJacket", overColour: "#6d2f38" },
+			{ top: "shirt", topColour: "#dcd6c8" },
+			{ top: "gatheredDress", bottom: "none", topColour: "#3d5748" },
+		].flatMap((wear) =>
+			blockings.slice(1).map(({ name }): Asked => ({
+				...plain,
+				sex: wear.top === "gatheredDress" ? -0.8 : 0.8,
+				wear: {
+					over: "none",
+					bottom: "chinos",
+					bottomColour: "#55555f",
+					pattern: "plain",
+					...wear,
+					[wear.over ? "overBlocks" : "blocks"]: name,
+				},
+			})),
+		),
+		columns: blockings.length - 1,
+	},
+	marks: {
+		...body,
+		view: "bust",
+		people: ["tee", "polo"].flatMap((top) =>
+			marks.slice(1).map(({ name }, i): Asked => ({
+				...plain,
+				wear: {
+					top,
+					over: "none",
+					bottom: "chinos",
+					pattern: "plain",
+					blocks: "none",
+					mark: name,
+					topColour: ["#4c658c", "#ece9e1", "#6d2f38"][i % 3],
+					trimColour: ["#d9d3c6", "#3d5748", "#c08a34"][i % 3],
+				},
+			})),
+		),
+		height: 280,
+		columns: marks.length - 1,
 	},
 	shoes: {
 		...face,

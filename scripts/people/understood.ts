@@ -1,5 +1,7 @@
 /** What may come in from outside: a saved person, or an address somebody passed on. */
 import type { Asked } from "./asked";
+import { waists } from "./aprons";
+import { shoulders } from "./capes";
 import {
 	beards,
 	blends,
@@ -20,14 +22,18 @@ import {
 	moodDials,
 	type Range,
 	jewelDials,
+	patternDials,
 	wearDials,
 } from "./dials";
+import { costumes } from "./costumes";
 import { extras } from "./extras";
 import { type Hairdo, hairKinds, hats } from "./hair";
 import { baldness } from "./hairline";
 import { type Outfit, plainWear } from "./outfit";
 import { poses } from "./pose";
 import { shoes } from "./shoes";
+import { slungs } from "./slung";
+import { blockings, marks } from "./wear-blocks";
 import { belts, garments, patterns } from "./wear-kinds";
 
 /** Every list out of which something is worn. */
@@ -37,7 +43,13 @@ export const closet = {
 	pattern: patterns,
 	overPattern: patterns,
 	bottomPattern: patterns,
+	blocks: blockings,
+	overBlocks: blockings,
+	mark: marks,
 	belt: belts,
+	shoulders,
+	waist: waists,
+	slung: slungs,
 	tights,
 	...extras,
 } satisfies Partial<Record<keyof Outfit, { name: string; label: string }[]>>;
@@ -89,6 +101,7 @@ export function understood(raw: unknown): Asked {
 	return set({
 		seed: whole(all.seed),
 		bodySeed: whole(all.bodySeed),
+		costume: one(all.costume, named(costumes)),
 		sex: number(all.sex, -1, 1),
 		age: number(all.age, 18, 85),
 		variety: number(all.variety, 0, 1.6),
@@ -128,7 +141,7 @@ export function understood(raw: unknown): Asked {
 					.filter((name) => name.endsWith("Colour"))
 					.map((name) => [name, colour(wear[name])]),
 			),
-			...numbered(wear, [...wearDials, ...jewelDials]),
+			...numbered(wear, [...wearDials, ...patternDials, ...jewelDials]),
 		}),
 		look: set({
 			...numbered(look, Object.values(lookDials).flat()),

@@ -205,7 +205,7 @@ function legStations(cut: BottomCut, ribbed: boolean, turned: boolean) {
 		low(cut.hem + 0.022);
 		low(cut.hem);
 	}
-	return out;
+	return cut.booted ? out.filter(({ rest }) => rest > 0.33) : out;
 }
 
 /** How far ahead an outline comes there, 0 where it does not reach. */
@@ -294,6 +294,7 @@ function leg(
 		const strong = shorts ? 0.006 * clamp((mean - 0.08) / 0.03) : 0;
 		return own.bare.map((bare, i) => {
 			if (st.tight !== undefined) return ankle.bare[i]! + st.tight;
+			if (cut.booted && st.rest < 0.42) return bare + 0.002;
 			// Below the ankle the body is the foot, which the leg stands over.
 			let r =
 				(st.rest < 0.09 ? Math.min(bare, ankle.bare[i]!) : bare) +
@@ -405,7 +406,7 @@ function leg(
 		cloth.band(above, row, axis(fit.y(st.rest) + 0.02));
 		above = row;
 	}
-	const o = axis(fit.y(cut.hem));
+	const o = axis(fit.y(stations.at(-1)!.rest));
 	cloth.hemmed(above, (p) => [o[0], p[1], o[2]], [0, 1, 0]);
 }
 

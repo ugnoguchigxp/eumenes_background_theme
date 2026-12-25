@@ -3,7 +3,7 @@
  * back panel to the neckline and the shoulder seams, which leaves the armholes open between them.
  */
 import { add, along, clamp, type Fit, type V3 } from "./wear-body";
-import type { TopCut } from "./wear-kind";
+import { type TopCut, wrapped } from "./wear-kind";
 import { charts, type Cloth, type Part } from "./wear-mesh";
 import { panels, parted, type Upper } from "./wear-panels";
 import {
@@ -58,7 +58,8 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 	// An arm let down holds the cloth in under it: from the armhole it widens on its way down only.
 	if (cut.sleeve)
 		for (const row of rows) {
-			const down = (armpit - row.rest) / 0.14;
+			// (The last ring may be a hair above it.)
+			const down = Math.max(0, (armpit - row.rest) / 0.14);
 			if (down >= 1) continue;
 			const most = corner + 0.35 * cut.ease + 0.06 * down ** 1.7;
 			row.at = row.at.map(([x, y, z]) => [
@@ -91,11 +92,7 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 	};
 	const long = cut.hem < 0.78;
 	const partOf = (rest: number): Part =>
-		!long || rest >= 0.95
-			? "torso"
-			: cut.collar === "crossed"
-				? "wrap"
-				: "skirt";
+		!long || rest >= 0.95 ? "torso" : wrapped(cut) ? "wrap" : "skirt";
 
 	const frontCols = front.cols;
 	const frontOf = (k: number) =>

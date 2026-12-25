@@ -6,7 +6,8 @@ import { beardArt, hairArt } from "./hair-art";
 import { bearded } from "./hair-beard";
 import { clumped, clumps, puffed, puffs } from "./hair-curls";
 import { cuts, grown } from "./hair-cuts";
-import { covers, hatted, pressed } from "./hair-hats";
+import { covers, hatted, pressed, tucks } from "./hair-hats";
+import { shapes } from "./hat-shapes";
 import { headReader, type Skull } from "./hair-head";
 import { solids } from "./hair-mesh";
 import { tied } from "./hair-tied";
@@ -106,6 +107,9 @@ export const hats: { name: string; label: string }[] = [
 	{ name: "turban", label: "ターバン" },
 	{ name: "kerchief", label: "手ぬぐいのかぶりもの" },
 	{ name: "headband", label: "手ぬぐいの鉢巻き" },
+	...Object.entries(shapes).map(([name, { label }]) => ({ name, label })),
+	{ name: "veil", label: "ベール" },
+	{ name: "hood", label: "頭巾" },
 ];
 export { fullBeards } from "./hair-beard";
 
@@ -147,16 +151,14 @@ const open: Partial<Record<string, number>> = {
 };
 /** The hairline as this kind of hair has it: for what grows, and for what is painted on the scalp. */
 export const grownFrom = (how: Hairdo): Hairdo =>
-	how.hat === "none" || how.hat === "headband"
+	/^(none|headband|crown|veil)$/.test(how.hat)
 		? { ...how, line: how.line + (open[how.kind] ?? 0) }
 		: how;
 
 /** The hair of one kind on a head. */
 function headOfHair(skull: Skull, person: Person, art: Art): Piece[] {
 	const how = grownFrom(person.hair);
-	// Whatever hangs is tucked up under a cloth.
-	const hangs = /[tT]ails?$|^braid$/.test(how.kind);
-	const name = how.hat === "kerchief" && hangs ? "looseBun" : how.kind;
+	const name = tucks(how.hat, how.kind) ? "looseBun" : how.kind;
 	if (name === "buzz" || covers(how.hat)) return [];
 	const next = randomOf(person.seed, 131);
 	const under = pressed(skull, how.hat);

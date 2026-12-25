@@ -1,5 +1,6 @@
 /** Shoes and socks on a person's own feet. */
 import { dice, type Person } from "./asked";
+import { tights } from "./choices";
 import { builder, lerp, mixed } from "./extras-mesh";
 import type { Model } from "./model";
 import type { Made } from "./person";
@@ -18,7 +19,8 @@ import {
 } from "./shoes-last";
 import { sock, sockArt, straps, thong } from "./shoes-straps";
 import type { Worn } from "./wear";
-import { overBoots, overLaces } from "./wear-bottoms";
+import { inBoots, overBoots, overLaces } from "./wear-kind";
+import { garments } from "./wear-kinds";
 
 export type { Footwear, Use } from "./shoes-kinds";
 export const shoes: Footwear[] = footwear.map(
@@ -49,17 +51,21 @@ export function shoemaker(model: Model, rig: Rig) {
 		const socked = d.next() < shape.socks;
 		const rise = d.in(0.06, 0.115);
 		const dark = mixed(wear.bottomColour, "#26232b", 0.55);
-		const colour = kind.wear.includes("formal")
-			? dark
-			: kind.straps === "cords"
-				? "#e4e0d6"
-				: d.of([
-						"#e4e0d6",
-						"#e4e0d6",
-						mixed(wear.trimColour, "#cfcac0", 0.5),
-						dark,
-					]);
-		const below = overBoots(wear.bottom, wear.shoes);
+		const long = tights.find(({ name }) => name === wear.tights);
+		const colour = long?.to
+			? long.colour!
+			: kind.wear.includes("formal")
+				? dark
+				: kind.straps === "cords"
+					? "#e4e0d6"
+					: d.of([
+							"#e4e0d6",
+							"#e4e0d6",
+							mixed(wear.trimColour, "#cfcac0", 0.5),
+							dark,
+						]);
+		const legs = garments.bottom.find((it) => it.name === wear.bottom)?.bottom;
+		const below = overBoots(legs, wear.shoes);
 		const mesh = builder();
 		const stockings = builder();
 		for (const foot of feet(made)) {
@@ -75,9 +81,16 @@ export function shoemaker(model: Model, rig: Rig) {
 				(kind.straps === "cords" ? thong : straps)(mesh, foot, socked);
 			else {
 				upper(mesh, foot, last, !!top);
-				if (top) shaft(mesh, foot, last, top, shape.room ?? 0.007);
+				if (top)
+					shaft(
+						mesh,
+						foot,
+						last,
+						top,
+						(shape.room ?? 0.007) + (inBoots(legs, wear.shoes) ? 0.011 : 0),
+					);
 				else if (shape.tongue) tongue(mesh, foot, last);
-				if (shape.bow && !overLaces(wear.bottom))
+				if (shape.bow && !overLaces(legs))
 					bow(mesh, foot, last, top || 0, shape.room ?? 0);
 			}
 			// Socks for sandals of straw end at the ankle.

@@ -198,7 +198,7 @@ const PRINTS = {
 	"skull 1": "af7040301524",
 	"portrait 1": "346a55fa5340",
 	"scales 1": "1ef26d6ddc24",
-	"people 2": "f1dedb7785dd",
+	"people 3": "2ee34b1b4350",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");
 

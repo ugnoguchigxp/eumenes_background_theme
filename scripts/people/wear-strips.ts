@@ -1,7 +1,8 @@
 /** The pictures of collars, lapels and sashes: the cloth again, with their edges drawn. */
 import { steel } from "./wear-details";
 import { ppm, strips } from "./wear-mesh";
-import { type On, patterned, pen, shade, type Spot } from "./wear-paint";
+import { patterned, type Woven } from "./wear-cloth";
+import { type On, pen, shade, type Spot } from "./wear-paint";
 import { inks } from "./wear-lines";
 
 /** The straps of overalls: stitched along both edges. */
@@ -36,14 +37,14 @@ const larger = { collar: [2, 1.2], lapel: [2.1, 1.4], sash: [1.6, 1] } as const;
 
 export function drawStrips(
 	on: On,
-	colour: string,
-	pattern: string,
+	woven: Woven,
 	trim: string,
 	ribbed: boolean,
 	hooded: boolean,
 	/** Of leather: press studs hold its lapels down, and a zip runs along them. */
 	studded: boolean,
 ) {
+	const { colour } = woven;
 	for (const name of ["collar", "lapel", "sash"] as const) {
 		const { x, y, wide, long } = strips[name];
 		/** In metres of the picture: across from 0 to `width`, along from 0 down to `-height`. */
@@ -65,7 +66,7 @@ export function drawStrips(
 				on.scale(across, along);
 				const [w, h] = [width / across, height / along];
 				const flat = pen(on, { x: 0, y: 0, left: 0, top: 0 }, w, h);
-				patterned(flat, pattern, [w, h], colour, trim);
+				patterned(flat, woven, [w, h]);
 				on.restore();
 			}
 			// The inside of a hood, and where it rolls over.

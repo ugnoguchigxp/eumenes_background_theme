@@ -271,7 +271,7 @@ export function walk(who: Who, { arms, stick }: Pose): Motion {
 			head: [0, -5 * c, -3],
 			arms: Object.fromEntries(
 				sides.map(({ side, g }) => {
-					const swing = -g * c;
+					const swing = Math.max(-g * c, -(arms[side].back ?? 1));
 					// A stick goes with the other foot, and comes off the ground on its way forward.
 					const { goal } = arms[side];
 					if (stick && side === "right" && goal) {

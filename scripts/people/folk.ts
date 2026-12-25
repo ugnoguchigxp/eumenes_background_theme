@@ -6,10 +6,11 @@ import type { Asked, dice } from "./asked";
 import type { Outfit } from "./outfit";
 import { footwear } from "./shoes-kinds";
 import { c } from "./wear-kind";
-import { oldBottoms, oldOvers, oldTops } from "./wear-old";
+import { oldJapan, sashes } from "./worlds/old-japan";
 import { lightness } from "./wear-paint";
 
-const parts = { top: oldTops, over: oldOvers, bottom: oldBottoms };
+const { top = [], over = [], bottom = [] } = oldJapan.garments!;
+const parts = { top, over, bottom };
 const slots = ["top", "over", "bottom"] as const;
 const known = (slot: keyof typeof parts, name: string | undefined) =>
 	parts[slot].find((it) => it.name === name);
@@ -20,15 +21,6 @@ export const oldNames = Object.fromEntries(
 
 /** For young women. */
 const gay = c("azuki", "persimmon", "wisteria");
-/** Threads of the sash and of what is trimmed. */
-const sashes = [
-	"#6b4d43",
-	"#46566f",
-	"#8a7f64",
-	"#875558",
-	"#5c5a52",
-	"#cdbf9f",
-];
 
 /** Every throw is made whatever is asked for, so that one thing asked for changes no other. */
 export function ofOld(

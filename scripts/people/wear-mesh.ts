@@ -333,22 +333,51 @@ function sameAs(at: number[]) {
 	});
 }
 
-/** The weights of a garment cut on the middling body, from the skin next to each of its corners. */
-export function weigher(body: Anatomy) {
-	const { model, rig, groups } = body;
-	const at = model.at;
+/**
+ * What holds cloth that hangs about the legs: how much of it no longer goes with the hips at a place, and
+ * the bones that have it. `wraps` lies on the legs at the sides.
+ */
+function hemHolder(rig: Rig, joints: Float32Array) {
 	const bone = (name: string) => rig.names.indexOf(name);
-	const legs = rig.names.flatMap((name, j) =>
-		/_(leg|knee|foot|toe_base)$/.test(name) ? [j] : [],
-	);
-	const [, legY, legZ] = body.joint(body.restJoints, "left_leg");
-	const [, kneeY] = body.joint(body.restJoints, "left_knee");
+	const at = (name: string) =>
+		joints.subarray(bone(name) * 3) as ArrayLike<number>;
+	const [, legY, legZ] = [0, 1, 2].map((k) => at("left_leg")[k]!) as V3;
+	const kneeY = at("left_knee")[1]!;
 	const beside = ["left", "right"].map(
 		(side) => [bone(`${side}_leg`), bone(`${side}_knee`)] as const,
 	);
 	const hem = hems.map(
 		({ hem }) => [bone(`hem_${hem}`), bone(`hem_${hem}_low`)] as const,
 	);
+	return (p: V3, wraps: boolean): [number, [number, number][]] => {
+		const down = clamp((legY + 0.05 - p[1]) / 0.2);
+		const t = down * down * (3 - 2 * down);
+		const low = clamp((kneeY + 0.06 - p[1]) / 0.12);
+		const fore = clamp((p[2] - legZ) / 0.09 + 0.5);
+		const side = wraps ? 0.72 * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
+		const goes = [
+			[...hem[0]!, fore * (1 - side)],
+			[...hem[1]!, (1 - fore) * (1 - side)],
+			[...beside[p[0] > 0 ? 0 : 1]!, side],
+		] as const;
+		return [
+			t,
+			goes.flatMap(([upper, lower, much]): [number, number][] => [
+				[upper, t * much * (1 - low)],
+				[lower, t * much * low],
+			]),
+		];
+	};
+}
+
+/** The weights of a garment cut on the middling body, from the skin next to each of its corners. */
+export function weigher(body: Anatomy) {
+	const { model, rig, groups } = body;
+	const at = model.at;
+	const legs = rig.names.flatMap((name, j) =>
+		/_(leg|knee|foot|toe_base)$/.test(name) ? [j] : [],
+	);
+	const hemmed = hemHolder(rig, body.restJoints);
 	const sided = (g: number) => groups.torso.filter((v) => at[v * 3]! * g > 0);
 	const torso = field(at, groups.torso, rig);
 	const armL = field(at, groups.armL, rig);
@@ -388,23 +417,11 @@ export function weigher(body: Anatomy) {
 				// It leaves the hips where the legs under it do.
 				let held = 0;
 				for (const j of legs) held += own[j]!;
-				const down = clamp((legY + 0.05 - p[1]) / 0.2);
-				const t = down * down * (3 - 2 * down);
 				for (const j of legs) own[j] = 0;
+				const [t, goes] = hemmed(p, wraps);
 				if (held < 1)
 					for (let j = 0; j < own.length; j++) own[j]! *= (1 - t) / (1 - held);
-				const low = clamp((kneeY + 0.06 - p[1]) / 0.12);
-				const fore = clamp((p[2] - legZ) / 0.09 + 0.5);
-				const side = wraps ? 0.72 * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
-				const goes = [
-					[...hem[0]!, fore * (1 - side)],
-					[...hem[1]!, (1 - fore) * (1 - side)],
-					[...beside[p[0] > 0 ? 0 : 1]!, side],
-				] as const;
-				for (const [upper, lower, much] of goes) {
-					own[upper]! += t * much * (1 - low);
-					own[lower]! += t * much * low;
-				}
+				for (const [j, much] of goes) own[j]! += much;
 			}
 			let sum = 0;
 			for (let m = 0; m < 4; m++) {

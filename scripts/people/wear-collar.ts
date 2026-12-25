@@ -492,7 +492,8 @@ export function collar(
 			flaps(0.021, 0.034, 0.002, 0.068, 1.405, 0.2);
 		else flaps(0.024, 0.038, 0.006, 0.05, 1.375);
 	if (kind === "open") flaps(0.014, 0.04, 0.02, 0.058, 1.33);
-	if (kind === "band") standing(cloth, fit, torso, 0.019, { gap: 0.007 });
+	if (kind === "band")
+		standing(cloth, fit, torso, 0.026, { gap: 0.007, out: 0.003 });
 	if (kind === "stand")
 		standing(cloth, fit, torso, 0.046, { gap: 0.006, out: 0.002 });
 	if (kind === "turtle")

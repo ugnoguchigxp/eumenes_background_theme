@@ -1,4 +1,4 @@
-/** Watches and bangles, round the cross-section of this forearm just above the hand. */
+/** Watches, bangles and the ends of gloves, round the cross-section of this forearm just above the hand. */
 import { Vector3 } from "three";
 import { CASE, DIAL, STRAP, swatch, watchArt } from "./extras-art";
 import {
@@ -7,6 +7,7 @@ import {
 	builder,
 	cut,
 	hull,
+	mixed,
 	type Point,
 	reach,
 } from "./extras-mesh";
@@ -114,7 +115,7 @@ export function wrists(model: Model, rig: Rig) {
 				return false;
 			});
 		const place = [0.021, 0.008].find((t) => !covered(t));
-		return { section, bind, back, side, way, place };
+		return { section, bind, back, side, way, place, covered };
 	};
 }
 type Wrist = ReturnType<ReturnType<typeof wrists>>;
@@ -217,4 +218,49 @@ export function bangles(wrists_: Wrist[], count: number, colours: string[]) {
 		}
 	}
 	if (!mesh.empty()) return mesh.piece("bangles", art);
+}
+
+/** Where each kind of glove ends, in millimetres from the shoulder down the model's own arm: the hand itself is painted. */
+export const gloveEnds: Record<string, number> = {
+	gloves: 470,
+	workGloves: 436,
+	longGloves: 214,
+};
+/** What stands off the arm there: a narrow edge, or the wide end that a sleeve goes into. */
+export function cuff(wrists_: Wrist[], kind: string, colour: string) {
+	const mesh = builder();
+	const { art, at: patch } = swatch([colour, mixed(colour, "#1c1210", 0.26)]);
+	const wide = kind === "workGloves";
+	const rows: [along: number, off: number][] = wide
+		? [
+				[-0.002, 0.0012],
+				[0.004, 0.0042],
+				[0.034, 0.0064],
+				[0.062, 0.0092],
+				[0.066, 0.0084],
+				[0.058, 0.0004],
+			]
+		: [
+				[0.012, 0.0008],
+				[0.018, 0.0028],
+				[0.03, 0.0032],
+				[0.033, 0.0026],
+				[0.031, 0.0002],
+			];
+	for (const wrist of wrists_) {
+		// Long ones have no end there, and under a sleeve none is seen.
+		if (kind === "longGloves" || wrist.covered(wide ? 0.05 : 0.026)) continue;
+		mesh.loft(
+			rows.map(([along, off]) => {
+				const at = wrist.section(along);
+				return Array.from({ length: AROUND + 1 }, (_, k) => at(turn(k), off));
+			}),
+			{
+				uv: (i) => patch(i >= rows.length - 3 ? 1 : 0),
+				bind: wrist.bind,
+				line: 0.8,
+			},
+		);
+	}
+	if (!mesh.empty()) return mesh.piece("gloves", art);
 }

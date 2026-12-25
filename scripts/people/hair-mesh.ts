@@ -209,13 +209,14 @@ export function solids(skull: Skull) {
 	 * those of a ball, so that the light falls on the mass and not on each lock.
 	 */
 	function plain(
-		points: P[],
+		wished: P[],
 		faces: number[],
 		uvs: number[],
 		lines: number[],
 		bend = 0,
 		same?: Uint32Array,
 	) {
+		const points = skull.kept ? wished.map(skull.kept) : wished;
 		const own = new Float32Array(points.length * 3);
 		points.forEach((p, v) => own.set(p, v * 3));
 		const made = facing(own, faces, same);

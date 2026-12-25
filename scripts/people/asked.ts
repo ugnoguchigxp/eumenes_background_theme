@@ -9,10 +9,14 @@ import {
 	type Origin,
 	origins,
 } from "./choices";
-import { buildOf, itsOf, lookOf, moodOf, wornBy } from "./chance";
+import { buildOf, itsOf, lookIn, lookOf, moodOf, wornBy } from "./chance";
+import { belonging, wearersOf } from "./costumes";
 import { ofOld } from "./folk";
 import { type Hairdo, plainHair } from "./hair";
 import { poses, suits } from "./pose";
+import { clothOf } from "./cloths";
+import { laidOn, likeOf } from "./laid-on";
+import { counter } from "./wear-blocks";
 import { pocketed, sleeveless } from "./wear-kinds";
 import { type Outfit, plainWear } from "./outfit";
 
@@ -50,6 +54,8 @@ export interface Person {
 	seed: number;
 	/** Whose body it is, when not the seed's own. */
 	bodySeed?: number;
+	/** One of `costumes`: what is not asked for in so many words is taken from there. */
+	costume?: string;
 	/** Woman -1 to man 1. */
 	sex: number;
 	/** Years, from 18. */
@@ -108,16 +114,21 @@ export function settled(wish: Asked): Person {
 	const seed = wish.seed ?? 1;
 	const d = dice(seed);
 	const ownSex = d.in(0.65, 1) * (d.next() < 0.5 ? -1 : 1);
-	const sex = wish.sex ?? ownSex;
+	const home = belonging(wish.costume, wish.wear);
+	const meant = wearersOf(home);
+	const sex = wish.sex ?? (meant.sex ? Math.abs(ownSex) * meant.sex : ownSex);
 	const man = sex > 0;
 	// Most are between twenty and forty-five.
 	const years = d.next();
 	const ownAge =
 		years < 0.68 ? 19 + 26 * (years / 0.68) : 45 + 35 * ((years - 0.68) / 0.32);
-	const age = wish.age ?? Math.round(ownAge);
-	const asked = ofOld(wish, { sex, age }, dice(seed * 19 + 3));
+	const age = wish.age ?? Math.round(within(ownAge, meant.ages));
+	const asked = wish.costume
+		? wish
+		: ofOld(wish, { sex, age }, dice(seed * 19 + 3));
 	const chosen = d.of(blends);
-	const blend = blends.find(({ name }) => name === asked.blend) ?? chosen;
+	const theirs = asked.blend ?? home.world.blend;
+	const blend = blends.find(({ name }) => name === theirs) ?? chosen;
 	const origin = asked.origin ?? blend.of;
 	const names = Object.keys(origins) as Origin[];
 	const main = names.reduce((a, b) =>
@@ -138,16 +149,54 @@ export function settled(wish: Asked): Person {
 	const mood = moodOf(d);
 	const stance = d.next();
 	const body = buildOf(dice((asked.bodySeed ?? seed) * 13 + 4), man);
-	const { hair, wear } = wornBy(dice(seed * 5 + 2), {
+	const { role, hair, wear } = wornBy(dice(seed * 5 + 2), {
 		sex,
 		age,
 		coily: its.coily,
+		...home,
+		own: asked.wear ?? {},
 	});
-	const worn = { ...plainWear, ...wear, ...asked.wear };
+	const look = lookIn(
+		dice(seed * 23 + 7),
+		lookOf(dice(seed * 3 + 1), its, man, age),
+		its,
+		{ world: home.world, role, man },
+	);
+	const crown = { ...plainHair, ...hair, ...asked.hair };
+	const cloth = clothOf(dice(seed * 29 + 11), {
+		...home,
+		role,
+		wear: { ...plainWear, ...wear, ...asked.wear },
+		own: asked.wear ?? {},
+		hat: crown.hat === "none" ? undefined : crown.hatColour,
+	});
+	const laid = laidOn(dice(seed * 31 + 17), {
+		world: home.world,
+		role,
+		man,
+		age,
+		wear: { ...plainWear, ...wear, ...cloth.wear, ...asked.wear },
+		own: asked.wear ?? {},
+		hat: cloth.hatColour,
+	});
+	const said = { ...wear, ...cloth.wear, ...laid, ...asked.wear };
+	const worn = { ...plainWear, ...said };
+	// What nobody has named follows from the rest.
+	worn.patternColour = said.patternColour ?? worn.trimColour;
+	worn.blocksColour =
+		said.blocksColour ??
+		counter(
+			worn.blocks,
+			worn.top === "none" ? worn.bottomColour : worn.topColour,
+		);
+	worn.overBlocksColour =
+		said.overBlocksColour ?? counter(worn.overBlocks, worn.overColour);
 	const build = { ...(asked.body ?? body) };
+	const hatLike = role.hatLike && likeOf(role.hatLike, worn);
 	return {
 		seed,
 		...(asked.bodySeed === undefined ? {} : { bodySeed: asked.bodySeed }),
+		...(asked.costume === undefined ? {} : { costume: asked.costume }),
 		sex,
 		age,
 		origin,
@@ -167,13 +216,25 @@ export function settled(wish: Asked): Person {
 				pocketed(worn) && (build.weight ?? 0) < 1.3,
 				(build.weight ?? 0) < 1.3 &&
 					(worn.over === "none" ? worn.pattern : worn.overPattern) === "plain",
-				!sleeveless(worn),
+				!sleeveless(worn) &&
+					worn.slung === "none" &&
+					!/^(cloak|cape)$/.test(worn.shoulders),
 			),
-		hair: { ...plainHair, ...hair, ...asked.hair },
+		hair: {
+			...crown,
+			hatColour:
+				asked.hair?.hatColour ?? hatLike ?? cloth.hatColour ?? crown.hatColour,
+		},
 		wear: worn,
-		look: { ...lookOf(dice(seed * 3 + 1), its, man, age), ...asked.look },
+		look: { ...look, ...asked.look },
 	};
 }
+
+/** An age among those a role is for: whoever's own is another takes the like of it there. */
+const within = (age: number, ages?: [from: number, to: number]) =>
+	!ages || (age >= ages[0] && age <= ages[1])
+		? age
+		: ages[0] + ((age - 18) / 63) * (Math.min(85, ages[1]) - ages[0]);
 
 /** Kinds nobody gets unless they are asked for: they look out of a tale, or out of temper. */
 const odd = new Set(["pointed", "stern"]);
@@ -222,9 +283,9 @@ export function shared(
 export function short(person: Person): Asked {
 	const same = (a: unknown, b: unknown) =>
 		JSON.stringify(a) === JSON.stringify(b);
-	const { seed } = person;
-	const out: Record<string, unknown> = { seed };
-	const own = settled({ seed });
+	const { seed, costume } = person;
+	const out: Record<string, unknown> = { seed, ...(costume && { costume }) };
+	const own = settled(out as Asked);
 	for (const name of ["bodySeed", "sex", "age", "origin"] as const)
 		if (!same(person[name], own[name])) out[name] = person[name];
 	const base = settled(out as Asked);
@@ -232,27 +293,30 @@ export function short(person: Person): Asked {
 		if (person[name] !== base[name]) out[name] = person[name];
 	for (const name of ["face", "body", "mood"] as const)
 		if (!same(person[name], base[name])) out[name] = person[name];
-	const parts = ["kinds", "look", "hair", "wear"] as const;
-	for (const name of parts) {
-		const was = base[name] as unknown as Record<string, unknown>;
-		const apart = Object.entries(person[name]).filter(
-			([key, value]) => !same(value, was[key]),
-		);
-		if (apart.length) out[name] = Object.fromEntries(apart);
-	}
-	// Old clothes bring others with them: whatever they would change is told as well.
-	if (!same(settled(out as Asked).origin, person.origin))
-		out.origin = person.origin;
-	const brought = settled(out as Asked);
-	for (const name of parts) {
-		const now = brought[name] as unknown as Record<string, unknown>;
-		const apart = Object.entries(person[name]).filter(
-			([key, value]) => !same(value, now[key]),
-		);
-		if (apart.length)
+	// One thing that is told may bring others with it: whatever still differs is told as well.
+	for (let round = 0; round < 8; round++) {
+		const now = settled(out as Asked);
+		let more = false;
+		for (const name of ["bodySeed", "sex", "age", "origin"] as const)
+			if (!same(person[name], now[name])) {
+				out[name] = person[name];
+				more = true;
+			}
+		for (const name of ["kinds", "look", "hair", "wear"] as const) {
+			const was = now[name] as unknown as Record<string, unknown>;
+			const apart = Object.entries(person[name]).filter(
+				([key, value]) => !same(value, was[key]),
+			);
+			if (!apart.length) continue;
 			out[name] = { ...(out[name] as object), ...Object.fromEntries(apart) };
+			more = true;
+		}
+		// Build and clothes have a say in the pose, so it comes last.
+		if (!more && now.pose !== person.pose) {
+			out.pose = person.pose;
+			more = true;
+		}
+		if (!more) break;
 	}
-	// Build and clothes have a say in the pose, so it comes last.
-	if (settled(out as Asked).pose !== person.pose) out.pose = person.pose;
 	return out as Asked;
 }

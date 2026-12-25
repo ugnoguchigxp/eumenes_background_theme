@@ -197,6 +197,13 @@ export const bottoms: Kind[] = [
 		colours: c("charcoal", "forest", "navy", "wine"),
 	}),
 	kind({
+		name: "easyTrousers",
+		label: "ひものズボン",
+		bottom: { ...trousers, ease: 0.03, knee: 0.048, end: 0.044, hem: 0.055 },
+		details: ["seamless"],
+		colours: c("cream", "stone", "grey", "navy", "charcoal", "brown"),
+	}),
+	kind({
 		name: "overalls",
 		label: "オーバーオール",
 		style: "work",
@@ -248,18 +255,3 @@ export const bottoms: Kind[] = [
 		colours: c("charcoal", "olive", "navy", "denim", "sand"),
 	}),
 ];
-/** Whether these are trousers that come down to the shoes and lie over their laces. */
-export const overLaces = (name: string) => {
-	const cut = bottoms.find((it) => it.name === name)?.bottom;
-	return cut?.shape === "trousers" && cut.hem < 0.12;
-};
-/** Whether these are trousers that come down over boots: close ones go into a tall boot. */
-export const overBoots = (name: string, shoes: string) => {
-	const cut = bottoms.find((it) => it.name === name)?.bottom;
-	return (
-		shoes.endsWith("Boots") &&
-		cut?.shape === "trousers" &&
-		cut.hem < 0.12 &&
-		!(name === "slim" && shoes === "tallBoots")
-	);
-};

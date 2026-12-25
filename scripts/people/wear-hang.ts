@@ -261,8 +261,8 @@ function falls(cut: TopCut) {
 }
 
 /** One corner from the stance it is worn in back to where it is cut. */
-function back(
-	cloth: Cloth,
+export function back(
+	cloth: { at: number[] | Float32Array },
 	held: Held,
 	bones: Matrix4[],
 	at: Float32Array,

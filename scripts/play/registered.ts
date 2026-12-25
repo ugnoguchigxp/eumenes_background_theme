@@ -37,5 +37,5 @@ export const registered: Registered = {
 		...modelPlans,
 	},
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
-	people: { version: 2, misasked },
+	people: { version: 3, misasked },
 };

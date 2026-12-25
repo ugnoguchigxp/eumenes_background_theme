@@ -12,7 +12,7 @@ import {
 	type V3,
 } from "./wear-body";
 import type { Made } from "./person";
-import type { BottomCut, TopCut } from "./wear-kind";
+import { type BottomCut, type TopCut, wrapped } from "./wear-kind";
 import type { Cloth } from "./wear-mesh";
 import { backNeck, half, necks, sideNeck } from "./wear-rings";
 import { sleeveEnd } from "./wear-sleeve";
@@ -64,7 +64,16 @@ export function underTop(
 	const { at } = body.model;
 	const neck = necks[cut.neck];
 	// Into a wide sleeve one looks from its end.
-	const seen = cut.cuff === "hanging" ? 0.085 : 0.008;
+	const loose = Math.max(
+		0,
+		(cut.sleeveEase ?? 0) + (cut.cuff === "roll" ? 0.01 : 0) - 0.018,
+	);
+	const seen =
+		cut.cuff === "hanging"
+			? 0.085
+			: /rib|shirt/.test(cut.cuff ?? "plain")
+				? 0.008
+				: 0.008 + loose * 1.8;
 	const end = cut.sleeve ? sleeveEnd(cut.sleeve) - seen : 0;
 	const neckward = new Set(body.groups.torso);
 	const past = Math.max(0, -margin);
@@ -81,7 +90,7 @@ export function underTop(
 		const least =
 			!cut.flare || cut.hem >= 0.8
 				? margin
-				: cut.collar === "crossed"
+				: wrapped(cut)
 					? Math.min(0.02, margin)
 					: under;
 		if (y < cut.hem + least || (y > sideNeck + past && cut.collar !== "turtle"))

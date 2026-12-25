@@ -3,7 +3,7 @@ import type { Person } from "./asked";
 import { c, type Kind, kind, type TopCut } from "./wear-kind";
 import { sweater } from "./wear-tops";
 
-const jacket: TopCut = {
+export const jacket: TopCut = {
 	hem: 0.89,
 	ease: 0.022,
 	loose: 0.75,
@@ -96,6 +96,25 @@ export const overs: Kind[] = [
 		},
 		details: ["breast", "lowFlaps", "buttons"],
 		colours: c("plum", "navy", "charcoal", "black", "brown", "olive", "grey"),
+	}),
+	kind({
+		name: "openShirt",
+		label: "前を開けたシャツ",
+		top: {
+			...jacket,
+			neck: "laid",
+			hem: 0.83,
+			ease: 0.018,
+			sleeveEase: 0.021,
+			open: [
+				[0.83, 0.07],
+				[1.15, 0.052],
+				[1.3, 0.046],
+				[1.5, 0.042],
+			],
+		},
+		details: ["chestPocket", "buttons"],
+		colours: c("sky", "stone", "rust", "moss", "navy", "wine", "forest"),
 	}),
 	kind({
 		name: "denimJacket",

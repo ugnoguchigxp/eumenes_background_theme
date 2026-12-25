@@ -3,6 +3,16 @@ import type { Hairdo } from "./hair";
 import { blend } from "./hair-art";
 import { bound, cotton, headband, kerchief, kerchiefs } from "./hair-cloths";
 import { COLUMNS, dome, sheet } from "./hair-dome";
+import {
+	type Around,
+	brimOf,
+	hatStuff,
+	isShaped,
+	type Shaped,
+	shaped,
+	shapes,
+} from "./hat-shapes";
+import { hijab, veil, veiled } from "./hair-veils";
 import { through } from "./hair-flow";
 import {
 	add,
@@ -20,7 +30,7 @@ import { type Solids, solids } from "./hair-mesh";
 import type { Art, Piece } from "./piece";
 
 /** How far down from the top a covering comes: in front, at the sides, behind. */
-type Brim = [front: number, side: number, back: number];
+type Brim = Around;
 const brims: Record<string, Brim> = {
 	beanie: [59, 84, 106],
 	flatCap: [61, 77, 98],
@@ -33,24 +43,74 @@ const brimAt = ([front, side, back]: Brim, round: number) => {
 		: mix(side, back, smooth(90, 150, a));
 };
 
+/** How far hair may stand off the skin with this hat on, by how far down and round it is. */
+function roomUnder(hat: string) {
+	const flat = 0.002;
+	const free = Infinity;
+	if (hat === "headband")
+		return (down: number, round: number) => (bound(down, round) ? flat : free);
+	if (hat === "veil")
+		return (down: number, round: number) => (veiled(down, round) ? flat : free);
+	const brim = brims[hat];
+	if (brim)
+		return (down: number, round: number) =>
+			down < brimAt(brim, round) + 2 ? flat : free;
+	if (!isShaped(hat)) return;
+	const shape = shapes[hat];
+	return (down: number, round: number) => {
+		const below = down - brimAt(shape.sits, round);
+		// Within a crown it stands up a little; below a band it swells again little by little.
+		if (hat === "crown" && below < -9) return 0.012;
+		return below < 2 ? flat : flat + 0.0009 * (below - 2);
+	};
+}
+/**
+ * Where a place of the hair has to go for the hat: within the crown close to the head, and below the
+ * band under the brim, or down along a slope where there is none.
+ */
+function keptUnder(skull: Skull, hat: string): Skull["kept"] {
+	const sits = brims[hat] ?? (isShaped(hat) ? shapes[hat].sits : undefined);
+	if (!sits || hat === "crown") return;
+	const brim = isShaped(hat) ? brimOf(hat) : undefined;
+	const [cx, , cz] = skull.c;
+	return (p) => {
+		const rel = sub(p, skull.c);
+		const d = unit(rel);
+		const round = roundOf(d);
+		const line = brimAt(sits, round);
+		if (downOf(d) < line) {
+			const most = skull.radius(d) + (brim ? 0.004 : 0.009);
+			return Math.hypot(...rel) > most ? add(skull.c, d, most) : p;
+		}
+		const band = skull.at(dirOf(line, round), 0.008);
+		const out =
+			Math.hypot(p[0] - cx, p[2] - cz) - Math.hypot(band[0] - cx, band[2] - cz);
+		if (out <= 0) return p;
+		const { wide, fall } = brim?.(round) ?? { wide: 0, fall: 0 };
+		const under =
+			band[1] -
+			0.01 -
+			Math.min(out, wide) * Math.max(fall, 0.1) -
+			Math.max(0, out - wide) * 1.1;
+		return p[1] > under ? [p[0], under, p[2]] : p;
+	};
+}
 /** The head with the hair pressed flat wherever the hat sits on it. */
 export function pressed(skull: Skull, hat: string): Skull {
-	const brim = brims[hat];
-	if (!brim && hat !== "headband") return skull;
-	const under = (d: P) =>
-		brim
-			? downOf(d) < brimAt(brim, roundOf(d)) + 2
-			: bound(downOf(d), roundOf(d));
-	const flat = (d: P, lift: number) =>
-		under(d) ? Math.min(lift, 0.002) : lift;
+	const room = roomUnder(hat);
+	if (!room) return skull;
+	const most = (d: P) => room(downOf(d), roundOf(d));
+	const under = (d: P) => most(d) <= 0.002;
 	return {
 		...skull,
 		hidden: under,
-		at: (d, lift) => skull.at(d, flat(d, lift)),
+		kept: keptUnder(skull, hat),
+		at: (d, lift) => skull.at(d, Math.min(lift, most(d))),
 		front: (x, y, lift) => {
 			const p = skull.front(x, y, lift);
 			const d = unit(sub(p, skull.c));
-			return under(d) ? skull.front(x, y, Math.min(lift, 0.003)) : p;
+			const room = most(d);
+			return room < lift ? skull.front(x, y, Math.max(0.003, room)) : p;
 		},
 	};
 }
@@ -298,197 +358,6 @@ function turban(all: Solids, skull: Skull) {
 		}
 }
 
-/** A cloth round the head, open at the face, that falls over the neck and onto the shoulders. */
-function hijab(all: Solids, skull: Skull) {
-	const [cx, cy, cz] = skull.c;
-	const top = cy + skull.radius([0, 1, 0]) + 0.012;
-	const brow = skull.brow + 0.033;
-	const jaw = skull.chin - 0.004;
-	/** How far from the upright axis the cloth over the head is at this height, the ears covered. */
-	const headAt = (a: number, y: number) => {
-		let far = 0.09;
-		for (let turn = 0; turn < 4; turn++) {
-			const d = unit([Math.sin(a) * far, y - cy, Math.cos(a) * far]);
-			const r = skull.radius(d) + 0.012;
-			far = Math.sqrt(Math.max(0, r * r - (y - cy) ** 2));
-		}
-		const ear =
-			smooth(0.35, 0.95, Math.abs(Math.sin(a))) *
-			smooth(skull.ear.high + 0.1, skull.ear.high - 0.005, y) *
-			// Below the ears the cloth hangs from them.
-			(0.84 + 0.16 * smooth(skull.ear.low - 0.09, skull.ear.low, y));
-		// Low behind, the head's directions meet the back: the body is heeded there instead.
-		const most = 0.108 + 0.025 * smooth(cy - 0.06, cy - 0.02, y);
-		return Math.max(Math.min(far, most), (skull.ear.x + 0.006) * ear);
-	};
-	/** The same as cloth lies on it: it bridges what is hollow. */
-	const eased = (a: number, y: number) => {
-		let sum = 0;
-		for (const [da, dy, much] of [
-			[0, 0, 2],
-			[0.22, 0, 1],
-			[-0.22, 0, 1],
-			[0, 0.022, 1.5],
-			[0, -0.022, 1.5],
-			[0, 0.044, 0.5],
-			[0, -0.044, 0.5],
-		] as const)
-			sum += much * headAt(a + da, Math.min(top - 0.001, y + dy));
-		// Near the top it closes, and no place over it can be asked.
-		const own = headAt(a, y);
-		// Of what stands out, an ear, it keeps the most: that does not come through.
-		return Math.max(
-			own - 0.007,
-			mix(sum / 8, own, smooth(top - 0.05, top - 0.012, y)),
-		);
-	};
-	const about = (a: number, far: number, y: number): P => [
-		cx + Math.sin(a) * far,
-		y,
-		cz + Math.cos(a) * far,
-	];
-	// Heights down to the chin, then shares of the way from there to the lower edge.
-	const heights = [
-		// Even steps round the crown, so that its outline is a round one.
-		...[0, 0.012, 0.05, 0.11, 0.19, 0.3, 0.42, 0.56, 0.71, 0.86].map((t) =>
-			mix(top, brow + 0.004, t),
-		),
-		// Close together where the opening begins and ends: it is round there.
-		...[0.008, 0.035, 0.085, 0.16, 0.27, 0.4, 0.54, 0.68, 0.8, 0.9, 0.965].map(
-			(t) => mix(brow, jaw, t),
-		),
-		jaw,
-	];
-	const falls = [0.1, 0.22, 0.35, 0.48, 0.62, 0.76, 0.9, 1];
-	/** Half as wide as the face is at this height. */
-	const faceAt = (y: number) =>
-		Math.max(
-			...[0.7, 0.9, 1.1, 1.3, 1.5].map((a) => Math.sin(a) * headAt(a, y)),
-		);
-	/** Half the angle that is open for the face at this height: its edge is always covered. */
-	const open = (y: number) => {
-		const k = (y - (brow + jaw) / 2) / ((brow - jaw) / 2);
-		const wide =
-			Math.abs(k) < 1
-				? Math.min(0.068 * (1 - k * k) ** 0.45, 0.9 * faceAt(y))
-				: 0;
-		return wide ? Math.asin(Math.min(0.98, wide / headAt(0.7, y))) : 0;
-	};
-	const covered = (y: number, share: number, inner: number): P => {
-		const edge = open(y);
-		const a = edge + (2 * Math.PI - 2 * edge) * share;
-		// Behind and below the ears the neck and a collar are heeded as well.
-		const low = y < skull.nose;
-		const far = Math.max(
-			eased(a, y),
-			low ? 0.072 * smooth(skull.nose, jaw, y) : 0,
-			low ? (bodyAt(a, y) + 0.012) * smooth(0.1, -0.5, Math.cos(a)) : 0,
-		);
-		// Its edge stands off the cheek, or that would come through.
-		const beside = 0.01 * smooth(0.05, 0, Math.min(share, 1 - share));
-		return about(a, Math.max(0, far + (edge ? beside : 0) - inner), y);
-	};
-	/** How far out the body and clothes reach that way at that height. */
-	const bodyAt = (a: number, y: number) => {
-		for (let far = 0.2; far > 0.05; far -= 0.006)
-			if (skull.sunk(about(a, far, y)) > 0) return far;
-		return 0;
-	};
-	// Below the chin it spreads: over the shoulders, to a point on the breast.
-	let drape = Array.from({ length: COLUMNS }, (_, i) => {
-		const a = (2 * Math.PI * i) / COLUMNS;
-		const front = Math.max(0, Math.cos(a));
-		const back = Math.max(0, -Math.cos(a));
-		const side = Math.sin(a) ** 2;
-		const low = skull.shoulder + 0.022 - 0.14 * front ** 2 - 0.09 * back ** 2;
-		const from = Math.max(headAt(a, jaw), 0.072);
-		let out = from;
-		return falls.map((t) => {
-			const y = mix(jaw, low, t);
-			// A cone to the shoulders that also clears what it lies on.
-			const far = mix(from, 0.085 + 0.08 * side, t);
-			out = Math.max(out, far, bodyAt(a, y) + 0.01 + 0.012 * back);
-			return [out * (1 + 0.035 * Math.sin(a * 9) * t), y] as const;
-		});
-	});
-	// Eased all round and downward, never inward of what it lies on.
-	for (let pass = 0; pass < 6; pass++)
-		drape = drape.map((column, i) =>
-			column.map(([own, y], j) => {
-				const mean =
-					(own * 2 +
-						drape[(i + 1) % COLUMNS]![j]![0] +
-						drape[(i + COLUMNS - 1) % COLUMNS]![j]![0] +
-						column[Math.max(0, j - 1)]![0] +
-						column[Math.min(column.length - 1, j + 1)]![0]) /
-					6;
-				return [Math.max(mean, own - 0.006), y] as const;
-			}),
-		);
-	const ring = (place: (i: number, inner: number) => P) => [
-		place(0, 0.01),
-		...Array.from({ length: COLUMNS + 1 }, (_, i) => place(i, 0)),
-		place(COLUMNS, 0.01),
-	];
-	const rows = [
-		...heights.map((y) => ring((i, inner) => covered(y, i / COLUMNS, inner))),
-		...falls.map((_, j) =>
-			ring((i, inner) => {
-				const [far, y] = drape[i % COLUMNS]![j]!;
-				return about((2 * Math.PI * i) / COLUMNS, far - inner, y);
-			}),
-		),
-	];
-	sheet(
-		all,
-		rows,
-		(j) => j / (rows.length - 1),
-		() => 1,
-	);
-	// Wound once round the neck: it hangs before it in broad folds, the one over the other.
-	for (const [k, [aside, high, deep]] of (
-		[
-			[0.078, -0.026, 0.034],
-			[0.1, -0.056, 0.058],
-			[0.122, -0.088, 0.084],
-		] as const
-	).entries()) {
-		const tilt = 0.014 + 0.006 * k;
-		const loop = [
-			[-aside, high + tilt, -0.02],
-			[-aside * 0.8, high - deep * 0.42, 0.04],
-			[-aside * 0.3, high - deep * 0.92, 0.07],
-			[aside * 0.25, high - deep - tilt, 0.07],
-			[aside * 0.78, high - deep * 0.5 - tilt, 0.04],
-			[aside * 1.02, high - tilt * 1.4, -0.02],
-		].map(([x, y, z]) =>
-			skull.clear([x!, jaw + y!, cz + z!], true, 0.02 + 0.004 * k),
-		);
-		all.lock(through(skull, loop, 20), {
-			wide: 0.056,
-			thick: 0.02,
-			root: 0.75,
-			full: 6,
-			line: 0.9,
-			strip: k,
-		});
-	}
-	// The end thrown across to one shoulder.
-	const end = [
-		skull.at(dirOf(96, -78), 0.016),
-		skull.clear([-0.05, jaw - 0.02, cz + 0.05], true, 0.026),
-		skull.clear([0.025, jaw - 0.04, cz + 0.05], true, 0.03),
-		skull.clear([0.1, skull.shoulder, cz + 0.02], true, 0.028),
-	];
-	all.lock(through(skull, end, 18), {
-		wide: 0.07,
-		thick: 0.016,
-		root: 0.5,
-		full: 6,
-		line: 0.9,
-	});
-}
-
 const makers = {
 	beanie,
 	flatCap,
@@ -497,23 +366,43 @@ const makers = {
 	kerchief: (all: Solids, skull: Skull) =>
 		kerchief(all, skull, (round) => brimAt(kerchiefs, round)),
 	headband,
+	hood: (all: Solids, skull: Skull) => hijab(all, skull, true),
+	veil,
+	...Object.fromEntries(
+		(Object.keys(shapes) as Shaped[]).map((name) => [
+			name,
+			(all: Solids, skull: Skull) => shaped(all, skull, name),
+		]),
+	),
 };
-export const covers = (hat: string) => hat === "hijab" || hat === "turban";
+/** Nothing of the hair is seen. */
+export const covers = (hat: string) => /^(hijab|turban|hood)$/.test(hat);
+/** Which hair is pinned up under it: it would come through the cloth or the brim behind. */
+export const tucks = (hat: string, kind: string) =>
+	(hat === "kerchief" && /[tT]ails?$|^braid$/.test(kind)) ||
+	(hat === "veil" &&
+		/[tT]ails?$|^braid$|[bB]ob$|^long|Curls$|^shoulder$|^fluffy$|^afro$|^mediumWaves$|^curtain$/.test(
+			kind,
+		));
 
 export function hatted(skull: Skull, how: Hairdo): Piece[] {
-	const make = makers[how.hat as keyof typeof makers];
+	const make = (makers as Record<string, (all: Solids, skull: Skull) => void>)[
+		how.hat
+	];
 	if (!make) return [];
 	const all = solids(skull);
 	make(all, skull);
 	if (how.hat === "kerchief" || how.hat === "headband")
 		return all.piece("hat", cotton(how.hatColour));
+	if (isShaped(how.hat))
+		return all.piece("hat", hatStuff(how.hatColour, how.hat));
 	const weave =
 		how.hat === "beanie"
 			? "rib"
 			: how.hat === "flatCap"
 				? "panel"
-				: how.hat === "hijab"
-					? "draped"
-					: "fold";
+				: how.hat === "turban"
+					? "fold"
+					: "draped";
 	return all.piece("hat", cloth(how.hatColour, weave));
 }

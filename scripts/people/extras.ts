@@ -3,7 +3,7 @@ import { dice, type Person } from "./asked";
 import { metals } from "./choices";
 import { facer } from "./extras-face";
 import { bowTie, chain, necks, necktie, pearls, scarf } from "./extras-neck";
-import { bangles, watch, wrists } from "./extras-wrist";
+import { bangles, cuff, gloveEnds, watch, wrists } from "./extras-wrist";
 import type { Model } from "./model";
 import type { Made } from "./person";
 import type { Piece } from "./piece";
@@ -27,7 +27,7 @@ const one = (
 const none = one("none", "なし");
 
 export const extras: Record<
-	"glasses" | "earrings" | "watch" | "necklace",
+	"glasses" | "earrings" | "watch" | "necklace" | "gloves",
 	Extra[]
 > = {
 	glasses: [
@@ -42,6 +42,12 @@ export const extras: Record<
 		one("studs", "ピアス", 0),
 		one("hoops", "フープ", -1, ["casual", "formal"]),
 		one("drops", "ゆれるピアス", -1, ["formal", "casual"]),
+	],
+	gloves: [
+		none,
+		one("gloves", "手袋"),
+		one("workGloves", "作業用の手袋", 0, ["work"]),
+		one("longGloves", "長い手袋", -1, ["formal"]),
 	],
 	watch: [
 		none,
@@ -79,8 +85,7 @@ export function adorner(model: Model, rig: Rig) {
 	const neckline = necks(model, rig);
 
 	function arms(made: Made, person: Person, worn: Piece[]) {
-		const kind = person.wear.watch;
-		if (!extras.watch.some((c) => c.name === kind && c !== none)) return [];
+		const { watch: kind, gloves, glovesColour } = person.wear;
 		const d = dice(person.seed * 131 + 3);
 		const [metal, strap] = [d.of([gold, silver, silver]), d.of(straps)];
 		const count = 1 + Math.floor(d.next() * 3);
@@ -89,13 +94,22 @@ export function adorner(model: Model, rig: Rig) {
 		// Some watches are smart ones, and some wear bangles on both arms.
 		const [smart, twice] = [d.next() < 0.3, d.next() < 0.25];
 		const out: (Piece | undefined)[] = [];
-		if (kind !== "bangles") {
+		// Under gloves nothing else is seen at the wrists.
+		if (gloves in gloveEnds)
+			return [
+				cuff(
+					([1, -1] as const).map((g) => wrist(made, worn, g)),
+					gloves,
+					glovesColour,
+				),
+			];
+		if (kind === "watch" || kind === "both") {
 			const colours: [string, string, string] = smart
 				? ["#20242c", "#2e2d30", "#2b2a2e"]
 				: [dial, metal, strap];
 			out.push(watch(wrist(made, worn, 1), smart, colours));
 		}
-		if (kind !== "watch") {
+		if (kind === "bangles" || kind === "both") {
 			const sides: (1 | -1)[] = kind === "bangles" && twice ? [1, -1] : [-1];
 			out.push(
 				bangles(

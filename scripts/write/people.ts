@@ -1,9 +1,10 @@
 /** What a work may ask of its people: a small part of what the makers of people know, enough to tell a role by. */
 import { hairs } from "../people/choices";
 import { bodyDials, moodDials } from "../people/dials";
-import { oldNames } from "../people/folk";
+import { costumes, worlds } from "../people/costumes";
 import { hairKinds, hats } from "../people/hair";
 import { closet } from "../people/understood";
+import { common } from "../people/wear-kinds";
 
 type Named = { name: string; label: string };
 /** One thing to choose: `way` leads to it in what is asked of a person, and `label` is what people read. */
@@ -37,6 +38,7 @@ export const choices: readonly Choice[] = [
 		high,
 		step: 0.1,
 	})),
+	kinds(["costume"], "衣装", costumes),
 	kinds(["hair", "kind"], "髪型", hairKinds),
 	kinds(["hair", "hat"], "帽子", hats),
 	kinds(
@@ -48,6 +50,9 @@ export const choices: readonly Choice[] = [
 	kinds(["wear", "over"], "羽織る物", closet.over),
 	kinds(["wear", "bottom"], "下", closet.bottom),
 	kinds(["wear", "shoes"], "靴", closet.shoes),
+	kinds(["wear", "shoulders"], "肩に掛ける物", closet.shoulders),
+	kinds(["wear", "waist"], "腰に着ける物", closet.waist),
+	kinds(["wear", "slung"], "かばんと帯", closet.slung),
 ];
 
 const told = (...way: string[]) => {
@@ -56,12 +61,61 @@ const told = (...way: string[]) => {
 		? one.kinds.map(({ value }) => value).join(", ")
 		: `${one.low} to ${one.high}`;
 };
+/** So close to another that a writer has no need of it: people who choose by eye still have them all. */
+export const spare = new Set([
+	"teeTucked",
+	"longTee",
+	"shirtRolled",
+	"bandShirt",
+	"shirtTucked",
+	"printShirt",
+	"tunic",
+	"embroidered",
+	"looseDress",
+	"longCardigan",
+	"wrapCoat",
+	"slim",
+	"sweatpants",
+	"palazzo",
+	"cropped",
+	"culottes",
+	"borderSkirt",
+	"easyTrousers",
+	"openShirt",
+	"trackPants",
+	"runners",
+	"slipOns",
+]);
+const seen = (
+	slot: "top" | "over" | "bottom" | "shoes" | "shoulders" | "waist" | "slung",
+) =>
+	(slot in common ? common[slot as keyof typeof common] : closet[slot])
+		.map(({ name }) => name)
+		.filter((name) => !spare.has(name))
+		.join(", ");
+/** What the short name of a world does not tell. */
+const when: Record<string, string> = {
+	today: "what people wear today",
+	work: "today, at their work",
+	occasion: "today, on a day or at an hour that has its own clothes",
+	oldJapan: "Japan before 1868, as in its old tales",
+	taisho: "Japan from 1890 to 1926",
+	ancient: "Greece, Rome, Egypt, the lands of the Bible",
+	medieval:
+		"Europe to 1600, and every fairy tale of kings, wizards and forests",
+	gaslight: "cities from 1870 to 1929",
+	midcentury: "1930 to 1979",
+	lands: "still worn in one part of the world",
+	future: "some years on",
+	stage: "who stands on a stage outside the play",
+};
 /** The same for a program that writes. */
 export const traits = `- seed: a whole number; it settles all that is not asked for, so give each person another
 - sex: -1 a woman, 1 a man; age: ${told("age")}, there are no children
 - body, 0 as most people are: { ${build.map(({ name }) => `${name}: ${told("body", name)}`).join(", ")} }
+- costume: "world.role", or "world" for anybody of it. It settles all they have on, hair and hat as well, in colours that go together
+${worlds.map(({ name, roles }) => `  - ${name} (${when[name]}): ${roles.map((it) => it.name).join(", ")}`).join("\n")}
 - hair: { kind, hat }; kind: ${told("hair", "kind")}; hat: ${told("hair", "hat")}
 - look: { hair }, its colour: ${told("look", "hair")}
-- wear: { top, over, bottom, shoes }; top: ${told("wear", "top")}; over: ${told("wear", "over")}; bottom: ${told("wear", "bottom")}; shoes: ${told("wear", "shoes")}
-- old clothes, of a Japan long gone: top: ${oldNames.top.join(", ")}; over: ${oldNames.over.join(", ")}; bottom: ${oldNames.bottom.join(", ")}; shoes: zori; hat: kerchief, headband. Whoever is given one of them has all else old as well, hair, colours and what is on their feet: do not say it
+- wear, only for a piece that the story speaks of, "none" for nothing; the costume settles the others: { ${(["top", "over", "bottom", "shoes", "shoulders", "waist", "slung"] as const).map((slot) => `${slot}: ${seen(slot).replace("none, ", "")}`).join("; ")} }
 - mood, each 0 to 1: { ${moodDials.map(([name]) => name).join(", ")} }`;
