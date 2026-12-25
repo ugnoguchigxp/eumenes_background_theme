@@ -2,7 +2,7 @@
 import type { StagePlan } from "../../play";
 
 export const riverBank: StagePlan = {
-	version: 1,
+	version: 2,
 	means:
 		"The shallow edge of a river below a grassy bank, where washing is done",
 	marks: {

@@ -20,10 +20,11 @@ import {
 	type Spot,
 	type StagePlan,
 } from "./registered";
+import { ruling, type Subject } from "./by-rule";
 import type { Beat, Event, Mood, SceneScript, Time, Work } from "./script";
 import { carried, facing, routeOf, walked, type Step } from "./ways";
 
-type Span = { from: number; to: number };
+export type Span = { from: number; to: number };
 /** How a thing lies when nobody has it: on the ground, on the water, so high up on something, or in another thing that lies so. */
 export type Lying = {
 	at: Spot;
@@ -53,6 +54,9 @@ export type Move = Span &
 				/** The thing is the wrong way round for them. */
 				turned?: true;
 		  }
+		/** `rises`: when whoever has sat down begins to get up. */
+		| { act: "startle"; how: "back" }
+		| { act: "startle"; how: "down"; rises: number }
 	);
 export type PersonTrack = {
 	at: Spot;
@@ -62,6 +66,8 @@ export type PersonTrack = {
 	looks: (Span & { at: string })[];
 	/** How their face changes, until the next. */
 	moods: (Span & { mood: Mood })[];
+	/** When they nod to whom they listen to. */
+	nods?: Span[];
 };
 /** Where a thing is from a time on. */
 export type Stay = { from: number } & (
@@ -77,7 +83,7 @@ export type Timetable = Span & {
 	scene: string;
 	stage: string;
 	time: Time;
-	/** In the order they are written; those of one beat have the same `from`. */
+	/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another. */
 	events: (Span & { id: string; beat: string })[];
 	/** Those who are in it, and nobody else. */
 	people: ReadonlyMap<string, PersonTrack>;
@@ -85,7 +91,8 @@ export type Timetable = Span & {
 	/** When each thing opens that does; what is open to begin with has done so. */
 	opens: Map<string, Span>;
 	words: (Span & { who?: string; text: string })[];
-	shots: { from: number; shot: string }[];
+	/** `of`: what is to be seen from near, if the shot is made up (./by-rule.ts). */
+	shots: { from: number; shot: string; of?: Subject }[];
 };
 
 /** Seconds that eyes take to turn, that a face takes to change, and that a pause lasts. */
@@ -94,6 +101,16 @@ const FEEL = 0.6;
 const pauses = { short: 0.5, usual: 1.2, long: 2.5 };
 /** Of the time from when hands are on a thing until they have left it again, the part in which it opens. */
 const OPENING = 0.62;
+/** Seconds between two voices of one beat. */
+const BREATH = 0.35;
+/**
+ * Seconds that somebody starts back for; that they take to fall; and that they sit there at the least and at the most:
+ * between these it is for as long as somebody is heard. They get up in this part of the time that a lift takes them.
+ */
+const START = 1.6;
+const FALL = 0.8;
+const SITS = [2.2, 9] as const;
+const RISE = 0.62;
 /** Seconds that a scene is seen for in which nothing happens yet. */
 const STILL = 1;
 /** How many times as fast as usual. */
@@ -135,7 +152,7 @@ export function timetables(
 			from: tables.at(-1)?.to ?? 0,
 			last: scene.begins === "as-left" ? last : undefined,
 		});
-		lay(table, scene, { opening, plays }, stage, timing);
+		lay(table, scene, { opening, plays }, stage, timing, work.seed);
 		tables.push(table);
 		last = plays === scene.beats.length ? table : undefined;
 	}
@@ -170,12 +187,15 @@ export function sceneFrom(
 /** Puts all that happens in a scene into its table. */
 function lay(
 	table: Timetable,
-	{ beats }: SceneScript,
+	{ beats, seen }: SceneScript,
 	{ opening, plays }: Required<Pick<Judged, "opening" | "plays">>,
 	stage: StagePlan,
 	{ bodies, saying = reading }: Timing,
+	seed: number,
 ) {
 	const now = copied(opening);
+	const rule =
+		seen === "by-rule" ? ruling(table, stage, { seed, look: LOOK }) : undefined;
 	let { from } = table;
 	for (const beat of beats.slice(0, plays)) from = laid(beat, from);
 	if (from > table.from) table.to = from;
@@ -184,32 +204,50 @@ function lay(
 	function laid({ id: beat, events }: Beat, from: number): number {
 		const before = copied(now);
 		let end = from;
+		const heard = voices(events, from);
+		const quiet = Math.max(from, ...[...heard.values()].map(({ to }) => to));
+		const spans: Span[] = [];
 		for (const event of events) {
-			const to = from + happens(event, from, before);
-			table.events.push({ id: event.id, beat, from, to });
-			end = Math.max(end, to);
+			const span =
+				event.do === "narrate" || event.do === "say"
+					? heard.get(event)!
+					: { from, to: from + happens(event, from, before, quiet) };
+			table.events.push({ id: event.id, beat, ...span });
+			spans.push(span);
+			end = Math.max(end, span.to);
 			done(event, stage, before, now);
 		}
+		rule?.({ events, spans, before, now, from, to: end });
 		return end;
 	}
 
-	/** Puts what happens into its track, and says how many seconds it takes. */
-	function happens(event: Event, from: number, before: Standing): number {
+	/** When each voice of a beat is heard: one after the other, as they are written. */
+	function voices(events: readonly Event[], from: number) {
+		const all = new Map<Event, Span>();
+		let next = from;
+		for (const event of events) {
+			if (event.do !== "narrate" && event.do !== "say") continue;
+			const { text } = event;
+			const who = event.do === "say" ? event.who : undefined;
+			const long = saying(text, who);
+			if (!(long > 0 && long < 600))
+				throw new RangeError(`"${text}" cannot take ${long} seconds`);
+			const span = { from: next, to: next + long };
+			all.set(event, span);
+			table.words.push({ ...span, ...(who && { who }), text });
+			next = span.to + BREATH;
+		}
+		return all;
+	}
+
+	/** Puts what happens into its track, and says how many seconds it takes. `quiet`: when no voice of the beat is heard any more. */
+	function happens(
+		event: Exclude<Event, { do: "narrate" | "say" }>,
+		from: number,
+		before: Standing,
+		quiet: number,
+	): number {
 		switch (event.do) {
-			case "narrate":
-			case "say": {
-				const who = event.do === "say" ? event.who : undefined;
-				const long = saying(event.text, who);
-				if (!(long > 0 && long < 600))
-					throw new RangeError(`"${event.text}" cannot take ${long} seconds`);
-				table.words.push({
-					from,
-					to: from + long,
-					...(who && { who }),
-					text: event.text,
-				});
-				return long;
-			}
 			case "wait":
 				return pauses[event.long];
 			case "shot":
@@ -279,6 +317,20 @@ function lay(
 					if (shutIn(inner, before) === what)
 						stays.push({ from: has, ...lying(stage, inner, before) });
 				return lifting;
+			}
+			case "startle": {
+				const { who, how } = event;
+				const { moves } = table.people.get(who)!;
+				if (how === "back") {
+					moves.push({ from, to: from + START, act: "startle", how });
+					return START;
+				}
+				const [least, most] = SITS;
+				const rises =
+					from + FALL + Math.min(most, Math.max(least, quiet - from - FALL));
+				const to = rises + RISE * known(bodies, who, "body").lifting;
+				moves.push({ from, to, act: "startle", how, rises });
+				return to - from;
 			}
 			case "give":
 				return given(event, from, before) - from;
@@ -385,7 +437,8 @@ function begun(
 		all.map(({ id }) => id).filter((id) => marks.has(id));
 	const track = (who: string): PersonTrack => {
 		const { at, spot } = stage.marks[marks.get(who)!]!;
-		const seen = looks.get(who);
+		// (What by rule they looked at last is not written anywhere else.)
+		const seen = last?.people.get(who)?.looks.at(-1)?.at ?? looks.get(who);
 		const mood = moods.get(who);
 		const before = last?.people.get(who);
 		return {
@@ -425,6 +478,46 @@ function begun(
 function lastYaw({ yaw, moves }: PersonTrack) {
 	const walk = moves.findLast((move) => move.act === "walk");
 	return walk?.act === "walk" ? walk.steps.at(-1)!.yaw : yaw;
+}
+
+/**
+ * Where nobody is heard for longer than `longest` seconds, whatever is done meanwhile, and the beats that go on then.
+ * A pause that is written is meant, and no silence.
+ */
+export function silences(
+	tables: readonly Timetable[],
+	{ scenes }: Work,
+	longest = 5,
+): (Span & { beats: string[] })[] {
+	const waits = new Set(
+		scenes.flatMap(({ beats }) =>
+			beats.flatMap(({ events }) =>
+				events.flatMap((it) => (it.do === "wait" ? [it.id] : [])),
+			),
+		),
+	);
+	const events = tables.flatMap((table) => table.events);
+	const heard = tables.map((table) => ({
+		...table,
+		people: new Map(),
+		words: [
+			...table.words,
+			...table.events
+				.filter(({ id }) => waits.has(id))
+				.map((it) => ({ ...it, text: "" })),
+		],
+	}));
+	return lulls(heard, longest).map(({ from, to }) => ({
+		from,
+		to,
+		beats: [
+			...new Set(
+				events.flatMap((it) =>
+					it.from < to - 0.01 && from + 0.01 < it.to ? [it.beat] : [],
+				),
+			),
+		],
+	}));
 }
 
 /** Where for longer than `longest` seconds nobody says anything, walks or lifts: a work may stand it, but seldom should. */

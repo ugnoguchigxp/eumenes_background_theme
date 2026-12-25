@@ -31,6 +31,8 @@ export const necks: Record<
 	turtle: { half: 0.058, front: 1.44, shape: round },
 	hood: { half: 0.074, front: 1.382, shape: (t) => t ** 1.25 },
 	tailored: { half: 0.077, front: 1.45, shape: round },
+	// Laid over each other below the hollow of the throat.
+	crossed: { half: 0.07, front: 1.352, shape: straight },
 	// Under a collar that lies open: low where the edges of the front are, and steep from there up.
 	laid: {
 		half: 0.074,
@@ -195,7 +197,11 @@ function draped(
 				(hang![i]! - r) *
 					(tied
 						? 0
-						: free * cut.loose * (1 - sides * Math.sin(turns[i]!) ** 2)),
+						: free *
+							(cut.waist !== undefined && rest < cut.waist
+								? (cut.below ?? cut.loose)
+								: cut.loose) *
+							(1 - sides * Math.sin(turns[i]!) ** 2)),
 		);
 		for (let pass = 0; pass < 2; pass++)
 			for (let i = 1; i < row.length - 1; i++)

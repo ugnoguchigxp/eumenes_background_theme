@@ -11,12 +11,16 @@ import {
 	inverse,
 	mix,
 	most,
+	within,
 	X,
 	Y,
 } from "./turns";
 
 /** How far a leg stretches, of its whole length: quite straight, a knee would snap. */
 const STRETCH = 0.9965;
+
+/** Degrees that an apron comes up towards the breast at the most, from where it hangs. */
+const LAP = 128;
 
 /** How near the ankle may come to the hip, of the same. */
 const FOLDED = 0.29;
@@ -59,11 +63,18 @@ export function stood(
 		reached(bones, feet[side], side, g, open),
 	);
 
+	const back = inverse(bones.turn("hips")).multiply(bones.turn("spine_3"));
+	const round = (2 * Math.atan2(back.x, back.w) * 180) / Math.PI;
 	// A hem hangs over both legs: before the one that is ahead, behind the one that is not.
 	for (const { hem, way } of hems) {
 		const furthest = (of: "thigh" | "shin") =>
 			way * most(...(gone.map((it) => way * it[of]) as [number, number]), 0.5);
-		const [thigh, shin] = [furthest("thigh"), furthest("shin")];
+		const [lifted, shin] = [furthest("thigh"), furthest("shin")];
+		// What lies in a lap stays there: it goes no nearer to a breast that is bent over it, or it would come out behind.
+		const thigh =
+			hem === "front" && built.apron
+				? within(lifted + pitch + round, LAP, 0.75) - pitch - round
+				: lifted;
 		// Cloth is heavy: it does not fly up behind a heel as far as the shin goes.
 		const low = clamp(shin, mix(-16, -80, deep), mix(16, 30, deep));
 		bones.turns.set(`hem_${hem}`, about(X, -thigh - pitch));

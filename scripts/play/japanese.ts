@@ -89,10 +89,16 @@ export const deeds = {
 	give: "渡す",
 	open: "開ける",
 	feel: "表情",
+	startle: "驚く動き",
 	drift: "流れる",
 	shot: "見る場所",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
+
+export const startles = {
+	back: "のけぞる",
+	down: "腰を抜かす",
+} satisfies Record<Extract<Event, { do: "startle" }>["how"], string>;
 
 export const faces = {
 	calm: "いつもの顔",
@@ -222,6 +228,8 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}が${nameOf(event.what)}を開ける`;
 		case "feel":
 			return `${nameOf(event.who)}の表情を「${faces[event.mood]}」にする`;
+		case "startle":
+			return `${nameOf(event.who)}が${startles[event.how]}`;
 		case "drift":
 			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
 		case "shot":
@@ -268,13 +276,11 @@ const sentences: Record<Kind, Telling> = {
 	elsewhere: () => "前の場面と舞台が違うので、始まりの立ち位置を決めてください",
 	unwritten: () => "文がまだ書かれていません",
 	busy: (of, part, name) =>
-		part === "voice"
-			? "同じグループで、2つの声が重なっています"
-			: part === "picture"
-				? "同じグループで、見る場所を2回変えています"
-				: part === "face"
-					? `同じグループで、${of(name)}の表情を2回変えています`
-					: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
+		part === "picture"
+			? "同じグループで、見る場所を2回変えています"
+			: part === "face"
+				? `同じグループで、${of(name)}の表情を2回変えています`
+				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
 	cannot: (of, what, deed) =>
 		`${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,

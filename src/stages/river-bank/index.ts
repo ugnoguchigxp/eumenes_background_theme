@@ -37,27 +37,32 @@ const SHADOWS = new Vector3(0, 0, -5);
 /** A day in April. (Of the date only the moon and what grows hang on it.) */
 const DAY = new Date(Date.UTC(2026, 3, 12, 3));
 
-/** A light as eyes see it that have got used to the night. */
-function seenBy(light: Atmosphere): Atmosphere {
-	const much = 1 + 1.9 * light.night;
-	const more = ([r, g, b]: Atmosphere["skyAmbient"]): [
-		number,
-		number,
-		number,
-	] => [r * much, g * much, b * much];
-	return {
-		...light,
-		skyAmbient: more(light.skyAmbient),
-		groundAmbient: more(light.groundAmbient),
-	};
-}
+/** Where a night stands in the moon's month: just before it is full, so that there is light to act in. */
+const MOON = 0.46;
+/** So many times more than there is eyes make out at night that have got used to it: of the sky's light, and of the moon's. */
+const used = { sky: 3, moon: 3 };
 
-/** The light of a time of day: `outside` as it is, `day` as it is seen. */
+/** The light of a time of day: `outside` as it is, `day` as it is seen, and `shadowing` as shadows are thrown in it. */
 function lightAt(time: Time) {
-	const outside = atmosphere(
-		inputsOf(DAY, { time, season: "spring", weather: "clear" }),
-	);
-	return { outside, day: seenBy(outside) };
+	const { month, ...inputs } = inputsOf(DAY, {
+		time,
+		season: "spring",
+		weather: "clear",
+	});
+	const dark = time === "night";
+	const outside = atmosphere({ ...inputs, month: dark ? MOON : month });
+	const more = ([r, g, b]: Atmosphere["skyAmbient"]) => {
+		const much = 1 + (used.sky - 1) * outside.night;
+		return [r * much, g * much, b * much] as Atmosphere["skyAmbient"];
+	};
+	const day: Atmosphere = {
+		...outside,
+		skyAmbient: more(outside.skyAmbient),
+		groundAmbient: more(outside.groundAmbient),
+		sunStrength: outside.sunStrength * (dark ? used.moon : 1),
+	};
+	// (By day the sun throws them, and once that is down the moon.)
+	return { outside, day, shadowing: dark ? { ...day, night: 0 } : day };
 }
 
 /** The stage; `steps`: how much of its light whoever is on it is given, if not all, to compare. */
@@ -91,8 +96,9 @@ export function riverBankWith(
 	const turning = new Matrix4();
 
 	function draw({ eye, to, fov }: Seen, second: number, time: Time) {
-		const { outside, day } = lights.get(time) ?? lightAt(time);
-		lights.set(time, { outside, day });
+		const hour = lights.get(time) ?? lightAt(time);
+		lights.set(time, hour);
+		const { outside, day, shadowing } = hour;
 		camera.position.set(...eye);
 		camera.fov = fov;
 		camera.updateProjectionMatrix();
@@ -114,7 +120,7 @@ export function riverBankWith(
 			}
 		}
 		actors.update(day);
-		if (shadows.aim(day, SHADOWS, origin)) shadows.draw();
+		if (shadows.aim(shadowing, SHADOWS, origin)) shadows.draw();
 		sky.render({
 			light: outside,
 			ray: unproject,

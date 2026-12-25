@@ -25,6 +25,9 @@ export const round = 0.36;
 export const sleeveEnd = (sleeve: number) =>
 	sleeve <= 1 ? upper * sleeve : upper + fore * (sleeve - 1) - 0.006;
 
+/** Round the arm from its upper side: the middle of what hangs from a kimono's sleeve. */
+const behind = -Math.PI / 2 - 0.2;
+
 interface Ring {
 	/** Along the middling arm. */
 	s: number;
@@ -41,6 +44,7 @@ function stations(cut: TopCut): Ring[] {
 		shirt: 0.062,
 		roll: 0.062,
 		bell: 0.07,
+		hanging: 0.012,
 	}[cut.cuff ?? "plain"];
 	// A short sleeve ends where the upper arm is thickest, and has a ring more there.
 	const near =
@@ -177,6 +181,19 @@ export function sleeve(
 	// What is not cut close hangs straight from the shoulder, and shows little of the arm in it.
 	const hangs = clamp((ease - 0.008) / 0.012);
 	const falls = (s: number) => 1 - (set ? 0.62 : 0.3) * (s - 0.14);
+	// What hangs from the forearm of a kimono hangs behind it while the arm is down, and below it once it is bent.
+	const wrist = sleeveEnd(cut.sleeve);
+	const hung = (s: number, a: number) => {
+		const down = clamp((s - 0.1) / (wrist - 0.16));
+		const off = Math.atan2(Math.sin(a - behind), Math.cos(a - behind));
+		return (
+			(cut.pouch ?? 0) *
+			down *
+			down *
+			(3 - 2 * down) *
+			Math.exp(-((off / 0.55) ** 2))
+		);
+	};
 	let above: number[] | undefined;
 	let wide: number[] | undefined;
 	const rings = stations(cut).map(({ s, more, tight }) => {
@@ -203,7 +220,7 @@ export function sleeve(
 		const angles = angle.map((a, i) => a + (even[i]! - a) * turn);
 		return {
 			s,
-			points: angles.map((a, i) => around(s, a, worn[i]!)),
+			points: angles.map((a, i) => around(s, a, worn[i]! + hung(s, a))),
 		};
 	});
 

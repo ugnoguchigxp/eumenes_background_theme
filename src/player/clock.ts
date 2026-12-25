@@ -12,8 +12,8 @@ export type Clock = {
 	/** Whether it goes on by itself; at the end it does not. */
 	playing(now: number): boolean;
 	/**
-	 * Sets it going. Where it stands in the middle of somebody's words, from the beginning of the beat that they belong
-	 * to: half a sentence says nothing, and what was done to it is done again with it.
+	 * Sets it going. Where it stands in the middle of somebody's words, from where they begin: half a sentence says
+	 * nothing, and what was done to it is done again with it.
 	 */
 	play(now: number): void;
 	stop(now: number): void;

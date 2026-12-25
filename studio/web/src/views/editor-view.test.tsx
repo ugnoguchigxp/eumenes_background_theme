@@ -379,6 +379,33 @@ describe("scenes and cast", () => {
 		expect(screen.getByText(/ここに脚本を書けます/)).toBeVisible();
 	});
 
+	it("have it made up from where they are seen, if they are new or it is asked for", async () => {
+		const { user, now } = await opened();
+		const seen = () => now().work.scenes.map((scene) => scene.seen);
+		await user.click(button("場面を足す"));
+		expect(seen()).toEqual([undefined, "by-rule", undefined]);
+		const name = "見る場所と聞き手の動きを自動で決める";
+		expect(field(name)).toBeChecked();
+		await user.click(field(name));
+		expect(seen()).toEqual([undefined, undefined, undefined]);
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		await user.click(field(name));
+		expect(seen()).toEqual(["by-rule", undefined, undefined]);
+		expect(now().faults).toEqual([]);
+	});
+
+	it("startle somebody, who starts back or falls down", async () => {
+		const { user, now } = await opened();
+		await user.click(card("e4"));
+		await user.click(button("驚く動き"));
+		await user.selectOptions(field("どう驚く"), "腰を抜かす");
+		const { work, faults } = now();
+		expect(work.scenes[0]!.beats[2]!.events).toMatchObject([
+			{ do: "startle", who: "grandmother", how: "down" },
+		]);
+		expect(faults).toEqual([]);
+	});
+
 	it("shows the cards of the scene that is played", async () => {
 		const { stage } = await opened();
 		act(() => {

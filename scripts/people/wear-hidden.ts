@@ -63,7 +63,9 @@ export function underTop(
 ) {
 	const { at } = body.model;
 	const neck = necks[cut.neck];
-	const end = cut.sleeve ? sleeveEnd(cut.sleeve) - 0.008 : 0;
+	// Into a wide sleeve one looks from its end.
+	const seen = cut.cuff === "hanging" ? 0.085 : 0.008;
+	const end = cut.sleeve ? sleeveEnd(cut.sleeve) - seen : 0;
 	const neckward = new Set(body.groups.torso);
 	const past = Math.max(0, -margin);
 	for (const v of body.skin) {
@@ -75,7 +77,13 @@ export function underTop(
 			if (cut.sleeve && alongArm(body, v, g) < end) out[v] = 1;
 			continue;
 		}
-		const least = cut.flare && cut.hem < 0.8 ? under : margin;
+		// What is wrapped round the legs goes with them, and does not swing.
+		const least =
+			!cut.flare || cut.hem >= 0.8
+				? margin
+				: cut.collar === "crossed"
+					? Math.min(0.02, margin)
+					: under;
 		if (y < cut.hem + least || (y > sideNeck + past && cut.collar !== "turtle"))
 			continue;
 		const t = x / (neck.half - past);

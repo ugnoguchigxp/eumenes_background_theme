@@ -91,7 +91,11 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 	};
 	const long = cut.hem < 0.78;
 	const partOf = (rest: number): Part =>
-		long && rest < 0.95 ? "skirt" : "torso";
+		!long || rest >= 0.95
+			? "torso"
+			: cut.collar === "crossed"
+				? "wrap"
+				: "skirt";
 
 	const frontCols = front.cols;
 	const frontOf = (k: number) =>

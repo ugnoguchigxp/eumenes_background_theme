@@ -125,6 +125,7 @@ function newScene(work: Work, last: SceneScript | undefined): Edit {
 				stage: last.stage,
 				time: last.time,
 				begins: "as-left",
+				seen: "by-rule",
 				beats: [],
 			},
 			place: { after: last.id },
@@ -132,7 +133,14 @@ function newScene(work: Work, last: SceneScript | undefined): Edit {
 	const [stage, { marks }] = Object.entries(registered.stages)[0]!;
 	const scene = (at: Record<string, string>): Edit => ({
 		op: "addScene",
-		scene: { title, stage, time: "day", begins: { at }, beats: [] },
+		scene: {
+			title,
+			stage,
+			time: "day",
+			begins: { at },
+			seen: "by-rule",
+			beats: [],
+		},
 	});
 	let at: Record<string, string> = {};
 	for (const { id } of [...work.cast, ...work.props]) {
@@ -158,7 +166,7 @@ function Settings({
 	const { session } = useEditor();
 	const { judged } = useEditing();
 	const { work } = judged;
-	const { id, title, stage, time, begins } = scene;
+	const { id, title, stage, time, begins, seen } = scene;
 	const nameOf = namesIn(work);
 	const change = (set: Record<string, unknown>) =>
 		session.edit([{ op: "change", id, set }]);
@@ -200,6 +208,16 @@ function Settings({
 				}))}
 				onChoose={(value) => change({ time: value })}
 			/>
+			<label className="check">
+				<input
+					type="checkbox"
+					checked={seen === "by-rule"}
+					onChange={(event) =>
+						change({ seen: event.target.checked ? "by-rule" : null })
+					}
+				/>
+				見る場所と聞き手の動きを自動で決める
+			</label>
 			{i > 0 && (
 				<label className="check">
 					<input

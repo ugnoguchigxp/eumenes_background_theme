@@ -1,14 +1,15 @@
 /** Every garment there is, and the other lists a choice is made from. */
 import { bottoms } from "./wear-bottoms";
 import { type Choice, type Detail, type Kind, kind } from "./wear-kind";
+import { oldBottoms, oldOvers, oldTops } from "./wear-old";
 import { overs } from "./wear-overs";
 import { tops } from "./wear-tops";
 
 const none: Kind = kind({ name: "none", label: "なし", colours: [] });
 export const garments: Record<"top" | "over" | "bottom", Kind[]> = {
-	top: [none, ...tops],
-	over: [none, ...overs],
-	bottom: [none, ...bottoms],
+	top: [none, ...tops, ...oldTops],
+	over: [none, ...overs, ...oldOvers],
+	bottom: [none, ...bottoms, ...oldBottoms],
 };
 const hipPockets: Detail[] = [
 	"slant",
@@ -33,6 +34,12 @@ export const sleeveless = (wear: Record<keyof typeof garments, string>) =>
 		(part) =>
 			!garments[part].find(({ name }) => name === wear[part])?.top?.sleeve,
 	);
+/** An apron hangs over their lap. */
+export const aproned = ({ top }: { top: string }) =>
+	garments.top.some(
+		({ name, details }) => name === top && details.includes("apron"),
+	);
+
 export const patterns: Choice[] = [
 	{ name: "plain", label: "無地" },
 	{ name: "stripes", label: "ボーダー" },
@@ -44,6 +51,8 @@ export const patterns: Choice[] = [
 	{ name: "tweed", label: "ツイード" },
 	{ name: "denim", label: "デニム" },
 	{ name: "cable", label: "ケーブル編み" },
+	{ name: "uprights", label: "縦じま" },
+	{ name: "splashed", label: "かすり" },
 ];
 export const belts: Choice[] = [
 	{ name: "none", label: "なし" },

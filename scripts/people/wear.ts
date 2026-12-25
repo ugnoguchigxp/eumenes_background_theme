@@ -9,6 +9,8 @@ import { add, anatomy, type Fit, fitted, sub, type V3 } from "./wear-body";
 import { bib, buckled, drape, legPockets, sash, tie } from "./wear-attach";
 import { collar } from "./wear-collar";
 import { overBoots } from "./wear-bottoms";
+import { crossedOver } from "./wear-crossed";
+import { crossedStrips } from "./wear-crossed-strips";
 import {
 	type Inside,
 	giving,
@@ -166,7 +168,7 @@ function orders(wear: Outfit, pads: number): Order[] {
 		belt: "none",
 		...more,
 	});
-	const dress = up?.dress;
+	const dress = up?.dress && !low?.holds;
 	const bottom =
 		low && !dress && !low.alone
 			? make(low, wear.bottomColour, wear.bottomPattern, {
@@ -179,6 +181,7 @@ function orders(wear: Outfit, pads: number): Order[] {
 		!!bottom &&
 		!dress &&
 		(up.tuck ||
+			!!low!.holds ||
 			!!low!.bottom!.bib ||
 			((over?.name === "blazer" || over?.name === "waistcoat") &&
 				up.top!.neck === "shirt") ||
@@ -195,7 +198,12 @@ function orders(wear: Outfit, pads: number): Order[] {
 				...cut,
 				ease: Math.min(cut.ease, 0.005),
 				loose: cut.loose * 0.3,
-				sleeve: Math.min(cut.sleeve, pushedUp(over.top!, wear.pushed).sleeve),
+				sleeve: Math.min(
+					cut.sleeve,
+					pushedUp(over.top!, wear.pushed).sleeve -
+						// Into a wide sleeve one looks from its end: there is an arm in it.
+						(over.top!.cuff === "hanging" ? 0.33 : 0),
+				),
 			};
 		if (tucked) {
 			const waist = low!.bottom!.top;
@@ -278,6 +286,7 @@ function upper(cloth: Cloth, fit: Fit, order: Order) {
 		tie(cloth, body.at, cut.waist, { turn: 0.22, long: 0.4 });
 	}
 	if (has("drape")) drape(cloth, fit, body);
+	if (cut.collar === "crossed") crossedOver(cloth, fit, order.kind, cut, body);
 	if (has("tie")) {
 		belt(cloth, body.at, cut.waist! + sash.up, {
 			chart: charts.body,
@@ -375,6 +384,8 @@ function artOf(order: Order, alone: boolean, turn: number): Art {
 				const hooded = top.collar === "hood";
 				const studded = top.collar === "leather";
 				drawStrips(on, own, pattern, trim, ribbed, hooded, studded);
+				if (top.collar === "crossed")
+					crossedStrips(on, kind, colour, pattern, trim);
 			}
 		},
 	};

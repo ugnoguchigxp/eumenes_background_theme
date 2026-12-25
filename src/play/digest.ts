@@ -1,9 +1,15 @@
 /**
  * All that a script may name, told in words to a program that writes scripts: names, what they mean and what goes
- * with what. Of places no numbers: whoever writes has no use for them, and might put them into a script.
+ * with what. Of places no numbers but how long it takes to get there: whoever writes has no use for others, and might
+ * put them into a script.
  */
-import { unreached, type Registered, type StagePlan } from "./registered";
-import { routeOf } from "./ways";
+import {
+	unreached,
+	type Registered,
+	type Spot,
+	type StagePlan,
+} from "./registered";
+import { gap, routeOf } from "./ways";
 
 export const digest = ({ stages, props }: Registered): string =>
 	[
@@ -17,6 +23,37 @@ export const digest = ({ stages, props }: Registered): string =>
 			),
 		]),
 	].join("\n");
+
+/** Metres a second, about, of whoever walks as usual, and seconds in which they turn and set off. */
+const SPEED = 1;
+const TURN = 1;
+const lengthOf = (line: readonly Spot[]) =>
+	line.slice(1).reduce((sum, at, i) => sum + gap(line[i]!, at), 0);
+/** How long it takes to go or to drift anywhere: for so long something may be told. */
+function lasting({ marks, ways, streams }: StagePlan, all: boolean): string {
+	const walks = ways.map(({ between: [a, b], by = [] }) => ({
+		name: `${a} and ${b}`,
+		long: TURN + lengthOf([marks[a]!.at, ...by, marks[b]!.at]) / SPEED,
+	}));
+	const drifts = Object.entries(streams).map(
+		([name, { from, to, by = [], speed }]) => ({
+			name,
+			long: lengthOf([marks[from]!.spot, ...by, marks[to]!.spot]) / speed,
+		}),
+	);
+	const each = [...(all ? [] : walks), ...drifts].map(
+		({ name, long }) => `${name} ${Math.round(long)}`,
+	);
+	const longs = walks.map(({ long }) => long);
+	return `In seconds, at the usual pace, about: ${[
+		...(all && longs.length
+			? [
+					`a walk ${Math.round(Math.min(...longs))} to ${Math.round(Math.max(...longs))}, the further the longer`,
+				]
+			: []),
+		...each,
+	].join(", ")}.`;
+}
 
 /** Whether one gets from every mark where one can be to every other, without passing a third. */
 function anywhere(stage: StagePlan): boolean {
@@ -52,6 +89,7 @@ function staged(name: string, stage: StagePlan): string[] {
 			([stream, { means, from, to }]) =>
 				`- ${stream}, from ${from} to ${to}: ${means}`,
 		),
+		lasting(stage, anywhere(stage)),
 		`Shots; a scene opens with ${opening}:`,
 		...Object.entries(shots).map(([shot, { means }]) => `- ${shot}: ${means}`),
 		"",

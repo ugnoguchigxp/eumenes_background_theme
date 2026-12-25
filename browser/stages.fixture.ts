@@ -1,4 +1,4 @@
-/** The stages that are cut out of places (../src/stages/cut.ts), each played on with somebody on every mark. */
+/** Every stage, played on with somebody on every mark. */
 import { WebGLRenderer } from "three";
 import { check, type Registered, type StagePlan } from "../src/play";
 import { createShow, type MakeStage, type Show } from "../src/player";
@@ -8,6 +8,10 @@ import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
 import { createGardenPond } from "../src/stages/garden-pond";
 import { gardenPond } from "../src/stages/garden-pond/plan";
+import { createOldHouse } from "../src/stages/old-house";
+import { oldHouse } from "../src/stages/old-house/plan";
+import { createRiverBank } from "../src/stages/river-bank";
+import { riverBank } from "../src/stages/river-bank/plan";
 import { createStationPlatform } from "../src/stages/station-platform";
 import { stationPlatform } from "../src/stages/station-platform/plan";
 import { createStoneSquare } from "../src/stages/stone-square";
@@ -17,6 +21,8 @@ import { templeVeranda } from "../src/stages/temple-veranda/plan";
 
 const own: Record<string, [StagePlan, MakeStage]> = {
 	"garden-pond": [gardenPond, createGardenPond],
+	"old-house": [oldHouse, createOldHouse],
+	"river-bank": [riverBank, createRiverBank],
 	"station-platform": [stationPlatform, createStationPlatform],
 	"stone-square": [stoneSquare, createStoneSquare],
 	"temple-veranda": [templeVeranda, createTempleVeranda],

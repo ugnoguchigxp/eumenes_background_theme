@@ -5,7 +5,9 @@ import {
 	emptyWork,
 	lulls,
 	partsOf,
+	silences,
 	timetables,
+	type Event,
 	type Registered,
 	type Work,
 } from "../../src/play";
@@ -35,8 +37,9 @@ type Result = Request &
 		/** Seconds that the work takes, and where in it nobody does or says anything for over five. */
 		plays?: number;
 		lulls?: { from: number; to: number }[];
-		/** The most seconds on end in which no voice is heard, whatever is done meanwhile. */
-		unspoken?: number;
+		/** Where nobody is heard for over five, whatever is done meanwhile, and the most seconds of it. */
+		silences?: { from: number; to: number }[];
+		silent?: number;
 	};
 
 /** Of all that is asked for, or of what is called by one of the names. */
@@ -87,7 +90,8 @@ async function resultOf(
 		return {
 			...request,
 			...done,
-			passed: tries.length > 1 ? "after one correction" : "at once",
+			// (What went back for its silences alone could be played.)
+			passed: tries[0]!.faults.length ? "after one correction" : "at once",
 			...("right" in request
 				? { fits: fits(request, work, written) }
 				: { strayed: strayedIn(request, written.work) }),
@@ -127,13 +131,18 @@ function strayedIn({ work, changes = [], adds }: Request, after: Work) {
 	];
 }
 
-const missedIn = ({ needs = [] }: Request, work: Work) => {
-	const done = new Set(
-		[...partsOf(work)].flatMap((part) =>
-			part.kind === "event" ? [part.it.do] : [],
-		),
+const missedIn = ({ needs = [], hears }: Request, work: Work): string[] => {
+	const events = [...partsOf(work)].flatMap((part) =>
+		part.kind === "event" ? [part.it] : [],
 	);
-	return needs.filter((it) => !done.has(it));
+	const done = new Set<Event["do"]>(events.map((it) => it.do));
+	const heard = events
+		.map((it) => ("text" in it ? it.text.toLowerCase() : ""))
+		.join("\n");
+	return [
+		...needs.filter((it) => !done.has(it)),
+		...(hears && !hears.some((it) => heard.includes(it)) ? [hears[0]!] : []),
+	];
 };
 /** What is asked of a thing and no such thing in the work is like. */
 function unmet({ wants }: Request, { props }: Work, registered: Registered) {
@@ -183,16 +192,12 @@ function played(work: Work, registered: Registered) {
 	return {
 		plays: tables.at(-1)?.to ?? 0,
 		lulls: lulls(tables),
-		unspoken: unspokenIn(tables),
+		silences: silences(tables, work),
+		silent: Math.max(
+			0,
+			...silences(tables, work, 0).map(({ from, to }) => to - from),
+		),
 	};
-}
-function unspokenIn(tables: ReturnType<typeof timetables>) {
-	let [last, most] = [0, 0];
-	for (const { from, to } of tables.flatMap(({ words }) => words)) {
-		most = Math.max(most, from - last);
-		last = to;
-	}
-	return Math.max(most, (tables.at(-1)?.to ?? 0) - last);
 }
 
 function summed(results: readonly Result[]) {
@@ -208,6 +213,9 @@ function summed(results: readonly Result[]) {
 		Math.round(
 			tries.reduce((sum, one) => sum + (of(one) ?? 0), 0) / results.length,
 		);
+	const sentBack = results.filter(
+		({ tries = [] }) => tries.length > 1 && !tries[0]!.faults.length,
+	);
 	return {
 		asked: results.length,
 		atOnce: many("at once"),
@@ -226,8 +234,18 @@ function summed(results: readonly Result[]) {
 		missed: results.filter(({ missed }) => missed?.length).length,
 		/** Of what was asked while the work was watched: answers of the right kind, about the right thing. */
 		fits: results.filter(({ fits }) => fits).length,
+		/** Works written from nothing that take less than half a minute, or more than one and a half. */
+		notAsLong: results.filter(
+			({ work, plays }) => !work && plays && (plays < 30 || plays > 90),
+		).length,
 		withLulls: results.filter(({ lulls }) => lulls?.length).length,
-		unspokenMost: Math.max(...results.map(({ unspoken = 0 }) => unspoken)),
+		withSilences: results.filter(({ silences }) => silences?.length).length,
+		silentMost: Math.max(...results.map(({ silent = 0 }) => silent)),
+		/** Works that could be played and went back for the silences that they brought, and those that then brought none. */
+		silencesSentBack: sentBack.length,
+		silencesMended: sentBack.filter(
+			({ tries }) => !tries?.at(-1)?.quiet?.length,
+		).length,
 		secondsMiddling: seconds[Math.floor(seconds.length / 2)]!,
 		secondsMost: seconds.at(-1)!,
 		tokensInEach: each(({ tokensIn }) => tokensIn),
@@ -258,8 +276,14 @@ export function report({ results, ...sums }: Measured, model: string): string {
 			"上演中の頼みで、正しい種類の答え（1回目で通った、直し1回で通った）",
 			`${sums.watched.fits} / ${sums.watched.asked}（${sums.watched.atOnce}、${sums.watched.afterOneCorrection}）`,
 		]),
+		row(["新しく書いて、30〜90秒でない", sums.notAsLong]),
 		row(["誰も話さず動かない5秒がある", sums.withLulls]),
-		row(["せりふも語りも無い、最長の秒", sums.unspokenMost.toFixed(1)]),
+		row(["誰も話さない5秒がある（動いていても）", sums.withSilences]),
+		row(["誰も話さない、最長の秒", sums.silentMost.toFixed(1)]),
+		row([
+			"新しくできた無言だけを直させた、それで無くなった",
+			`${sums.silencesSentBack}、${sums.silencesMended}`,
+		]),
 		row([
 			"1つの頼みにかかった秒（中央、最長）",
 			`${sums.secondsMiddling.toFixed(1)}、${sums.secondsMost.toFixed(1)}`,
@@ -273,7 +297,7 @@ export function report({ results, ...sums }: Measured, model: string): string {
 			"頼み",
 			"結果",
 			"作品の秒",
-			"せりふの無い最長の秒",
+			"誰も話さない最長の秒",
 			"頼んでいないのに変わった所、足りない動作や物、合わない答え",
 			"無しで済ませた物",
 			"指摘",
@@ -284,7 +308,7 @@ export function report({ results, ...sums }: Measured, model: string): string {
 				name,
 				passed,
 				plays,
-				unspoken,
+				silent,
 				strayed = [],
 				missed = [],
 				fits,
@@ -296,7 +320,7 @@ export function report({ results, ...sums }: Measured, model: string): string {
 					name,
 					passed,
 					plays?.toFixed(0) ?? "",
-					unspoken?.toFixed(1) ?? "",
+					silent?.toFixed(1) ?? "",
 					[
 						...strayed,
 						...missed.map((it) => `${it} なし`),

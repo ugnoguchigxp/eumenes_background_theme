@@ -19,6 +19,7 @@ import {
 import { known } from "../play/registered";
 import { createClock, type Clock } from "./clock";
 import type { MakeStage, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import type { Heights } from "./near";
 import { obeyed } from "./orders";
 import { setting, type Setting } from "./scene";
 import { createView, type View } from "./view";
@@ -200,6 +201,14 @@ export function createShow({
 			own.ready = came;
 		}
 	}
+	/** What the view has to know of a scene to go near to somebody. */
+	function heightsOn(table: Timetable): Heights {
+		const { stage, people } = made.get(stageOf(table))!;
+		return {
+			groundAt: (x, z) => stage.groundAt(x, z),
+			eyes: (who) => people.get(keyOf(who))!.eyes,
+		};
+	}
 	function settingOf(table: Timetable): Setting {
 		const old = settings.get(table);
 		if (old) return old;
@@ -283,7 +292,7 @@ export function createShow({
 			const scene = set(second);
 			const plan = planOf(table);
 			view.enter(table.scene);
-			stage.draw(view.seen(scene, plan), second, scene.time);
+			stage.draw(view.seen(scene, plan, heightsOn(table)), second, scene.time);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;
 		},
@@ -291,7 +300,11 @@ export function createShow({
 			if (!last || !size) return [];
 			const plan = planOf(last.table);
 			const { stage } = made.get(stageOf(last.table))!;
-			const { eye, to, fov } = view.seen(last.scene, plan);
+			const { eye, to, fov } = view.seen(
+				last.scene,
+				plan,
+				heightsOn(last.table),
+			);
 			const camera = new PerspectiveCamera(fov, size[0] / size[1]);
 			camera.position.set(...eye);
 			camera.lookAt(...to);

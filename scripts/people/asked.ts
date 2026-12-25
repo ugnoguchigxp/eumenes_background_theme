@@ -10,6 +10,7 @@ import {
 	origins,
 } from "./choices";
 import { buildOf, itsOf, lookOf, moodOf, wornBy } from "./chance";
+import { ofOld } from "./folk";
 import { type Hairdo, plainHair } from "./hair";
 import { poses, suits } from "./pose";
 import { pocketed, sleeveless } from "./wear-kinds";
@@ -103,17 +104,18 @@ export function dice(seed: number) {
  * What is not asked for is thrown with the seed's dice: the same number is always the same person.
  * Everything is thrown whether it is needed or not, so that asking for an age changes no brow.
  */
-export function settled(asked: Asked): Person {
-	const seed = asked.seed ?? 1;
+export function settled(wish: Asked): Person {
+	const seed = wish.seed ?? 1;
 	const d = dice(seed);
 	const ownSex = d.in(0.65, 1) * (d.next() < 0.5 ? -1 : 1);
-	const sex = asked.sex ?? ownSex;
+	const sex = wish.sex ?? ownSex;
 	const man = sex > 0;
 	// Most are between twenty and forty-five.
 	const years = d.next();
 	const ownAge =
 		years < 0.68 ? 19 + 26 * (years / 0.68) : 45 + 35 * ((years - 0.68) / 0.32);
-	const age = asked.age ?? Math.round(ownAge);
+	const age = wish.age ?? Math.round(ownAge);
+	const asked = ofOld(wish, { sex, age }, dice(seed * 19 + 3));
 	const chosen = d.of(blends);
 	const blend = blends.find(({ name }) => name === asked.blend) ?? chosen;
 	const origin = asked.origin ?? blend.of;
@@ -230,12 +232,25 @@ export function short(person: Person): Asked {
 		if (person[name] !== base[name]) out[name] = person[name];
 	for (const name of ["face", "body", "mood"] as const)
 		if (!same(person[name], base[name])) out[name] = person[name];
-	for (const name of ["kinds", "look", "hair", "wear"] as const) {
+	const parts = ["kinds", "look", "hair", "wear"] as const;
+	for (const name of parts) {
 		const was = base[name] as unknown as Record<string, unknown>;
 		const apart = Object.entries(person[name]).filter(
 			([key, value]) => !same(value, was[key]),
 		);
 		if (apart.length) out[name] = Object.fromEntries(apart);
+	}
+	// Old clothes bring others with them: whatever they would change is told as well.
+	if (!same(settled(out as Asked).origin, person.origin))
+		out.origin = person.origin;
+	const brought = settled(out as Asked);
+	for (const name of parts) {
+		const now = brought[name] as unknown as Record<string, unknown>;
+		const apart = Object.entries(person[name]).filter(
+			([key, value]) => !same(value, now[key]),
+		);
+		if (apart.length)
+			out[name] = { ...(out[name] as object), ...Object.fromEntries(apart) };
 	}
 	// Build and clothes have a say in the pose, so it comes last.
 	if (settled(out as Asked).pose !== person.pose) out.pose = person.pose;

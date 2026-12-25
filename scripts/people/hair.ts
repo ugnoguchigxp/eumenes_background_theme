@@ -104,6 +104,8 @@ export const hats: { name: string; label: string }[] = [
 	{ name: "flatCap", label: "ハンチング" },
 	{ name: "hijab", label: "ヒジャブ" },
 	{ name: "turban", label: "ターバン" },
+	{ name: "kerchief", label: "手ぬぐいのかぶりもの" },
+	{ name: "headband", label: "手ぬぐいの鉢巻き" },
 ];
 export { fullBeards } from "./hair-beard";
 
@@ -145,12 +147,16 @@ const open: Partial<Record<string, number>> = {
 };
 /** The hairline as this kind of hair has it: for what grows, and for what is painted on the scalp. */
 export const grownFrom = (how: Hairdo): Hairdo =>
-	how.hat === "none" ? { ...how, line: how.line + (open[how.kind] ?? 0) } : how;
+	how.hat === "none" || how.hat === "headband"
+		? { ...how, line: how.line + (open[how.kind] ?? 0) }
+		: how;
 
 /** The hair of one kind on a head. */
 function headOfHair(skull: Skull, person: Person, art: Art): Piece[] {
 	const how = grownFrom(person.hair);
-	const name = how.kind;
+	// Whatever hangs is tucked up under a cloth.
+	const hangs = /[tT]ails?$|^braid$/.test(how.kind);
+	const name = how.hat === "kerchief" && hangs ? "looseBun" : how.kind;
 	if (name === "buzz" || covers(how.hat)) return [];
 	const next = randomOf(person.seed, 131);
 	const under = pressed(skull, how.hat);

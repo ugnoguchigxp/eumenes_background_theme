@@ -530,10 +530,8 @@ const pictures = (raw: unknown, until: number) => {
 	const seen: string[] = [];
 	for (const table of tables)
 		for (let t = table.from; t <= Math.min(table.to, until); t += 0.25) {
-			const { people, things, words, shot } = sceneAt(table, t);
-			seen.push(
-				JSON.stringify([table.stage, [...people], [...things], words, shot]),
-			);
+			const { people, things, ...rest } = sceneAt(table, t);
+			seen.push(JSON.stringify([table.stage, [...people], [...things], rest]));
 		}
 	return seen;
 };
@@ -614,86 +612,115 @@ function chance(seed: number) {
 	};
 }
 
-test("a thousand edits at random while a work is played leave every picture of it so far as it was", () => {
-	const { next, one } = chance(11);
-	const counts = { kept: 0, refused: 0, open: 0, whole: 0 };
-	const start = () =>
-		recorded(
-			goesOn(
+test.each([undefined, "by-rule"])(
+	"a thousand edits at random while a work is played leave every picture of it so far as it was (seen: %s)",
+	(seen) => {
+		const { next, one } = chance(11);
+		const counts = { kept: 0, refused: 0, open: 0, whole: 0 };
+		const start = () => {
+			const work = goesOn(
 				beat("b7", { id: "e9", do: "putDown", who: he, what: "baby" }),
 				beat("b8", { id: "e10", do: "walk", who: he, to: "tub" }),
-			) as unknown as Work,
-			registered,
-		);
-	let work = start();
-	for (let i = 0; i < 1000; i++) {
-		const all = [...partsOf(work)];
-		const ids = all.map(({ it }) => it.id);
-		const of = (kind: string) =>
-			all.filter((part) => part.kind === kind).map(({ it }) => it.id);
-		const [who, other] = next() < 0.5 ? [she, he] : [he, she];
-		const what = one(of("prop").concat("peach"));
-		const event = () =>
-			one<Loose>([
-				{
-					do: "say",
-					who,
-					text: one(["はい。", "そうですね、そうしましょう。"]),
-				},
-				{ do: "feel", who, mood: one(["glad", "angry", "calm", "troubled"]) },
-				{ do: "open", who, what: one(["peach", what]) },
-				{ do: "give", who, what, to: other },
-				{ do: "pickUp", who, what },
-				{ do: "putDown", who, what },
-				{ do: "walk", who, to: one(["door", "table", "beside", "tub", what]) },
-				{ do: "look", who, at: one([other, what]) },
-			]);
-		const place = () => one([undefined, "last", "first", { after: one(ids) }]);
-		const edit = one([
-			() => ({
-				op: "addBeat",
-				to: one(of("scene")),
-				beat: { events: [event()] },
-				place: place(),
-			}),
-			() => ({ op: "addEvent", to: one(of("beat")), event: event() }),
-			() => ({ op: "change", id: one(of("event")), set: { text: "ほほう。" } }),
-			() => ({
-				op: "change",
-				id: one(of("scene")),
-				set: one([{ time: "night" }, { title: "夜" }]),
-			}),
-			() => ({
-				op: "remove",
-				id: one(ids),
-				...(next() < 0.5 && { deeds: true }),
-			}),
-			() => ({ op: "move", id: one(of("beat")), place: place() }),
-			() => ({
-				op: "addProp",
-				thing: { name: "", prop: one(["baby", "giant-peach"]) },
-			}),
-		])();
-		const tables = tablesOf(work);
-		const end = tables.at(-1)?.to ?? 0;
-		const second = next() * end;
-		const played = playedAt(tables, second);
-		const { work: after, faults } = edited(work, [edit], registered, played);
-		if (!after) {
-			if (faults!.some(({ kind }) => kind === "played")) counts.refused++;
-			// (Refused for this alone, it would have been done before anything was played.)
-			work = i % 15 ? work : start();
-			continue;
+			);
+			if (seen) for (const scene of work.scenes) scene.seen = seen;
+			return recorded(work as unknown as Work, registered);
+		};
+		let work = start();
+		for (let i = 0; i < 1000; i++) {
+			const all = [...partsOf(work)];
+			const ids = all.map(({ it }) => it.id);
+			const of = (kind: string) =>
+				all.filter((part) => part.kind === kind).map(({ it }) => it.id);
+			const [who, other] = next() < 0.5 ? [she, he] : [he, she];
+			const what = one(of("prop").concat("peach"));
+			const event = () =>
+				one<Loose>([
+					{
+						do: "say",
+						who,
+						text: one(["はい。", "そうですね、そうしましょう。"]),
+					},
+					{ do: "feel", who, mood: one(["glad", "angry", "calm", "troubled"]) },
+					{ do: "open", who, what: one(["peach", what]) },
+					{ do: "give", who, what, to: other },
+					{ do: "pickUp", who, what },
+					{ do: "putDown", who, what },
+					{
+						do: "walk",
+						who,
+						to: one(["door", "table", "beside", "tub", what]),
+					},
+					{ do: "look", who, at: one([other, what]) },
+					{ do: "startle", who, how: one(["back", "down"]) },
+				]);
+			const place = () =>
+				one([undefined, "last", "first", { after: one(ids) }]);
+			const edit = one([
+				() => ({
+					op: "addBeat",
+					to: one(of("scene")),
+					beat: { events: [event()] },
+					place: place(),
+				}),
+				() => ({ op: "addEvent", to: one(of("beat")), event: event() }),
+				() => ({
+					op: "change",
+					id: one(of("event")),
+					set: { text: "ほほう。" },
+				}),
+				() => ({
+					op: "change",
+					id: one(of("scene")),
+					set: one([{ time: "night" }, { title: "夜" }]),
+				}),
+				() => ({
+					op: "remove",
+					id: one(ids),
+					...(next() < 0.5 && { deeds: true }),
+				}),
+				() => ({ op: "move", id: one(of("beat")), place: place() }),
+				() => ({
+					op: "addProp",
+					thing: { name: "", prop: one(["baby", "giant-peach"]) },
+				}),
+			])();
+			const tables = tablesOf(work);
+			const end = tables.at(-1)?.to ?? 0;
+			const second = next() * end;
+			const played = playedAt(tables, second);
+			const { work: after, faults } = edited(work, [edit], registered, played);
+			if (!after) {
+				if (faults!.some(({ kind }) => kind === "played")) counts.refused++;
+				// (Refused for this alone, it would have been done before anything was played.)
+				work = i % 15 ? work : start();
+				continue;
+			}
+			counts.kept++;
+			if (played) {
+				counts.open++;
+				// (Without a beat, only how the scene begins has been seen: it goes on from there.)
+				const begins = tables.find((it) => it.scene === played.scene)!.from;
+				const until = played.beat ? second : begins - 0.01;
+				expect(pictures(after, until)).toEqual(pictures(work, until));
+				const standing = (work: Work) => {
+					const { people, things } = sceneAt(
+						tablesOf(work).find((it) => it.scene === played.scene)!,
+						begins,
+					);
+					const held = [...people].map(([id, { at, holds }]) => [
+						id,
+						at,
+						holds,
+					]);
+					return [held, [...things]];
+				};
+				if (!played.beat) expect(standing(after)).toEqual(standing(work));
+			}
+			if (!judged(after).faults.length) counts.whole++;
+			work = i % 15 && after.scenes.length ? after : start();
 		}
-		counts.kept++;
-		if (played) {
-			counts.open++;
-			expect(pictures(after, second)).toEqual(pictures(work, second));
-		}
-		if (!judged(after).faults.length) counts.whole++;
-		work = i % 15 && after.scenes.length ? after : start();
-	}
-	expect(counts.open).toBeGreaterThan(200);
-	expect(counts.refused).toBeGreaterThan(200);
-	expect(counts.whole).toBeGreaterThan(50);
-});
+		expect(counts.open).toBeGreaterThan(200);
+		expect(counts.refused).toBeGreaterThan(200);
+		expect(counts.whole).toBeGreaterThan(50);
+	},
+);

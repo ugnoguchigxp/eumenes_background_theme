@@ -1,5 +1,6 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
+import type { Subject } from "./by-rule";
 import type { Spot } from "./registered";
 import type { Mood, Time } from "./script";
 import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
@@ -37,6 +38,13 @@ export type PersonNow = {
 		/** The thing is the wrong way round for them: each hand has the grip of the other. */
 		turned?: true;
 	};
+	/**
+	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
+	 * after which they get up, and seconds that all of it takes.
+	 */
+	startle?: { since: number; long: number } & (
+		{ how: "back" } | { how: "down"; rises: number }
+	);
 	/** What they have in their hands. */
 	holds?: string;
 	/** It is the wrong way round for them. */
@@ -47,6 +55,8 @@ export type PersonNow = {
 	feels?: { mood: Mood; how: number; before: Mood };
 	/** While they speak: seconds since they began, and seconds that it takes. */
 	says?: { since: number; long: number };
+	/** While they nod: how far they are with it, 0 to 1. */
+	nods?: number;
 };
 type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow =
@@ -62,6 +72,8 @@ export type Scene = {
 	words?: { who?: string; text: string };
 	/** Where the work would have it seen from. */
 	shot: string;
+	/** What is to be seen there from near, if that is made up. */
+	of?: Subject;
 	/** The light it is seen in. */
 	time: Time;
 };
@@ -71,6 +83,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 	if (Number.isNaN(second)) throw new RangeError("the time is no number");
 	const t = Math.min(table.to, Math.max(table.from, second));
 	const said = table.words.find(({ from, to }) => from <= t && t < to);
+	const { shot, of } = lastOf(table.shots, t)!;
 	return {
 		people: new Map(
 			[...table.people].map(([id, track]) => [
@@ -94,7 +107,8 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		...(said && {
 			words: { ...(said.who && { who: said.who }), text: said.text },
 		}),
-		shot: lastOf(table.shots, t)!.shot,
+		shot,
+		...(of && { of }),
 		time: table.time,
 	};
 }
@@ -122,7 +136,7 @@ const partOf = ({ from, to }: { from: number; to: number }, t: number) =>
 	Math.min(1, (t - from) / (to - from));
 
 function personAt(
-	{ at, yaw, moves, looks, moods }: PersonTrack,
+	{ at, yaw, moves, looks, moods, nods = [] }: PersonTrack,
 	t: number,
 	{
 		says,
@@ -148,7 +162,19 @@ function personAt(
 		if (t < going.to)
 			now.walk = { gone: step.gone, pace: step.pace, way: going.steps };
 	}
-	if (move && move.act !== "walk" && t < move.to) {
+	if (move?.act === "startle" && t < move.to) {
+		const { from, to } = move;
+		const long = { since: t - from, long: to - from };
+		now.startle =
+			move.how === "down"
+				? { ...long, how: move.how, rises: move.rises - from }
+				: { ...long, how: move.how };
+	} else if (
+		move &&
+		move.act !== "walk" &&
+		move.act !== "startle" &&
+		t < move.to
+	) {
 		const { what, has, from, to } = move;
 		const how = {
 			what,
@@ -173,6 +199,8 @@ function personAt(
 			...(before !== undefined && { before }),
 		};
 	}
+	const nod = lastOf(nods, t);
+	if (nod && t < nod.to) now.nods = partOf(nod, t);
 	const feel = lastOf(moods, t);
 	if (feel) {
 		const { mood } = feel;

@@ -1,5 +1,5 @@
 /** Where everything of a scene is on the stage, in metres and with its height: people know it by this, and things are put by it. */
-import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Lying, PersonNow, Scene, StagePlan } from "../play";
 import { known } from "../play/registered";
 import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
@@ -7,6 +7,10 @@ import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
 /** What floats goes up and down by so many metres, and leans by so many radians, in so many seconds. */
 const BOB = { up: 0.012, lean: 0.045, long: 3.1 };
 const ONE = new Vector3(1, 1, 1);
+/** Of the height of their eyes as they stand: how much lower they are when their legs have given way. */
+const SITS = 0.5;
+/** Seconds in which they fall. */
+const FALLS = 0.75;
 
 export type Places = {
 	around: Around;
@@ -16,6 +20,16 @@ export type Places = {
 	 */
 	where: ReadonlyMap<string, Matrix4>;
 };
+
+/** How far somebody is from standing to sitting on the ground. */
+function sunk({ startle }: PersonNow): number {
+	if (startle?.how !== "down") return 0;
+	const { since, rises, long } = startle;
+	return (
+		MathUtils.smoothstep(since, 0, FALLS) *
+		(1 - MathUtils.smoothstep(since, rises, long))
+	);
+}
 
 export function placing(
 	{ marks }: Pick<StagePlan, "marks">,
@@ -100,7 +114,8 @@ export function placing(
 				if (who) {
 					const [x, z] = who.at;
 					const { eyes } = people.get(name)!;
-					return new Vector3(x, groundAt(x, z) + eyes, z);
+					const up = eyes * (1 - SITS * sunk(who));
+					return new Vector3(x, groundAt(x, z) + up, z);
 				}
 				const thing = where.get(name);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);

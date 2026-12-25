@@ -33,7 +33,7 @@ const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
 	.describe("usual if it is not said");
-/** The twelve things that can happen, each under an `id` of the form given. */
+/** The thirteen things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
 		z.strictObject({ id, do: z.literal("narrate"), text }),
@@ -55,6 +55,13 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			do: z.literal("feel"),
 			who: name,
 			mood: z.enum(moods),
+		}),
+		z.strictObject({
+			id,
+			do: z.literal("startle"),
+			who: name,
+			/** They start back, or their legs give way: they sit down where they stand, and get up again by themselves. */
+			how: z.enum(["back", "down"]),
 		}),
 		z.strictObject({
 			id,
@@ -90,6 +97,11 @@ export function partsWith<I extends z.ZodType>(id: I) {
 				z.strictObject({ at: z.record(name, name) }),
 			]),
 			beats: z.array(beat).max(80),
+			/**
+			 * What its beats leave open is made up (./by-rule.ts): where it is seen from, and whom those look at who listen.
+			 * Without it, it is seen in one shot until another is written, and nobody does what is not written.
+			 */
+			seen: z.literal("by-rule").optional(),
 		}),
 		person: z.strictObject({
 			id,

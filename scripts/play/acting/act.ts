@@ -39,7 +39,8 @@ import {
 	touched,
 } from "./lifting";
 import { type Side, sides, type Stance } from "./people";
-import { gesture, talking } from "./talking";
+import { fallen, slid, startled, thrown } from "./startling";
+import { gesture, nodding, talking } from "./talking";
 import { about, Bones, both, clamp, eased, mix, X, Y, Z } from "./turns";
 
 export type Acted = {
@@ -100,6 +101,11 @@ export function acting(built: Built) {
 		};
 		if (full) leaning(bones, full);
 
+		const start = now.startle && startled(now.startle);
+		const groundBy = (z: number) => {
+			const at = new Vector3(0, 0, z).applyMatrix4(root);
+			return around.groundAt(at.x, at.z) - root.elements[13]!;
+		};
 		const lies =
 			now.lift && around.lying(now.lift.what, now.lift.lies).premultiply(back);
 		if (lies && wrong) lies.multiply(ROUND);
@@ -121,6 +127,11 @@ export function acting(built: Built) {
 			hang();
 		} else {
 			feet = both((side) => within(on.feet[side], root));
+			if (start) {
+				bent = fallen(bones, built, start, groundBy);
+				feet = slid(feet, built, start);
+				hang();
+			}
 			if (hand && holdable) {
 				const middle = meeting(built, now, around).applyMatrix4(back);
 				meet = new Matrix4().setPosition(middle);
@@ -185,7 +196,11 @@ export function acting(built: Built) {
 				says.much * mix(1, 0.6, on.walks?.goes ?? 0),
 			);
 
+		// (What they hold they hold on to.)
+		if (start && !full) thrown(bones, built, start, groundBy);
+
 		const nod = says?.nod.clone() ?? new Quaternion();
+		if (now.nods !== undefined) nod.multiply(nodding(now.nods));
 		if (felt) nod.multiply(felt.nod);
 		looked(bones, built, gaze, level, nod);
 		return {

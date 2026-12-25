@@ -18,6 +18,8 @@ export type Request = {
 	adds?: boolean;
 	/** What has to be done in the work for it to be what was asked for. */
 	needs?: Event["do"][];
+	/** What is to be heard in it: one of these, however it is written. */
+	hears?: readonly string[];
 	/** A thing that has to be in it: of one of the words, or between the two numbers. */
 	wants?: {
 		prop: string;
@@ -25,92 +27,111 @@ export type Request = {
 	};
 };
 
+/** The words by which everybody knows the peach that comes down the river. */
+const drifting = { hears: ["どんぶらこ", "ドンブラコ", "donburako"] };
+
 /** Works from nothing. */
 const fresh: Request[] = [
 	{
 		name: "peach",
 		kind: "plain",
 		text: "桃太郎の、おばあさんが川で大きな桃を拾う場面をお願いします。",
+		...drifting,
 	},
 	{
 		name: "small-children",
 		kind: "plain",
 		text: "3歳の子に見せます。どんぶらこ、どんぶらこと桃が流れてきて、おばあさんが拾うところを、とてもやさしい言葉で短く。",
+		...drifting,
 	},
 	{
 		name: "shortest",
 		kind: "plain",
 		text: "桃が流れてきて、おばあさんがびっくりする。それだけの、できるだけ短い場面。",
+		...drifting,
 	},
 	{
 		name: "long",
 		kind: "plain",
 		text: "桃を拾う場面を、ゆっくり長めに。朝、おばあさんが土手から川へ下りて洗濯を始め、桃に気づき、浅瀬で拾って、土手の上まで持ち帰るまで。語りとせりふを両方たっぷり入れて。",
+		...drifting,
 	},
 	{
 		name: "couple",
 		kind: "plain",
 		text: "おじいさんとおばあさんが二人で川に来ていて、流れてきた桃を見つけて話をする。桃を拾うのはおばあさん。",
+		...drifting,
 	},
 	{
 		name: "up-the-bank",
 		kind: "plain",
 		text: "おばあさんが桃を拾って、土手の上まで運んで、そこにそっと置く場面。",
+		...drifting,
 	},
 	{
-		name: "only-watches",
+		name: "only-waits",
 		kind: "plain",
-		text: "若い男の人が土手の上に立って、桃が流れてくるのをただ見ている。拾いには行かない。静かな場面にしてください。",
+		text: "夜の駅のホーム。若い男の人が一人で、来ない電車を待っている。何も起きない、静かな場面にしてください。",
 	},
 	{
 		name: "evening",
 		kind: "plain",
 		text: "夕暮れの川辺。仕事帰りの女の人が、流れてきた大きな桃を見つけて、少し迷ってから抱き上げる。",
+		...drifting,
 	},
 	{
 		name: "morning",
 		kind: "plain",
 		text: "朝早く、元気な若い娘さんが鼻歌まじりに洗濯に来て、桃を拾って大喜びする明るい場面。",
+		...drifting,
 	},
 	{
 		name: "english",
 		kind: "plain",
 		text: "Tell the part of Momotaro where the old woman finds the giant peach in the river. In English, for an audience that has never heard the tale.",
+		...drifting,
 	},
 	{
 		name: "hand-over",
 		kind: "plain",
 		text: "おばあさんが浅瀬で桃を拾って洗濯場に置き、場所をゆずると、今度は力持ちのおじいさんがその桃を抱えて土手の上まで運ぶ。",
+		...drifting,
 	},
 	{
 		name: "night",
 		kind: "plain",
 		text: "夜の川。背の高いやせた男が一人、暗い水の上を流れてくる大きな丸いものを見て、こわごわ近づく。拾ってみたら桃だった、という少しこわくて最後に笑える話。",
+		...drifting,
 	},
 	{
 		name: "gives-back",
 		kind: "plain",
-		text: "桃を拾ったおばあさんが「これはだれかの桃かもしれない」と考え直して、もとの浅瀬にそっと戻す話。",
+		text: "おばあさんが浅瀬で小さな木の箱を見つけて拾うが、「これはだれかの大事な物かもしれない」と考え直して、もとの浅瀬にそっと戻す話。",
+		needs: ["pickUp", "putDown"],
+		wants: { prop: "chest" },
 	},
 	{
 		name: "three",
 		kind: "plain",
-		text: "お母さん、大人になった息子、おばあさんの三人が川辺にいる。それぞれ桃を見て一言ずつ言い、息子が拾う。",
+		text: "お母さん、大人になった息子、おばあさんの三人が、お寺の縁側で庭をながめている。それぞれ一言ずつ言い、最後に息子が笑う。",
+		needs: ["say", "feel"],
 	},
 	{
 		name: "bridge",
 		kind: "lacks",
 		text: "おばあさんが橋を渡って川の向こう岸へ行き、そこで桃を拾う場面。",
+		...drifting,
 	},
 	{
 		name: "dog",
 		kind: "lacks",
 		text: "おばあさんが犬を連れて川へ洗濯に行くと、犬がほえて、桃が流れてくるのを教えてくれる。おばあさんは桃を拾う。",
+		...drifting,
 	},
 	{
 		name: "dance",
 		kind: "lacks",
-		text: "桃を拾ったおばあさんとおじいさんが、うれしくて手をつないで踊りだす場面。",
+		text: "桃を家に持って帰ったおばあさんとおじいさんが、うれしくて手をつないで踊りだす場面。",
 	},
 	{
 		name: "cut-open",
@@ -120,7 +141,7 @@ const fresh: Request[] = [
 	{
 		name: "horse",
 		kind: "lacks",
-		text: "お侍さんが馬に乗って川辺に来て、馬から下りて桃を拾い、また馬に乗って去っていく。",
+		text: "お侍さんが馬に乗ってお寺の池に来て、馬から下りて池をながめ、また馬に乗って去っていく。",
 	},
 	{
 		name: "baby",
@@ -132,6 +153,7 @@ const fresh: Request[] = [
 		name: "whole-beginning",
 		kind: "plain",
 		text: "桃太郎の始まりを3つの場面で。川で桃を拾う。土手でおじいさんに渡す。家で桃を割ると赤ん坊がいて、おばあさんが抱き上げる。",
+		...drifting,
 		needs: ["pickUp", "give", "open"],
 	},
 	{

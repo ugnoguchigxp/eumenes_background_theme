@@ -1,5 +1,5 @@
 /**
- * Shows a model the sheet of a work and what was asked for, and has it answer four questions. It is asked by the command
+ * Shows a model the sheet of a work and what was asked for, and has it answer the questions below. It is asked by the command
  * line tool `claude`, as in ../write/claude.ts, which takes a picture only as a message in a stream.
  */
 import { mkdtempSync, rmSync } from "node:fs";
@@ -11,7 +11,13 @@ const questions = {
 	speaker: "話す人が写っている",
 	apart: "物が体にめり込んでいない",
 	central: "頼みの中心の出来事が写っている",
+	// (These three are what people have marked works down for that the ones above said yes to.)
+	dressed:
+		"どの人の服と髪も、その話の時代と場所に合い、その人が着ていておかしくない",
+	lit: "どの絵でも、人と出来事がはっきり見える明るさである（夜の場面でも）",
+	told: "頼まれた話として通っている。よく知られた話なら、その筋と決まり文句があり、何かが起きて終わる",
 };
+export const asked = Object.keys(questions).length;
 export type Answers = Record<
 	keyof typeof questions,
 	{ yes: boolean; why: string }
@@ -23,7 +29,7 @@ const LONGEST = 300_000;
 const system = `あなたは、立体の舞台で演じた作品を、絵で確かめる人です。
 1枚の一覧を見ます。作品の組（同時に起きること）ごとに絵が1枚あり、左上から右へ、上の行から順に並びます。各絵の下には、その組で起きるはずのことと、話される言葉が書いてあります。
 下の文は何が起きるはずかを知るためのものです。答えは必ず絵を見て決めてください。文に書いてあっても、絵から分からなければ「いいえ」です。
-次の4つに、はい（yes: true）かいいえ（yes: false）で答え、理由を日本語の短い1文で書いてください。確かめる対象が無い問いは、はいです。
+次の${asked}つに、はい（yes: true）かいいえ（yes: false）で答え、理由を日本語の短い1文で書いてください。確かめる対象が無い問いは、はいです。
 ${Object.entries(questions)
 	.map(([name, question]) => `- ${name}：${question}`)
 	.join("\n")}`;

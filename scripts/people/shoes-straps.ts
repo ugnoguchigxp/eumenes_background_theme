@@ -156,6 +156,49 @@ function arch(mesh: Builder, own: Foot, at: number, wide: number, off: number) {
 	});
 }
 
+/** Two cords over the foot, from between the big toe and the next to the edges of the sole before the heel. */
+export function thong(mesh: Builder, own: Foot, socked: boolean) {
+	const off = socked ? THICK + 0.0008 : 0.0008;
+	const [from, to] = [
+		own.toe - 0.042 * own.scale,
+		own.ball - 0.062 * own.scale,
+	];
+	const half = 0.0062 * own.scale;
+	const steps = 9;
+	for (const side of [1, -1]) {
+		const rows = Array.from({ length: steps + 1 }, (_, i) => {
+			const t = i / steps;
+			const s = lerp(from, to, t);
+			const outline = hull(own.across(s).filter((p) => p[1] < own.ankle));
+			const b = bounds(outline);
+			const centre: Point = [(b.x0 + b.x1) / 2, 0.012];
+			// The hole is nearer to the big toe, and the ends go down past the edge of the foot.
+			const start = 104;
+			const end = side > 0 ? -10 : 190;
+			const angle = (start + (end - start) * t ** 1.25) * (Math.PI / 180);
+			const way: Point = [Math.cos(angle), Math.sin(angle)];
+			const far = Math.max(0.01, reach(outline, centre, way));
+			const low = i === 0 ? -0.012 : off;
+			const at = (along: number, out: number) =>
+				own.world(
+					s + along,
+					centre[0] + way[0] * (far + out),
+					centre[1] + way[1] * (far + out),
+				);
+			return [
+				at(-half, low),
+				at(-half * 0.7, low + 0.0058),
+				at(half * 0.7, low + 0.0058),
+				at(half, low),
+			];
+		});
+		mesh.loft(rows, {
+			uv: (i, k) => along(i / steps, k === 1 ? 0 : k === 2 ? 1 : 0.5),
+			bind: (p, i) => own.bind(lerp(from, to, i / steps), Math.min(p.y, 0.05)),
+		});
+	}
+}
+
 export function straps(mesh: Builder, own: Foot, socked: boolean) {
 	const off = socked ? THICK + 0.0022 : 0.0012;
 	for (const [s, wide] of bands(own)) arch(mesh, own, s, wide, off);

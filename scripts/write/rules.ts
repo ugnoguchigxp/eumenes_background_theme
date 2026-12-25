@@ -17,6 +17,8 @@ There is nothing else. Use only these names, spelled as they are here.
 # People
 Ask of a "person" only what matters to the story:
 ${traits}
+- Give everybody in a tale of old Japan one of the old clothes, though the request says nothing of it: apronKimono to a woman who works in and about a house, noragi (with monpe or momohiki) to whoever works in fields and woods, shortKimono to a boy or a servant, kimono to anybody else, with hakama to a samurai or a young man who sets out, haori to somebody of some standing. Nobody in a tale of today or of another country wears them.
+- A person is told by the first look: let age, build and clothes fit who they are.
 
 # Things
 - Ask in the "values" of a thing only for what matters to the story, such as { "wide": 0.3 }, and leave them out if it is as usual. A prop has those values that are listed under it, and no others: what else is asked for of it is not to be had.
@@ -30,15 +32,17 @@ ${traits}
 - give: "who" hands "what", which they hold, to the person "to", whose hands are empty. The two turn to each other by themselves.
 - open: "who" opens "what" with both hands, where it lies at their mark, not on water. It stays open there, cannot be moved any more, and what is in it can be seen and picked up from then on.
 - feel: the face of "who" changes to "mood": calm (their own again), glad, laughing, surprised, angry or troubled. It stays so until their next feel, or the end of the scene unless the next goes on "as-left".
+- startle: something startles "who" where they stand. "how": "back", they start back with their hands up; "down", their legs give way: they sit on the ground for as long as somebody speaks in that beat, and get up again by themselves (nobody with something in their arms). Their face goes with it.
 - drift: a stream carries "what" along. It must be at the mark where the stream begins. "pace" as for walk.
-- shot: the picture changes to another shot, and stays so until the next, or the end of the scene.
+- shot: the picture is this shot of the stage for as long as the beat lasts. In a scene without "seen" it stays so until the next, or the end of the scene.
 - wait: a pause.
 
 # Beats
-- In a beat nobody does two things with their body (walk, pickUp, putDown, give, open; whoever is given something is busy too), nobody looks or feels twice, only one voice is heard (narrate, say), a thing is used once, and there is one shot.
+- In a beat nobody does two things with their body (walk, pickUp, putDown, give, open, startle; whoever is given something is busy too), nobody looks or feels twice, a thing is used once, and there is one shot.
+- A beat may have more than one voice (narrate, say): they are heard one after the other, in the order in which they are written. All else in the beat begins with it, and does not wait for a voice.
 - What a beat needs must be so before it begins: to walk somewhere and pick something up there are two beats.
-- A drift and a walk take a while. Put a narrate or a say in their beat, so that it is not silent for long.
-- A shot takes no time: put it in the beat of what it is to show.
+- Nobody should have to watch in silence for more than some seconds. How long a walk or a drift takes is said with its stage; to pick up, put down or open something takes about 5 seconds, and to give it about 8. In a second one hears 7 letters of Japanese, or 3 words of English: put so much telling or talking into the beat that it lasts nearly as long as what is done, with two or three voices where it takes long. Where a silence is meant, write a wait.
+- A new scene has "seen": "by-rule". From where it is seen is made up then as it is played: all of the stage at first, then whoever speaks or does something from near, and those who listen turn to whoever speaks. So write no shot, but where the request asks for one, or where something else is to be seen than who speaks and acts.
 
 # Places
 - A mark has room for one person and one thing. Before somebody comes to a mark, whoever is there must leave it, at the latest in the same beat. This holds for how a scene begins too.
@@ -48,7 +52,10 @@ ${traits}
 - One holds one thing at a time, and takes it along when walking. What somebody holds cannot drift, and nobody else can take it before it is put down: hand it over, or put it down.
 
 # Telling
+- A tale that people know is told as they know it: who does what, in what order, and how it ends. The words that everybody has in their ears from it are heard where they belong, spelled as they are always spelled, such as 「どんぶらこ、どんぶらこ」 when the peach of Momotaro comes down the river (in a language with other letters: "donburako, donburako"). A large peach at a river is always that peach, whoever finds it, by day or by night, though the request tells no more than that it is picked up: it comes drifting, unless the request says that it lies there, and those words are heard of it. Only what the request says is otherwise is otherwise.
+- If the request does not say how long it is to be, all of it takes 30 to 90 seconds: some 150 to 400 letters of Japanese are heard in it, or 60 to 150 words of English. Asked for something short, even as short as can be, take 20 to 30 seconds, and still tell how it begins, what happens and how it ends; asked for something long, no more than two minutes.
 - Write "text" in one or two short sentences that sound well when read aloud. No stage directions in it.
+- What is a shock to somebody in the story, they are startled by: "down" by a great wonder, such as a child in a peach, and "back" by a smaller one. Once or twice in a work, no more.
 - Let faces go with the words: a feel in the beat of a say, or just before it. Not at every one.
 - Tell and show the same: nobody says that something is seen or done here that the events do not show.
 - If something asked for is not to be had, do without it: do not write it into the events or the words, and do not put another thing in its place under its name.

@@ -16,7 +16,7 @@ import {
 	tongue,
 	upper,
 } from "./shoes-last";
-import { sock, sockArt, straps } from "./shoes-straps";
+import { sock, sockArt, straps, thong } from "./shoes-straps";
 import type { Worn } from "./wear";
 import { overBoots, overLaces } from "./wear-bottoms";
 
@@ -51,12 +51,14 @@ export function shoemaker(model: Model, rig: Rig) {
 		const dark = mixed(wear.bottomColour, "#26232b", 0.55);
 		const colour = kind.wear.includes("formal")
 			? dark
-			: d.of([
-					"#e4e0d6",
-					"#e4e0d6",
-					mixed(wear.trimColour, "#cfcac0", 0.5),
-					dark,
-				]);
+			: kind.straps === "cords"
+				? "#e4e0d6"
+				: d.of([
+						"#e4e0d6",
+						"#e4e0d6",
+						mixed(wear.trimColour, "#cfcac0", 0.5),
+						dark,
+					]);
 		const below = overBoots(wear.bottom, wear.shoes);
 		const mesh = builder();
 		const stockings = builder();
@@ -69,7 +71,8 @@ export function shoemaker(model: Model, rig: Rig) {
 				own === "tall"
 					? foot.knee - 0.075
 					: shape.shaft && own! * lerp(1, foot.scale, 0.5);
-			if (kind.straps) straps(mesh, foot, socked);
+			if (kind.straps)
+				(kind.straps === "cords" ? thong : straps)(mesh, foot, socked);
 			else {
 				upper(mesh, foot, last, !!top);
 				if (top) shaft(mesh, foot, last, top, shape.room ?? 0.007);
@@ -77,7 +80,10 @@ export function shoemaker(model: Model, rig: Rig) {
 				if (shape.bow && !overLaces(wear.bottom))
 					bow(mesh, foot, last, top || 0, shape.room ?? 0);
 			}
-			const sockTop = socked ? foot.ankle + rise : 0;
+			// Socks for sandals of straw end at the ankle.
+			const sockTop = !socked
+				? 0
+				: foot.ankle + (kind.straps === "cords" ? 0.034 : rise);
 			if (socked) sock(stockings, foot, sockTop, !!kind.straps);
 			foot.hide(hidden, (s) => {
 				const stocking = sockTop - 0.008;
@@ -86,8 +92,13 @@ export function shoemaker(model: Model, rig: Rig) {
 				return Math.max(shoe, stocking, (top || 0) - 0.012);
 			});
 		}
+		// Straw has its own colour, whatever is worn above.
+		const trim =
+			kind.straps === "cords"
+				? kind.trims[person.seed % kind.trims.length]!
+				: wear.trimColour;
 		const pieces = [
-			mesh.piece("shoes", shoeArt(kind.name, wear.shoeColour, wear.trimColour)),
+			mesh.piece("shoes", shoeArt(kind.name, wear.shoeColour, trim)),
 		];
 		if (!stockings.empty())
 			pieces.push(stockings.piece("socks", sockArt(colour)));

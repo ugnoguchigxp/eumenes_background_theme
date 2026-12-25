@@ -1,6 +1,7 @@
 /** What is drawn on a top or a coat: its details, and the folds of the cloth. */
 import { draped } from "./wear-attach";
 import { along } from "./wear-body";
+import { crossedLines } from "./wear-crossed-lines";
 import { button, onBody, ridges, underNeck } from "./wear-details";
 import { bodyFolds, sleeveFolds } from "./wear-folds";
 import type { Kind, TopCut } from "./wear-kind";
@@ -195,7 +196,8 @@ export function topLines(
 	ink: Inks,
 ) {
 	body.within(() => {
-		bodyFolds(body, kind, cut, ink.fold);
+		if (cut.collar === "crossed") crossedLines(body, cut, ink);
+		else bodyFolds(body, kind, cut, ink.fold);
 		if (kind.details.includes("shine")) gleam(body, ink);
 		// The knit lies under what is sewn onto it.
 		const order = [...kind.details].sort(
@@ -213,7 +215,12 @@ export function topLines(
 			);
 		if (cut.collar === "rib")
 			body.line(underNeck(cut, 0.004), ink.line, 0.0036);
-		if (cut.sleeve && !kind.details.includes("ribHem") && !cut.open)
+		if (
+			cut.sleeve &&
+			!kind.details.includes("ribHem") &&
+			!cut.open &&
+			cut.collar !== "crossed"
+		)
 			body.line(
 				[
 					[-0.5, cut.hem + 0.017],

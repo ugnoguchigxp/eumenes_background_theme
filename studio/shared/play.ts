@@ -45,6 +45,7 @@ export {
 	paces,
 	pauses,
 	speeds,
+	startles,
 	times,
 	told,
 	valueOf,

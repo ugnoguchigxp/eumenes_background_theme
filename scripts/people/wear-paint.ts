@@ -342,7 +342,41 @@ export function patterned(
 					0.0022,
 				);
 		else if (name === "cable") cables(own, size, colour);
+		else if (name === "uprights") {
+			upright(0.034, 0.0085, faded(shade(colour, bright ? -0.42 : 0.42), 0.6));
+			on.translate(0.0105 * ppm, 0);
+			upright(0.034, 0.0026, faded(shade(colour, bright ? -0.42 : 0.42), 0.6));
+			on.translate(-0.0105 * ppm, 0);
+		} else if (name === "splashed") splashed(own, size, colour);
 	});
+}
+
+/** Threads tied off before they were dyed: small pale crosses in even rows, soft at their ends. */
+function splashed(own: Pen, [width, height]: [number, number], colour: string) {
+	const { left, top } = own.chart;
+	const pale = shade(colour, lightness(colour) > 0.6 ? -0.45 : 0.62);
+	const step = 0.047;
+	for (let j = 0; j * step * 0.5 < height + step; j++)
+		for (let i = 0; i * step < width + step; i++) {
+			const c = left + (i + (j % 2 ? 0.5 : 0)) * step;
+			const v = top - j * step * 0.5;
+			own.line(
+				[
+					[c - 0.0062, v],
+					[c + 0.0062, v],
+				],
+				pale,
+				0.0021,
+			);
+			own.line(
+				[
+					[c, v - 0.0062],
+					[c, v + 0.0062],
+				],
+				pale,
+				0.0021,
+			);
+		}
 }
 
 /** Slanting threads in upright rows, each row the other way: woven dot by dot, or they would blur. */

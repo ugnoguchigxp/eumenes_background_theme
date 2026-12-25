@@ -14,4 +14,5 @@ export {
 	type Stance,
 } from "../../people/rig";
 export type { Side } from "../../people/rig";
+export { aproned } from "../../people/wear-kinds";
 export { understood } from "../../people/understood";

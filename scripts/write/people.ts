@@ -1,6 +1,7 @@
 /** What a work may ask of its people: a small part of what the makers of people know, enough to tell a role by. */
 import { hairs } from "../people/choices";
 import { bodyDials, moodDials } from "../people/dials";
+import { oldNames } from "../people/folk";
 import { hairKinds, hats } from "../people/hair";
 import { closet } from "../people/understood";
 
@@ -62,4 +63,5 @@ export const traits = `- seed: a whole number; it settles all that is not asked 
 - hair: { kind, hat }; kind: ${told("hair", "kind")}; hat: ${told("hair", "hat")}
 - look: { hair }, its colour: ${told("look", "hair")}
 - wear: { top, over, bottom, shoes }; top: ${told("wear", "top")}; over: ${told("wear", "over")}; bottom: ${told("wear", "bottom")}; shoes: ${told("wear", "shoes")}
+- old clothes, of a Japan long gone: top: ${oldNames.top.join(", ")}; over: ${oldNames.over.join(", ")}; bottom: ${oldNames.bottom.join(", ")}; shoes: zori; hat: kerchief, headband. Whoever is given one of them has all else old as well, hair, colours and what is on their feet: do not say it
 - mood, each 0 to 1: { ${moodDials.map(([name]) => name).join(", ")} }`;

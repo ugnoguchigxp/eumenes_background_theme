@@ -43,7 +43,11 @@ const darks = ["#2b2826", "#3f2e25", "#5a3a28", "#7a5136"];
 const soft = ["#3a3b40", "#5d6472", "#7b4a48", "#6e7560", "#b7a58c", "#d9d3c6"];
 const gum = ["#e4ded2", "#d9d3c6", "#b99a72", "#4a4643"];
 
-export const footwear: (Footwear & { shape?: Shape; straps?: true })[] = [
+export const footwear: (Footwear & {
+	shape?: Shape;
+	/** Straps instead of an upper, or two cords from between the toes. */
+	straps?: "bands" | "cords";
+})[] = [
 	{
 		name: "none",
 		label: "はだし",
@@ -224,7 +228,7 @@ export const footwear: (Footwear & { shape?: Shape; straps?: true })[] = [
 		sex: 0,
 		colours: ["#8a5a32", "#6b4430", "#3a302a", "#a98660", "#4a4a4e"],
 		trims: ["#c9b48c", "#4a372b", "#8a6a48"],
-		straps: true,
+		straps: "bands",
 		shape: {
 			lift: 0.0163,
 			welt: 0.001,
@@ -254,6 +258,26 @@ export const footwear: (Footwear & { shape?: Shape; straps?: true })[] = [
 			open: 0.072,
 			notch: 0,
 			socks: 0.5,
+		},
+	},
+	{
+		name: "zori",
+		label: "草履",
+		wear: ["casual"],
+		sex: 0,
+		colours: ["#7d4a4c", "#46566f", "#4d3b33", "#6d6a55", "#5b5560"],
+		trims: ["#c6b488", "#b8a57a", "#a8926a"],
+		straps: "cords",
+		shape: {
+			lift: 0.0148,
+			welt: 0.006,
+			toe: 0.006,
+			box: 0.027,
+			blunt: 2.7,
+			collar: [0.03, 0.03, 0.03],
+			open: 0.06,
+			notch: 0,
+			socks: 0.3,
 		},
 	},
 ];

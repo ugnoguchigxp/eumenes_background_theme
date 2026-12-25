@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { agreement } from "../scripts/judge/agree";
-import type { Answers } from "../scripts/judge/ask";
+import { asked, type Answers } from "../scripts/judge/ask";
 import { rulesOf } from "../scripts/judge/rules";
 import { check, type Body, type Registered } from "../src/play";
 
@@ -139,13 +139,11 @@ test("who and what never does anything or is touched is named", () => {
 });
 
 test("people and the model agree when both find a work good, or neither does", () => {
-	const answers = (...yes: boolean[]) =>
+	/** Yes to all that is asked but so many. */
+	const answers = (no: number) =>
 		Object.fromEntries(
-			["understood", "speaker", "apart", "central"].map((name, i) => [
-				name,
-				{ yes: yes[i]!, why: "" },
-			]),
-		) as Answers;
+			Array.from({ length: asked }, (_, i) => [i, { yes: i >= no, why: "" }]),
+		) as unknown as Answers;
 	const rating = (key: string, score: number | null) => ({
 		key,
 		name: key,
@@ -160,10 +158,10 @@ test("people and the model agree when both find a work good, or neither does", (
 			rating("no", null),
 		],
 		new Map([
-			["good", answers(true, true, true, true)],
-			["bad", answers(true, true, true, false)],
-			["split", answers(true, false, false, false)],
-			["no", answers(true, true, true, true)],
+			["good", answers(0)],
+			["bad", answers(1)],
+			["split", answers(3)],
+			["no", answers(0)],
 		]),
 	);
 	expect(all).toMatchObject({ compared: 3, same: 2, left: 1 });

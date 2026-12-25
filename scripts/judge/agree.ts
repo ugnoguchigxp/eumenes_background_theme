@@ -1,9 +1,9 @@
 /** How often the model and the people say the same of a work: good or not. */
-import type { Answers } from "./ask";
+import { asked, type Answers } from "./ask";
 import type { Rating } from "./sheet";
 
-/** Good: three or more of five from people, and from the model yes to all four: it says yes too readily for less. */
-const GOOD = { score: 3, yes: 4 };
+/** Good: three or more of five from people, and from the model yes to all that it is asked: it says yes too readily for less. */
+const GOOD = { score: 3, yes: asked };
 /** Of twenty, so many have to agree before what the model says counts. */
 const ENOUGH = 16;
 
@@ -38,7 +38,7 @@ export function told({
 		...(left ? [`比べていない作品 ${left}本（点かモデルの答えが無い）`] : []),
 		...differ.map(
 			({ name, score, note, yes }) =>
-				`- ${name}：人 ${score}、モデルのはい ${yes}/4${note && `（${note}）`}`,
+				`- ${name}：人 ${score}、モデルのはい ${yes}/${asked}${note && `（${note}）`}`,
 		),
 	].join("\n")}\n`;
 }

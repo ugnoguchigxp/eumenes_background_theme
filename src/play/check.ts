@@ -438,10 +438,8 @@ type Busy = Parameters<typeof said<"busy">>[1];
 /** What an event keeps busy: nothing can be busy twice at once. */
 function busyWith(event: Event): [part: Busy[0], name: string][] {
 	switch (event.do) {
-		case "narrate":
-		case "say":
-			return [["voice", ""]];
 		case "walk":
+		case "startle":
 			return [["body", event.who]];
 		case "look":
 			return [["eyes", event.who]];
@@ -464,6 +462,9 @@ function busyWith(event: Event): [part: Busy[0], name: string][] {
 			return [["thing", event.what]];
 		case "shot":
 			return [["picture", ""]];
+		// (Two who speak in one beat are heard one after the other.)
+		case "narrate":
+		case "say":
 		case "wait":
 			return [];
 	}
@@ -612,6 +613,11 @@ function wrongWith(
 			return event.at === event.who
 				? three(said("oneself", ["look"]))
 				: undefined;
+		case "startle": {
+			// (Who falls has their hands behind them, and nowhere to leave a thing.)
+			const held = event.how === "down" && holds.get(event.who);
+			return held ? three(said("held", [event.who, held])) : undefined;
+		}
 		case "drift": {
 			const { from } = own(stage.streams, event.along)!;
 			const there = at.get(event.what)!;

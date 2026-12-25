@@ -5,6 +5,7 @@ import {
 	moods,
 	paces,
 	pauses,
+	startles,
 	type Event,
 	type NameOf,
 } from "@shared/play";
@@ -29,6 +30,7 @@ const asked: Record<string, Asked> = {
 	whom: { label: "だれに", of: ({ people }) => people, key: "to" },
 	box: { label: "何を", of: ({ boxes }) => boxes, key: "what" },
 	mood: { label: "表情", of: () => moods },
+	how: { label: "どう驚く", of: () => Object.keys(startles) },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
 	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
@@ -44,6 +46,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	give: ["who", "what", "whom"],
 	open: ["who", "box"],
 	feel: ["who", "mood"],
+	startle: ["who", "how"],
 	drift: ["what", "along", "pace"],
 	shot: ["shot"],
 	wait: ["long"],
@@ -52,6 +55,7 @@ const words: Record<string, Readonly<Record<string, string>>> = {
 	pace: paces,
 	long: pauses,
 	mood: faces,
+	how: startles,
 };
 
 export function Fields({

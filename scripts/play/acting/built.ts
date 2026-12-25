@@ -2,6 +2,7 @@
 import { Matrix4, Vector3 } from "three";
 import type { Body } from "../../../src/play";
 import {
+	aproned,
 	bent,
 	type Dressed,
 	idle,
@@ -55,6 +56,8 @@ export type Built = {
 	arm: number;
 	/** The front of the belly, the breast and the thighs, clothes and all, as a few hundred corners. */
 	front: Held;
+	/** An apron hangs over their lap. */
+	apron: boolean;
 	/** Half as wide as they are at each height, every few centimetres from the ground, as they stand. */
 	wide: readonly number[];
 	body: Body;
@@ -90,6 +93,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		leg: between("left_leg", "left_knee") + between("left_knee", "left_foot"),
 		arm: between("left_arm", "left_elbow") + between("left_elbow", "left_hand"),
 		front: frontOf(rig, stands, worn),
+		apron: aproned(person.wear),
 		wide: wideOf(rig, joints, own.idle.at(0), worn),
 		body: {
 			speed: own.walk.speed,

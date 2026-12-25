@@ -11,6 +11,7 @@ export {
 	type Fault,
 	type Judgement,
 } from "./check";
+export type { Subject } from "./by-rule";
 export { digest } from "./digest";
 export { edited, editForm, type Edit, type Edited } from "./edit";
 export { orderForm, type Order } from "./order";
@@ -30,6 +31,7 @@ export {
 export {
 	lulls,
 	sceneFrom,
+	silences,
 	tableAt,
 	timetables,
 	type Lying,

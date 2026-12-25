@@ -15,10 +15,14 @@ import {
 	mix,
 } from "./wear-body";
 
-/** Which part of the body a corner takes its weights from; "skirt" hangs over both legs. */
+/**
+ * Which part of the body a corner takes its weights from; "skirt" hangs over both legs, and "wrap" lies
+ * round them: at the sides it goes along with the leg that is there.
+ */
 export type Part =
 	| "torso"
 	| "skirt"
+	| "wrap"
 	| "armL"
 	| "armR"
 	| "legL"
@@ -339,6 +343,9 @@ export function weigher(body: Anatomy) {
 	);
 	const [, legY, legZ] = body.joint(body.restJoints, "left_leg");
 	const [, kneeY] = body.joint(body.restJoints, "left_knee");
+	const beside = ["left", "right"].map(
+		(side) => [bone(`${side}_leg`), bone(`${side}_knee`)] as const,
+	);
 	const hem = hems.map(
 		({ hem }) => [bone(`hem_${hem}`), bone(`hem_${hem}_low`)] as const,
 	);
@@ -351,6 +358,7 @@ export function weigher(body: Anatomy) {
 	const from: Record<Part, [ReturnType<typeof field>, number][]> = {
 		torso: [[torso, 1]],
 		skirt: [[torso, 1]],
+		wrap: [[torso, 1]],
 		neck: [[torso, 1]],
 		armL: [[armL, 1]],
 		armR: [[armR, 1]],
@@ -375,7 +383,8 @@ export function weigher(body: Anatomy) {
 			const p = cloth.point(v);
 			own.fill(0);
 			for (const [at, much] of from[cloth.part[v]!]) at(p, much, own);
-			if (cloth.part[v] === "skirt") {
+			const wraps = cloth.part[v] === "wrap";
+			if (wraps || cloth.part[v] === "skirt") {
 				// It leaves the hips where the legs under it do.
 				let held = 0;
 				for (const j of legs) held += own[j]!;
@@ -386,8 +395,13 @@ export function weigher(body: Anatomy) {
 					for (let j = 0; j < own.length; j++) own[j]! *= (1 - t) / (1 - held);
 				const low = clamp((kneeY + 0.06 - p[1]) / 0.12);
 				const fore = clamp((p[2] - legZ) / 0.09 + 0.5);
-				for (const [i, much] of [fore, 1 - fore].entries()) {
-					const [upper, lower] = hem[i]!;
+				const side = wraps ? 0.72 * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
+				const goes = [
+					[...hem[0]!, fore * (1 - side)],
+					[...hem[1]!, (1 - fore) * (1 - side)],
+					[...beside[p[0] > 0 ? 0 : 1]!, side],
+				] as const;
+				for (const [upper, lower, much] of goes) {
 					own[upper]! += t * much * (1 - low);
 					own[lower]! += t * much * low;
 				}

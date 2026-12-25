@@ -1,4 +1,4 @@
-/** The stages that are cut out of places (../src/stages/cut.ts): what is seen of them, and how long a picture takes. */
+/** The stages: what is seen of them, and how long a picture takes. */
 import { expect, type Page, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -72,6 +72,8 @@ test.afterEach(() => expect(complaints.splice(0)).toEqual([]));
 
 for (const name of [
 	"garden-pond",
+	"old-house",
+	"river-bank",
 	"station-platform",
 	"stone-square",
 	"temple-veranda",

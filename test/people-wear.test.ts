@@ -61,6 +61,9 @@ test("knees that walk stay within a long skirt", () => {
 		["bottom", "borderSkirt"],
 		["top", "gatheredDress"],
 		["top", "looseDress"],
+		["top", "kimono"],
+		["top", "apronKimono"],
+		["bottom", "hakama"],
 	] as const)
 		for (const who of bodies) {
 			const bottom = slot === "top" ? { bottom: "none" } : {};
@@ -102,8 +105,14 @@ test("knees that walk stay within a long skirt", () => {
 						);
 				}
 			}
-			// The knee itself is thinner than this.
-			expect([name, who, least > 0.1, least]).toEqual([name, who, true, least]);
+			// The knee itself is thinner than this. What is wrapped round the legs lies closer than a skirt.
+			const room = name.endsWith("imono") ? 0.08 : 0.1;
+			expect([name, who, least > room, least]).toEqual([
+				name,
+				who,
+				true,
+				least,
+			]);
 		}
 });
 
@@ -227,7 +236,7 @@ test("sleeves are pushed up to below the elbow, whoever wore them down before", 
 
 test("the two sides of a seam stay together when the arms come down", () => {
 	for (const who of [...bodies, { sex: 1, body: { muscle: 1.6, weight: 1 } }])
-		for (const top of ["tee", "sweater", "shirtRolled"]) {
+		for (const top of ["tee", "sweater", "shirtRolled", "kimono", "noragi"]) {
 			const person = settled({
 				seed: 5,
 				age: 30,

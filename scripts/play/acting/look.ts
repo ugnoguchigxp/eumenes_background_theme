@@ -135,6 +135,16 @@ const two = (
 	middle: 0.66,
 	framing,
 });
+const start = (how: "back" | "down"): Omit<Sheet, "moments"> => ({
+	people: [young, { ...old, wear: { top: "apronKimono" } }],
+	events: [{ do: "startle", who, how }],
+	angles: [70],
+	width: 230,
+	height: 260,
+	columns: 10,
+	size: 1.95,
+	middle: 0.8,
+});
 Object.assign(sheets, {
 	open: two(0, 12, [70], undefined),
 	"open-front": two(0, 6, [0], undefined),
@@ -142,6 +152,8 @@ Object.assign(sheets, {
 	give: two(2, 12, [90]),
 	"give-front": two(2, 6, [40]),
 	moods: faces(young),
+	back: { ...start("back"), moments: through(0, 10) },
+	down: { ...start("down"), moments: through(0, 20) },
 	"mood-change": {
 		...faces(young),
 		people: [young],

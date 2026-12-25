@@ -8,6 +8,7 @@ import { beards, blends, brows, type Feature, kinds } from "./choices";
 import type { Asked } from "./asked";
 import { crowd } from "./crowd";
 import { examples } from "./examples";
+import { oldNames } from "./folk";
 import { hairKinds, hats } from "./hair";
 import { poses } from "./pose";
 import type { Sheet } from "./sheet-page";
@@ -108,6 +109,21 @@ const sheets: Record<string, Sheet> = {
 			},
 		]),
 	),
+	// Of whom one old garment was asked, and nothing else but who they are.
+	folk: {
+		...body,
+		people: Object.entries(oldNames).flatMap(([slot, names]) =>
+			names.flatMap((name, i) =>
+				[72, 24].map((age, k) => ({
+					seed: 3 + i * 2 + k,
+					sex: (i + k) % 2 ? 1 : -1,
+					age,
+					wear: { [slot]: name },
+				})),
+			),
+		),
+		columns: 6,
+	},
 	faces: {
 		...face,
 		people: crowd(5, 24).map((one, i) => ({

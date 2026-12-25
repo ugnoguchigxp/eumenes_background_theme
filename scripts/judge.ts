@@ -3,7 +3,7 @@
  * measure`), in three ways: by rules, by a model that sees pictures of them, and by people.
  *   bun scripts/judge.ts rules      what can be worked out without drawing
  *   bun scripts/judge.ts pictures   one sheet of pictures for each work
- *   bun scripts/judge.ts ask        a model answers four questions on each sheet  [--model=<name>]
+ *   bun scripts/judge.ts ask        a model answers a few questions on each sheet  [--model=<name>]
  *   bun scripts/judge.ts sheet      a page on which twenty works are graded
  *   bun scripts/judge.ts agree      how often the two agree  [--people=<what the page has copied>]
  * Each takes [--from=<writing.json>] [--only=<name>,<name>]. All goes to verification-reports/judge (not kept by git).
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { actingOf } from "./judge/acting";
 import { agreement, told } from "./judge/agree";
-import { ask, type Answers } from "./judge/ask";
+import { ask, asked, type Answers } from "./judge/ask";
 import { pictures } from "./judge/pictures";
 import { report, rulesOf } from "./judge/rules";
 import { sheetOf, type Rating } from "./judge/sheet";
@@ -72,7 +72,7 @@ const commands: Record<string, (works: Judged[]) => Promise<void>> = {
 				const no = Object.entries(answer.answers)
 					.filter(([, it]) => !it.yes)
 					.map(([question, it]) => `\n  ${question}: ${it.why}`);
-				console.log(`${name}: ${4 - no.length}/4${no.join("")}`);
+				console.log(`${name}: ${asked - no.length}/${asked}${no.join("")}`);
 			}
 		};
 		await Promise.all(Array.from({ length: ATONCE }, one));

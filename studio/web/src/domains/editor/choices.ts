@@ -104,6 +104,8 @@ export function draftsOf(
 			);
 		case "feel":
 			return people.map((who) => ({ do: deed, who, mood: "glad" }));
+		case "startle":
+			return people.map((who) => ({ do: deed, who, how: "back" }));
 		case "drift":
 			return each(things, (what) =>
 				streams.map((along) => ({ do: deed, what, along })),

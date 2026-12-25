@@ -1,6 +1,6 @@
 /** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
 
-type Part = "voice" | "body" | "eyes" | "face" | "thing" | "picture";
+type Part = "body" | "eyes" | "face" | "thing" | "picture";
 type Missing =
 	| "stage"
 	| "mark"
@@ -49,7 +49,7 @@ const sentences = {
 		'the scene before it is on another stage: it begins with "at"',
 	unwritten: () => "the words are not written yet",
 	busy: (part: Part, name: string, with_: string) =>
-		`${{ voice: "the voice", picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
+		`${{ picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
 	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,

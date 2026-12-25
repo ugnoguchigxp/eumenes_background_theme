@@ -14,18 +14,19 @@ import type { Acting } from "./rules";
 
 const model = join(import.meta.dir, "../people/people.bin");
 
+/** By stage; the floor of the old house is flat. */
+export const grounds = {
+	"river-bank": standing(gridOf()),
+	"old-house": () => 0,
+	"garden-pond": pond,
+	"station-platform": platform,
+	"stone-square": square,
+	"temple-veranda": veranda,
+};
+
 export async function actingOf() {
 	const people = readModel(await Bun.file(model).bytes());
 	const { rig, dress } = dresser(people);
-	/** By stage; the floor of the old house is flat. */
-	const grounds = {
-		"river-bank": standing(gridOf()),
-		"old-house": () => 0,
-		"garden-pond": pond,
-		"station-platform": platform,
-		"stone-square": square,
-		"temple-veranda": veranda,
-	};
 	const groundAt: Acting["groundAt"] = (stage, x, z) =>
 		known(grounds, stage, "ground of a stage")(x, z);
 	return ({ judged: { work } }: Judged): Acting => {

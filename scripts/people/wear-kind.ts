@@ -19,7 +19,8 @@ export type Neck =
 	| "turtle"
 	| "hood"
 	| "tailored"
-	| "laid";
+	| "laid"
+	| "crossed";
 export type Collar =
 	| "rib"
 	| "shirt"
@@ -31,6 +32,7 @@ export type Collar =
 	| "trench"
 	| "leather"
 	| "stand"
+	| "crossed"
 	| "none";
 /** What is drawn or added on top of the plain cut. */
 export type Detail =
@@ -82,7 +84,12 @@ export type Detail =
 	| "beltLoops"
 	| "kiltPin"
 	| "bib"
-	| "drape";
+	| "drape"
+	/** Of a kimono: its band in a darker cloth, and an apron under the sash. */
+	| "darkBand"
+	| "apron"
+	/** Trousers that have neither a fly nor pockets. */
+	| "seamless";
 
 export interface TopCut {
 	/** Heights are those of the middling body, in metres. */
@@ -91,6 +98,8 @@ export interface TopCut {
 	ease: number;
 	/** 0 follows the body, 1 hangs straight from what stands out furthest. */
 	loose: number;
+	/** The same under the waist, when not as above it. */
+	below?: number;
 	/** Outward for each metre down. */
 	flare?: number;
 	neck: Neck;
@@ -100,7 +109,9 @@ export interface TopCut {
 	sleeveEase?: number;
 	/** Tailored: how much further out than the shoulder itself the sleeve is set in. */
 	padded?: number;
-	cuff?: "plain" | "rib" | "shirt" | "roll" | "bell";
+	cuff?: "plain" | "rib" | "shirt" | "roll" | "bell" | "hanging";
+	/** Hanging sleeves: how far they hang down behind the wrist. */
+	pouch?: number;
 	/** Sleeveless: how far from the middle the shoulder ends. */
 	strap?: number;
 	/** Where the armhole ends below, when not where it usually does. */
@@ -110,6 +121,8 @@ export interface TopCut {
 	/** Where it is gathered or tied in, and how many folds hang from there. */
 	waist?: number;
 	gathers?: number;
+	/** Of what is crossed in front: how deep the sash round the waist is. */
+	obi?: number;
 	/** Half the opening in front, from the hem up: [height, half width]. */
 	open?: [number, number][];
 }
@@ -146,6 +159,8 @@ export interface Kind extends Choice {
 	tuck?: boolean;
 	/** Something may be worn over it. */
 	under?: boolean;
+	/** Whatever is worn on the body goes into it, be it a kimono down to the feet. */
+	holds?: boolean;
 	/** A boiler suit needs no top. */
 	alone?: boolean;
 	top?: TopCut;
@@ -181,6 +196,17 @@ const colour = {
 	brown: ["焦げ茶", "#78533b"],
 	ochre: ["黄土", "#cb9342"],
 	orange: ["橙", "#e07d35"],
+	// What was dyed with plants: indigo, persimmon, tea, madder, and the greys between them.
+	indigo: ["藍", "#46566f"],
+	paleIndigo: ["浅葱", "#7d95a0"],
+	persimmon: ["柿渋", "#94644c"],
+	kite: ["鳶", "#6b4d43"],
+	tea: ["利休茶", "#8a7f64"],
+	warbler: ["うぐいす", "#7b7d56"],
+	mouse: ["ねずみ", "#87868a"],
+	azuki: ["あずき", "#875558"],
+	wisteria: ["藤ねずみ", "#837b91"],
+	hemp: ["麻", "#cdbf9f"],
 } as const;
 /** The colours clothes come in, for whoever offers them by name. */
 export const cloths = Object.entries(colour).map(([name, [label, own]]) => ({

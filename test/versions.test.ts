@@ -172,7 +172,7 @@ test("whoever knows of it can have it made with what there is, and nobody can sa
  * (Whoever changes only how something is drawn has to think of it alone: that is not seen here.)
  */
 const PRINTS = {
-	"river-bank 1": "960d3a6d926e",
+	"river-bank 2": "960d3a6d926e",
 	"old-house 1": "a901fc168c67",
 	"garden-pond 1": "cc8baa9f57f5",
 	"temple-veranda 1": "d44a49b05759",

@@ -35,7 +35,7 @@
 | `bun scripts/play/shore.ts [<時刻>-<見る場所>…・steps・check]` | 作品の舞台「川辺」に人を立たせた絵。時刻と見る場所ごと、光を1段ずつ足した比較、1枚の時間 | `verification-reports/play/` |
 | `bun scripts/play/acting/look.ts [名前…]` | 人の演技（歩く・拾う・運ぶ・置く・話す）を並べた絵 | `verification-reports/play/` |
 | `bun scripts/write.ts "<頼み>" [--work=作品.json]`、`bun scripts/write.ts measure` | LLM（`claude` 命令）に作品を書かせるか直させ、検査を通す。`measure` は98の頼みで、通った割合・時間・トークン数を測る | 画面、`verification-reports/play/` |
-| `bun scripts/judge.ts rules・pictures・ask・sheet・agree [--from=測った結果.json] [--only=名前,…]` | 書かせた作品の良さを測る。`rules` は規則（無言の長さ、顔の大きさなど）、`pictures` と `ask` は絵の一覧とモデルの4つの答え、`sheet` は人が20本を採点する紙、`agree` は人とモデルが合う割合 | `verification-reports/judge/` |
+| `bun scripts/judge.ts rules・pictures・ask・sheet・agree [--from=測った結果.json] [--only=名前,…]` | 書かせた作品の良さを測る。`rules` は規則（無言の長さ、顔の大きさなど）、`pictures` と `ask` は絵の一覧とモデルの7つの答え、`sheet` は人が20本を採点する紙、`agree` は人とモデルが合う割合 | `verification-reports/judge/` |
 
 ### レシピ
 

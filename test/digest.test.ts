@@ -26,7 +26,17 @@ const answered = (edits: unknown, without: string[] = []) => ({
 	says: "桃を拾う場面を書きました。",
 	without,
 });
-const good = answered(writes(peachWork()), ["犬"]);
+/** The same, with as much to hear as takes the peach to float down, and her to go there and pick it up. */
+const toldWork = () => {
+	const work = peachWork();
+	const { beats } = work.scenes[0]!;
+	beats[0]!.events[0]!.text = "川から大きな桃が、どんぶらこ、と。".repeat(4);
+	const text = "おばあさんは、ざぶざぶと川の中へ入っていきました。";
+	beats[1]!.events.push({ id: "e8", do: "narrate", text });
+	beats[2]!.events.push({ id: "e9", do: "narrate", text: "よいしょ。" });
+	return work;
+};
+const good = answered(writes(toldWork()), ["犬"]);
 /** She picks the peach up without having gone to it. */
 const bad = () => {
 	const work = peachWork();
@@ -63,9 +73,13 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	const [asked, rest] = [true, false].map((of) =>
 		text.split("\n").filter((line) => line.startsWith("  ") === of),
 	) as [string[], string[]];
-	expect(rest.join("\n")).not.toMatch(/\d/);
+	// (Nor how long it takes to get anywhere.)
+	const placed = rest.filter((line) => !line.startsWith("In seconds, "));
+	expect(placed.length).toBe(rest.length - Object.keys(stages).length);
+	expect(placed.join("\n")).not.toMatch(/\d/);
 	const [some, many] = [stages, props].map((all) => Object.keys(all).length);
-	expect(long(rest)).toBeLessThan(1024 * some! + 160 * many!);
+	expect(long(placed)).toBeLessThan(1152 * some! + 160 * many!);
+	expect(long(rest) - long(placed)).toBeLessThan(256 * some!);
 	const things = Object.values(props).filter(({ values }) => values);
 	expect(long(asked)).toBeLessThan(640 * things.length);
 	const same = JSON.parse(JSON.stringify({ stages, props })) as Registered;
@@ -99,7 +113,9 @@ test("the digest says where nobody can walk, and what nothing can be done to", (
 test("a work that passes is asked for once", async () => {
 	const { ask, prompts } = canned(good);
 	const { written, tries } = await round(nothing, registered, ask);
-	const should = { ...peachWork(), seed: 1 } as unknown as Work;
+	const should = { ...toldWork(), seed: 1 } as unknown as Work;
+	// (What it leaves open is made up.)
+	should.scenes[0]!.seen = "by-rule";
 	expect(written!.work).toEqual(recorded(should, registered));
 	expect(written).toMatchObject({ without: ["犬"], says: good.says });
 	expect(tries).toMatchObject([{ faults: [] }]);
@@ -107,8 +123,63 @@ test("a work that passes is asked for once", async () => {
 	expect(prompts[0]!.system).toContain(digest(registered));
 	expect(prompts[0]!.user).toContain("桃");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain("pickUp");
-	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(8000);
+	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(8400);
 });
+
+test("a work that can be played but is silent for long goes back once, and what is silent for less is kept", async () => {
+	const silent = answered(writes(peachWork()));
+	const ask = canned(silent, good);
+	const { written, tries } = await round(nothing, registered, ask.ask);
+	expect(tries.map(({ quiet }) => quiet!.map(({ beats }) => beats))).toEqual([
+		[["b1", "b2", "b3"]],
+		[],
+	]);
+	expect(ask.prompts[1]!.user).toContain("seconds, in the beat b1 (");
+	expect(written).toMatchObject({ says: good.says, without: ["犬"] });
+	// (An answer that is worse, or none, does no harm.)
+	// (Nor does one that has the silence filled, and leaves out what was asked for.)
+	const less = toldWork();
+	less.scenes[0]!.beats.splice(1, 1);
+	for (const worse of [
+		bad(),
+		silent,
+		"no JSON",
+		answered([]),
+		answered(writes(less)),
+	]) {
+		const { written, tries } = await round(
+			nothing,
+			registered,
+			canned(silent, worse).ask,
+		);
+		expect(tries).toHaveLength(2);
+		expect(written!.work.scenes[0]!.beats).toHaveLength(4);
+	}
+	// Of a work that was there, what was asked for is kept too, and not only what fills the silence.
+	const there = toldWork() as unknown as Work;
+	const [told] = there.scenes[0]!.beats;
+	const quieter = [
+		{ op: "remove", id: told!.events.find((it) => it.do === "narrate")!.id },
+	];
+	const filled = [{ op: "change", id: "river", set: { title: "川" } }];
+	const kept = await round(
+		{ text: "", work: there },
+		registered,
+		canned(answered(quieter), answered(filled)).ask,
+	);
+	expect(kept.tries).toHaveLength(2);
+	expect(kept.written!.edits).toEqual(quieter as never);
+	// What was silent before, or is meant to be, is nobody's fault now.
+	const work = peachWork() as unknown as Work;
+	const slower = [{ op: "change", id: "e6", set: { text: "まあ。" } }];
+	const pause = { op: "addBeat", to: "river", beat: { events: [wait] } };
+	for (const edits of [slower, [pause]]) {
+		const { ask, prompts } = canned(answered(edits));
+		await round({ text: "", work }, registered, ask);
+		expect(prompts).toHaveLength(1);
+	}
+});
+const wait = { do: "wait", long: "long" };
 
 test("edits with a fault go back once, with what is wrong with them", async () => {
 	const { ask, prompts } = canned(bad(), good);

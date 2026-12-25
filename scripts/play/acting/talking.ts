@@ -56,6 +56,10 @@ export function talking(
 	};
 }
 
+/** The head of whoever nods to somebody that they listen to: down, and up again more slowly. */
+export const nodding = (how: number) =>
+	about(X, 8.5 * eased(how, 0, 0.4) * (1 - eased(how, 0.36, 1)));
+
 /** One hand comes up before the body, half open, and goes with the words. */
 export function gesture(
 	bones: Bones,

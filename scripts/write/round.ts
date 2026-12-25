@@ -1,10 +1,16 @@
-/** From a request to a work that can be played: its edits are written, checked and, if need be, put right once. */
+/**
+ * From a request to a work that can be played: its edits are written, checked and, if need be, put right once. What can
+ * be played, but is silent for long, goes back once as well.
+ */
 import { z } from "zod";
 import {
 	check,
 	edited,
 	editForm,
 	orderForm,
+	silences,
+	timetables,
+	type Body,
 	type Edit,
 	type Fault,
 	type Order,
@@ -47,11 +53,17 @@ export type Written = {
 	/** What the show is to do, once the edits are done. */
 	order?: Order | undefined;
 };
-export type Try = Answer & { faults: Fault[] };
+/** Where nobody is heard for too long: the beats that go on then, and seconds. */
+type Quiet = { beats: string[]; seconds: number };
+export type Try = Answer & {
+	faults: Fault[];
+	/** There if it can be played. */
+	quiet?: Quiet[];
+};
 export type Round = {
-	/** One, or two if the first had faults. */
+	/** One, or two if the first had faults or was silent for long. */
 	tries: Try[];
-	/** There if the last try had none that the work did not have before. */
+	/** There if a try had none that the work did not have before: the last of these, or whichever is silent for less. */
 	written?: Written;
 };
 
@@ -117,12 +129,39 @@ export async function round(
 		const form = watched ? watchedSchema : schema;
 		const given = await ask({ system, user, schema: form }, signal);
 		const { faults, written } = judged(given.text, work, registered, watched);
-		tries.push({ ...given, faults });
+		const quiet = written && quietIn(written.work, work, registered);
+		tries.push({ ...given, faults, ...(quiet && { quiet }) });
 		return { tries, ...(written && { written }) };
 	};
 	const first = await attempt(asked);
-	if (first.written) return first;
-	const { text: before, faults } = tries[0]!;
+	const { text: before, faults, quiet = [] } = tries[0]!;
+	if (first.written) {
+		// (Whoever watches waits for it: they are not made to wait twice.)
+		if (!quiet.length || watched) return first;
+		const once = attempt(
+			`${asked}\n\nYou answered:\n${before}\n\nThat can be played. But nobody is heard for long, though somebody watches:\n${quiet
+				.map(
+					({ beats, seconds }) =>
+						`- ${seconds.toFixed(0)} seconds, in ${beats.map(namedBy(first.written!.work)).join(", ")}`,
+				)
+				.join(
+					"\n",
+				)}\n\nNone of your edits has been done. Answer again with all of them, the same but for these silences: have something told or said there, another voice in the same beat, or a wait where the silence is meant.`,
+		);
+		// (Whatever comes of that, there is a work that can be played.)
+		const second = await once.catch((error: unknown) => {
+			if (signal?.aborted) throw error;
+			return first;
+		});
+		const lasting = ([, two]: Try[]) =>
+			two?.quiet?.reduce((sum, { seconds }) => sum + seconds, 0) ?? Infinity;
+		const had = quiet.reduce((sum, { seconds }) => sum + seconds, 0);
+		return second.written &&
+			keeps(second.written, first.written) &&
+			lasting(tries) < had
+			? second
+			: first;
+	}
 	return attempt(
 		`${asked}\n\nYou answered:\n${before}\n\nWith that the work cannot be played. What is wrong, with the names that would do under "may", and under "fix" edits that would help:\n${faults
 			.map(({ step, of, why, may, fix }) =>
@@ -133,6 +172,80 @@ export async function round(
 			)}\n\nNone of your edits has been done. Answer again with all of them, put right. Change what is wrong and what hangs on it, and keep the rest.`,
 	);
 }
+
+/** What fills a silence, or is as well left out for it: of all else there is as much in the second answer. */
+const FILLS = new Set(["wait", "look", "shot", "feel"]);
+/** Whether an answer does all that another did: the same changes to what was there, and no less put in. */
+function keeps(second: Written, first: Written): boolean {
+	const changes = ({ edits }: Written) =>
+		edits.flatMap((it) => {
+			if (it.op === "change")
+				return Object.keys(it.set).map((key) => `${it.id} ${key}`);
+			return it.op === "move" || it.op === "remove"
+				? [`${it.op} ${it.id}`]
+				: [];
+		});
+	const parts = ({ work }: Written) => {
+		const { cast, props, scenes } = work;
+		const events = scenes.flatMap(({ beats }) =>
+			beats.flatMap(({ events }) => events),
+		);
+		const many = new Map([
+			["cast", cast.length],
+			["props", props.length],
+			["scenes", scenes.length],
+		]);
+		for (const { do: kind } of events)
+			if (!FILLS.has(kind)) many.set(kind, (many.get(kind) ?? 0) + 1);
+		return many;
+	};
+	const changed = new Set(changes(second));
+	const there = parts(second);
+	return (
+		changes(first).every((it) => changed.has(it)) &&
+		[...parts(first)].every(([kind, many]) => (there.get(kind) ?? 0) >= many)
+	);
+}
+
+/** Somebody of sixty or so: how long it takes this one or that one makes little difference to a silence. */
+const usual: Body = {
+	speed: 1,
+	quickening: 1,
+	turning: 1.5,
+	lifting: 4.6,
+	grasp: 0.45,
+	handing: 4,
+};
+/** Where nobody is heard for long in a work, and that was not so before. */
+function quietIn(work: Work, before: Work, registered: Registered): Quiet[] {
+	const all = (one: Work) => {
+		const judged = check(one, registered);
+		if (!judged.work) return [];
+		const bodies = Object.fromEntries(one.cast.map(({ id }) => [id, usual]));
+		const tables = timetables(judged, registered, { bodies });
+		return silences(tables, one).map(({ from, to, beats }) => ({
+			beats,
+			seconds: to - from,
+		}));
+	};
+	const had = new Set(all(before).map(({ beats }) => beats.join()));
+	return all(work).filter(({ beats }) => !had.has(beats.join()));
+}
+/** A beat by its id and what is done in it: whoever has written it need not have given it one. */
+const namedBy = (work: Work) => (id: string) => {
+	const beat = work.scenes
+		.flatMap(({ beats }) => beats)
+		.find((it) => it.id === id)!;
+	const done = beat.events.map((it) =>
+		JSON.stringify({ ...it, id: undefined }),
+	);
+	return `the beat ${id} (${done.join(", ")})`;
+};
+/** Of a scene that is new the rule makes up what is left open. */
+const byRule = (one: Edit): Edit =>
+	one.op === "addScene"
+		? { ...one, scene: { seen: "by-rule", ...one.scene } }
+		: one;
 
 function judged(
 	text: string,
@@ -160,7 +273,8 @@ function judged(
 				...said("form", [path.join(".") || "the answer", message]),
 			})),
 		};
-	const { edits: wanted, ...rest } = read.data;
+	const { edits, ...rest } = read.data;
+	const wanted = edits.map(byRule);
 	const { order } = rest;
 	if (!wanted.length) {
 		const faults = order ? disobeyed(order, work, registered, watched) : [];

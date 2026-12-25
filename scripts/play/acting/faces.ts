@@ -7,6 +7,7 @@ import { BufferAttribute, type Mesh, type Object3D } from "three";
 import { gently } from "../../../src/algorithms/vector";
 import type { PersonNow } from "../../../src/play";
 import type { actor, Person, maker } from "./people";
+import { startled } from "./startling";
 
 /** The moods beside calm, which is somebody's own, as the makers of faces count them. */
 const moods = ["glad", "laughing", "surprised", "angry", "troubled"] as const;
@@ -23,7 +24,7 @@ const mouths: Person["mood"][] = [{ laugh: 0.42 }, { pout: 0.45 }];
 
 /** How much of each mood a face has, and after them of each of the two mouths. */
 export function weights(
-	{ feels, says }: Pick<PersonNow, "feels" | "says">,
+	{ feels, says, startle }: Pick<PersonNow, "feels" | "says" | "startle">,
 	seed: number,
 ): number[] {
 	const out = moods.map(() => 0);
@@ -34,6 +35,10 @@ export function weights(
 		if (before >= 0) out[before]! += 1 - how;
 		if (mood >= 0) out[mood]! += how;
 	}
+	// (Whoever is startled looks surprised, but for what their face is told to say.)
+	if (startle)
+		out[moods.indexOf("surprised")]! +=
+			startled(startle).face * (1 - out.reduce((sum, it) => sum + it, 0));
 	if (!says) return [...out, 0, 0];
 	const { since: t, long } = says;
 	const talks = gently(t / 0.1) * (1 - gently((t - (long - 0.2)) / 0.18)) || 0;

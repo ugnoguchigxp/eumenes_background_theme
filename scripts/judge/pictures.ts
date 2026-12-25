@@ -24,6 +24,7 @@ const FIRST: readonly Event["do"][] = [
 	"open",
 	"give",
 	"putDown",
+	"startle",
 	"say",
 	"walk",
 	"drift",

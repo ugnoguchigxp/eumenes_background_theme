@@ -5,8 +5,8 @@
  */
 import { PerspectiveCamera, Vector3 } from "three";
 import {
-	lulls,
 	sceneAt,
+	silences,
 	timetables,
 	type Body,
 	type Judgement,
@@ -77,21 +77,7 @@ const eventsOf = ({ work }: Judgement) =>
 	work.scenes.flatMap(({ beats }) => beats.flatMap(({ events }) => events));
 
 function quietIn(tables: readonly Timetable[], judged: Judgement) {
-	const waits = new Set(
-		eventsOf(judged).flatMap((it) => (it.do === "wait" ? [it.id] : [])),
-	);
-	// The gaps that `lulls` finds when a voice or a pause is all that fills the time.
-	const heard = tables.map((table) => ({
-		...table,
-		people: new Map(),
-		words: [
-			...table.words,
-			...table.events
-				.filter(({ id }) => waits.has(id))
-				.map(({ from, to }) => ({ from, to, text: "" })),
-		],
-	}));
-	const all = lulls(heard, 0).map(({ from, to }) => to - from);
+	const all = silences(tables, judged.work, 0).map(({ from, to }) => to - from);
 	return {
 		many: all.filter((long) => long > QUIET).length,
 		longest: Math.max(0, ...all),
@@ -120,7 +106,14 @@ function facesIn(
 			for (let i = 0; i < many; i++) {
 				const scene = sceneAt(table, from + (i + 0.5) * long);
 				const [x, z] = scene.people.get(who)!.at;
-				const { eye, to: aim, fov } = view.seen(scene, plan);
+				const {
+					eye,
+					to: aim,
+					fov,
+				} = view.seen(scene, plan, {
+					groundAt: (x, z) => groundAt(table.stage, x, z),
+					eyes: (id) => eyes[id]!,
+				});
 				camera.fov = fov;
 				camera.position.set(...eye);
 				camera.lookAt(...aim);
@@ -164,7 +157,10 @@ function picturesIn(tables: readonly Timetable[]) {
 		shots
 			// (Of those of one moment the last holds, and one at the very end is never seen.)
 			.filter(({ from }, i) => from < to && shots[i + 1]?.from !== from)
-			.map(({ from, shot }) => ({ from, key: `${stage} ${time} ${shot}` })),
+			.map(({ from, ...seen }) => ({
+				from,
+				key: `${stage} ${time} ${JSON.stringify(seen)}`,
+			})),
 	);
 	const cuts = all.filter(({ key }, i) => key !== all[i - 1]?.key);
 	return cuts.map(

@@ -31,10 +31,12 @@ dress(settled({ seed: 12, sex: -1, age: 34, origin: { asian: 0.7, white: 0.3 },
 | `origin` | 中東系・アジア系・白人系・黒人系。割合で混ぜられる。分け方は GNM の頭の生成器のまま。効くのは顔立ちと、番号で決まる肌・髪・目の色の出やすさ。体型には効かない |
 | `kinds` | 固定の型。輪郭12、目14、鼻12、口10、耳6 |
 | `face`、`body` | つまみ81本と23本 |
-| `hair` | 髪35型、かぶり物4種、薄くなり方3通りと、長さ・量・分け目 |
-| `wear` | 上22種、上着14種、下19種、靴10種、柄、眼鏡、耳飾り、首飾り、時計、帯、タイツ、色、袖まくり |
+| `hair` | 髪35型、かぶり物6種、薄くなり方3通りと、長さ・量・分け目 |
+| `wear` | 上26種、上着16種、下22種、履物11種、柄、眼鏡、耳飾り、首飾り、時計、帯、タイツ、色、袖まくり |
 | `look` | 眉15種、ひげ11種、髪18色、目6色、入れ墨、肌・眉・化粧などの数値 |
 | `mood`、`pose` | 表情8つの強さと、立ち姿10種 |
+
+昔の日本の服は、上が `kimono`（着物）・`apronKimono`（前掛けの着物）・`shortKimono`（短い着物）・`noragi`（野良着）、上着が `haori`・`sleevelessHaori`（袖なし羽織）、下が `monpe`・`momohiki`（股引）・`hakama`、履物が `zori`（草履）、かぶり物が `kerchief`・`headband`（どちらも手ぬぐい）です。上・上着・下のどれか1つを頼むと、頼んでいない所も昔の物で決まります（`folk.ts`）。髪型と髪の色もその中に入り、眼鏡や時計のような今の物は付きません。番号だけで決まる人には出ません。
 
 - **寸法**のつまみ（鼻の幅、えらの幅など）は、「その寸法を持つ、いちばんありそうな人」を解く。値は人のばらつき何個ぶんか。0 は変えない。
 - **造形**のつまみ（目の大きさ、耳のとがりなど）は、場所を決めて直接動かす。実在の範囲を越えられる。1 で見て分かる変化になる。
@@ -51,12 +53,12 @@ dress(settled({ seed: 12, sex: -1, age: 34, origin: { asian: 0.7, white: 0.3 },
 
 | ファイル | 役目 |
 | --- | --- |
-| `asked.ts`、`chance.ts`、`personas.ts`、`crowd.ts`、`understood.ts` | 頼める内容、番号で決まる所、人物像ごとの髪と服、大勢、外から来た値の確かめ |
+| `asked.ts`、`chance.ts`、`personas.ts`、`folk.ts`、`crowd.ts`、`understood.ts` | 頼める内容、番号で決まる所、人物像ごとの髪と服、昔の服を頼まれた人の残り、大勢、外から来た値の確かめ |
 | `person.ts`、`numbers.ts`、`sculpt.ts`、`figure.ts` | 数値から頂点と骨の位置を解く所と、顔と体の造形 |
 | `contour.ts`、`eye-drawn.ts` | 輪郭と目の、手で決めた曲線。型を足すときはここに1組足す |
 | `choices.ts`、`dials.ts`、`examples.ts` | 型と色の一覧、つまみの名前と端、出来合いの36人 |
 | `dress.ts`、`piece.ts`、`rig.ts`、`pose.ts`、`motion.ts` | 1人の組み立て、部品の形、骨、立ち姿、動き |
-| `hair*.ts`、`wear*.ts`、`shoes*.ts`、`extras*.ts` | 髪とひげ、服、靴、小物。種類を足す所は `hair.ts`、`wear-tops.ts`、`wear-overs.ts`、`wear-bottoms.ts`、`shoes-kinds.ts` |
+| `hair*.ts`、`wear*.ts`、`shoes*.ts`、`extras*.ts` | 髪とひげ、服、靴、小物。種類を足す所は `hair.ts`、`wear-tops.ts`、`wear-overs.ts`、`wear-bottoms.ts`、`wear-old.ts`（昔の服）、`shoes-kinds.ts`。前で合わせる服は `wear-crossed*.ts`、手ぬぐいは `hair-cloths.ts` |
 | `paint.ts`、`toon.ts`、`scene.ts`、`actor.ts` | 肌と目の塗り、2階調と輪郭線、照明とカメラ、画面の上の1人 |
 | `file.ts`、`laid.ts`、`make.ts` | GLB の書き出し |
 | `creator*`、`page-*.ts` | 作る画面 |

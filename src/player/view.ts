@@ -5,8 +5,10 @@
 import type { Scene, StagePlan } from "../play";
 import { known, own } from "../play/registered";
 import type { Seen } from "./drawn";
+import { near, type Heights } from "./near";
 
 type Shots = Pick<StagePlan, "shots">;
+type Whole = Pick<StagePlan, "shots" | "marks" | "opening">;
 export type View = {
 	/** The shot the viewer has chosen, if they have. */
 	chosen(): string | undefined;
@@ -18,7 +20,12 @@ export type View = {
 	giveBack(): void;
 	/** The name of the shot that a scene on this stage is seen in. */
 	shotOf(scene: Pick<Scene, "shot">, stage: Shots): string;
-	seen(scene: Pick<Scene, "shot">, stage: Shots): Seen;
+	/** `heights`: of all who are in the scene; what is made up to be seen from near is so only with them. */
+	seen(
+		scene: Pick<Scene, "shot" | "of">,
+		stage: Whole,
+		heights?: Heights,
+	): Seen;
 };
 
 export function createView(): View {
@@ -40,8 +47,15 @@ export function createView(): View {
 			chosen = undefined;
 		},
 		shotOf,
-		seen(scene, stage) {
-			const { eye, to, fov } = known(stage.shots, shotOf(scene, stage), "shot");
+		seen(scene, stage, heights) {
+			let shot = shotOf(scene, stage);
+			if (scene.of && shot !== chosen) {
+				const close = heights && near(scene.of, stage, heights);
+				if (close) return close;
+				// (No shot has all of it: then it is all of the stage that is to be seen.)
+				shot = stage.opening;
+			}
+			const { eye, to, fov } = known(stage.shots, shot, "shot");
 			return { eye, to, fov };
 		},
 	};
