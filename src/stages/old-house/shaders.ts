@@ -19,8 +19,6 @@ export const shadowMap: ShadowMap = {
 	lift: 0.012,
 	bias: 0.012,
 };
-/** How many people and things darken what is under them. */
-export const STANDING = 16;
 
 const vec = (v: V) => `vec3(${v.map((c) => c.toFixed(3)).join(", ")})`;
 /** A call for the light of an opening, its corners going round clockwise as one in the room sees them. */
@@ -100,26 +98,11 @@ uniform vec3 uBounce;
 uniform float uOutdoors;
 uniform vec3 uFireAt;
 uniform vec3 uFire;
-/** Who and what stands about: where the middle of its foot or of itself is, and how far round it darkens. */
-uniform vec4 uStanding[${STANDING}];
-uniform int uCount;
 ${skinFragment}
 ${shadowGlsl(shadowMap, 10)}
 ${landLight}
 ${openingGlsl}
 ${shownGlsl}
-
-float contact() {
-	float open = 1.0;
-	for (int i = 0; i < uCount; i++) {
-		vec4 it = uStanding[i];
-		float above = it.y - vAt.y;
-		if (above < -0.03 || above > 0.5) continue;
-		float away = distance(vAt.xz, it.xz) / it.w;
-		open *= 1.0 - 0.5 * (1.0 - smoothstep(0.15, 1.0, away)) * (1.0 - smoothstep(0.16, 0.5, above));
-	}
-	return open;
-}
 
 /** What shows of it from across a room: the grain of great timbers, straw and cracks in a wall, grit in the floor. */
 vec3 worn(vec3 colour, int look) {
@@ -171,8 +154,8 @@ void main() {
 	vec3 light;
 	if (!indoors) light = litWith(n, shade) * uOutdoors;
 	else {
-		// Where things meet, and under whoever stands there, less of the light from all round comes.
-		float near = mix(0.3, 1.0, vFace.a) * contact();
+		// Where things meet less of the light from all round comes.
+		float near = mix(0.3, 1.0, vFace.a);
 		if (abs(face.y) < 0.7) near *= mix(0.6, 1.0, smoothstep(0.0, 0.28, vAt.y));
 		// (Under the raised floor it is dark.)
 		bool under = vAt.y < ${(FLOOR.top - 0.06).toFixed(2)} && vAt.z < ${(FLOOR.front - 0.02).toFixed(2)} && vAt.x > ${(FLOOR.left + 0.02).toFixed(2)};
@@ -270,9 +253,10 @@ export const peopleGlsl = /* glsl */ `
 uniform vec3 uFireAt;
 uniform vec3 uFireShown;
 ${openingGlsl}
-vec3 stageLight(vec3 at, vec3 light) {
+vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) {
 	light *= 0.78 + 0.55 * openTo(at, vec3(0.0, 0.0, 1.0));
 	vec3 to = uFireAt - at;
-	return light + uFireShown / (1.0 + dot(to, to));
+	way = normalize(to);
+	return uFireShown / (1.0 + dot(to, to));
 }
 `;

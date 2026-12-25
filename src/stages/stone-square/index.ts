@@ -24,13 +24,15 @@ export const createStoneSquare = cutOut({
 	waterAt: () => -Infinity,
 	beyond: 1,
 	used: 0.7,
-	light: ({ uLamps, uGlowLeft, uGlowRight }) => ({
+	floor: [0.42, 0.39, 0.33],
+	lamps: ({ uLamps, uGlowLeft, uGlowRight }) => ({
 		glsl: /* glsl */ `
 ${streetOnGlsl}
-vec3 stageLight(vec3 at, vec3 light) {
-	vec3 lamps = streetOn(at.x + ${MIDDLE.toFixed(1)}, at.z, at.y, vec2(${sections.place.closed.toFixed(1)}, ${sections.place.far.toFixed(1)}), ${lampAt.place.toFixed(2)});
+vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) {
+	vec3 lamps = streetOn(at.x + ${MIDDLE.toFixed(1)}, at.z, at.y, vec2(${sections.place.closed.toFixed(1)}, ${sections.place.far.toFixed(1)}), ${lampAt.place.toFixed(2)}, way);
+	way = way.xzy;
 	// (Eyes that have got used to a flame no longer see it so red.)
-	return light + 3.2 * mix(vec3(dot(lamps, vec3(0.3, 0.6, 0.1))), lamps, 0.5);
+	return 3.2 * mix(vec3(dot(lamps, vec3(0.3, 0.6, 0.1))), lamps, 0.5);
 }
 `,
 		uniforms: {

@@ -50,6 +50,22 @@ vec3 lampsOn(vec3 world, vec3 n) {
 	return vec3(1.0, 0.63, 0.32) * (1.7 * uNight * sum);
 }
 `;
+/** `lampsRound(world, way)`: the same on what has faces to all sides, from none in particular; `way`: to them, the shorter the more sides they are on. */
+export const lampsRoundGlsl = /* glsl */ `
+vec3 lampsRound(vec3 world, out vec3 way) {
+	way = vec3(0.0);
+	float sum = 0.0;
+	for (int k = 0; k < ${MOST}; k++) {
+		vec3 to = uLamps[k].xyz - world;
+		float far = length(to);
+		float much = uLamps[k].w * pow(max(1.0 - far * far / 81.0, 0.0), 2.0) / (0.75 + 0.5 * far * far);
+		way += much * to / max(far, 0.05);
+		sum += much;
+	}
+	way /= max(sum, 1e-4);
+	return lampsOn(world, vec3(0.0));
+}
+`;
 /** The same after `common`; and `litWith` has it too from there on, in any shader whose place in the scene is `vWorld`. */
 export const lampsGlsl = /* glsl */ `${lampsOnGlsl}
 // (What is not put in again by itself: within, the name stands for the function above.)

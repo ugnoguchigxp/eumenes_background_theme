@@ -2,7 +2,7 @@
 import { Group, Matrix4, Quaternion, Vector3 } from "three";
 import type { Mesh } from "../algorithms/mesh";
 import { type StuffName, stuffOf } from "../parts/household/kinds";
-import type { PropDrawn } from "../player/drawn";
+import type { Bulk, PropDrawn } from "../player/drawn";
 import type { Making, Part } from "../things/kit/thing";
 import { celled } from "./cel";
 import { floatsOf, heldOf, type Held } from "./made";
@@ -57,6 +57,17 @@ function drawn(parts: readonly Part[], held: Held) {
 	);
 }
 
+/** What takes up its room from its foot up: as a roll along the longer of its sides. */
+function bulkOf({ thing: { size }, middle }: Held): Bulk {
+	const [wide, high, deep] = size;
+	const round = Math.min(wide, high, deep) / 2;
+	const [x, z] = [wide, deep].map((it) => Math.max(0, it / 2 - round));
+	const y = round - middle;
+	return x! > z!
+		? { from: [-x!, y, 0], to: [x!, y, 0], round }
+		: { from: [0, y, -z!], to: [0, y, z!], round };
+}
+
 /** What draws a thing, whatever is asked of it. */
 export const drawnBy =
 	(make: Making) =>
@@ -65,11 +76,13 @@ export const drawnBy =
 		const { thing, grips, middle, opens, placed } = held;
 		const object = new Group();
 		object.matrixAutoUpdate = false;
+		const bulks = [bulkOf(held)];
 		const own = {
 			object,
 			grips,
 			lies: middle,
 			floats: floatsOf(held),
+			bulks: () => bulks,
 		};
 		const moves = ({ on }: Part) =>
 			on !== undefined && on === opens?.joint.name;

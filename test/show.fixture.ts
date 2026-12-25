@@ -81,6 +81,7 @@ export function theatre(
 					grips,
 					lies: 0.2,
 					floats: 0.1,
+					bulks: () => [],
 					...(can.includes("open") && {
 						opens: {
 							set: (much) => (object.userData.open = much),
@@ -108,6 +109,8 @@ export function theatre(
 						hands.makeTranslation(now.at[0], 1, now.at[1]);
 					},
 					hands: (into) => into.copy(hands),
+					bulks: () => [],
+					head: () => ({ at: [0, 1.5, 0], round: 0.1, skin: 0.8 }),
 					dispose: () => void log.push(`person ${String(age)} goes`),
 				};
 			},

@@ -45,5 +45,18 @@ export function createBaby(): PropDrawn {
 		...lines().map((it) => [it, ink] as const),
 		...hair().map((it) => [it, black] as const),
 	]);
-	return { object, grips, lies: BELOW, floats: FLOATS, dispose };
+	const { left, right } = grips;
+	const long = {
+		from: [left.palm[0], 0, 0],
+		to: [right.palm[0], 0, 0],
+		round: BELOW,
+	} as const;
+	return {
+		object,
+		grips,
+		lies: BELOW,
+		floats: FLOATS,
+		bulks: () => [long],
+		dispose,
+	};
 }

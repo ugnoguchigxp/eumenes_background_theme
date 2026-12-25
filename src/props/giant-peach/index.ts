@@ -2,7 +2,16 @@
 import { type BufferAttribute, Group, type Mesh, Vector3 } from "three";
 import type { PropDrawn } from "../../player/drawn";
 import { celled } from "../cel";
-import { cut, half, INSIDE, leafOf, pulled, rolled, type Side } from "./halves";
+import {
+	cut,
+	half,
+	INSIDE,
+	laid,
+	leafOf,
+	pulled,
+	rolled,
+	type Side,
+} from "./halves";
 import { BELOW, fruit, grips, leaves } from "./shape";
 
 /** Metres that its middle floats above the water: more than half of it is under. */
@@ -55,6 +64,16 @@ function halved(side: Side) {
 	return { object, set, dispose };
 }
 
+/** The fruit as a ball, and each half of it as one that is smaller the further they have come apart. */
+function bulksOf(open: number) {
+	if (open <= 0) return [{ from: MIDDLE, to: MIDDLE, round: BELOW }];
+	return ([1, -1] as const).map((side) => {
+		const at = laid([side * 0.4 * BELOW * open, 0, 0], rolled(side, open));
+		return { from: at, to: at, round: BELOW * (1 - 0.3 * open) };
+	});
+}
+const MIDDLE = [0, 0, 0] as const;
+
 export function createGiantPeach(): PropDrawn {
 	const whole = celled([
 		[fruit(), flesh],
@@ -81,6 +100,7 @@ export function createGiantPeach(): PropDrawn {
 		grips,
 		lies: BELOW,
 		floats: FLOATS,
+		bulks: bulksOf,
 		opens: {
 			set,
 			grips: (much) => ({

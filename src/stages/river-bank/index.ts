@@ -19,11 +19,12 @@ import {
 	inputsOf,
 } from "../../parts/climate/atmosphere";
 import { drawAhead } from "../../parts/compile-ahead";
+import { calm, type Finish } from "../../parts/post";
 import { createSunShadows } from "../../parts/sun-shadows";
 import { closeTreeStock } from "../../parts/trees/stock";
 import { createWeather } from "../../parts/weather/three";
 import type { Time } from "../../play";
-import type { MakeStage, Seen, StageDrawn } from "../../player/drawn";
+import type { MakeStage, Seen, StageDrawn, Standing } from "../../player/drawn";
 import { createActors, type Steps } from "./actors";
 import { sorts } from "./growing";
 import { gridOf, standing, WATER } from "./land";
@@ -41,6 +42,12 @@ const DAY = new Date(Date.UTC(2026, 3, 12, 3));
 const MOON = 0.46;
 /** So many times more than there is eyes make out at night that have got used to it: of the sky's light, and of the moon's. */
 const used = { sky: 3, moon: 3 };
+
+/** Round the stones, and where the bank meets them, it is dark. */
+const finish: Finish = {
+	...calm,
+	shade: { strength: 0.4, wide: 0.5, reach: 30, even: true },
+};
 
 /** The light of a time of day: `outside` as it is, `day` as it is seen, and `shadowing` as shadows are thrown in it. */
 function lightAt(time: Time) {
@@ -88,14 +95,23 @@ export function riverBankWith(
 		cast.frustumCulled = false;
 		shadows.casters.add(cast);
 	}
-	const actors = createActors(renderer, scene, shadows.casters, shared, steps);
-	const weather = createWeather(renderer, false);
+	const waterAt = () => WATER;
+	const actors = createActors(renderer, scene, shadows.casters, shared, steps, {
+		groundAt,
+		waterAt,
+	});
+	const weather = createWeather(renderer, false, undefined, finish);
 	let trees: ReturnType<typeof createTrees> | undefined;
 	let gone = false;
 	const origin = new Vector3();
 	const turning = new Matrix4();
 
-	function draw({ eye, to, fov }: Seen, second: number, time: Time) {
+	function draw(
+		{ eye, to, fov }: Seen,
+		second: number,
+		time: Time,
+		standing?: readonly Standing[],
+	) {
 		const hour = lights.get(time) ?? lightAt(time);
 		lights.set(time, hour);
 		const { outside, day, shadowing } = hour;
@@ -119,7 +135,7 @@ export function riverBankWith(
 				caster.position.copy(mesh.position);
 			}
 		}
-		actors.update(day);
+		actors.update(day, standing);
 		if (shadows.aim(shadowing, SHADOWS, origin)) shadows.draw();
 		sky.render({
 			light: outside,
@@ -144,7 +160,7 @@ export function riverBankWith(
 	return {
 		actors: actors.group,
 		groundAt,
-		waterAt: () => WATER,
+		waterAt,
 		async prepare() {
 			if (!trees) {
 				const stock = await closeTreeStock(sorts);

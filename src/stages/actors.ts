@@ -20,10 +20,21 @@ import {
 	type Scene,
 	SkinnedMesh,
 	Vector3,
+	Vector4,
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../parts/climate/atmosphere";
-import { shadowGlsl, type ShadowMap } from "../parts/sun-shadows";
+import type { Standing } from "../player/drawn";
+import { ABOVE_SHEET, createContact, type Ground } from "./contact";
+import {
+	fragmentHead,
+	shadowed,
+	sunned,
+	type Surroundings,
+	toned,
+	vertexBody,
+	vertexHead,
+} from "./shade-glsl";
 
 /** How much of the light they are given: each comes on top of the one before. */
 export type Steps = {
@@ -35,72 +46,21 @@ export type Steps = {
 	lines: boolean;
 };
 
-/** What one stage does otherwise than another. */
-export type Surroundings = {
-	/** What tells their programs on this stage from those on another. */
-	name: string;
-	/** How the stage's map of the sun's shadows is read. */
-	shadow: ShadowMap;
-	/** Metres towards the sun from a place on somebody to where it is asked whether it lies in a shadow: beyond their own body, which throws a finer one by itself. */
-	beyond: number;
-	/**
-	 * A light of the stage's own that differs from place to place: GLSL that declares
-	 * `vec3 stageLight(vec3 at, vec3 light)`, which says what of the light on somebody is there, and its values.
-	 */
-	light?: { glsl: string; uniforms: Record<string, IUniform> };
-};
+export type { Surroundings };
 /** So much light of the land's (as the sun and the sky give it to a face turned to them at noon) shows a colour as it is. */
 const EVEN = 0.615;
-
-const vertexHead = "varying vec3 vStage;\n#include <common>";
-const vertexBody = /* glsl */ `#include <project_vertex>
-vStage = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);`;
-const fragmentHead = ({
-	shadow,
-	beyond,
-	light,
-}: Surroundings) => /* glsl */ `varying vec3 vStage;
-uniform vec3 uSunDir;
-uniform vec3 uStageLit;
-uniform vec3 uStageShade;
-uniform vec3 uFog;
-uniform float uFogDistance;
-uniform float uStageShaded;
-uniform vec3 uStageLine;
-${shadowGlsl(shadow, 5)}
-float stageShadow() {
-	return uStageShaded * uShadowStrength * shadowAt(vStage + uSunDir * ${beyond.toFixed(1)}, uSunDir);
-}
-${light?.glsl ?? ""}
-#include <common>`;
-const shadowed = /* glsl */ `{
-	float open = 1.0 - stageShadow();
-	reflectedLight.directDiffuse *= open;
-	reflectedLight.directSpecular *= open;
-}
-#include <lights_fragment_end>`;
-/**
- * Everything on the stage is reckoned as it shows on a screen (../parts/climate/glsl.ts), three.js's own
- * materials as light: here one goes over into the other. A face in the light takes the sun's colour, one in shade
- * the sky's.
- */
-const toned = (lamps: boolean, line: boolean, placed: boolean) => /* glsl */ `{
-	vec3 shown = sRGBTransferOETF(vec4(clamp(gl_FragColor.rgb, 0.0, 4.0), 1.0)).rgb;
-	${
-		lamps
-			? "float open = smoothstep(0.5, 0.95, dot(outgoingLight, vec3(0.3, 0.6, 0.1)) / max(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 1e-3));"
-			: `float dark = stageShadow();
-	float open = 0.75 * (1.0 - dark);
-	shown *= 1.0 - 0.28 * dark;`
-	}
-	${line ? "shown = mix(shown, uStageLine, uStageLine.r > 0.0 ? 0.16 : 0.0);" : ""}
-	shown *= ${placed ? "stageLight(vStage, mix(uStageShade, uStageLit, open))" : "mix(uStageShade, uStageLit, open)"};
-	float air = uStageShaded * (1.0 - exp(-pow(distance(cameraPosition, vStage) / uFogDistance, 1.15)));
-	gl_FragColor.rgb = mix(shown, uFog, air);
-}`;
+/** The way that light comes from on those whom the sun does not reach: from the sky, and from where one looks at a stage, for that is open. */
+const OPEN = new Vector3(0, 0.8, 0.45);
+/** Of the map of the shadows that they throw on each other: so many texels along a side, and so many that one is off what throws it. */
+const FINE = 2048;
+const OFF = 2.5;
 
 type Hook = Material["onBeforeCompile"];
-
+/** What the shader of all that is somebody's knows of their head. */
+type HeadShown = {
+	uStageHead: IUniform<Vector4>;
+	uStageSkin: IUniform<number>;
+};
 export function createActors(
 	renderer: WebGLRenderer,
 	/** What they and their lamps are put into: a scene, or a group of one. */
@@ -111,11 +71,12 @@ export function createActors(
 	shared: Record<string, IUniform>,
 	steps: Steps,
 	surroundings: Surroundings,
+	ground: Ground,
 ) {
 	const group = new Group();
 	const head = fragmentHead(surroundings);
 	const own = {
-		...surroundings.light?.uniforms,
+		...surroundings.lamps?.uniforms,
 		uSunDir: shared.uSunDir!,
 		uFog: shared.uFog ?? { value: new Color(0, 0, 0) },
 		uFogDistance: shared.uFogDistance ?? { value: 1e9 },
@@ -126,15 +87,27 @@ export function createActors(
 		uStageShade: { value: new Color(1, 1, 1) },
 		uStageShaded: { value: steps.shaded ? 1 : 0 },
 		uStageLine: { value: new Color(0, 0, 0) },
+		uStageFloor: { value: new Color(...surroundings.floor) },
+		uStageOpen: { value: new Vector3() },
+	};
+	const contact = createContact(scene, ground);
+	/** Where the head of each one is, and how bright its skin. */
+	const heads = new WeakMap<Object3D, HeadShown>();
+	const headOf = (one: Object3D) => {
+		const own = heads.get(one) ?? {
+			uStageHead: { value: new Vector4() },
+			uStageSkin: { value: 0 },
+		};
+		heads.set(one, own);
+		return own;
 	};
 	// The lamps only say which faces are lit: their colours come with the land's (see `toned`). They are counted so
 	// that a face turned to the sun has its own colour.
 	const sun = new DirectionalLight(0xffffff, Math.PI);
 	const sky = new AmbientLight(0xffffff, 0.45 * Math.PI);
 	sun.castShadow = true;
-	sun.shadow.mapSize.set(2048, 2048);
+	sun.shadow.mapSize.set(FINE, FINE);
 	sun.shadow.bias = -0.0008;
-	sun.shadow.normalBias = 0.004;
 	sun.shadow.radius = 1.5;
 	scene.add(sun, sun.target, sky, group);
 
@@ -152,7 +125,7 @@ export function createActors(
 		before.delete(material);
 	}
 	const gone = ({ target }: { target: Material }) => forget(target);
-	function light(material: Material) {
+	function light(material: Material, shown: HeadShown) {
 		if (before.has(material)) return;
 		const { onBeforeCompile: hook, customProgramCacheKey: key } = material;
 		before.set(material, { hook, key });
@@ -165,20 +138,17 @@ export function createActors(
 			hook.call(material, shader, by);
 			if (!shader.fragmentShader.includes("#include <colorspace_fragment>"))
 				return;
-			Object.assign(shader.uniforms, own);
+			Object.assign(shader.uniforms, own, shown);
 			shader.vertexShader = shader.vertexShader
 				.replace("#include <common>", vertexHead)
 				.replace("#include <project_vertex>", vertexBody);
-			const lamps = shader.fragmentShader.includes(
+			const lit = shader.fragmentShader.includes(
 				"#include <lights_fragment_end>",
 			);
-			shader.fragmentShader = shader.fragmentShader
+			shader.fragmentShader = sunned(shader.fragmentShader)
 				.replace("#include <common>", head)
 				.replace("#include <lights_fragment_end>", shadowed)
-				.replace(
-					"#include <colorspace_fragment>",
-					toned(lamps, line, surroundings.light !== undefined),
-				);
+				.replace("#include <colorspace_fragment>", toned(lit, line));
 		};
 		material.needsUpdate = true;
 	}
@@ -196,7 +166,8 @@ export function createActors(
 			});
 			for (const { material } of all)
 				for (const each of [material as Material | Material[]].flat())
-					light(each);
+					light(each, headOf(one));
+			for (const mesh of all) mesh.renderOrder = ABOVE_SHEET;
 			if (!all.some(({ castShadow }) => castShadow))
 				for (const mesh of all) mesh.castShadow = mesh.receiveShadow = true;
 			for (const mesh of all) if (mesh.castShadow) meshes.add(mesh);
@@ -248,6 +219,8 @@ export function createActors(
 		sun.position.copy(middle).addScaledVector(way, half + 3);
 		for (const one of [sun, sun.target]) one.updateMatrixWorld();
 		const { camera } = sun.shadow;
+		// (By how coarse the map is then: with less, what curves away from the sun is strewn with its own shadow.)
+		sun.shadow.normalBias = (OFF * 2 * half) / FINE;
 		if (camera.right === half) return;
 		Object.assign(camera, { left: -half, right: half, top: half });
 		Object.assign(camera, { bottom: -half, near: 0.5, far: 2 * half + 6 });
@@ -258,10 +231,28 @@ export function createActors(
 	return {
 		group,
 		/** Before the land's shadows are drawn: they are lit as the land is. */
-		update(day: Pick<Atmosphere, "sunStrength" | "sunColour" | "skyAmbient">) {
+		update(
+			day: Pick<Atmosphere, "sunStrength" | "sunColour" | "skyAmbient">,
+			standing: readonly Standing[] = [],
+		) {
 			group.updateMatrixWorld(true);
 			throwShadows(gather());
-			aim(own.uSunDir.value as Vector3);
+			const way = own.uSunDir.value as Vector3;
+			aim(way);
+			// (Shade is brighter again on the side away from the sun: what the sun strikes round about shines on it.)
+			own.uStageOpen.value
+				.set(way.x, 0, way.z)
+				.multiplyScalar(-0.55)
+				.add(OPEN)
+				.normalize();
+			for (const one of group.children) headOf(one).uStageHead.value.w = 0;
+			for (const { object, head } of standing) {
+				if (!head) continue;
+				const { uStageHead, uStageSkin } = headOf(object);
+				uStageHead.value.set(...head.at, head.round);
+				uStageSkin.value = head.skin;
+			}
+			contact.lay(standing.flatMap(({ bulks }) => bulks));
 			// (Without the sun there is no edge of light on anybody.)
 			sun.intensity = Math.PI * Math.min(1, day.sunStrength / 0.35);
 			// (Said each time: there may be another stage by the side of this one.)
@@ -294,6 +285,7 @@ export function createActors(
 			for (const shape of shapes.values()) shape.removeFromParent();
 			shapes.clear();
 			dark.dispose();
+			contact.dispose();
 			sun.dispose();
 			group.clear();
 			group.removeFromParent();

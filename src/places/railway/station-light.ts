@@ -19,6 +19,21 @@ vec3 platformLamps(vec3 world) {
 	return vec3(1.0, 0.83, 0.6) * uNight * sum;
 }
 `;
+/** `wayToLamps(place)`: to where that comes from, the shorter the more sides it is on. After `platformLampsGlsl`. */
+export const wayToLampsGlsl = /* glsl */ `
+vec3 wayToLamps(vec3 world) {
+	float k = clamp(floor((world.x - uPlatformLamps.x) / ${LAMPS.apart.toFixed(1)}), 0.0, max(uPlatformLamps.y - 2.0, 0.0));
+	vec3 sum = vec3(0.0);
+	float all = 0.0;
+	for (int i = 0; i < 2; i++) {
+		vec3 way = vec3(uPlatformLamps.x + (k + float(i)) * ${LAMPS.apart.toFixed(1)}, ${LAMPS.up.toFixed(2)}, ${LAMPS.z.toFixed(2)}) - world;
+		float much = 1.0 / (1.0 + 0.09 * dot(way, way));
+		sum += much * normalize(way);
+		all += much;
+	}
+	return sum / all;
+}
+`;
 
 /**
  * What the line adds to the town's light (../../parts/buildings/glsl.ts): the lamps of tunnels and under

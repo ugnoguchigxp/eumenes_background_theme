@@ -11,6 +11,24 @@ type V = readonly [number, number, number];
 export type Seen = { eye: V; to: V; fov: number };
 
 /**
+ * So much of somebody or something as keeps light from what is near it: all within `round` metres of the line from one
+ * place to another. `high`: from so many metres above the ground on nothing is seen of that; it goes by `round` if not
+ * said.
+ */
+export type Bulk = { from: V; to: V; round: number; high?: number };
+/**
+ * The middle of a head, and how far it goes round it: a shadow of the stage's lies on all of a face or on none of it.
+ * `skin`: how bright its skin is as a screen shows it, 0 to 1. What is dark gets more light where there is little.
+ */
+export type Head = { at: V; round: number; skin: number };
+/** Somebody or something on a stage, as its light has to know them; the places are the stage's. */
+export type Standing = {
+	object: Object3D;
+	bulks: readonly Bulk[];
+	head?: Head;
+};
+
+/**
  * Ground, water, plants, sky, and the light on all of it. Part of it is drawn once and kept on the graphics card: when
  * the renderer loses its context, the stage is lost with it, and another has to be made.
  */
@@ -27,9 +45,15 @@ export type StageDrawn = {
 	resize(width: number, height: number, pixels: number): void;
 	/**
 	 * Draws the whole picture, actors and all. What moves by itself (water, leaves) hangs on `second` alone, and the
-	 * light on `time`: one stage does for all the scenes that are played on it.
+	 * light on `time`: one stage does for all the scenes that are played on it. `standing`: all that is to be seen of
+	 * `actors`; what is not said of anybody is not seen of their shade.
 	 */
-	draw(from: Seen, second: number, time: Time): void;
+	draw(
+		from: Seen,
+		second: number,
+		time: Time,
+		standing?: readonly Standing[],
+	): void;
 	dispose(): void;
 };
 export type MakeStage = (
@@ -63,6 +87,8 @@ export type PropDrawn = {
 	opens?: {
 		/** Has it stand open so far: at 0 it is shut and looks whole, at 1 as open as it gets. */
 		set(much: number): void;
+	/** How large it is for the light round it, from its middle, when it stands open so far. */
+	bulks(open: number): readonly Bulk[];
 		/** Where the hands are that have opened it so far. */
 		grips(much: number): Grips;
 		/** Where the middle of what is in it lies, from its own; that is turned as it is itself. */
@@ -97,3 +123,6 @@ export type PersonDrawn = {
 	hands(into: Matrix4): Matrix4;
 	dispose(): void;
 };
+	/** And where on it what of them keeps light from the ground is, and their head. */
+	bulks(): readonly Bulk[];
+	head(): Head;

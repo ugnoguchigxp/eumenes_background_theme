@@ -14,6 +14,7 @@ import { drawAhead } from "../../parts/compile-ahead";
 import { skyFragment, skyVertex } from "../../parts/climate/glsl";
 import { createClimateUniforms } from "../../parts/climate/three";
 import { createSceneMountains } from "../../parts/mountains/three";
+import type { Finish } from "../../parts/post";
 import { createHalfSky } from "../../parts/sky/half";
 import { createSceneSky } from "../../parts/sky/three";
 import type { TreeStock } from "../../parts/trees/stock";
@@ -69,6 +70,8 @@ type Drawn = {
 	foams: boolean;
 	/** How the map of the sun's shadows lies, and is read on all that is built. */
 	shadow: ShadowMap;
+	/** How bright lights end up, and how dark corners are (../../parts/post.ts). */
+	finish?: Readonly<Finish>;
 };
 
 function shelterAt(route: Route, distance: number) {
@@ -151,7 +154,7 @@ export function createRailway(
 	renderer: WebGLRenderer,
 	initialRoute: Route,
 	trees: TreeStock,
-	{ look, glass, foams, shadow }: Drawn,
+	{ look, glass, foams, shadow, finish }: Drawn,
 ) {
 	let route = initialRoute;
 	const scene = new Scene();
@@ -196,7 +199,7 @@ export function createRailway(
 		forest.count,
 	);
 	const shadows = createTrainShadows(renderer, shared, forest.draws, shadow);
-	const weather = createWeather(renderer, glass, look);
+	const weather = createWeather(renderer, glass, look, finish);
 
 	const makers = createMakers(renderer, shared, shadow);
 	const outcrops = createOutcrops(scene, shared);

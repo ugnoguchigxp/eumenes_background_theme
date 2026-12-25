@@ -284,7 +284,7 @@ export function createShow({
 			const table = tableAt(tables, second);
 			const own = table && made.get(stageOf(table));
 			if (gone || !table || !own || own.ready < own.came) return;
-			const { objects, set } = settingOf(table);
+			const { objects, set, standing } = settingOf(table);
 			const { stage } = own;
 			if (
 				stage.actors.children.length !== objects.length ||
@@ -296,7 +296,12 @@ export function createShow({
 			const scene = set(second);
 			const plan = planOf(table);
 			view.enter(table.scene);
-			stage.draw(view.seen(scene, plan, heightsOn(table)), second, scene.time);
+			stage.draw(
+				view.seen(scene, plan, heightsOn(table)),
+				second,
+				scene.time,
+				standing(scene),
+			);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;
 		},

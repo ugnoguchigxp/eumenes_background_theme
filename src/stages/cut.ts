@@ -13,7 +13,7 @@ import { drawAhead } from "../parts/compile-ahead";
 import { type Place, poseFrom } from "../places/place";
 import type { Sight } from "../parts/sights";
 import type { StagePlan, Time } from "../play";
-import type { MakeStage, Seen, StageDrawn } from "../player/drawn";
+import type { MakeStage, Seen, StageDrawn, Standing } from "../player/drawn";
 import { createActors, type Surroundings } from "./actors";
 
 export type Cut = Pick<StageDrawn, "groundAt" | "waterAt"> & {
@@ -30,13 +30,11 @@ export type Cut = Pick<StageDrawn, "groundAt" | "waterAt"> & {
 	at: readonly [x: number, z: number];
 	/** Metres along the way through the place to where one stands: what is round there gets made. */
 	along: number;
-	/** Metres towards the sun from a place on somebody to where it is asked whether it lies in a shadow. */
-	beyond: number;
 	/** How much more of a night's light eyes make out that have got used to it: what a place itself does not allow for. */
 	used: number;
-	/** A light of the place's own on whoever is there, by the values that its shaders share. */
-	light?: (shared: Record<string, { value: unknown }>) => Surroundings["light"];
-};
+	/** The lamps of the place on whoever is there, by the values that its shaders share. */
+	lamps?: (shared: Record<string, { value: unknown }>) => Surroundings["lamps"];
+} & Pick<Surroundings, "beyond" | "floor">;
 
 /** A day in April. (Of the date only the moon and what grows hang on it.) */
 const DAY = new Date(Date.UTC(2026, 3, 12, 3));
@@ -82,7 +80,12 @@ export const cutOut =
 		const waiting = new Group();
 		let gone = false;
 
-		function draw({ eye, to, fov }: Seen, second: number, time: Time) {
+		function draw(
+			{ eye, to, fov }: Seen,
+			second: number,
+			time: Time,
+			standing?: readonly Standing[],
+		) {
 			if (!made) return;
 			const { place, actors } = made;
 			const light = lights.get(time) ?? lightAt(time, cut.used);
@@ -90,7 +93,7 @@ export const cutOut =
 			const own = place.on?.(light) ?? light;
 			// (Said before the place says it: they are turned to it first.)
 			(place.people!.shared.uSunDir!.value as Vector3).set(...own.sun);
-			actors.update(own);
+			actors.update(own, standing);
 			place.lens(fov);
 			const [there, towards] = [eye, to].map(
 				([x, y, z]) => [x + at[0], y, z + at[1]] as const,
@@ -113,8 +116,10 @@ export const cutOut =
 					name: cut.name,
 					shadow: map,
 					beyond: cut.beyond,
-					...(cut.light && { light: cut.light(shared) }),
+					floor: cut.floor,
+					...(cut.lamps && { lamps: cut.lamps(shared) }),
 				},
+				cut,
 			);
 			actors.group.add(...waiting.children);
 			made = { place, actors };

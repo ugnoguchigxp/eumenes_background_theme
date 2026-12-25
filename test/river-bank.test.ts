@@ -162,6 +162,7 @@ test("whoever has gone is no longer known to the light, and whoever is there is 
 		new Scene(),
 		shared,
 		{ cast: true, shaded: true, lines: true },
+		{ groundAt: () => 0, waterAt: () => -1 },
 	);
 	const day = {
 		sunStrength: 1,

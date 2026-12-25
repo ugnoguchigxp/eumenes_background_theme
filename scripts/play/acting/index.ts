@@ -6,6 +6,7 @@ import { Matrix4, Mesh, SkinnedMesh, type Material } from "three";
 import type { PersonDrawn } from "../../../src/player";
 import { ready } from "../asked";
 import { acting } from "./act";
+import { bulkOf } from "./bulk";
 import { builtOf } from "./built";
 import { facing, shapes, weights } from "./faces";
 import {
@@ -18,6 +19,7 @@ import {
 	type Model,
 	pictures,
 	settled,
+	skinOf,
 	understood,
 } from "./people";
 
@@ -75,6 +77,8 @@ export function createActors(model: Model) {
 			one.show(dressed, shut(person));
 			const face = facing(one, person, dressed.made.at, faces());
 			const act = acting(built);
+			const { skin, warmth } = person.look;
+			const bulk = bulkOf(one.group, rig, dressed, skinOf(skin, warmth));
 			const held = new Matrix4();
 			const { group } = one;
 			return {
@@ -92,6 +96,7 @@ export function createActors(model: Model) {
 					if (holds) held.copy(holds);
 				},
 				hands: (into) => into.copy(held),
+				...bulk,
 				dispose() {
 					group.traverse((it) => {
 						if (!(it instanceof Mesh)) return;

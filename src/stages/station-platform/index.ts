@@ -2,7 +2,10 @@
 import { treeStock } from "../../parts/trees/stock";
 import { createPlatform } from "../../places/railway/platform";
 import { createHalt } from "../../places/railway/route";
-import { platformLampsGlsl } from "../../places/railway/station-light";
+import {
+	platformLampsGlsl,
+	wayToLampsGlsl,
+} from "../../places/railway/station-light";
 import { cutOut } from "../cut";
 import { groundAt, LONG, MIDDLE } from "./ground";
 import { stationPlatform } from "./plan";
@@ -30,11 +33,15 @@ export const createStationPlatform = cutOut({
 	waterAt: () => -Infinity,
 	beyond: 1,
 	used: 1,
-	light: ({ uNight, uPlatformLamps }) => ({
+	floor: [0.47, 0.46, 0.43],
+	lamps: ({ uNight, uPlatformLamps }) => ({
 		glsl: /* glsl */ `
 uniform float uNight;
-${platformLampsGlsl}
-vec3 stageLight(vec3 at, vec3 light) { return light + 1.6 * platformLamps(at); }
+${platformLampsGlsl}${wayToLampsGlsl}
+vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) {
+	way = wayToLamps(at);
+	return 1.6 * platformLamps(at);
+}
 `,
 		uniforms: { uNight: uNight!, uPlatformLamps: uPlatformLamps! },
 	}),

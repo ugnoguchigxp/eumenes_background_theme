@@ -2,7 +2,7 @@
 import type { StagePlan } from "../../play";
 
 export const oldHouse: StagePlan = {
-	version: 1,
+	version: 2,
 	means:
 		"The earthen floor of an old farmhouse, with a long table to work at, a stove, and a raised wooden floor behind",
 	marks: {

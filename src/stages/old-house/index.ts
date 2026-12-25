@@ -23,17 +23,19 @@ import {
 	Scene,
 	ShaderMaterial,
 	Vector3,
-	Vector4,
 } from "three";
 import { randomOf } from "../../algorithms/random";
 import { drawAhead, pause } from "../../parts/compile-ahead";
 import type { Heap } from "../../parts/household/pile";
 import { CUBE, noiseCube } from "../../parts/household/skin-glsl";
+import { calm, createBackdropPost, type Finish } from "../../parts/post";
 import { createSunShadows } from "../../parts/sun-shadows";
 import type { Time } from "../../play";
-import type { MakeStage, Seen } from "../../player/drawn";
+import type { MakeStage, Seen, Standing } from "../../player/drawn";
 import { createActors } from "../actors";
+import type { Top } from "../contact";
 import { build, fireOf } from "./build";
+import { FLOOR, ROOM, TABLE } from "./layout";
 import { type Light, lightAt } from "./light";
 import { oldHouse } from "./plan";
 import {
@@ -45,14 +47,24 @@ import {
 	shadowMap,
 	skyFragment,
 	skyVertex,
-	STANDING,
 } from "./shaders";
 import { houseTable } from "./stuffs";
 
 /** The middle of the sun's shadows. */
 const SHADOWS = new Vector3(0, 0.6, -1.4);
-/** How far round itself somebody or something darkens what it stands on, in metres. */
-const ROUND = 0.34;
+/** The light is as the room's own shader gives it, which knows of large corners; those of small things come on top. */
+const finish: Finish = {
+	...calm,
+	peak: 1,
+	glow: 0,
+	asDrawn: true,
+	shade: { strength: 0.35, wide: 0.3, reach: 45, even: true },
+};
+/** On what things lie here besides the floor. */
+const tops: readonly Top[] = [
+	{ ...TABLE, high: TABLE.top },
+	{ ...FLOOR, high: FLOOR.top, right: ROOM.right, back: ROOM.back },
+];
 
 function geometryOf({ position, normal, on, index }: Heap) {
 	const geometry = new BufferGeometry();
@@ -110,10 +122,6 @@ function values() {
 		uExposure: number(),
 		uFireAt: colour(),
 		uFire: colour(),
-		uStanding: {
-			value: Array.from({ length: STANDING }, () => new Vector4()),
-		},
-		uCount: number(),
 		uUnproject: { value: new Matrix4() },
 		uHorizon: colour(),
 		uSkyTop: colour(),
@@ -150,6 +158,10 @@ function set(shared: ReturnType<typeof values>, light: Light, second: number) {
 	shared.uGlows.value = 0.35 + 0.65 * light.burns;
 }
 
+const groundAt = () => 0;
+/** (There is no water here: nothing floats.) */
+const waterAt = () => 0;
+
 export const createOldHouse: MakeStage = (renderer, { seed }) => {
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(38, 16 / 9, 0.1, 200);
@@ -171,11 +183,13 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 			name: "old-house",
 			shadow: shadowMap,
 			beyond: 0.9,
-			light: {
+			floor: [0.33, 0.27, 0.21],
+			lamps: {
 				glsl: peopleGlsl,
 				uniforms: { uFireAt: shared.uFireAt, uFireShown: fireShown },
 			},
 		},
+		{ groundAt, waterAt, tops },
 	);
 	const room = new ShaderMaterial({
 		uniforms: shared,
@@ -199,10 +213,10 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 		depthWrite: false,
 		side: DoubleSide,
 	});
-	const made: { dispose(): void }[] = [room, sky, flame, dark];
+	const post = createBackdropPost(renderer, undefined, finish);
+	const made: { dispose(): void }[] = [room, sky, flame, dark, post];
 	const lights = new Map<Time, Light>();
 	const turning = new Matrix4();
-	const at = new Vector3();
 	const origin = new Vector3();
 	let built: Promise<void> | undefined;
 	let gone = false;
@@ -244,18 +258,12 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 		made.push(behind, flames);
 	}
 
-	/** Tells the floor where everybody and everything stands. */
-	function standing() {
-		let count = 0;
-		for (const one of actors.group.children) {
-			if (!one.visible || count === STANDING) continue;
-			at.setFromMatrixPosition(one.matrixWorld);
-			shared.uStanding.value[count++]!.set(at.x, at.y, at.z, ROUND);
-		}
-		shared.uCount.value = count;
-	}
-
-	function draw({ eye, to, fov }: Seen, second: number, time: Time) {
+	function draw(
+		{ eye, to, fov }: Seen,
+		second: number,
+		time: Time,
+		standing?: readonly Standing[],
+	) {
 		const light = lights.get(time) ?? lightAt(time);
 		lights.set(time, light);
 		camera.position.set(...eye);
@@ -268,19 +276,21 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 			.copy(camera.projectionMatrixInverse)
 			.premultiply(turning);
 		set(shared, light, second);
-		actors.update(light.people);
+		actors.update(light.people, standing);
 		fireShown.value.copy(shared.uFire.value).multiplyScalar(0.45);
-		standing();
 		if (shadows.aim(light.shadowing, SHADOWS, origin)) shadows.draw();
 		onPeople.value = 0.5 * shared.uShadowStrength.value;
-		renderer.render(scene, camera);
+		post.render(() => renderer.render(scene, camera), {
+			bloomStrength: 0,
+			bloomThreshold: 1,
+			view: { camera, clock: second },
+		});
 	}
 
 	return {
 		actors: actors.group,
-		groundAt: () => 0,
-		// (There is no water here: nothing floats.)
-		waterAt: () => 0,
+		groundAt,
+		waterAt,
 		async prepare() {
 			built ??= make();
 			await built;
@@ -293,6 +303,7 @@ export const createOldHouse: MakeStage = (renderer, { seed }) => {
 			renderer.setPixelRatio(pixels);
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
+			post.resize(width, height, pixels);
 		},
 		draw,
 		dispose() {

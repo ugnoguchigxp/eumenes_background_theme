@@ -1,5 +1,5 @@
 /** The pond of a temple's garden, as the walk comes through it (../../places/town); its plan is ./plan.ts. */
-import { lampsOnGlsl } from "../../parts/garden/lamps";
+import { lampsOnGlsl, lampsRoundGlsl } from "../../parts/garden/lamps";
 import { WATER } from "../../parts/garden/pond-shape";
 import { plan as garden } from "../../parts/garden/tour";
 import { createCityScene } from "../../places/town/scene";
@@ -25,13 +25,13 @@ export const createGardenPond = cutOut({
 	waterAt: () => WATER,
 	beyond: 1,
 	used: 0.7,
-	light: ({ uNight, uClock, uLamps }) => ({
+	floor: [0.46, 0.45, 0.41],
+	lamps: ({ uNight, uClock, uLamps }) => ({
 		glsl: /* glsl */ `
 uniform float uNight;
 uniform float uClock;
-${lampsOnGlsl}
-// (From whichever side: how somebody's faces lie to a flame is not known here.)
-vec3 stageLight(vec3 at, vec3 light) { return light + 4.0 * lampsOn(at, vec3(0.0)); }
+${lampsOnGlsl}${lampsRoundGlsl}
+vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) { return 4.0 * lampsRound(at, way); }
 `,
 		uniforms: { uNight: uNight!, uClock: uClock!, uLamps: uLamps! },
 	}),

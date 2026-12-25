@@ -1,7 +1,7 @@
 /** Has the people and the things of one scene stand where they are at a second, on the stage that it is played on. */
-import type { Object3D } from "three";
+import { type Object3D, Vector3 } from "three";
 import { sceneAt, type Scene, type StagePlan, type Timetable } from "../play";
-import type { PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import type { PersonDrawn, PropDrawn, StageDrawn, Standing } from "./drawn";
 import { placing } from "./places";
 
 export type Playing = {
@@ -17,7 +17,10 @@ export type Setting = {
 	objects: Object3D[];
 	/** Sets them to a second of the work, and says what the scene is then. Whatever was set before changes nothing about it. */
 	set(second: number): Scene;
+	/** How all who are to be seen stand in the scene that has been set last, for the light of the stage. */
+	standing(scene: Scene): Standing[];
 };
+const place = new Vector3();
 
 export function setting({
 	table,
@@ -63,5 +66,29 @@ export function setting({
 			}
 			return scene;
 		},
+		standing: (scene) => [
+			...[...people.values()].map((one) => ({
+				object: one.object,
+				bulks: one.bulks(),
+				head: one.head(),
+			})),
+			...[...things]
+				.filter(([, { object }]) => object.visible)
+				.map(([id, { object, bulks }]) => {
+					const on = (at: readonly [number, number, number]) =>
+						place
+							.set(...at)
+							.applyMatrix4(object.matrix)
+							.toArray();
+					return {
+						object,
+						bulks: bulks(scene.things.get(id)!.open ?? 0).map((bulk) => ({
+							...bulk,
+							from: on(bulk.from),
+							to: on(bulk.to),
+						})),
+					};
+				}),
+		],
 	};
 }

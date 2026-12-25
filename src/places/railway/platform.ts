@@ -1,6 +1,7 @@
 /** A line as a place that one stays in (../place.ts): beside the rails, or on a platform, and looking over the side of -z. */
 import { Matrix4, PerspectiveCamera, Vector3, type WebGLRenderer } from "three";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
+import { calm, type Finish } from "../../parts/post";
 import type { TreeStock } from "../../parts/trees/stock";
 import type { Pose } from "../../parts/walking/walker";
 import type { Route } from "./route";
@@ -12,6 +13,12 @@ import { trainShadowMap } from "./shadows";
  * once for whichever way one looks, or a change of shots would have to wait for it.
  */
 const WIDEST = 3.15;
+
+/** (Under the benches and along the foot of what is built it is dark: people stand in it.) */
+const finish: Finish = {
+	...calm,
+	shade: { strength: 0.6, wide: 0.6, reach: 45, even: true },
+};
 
 export function createPlatform(
 	renderer: WebGLRenderer,
@@ -32,6 +39,7 @@ export function createPlatform(
 		glass: false,
 		foams: false,
 		shadow,
+		finish,
 	});
 	const { range, skyline } = railway.mountains;
 	const forward = new Vector3();

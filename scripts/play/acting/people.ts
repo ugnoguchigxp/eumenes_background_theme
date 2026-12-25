@@ -3,6 +3,7 @@ export { actor, pictures } from "../../people/actor";
 export { type Asked, type Person, settled } from "../../people/asked";
 export { type Dressed, dresser } from "../../people/dress";
 export { type Model, readModel } from "../../people/model";
+export { skinOf } from "../../people/paint";
 export { maker } from "../../people/person";
 export { blinking, idle, type Motion, walk } from "../../people/motion";
 export {

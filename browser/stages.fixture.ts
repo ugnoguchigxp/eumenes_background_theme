@@ -39,7 +39,13 @@ const people = [
 ];
 
 /** Somebody on each mark that one can stand on, at each time of day; `apart` only on the first so many. */
-function workOn(name: string, plan: StagePlan, seed: number, many: number) {
+function workOn(
+	name: string,
+	plan: StagePlan,
+	seed: number,
+	many: number,
+	people: readonly object[],
+) {
 	const stood = Object.keys(plan.marks)
 		.filter((mark) => plan.ways.some(({ between }) => between.includes(mark)))
 		.slice(0, Math.min(many, people.length));
@@ -75,8 +81,14 @@ const canvas = document.createElement("canvas");
 let renderer: WebGLRenderer | undefined;
 let show: Show | undefined;
 let drawn: StageDrawn | undefined;
+/** What is played now, for ./shading.fixture.ts. */
+export const played = () => ({
+	renderer: renderer!,
+	show: show!,
+	stage: drawn!,
+});
 /** What the canvas shows after a picture. */
-function pixels() {
+export function pixels() {
 	const gl = renderer!.getContext();
 	const [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
 	const all = new Uint8Array(wide * high * 4);
@@ -86,7 +98,13 @@ function pixels() {
 const stages = {
 	names: Object.keys(own),
 	shots: (name: string) => Object.keys(own[name]![0].shots),
-	async open(name: string, seed: number, size: [number, number], many = 7) {
+	async open(
+		name: string,
+		seed: number,
+		size: [number, number],
+		many = 7,
+		who: readonly object[] = people,
+	) {
 		show?.dispose();
 		document.body.replaceChildren(canvas);
 		renderer ??= new WebGLRenderer({ canvas, antialias: true });
@@ -107,7 +125,7 @@ const stages = {
 			},
 		});
 		show.resize(...size, 1);
-		const judged = check(workOn(name, plan, seed, many), all);
+		const judged = check(workOn(name, plan, seed, many, who), all);
 		if (!judged.work || judged.faults.length)
 			throw new Error(JSON.stringify(judged.faults));
 		const began = performance.now();

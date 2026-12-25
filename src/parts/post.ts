@@ -42,6 +42,8 @@ export type Finish = {
 	veil: number;
 	/** Where one thing meets another it is dark: under ledges, in corners, round what stands on the ground; not in a vision. */
 	shade?: Shade;
+	/** The picture is shown as it was drawn: neither pressed together nor paler where it is bright. */
+	asDrawn?: boolean;
 	/** What is no larger than a pixel, and would come and go as one walks, is drawn into what is round it; not in a vision. */
 	steady?: boolean;
 };
@@ -55,7 +57,14 @@ export type Shade = {
 	/** Each of the turns it is drawn with counts as much as the others: no weave is left on large pale faces. */
 	even?: boolean;
 };
-const calm: Finish = { knee: 0.58, peak: 0.91, halvings: 2, glow: 1, veil: 0 };
+/** As most of them have it. */
+export const calm: Finish = {
+	knee: 0.58,
+	peak: 0.91,
+	halvings: 2,
+	glow: 1,
+	veil: 0,
+};
 /** Paper stays as white as it is: pressed together like light it would be grey. */
 const printed: Finish = { ...calm, knee: 1, peak: 1 };
 
@@ -262,7 +271,10 @@ void main() {
 		float m = max(max(bloom.r, bloom.g), bloom.b);
 		bloom *= m / (m + uTone.z);
 	}
-	vec3 col = filmTone(max(base + bloom * uBloomStrength, vec3(0.0)));
+	vec3 col = max(base + bloom * uBloomStrength, vec3(0.0));
+#ifndef AS_DRAWN
+	col = filmTone(col);
+#endif
 	// Purely spatial dither keeps reduced-motion frames byte-identical.
 	col += (ign(gl_FragCoord.xy) - 0.5) / 255.0;
 #ifdef OVER
@@ -384,6 +396,7 @@ export function createBackdropPost(
 			...(finish.shade && { SHADE: 1 }),
 			...(finish.shade?.even && { EVEN: 1 }),
 			...(finish.steady && { STEADY: 1 }),
+			...(finish.asDrawn && { AS_DRAWN: 1 }),
 			...(plain && { OVER: 1 }),
 		},
 		uniforms: {

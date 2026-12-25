@@ -101,6 +101,7 @@ const peach: PropDrawn = {
 	grips: grips as PropDrawn["grips"],
 	lies: BELOW,
 	floats: 0.045,
+	bulks: () => [],
 	dispose() {},
 };
 
