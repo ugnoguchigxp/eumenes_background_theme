@@ -11,6 +11,7 @@ import { collar } from "./wear-collar";
 import { overBoots } from "./wear-bottoms";
 import {
 	type Inside,
+	giving,
 	pressed,
 	pressedOn,
 	underBottom,
@@ -138,9 +139,10 @@ function fittingLegs(kind: Kind, { fit, shoes }: Outfit): BottomCut {
 }
 
 /** The strong fill a jacket's shoulders by themselves, and the small need less in them. */
-const padsOf = ({ body }: Person) =>
+const padsOf = ({ age, body }: Person) =>
 	Math.min(1, Math.max(0, 1.9 - (body.muscle ?? 0))) *
-	(1 + 0.12 * Math.max(-3, Math.min(0, body.height ?? 0)));
+	(1 + 0.2 * Math.max(-3, Math.min(0, body.height ?? 0))) *
+	(1 - 0.5 * Math.min(1, Math.max(0, (age - 60) / 15)));
 /** Which garments an outfit comes to, the ones underneath first. */
 function orders(wear: Outfit, pads: number): Order[] {
 	const find = (slot: "top" | "over" | "bottom", name: string) =>
@@ -487,6 +489,10 @@ export function tailor(model: Model, rig: Rig) {
 			// What comes next lies on this.
 			lay(fit.cloud, cloth);
 		}
-		return { pieces, hidden, pressed: on };
+		return {
+			pieces,
+			hidden,
+			pressed: giving(body, on, all.find((it) => it.bottom)?.bottom),
+		};
 	};
 }

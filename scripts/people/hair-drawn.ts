@@ -1,7 +1,7 @@
 /**
  * Locks laid out by hand, as they are seen from the front: each is a stroke through a few places, and
- * a head of hair is a drawing of strokes over a smooth mass. What cannot be seen from the front is in
- * the mass and in ./hair-tufts.ts.
+ * a head of hair is a drawing of strokes over a smooth mass, or of strokes that ./hair-sheets.ts sews
+ * together.
  */
 import type { Hairdo } from "./hair";
 import { through } from "./hair-flow";
@@ -13,8 +13,8 @@ import { outward, type Solids } from "./hair-mesh";
  * up, and off the skin. A fourth number is for hair that stands or hangs free of the head: how far
  * before the skull's middle it is, instead of how far off the skin.
  */
-type Place = [x: number, y: number, off: number, deep?: number];
-interface Stroke {
+export type Place = [x: number, y: number, off: number, deep?: number];
+export interface Stroke {
 	way: Place[];
 	wide: number;
 	thick?: number;
@@ -32,502 +32,6 @@ interface Stroke {
 }
 
 const strokes = {
-	/** Parted, rising from the parting, falling to the temples in an S, its ends turned out. */
-	waves: [
-		{
-			way: [
-				[0.02, 1.5, 0.06],
-				[0.14, 1.66, 0.36],
-				[0.42, 1.4, 0.4],
-				[0.5, 1.0, 0.3],
-				[0.66, 0.68, 0.22],
-				[0.92, 0.52, 0.28],
-				[1.1, 0.64, 0.38],
-			],
-			wide: 0.56,
-			fringe: 1,
-		},
-		{
-			way: [
-				[0.03, 1.6, 0.08],
-				[0.42, 1.76, 0.42],
-				[0.84, 1.38, 0.46],
-				[0.96, 0.9, 0.4],
-				[1.18, 0.58, 0.4],
-				[1.42, 0.54, 0, 0.4],
-				[1.56, 0.74, 0, 0.36],
-			],
-			wide: 0.62,
-			long: 0.3,
-		},
-		{
-			way: [
-				[0.05, 1.66, 0.08],
-				[0.62, 1.78, 0.42],
-				[1.18, 1.36, 0, 0.2],
-				[1.4, 0.98, 0, 0.1],
-				[1.62, 0.86, 0, 0.1],
-				[1.78, 1.04, 0, 0.08],
-			],
-			wide: 0.6,
-		},
-		{
-			way: [
-				[0.6, 1.5, 0.26],
-				[1.1, 1.04, 0.36],
-				[1.3, 0.56, 0, 0.24],
-				[1.44, 0.24, 0, 0.16],
-				[1.62, 0.14, 0, 0.1],
-				[1.72, 0.3, 0, 0.06],
-			],
-			wide: 0.5,
-			long: 0.6,
-		},
-		{
-			way: [
-				[0.84, 1, 0.24],
-				[1.02, 0.56, 0.2],
-				[1.06, 0.14, 0.14],
-				[0.98, -0.16, 0.1],
-			],
-			wide: 0.26,
-			long: 0.6,
-		},
-		{
-			way: [
-				[1.08, 0.8, 0, -0.2],
-				[1.32, 0.3, 0, -0.36],
-				[1.26, -0.2, 0, -0.46],
-				[1.36, -0.5, 0, -0.5],
-				[1.54, -0.46, 0, -0.5],
-			],
-			wide: 0.42,
-			long: 1,
-		},
-		{
-			way: [
-				[0.1, 1.5, 0.2],
-				[0.3, 1.36, 0.3],
-				[0.3, 1.04, 0.26],
-				[0.2, 0.8, 0.2],
-			],
-			wide: 0.13,
-			only: "far",
-			fringe: 1,
-		},
-	],
-	/** All of it thrown over to one side, down to the jaw; close on the other. */
-	asymmetric: [
-		{
-			way: [
-				[0, 1.44, 0.06],
-				[0.2, 1.64, 0.38],
-				[0.52, 1.22, 0.42],
-				[0.58, 0.76, 0.32],
-				[0.84, 0.36, 0.26],
-				[1.06, 0.12, 0, 0.7],
-				[1.02, -0.24, 0, 0.7],
-			],
-			wide: 0.56,
-			only: "far",
-			fringe: 1,
-		},
-		{
-			way: [
-				[0.02, 1.5, 0.08],
-				[0.5, 1.78, 0.44],
-				[1.0, 1.34, 0.48],
-				[1.18, 0.72, 0, 0.5],
-				[1.42, 0.24, 0, 0.44],
-				[1.32, -0.2, 0, 0.44],
-				[1.44, -0.52, 0, 0.4],
-				[1.62, -0.46, 0, 0.4],
-			],
-			wide: 0.62,
-			only: "far",
-			long: 0.5,
-		},
-		{
-			way: [
-				[0.05, 1.6, 0.1],
-				[0.7, 1.82, 0.44],
-				[1.4, 1.32, 0, 0.1],
-				[1.66, 0.78, 0, 0],
-				[1.86, 0.42, 0, 0],
-				[2.02, 0.52, 0, 0],
-			],
-			wide: 0.62,
-			only: "far",
-		},
-		{
-			way: [
-				[1.2, 1.0, 0, 0.1],
-				[1.56, 0.4, 0, 0.1],
-				[1.5, -0.1, 0, 0.1],
-				[1.68, -0.44, 0, 0.1],
-				[1.86, -0.36, 0, 0.1],
-			],
-			wide: 0.52,
-			only: "far",
-			long: 0.5,
-		},
-		{
-			way: [
-				[1.2, 0.7, 0, 0.2],
-				[1.4, 0.0, 0, 0.24],
-				[1.26, -0.5, 0, 0.28],
-				[1.12, -0.9, 0, 0.32],
-				[1.24, -1.2, 0, 0.32],
-				[1.42, -1.16, 0, 0.32],
-			],
-			wide: 0.5,
-			only: "far",
-			long: 1,
-		},
-		{
-			way: [
-				[1.1, 0.7, 0, -0.2],
-				[1.36, 0.0, 0, -0.2],
-				[1.4, -0.6, 0, -0.2],
-				[1.26, -1.0, 0, -0.1],
-				[1.36, -1.36, 0, -0.1],
-				[1.52, -1.36, 0, -0.1],
-			],
-			wide: 0.54,
-			only: "far",
-			long: 1,
-		},
-		{
-			way: [
-				[0, 1.44, 0.06],
-				[0.16, 1.6, 0.32],
-				[0.45, 1.32, 0.32],
-				[0.7, 0.92, 0.22],
-				[0.92, 0.62, 0.14],
-			],
-			wide: 0.46,
-			only: "near",
-		},
-		{
-			way: [
-				[0.02, 1.5, 0.08],
-				[0.5, 1.62, 0.32],
-				[0.96, 1.12, 0.24],
-				[1.12, 0.6, 0.15],
-				[1.1, 0.12, 0.1],
-			],
-			wide: 0.56,
-			only: "near",
-		},
-	],
-	/** Parted, in loose waves to the jaw, the ends turned out at several heights. */
-	wavyBob: [
-		{
-			way: [
-				[0.02, 1.42, 0.06],
-				[0.2, 1.6, 0.3],
-				[0.55, 1.25, 0.32],
-				[0.8, 0.7, 0.26],
-				[1.0, 0.12, 0.2],
-				[1.06, -0.4, 0, 0.56],
-				[1.24, -0.7, 0, 0.5],
-				[1.46, -0.68, 0, 0.46],
-			],
-			wide: 0.52,
-			fringe: 0.4,
-			long: 0.5,
-		},
-		{
-			way: [
-				[0.02, 1.5, 0.08],
-				[0.5, 1.72, 0.36],
-				[1.06, 1.2, 0.4],
-				[1.32, 0.5, 0, 0.24],
-				[1.5, -0.1, 0, 0.2],
-				[1.74, -0.34, 0, 0.15],
-				[1.96, -0.22, 0, 0.15],
-			],
-			wide: 0.64,
-			long: 0.4,
-		},
-		{
-			way: [
-				[0.05, 1.55, 0.1],
-				[0.7, 1.75, 0.36],
-				[1.32, 1.2, 0, 0],
-				[1.6, 0.5, 0, -0.1],
-				[1.7, -0.2, 0, -0.1],
-				[1.74, -0.8, 0, -0.05],
-				[1.96, -1.12, 0, 0],
-			],
-			wide: 0.64,
-			long: 0.8,
-		},
-		{
-			way: [
-				[1.0, 0.8, 0.3],
-				[1.2, 0.1, 0, 0.24],
-				[1.24, -0.6, 0, 0.3],
-				[1.2, -1.16, 0, 0.36],
-				[1.36, -1.5, 0, 0.36],
-				[1.54, -1.5, 0, 0.36],
-			],
-			wide: 0.54,
-			long: 1,
-		},
-		{
-			way: [
-				[1.2, 0.6, 0, -0.2],
-				[1.5, -0.2, 0, -0.2],
-				[1.55, -0.96, 0, -0.2],
-				[1.42, -1.44, 0, -0.1],
-				[1.54, -1.76, 0, -0.1],
-			],
-			wide: 0.54,
-			long: 1,
-		},
-		{
-			way: [
-				[0.06, 1.4, 0.16],
-				[0.2, 1.2, 0.26],
-				[0.3, 0.9, 0.24],
-				[0.4, 0.56, 0.2],
-			],
-			wide: 0.11,
-			only: "far",
-			fringe: 1,
-		},
-	],
-	/** Parted, smooth and full like a bell, turned in under the jaw. */
-	bob: [
-		{
-			way: [
-				[0.03, 1.48, 0.07],
-				[0.28, 1.64, 0.28],
-				[0.7, 1.2, 0.32],
-				[0.98, 0.56, 0.28],
-				[1.18, -0.1, 0, 0.5],
-				[1.34, -0.76, 0, 0.44],
-				[1.31, -1.18, 0, 0.46],
-				[1.16, -1.5, 0, 0.5],
-			],
-			wide: 0.56,
-			full: 1.8,
-			fringe: 0.3,
-			long: 0.8,
-		},
-		{
-			way: [
-				[0.03, 1.55, 0.1],
-				[0.6, 1.7, 0.32],
-				[1.18, 1.1, 0.4],
-				[1.5, 0.3, 0, 0.14],
-				[1.76, -0.46, 0, 0.12],
-				[1.74, -1.04, 0, 0.14],
-				[1.6, -1.46, 0, 0.2],
-			],
-			wide: 0.72,
-			full: 1.8,
-			long: 0.9,
-		},
-		{
-			way: [
-				[0.05, 1.6, 0.1],
-				[0.8, 1.68, 0.28],
-				[1.36, 1.05, 0, -0.2],
-				[1.66, 0.1, 0, -0.2],
-				[1.84, -0.7, 0, -0.2],
-				[1.8, -1.16, 0, -0.14],
-				[1.66, -1.54, 0, -0.1],
-			],
-			wide: 0.72,
-			full: 1.8,
-			long: 1,
-		},
-		{
-			way: [
-				[1.3, 0.6, 0, 0.1],
-				[1.62, -0.3, 0, 0.05],
-				[1.86, -0.9, 0, 0.05],
-				[1.88, -1.24, 0, 0.08],
-				[1.76, -1.44, 0, 0.1],
-			],
-			wide: 0.26,
-			long: 1,
-		},
-	],
-	/** A fringe in points that part a little, and a round bob whose ends turn in. */
-	bangs: [
-		{
-			way: [
-				[0.02, 1.62, 0.14],
-				[0.06, 1.35, 0.32],
-				[0.12, 0.8, 0.28],
-				[0.1, 0.22, 0.2],
-			],
-			wide: 0.42,
-			only: "near",
-			fringe: 0.7,
-			full: 6.5,
-		},
-		{
-			way: [
-				[0.05, 1.62, 0.14],
-				[0.25, 1.34, 0.32],
-				[0.38, 0.8, 0.28],
-				[0.4, 0.3, 0.2],
-			],
-			wide: 0.42,
-			fringe: 0.7,
-			full: 6.5,
-		},
-		{
-			way: [
-				[0.08, 1.62, 0.14],
-				[0.48, 1.3, 0.32],
-				[0.66, 0.76, 0.28],
-				[0.68, 0.24, 0.2],
-			],
-			wide: 0.42,
-			fringe: 0.6,
-			full: 6.5,
-		},
-		{
-			way: [
-				[0.12, 1.64, 0.14],
-				[0.7, 1.24, 0.34],
-				[0.92, 0.7, 0.28],
-				[0.98, 0.12, 0.2],
-				[0.92, -0.3, 0.16],
-			],
-			wide: 0.42,
-			fringe: 0.2,
-			full: 2.8,
-		},
-		{
-			way: [
-				[0.1, 1.66, 0.1],
-				[0.88, 1.36, 0.34],
-				[1.16, 0.62, 0.3],
-				[1.27, -0.1, 0, 0.36],
-				[1.31, -0.7, 0, 0.36],
-				[1.22, -1.14, 0, 0.42],
-				[1, -1.46, 0, 0.5],
-			],
-			wide: 0.52,
-			full: 2.6,
-			long: 0.9,
-		},
-		{
-			way: [
-				[0.1, 1.7, 0.1],
-				[0.92, 1.48, 0.3],
-				[1.4, 0.7, 0, 0],
-				[1.58, -0.1, 0, 0],
-				[1.64, -0.74, 0, 0],
-				[1.52, -1.16, 0, 0.08],
-				[1.26, -1.5, 0, 0.16],
-			],
-			wide: 0.6,
-			full: 2.6,
-			long: 1,
-		},
-		{
-			way: [
-				[1.2, 1.1, 0, -0.2],
-				[1.6, 0.3, 0, -0.3],
-				[1.76, -0.46, 0, -0.3],
-				[1.66, -1.06, 0, -0.24],
-				[1.38, -1.48, 0, -0.16],
-			],
-			wide: 0.5,
-			full: 2.6,
-			long: 1,
-		},
-		{
-			way: [
-				[1.3, 0.2, 0, 0.2],
-				[1.46, -0.5, 0, 0.22],
-				[1.42, -1.04, 0, 0.26],
-				[1.18, -1.44, 0, 0.32],
-			],
-			wide: 0.34,
-			full: 2.4,
-			long: 1,
-		},
-	],
-	/** Drawn back from a parting in the middle, over the temples, with a strand or two left loose. */
-	centre: [
-		{
-			way: [
-				[0.02, 1.36, 0.04],
-				[0.12, 1.45, 0.15],
-				[0.42, 1.1, 0.19],
-				[0.74, 0.68, 0.17],
-				[1.0, 0.28, 0.15],
-				[1.16, -0.06, 0, 0.0],
-				[1.16, -0.36, 0, -0.3],
-			],
-			wide: 0.5,
-			full: 4,
-		},
-		{
-			way: [
-				[0.02, 1.45, 0.05],
-				[0.36, 1.6, 0.19],
-				[0.9, 1.14, 0.23],
-				[1.18, 0.54, 0.25],
-				[1.26, 0.0, 0, -0.1],
-				[1.16, -0.44, 0, -0.4],
-			],
-			wide: 0.62,
-			full: 4,
-		},
-		{
-			way: [
-				[0.05, 1.5, 0.05],
-				[0.62, 1.6, 0.19],
-				[1.16, 1.0, 0, -0.3],
-				[1.34, 0.24, 0, -0.4],
-				[1.18, -0.42, 0, -0.6],
-			],
-			wide: 0.62,
-			full: 4,
-		},
-		{
-			way: [
-				[0.72, 0.92, 0.2],
-				[1.02, 0.5, 0.22],
-				[1.18, -0.06, 0, 0.56],
-				[1.12, -0.6, 0, 0.62],
-				[1.02, -0.94, 0, 0.66],
-			],
-			wide: 0.13,
-			long: 0.6,
-		},
-		{
-			way: [
-				[1.0, 0.7, 0.2],
-				[1.26, 0.3, 0, 0.3],
-				[1.46, -0.24, 0, 0.36],
-				[1.4, -0.74, 0, 0.4],
-				[1.24, -1.06, 0, 0.44],
-			],
-			wide: 0.1,
-			only: "near",
-			long: 0.6,
-		},
-		{
-			way: [
-				[0.05, 1.34, 0.1],
-				[0.2, 1.14, 0.2],
-				[0.32, 0.8, 0.17],
-			],
-			wide: 0.1,
-			only: "far",
-			fringe: 1,
-		},
-	],
 	/** Drawn back to a knot from a parting, with a few thin strands that came loose beside the face. */
 	loose: [
 		{
@@ -615,199 +119,6 @@ const strokes = {
 			fringe: 1,
 		},
 	],
-	/** Short, swept from a side parting over the brow, close at the ears and the nape. */
-	pixie: [
-		{
-			way: [
-				[0, 1.46, 0.06],
-				[0.16, 1.56, 0.28],
-				[0.5, 1.14, 0.3],
-				[0.82, 0.68, 0.25],
-				[1.02, 0.2, 0.19],
-				[1.04, -0.14, 0.14],
-			],
-			wide: 0.5,
-			only: "far",
-			fringe: 0.5,
-		},
-		{
-			way: [
-				[0, 1.44, 0.05],
-				[0.1, 1.46, 0.24],
-				[0.3, 1.06, 0.27],
-				[0.56, 0.72, 0.22],
-				[0.82, 0.5, 0.19],
-			],
-			wide: 0.36,
-			only: "far",
-			fringe: 1,
-		},
-		{
-			way: [
-				[0.02, 1.55, 0.1],
-				[0.5, 1.68, 0.3],
-				[1.05, 1.2, 0.34],
-				[1.28, 0.5, 0, 0.2],
-				[1.27, -0.06, 0, 0.2],
-				[1.16, -0.4, 0, 0.2],
-			],
-			wide: 0.62,
-			only: "far",
-			long: 0.6,
-		},
-		{
-			way: [
-				[0.05, 1.6, 0.1],
-				[0.7, 1.68, 0.28],
-				[1.26, 1.0, 0, -0.2],
-				[1.38, 0.2, 0, -0.25],
-				[1.24, -0.36, 0, -0.3],
-			],
-			wide: 0.62,
-			only: "far",
-			long: 0.6,
-		},
-		{
-			way: [
-				[0, 1.46, 0.06],
-				[0.12, 1.53, 0.24],
-				[0.42, 1.12, 0.26],
-				[0.72, 0.62, 0.21],
-				[0.98, 0.2, 0.17],
-				[1.08, -0.16, 0.14],
-				[1.04, -0.44, 0.12],
-			],
-			wide: 0.42,
-			only: "near",
-			long: 0.3,
-		},
-		{
-			way: [
-				[0.02, 1.55, 0.1],
-				[0.5, 1.6, 0.28],
-				[1.0, 1.05, 0.32],
-				[1.24, 0.4, 0, 0.1],
-				[1.22, -0.16, 0, 0],
-				[1.1, -0.44, 0, 0],
-			],
-			wide: 0.6,
-			only: "near",
-			long: 0.6,
-		},
-	],
-	/** Up from the brow and back over the head in waves, off the forehead. */
-	back: [
-		{
-			way: [
-				[0, 1.16, 0.02],
-				[0.14, 1.5, 0.3],
-				[0.5, 1.68, 0.42],
-				[0.9, 1.36, 0.4],
-				[1.08, 0.98, 0.33],
-				[1.26, 0.84, 0, 0.2],
-				[1.3, 0.92, 0, 0.14],
-			],
-			wide: 0.54,
-		},
-		{
-			way: [
-				[0.35, 1.12, 0.02],
-				[0.55, 1.36, 0.26],
-				[0.86, 1.2, 0.32],
-				[1.04, 0.82, 0.28],
-				[1.2, 0.54, 0, 0.24],
-				[1.28, 0.44, 0, 0.18],
-				[1.32, 0.52, 0, 0.14],
-			],
-			wide: 0.44,
-			long: 0.4,
-		},
-		{
-			way: [
-				[0.7, 0.95, 0.02],
-				[0.92, 1.0, 0.18],
-				[1.08, 0.74, 0.2],
-				[1.14, 0.42, 0.14],
-				[1.2, 0.26, 0, 0],
-			],
-			wide: 0.36,
-			long: 0.6,
-		},
-		{
-			way: [
-				[0, 1.3, 0.1],
-				[0.3, 1.78, 0.42],
-				[0.9, 1.66, 0, 0.1],
-				[1.12, 1.3, 0, -0.1],
-				[1.2, 1.0, 0, -0.2],
-			],
-			wide: 0.54,
-		},
-	],
-	/** Thin on the brow, parted at the side, and full over the ears. */
-	elder: [
-		{
-			way: [
-				[0, 1.46, 0.05],
-				[0.2, 1.5, 0.22],
-				[0.62, 1.12, 0.24],
-				[0.92, 0.68, 0.2],
-				[1.08, 0.22, 0.15],
-				[1.1, -0.12, 0.11],
-			],
-			wide: 0.44,
-			only: "far",
-			fringe: 0.5,
-		},
-		{
-			way: [
-				[0, 1.5, 0.08],
-				[0.5, 1.66, 0.28],
-				[1.0, 1.15, 0.32],
-				[1.24, 0.5, 0, 0.2],
-				[1.46, 0.02, 0, 0.15],
-				[1.68, -0.12, 0, 0.1],
-				[1.78, 0.04, 0, 0.1],
-			],
-			wide: 0.62,
-			only: "far",
-		},
-		{
-			way: [
-				[0, 1.46, 0.05],
-				[0.15, 1.48, 0.18],
-				[0.42, 1.06, 0.19],
-				[0.72, 0.68, 0.17],
-				[1.0, 0.32, 0.14],
-				[1.08, 0.02, 0.11],
-			],
-			wide: 0.38,
-			only: "near",
-			fringe: 0.3,
-		},
-		{
-			way: [
-				[0.02, 1.5, 0.08],
-				[0.5, 1.6, 0.26],
-				[1.0, 1.0, 0.3],
-				[1.26, 0.42, 0, 0.1],
-				[1.44, 0.02, 0, 0],
-				[1.62, 0.0, 0, 0],
-			],
-			wide: 0.58,
-			only: "near",
-		},
-		{
-			way: [
-				[1.06, 0.5, 0, 0],
-				[1.32, -0.02, 0, -0.1],
-				[1.38, -0.36, 0, -0.1],
-				[1.56, -0.46, 0, -0.1],
-			],
-			wide: 0.42,
-			long: 0.8,
-		},
-	],
 	/** Long loose curls that hang from the parting in turns, wide of the face. */
 	longCurls: [
 		{
@@ -840,21 +151,6 @@ const strokes = {
 			wide: 0.5,
 			full: 3,
 			long: 0.5,
-		},
-		{
-			way: [
-				[0.05, 1.6, 0.1],
-				[0.7, 1.76, 0.36],
-				[1.3, 1.34, 0, 0.2],
-				[1.62, 1.1, 0, 0.2],
-				[1.88, 0.74, 0, 0.2],
-				[1.82, 0.36, 0, 0.2],
-				[2.0, 0.04, 0, 0.2],
-				[2.14, 0.2, 0, 0.2],
-			],
-			wide: 0.52,
-			full: 3,
-			long: 0.2,
 		},
 		{
 			way: [
@@ -1414,8 +710,6 @@ const strokes = {
 	],
 } satisfies Record<string, Stroke[]>;
 export type Drawing = keyof typeof strokes;
-/** Cut to one length and combed: their locks end in one point each. */
-const sleek = new Set<Drawing>(["bob", "bangs"]);
 
 /**
  * What makes a lock of many hairs: beside its point it parts into thinner ones, each going its own way,
@@ -1488,6 +782,49 @@ export function frayed(
 		);
 }
 
+/** Lays the places of a stroke on a head, `s` being its side; nothing where a hat hides it. */
+export function placer(
+	skull: Skull,
+	how: Hairdo,
+	/** Brings a place out of the mass. */
+	over: (p: P) => P,
+	/** They begin close to the skin, as hair does beside a parting. */
+	flatRoots = false,
+) {
+	const one = 0.8 * skull.ear.x;
+	const shift = how.part * 0.34;
+	const full = 1 + 0.3 * how.full;
+	const off = (p: P) => unit(sub(p, skull.c));
+	return (it: Stroke, s: number, own: number): P[] | undefined => {
+		const last = it.way.length - 1;
+		const places = it.way.map(([x, y, off, deep], k): P => {
+			const out = k || !flatRoots ? over : (p: P) => p;
+			const t = k / last;
+			const lower =
+				how.long * 0.4 * (it.long ?? 0.1) * t * t +
+				how.fringe * 0.34 * (it.fringe ?? 0) * t * t;
+			const across =
+				(s * (x + own * t) + shift * Math.max(0, 1 - 1.4 * t)) * one;
+			const up = skull.eye + (y - lower + own * t) * one;
+			if (deep === undefined)
+				return out(skull.front(across, up, (off * full * one) / skull.big));
+			const free: P = [
+				across * (1 + 0.1 * how.full),
+				up,
+				skull.c[2] + deep * one,
+			];
+			return skull.clear(out(free), deep > -0.1, 0.012);
+		});
+		// Only what comes out from under a hat is seen of it.
+		const under = places.findLastIndex((p) => skull.hidden?.(off(p)));
+		if (under < 0) return places;
+		// What would end over the brow is tucked away under the hat with the rest.
+		if (last - under < 2 || places[last]![1] > skull.brow - 0.012)
+			return undefined;
+		return [skull.at(off(places[under]!), 0.002), ...places.slice(under + 1)];
+	};
+}
+
 export function drawn(
 	solids: Solids,
 	skull: Skull,
@@ -1499,44 +836,15 @@ export function drawn(
 ) {
 	const one = 0.8 * skull.ear.x;
 	const near = how.part < 0 ? -1 : 1;
-	const shift = how.part * 0.34;
-	const full = 1 + 0.3 * how.full;
-	const off = (p: P) =>
-		unit([p[0] - skull.c[0], p[1] - skull.c[1], p[2] - skull.c[2]]);
+	const place = placer(skull, how, over);
 	let strip = 0;
 	for (const it of strokes[name] as Stroke[])
 		for (const s of [near, -near]) {
 			if (it.only && (it.only === "near") !== (s === near)) continue;
-			const last = it.way.length - 1;
-			const own = (next() - 0.5) * 0.07;
-			let places = it.way.map(([x, y, off, deep], k): P => {
-				const t = k / last;
-				const lower =
-					how.long * 0.4 * (it.long ?? 0.1) * t * t +
-					how.fringe * 0.34 * (it.fringe ?? 0) * t * t;
-				const across =
-					(s * (x + own * t) + shift * Math.max(0, 1 - 1.4 * t)) * one;
-				const up = skull.eye + (y - lower + own * t) * one;
-				if (deep === undefined)
-					return over(skull.front(across, up, (off * full * one) / skull.big));
-				const free: P = [
-					across * (1 + 0.1 * how.full),
-					up,
-					skull.c[2] + deep * one,
-				];
-				return skull.clear(over(free), deep > -0.1, 0.012);
-			});
-			// Only what comes out from under a hat is seen of it.
-			const under = places.findLastIndex((p) => skull.hidden?.(off(p)));
-			if (under >= 0) {
-				if (last - under < 2) continue;
-				places = [
-					skull.at(off(places[under]!), 0.002),
-					...places.slice(under + 1),
-				];
-			}
-			const path = through(skull, places, 6 + 3 * last);
-			if (it.wide > 0.24 && !it.knots && !sleek.has(name))
+			const places = place(it, s, (next() - 0.5) * 0.07);
+			if (!places) continue;
+			const path = through(skull, places, 6 + 3 * (it.way.length - 1));
+			if (it.wide > 0.24 && !it.knots)
 				frayed(solids, skull, path, it.wide * one, strip, next);
 			solids.lock(path, {
 				wide: (it.wide * one * (1 + 0.15 * how.full)) / skull.big,

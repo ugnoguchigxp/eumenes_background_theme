@@ -250,12 +250,12 @@ function falls(cut: TopCut) {
 	const tight = { rib: 0.036, shirt: 0.06 }[cut.cuff as string];
 	const wrist = tight ? sleeveEnd(cut.sleeve) - tight : 1;
 	if (cut.padded !== undefined)
-		return { lean: 0.125, off: 0.009, more: 0.03, wrist };
+		return { lean: 0.13, off: 0.01, more: 0.03, wrist };
 	const loose = clamp((cut.sleeveEase! - 0.008) / 0.018);
 	return {
 		wrist,
-		lean: 0.07 + 0.075 * loose,
-		off: 0.006 + 0.006 * loose,
+		lean: 0.065 + 0.065 * loose,
+		off: 0.007 + 0.008 * loose,
 		more: 0.024 * loose,
 	};
 }

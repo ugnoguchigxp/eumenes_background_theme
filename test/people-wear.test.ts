@@ -316,3 +316,44 @@ test("wide legs are closed in front where they part", () => {
 			if (bottom === "straight") expect(open(0.6)).toBe(true);
 		}
 });
+
+test("no thigh comes out through the shorts above their hem", () => {
+	for (const body of [
+		{},
+		{ weight: 1.5, muscle: 1.8 },
+		{ weight: 3, muscle: 1.8 },
+		{ weight: -2 },
+	])
+		for (const bottom of ["sportShorts", "shorts"]) {
+			const { pieces, skin, bare, made } = dress(
+				settled({
+					seed: 5,
+					sex: 0.8,
+					age: 30,
+					body,
+					wear: { ...plain, bottom },
+				}),
+			);
+			const cloth = pieces.find((it) => it.name === bottom)!;
+			let hem = 9;
+			for (let v = 1; v < cloth.at.length; v += 3)
+				hem = Math.min(hem, cloth.at[v]!);
+			// Skin that is drawn and lies more than a finger above the hem, on the outside of the legs.
+			const out = [...new Set(bare)].filter((v) => {
+				const from = [0, 1, 2].map((k) => skin[v * 3 + k]!) as V3;
+				// Level, or it would leave a wide leg by its open end.
+				const way: V3 = [made.normal[v * 3]!, 0, made.normal[v * 3 + 2]!];
+				const higher = from[1] - hem;
+				const outside = way[0] * from[0] > 0 || Math.abs(way[2]) > 0.7;
+				return (
+					higher > 0.015 &&
+					higher < 0.12 &&
+					Math.abs(from[0]) < 0.24 &&
+					outside &&
+					reached(cloth.at, cloth.index, from, way) < 0
+				);
+			});
+			// Between the legs of the heaviest a corner looks out behind.
+			expect([bottom, body, out.length < 2]).toEqual([bottom, body, true]);
+		}
+});

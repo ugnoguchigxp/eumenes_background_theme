@@ -208,6 +208,17 @@ function legStations(cut: BottomCut, ribbed: boolean, turned: boolean) {
 	return out;
 }
 
+/** How far ahead an outline comes there, 0 where it does not reach. */
+function foremost(poly: [number, number][], x: number) {
+	let far = 0;
+	for (const [i, [bx, bz]] of poly.entries()) {
+		const [ax, az] = poly.at(i - 1)!;
+		if ((ax - x) * (bx - x) > 0 || ax === bx) continue;
+		far = Math.max(far, az + ((bz - az) * (x - ax)) / (bx - ax));
+	}
+	return far;
+}
+
 /** Where the middle of a leg is at a height. */
 function legAxis(fit: Fit, g: 1 | -1) {
 	const side = g > 0 ? "left" : "right";
@@ -268,6 +279,7 @@ function leg(
 		return {
 			o,
 			bare: even.map((a) => reach(poly, g * Math.sin(a), Math.cos(a))),
+			poly,
 		};
 	};
 	const [knee, ankle] = [outline(0.465), outline(0.1)];
@@ -315,7 +327,8 @@ function leg(
 	};
 	const ring = (st: Station, depth: number, lift: number) => {
 		const radii = radius(st);
-		const o = axis(fit.y(st.rest));
+		const own = outline(st.rest);
+		const { o } = own;
 		const turn = clamp(depth / 0.22);
 		// A leg wider than there is room for beside the other stands out to its own side.
 		const widest = radii.reduce((a, b) => a + b, 0) / n;
@@ -355,10 +368,16 @@ function leg(
 				sin < 0
 					? cos + (Math.sign(cos) * Math.abs(cos) ** 0.35 * 0.96 - cos) * flat
 					: cos;
+			const across = g * Math.max(inner, g * x);
+			// Thighs that press on short legs from within bulge out before them where the two meet.
+			const thick =
+				shorts && sin < 0.3 && cos > 0
+					? foremost(own.poly, across - o[0]) + st.ease
+					: -1;
 			return [
-				g * Math.max(inner, g * x),
+				across,
 				o[1] + lift * cos,
-				o[2] + radii[i]! * deep,
+				o[2] + Math.max(radii[i]! * deep, thick),
 			];
 		});
 		const row = points.map((p, i) =>

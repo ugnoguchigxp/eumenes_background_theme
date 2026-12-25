@@ -6,7 +6,6 @@ import * as THREE from "three";
 import type { Person } from "./asked";
 import {
 	beards,
-	type Brow,
 	brows,
 	hairs,
 	irises,
@@ -20,14 +19,21 @@ import { fullBeards } from "./hair-beard";
 import { asVector, withinGlsl } from "./hairline";
 import type { Model } from "./model";
 import { beaming, curves } from "./eye-drawn";
-import { mouthInk, noseInk, noseLight, noseLines } from "./face-marks";
+import {
+	browed,
+	type Drawing,
+	inked,
+	lineCount,
+	mouthOf,
+	noseLight,
+} from "./face-lines";
 import { celled } from "./toon";
 
 const skinHead = /* glsl */ `
-varying vec3 vRest; varying vec3 vZone; varying vec3 vMade;
-uniform vec4 rim[16]; uniform vec4 nose; uniform vec4 noseInk[${noseLines * 2}]; uniform vec4 lipped; uniform vec3 mouth; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
+varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside;
+uniform vec4 rim[16]; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
 uniform vec4 brow[9]; uniform vec4 beardA; uniform vec4 beardB;
-uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform vec2 smile; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights;
+uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights;
 float die(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float mist(vec3 p) {
 	vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -54,6 +60,14 @@ vec2 curve(vec2 p, vec2 a, vec2 b, vec2 c) {
 float stroke(vec2 p, vec2 a, vec2 b, vec2 c, float half_) {
 	vec2 d = curve(p, a, b, c); return ink(d.x, half_ * sqrt(max(0., 4. * d.y * (1. - d.y)))) * min(1., half_ / (.6 * fine));
 }
+/** One of the face's lines: its half goes from the first number over the second to the third. */
+float drawn(vec2 p, vec4 a, vec4 b, vec4 w) {
+	vec2 reach = vec2(w.y + 3. * fine + 1.);
+	if (any(lessThan(p, min(min(a.xy, a.zw), b.xy) - reach)) || any(greaterThan(p, max(max(a.xy, a.zw), b.xy) + reach))) return 0.;
+	vec2 d = curve(p, a.xy, a.zw, b.xy); float t = d.y, half_ = w.x * (1. - t) * (1. - 2. * t) + 4. * w.y * t * (1. - t) + w.z * t * (2. * t - 1.);
+	// Finer than a dot of the screen it is fainter, not gone; what is ink stays.
+	return ink(d.x, max(half_, b.z * .85 * fine)) * min(1., max(half_ / (.6 * fine), b.z));
+}
 ${withinGlsl}
 /** On an arm held out: millimetres from the shoulder, up from its middle, and before it. */
 vec3 armed(vec3 p) {
@@ -78,48 +92,30 @@ vec3 painted(vec3 p) {
 	fine = clamp(.7 * length(vec2(length(dFdx(p)), length(dFdy(p)))), .02, 3.);
 	float ax = abs(p.x), front = smoothstep(60., 95., p.z), old = face.x;
 	vec2 q = vec2(ax, p.y);
+	/** On the drawing of the face: from between its eyes, as this one has them. */
+	vec2 m = vMade.xy - middle, side = vec2(abs(m.x), m.y);
 	vec3 c = skinTone, dark = deepTone;
 	// The cheeks: below the outer half of the eyes, wherever this face has them.
 	float flush = front * 1.1 * blot(vec2(abs(vMade.x), vMade.y), cheek.xy, cheek.zw) + .4 * vZone.y;
-	c = mix(c, dark, clamp(flush, 0., 1.) * (.26 + .42 * face.w));
+	c = mix(c, dark, clamp(flush, 0., 1.) * face.w);
 	// Under the brow and beside the nose the face lies back a little.
 	c = mix(c, dark, .16 * front * blot(q, vec2(19., 1606.), vec2(7., 9.)));
 	c = mix(c, dark, front * (.03 + .31 * old) * blot(q, vec2(30., 1592.), vec2(13., 4.)));
 	vec2 cell = q * .40 + 2.3 * vec2(mist(p * .3), mist(p * .3 + 5.)), id = floor(cell); float luck = die(vec3(id, 2.));
 	float speck = ink(length(fract(cell) - .3 - .4 * vec2(die(vec3(id, 3.)), die(vec3(id, 4.)))), .15 + .10 * luck) * step(.5, die(vec3(id, 6.)));
 	c = mix(c, c * vec3(.74, .58, .48), speck * face.y * .8 * front * step(.30, blot(q, vec2(26., 1575.), vec2(33., 15.))));
-	// What years draw: from afar still as wide as can be seen.
-	#define aged(w) max(w, .55 * fine * step(.12, w))
 	vec3 mark = c * vec3(.66, .50, .47);
-	float lines = stroke(q, vec2(21.5, 1566.), vec2(30., 1557.), vec2(33., 1539.), aged(.3 + 1.05 * old + .5 * face.z)) * max(smoothstep(.2, .45, old), face.z);
-	lines = max(lines, stroke(q, vec2(33., 1527.), vec2(35., 1518.), vec2(33.5, 1508.), aged(.55 * old)) * smoothstep(.5, .7, old));
-	lines = max(lines, stroke(q, vec2(-1., 1645.), vec2(20., 1647.), vec2(38., 1642.), aged(.85 * old)) * smoothstep(.40, .60, old));
-	lines = max(lines, stroke(q, vec2(-1., 1637.), vec2(16., 1639.), vec2(31., 1635.), aged(.75 * old)) * smoothstep(.52, .75, old));
-	lines = max(lines, stroke(q, vec2(5.5, 1624.), vec2(6.5, 1618.), vec2(5.5, 1613.), aged(.5 * old)) * smoothstep(.45, .7, old));
-	lines = max(lines, stroke(q, vec2(50., 1605.), vec2(55., 1607.), vec2(60., 1611.), aged(.8 * old)) * smoothstep(.30, .50, old));
-	lines = max(lines, stroke(q, vec2(50.5, 1601.), vec2(55.5, 1599.5), vec2(60., 1598.), aged(.8 * old)) * smoothstep(.36, .56, old));
-	lines = max(lines, stroke(q, vec2(17., 1595.), vec2(27., 1587.), vec2(41., 1589.5), aged(.22 + .75 * old)) * smoothstep(.24, .5, old));
-	c = mix(c, mark, lines * front * .8);
 	float throat = step(p.y, 1480.) * step(1395., p.y) * smoothstep(20., 60., p.z);
 	c = mix(c, mark, throat * smoothstep(.5, .8, old) * .7 * max(stroke(p.xy, vec2(-34., 1449.), vec2(0., 1441.), vec2(34., 1449.), .8), stroke(p.xy, vec2(-28., 1431.), vec2(2., 1423.), vec2(30., 1431.), .7)));
 	// The nose: the shade on its flank away from the lamp and under its tip, as this kind of nose throws it.
-	float up_ = (p.y - 1561.) / mix(10., 44., nose.x);
-	float flank = front * step(.12, nose.x) * smoothstep(-.35, .35, p.x - 3. - 1.5 * up_) * smoothstep(.35, -.35, p.x - mix(12.5 + 3. * nose.y, 4., clamp(up_, 0., 1.))) * smoothstep(-.02, .02, up_) * step(up_, 1.);
-	float deep_ = clamp((p.y - 1558. + 9. * nose.z) / (9. * nose.z + .01), 0., 1.);
-	float tip_ = front * smoothstep(.35, -.35, abs(p.x - 1.) - (10. + 4. * nose.y) * deep_) * smoothstep(0., .06, deep_) * step(p.y, 1558.) * step(.05, nose.z);
-	c = mix(c, c * mix(vec3(1.), throatTone, .42), max(flank, tip_));
-	// Its wings and the holes under it.
-	// From afar they are left out, and the shade under the tip stands for them all.
+	vec2 n = vec2(m.x, m.y - nose.w) / nose.z; float up_ = n.y / (.6 + 2.6 * nose.x), soft_ = .7 * fine / nose.z;
+	float flank = step(.15, nose.x) * smoothstep(-soft_, soft_, n.x - .1) * smoothstep(soft_, -soft_, n.x - mix(.66, .2, clamp(up_, 0., 1.))) * smoothstep(-.02, .02, up_) * step(up_, 1.);
+	float deep_ = clamp(1. + n.y / (.32 * nose.y + .01), 0., 1.);
+	float tip_ = smoothstep(soft_, -soft_, abs(n.x) - .62 * deep_) * smoothstep(0., .06, deep_) * step(n.y, 0.);
+	c = mix(c, c * mix(vec3(1.), throatTone, .4), front * max(flank, tip_));
+	// From afar the holes are left out, and the shade under the tip stands for them.
 	float close_ = 1. - smoothstep(.30, .55, fine);
-	float holes = front * min(1., nose.w * 2.);
-	c = mix(c, dark * .38, close_ * holes * .85 * ink(length((q - vec2(7.6, 1558.2 + .10 * ax)) / vec2(3.8, 1.7) / max(.2, nose.w)), .8));
-	c = mix(c, dark * .22, (1. - close_) * holes * .95 * ink(length((q - vec2(5.8, 1558.2)) / vec2(3.5, 2.) / max(.5, nose.w)) * 1.8, 1.8));
-	c = mix(c, mark, (1. - close_) * front * .7 * smoothstep(1., .7, length((q - vec2(0., 1556.4)) / vec2(9., 2.6))));
-	// The strokes this kind of nose is drawn with.
-	for (int i = 0; i < ${noseLines}; i++) {
-		vec4 a = noseInk[i * 2], b = noseInk[i * 2 + 1];
-		if (b.z > 0. && front > 0.) c = mix(c, mark * .55, front * .9 * mix(1., close_, b.w) * stroke(vec2(p.x, p.y - 1558.), a.xy, a.zw, b.xy, max(b.z, .95 * fine)));
-	}
+	c = mix(c, mark, (1. - close_) * front * .7 * smoothstep(1., .7, length(n / vec2(.6, .2) + vec2(0., .4))));
 	// The eye: the fold, what is put on the lid, and the lashes' line, heavier outward.
 	vec3 o = vec3(ax, p.yz) - eyeAt.xyz;
 	float lid = step(2., o.z) * step(length(o.xy), 30.), gap = mix(30., max(length(o) - eyeAt.w, 0.), lid);
@@ -139,29 +135,31 @@ vec3 painted(vec3 p) {
 		c = mix(c, mark * .5, makeup.w * max(0., 1. - shut) * ink(abs(best_ - 2.6), max(.42, .5 * fine)) * smoothstep(1., 3., o.y + .1 * o.x) * smoothstep(-10., -6., o.x) * smoothstep(13., 9., o.x));
 	}
 	float under = ink(gap, max(.26 + .2 * makeup.y, .4 * fine)) * (1. - up) * smoothstep(3., 6., o.x) * smoothstep(17., 14., o.x);
-	// Lips: one colour, the line between them, a touch of shade below.
-	float lip = ink(-vZone.x - lipped.y, 0.);
+	// Lips: one colour, over and under the line between them.
+	float along_ = side.x / mouth.x, run = mouth.y * along_ * along_ + lipped.x * max(0., 1. - pow((along_ - .3) / .3, 2.));
+	float part = m.y - mouth.w - run, ends = max(0., 1. - along_ * along_);
+	float gape = mouth.z * pow(ends, .7), open_ = step(.05, mouth.z);
+	float upper_ = lipped.y * pow(ends, .8) * (1. - .3 * exp(-pow(along_ / .13, 2.))), lower_ = lipped.z * sqrt(ends);
+	float lip = step(along_, .97) * max(step(0., part) * ink(part, upper_), step(part, 0.) * ink(-part - gape, lower_));
 	vec3 lips = mix(mix(skinTone, dark, .55), mix(lipTone, lipTone * skinTone * 1.6, .45), .12 + .75 * makeup.z);
 	// On dark skin lips are the lighter part.
 	lips = mix(lips, skinTone * vec3(1.75, 1.3, 1.3) + .012, .55 * smoothstep(.26, .10, skinTone.r));
-	c = mix(c, mark * .72, min(1., lipped.z) * front * step(vZone.x, 9.) * stroke(q, vec2(0., 1518.6), vec2(3.5, 1518.8), vec2(5. + 2. * lipped.z, 1520.6), max(.6, .8 * fine)));
-	c = mix(c, lips * (p.y > 1533.4 ? .80 : 1.), lip * .62 * clamp(max(makeup.z, 0.) + mouth.z, .0, 1.3));
-	// The line rises with a smile; laughing it opens on a row of teeth.
-	float part = p.y - 1533.4 - (.0050 * smile.x - .0018 + mouth.y) * ax * ax - lipped.x * (exp(-pow((ax - 7.) / 5., 2.)) - .4 * exp(-ax * ax / 14.)), ends = max(0., 1. - pow(ax / mouth.x, 2.)), wide_ = max(.95, 2.1 * fine);
-	float gape = smile.y * 14.5 * pow(max(0., 1. - pow(ax / mouth.x, 2.)), .7), open_ = step(.05, smile.y);
-	// Shut, the mouth is its line alone, not the slit that the smile draws out at the corners.
+	c = mix(c, lips * (part > 0. ? .80 : 1.), front * lip * .62 * clamp(max(makeup.z, 0.) + lipped.w, .0, 1.3));
+	// Laughing it opens on a row of teeth, wide open on the tongue as well.
 	vec3 teeth = vec3(.90, .87, .82);
-	c = mix(c, mix(dark * vec3(.20, .12, .12), teeth, open_ * step(part, 0.)), step(.5, vZone.z) * step(ax, mix(16., mouth.x, open_)));
-	c = mix(c, teeth, open_ * step(part, 0.) * step(-gape, part));
-	// Wide open there is a dark below the teeth, and the tongue in it.
-	float inside = open_ * step(part, -.56 * gape - 1.5) * step(-gape, part) * step(.55, smile.y);
-	c = mix(c, mix(dark * vec3(.20, .08, .08), vec3(.50, .17, .15), step(length(vec2(ax * .55, part + gape + 1.)), 6.)), inside);
-	c = mix(c, dark * vec3(.14, .08, .08), front * max(step(ax, mouth.x) * ink(mix(abs(part), part > 0. ? part : 30., open_), wide_ * sqrt(ends)), open_ * step(ax, mouth.x) * ink(abs(part + gape), .8 * wide_)));
-	// A stroke where it ends, up or down.
-	float end_ = 1533.4 + (.0050 * smile.x - .0018 + mouth.y) * mouth.x * mouth.x;
-	c = mix(c, mark * .6, abs(lipped.w) * (1. - open_) * front * stroke(q, vec2(mouth.x - 1.5, end_ - 1.5 * lipped.w), vec2(mouth.x + 2.5, end_ + .5 * lipped.w), vec2(mouth.x + 3.5, end_ + 5. * lipped.w), max(.7, .8 * fine)));
-	// From afar its ends are marked, as a pen that stops leaves a dot.
-	c = mix(c, dark * vec3(.14, .08, .08), (1. - close_) * front * step(smile.y, .05) * ink(length(vec2(ax - mouth.x + 1., part - .4)), 1.7));
+	c = mix(c, teeth, front * open_ * step(along_, 1.) * step(part, 0.) * step(-gape, part));
+	float inside = open_ * step(along_, 1.) * step(part, -.56 * gape - 1.5) * step(-gape, part) * step(8., mouth.z);
+	c = mix(c, mix(dark * vec3(.20, .08, .08), vec3(.50, .17, .15), step(length(vec2(side.x * .55, part + gape + 1.)), 6.)), inside);
+	float wide_ = max(.95, 2.1 * fine);
+	c = mix(c, dark * vec3(.14, .08, .08), front * open_ * step(along_, 1.) * max(ink(max(part, -part * 1.), wide_ * sqrt(ends)), ink(abs(part + gape), .8 * wide_)));
+	// The lines of the face: ./face-lines.ts.
+	if (front > 0.) for (int i = 0; i < ${lineCount}; i++) {
+		vec4 a = lines[i * 3], b = lines[i * 3 + 1], w = lines[i * 3 + 2];
+		if (w.y < .01) continue;
+		// What is drawn of one side only is for a face seen from before: from that side its outline says it.
+		float seen = b.w > .5 ? smoothstep(.62, .3, vAside) : 1.;
+		if (seen > 0.) c = mix(c, mix(mark * .72, dark * vec3(.14, .08, .08), b.z), seen * front * mix(.85, 1., b.z) * drawn(b.w > .5 ? m : side, a, b, w));
+	}
 	// Hair cut to the skin, with an edge.
 	float scalp = smoothstep(-1.2, 1.2, within(p, line) + 1.6 * (mist(p * .8) - .5)) * step(vZone.y, .5);
 	c = mix(c, hairTone, scalp * more.x);
@@ -174,7 +172,8 @@ vec3 painted(vec3 p) {
 	float beside = smoothstep(-.6, .6, 3.6 - abs(ax - 31. + .012 * (p.y - 1516.) * (p.y - 1516.))) * step(1494., p.y) * step(p.y, 1541.);
 	float along = 1514. + .0105 * max(0., ax - 24.) * max(0., ax - 24.) + .42 * max(0., ax - 50.);
 	float below = smoothstep(-1., 1., p.y - along + mix(36., 10., smoothstep(12., 48., ax)));
-	float jaw = smoothstep(1., -1., p.y - along) * step(22., ax) * below * smoothstep(39., 41., p.z) * step(p.y, 1597.);
+	// Toward the chin it comes down to where that one's edge is.
+	float jaw = smoothstep(1., -1., p.y - along + 14. * smoothstep(40., 20., ax)) * step(22., ax) * below * smoothstep(39., 41., p.z) * step(p.y, 1597.);
 	float cheek = smoothstep(1., -1., p.y - 1534. - .062 * max(0., ax - 47.) * max(0., ax - 47.) - .55 * max(0., 40. - ax) - 3. * abs(fract(ax * .16) * 2. - 1.)) * step(26., ax) * smoothstep(46., 48., p.z) * below;
 	float round_ = step(ax, 38.) * step(1498., p.y) * step(p.y, 1541.);
 	float under_ = below * step(p.y, 1500.) * smoothstep(44., 46., p.z);
@@ -182,41 +181,39 @@ vec3 painted(vec3 p) {
 	float broad = step(ax, 38.) * step(p.y, 1507. + .012 * ax * ax) * step(1470., p.y) * smoothstep(99., 101., p.z);
 	float beard = max(max(max(over * beardA.x, max(soul * beardA.y, broad * min(beardA.x, min(beardA.z, beardA.w)))), max(chin * beardA.z, beside * min(beardA.x, beardA.z))), max(max(jaw * beardA.w, max(cheek, round_) * beardB.x), under_ * beardA.w));
 	// The moustache hangs over the lip's edge; everything else keeps off it.
-	// Of a full one no skin shows round the mouth but the lower lip's middle.
+	// Of a full one no skin shows round the mouth but a bow under the lower lip, wherever that is.
+	float whole = step(.5, min(beardA.x, min(beardA.z, beardA.w))) * (1. - beardB.z);
+	vec2 lip_ = vec2(mix(.42 * mouth.x, mouth.x + 1.5, open_), 5.5 + .62 * mouth.z);
+	float bow_ = whole * step(m.y, mouth.w + run + .4) * smoothstep(1.04, .96, length((m - vec2(0., mouth.w - .4 * mouth.z)) / lip_));
 	// From the moustache its edge falls onto the cheek, and rises again before the ear.
 	float falls = 1546. - 15. * smoothstep(25., 45., ax) + .075 * max(0., ax - 52.) * max(0., ax - 52.);
-	float hugs = step(.5, min(beardA.x, min(beardA.z, beardA.w))) * step(1505., p.y) * smoothstep(.6, -.6, p.y - falls) * step(1., step(p.y, 1516.5) + step(mix(13.5, mouth.x + 1.5, step(.05, smile.y)), ax + .35 * max(0., 1531. - p.y))) * (1. - beardB.z);
+	float hugs = whole * step(1505., p.y) * smoothstep(.6, -.6, p.y - falls) * (1. - bow_);
 	beard = max(beard, hugs);
-	beard = smoothstep(.25, .35, beard) * max(max(clear_, hugs), step(.5, over * beardA.x) * step(1536.5, p.y)) * step(vZone.y, .5) * step(ax, 76.) * smoothstep(54., 60., p.z);
+	beard = smoothstep(.25, .35, beard) * max(max(clear_, hugs), step(.5, over * beardA.x) * step(1536.5, p.y)) * step(vZone.y, .5) * step(ax, 76.) * smoothstep(54., 60., p.z) * (1. - bow_);
 	// Shaven or a few days old it is a tint of the skin that fades away upward and to the ears.
 	float faded = smoothstep(0., 14., 1545. + .050 * max(0., ax - 47.) * max(0., ax - 47.) - p.y) * smoothstep(52., 82., p.z) * smoothstep(74., 58., ax);
-	// A few days' growth is seen as dots from near by, and as a tint from afar.
-	vec2 pores = vec2(p.x + .7 * p.z * sign(p.x), p.y) / 1.5, pore = floor(pores);
-	vec2 stands = .3 + .4 * fract(sin(vec2(dot(pore, vec2(12.99, 78.23)), dot(pore, vec2(39.35, 11.14)))) * 43758.5);
-	float dots = mix(.55 + 2.4 * smoothstep(.27, .15, length(fract(pores) - stands)), 1.45, smoothstep(.2, .5, fine));
-	// They stand on the chin and the lip, not in a band from ear to ear.
-	faded *= mix(1., dots * smoothstep(48., 26., ax) * max(over, smoothstep(1521., 1503., p.y - .008 * ax * ax)), beardB.w);
+	// A few days' growth is one flat shade on the chin, along the jaw and over the lip.
+	float grown_ = smoothstep(1.2, -1.2, p.y - 1507. - .0085 * ax * ax + 5. * exp(-ax * ax / 60.)) * smoothstep(58., 52., ax);
+	faded = mix(faded, max(grown_, .5 * over * smoothstep(24., 20., ax)), beardB.w);
 	c = mix(c, mix(beardTone, c * mix(vec3(.80, .72, .72), beardTone, .25), beardB.z), beard * mix(beardB.y, faded, beardB.z) * mix(1., beardB.y, beardB.z));
-	// The brow: one shape.
+	// The brow: one shape. Where the temple falls away its end would be drawn out: the way back counts as way aside.
 	float best = 30.;
+	vec2 flat_ = side + vec2(.8 * max(0., 128. - p.z) * step(40., ax), 0.);
 	for (int i = 0; i < 8; i++) {
-			vec4 a = brow[i], b = brow[i + 1]; vec2 u = b.xy - a.xy, v = q - a.xy;
+			vec4 a = brow[i], b = brow[i + 1]; vec2 u = b.xy - a.xy, v = flat_ - a.xy;
 			float t = clamp(dot(v, u) / dot(u, u), 0., 1.), d = length(v - u * t) - mix(a.z, b.z, t);
 			best = min(best, d);
 	}
 	c = mix(c, browTone, front * ink(best, .2 + .6 * fine) * more.w);
 	c = mix(c, c * vec3(.42, .30, .28), under);
 	c = mix(c, vec3(.040, .022, .020), lash);
-	// The jaw's edge: a line that a shape so rounded does not give by itself, and its shade on the throat.
-	float edge = p.y - 1491. - .0145 * max(0., ax - 20.) * max(0., ax - 20.), seen = more.y * smoothstep(30., 44., p.z) * step(vZone.y, .5) * smoothstep(56., 46., ax);
-	float heavy = max(mix(1.25, .3, smoothstep(8., 52., ax)), 2. * fine) * smoothstep(58., 36., ax), throat_ = more.y * smoothstep(36., 37.5, p.z) * step(vZone.y, .5) * step(ax - .42 * edge, 68.) * step(edge, 0.) * smoothstep(-.7, .7, p.y - 1455. - .0075 * ax * ax);
-	// Under the jaw the skin lies almost level: there the line is as wide as it is seen, not as it is high.
-	float level = edge * max(1., fine / max(fwidth(edge), 1e-4));
+	// The shade of the jaw on the throat, up to its edge.
+	float edge = p.y - 1491. - .0145 * max(0., ax - 20.) * max(0., ax - 20.);
+	float throat_ = more.y * smoothstep(36., 37.5, p.z) * step(vZone.y, .5) * step(ax - .42 * edge, 68.) * step(edge, 0.) * smoothstep(-.7, .7, p.y - 1455. - .0075 * ax * ax);
 	c = mix(c, c * throatTone * mix(vec3(1.), throatTone, .3), throat_);
 	shadeMuch *= 1. - throat_;
 	// What a head throws on its own cheeks and throat has ragged edges: they are shaded by their form alone.
 	castOn = p.y > 1594. || p.y < 1400. || ax > 95.;
-	c = mix(c, mix(dark * vec3(.20, .12, .11), vec3(.030, .016, .012), .8), seen * smoothstep(.3, -.3, level - max(.7, 6.5 * fine - .5)) * smoothstep(-heavy - .4, -heavy + .4, level));
 	// The body: collarbones and knees, and what the strong show of their muscles.
 	vec3 limb = armed(p); vec3 seam = c * vec3(.50, .34, .30);
 	float before = smoothstep(0., 24., p.z);
@@ -240,8 +237,8 @@ vec3 painted(vec3 p) {
 	c = mix(c, c * .22 + vec3(.012, .018, .022), mark_ * .95);
 	c = mix(c, tights.rgb, tights.a * step(p.y, 900.) * step(ax, 330.));
 	// What is worn next to the skin.
-	vec3 m = p * .001;
-	float worn = step(m.y, 1.385 - .8 * max(0., .10 - abs(m.x))) * step(.80, m.y) * step(abs(m.x), .13);
+	vec3 o_ = p * .001;
+	float worn = step(o_.y, 1.385 - .8 * max(0., .10 - abs(o_.x))) * step(.80, o_.y) * step(abs(o_.x), .13);
 	return mix(c, vec3(.20, .19, .19), worn);
 }
 `;
@@ -274,44 +271,6 @@ vec3 eyed(vec2 at) {
 `;
 
 /** Nine points along a brow: where, and half its height. */
-function browLine(kind: Brow, { look, drawn, age, sex }: Person) {
-	const grey = Math.min(1, Math.max(0, (age - 55) / 15));
-	const [[x0, y0], [x1, y1], [x2, y2]] = kind.line;
-	const turn = Math.tan((look.browTilt * Math.PI) / 180);
-	// The bigger eye lifts the brow's outer end with it: the inner end has to come along.
-	const flat = 1 - 0.35 * drawn;
-	const man = Math.max(0, sex);
-	const raised = (x: number) =>
-		(7 - 2 * man) * drawn * Math.max(0, 1 - (x - x0) / 34);
-	return Array.from({ length: 9 }, (_, i) => {
-		const s = i / 8;
-		const x = x0 + (x2 - x0) * s;
-		const t = x < x1 ? (x1 - x) / (x1 - x0) : (x - x1) / (x2 - x1);
-		const y = x < x1 ? y1 + (y0 - y1) * t ** 1.7 : y1 + (y2 - y1) * t ** 1.8;
-		const [a, b, c, d] = kind.thick;
-		const half =
-			s < 0.35
-				? a + ((b - a) * s) / 0.35
-				: s < 0.68
-					? b + ((c - b) * (s - 0.35)) / 0.33
-					: c + ((d - c) * (s - 0.68)) / 0.32;
-		return new THREE.Vector4(
-			// Drawn, they keep further apart.
-			x + look.browApart + 5 * drawn * (1 - s),
-			y1 +
-				(y - y1) * flat +
-				raised(x) -
-				(0.5 + 3.5 * Math.max(0, -sex) + 2.6 * man + 2.5 * man * grey) * drawn +
-				look.browUp +
-				(x - x0) * turn,
-			half *
-				(0.42 + (sex > 0 ? 0.32 : -0.06) * sex - 0.11 * grey * (1 - man)) *
-				Math.exp(look.browThick * 0.6),
-			0,
-		);
-	});
-}
-
 export function skinOf(tone: number, warmth: number) {
 	const at = Math.min(0.9999, Math.max(0, tone)) * (skins.length - 1);
 	const from = new THREE.Color(skins[Math.floor(at)]!);
@@ -368,6 +327,20 @@ const laughs = [
 ] as const;
 
 export function paints(model: Model) {
+	/** How many times as large as the model's own the balls of the eyes are. */
+	const span = (at: Float32Array) => {
+		let [low, high] = [9, -9];
+		for (const v of ball_) {
+			low = Math.min(low, at[v * 3 + 1]!);
+			high = Math.max(high, at[v * 3 + 1]!);
+		}
+		return high - low;
+	};
+	const ball_ = Array.from({ length: model.head }, (_, v) => v).filter(
+		(v) => model.gaze[v * 3 + 2] && model.at[v * 3]! > 0,
+	);
+	const ownSpan = span(model.at);
+	const ballOf = (at: Float32Array) => span(at) / ownSpan;
 	const rims = lidsOf(model);
 	/** Lays the lashes' line on the lids of a face. */
 	const lashLine = (
@@ -395,7 +368,7 @@ export function paints(model: Model) {
 				const y = spot[1]! + (floor + laughs[0][i]! * span - spot[1]!) * glad;
 				const open = lashes[0][i]! + lashes[1][i]! * much;
 				const shut = 0.9 + (laughs[1][i]! * span - 0.9) * glad;
-				const half = open + (shut - open) * closed * (0.8 + 0.2 * glad);
+				const half = 1.2 * (open + (shut - open) * closed * (0.8 + 0.2 * glad));
 				// It grows upward from the edge, not into the eye.
 				rim[side * 8 + i]!.set(x, y + half * 0.5, half, 0);
 			});
@@ -417,18 +390,21 @@ export function paints(model: Model) {
 	const middle = eye.getCenter(new THREE.Vector3()).multiplyScalar(1000);
 	const round = eye.getSize(new THREE.Vector3()).x * 500;
 	const shade = { at: 0.02, tone: new THREE.Color() };
+	let drawn_: Drawing | undefined;
 	const own = {
 		skinTone: { value: new THREE.Color() },
 		deepTone: { value: new THREE.Color() },
 		hairTone: { value: new THREE.Color() },
-		/** Of its shade: how far up the flank it goes, and under the tip; of its wings and holes: how strong. */
-		nose: { value: new THREE.Vector4() },
-		/** Half the width of its line, how its ends turn up, and the colour that full lips have of themselves. */
-		mouth: { value: new THREE.Vector3(25.5, 0, 0) },
-		/** The strokes a nose is drawn with, and what else there is to a mouth: see ./face-marks.ts. */
-		noseInk: {
-			value: Array.from({ length: noseLines * 2 }, () => new THREE.Vector4()),
+		/** Between the eyes: from there all that ./face-lines.ts draws is counted, in millimetres. */
+		middle: { value: new THREE.Vector2() },
+		lines: {
+			value: Array.from({ length: lineCount * 3 }, () => new THREE.Vector4()),
 		},
+		/** Of a nose's shade: how far it goes up the flank and under the tip; half its width; its lower end. */
+		nose: { value: new THREE.Vector4() },
+		/** Half the mouth's width, how high its ends are, how far it is open, its height. */
+		mouth: { value: new THREE.Vector4(30, 0, 0, -70) },
+		/** The dip in its line, the upper and the lower lip, and what colour they have of themselves. */
 		lipped: { value: new THREE.Vector4() },
 		throatTone: { value: shade.tone },
 		beardTone: { value: new THREE.Color() },
@@ -444,8 +420,6 @@ export function paints(model: Model) {
 		eyeAt: { value: new THREE.Vector4(middle.x, middle.y, middle.z, round) },
 		more: { value: new THREE.Vector4() },
 		line: { value: new THREE.Vector4() },
-		/** How far the mouth's line rises, and how far it is open. */
-		smile: { value: new THREE.Vector2() },
 		/** 1 with both eyes shut, 2 with laughing: then their line is all there is of them. */
 		shut: { value: 0 },
 		strong: { value: 0 },
@@ -456,8 +430,8 @@ export function paints(model: Model) {
 	const skin = celled(new THREE.MeshLambertMaterial(), shade, {
 		uniforms: own,
 		vertex: [
-			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade;",
-			"vRest = rest * 1000.; vZone = zone; vMade = position * 1000.;",
+			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade; varying float vAside;",
+			"vRest = rest * 1000.; vZone = zone; vMade = position * 1000.; vAside = normalize((modelViewMatrix * skinMatrix * vec4(1., 0., 0., 0.)).xyz).z;",
 		],
 		fragment: [skinHead, "diffuseColor.rgb = painted(vRest);"],
 	});
@@ -502,8 +476,8 @@ export function paints(model: Model) {
 	) =>
 		new THREE.ShaderMaterial({
 			uniforms: { ...uniforms, shift: { value: new THREE.Vector2() } },
-			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade;
-void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
+			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade; varying float vAside;
+void main() { vAside = 0.; vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
 			fragmentShader: `float shadeMuch = 1.; bool castOn = true;\n${head}\nvoid main() { gl_FragColor = sRGBTransferOETF(vec4(${colour}, 1.)); }`,
 			side: THREE.DoubleSide,
 			depthTest: false,
@@ -521,8 +495,11 @@ void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${lo
 		/** What shade makes of the skin. */
 		shade: shade.tone,
 		eye: ball,
-		/** Colours them for a person. */
-		wear(person: Person, at: Float32Array) {
+		/** Colours them for a person. Without a drawing the last one stays: a mood changes no features. */
+		wear(person: Person, at: Float32Array, now?: Drawing) {
+			if (now) drawn_ = now;
+			if (!drawn_) throw new Error("a face is painted by its drawing");
+			const drawing = drawn_;
 			const { look, age, hair: grown, drawn } = person;
 			const tone = skinOf(look.skin, look.warmth);
 			own.skinTone.value.copy(tone);
@@ -536,15 +513,32 @@ void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${lo
 			);
 			own.line.value.set(...asVector(grownFrom(grown)));
 			const hair = new THREE.Color(hairs[look.hair][1]);
-			own.hairTone.value.copy(hair);
+			// As ./hair-art.ts mixes grey into what has grown.
+			own.hairTone.value
+				.copy(hair)
+				.lerp(new THREE.Color("#b9b6b2"), grown.grey * 0.55);
+			// Under hair that is not cropped the roots lie in shade.
+			if (grown.bald === "none" && !["buzz", "undercut"].includes(grown.kind))
+				own.hairTone.value.multiplyScalar(0.55);
 			const grownIn = new THREE.Color(undyed(look.hair));
 			own.beardTone.value.copy(grownIn);
+			// Cut short it is darker than the hair: no light goes through it.
+			if (light(grownIn) < light(tone) * 0.6)
+				own.beardTone.value.multiplyScalar(0.62);
 			// The brow keeps its distance from the skin, whatever the hair.
-			const brow_ = grownIn.clone().multiplyScalar(0.8);
+			const brow_ = grownIn.clone().multiplyScalar(0.58);
 			const most = light(tone) * 0.24;
 			// White brows keep something of the skin, or they float on it.
 			if (light(grownIn) > light(tone) * 1.3)
-				brow_.copy(grownIn).multiplyScalar(0.8).lerp(tone, 0.1);
+				brow_
+					.copy(grownIn)
+					.multiplyScalar(0.8)
+					.lerp(tone, 0.1)
+					// They turn white later than the rest.
+					.lerp(
+						new THREE.Color("#4a4340"),
+						0.75 * (1 - THREE.MathUtils.smoothstep(person.age, 60, 80)),
+					);
 			else if (light(brow_) > most) brow_.multiplyScalar(most / light(brow_));
 			own.browTone.value.copy(brow_);
 			const brow = brows.find(({ name }) => name === look.brow);
@@ -562,7 +556,8 @@ void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${lo
 			);
 			const { r, g, b } = new THREE.Color(legs.colour ?? "#000000");
 			own.tights.value.set(r, g, b, legs.colour ? 1 : 0);
-			own.brow.value = browLine(brow, person);
+			browed(own.brow.value, person, drawing);
+			inked(own.lines.value, person, drawing);
 			own.beardA.value.set(
 				...(beard.zones.slice(0, 4) as [number, number, number, number]),
 			);
@@ -585,20 +580,37 @@ void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${lo
 				look.freckles,
 				// Smiling draws a line from the nose to the mouth, the more so later in life.
 				(person.mood.smile ?? 0) * Math.min(1, Math.max(0, (age - 36) / 20)),
-				look.blush,
-			);
-			const { smile = 0, laugh = 0, pout = 0, browsDown = 0 } = person.mood;
-			own.smile.value.set(
-				drawn *
-					(0.12 + 0.75 * smile + 0.2 * laugh - 0.5 * pout - 0.4 * browsDown),
-				laugh > 0.3 ? laugh : 0,
+				// On dark skin a blush is little darker than what is round it.
+				(0.38 + 0.42 * look.blush) *
+					(1 - 0.6 * THREE.MathUtils.smoothstep(look.skin, 0.4, 0.65)),
 			);
 			const { blinkLeft = 0, blinkRight = 0 } = person.mood;
-			own.nose.value.set(...noseLight(person));
-			own.noseInk.value = noseInk(person);
-			const mouth = mouthInk(person);
-			own.mouth.value.set(...mouth.line);
-			own.lipped.value.set(...mouth.more);
+			const unit = drawing.half * 1000;
+			own.middle.value
+				.set(drawing.middle[0], drawing.middle[1])
+				.multiplyScalar(1000);
+			own.nose.value.set(
+				...noseLight(person),
+				drawing.sizes.noseHalf * unit,
+				-drawing.sizes.noseAt * unit,
+			);
+			const mouth = mouthOf(person, drawing);
+			own.mouth.value.set(mouth.wide, mouth.rise, mouth.gape, mouth.at);
+			own.lipped.value.set(
+				mouth.bow,
+				mouth.upper,
+				mouth.lower,
+				Math.min(
+					0.9,
+					Math.max(
+						-0.5,
+						mouth.colour +
+							0.32 *
+								((person.face.lipUpperFull ?? 0) +
+									(person.face.lipLowerFull ?? 0)),
+					),
+				),
+			);
 			own.shut.value = Math.max(
 				Math.min(blinkLeft, blinkRight),
 				beaming(person) * 2,
@@ -617,16 +629,14 @@ void main() { vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${lo
 			own.makeup.value.set(look.shadow, look.liner, look.lipColour, look.fold);
 			// Whoever ties a turban has long hair under it, not stubble at its edge.
 			const scalp = person.hair.hat === "turban" ? 0 : look.scalp;
-			own.more.value.set(scalp, drawn, 0, 0.72 + look.browDark * 0.28);
+			own.more.value.set(scalp, drawn, 0, 0.84 + look.browDark * 0.16);
 			iris.iris.value.set(irises[look.iris][1]);
 			// The white of an eye takes something of the skin round it, or it shines out of a dark face.
 			iris.pale.value.setRGB(0.95, 0.93, 0.91).lerp(own.skinTone.value, 0.2);
-			// Old eyes show less of it, as do a grown man's.
-			const years = Math.min(1, Math.max(0, (age - 45) / 30));
-			const man = Math.max(0, person.sex) * Math.min(1, (age - 14) / 10);
+			// It is as high as the eye is open: its rim goes under both lids.
 			iris.wide.value =
-				(1.1 + drawn * 0.46 + look.irisSize * 0.13) *
-				(1 - drawn * (0.17 * man + 0.24 * years * (1 - 0.4 * man)));
+				(drawing.sizes.eyeTall * unit * (0.84 + 0.045 * look.irisSize)) /
+				(1.28 * 5.9 * ballOf(at));
 		},
 	};
 }

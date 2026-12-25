@@ -4,11 +4,12 @@
  * settled before, by its ball; the skin round it follows less and less the farther off it is.
  */
 import type { Person } from "./asked";
+import type { Drawing } from "./face-lines";
 import type { Model } from "./model";
 
 /** Where along the eye, from the nose outward, each number of a curve stands. */
 const steps = [0, 0.1, 0.25, 0.45, 0.65, 0.82, 0.93, 1];
-interface Curve {
+export interface Curve {
 	/** How far the edges are from the line between the eye's corners, 1 being its width. */
 	up: number[];
 	low: number[];
@@ -84,6 +85,9 @@ export const curves: Record<string, Curve> = {
 		tilt: 0.05,
 	},
 };
+/** How far such an eye is open where it is highest, 1 being its width. */
+export const tallest = ({ up, low }: Curve) =>
+	Math.max(...up) + Math.max(...low);
 /** The bow of an eye shut with laughing. */
 const laughing = [-0.02, 0.08, 0.15, 0.18, 0.15, 0.09, 0.02, -0.02];
 /** Dials whose place these curves take on a drawn face. */
@@ -187,13 +191,39 @@ export function rimsOf({ at, gaze, head, parts }: Model): Rims {
 	});
 }
 
-export function lidder(model: Model) {
-	const rims = rimsOf(model);
-	const balls = [1, -1].map((g) =>
+const ballsOf = (model: Model) =>
+	[1, -1].map((g) =>
 		Array.from({ length: model.head }, (_, v) => v).filter(
 			(v) => model.gaze[v * 3 + 2] && model.at[v * 3]! * g > 0,
 		),
 	);
+
+/** Draws in the outer side of each ball, which nobody sees: the temple beside a drawn eye is flatter than it. */
+export function tucker(model: Model) {
+	const balls = ballsOf(model);
+	return (
+		at: Float32Array,
+		middles: readonly (readonly [number, number, number])[],
+	) => {
+		for (const [side, g] of [1, -1].entries()) {
+			const ball = balls[side]!;
+			const [cx, , cz] = middles[side]!;
+			const deep = Math.max(...ball.map((v) => at[v * 3 + 2]!)) - cz;
+			for (const v of ball) {
+				const out = ((at[v * 3]! - cx) * g) / deep;
+				const front = (at[v * 3 + 2]! - cz) / deep;
+				const less =
+					0.24 * smooth((out - 0.45) / 0.4) * smooth((0.5 - front) / 0.3);
+				at[v * 3]! -= (at[v * 3]! - cx) * less;
+				at[v * 3 + 2]! -= deep * less;
+			}
+		}
+	};
+}
+
+export function lidder(model: Model) {
+	const rims = rimsOf(model);
+	const balls = ballsOf(model);
 	const skins = [1, -1].map((g, side) => {
 		const own = balls[side]!;
 		const [cx, cy, cz] = [0, 1, 2].map(
@@ -227,14 +257,12 @@ export function lidder(model: Model) {
 				model.at[v * 3 + 2]! > cz - 0.012,
 		);
 	});
-	return (at: Float32Array, p: Person) => {
+	return (at: Float32Array, p: Person, { half, sizes }: Drawing) => {
 		const much = lidsDrawn(p.drawn);
 		if (much <= 0) return;
 		const kind = curves[p.kinds.eyes] ?? common;
 		const { face, mood } = p;
 		const dial = (name: (typeof ofLids)[number]) => face[name] ?? 0;
-		const man = Math.max(0, p.sex);
-		const grown = clamp((p.age - 20) / 12);
 		const old = clamp((p.age - 42) / 34);
 		const merry = beaming(p);
 		const {
@@ -244,21 +272,19 @@ export function lidder(model: Model) {
 			browsDown = 0,
 			smile = 0,
 		} = mood;
-		// Neither years nor being a man make slits of them.
-		const own = Math.max(
-			0.74,
-			(1 - 0.13 * man - 0.15 * man * grown) * (1 - 0.1 * old),
-		);
+		/** What is asked of one lid is taken from the other: how far the eye is open is settled. */
+		const share = [
+			Math.max(0.1, 1 + 0.15 * dial("eyeUpper")),
+			Math.max(0.1, 1 + 0.17 * dial("eyeLower")),
+		] as const;
+		const wide = sizes.eyeWide * half;
 		const open =
-			own *
-			(1 + 0.12 * browsUp - 0.16 * browsDown - 0.3 * squint) *
-			Math.max(0.15, 1 + 0.05 * (face.eyeOpening ?? 0));
-		const upper = open * Math.max(0.1, 1 + 0.15 * dial("eyeUpper"));
+			((sizes.eyeTall / sizes.eyeWide) *
+				(1 + 0.12 * browsUp - 0.16 * browsDown - 0.3 * squint)) /
+			(Math.max(...kind.up) * share[0] + Math.max(...kind.low) * share[1]);
+		const upper = open * share[0];
 		const lower =
-			open *
-			(1 - 0.12 * man) *
-			(1 - 0.1 * smile - (0.45 - 0.15 * old) * laugh) *
-			Math.max(0.1, 1 + 0.17 * dial("eyeLower"));
+			open * share[1] * (1 - 0.1 * smile - (0.45 - 0.15 * old) * laugh);
 		const tilt = (kind.tilt ?? 0.07) + 0.07 * dial("eyeTilt") - 0.015 * old;
 		for (const [side, g] of [1, -1].entries()) {
 			const box = [9, -9, 9, -9, 9, -9];
@@ -281,12 +307,6 @@ export function lidder(model: Model) {
 				const at_ = Math.sqrt(1 - Math.min(far, most) ** 2);
 				return rz * (at_ - (Math.max(0, far - most) * most) / at_ / 2);
 			};
-			const wide =
-				rx *
-				1.76 *
-				(kind.wide ?? 1) *
-				(1 - 0.1 * man * grown - 0.09 * old) *
-				(1 + 0.055 * (face.eyeWidth ?? 0));
 			const from = cx - wide * (0.5 + 0.045 * dial("eyeInner"));
 			const to = cx + wide * (0.5 + 0.06 * dial("eyeOuter"));
 			const long = to - from;

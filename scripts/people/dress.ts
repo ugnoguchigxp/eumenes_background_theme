@@ -96,12 +96,9 @@ export function dresser(model: Model) {
 			const shod = shoe(made, person);
 			const { skin } = model.parts;
 			const drawn = made.at.slice();
-			worn.pressed.forEach((on, v) => {
-				if (!on) return;
-				// Shoulders press on cloth the most.
-				const deep = model.at[v * 3 + 1]! > 1.3 ? 0.009 : 0.005;
+			worn.pressed.forEach((deep, v) => {
 				for (let i = v * 3; i < v * 3 + 3; i++)
-					drawn[i]! -= made.normal[i]! * deep;
+					drawn[i]! -= (made.normal[i]! * deep) / 1000;
 			});
 			const bare = new Uint16Array(skin.length);
 			let count = 0;

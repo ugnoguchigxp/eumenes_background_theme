@@ -1,6 +1,6 @@
 /** Straight and wavy hair worn loose: a mass under, locks over it, and what falls on the face. */
 import type { Hairdo } from "./hair";
-import { evened, type Run, run, swirled, waved } from "./hair-flow";
+import { type Run, run, waved } from "./hair-flow";
 import {
 	dirOf,
 	downOf,
@@ -13,8 +13,7 @@ import {
 } from "./hair-head";
 import type { Solids } from "./hair-mesh";
 import { type Drawing, drawn } from "./hair-drawn";
-import { type Fringe, fringe, quiffed, sideLocks } from "./hair-front";
-import { swept, tousled, type Tufts } from "./hair-tufts";
+import { type SheetName, sheeted } from "./hair-sheets";
 
 export type Level =
 	"eye" | "nose" | "mouth" | "chin" | "neck" | "shoulder" | "chest" | "waist";
@@ -41,124 +40,86 @@ export interface Cut {
 	/** Between which angles the hanging hair falls open round the face. */
 	frame?: [number, number];
 	/** Points round the lower edge of the mass: how many, and how deep in millimetres. */
-	tuft: [number, number];
-	/** Locks over the mass: how many, how wide in millimetres, how far they reach past it. */
-	low?: [number, number, number];
-	/** Shorter locks over the crown: how many, how wide. */
-	top?: [number, number];
-	fringe: Fringe;
+	tuft?: [number, number];
 	/** The side away from the parting stands off so many times as far. */
 	lean?: number;
 	/** It springs from a peak over the brow and comes down to the temples on either side. */
 	peak?: boolean;
 	/** Locks laid out by hand (./hair-drawn.ts). */
 	drawn?: Drawing;
-	/** A quiff stands up from the hairline. */
-	quiff?: boolean;
-	/** Separate tufts standing off the head, or a smooth sweep over the brow. */
-	tufts?: Tufts;
-	sweep?: boolean;
-	/** Locks before the ears, down to here. */
-	sides?: Level;
+	/** Or all of it one sheet of locks (./hair-sheets.ts), over a mass that is but its lining. */
+	sheet?: SheetName;
+	/** Its parting is at least so far from the middle, 1 being over the eye. */
+	aside?: number;
 	/** Millimetres to either side, and from crest to crest. */
 	wave?: [number, number];
-	/** How strong the drawn line is along the upper part of a lock. */
-	line?: number;
 }
 
 export const cuts = {
 	short: {
 		lift: [21, 15, 8, 10],
 		whorl: [28, 178],
-		past: [0, 3, 12],
-		tuft: [17, 10],
-		low: [9, 34, 9],
-		top: [6, 36],
-		fringe: "short",
+		past: [13, 3, 12],
+		sheet: "crop",
 	},
 	sidePart: {
 		lift: [22, 19, 7, 9],
 		parted: true,
 		past: [0, 2, 9],
-		tuft: [15, 7],
-		low: [8, 32, 5],
-		fringe: "neat",
-		line: 0.55,
+		sheet: "swept",
+		aside: 1.7,
+		peak: true,
 	},
 	quiff: {
 		lift: [26, 22, 4, 7],
 		whorl: [48, 180],
 		past: [-2, -2, 6],
-		tuft: [14, 5],
-		low: [7, 34, 3],
-		fringe: "none",
-		quiff: true,
-		line: 0.55,
+		sheet: "quiff",
 	},
 	undercut: {
-		lift: [30, 24, 2, 2],
+		lift: [30, 24, 7, 7],
 		whorl: [34, 160],
 		past: [0, -26, -36],
-		tuft: [12, 14],
-		low: [7, 36, 8],
-		top: [6, 34],
-		fringe: "over",
+		sheet: "over",
 	},
 	curtain: {
 		parted: true,
 		past: [-2, 0, 16],
-		tuft: [14, 14],
-		fringe: "none",
-		line: 0.5,
-		drawn: "waves",
+		sheet: "waves",
 		peak: true,
 		lift: [17, 13, 9, 10],
 	},
 	messy: {
 		lift: [19, 15, 10, 11],
 		whorl: [26, 170],
-		past: [2, 0, 18],
-		tuft: [13, 22],
-		fringe: "none",
-		tufts: { part: 20, rough: 1, flick: 14, wave: 0.004, brow: 66 },
+		past: [18, 6, 18],
 		wave: [5, 75],
-		line: 0.6,
+		sheet: "messy",
 	},
 	waves: {
 		lift: [19, 18, 34, 26],
 		parted: true,
 		past: [-2, 4, 10],
-		tuft: [13, 24],
-		low: [14, 32, 16],
-		fringe: "none",
-		drawn: "waves",
+		sheet: "waves",
 		peak: true,
 		wave: [10, 58],
-		line: 0.55,
 	},
 	sweptWaves: {
 		lift: [26, 22, 17, 13],
 		parted: true,
 		past: [-2, 0, 10],
-		tuft: [12, 12],
-		low: [8, 34, 8],
-		fringe: "none",
 		wave: [9, 62],
-		line: 0.55,
-		drawn: "asymmetric",
 		peak: true,
 		lean: 2.2,
+		sheet: "tossed",
+		aside: 1.3,
 	},
 	backWaves: {
 		lift: [20, 17, 11, 12],
 		whorl: [52, 180],
 		past: [-2, 0, 9],
-		tuft: [12, 22],
-		low: [12, 34, 14],
-		fringe: "none",
 		wave: [9, 66],
-		line: 0.6,
-		drawn: "back",
+		sheet: "backward",
 	},
 	mediumWaves: {
 		lift: [26, 22, 25, 25],
@@ -168,23 +129,17 @@ export const cuts = {
 		frame: [50, 66],
 		flare: 16,
 		tuft: [12, 26],
-		low: [15, 34, 18],
-		fringe: "none",
 		wave: [11, 74],
-		line: 0.55,
-		drawn: "waves",
+		sheet: "waves",
 		peak: true,
 	},
 	pixie: {
 		lift: [16, 14, 20, 20],
-		whorl: [28, 180],
 		past: [-2, 14, 16],
-		tuft: [14, 10],
-		low: [9, 34, 10],
-		fringe: "none",
-		line: 0.3,
-		drawn: "pixie",
 		peak: true,
+		sheet: "pixie",
+		parted: true,
+		aside: 0.8,
 	},
 	bob: {
 		lift: [18, 15, 42, 44],
@@ -195,10 +150,7 @@ export const cuts = {
 		flare: 8,
 		under: 46,
 		tuft: [15, 9],
-		low: [11, 42, 6],
-		fringe: "none",
-		line: 0.3,
-		drawn: "bob",
+		sheet: "bob",
 		peak: true,
 	},
 	bangsBob: {
@@ -210,10 +162,7 @@ export const cuts = {
 		flare: 4,
 		under: 36,
 		tuft: [15, 9],
-		low: [11, 42, 6],
-		fringe: "none",
-		line: 0.3,
-		drawn: "bangs",
+		sheet: "bangs",
 		peak: true,
 	},
 	shoulder: {
@@ -221,15 +170,12 @@ export const cuts = {
 		parted: true,
 		past: [-4, 0, 0],
 		hem: ["shoulder", "shoulder"],
-		frame: [44, 66],
+		frame: [56, 76],
 		flare: 14,
 		under: 8,
 		tuft: [13, 24],
-		low: [12, 40, 12],
-		fringe: "none",
-		sweep: true,
-		sides: "neck",
-		line: 0.35,
+		sheet: "long",
+		peak: true,
 	},
 	wavyBob: {
 		lift: [22, 18, 40, 42],
@@ -239,12 +185,9 @@ export const cuts = {
 		frame: [44, 64],
 		flare: 30,
 		tuft: [12, 26],
-		low: [16, 38, 22],
-		fringe: "none",
 		wave: [11, 85],
-		line: 0.5,
-		drawn: "wavyBob",
 		peak: true,
+		sheet: "bob",
 	},
 	long: {
 		lift: [18, 14, 19, 24],
@@ -253,10 +196,9 @@ export const cuts = {
 		hem: ["chest", "waist"],
 		flare: 18,
 		tuft: [11, 45],
-		low: [13, 40, 20],
-		fringe: "curtain",
-		sides: "chest",
-		line: 0.35,
+		frame: [56, 76],
+		sheet: "long",
+		peak: true,
 	},
 	longWaves: {
 		lift: [22, 17, 24, 30],
@@ -265,23 +207,18 @@ export const cuts = {
 		hem: ["chest", "chest"],
 		flare: 30,
 		tuft: [11, 40],
-		low: [15, 36, 25],
-		fringe: "curtain",
-		sides: "shoulder",
 		wave: [13, 115],
-		line: 0.55,
+		frame: [56, 76],
+		sheet: "long",
+		peak: true,
 	},
 	elder: {
 		lift: [14, 13, 26, 22],
 		past: [-2, 8, 16],
-		tuft: [13, 16],
-		low: [13, 34, 11],
-		fringe: "none",
 		wave: [5, 80],
-		line: 0.55,
-		drawn: "elder",
 		peak: true,
 		parted: true,
+		sheet: "swept",
 	},
 } satisfies Record<string, Cut>;
 
@@ -290,8 +227,6 @@ export const tight: Cut = {
 	lift: [8, 6, 6, 6],
 	whorl: [20, 180],
 	past: [0, 1, 5],
-	tuft: [0, 0],
-	fringe: "none",
 	flat: true,
 };
 
@@ -333,8 +268,7 @@ export function runOf(skull: Skull, how: Hairdo, cut: Cut, round: number): Run {
 		hem = mix(skull.brow + 0.02, low, smooth(from, to, a));
 		past = Number.POSITIVE_INFINITY;
 	} else if (a < 52) past += how.fringe * 8;
-	// Tufts grow longer by themselves, and the mass under them stays off the ears.
-	else if (!cut.tufts || a >= 128) past += how.long * 14;
+	else past += how.long * 14;
 	return {
 		root: rootOf(cut, how.part, round),
 		via: dirOf(58, round),
@@ -353,7 +287,6 @@ export function runOf(skull: Skull, how: Hairdo, cut: Cut, round: number): Run {
 
 /** 0 between two points of the edge, 1 at one. */
 function point(round: number, many: number, phase: number) {
-	if (!many) return 0;
 	const k = (round / 360) * many + phase;
 	return (1 - Math.abs(2 * (k - Math.floor(k)) - 1)) ** 1.7;
 }
@@ -389,10 +322,16 @@ function over(skull: Skull, how: Hairdo, cut: Cut, p: P): P {
 export function grown(
 	solids: Solids,
 	skull: Skull,
-	how: Hairdo,
+	asked: Hairdo,
 	cut: Cut,
 	next: () => number,
 ) {
+	const how = {
+		...asked,
+		part:
+			(asked.part < 0 ? -1 : 1) *
+			Math.max(cut.aside ?? 0, Math.abs(asked.part)),
+	};
 	const [many, count] = cut.fine ?? [
 		96,
 		(cut.hem ? 28 : 20) + (cut.wave ? 10 : 0),
@@ -411,11 +350,31 @@ export function grown(
 	const strands = Array.from({ length: many }, (_, i) => {
 		const round = signed((i / many) * 360);
 		const own = runOf(skull, how, cut, round);
+		// The lining of a sheet closes the view to the scalp from below.
+		if (cut.sheet) {
+			const { lift } = own;
+			own.lift = (down, within) => lift(down, within) * 0.4;
+			own.hem += 0.035;
+			own.flare = 0;
+			// It ends within the hairline, or its edge would show under theirs.
+			if (Number.isFinite(own.past))
+				own.past -=
+					Math.max(0, own.past + 5 - cut.past[0]) *
+					smooth(8, 34, Math.abs(round)) *
+					(1 - 0.6 * smooth(90, 120, Math.abs(round)));
+			// Beside the forehead too, until the cut hangs beside the face.
+			else {
+				const [from] = cut.frame ?? [38];
+				const a = Math.abs(round);
+				if (a < from) own.past = mix(-3, 30, smooth(from - 10, from, a));
+			}
+		}
 		const tip =
-			Math.abs(round) >= 55
-				? point(round, cut.tuft[0], phase) * cut.tuft[1]
-				: cut.tufts
-					? point(round, 28, phase) * 11 - 4
+			// Points of a lining would come out through the ears.
+			cut.sheet && !cut.hem
+				? -2
+				: cut.tuft && Math.abs(round) >= 55
+					? point(round, cut.tuft[0], phase) * cut.tuft[1]
 					: 0;
 		if (Number.isFinite(own.hem))
 			own.hem -= (tip / 1000) * smooth(60, 90, Math.abs(round));
@@ -424,67 +383,23 @@ export function grown(
 	});
 	solids.mass(strands, 0.006, 0.6, cut.flat, cut.hem !== undefined);
 
-	const full = 1 + 0.18 * how.full;
-	const lock = (round: number, start: number, end: number, more: Extra) => {
-		const own = runOf(skull, how, cut, round);
-		const lift = own.lift;
-		own.lift = (down, within) => lift(down, within) + more.off / 1000;
-		own.past += more.past;
-		own.hem -= more.past / 1000;
-		const whole = wavy(run(skull, how, own, 40), round);
-		const part = whole.slice(Math.round(start * 39), Math.round(end * 39) + 1);
-		const points = cut.wave ? 26 : cut.hem ? 18 : 12;
-		const path = swirled(skull, evened(part, points), more.swirl);
-		solids.lock(path, {
-			wide: (more.wide / 1000) * full,
-			thick: 0.009 * full,
-			strip: more.strip,
-			...(cut.line === undefined ? {} : { line: cut.line }),
-		});
-	};
-	if (cut.low) {
-		const [n, wide, past] = cut.low;
-		for (let k = 0; k < n; k++) {
-			const round = signed(62 + (236 * (k + 0.15 + 0.7 * next())) / n);
-			lock(round, 0.14 + 0.2 * next(), 1, {
-				off: 2 + 2.5 * next(),
-				past: past * (0.5 + next()),
-				wide: wide * (0.8 + 0.4 * next()),
-				swirl: (next() - 0.5) * (cut.hem ? 8 : 22),
-				strip: k,
-			});
-		}
-	}
-	if (cut.top) {
-		const [n, wide] = cut.top;
-		for (let k = 0; k < n; k++)
-			lock(signed(20 + (360 * (k + 0.7 * next())) / n), 0.08, 0.68, {
-				off: 2.5 + 2 * next(),
-				past: -8,
-				wide: wide * (0.8 + 0.4 * next()),
-				swirl: 10 + 18 * next(),
-				strip: k + 1,
-			});
-	}
 	// A head that has gone bare in front has nothing left to fall on the face.
-	if (cut.tufts) tousled(solids, skull, how, cut.tufts, next);
 	if (how.bald === "none" || how.bald === "crown") {
-		const top = (cut.lift[0] / 1000) * (1 + 0.45 * how.full);
-		fringe(solids, skull, how, cut.fringe, top, next);
-		if (cut.drawn)
+		if (cut.sheet)
+			sheeted(solids, skull, how, cut.sheet, next, {
+				hem: cut.hem ? height(skull, cut.hem[0]) - how.long * 0.06 : 0,
+				over: (p) => over(skull, how, cut, p),
+				run: (round, longer) => {
+					const own = runOf(skull, how, cut, signed(round));
+					own.past += longer;
+					own.hem -= longer / 1000;
+					return run(skull, how, own, 40);
+				},
+				wavy,
+			});
+		else if (cut.drawn)
 			drawn(solids, skull, how, cut.drawn, next, (p) =>
 				over(skull, how, cut, p),
 			);
-		if (cut.quiff) quiffed(solids, skull, how);
-		if (cut.sweep) swept(solids, skull, how, cut.lift[1] / 1000 + 0.005);
 	}
-	if (cut.sides && how.bald !== "horseshoe")
-		sideLocks(solids, skull, how, height(skull, cut.sides), cut, next);
-}
-interface Extra {
-	off: number;
-	past: number;
-	wide: number;
-	swirl: number;
-	strip: number;
 }

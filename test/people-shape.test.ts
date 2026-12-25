@@ -235,10 +235,14 @@ test("the bones of the eyes stay in the middle of the eyeballs", () => {
 		const ball = [...Array(model.head).keys()].filter(
 			(v) => model.gaze[v * 3 + 2] && model.at[v * 3]! * g > 0,
 		);
-		return [0, 1, 2].map((k) => {
-			const own = ball.map((v) => made.at[v * 3 + k]!);
-			return (Math.max(...own) + Math.min(...own)) / 2;
-		});
+		// Half way from its lowest corner to its highest: its outer side is drawn in.
+		const by = ball.toSorted(
+			(a, c) => made.at[a * 3 + 1]! - made.at[c * 3 + 1]!,
+		);
+		const ends = [by[0]!, by.at(-1)!];
+		return [0, 1, 2].map(
+			(k) => (made.at[ends[0]! * 3 + k]! + made.at[ends[1]! * 3 + k]!) / 2,
+		);
 	};
 	const off = (made: Made, g: number) => {
 		const bone =

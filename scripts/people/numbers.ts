@@ -109,7 +109,7 @@ export function faceOf(model: Model, p: Person) {
 		noseLength: old * 0.6,
 		upperLip: -old * 0.9,
 		lowerLip: -old * 0.5,
-		earSpread: -0.5,
+		earSpread: -0.5 * (1 - drawn),
 	};
 	const steps: Record<string, number> = {
 		// How wide a drawn face is all the way down is set in ./contour.ts.
@@ -128,7 +128,7 @@ export function faceOf(model: Model, p: Person) {
 			woman * 0.36 +
 			man * (1 - 0.95 * grown) * drawn * young +
 			0.35 * looks +
-			drawn * (2.7 - 0.8 * man * grown) * young,
+			drawn * (2.1 - 0.5 * man * grown) * young,
 		eyeUp: -0.35 * drawn,
 		eyeApart: 1.1 * drawn,
 		eyeUpper:
@@ -149,6 +149,9 @@ export function faceOf(model: Model, p: Person) {
 		lipLowerFull: woman * 0.2 - man * 0.1 - drawn * 0.35,
 		sag: old * 0.85 * (1 - 0.6 * looks),
 		mouthCorner: 0.22 + 0.4 * drawn,
+		// Drawn ears are large and stand off a little: they show beside most hair.
+		earSize: 0.3 * drawn,
+		earOut: 0.4 * drawn,
 		uneven: d.bell() * 0.5 * Math.min(1, p.variety) * (1 - 0.6 * looks),
 	};
 	const add = (more: FaceDials) => {
@@ -191,6 +194,8 @@ export function bodyOf(model: Model, p: Person) {
 	const dials: Record<string, number> = {
 		// A drawn neck is long: the rest is that much shorter.
 		height: -old * 0.25 - 0.2 * p.drawn,
+		// As its shoulders slope, its hands would hang low.
+		armLength: -0.6 * p.drawn,
 		belly: old * 0.7,
 	};
 	for (const [name, much] of Object.entries(sexes))
@@ -205,7 +210,13 @@ export function bodyOf(model: Model, p: Person) {
 		slender *
 		Math.min(1, Math.max(0, (68 - p.age) / 10)) *
 		Math.min(1, Math.max(0, 1 - (p.body.weight ?? 0) / 0.8));
-	dials.neckThickness! += 0.35 * power - slender * (1 + 0.1 * p.sex);
+	// The neck of the old is not slender, and the heavy have a thick one.
+	dials.neckThickness! +=
+		0.35 * power +
+		0.9 * Math.min(1, Math.max(0, (p.body.weight ?? 0) / 2.4)) -
+		slender *
+			(1 + 0.1 * p.sex) *
+			(1 - 0.7 * Math.min(1, Math.max(0, (p.age - 55) / 15)));
 	// Drawn shoulders are square and broad, a man's more so.
 	dials.shoulderWidth! += 0.85 * power + p.drawn * (0.75 + 0.35 * p.sex);
 	dials.armThickness! += 0.8 * power - spare * 0.35;

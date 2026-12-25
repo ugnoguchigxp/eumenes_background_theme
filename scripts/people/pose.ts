@@ -60,13 +60,13 @@ export interface Pose {
 	stick?: boolean;
 }
 const arm = (own: Partial<Arm> = {}): Arm => ({
-	out: 4,
+	out: 3,
 	fore: -2,
 	bend: 12,
 	turn: -10,
 	twist: 62,
 	wrist: -5,
-	grip: 0.18,
+	grip: 0.42,
 	...own,
 });
 const leg = (own: Partial<Leg> = {}): Leg => ({
@@ -83,7 +83,7 @@ const pose = (own: Partial<Pose> = {}): Pose => ({
 	pelvis: [0, 0, 2],
 	chest: [0, 0, -1],
 	head: [0, 0, 0],
-	arms: { left: arm(), right: arm({ bend: 15, out: 9 }) },
+	arms: { left: arm(), right: arm({ bend: 15, out: 5 }) },
 	legs: { left: leg(), right: leg() },
 	...own,
 });
@@ -116,8 +116,8 @@ export const poses: Record<string, Choice> = {
 				chest: [-5, -4, -1],
 				head: [2, 3, 0],
 				arms: {
-					left: arm({ out: 9 }),
-					right: arm({ out: 9, fore: 1, bend: 17 }),
+					left: arm({ out: 6 }),
+					right: arm({ out: 6, fore: 1, bend: 17 }),
 				},
 				legs: {
 					left: leg({ out: -0.012 }),
@@ -135,8 +135,8 @@ export const poses: Record<string, Choice> = {
 				chest: [5, 4, -1],
 				head: [-2, -3, 0],
 				arms: {
-					left: arm({ out: 9, fore: 1, bend: 17 }),
-					right: arm({ out: 9 }),
+					left: arm({ out: 6, fore: 1, bend: 17 }),
+					right: arm({ out: 6 }),
 				},
 				legs: {
 					left: leg({ out: 0.036, fore: 0.05, turn: 17 }),
@@ -151,8 +151,8 @@ export const poses: Record<string, Choice> = {
 			pose({
 				chest: [0, 0, -3],
 				arms: {
-					left: arm({ out: 12, fore: 1, bend: 14, twist: 18, grip: 0.4 }),
-					right: arm({ out: 12, fore: 1, bend: 14, twist: 18, grip: 0.4 }),
+					left: arm({ out: 8, fore: 1, bend: 14, twist: 18, grip: 0.4 }),
+					right: arm({ out: 8, fore: 1, bend: 14, twist: 18, grip: 0.4 }),
 				},
 				legs: {
 					left: leg({ out: 0.06, turn: 15 }),
@@ -279,7 +279,7 @@ export const poses: Record<string, Choice> = {
 				pelvis: [-1.5, 0, 3],
 				chest: [1, 0, 3],
 				arms: {
-					left: arm({ out: 7 }),
+					left: arm({ out: 5 }),
 					right: arm({
 						to: { by: "side", off: 0.05, up: -0.03, fore: 0.15 },
 						turn: 30,
@@ -643,16 +643,17 @@ export function clear(
 ): Pose {
 	/** Of the heavy the arms press deeper into what is soft. */
 	const soft = Math.min(1, Math.max(0, (body.weight ?? 0) / 2.6));
-	const arms = sides.map(({ side }) => {
-		const top = rig.names.indexOf(`${side}_elbow`);
+	const below = (name: string) => {
+		const top = rig.names.indexOf(name);
 		return new Set(
 			rig.names.flatMap((_, j) => {
-				if (/hand/.test(rig.names[j]!)) return [];
 				for (let k = j; k >= 0; k = rig.parents[k]!) if (k === top) return [j];
 				return [];
 			}),
 		);
-	});
+	};
+	const arms = sides.map(({ side }) => below(`${side}_elbow`));
+	const hands = sides.map(({ side }) => below(`${side}_hand`));
 	const limbs = new Set(
 		rig.names.flatMap((name, j) => (/arm|elbow|hand/.test(name) ? [j] : [])),
 	);
@@ -759,10 +760,17 @@ export function clear(
 			own.bend = Math.hypot(ahead, inward);
 			own.turn = -Math.atan2(inward, ahead) / deg;
 		};
-		const near = (angle: number) => {
+		// Cloth gives: an arm may press into it as deep as this, but the hand lies on it.
+		const deep =
+			gives *
+			(-0.024 -
+				0.03 * soft -
+				0.008 * Math.min(1, Math.max(0, body.muscle ?? 0)));
+		const firm = Math.max(deep, -0.018);
+		/** Whether the arm, or no more than its hand, lies no deeper in what is worn than it may. */
+		const free = (angle: number, all = true) => {
 			opened(angle);
 			const now = moved(rig, joints, stood(rig, joints, out, age));
-			let gap = 1;
 			for (const piece of worn) {
 				const picked: number[] = [];
 				for (let v = 0; v < piece.at.length / 3; v += 3)
@@ -788,25 +796,27 @@ export function clear(
 				);
 				for (let v = 0; v < at.length / 3; v++) {
 					const body = wide.get(spotOf(at[v * 3 + 1]!, at[v * 3 + 2]!));
-					if (body !== undefined) gap = Math.min(gap, at[v * 3]! * g - body);
+					if (body === undefined) continue;
+					// The skin comes without triangles: a cuff gives as the rest of a sleeve does.
+					const hand = !piece.index && held(some, v, hands[i]!) > 0.5;
+					const least = hand ? firm : all ? deep : -1;
+					if (at[v * 3]! * g - body <= least) return false;
 				}
 			}
-			return gap;
+			return true;
 		};
-		// Cloth gives: an arm may press into it as deep as this.
-		const deep =
-			gives *
-			(-0.024 -
-				0.03 * soft -
-				0.008 * Math.min(1, Math.max(0, body.muscle ?? 0)));
-		const [least, most] = [own.out, Math.max(own.out + 4, 12)];
-		if (near(least) > deep) continue;
+		const least = own.out;
+		let most = Math.max(own.out + 4, 12);
+		if (free(least)) continue;
 		// Over a wide skirt the hands cannot come back in so far.
-		while (back > 0.1 && near(most) <= deep) back -= 0.35;
+		while (back > 0.1 && !free(most)) back -= 0.35;
+		// Nor do those of whoever wears a very wide one hang as near as other people's.
+		const all = free(most);
+		while (most < 24 && !free(most, all)) most += 3;
 		let [low, high] = [least, most];
 		for (let round = 0; round < 5; round++) {
 			const middle = (low + high) / 2;
-			if (near(middle) > deep) high = middle;
+			if (free(middle, all)) high = middle;
 			else low = middle;
 		}
 		opened(high);

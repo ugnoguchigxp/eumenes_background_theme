@@ -175,7 +175,7 @@ export function bearded(skull: Skull, name: string, art: Art): Piece[] {
 		tufts(all, skull, lower, 3, 0.016);
 		moustache(all, skull, 0.011, 0.006, 0.008);
 	} else {
-		const long = name === "longFull" ? 0.088 : 0.015;
+		const long = name === "longFull" ? 0.088 : 0.006;
 		const upper: Edge = [
 			[0, faced(skull, 0, mouth - 0.0125)],
 			[0.22, faced(skull, 11, mouth - 0.0105)],
@@ -196,7 +196,7 @@ export function bearded(skull: Skull, name: string, art: Art): Piece[] {
 			[0.92, sided(skull, 139, 74)],
 			[1, sided(skull, 99, 83)],
 		];
-		shell(all, skull, upper, lower, long > 0.05 ? 0.016 : 0.008);
+		shell(all, skull, upper, lower, long > 0.05 ? 0.016 : 0.0055);
 		if (long > 0.05) tufts(all, skull, lower, 9, 0.026);
 		// Cut short it leaves the corners of the mouth free, and their smile.
 		if (long > 0.05) moustache(all, skull, 0.019, 0.008, 0.012);

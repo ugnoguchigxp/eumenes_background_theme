@@ -207,13 +207,13 @@ export const kinds = {
 		kind("wide", "大きい", { mouthWide: 0.93, mouthSize: 0.16 }),
 		kind("smiling", "口角が上がった", { mouthCorner: 1.05, mouthWide: 0.46 }),
 		kind("stern", "口角が下がった", { mouthCorner: -1.16 }),
-		kind("pouting", "下唇が厚い", { lipLowerFull: 1.47, lipUpperFull: -0.46 }),
+		kind("pouting", "下唇が厚い", { lipLowerFull: 1.38, lipUpperFull: -0.46 }),
 		kind("bow", "上唇が山形", {
 			lipBow: 1.86,
 			lipUpperFull: 0.7,
 			mouthWide: -0.7,
 		}),
-		kind("forward", "口もとが出た", { mouthOut: 2.09, chinOut: -0.7 }),
+		kind("forward", "口もとが出た", { mouthOut: 1.85, chinOut: -0.7 }),
 	],
 	ears: [
 		kind("own", "そのまま"),
@@ -221,7 +221,7 @@ export const kinds = {
 		kind("large", "大きい", { earSize: 0.7 }),
 		kind("open", "立った", { earOut: 0.9 }),
 		kind("lobed", "耳たぶが大きい", { earLobe: 1.1, earSize: 0.2 }),
-		kind("pointed", "とがった", { earPoint: 1.2, earSize: 0.15 }),
+		kind("pointed", "とがった", { earPoint: 1.15, earSize: 0.08 }),
 	],
 } satisfies Record<string, Kind[]>;
 export type Feature = keyof typeof kinds;

@@ -178,14 +178,17 @@ function turnedOver(cloth: Cloth, torso: Torso, more: Flaps) {
 		const top = torso.above(p[0], p[2]);
 		return top === undefined ? p : [p[0], Math.max(p[1], top + over), p[2]];
 	};
-	const over = close ? 0.002 : off - 0.001;
+	// What is worn over a shirt stands off its chest, but hardly off its shoulders.
+	const over = close ? 0.002 : Math.min(off - 0.001, 0.019);
+	/** How far out it lies on the shoulders: under a jacket it keeps to the neck. */
+	const reach = close ? 0.6 : 0.85;
 	/** 0 at the points, 1 from the shoulders on. */
 	const t = (far: number) => clamp(far / end.far);
 	/** Where the edge is at a place round the neck: on the chest it runs straight from its point up. */
 	const edgeAt = (i: number): V3 => {
 		const { p, ahead, far, side } = around[i]!;
 		const flat = laid(
-			out(p, broad * (1 - 0.35 * clamp(-ahead)), -broad * 0.9 * clamp(-ahead)),
+			out(p, broad * reach * (1 - 0.35 * clamp(-ahead)), -broad * 0.9),
 			over,
 		);
 		const s = t(far);
@@ -194,7 +197,7 @@ function turnedOver(cloth: Cloth, torso: Torso, more: Flaps) {
 			const back = torso.back(flat[0], flat[1], over);
 			return [flat[0], flat[1], Math.min(flat[2], back[2])];
 		}
-		const beyond = laid(out(end.p, broad, 0), over);
+		const beyond = laid(out(end.p, broad * reach, -broad * 0.9), over);
 		const x = tip[0] + (Math.abs(beyond[0]) - tip[0]) * s;
 		const y = tip[1] + (beyond[1] - tip[1]) * s;
 		const on = torso.front(side * x, y, off);
@@ -483,10 +486,11 @@ export function collar(
 			close,
 			from,
 		});
-	if (kind === "shirt" && cut.open) flaps(0.018, 0.04, 0.004, 0.092, 1.368);
+	if (kind === "shirt" && cut.open) flaps(0.018, 0.038, 0.004, 0.08, 1.385);
 	if (kind === "shirt" && !cut.open)
-		if (cut.neck === "unbuttoned") flaps(0.021, 0.036, 0.002, 0.08, 1.392, 0.2);
-		else flaps(0.024, 0.04, 0.006, 0.05, 1.35);
+		if (cut.neck === "unbuttoned")
+			flaps(0.021, 0.034, 0.002, 0.068, 1.405, 0.2);
+		else flaps(0.024, 0.038, 0.006, 0.05, 1.375);
 	if (kind === "open") flaps(0.014, 0.04, 0.02, 0.075, 1.315);
 	if (kind === "band") standing(cloth, fit, torso, 0.019, { gap: 0.007 });
 	if (kind === "stand")
@@ -494,7 +498,7 @@ export function collar(
 	if (kind === "turtle")
 		standing(cloth, fit, torso, 0.064, { over: 0.028, out: 0.006, drop: 0.02 });
 	if (kind === "rib")
-		standing(cloth, fit, torso, 0.011, { out: 0.009, much: 0.3 });
+		standing(cloth, fit, torso, 0.009, { out: 0.006, much: 0.3 });
 	if (kind === "hood") hood(cloth, fit, torso, close);
 	if (hasLapels(cut)) lapelled(cloth, fit, cut, torso);
 }

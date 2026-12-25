@@ -2,6 +2,7 @@
 import type { Hairdo } from "./hair";
 import { grown, height, tight } from "./hair-cuts";
 import { drawn, frayed } from "./hair-drawn";
+import { sheeted } from "./hair-sheets";
 import { evened, offEars, run, through, turned, waved } from "./hair-flow";
 import {
 	add,
@@ -445,14 +446,14 @@ export const tied: Record<
 	pigtails(solids, skull, how, next) {
 		capped(solids, skull, how, [112, 180], next, 3);
 		for (const s of [1, -1]) braided(solids, skull, how, s, 0.044);
-		if (how.bald === "none") drawn(solids, skull, how, "centre", next);
+		if (how.bald === "none") sheeted(solids, skull, how, "centre", next);
 		strays(solids, skull, how, next);
 	},
 	braid(solids, skull, how, next) {
 		const s = how.part < 0 ? -1 : 1;
 		capped(solids, skull, how, [105, s * 140], next, 4, 2 + 7 * how.full);
 		braided(solids, skull, how, s, 0.052);
-		if (how.bald === "none") drawn(solids, skull, how, "centre", next);
+		if (how.bald === "none") sheeted(solids, skull, how, "centre", next);
 		strays(solids, skull, how, next);
 	},
 	shortLocs(solids, skull, how, next) {

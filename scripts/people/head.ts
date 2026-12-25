@@ -79,11 +79,11 @@ export function lined(model: Model) {
 			here.y - 1.492 - 14.5 * Math.max(0, Math.abs(here.x) - 0.02) ** 2;
 		// What lies under the jaw makes no line; its edge does, the broadest under the chin.
 		const under =
-			smooth(-0.018, -0.034, edge) *
+			smooth(-0.01, -0.02, edge) *
 			smooth(1.43, 1.445, here.y) *
 			smooth(0.03, 0.044, here.z);
 		const jaw =
-			smooth(-0.034, -0.012, edge) *
+			smooth(-0.022, -0.008, edge) *
 			smooth(0.014, 0.004, edge) *
 			smooth(0.05, 0.062, here.z);
 		const all =
@@ -106,7 +106,7 @@ export function lined(model: Model) {
 			here.y < 1.67;
 		out[v] =
 			jaw > 0.01
-				? jaw * (1 + 0.6 * smooth(0.05, 0.008, Math.abs(here.x)))
+				? jaw * (1.05 + 0.45 * smooth(0.05, 0.008, Math.abs(here.x)))
 				: within < 0.75 || before
 					? -all * (1 - 0.5 * ridge)
 					: all;

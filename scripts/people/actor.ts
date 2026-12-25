@@ -196,7 +196,7 @@ export function actor(
 			eye.geometry = shape(model.parts.eye, normal);
 			// Whoever was caught blinking does not stay so.
 			blink(0);
-			own.wear(person, made.at);
+			own.wear(person, made.at, made.drawing);
 			for (const piece of pieces) wear(piece);
 			joints = made.joints;
 			bones.forEach((_, j) => {

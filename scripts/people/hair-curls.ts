@@ -47,8 +47,8 @@ export const puffs = {
 	afro: {
 		lift: [46, 32, 60, 62],
 		past: [0, 30, 44],
-		bump: [24, 17],
-		curls: [230, 13],
+		bump: [27, 17],
+		curls: [120, 15],
 		swept: true,
 	},
 } satisfies Record<string, Puff>;
@@ -258,30 +258,28 @@ const under = (hem: [Level, Level], lift: Cut["lift"]): Cut => ({
 	hem,
 	flare: 30,
 	tuft: [12, 30],
-	fringe: "none",
 	drawn: "longCurls",
 	peak: true,
 	wave: [8, 80],
-	line: 0.6,
 	fine: [72, 38],
 });
 export const ringlets = {
 	fluffy: {
-		cut: under(["mouth", "chin"], [28, 22, 38, 42]),
+		cut: under(["mouth", "chin"], [44, 32, 42, 44]),
 		to: ["mouth", "chin"],
-		count: 34,
+		count: 40,
 		wide: 34,
 		turn: [15, 78],
 	},
-	/** Wide round the cheeks, down to the shoulders. */
+	/** Wide round the cheeks, down to the neck. */
 	cloudCurls: {
 		cut: {
-			...under(["mouth", "chin"], [36, 30, 62, 62]),
-			flare: 8,
+			...under(["nose", "neck"], [46, 26, 78, 62]),
+			flare: 26,
 			under: 6,
 		},
-		to: ["mouth", "neck"],
-		count: 50,
+		to: ["mouth", "mouth"],
+		count: 60,
 		wide: 27,
 		turn: [10, 66],
 	},
@@ -311,7 +309,7 @@ export function ringed(
 			{ length: of.count },
 			(_, k) => 58 + (244 * (k + next() * 0.8)) / of.count,
 		),
-		...[54, 62, 70, 78, 87, 97].flatMap((a) => [a, 360 - a]),
+		...[40, 48, 56, 64, 72, 80, 89, 98].flatMap((a) => [a, 360 - a]),
 	];
 	for (const [k, turn] of rounds.entries()) {
 		// Two rows: one from the side of the crown, one from underneath and longer.
@@ -321,10 +319,11 @@ export function ringed(
 		const end = height(skull, of.to[Math.abs(round) < 110 ? 0 : 1]);
 		own.hem = end - how.long * 0.09 + (next() - 0.6) * 0.11 - row * 0.02;
 		const lift = own.lift;
-		own.lift = (down, within) => lift(down, within) + (row ? 0.002 : 0.012);
+		own.lift = (down, within) =>
+			lift(down, within) + (row ? 0.002 : 0.012 * smooth(35, 75, down));
 		// Six corners to a turn, or it would go in zigzags.
 		const axis = evened(
-			run(skull, how, own, 40).slice(row ? 14 : 9),
+			run(skull, how, own, 40).slice(row ? 11 : 4),
 			fall < 0.07 ? 36 : 30,
 		);
 		// Neighbours turn nearly alike, so that the waves read as drawn ones.

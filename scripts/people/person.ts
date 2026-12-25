@@ -1,12 +1,13 @@
 /** Makes a person of what is asked for. Needs no screen. */
-import { lidder } from "./eye-drawn";
+import { lidder, tucker } from "./eye-drawn";
 import { Vector3 } from "three";
 import type { Person } from "./asked";
-import { byHand, contourer } from "./contour";
+import { byHand, contourer, drawnBy, placed } from "./contour";
 import { figure } from "./figure";
 import { facing, type Figure } from "./piece";
 import type { Model } from "./model";
 import { jointsOf, rigOf } from "./rig";
+import type { Drawing } from "./face-lines";
 import { bodyOf, faceOf } from "./numbers";
 import { sculptor, type ShapingName } from "./sculpt";
 import { padded } from "./wear-overs";
@@ -15,6 +16,8 @@ import { padded } from "./wear-overs";
 export interface Made extends Figure {
 	/** The face's own measures, in spreads from the middling person. */
 	face: Record<string, number>;
+	/** Where on the face its lines are drawn. */
+	drawing: Drawing;
 	/** Between the eyes, and which way the left and the right one look. */
 	eyes: [number, number, number];
 	sight: [Vector3, Vector3];
@@ -42,6 +45,7 @@ export function maker(model: Model) {
 		),
 	);
 	const lidded = lidder(model);
+	const tucked = tucker(model);
 	const shape = figure(model, facing(model.at, outside, model.same));
 
 	return (p: Person): Made => {
@@ -96,9 +100,9 @@ export function maker(model: Model) {
 			late[name] = own;
 			steps[name] = (steps[name] ?? 0) - own;
 		}
+		for (const name of placed)
+			steps[name] = (steps[name] ?? 0) - (p.face[name] ?? 0) * drawnBy(p);
 		sculpt(at, steps as Partial<Record<ShapingName, number>>);
-		contoured(at, p);
-		sculpt(at, late);
 		// A drawn head is narrower than a scanned one, but for that of the round.
 		const slim =
 			(0.085 -
@@ -107,19 +111,26 @@ export function maker(model: Model) {
 					Math.min(1, Math.max(0, (p.age - 50) / 15))) *
 			p.drawn *
 			(1 - 0.6 * Math.min(1, Math.max(0, (p.body.weight ?? 0) / 2.4)));
+		const drawing = contoured(at, p, slim);
+		const apart = () =>
+			at[model.marks.iris_l! * 3]! - at[model.marks.iris_r! * 3]!;
+		const pupilsApart = apart() * (1 - slim);
+		sculpt(at, late);
 		const under = at[model.marks.chin! * 3 + 1]! - 0.055;
 		for (let v = 0; v < model.head; v++) {
 			const t = Math.min(1, Math.max(0, (at[v * 3 + 1]! - under) / 0.05));
 			at[v * 3]! *= 1 - slim * t;
 		}
 
-		lidded(at, p);
+		lidded(at, p, drawing);
 		// An eye's bone stays in the middle of its ball, wherever the face takes it.
-		for (const { g, bone, rest } of eyes) {
-			const now = eyeAt(at, g);
+		const middles = eyes.map(({ g }) => eyeAt(at, g));
+		for (const [i, { bone, rest }] of eyes.entries()) {
+			const now = middles[i]!;
 			for (let k = 0; k < 3; k++)
 				joints[bone + k] = model.bones.at[bone + k]! + now[k]! - rest[k]!;
 		}
+		tucked(at, middles);
 		const { weight = 0, muscle = 0 } = p.body;
 		const { height = 0 } = p.body;
 		const part = (x: number) => Math.min(1, Math.max(0, x));
@@ -174,18 +185,22 @@ export function maker(model: Model) {
 			neckLong:
 				(p.body.neckLong ?? 0) +
 				// The thin have a long one anyway.
-				(1.45 - 0.25 * part(muscle / 1.5) - 0.8 * part(-weight / 3)) * p.drawn,
+				(1.45 -
+					0.5 * part(muscle / 1.5) -
+					0.8 * part(-weight / 3) -
+					0.9 * part(weight / 2.4)) *
+					p.drawn,
 			shoulderDrop:
 				(p.body.shoulderDrop ?? 0) +
 				(0.9 -
 					0.3 * Math.min(2, Math.max(0, muscle)) -
-					0.25 * part((p.body.weight ?? 0) / 2.4) +
+					0.1 * part(-(p.body.weight ?? 0) / 2.4) +
 					0.4 * part((p.age - 62) / 15)) *
 					p.drawn *
 					// A tailored jacket holds the shoulders up.
 					(padded(p)
-						? 0.25 - 0.25 * p.sex + 0.6 * part((p.age - 58) / 15)
-						: 0.9 + 0.1 * p.sex),
+						? 0.85 - 0.25 * p.sex + 0.6 * part((p.age - 58) / 15)
+						: 1.75 - 0.1 * p.sex),
 			handSize: (p.body.handSize ?? 0) - 1.3 * p.drawn,
 			footSize:
 				(p.body.footSize ?? 0) + (p.sex < 0 ? 2 : 0.5) * p.sex * p.drawn,
@@ -223,6 +238,12 @@ export function maker(model: Model) {
 		return {
 			at,
 			normal,
+			// The head has grown since, and stands higher.
+			drawing: {
+				...drawing,
+				half: (drawing.half * apart()) / pupilsApart,
+				middle: [between[0], between[1]],
+			},
 			joints: jointsOf(rig, joints),
 			of: rig.of,
 			hold: rig.hold,

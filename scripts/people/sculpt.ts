@@ -113,7 +113,7 @@ export const shapings = {
 	],
 	eyeApart: [{ ...eyes, move: [4, 0, 0] }],
 	eyeUp: [{ ...eyes, move: [0, 5, 0] }],
-	eyeOut: [{ ...eyes, move: [0, 0, 3.5] }],
+	eyeOut: [{ ...eyes, move: [0, 0, 2.6] }],
 	noseSize: [
 		{
 			at: [0, 1572, 142],

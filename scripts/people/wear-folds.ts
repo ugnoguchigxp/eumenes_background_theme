@@ -628,8 +628,11 @@ export function hipFolds(
 	// Those of the fork are few, and seldom the same on both sides.
 	const some = (seed: number): Fall => {
 		const left = (it: Stroke, k: number) =>
-			loose || pen.roll(seed + k * 7, 40) < 0.55;
-		return { leaves: set.leaves.filter(left), hairs: set.hairs.filter(left) };
+			loose || pen.roll(seed + k * 7, 40) < 0.4;
+		return {
+			leaves: loose ? set.leaves : [],
+			hairs: set.hairs.filter(left),
+		};
 	};
 	for (const way of [-1, 1]) {
 		const [front, back] = [way + 21, way + 24];
@@ -698,7 +701,7 @@ export function bodyFolds(pen: Pen, kind: Kind, cut: TopCut, colour: string) {
 			strewn(
 				pen,
 				colour,
-				stiff ? 3 : tucked ? 7 : 9,
+				stiff ? 2 : 5,
 				[low, stiff ? 1.12 : 1.31],
 				0.225,
 				place,

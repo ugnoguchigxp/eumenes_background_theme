@@ -392,11 +392,11 @@ export function bottomLines(
 		charts.hips.line(
 			[
 				[0, 0.93],
-				[0.002, 0.86],
-				[0, 0.78],
+				[0.002, 0.87],
+				[0, 0.8],
 			],
 			ink.line,
-			0.0036,
+			0.0026,
 		);
 	});
 	charts.leg.within(() => legs(charts.leg, kind, cut, ink));

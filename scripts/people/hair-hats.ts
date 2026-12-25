@@ -52,6 +52,8 @@ export function pressed(skull: Skull, hat: string): Skull {
 const SIZE = 256;
 /** The folds of a drape on one side: from where round the head and how far down, to where. */
 const drapes = [
+	[0.02, 0.2, 0.1, 0.62],
+	[0.05, 0.14, 0.19, 0.58],
 	[0.03, 0.42, 0.17, 0.6],
 	[0.05, 0.56, 0.24, 0.72],
 	[0.09, 0.32, 0.3, 0.55],
@@ -69,8 +71,8 @@ function crease(
 	on.fillStyle = on.strokeStyle;
 	on.beginPath();
 	on.moveTo(x, y);
-	on.quadraticCurveTo(mx, my + 1.3, x2, y2);
-	on.quadraticCurveTo(mx, my - 1.3, x, y);
+	on.quadraticCurveTo(mx, my + 2.1, x2, y2);
+	on.quadraticCurveTo(mx, my - 2.1, x, y);
 	on.fill();
 }
 /** A hat's cloth: its colour with darker lines, ribbed, folded or woven. */
@@ -321,7 +323,8 @@ function turban(all: Solids, skull: Skull) {
 	for (const s of [1, -1])
 		for (let k = 0; k < 4; k++) {
 			const places = [
-				[brim(150) - 12 - k * 16, s * 155],
+				[brim(180) - 14 - k * 15, s * 186],
+				[brim(140) - 12 - k * 15, s * 140],
 				[brim(90) - 10 - k * 14, s * 95],
 				[brim(45) - 6 - k * 10, s * 48],
 				[46 - k * 11, s * 6],
@@ -333,8 +336,8 @@ function turban(all: Solids, skull: Skull) {
 				),
 			);
 			all.lock(through(skull, places, 18, 0.02), {
-				wide: 0.036,
-				thick: 0.009,
+				wide: 0.04,
+				thick: 0.006,
 				root: 0.6,
 				full: 5,
 				line: 0.8,
@@ -359,12 +362,33 @@ function hijab(all: Solids, skull: Skull) {
 		}
 		const ear =
 			smooth(0.35, 0.95, Math.abs(Math.sin(a))) *
-			smooth(skull.ear.high + 0.085, skull.ear.high + 0.005, y) *
+			smooth(skull.ear.high + 0.1, skull.ear.high - 0.005, y) *
 			// Below the ears the cloth hangs from them.
-			(0.72 + 0.28 * smooth(skull.ear.low - 0.09, skull.ear.low, y));
+			(0.84 + 0.16 * smooth(skull.ear.low - 0.09, skull.ear.low, y));
 		// Low behind, the head's directions meet the back: the body is heeded there instead.
 		const most = 0.108 + 0.025 * smooth(cy - 0.06, cy - 0.02, y);
 		return Math.max(Math.min(far, most), (skull.ear.x + 0.006) * ear);
+	};
+	/** The same as cloth lies on it: it bridges what is hollow. */
+	const eased = (a: number, y: number) => {
+		let sum = 0;
+		for (const [da, dy, much] of [
+			[0, 0, 2],
+			[0.22, 0, 1],
+			[-0.22, 0, 1],
+			[0, 0.022, 1.5],
+			[0, -0.022, 1.5],
+			[0, 0.044, 0.5],
+			[0, -0.044, 0.5],
+		] as const)
+			sum += much * headAt(a + da, Math.min(top - 0.001, y + dy));
+		// Near the top it closes, and no place over it can be asked.
+		const own = headAt(a, y);
+		// Of what stands out, an ear, it keeps the most: that does not come through.
+		return Math.max(
+			own - 0.007,
+			mix(sum / 8, own, smooth(top - 0.05, top - 0.012, y)),
+		);
 	};
 	const about = (a: number, far: number, y: number): P => [
 		cx + Math.sin(a) * far,
@@ -396,11 +420,13 @@ function hijab(all: Solids, skull: Skull) {
 		// Behind and below the ears the neck and a collar are heeded as well.
 		const low = y < skull.nose;
 		const far = Math.max(
-			headAt(a, y),
+			eased(a, y),
 			low ? 0.072 * smooth(skull.nose, jaw, y) : 0,
 			low ? (bodyAt(a, y) + 0.012) * smooth(0.1, -0.5, Math.cos(a)) : 0,
 		);
-		return about(a, Math.max(0, far - inner), y);
+		// Its edge stands off the cheek, or that would come through.
+		const beside = 0.006 * smooth(0.05, 0, Math.min(share, 1 - share));
+		return about(a, Math.max(0, far + (edge ? beside : 0) - inner), y);
 	};
 	/** How far out the body and clothes reach that way at that height. */
 	const bodyAt = (a: number, y: number) => {

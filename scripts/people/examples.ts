@@ -222,7 +222,7 @@ export const examples: Example[] = [
 		age: 46,
 		blend: "eastAsian",
 		body: { height: -0.7, weight: 0.3 },
-		hair: { kind: "pixie", part: -0.6 },
+		hair: { kind: "pixie", part: 0.6 },
 		wear: {
 			top: "shirtRolled",
 			bottom: "culottes",

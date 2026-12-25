@@ -202,7 +202,7 @@ export function panels(
 					fit.collar(sideNeck) +
 					cut.ease * 0.6 -
 					(Math.abs(widen(x, 1)) - nw) *
-						((cut.padded === undefined ? 0.28 : 0.1) + fit.slope * 7);
+						((cut.padded === undefined ? 0.31 : 0.13) + fit.slope * 7);
 				const most = Math.max(bare + 0.005, slope);
 				mine = mine.map(([z, y]): [number, number] => [z, Math.min(y, most)]);
 			}

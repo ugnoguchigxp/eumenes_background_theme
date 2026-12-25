@@ -57,15 +57,19 @@ export function buildOf(d: Dice, man: boolean): Person["body"] {
 			: which < 0.25
 				? -1.4 - 1.3 * much
 				: (much - 0.5) * 1.6;
-	const muscle = strong < (man ? 0.17 : 0.06) ? 0.9 + 1.1 * power : 0.2 * power;
 	const round = (n: number) => Math.round(n * 100) / 100 || 0;
 	const some = (much: number, most: number) =>
 		round(Math.min(most, Math.max(-most, d.bell() * much)));
-	const height = round(Math.min(1.7, Math.max(-2.3, tall * 1.7)));
+	const height = round(Math.min(2, Math.max(-2.6, tall * 2.1)));
+	// The same weight on somebody small is more of it, and so is the same strength.
+	const stout = weight > 0 ? weight * (1 + 0.2 * Math.min(0, height)) : weight;
+	const muscle =
+		(strong < (man ? 0.17 : 0.06) ? 0.9 + 1.1 * power : 0.2 * power) *
+		(1 + 0.27 * Math.min(0, height));
 	// Drawn people have large heads; the tall and the heavy no smaller ones than most.
 	const head = round(0.45 + some(0.3, 0.7));
 	return {
-		weight: round(weight),
+		weight: round(stout),
 		// The strong are broad by their shoulders' own flesh.
 		shoulderWidth: Math.min(muscle > 1 ? 0.3 : 1.6, some(0.7, 1.6)),
 		hipWidth: some(0.6, 1.4),
@@ -105,13 +109,13 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 		irisSize: d.in(-0.3, 0.3),
 		brow: d.of(brows.filter(({ name }) => !rare.has(name))).name,
 		browUp: d.in(-1, 1) + (man ? 0 : 1),
-		browThick: d.in(-0.25, 0.25) + (man ? 0.42 : -0.35),
+		browThick: d.in(-0.25, 0.25) + (man ? 0.24 : -0.35),
 		browTilt: d.in(-8, -1),
 		browApart: d.in(-1, 1),
 		browDark: d.in(0.6, 1),
 		beard:
 			man && bearded < 0.5
-				? age < 38 && beard.startsWith("long")
+				? age < 45 && beard.startsWith("long")
 					? "stubble"
 					: beard
 				: "none",

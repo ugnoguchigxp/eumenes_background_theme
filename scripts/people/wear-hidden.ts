@@ -178,6 +178,28 @@ export function underBottom(
 	}
 }
 
+/**
+ * How deep skin gives way to the cloth over it, in millimetres. Thighs touch under short legs, and as
+ * somebody stands or walks the one comes through the cloth of the other: there they are drawn thin.
+ */
+export function giving(body: Anatomy, on: Uint8Array, cut?: BottomCut) {
+	const { at } = body.model;
+	const out = new Uint8Array(on.length);
+	for (const v of body.skin) {
+		const [x, y] = [Math.abs(at[v * 3]!), at[v * 3 + 1]!];
+		// Shoulders press on cloth the most.
+		if (on[v]) out[v] = y > 1.3 ? 9 : 5;
+		if (!cut || cut.shape === "skirt" || cut.hem < 0.3) continue;
+		if (body.arm(v) || y > 0.86) continue;
+		// Behind they press on it from side to side.
+		const wide = at[v * 3 + 2]! < 0 ? 0.24 : 0.135;
+		const deep =
+			clamp((y - cut.hem + 0.012) / 0.024) * clamp((wide - x) / 0.04);
+		out[v] = Math.max(out[v]!, 38 * deep);
+	}
+	return out;
+}
+
 /** Strong thighs reach past the middle, where the cloth of one leg meets that of the other. */
 export function pressed(
 	body: Anatomy,

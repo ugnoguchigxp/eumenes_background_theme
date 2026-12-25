@@ -1,0 +1,129 @@
+import { expect, test } from "bun:test";
+import { dice, settled } from "../scripts/people/asked";
+import { faceDials } from "../scripts/people/dials";
+import { grownFrom, hairdresser, hairKinds } from "../scripts/people/hair";
+import { dresser } from "../scripts/people/dress";
+import {
+	agreed,
+	broken,
+	measures,
+	type Sizes,
+} from "../scripts/people/face-rules";
+import { dirOf, headReader } from "../scripts/people/hair-head";
+import { all, make, middling, model } from "./people.fixture";
+
+const { sizes: usual } = middling().drawing;
+const { next } = dice(3);
+
+test("whatever a face is wished to be, no feature stands in another's way", () => {
+	expect(broken(usual)).toEqual([]);
+	for (let n = 0; n < 3000; n++) {
+		const [wish, weight] = [{ ...usual }, {} as Partial<Sizes>];
+		for (const name of measures) {
+			wish[name] *= 1 + (next() * 2 - 1) * (n % 2 ? 0.4 : 1.2);
+			weight[name] = next() < 0.3 ? 9 : 1;
+		}
+		// The outline is given: the others make room for it.
+		wish.jawHalf = 0.5 + 0.5 * next();
+		weight.jawHalf = 1e6;
+		expect(broken(agreed(wish, weight))).toEqual([]);
+	}
+});
+
+test("nor does it on anybody, with any dial at its end", () => {
+	const asked = [
+		...Array.from({ length: 150 }, (_, seed) => ({ seed })),
+		...all(faceDials).flatMap(({ name, low, high }) =>
+			[low, high].map((much) => ({ seed: 9, face: { [name]: much } })),
+		),
+	];
+	for (const it of asked)
+		expect([it, broken(make(settled(it)).drawing.sizes)]).toEqual([it, []]);
+}, 30_000);
+
+test("what keeps the rules is left alone, and a small change makes a small one", () => {
+	expect(agreed(usual)).toEqual(usual);
+	for (let n = 0; n < 400; n++) {
+		const wish = { ...usual };
+		for (const name of measures) wish[name] *= 0.6 + 0.8 * next();
+		const was = agreed(wish);
+		const far = (a: Sizes, b: Sizes) =>
+			Math.hypot(...measures.map((name) => a[name] - b[name]));
+		const other = { ...wish };
+		for (const name of measures) other[name] += (next() - 0.5) * 0.01;
+		expect(far(agreed(other), was)).toBeLessThan(far(other, wish) + 1e-4);
+	}
+});
+
+test("no hair has a hole through which the scalp is seen", () => {
+	const { rig, dress } = dresser(model);
+	const read = headReader(model, rig);
+	const dressHair = hairdresser(model, rig);
+	// Every one of these shows the scalp between what is twisted, or is cut to the skin.
+	const open = ["buzz", "undercut", "shortLocs", "twists", "longLocs"];
+	const holes: string[] = [];
+	for (const [seed, sex] of [
+		[4, -0.8],
+		[11, 0.8],
+	] as const) {
+		const person = settled({ seed, sex, age: 30, hair: { hat: "none" } });
+		const { made } = dress(person);
+		const skull = read(made, []);
+		for (const { name } of hairKinds) {
+			if (open.includes(name)) continue;
+			const hair = { ...person.hair, kind: name, bald: "none" as const };
+			const how = grownFrom(hair);
+			const pieces = dressHair(made, { ...person, hair }, []);
+			const bare: string[] = [];
+			for (let down = 4; down < 118; down += 6)
+				for (let round = -180; round < 180; round += 12) {
+					const d = dirOf(down, round);
+					// Nearer to the hairline it may end.
+					if (skull.within(d, how) < 16) continue;
+					const from = skull.radius(d);
+					if (!pieces.some((piece) => covers(piece, skull.c, d, from)))
+						bare.push(`${down}/${round}`);
+				}
+			if (bare.length) holes.push(`${name} ${sex}: ${bare.join(" ")}`);
+		}
+	}
+	expect(holes).toEqual([]);
+}, 60_000);
+
+/** Whether something of it lies that way, farther out than the skin. */
+function covers(
+	{ at, index }: { at: Float32Array; index: ArrayLike<number> },
+	[cx, cy, cz]: readonly [number, number, number],
+	[x, y, z]: readonly [number, number, number],
+	from: number,
+) {
+	for (let i = 0; i < index.length; i += 3) {
+		const [a, b, c] = [index[i]! * 3, index[i + 1]! * 3, index[i + 2]! * 3];
+		const [ax, ay, az] = [at[a]! - cx, at[a + 1]! - cy, at[a + 2]! - cz];
+		if (ax * x + ay * y + az * z < 0) continue;
+		const [ex, ey, ez] = [
+			at[b]! - cx - ax,
+			at[b + 1]! - cy - ay,
+			at[b + 2]! - cz - az,
+		];
+		const [fx, fy, fz] = [
+			at[c]! - cx - ax,
+			at[c + 1]! - cy - ay,
+			at[c + 2]! - cz - az,
+		];
+		const [px, py, pz] = [y * fz - z * fy, z * fx - x * fz, x * fy - y * fx];
+		const det = ex * px + ey * py + ez * pz;
+		if (Math.abs(det) < 1e-12) continue;
+		const u = -(ax * px + ay * py + az * pz) / det;
+		if (u < 0 || u > 1) continue;
+		const [qx, qy, qz] = [
+			-(ay * ez - az * ey),
+			-(az * ex - ax * ez),
+			-(ax * ey - ay * ex),
+		];
+		const v = (x * qx + y * qy + z * qz) / det;
+		if (v < 0 || u + v > 1) continue;
+		if ((fx * qx + fy * qy + fz * qz) / det > from) return true;
+	}
+	return false;
+}

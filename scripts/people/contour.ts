@@ -4,6 +4,9 @@
  * brought to them; something of what the person's own were is kept.
  */
 import type { Person } from "./asked";
+import type { Drawing } from "./face-lines";
+import { agreed } from "./face-rules";
+import { weightOf, wished } from "./face-wish";
 import type { Model } from "./model";
 
 /** How far down from the eyes to the chin each number of a curve stands. */
@@ -29,25 +32,25 @@ const curves: Record<string, { wide: number[]; long: number }> = {
 	},
 };
 /** What a man's jaw, a woman's, a heavy face and years add to it. */
-const manly = [0, -0.004, -0.014, -0.014, 0, 0.022, 0.04, 0.035];
-const womanly = [0, 0, -0.005, -0.012, -0.015, -0.03, -0.035, -0.02];
+const manly = [0, 0, 0.002, 0.012, 0.032, 0.058, 0.075, 0.06];
+const womanly = [0, 0, 0, 0.004, 0.02, 0.035, 0.05, 0.05];
 const heavy = [0, 0.018, 0.038, 0.062, 0.083, 0.09, 0.08, 0.04];
+/** Young or old, a drawn face is full down to the corners of its mouth; from there it goes to the chin. */
+const full = [0, 0.006, 0.016, 0.03, 0.034, 0.022, 0.006, 0];
 const aged = [0, 0.005, 0.015, 0.035, 0.05, 0.05, 0.03, 0.01];
 /** Dials that change this by hand: they come after it. */
 export const byHand = [
 	"jawWide",
 	"taper",
 	"jawCorner",
-	"jawLong",
 	"chinWide",
-	"chinLong",
 	"cheekFull",
 	"cheekboneOut",
-	"noseSize",
-	"mouthUp",
-	"mouthSize",
-	"mouthWide",
 ] as const;
+
+/** Dials of where something stands: as far as a face is drawn it is put there, and not pushed as well. */
+export const placed = ["chinLong", "jawLong", "mouthUp"] as const;
+export const drawnBy = (p: Person) => Math.min(1, p.drawn * 1.25);
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const smooth = (t: number) => {
@@ -83,20 +86,27 @@ export function contourer(model: Model) {
 	/** How much of each corner belongs to the face; the ears go with it, but it is not measured by them. */
 	const face = new Float32Array(model.head);
 	const ear = new Uint8Array(model.head);
+	/** How much of each corner goes sideways with the eye beside it. */
+	const round = new Float32Array(model.head);
 	for (let v = 0; v < model.head; v++) {
-		if (model.gaze[v * 3 + 2]) continue;
+		if (model.gaze[v * 3 + 2]) {
+			round[v] = 1;
+			continue;
+		}
 		const [x, y, z] = [0, 1, 2].map((k) => model.at[v * 3 + k]! * 1000) as [
 			number,
 			number,
 			number,
 		];
+		round[v] = smooth((58 - Math.abs(y - 1606)) / 34) * smooth((z - 50) / 30);
 		if (y > 1625 || y < 1440) continue;
 		face[v] = smooth((z - back(y) + 28) / 28);
 		if (y > 1535 && z < 56 && Math.abs(x) > 60) ear[v] = 1;
 	}
 	const marks = model.marks as Record<string, number>;
 	const bands = 24;
-	return (at: Float32Array, p: Person) => {
+	/** Brings the head to how it is drawn; `slim` of its width is taken off afterwards. */
+	return (at: Float32Array, p: Person, slim: number): Drawing => {
 		const { wide, long } = curves[p.kinds.contour] ?? curves.oval!;
 		const man = Math.max(0, p.sex);
 		const woman = Math.max(0, -p.sex);
@@ -120,7 +130,7 @@ export function contourer(model: Model) {
 					out[b] = (out[b - 1]! + 2 * out[b]! + out[b + 1]!) / 4;
 			return out;
 		};
-		const drawn = Math.min(1, p.drawn * 1.25);
+		const drawn = drawnBy(p);
 		const chin = height("chin");
 		const half = Math.max(...widths(chin).subarray(0, 4));
 
@@ -133,48 +143,82 @@ export function contourer(model: Model) {
 		const kept = 0.3;
 		const down =
 			half *
-				(1.46 + 0.1 * man - 0.09 * woman + 0.05 * old - 0.03 * big) *
+				(1.41 + 0.07 * man - 0.08 * woman + 0.05 * old - 0.03 * big) *
 				long *
 				(1 - kept) +
 			own.long * 0.9 * kept;
-		const to = (now: number, wanted: number) =>
-			now + (eyes - down * wanted - now) * drawn;
-		const nose = 0.345 + 0.02 * man + 0.035 * old;
-		const mouth = 0.56 + 0.01 * man + 0.02 * old;
+		const curve = wide.map(
+			(n, i) =>
+				n +
+				// Who has a broad jaw anyway gets little more of it.
+				manly[i]! * man * (1 - 0.7 * smooth((wide[5]! - 0.585) / 0.09)) +
+				womanly[i]! * woman +
+				heavy[i]! * big +
+				aged[i]! * old +
+				full[i]!,
+		);
+		/** What everything is counted in: half the width that the face will have at the eyes. */
+		const unit = half * curve[0]! * (1 - slim);
+		const pupil = (name: string) => Math.abs(at[marks[name]! * 3]!);
+		const eyeAt = (pupil("iris_l") + pupil("iris_r")) / 2;
 		const share = (now: number) => (eyes - now) / own.long;
+		const wish = wished(p, {
+			eyeAt: (eyeAt * (1 - slim)) / unit,
+			nose: share(own.nose),
+			mouth: share(own.mouth),
+			chinAt: down / unit,
+			jawHalf: through(steps, curve, 0.54) / curve[0]!,
+		});
+		const sizes = agreed(wish, weightOf(p));
+		// As little drawn as it is asked to be, it stays where it was.
+		const between = (now: number, wanted: number) =>
+			now + (wanted - now) * drawn;
+		sizes.eyeAt = between((eyeAt * (1 - slim)) / unit, sizes.eyeAt);
+		sizes.noseAt = between((eyes - own.nose) / unit, sizes.noseAt);
+		sizes.mouthAt = between((eyes - own.mouth) / unit, sizes.mouthAt);
+		sizes.chinAt = between(own.long / unit, sizes.chinAt);
 		const heights = [
 			[eyes + 0.02, eyes + 0.02],
 			// The lids keep what they are.
 			[eyes - 0.017, eyes - 0.017],
-			[own.nose, to(own.nose, nose * (1 - kept) + share(own.nose) * kept)],
-			[own.mouth, to(own.mouth, mouth * (1 - kept) + share(own.mouth) * kept)],
-			[chin, to(chin, 1)],
+			[own.nose, eyes - sizes.noseAt * unit],
+			[own.mouth, eyes - sizes.mouthAt * unit],
+			[chin, eyes - sizes.chinAt * unit],
 		] as const;
 		const chinMoved = heights[4][1] - chin;
-		const [from, wanted] = [
-			[...heights].reverse().map(([a]) => a),
-			[...heights].reverse().map(([, b]) => b),
-		];
+		const to = (of: readonly (readonly [number, number])[]) => {
+			const up = [...of].reverse();
+			const [from, wanted] = [up.map(([a]) => a), up.map(([, b]) => b)];
+			return (y: number) => through(from, wanted, y) - y;
+		};
+		// The cheeks do not go with the nose.
+		const [middle, cheeks] = [to(heights), to(heights.toSpliced(2, 1))];
 		for (let v = 0; v < model.head; v++) {
 			if (!face[v]) continue;
 			const y = at[v * 3 + 1]!;
 			if (y >= eyes + 0.02) continue;
+			const beside = smooth((Math.abs(at[v * 3]!) - 16) / 18);
 			const moved =
 				y > chin
-					? through(from, wanted, y) - y
+					? middle(y) + (cheeks(y) - middle(y)) * beside
 					: chinMoved * (1 - smooth((chin - y) / 0.045));
 			at[v * 3 + 1] = y + moved * face[v]!;
 		}
 
+		// The eyes, each with the skin round it; the middle of the face and its edge stay.
+		const aside = (sizes.eyeAt * unit) / (1 - slim) - eyeAt;
+		const ball = 0.017;
+		const places = [0, eyeAt - ball, eyeAt + ball, half * 1.04];
+		for (let v = 0; v < model.head; v++) {
+			const x = Math.abs(at[v * 3]!);
+			if (!round[v] || x > places[3]!) continue;
+			const much = model.gaze[v * 3 + 2]
+				? 1
+				: through(places, [0, 1, 1, 0], x) * round[v]!;
+			at[v * 3]! += Math.sign(at[v * 3]!) * aside * much;
+		}
+
 		// Then the outline.
-		const curve = wide.map(
-			(n, i) =>
-				n +
-				manly[i]! * man +
-				womanly[i]! * woman +
-				heavy[i]! * big +
-				aged[i]! * old,
-		);
 		const low = height("chin");
 		// The widest corners move others past them: a second time brings those in as well.
 		for (let pass = 0; pass < 2; pass++) {
@@ -207,5 +251,10 @@ export function contourer(model: Model) {
 					under;
 			}
 		}
+		return {
+			half: unit,
+			sizes,
+			middle: [(at[marks.iris_l! * 3]! + at[marks.iris_r! * 3]!) / 2, eyes],
+		};
 	};
 }

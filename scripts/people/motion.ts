@@ -183,7 +183,7 @@ const walking: Gait = {
 const running: Gait = {
 	down: 0.36,
 	strike: -7,
-	off: 50,
+	off: 48,
 	lift: 0.2,
 	even: 1,
 	behind: 0.09,
