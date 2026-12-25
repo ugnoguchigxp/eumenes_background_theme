@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
-import {
-	readThing,
-	thingNames,
-	type Household,
-} from "../src/parts/household/load";
+import { heldFiles } from "../src/parts/household/held-files";
+import { kitchenFiles } from "../src/parts/household/kitchen-files";
+import type { Household } from "../src/parts/household/load";
+import { otherFiles } from "../src/parts/household/other-files";
+import { readThing } from "../src/parts/household/read";
+import { roomFiles } from "../src/parts/household/room-files";
 import { createTownStreet } from "../src/places/town/street";
 import { planRoom, roomsOf, type RoomPlan } from "../src/places/house/house";
 import { alone, MM, plan, type Room } from "../src/places/house/kinds";
@@ -12,10 +13,13 @@ import { layers } from "../src/places/house/rooms";
 /** All of the household's things, as the page reads them. */
 export const household = Object.fromEntries(
 	await Promise.all(
-		thingNames.map(async (name) => {
-			const bytes = readFileSync(
-				new URL(`../src/parts/household/assets/${name}.glb`, import.meta.url),
-			);
+		Object.entries({
+			...roomFiles,
+			...otherFiles,
+			...kitchenFiles,
+			...heldFiles,
+		}).map(async ([name, file]) => {
+			const bytes = readFileSync(file);
 			return [name, await readThing(new Uint8Array(bytes).buffer)] as const;
 		}),
 	),

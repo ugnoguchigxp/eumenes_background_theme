@@ -128,21 +128,12 @@ export const roomFiles = {
 	),
 	H02_wall: new URL("./assets/H02_wall.glb?no-inline", import.meta.url),
 	H03_ceiling: new URL("./assets/H03_ceiling.glb?no-inline", import.meta.url),
-	H04_room_door: new URL(
-		"./assets/H04_room_door.glb?no-inline",
-		import.meta.url,
-	),
-	H05_window: new URL("./assets/H05_window.glb?no-inline", import.meta.url),
 	H06_french_window: new URL(
 		"./assets/H06_french_window.glb?no-inline",
 		import.meta.url,
 	),
 	H07_curtain_rail: new URL(
 		"./assets/H07_curtain_rail.glb?no-inline",
-		import.meta.url,
-	),
-	H08_ceiling_light: new URL(
-		"./assets/H08_ceiling_light.glb?no-inline",
 		import.meta.url,
 	),
 	H09_socket: new URL("./assets/H09_socket.glb?no-inline", import.meta.url),
@@ -170,14 +161,6 @@ export const roomFiles = {
 	L05_rug: new URL("./assets/L05_rug.glb?no-inline", import.meta.url),
 	L06_floor_lamp: new URL(
 		"./assets/L06_floor_lamp.glb?no-inline",
-		import.meta.url,
-	),
-	L07_wall_clock: new URL(
-		"./assets/L07_wall_clock.glb?no-inline",
-		import.meta.url,
-	),
-	L08_wall_picture: new URL(
-		"./assets/L08_wall_picture.glb?no-inline",
 		import.meta.url,
 	),
 	L09_ottoman: new URL("./assets/L09_ottoman.glb?no-inline", import.meta.url),

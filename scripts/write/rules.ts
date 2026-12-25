@@ -24,16 +24,17 @@ ${traits}
 # Things
 - Ask in the "values" of a thing only for what matters to the story, such as { "wide": 0.3 }, and leave them out if it is as usual. A prop has those values that are listed under it, and no others: what else is asked for of it is not to be had.
 - What is in another has to fit into it.
+- Some things have two states, listed after what may be done to them: "empty or full", "off or on", "closed or open". A scene begins with the first of the two, unless it says otherwise in "begins": { "at": { … }, "are": { thing: state } }. What is built into a stage is named in "are" and in events by the name it has there, and never among "props" or in "at".
 
 # Events
 - narrate: a voice tells "text". say: "who" speaks "text".
-- walk: "who" goes to a mark, or to the mark where a thing is. "pace": slow, usual or fast.
-- look: "who" turns their eyes to a mark, a thing or a person, until their next look.
-- pickUp: "who" takes "what" into their arms. putDown: "who" lays it down at the mark where they are.
+- walk: "who" goes to a mark, or to where one gets to a thing, a place for things, or something built in. "pace": slow, usual or fast.
+- look: "who" turns their eyes to a mark, a thing, a person, or something built in, until their next look.
+- pickUp: "who" takes "what" into their arms. putDown: "who" lays it down right before them at the mark where they are, or with "at" on a place for things that one gets to from there.
 - give: "who" hands "what", which they hold, to the person "to", whose hands are empty. The two turn to each other by themselves.
 - open: "who" opens "what" with both hands, where it lies at their mark, not on water. It stays open there, cannot be moved any more, and what is in it can be seen and picked up from then on.
 - comeOpen: "what" opens by itself where it lies, not on water, with nobody's hands on it; all else is as when it is opened. With "who", they were just about to open it, at the same mark and with empty hands: they put their hands out to it, and start back as it opens before they touch it. Whoever startles in the same beat does so as it opens. That is some 2 seconds after the beat begins: what somebody says at the sight of it, or of what was in it, belongs in the next beat.
-- use: "who" does with "what", which they hold, what it is there for. "how" is one of the uses that are listed under it: "drink" from it; "call", they hold it to an ear, and speak and listen; "show", they hold it up to the person "on", or without "on" to those who watch the play; "cut" the thing "on" with it; "swing" it, down on the thing "on", or without "on" in the air. What is cut or struck lies at their mark, not on water, is not open yet, and stays whole: whatever is to come out of it needs a comeOpen without "who" in the next beat, for their hands are full. Of drink and call nothing is said in "on".
+- use: "who" does with "what" what it is there for. They hold it, but for what is turned on or off or drawn open or closed. "how" is one of the uses that are listed under it: "drink" from it; "call", they hold it to an ear, and speak and listen; "show", they hold it up to the person "on", or without "on" to those who watch the play; "cut" the thing "on" with it; "swing" it, down on the thing "on", or without "on" in the air. What is cut or struck lies at their mark, not on water, is not open yet, and stays whole: whatever is to come out of it needs a comeOpen without "who" in the next beat, for their hands are full. "pour" from it into the thing "on", which has to be empty and to stand within reach: it is full then. "turn-on", "turn-off", "open" and "close" are for what stands within reach, built in or put there, and want one free hand: a cup or a kettle in the other is no hindrance, a thing held in both is. Of drink, call and these four nothing is said in "on".
 - feel: the face of "who" changes to "mood": calm (their own again), glad, laughing, surprised, angry or troubled. It stays so until their next feel, or the end of the scene unless the next goes on "as-left".
 - startle: something startles "who" where they stand. "how": "back", they start back with their hands up; "down", their legs give way: they sit on the ground for as long as somebody speaks in that beat, and get up again by themselves (nobody with something in their arms). Their face goes with it.
 - drift: a stream carries "what" along. It must be at the mark where the stream begins. "pace" as for walk.
@@ -48,9 +49,9 @@ ${traits}
 - A new scene has "seen": "by-rule". From where it is seen is made up then as it is played: all of the stage at first, then whoever speaks or does something from near, and those who listen turn to whoever speaks. So write no shot, but where the request asks for one, or where something else is to be seen than who speaks and acts.
 
 # Places
-- A mark has room for one person and one thing. Before somebody comes to a mark, whoever is there must leave it, at the latest in the same beat. This holds for how a scene begins too.
+- A mark has room for one person and one thing, and each place for things for one more. A thing begins at a mark or at such a place, a person at a mark. Where a stage has such places, use them: what stands on a table together stands at several of them. Before somebody comes to a mark, whoever is there must leave it, at the latest in the same beat. This holds for how a scene begins too.
 - Nobody can walk through anybody. Nobody may stand at a mark that another walks past on the way to a further one, and two people cannot walk towards each other between the same two marks in one beat.
-- To pick something up one must be at the same mark as it. If it drifts, it must have come to rest. To open something holds the same, and one's hands must be empty.
+- To pick something up one must be at the same mark as it, or at one of the marks that are named with the place where it is. If it drifts, it must have come to rest. To open something holds the same, and one's hands must be empty.
 - To hand something over, the two must stand at two marks between which that can be done. Have whoever is not there walk there first.
 - One holds one thing at a time, and takes it along when walking. What somebody holds cannot drift, and nobody else can take it before it is put down: hand it over, or put it down.
 

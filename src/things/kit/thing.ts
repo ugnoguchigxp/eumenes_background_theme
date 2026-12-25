@@ -6,6 +6,7 @@
 import { seeded } from "../../algorithms/limits";
 import type { Mesh } from "../../algorithms/mesh";
 import { randomOf } from "../../algorithms/random";
+import type { Flat } from "../../algorithms/solid";
 import { type Asked, understood, type Values } from "../../algorithms/values";
 import type { V } from "../../algorithms/vector";
 import type { StuffName } from "../../parts/household/kinds";
@@ -35,6 +36,22 @@ export type Grip = { palm: V; into: V; about?: number };
 export type OneGrip = Grip & { along?: V; hangs?: true };
 /** The place on it that something is done with. It may be any so far from there, if that is `round`. */
 export type Used = { at: V; round?: number };
+/**
+ * A hand that works it where it stands: turns it on, or draws its door open. `on`: the joint that the hand moves, and goes
+ * with. `tips`: it is the tips of the fingers that are there, and not the palm. Of what it closes round, the left hand has
+ * the same place from the other side.
+ */
+export type Working = Reach & {
+	on?: string;
+	tips?: true;
+	/** Where it is that shuts it again, if not at the same place. */
+	shuts?: Reach;
+};
+type Reach = Grip & { along: V };
+/** What is there of it only as it is not to begin with, such as a flame: it grows from there to all of its size. */
+export type Second = Omit<Part, "on"> & { from: V };
+/** What it can be filled with: the wall inside, from its floor up to where it is full, as places so far out and so high. */
+export type Fills = { inside: readonly Flat[]; stuff: StuffName };
 /** Where something else may lie on it or in it: the middle of the place, how large that is, and how high it is if there is an end to it. */
 export type Spot = { at: V; wide: number; deep: number; high?: number };
 
@@ -53,11 +70,15 @@ export type Made = {
 	spots?: Readonly<Record<string, Spot>>;
 	/**
 	 * What one can do with it who holds it, and with which place of it: to `drink`, what comes to the lips; to `call`, what
-	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, and to `swing` it what strikes.
+	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, to `swing` it what strikes, and to
+	 * `pour` its mouth.
 	 */
 	uses?: Readonly<Record<string, Used>>;
-	/** Where it pours from, and which way. */
-	pours?: { at: V; way: V };
+	/** Where it pours from, and which way; and what, if that is not just what the cup is for. */
+	pours?: { at: V; way: V; stuff?: StuffName };
+	fills?: Fills;
+	works?: Working;
+	seconds?: readonly Second[];
 };
 export type Thing = Made & {
 	/** All that it takes up, shut: wide, high and deep. */

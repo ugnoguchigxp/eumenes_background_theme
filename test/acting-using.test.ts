@@ -25,7 +25,9 @@ const uses = {
 	show: { what: "letter" },
 	cut: { what: "knife", on: "barrel" },
 	swing: { what: "hammer", on: "barrel" },
-} satisfies Record<Use, { what: Thing; on?: Thing }>;
+} satisfies Partial<Record<Use, { what: Thing; on?: Thing }>>;
+/** All but what is poured, and what is built in: those are in ./acting-working.test.ts. */
+type Used = keyof typeof uses;
 
 /** Metres that a wrist goes from one picture to the next, at the most: a blow falls faster than all else that is done. */
 const quickest = {
@@ -37,7 +39,7 @@ const quickest = {
 };
 
 /** Both use it, one after the other; what is cut or struck lies before the second of them. */
-function using(how: Use, pair: (typeof pairs)[number]) {
+function using(how: Used, pair: (typeof pairs)[number]) {
 	const { what, on } = uses[how] as { what: Thing; on?: Thing };
 	const s = played(
 		pair,
@@ -67,7 +69,7 @@ const fives = [0, 5, 10, 15] as const;
 const five = (from: number) =>
 	pairs.slice(from, from + 5).map((pair, i) => [from + i, pair] as const);
 /** Where the one place of a thing is that something is done with. */
-const usedOf = (what: Thing, how: Use, holds: Matrix4) =>
+const usedOf = (what: Thing, how: Used, holds: Matrix4) =>
 	new Vector3(...things[what].uses![how]!.at).applyMatrix4(holds);
 function marked(s: Scene2, id: Id, second: number, names: string[]) {
 	const { acted } = s.at(id, second);
@@ -88,7 +90,7 @@ function marked(s: Scene2, id: Id, second: number, names: string[]) {
 }
 
 test.each(
-	(Object.keys(uses) as Use[]).flatMap((how) =>
+	(Object.keys(uses) as Used[]).flatMap((how) =>
 		fives.map((from) => [how, from] as const),
 	),
 )(

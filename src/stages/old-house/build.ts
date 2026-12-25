@@ -3,7 +3,8 @@ import { BufferAttribute, BufferGeometry } from "three";
 import { randomOf } from "../../algorithms/random";
 import { type Building, house } from "./house";
 import { HEARTH, FLOOR, type V } from "./layout";
-import { createHeap, shaded } from "./shapes";
+import { shaded } from "../shapes";
+import { createHeap } from "./shapes";
 import { furnish } from "./things";
 
 /** Where the light of the fire comes from. */

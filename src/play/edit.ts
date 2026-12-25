@@ -174,7 +174,9 @@ const ABOUT = ["who", "what", "to", "at", "on"];
 const aboutOf = (event: Event) =>
 	ABOUT.flatMap((key) => (event as Record<string, unknown>)[key] ?? []);
 const namedIn = ({ begins, beats }: Work["scenes"][number]) => [
-	...(begins === "as-left" ? [] : Object.entries(begins.at).flat()),
+	...(begins === "as-left"
+		? []
+		: [...Object.entries(begins.at).flat(), ...Object.keys(begins.are ?? {})]),
 	...beats.flatMap(({ events }) => events.flatMap(aboutOf) as string[]),
 ];
 type Draft = { id?: string | undefined };
@@ -297,10 +299,16 @@ function apply(work: Work, one: Edit, named: Naming) {
 /** Nobody of that name does or begins anything any more. */
 function forget({ scenes }: Work, id: string) {
 	for (const { begins, beats } of scenes) {
-		if (begins !== "as-left")
+		if (begins !== "as-left") {
 			// (With a thing goes what was to be in it.)
-			for (const [who, where] of Object.entries(begins.at))
-				if (who === id || where === id) delete begins.at[who];
+			const { at, are = {} } = begins;
+			for (const [who, where] of Object.entries(at))
+				if (who === id || where === id) {
+					delete at[who];
+					delete are[who];
+				}
+			delete are[id];
+		}
 		for (const beat of beats)
 			beat.events = beat.events.filter((event) => !aboutOf(event).includes(id));
 	}

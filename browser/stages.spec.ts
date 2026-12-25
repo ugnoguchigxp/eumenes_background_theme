@@ -72,6 +72,7 @@ test.afterEach(() => expect(complaints.splice(0)).toEqual([]));
 
 for (const name of [
 	"garden-pond",
+	"kitchen",
 	"old-house",
 	"river-bank",
 	"station-platform",

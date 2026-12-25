@@ -3,8 +3,9 @@
  * (./shaders.ts) and the tests read the same numbers. The plan that scripts go by is ./plan.ts.
  */
 
-export type V = readonly [x: number, y: number, z: number];
-export type Box = { low: V; high: V };
+import type { Box } from "../shapes";
+
+export type { Box, V } from "../shapes";
 
 /** Within the walls; at +z it is open. The walls are so thick, and so high. */
 export const ROOM = {

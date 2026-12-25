@@ -43,6 +43,12 @@ export function usedIn(
 		...things.map(({ id, prop }) =>
 			of("prop", id, prop, madeWith?.props, props),
 		),
+		// (What is built into its stages is used by the scenes.)
+		...scenes.flatMap(({ id, stage }) =>
+			Object.values(own(stages, stage)?.fixtures ?? {}).map(({ prop }) =>
+				of("prop", id, prop, madeWith?.props, props),
+			),
+		),
 		...cast.map(({ id }) => ({
 			what: "people" as const,
 			name: "",

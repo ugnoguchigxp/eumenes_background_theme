@@ -6,20 +6,27 @@
  */
 import { mended } from "../algorithms/values";
 import { about, add, clamp, sub, type V } from "../algorithms/vector";
-import type { Grip, Grips, Hold, Used } from "../player/drawn";
-import type { Joint, Making, Thing } from "../things/kit/thing";
+import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
+import type { State } from "../play";
+import type { Joint, Making, OneGrip, Thing } from "../things/kit/thing";
+import type { HouseholdFile } from "./household";
 
 type Asked = Readonly<Record<string, unknown>>;
 type Most = Readonly<Record<string, number>>;
 export type Held = {
 	thing: Thing;
-	/** From a place on the thing to the same as it is on the stage, from its middle. */
+	/** From a place on the thing to the same as it is on the stage, from its middle; and from a way on it to the same there. */
 	placed(at: V): V;
+	turned(way: V): V;
+	/** All that it takes up there: wide, high and deep. */
+	size: V;
 	grips: Hold;
 	/** The places on it that something is done with. */
 	uses?: Readonly<Record<string, Used>>;
 	/** How far its middle is above its foot. */
 	middle: number;
+	/** There if a hand works it where it stands: where that is when it is so far on, or open. */
+	works?(much: number, shuts?: boolean): Working;
 	/** There if it has a lid that turns and a place in it. */
 	opens?: {
 		joint: Joint & { turns: NonNullable<Joint["turns"]> };
@@ -31,8 +38,8 @@ export type Held = {
 	};
 };
 
-/** A thing as a stage has it: with `hand`, whoever holds it has it in one alone. */
-export type Staged = Making & { hand?: "one" };
+/** A thing as a stage has it: with `hand`, whoever holds it has it in one alone; with `file`, its look is in that (./household.ts). */
+export type Staged = Making & { hand?: "one"; file?: HouseholdFile };
 
 /** Metres between it and whoever holds it; and how far off something small is, for the hands themselves take room. */
 const CLEAR = 0.01;
@@ -45,6 +52,11 @@ const AHEAD: V = [0, 0, -1];
 const NEAR = 0.1;
 /** Turned half round, and that alone: ways, and places from its middle. */
 const round = ([x, y, z]: V): V => [-x, y, -z];
+/** A quarter: what looks at its left there looks away from whoever stands before it here, and its front at their left. */
+const aside = ([x, y, z]: V): V => [z, y, -x];
+/** What the hand has from above has a handle across it: the fingers point away from its owner, whichever way it goes. */
+const across = ({ into, along = AHEAD, hangs }: OneGrip) =>
+	!hangs && into[1] < -0.9 && along[0] < -0.9;
 /** Metres from the middle of a lid to each hand that opens it, at the most: about as far apart as shoulders are. */
 const APART = 0.2;
 /** Where hands take hold of what turns on a joint: at its edge in front, on either side of the middle. */
@@ -81,35 +93,41 @@ export const overOf = (much: number) =>
 
 /** What a function made, or nothing if two hands cannot take hold of it, or `hand` alone cannot. */
 export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
-	const { grips = {}, size, joints = [], spots = {}, uses = {} } = thing;
+	const { grips = {}, size, joints = [], spots = {}, uses = {}, works } = thing;
 	const { one, both } = grips;
-	if (hand ? !one : !both) return undefined;
+	if (!works && (hand ? !one : !both)) return undefined;
+	const way = hand && across(one!) ? aside : round;
 	// (Hands far above it or below it would have to reach round it.)
 	const by = both?.left.palm[1] ?? 0;
 	const middle = hand ? size[1] / 2 : clamp(size[1] / 2, by - NEAR, by + NEAR);
-	const placed = (at: V) => round(sub(at, [0, middle, 0]));
+	const placed = (at: V) => way(sub(at, [0, middle, 0]));
 	const turned = ({ palm, into, along, about: thick }: Grip): Grip => ({
 		palm: placed(palm),
-		into: round(into),
+		into: way(into),
 		...(thick !== undefined && { about: thick }),
-		...(along && { along: round(along) }),
+		...(along && { along: way(along) }),
 	});
 	const own: Held = {
 		thing,
 		placed,
-		grips: hand
-			? {
-					right: turned({ along: AHEAD, ...one! }),
-					thick: SMALL,
-					...(one!.hangs && { hangs: true }),
-				}
-			: {
-					// (Turned round, what was its right is on the left.)
-					left: turned(both!.right),
-					right: turned(both!.left),
-					thick: Math.max(HANDS, size[2] / 2 + CLEAR),
-					...(both!.tilt && { tilt: both!.tilt }),
-				},
+		turned: way,
+		size: way === aside ? [size[2], size[1], size[0]] : size,
+		grips: works
+			? {}
+			: hand
+				? {
+						right: turned({ along: AHEAD, ...one! }),
+						thick: SMALL,
+						...(one!.hangs && { hangs: true }),
+						...(way === aside && { over: true }),
+					}
+				: {
+						// (Turned round, what was its right is on the left.)
+						left: turned(both!.right),
+						right: turned(both!.left),
+						thick: Math.max(HANDS, size[2] / 2 + CLEAR),
+						...(both!.tilt && { tilt: both!.tilt }),
+					},
 		uses: Object.fromEntries(
 			Object.entries(uses).map(([how, { at, ...used }]) => [
 				how,
@@ -117,6 +135,22 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 			]),
 		),
 		middle,
+		...(works && {
+			works(much, shuts) {
+				const { on, shuts: other, ...own } = works;
+				const { palm, into, along, ...more } = (shuts && other) || own;
+				const joint = joints.find(({ name }) => name === on);
+				const { at = [0, 0, 0], turns } = joint ?? {};
+				const turn = (it: V) =>
+					turns ? about(turns.about, turns.most * much, it) : it;
+				return {
+					...more,
+					palm: placed(add(at, turn(sub(palm, at)))),
+					into: way(turn(into)),
+					along: way(turn(along)),
+				};
+			},
+		}),
 	};
 	const lid = joints.find(({ name }) => name === "lid");
 	const { inside } = spots;
@@ -182,12 +216,14 @@ export function heldOf(make: Staged, asked?: Asked): Held {
 }
 
 /** What a thing has to have round its middle to lie anywhere, however far it stands out to one side; and what there is in it. */
-export function roomOf({ thing: { parts, size }, opens }: Held) {
+export function roomOf({ thing: { parts }, size, turned, opens }: Held) {
 	let [wide, deep] = [0, 0];
 	for (const { shape } of parts)
 		for (let i = 0; i < shape.position.length; i += 3) {
-			wide = Math.max(wide, Math.abs(shape.position[i]!));
-			deep = Math.max(deep, Math.abs(shape.position[i + 2]!));
+			const [x, z] = [shape.position[i]!, shape.position[i + 2]!];
+			const [a, , b] = turned([x, 0, z]);
+			wide = Math.max(wide, Math.abs(a));
+			deep = Math.max(deep, Math.abs(b));
 		}
 	const own: V = [2 * wide, size[1], 2 * deep];
 	return { size: own, ...(opens && { in: opens.room }) };
@@ -197,3 +233,14 @@ export function roomOf({ thing: { parts, size }, opens }: Held) {
 const UNDER = 0.55;
 export const floatsOf = ({ middle, thing: { size } }: Held) =>
 	middle - UNDER * size[1];
+
+/** The two states that it has, if any: it can be filled, it is drawn open, or it is turned on. */
+export function statesOf({
+	thing: { fills, works, joints = [] },
+}: Held): readonly [State, State] | undefined {
+	if (fills) return ["empty", "full"];
+	if (!works) return undefined;
+	return joints.some(({ name }) => name === "door")
+		? ["closed", "open"]
+		: ["off", "on"];
+}

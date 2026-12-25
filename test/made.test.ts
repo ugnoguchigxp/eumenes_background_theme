@@ -44,13 +44,14 @@ function off(drawn: PropDrawn, { palm, into }: Grip) {
 
 test.each(all)(
 	"%s: it is drawn as large as it is, stands on its foot, and has both palms on it",
-	(name, make) => {
+	async (name, make) => {
 		const found: string[] = [];
 		for (const own of asked(make)) {
 			const tell = (what: string) =>
 				found.push(`${name} ${JSON.stringify(own)}: ${what}`);
 			const drawn = drawnBy(make)(own);
-			const { size } = make(own);
+			await drawn.ready;
+			const { size } = heldOf(make, own);
 			const box = new Box3();
 			for (const { geometry } of shapes(drawn)) {
 				geometry.computeBoundingBox();
@@ -58,13 +59,31 @@ test.each(all)(
 			}
 			const wide = box.getSize(new Vector3());
 			for (const [k, much] of size.entries())
-				if (Math.abs(wide.getComponent(k) - much) > 1e-5)
+				// (Of what is in a file it is written down, to a tenth of a millimetre.)
+				if (Math.abs(wide.getComponent(k) - much) > (make.file ? 2e-4 : 1e-5))
 					tell(`it is ${wide.toArray()} and not ${size}`);
 			if (Math.abs(box.min.y + drawn.lies) > 5e-4)
 				tell(`its foot is at ${box.min.y}, and it lies ${drawn.lies} high`);
 			if (drawn.floats > drawn.lies || drawn.floats < drawn.lies - size[1])
 				tell("it floats over the water, or under it");
 			const { left, right } = drawn.grips;
+			if (drawn.works) {
+				if (left || right) tell("somebody can carry it");
+				for (const much of [0, 0.5, 1]) {
+					drawn.turns!(much);
+					for (const shuts of [false, true]) {
+						const { tips, ...grip } = drawn.works(much, shuts);
+						// (A finger presses with its tip or with the inside of it.)
+						const ways = tips ? [grip.into, grip.along!] : [grip.into];
+						const far = Math.min(
+							...ways.map((into) => off(drawn, { ...grip, into })),
+						);
+						if (far > 0.005) tell(`${much}: a hand is ${far} off`);
+					}
+				}
+				drawn.dispose();
+				continue;
+			}
 			if (make.hand ? left : !left || !right) tell("it is in the wrong hands");
 			if (left && right && (left.palm[0] <= 0 || right.palm[0] >= 0))
 				tell("its left is right");
@@ -205,6 +224,7 @@ test("what the check knows of a thing's room is what is drawn", () => {
 	for (const [i, much] of chest({ wide: 0.4 }).size.entries())
 		expect(size[i]).toBeCloseTo(much, 5);
 	// Something that stands out to one side takes as much to the other: it lies by its middle.
+	// (Its spout is on the left of whoever has a kettle in their right hand.)
 	const far = Math.max(
 		...made
 			.kettle!.make({ spout: 0.09 })
@@ -212,8 +232,8 @@ test("what the check knows of a thing's room is what is drawn", () => {
 				Array.from(position).filter((_, i) => i % 3 === 2),
 			),
 	);
-	const [, , deep] = plans.kettle!.room!({ spout: 0.09 }).size;
-	expect(deep).toBeCloseTo(2 * far, 5);
+	const [broad] = plans.kettle!.room!({ spout: 0.09 }).size;
+	expect(broad).toBeCloseTo(2 * far, 5);
 	const { opens } = heldOf(chest, { wide: 0.4 });
 	expect(room).toEqual(opens!.room);
 	for (const [i, much] of room!.entries())

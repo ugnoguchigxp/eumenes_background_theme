@@ -52,6 +52,8 @@ export function leftHand(grips: Hold): Hold {
 	lefts.set(grips, made);
 	return made;
 }
+/** So high up is the hand, if the shoulder allows it: what hangs under it goes over a counter. */
+const OVER = 1.13;
 /** The middle of a handle where the hand is, and which way it goes. */
 export function handleOf(grips: Hold) {
 	const { palm, into, along, about = 0 } = (grips.right ?? grips.left)!;
@@ -85,6 +87,7 @@ export function carriedSo(
 	built: Built,
 	side: Side,
 	hangs: boolean,
+	over = false,
 ): { palm: Vector3; looks: Vector3; points: Vector3 } {
 	const g = side === "left" ? 1 : -1;
 	if (hangs) {
@@ -105,6 +108,17 @@ export function carriedSo(
 	].map(([a, b]) =>
 		bones.rest(`${side}_${a}`).distanceTo(bones.rest(`${side}_${b}`)),
 	) as [number, number];
+	if (over) {
+		const palm = bones.at(`${side}_arm`);
+		const high = Math.min(OVER, palm.y - 0.3 * upper);
+		palm.add(new Vector3(g * 0.05, -0.84 * upper, 0.84 * fore));
+		palm.y = Math.max(palm.y, high);
+		return {
+			palm,
+			looks: new Vector3(0, -1, 0),
+			points: new Vector3(-0.3 * g, 0, 1).normalize(),
+		};
+	}
 	return {
 		palm: bones
 			.at(`${side}_arm`)

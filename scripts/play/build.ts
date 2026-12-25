@@ -2,8 +2,12 @@
 import { join } from "node:path";
 import type { Work } from "../../src/play";
 import type { Track } from "../../src/player";
+import { heldFiles } from "../../src/parts/household/held-files";
+import { kitchenFiles } from "../../src/parts/household/kitchen-files";
 import { fileNames } from "../../src/props/modelled/load";
 import { fileOf, type ModelName, models } from "../../src/props/modelled/plans";
+import { fileNames as inKitchen } from "../../src/stages/kitchen/layout";
+import { made } from "./made";
 import { carried } from "./worker";
 
 /** All of the page but the work. It takes seconds to make, and does for every work. */
@@ -46,16 +50,30 @@ ${licence}`,
 	};
 }
 
+/** All the models that a page may have with it. */
+const names: readonly string[] = [
+	...fileNames,
+	...Object.keys({ ...kitchenFiles, ...heldFiles }),
+];
 /** The models that a work is drawn with. (One with faults has a page as well, which lists them: it may be anything.) */
 function modelsIn(work: unknown): string[] {
-	const { props } = Object(work) as { props?: unknown };
-	if (!Array.isArray(props)) return [];
-	return props.flatMap((it: unknown) => {
-		const { prop, values } = Object(it) as { prop?: unknown; values?: unknown };
-		return typeof prop === "string" && Object.hasOwn(models, prop)
-			? [fileOf(prop as ModelName, Object(values) as Record<string, unknown>)]
-			: [];
-	});
+	const { props, scenes } = Object(work) as Record<string, unknown>;
+	const each = (all: unknown) =>
+		(Array.isArray(all) ? all : []).map(
+			(it: unknown) => Object(it) as Record<string, unknown>,
+		);
+	return [
+		...each(props).flatMap(({ prop, values }) => {
+			if (typeof prop !== "string") return [];
+			if (Object.hasOwn(models, prop))
+				return [
+					fileOf(prop as ModelName, Object(values) as Record<string, unknown>),
+				];
+			const file = Object.hasOwn(made, prop) && made[prop]!.make.file;
+			return file ? [file] : [];
+		}),
+		...(each(scenes).some(({ stage }) => stage === "kitchen") ? inKitchen : []),
+	];
 }
 
 /** `root` is the folder of this repository. Without a `track` nothing is heard. */
@@ -73,7 +91,7 @@ export async function pageOf(
 	}
 	const { text, inside, carried } = await frame;
 	const used = modelsIn(work);
-	const without = fileNames
+	const without = names
 		.filter((name) => !used.includes(name))
 		.map((name) => `${name}.glb`);
 	const written = (it: unknown) =>

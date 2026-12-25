@@ -1,10 +1,15 @@
 /** Draws a thing that a function makes (../things) for the stage: painted as those who hold it are, its lid on its joint. */
-import { Group, Matrix4, Quaternion, Vector3 } from "three";
+import { Group, type Object3D, Vector3 } from "three";
 import type { Mesh } from "../algorithms/mesh";
-import { type StuffName, stuffOf } from "../parts/household/kinds";
+import type { V } from "../algorithms/vector";
+import { heldFiles } from "../parts/household/held-files";
+import { stuffNames, type StuffName, stuffOf } from "../parts/household/kinds";
+import { fetchThings } from "../parts/household/read";
 import type { Bulk, PropDrawn } from "../player/drawn";
 import type { Part } from "../things/kit/thing";
 import { celled } from "./cel";
+import { colourOf, content, isLit, stream, turning } from "./changing";
+import type { HouseholdFile } from "./household";
 import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
 
 type Rgb = readonly [number, number, number];
@@ -17,11 +22,14 @@ const FOOT = 0.84;
 function paintOf(stuff: StuffName) {
 	const { colour } = stuffOf(stuff);
 	const rgb = (k: number) => colour.map((c) => (c / 255) * k) as never as Rgb;
+	if (isLit(stuff))
+		return { from: rgb(1), to: rgb(1), shade: [1, 1, 1] as const, thin: true };
 	return { from: rgb(1), to: rgb(FOOT), shade: SHADE };
 }
 
+type Shaped = Pick<Part, "stuff" | "shape">;
 /** Shapes of one colour as one, from the middle of the thing; `much` grows from its top to its foot. */
-function joined(parts: readonly Part[], { placed, thing: { size } }: Held) {
+function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 	const many = parts.reduce((n, { shape }) => n + shape.position.length, 0);
 	const faces = parts.reduce((n, { shape }) => n + shape.index.length, 0);
 	const [position, normal] = [new Float32Array(many), new Float32Array(many)];
@@ -35,7 +43,7 @@ function joined(parts: readonly Part[], { placed, thing: { size } }: Held) {
 			const [x, y, z] = shape.position.subarray(i, i + 3) as never as Rgb;
 			position.set(placed([x, y, z]), corner * 3);
 			const [a, b, c] = shape.normal.subarray(i, i + 3) as never as Rgb;
-			normal.set([-a, b, -c], corner * 3);
+			normal.set(turned([a, b, c]), corner * 3);
 			much[corner++] = 1 - y / size[1];
 		}
 	}
@@ -48,7 +56,7 @@ function joined(parts: readonly Part[], { placed, thing: { size } }: Held) {
 }
 
 /** All that has the same colour is drawn at once. */
-function drawn(parts: readonly Part[], held: Held) {
+function drawn(parts: readonly Shaped[], held: Held) {
 	const kinds = Map.groupBy(parts, ({ stuff }) => stuffOf(stuff).colour.join());
 	return celled(
 		[...kinds.values()].map(
@@ -57,11 +65,31 @@ function drawn(parts: readonly Part[], held: Held) {
 	);
 }
 
-/** What takes up its room from its foot up: as a roll along the longer of its sides. */
-function bulkOf({ thing: { size }, middle }: Held): Bulk {
+/** The shapes that are in a file. */
+async function shapesIn(file: HouseholdFile): Promise<Shaped[]> {
+	const { [file]: thing } = await fetchThings({ [file]: heldFiles[file] });
+	return thing!.parts.map(({ stuff, position, normal, index }) => ({
+		stuff: stuffNames[stuff]!,
+		shape: {
+			position: new Float32Array(position),
+			normal: new Float32Array(normal),
+			index: new Uint32Array(index),
+			extra: {},
+		},
+	}));
+}
+
+/** What takes up its room from its foot up: as a roll along the longer of its sides, or upright, if it is built in and that high. */
+function bulkOf({ size, middle, works }: Held): Bulk {
 	const [wide, high, deep] = size;
 	const round = Math.min(wide, high, deep) / 2;
-	const [x, z] = [wide, deep].map((it) => Math.max(0, it / 2 - round));
+	if (works && high > Math.max(wide, deep)) {
+		const foot = round - middle;
+		return { from: [0, foot, 0], to: [0, foot + high - 2 * round, 0], round };
+	}
+	// (What is flat stands on less than all of it, as a plate does.)
+	const foot = high < Math.min(wide, deep) / 3 ? 0.7 : 1;
+	const [x, z] = [wide, deep].map((it) => Math.max(0, (it / 2) * foot - round));
 	const y = round - middle;
 	return x! > z!
 		? { from: [-x!, y, 0], to: [x!, y, 0], round }
@@ -73,53 +101,111 @@ export const drawnBy =
 	(make: Staged) =>
 	(asked?: Readonly<Record<string, unknown>>): PropDrawn => {
 		const held = heldOf(make, asked);
-		const { thing, grips, uses, middle, opens, placed } = held;
+		const { thing, grips, uses, works, middle, opens, placed, turned } = held;
+		const { joints = [], seconds = [], fills, pours } = thing;
 		const object = new Group();
 		object.matrixAutoUpdate = false;
 		const bulks = [bulkOf(held)];
-		const own = {
+		const gone: { dispose(): void }[] = [];
+		const put = <T extends { object: Object3D; dispose(): void }>(it: T) => {
+			object.add(it.object);
+			gone.push(it);
+			return it;
+		};
+		/** What turns: as a hand works it where it stands, or as it is opened. */
+		const moving = joints.flatMap(({ name, at, turns }) => {
+			if (!turns || !(works || name === opens?.joint.name)) return [];
+			const parts = thing.parts.filter(({ on }) => on === name);
+			const turn = turning(placed(at), turned(turns.about));
+			return [{ name, parts, most: turns.most, turn }];
+		});
+		const names = moving.map(({ name }) => name);
+		let over = false;
+		const ready =
+			make.file &&
+			shapesIn(make.file).then((parts) => {
+				if (!over) put(drawn(parts, held));
+			});
+		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
+		ready?.catch(() => {});
+		if (!ready)
+			put(
+				drawn(
+					thing.parts.filter(
+						({ on }) => on === undefined || !names.includes(on),
+					),
+					held,
+				),
+			);
+		const lids = moving.map(({ parts, ...rest }) => ({
+			...rest,
+			lid: put(drawn(parts, held)).object,
+		}));
+		const turnTo = (by: (most: number) => number) => {
+			for (const { lid, most, turn } of lids) {
+				turn(lid.matrix, by(most));
+				lid.matrixWorldNeedsUpdate = true;
+			}
+		};
+		const grown = seconds.map(({ from, ...part }) => {
+			const { object } = put(drawn([part], held));
+			// (A flame has no shadow, and water next to none.)
+			object.traverse((it) => {
+				it.castShadow = false;
+			});
+			return { from: new Vector3(...placed(from)), object };
+		});
+		const within = fills && put(content(fills, middle));
+		const runs = pours && put(stream(placed(pours.at), turned(pours.way)));
+		const changes = works !== undefined || !!within;
+		const turns = (much: number) => {
+			within?.set(much);
+			if (works) turnTo((most) => most * much);
+			for (const { from, object } of grown) {
+				object.visible = much > 0.02;
+				object.matrix
+					.makeScale(much, much, much)
+					.setPosition(from.clone().multiplyScalar(1 - much));
+				object.matrixWorldNeedsUpdate = true;
+			}
+		};
+		turns(0);
+		return {
 			object,
+			...(ready && { ready }),
 			grips,
 			...(uses && Object.keys(uses).length > 0 && { uses }),
 			lies: middle,
 			floats: floatsOf(held),
-			bulks: () => bulks,
-		};
-		const moves = ({ on }: Part) =>
-			on !== undefined && on === opens?.joint.name;
-		const still = drawn(
-			thing.parts.filter((part) => !moves(part)),
-			held,
-		);
-		object.add(still.object);
-		if (!opens) return { ...own, dispose: still.dispose };
-		const lid = drawn(thing.parts.filter(moves), held);
-		object.add(lid.object);
-		const { at, turns } = opens.joint;
-		const hinge = new Vector3(...placed(at));
-		const line = new Vector3(-turns.about[0], turns.about[1], -turns.about[2]);
-		const turn = new Quaternion();
-		const back = new Matrix4().makeTranslation(hinge.clone().negate());
-		return {
-			...own,
-			opens: {
-				set(much, flat) {
-					const more = flat ? Math.max(0, Math.PI - turns.most) : 0;
-					const own = turns.most * much + more * overOf(much);
-					turn.setFromAxisAngle(line, own);
-					lid.object.matrix
-						.makeRotationFromQuaternion(turn)
-						.setPosition(hinge)
-						.multiply(back);
-					lid.object.matrixWorldNeedsUpdate = true;
+			...(changes && { turns }),
+			...(works && { works }),
+			...(within && {
+				fills: {
+					brim: held.size[1] - middle,
+					top: within.top,
+					colour: within.colour,
 				},
-				grips: opens.grips,
-				inside: opens.inside,
-				floor: true,
-			},
+			}),
+			...(runs && {
+				pours: (to?: V, colour?: V) =>
+					runs.set(to, pours!.stuff ? colourOf(pours!.stuff) : colour),
+			}),
+			bulks: () => bulks,
+			...(opens && {
+				opens: {
+					set(much: number, flat?: boolean) {
+						const more = (most: number) =>
+							flat ? Math.max(0, Math.PI - most) : 0;
+						turnTo((most) => most * much + more(most) * overOf(much));
+					},
+					grips: opens.grips,
+					inside: opens.inside,
+					floor: true as const,
+				},
+			}),
 			dispose() {
-				still.dispose();
-				lid.dispose();
+				over = true;
+				for (const each of gone) each.dispose();
 			},
 		};
 	};

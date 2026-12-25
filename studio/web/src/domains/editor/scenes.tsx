@@ -4,14 +4,24 @@ import {
 	namesIn,
 	nameOf as called,
 	registered,
+	states,
 	times,
 	weathers,
 	type Edit,
+	type State,
 	type Work,
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import { before, Tool } from "./cards";
-import { best, boxesIn, placesIn } from "./choices";
+import {
+	best,
+	boxesIn,
+	marksOf,
+	placesIn,
+	putAt,
+	statesIn,
+	statesNow,
+} from "./choices";
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
 import { useFocusNext } from "./focus";
@@ -175,7 +185,15 @@ function Settings({
 		session.edit([{ op: "change", id, set }]);
 	const opening = judged.scenes.find((it) => it.id === id)?.opening;
 	const at = begins === "as-left" ? undefined : begins.at;
-	const marks = Object.keys(registered.stages[stage]?.marks ?? {});
+	const are = begins === "as-left" ? undefined : begins.are;
+	/** What is not as it is by itself is said, and all else left out. */
+	const begin = (at: Record<string, string>, are: Record<string, State> = {}) =>
+		change({ begins: { at, ...(Object.keys(are).length && { are }) } });
+	/** What is here and has two states. */
+	const changing = statesIn(work, scene).filter(
+		({ id }) =>
+			(at && Object.hasOwn(at, id)) || !work.props.some((it) => it.id === id),
+	);
 	const move = (to: number, button: string) => {
 		session.edit([{ op: "move", id, place: before(work.scenes, to) }]);
 		focusNext(button);
@@ -200,7 +218,18 @@ function Settings({
 					value,
 					label: called(value),
 				}))}
-				onChoose={(value) => change({ stage: value })}
+				onChoose={(value) => {
+					// (Nothing is said any more of what is not there.)
+					const there = statesIn(work, { stage: value, time });
+					const left = Object.entries(are ?? {}).filter(([it]) =>
+						there.some(({ id }) => id === it),
+					);
+					const said = left.length && { are: Object.fromEntries(left) };
+					change({
+						stage: value,
+						...(are && { begins: { at, ...said } }),
+					});
+				}}
 			/>
 			<Choose
 				label="時刻"
@@ -239,13 +268,12 @@ function Settings({
 						type="checkbox"
 						checked={!at}
 						onChange={(event) =>
-							change({
-								begins: event.target.checked
-									? "as-left"
-									: {
-											at: opening ? placesIn(opening) : {},
-										},
-							})
+							event.target.checked
+								? change({ begins: "as-left" })
+								: begin(
+										opening ? placesIn(opening) : {},
+										opening && statesNow(work, scene, opening),
+									)
 						}
 					/>
 					前の場面の続きから始める
@@ -261,7 +289,9 @@ function Settings({
 							value={at[it.id] ?? AWAY}
 							options={[
 								{ value: AWAY, label: "出ない" },
-								...marks.map((value) => ({ value, label: called(value) })),
+								...("prop" in it ? putAt(stage) : marksOf(stage)).map(
+									(value) => ({ value, label: called(value) }),
+								),
 								...boxesIn(work)
 									.filter(
 										() =>
@@ -275,11 +305,31 @@ function Settings({
 							]}
 							onChoose={(mark) => {
 								const { [it.id]: _, ...others } = at;
-								change({
-									begins: {
-										at: mark === AWAY ? others : { ...others, [it.id]: mark },
-									},
-								});
+								if (mark !== AWAY)
+									return begin({ ...others, [it.id]: mark }, are);
+								const { [it.id]: __, ...left } = are ?? {};
+								begin(others, left);
+							}}
+						/>
+					))}
+				</fieldset>
+			)}
+			{at && changing.length > 0 && (
+				<fieldset className="places">
+					<legend>始まりの様子</legend>
+					{changing.map(({ id: it, states: both, usual }) => (
+						<Choose
+							key={it}
+							label={`${nameOf(it)}の様子`}
+							value={are?.[it] ?? usual}
+							options={both.map((value) => ({
+								value,
+								label: states[value],
+							}))}
+							onChoose={(state) => {
+								const { [it]: _, ...others } = are ?? {};
+								const is = both.find((one) => one === state) ?? usual;
+								begin(at, is === usual ? others : { ...others, [it]: is });
 							}}
 						/>
 					))}

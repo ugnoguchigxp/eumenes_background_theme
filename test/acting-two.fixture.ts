@@ -41,8 +41,18 @@ export const names = [
 	"mug",
 	"knife",
 	"phone",
+	"plate",
+	"bread",
+	"apple",
+	"milk",
+	"coffee-tin",
+	"spoon",
+	"cutting-board",
+	"dish-towel",
 ] as const;
-type MadeName = (typeof names)[number];
+/** And what is built into stages. */
+export const builtIn = ["tap", "hob", "fridge", "toggle"] as const;
+type MadeName = (typeof names | typeof builtIn)[number];
 /** The same, as large and as full as it can be asked for. */
 type Largest = `largest-${MadeName}`;
 const largest = ({ values }: Making) =>
@@ -160,7 +170,22 @@ export function played(
 	/** One after the other; those of a list at once. */
 	events: (Event | Event[])[],
 	at: Record<string, string>,
+	{
+		floor = stage,
+		are,
+	}: { floor?: StagePlan; are?: Record<string, string> } = {},
 ) {
+	/** All that may be there, and what is built into the stage. */
+	const there: Record<string, PropDrawn> = {
+		...things,
+		...Object.fromEntries(
+			Object.entries(floor.fixtures ?? {}).map(([id, { prop, values }]) => [
+				id,
+				drawnBy(made[prop]!.make)(values),
+			]),
+		),
+	};
+	const all = { ...registered, stages: { floor } };
 	const cast = { one: one(pair[0]), two: one(pair[1]) };
 	const written = events.map((event, i) => ({
 		id: `b${i}`,
@@ -192,20 +217,18 @@ export function played(
 					title: "",
 					stage: "floor",
 					time: "day",
-					begins: { at },
+					begins: { at, ...(are && { are }) },
 					beats: written,
 				},
 			],
 		},
-		{ ...registered, stages: { floor: stage } },
+		all,
 	);
 	if (!judged.work || judged.faults.length)
 		throw new Error(JSON.stringify(judged.faults));
-	const [table] = timetables(
-		judged,
-		{ ...registered, stages: { floor: stage } },
-		{ bodies: { one: cast.one.built.body, two: cast.two.built.body } },
-	);
+	const [table] = timetables(judged, all, {
+		bodies: { one: cast.one.built.body, two: cast.two.built.body },
+	});
 	const drawn = new Map(
 		Object.entries(cast).map(([id, { built }]) => [
 			id,
@@ -213,15 +236,15 @@ export function played(
 		]),
 	);
 	const places = placing(
-		stage,
+		floor,
 		{ groundAt: () => 0, waterAt: () => 0 },
 		drawn,
-		new Map(Object.entries(things)),
+		new Map(Object.entries(there)),
 	);
 	const acts = { one: acting(cast.one.built), two: acting(cast.two.built) };
 	const scene = (second: number) => {
 		const all = sceneAt(table!, second);
-		for (const [id, { opens }] of Object.entries(things)) {
+		for (const [id, { opens }] of Object.entries(there)) {
 			const { open = 0, ...it } = all.things.get(id) ?? {};
 			opens?.set(open, "flat" in it);
 		}
@@ -229,6 +252,7 @@ export function played(
 	};
 	return {
 		cast,
+		there,
 		events: table!.events,
 		moves: table!.people,
 		seconds: table!.to,

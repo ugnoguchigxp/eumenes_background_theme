@@ -5,6 +5,7 @@ import { createGiantPeach } from "../../src/props/giant-peach";
 import { drawnBy } from "../../src/props/made-drawn";
 import { modelled } from "../../src/props/modelled";
 import { createGardenPond } from "../../src/stages/garden-pond";
+import { createKitchen } from "../../src/stages/kitchen";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
 import { createStationPlatform } from "../../src/stages/station-platform";
@@ -22,6 +23,7 @@ export const createMakers = (model: Model): Makers => ({
 		"temple-veranda": createTempleVeranda,
 		"stone-square": createStoneSquare,
 		"station-platform": createStationPlatform,
+		kitchen: createKitchen,
 	},
 	props: {
 		"giant-peach": createGiantPeach,

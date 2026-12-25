@@ -38,13 +38,18 @@ export const mug = thing({
 			usual: "round",
 			of: ["round", "none"],
 		},
+		drink: {
+			means: "what is in it once something has been poured into it",
+			usual: "tea",
+			of: ["tea", "green-tea", "coffee", "milk", "water"],
+		},
 		stuff: {
 			means: "what it is made of",
 			usual: "glaze",
 			of: ["glaze", "stoneware", "porcelain", "enamel"],
 		},
 	},
-	make({ high, wide, belly, ear, stuff }) {
+	make({ high, wide, belly, ear, drink: of, stuff }) {
 		const r = wide / 2;
 		const swell = (up: number) => 1 + belly * Math.sin((Math.PI * up) / high);
 		/** The wall outside, at a height and at a share of its width there. */
@@ -94,6 +99,16 @@ export const mug = thing({
 			deep: r,
 			high: high - 0.0074,
 		} as const;
+		const full = high * 0.86;
+		const inside = [
+			[r * 0.5, 0.0077],
+			out(0.0095, 0.7125),
+			out(0.0142, 0.85),
+			...[0.022, ...walls, full]
+				.filter((up) => up <= full)
+				.map((up): Flat => [out(up)[0] - WALL, up]),
+		] as const;
+		const fills = { inside, stuff: of } as const;
 		/** Any place of its brim may come to the lips. */
 		const drink = { at: [0, high, 0], round: out(high)[0] } as const;
 		if (ear === "none") {
@@ -107,6 +122,7 @@ export const mug = thing({
 				},
 				spots: { inside: floor },
 				uses: { drink },
+				fills,
 			};
 		}
 		// It is drawn by how far out of the wall it is, and then laid along that: so its ends go into the wall whatever that is like.
@@ -161,6 +177,7 @@ export const mug = thing({
 			},
 			spots: { inside: floor },
 			uses: { drink },
+			fills,
 		};
 	},
 });

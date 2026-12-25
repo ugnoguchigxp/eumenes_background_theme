@@ -1,6 +1,7 @@
 /** All that a script may name. When one of the versions has to go up is said in docs/play.md; test/versions.test.ts looks. */
 import type { Registered } from "../../src/play";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
+import { kitchen } from "../../src/stages/kitchen/plan";
 import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
 import { modelPlans } from "../../src/props/modelled/plans";
@@ -18,6 +19,7 @@ export const registered: Registered = {
 		"temple-veranda": templeVeranda,
 		"stone-square": stoneSquare,
 		"station-platform": stationPlatform,
+		kitchen,
 	},
 	props: {
 		"giant-peach": {

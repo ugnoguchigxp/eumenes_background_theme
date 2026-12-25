@@ -5,7 +5,7 @@
  */
 
 import type { Values } from "../algorithms/values";
-import type { Use } from "./script";
+import type { State, Time, Use } from "./script";
 
 /** A place on the ground. */
 export type Spot = readonly [x: number, z: number];
@@ -22,6 +22,28 @@ export type Mark = {
 	afloat?: boolean;
 	/** Metres from the ground up to where a thing lies there: on a table. */
 	high?: number;
+};
+
+/** Where a thing may lie besides, and not right before a mark. */
+export type Place = {
+	means: string;
+	/** The marks from which one gets to it. */
+	by: readonly [string, ...string[]];
+	at: Spot;
+	high?: number;
+	/** What it is on goes down to the ground: no foot gets under it. */
+	closed?: true;
+};
+
+/** What is built into a stage: it is in all of its scenes, and may be used from the marks named. */
+export type Fixture = Place & {
+	/** The prop that it is, and what is asked of that. */
+	prop: string;
+	values?: Readonly<Record<string, number | string>>;
+	/** Which way whoever stands right before it looks. */
+	yaw: number;
+	/** The times of day at which it is on when a scene begins. */
+	on?: readonly Time[];
 };
 
 /** What one may walk between two marks, either way; `by` is what it passes, from the first to the second. */
@@ -58,6 +80,9 @@ type Version = { version: number };
 export type StagePlan = Version & {
 	means: string;
 	marks: Readonly<Record<string, Mark>>;
+	/** Not called as any of the marks is, nor as each other. */
+	places?: Readonly<Record<string, Place>>;
+	fixtures?: Readonly<Record<string, Fixture>>;
 	ways: readonly Way[];
 	/** Pairs of marks so near to each other that a thing can be handed over from one to the other. */
 	reach?: readonly (readonly [string, string])[];
@@ -79,6 +104,27 @@ export function unreached({ marks, ways }: StagePlan): string[] {
 export const near = ({ reach = [] }: StagePlan, a: string, b: string) =>
 	reach.some((pair) => pair.includes(a) && pair.includes(b) && a !== b);
 
+/** Where a thing lies: before the mark of that name, at the place, or where the fixture is; `by`: from which marks one gets to it. */
+export type Laid = Omit<Place, "means"> & Pick<Mark, "afloat">;
+export function placeOf(
+	{
+		marks,
+		places = {},
+		fixtures = {},
+	}: Pick<StagePlan, "marks" | "places" | "fixtures">,
+	name: string,
+): Laid | undefined {
+	const mark = own(marks, name);
+	if (!mark) return own(places, name) ?? own(fixtures, name);
+	const { at: _, spot, means: __, ...more } = mark;
+	return { ...more, at: spot, by: [name] };
+}
+/** All where something may be put down. */
+export const restingPlaces = ({ marks, places = {} }: StagePlan) => [
+	...Object.keys(marks),
+	...Object.keys(places),
+];
+
 /** What a work may have done to a thing. What can be picked up can be given; in what can be opened, something may be. */
 export type Deed = "pickUp" | "putDown" | "drift" | "open";
 /** Wide, high and deep, in metres. */
@@ -96,8 +142,14 @@ export type PropPlan = Version & {
 	 * until it is flat, and does not stand before what is in it.
 	 */
 	seenInto?: true;
-	/** What whoever holds it can do with it. */
+	/** Whoever has it has a hand free. */
+	hand?: "one";
+	/** It is a part of a stage (`fixtures`), and nothing that a work brings. */
+	built?: true;
+	/** What can be done with it: by whoever holds it, or, if it can be turned or drawn, where it stands. */
 	uses?: readonly Use[];
+	/** What there is to be seen of it that changes, if anything: as it is to begin with, and otherwise. */
+	states?: readonly [State, State];
 	/** What may be asked of one, if there is anything to choose. */
 	values?: Values;
 	/**

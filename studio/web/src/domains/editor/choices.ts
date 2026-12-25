@@ -7,6 +7,7 @@ import {
 	type Edit,
 	type Event,
 	type Judgement,
+	type State,
 	type Use,
 	type Work,
 } from "@shared/play";
@@ -20,14 +21,55 @@ const ids = (all: readonly Id[]) => all.map(({ id }) => id);
 export const boxesIn = ({ props }: Work) =>
 	props.filter(({ prop }) => registered.props[prop]?.can.includes("open"));
 
-/** What can be done with each of the things of a work, by their ids. */
-const usesIn = ({ props }: Work) =>
+type Kinds = readonly (readonly [id: string, prop: string])[];
+/** What is built into a stage, and what it is. */
+const builtInto = (stage: string): Kinds =>
+	Object.entries(registered.stages[stage]?.fixtures ?? {}).map(
+		([id, { prop }]) => [id, prop],
+	);
+/** What can be done with each of these, by their ids. */
+const usesOf = (kinds: Kinds) =>
 	Object.fromEntries(
-		props.flatMap(({ id, prop }) => {
+		kinds.flatMap(([id, prop]) => {
 			const can = registered.props[prop]?.uses;
 			return can ? [[id, can]] : [];
 		}),
 	) as Record<string, readonly Use[]>;
+/** The two states of each of all in a scene that has them, and which of them it has if nothing is said: a lamp is on at night. */
+export const statesIn = (
+	{ props }: Work,
+	{ stage, time }: Pick<SceneScript, "stage" | "time">,
+) =>
+	[
+		...props.map(({ id, prop }) => [id, prop] as const),
+		...builtInto(stage),
+	].flatMap(([id, prop]) => {
+		const states = registered.props[prop]?.states;
+		const { on } = registered.stages[stage]?.fixtures?.[id] ?? {};
+		return states
+			? [{ id, states, usual: states[on?.includes(time) ? 1 : 0] }]
+			: [];
+	});
+/** Where somebody may stand. */
+export const marksOf = (stage: string) =>
+	Object.keys(registered.stages[stage]?.marks ?? {});
+/** Where a thing may be put: before a mark, or at a place for things. */
+export const putAt = (stage: string) => [
+	...marksOf(stage),
+	...Object.keys(registered.stages[stage]?.places ?? {}),
+];
+/** What a scene that begins as things stand at a time has to say, for it is not so by itself. */
+export const statesNow = (
+	work: Work,
+	scene: SceneScript,
+	{ much }: Standing,
+): Record<string, State> =>
+	Object.fromEntries(
+		statesIn(work, scene).flatMap(({ id, states, usual }) => {
+			const is = states[much.get(id) ? 1 : 0];
+			return is === usual ? [] : [[id, is]];
+		}),
+	);
 
 /** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are. */
 export function placesIn(now: Standing) {
@@ -48,14 +90,20 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	const opening = scenes.find(({ id }) => id === scene.id)?.opening;
 	const here = (all: readonly Id[]) =>
 		ids(all).filter((id) => !opening || opening.at.has(id));
-	const uses = usesIn(work);
 	const things = here(work.props);
+	const kinds = work.props.map(({ id, prop }) => [id, prop] as const);
+	const built = builtInto(scene.stage);
+	const fills = statesIn(work, scene).flatMap(({ id, states }) =>
+		states[1] === "full" ? [id] : [],
+	);
 	return {
 		people: here(work.cast),
 		things,
-		uses: Object.fromEntries(
-			things.flatMap((id) => (uses[id] ? [[id, uses[id]]] : [])),
-		),
+		uses: usesOf([...kinds.filter(([id]) => things.includes(id)), ...built]),
+		/** What is built in, and what something can be poured into. */
+		built: built.map(([id]) => id),
+		fills: things.filter((id) => fills.includes(id)),
+		places: Object.keys(stage?.places ?? {}),
 		boxes: here(boxesIn(work)),
 		marks: Object.keys(stage?.marks ?? {}),
 		streams: Object.keys(stage?.streams ?? {}),
@@ -86,7 +134,7 @@ export type Using = Extract<Draft, { do: "use" }>;
 /** To whom or to what something can be done, and what it is called if it is done to nobody and nothing: that is no choice for all. */
 export function doneTo(
 	{ who, what, how }: Pick<Using, "who" | "what" | "how">,
-	{ people, things }: Pick<ThereIs, "people" | "things">,
+	{ people, things, fills }: Pick<ThereIs, "people" | "things" | "fills">,
 ): { of: string[]; none?: string } {
 	const others = things.filter((it) => it !== what);
 	switch (how) {
@@ -96,6 +144,8 @@ export function doneTo(
 			return { of: others, none: "なし" };
 		case "cut":
 			return { of: others };
+		case "pour":
+			return { of: fills.filter((it) => it !== what) };
 		default:
 			return { of: [] };
 	}
@@ -108,7 +158,7 @@ const usings = (there: ThereIs): Using[] =>
 				const own = { do: "use", who, what, how } as const;
 				const { of, none } = doneTo(own, there);
 				const to = of.map((on) => ({ ...own, on }));
-				return none || how === "drink" || how === "call" ? [own, ...to] : to;
+				return none || (how !== "cut" && how !== "pour") ? [own, ...to] : to;
 			}),
 		),
 	);
@@ -139,7 +189,7 @@ export function usedElse(
 
 /** Everything that a deed could be about in the scene. Nothing, if somebody or something is lacking for it. */
 export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
-	const { people, things, boxes, marks, streams, shots } = there;
+	const { people, things, boxes, marks, places, built, streams, shots } = there;
 	const each = <T>(names: readonly string[], make: (name: string) => T[]) =>
 		names.flatMap(make);
 	switch (deed) {
@@ -148,15 +198,24 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 		case "say":
 			return people.map((who) => ({ do: deed, who, text: "" }));
 		case "walk":
-			return each(marks, (to) => people.map((who) => ({ do: deed, who, to })));
+			return each([...marks, ...places, ...built], (to) =>
+				people.map((who) => ({ do: deed, who, to })),
+			);
 		case "look":
-			return each([...things, ...people, ...marks], (at) =>
+			return each([...things, ...people, ...built, ...marks], (at) =>
 				people.flatMap((who) => (who === at ? [] : [{ do: deed, who, at }])),
 			);
 		case "pickUp":
-		case "putDown":
 			return each(things, (what) =>
 				people.map((who) => ({ do: deed, who, what })),
+			);
+		case "putDown":
+			// (Right before them, if there is room.)
+			return each(things, (what) =>
+				people.flatMap((who) => [
+					{ do: deed, who, what },
+					...places.map((at) => ({ do: deed, who, what, at })),
+				]),
 			);
 		case "give":
 			return each(things, (what) =>
@@ -193,7 +252,7 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 	}
 }
 
-/** Puts something new into the work, and into the scene that is open, at a mark where it is not in the way. */
+/** Puts something new into the work, and into the scene that is open, where it is not in the way. */
 export function placing(
 	work: Work,
 	add: Edit,
@@ -201,16 +260,19 @@ export function placing(
 ): Edit[] {
 	const [id] = edited(work, [add], registered).made ?? [];
 	if (!scene || scene.begins === "as-left" || id === undefined) return [add];
-	const { at } = scene.begins;
+	const { at, ...rest } = scene.begins;
 	const put = (mark: string): Edit[] => [
 		add,
 		{
 			op: "change",
 			id: scene.id,
-			set: { begins: { at: { ...at, [id]: mark } } },
+			set: { begins: { ...rest, at: { ...at, [id]: mark } } },
 		},
 	];
-	const marks = Object.keys(registered.stages[scene.stage]?.marks ?? {});
-	const mark = best(work, marks, put);
+	const mark = best(
+		work,
+		add.op === "addProp" ? putAt(scene.stage) : marksOf(scene.stage),
+		put,
+	);
 	return mark === undefined ? [add] : put(mark);
 }

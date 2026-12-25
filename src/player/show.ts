@@ -16,7 +16,7 @@ import {
 	type Timing,
 	type Work,
 } from "../play";
-import { known } from "../play/registered";
+import { known, own } from "../play/registered";
 import { createClock, type Clock } from "./clock";
 import type { MakeStage, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
 import type { Heights } from "./near";
@@ -77,6 +77,10 @@ type Made = {
 	/** Goes on while something is still being got ready. */
 	busy?: Promise<void>;
 };
+/** How far each thing is in its second state, of those that are in it at all. */
+const turnedIn = ({ things }: Scene) =>
+	new Map([...things].flatMap(([id, { much }]) => (much ? [[id, much]] : [])));
+
 /** Gives the page its turn. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
 
@@ -117,12 +121,16 @@ export function createShow({
 	};
 	renderer.domElement.addEventListener("webglcontextlost", loses);
 
+	/** What a thing is, by its name: one that is built into the stage, or one of the work's. */
+	const thingOf = (id: string, table: Timetable) =>
+		own(planOf(table).fixtures ?? {}, id) ??
+		work!.props.find((one) => one.id === id)!;
 	/** What somebody or something is kept by, on their stage: whoever is asked for otherwise is another. */
-	const keyOf = (id: string) => {
-		const { cast, props } = work!;
-		const person = cast.find((one) => one.id === id)?.person;
-		const thing = props.find((one) => one.id === id);
-		return `${id} ${JSON.stringify(person ?? [thing!.prop, thing!.values])}`;
+	const keyOf = (id: string, table: Timetable) => {
+		const person = work!.cast.find((one) => one.id === id)?.person;
+		if (person) return `${id} ${JSON.stringify(person)}`;
+		const { prop, values } = thingOf(id, table);
+		return `${id} ${JSON.stringify([prop, values])}`;
 	};
 	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
 
@@ -137,7 +145,7 @@ export function createShow({
 			const here = wanted.get(key) ?? [];
 			const keys = new Set(
 				here.flatMap((it) =>
-					[...it.people.keys(), ...it.things.keys()].map(keyOf),
+					[...it.people.keys(), ...it.things.keys()].map((id) => keyOf(id, it)),
 				),
 			);
 			for (const all of [people, things])
@@ -170,15 +178,15 @@ export function createShow({
 			for (const table of here) {
 				for (const id of table.people.keys()) {
 					const { person } = work!.cast.find((one) => one.id === id)!;
-					if (people.has(keyOf(id))) continue;
-					people.set(keyOf(id), makers.person(person));
+					if (people.has(keyOf(id, table))) continue;
+					people.set(keyOf(id, table), makers.person(person));
 					own.came++;
 				}
 				for (const id of table.things.keys()) {
-					const { prop, values } = work!.props.find((one) => one.id === id)!;
-					if (things.has(keyOf(id))) continue;
+					const { prop, values } = thingOf(id, table);
+					if (things.has(keyOf(id, table))) continue;
 					const make = known(makers.props, prop, "maker of a prop");
-					things.set(keyOf(id), make(values));
+					things.set(keyOf(id, table), make(values));
 					own.came++;
 				}
 			}
@@ -227,7 +235,7 @@ export function createShow({
 		const { stage, people } = made.get(stageOf(table))!;
 		return {
 			groundAt: (x, z) => stage.groundAt(x, z),
-			eyes: (who) => people.get(keyOf(who))!.eyes,
+			eyes: (who) => people.get(keyOf(who, table))!.eyes,
 		};
 	}
 	function settingOf(table: Timetable): Setting {
@@ -235,7 +243,7 @@ export function createShow({
 		if (old) return old;
 		const { stage, people, things } = made.get(stageOf(table))!;
 		const of = <T>(ids: Iterable<string>, all: Map<string, T>) =>
-			new Map([...ids].map((id) => [id, all.get(keyOf(id))!]));
+			new Map([...ids].map((id) => [id, all.get(keyOf(id, table))!]));
 		const own = setting({
 			table,
 			plan: planOf(table),
@@ -319,6 +327,7 @@ export function createShow({
 				second,
 				scene.hour,
 				standing(scene),
+				turnedIn(scene),
 			);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;

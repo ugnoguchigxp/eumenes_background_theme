@@ -112,12 +112,12 @@ test("what is in a thing fits into it", () => {
 	const work = boxed();
 	Object.assign(work.props[1]!, { prop: "stool" });
 	expect(judged(work).faults).toMatchObject([{ kind: "tooLarge" }]);
-	// A kettle does as a rule, and not if its spout would come out in front.
+	// A kettle does as a rule, and not if its spout would come out at the side.
 	for (const [values, wrong] of [
 		[undefined, []],
 		[{ wide: 0.2, spout: 0.09 }, ["tooLarge"]],
 	] as const) {
-		const work = boxed();
+		const work = boxed({ wide: 0.4 });
 		Object.assign(work.props[1]!, {
 			prop: "kettle",
 			...(values && { values }),
@@ -218,6 +218,11 @@ test("a thing is made with what is asked of it, and anew when that is another", 
 test("whoever writes is told of every value, how far it goes and what it is as a rule", () => {
 	const text = digest(everything);
 	for (const [name, { make }] of Object.entries(made)) {
+		// (No work can bring one of what is built into stages.)
+		if (everything.props[name]!.built) {
+			expect(text.split("\nProps, ")[1]).not.toContain(`\n- ${name} (`);
+			continue;
+		}
 		const own = text.slice(text.indexOf(`- ${name} (`)).split("\n- ")[0]!;
 		for (const [value, it] of Object.entries(make.values)) {
 			expect(own).toContain(`\n  ${value}, `);

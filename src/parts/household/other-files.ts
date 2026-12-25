@@ -67,15 +67,6 @@ export const otherFiles = {
 		"./assets/D18_small_dish.glb?no-inline",
 		import.meta.url,
 	),
-	D19_spoon: new URL("./assets/D19_spoon.glb?no-inline", import.meta.url),
-	D20_jar_plain: new URL(
-		"./assets/D20_jar_plain.glb?no-inline",
-		import.meta.url,
-	),
-	D20_jar_ribbed: new URL(
-		"./assets/D20_jar_ribbed.glb?no-inline",
-		import.meta.url,
-	),
 	D21_sneakers: new URL("./assets/D21_sneakers.glb?no-inline", import.meta.url),
 	D21_sneakers_laces: new URL(
 		"./assets/D21_sneakers_laces.glb?no-inline",
@@ -272,7 +263,6 @@ export const otherFiles = {
 		"./assets/G27_dry_grass.glb?no-inline",
 		import.meta.url,
 	),
-	K01_sink: new URL("./assets/K01_sink.glb?no-inline", import.meta.url),
 	K02_mixer_tap: new URL(
 		"./assets/K02_mixer_tap.glb?no-inline",
 		import.meta.url,
@@ -281,63 +271,14 @@ export const otherFiles = {
 		"./assets/K03_drain_cover.glb?no-inline",
 		import.meta.url,
 	),
-	K04_soap_pump: new URL(
-		"./assets/K04_soap_pump.glb?no-inline",
-		import.meta.url,
-	),
-	K05_sponge: new URL("./assets/K05_sponge.glb?no-inline", import.meta.url),
-	K06_sponge_holder: new URL(
-		"./assets/K06_sponge_holder.glb?no-inline",
-		import.meta.url,
-	),
-	K07_dish_towel_folded: new URL(
-		"./assets/K07_dish_towel_folded.glb?no-inline",
-		import.meta.url,
-	),
-	K07_dish_towel_hung: new URL(
-		"./assets/K07_dish_towel_hung.glb?no-inline",
-		import.meta.url,
-	),
 	K08_dish_brush: new URL(
 		"./assets/K08_dish_brush.glb?no-inline",
-		import.meta.url,
-	),
-	K09_towel_bar: new URL(
-		"./assets/K09_towel_bar.glb?no-inline",
-		import.meta.url,
-	),
-	K10_worktop: new URL("./assets/K10_worktop.glb?no-inline", import.meta.url),
-	K11_base_unit: new URL(
-		"./assets/K11_base_unit.glb?no-inline",
 		import.meta.url,
 	),
 	K12_wall_unit: new URL(
 		"./assets/K12_wall_unit.glb?no-inline",
 		import.meta.url,
 	),
-	K13_crockery_cupboard: new URL(
-		"./assets/K13_crockery_cupboard.glb?no-inline",
-		import.meta.url,
-	),
-	K14_wagon: new URL("./assets/K14_wagon.glb?no-inline", import.meta.url),
-	K15_pedal_bin: new URL(
-		"./assets/K15_pedal_bin.glb?no-inline",
-		import.meta.url,
-	),
-	K16_dining_table: new URL(
-		"./assets/K16_dining_table.glb?no-inline",
-		import.meta.url,
-	),
-	K17_rice_bowl: new URL(
-		"./assets/K17_rice_bowl.glb?no-inline",
-		import.meta.url,
-	),
-	K18_plate: new URL("./assets/K18_plate.glb?no-inline", import.meta.url),
-	K19_soup_bowl: new URL(
-		"./assets/K19_soup_bowl.glb?no-inline",
-		import.meta.url,
-	),
-	K20_glass: new URL("./assets/K20_glass.glb?no-inline", import.meta.url),
 	K21_chopsticks: new URL(
 		"./assets/K21_chopsticks.glb?no-inline",
 		import.meta.url,
@@ -351,22 +292,12 @@ export const otherFiles = {
 		"./assets/K24_butter_knife.glb?no-inline",
 		import.meta.url,
 	),
-	K25_teapot: new URL("./assets/K25_teapot.glb?no-inline", import.meta.url),
-	K26_tea_cup: new URL("./assets/K26_tea_cup.glb?no-inline", import.meta.url),
 	K27_serving_tray: new URL(
 		"./assets/K27_serving_tray.glb?no-inline",
 		import.meta.url,
 	),
-	K28_cutting_board: new URL(
-		"./assets/K28_cutting_board.glb?no-inline",
-		import.meta.url,
-	),
 	K29_kitchen_knife: new URL(
 		"./assets/K29_kitchen_knife.glb?no-inline",
-		import.meta.url,
-	),
-	K30_knife_block: new URL(
-		"./assets/K30_knife_block.glb?no-inline",
 		import.meta.url,
 	),
 	K31_mixing_bowl: new URL(
@@ -390,10 +321,6 @@ export const otherFiles = {
 	K37_grater: new URL("./assets/K37_grater.glb?no-inline", import.meta.url),
 	K38_tongs: new URL("./assets/K38_tongs.glb?no-inline", import.meta.url),
 	K39_hob: new URL("./assets/K39_hob.glb?no-inline", import.meta.url),
-	K40_range_hood: new URL(
-		"./assets/K40_range_hood.glb?no-inline",
-		import.meta.url,
-	),
 	K41_saucepan: new URL("./assets/K41_saucepan.glb?no-inline", import.meta.url),
 	K42_frying_pan: new URL(
 		"./assets/K42_frying_pan.glb?no-inline",
@@ -403,16 +330,6 @@ export const otherFiles = {
 		"./assets/K43_casserole.glb?no-inline",
 		import.meta.url,
 	),
-	K44_ladle: new URL("./assets/K44_ladle.glb?no-inline", import.meta.url),
-	K45_wooden_spatula: new URL(
-		"./assets/K45_wooden_spatula.glb?no-inline",
-		import.meta.url,
-	),
-	K46_whisk: new URL("./assets/K46_whisk.glb?no-inline", import.meta.url),
-	K47_utensil_crock: new URL(
-		"./assets/K47_utensil_crock.glb?no-inline",
-		import.meta.url,
-	),
 	K48_turner: new URL("./assets/K48_turner.glb?no-inline", import.meta.url),
 	K49_trivet: new URL("./assets/K49_trivet.glb?no-inline", import.meta.url),
 	K50_pot_holder: new URL(
@@ -420,48 +337,12 @@ export const otherFiles = {
 		import.meta.url,
 	),
 	K51_food_bag: new URL("./assets/K51_food_bag.glb?no-inline", import.meta.url),
-	K52_container: new URL(
-		"./assets/K52_container.glb?no-inline",
-		import.meta.url,
-	),
-	K53_oil_bottle: new URL(
-		"./assets/K53_oil_bottle.glb?no-inline",
-		import.meta.url,
-	),
-	K54_pepper_mill: new URL(
-		"./assets/K54_pepper_mill.glb?no-inline",
-		import.meta.url,
-	),
-	K55_salt_shaker: new URL(
-		"./assets/K55_salt_shaker.glb?no-inline",
-		import.meta.url,
-	),
 	K56_soy_bottle: new URL(
 		"./assets/K56_soy_bottle.glb?no-inline",
 		import.meta.url,
 	),
-	K57_spice_rack: new URL(
-		"./assets/K57_spice_rack.glb?no-inline",
-		import.meta.url,
-	),
-	K58_kitchen_paper: new URL(
-		"./assets/K58_kitchen_paper.glb?no-inline",
-		import.meta.url,
-	),
-	K59_paper_stand: new URL(
-		"./assets/K59_paper_stand.glb?no-inline",
-		import.meta.url,
-	),
-	K60_coffee_tin: new URL(
-		"./assets/K60_coffee_tin.glb?no-inline",
-		import.meta.url,
-	),
 	K61_rice_bin: new URL("./assets/K61_rice_bin.glb?no-inline", import.meta.url),
 	K62_kettle: new URL("./assets/K62_kettle.glb?no-inline", import.meta.url),
-	K63_rice_cooker: new URL(
-		"./assets/K63_rice_cooker.glb?no-inline",
-		import.meta.url,
-	),
 	K64_fridge: new URL("./assets/K64_fridge.glb?no-inline", import.meta.url),
 	K65_microwave: new URL(
 		"./assets/K65_microwave.glb?no-inline",
@@ -483,15 +364,6 @@ export const otherFiles = {
 	K70_lemon: new URL("./assets/K70_lemon.glb?no-inline", import.meta.url),
 	K71_tomato: new URL("./assets/K71_tomato.glb?no-inline", import.meta.url),
 	K72_egg: new URL("./assets/K72_egg.glb?no-inline", import.meta.url),
-	K73_apple: new URL("./assets/K73_apple.glb?no-inline", import.meta.url),
-	K74_bread_slice: new URL(
-		"./assets/K74_bread_slice.glb?no-inline",
-		import.meta.url,
-	),
-	K75_milk_carton: new URL(
-		"./assets/K75_milk_carton.glb?no-inline",
-		import.meta.url,
-	),
 	K76_greens: new URL("./assets/K76_greens.glb?no-inline", import.meta.url),
 	K77_onion: new URL("./assets/K77_onion.glb?no-inline", import.meta.url),
 	K78_oatmeal: new URL("./assets/K78_oatmeal.glb?no-inline", import.meta.url),
@@ -504,7 +376,6 @@ export const otherFiles = {
 		import.meta.url,
 	),
 	P02_shirt: new URL("./assets/P02_shirt.glb?no-inline", import.meta.url),
-	P03_basket: new URL("./assets/P03_basket.glb?no-inline", import.meta.url),
 	P04_sheer_curtain: new URL(
 		"./assets/P04_sheer_curtain.glb?no-inline",
 		import.meta.url,
@@ -512,10 +383,6 @@ export const otherFiles = {
 	P05_sofa: new URL("./assets/P05_sofa.glb?no-inline", import.meta.url),
 	P06_knitted_throw: new URL(
 		"./assets/P06_knitted_throw.glb?no-inline",
-		import.meta.url,
-	),
-	P07_dish_rack: new URL(
-		"./assets/P07_dish_rack.glb?no-inline",
 		import.meta.url,
 	),
 	P08_umbrella: new URL("./assets/P08_umbrella.glb?no-inline", import.meta.url),

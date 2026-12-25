@@ -29,11 +29,12 @@ const OUTCOME =
 
 /** The same form, told in half the letters: what comes in it more than once is written once. */
 const short = <S extends ZodType>(schema: S) => {
-	const input = () =>
-		z.toJSONSchema(schema, { io: "input", reused: "ref" }) as Record<
-			string,
-			unknown
-		>;
+	const input = () => {
+		const told = z.toJSONSchema(schema, { io: "input", reused: "ref" });
+		// (What Zod calls __schema12 is named more than a hundred times.)
+		const text = JSON.stringify(told).replaceAll("__schema", "t");
+		return JSON.parse(text) as Record<string, unknown>;
+	};
 	return {
 		"~standard": {
 			...schema["~standard"],

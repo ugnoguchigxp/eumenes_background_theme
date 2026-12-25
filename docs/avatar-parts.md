@@ -454,7 +454,7 @@ weather.render(scene, camera, day, clock, { ...motion, roof: tour.roofAt(here, k
 
 ## 家の日用品
 
-一般家庭の物293品、303点です（家具・家電・建具・食器・調理道具・文具・おもちゃ・布もの・靴・庭の道具・食べ物・草木）。Blender で作った GLB で、寸法は実寸の m、上は +y、原点は置いた面の中央か、下がる物なら吊る所です。合わせて約 1.7 MB です。散歩の「小人の散歩」が使います。
+一般家庭の物293品、303点です（家具・家電・建具・食器・調理道具・文具・おもちゃ・布もの・靴・庭の道具・食べ物・草木）。Blender で作った GLB で、寸法は実寸の m、上は +y、原点は置いた面の中央か、下がる物なら吊る所です。合わせて約 1.7 MB です。散歩の「小人の散歩」と、シアターの[台所](play.md#いまの台所kitchen)と小道具が使います。全部でなく決まった物だけを読むなら、`household/read.ts` の `fetchThings(files)` にファイルの表を渡します。
 
 ```ts
 const household = await loadHousehold(); // household/load.ts。303点をまとめて読む

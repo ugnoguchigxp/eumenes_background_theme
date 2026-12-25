@@ -6,8 +6,9 @@
  * the rest anew while the work is watched changes no picture that has been seen.
  */
 import { randomOf } from "../algorithms/random";
-import type { Standing } from "./standing";
-import type { Spot, StagePlan } from "./registered";
+import { type Standing, whereOf } from "./standing";
+import type { Laid as Lies, Spot, StagePlan } from "./registered";
+import { WORKS } from "./deeds";
 import type { Event } from "./script";
 import type { PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
@@ -112,6 +113,17 @@ export function ruling(
 		heads: headsOf(who, t, beat),
 		low: [],
 	});
+	/** Somebody at what lies before them: both, and their legs as high up as that is. */
+	function at(who: string, { at, high = 0 }: Lies, beat: Laid): Subject {
+		const { at: own } = spotOf(who, beat.before);
+		return {
+			heads: [{ who, at: own }],
+			low: [
+				{ at: own, high },
+				{ at, high },
+			],
+		};
+	}
 
 	/** What an event is to be seen for while it goes on. */
 	function wanted(event: Event, t: number, beat: Laid): Picture | undefined {
@@ -137,43 +149,24 @@ export function ruling(
 			case "pickUp":
 			case "putDown":
 			case "open": {
-				const { at, spot, high = 0 } = spotOf(event.who, beat.before);
-				return {
-					heads: [{ who: event.who, at }],
-					low: [
-						{ at, high },
-						{ at: spot, high },
-					],
-				};
+				const now = event.do === "putDown" ? beat.now : beat.before;
+				return at(event.who, whereOf(event.what, stage, now), beat);
 			}
 			case "use": {
-				const { who, how, on } = event;
+				const { who, what, how, on } = event;
 				const one = alone(who, t, beat);
-				if (on === undefined) return one;
-				if (how === "show") return joined([one, alone(on, t, beat)]);
-				const { at, spot, high = 0 } = spotOf(who, beat.before);
-				return {
-					heads: [{ who, at }],
-					low: [
-						{ at, high },
-						{ at: spot, high },
-					],
-				};
+				const there = WORKS[how] === undefined ? on : what;
+				if (there === undefined) return one;
+				if (how === "show") return joined([one, alone(there, t, beat)]);
+				return at(who, whereOf(there, stage, beat.before), beat);
 			}
 			case "comeOpen": {
 				// (Whoever stands before it is seen with it, though they do nothing.)
-				const { at: places } = beat.before;
-				const mark = places.get(event.what);
-				const near = [...people.keys()].filter((it) => places.get(it) === mark);
-				if (!near.length) return "all";
-				const { at, spot, high = 0 } = stage.marks[mark!]!;
-				return {
-					heads: near.map((who) => ({ who, at })),
-					low: [
-						{ at, high },
-						{ at: spot, high },
-					],
-				};
+				const there = whereOf(event.what, stage, beat.before);
+				const near = [...people.keys()].filter((it) =>
+					there.by.includes(beat.before.at.get(it)!),
+				);
+				return joined(near.map((who) => at(who, there, beat))) ?? "all";
 			}
 			case "startle": {
 				const one = alone(event.who, t, beat);

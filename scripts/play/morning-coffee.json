@@ -1,0 +1,477 @@
+{
+	"format": 2,
+	"title": "朝のコーヒー",
+	"seed": 31,
+	"cast": [
+		{
+			"id": "father",
+			"name": "父",
+			"person": {
+				"seed": 3105,
+				"sex": 1,
+				"age": 52,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"over": "none",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"slung": "none",
+					"top": "shirtTucked",
+					"bottom": "straight",
+					"shoes": "flats",
+					"topColour": "#8a9aa0",
+					"overColour": "#8a9aa0",
+					"bottomColour": "#4a4a50",
+					"shoeColour": "#8c8a84"
+				}
+			}
+		},
+		{
+			"id": "daughter",
+			"name": "娘",
+			"person": {
+				"seed": 3122,
+				"sex": -1,
+				"age": 22,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "bob",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"over": "none",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"slung": "none",
+					"top": "sweater",
+					"bottom": "straight",
+					"shoes": "flats",
+					"topColour": "#b9a27c",
+					"overColour": "#b9a27c",
+					"bottomColour": "#5d6472",
+					"shoeColour": "#a9a294"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "kettle",
+			"name": "コーヒーのやかん",
+			"prop": "kettle",
+			"values": {
+				"stuff": "enamel"
+			}
+		},
+		{
+			"id": "cup",
+			"name": "父のカップ",
+			"prop": "mug",
+			"values": {
+				"drink": "coffee"
+			}
+		},
+		{
+			"id": "small-cup",
+			"name": "娘のカップ",
+			"prop": "mug",
+			"values": {
+				"drink": "milk",
+				"stuff": "porcelain"
+			}
+		},
+		{
+			"id": "milk",
+			"name": "牛乳",
+			"prop": "milk"
+		}
+	],
+	"scenes": [
+		{
+			"id": "morning",
+			"title": "朝の台所",
+			"stage": "kitchen",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"father": "cooker",
+					"daughter": "door",
+					"kettle": "cooker",
+					"cup": "dining",
+					"small-cup": "table-middle",
+					"milk": "counter-right"
+				},
+				"are": {
+					"fire": "on"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "日曜日の朝。台所に、日が差しています。"
+						},
+						{
+							"id": "e2",
+							"do": "shot",
+							"shot": "wide"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "daughter",
+							"text": "おはよう。いいにおい。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "father",
+							"text": "おはよう。ちょうど、できたところだ。"
+						},
+						{
+							"id": "e5",
+							"do": "look",
+							"who": "father",
+							"at": "daughter"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "shot",
+							"shot": "stovetop"
+						},
+						{
+							"id": "e7",
+							"do": "use",
+							"who": "father",
+							"what": "fire",
+							"how": "turn-off"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e9",
+							"do": "pickUp",
+							"who": "father",
+							"what": "kettle"
+						},
+						{
+							"id": "e10",
+							"do": "walk",
+							"who": "daughter",
+							"to": "dining-beside"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "walk",
+							"who": "father",
+							"to": "dining"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "shot",
+							"shot": "tabletop"
+						},
+						{
+							"id": "e13",
+							"do": "use",
+							"who": "father",
+							"what": "kettle",
+							"how": "pour",
+							"on": "cup"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e14",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "father",
+							"text": "おまえも、飲むか。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e16",
+							"do": "feel",
+							"who": "daughter",
+							"mood": "troubled"
+						},
+						{
+							"id": "e17",
+							"do": "say",
+							"who": "daughter",
+							"text": "コーヒーは、苦いから。わたしは、牛乳。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e18",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e19",
+							"do": "walk",
+							"who": "daughter",
+							"to": "cooker"
+						},
+						{
+							"id": "e20",
+							"do": "putDown",
+							"who": "father",
+							"what": "kettle",
+							"at": "table-corner"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e21",
+							"do": "pickUp",
+							"who": "daughter",
+							"what": "milk"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e22",
+							"do": "walk",
+							"who": "daughter",
+							"to": "dining-beside"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e23",
+							"do": "shot",
+							"shot": "tabletop"
+						},
+						{
+							"id": "e24",
+							"do": "use",
+							"who": "daughter",
+							"what": "milk",
+							"how": "pour",
+							"on": "small-cup"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e25",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e26",
+							"do": "putDown",
+							"who": "daughter",
+							"what": "milk",
+							"at": "dining-beside"
+						},
+						{
+							"id": "e27",
+							"do": "pickUp",
+							"who": "father",
+							"what": "cup"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e28",
+							"do": "pickUp",
+							"who": "daughter",
+							"what": "small-cup"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e29",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e30",
+							"do": "use",
+							"who": "father",
+							"what": "cup",
+							"how": "drink"
+						},
+						{
+							"id": "e31",
+							"do": "use",
+							"who": "daughter",
+							"what": "small-cup",
+							"how": "drink"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e32",
+							"do": "feel",
+							"who": "daughter",
+							"mood": "glad"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "daughter",
+							"text": "おいしい。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "father",
+							"text": "コーヒーは、いつ飲めるようになるんだ。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "daughter",
+							"text": "大人になったら。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e36",
+							"do": "feel",
+							"who": "father",
+							"mood": "surprised"
+						},
+						{
+							"id": "e37",
+							"do": "say",
+							"who": "father",
+							"text": "もう、二十二だぞ。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e38",
+							"do": "feel",
+							"who": "father",
+							"mood": "laughing"
+						},
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "daughter",
+							"mood": "laughing"
+						}
+					]
+				}
+			]
+		}
+	]
+}

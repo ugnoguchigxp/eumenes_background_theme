@@ -10,6 +10,7 @@ import {
 import { registered } from "../play/registered";
 import peach from "../play/momotaro-river.json" with { type: "json" };
 import tale from "../play/momotaro.json" with { type: "json" };
+import { kitchenRequests } from "./kitchen-requests";
 
 export type Request = {
 	name: string;
@@ -29,6 +30,8 @@ export type Request = {
 	uses?: Use[];
 	/** What is to be heard in it: one of these, however it is written. */
 	hears?: readonly string[];
+	/** The stage of one of its scenes. */
+	stage?: string;
 	/** The weather of one of its scenes; without it that of all is clear. */
 	weather?: Weather;
 	/** A thing that has to be in it: of one of the words, or between the two numbers. */
@@ -721,6 +724,7 @@ export const requests: Request[] = [
 	...fresh,
 	...doing,
 	...things,
+	...kitchenRequests,
 	...otherwise.map((one) => ({ ...one, kind: "plain" as const, work: boxes })),
 	...changes.map((one) => ({ ...one, kind: "plain" as const, work })),
 	...later.map((one) => ({ ...one, kind: "plain" as const, work: whole })),

@@ -262,7 +262,7 @@ test("what cannot be asked is told of by its name", () => {
 	expect(() => make({ high: Number.NaN })).toThrow(RangeError);
 	expect(() => make({ high: null as never })).toThrow(RangeError);
 	expect(() => make({ hight: 0.1 })).toThrow(
-		"no value is called hight: there are high, wide, belly, ear, stuff",
+		"no value is called hight: there are high, wide, belly, ear, drink, stuff",
 	);
 	expect(() => make({ toString: 1 })).toThrow("no value is called toString");
 	expect(() => make({ stuff: "gold" })).toThrow(

@@ -7,10 +7,36 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 	show: "person",
 	cut: "thing",
 	swing: "thing",
+	pour: "thing",
 };
-/** The thing that is cut or struck. */
+/** What has to be said in "on", and cannot be left out. */
+export const needsOn = (how: Use) => how === "cut" || how === "pour";
+/**
+ * What is done to a thing where it stands, with a hand that is free, and how much of its second state it is in then.
+ * All other things that are used are held.
+ */
+export const WORKS: Readonly<Partial<Record<Use, 0 | 1>>> = {
+	"turn-on": 1,
+	"turn-off": 0,
+	open: 1,
+	close: 0,
+};
+type Used = Extract<Event, { do: "use" }>;
+/** The thing that is cut or struck, or poured into. */
 const struck = (event: Event) =>
 	event.do === "use" && ON[event.how] === "thing" ? event.on : undefined;
+/** Of what is in a cup, so much is left after one has drunk of it. */
+const LEFT = 0.6;
+/** What a use makes of a thing: how much of its second state it is in then, by how much it `was`. */
+export function made(
+	{ what, how, on }: Used,
+	was: (what: string) => number,
+): { what: string; much: number } | undefined {
+	if (how === "pour" && on !== undefined) return { what: on, much: 1 };
+	if (how === "drink" && was(what) > 0) return { what, much: was(what) * LEFT };
+	const much = WORKS[how];
+	return much === undefined ? undefined : { what, much };
+}
 
 type Busy = Parameters<typeof said<"busy">>[1];
 /** What an event keeps busy: nothing can be busy twice at once. */

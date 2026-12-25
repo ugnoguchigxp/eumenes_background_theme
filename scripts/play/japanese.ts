@@ -4,6 +4,7 @@ import type {
 	Fault,
 	Kind,
 	Mood,
+	State,
 	Use,
 	Weather,
 	Work,
@@ -77,6 +78,25 @@ const names: Record<string, string> = {
 	"at-waiting": "電車を待つ所に寄る",
 	"at-the-train-door": "ドアが開く所に寄る",
 	"along-the-platform": "ホームに沿って",
+	kitchen: "いまの台所",
+	sink: "流しの前",
+	cooker: "こんろの前",
+	"by-the-fridge": "冷蔵庫の前",
+	dining: "食卓の前",
+	"dining-beside": "食卓の前の隣",
+	"dining-end": "食卓の端",
+	"counter-left": "流しの横の台",
+	"counter-right": "こんろの横の台",
+	"table-middle": "食卓の真ん中",
+	"table-corner": "食卓の角",
+	tap: "蛇口",
+	fire: "こんろ",
+	icebox: "冷蔵庫",
+	light: "灯り",
+	counter: "調理台に沿って",
+	stovetop: "こんろの上に寄る",
+	tabletop: "食卓の上に寄る",
+	"into-the-fridge": "冷蔵庫の中をのぞく",
 };
 export const times = {
 	morning: "朝",
@@ -123,7 +143,22 @@ export const doings = {
 	show: "見せる",
 	cut: "切る",
 	swing: "振る",
+	pour: "注ぐ",
+	"turn-on": "つける",
+	"turn-off": "止める",
+	open: "開ける",
+	close: "閉める",
 } satisfies Record<Use, string>;
+
+/** How a thing may be that has two states. */
+export const states = {
+	empty: "空",
+	full: "入っている",
+	off: "止まっている",
+	on: "ついている",
+	closed: "閉まっている",
+	open: "開いている",
+} satisfies Record<State, string>;
 
 export const startles = {
 	back: "のけぞる",
@@ -157,6 +192,8 @@ const values: Record<string, string> = {
 	holds: "中身",
 	hoops: "たが",
 	belly: "膨らみ",
+	rim: "縁の幅",
+	uneven: "ゆがみ",
 	ear: "耳",
 	long: "長さ",
 	blade: "刃の形",
@@ -169,6 +206,10 @@ const values: Record<string, string> = {
 	says: "書いてある物",
 	handle: "弦",
 	shows: "描かれた人",
+	drink: "飲み物",
+	reach: "先の長さ",
+	fall: "水の落ちる高さ",
+	hinge: "扉の軸",
 };
 const words: Record<string, string> = {
 	flat: "平ら",
@@ -225,6 +266,22 @@ const words: Record<string, string> = {
 	"dark-plastic": "黒",
 	"white-plastic": "白",
 	"blue-plastic": "青",
+	tea: "紅茶",
+	"green-tea": "緑茶",
+	coffee: "コーヒー",
+	milk: "牛乳",
+	water: "水",
+	nickel: "つや消しの銀色",
+	polished: "磨いた銀色",
+	steel: "ステンレス",
+	"black-steel": "黒い鋼",
+	right: "右",
+	left: "左",
+	food: "食べ物",
+	"white-body": "白",
+	"grey-body": "灰色",
+	"paint-green": "くすんだ緑",
+	"paint-blue": "くすんだ青",
 };
 const from =
 	(all: Record<string, string>): NameOf =>
@@ -261,7 +318,7 @@ export function told(event: Event, nameOf: NameOf): string {
 		case "pickUp":
 			return `${nameOf(event.who)}が${nameOf(event.what)}を拾う`;
 		case "putDown":
-			return `${nameOf(event.who)}が${nameOf(event.what)}を置く`;
+			return `${nameOf(event.who)}が${nameOf(event.what)}を${event.at === undefined ? "" : `${nameOf(event.at)}に`}置く`;
 		case "give":
 			return `${nameOf(event.who)}が${nameOf(event.what)}を${nameOf(event.to)}に渡す`;
 		case "open":
@@ -301,12 +358,20 @@ function usedSo(
 			return on === undefined
 				? `${own}が${tool}を振る`
 				: `${own}が${tool}で${nameOf(on)}を打つ`;
+		case "pour":
+			return `${own}が${tool}から${on === undefined ? "" : `${nameOf(on)}に`}注ぐ`;
+		case "turn-on":
+		case "turn-off":
+		case "open":
+		case "close":
+			return `${own}が${tool}を${doings[how]}`;
 	}
 }
 
 const parts: Record<string, string> = {
 	stage: "舞台",
 	mark: "立ち位置",
+	place: "置き場",
 	prop: "小道具の種類",
 	person: "人",
 	thing: "物",
@@ -325,7 +390,8 @@ const sentences: Record<Kind, Telling> = {
 	into: (of, what, where) =>
 		`「${of(what)}」は、「${of(where)}」の中へは移せません`,
 	twice: (_, name) => `「${name}」という番号が2つあります`,
-	likeAMark: (_, name) => `番号「${name}」が、舞台の立ち位置の名前と同じです`,
+	likeAMark: (_, name) =>
+		`番号「${name}」が、舞台の立ち位置や備え付けの名前と同じです`,
 	person: (of, who, what) =>
 		`${of(who)}の特徴に、使えない物があります（${what}）`,
 	word: (of, what, name, given) =>
@@ -347,7 +413,7 @@ const sentences: Record<Kind, Telling> = {
 				? `同じグループで、${of(name)}の表情を2回変えています`
 				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
 	cannot: (of, what, deed) =>
-		Object.hasOwn(doings, deed!)
+		Object.hasOwn(doings, deed!) && !Object.hasOwn(deeds, deed!)
 			? `${of(what)}は「${doings[deed as Use]}」のには使えません`
 			: `${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
@@ -365,8 +431,18 @@ const sentences: Record<Kind, Telling> = {
 	shutIn: (of, what, box) =>
 		`${of(what)}は、まだ閉じている${of(box)}の中にあります`,
 	openAlready: (of, what) => `${of(what)}はもう開いているので、動かせません`,
+	builtIn: (of, prop) =>
+		`「${of(prop)}」は舞台に備え付けの物なので、作品の小道具にはできません`,
+	state: (of, what, state) =>
+		`${of(what)}を「${states[state as State]}」にすることはできません`,
+	already: (of, what, state) =>
+		`${of(what)}は、もう${states[state as State]}ので、変わりません`,
+	handsFull: (of, who, what) =>
+		`${of(who)}は${of(what)}を両手で持っていて、手が空いていません`,
+	farFrom: (of, who, at, place) =>
+		`${of(at)}にいる${of(who)}は、${of(place)}に手が届きません`,
 	floating: (of, what, at) =>
-		`${of(what)}は${of(at)}に浮いているので、開けたり、切ったり打ったりはできません`,
+		`${of(what)}は${of(at)}に浮いているので、開けたり、切ったり打ったり、注いだりはできません`,
 	cannotHold: (of, what, inner) =>
 		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
 	tooLarge: (of, inner, what, size, room) =>

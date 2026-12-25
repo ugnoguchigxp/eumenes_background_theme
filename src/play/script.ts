@@ -31,8 +31,21 @@ export const moods = [
 ] as const;
 /** What it is like out of doors. In snow it is winter: nothing is in leaf or in flower. */
 export const weathers = ["clear", "cloudy", "rain", "snow", "fog"] as const;
-/** What may be done with a thing that somebody holds; what each thing is good for, it says itself (./registered.ts). */
-export const uses = ["drink", "call", "show", "cut", "swing"] as const;
+/** What may be done with a thing; what each is good for, it says itself (./registered.ts). */
+export const uses = [
+	"drink",
+	"call",
+	"show",
+	"cut",
+	"swing",
+	"pour",
+	"turn-on",
+	"turn-off",
+	"open",
+	"close",
+] as const;
+/** What there is to be seen of things that changes: each has one pair of these, or none. */
+export const states = ["empty", "full", "off", "on", "closed", "open"] as const;
 const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
@@ -45,7 +58,14 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 		z.strictObject({ id, do: z.literal("walk"), who: name, to: name, pace }),
 		z.strictObject({ id, do: z.literal("look"), who: name, at: name }),
 		z.strictObject({ id, do: z.literal("pickUp"), who: name, what: name }),
-		z.strictObject({ id, do: z.literal("putDown"), who: name, what: name }),
+		z.strictObject({
+			id,
+			do: z.literal("putDown"),
+			who: name,
+			what: name,
+			/** Right before them, if it is not said. */
+			at: name.optional(),
+		}),
 		z.strictObject({
 			id,
 			do: z.literal("give"),
@@ -116,7 +136,11 @@ export function partsWith<I extends z.ZodType>(id: I) {
 			/** All as the scene before it leaves them, or each who is in it at a mark, or in a thing that can be opened. */
 			begins: z.union([
 				z.literal("as-left"),
-				z.strictObject({ at: z.record(name, name) }),
+				z.strictObject({
+					at: z.record(name, name),
+					/** What is not as it is to begin with: a cup that is full. */
+					are: z.record(name, z.enum(states)).optional(),
+				}),
 			]),
 			beats: z.array(beat).max(80),
 			/**
@@ -182,6 +206,7 @@ export type Weather = (typeof weathers)[number];
 export type Hour = { time: Time; weather: Weather };
 export type Mood = (typeof moods)[number];
 export type Use = (typeof uses)[number];
+export type State = (typeof states)[number];
 
 /** A work in which there is nothing yet. */
 export const emptyWork = (title = ""): Work => ({

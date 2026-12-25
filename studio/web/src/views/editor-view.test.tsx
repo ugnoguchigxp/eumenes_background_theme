@@ -379,6 +379,24 @@ describe("scenes and cast", () => {
 		expect(screen.getByText(/ここに脚本を書けます/)).toBeVisible();
 	});
 
+	it("begin with a lamp that is off at night only if that is said, and forget it with the stage", async () => {
+		const { user, now } = await opened();
+		const begins = () => now().work.scenes[0]!.begins as { are?: unknown };
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		await user.selectOptions(field("舞台"), "いまの台所");
+		expect(field("灯りの様子")).toHaveDisplayValue("止まっている");
+		await user.selectOptions(field("時刻"), "夜");
+		expect(field("灯りの様子")).toHaveDisplayValue("ついている");
+		expect(begins().are).toBeUndefined();
+		await user.selectOptions(field("灯りの様子"), "止まっている");
+		expect(begins().are).toEqual({ light: "off" });
+		await user.selectOptions(field("灯りの様子"), "ついている");
+		expect(begins().are).toBeUndefined();
+		await user.selectOptions(field("灯りの様子"), "止まっている");
+		await user.selectOptions(field("舞台"), "川辺");
+		expect(begins().are).toBeUndefined();
+	});
+
 	it("have it made up from where they are seen, if they are new or it is asked for", async () => {
 		const { user, now } = await opened();
 		const seen = () => now().work.scenes.map((scene) => scene.seen);

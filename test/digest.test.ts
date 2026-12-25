@@ -56,8 +56,19 @@ test("the digest names all that is registered, with what it means, and nothing e
 		const stages = Object.values(all.stages);
 		const may: Readonly<Record<string, { means: string }>>[] = [
 			all.stages,
-			all.props,
-			...stages.flatMap(({ marks, streams, shots }) => [marks, streams, shots]),
+			// (What is built into stages is told of there.)
+			Object.fromEntries(
+				Object.entries(all.props).filter(([, { built }]) => !built),
+			),
+			...stages.flatMap(
+				({ marks, places = {}, fixtures = {}, streams, shots }) => [
+					marks,
+					places,
+					fixtures,
+					streams,
+					shots,
+				],
+			),
 		];
 		const names = new Set(may.flatMap((some) => Object.keys(some)));
 		expect(new Set(named)).toEqual(names);
@@ -125,7 +136,7 @@ test("a work that passes is asked for once", async () => {
 	expect(prompts[0]!.system).toContain(digest(registered));
 	expect(prompts[0]!.user).toContain("桃");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain("pickUp");
-	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(9000);
+	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(9100);
 });
 
 test("a work that can be played but is silent for long goes back once, and what is silent for less is kept", async () => {

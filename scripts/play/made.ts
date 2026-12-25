@@ -3,20 +3,32 @@
  * follow from what the function gives; `most` is how large people can still hold it, in metres.
  */
 import type { PropPlan } from "../../src/play/registered";
-import { uses, type Use } from "../../src/play";
-import { heldOf, onStage, roomOf, type Staged } from "../../src/props/made";
+import { uses, type State, type Use } from "../../src/play";
+import { household } from "../../src/props/household";
+import {
+	heldOf,
+	onStage,
+	roomOf,
+	statesOf,
+	type Staged,
+} from "../../src/props/made";
 import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
 import { chest } from "../../src/things/chest";
+import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
+import { hob } from "../../src/things/hob";
 import { kettle } from "../../src/things/kettle";
 import { knife } from "../../src/things/knife";
 import { letter } from "../../src/things/letter";
 import { mug } from "../../src/things/mug";
 import { phone } from "../../src/things/phone";
+import { plate } from "../../src/things/plate";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
 import { sword } from "../../src/things/sword";
+import { tap } from "../../src/things/tap";
+import { toggle } from "../../src/things/toggle";
 import { tub } from "../../src/things/tub";
 
 type Made = Pick<PropPlan, "version" | "can" | "alike" | "seenInto"> & {
@@ -44,7 +56,16 @@ export const made: Readonly<Record<string, Made>> = {
 			most: { wide: 0.4, high: 0.6 },
 		}),
 	},
-	kettle: { version: 1, label: "やかん", can: both, make: onStage(kettle) },
+	kettle: {
+		version: 2,
+		label: "やかん",
+		can: both,
+		make: onStage(kettle, {
+			hand: "one",
+			means:
+				"A kettle, held in one hand by the handle over it: what is hot in it can be poured from it, and it is never empty",
+		}),
+	},
 	tub: {
 		version: 1,
 		label: "たらい",
@@ -125,13 +146,113 @@ export const made: Readonly<Record<string, Made>> = {
 		can: both,
 		make: onStage(phone, { hand: "one" }),
 	},
+	plate: {
+		version: 1,
+		label: "皿",
+		can: both,
+		make: onStage(plate, {
+			means:
+				"A plate, or higher a bowl, empty; nobody here can put food on it or eat from it",
+		}),
+	},
+	// Of the household's files.
+	bread: {
+		version: 1,
+		label: "パン",
+		can: both,
+		make: household("K74_bread_slice", {
+			means: "A thick slice of white bread",
+			size: [0.116, 0.017, 0.118],
+			held: { flat: [0.02, 0.017] },
+		}),
+	},
+	apple: {
+		version: 1,
+		label: "りんご",
+		can: both,
+		make: household("K73_apple", {
+			means: "An apple",
+			size: [0.0788, 0.0796, 0.0774],
+			held: "round",
+		}),
+	},
+	milk: {
+		version: 1,
+		label: "牛乳",
+		can: both,
+		make: household("K75_milk_carton", {
+			means:
+				"A carton of milk, open: milk can be poured from it, and it is never empty",
+			size: [0.07, 0.241, 0.07],
+			held: "round",
+			pours: { at: [-0.03, 0.236, 0], stuff: "milk" },
+		}),
+	},
+	"coffee-tin": {
+		version: 1,
+		label: "コーヒーの缶",
+		can: both,
+		make: household("K60_coffee_tin", {
+			means: "A tin of ground coffee, shut",
+			size: [0.1028, 0.1364, 0.1028],
+			held: "round",
+		}),
+	},
+	spoon: {
+		version: 1,
+		label: "スプーン",
+		can: both,
+		make: household("D19_spoon", {
+			means: "A teaspoon; nobody here can stir or eat with it",
+			size: [0.145, 0.018, 0.031],
+			held: { flat: [0.035, 0.0155] },
+		}),
+	},
+	"cutting-board": {
+		version: 1,
+		label: "まな板",
+		can: both,
+		make: household("K28_cutting_board", {
+			means: "A wooden board to cut on",
+			size: [0.32, 0.024, 0.2],
+			held: "both",
+		}),
+	},
+	"dish-towel": {
+		version: 1,
+		label: "ふきん",
+		can: both,
+		make: household("K07_dish_towel_folded", {
+			means: "A dish towel, folded; nobody here can wipe with it",
+			size: [0.115, 0.0139, 0.1779],
+			held: { flat: [0.01, 0.0139] },
+		}),
+	},
+	// Built into stages, and worked where they stand.
+	tap: { version: 1, label: "蛇口", can: [], make: onStage(tap) },
+	hob: { version: 1, label: "こんろ", can: [], make: onStage(hob) },
+	fridge: { version: 1, label: "冷蔵庫", can: [], make: onStage(fridge) },
+	toggle: { version: 1, label: "灯り", can: [], make: onStage(toggle) },
 };
 
-/** What it is good for on a stage: of what the thing says of itself, all that a script can say. */
-function usesOf(make: Staged): { uses?: Use[] } {
-	const own = heldOf(make).uses ?? {};
-	const known = uses.filter((how) => Object.hasOwn(own, how));
-	return known.length ? { uses: known } : {};
+/** What is done to a thing that has these two states, where it stands. */
+const WORKED: Partial<Record<State, Use[]>> = {
+	on: ["turn-on", "turn-off"],
+	open: ["open", "close"],
+};
+/** What it is good for on a stage, and how it may be: of what the thing says of itself, all that a script can say. */
+function known(make: Staged): Partial<PropPlan> {
+	const held = heldOf(make);
+	const states = statesOf(held);
+	const own = held.works
+		? (WORKED[states![1]] ?? [])
+		: uses.filter((how) => Object.hasOwn(held.uses ?? {}, how));
+	return {
+		...(own.length && { uses: own }),
+		...(states && { states }),
+		...(held.works && { built: true }),
+		...(make.hand && { hand: make.hand }),
+	};
 }
 
 /** The same as whoever writes a script and whoever checks it have to know them. */
@@ -144,7 +265,7 @@ export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 				can,
 				...(alike && { alike }),
 				...(seenInto && { seenInto }),
-				...usesOf(make),
+				...known(make),
 				means: make.means,
 				values: make.values,
 				room: (asked) => roomOf(heldOf(make, asked)),

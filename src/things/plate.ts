@@ -8,8 +8,8 @@ import {
 	walled,
 	type Flat,
 } from "../algorithms/solid";
-import { clamp, gently, mix } from "../algorithms/vector";
-import { alike, thing } from "./kit/thing";
+import { clamp, gently, mix, type V } from "../algorithms/vector";
+import { type Grip, thing } from "./kit/thing";
 
 const SIDES = 48;
 const TAU = Math.PI * 2;
@@ -110,12 +110,19 @@ export const plate = thing({
 				return [x * (1 + 0.03 * off), y + off * much, z * (1 + 0.03 * off)];
 			});
 		}
-		const [far, up] = middle[7]!;
+		const shape = meshOf(dish);
+		// (By its edge: under it there would be no room for fingers.)
+		const held = (g: 1 | -1): Grip => {
+			let palm: V = [0, 0, 0];
+			for (let i = 0; i < shape.position.length; i += 3) {
+				const [x, y, z] = shape.position.subarray(i, i + 3) as never as V;
+				if (Math.abs(z) < 0.02 * r && g * x > g * palm[0]) palm = [x, y, z];
+			}
+			return { palm, into: [-g, 0, 0] };
+		};
 		return {
-			parts: [{ name: "dish", stuff, shape: meshOf(dish) }],
-			grips: {
-				both: alike({ palm: [far, up - wall / 2, 0], into: [0, 1, 0] }),
-			},
+			parts: [{ name: "dish", stuff, shape }],
+			grips: { both: { left: held(1), right: held(-1) } },
 			spots: {
 				inside: {
 					at: [0, floor, 0],

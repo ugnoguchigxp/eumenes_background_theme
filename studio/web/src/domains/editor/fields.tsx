@@ -25,12 +25,32 @@ type Asked = {
 };
 const asked: Record<string, Asked> = {
 	who: { label: "だれが", of: ({ people }) => people },
-	to: { label: "どこへ", of: ({ marks, things }) => [...marks, ...things] },
+	to: {
+		label: "どこへ",
+		of: ({ marks, places, built, things }) => [
+			...marks,
+			...places,
+			...built,
+			...things,
+		],
+	},
 	at: {
 		label: "見る相手",
-		of: ({ things, people, marks }) => [...things, ...people, ...marks],
+		of: ({ things, people, built, places, marks }) => [
+			...things,
+			...people,
+			...built,
+			...places,
+			...marks,
+		],
 	},
 	what: { label: "何を", of: ({ things }) => things },
+	where: {
+		label: "どこに",
+		of: ({ places }) => places,
+		key: "at",
+		none: "目の前",
+	},
 	whom: { label: "だれに", of: ({ people }) => people, key: "to" },
 	box: { label: "何を", of: ({ boxes }) => boxes, key: "what" },
 	itself: { label: "何が", of: ({ boxes }) => boxes, key: "what" },
@@ -53,7 +73,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	walk: ["who", "to", "pace"],
 	look: ["who", "at"],
 	pickUp: ["who", "what"],
-	putDown: ["who", "what"],
+	putDown: ["who", "what", "where"],
 	give: ["who", "what", "whom"],
 	open: ["who", "box"],
 	comeOpen: ["itself", "about"],
@@ -87,6 +107,8 @@ export function Fields({
 		<div className="fields">
 			{fields[event.do].map((name) => {
 				const { label, of, key = name, none } = asked[name]!;
+				// (A choice that has only one side is none.)
+				if (none && said[key] === undefined && !of(there).length) return null;
 				return (
 					<Choose
 						key={key}

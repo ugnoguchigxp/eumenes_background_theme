@@ -1,6 +1,12 @@
 /** Has the people and the things of one scene stand where they are at a second, on the stage that it is played on. */
-import { type Object3D, Vector3 } from "three";
-import { sceneAt, type Scene, type StagePlan, type Timetable } from "../play";
+import { type Matrix4, type Object3D, Vector3 } from "three";
+import {
+	sceneAt,
+	TURNS,
+	type Scene,
+	type StagePlan,
+	type Timetable,
+} from "../play";
 import type { PersonDrawn, PropDrawn, StageDrawn, Standing } from "./drawn";
 import { placing } from "./places";
 
@@ -21,6 +27,9 @@ export type Setting = {
 	standing(scene: Scene): Standing[];
 };
 const place = new Vector3();
+/** It is on its way down a little before there is more in the cup, and until a little after. */
+const runs = (part: number) =>
+	part > TURNS.pour[0] - 0.02 && part < TURNS.pour[1] + 0.01;
 
 export function setting({
 	table,
@@ -31,6 +40,28 @@ export function setting({
 }: Playing): Setting {
 	const placesAt = placing(plan, stage, people, things);
 	const cast = [...people.keys()];
+	/** Has what is being poured run into the other thing, and nothing out of all else that one can pour from. */
+	function pouring(scene: Scene, where: ReadonlyMap<string, Matrix4>) {
+		const running = new Map(
+			[...scene.people.values()].flatMap(({ use }) =>
+				use?.how === "pour" && runs(use.since / use.long)
+					? [[use.what, use.on!] as const]
+					: [],
+			),
+		);
+		for (const [id, { pours }] of things) {
+			const into = running.get(id);
+			const fills = into === undefined ? undefined : things.get(into)!.fills;
+			if (!pours) continue;
+			if (!fills) pours();
+			else {
+				const { much = 0 } = scene.things.get(into!)!;
+				place.set(0, fills.top(much), 0).applyMatrix4(where.get(into!)!);
+				place.applyMatrix4(where.get(id)!.clone().invert());
+				pours([place.x, place.y, place.z], fills.colour);
+			}
+		}
+	}
 	return {
 		objects: [...people.values(), ...things.values()].map(
 			({ object }) => object,
@@ -38,9 +69,10 @@ export function setting({
 		set(second) {
 			const scene = sceneAt(table, second);
 			const { around, where } = placesAt(scene, second);
-			for (const [id, { opens }] of things) {
-				const { open = 0, ...it } = scene.things.get(id)!;
+			for (const [id, { opens, turns }] of things) {
+				const { open = 0, much = 0, ...it } = scene.things.get(id)!;
 				opens?.set(open, "flat" in it);
+				turns?.(much);
 			}
 			const held = [...scene.things].flatMap(([id, { by }]) =>
 				by === undefined ? [] : [[id, by] as const],
@@ -66,6 +98,7 @@ export function setting({
 				object.matrix.copy(at);
 				object.matrixWorldNeedsUpdate = true;
 			}
+			pouring(scene, where);
 			return scene;
 		},
 		standing: (scene) => [

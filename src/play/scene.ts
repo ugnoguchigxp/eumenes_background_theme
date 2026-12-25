@@ -1,6 +1,7 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
+import { WORKS } from "./deeds";
 import type { Spot } from "./registered";
 import type { Hour, Mood, Use } from "./script";
 import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
@@ -40,8 +41,8 @@ export type PersonNow = {
 		turned?: true;
 	};
 	/**
-	 * While they do with what they hold what it is there for: seconds since they began, and seconds that it takes. `lies`:
-	 * how the thing lies that it is done to, `on`.
+	 * While they do with something what it is there for: seconds since they began, and seconds that it takes. `lies`: how
+	 * the thing lies that it is done to, `on`, or that is worked where it stands. `much`: how far that is open, or on.
 	 */
 	use?: {
 		how: Use;
@@ -50,6 +51,7 @@ export type PersonNow = {
 		long: number;
 		on?: string;
 		lies?: Lying;
+		much?: number;
 	};
 	/**
 	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
@@ -72,13 +74,18 @@ export type PersonNow = {
 	nods?: number;
 };
 type No<K extends string> = { [_ in K]?: undefined };
-export type ThingNow =
+export type ThingNow = {
+	/** Of what has two states, how much of the second it is in, if any: a cup is full at 1. */
+	much?: number;
+} &
 	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
-	| (Lying & { open?: number } & No<"by" | "shut">)
-	/** Somebody holds it. */
-	| ({ by: string } & No<"at" | "open" | "shut">)
-	/** It is in another, where nobody sees it. */
-	| ({ shut: true } & No<"at" | "open" | "by">);
+	(
+		| (Lying & { open?: number } & No<"by" | "shut">)
+		/** Somebody holds it. */
+		| ({ by: string } & No<"at" | "open" | "shut">)
+		/** It is in another, where nobody sees it. */
+		| ({ shut: true } & No<"at" | "open" | "by">)
+	);
 export type Scene = {
 	people: ReadonlyMap<string, PersonNow>;
 	things: ReadonlyMap<string, ThingNow>;
@@ -105,15 +112,21 @@ export function sceneAt(table: Timetable, second: number): Scene {
 					says: said?.who === id ? said : undefined,
 					holds: holding(table, id, t),
 					opens: table.opens,
+					turns: table.turns,
 				}),
 			]),
 		),
 		things: new Map(
 			[...table.things].map(([id, stays]) => {
 				const open = openAt(table.opens.get(id), t);
+				const much = muchAt(table.turns.get(id), t);
 				return [
 					id,
-					{ ...thingAt(stays, t), ...(open && { open }) } as ThingNow,
+					{
+						...thingAt(stays, t),
+						...(open && { open }),
+						...(much && { much }),
+					} as ThingNow,
 				];
 			}),
 		),
@@ -144,6 +157,16 @@ const openAt = (span: { from: number; to: number } | undefined, t: number) =>
 	(span.to > span.from
 		? gently(Math.max(0, Math.min(1, (t - span.from) / (span.to - span.from))))
 		: 1);
+/** How much of its second state a thing is in. */
+function muchAt(all: Turned | undefined, t: number): number {
+	const last = all?.findLastIndex(({ from }) => from <= t) ?? -1;
+	if (last < 0) return 0;
+	const { from, to, much } = all![last]!;
+	const before = all![last - 1]?.much ?? 0;
+	const part = to > from ? gently(Math.min(1, (t - from) / (to - from))) : 1;
+	return before + (much - before) * part;
+}
+type Turned = ReturnType<Timetable["turns"]["get"]>;
 /** How much of a change is done. */
 const partOf = ({ from, to }: { from: number; to: number }, t: number) =>
 	Math.min(1, (t - from) / (to - from));
@@ -155,10 +178,12 @@ function personAt(
 		says,
 		holds,
 		opens,
+		turns,
 	}: {
 		says: Timetable["words"][number] | undefined;
 		holds: Pick<PersonNow, "holds" | "turned"> | undefined;
 		opens: Timetable["opens"];
+		turns: Timetable["turns"];
 	},
 ): PersonNow {
 	const now: PersonNow = {
@@ -184,7 +209,13 @@ function personAt(
 				: { ...long, how: move.how };
 	} else if (move?.act === "use" && t < move.to) {
 		const { from, to, act: _, ...use } = move;
-		now.use = { ...use, since: t - from, long: to - from };
+		const works = WORKS[use.how] !== undefined;
+		now.use = {
+			...use,
+			since: t - from,
+			long: to - from,
+			...(works && { much: muchAt(turns.get(use.what), t) }),
+		};
 	} else if (
 		move &&
 		move.act !== "walk" &&

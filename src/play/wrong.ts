@@ -4,6 +4,7 @@ type Part = "body" | "eyes" | "face" | "thing" | "picture";
 type Missing =
 	| "stage"
 	| "mark"
+	| "place"
 	| "prop"
 	| "person"
 	| "thing"
@@ -23,7 +24,8 @@ const sentences = {
 	into: (what: string, where: string) =>
 		`${what} cannot go into ${where}: a beat goes into a scene, an event into a beat or a scene`,
 	twice: (name: string) => `two are called ${name}`,
-	likeAMark: (name: string) => `a mark of the stage is called ${name} too`,
+	likeAMark: (name: string) =>
+		`a mark or something else of the stage is called ${name} too`,
 	person: (who: string, what: string) => `the person of ${who}: ${what}`,
 	word: (what: string, name: string, given: string) =>
 		`${name} of ${what} cannot be ${given}`,
@@ -66,9 +68,17 @@ const sentences = {
 	openAlready: (what: string) =>
 		`${what} is open already, and stays where it is`,
 	floating: (what: string, at: string) =>
-		`${what} floats at ${at}: it can only be opened, cut or struck where it lies on something`,
+		`${what} floats at ${at}: it can only be opened, cut, struck or filled where it lies on something`,
 	cannotHold: (what: string, inner: string) =>
 		`${inner} cannot be in ${what}: one thing can be in one that can be opened, is in the scene and is itself in none`,
+	builtIn: (prop: string) =>
+		`${prop} is built into stages: no work can bring one of its own`,
+	state: (what: string, state: string) => `${what} cannot be ${state}`,
+	already: (what: string, state: string) => `${what} is ${state} already`,
+	handsFull: (who: string, what: string) =>
+		`${who} has both hands on ${what}, and none is free`,
+	farFrom: (who: string, at: string, place: string) =>
+		`${who} is at ${at}, from which nobody gets to ${place}`,
 	tooLarge: (inner: string, what: string, size: string, room: string) =>
 		`${inner} does not fit into ${what}: it takes ${size} metres, wide, high and deep, and there is room for ${room}`,
 	outOfReach: (who: string, at: string, to: string, there: string) =>

@@ -190,7 +190,13 @@ export const kettle = thing({
 				},
 			],
 			grips: {
-				one: { palm: [0, high, 0], into: [0, -1, 0] },
+				// (From above, its spout on the side of the thumb.)
+				one: {
+					palm: [0, high, 0],
+					into: [0, -1, 0],
+					along: [-1, 0, 0],
+					about: 0.024,
+				},
 				both: alike({ palm: [wide / 2, body * 0.33, 0], into: [-1, 0, 0] }),
 			},
 			spots: {
@@ -201,6 +207,7 @@ export const kettle = thing({
 					high: body - WALL,
 				},
 			},
+			uses: { pour: { at: tip } },
 			pours: { at: tip, way: unit(sub(tip, beak(0.97))) },
 		};
 	},

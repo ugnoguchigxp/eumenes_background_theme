@@ -36,7 +36,9 @@
 		"./things/barrel": "./src/things/barrel.ts",
 		"./things/basket": "./src/things/basket.ts",
 		"./things/chest": "./src/things/chest.ts",
+		"./things/fridge": "./src/things/fridge.ts",
 		"./things/hammer": "./src/things/hammer.ts",
+		"./things/hob": "./src/things/hob.ts",
 		"./things/kettle": "./src/things/kettle.ts",
 		"./things/knife": "./src/things/knife.ts",
 		"./things/letter": "./src/things/letter.ts",
@@ -47,6 +49,8 @@
 		"./things/stool": "./src/things/stool.ts",
 		"./things/sword": "./src/things/sword.ts",
 		"./things/table": "./src/things/table.ts",
+		"./things/tap": "./src/things/tap.ts",
+		"./things/toggle": "./src/things/toggle.ts",
 		"./things/tub": "./src/things/tub.ts",
 		"./testing": "./src/testing.ts",
 		"./testing/files": {

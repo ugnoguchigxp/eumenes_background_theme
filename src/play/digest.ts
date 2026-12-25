@@ -4,7 +4,11 @@
  * put them into a script.
  */
 import {
+	known,
 	unreached,
+	type PropPlan,
+	type Fixture,
+	type Place,
 	type Registered,
 	type Spot,
 	type StagePlan,
@@ -13,13 +17,16 @@ import { gap, routeOf } from "./ways";
 
 export const digest = ({ stages, props }: Registered): string =>
 	[
-		...Object.entries(stages).flatMap(([name, stage]) => staged(name, stage)),
+		...Object.entries(stages).flatMap(([name, stage]) =>
+			staged(name, stage, props),
+		),
 		'Props, with what may be done to them, and what each may be asked for in "values" (in metres, if it is not said otherwise):',
 		...Object.entries(props).flatMap(([name, prop]) => {
-			const { means, can, uses = [], values = {} } = prop;
-			const all = [...can, ...uses.map((how) => `use to ${how}`)];
+			const { means, can, built, values = {} } = prop;
+			if (built) return [];
+			const all = [...can, ...usesOf(prop)].join(", ") || "nothing";
 			return [
-				`- ${name} (${all.join(", ") || "nothing"}): ${means}`,
+				`- ${name} (${all}${statesOf(prop)}): ${means}`,
 				...Object.entries(values).map(
 					([value, own]) =>
 						`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
@@ -27,6 +34,11 @@ export const digest = ({ stages, props }: Registered): string =>
 			];
 		}),
 	].join("\n");
+
+const usesOf = ({ uses = [] }: PropPlan) => uses.map((how) => `use to ${how}`);
+/** What it may be, as it is to begin with first. */
+const statesOf = ({ states }: PropPlan) =>
+	states ? `; ${states.join(" or ")}` : "";
 
 /** Metres a second, about, of whoever walks as usual, and seconds in which they turn and set off. */
 const SPEED = 1;
@@ -70,13 +82,36 @@ function anywhere(stage: StagePlan): boolean {
 	);
 }
 
-function staged(name: string, stage: StagePlan): string[] {
+function staged(
+	name: string,
+	stage: StagePlan,
+	props: Registered["props"],
+): string[] {
 	const { means, marks, ways, reach = [], streams, shots, opening } = stage;
+	const [places, fixtures] = [stage.places, stage.fixtures].map((all = {}) =>
+		Object.entries(all),
+	) as [[string, Place][], [string, Fixture][]];
 	const alone = unreached(stage);
 	return [
 		`Stage ${name}: ${means}`,
 		"Marks:",
 		...Object.entries(marks).map(([mark, { means }]) => `- ${mark}: ${means}`),
+		...(places.length
+			? [
+					"Places for things besides, and the marks from which one gets to each:",
+				]
+			: []),
+		...places.map(
+			([place, { means, by }]) => `- ${place} (${by.join(", ")}): ${means}`,
+		),
+		...(fixtures.length
+			? ["Built in, always there, and used from the marks named:"]
+			: []),
+		...fixtures.map(([it, { means, by, prop, on }]) => {
+			const plan = known(props, prop, "prop");
+			const lit = on?.length ? `, on in the ${on.join(" and ")}` : "";
+			return `- ${it} (${by.join(", ")}; ${usesOf(plan).join(", ")}${statesOf(plan)}${lit}): ${means}`;
+		}),
 		...(anywhere(stage)
 			? ["One can walk from every mark to every other, past nobody."]
 			: [

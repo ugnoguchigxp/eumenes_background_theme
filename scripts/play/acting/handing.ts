@@ -180,6 +180,8 @@ export const offering = (aside: number, lean: number) => ({
 const ASIDE = 52;
 /** Metres that the hand on a handle is lower there than the middle of anything else would be. */
 const LOWER = 0.06;
+/** And how much lower the middle of what hangs under their hands is. */
+const HUNG = 0.2;
 /**
  * A thing where it changes hands, `middle` in their own frame: as they hold it, or upright in the one hand that has it.
  * Of what has a handle that is between the two, for the hands of both are on it.
@@ -188,10 +190,11 @@ export function thereOf(grips: Hold, middle: Vector3): Matrix4 {
 	const side = handOf(grips);
 	if (!side) return new Matrix4().setPosition(middle);
 	const g = side === "left" ? 1 : -1;
-	const looks = new Vector3(-g, 0, 0);
+	const looks = grips.over ? new Vector3(0, -1, 0) : new Vector3(-g, 0, 0);
 	if (grips.hangs) looks.applyQuaternion(about(Z, -g * ASIDE));
 	const turn = turnedBy(grips[side]!, looks, new Vector3(0, 0, 1));
 	const at = middle.clone();
+	if (grips.over) at.y -= HUNG;
 	if (grips.hangs) {
 		at.y -= LOWER;
 		at.sub(handleOf(grips).middle.applyQuaternion(turn));

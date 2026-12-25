@@ -4,6 +4,7 @@ import type { StagePlan } from "../src/play";
 import { routeOf, walked } from "../src/play/ways";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
+import { kitchen } from "../src/stages/kitchen/plan";
 import { groundAt as platformGround } from "../src/stages/station-platform/ground";
 import { stationPlatform } from "../src/stages/station-platform/plan";
 import { groundAt as squareGround } from "../src/stages/stone-square/ground";
@@ -12,9 +13,10 @@ import { groundAt as verandaGround } from "../src/stages/temple-veranda/ground";
 import { templeVeranda } from "../src/stages/temple-veranda/plan";
 import { body } from "./play.fixture";
 
-/** The stages that are cut out of places (../src/stages/cut.ts), each with how high its ground is. */
+/** The stages that are cut out of places (../src/stages/cut.ts) and the kitchen, each with how high its ground is. */
 const stages: Record<string, [StagePlan, (x: number, z: number) => number]> = {
 	"garden-pond": [gardenPond, pondGround],
+	kitchen: [kitchen, () => 0],
 	"station-platform": [stationPlatform, platformGround],
 	"stone-square": [stoneSquare, squareGround],
 	"temple-veranda": [templeVeranda, verandaGround],
@@ -54,19 +56,24 @@ function seen(
 	};
 }
 
-each("$name: from every mark to every other one passes nobody", ({ plan }) => {
-	const all = stoodOn(plan);
-	for (const [from] of all)
-		for (const [to] of all) {
-			if (from === to) continue;
-			const route = routeOf(plan, from, to)!;
-			expect(route.marks).toEqual([from, to]);
-			for (const { at } of walked(route.line, 0, 0, 0, body))
-				for (const [other, mark] of all)
-					if (other !== from && other !== to)
-						expect(apart(at, mark.at)).toBeGreaterThan(0.79);
-		}
-});
+each(
+	"$name: from every mark to every other one passes nobody",
+	({ name, plan }) => {
+		const all = stoodOn(plan);
+		// (Between the counter and those at the table one goes by closer than out of doors, but touches nobody.)
+		const least = name === "kitchen" ? 0.5 : 0.79;
+		for (const [from] of all)
+			for (const [to] of all) {
+				if (from === to) continue;
+				const route = routeOf(plan, from, to)!;
+				expect(route.marks).toEqual([from, to]);
+				for (const { at } of walked(route.line, 0, 0, 0, body))
+					for (const [other, mark] of all)
+						if (other !== from && other !== to)
+							expect(apart(at, mark.at)).toBeGreaterThan(least);
+			}
+	},
+);
 
 each("$name: one walks on even ground", ({ plan, ground }) => {
 	const all = stoodOn(plan);

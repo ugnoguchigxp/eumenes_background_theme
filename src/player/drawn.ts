@@ -46,13 +46,15 @@ export type StageDrawn = {
 	/**
 	 * Draws the whole picture, actors and all. What moves by itself (water, leaves) hangs on `second` alone, and the
 	 * light on the `hour` and its weather: one stage does for all the scenes that are played on it. `standing`: all that is to be seen of
-	 * `actors`; what is not said of anybody is not seen of their shade.
+	 * `actors`; what is not said of anybody is not seen of their shade. `turned`: how far each of what is built into it is
+	 * in its second state, as a switch of its light is.
 	 */
 	draw(
 		from: Seen,
 		second: number,
 		hour: Hour,
 		standing?: readonly Standing[],
+		turned?: ReadonlyMap<string, number>,
 	): void;
 	dispose(): void;
 };
@@ -79,13 +81,17 @@ export type Grips = {
 };
 /**
  * How somebody has a thing in their hands. What takes one hand has a grip for that alone, which says how the fingers point:
- * the thing is turned as the hand is. `hangs`: it is carried at the end of a hanging arm, and not before one.
+ * the thing is turned as the hand is. `hangs`: it is carried at the end of a hanging arm, and not before one. `over`: the
+ * hand has it from above, by a handle over it, and it hangs under that.
  */
 export type Hold = Omit<Grips, "left" | "right"> & {
 	left?: Grip;
 	right?: Grip;
 	hangs?: true;
+	over?: true;
 };
+/** The hand that works a thing where it stands; `tips`: it is the tips of its fingers that are there, and not the palm. */
+export type Working = Grip & { along: V; tips?: true };
 /** The place on a thing that something is done with, from its middle; it may be any so far from there, if that is `round`. */
 export type Used = { at: V; round?: number };
 export type PropDrawn = {
@@ -101,6 +107,17 @@ export type PropDrawn = {
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;
 	floats: number;
+	/** There if it has two states: has it be so much in the second, 0 to 1. */
+	turns?(much: number): void;
+	/**
+	 * There if it is worked where it stands: where a hand is, the right one, that has it so far in its second state; or that
+	 * `shuts` it again.
+	 */
+	works?(much: number, shuts?: boolean): Working;
+	/** There if something can be poured into it: how high its brim is over its middle, how high what is in it, and the colour of that. */
+	fills?: { brim: number; top(much: number): number; colour: V };
+	/** There if one pours from it: has something of that colour run from its mouth to a place, from its own middle; or nothing. */
+	pours?(to?: V, colour?: V): void;
 	/** How large it is for the light round it, from its middle, when it stands open so far. */
 	bulks(open: number): readonly Bulk[];
 	/** There if it can be opened. */

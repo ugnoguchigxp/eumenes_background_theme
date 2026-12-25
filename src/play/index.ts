@@ -9,7 +9,14 @@ export { digest } from "./digest";
 export { edited, editForm, type Edit, type Edited } from "./edit";
 export { orderForm, type Order } from "./order";
 export { playedAt, playedForm, type Played } from "./played";
-export type { Body, Registered, StagePlan, Wrong } from "./registered";
+export type {
+	Body,
+	Registered,
+	Spot,
+	StagePlan,
+	Way,
+	Wrong,
+} from "./registered";
 export { sceneAt, type PersonNow, type Scene } from "./scene";
 export {
 	emptyWork,
@@ -21,6 +28,7 @@ export {
 	type Event,
 	type Hour,
 	type Mood,
+	type State,
 	type Time,
 	type Use,
 	type Weather,
@@ -33,6 +41,7 @@ export {
 	silences,
 	tableAt,
 	timetables,
+	TURNS,
 	type Lying,
 	type Timetable,
 	type Timing,

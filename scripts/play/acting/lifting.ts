@@ -190,10 +190,14 @@ const STEP = 0.2;
  * not always help: after some point the shoulders go past the thing, and the hands have to go back for it. So it is
  * looked for from upright on, and failing that what comes nearest.
  */
-export function leastBent(stretched: (much: number) => number, enough: number) {
+export function leastBent(
+	stretched: (much: number) => number,
+	enough: number,
+	most = MOST,
+) {
 	let best = 0;
 	let nearest = stretched(0);
-	for (let much = 0; much < MOST && nearest > enough; much += STEP) {
+	for (let much = 0; much < most && nearest > enough; much += STEP) {
 		const far = stretched(much + STEP);
 		if (far < nearest) [best, nearest] = [much + STEP, far];
 	}
@@ -207,12 +211,17 @@ export function leastBent(stretched: (much: number) => number, enough: number) {
 	return high;
 }
 
+/** Who only leans over to a thing: so little of what bends them goes into their knees; and so far forward go their hips, if their feet cannot. */
+const LEANS = { knees: 0.1, on: 0.2, most: 3.4 };
+
 export type Lifting = {
+	/** How much of a bend goes into their knees. */
+	knees: number;
 	/** What it takes to get there, if the middle of the thing is so high. */
 	much(high: number): number;
 	feet(doing: Pick<Doing, "when" | "knees">): Record<Side, FootNow>;
-	/** How far before where they stand their feet are, in the middle. */
-	ahead(when: number): number;
+	/** How far before where they stand their weight is, if it takes so much. */
+	ahead(when: number, much: number): number;
 };
 
 /** All that is the same for the whole of one lift. The thing lies `far` before them; places are in their own frame. */
@@ -226,6 +235,9 @@ export function lifting(
 		further,
 		raised,
 		over,
+		closed,
+		leans = closed,
+		aside = 0,
 	}: {
 		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
 		further?: Hold;
@@ -233,6 +245,12 @@ export function lifting(
 		raised?: boolean;
 		/** Their hands are over something that stands there, and not at what lies on the ground. */
 		over?: boolean;
+		/** What it is on goes down to the ground: no foot gets any nearer. */
+		closed?: boolean;
+		/** Metres to their left that its middle is. */
+		aside?: number;
+		/** They stay upright on their legs. */
+		leans?: boolean;
 	} = {},
 ): Lifting {
 	const thick = thickOf(grips);
@@ -246,9 +264,11 @@ export function lifting(
 				: "right";
 	const { stands, tip } = built.feet[front];
 	// As near as the toes may come to it: under what is high up they may come further.
-	const step = raised
-		? clamp(far - thick / 2 - tip - stands.z, 0, 0.42)
-		: clamp(far - thick - 0.02 - tip - stands.z, 0, 0.36);
+	const step = closed
+		? 0
+		: raised
+			? clamp(far - thick / 2 - tip - stands.z, 0, 0.42)
+			: clamp(far - thick - 0.02 - tip - stands.z, 0, 0.36);
 	const print = (side: Side, on: number, out: number) => {
 		const { stands } = built.feet[side];
 		const g = side === "left" ? 1 : -1;
@@ -277,8 +297,10 @@ export function lifting(
 			groundAt,
 		);
 	});
-	const ahead = (when: number) =>
-		(step / 2) * eased(when, 0.05, 0.6) * (1 - eased(when, 1.35, 1.9));
+	const ahead = (when: number, much: number) =>
+		(step / 2 + (leans ? LEANS.on * clamp(much / 1.2) : 0)) *
+		eased(when, 0.05, 0.6) *
+		(1 - eased(when, 1.35, 1.9));
 	const feet = ({ when, knees }: Pick<Doing, "when" | "knees">) =>
 		both((side) => {
 			const foot = built.feet[side];
@@ -289,19 +311,21 @@ export function lifting(
 			return raisedHeel(falls[side][0]!.print, foot, tip);
 		});
 
+	const knees = leans ? LEANS.knees : 1;
 	const known = new Map<number, number>();
 	/** The least that they have to bend for both hands to get there without their arms being quite straight. */
 	const solved = (high: number) => {
-		const at = { knees: 1, back: 1, when: 1 };
+		const at = { knees, back: 1, when: 1 };
 		const place = new Matrix4().compose(
-			new Vector3(0, high, far),
+			new Vector3(aside, high, far),
 			turned,
 			new Vector3(1, 1, 1),
 		);
 		const down = feet(at);
 		const stretched = (much: number) => {
 			const bones = new Bones(built, built.idle.at(0));
-			stood(bones, built, down, crouched(bones, built, at, much, ahead(1)));
+			const on = ahead(1, much);
+			stood(bones, built, down, crouched(bones, built, at, much, on));
 			return Math.max(
 				...[grips, further ?? grips].flatMap((hold) =>
 					gripped(hold).map(
@@ -314,7 +338,7 @@ export function lifting(
 		let [low, most] = [0.1, 3];
 		// What is high up may be got further from again by bending more, and so may what is beyond a thing.
 		if (raised || (over && stretched(most) > 0.925))
-			return leastBent(stretched, 0.925);
+			return leastBent(stretched, 0.925, leans ? LEANS.most : MOST);
 		for (let i = 0; i < 10; i++) {
 			const middle = (low + most) / 2;
 			if (stretched(middle) > 0.925) low = middle;
@@ -329,6 +353,7 @@ export function lifting(
 		return old;
 	};
 	return {
+		knees,
 		much(high) {
 			const i = Math.floor(high / cell);
 			return mix(at(i), at(i + 1), high / cell - i);
@@ -424,9 +449,9 @@ export function carrying(built: Built, grips: Hold): Carrying {
 		aside,
 	});
 	if (one) {
-		const { hangs = false } = grips;
+		const { hangs = false, over = false } = grips;
 		const grip = grips[one]!;
-		const { palm, looks, points } = carriedSo(bones, built, one, hangs);
+		const { palm, looks, points } = carriedSo(bones, built, one, hangs, over);
 		const turn = turnedBy(grip, looks, points);
 		return own(middleBy(grip, turn, palm), turn, hangs ? 14 : 22);
 	}

@@ -298,6 +298,13 @@ export const stuffs = {
 	hose: { colour: [62, 94, 86], rough: 0.5 },
 	lead: { colour: [108, 103, 96], rough: 0.55, look: "grain" },
 	pasta: { colour: [218, 182, 116], rough: 0.7 },
+	water: { colour: [186, 204, 208], rough: 0.04 },
+	tea: { colour: [146, 88, 52], rough: 0.06 },
+	"green-tea": { colour: [142, 148, 86], rough: 0.06 },
+	coffee: { colour: [62, 44, 36], rough: 0.06 },
+	milk: { colour: [232, 228, 217], rough: 0.2 },
+	flame: { colour: [112, 146, 190], rough: 0.9 },
+	glow: { colour: [246, 226, 184], rough: 0.9 },
 } as const satisfies Record<string, Stuff>;
 export type StuffName = keyof typeof stuffs;
 export const stuffNames = Object.keys(stuffs) as StuffName[];

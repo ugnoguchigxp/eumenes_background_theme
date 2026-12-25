@@ -1,0 +1,312 @@
+{
+	"format": 2,
+	"title": "お茶のいれ方",
+	"seed": 32,
+	"cast": [
+		{
+			"id": "teacher",
+			"name": "先生",
+			"person": {
+				"seed": 3209,
+				"sex": -1,
+				"age": 63,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "bun",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "none"
+				},
+				"wear": {
+					"over": "none",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"slung": "none",
+					"top": "shirtTucked",
+					"bottom": "straight",
+					"shoes": "flats",
+					"topColour": "#a7aa97",
+					"overColour": "#a7aa97",
+					"bottomColour": "#5b5560",
+					"shoeColour": "#6b5a4c"
+				}
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "kettle",
+			"name": "やかん",
+			"prop": "kettle"
+		},
+		{
+			"id": "cup",
+			"name": "湯のみ",
+			"prop": "mug",
+			"values": {
+				"ear": "none",
+				"drink": "green-tea",
+				"high": 0.08,
+				"stuff": "stoneware"
+			}
+		}
+	],
+	"scenes": [
+		{
+			"id": "tea",
+			"title": "台所",
+			"stage": "kitchen",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"teacher": "sink",
+					"kettle": "cooker",
+					"cup": "dining"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "お茶のいれ方です。まず、手を洗います。"
+						},
+						{
+							"id": "e2",
+							"do": "shot",
+							"shot": "wide"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "shot",
+							"shot": "counter"
+						},
+						{
+							"id": "e4",
+							"do": "use",
+							"who": "teacher",
+							"what": "tap",
+							"how": "turn-on"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "shot",
+							"shot": "counter"
+						},
+						{
+							"id": "e6",
+							"do": "use",
+							"who": "teacher",
+							"what": "tap",
+							"how": "turn-off"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e7",
+							"do": "walk",
+							"who": "teacher",
+							"to": "cooker"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "次に、お湯をわかします。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "shot",
+							"shot": "stovetop"
+						},
+						{
+							"id": "e10",
+							"do": "use",
+							"who": "teacher",
+							"what": "fire",
+							"how": "turn-on"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "shot",
+							"shot": "stovetop"
+						},
+						{
+							"id": "e12",
+							"do": "narrate",
+							"text": "わくまで、待ちます。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e13",
+							"do": "use",
+							"who": "teacher",
+							"what": "fire",
+							"how": "turn-off"
+						},
+						{
+							"id": "e14",
+							"do": "narrate",
+							"text": "わいたら、火を止めます。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e15",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e16",
+							"do": "pickUp",
+							"who": "teacher",
+							"what": "kettle"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e17",
+							"do": "walk",
+							"who": "teacher",
+							"to": "dining"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e18",
+							"do": "shot",
+							"shot": "tabletop"
+						},
+						{
+							"id": "e19",
+							"do": "use",
+							"who": "teacher",
+							"what": "kettle",
+							"how": "pour",
+							"on": "cup"
+						},
+						{
+							"id": "e20",
+							"do": "narrate",
+							"text": "湯のみに、ゆっくり注ぎます。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e21",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e22",
+							"do": "putDown",
+							"who": "teacher",
+							"what": "kettle",
+							"at": "table-corner"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e23",
+							"do": "pickUp",
+							"who": "teacher",
+							"what": "cup"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e24",
+							"do": "use",
+							"who": "teacher",
+							"what": "cup",
+							"how": "drink"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "teacher",
+							"mood": "glad"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "teacher",
+							"text": "ああ、おいしい。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e27",
+							"do": "narrate",
+							"text": "できあがりです。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

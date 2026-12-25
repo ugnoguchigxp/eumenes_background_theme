@@ -14,10 +14,11 @@ import type { Acting } from "./rules";
 
 const model = join(import.meta.dir, "../people/people.bin");
 
-/** By stage; the floor of the old house is flat. */
+/** By stage; the floors of the houses are flat. */
 export const grounds = {
 	"river-bank": standing(gridOf()),
 	"old-house": () => 0,
+	kitchen: () => 0,
 	"garden-pond": pond,
 	"station-platform": platform,
 	"stone-square": square,

@@ -1,7 +1,7 @@
 /** Where everything of a scene is on the stage, in metres and with its height: people know it by this, and things are put by it. */
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Lying, PersonNow, Scene, StagePlan } from "../play";
-import { known } from "../play/registered";
+import { placeOf } from "../play/registered";
 import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
 
 /** What floats goes up and down by so many metres, and leans by so many radians, in so many seconds. */
@@ -32,7 +32,7 @@ function sunk({ startle }: PersonNow): number {
 }
 
 export function placing(
-	{ marks }: Pick<StagePlan, "marks">,
+	plan: Pick<StagePlan, "marks" | "places" | "fixtures">,
 	{ groundAt, waterAt }: Pick<StageDrawn, "groundAt" | "waterAt">,
 	people: ReadonlyMap<string, PersonDrawn>,
 	things: ReadonlyMap<string, PropDrawn>,
@@ -119,9 +119,11 @@ export function placing(
 				}
 				const thing = where.get(name);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);
-				const { spot, afloat, high = 0 } = known(marks, name, "mark");
-				const height = (afloat ? waterAt : groundAt)(...spot) + high;
-				return new Vector3(spot[0], height, spot[1]);
+				const place = placeOf(plan, name);
+				if (!place) throw new RangeError(`no such mark: ${name}`);
+				const { at, afloat, high = 0 } = place;
+				const height = (afloat ? waterAt : groundAt)(...at) + high;
+				return new Vector3(at[0], height, at[1]);
 			},
 		};
 		return { around, where };

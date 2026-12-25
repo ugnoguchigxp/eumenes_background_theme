@@ -22,6 +22,7 @@ import {
 	span,
 	X,
 	Y,
+	Z,
 } from "./turns";
 
 type Use = NonNullable<PersonNow["use"]>;
@@ -82,6 +83,36 @@ export function using({ how, since, long }: Use): Using {
 				looks: eased(t, 0, 0.12) * (1 - eased(t, 0.8, 1)),
 				bends: bent(0.5, 0.7),
 			};
+		case "pour":
+			return {
+				...none,
+				much: span(t, 0, 0.32) * (1 - span(t, 0.76, 1)),
+				// (Over at first as far as it takes to run, and then on as there is less in it.)
+				goes:
+					(0.8 * eased(t, 0.24, 0.4) + 0.2 * clamp((t - 0.4) / 0.3)) *
+					(1 - eased(t, 0.69, 0.82)),
+				looks: eased(t, 0, 0.12) * (1 - eased(t, 0.84, 1)),
+				bends: bent(0.32, 0.76),
+			};
+		case "turn-on":
+		case "turn-off":
+			return {
+				...none,
+				much: span(t, 0.02, 0.42) * (1 - span(t, 0.56, 0.98)),
+				looks: eased(t, 0, 0.14) * (1 - eased(t, 0.7, 1)),
+				bends: bent(0.4, 0.58),
+			};
+		case "open":
+		case "close": {
+			// (The hand leaves the door once it goes on by itself.)
+			const [on, off] = how === "open" ? [0.34, 0.6] : [0.28, 0.54];
+			return {
+				...none,
+				much: span(t, 0.02, on) * (1 - span(t, off, 0.98)),
+				looks: eased(t, 0, 0.14) * (1 - eased(t, 0.8, 1)),
+				bends: bent(on, off),
+			};
+		}
 	}
 }
 
@@ -138,6 +169,20 @@ export const sipping = (use: PersonNow["use"], { goes }: Using) =>
 type Placed = { turn: Quaternion; palm: Vector3 };
 const ONE = new Vector3(1, 1, 1);
 
+/** Degrees that a kettle is tipped at the most, and what has no spout; and how far its mouth is over a brim. */
+const POURS = [46, 78] as const;
+const OVER = 0.05;
+/** How a kettle or a carton is turned that is tipped so far, to the side of the thumb. */
+const poured = ({ grips }: Tool, goes: number) => {
+	const side = handOf(grips)!;
+	const g = side === "left" ? 1 : -1;
+	const [ahead, looks] = grips.over
+		? [new Vector3(-0.12 * g, 0, 1).normalize(), new Vector3(0, -1, 0)]
+		: [new Vector3(0, 0, 1), new Vector3(-g, 0, 0)];
+	return about(Z, g * POURS[grips.over ? 0 : 1] * goes).multiply(
+		turnedBy(grips[side]!, looks, ahead),
+	);
+};
 /** All that is the same for the whole of one use: what they have, in which hand, and with which place of it they use it. */
 export type Tool = {
 	built: Built;
@@ -154,10 +199,12 @@ const struck = ({ grips }: Tool, tip: number) => {
 		turnedBy(grips[side]!, looks, new Vector3(0, -1, 0)),
 	);
 };
-/** Where a tool is that is on what lies there. */
-export function working(tool: Tool, on: Vector3): Matrix4 {
-	const turn = struck(tool, 6);
+/** Where a tool is that is on what lies there, or pours into it. */
+export function working(tool: Tool, how: Use["how"], on: Vector3): Matrix4 {
+	const pours = how === "pour";
+	const turn = pours ? poured(tool, 1) : struck(tool, 6);
 	const at = new Vector3(...tool.used.at).applyQuaternion(turn);
+	if (pours) at.y -= OVER;
 	return new Matrix4().compose(on.clone().sub(at), turn, ONE);
 }
 
@@ -288,6 +335,14 @@ export function usedAt(
 					);
 				const turn = struck(tool, 6);
 				return round(carried, by(turn, at, there), use.much);
+			}
+			case "pour": {
+				const { on } = tool;
+				if (!on) return carried;
+				// (Over it from above, or it would knock against it.)
+				const there = on.clone();
+				there.y += OVER + 0.1 * (1 - eased(use.much, 0.55, 1));
+				return toward(carried, by(poured(tool, use.goes), at, there), use.much);
 			}
 			default: {
 				const long = built.arm;

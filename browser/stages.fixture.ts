@@ -8,6 +8,8 @@ import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
 import { createGardenPond } from "../src/stages/garden-pond";
 import { gardenPond } from "../src/stages/garden-pond/plan";
+import { createKitchen } from "../src/stages/kitchen";
+import { kitchen } from "../src/stages/kitchen/plan";
 import { createOldHouse } from "../src/stages/old-house";
 import { oldHouse } from "../src/stages/old-house/plan";
 import { createRiverBank } from "../src/stages/river-bank";
@@ -21,6 +23,7 @@ import { templeVeranda } from "../src/stages/temple-veranda/plan";
 
 const own: Record<string, [StagePlan, MakeStage]> = {
 	"garden-pond": [gardenPond, createGardenPond],
+	kitchen: [kitchen, createKitchen],
 	"old-house": [oldHouse, createOldHouse],
 	"river-bank": [riverBank, createRiverBank],
 	"station-platform": [stationPlatform, createStationPlatform],
