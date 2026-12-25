@@ -3,7 +3,7 @@ import { buildBlock } from "../src/parts/megacity/block";
 import { BLOCK } from "../src/parts/town/kinds";
 import { sections } from "../src/parts/megacity/kinds";
 import { createStrip } from "../src/parts/town/strip";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 import { createWalker } from "../src/parts/walking/walker";
 import { cityWay } from "../src/themes/walk/way";
 

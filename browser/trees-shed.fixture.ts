@@ -150,7 +150,7 @@ const page = {
 		};
 	},
 	/**
-	 * Whether trees shed in the walk along an avenue of cherries, one of the pass's (../src/themes/walk/nature),
+	 * Whether trees shed in the walk along an avenue of cherries, one of the pass's (../src/places/nature),
 	 * in each of the choices in turn: how many do, once some do or none does, or after 40 seconds.
 	 */
 	async walk(

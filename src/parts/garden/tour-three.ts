@@ -15,7 +15,12 @@ import { common, groundNoise, landLight } from "../climate/glsl";
 import { createClimateUniforms } from "../climate/three";
 import type { Finish } from "../post";
 import type { SceneSky } from "../sky/three";
-import { createSunShadows, shadowGlsl, type ShadowMap } from "../sun-shadows";
+import {
+	createSunShadows,
+	shadowGlsl,
+	type ShadowMap,
+	type Shone,
+} from "../sun-shadows";
 import type { Side } from "../town/kinds";
 import type { TreeStock } from "../trees/stock";
 import { createAlive } from "./alive-three";
@@ -96,6 +101,19 @@ const onLand = <T extends { at: V }>(
 		at: [one.at[0] + ox, one.at[1], one.at[2] + oz],
 	}));
 
+/** A district as it is built, or being built. */
+type Piece = {
+	span: Span;
+	origin: readonly [number, number];
+	/** What is still to be built of it. */
+	work?: Generator<void, Laid>;
+	laid?: Laid;
+	casters: Mesh[];
+	trained: readonly Trained[];
+	flames: readonly Flame[];
+	/** What else goes when it goes: its canes, its water. */
+	also: (() => void)[];
+};
 /**
  * A temple's gardens (./tour.ts) for a three.js scene, made as one goes along the way through them: `group` goes into
  * the scene, whose sky (`heaven`) they are lit by. Before each picture: `keep` where the eye is, then `light`.
@@ -173,18 +191,6 @@ export function createSceneTour(
 		side: DoubleSide,
 	});
 
-	type Piece = {
-		span: Span;
-		origin: readonly [number, number];
-		/** What is still to be built of it. */
-		work?: Generator<void, Laid>;
-		laid?: Laid;
-		casters: Mesh[];
-		trained: readonly Trained[];
-		flames: readonly Flame[];
-		/** What else goes when it goes: its canes, its water. */
-		also: (() => void)[];
-	};
 	/** By where they begin. */
 	const pieces = new Map<number, Piece>();
 
@@ -287,8 +293,16 @@ export function createSceneTour(
 
 	const focus = new Vector3();
 	const origin = new Vector3();
+	const people: Shone = {
+		into: group,
+		casters: shadows.casters,
+		shared,
+		map: shadowMap,
+	};
 	return {
 		group,
+		/** For whoever comes into it. */
+		people,
 		/** Another road: all that was built goes. */
 		along(next: TourRoad) {
 			dropAll();

@@ -4,7 +4,7 @@ import { BLOCK, Kind, STRIDE, Sign, type Block } from "../src/parts/town/kinds";
 import { sections, wallAt, type CityRoad } from "../src/parts/megacity/kinds";
 import { ENTRY } from "../src/parts/megacity/hall";
 import { sightEnd } from "../src/parts/megacity/landmark";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 const FAR = 1500;
 const cities = [1, 2, 3].map((seed) => {

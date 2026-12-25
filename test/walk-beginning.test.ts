@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRingRoad } from "../src/parts/ringtown/kinds";
 import { plan } from "../src/parts/steamtown/kinds";
 import { beginningOf } from "../src/themes/walk/beginning";
-import { createStreet, createTownStreet } from "../src/themes/walk/street";
+import { createStreet, createTownStreet } from "../src/places/town/street";
 
 const seeds = Array.from({ length: 300 }, (_, seed) => seed * 331);
 /** How often a walk begins in each district. */

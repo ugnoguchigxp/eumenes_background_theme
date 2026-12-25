@@ -154,7 +154,9 @@ export function house(
 	// Where something stands already there is no way in.
 	bays.forEach((bay, i) => {
 		if (!isWay(bay)) return;
-		if (!street.claim(at(bayAt(i)), out(0.35), 1.2, 0.6)) bays[i] = Bay.window;
+		// (A step before a door hides nothing.)
+		if (!street.claim(at(bayAt(i)), out(0.35), 1.2, 0.6, 0))
+			bays[i] = Bay.window;
 	});
 	// The shader counts them from the left as one faces the house.
 	const code = (side < 0 ? bays : [...bays].reverse()).reduceRight<number>(

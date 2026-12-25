@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { STRIDE } from "../src/parts/town/kinds";
 import { buildTown } from "../src/parts/steamtown/block";
 import { Kind, plan } from "../src/parts/steamtown/kinds";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 import { flickers, walked } from "./planes";
 
 for (const seed of [3, 7, 11, 23])

@@ -22,8 +22,8 @@ import { cityFinish, createSceneMegacity } from "../src/parts/megacity/three";
 import { createHalfSky } from "../src/parts/sky/half";
 import { createSceneSky } from "../src/parts/sky/three";
 import { createWeather } from "../src/parts/weather/three";
-import { cityFov } from "../src/themes/walk/city-scene";
-import { createStreet } from "../src/themes/walk/street";
+import { cityFov } from "../src/places/town/scene";
+import { createStreet } from "../src/places/town/street";
 
 export type CityAsked = {
 	seed: number;

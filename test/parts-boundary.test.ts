@@ -129,13 +129,17 @@ const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
 const home = (path: string) => path.split("/").slice(0, 2).join("/");
 const isPart = (path: string) => path.startsWith("parts/");
 const isAlgorithm = (path: string) => path.startsWith("algorithms/");
+/** A place that can be seen from anywhere in it: themes go through it, and stages are cut out of it. */
+const isPlace = (path: string) => path.startsWith("places/");
+/** Things that are made by a function (docs/things.md): numbers and names, for whoever draws them. */
+const isThing = (path: string) => path.startsWith("things/");
 /** What each layer that plays a script may read besides itself. */
 const playing: Record<string, RegExp> = {
 	play: /^(algorithms\/|zod$)/,
 	player: /^((play|parts)(\/|$)|three(\/|$))/,
 	// (Of `play` and `player` only types: see below.)
-	props: /^((play|player|parts|algorithms)(\/|$)|three(\/|$))/,
-	stages: /^((play|player|parts|algorithms)(\/|$)|three(\/|$))/,
+	props: /^((play|player|parts|things|algorithms)(\/|$)|three(\/|$))/,
+	stages: /^((play|player|places|parts|algorithms)(\/|$)|three(\/|$))/,
 };
 const layerOf = (path: string) => path.split("/")[0]!;
 const plays = (path: string) => layerOf(path) in playing;
@@ -155,14 +159,39 @@ function imports(path: string) {
 }
 const isThree = (name: string) => /^three(\/|$)/.test(name);
 
-test("there are algorithms, parts and themes, what plays a script, and what a test may ask for", () => {
+test("there are algorithms, parts, places and themes, what plays a script, and what a test may ask for", () => {
 	expect(readdirSync(src).sort()).toEqual([
 		"algorithms",
 		"parts",
+		"places",
 		...Object.keys(playing),
 		"testing.ts",
 		"themes",
+		"things",
 	]);
+});
+
+test("a thing reads only algorithms, what the things share, and the names of the stuffs", () => {
+	const found = files.filter(isThing).flatMap((path) =>
+		imports(path)
+			.filter(
+				(to) =>
+					!isAlgorithm(to) &&
+					!to.startsWith("things/kit/") &&
+					to !== "parts/household/kinds",
+			)
+			.map((to) => `${path} -> ${to}`),
+	);
+	expect(found).toEqual([]);
+	expect(
+		files
+			.filter(isThing)
+			.filter((path) =>
+				/\bimport\s+(?!type\b)[^;]*?from\s*"(\.\.\/)+parts\//.test(
+					readFileSync(join(src, path), "utf8"),
+				),
+			),
+	).toEqual([]);
 });
 
 test("each layer that plays a script reads only what it may, and what is drawn no more of the others than their types", () => {
@@ -189,9 +218,9 @@ test("each layer that plays a script reads only what it may, and what is drawn n
 	expect(values).toEqual([]);
 });
 
-test("an algorithm reads only algorithms, a part those and parts, a theme only itself and both, and nothing but three.js from outside", () => {
+test("an algorithm reads only algorithms, a part those and parts, a place only itself and both, a theme places too, and nothing but three.js from outside", () => {
 	const found = files
-		.filter((path) => path !== "testing.ts" && !plays(path))
+		.filter((path) => path !== "testing.ts" && !plays(path) && !isThing(path))
 		.flatMap((path) =>
 			imports(path)
 				.filter(
@@ -200,7 +229,9 @@ test("an algorithm reads only algorithms, a part those and parts, a theme only i
 						(isAlgorithm(path) ||
 							(!isThree(to) &&
 								!isPart(to) &&
-								(isPart(path) || home(to) !== home(path)))),
+								(isPart(path) ||
+									(home(to) !== home(path) &&
+										(isPlace(path) || !isPlace(to)))))),
 				)
 				.map((to) => `${path} -> ${to}`),
 		);
@@ -282,10 +313,11 @@ test("only the parts' drawing files need three.js", () => {
 	expect(found.sort()).toEqual(drawing.map((path) => `parts/${path}`));
 });
 
-test("what the algorithms, the parts and a script's playing work out does not hang on chance or on the hour", () => {
+test("what the algorithms, the things, the parts and a script's playing work out does not hang on chance or on the hour", () => {
 	const found = files.filter(
 		(path) =>
 			(isAlgorithm(path) ||
+				isThing(path) ||
 				plays(path) ||
 				(isPart(path) && !drawing.includes(path.slice("parts/".length)))) &&
 			/Math\.random|Date\.now|performance\.now/.test(

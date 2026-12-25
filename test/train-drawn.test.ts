@@ -5,9 +5,9 @@ import {
 	trainLandscapes,
 	type TrainChoice,
 } from "../src/themes/train";
-import { createLand } from "../src/themes/train/land";
-import { createRoute, type EventKind } from "../src/themes/train/route";
-import { lighthouses } from "../src/themes/train/seamarks";
+import { createLand } from "../src/places/railway/land";
+import { createRoute, type EventKind } from "../src/places/railway/route";
+import { lighthouses } from "../src/places/railway/seamarks";
 import { quietly } from "./quiet";
 import { play, standIn, type Draw } from "./stand-ins";
 

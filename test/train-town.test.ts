@@ -8,11 +8,11 @@ import {
 import { designs, drawSigns, SHEET } from "../src/parts/buildings/sign-sheet";
 import { facesOf } from "../src/parts/buildings/signs";
 import { Kind, STRIDE } from "../src/parts/buildings/writer";
-import { buildChunk } from "../src/themes/train/city";
-import { CELL, createLayout, type Site } from "../src/themes/train/layout";
-import { EYE } from "../src/themes/train/parts";
+import { buildChunk } from "../src/places/railway/city";
+import { CELL, createLayout, type Site } from "../src/places/railway/layout";
+import { EYE } from "../src/places/railway/parts";
 import type { TrainLandscape } from "../src/themes/train/environment";
-import { CHUNK, createRoute } from "../src/themes/train/route";
+import { CHUNK, createRoute } from "../src/places/railway/route";
 
 /** Forty kilometres of three lines, cell by cell. */
 const seeds = [2, 7, 42];

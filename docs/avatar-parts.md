@@ -761,7 +761,7 @@ city.light(light, clock, camera.position, forward);
 weather.render(scene, camera, light, clock, { ...motion, tunnel: city.coveredAt(here) });
 ```
 
-- `road`（`megacity/kinds.ts` の `CityRoad`。どの町にも共通の形は `town/kinds.ts` の `Road`）は使う側が作ります。散歩の道筋は `themes/walk/street.ts` の `createStreet(seed, only?)` で、`only` を渡すと1つの地区だけが続きます。
+- `road`（`megacity/kinds.ts` の `CityRoad`。どの町にも共通の形は `town/kinds.ts` の `Road`）は使う側が作ります。散歩の道筋は `places/town/street.ts` の `createStreet(seed, only?)` で、`only` を渡すと1つの地区だけが続きます。同じファイルの `createPlot` は、舞台のためにまっすぐで水平な道を、渡した区画の順に敷きます。
 - 街は 24 m ごとの街区で、`keep` は1コマに1街区まで作ります。前 190 m は細かい形、480 m までは外形、その先 1,300 m までは塔です。同じ番号からは同じ街になり、戻っても変わりません。
 - 看板・貼り紙・路面・店内の文字は、点字のような点を乱数で並べたもの（`marks.ts`）です。1文字は縦3×横2のマス2つで、線は引きません（線をつなぐと漢字やかなに見えます）。車窓の駅と建物の看板、ほかの2つの町の看板も同じです。絵に描くときは `drawMark`、シェーダーの中では `markGlsl` の `markAt` を使います。
 - 灯りは光源として置かず、左右の壁の光り方を道沿いの絵2枚（`town/strip.ts`）に書き、壁・床・濡れた床の映り込みがそこから引きます。看板が増えても画素の負荷は増えません。
@@ -804,7 +804,7 @@ const weather = createWeather(renderer, glass, look, townFinish);
 - 坂では、1階の扉と店の足元だけを柱間ごとに路面へ合わせ、上の階は水平のままです。壁は地面の下へ `FOOTING`（0.6 m）伸びています。
 - 家の壁・軒・屋根は `house.ts`、家に付く物と店先の物は `front.ts`、通りに立つ物は `street.ts`、門と橋は `spans.ts` です。家は、街灯・門の脚・長椅子などの場所を先に押さえてから置きます（`block.ts` の `fixed`）。
 - 突き当たりの塔は `vista.ts`、遠い町は `far.ts`、広場は `square.ts`、運河は `quay.ts`、広場と運河の端を閉じる家は `ends.ts`、飛行船2隻は `airship.ts` です。
-- 通りの1回ごとの形（装い）は `sights.ts` です。形を足すときは `wardrobe` のその通りの列に名前を加え、置く側（門と橋は `spans.ts`、広場は `square.ts`、運河は `quay.ts`）が `dressOf(seg)` で分けます。どれにするかは道（`themes/walk/street.ts`）が通りの始まりの位置から決め、同じ通りの前の回とは必ず変えます。直前の通りと同じ形の門も選びません（`setsOf`）。道の乱数を使わないので、形を足しても道の曲がりは変わりません。
+- 通りの1回ごとの形（装い）は `sights.ts` です。形を足すときは `wardrobe` のその通りの列に名前を加え、置く側（門と橋は `spans.ts`、広場は `square.ts`、運河は `quay.ts`）が `dressOf(seg)` で分けます。どれにするかは道（`places/town/street.ts`）が通りの始まりの位置から決め、同じ通りの前の回とは必ず変えます。直前の通りと同じ形の門も選びません（`setsOf`）。道の乱数を使わないので、形を足しても道の曲がりは変わりません。
 - 珍しい物を出す通りは `plan.rare`（次までの m・出す通り）で決まります。最初の1つは、最初に来た「出す通り」に出ます。いまは運河の向こうの観覧車（`wheel.ts`）だけです。その運河では、観覧車が見えるよう対岸の家を低くします。
 - 観覧車は、輪2枚（`wheel`）、軸、脚4本と横木（`pylon`）、箱30個（`cabin`）です。輪の骨と輻は画素ごとの式、箱は本物の箱です。箱は全部を軸の位置に書き、`shape-glsl.ts` の `moves` が、輪と同じ角度だけ運び出します。輪の半径・箱の数・速さは `kinds.ts` の `WHEEL` の1か所です。
 - アーチのある壁は `arch.ts` の `gateWall`・`viaductWall` で置きます。壁（`gate`・`viaduct`）と一緒に、開口と同じ大きさの内張り（`vault`）が入ります。内張りは裏返した箱で、内側の石を `vault-glsl.ts` が描きます。壁の表の面に内側を描くと、歩く人の目が面を越えた所で内壁が消えるので、壁だけを置いてはいけません。
@@ -855,7 +855,7 @@ const weather = createWeather(renderer, glass, look, ringFinish);
 - 壁を覆う蔦は、1束おきに `frame.ts` の `LAYER`（6 cm）だけ手前へ出します。水槽の海藻は、岩の裏では1枚ごとに奥行きを変えます。
 - 藻の筒の中身は `algae-glsl.ts` の `algaeIn` です。
 - 落ちる水のずれは `falling.ts` の `aside`（落とす）と `thrown`（上げる）が計算します。滝の板（印 `SHEER`）は、頂点シェーダーが同じ式（級数）で角を寄せます。
-- 空は描きません。`themes/walk/city-scene.ts` へ `enclosed: indoors` を渡すと、空の描画を省き、天候と人物の光を屋内の値に替えます。
+- 空は描きません。`places/town/scene.ts` へ `enclosed: indoors` を渡すと、空の描画を省き、天候と人物の光を屋内の値に替えます。
 
 ## 機体の並ぶ格納庫
 

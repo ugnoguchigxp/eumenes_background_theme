@@ -4,6 +4,7 @@ import {
 	LessEqualCompare,
 	LinearFilter,
 	Matrix4,
+	type Object3D,
 	OrthographicCamera,
 	RedFormat,
 	Scene,
@@ -29,6 +30,18 @@ export type ShadowMap = {
 	/** Metres a surface is lifted off itself, so that it does not shade itself. */
 	lift: number;
 	bias: number;
+};
+
+/**
+ * What somebody has to be given who comes into something that is made here: what they are put into (water shows them
+ * with the rest of it), what throws its shadows, the values that its shaders share (`uSunDir` and the shadows' own),
+ * and how its map of them lies.
+ */
+export type Shone = {
+	into: Object3D;
+	casters: Scene;
+	shared: Record<string, { value: unknown }>;
+	map: ShadowMap;
 };
 
 const NEAR = 1;

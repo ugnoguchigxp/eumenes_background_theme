@@ -8,7 +8,7 @@ import {
 	beginningOf,
 	SHORT_OF,
 } from "../src/themes/walk/beginning";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 import { evidencePath } from "./evidence";
 import { fileAt, workers } from "./files";
 import {

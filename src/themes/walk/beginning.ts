@@ -1,7 +1,7 @@
 import type { Road } from "../../parts/town/kinds";
 import { randomOf } from "../../parts/random";
-import type { ViewName } from "./nature/kinds";
-import type { Route } from "./nature/route";
+import type { ViewName } from "../../places/nature/kinds";
+import type { Route } from "../../places/nature/route";
 
 /** Once round the ring in space, and past several rounds of a town's districts and of a country's lands. */
 const SPREAD = 5000;

@@ -13,11 +13,11 @@ export function stand(
 	u: number,
 	look: Look = {},
 ) {
-	const [wide, deep] = onGround[name].size;
+	const [wide, deep, high] = onGround[name].size;
 	// (Turned aside, it takes as much of the road's length as of its breadth.)
 	const long = Math.max(wide, deep);
 	const turned = Math.abs(Math.sin(look.turn ?? 0)) > 0.3;
-	if (!draft.claim(s, u, turned ? long : wide, turned ? long : deep))
+	if (!draft.claim(s, u, turned ? long : wide, turned ? long : deep, high))
 		return false;
 	draft.prop(name, s, u, 0, look);
 	return true;

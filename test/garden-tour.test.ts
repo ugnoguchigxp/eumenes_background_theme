@@ -42,7 +42,7 @@ import {
 import { cross, dot, length, sub, unit, type V } from "../src/parts/vector";
 import type { Works } from "../src/parts/works/shape";
 import { gardenWay } from "../src/themes/walk/garden-way";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 import { flickering, joined, met, reversed } from "./joinery";
 
 const seeds = [1, 2, 3, 4, 5, 6, 7, 8];

@@ -8,7 +8,7 @@ import {
 } from "three";
 import { tiledNoiseGlsl } from "../noise";
 import { waterGlsl, waterKinds } from ".";
-import { REPEAT } from "./kinds";
+import { REPEAT, type Water } from "./kinds";
 import { createSceneWaters } from "./three";
 import { common } from "../climate/glsl";
 import type { Atmosphere } from "../climate/atmosphere";
@@ -49,7 +49,10 @@ const forces: Record<WaterPart, string> = {
 		"w.state = clamp(gust * (0.5 + uWaves), 0.0, 1.0);\n\tw.amount = mix(0.35, 1.1, w.state);",
 };
 
-export const waterFragment = (part: WaterPart) => /* glsl */ `
+export const waterFragment = (
+	part: WaterPart,
+	water: Water = kinds[part],
+) => /* glsl */ `
 ${common}
 uniform mat4 projectionMatrix;
 uniform float uWaves;
@@ -101,7 +104,7 @@ vec3 mirrored(vec3 r) {
 vec3 bedAt(vec2 p, float depth, float footprint) {
 	return ${beds[part]};
 }
-${waterGlsl(kinds[part])}
+${waterGlsl(water)}
 /** The slope of the rings that rain draws where it falls, one drop at a time in each square of size metres. */
 vec2 rings(vec2 p, float size, float seed, float pace) {
 	vec2 cell = floor(p / size);
@@ -149,12 +152,24 @@ const linear = (c: readonly number[]) =>
 /** How far off the nearest water of each part is, metres; Infinity where there is none. */
 export type WaterNear = Record<WaterPart, number>;
 
-/** `picture`: the sky as last drawn for the whole picture (../sky/half.ts). */
+/**
+ * `picture`: the sky as last drawn for the whole picture (../sky/half.ts). Without `foams` no wave breaks: the foam that
+ * lies on the water is what gathered over the pictures before, and all else hangs on the second alone.
+ */
 export function createOpenWater(
 	renderer: WebGLRenderer,
 	shared: Record<string, { value: unknown }>,
 	picture: Texture,
+	foams = true,
 ) {
+	const calm = (water: Water) => {
+		const own = { ...water };
+		delete own.foam;
+		return own;
+	};
+	const laid = foams
+		? kinds
+		: { sea: calm(kinds.sea), river: calm(kinds.river) };
 	const waters = createSceneWaters(renderer);
 	const own = {
 		uTime: { value: 0 },
@@ -171,12 +186,12 @@ export function createOpenWater(
 			uniforms: {
 				...shared,
 				...own,
-				...waters.uniforms(kinds[part]),
+				...waters.uniforms(laid[part]),
 				...(hole && { uHole: hole }),
 			},
 			defines: hole ? { HOLED: "" } : {},
 			vertexShader: vertex,
-			fragmentShader: waterFragment(part),
+			fragmentShader: waterFragment(part, laid[part]),
 			// The river lies over the sea it runs into, thinning out.
 			...(part === "river" && {
 				transparent: true,
@@ -226,8 +241,8 @@ export function createOpenWater(
 				both[1] - sky[1],
 				both[2] - sky[2],
 			);
-			waters.move(kinds.sea, clock, near.sea);
-			waters.move(kinds.river, clock, near.river);
+			waters.move(laid.sea, clock, near.sea);
+			waters.move(laid.river, clock, near.river);
 		},
 		dispose() {
 			waters.dispose();

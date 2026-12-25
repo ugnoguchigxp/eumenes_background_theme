@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createWalk } from "../src/themes/walk";
-import { cityFov } from "../src/themes/walk/city-scene";
+import { cityFov } from "../src/places/town/scene";
 import {
 	defaultWalkChoice,
 	walkAreas,

@@ -19,7 +19,7 @@ import {
 	surfaceAt,
 	type Section,
 } from "../src/parts/paths/section";
-import { walkShadowMap } from "../src/themes/walk/shadows";
+import { walkShadowMap } from "../src/places/nature/shadows";
 
 const kinds = Object.keys(pavings) as Paving[];
 const winding = pathThrough([

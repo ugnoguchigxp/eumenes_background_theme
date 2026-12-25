@@ -3,7 +3,7 @@ import { buildBlock } from "../src/parts/megacity/block";
 import { layFloor } from "../src/parts/town/floor";
 import { BLOCK, DECK, Kind, STRIDE } from "../src/parts/town/kinds";
 import { sections } from "../src/parts/megacity/kinds";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 const rows = (values: number[]) =>
 	Array.from({ length: values.length / STRIDE }, (_, i) =>

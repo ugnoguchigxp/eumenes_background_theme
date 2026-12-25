@@ -6,28 +6,28 @@ import {
 	viewNames,
 	views,
 	type UniqueName,
-} from "../src/themes/walk/nature/kinds";
-import { createLand } from "../src/themes/walk/nature/land";
-import { halfOf } from "../src/themes/walk/nature/lies";
-import { createRoute, type Visit } from "../src/themes/walk/nature/route";
-import { bare } from "../src/themes/walk/nature/soil";
-import { walkRanges } from "../src/themes/walk/nature/ranges";
+} from "../src/places/nature/kinds";
+import { createLand } from "../src/places/nature/land";
+import { halfOf } from "../src/places/nature/lies";
+import { createRoute, type Visit } from "../src/places/nature/route";
+import { bare } from "../src/places/nature/soil";
+import { walkRanges } from "../src/places/nature/ranges";
 import {
 	buildTile,
 	cornerOf,
 	rings,
 	tileOver,
 	WOODS_RING,
-} from "../src/themes/walk/nature/tiles";
+} from "../src/places/nature/tiles";
 import {
 	modelAt,
 	SEEN,
 	TREE_STRIDE,
 	woodsOf,
-} from "../src/themes/walk/nature/trees";
-import { stair } from "../src/themes/walk/nature/brook";
-import { dressesOf, groves } from "../src/themes/walk/nature/groves";
-import { putUp } from "../src/themes/walk/nature/sets";
+} from "../src/places/nature/trees";
+import { stair } from "../src/places/nature/brook";
+import { dressesOf, groves } from "../src/places/nature/groves";
+import { putUp } from "../src/places/nature/sets";
 import { species } from "../src/parts/trees/species";
 
 /** 200 km of the way: ten walks of 20 km. */

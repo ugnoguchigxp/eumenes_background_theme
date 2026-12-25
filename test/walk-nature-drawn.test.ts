@@ -6,14 +6,14 @@ import { MASSIF } from "../src/algorithms/mountain";
 import { mapsOf } from "../src/parts/mountains/maps";
 import { AROUND, bands, UP } from "../src/parts/mountains/skyline";
 import { closeTreeStock, type TreeStock } from "../src/parts/trees/stock";
-import { sceneNames, scenes } from "../src/themes/walk/nature/kinds";
-import { APART, islandAt } from "../src/themes/walk/nature/islands";
-import { createLand } from "../src/themes/walk/nature/land";
-import { createRoute, type Visit } from "../src/themes/walk/nature/route";
-import { createNatureScene } from "../src/themes/walk/nature/scene";
-import { natureWay } from "../src/themes/walk/nature/way";
+import { sceneNames, scenes } from "../src/places/nature/kinds";
+import { APART, islandAt } from "../src/places/nature/islands";
+import { createLand } from "../src/places/nature/land";
+import { createRoute, type Visit } from "../src/places/nature/route";
+import { createNatureScene } from "../src/places/nature/scene";
+import { natureWay } from "../src/themes/walk/nature-way";
 import { createWalkRenderer } from "../src/themes/walk/renderer";
-import { AHEAD, createWalkShadows } from "../src/themes/walk/shadows";
+import { AHEAD, createWalkShadows } from "../src/places/nature/shadows";
 import { createWalker } from "../src/parts/walking/walker";
 import { standIn, type Draw, type FakeCard } from "./stand-ins";
 
@@ -113,6 +113,10 @@ const wait = async (enough: () => boolean) => {
 	}
 };
 
+/** What one sees `s` metres along the way through `land`. */
+const from = (land: ReturnType<typeof createLand>, s: number) =>
+	createWalker(natureWay(land), s).pose(0, true);
+
 /** A walk's picture of the scripted land, raised, and what can be asked of it. */
 let walk: ReturnType<typeof makeWalk>;
 function makeWalk() {
@@ -126,7 +130,7 @@ function makeWalk() {
 	const middle = ({ from, to }: Visit) => (from + to) / 2;
 	/** One picture from `s` metres along: what was drawn for it. */
 	const picture = (s: number, light = day, to = scene) => {
-		const pose = createWalker(natureWay(land), s).pose(0, true);
+		const pose = from(land, s);
 		const before = card.draws.length;
 		to.draw(pose, s / 2, light, true);
 		const draws = card.draws.slice(before);
@@ -250,7 +254,8 @@ test("in the tunnel little of the sky's light is left and no rain falls; so far 
 
 test("another land is begun afresh, and what was being made of the one before is left", async () => {
 	const { scene } = walk;
-	scene.restart(createLand(createRoute(9)));
+	const next = createLand(createRoute(9));
+	scene.restart(next);
 	expect(scene.ready).toBe(false);
 	expect(scene.kept).toEqual({ tiles: 0, scenes: 0 });
 	let woken = 0;
@@ -259,7 +264,7 @@ test("another land is begun afresh, and what was being made of the one before is
 		() => woken++,
 		() => failed++,
 		day,
-		60,
+		from(next, 60),
 	);
 	scene.restart(createLand(createRoute(11)));
 	// The far mountains still wake the loop when they are there; nothing of the left land is made.
@@ -279,14 +284,15 @@ test("disposed of, it gives what it made back to the card", async () => {
 }, 180_000);
 
 test("disposed of while it is being made, it is never said to be ready", async () => {
-	const scene = createNatureScene(renderer, createLand(createRoute(5)), trees);
+	const land = createLand(createRoute(5));
+	const scene = createNatureScene(renderer, land, trees);
 	let done = 0;
 	let failed = 0;
 	scene.raise(
 		() => done++,
 		() => failed++,
 		day,
-		50,
+		from(land, 50),
 	);
 	scene.dispose();
 	await new Promise((resume) => setTimeout(resume, 100));
@@ -295,14 +301,15 @@ test("disposed of while it is being made, it is never said to be ready", async (
 
 test("without its mountains the land is reported as not to be had", async () => {
 	mountainsFail = true;
-	const scene = createNatureScene(renderer, createLand(createRoute(5)), trees);
+	const land = createLand(createRoute(5));
+	const scene = createNatureScene(renderer, land, trees);
 	let done = 0;
 	let failed = 0;
 	scene.raise(
 		() => done++,
 		() => failed++,
 		day,
-		50,
+		from(land, 50),
 	);
 	await wait(() => failed > 0);
 	expect([done, failed, scene.ready]).toEqual([0, 1, false]);

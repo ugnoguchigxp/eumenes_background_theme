@@ -55,7 +55,9 @@ vi.mock("../src/themes/flight/scene", () => ({
 		ready: () => scene.state.ready,
 	}),
 }));
-vi.mock("../src/themes/train/scene", () => ({ createTrainScene: scene.make }));
+vi.mock("../src/places/railway/scene", () => ({
+	createTrainScene: scene.make,
+}));
 vi.mock("../src/themes/submarine/scene", () => ({
 	createSeaScene: () => {
 		const made = scene.make();
@@ -79,7 +81,7 @@ vi.mock("../src/parts/trees/stock", () => ({
 	treeStock: async () => ({}),
 	closeTreeStock: async () => ({}),
 }));
-vi.mock("../src/themes/walk/nature/scene", () => ({
+vi.mock("../src/places/nature/scene", () => ({
 	createNatureScene: scene.make,
 }));
 

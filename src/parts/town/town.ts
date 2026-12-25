@@ -25,7 +25,7 @@ import {
 import type { Atmosphere } from "../climate/atmosphere";
 import { createClimateUniforms } from "../climate/three";
 import type { SceneSky } from "../sky/three";
-import { createSunShadows } from "../sun-shadows";
+import { createSunShadows, type Shone } from "../sun-shadows";
 import { layFloor } from "./floor";
 import { GRIME, paintGrime } from "./grime";
 import {
@@ -35,18 +35,15 @@ import {
 	PUT_EVERY,
 	STRIDE,
 	type Block,
+	type Kept,
 	type Road,
 	type Side,
 } from "./kinds";
 import { streetShadowMap } from "./light-glsl";
 import { createStrip } from "./strip";
 
-/** Metres kept behind the eye, built whole before it, and built only in outline beyond. */
-const BEHIND = 30;
-const NEAR = 190;
-const FAR = 480;
-/** Metres from the eye within which a block throws shadows. */
-const CASTS = 60;
+/** For one who walks on, and hardly ever looks back. */
+const WALKED: Kept = { behind: 30, near: 190, far: 480, casts: 60 };
 const slots = ["aPlace", "aSize", "aTint", "aRoad", "aBend"];
 
 /** So many of a unit shape as `values` has rows (./kinds.ts, `STRIDE`), each put where its row says. */
@@ -151,6 +148,7 @@ export function createSceneTown<D extends string>(
 	make: (uniforms: Record<string, IUniform>) => Town<D>,
 ) {
 	let road = firstRoad;
+	let kept = road.kept ?? WALKED;
 	const climate = createClimateUniforms();
 	const strip = createStrip();
 	const grime = grimeTexture();
@@ -162,6 +160,7 @@ export function createSceneTown<D extends string>(
 		uHere: { value: 0 },
 		uMade: { value: 0 },
 		uFloor: { value: 0 },
+		uLooksBack: { value: Number(road.kept !== undefined) },
 		uLamps: { value: 0 },
 		uHaze: { value: new Color() },
 		uHazeDistance: { value: 300 },
@@ -248,12 +247,22 @@ export function createSceneTown<D extends string>(
 
 	const focus = new Vector3();
 	const origin = new Vector3();
+	const people: Shone = {
+		into: group,
+		casters: shadows.casters,
+		shared: uniforms,
+		map: streetShadowMap,
+	};
 	return {
 		group,
+		/** For whoever comes into it. */
+		people,
 		/** Another road: all that was built goes. */
 		along(next: Road<D>) {
 			for (const index of pieces.keys()) drop(index);
 			road = next;
+			kept = road.kept ?? WALKED;
+			uniforms.uLooksBack!.value = Number(road.kept !== undefined);
 			for (const one of town.company) one.along?.(road);
 			moved = true;
 		},
@@ -264,11 +273,12 @@ export function createSceneTown<D extends string>(
 		keep(here: number, place: readonly [number, number], whole: boolean) {
 			at = here;
 			eye = place;
-			const first = Math.max(0, Math.floor((here - BEHIND) / BLOCK));
-			const near = Math.floor((here + NEAR) / BLOCK);
+			const first = Math.max(0, Math.floor((here - kept.behind) / BLOCK));
+			const near = Math.floor((here + kept.near) / BLOCK);
+			const nearest = Math.floor((here - kept.near) / BLOCK);
 			// (No more than the strip holds.)
 			const last = Math.min(
-				Math.floor((here + FAR) / BLOCK) - 1,
+				Math.floor((here + kept.far) / BLOCK) - 1,
 				first + Math.floor(LOOP / BLOCK) - 1,
 			);
 			for (const index of pieces.keys())
@@ -277,7 +287,7 @@ export function createSceneTown<D extends string>(
 					moved = true;
 				}
 			for (let index = first; index <= last; index++) {
-				const coarse = index > near;
+				const coarse = index > near || index < nearest;
 				if (pieces.get(index)?.block.coarse === coarse) continue;
 				raise(index, coarse);
 				if (!whole) break;
@@ -332,7 +342,8 @@ export function createSceneTown<D extends string>(
 			if (!shadows.aim(light, focus, origin.set(base[0], 0, base[1]))) return;
 			for (const { casters } of pieces.values())
 				for (const caster of casters)
-					caster.visible = caster.position.distanceTo(place) < CASTS + BLOCK;
+					caster.visible =
+						caster.position.distanceTo(place) < kept.casts + BLOCK;
 			shadows.draw();
 		},
 		/** 0 to 1: how far the road is roofed over at `s`; as much rain and snow is kept off. */

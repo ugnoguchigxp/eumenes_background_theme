@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import type { Part } from "../src/parts/household/pile";
 import type { ThingName } from "../src/parts/household/load";
-import { partOf, partsOf } from "../src/themes/walk/tiny/build";
-import { doorsOf, trimOf } from "../src/themes/walk/tiny/house";
-import { MM, rooms } from "../src/themes/walk/tiny/kinds";
+import { partOf, partsOf } from "../src/places/house/build";
+import { doorsOf, trimOf } from "../src/places/house/house";
+import { MM, rooms } from "../src/places/house/kinds";
 import { household, planned } from "./tiny-house";
 
 /** What is soft, or made to be put into the other, may go through it. */

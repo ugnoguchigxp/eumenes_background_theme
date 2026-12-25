@@ -30,11 +30,8 @@ export const flamesOf = (things: readonly Thing[]): Flame[] =>
 		return { at: add(at, up, own.at * by), bright: own.bright * by * by };
 	});
 
-/**
- * `lampsOn(world, n)`: their light on a face there that looks along `n`. Needs `common`, and `uLamps` (`createLamps`).
- * After it `litWith` has it too, in any shader whose place in the scene is `vWorld`.
- */
-export const lampsGlsl = /* glsl */ `
+/** `lampsOn(world, n)`: their light on a face there that looks along `n`. Needs `uNight`, `uClock` and `uLamps` (`createLamps`). */
+export const lampsOnGlsl = /* glsl */ `
 /** Where each burns in the scene, and how bright; 0: there is none. */
 uniform vec4 uLamps[${MOST}];
 vec3 lampsOn(vec3 world, vec3 n) {
@@ -52,6 +49,9 @@ vec3 lampsOn(vec3 world, vec3 n) {
 	}
 	return vec3(1.0, 0.63, 0.32) * (1.7 * uNight * sum);
 }
+`;
+/** The same after `common`; and `litWith` has it too from there on, in any shader whose place in the scene is `vWorld`. */
+export const lampsGlsl = /* glsl */ `${lampsOnGlsl}
 // (What is not put in again by itself: within, the name stands for the function above.)
 #define litWith(n, occ) (litWith(n, occ) + lampsOn(vWorld, n))
 `;

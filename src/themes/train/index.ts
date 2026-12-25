@@ -1,7 +1,8 @@
 import { drawingRatio } from "../../parts/pixels";
 import { defaultTrainChoice, type TrainChoice } from "./environment";
-import { CRUISE, createRide, createRoute } from "./route";
-import type { TrainScene } from "./scene";
+import { createRoute } from "../../places/railway/route";
+import { CRUISE, createRide } from "./ride";
+import type { TrainScene } from "../../places/railway/scene";
 import { createSceneryClock } from "../../parts/climate/clock";
 import {
 	figureDarkness,
@@ -89,7 +90,10 @@ export function createTrain(
 		scene?.resize(host.clientWidth, host.clientHeight, pixels);
 	}
 	// Load three.js only for this theme; until then the area's own background shows.
-	void Promise.all([import("./scene"), import("../../parts/trees/stock")])
+	void Promise.all([
+		import("../../places/railway/scene"),
+		import("../../parts/trees/stock"),
+	])
 		.then(async ([{ createTrainScene }, { treeStock }]) => {
 			const trees = await treeStock();
 			if (disposed || lost) return;

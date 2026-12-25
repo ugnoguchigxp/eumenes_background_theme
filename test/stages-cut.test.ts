@@ -1,0 +1,129 @@
+import { expect, test } from "bun:test";
+import { PerspectiveCamera, Vector3 } from "three";
+import type { StagePlan } from "../src/play";
+import { routeOf, walked } from "../src/play/ways";
+import { gardenPond } from "../src/stages/garden-pond/plan";
+import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
+import { groundAt as platformGround } from "../src/stages/station-platform/ground";
+import { stationPlatform } from "../src/stages/station-platform/plan";
+import { groundAt as squareGround } from "../src/stages/stone-square/ground";
+import { stoneSquare } from "../src/stages/stone-square/plan";
+import { groundAt as verandaGround } from "../src/stages/temple-veranda/ground";
+import { templeVeranda } from "../src/stages/temple-veranda/plan";
+import { body } from "./play.fixture";
+
+/** The stages that are cut out of places (../src/stages/cut.ts), each with how high its ground is. */
+const stages: Record<string, [StagePlan, (x: number, z: number) => number]> = {
+	"garden-pond": [gardenPond, pondGround],
+	"station-platform": [stationPlatform, platformGround],
+	"stone-square": [stoneSquare, squareGround],
+	"temple-veranda": [templeVeranda, verandaGround],
+};
+const each = test.each(
+	Object.entries(stages).map(([name, [plan, ground]]) => ({
+		name,
+		plan,
+		ground,
+	})),
+);
+
+type At = readonly [number, number];
+const apart = ([a, b]: At, [c, d]: At) => Math.hypot(a - c, b - d);
+/** The marks that one can stand on. */
+const stoodOn = ({ marks, ways }: StagePlan) =>
+	Object.entries(marks).filter(([name]) =>
+		ways.some(({ between }) => between.includes(name)),
+	);
+/** Where a place is on the picture of a shot, 0 to 1 from its left and from its top. */
+function seen(
+	{ eye, to, fov }: StagePlan["shots"][string],
+	[x, y, z]: readonly [number, number, number],
+) {
+	const camera = new PerspectiveCamera(fov, 16 / 9, 0.1, 1000);
+	camera.position.set(...eye);
+	camera.lookAt(...to);
+	camera.updateMatrixWorld();
+	const at = new Vector3(x, y, z);
+	const far = at.distanceTo(camera.position);
+	at.project(camera);
+	return {
+		x: (at.x + 1) / 2,
+		y: (1 - at.y) / 2,
+		/** How much of the picture's height a face there takes. */
+		face: 0.25 / (2 * far * Math.tan((fov * Math.PI) / 360)),
+	};
+}
+
+each("$name: from every mark to every other one passes nobody", ({ plan }) => {
+	const all = stoodOn(plan);
+	for (const [from] of all)
+		for (const [to] of all) {
+			if (from === to) continue;
+			const route = routeOf(plan, from, to)!;
+			expect(route.marks).toEqual([from, to]);
+			for (const { at } of walked(route.line, 0, 0, 0, body))
+				for (const [other, mark] of all)
+					if (other !== from && other !== to)
+						expect(apart(at, mark.at)).toBeGreaterThan(0.79);
+		}
+});
+
+each("$name: one walks on even ground", ({ plan, ground }) => {
+	const all = stoodOn(plan);
+	for (const [from] of all)
+		for (const [to] of all) {
+			if (from === to) continue;
+			const { line } = routeOf(plan, from, to)!;
+			const steps = walked(line, 0, 0, 0, body).map(({ at }) => at);
+			for (const [i, at] of steps.entries())
+				if (i)
+					expect(
+						Math.abs(ground(...at) - ground(...steps[i - 1]!)),
+					).toBeLessThan(0.12 + 0.4 * apart(at, steps[i - 1]!));
+		}
+	for (const [, { at, spot }] of all) {
+		expect(apart(at, spot)).toBeWithin(0.499, 0.651);
+		expect(Math.abs(ground(...at) - ground(...spot))).toBeLessThan(0.06);
+	}
+	for (const [a, b] of plan.reach ?? [])
+		expect(apart(plan.marks[a]!.at, plan.marks[b]!.at)).toBeWithin(0.85, 1.1);
+});
+
+each(
+	"$name: all who stand there are in the shots of all of it",
+	({ plan, ground }) => {
+		const { wide, above, ...close } = plan.shots;
+		for (const [name, { at }] of stoodOn(plan)) {
+			const foot = ground(...at);
+			for (const shot of [wide, above])
+				for (const high of [0, 1.8]) {
+					const { x, y } = seen(shot, [at[0], foot + high, at[1]]);
+					expect([name, high, x > 0.02 && x < 0.98]).toEqual([
+						name,
+						high,
+						true,
+					]);
+					expect([name, high, y > 0.02 && y < 0.98]).toEqual([
+						name,
+						high,
+						true,
+					]);
+				}
+		}
+		// Those within reach of one another are who talks: a shot shows their faces so large that one can read them.
+		for (const pair of plan.reach ?? [])
+			expect(
+				Object.values(close).some((shot) =>
+					pair.every((name) => {
+						const { at } = plan.marks[name]!;
+						const { x, y, face } = seen(shot, [
+							at[0],
+							ground(...at) + 1.5,
+							at[1],
+						]);
+						return x > 0.05 && x < 0.95 && y > 0.05 && y < 0.9 && face > 0.09;
+					}),
+				),
+			).toBe(true);
+	},
+);

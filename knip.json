@@ -8,5 +8,10 @@
 		"scripts/play/acting/look*.ts",
 		"studio/shared/{play,stage,making}.ts"
 	],
-	"project": ["src/**", "scripts/play/**", "scripts/write/**"]
+	"project": [
+		"src/**",
+		"scripts/play/**",
+		"scripts/write/**",
+		"scripts/judge/**"
+	]
 }

@@ -51,7 +51,7 @@ import {
 import { atOnce } from "../src/parts/making";
 import { cross, length, sub, unit, type V } from "../src/parts/vector";
 import type { Works } from "../src/parts/works/shape";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 import { flickering, met, reversed } from "./joinery";
 
 const roadOf = (seed: number) => createTownStreet(plan, seed);

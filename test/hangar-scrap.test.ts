@@ -28,7 +28,7 @@ import { yardLightGlsl } from "../src/parts/hangar/yard-glsl";
 import { BLOCK, LAP, STRIDE } from "../src/parts/town/kinds";
 import { readProp, type PropShape } from "../src/parts/models/read";
 import { hangarWay } from "../src/themes/walk/hangar-way";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 
 /** All that there is a file of in the scrapyard. */
 const names = [...wreckNames, ...smelterNames];

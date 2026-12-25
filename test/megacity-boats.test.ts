@@ -6,7 +6,7 @@ import {
 	type CityStretch,
 } from "../src/parts/megacity/kinds";
 import { STRIDE, type Side } from "../src/parts/town/kinds";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 const canal = (seg?: CityStretch) =>
 	!!seg && sections[seg.district].beyond === "canal";

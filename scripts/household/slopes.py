@@ -1,6 +1,6 @@
 """What leans on a table or a step, so that one as small as a thumb gets up and down there on foot.
 
-Along its middle each keeps to a climb that the walk knows (src/themes/walk/tiny/kinds.ts, `climbs`): the front, where
+Along its middle each keeps to a climb that the walk knows (src/places/house/kinds.ts, `climbs`): the front, where
 it is low, is at -y.
 """
 import math

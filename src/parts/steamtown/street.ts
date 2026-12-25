@@ -51,7 +51,8 @@ export function lamps(draft: Town, from: number, to: number) {
 			);
 			draft.round(s, u, 3.8, [0.1, 1.3, 0.1], Kind.brass, inks.copper);
 		}
-		draft.claim(s, u, 0.6, 0.6);
+		// (It stands whatever it hides: the ground is lit by it.)
+		draft.claim(s, u, 0.6, 0.6, 0);
 		draft.round(s, u, 0, [0.42, 3.9, 0.42], Kind.post, inks.cast);
 		draft.box(s, u, 3.55, [0.9, 0.05, 0.05], Kind.iron, inks.cast);
 		draft.foot(s, u, [0.42, 0.42, 4.8], inks.iron);
@@ -59,7 +60,8 @@ export function lamps(draft: Town, from: number, to: number) {
 	for (const s of every(54, from, to, 27)) {
 		const { open } = road.at(s);
 		const u = -open * 3.5;
-		draft.claim(s, u, 1, 1.2);
+		if (draft.hides(s, u, 1, 1.2, 4)) continue;
+		draft.claim(s, u, 1, 1.2, 0);
 		draft.round(s, u, 0, [0.5, 2.5, 0.5], Kind.post, inks.cast);
 		draft.round(s, u, 2.4, [0.6, 1.5, 0.6], Kind.brass, inks.copper);
 		draft.box(s, u, 2.6, [0.72, 1.05, 1.05], Kind.clock, inks.brass);

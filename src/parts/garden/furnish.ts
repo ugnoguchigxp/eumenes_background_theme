@@ -1,4 +1,5 @@
 import { randomOf } from "../random";
+import { mostAt } from "../sights";
 import { tube, works, type Works } from "../works/shape";
 import { corridorMoss, pathBanks } from "./banks";
 import { corridorOf, lampsOf } from "./corridor";
@@ -11,7 +12,7 @@ import { hallEnds, hallOf, type Hipped } from "./halls";
 import { court, placeAt, veranda } from "./kinds";
 import { type GardenModel, SUNK, type Thing } from "./models";
 import { cutStones, foundStones, paved, type Spot } from "./paving";
-import { composed } from "./compose";
+import { composed, opened } from "./compose";
 import { LAND } from "./grounds";
 import type { Trained } from "./grove-three";
 import {
@@ -57,7 +58,14 @@ export function courtPiece(
 ) {
 	const place = courtOf(road, span, origin);
 	const seed = seedOf(road, span);
-	const garden = composed(span.set, seed);
+	const { sights } = road;
+	const garden = sights
+		? opened(composed(span.set, seed), (right, away, round, high) => {
+				const [x, , z] = place(right, 0, away);
+				const most = mostAt(sights, x + origin[0], z + origin[1], round);
+				return most < high - veranda.up;
+			})
+		: composed(span.set, seed);
 	const hipped = hippedAt(span);
 	/** Under the eaves at either end of the veranda one hangs on a rod. */
 	const hangs = (side: number, up: number) =>

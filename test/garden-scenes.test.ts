@@ -30,7 +30,7 @@ import {
 } from "../src/parts/garden/tour";
 import { atOnce } from "../src/parts/making";
 import { underAt } from "../src/parts/garden/undergrowth";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 import { flickering, reversed } from "./joinery";
 
 const roadOf = (seed: number) => createTownStreet(plan, seed);

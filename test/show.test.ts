@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Group, Matrix4, Object3D, Vector3, type WebGLRenderer } from "three";
+import { Vector3, type Object3D } from "three";
 import {
 	check,
 	sceneAt,
@@ -8,15 +8,7 @@ import {
 	type Judgement,
 	type Timetable,
 } from "../src/play";
-import {
-	createShow,
-	createSubtitles,
-	type Around,
-	type PersonDrawn,
-	type PropDrawn,
-	type Seen,
-	type StageDrawn,
-} from "../src/player";
+import { createSubtitles, type Around, type StageDrawn } from "../src/player";
 import { createClock } from "../src/player/clock";
 import { createView } from "../src/player/view";
 import {
@@ -27,6 +19,7 @@ import {
 	registered,
 	twoScenes,
 } from "./play.fixture";
+import { theatre } from "./show.fixture";
 
 const bank = registered.stages["river-bank"]!;
 const judged = (raw: unknown): Judgement => {
@@ -234,96 +227,8 @@ test("subtitles show who says what, and nothing while nobody does", () => {
 	expect(element.hidden).toBe(true);
 });
 
-type Asked = Readonly<Record<string, unknown>>;
-/** Stages, people and things that only write down what they are told. */
-function theatre(saying?: (text: string) => number) {
-	const drawn: { from: Seen; second: number; time: string }[] = [];
-	const stood: {
-		who: Asked;
-		now: Parameters<PersonDrawn["stand"]>[0];
-		second: number;
-		around: Around;
-	}[] = [];
-	const seen: Vector3[] = [];
-	const log: string[] = [];
-	const stages: StageDrawn[] = [];
-	const wait: { until?: Promise<void> } = {};
-	/** What was on a stage each time that it was drawn. */
-	const on: Object3D[][] = [];
-	const renderer = {
-		domElement: document.createElement("canvas"),
-	} as unknown as WebGLRenderer;
-	const grip = { palm: [0, 0, 0], into: [0, 0, 1] } as const;
-	const show = createShow({
-		renderer,
-		registered,
-		...(saying && { saying }),
-		lost: () => log.push("lost"),
-		makers: {
-			stages: {
-				"river-bank": (_, { seed }) => {
-					log.push(`stage ${seed}`);
-					const actors = new Group();
-					const stage: StageDrawn = {
-						actors,
-						groundAt: (x, z) => x / 10 + z,
-						waterAt: () => 2,
-						async prepare() {
-							log.push(`prepare ${actors.children.length}`);
-							await wait.until;
-						},
-						resize: (...size) => void log.push(`size ${size.join()}`),
-						draw(from, second, time) {
-							drawn.push({ from, second, time });
-							on.push([...actors.children]);
-						},
-						dispose: () => void log.push(`stage ${seed} goes`),
-					};
-					stages.push(stage);
-					return stage;
-				},
-			},
-			props: {
-				"giant-peach": (): PropDrawn => {
-					log.push("peach");
-					const object = new Object3D();
-					object.name = "peach";
-					object.matrixAutoUpdate = false;
-					return {
-						object,
-						grips: { left: grip, right: grip },
-						lies: 0.2,
-						floats: 0.1,
-						dispose: () => void log.push("peach goes"),
-					};
-				},
-			},
-			body: () => body,
-			person(who): PersonDrawn {
-				const { age = "somebody" } = who;
-				log.push(`person ${String(age)}`);
-				const hands = new Matrix4();
-				const object = new Object3D();
-				object.name = String(age);
-				return {
-					object,
-					body,
-					eyes: 1.4,
-					stand(now, second, around) {
-						stood.push({ who, now, second, around });
-						if (now.looks) seen.push(around.seen(now.looks.at));
-						hands.makeTranslation(now.at[0], 1, now.at[1]);
-					},
-					hands: (into) => into.copy(hands),
-					dispose: () => void log.push(`person ${String(age)} goes`),
-				};
-			},
-		},
-	});
-	return { show, drawn, stood, seen, log, stages, on, renderer, wait };
-}
 async function playing(raw: unknown = peachWork()) {
-	const all = theatre();
+	const all = theatre(registered);
 	await all.show.put(judged(raw), 0);
 	all.stood.length = 0;
 	return all;
@@ -453,7 +358,7 @@ test("when the work changes, only what is new is made and only what is gone goes
 });
 
 test("nothing is drawn before it is ready, and a work that has been replaced is not finished", async () => {
-	const { show, log, wait, drawn } = theatre();
+	const { show, log, wait, drawn } = theatre(registered);
 	let open = () => {};
 	wait.until = new Promise((then) => (open = then));
 	const first = show.put(judged(peachWork()), 0);
@@ -579,7 +484,7 @@ test("playing goes on when the work gets shorter, and what has not begun begins 
 
 test("a work whose words cannot be timed leaves the one before as it was", async () => {
 	let long = 2;
-	const { show } = theatre(() => long);
+	const { show } = theatre(registered, () => long);
 	await show.put(judged(peachWork()), 0);
 	const [before, seen] = [show.tables(), show.draw(1)!];
 	long = Number.NaN;

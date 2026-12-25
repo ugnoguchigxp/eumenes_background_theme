@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { crag, whole } from "../src/algorithms/crag";
 import { LAMP, lighthouse } from "../src/parts/works/lighthouse";
 import { works } from "../src/parts/works/shape";
-import { STRIDE } from "../src/themes/train/breakwater";
-import { roofAt } from "../src/themes/train/birds";
-import { buildChunk } from "../src/themes/train/city";
-import { createLand, WATER } from "../src/themes/train/land";
-import { CHUNK, createRoute } from "../src/themes/train/route";
+import { STRIDE } from "../src/places/railway/breakwater";
+import { roofAt } from "../src/places/railway/birds";
+import { buildChunk } from "../src/places/railway/city";
+import { createLand, WATER } from "../src/places/railway/land";
+import { CHUNK, createRoute } from "../src/places/railway/route";
 import {
 	highest,
 	LAMP_STRIDE,
@@ -15,7 +15,7 @@ import {
 	OUT,
 	seamarks,
 	skerry,
-} from "../src/themes/train/seamarks";
+} from "../src/places/railway/seamarks";
 
 /** (Lines that come by the sea in their first forty kilometres.) */
 const seeds = [6, 977, 7];

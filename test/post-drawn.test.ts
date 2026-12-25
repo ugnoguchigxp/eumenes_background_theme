@@ -14,7 +14,7 @@ import {
 } from "three";
 import { atmosphere, inputsOf } from "../src/parts/climate/atmosphere";
 import { createSunShadows } from "../src/parts/sun-shadows";
-import { walkShadowMap } from "../src/themes/walk/shadows";
+import { walkShadowMap } from "../src/places/nature/shadows";
 import { standIn } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;

@@ -35,6 +35,7 @@ export function createSceneProps<N extends string>(
 	plainer = small,
 ) {
 	const names = Object.keys(shapes) as N[];
+	const looksBack = (uniforms.uLooksBack ??= { value: 0 });
 	/** From where to where each shape turns into the next (../models/morph.ts); the plainest stays as it is. */
 	const turns: Record<Distance, Vector2> = {
 		near: new Vector2(plainer.near * 0.45, plainer.near),
@@ -133,7 +134,8 @@ export function createSceneProps<N extends string>(
 				for (const place of props) {
 					// (Both without whole laps, and the shorter way round.)
 					const off = ((place.s - (here % LAP) + LAP * 1.5) % LAP) - LAP / 2;
-					const away = off < 0 ? -off * BEHIND : off;
+					const away =
+						off < 0 && !looksBack.value ? -off * BEHIND : Math.abs(off);
 					const distance: Distance =
 						away < plainer.near + LATER
 							? "near"

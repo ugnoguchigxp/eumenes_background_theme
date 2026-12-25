@@ -1,4 +1,5 @@
 import { randomOf } from "../random";
+import { mostAt } from "../sights";
 import type { PlantName } from "../undergrowth/kinds";
 import { noise2 } from "../value-noise";
 import { mix, smooth, type V } from "../vector";
@@ -108,6 +109,18 @@ function lowlyIn({
 	};
 	return { low, feet };
 }
+/** Whether something `round` metres wide about there, that ends `tall` over the way's face, hides what is to stay in sight. */
+export function hidesAny(
+	road: TourRoad,
+	s: number,
+	u: number,
+	round: number,
+	tall: number,
+) {
+	if (!road.sights) return false;
+	const [x, , z] = besideOf(road)(s, u, 0);
+	return mostAt(road.sights, x, z, round) < tall;
+}
 /** What one puts things into a scene with. */
 export function yardOf(
 	road: TourRoad,
@@ -137,6 +150,8 @@ export function yardOf(
 	const keep = (l: number, v: number, r: number) => {
 		taken.push({ l, v, r });
 	};
+	const hides = (l: number, v: number, r: number, tall: number) =>
+		hidesAny(road, span.from + l, v * side, r, high(l, v) + tall);
 	const thing = (
 		model: GardenModel,
 		l: number,
@@ -208,6 +223,7 @@ export function yardOf(
 		if (near(taken, l, v, (own) => own + 0.72 * r)) return;
 		if (near(grown, l, v, (own) => 0.62 * Math.max(own, r) + 0.12)) return;
 		if (!over && dry(l, v) < 0.72 * r) return;
+		if (hides(l, v, r, Math.max(0.36, tall * wide))) return;
 		const foot = Math.min(
 			high(l, v),
 			...[0, 1, 2, 3].map((k) =>
@@ -280,6 +296,8 @@ export function yardOf(
 		v: number,
 		size: number,
 	) => {
+		// (None is lower than a man, and its crown is as wide as it is high.)
+		if (hides(l, v, 1.5, 3)) return;
 		keep(l, v, 0.3);
 		// A trained one's long branch reaches out towards the way.
 		const turn =
@@ -346,7 +364,8 @@ export function yardOf(
 		stones,
 		stands: (l, v) =>
 			near(taken, l, v, (r) => 0.92 * r + 0.06) ||
-			near(grown, l, v, (r) => 0.95 * r),
+			near(grown, l, v, (r) => 0.95 * r) ||
+			hides(l, v, 0.3, 0.5),
 	});
 	/** Where stones begin that lead off the way: by its edge there. */
 	const edge = (l: number) =>

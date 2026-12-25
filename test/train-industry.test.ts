@@ -1,15 +1,15 @@
 import { expect, test } from "bun:test";
 import { trades } from "../src/parts/buildings/plant";
 import { Kind, STRIDE } from "../src/parts/buildings/writer";
-import { roofAt } from "../src/themes/train/birds";
-import { buildChunk } from "../src/themes/train/city";
-import { CELL, createLayout, tradeOf } from "../src/themes/train/layout";
+import { roofAt } from "../src/places/railway/birds";
+import { buildChunk } from "../src/places/railway/city";
+import { CELL, createLayout, tradeOf } from "../src/places/railway/layout";
 import {
 	CHUNK,
 	createRoute,
 	landscapeAt,
 	landscapes,
-} from "../src/themes/train/route";
+} from "../src/places/railway/route";
 
 const seeds = [2, 7, 42];
 const LONG = 40_000;

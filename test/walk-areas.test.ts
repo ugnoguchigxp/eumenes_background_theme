@@ -21,7 +21,7 @@ import {
 	plan as garden,
 } from "../src/parts/garden/tour";
 import { gardenAreas, hangarAreas, quayside } from "../src/themes/walk/areas";
-import { alone, plan as house, rooms } from "../src/themes/walk/tiny/kinds";
+import { alone, plan as house, rooms } from "../src/places/house/kinds";
 import {
 	beforeDistrict,
 	beforeView,
@@ -34,9 +34,9 @@ import {
 	viewNames,
 	views,
 	type ViewName,
-} from "../src/themes/walk/nature/kinds";
-import { createRoute } from "../src/themes/walk/nature/route";
-import { createStreet, createTownStreet } from "../src/themes/walk/street";
+} from "../src/places/nature/kinds";
+import { createRoute } from "../src/places/nature/route";
+import { createStreet, createTownStreet } from "../src/places/town/street";
 
 const sorted = (names: Iterable<string>) => [...names].sort();
 const areasOf = (land: keyof typeof walkAreas) =>

@@ -17,7 +17,7 @@ import {
 	type PropName,
 	type PropPlace,
 } from "../../src/parts/town/kinds";
-import { createStreet } from "../../src/themes/walk/street";
+import { createStreet } from "../../src/places/town/street";
 
 /** Metres from the eye to it, up to the middle of it, and up to the eye; and how high it may stand. */
 const views: Record<

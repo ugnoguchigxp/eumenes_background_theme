@@ -45,7 +45,7 @@ import { wreckNames } from "../src/parts/hangar/wrecks";
 import { BLOCK, LAP, STRIDE } from "../src/parts/town/kinds";
 import { readProp } from "../src/parts/models/read";
 import { propFragment } from "../src/parts/town/prop-glsl";
-import { createTownStreet } from "../src/themes/walk/street";
+import { createTownStreet } from "../src/places/town/street";
 
 const seeds = [1, 7, 42];
 const rowsOf = (values: readonly number[]) =>

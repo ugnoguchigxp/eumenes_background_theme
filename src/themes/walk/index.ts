@@ -11,11 +11,11 @@ import { defaultWalkChoice, type WalkChoice } from "./environment";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 import type { WebGLRenderer } from "three";
 import type { Look, Vision } from "../../parts/vision/kinds";
-import type { CityScene, TownView } from "./city-scene";
-import { createLand } from "./nature/land";
-import { createRoute } from "./nature/route";
-import type { NatureScene } from "./nature/scene";
-import { natureWay } from "./nature/way";
+import type { CityScene, TownView } from "../../places/town/scene";
+import { createLand } from "../../places/nature/land";
+import { createRoute } from "../../places/nature/route";
+import type { NatureScene } from "../../places/nature/scene";
+import { natureWay } from "./nature-way";
 import type { District as CityDistrict } from "../../parts/megacity/kinds";
 import type { Road } from "../../parts/town/kinds";
 import {
@@ -37,13 +37,13 @@ import {
 import { gardenWay } from "./garden-way";
 import { hangarWay } from "./hangar-way";
 import { ringWay } from "./ring-way";
-import { createStreet, createTownStreet } from "./street";
+import { createStreet, createTownStreet } from "../../places/town/street";
 import {
 	alone,
 	plan as house,
 	type District as HouseDistrict,
-} from "./tiny/kinds";
-import { tinyWay } from "./tiny/way";
+} from "../../places/house/kinds";
+import { tinyWay } from "./house-way";
 import { createWalker, type CompanionGait } from "../../parts/walking/walker";
 import { cityWay } from "./way";
 
@@ -157,140 +157,16 @@ async function loadScene(
 		look: Readonly<Look>,
 	) => Shown | undefined
 > {
-	if (kind === "cyberpunk") {
-		const [
-			{ cityFov, createCityScene },
-			{ loadProps },
-			{ cityFinish, createSceneMegacity },
-		] = await Promise.all([
-			import("./city-scene"),
-			import("../../parts/town/load"),
-			import("../../parts/megacity/three"),
-		]);
-		const shapes = await loadProps();
-		const view: TownView<CityDistrict> = {
-			create: (renderer, heaven, road) =>
-				createSceneMegacity(renderer, heaven, shapes, road),
-			finish: cityFinish,
-			fov: cityFov,
-		};
-		return (renderer, { kind, road }, look) =>
-			kind === "cyberpunk"
-				? { kind, scene: createCityScene(renderer, road, view, look) }
-				: undefined;
-	}
-	if (kind === "steampunk") {
-		const [
-			{ createCityScene },
-			{ loadTownProps },
-			{ createSceneSteamtown, townFinish },
-		] = await Promise.all([
-			import("./city-scene"),
-			import("../../parts/steamtown/load"),
-			import("../../parts/steamtown/three"),
-		]);
-		const shapes = await loadTownProps();
-		const view: TownView<TownDistrict> = {
-			create: (renderer, heaven, road) =>
-				createSceneSteamtown(renderer, heaven, shapes, road),
-			finish: townFinish,
-			// As much as in nature: the houses are low, and their roofs are to be seen.
-			fov: () => 55,
-		};
-		return (renderer, { kind, road }, look) =>
-			kind === "steampunk"
-				? { kind, scene: createCityScene(renderer, road, view, look) }
-				: undefined;
-	}
-	if (kind === "spacestation") {
-		// (They take the longest, and are not waited for: the rest of the ring is made ready meanwhile.)
-		const trees = import("../../parts/trees/stock").then(({ closeTreeStock }) =>
-			closeTreeStock(),
-		);
-		// (The ring hears of a failure by itself, and says it.)
-		trees.catch(() => {});
-		const [
-			{ createCityScene },
-			{ loadRingProps },
-			{ createSceneRingtown, ringFinish },
-			{ indoors },
-		] = await Promise.all([
-			import("./city-scene"),
-			import("../../parts/ringtown/load"),
-			import("../../parts/ringtown/three"),
-			import("../../parts/ringtown/hours"),
-		]);
-		const shapes = await loadRingProps();
-		const view: TownView<RingDistrict> = {
-			create: (renderer, heaven, road) =>
-				createSceneRingtown(renderer, heaven, shapes, trees, road),
-			finish: ringFinish,
-			// As much as shows both the floor ahead and what is overhead.
-			fov: () => 54,
-			enclosed: indoors,
-		};
-		return (renderer, { kind, road }, look) =>
-			kind === "spacestation"
-				? { kind, scene: createCityScene(renderer, road, view, look) }
-				: undefined;
-	}
-	if (kind === "hangar") {
-		const [
-			{ createCityScene },
-			{ loadHangar },
-			{ createSceneHangar, hangarFinish },
-			{ indoors },
-		] = await Promise.all([
-			import("./city-scene"),
-			import("../../parts/hangar/load"),
-			import("../../parts/hangar/three"),
-			import("../../parts/hangar/hours"),
-		]);
-		const shapes = await loadHangar();
-		const view: TownView<HangarDistrict> = {
-			create: (renderer, heaven, road) =>
-				createSceneHangar(renderer, heaven, shapes, road),
-			finish: hangarFinish,
-			// As much as shows a machine from its chest to its head, and the lamps over it.
-			fov: () => 50,
-			enclosed: indoors,
-		};
-		return (renderer, { kind, road }, look) =>
-			kind === "hangar"
-				? { kind, scene: createCityScene(renderer, road, view, look) }
-				: undefined;
-	}
-	if (kind === "garden") {
-		const [
-			{ createCityScene },
-			{ loadGarden },
-			{ createSceneTour, gardenFinish },
-			{ gardenLight },
-			{ gardenTrees },
-			{ closeTreeStock },
-		] = await Promise.all([
-			import("./city-scene"),
-			import("../../parts/garden/load"),
-			import("../../parts/garden/tour-three"),
-			import("../../parts/garden/mood"),
-			import("../../parts/garden/grove-three"),
+	if (kind === "nature") {
+		const [{ createNatureScene }, { closeTreeStock }] = await Promise.all([
+			import("../../places/nature/scene"),
 			import("../../parts/trees/stock"),
 		]);
-		const [shapes, trees] = await Promise.all([
-			loadGarden(),
-			closeTreeStock(gardenTrees),
-		]);
-		const view: TownView<GardenDistrict> = {
-			create: (renderer, heaven, road) =>
-				createSceneTour(renderer, heaven, shapes, trees, road),
-			finish: gardenFinish,
-			mood: gardenLight,
-			// As much as in nature: a court is seen from its stones up to the trees over its wall.
-			fov: () => 55,
-		};
+		// (Which kinds of tree grow there shows as the land is made: they are asked for then.)
+		const trees = await closeTreeStock([]);
 		return (renderer, { kind, road }, look) =>
-			kind === "garden"
-				? { kind, scene: createCityScene(renderer, road, view, look) }
+			kind === "nature"
+				? { kind, scene: createNatureScene(renderer, road, trees, look) }
 				: undefined;
 	}
 	if (kind === "tiny") {
@@ -300,10 +176,10 @@ async function loadScene(
 			{ createSceneHouse, tinyFinish },
 			{ layers },
 		] = await Promise.all([
-			import("./city-scene"),
+			import("../../places/town/scene"),
 			import("../../parts/household/load"),
-			import("./tiny/scene"),
-			import("./tiny/rooms"),
+			import("../../places/house/scene"),
+			import("../../places/house/rooms"),
 		]);
 		const household = await loadHousehold();
 		const view: TownView<HouseDistrict> = {
@@ -318,15 +194,42 @@ async function loadScene(
 				? { kind, scene: createCityScene(renderer, road, view, look) }
 				: undefined;
 	}
-	const [{ createNatureScene }, { closeTreeStock }] = await Promise.all([
-		import("./nature/scene"),
-		import("../../parts/trees/stock"),
+	const [{ createCityScene }, views] = await Promise.all([
+		import("../../places/town/scene"),
+		import("../../places/town/views"),
 	]);
-	// (Which kinds of tree grow there shows as the land is made: they are asked for then.)
-	const trees = await closeTreeStock([]);
+	if (kind === "cyberpunk") {
+		const view = await views.megacity();
+		return (renderer, { kind, road }, look) =>
+			kind === "cyberpunk"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
+	if (kind === "steampunk") {
+		const view = await views.steamtown();
+		return (renderer, { kind, road }, look) =>
+			kind === "steampunk"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
+	if (kind === "spacestation") {
+		const view = await views.ringtown();
+		return (renderer, { kind, road }, look) =>
+			kind === "spacestation"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
+	if (kind === "hangar") {
+		const view = await views.hangar();
+		return (renderer, { kind, road }, look) =>
+			kind === "hangar"
+				? { kind, scene: createCityScene(renderer, road, view, look) }
+				: undefined;
+	}
+	const view = await views.garden();
 	return (renderer, { kind, road }, look) =>
-		kind === "nature"
-			? { kind, scene: createNatureScene(renderer, road, trees, look) }
+		kind === "garden"
+			? { kind, scene: createCityScene(renderer, road, view, look) }
 			: undefined;
 }
 
@@ -510,7 +413,7 @@ export function createWalk(
 			},
 			whenLostAlive,
 			sky,
-			walker.walked,
+			createWalker(course.way, walker.walked).pose(0, true),
 		);
 		return true;
 	}

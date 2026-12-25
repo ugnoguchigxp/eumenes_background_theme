@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Kind, STRIDE } from "../src/parts/town/kinds";
 import type { CityRoad } from "../src/parts/megacity/kinds";
 import { createTowers } from "../src/parts/megacity/towers";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 const seeds = [1, 1007, 54330];
 const FAR = 2000;

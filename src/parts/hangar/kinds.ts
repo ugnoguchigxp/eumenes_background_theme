@@ -162,7 +162,7 @@ export const sections: Readonly<Record<District, Section>> = {
 	scrap: hall("scrap", SCRAP.clear, SCRAP.high),
 };
 
-/** How the way goes through it (../../themes/walk/street.ts): from one hall one never comes right into another. */
+/** How the way goes through it (../../places/town/street.ts): from one hall one never comes right into another. */
 export const plan: Plan<District> = {
 	sections,
 	round(random) {

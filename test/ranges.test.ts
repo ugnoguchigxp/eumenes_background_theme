@@ -1,26 +1,26 @@
 import { expect, test } from "bun:test";
-import { createLand, FOOT, WATER } from "../src/themes/train/land";
-import { setTrainMassif, trainStock } from "../src/themes/train/ranges";
-import { createRoute, landscapes } from "../src/themes/train/route";
+import { createLand, FOOT, WATER } from "../src/places/railway/land";
+import { setTrainMassif, trainStock } from "../src/places/railway/ranges";
+import { createRoute, landscapes } from "../src/places/railway/route";
 import {
 	buildTile as buildTrainTile,
 	far,
 	near,
-} from "../src/themes/train/terrain";
-import { createLand as createNature } from "../src/themes/walk/nature/land";
+} from "../src/places/railway/terrain";
+import { createLand as createNature } from "../src/places/nature/land";
 import {
 	rangeShare,
 	setWalkMassif,
 	walkRangeAt,
 	walkRanges,
 	walkStock,
-} from "../src/themes/walk/nature/ranges";
-import { createRoute as createPath } from "../src/themes/walk/nature/route";
+} from "../src/places/nature/ranges";
+import { createRoute as createPath } from "../src/places/nature/route";
 import {
 	buildTile as buildWalkTile,
 	rings,
 	tileOver,
-} from "../src/themes/walk/nature/tiles";
+} from "../src/places/nature/tiles";
 import { raiseCoarse } from "./coarse-mountains";
 
 raiseCoarse(walkStock, setWalkMassif);

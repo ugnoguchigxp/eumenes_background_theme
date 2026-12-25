@@ -81,7 +81,7 @@ export const lampAt: Record<District, number> = {
 const either = <T>(random: () => number, a: T, b: T) =>
 	random() < 0.5 ? ([a, b] as const) : ([b, a] as const);
 
-/** How the road goes through it (../../themes/walk/street.ts). */
+/** How the road goes through it (../../places/town/street.ts). */
 export const plan: Plan<District> = {
 	sections,
 	/** Shops every third time; never more than two closed streets before one that lies open. */

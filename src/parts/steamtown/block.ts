@@ -10,7 +10,7 @@ import { barges, banks, crossing, hanging } from "./quay";
 import { square } from "./square";
 import { spans, threshold } from "./spans";
 import { lamps, mail, strings, wares } from "./street";
-import { vista } from "./vista";
+import { closing, vista } from "./vista";
 import { wheel } from "./wheel";
 
 /** Metres before and after a block whose stretches may put something into it. */
@@ -66,6 +66,7 @@ export function buildTown(road: TownRoad, index: number, coarse: boolean) {
 		wheel(draft, seg, from, to);
 		if (seg.to <= s1) vista(draft, seg);
 	}
+	closing(draft, s0, s1);
 	strings(draft, s0, s1);
 	return draft.finish();
 }

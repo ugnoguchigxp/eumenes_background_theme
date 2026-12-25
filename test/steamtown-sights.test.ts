@@ -10,12 +10,17 @@ import {
 	WHEEL,
 	districts,
 	plan,
+	type District,
 	type TownStretch,
 } from "../src/parts/steamtown/kinds";
 import { dressOf, setsOf } from "../src/parts/steamtown/sights";
 import { engineOf } from "../src/parts/steamtown/square";
 import { wheelOf } from "../src/parts/steamtown/wheel";
-import { createStreet, createTownStreet } from "../src/themes/walk/street";
+import {
+	createPlot,
+	createStreet,
+	createTownStreet,
+} from "../src/places/town/street";
 
 const seeds = [5, 7, 11, 13];
 const LONG = 9600;
@@ -442,5 +447,96 @@ test("a gate has the form of its street, and all gates of one street the same", 
 			...ofKind(list("boxes"), roof),
 		].filter(over);
 		expect(lids.length).toBeGreaterThanOrEqual(arches.length);
+	}
+});
+
+/** A plot with a square between two streets of gates, for one who stays there, and all its blocks. */
+function plotted(seed: number, sights: Parameters<typeof createPlot>[3] = []) {
+	const road = createPlot<District>(
+		plan,
+		seed,
+		[
+			{ district: "portes", open: 1, set: 1, long: 96 },
+			{ district: "place", open: 1, set: 0, long: 84 },
+			{ district: "portes", open: 1, set: 0, long: 84 },
+		],
+		sights,
+	);
+	const blocks = Array.from({ length: 12 }, (_, i) =>
+		buildTown(road, i, false),
+	);
+	return { road, blocks };
+}
+
+test("a tower closes the street at both ends of a plot, wider than the way between the houses", () => {
+	for (const seed of seeds) {
+		const { road, blocks } = plotted(seed);
+		expect(road.ends).toEqual([0, 264]);
+		for (const [end, out] of [
+			[0, -1],
+			[264, 1],
+		] as const) {
+			const towers = blocks.flatMap(({ origin, rounds }) =>
+				ofKind(rounds, Kind.turret).filter(
+					(row) =>
+						Math.abs(row[2]!) < 0.01 &&
+						row[4]! > 11.6 &&
+						// Its face stands where the way ends.
+						Math.abs(origin[0] + row[0]! - out * (row[4]! / 2) - end) < 0.01,
+				),
+			);
+			expect(towers).toHaveLength(1);
+			expect(towers[0]![5]).toBeGreaterThan(30);
+		}
+	}
+	// (A way that goes on has none on it.)
+	expect(createTownStreet(plan, 5).ends).toBeUndefined();
+});
+
+test("nothing is put down between an eye and what is to stay in sight, but the lamps stay", () => {
+	const eye = [135, -4] as const;
+	const seen = { eye, to: [135, 4.5], up: 1.8, low: 0, half: 7 } as const;
+	const along = {
+		eye: [126, 1],
+		to: [135, 4],
+		up: 1.7,
+		low: 0,
+		half: 6,
+	} as const;
+	/** What stands on the ground from the houses to the row that is looked at. */
+	const between = (blocks: readonly Block[]) =>
+		blocks.flatMap(({ origin, props }) =>
+			props.filter(({ at: [x, , z] }) => {
+				const [s, u] = [origin[0] + x, origin[1] + z];
+				return Math.abs(s - 135) < 2.4 && u > -2 && u < 4.4;
+			}),
+		);
+	/** Gauges: a clock on a post of its own, on the side of the houses. */
+	const gauges = (blocks: readonly Block[]) =>
+		blocks.flatMap(({ origin, boxes, signs }) =>
+			[...ofKind(boxes, Kind.clock), ...ofKind(signs, Kind.clock)].filter(
+				(row) =>
+					Math.abs(origin[0] + row[0]! - 135) < 0.1 &&
+					Math.abs(row[2]! + 3.5) < 0.01,
+			),
+		);
+	const lampsOf = (blocks: readonly Block[]) =>
+		blocks.flatMap(({ rounds }) => ofKind(rounds, Kind.lantern)).length;
+	for (const seed of seeds) {
+		const [plain, clear] = [plotted(seed), plotted(seed, [seen, along])];
+		expect(gauges(plain.blocks)).toHaveLength(1);
+		expect(gauges(clear.blocks)).toHaveLength(0);
+		expect(between(clear.blocks)).toHaveLength(0);
+		expect(lampsOf(clear.blocks)).toBe(lampsOf(plain.blocks));
+	}
+});
+
+test("who stays in one place has the far town behind too, who walks on only before", () => {
+	const behind = (road: Parameters<typeof farTown>[0]) =>
+		rowsOf(farTown(road, 135).rounds).filter((row) => row[0]! < -200).length;
+	for (const seed of seeds) {
+		const { road } = plotted(seed);
+		expect(behind(road)).toBeGreaterThan(20);
+		expect(behind({ ...road, kept: undefined })).toBe(0);
 	}
 });

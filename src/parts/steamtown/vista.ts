@@ -1,5 +1,5 @@
 /** A tower at the end of every straight street, over the houses of the bend beyond it. */
-import { liesOpen, sectionOf } from "../town/kinds";
+import { liesOpen, sectionOf, type Side } from "../town/kinds";
 import { randomOf } from "../random";
 import { scale } from "../town/writer";
 import {
@@ -57,18 +57,40 @@ export function placeOf(road: TownRoad, seg: TownStretch) {
 	return { away, x: end.x + c * away, z: end.z + t * away };
 }
 
+/** How wide the tower there is, and what it is picked by. */
+const chosen = (road: TownRoad, at: number) => {
+	const random = randomOf(road.seed, at, 77);
+	return { random, wide: 12 + random() * 4 };
+};
 export function vista(draft: Town, seg: TownStretch) {
 	const { road } = draft;
 	const place = placeOf(road, seg);
 	if (!place) return;
 	const { to } = seg;
-	const { away } = place;
-	const random = randomOf(road.seed, to, 77);
-	const wide = 12 + random() * 4;
+	tower(draft, to, to + place.away, -1, chosen(road, to));
+}
+/** One at either end of a way that goes nowhere, on the way itself: between `from` and `to` along it. */
+export function closing(draft: Town, from: number, to: number) {
+	const { road } = draft;
+	for (const [i, end] of (road.ends ?? []).entries()) {
+		if (end < from || end >= to) continue;
+		const own = chosen(road, end);
+		const out = i ? 1 : -1;
+		tower(draft, end, end + (out * own.wide) / 2, i ? -1 : 1, own);
+	}
+}
+
+/** It stands at `s`, straight on from the road's point `end`, and its clock looks back along the way, or on. */
+function tower(
+	draft: Town,
+	end: number,
+	s: number,
+	looks: Side,
+	{ random, wide }: ReturnType<typeof chosen>,
+) {
 	const high = 34 + random() * 10;
 	const stone = scale(inks.stones[Math.floor(random() * 4)]!, 0.95);
-	const from = { from: to };
-	const s = to + away;
+	const from = { from: end };
 	const drum = (
 		h: number,
 		[w, tall]: readonly [number, number],
@@ -112,7 +134,7 @@ export function vista(draft: Town, seg: TownStretch) {
 		fan(draft, s, side * wide * 0.36, high + 1.5, side, from);
 	}
 	draft.box(
-		s - wide * 0.5,
+		s + looks * wide * 0.5,
 		0,
 		high * 0.66,
 		[0.4, 4.4, 4.4],

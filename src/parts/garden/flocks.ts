@@ -46,6 +46,8 @@ export function createFlocks(uniforms: Record<string, IUniform>, seed: number) {
 			road: TourRoad,
 			about: Iterable<Span>,
 		) {
+			// (None where one stays: a picture there hangs on its second alone, not on those before it.)
+			if (road.kept) return;
 			const now = { clock, x: x + base.x, z: z + base.y };
 			const gone = last ? clock - last.clock : 0;
 			const dt = gone > 0 && gone < LONGEST ? gone : 0;

@@ -19,7 +19,7 @@ import { LONG, standing, towards, type Wayside } from "./standing";
 import { LAID, terraceOf } from "./terrace";
 import { censerOf, RIM } from "./incense";
 import { type Beside, besideOf, type Span, type TourRoad } from "./tour";
-import { nothingYet, yardOf } from "./yard";
+import { hidesAny, nothingYet, yardOf } from "./yard";
 
 /** What lies beside a path that has no gate: over a pond, to a pagoda, through bamboo and under old cedars. */
 type Piece = (
@@ -65,6 +65,10 @@ export const pondPiece: Piece = function* (road, span, origin, seed) {
 	const on = placer(road, span, at);
 	const pine = islandPine;
 	const pineHigh = shoreHigh(pine[0], pine[1], 0) - 0.04;
+	/** By the way, on the side where it hides nothing, if there is one. */
+	const lantern = [-2.2, 2.2]
+		.map((v) => v * span.open)
+		.find((u) => !hidesAny(road, span.from + bridge[0] - 3.4, u, 0.3, 1.8));
 	const scenery = nothingYet();
 	const yard = yardOf(
 		road,
@@ -92,7 +96,9 @@ export const pondPiece: Piece = function* (road, span, origin, seed) {
 				// (Wet with the pond they are bare below; above it moss gets at them.)
 				moss: 0.7,
 			})),
-			on("lantern-tall", bridge[0] - 3.4, -2.2 * span.open),
+			...(lantern === undefined
+				? []
+				: [on("lantern-tall", bridge[0] - 3.4, lantern)]),
 		],
 		trees: [
 			{

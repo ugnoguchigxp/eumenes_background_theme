@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { buildBlock } from "../src/parts/megacity/block";
 import { BLOCK, Kind } from "../src/parts/town/kinds";
 import { CUTS } from "../src/parts/megacity/kinds";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 import { flickers, walked } from "./planes";
 
 /** Blocks of each street that are looked through. */

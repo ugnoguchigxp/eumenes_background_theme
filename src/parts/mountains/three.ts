@@ -100,8 +100,8 @@ function createSceneSkyline() {
 	let since: number | undefined;
 	return {
 		uniforms,
-		/** Has them made, once, off the page's thread; `done` once they can show. */
-		make(done: () => void) {
+		/** Has them made, once, off the page's thread; `done` once they can show, or `failed`: without them the sky is as before they came. */
+		make(done: () => void, failed: () => void = () => {}) {
 			stop ??= makeAll<undefined, Uint8Array>(
 				openSkyline,
 				[undefined],
@@ -111,8 +111,7 @@ function createSceneSkyline() {
 					texture.needsUpdate = true;
 					done();
 				},
-				// Without them the sky is as before they came.
-				() => {},
+				failed,
 			);
 		},
 		/** Before each picture, at `clock` seconds; `still`: the one picture has them in full. */

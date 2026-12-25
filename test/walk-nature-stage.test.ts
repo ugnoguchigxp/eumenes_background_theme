@@ -1,18 +1,18 @@
 import { expect, test } from "bun:test";
 import { beginningOf } from "../src/themes/walk/beginning";
-import { createLand } from "../src/themes/walk/nature/land";
-import { walkRanges } from "../src/themes/walk/nature/ranges";
-import { createRoute, type Visit } from "../src/themes/walk/nature/route";
-import { putUp } from "../src/themes/walk/nature/sets";
-import { endsInGround, footing } from "../src/themes/walk/nature/stage";
+import { createLand } from "../src/places/nature/land";
+import { walkRanges } from "../src/places/nature/ranges";
+import { createRoute, type Visit } from "../src/places/nature/route";
+import { putUp } from "../src/places/nature/sets";
+import { endsInGround, footing } from "../src/places/nature/stage";
 import {
 	buildTile,
 	cornerOf,
 	rings,
 	tileOver,
 	WOODS_RING,
-} from "../src/themes/walk/nature/tiles";
-import { TREE_STRIDE } from "../src/themes/walk/nature/trees";
+} from "../src/places/nature/tiles";
+import { TREE_STRIDE } from "../src/places/nature/trees";
 
 /** Metres to either side of the way's middle that are to be free. */
 const KEEPS = 0.45;

@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { createPile } from "../src/parts/household/pile";
-import { buildRoom, partOf, partsOf } from "../src/themes/walk/tiny/build";
+import { buildRoom, partOf, partsOf } from "../src/places/house/build";
 import {
 	doorsOf,
 	shellOf,
 	trimOf,
 	type Door,
 	type RoomPlan,
-} from "../src/themes/walk/tiny/house";
+} from "../src/places/house/house";
 import {
 	across,
 	CLEAR,
@@ -17,10 +17,10 @@ import {
 	spans,
 	WALL,
 	type Space,
-} from "../src/themes/walk/tiny/kinds";
-import type { Put } from "../src/themes/walk/tiny/layout";
-import { keysOf, openingsOf } from "../src/themes/walk/tiny/lights";
-import { KEYS, PANES } from "../src/themes/walk/tiny/rays-glsl";
+} from "../src/places/house/kinds";
+import type { Put } from "../src/places/house/layout";
+import { keysOf, openingsOf } from "../src/places/house/lights";
+import { KEYS, PANES } from "../src/places/house/rays-glsl";
 import { household, planned, wayIn } from "./tiny-house";
 
 type Way = ReturnType<typeof wayIn>;

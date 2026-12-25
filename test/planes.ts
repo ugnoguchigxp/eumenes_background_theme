@@ -124,7 +124,7 @@ export type Town = Omit<Look, "near"> & {
 		lists: readonly (readonly number[])[];
 	};
 };
-/** A town as one who walks in it sees it (../src/themes/walk/city-scene.ts). */
+/** A town as one who walks in it sees it (../src/places/town/scene.ts). */
 export const walked = ({ road, cuts, build, ...look }: Town): Scene => ({
 	...look,
 	near: 0.2,

@@ -537,6 +537,39 @@ const make: Readonly<
 };
 
 /** The garden with this place in `looks` as chance has it for `seed`. */
+/**
+ * The same garden without all that `hides` what is to stay in sight: something at that place, `round` metres wide
+ * about it, whose top is `high` over the sand. A shore stays, but for its stones.
+ */
+export function opened(
+	garden: Garden,
+	hides: (right: number, away: number, round: number, high: number) => boolean,
+): Garden {
+	const stoneHides = ({ right, away, wide, high }: Stone) =>
+		hides(right, away, wide / 2, high);
+	const left = (groups: readonly Group[]) =>
+		groups.flatMap((group) => {
+			const stones = group.stones.filter((stone) => !stoneHides(stone));
+			if (stones.length === group.stones.length) return [group];
+			return group.shore ? [{ ...group, stones }] : [];
+		});
+	return {
+		...garden,
+		groups: left(garden.groups),
+		outside: left(garden.outside),
+		bushes: garden.bushes.filter(
+			({ right, away, wide, high, ground }) =>
+				!hides(right, away, wide / 2, ground + high),
+		),
+		// (None is lower than a man, and its crown is as wide as it is high.)
+		trees: garden.trees.filter(
+			({ right, away, ground }) => !hides(right, away, 1.5, ground + 3),
+		),
+		lanterns: garden.lanterns.filter(
+			({ right, away, ground }) => !hides(right, away, 0.3, ground + 1.8),
+		),
+	};
+}
 export function composed(set: number, seed: number): Garden {
 	const look = looks[set]!;
 	const random = randomOf(seed, 443);

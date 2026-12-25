@@ -13,6 +13,7 @@ import {
 	type Tint,
 } from "./kinds";
 import { hash, randomOf } from "../random";
+import { mostAt } from "../sights";
 
 export function scale(tint: Tint, by: number): Tint {
 	return [tint[0] * by, tint[1] * by, tint[2] * by];
@@ -165,6 +166,21 @@ export function createDraft<
 			(t) => from < t[1] && to > t[0] && near < t[3] && far > t[2],
 		);
 	};
+	/** Whether something so high would hide what is to stay in sight. */
+	const hides = (
+		s: number,
+		u: number,
+		wide: number,
+		deep: number,
+		high: number,
+	) => {
+		if (!road.sights) return false;
+		const { x, z } = spot(s, u);
+		return (
+			mostAt(road.sights, start.x + x, start.z + z, Math.max(wide, deep) / 2) <
+			high
+		);
+	};
 	const write = (
 		list: number[],
 		s: number,
@@ -285,12 +301,15 @@ export function createDraft<
 		},
 		/** Whether nothing stands there yet; nothing is set aside. */
 		free,
+		hides,
 		/**
 		 * Sets a place on the ground aside for something `wide` along the road and `deep` across it.
-		 * False when something stands there already: the thing is then left out.
+		 * False when something stands there already, or it would stand before what is to stay in sight (`high`: how high
+		 * it is): the thing is then left out.
 		 */
-		claim(s: number, u: number, wide: number, deep: number) {
-			if (!free(s, u, wide, deep)) return false;
+		claim(s: number, u: number, wide: number, deep: number, high = 1) {
+			if (!free(s, u, wide, deep) || hides(s, u, wide, deep, high))
+				return false;
 			taken.push(extent(s, u, wide, deep));
 			return true;
 		},

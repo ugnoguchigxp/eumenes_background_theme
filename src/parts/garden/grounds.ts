@@ -1,4 +1,5 @@
 import { mix, smooth, type V } from "../vector";
+import { mostAt, type Sight } from "../sights";
 import { hash2, noise2 } from "../value-noise";
 import { HALL_END } from "./roofs";
 import { farOf } from "./compose";
@@ -115,12 +116,10 @@ function onTerrace(span: Span, s: number, u: number) {
 /** How far from the oldest cedar's middle no other tree stands. */
 const ELDER = 9.5;
 
-type Spot = readonly [x: number, z: number];
-/** Straight from `eye` to what one is to see from there: nothing stands higher before it than `low` metres of it. */
-type Sight = { eye: Spot; to: Spot; up: number; low: number; half: number };
+/** What is to be seen from the way, and from wherever else the road says. */
 function sightsOf(road: TourRoad, spans: readonly Span[]) {
-	const all: Sight[] = [];
-	const spot = (s: number, u: number): Spot => {
+	const all: Sight[] = [...(road.sights ?? [])];
+	const spot = (s: number, u: number): Sight["eye"] => {
 		const { x, z, heading } = road.at(s);
 		return [x - Math.sin(heading) * u, z + Math.cos(heading) * u];
 	};
@@ -252,22 +251,12 @@ export function woodsOf(road: TourRoad, from: number, to: number) {
 			if (isPath(span.district) && l >= 0 && l <= span.to - span.from)
 				high = Math.max(LAND, bankHigh(span, span.from + l, u));
 		}
-		let most = Infinity;
-		for (const { eye, to: far, up, low, half } of sights) {
-			const [dx, dz] = [far[0] - eye[0], far[1] - eye[1]];
-			const long = Math.hypot(dx, dz);
-			const on = ((x - eye[0]) * dx + (z - eye[1]) * dz) / long;
-			if (on < 2 || on > long) continue;
-			const aside = Math.abs((z - eye[1]) * dx - (x - eye[0]) * dz) / long;
-			// (A crown is so wide by itself.)
-			if (aside > 2.6 + (half * on) / long) continue;
-			most = Math.min(most, up + ((low - up) * on) / long - high);
-		}
 		return {
 			kind: old.some((one) => one(x, z)) ? "cedars" : "garden",
 			off: Math.min(60, off),
 			high,
-			most,
+			// (A crown is so wide by itself.)
+			most: mostAt(sights, x, z, 2.6) - high,
 		};
 	};
 }

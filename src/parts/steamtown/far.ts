@@ -48,9 +48,11 @@ export function farTown(road: TownRoad, here: number) {
 			0,
 			yaw,
 		);
-	const wheels = wheelsWithin(road, here - CELL, here + SEEN);
+	// (One who walks on hardly ever looks back.)
+	const behind = road.kept ? AHEAD - 1 : 2;
+	const wheels = wheelsWithin(road, here - (behind - 1) * CELL, here + SEEN);
 	const [ci, cj] = [Math.round(eye.x / CELL), Math.round(eye.z / CELL)];
-	for (let i = ci - 2; i < ci + AHEAD; i++)
+	for (let i = ci - behind; i < ci + AHEAD; i++)
 		for (let j = cj - ASIDE; j <= cj + ASIDE; j++) {
 			const random = randomOf(road.seed, i, j, 313);
 			const x = (i + random() * 0.6 - 0.3) * CELL;

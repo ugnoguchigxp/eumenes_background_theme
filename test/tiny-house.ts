@@ -4,14 +4,10 @@ import {
 	thingNames,
 	type Household,
 } from "../src/parts/household/load";
-import { createTownStreet } from "../src/themes/walk/street";
-import {
-	planRoom,
-	roomsOf,
-	type RoomPlan,
-} from "../src/themes/walk/tiny/house";
-import { alone, MM, plan, type Room } from "../src/themes/walk/tiny/kinds";
-import { layers } from "../src/themes/walk/tiny/rooms";
+import { createTownStreet } from "../src/places/town/street";
+import { planRoom, roomsOf, type RoomPlan } from "../src/places/house/house";
+import { alone, MM, plan, type Room } from "../src/places/house/kinds";
+import { layers } from "../src/places/house/rooms";
 
 /** All of the household's things, as the page reads them. */
 export const household = Object.fromEntries(

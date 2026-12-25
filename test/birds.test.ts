@@ -25,14 +25,14 @@ import {
 } from "../src/parts/birds/poses";
 import { daylight } from "../src/parts/climate/atmosphere";
 import { flightPassage } from "../src/themes/flight/birds";
-import { roofAt, trainHaunt, trainPassage } from "../src/themes/train/birds";
-import { buildChunk, landOf } from "../src/themes/train/city";
-import { EYE } from "../src/themes/train/parts";
-import { CHUNK, createRoute } from "../src/themes/train/route";
-import { walkHaunt, walkPassage } from "../src/themes/walk/nature/birds";
-import type { ViewName } from "../src/themes/walk/nature/kinds";
-import { createLand } from "../src/themes/walk/nature/land";
-import { createRoute as createPath } from "../src/themes/walk/nature/route";
+import { roofAt, trainHaunt, trainPassage } from "../src/places/railway/birds";
+import { buildChunk, landOf } from "../src/places/railway/city";
+import { EYE } from "../src/places/railway/parts";
+import { CHUNK, createRoute } from "../src/places/railway/route";
+import { walkHaunt, walkPassage } from "../src/places/nature/birds";
+import type { ViewName } from "../src/places/nature/kinds";
+import { createLand } from "../src/places/nature/land";
+import { createRoute as createPath } from "../src/places/nature/route";
 
 const fileOf = (name: BirdName) =>
 	join(import.meta.dirname, `../src/parts/birds/assets/${name}.glb`);

@@ -21,7 +21,7 @@ import {
 import { laneLong } from "../src/parts/megacity/lane";
 import { groundOf } from "../src/parts/megacity/shops";
 import { lotsOf } from "../src/parts/town/lots";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 const BLOCKS = 60;
 const FAR = BLOCKS * BLOCK;

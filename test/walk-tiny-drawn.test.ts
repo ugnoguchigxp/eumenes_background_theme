@@ -5,9 +5,9 @@ import {
 	defaultWalkChoice,
 	type WalkChoice,
 } from "../src/themes/walk/environment";
-import { createGlowMaker } from "../src/themes/walk/tiny/glow";
-import { MM, plan, spans, WALL } from "../src/themes/walk/tiny/kinds";
-import { wallsOf } from "../src/themes/walk/tiny/layout";
+import { createGlowMaker } from "../src/places/house/glow";
+import { MM, plan, spans, WALL } from "../src/places/house/kinds";
+import { wallsOf } from "../src/places/house/layout";
 import { play, standIn, type Draw } from "./stand-ins";
 
 let page: ReturnType<typeof standIn>;

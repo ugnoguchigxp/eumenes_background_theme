@@ -7,9 +7,9 @@ import {
 import { expect, test } from "bun:test";
 import { createSunShadows } from "../src/parts/sun-shadows";
 import { defaultTrainChoice } from "../src/themes/train/environment";
-import { trainShadowMap } from "../src/themes/train/shadows";
+import { trainShadowMap } from "../src/places/railway/shadows";
 import { atmosphere, inputsOf } from "../src/parts/climate/atmosphere";
-import { walkShadowMap } from "../src/themes/walk/shadows";
+import { walkShadowMap } from "../src/places/nature/shadows";
 
 const at = (hour: number, minute = 0, second = 0) =>
 	atmosphere(

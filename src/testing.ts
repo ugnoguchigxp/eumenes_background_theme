@@ -13,7 +13,7 @@ export {
 export { project, ray } from "./themes/space/camera";
 export { createVoyage, jump } from "./themes/space/voyage";
 export { createJourney } from "./themes/submarine/journey";
-export { createLand } from "./themes/walk/nature/land";
-export { createRoute } from "./themes/walk/nature/route";
-export { natureWay } from "./themes/walk/nature/way";
+export { createLand } from "./places/nature/land";
+export { createRoute } from "./places/nature/route";
+export { natureWay } from "./themes/walk/nature-way";
 export { createWalker } from "./parts/walking/walker";

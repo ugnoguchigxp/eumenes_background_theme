@@ -18,7 +18,7 @@ export const walkSeasons = scenerySeasons;
 export const walkWeathers = sceneryWeathers;
 export const walkPaces = paces;
 export type WalkPace = Pace;
-/** Where one walks: the natural land (./nature/), one of the towns, or a house for one as small as a thumb (./tiny/). */
+/** Where one walks: the natural land (../../places/nature/), one of the towns, or a house for one as small as a thumb (../../places/house/). */
 export const walkLands = [
 	"nature",
 	"cyberpunk",
@@ -31,7 +31,7 @@ export const walkLands = [
 export type WalkLand = (typeof walkLands)[number];
 /**
  * The areas of each place that one can keep to; `auto` goes through all of them by turns. What an area is made
- * of stands with what lays the way: ./nature/order.ts, ./areas.ts.
+ * of stands with what lays the way: ../../places/nature/order.ts, ./areas.ts.
  */
 export const walkAreas = {
 	nature: ["auto", "seaside", "valley", "highland", "mountain"],

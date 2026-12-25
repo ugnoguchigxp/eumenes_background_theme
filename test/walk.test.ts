@@ -5,10 +5,10 @@ import {
 	inputsOf,
 	weatherOn,
 } from "../src/parts/climate/atmosphere";
-import { createLand } from "../src/themes/walk/nature/land";
-import { createRoute } from "../src/themes/walk/nature/route";
-import { putUp } from "../src/themes/walk/nature/sets";
-import { natureWay } from "../src/themes/walk/nature/way";
+import { createLand } from "../src/places/nature/land";
+import { createRoute } from "../src/places/nature/route";
+import { putUp } from "../src/places/nature/sets";
+import { natureWay } from "../src/themes/walk/nature-way";
 import { createWalker, EYE } from "../src/parts/walking/walker";
 
 const landOf = (seed: number) => createLand(createRoute(seed));

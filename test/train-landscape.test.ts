@@ -1,27 +1,27 @@
 import { Scene, ShaderMaterial } from "three";
 import { expect, test } from "bun:test";
 import { Kind, STRIDE } from "../src/parts/buildings/writer";
-import { buildChunk, landOf } from "../src/themes/train/city";
+import { buildChunk, landOf } from "../src/places/railway/city";
 import {
 	defaultTrainChoice,
 	type TrainChoice,
 } from "../src/themes/train/environment";
-import { createGround } from "../src/themes/train/ground";
-import { createLand, WATER } from "../src/themes/train/land";
+import { createGround } from "../src/places/railway/ground";
+import { createLand, WATER } from "../src/places/railway/land";
 import {
-	createRide,
 	createRoute,
 	landscapeAt,
 	landscapes,
 	reliefAt,
-} from "../src/themes/train/route";
+} from "../src/places/railway/route";
+import { createRide } from "../src/themes/train/ride";
 import {
 	atmosphere,
 	inputsOf,
 	lerpInputs,
 } from "../src/parts/climate/atmosphere";
-import { buildTile, far, near } from "../src/themes/train/terrain";
-import { CARDS, SHADES, Tree, trees } from "../src/themes/train/trees";
+import { buildTile, far, near } from "../src/places/railway/terrain";
+import { CARDS, SHADES, Tree, trees } from "../src/places/railway/trees";
 import { modelOf, species } from "../src/parts/trees/species";
 
 const noon = new Date(2026, 11, 18, 12, 0);

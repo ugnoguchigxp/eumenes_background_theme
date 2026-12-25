@@ -5,8 +5,8 @@ import { AROUND, bands, UP } from "../src/parts/mountains/skyline";
 import { closeTreeStock, type TreeStock } from "../src/parts/trees/stock";
 import { createWalk, defaultWalkChoice, type Walk } from "../src/themes/walk";
 import { beginningOf } from "../src/themes/walk/beginning";
-import { createRoute } from "../src/themes/walk/nature/route";
-import { createStreet } from "../src/themes/walk/street";
+import { createRoute } from "../src/places/nature/route";
+import { createStreet } from "../src/places/town/street";
 import { play, standIn } from "./stand-ins";
 
 /** Keeps what is said of a walk that fails on purpose out of the output; until what it returns is called. */

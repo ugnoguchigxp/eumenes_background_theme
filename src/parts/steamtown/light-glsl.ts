@@ -1,8 +1,32 @@
-import { LAMP_ARM, LAMPS } from "../town/kinds";
+import { LAMP_ARM, LAMPS, LOOP } from "../town/kinds";
+import { GLOW_HIGH } from "../town/light-glsl";
 import { LAMP_HIGH } from "./kinds";
 
 const f = (n: number) => n.toFixed(2);
 
+/**
+ * `streetOn(s, u, h, walls, lamp)`: what the town's lamps throw by night on somebody there, whose faces nobody knows
+ * here: the two street lamps on either side, `lamp` metres right of the road's middle, and the lit houses, `walls`
+ * metres left and right of it. For whoever comes into the town (../town/town.ts, `people`).
+ */
+export const streetOnGlsl = /* glsl */ `
+uniform float uLamps;
+uniform sampler2D uGlowLeft;
+uniform sampler2D uGlowRight;
+vec3 housesOn(sampler2D glow, float s, float h, float off) {
+	vec2 at = vec2(s / ${LOOP}.0, clamp(h * 0.6 + 1.8, 0.2, ${GLOW_HIGH}.0 - 0.2) / ${GLOW_HIGH}.0);
+	return textureLod(glow, at, clamp(log2(max(off, 0.35) * 4.8) + 0.6, 2.6, 6.0)).rgb / (1.0 + max(off, 0.35) * 0.09);
+}
+vec3 streetOn(float s, float u, float h, vec2 walls, float lamp) {
+	vec3 light = housesOn(uGlowLeft, s, h, u + walls.x) + housesOn(uGlowRight, s, h, walls.y - u);
+	float before = ${LAMPS}.0 * floor(s / ${LAMPS}.0);
+	for (int i = 0; i < 2; i++) {
+		vec3 to = vec3(before + float(i) * ${LAMPS}.0 - s, lamp - u, ${LAMP_HIGH.toFixed(2)} - h);
+		light += vec3(1.0, 0.63, 0.32) * 7.0 / (4.0 + dot(to, to));
+	}
+	return light * uLamps;
+}
+`;
 /**
  * The town's own light, by where it comes from, so that whatever leans in a face shows it: the open
  * sky, the sun, the nearest street lamp, and the lanterns on a wall. Needs `streetLight`. Ways are

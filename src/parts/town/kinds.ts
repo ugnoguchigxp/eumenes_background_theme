@@ -6,6 +6,7 @@
  * metres above its surface there. In the world x and z lie flat, y is up, and a heading turns from
  * +x to +z: the way on is (cos heading, sin heading), the right of it (-sin heading, cos heading).
  */
+import type { Sight } from "../sights";
 
 /** Left and right of the way on. */
 export type Side = -1 | 1;
@@ -82,6 +83,19 @@ export type Road<D extends string> = {
 	stretches(from: number, to: number): readonly Stretch<D>[];
 	/** Metres from (x, z) to the road; more than `within` counts as Infinity. */
 	near(x: number, z: number, within: number): number;
+	/** What is to be seen from elsewhere than from the road itself, in the world: nothing grows up before it. */
+	sights?: readonly Sight[];
+	/** Where one stays and looks every way: how much is made round the eye. Else as for one who walks on (./town.ts). */
+	kept?: Readonly<Kept>;
+	/** Of a way that goes nowhere: its first and its last metre. What lies beyond them nobody sees, so a town closes it there. */
+	ends?: readonly [first: number, last: number];
+};
+/** In metres from the eye along the road: how far a town is kept behind it, made whole, made in outline, and throws shadows. */
+export type Kept = {
+	behind: number;
+	near: number;
+	far: number;
+	casts: number;
 };
 
 /** What lies across `road` at one of its points or along one of its stretches. */

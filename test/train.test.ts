@@ -1,14 +1,10 @@
 import { expect, test } from "bun:test";
 import { Kind, STRIDE, walledKinds } from "../src/parts/buildings/writer";
-import { buildChunk } from "../src/themes/train/city";
-import { DECK, EYE } from "../src/themes/train/parts";
-import {
-	CHUNK,
-	CRUISE,
-	DWELL,
-	createRide,
-	createRoute,
-} from "../src/themes/train/route";
+import { buildChunk } from "../src/places/railway/city";
+import { DECK, EYE } from "../src/places/railway/parts";
+import { EDGE, TOP } from "../src/places/railway/station";
+import { CHUNK, createHalt, createRoute } from "../src/places/railway/route";
+import { CRUISE, createRide, DWELL } from "../src/themes/train/ride";
 import { daylight } from "../src/parts/climate/atmosphere";
 
 test("the line's stations, rivers and tunnels follow the seed, never overlap, and the first comes soon", () => {
@@ -68,6 +64,7 @@ function instances(values: Float32Array) {
 			z: values[i + 2]!,
 			w: values[i + 4]!,
 			h: values[i + 5]!,
+			d: values[i + 6]!,
 			kind: values[i + 7]!,
 			rgb: [values[i + 8]!, values[i + 9]!, values[i + 10]!],
 		});
@@ -135,6 +132,43 @@ test("a station has a platform at the deck, a tunnel a wall with lamps, a bridge
 		if (seen.size === 3) break;
 	}
 	expect(seen.size).toBe(3);
+});
+
+test("a small station has a shelter and a board behind its platform, and nothing before what is looked at from over its rails", () => {
+	const middle = 30.5 * CHUNK;
+	for (let seed = 0; seed < 24; seed++) {
+		// (From the left along it, and from across the rails.)
+		const sights = [
+			{ eye: [middle - 10, -2.3], to: [middle, -5.1] },
+			{ eye: [middle, 5.2], to: [middle, -5.5] },
+		] as const;
+		const halt = createHalt(
+			seed,
+			"sea",
+			middle,
+			90,
+			sights.map((one) => ({ ...one, up: 10.8, low: 0, half: 6.5 })),
+		);
+		expect(halt.nextStop(0)).toBe(middle);
+		expect(halt.between(0, middle - 45)).toEqual([]);
+		const chunk = buildChunk(halt, 30);
+		const boxes = instances(chunk.box);
+		const near = (x: number) => Math.abs(x + 30 * CHUNK - middle) < 7.5;
+		expect(
+			boxes.filter((b) => b.kind === Kind.sign && near(b.x)).length,
+		).toBeGreaterThanOrEqual(2);
+		expect(boxes.some((b) => b.kind === Kind.glass && near(b.x))).toBe(true);
+		expect(instances(chunk.prism).filter((b) => near(b.x)).length).toBe(1);
+		// On the platform all stands along the fence; over the rails are only the wires, and no mast is in sight.
+		for (const b of [...boxes, ...instances(chunk.cylinder)]) {
+			if (!near(b.x) || b.y + b.h < TOP + 0.05) continue;
+			// (The hill's wall is behind whoever looks from there.)
+			if (b.z > 6) continue;
+			if (b.z > EDGE) expect(b.y).toBeGreaterThan(TOP + 3);
+			else if (b.y < TOP + 2.4)
+				expect([b.x, b.z + b.d / 2 < -6.8]).toEqual([b.x, true]);
+		}
+	}
 });
 
 test("the sky follows the local time: lit windows at night, a low warm sun in the evening, and muted colours always", () => {

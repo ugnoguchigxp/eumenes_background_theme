@@ -24,7 +24,7 @@ import {
 	GLOW_WIDE_TEXELS,
 } from "../src/parts/town/light-glsl";
 import { createStrip } from "../src/parts/town/strip";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 /** Metres each of the three ways is built for. */
 const FAR = 1440;

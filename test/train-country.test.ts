@@ -1,21 +1,21 @@
 import { expect, test } from "bun:test";
 import { Kind } from "../src/parts/buildings/writer";
-import { buildChunk } from "../src/themes/train/city";
-import { poles } from "../src/themes/train/countryside";
-import { faceAt } from "../src/themes/train/cuttings";
-import { fieldsOf, harvestAt, ROAD } from "../src/themes/train/farmland";
+import { buildChunk } from "../src/places/railway/city";
+import { poles } from "../src/places/railway/countryside";
+import { faceAt } from "../src/places/railway/cuttings";
+import { fieldsOf, harvestAt, ROAD } from "../src/places/railway/farmland";
 import {
 	createLand,
 	CUT,
 	FOOT,
 	WATER,
 	type Land,
-} from "../src/themes/train/land";
-import { setTrainMassif, trainStock } from "../src/themes/train/ranges";
-import { CHUNK, createRoute, landscapeAt } from "../src/themes/train/route";
-import { TERRACED } from "../src/themes/train/terraces";
-import { trees } from "../src/themes/train/trees";
-import { CARD, Leaf, verge, VERGE } from "../src/themes/train/verge";
+} from "../src/places/railway/land";
+import { setTrainMassif, trainStock } from "../src/places/railway/ranges";
+import { CHUNK, createRoute, landscapeAt } from "../src/places/railway/route";
+import { TERRACED } from "../src/places/railway/terraces";
+import { trees } from "../src/places/railway/trees";
+import { CARD, Leaf, verge, VERGE } from "../src/places/railway/verge";
 import { raiseCoarse } from "./coarse-mountains";
 
 raiseCoarse(trainStock, setTrainMassif);

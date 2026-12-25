@@ -1,16 +1,29 @@
 /** Nothing that is built beside the line has two faces in one plane (./planes.ts). */
 import { expect, test } from "bun:test";
 import { Kind, STRIDE } from "../src/parts/buildings/writer";
-import { buildChunk } from "../src/themes/train/city";
-import { EYE } from "../src/themes/train/parts";
-import { CHUNK, createRoute } from "../src/themes/train/route";
+import { buildChunk } from "../src/places/railway/city";
+import { EYE } from "../src/places/railway/parts";
+import {
+	CHUNK,
+	createHalt,
+	createRoute,
+	type Route,
+} from "../src/places/railway/route";
 import { flickers, pieceOf, turned, type Scene, type V } from "./planes";
 
 /** Metres from the line within which what is built is looked at: further on a wall is a few pixels wide. */
 const DEEP = 130;
 
 /** The boxes beside a line, as its vertex shader puts them, and the window that goes by. */
-function passed(route: ReturnType<typeof createRoute>): Scene {
+function passed(
+	route: Route,
+	eyes = (index: number) =>
+		Array.from({ length: 80 }, (_, i): V => [
+			(index + 0.5) * CHUNK - 160 + i * 4,
+			EYE,
+			0,
+		]),
+): Scene {
 	return {
 		kinds: Kind,
 		// (Light is added to what lies behind it, whichever of the two comes first.)
@@ -23,7 +36,7 @@ function passed(route: ReturnType<typeof createRoute>): Scene {
 			Kind.lamp,
 			Kind.light,
 		],
-		// (The near plane of ../src/themes/train/scene.ts.)
+		// (The near plane of ../src/places/railway/scene.ts.)
 		near: 0.5,
 		pieces(index) {
 			const { box } = buildChunk(route, index);
@@ -52,12 +65,7 @@ function passed(route: ReturnType<typeof createRoute>): Scene {
 					);
 				});
 		},
-		eyes: (index) =>
-			Array.from({ length: 80 }, (_, i): V => [
-				(index + 0.5) * CHUNK - 160 + i * 4,
-				EYE,
-				0,
-			]),
+		eyes,
 	};
 }
 
@@ -73,3 +81,20 @@ for (const [landscape, seed] of [
 		const scene = passed(createRoute(seed, landscape));
 		expect(flickers(scene, 0, 14)).toEqual([]);
 	}, 60_000);
+
+test("nor on the platform of a small station, from over its rails", () => {
+	// (Its middle is that of a chunk.)
+	const [index, seeds] = [30, [3, 7, 11]];
+	for (const seed of seeds) {
+		const halt = createHalt(seed, "sea", (index + 0.5) * CHUNK, 90);
+		const from = (at: number): V[] =>
+			[-10, -5, 0, 5, 10].flatMap((x): V[] =>
+				[
+					[EYE + 0.5, 5.2],
+					[EYE + 2.3, 5.2],
+					[EYE + 0.2, -1.6],
+				].map(([y, z]) => [(at + 0.5) * CHUNK + x, y!, z!]),
+			);
+		expect(flickers(passed(halt, from), index - 1, index + 2)).toEqual([]);
+	}
+}, 60_000);

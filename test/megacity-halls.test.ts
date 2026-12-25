@@ -4,7 +4,7 @@ import { ENTRY, hallLong } from "../src/parts/megacity/hall";
 import { BLOCK, Kind, STRIDE } from "../src/parts/town/kinds";
 import { sections, type CityStretch } from "../src/parts/megacity/kinds";
 import { createStrip } from "../src/parts/town/strip";
-import { createStreet } from "../src/themes/walk/street";
+import { createStreet } from "../src/places/town/street";
 
 /** Metres from the middle that nothing may stand in, below this height. */
 const CLEAR = 1.2;

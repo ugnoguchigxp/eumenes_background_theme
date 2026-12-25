@@ -1,0 +1,117 @@
+/** Stages, people and things that only write down what they are told, for whatever is registered. */
+import { Group, Matrix4, Object3D, Vector3, type WebGLRenderer } from "three";
+import type { Registered } from "../src/play";
+import {
+	createShow,
+	type Around,
+	type PersonDrawn,
+	type PropDrawn,
+	type Seen,
+	type StageDrawn,
+} from "../src/player";
+import { body } from "./play.fixture";
+
+/** One maker for each name. */
+const made = <T, M>(
+	all: Readonly<Record<string, T>>,
+	maker: (name: string, it: T) => M,
+): Record<string, M> =>
+	Object.fromEntries(
+		Object.entries(all).map(([name, it]) => [name, maker(name, it)]),
+	);
+
+type Asked = Readonly<Record<string, unknown>>;
+export function theatre(
+	registered: Registered,
+	saying?: (text: string) => number,
+) {
+	const drawn: { from: Seen; second: number; time: string }[] = [];
+	const stood: {
+		who: Asked;
+		now: Parameters<PersonDrawn["stand"]>[0];
+		second: number;
+		around: Around;
+	}[] = [];
+	const seen: Vector3[] = [];
+	const log: string[] = [];
+	const stages: StageDrawn[] = [];
+	const wait: { until?: Promise<void> } = {};
+	/** What was on a stage each time that it was drawn. */
+	const on: Object3D[][] = [];
+	const renderer = {
+		domElement: document.createElement("canvas"),
+	} as unknown as WebGLRenderer;
+	const grip = { palm: [0, 0, 0], into: [0, 0, 1] } as const;
+	const show = createShow({
+		renderer,
+		registered,
+		...(saying && { saying }),
+		lost: () => log.push("lost"),
+		makers: {
+			stages: made(registered.stages, () => (_, { seed }) => {
+				log.push(`stage ${seed}`);
+				const actors = new Group();
+				const stage: StageDrawn = {
+					actors,
+					groundAt: (x, z) => x / 10 + z,
+					waterAt: () => 2,
+					async prepare() {
+						log.push(`prepare ${actors.children.length}`);
+						await wait.until;
+					},
+					resize: (...size) => void log.push(`size ${size.join()}`),
+					draw(from, second, time) {
+						drawn.push({ from, second, time });
+						on.push([...actors.children]);
+					},
+					dispose: () => void log.push(`stage ${seed} goes`),
+				};
+				stages.push(stage);
+				return stage;
+			}),
+			props: made(registered.props, (name, { can }) => (): PropDrawn => {
+				const called = name.split("-").at(-1)!;
+				log.push(called);
+				const object = new Object3D();
+				object.name = called;
+				object.matrixAutoUpdate = false;
+				const grips = { left: grip, right: grip };
+				return {
+					object,
+					grips,
+					lies: 0.2,
+					floats: 0.1,
+					...(can.includes("open") && {
+						opens: {
+							set: (much) => (object.userData.open = much),
+							grips: () => grips,
+							inside: [0, 0.05, 0],
+						},
+					}),
+					dispose: () => void log.push(`${called} goes`),
+				};
+			}),
+			body: () => body,
+			person(who): PersonDrawn {
+				const { age = "somebody" } = who;
+				log.push(`person ${String(age)}`);
+				const hands = new Matrix4();
+				const object = new Object3D();
+				object.name = String(age);
+				return {
+					object,
+					body,
+					eyes: 1.4,
+					stand(now, second, around) {
+						stood.push({ who, now, second, around });
+						if (now.looks) seen.push(around.seen(now.looks.at));
+						hands.makeTranslation(now.at[0], 1, now.at[1]);
+					},
+					hands: (into) => into.copy(hands),
+					dispose: () => void log.push(`person ${String(age)} goes`),
+				};
+			},
+		},
+	});
+	return { show, drawn, stood, seen, log, stages, on, renderer, wait };
+}

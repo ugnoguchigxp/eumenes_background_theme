@@ -2,7 +2,7 @@ import { LAMP_ARM, LAMPS, LAP, LOOP } from "./kinds";
 import { GLOW_HIGH, streetLight } from "./light-glsl";
 import { Stuff } from "../models/read";
 
-/** What lies behind counts as so many times further off. */
+/** What lies behind counts as so many times further off, for one who does not look back. */
 export const BEHIND = 3;
 
 /**
@@ -17,6 +17,8 @@ attribute vec3 aNormalTo;
 attribute vec4 aPaintTo;
 attribute vec4 aLookTo;
 uniform float uHere;
+/** 1 where one looks back as much as on. */
+uniform float uLooksBack;
 uniform vec2 uMorph;
 /** The place and the turn; the scale and s; the paint and u. */
 attribute vec4 aPlace;
@@ -46,7 +48,7 @@ float ground(float s) {
 #endif
 void main() {
 	float ahead = mod(aScale.w - uHere + ${LAP * 1.5}.0, ${LAP}.0) - ${LAP / 2}.0;
-	float plainer = smoothstep(uMorph.x, uMorph.y, max(ahead, -${BEHIND}.0 * ahead));
+	float plainer = smoothstep(uMorph.x, uMorph.y, max(ahead, (uLooksBack > 0.5 ? -1.0 : -${BEHIND}.0) * ahead));
 	vec3 p = mix(position, aPositionTo, plainer) * aScale.xyz;
 	vec3 n = normalize(mix(normal, aNormalTo, plainer) / aScale.xyz + 1e-6);
 	float c = cos(aPlace.w);
