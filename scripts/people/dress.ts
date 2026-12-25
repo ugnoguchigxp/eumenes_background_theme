@@ -1,0 +1,147 @@
+/** A whole person: their shape, and everything on it. Needs no screen. */
+import { gives, padded } from "./wear-overs";
+import { dice, type Person } from "./asked";
+import { adorner } from "./extras";
+import { cane } from "./extras-cane";
+import { hairdresser } from "./hair";
+import type { Model } from "./model";
+import { type Made, maker } from "./person";
+import type { Piece } from "./piece";
+import { clear, type Pose, poses, taken } from "./pose";
+import { type Rig, rigOf } from "./rig";
+import { rounded } from "./rounded";
+import { shoemaker } from "./shoes";
+import { tailor } from "./wear";
+
+export interface Dressed {
+	person: Person;
+	made: Made;
+	pieces: Piece[];
+	/** The skin that is still seen: corners, three a triangle. */
+	bare: Uint16Array;
+	/** Where the skin's corners are drawn: a little within themselves where cloth lies on them. */
+	skin: Float32Array;
+	/** How high the soles raise them. */
+	lift: number;
+	/** How they stand, with their arms clear of the clothes. */
+	fit: Pose;
+}
+/** Remembers the last few: a new hairdo asks for no new body, nor a new face for new clothes. */
+function kept<In extends unknown[], Out>(
+	make: (...all: In) => Out,
+	key: (...all: In) => unknown,
+	many = 4,
+) {
+	const all = new Map<string, Out>();
+	return (...asked: In): Out => {
+		const name = JSON.stringify(key(...asked));
+		const out = all.get(name) ?? make(...asked);
+		all.delete(name);
+		all.set(name, out);
+		if (all.size > many) all.delete(all.keys().next().value!);
+		return out;
+	};
+}
+const bodyOf = ({
+	seed,
+	bodySeed,
+	sex,
+	age,
+	origin,
+	variety,
+	drawn,
+	body,
+}: Person) => [seed, bodySeed, sex, age, origin, variety, drawn, body];
+const shapeOf = (person: Person) => {
+	const { looks, kinds, face, mood } = person;
+	return [bodyOf(person), padded(person), looks, kinds, face, mood];
+};
+const extra = new Set(["glasses", "earrings", "watch", "necklace"]);
+const clothesOf = ({ wear }: Person) =>
+	Object.entries(wear).filter(([name]) => !extra.has(name));
+
+export function dresser(model: Model) {
+	const rig: Rig = rigOf(model);
+	const make = kept(maker(model), shapeOf);
+	// A collar goes round the chin and jaw as well.
+	const wear = kept(tailor(model, rig), (_, person) => [
+		shapeOf(person),
+		clothesOf(person),
+	]);
+	const shoe = kept(shoemaker(model, rig), (_, person) => [
+		bodyOf(person),
+		clothesOf(person),
+	]);
+	const adorn = kept(adorner(model, rig), (_, person) => [
+		shapeOf(person),
+		person.wear,
+	]);
+	const hair = kept(hairdresser(model, rig), (_, person) => [
+		shapeOf(person),
+		person.wear,
+		person.hair,
+		person.look,
+	]);
+	return {
+		rig,
+		/** The same shape with its eyes shut. */
+		shut: (person: Person) =>
+			make({
+				...person,
+				mood: { ...person.mood, blinkLeft: 1, blinkRight: 1 },
+			}),
+		dress(person: Person): Dressed {
+			const made = make(person);
+			const worn = wear(made, person);
+			const shod = shoe(made, person);
+			const { skin } = model.parts;
+			const drawn = made.at.slice();
+			worn.pressed.forEach((on, v) => {
+				if (!on) return;
+				// Shoulders press on cloth the most.
+				const deep = model.at[v * 3 + 1]! > 1.3 ? 0.009 : 0.005;
+				for (let i = v * 3; i < v * 3 + 3; i++)
+					drawn[i]! -= made.normal[i]! * deep;
+			});
+			const bare = new Uint16Array(skin.length);
+			let count = 0;
+			for (let i = 0; i < skin.length; i += 3) {
+				const under = [0, 1, 2].every(
+					(k) => worn.hidden[skin[i + k]!] || shod.hidden[skin[i + k]!],
+				);
+				if (!under) for (let k = 0; k < 3; k++) bare[count++] = skin[i + k]!;
+			}
+			const pieces = [
+				...worn.pieces,
+				...shod.pieces,
+				...adorn(made, person, worn.pieces),
+				...hair(made, person, worn.pieces),
+			];
+			const sewn = new Set(worn.pieces);
+			const { joints } = made;
+			const fit = clear(
+				rig,
+				joints,
+				taken(
+					(poses[person.pose] ?? poses.plain!).make(),
+					dice(person.seed * 7 + 5).in,
+					person,
+				),
+				[made, ...pieces],
+				person,
+				gives(person),
+			);
+			if (person.pose === "cane")
+				pieces.push(cane(rig, joints, fit, person.age, shod.lift));
+			return {
+				person,
+				made,
+				pieces: pieces.map((it) => (sewn.has(it) ? rounded(it) : it)),
+				bare: bare.slice(0, count),
+				skin: drawn,
+				lift: shod.lift,
+				fit,
+			};
+		},
+	};
+}

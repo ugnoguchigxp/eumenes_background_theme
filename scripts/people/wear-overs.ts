@@ -1,0 +1,333 @@
+/** What is worn over a top. */
+import type { Person } from "./asked";
+import { c, type Kind, kind, type TopCut } from "./wear-kind";
+import { sweater } from "./wear-tops";
+
+const jacket: TopCut = {
+	hem: 0.89,
+	ease: 0.022,
+	loose: 0.75,
+	neck: "shirt",
+	collar: "shirt",
+	sleeve: 2.01,
+	sleeveEase: 0.025,
+	cuff: "shirt",
+};
+const coat: TopCut = {
+	...jacket,
+	hem: 0.36,
+	ease: 0.032,
+	loose: 1.1,
+	flare: 0.16,
+	sleeveEase: 0.032,
+	padded: 0.026,
+	neck: "tailored",
+	collar: "lapel",
+	cuff: "plain",
+};
+export const overs: Kind[] = [
+	kind({
+		name: "cardigan",
+		label: "カーディガン",
+		weather: "cool",
+		top: {
+			...jacket,
+			hem: 0.72,
+			neck: "v",
+			collar: "none",
+			cuff: "rib",
+			ease: 0.02,
+			open: [
+				[0.86, 0.004],
+				[1.16, 0.004],
+				[1.34, 0.045],
+				[1.5, 0.062],
+			],
+		},
+		details: ["openBand", "buttons", "patchPockets", "ribHem", "ribCuffs"],
+		colours: c("lavender", "camel", "grey", "forest", "navy", "wine", "cream"),
+	}),
+	kind({
+		name: "longCardigan",
+		label: "ロングカーディガン",
+		weather: "cool",
+		top: {
+			...jacket,
+			hem: 0.49,
+			neck: "v",
+			collar: "none",
+			cuff: "rib",
+			loose: 0.95,
+			open: [
+				[0.56, 0.085],
+				[1.1, 0.06],
+				[1.5, 0.062],
+			],
+		},
+		details: ["openBand", "patchPockets", "knit", "ribCuffs"],
+		colours: c("plum", "charcoal", "camel", "olive", "stone", "wine"),
+	}),
+	kind({
+		name: "blazer",
+		label: "ジャケット",
+		style: "formal",
+		top: {
+			...jacket,
+			hem: 0.83,
+			flare: 0.02,
+			neck: "tailored",
+			collar: "lapel",
+			ease: 0.013,
+			loose: 0.62,
+			sleeveEase: 0.017,
+			padded: 0.031,
+			cuff: "plain",
+			open: [
+				[0.81, 0.06],
+				[0.99, 0.002],
+				[1.02, 0.002],
+				[1.06, 0.026],
+				[1.13, 0.046],
+				[1.28, 0.064],
+				[1.44, 0.07],
+				[1.5, 0.072],
+			],
+		},
+		details: ["breast", "lowFlaps", "buttons"],
+		colours: c("plum", "navy", "charcoal", "black", "brown", "olive", "grey"),
+	}),
+	kind({
+		name: "denimJacket",
+		label: "デニムジャケット",
+		top: {
+			...jacket,
+			neck: "laid",
+			hem: 1.0,
+			open: [
+				[0.95, 0.048],
+				[1.3, 0.042],
+				[1.5, 0.042],
+			],
+		},
+		details: ["stitch", "chestFlaps", "buttons", "tabs"],
+		colours: c("paleDenim", "denim", "blue", "black"),
+	}),
+	kind({
+		name: "workJacket",
+		label: "襟つきブルゾン",
+		top: {
+			...jacket,
+			neck: "laid",
+			hem: 0.93,
+			ease: 0.027,
+			loose: 0.9,
+			sleeveEase: 0.031,
+			open: [
+				[0.93, 0.044],
+				[1.3, 0.038],
+				[1.5, 0.038],
+			],
+		},
+		details: ["stitch", "chestFlaps", "leatherCollar", "buttons", "ribHem"],
+		colours: c("ochre", "olive", "sand", "brown", "navy"),
+	}),
+	kind({
+		name: "leatherJacket",
+		label: "革ジャン",
+		ages: [18, 55],
+		weather: "cool",
+		top: {
+			...jacket,
+			hem: 0.96,
+			neck: "tailored",
+			collar: "leather",
+			ease: 0.019,
+			loose: 0.55,
+			sleeveEase: 0.017,
+			cuff: "plain",
+			open: [
+				[0.96, 0.056],
+				[1.2, 0.06],
+				[1.5, 0.074],
+			],
+		},
+		details: ["zipAside", "welt", "tabs", "shine"],
+		colours: c("black", "charcoal", "brown"),
+	}),
+	kind({
+		name: "parka",
+		label: "マウンテンパーカー",
+		weather: "cool",
+		top: {
+			...jacket,
+			hem: 0.75,
+			ease: 0.033,
+			loose: 1,
+			sleeveEase: 0.036,
+			neck: "hood",
+			collar: "hood",
+			cuff: "shirt",
+		},
+		details: ["stormFlap", "lowFlaps", "chestZips"],
+		colours: c("orange", "olive", "navy", "charcoal", "moss", "mustard"),
+	}),
+	kind({
+		name: "longCoat",
+		label: "ロングコート",
+		weather: "cool",
+		style: "formal",
+		top: {
+			...coat,
+			ease: 0.042,
+			open: [
+				[0.48, 0.07],
+				[0.95, 0.028],
+				[1.14, 0.034],
+				[1.44, 0.074],
+				[1.5, 0.076],
+			],
+		},
+		details: ["buttons", "welt"],
+		colours: c("camel", "charcoal", "navy", "brown", "stone"),
+	}),
+	kind({
+		name: "trench",
+		label: "トレンチコート",
+		weather: "cool",
+		style: "formal",
+		top: {
+			...coat,
+			collar: "trench",
+			waist: 1.09,
+			flare: 0.15,
+			ease: 0.02,
+			open: [
+				[0.48, -0.045],
+				[1.2, -0.045],
+				[1.29, 0],
+				[1.44, 0.072],
+				[1.5, 0.074],
+			],
+		},
+		details: ["epaulets", "buttonsDouble", "belted", "welt"],
+		colours: c("sand", "moss", "camel", "olive", "navy", "stone"),
+	}),
+	kind({
+		name: "wrapCoat",
+		label: "ロング丈の巻きコート",
+		weather: "cool",
+		style: "formal",
+		top: {
+			...coat,
+			hem: 0.3,
+			collar: "trench",
+			waist: 1.09,
+			flare: 0.15,
+			ease: 0.032,
+			open: [
+				[0.3, -0.05],
+				[1.17, -0.05],
+				[1.22, 0],
+				[1.44, 0.07],
+				[1.5, 0.074],
+			],
+		},
+		details: ["belted", "welt"],
+		colours: c("moss", "camel", "charcoal", "stone", "wine"),
+	}),
+	kind({
+		name: "vest",
+		label: "ポケットベスト",
+		style: "work",
+		ages: [30, 90],
+		top: {
+			...jacket,
+			hem: 0.79,
+			ease: 0.02,
+			loose: 0.8,
+			neck: "v",
+			collar: "none",
+			sleeve: 0,
+			strap: 0.16,
+			open: [
+				[0.84, 0.03],
+				[1.02, 0.006],
+				[1.14, 0.006],
+				[1.42, 0.058],
+				[1.5, 0.064],
+			],
+		},
+		details: ["fourPockets", "openBand"],
+		colours: c("olive", "sand", "charcoal", "navy", "moss"),
+	}),
+	kind({
+		name: "waistcoat",
+		label: "チョッキ",
+		style: "formal",
+		top: {
+			...jacket,
+			hem: 0.93,
+			ease: 0.012,
+			loose: 0.35,
+			neck: "v",
+			collar: "none",
+			sleeve: 0,
+			strap: 0.15,
+		},
+		details: ["buttons", "placket", "welt"],
+		colours: c("black", "charcoal", "navy", "brown", "olive", "grey"),
+	}),
+	kind({
+		name: "knitVest",
+		label: "ニットベスト",
+		top: {
+			...sweater,
+			hem: 0.96,
+			ease: 0.019,
+			neck: "v",
+			collar: "none",
+			sleeve: 0,
+			strap: 0.158,
+		},
+		details: ["vBand", "ribHem", "knit"],
+		colours: c("cream", "camel", "navy", "grey", "wine", "forest"),
+	}),
+	kind({
+		name: "trackJacket",
+		label: "ジャージ上",
+		style: "sport",
+		top: {
+			...jacket,
+			hem: 0.83,
+			neck: "laid",
+			collar: "shirt",
+			cuff: "rib",
+			open: [
+				[0.83, 0],
+				[1.3, 0],
+				[1.4, 0.022],
+				[1.5, 0.034],
+			],
+			ease: 0.025,
+			loose: 0.9,
+		},
+		details: ["zip", "sideStripes", "ribHem", "ribCuffs", "welt"],
+		colours: c("sage", "navy", "black", "wine", "teal", "grey"),
+	}),
+];
+
+const tailored = new Set(
+	overs
+		.filter(({ top }) => /lapel|trench|leather/.test(top?.collar ?? ""))
+		.map(({ name }) => name),
+);
+/** Whether somebody wears a jacket or a coat with padded shoulders. */
+export const padded = ({ wear }: Person) => tailored.has(wear.over);
+
+/** How far somebody's clothes give where their arms lie against them: 1 is a thick soft knit. */
+export function gives({ wear }: Person) {
+	const cut = overs.find(({ name }) => name === wear.over)?.top;
+	if (cut?.sleeve) return cut.padded !== undefined && cut.hem < 0.6 ? 0 : 1;
+	return thick.has(wear.top) ? 1 : 0.45;
+}
+const thick = new Set(["sweater", "turtleneck", "hoodie", "sweatshirt"]);

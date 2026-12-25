@@ -1,0 +1,318 @@
+import { expect, test } from "bun:test";
+import { type Asked, settled } from "../scripts/people/asked";
+import { dresser } from "../scripts/people/dress";
+import { hairdresser, hairKinds, plainHair } from "../scripts/people/hair";
+import { buried, headReader } from "../scripts/people/hair-head";
+import { walk } from "../scripts/people/motion";
+import { alike, type Piece } from "../scripts/people/piece";
+import { hanging } from "../scripts/people/pose";
+import { bent, moved } from "../scripts/people/rig";
+import { rounded } from "../scripts/people/rounded";
+import { tailor } from "../scripts/people/wear";
+import type { V3 } from "../scripts/people/wear-body";
+import { garments } from "../scripts/people/wear-kinds";
+import { reached, uncovered } from "./people-cover.fixture";
+import { make, model } from "./people.fixture";
+
+const { rig, dress } = dresser(model);
+const wear = tailor(model, rig);
+const plain = { top: "longTee", over: "none", bottom: "straight" };
+const bodies: Asked[] = [
+	{ sex: 0, body: {} },
+	{ sex: -1, body: { weight: 3.2 } },
+	{ sex: 1, body: { weight: -3.5, height: 3 } },
+	{ sex: 1, body: { muscle: 2.2 } },
+];
+const every = Object.entries(garments).flatMap(([slot, kinds]) =>
+	kinds.map(({ name }) => ({ ...plain, [slot]: name })),
+);
+
+test("skin is left out only where cloth lies over it, whatever the garment and the body", () => {
+	// A few corners at the edges look out past the cloth: from under the chin, or up out of a waist.
+	const most = { neck: 0, trunk: 0 };
+	for (const outfit of every)
+		for (const who of bodies) {
+			const person = settled({ seed: 5, age: 30, ...who, wear: outfit });
+			const made = make(person);
+			const worn = wear(made, person);
+			for (const { at } of worn.pieces)
+				expect(at.every(Number.isFinite)).toBe(true);
+			const bare = uncovered(
+				model,
+				made,
+				worn,
+				outfit.top === "turtleneck",
+			).map((v): V3 => [Math.abs(model.at[v * 3]!), model.at[v * 3 + 1]!, 0]);
+			const neck = bare.filter(([x, y]) => x < 0.1 && y > 1.44).length;
+			// Not between the thighs or in the armpits, where skin faces skin.
+			const trunk = bare.filter(
+				([x, y]) => y > 0.9 && y <= 1.44 && (x < 0.12 || y < 1.2),
+			).length;
+			most.neck = Math.max(most.neck, neck);
+			most.trunk = Math.max(most.trunk, trunk);
+		}
+	expect(most.neck).toBeLessThan(14);
+	expect(most.trunk).toBeLessThan(14);
+}, 60_000);
+
+test("knees that walk stay within a long skirt", () => {
+	for (const [slot, name] of [
+		["bottom", "longSkirt"],
+		["bottom", "borderSkirt"],
+		["top", "gatheredDress"],
+		["top", "looseDress"],
+	] as const)
+		for (const who of bodies) {
+			const bottom = slot === "top" ? { bottom: "none" } : {};
+			const { made, person, fit, pieces } = dress(
+				settled({
+					seed: 5,
+					age: 30,
+					...who,
+					wear: { ...plain, ...bottom, [slot]: name },
+				}),
+			);
+			const cloth = pieces.find((p) => p.name === name)!;
+			const { at, seconds } = walk(
+				{ rig, joints: made.joints, sight: made.sight, age: person.age },
+				fit,
+			);
+			let least = 1;
+			for (let i = 0; i < 8; i++) {
+				const bones = moved(rig, made.joints, at((i / 8) * seconds));
+				const now = bent(cloth.at, cloth, bones);
+				for (const joint of ["left_knee", "right_knee"]) {
+					const j = rig.names.indexOf(joint);
+					const p = bent(
+						made.joints.slice(j * 3, j * 3 + 3),
+						{
+							of: Uint8Array.of(j, 0, 0, 0),
+							hold: Uint8Array.of(255, 0, 0, 0),
+						},
+						bones,
+					);
+					for (const way of [
+						[0, 0, 1],
+						[Math.sign(p[0]!), 0, 0],
+						[0, 0, -1],
+					] as V3[])
+						least = Math.min(
+							least,
+							reached(now, cloth.index, [p[0]!, p[1]!, p[2]!], way),
+						);
+				}
+			}
+			// The knee itself is thinner than this.
+			expect([name, who, least > 0.1, least]).toEqual([name, who, true, least]);
+		}
+});
+
+test("hair lies on the head and on what is worn, not in them", () => {
+	const dressHair = hairdresser(model, rig);
+	const read = headReader(model, rig);
+	for (const [seed, who, most] of [
+		[63, { sex: -1 }, 0.06],
+		// Braids sink a little into a collar on a very thick neck.
+		[5, { sex: 1, body: { weight: 3, muscle: 2 } }, 0.13],
+	] as const) {
+		const person = settled({
+			seed,
+			age: 30,
+			...who,
+			wear: { ...plain, top: "shirt", over: "coat" },
+		});
+		const { made, pieces } = dress(person);
+		const worn = pieces.filter((p) => !/^(hair|hat|beard)/.test(p.name));
+		const skull = read(made, worn);
+		for (const { name } of hairKinds)
+			for (const piece of dressHair(
+				made,
+				{ ...person, hair: { ...plainHair, kind: name } },
+				worn,
+			)) {
+				const part = buried(skull, piece) / new Set(piece.index).size;
+				expect([name, part < most, part]).toEqual([name, true, part]);
+			}
+	}
+});
+
+test("the same is asked and the same is made, whoever was dressed before", () => {
+	const who = { seed: 105, sex: -1, age: 30 };
+	const wide = { top: "sweater", bottom: "straight", fit: 1 };
+	const high = { top: "turtleneck", bottom: "longSkirt", over: "blazer" };
+	for (const [before, after] of [
+		[{ wear: { ...wide, fit: -1 } }, { wear: wide }],
+		[{ look: { beard: "none" } }, { look: { beard: "longFull" } }],
+		[{ wear: high }, { wear: high, face: { chinLong: 1.5, jawWide: 1.5 } }],
+		[{ wear: { ...high, over: "none" } }, { wear: high }],
+	] as Asked[][]) {
+		dress(settled({ ...who, ...before }));
+		const [own, fresh] = [dress, dresser(model).dress].map((make) => {
+			const { made, pieces, bare, skin } = make(settled({ ...who, ...after }));
+			// Only what draws a picture cannot be compared; its name says all of it.
+			const plain = pieces.map(({ art, ...rest }) => ({
+				...rest,
+				key: art.key,
+			}));
+			return { at: made.at, plain, bare, skin };
+		});
+		expect(own).toEqual(fresh!);
+	}
+});
+
+test("every corner of what is worn faces some way and lies on its picture", () => {
+	for (const seed of [105, 1213, 15851, 403882, 443477])
+		for (const { name, normal, uv } of dress(settled({ seed })).pieces) {
+			let [short, off] = [0, 0];
+			for (let i = 0; i < normal.length; i += 3) {
+				const long = Math.hypot(normal[i]!, normal[i + 1]!, normal[i + 2]!);
+				if (Math.abs(long - 1) > 0.001) short++;
+			}
+			for (const n of uv) if (n < -1e-6 || n > 1 + 1e-6) off++;
+			expect([seed, name, short, off]).toEqual([seed, name, 0, 0]);
+		}
+});
+
+test("cloth that is rounded gets no hole, and is held as firmly as before", () => {
+	for (const seed of [12, 33]) {
+		const person = settled({ seed });
+		const cloth = wear(make(person), person).pieces[0]!;
+		const more = rounded(cloth);
+		expect(more.index.length).toBeGreaterThan(cloth.index.length);
+		/** How many edges have no other side, however the seams of the picture run. */
+		const open = ({ at, index }: Piece) => {
+			const same = alike(at);
+			const sides = new Map<string, number>();
+			for (let i = 0; i < index.length; i++) {
+				const next = i % 3 === 2 ? i - 2 : i + 1;
+				const [a, b] = [same[index[i]!]!, same[index[next]!]!];
+				const key = `${Math.min(a, b)} ${Math.max(a, b)}`;
+				sides.set(key, (sides.get(key) ?? 0) + 1);
+			}
+			let long = 0;
+			for (const [key, many] of sides) {
+				if (many !== 1) continue;
+				const [a, b] = key.split(" ").map((v) => Number(v) * 3);
+				long += Math.hypot(...[0, 1, 2].map((k) => at[a! + k]! - at[b! + k]!));
+			}
+			return long;
+		};
+		// The rims themselves become a little longer, as they are rounder.
+		expect(open(more)).toBeLessThan(open(cloth) * 1.03 + 0.001);
+		for (let v = 0; v < more.hold.length; v += 4) {
+			let all = 0;
+			for (let k = 0; k < 4; k++) all += more.hold[v + k]!;
+			if (all !== 255) expect([seed, v, all]).toEqual([seed, v, 255]);
+		}
+	}
+});
+
+test("sleeves are pushed up to below the elbow, whoever wore them down before", () => {
+	const long = (pushed: number) => {
+		const person = settled({
+			seed: 5,
+			age: 30,
+			sex: 0.8,
+			wear: { ...plain, top: "sweater", pushed },
+		});
+		const { at } = wear(make(person), person).pieces.find(
+			({ name }) => name === "sweater",
+		)!;
+		return at.reduce((far, x, k) => (k % 3 ? far : Math.max(far, x)), 0);
+	};
+	const down = long(0);
+	expect(down - long(0.8)).toBeGreaterThan(0.1);
+	expect(long(0)).toBeCloseTo(down, 6);
+});
+
+test("the two sides of a seam stay together when the arms come down", () => {
+	for (const who of [...bodies, { sex: 1, body: { muscle: 1.6, weight: 1 } }])
+		for (const top of ["tee", "sweater", "shirtRolled"]) {
+			const person = settled({
+				seed: 5,
+				age: 30,
+				...who,
+				wear: { ...plain, top },
+			});
+			const made = make(person);
+			const cloth = wear(made, person).pieces.find((it) => it.name === top)!;
+			const bones = moved(rig, made.joints, hanging(rig, made.joints));
+			const at = bent(cloth.at, cloth, bones);
+			let apart = 0;
+			for (const [v, to] of alike(cloth.at).entries())
+				apart = Math.max(
+					apart,
+					Math.hypot(...[0, 1, 2].map((k) => at[v * 3 + k]! - at[to * 3 + k]!)),
+				);
+			expect([top, who.body, apart < 0.0005]).toEqual([top, who.body, true]);
+		}
+});
+
+test("a sleeve falls from the shoulder in one line, without a lump over a hollow", () => {
+	for (const who of bodies.slice(1))
+		for (const outfit of [
+			{ top: "longTee", over: "none" },
+			{ top: "sweater", over: "none" },
+			{ top: "tee", over: "blazer" },
+			{ top: "tee", over: "denimJacket" },
+		]) {
+			const person = settled({
+				seed: 5,
+				age: 30,
+				...who,
+				wear: { ...plain, ...outfit },
+			});
+			const made = make(person);
+			const bones = moved(rig, made.joints, hanging(rig, made.joints));
+			const own = outfit.over === "none" ? outfit.top : outfit.over;
+			const cloth = wear(made, person).pieces.find((it) => it.name === own)!;
+			const at = bent(cloth.at, cloth, bones);
+			const elbow = made.joints[rig.names.indexOf("left_arm") * 3 + 1]!;
+			/** How far out it reaches, centimetre by centimetre from the armhole down. */
+			const out = Array.from({ length: 34 }, () => 0);
+			for (let i = 0; i < cloth.index.length; i++) {
+				const [a, b] = [
+					cloth.index[i]!,
+					cloth.index[i % 3 === 2 ? i - 2 : i + 1]!,
+				];
+				for (let t = 0; t < 1; t += 0.1) {
+					const [x, y] = [0, 1].map(
+						(n) => at[a * 3 + n]! * (1 - t) + at[b * 3 + n]! * t,
+					);
+					const k = Math.floor((elbow - y!) * 100);
+					if (k >= 0 && k < out.length) out[k] = Math.max(out[k]!, x!);
+				}
+			}
+			const seen = out.flatMap((x, k) => (x ? [[k, x] as const] : []));
+			let hollow = 0;
+			for (const [k, x] of seen)
+				for (const [i, a] of seen)
+					for (const [j, b] of seen)
+						if (i < k && j > k)
+							hollow = Math.max(hollow, a + ((b - a) * (k - i)) / (j - i) - x);
+			expect([own, who.body, hollow < 0.013]).toEqual([own, who.body, true]);
+		}
+});
+
+test("wide legs are closed in front where they part", () => {
+	for (const who of bodies.slice(1))
+		for (const bottom of ["wide", "palazzo", "culottes", "straight"]) {
+			const person = settled({
+				seed: 5,
+				age: 30,
+				...who,
+				wear: { ...plain, bottom },
+			});
+			const made = make(person);
+			const bones = moved(rig, made.joints, hanging(rig, made.joints));
+			const cloth = wear(made, person).pieces.find((it) => it.name === bottom)!;
+			const at = bent(cloth.at, cloth, bones);
+			const waist = made.joints[1]!;
+			const open = (down: number) =>
+				reached(at, cloth.index, [0.0007, waist - down, 1], [0, 0, -1]) < 0;
+			const holes = Array.from({ length: 14 }, (_, i) => i / 100).filter(open);
+			expect([bottom, who.body, holes]).toEqual([bottom, who.body, []]);
+			// Between the shins there is nothing to meet.
+			if (bottom === "straight") expect(open(0.6)).toBe(true);
+		}
+});
