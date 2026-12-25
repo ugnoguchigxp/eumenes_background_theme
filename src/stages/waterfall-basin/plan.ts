@@ -128,6 +128,19 @@ export const waterfallBasin: StagePlan = {
 			to: [-4.65, 1.15, 0.85],
 			fov: 34,
 		},
+		"low-on-the-fall-path": {
+			means:
+				"Whoever is on the path from head to foot, and what lies there before them",
+			eye: [-6.3, 1.05, -4.1],
+			to: [-4.3, 0.95, 0.5],
+			fov: 34,
+		},
+		"ground-of-the-fall-path": {
+			means: "Close to what lies on the path before whoever is there",
+			eye: [-5.9, 0.85, -2.1],
+			to: [-4.2, 0.36, 0.62],
+			fov: 30,
+		},
 		"across-the-brook": {
 			means: "The same beyond the brook",
 			eye: [6.4, 1.6, -4.4],

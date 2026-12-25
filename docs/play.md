@@ -321,7 +321,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 
 `trackOf(作品, 登録, 棚, 声)`（`src/player/track.ts`）が、これを画面に渡す音（`Track`）にします。声の無い台詞は、読む速さの長さで無音のまま進みます。`pageOf(作品, 根, 音)` に渡すと、音の付いた1枚の画面になります。LLM が書くときは、音の値を見せず、触らせません（`scripts/write/silent.ts`）。直した後も残ります。
 
-作品ごとに音を新しく作る仕事は、`bun scripts/sound.ts <作品>` です（[設計](../spec/theater-sound-2026-12-25.md)）。いまは桃太郎（`momotaro`）、「三つの箱と、肉一ポンド」（`three-caskets`）、「人間のふりをする機械」（`pretending-to-be-human`）があります。
+作品ごとに音を新しく作る仕事は、`bun scripts/sound.ts <作品>` です（[設計](../spec/theater-sound-2026-12-25.md)）。桃太郎（`momotaro`）と、題材22本（`scripts/play/tales/`）の全部にあります。音はすべて MP3 です。
 
 - 音に秒は書きません。`timingOf(音)` が、声の長さ（`saying`）と冒頭の間（`prelude`。作品に書いてあれば、そちら）を時刻表に渡し、`cuesOf(時刻表, 音, 足音)` が、何がいつ鳴るかを出します。声は言葉の始まりに、出来事の音は手が届いた時か開き始め（ひとりでに開く物も）に、足音は足が着いた時に鳴ります。
 - 手も蓋も使わない出来事（驚く、見る、話す）に付けた音は、その出来事の始まりに鳴ります。

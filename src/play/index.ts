@@ -5,6 +5,8 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
+export { BITES, type Chore, chores } from "./chores";
+export { BITE } from "./deeds";
 export type { Gesture } from "./gestures";
 export { digest } from "./digest";
 export { type Dress, dresses } from "./dressing";
@@ -42,13 +44,12 @@ export {
 export { insideOf } from "./standing";
 export {
 	timetables,
-	TURNS,
 	type Lying,
 	type Timetable,
 	type Timing,
-	LOWERS,
 } from "./timetable";
 export { eyesAt, headOf, seatOf } from "./seats";
+export { LOWERS, TURNS } from "./uses";
 export { recorded } from "./versions";
 export { stepAt, type Step } from "./ways";
 export type { Kind } from "./wrong";

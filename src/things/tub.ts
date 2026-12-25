@@ -9,6 +9,7 @@ import {
 	type V,
 } from "../algorithms/solid";
 import { mix } from "../algorithms/vector";
+import { rolled } from "./kit/cloths";
 import { hoops, hoopStuff, hooped, staved } from "./kit/staves";
 import { alike, thing, type Part } from "./kit/thing";
 import { grains, woods } from "./kit/woods";
@@ -16,6 +17,8 @@ import { grains, woods } from "./kit/woods";
 /** How thick its boards are, and its bottom. */
 const WALL = 0.014;
 const FLOOR = 0.022;
+/** How high the water in it stands, of its side. */
+const WATER = 0.66;
 /** How much farther out its brim is than its foot, as a share of that. */
 const FLARE = 0.09;
 
@@ -111,8 +114,16 @@ export const tub = thing({
 				parts.push({ name: `cloth-${stuff}`, stuff, shape: meshOf(heap) });
 		}
 		const held = side * 0.72 + 0.016;
+		const water = side * WATER;
 		return {
 			parts,
+			fills: {
+				inside: [FLOOR + 0.0005, water].map(
+					(up) => [far(up) - WALL, up] as const,
+				),
+				stuff: "water",
+			},
+			uses: { wash: { at: [0, water, 0] } },
 			grips: { both: alike({ palm: [far(held), held, 0], into: [-1, 0, 0] }) },
 			...(holds === "nothing" && {
 				spots: {
@@ -127,55 +138,6 @@ export const tub = thing({
 		};
 	},
 });
-
-/** One cloth, wrung: a soft roll that is thicker here and thinner there, and sinks towards its ends. */
-function rolled(
-	out: Solid,
-	{
-		turn,
-		off,
-		room,
-		thick,
-		up,
-		chance,
-	}: {
-		turn: number;
-		off: number;
-		room: number;
-		thick: number;
-		up: number;
-		chance: () => number;
-	},
-) {
-	// (As long as there is room for it so far from the middle.)
-	const half = Math.sqrt(Math.max(0, room ** 2 - off ** 2)) - thick * 0.3;
-	const [c, s] = [Math.cos(turn), Math.sin(turn)];
-	const at = (along: number, aside: number, high: number): V => [
-		c * along - s * (off + aside),
-		high,
-		s * along + c * (off + aside),
-	];
-	const sway = (chance() - 0.5) * thick * 0.6;
-	const beat = chance() * 6;
-	swept(
-		out,
-		line([
-			at(-half, 0, up - thick * 0.12),
-			at(-half * 0.5, sway, up + thick * 0.05),
-			at(0, 0, up + thick * 0.1),
-			at(half * 0.5, -sway, up + thick * 0.04),
-			at(half, 0, up - thick * 0.14),
-		]),
-		[
-			(t) => thick * swell(t) * (0.86 + 0.1 * Math.sin(t * 11 + beat)),
-			(t) => thick * swell(t) * (1.02 + 0.12 * Math.sin(t * 9 + beat)),
-		],
-		{ rows: 16, sides: 10 },
-	);
-}
-/** Round at its ends. */
-const swell = (t: number) =>
-	Math.max(0.24, Math.sqrt(Math.sin(Math.PI * mix(0.03, 0.97, t))));
 
 /** A cloth that hangs over the brim at the back, half in and half out. */
 function hung(

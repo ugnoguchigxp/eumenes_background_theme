@@ -20,6 +20,7 @@ export const riverBank: StagePlan = {
 			means: "A flat stone at the water's edge, where washing is done",
 			at: [1.4, -0.7],
 			spot: [1.4, -0.1],
+			water: { at: [1.4, 0.26], high: 0.13 },
 		},
 		shallows: {
 			means: "Ankle-deep water, where what the river brings comes to rest",

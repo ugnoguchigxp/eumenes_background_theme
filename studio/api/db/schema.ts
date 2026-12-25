@@ -1,4 +1,5 @@
 import {
+	blob,
 	index,
 	integer,
 	sqliteTable,
@@ -20,6 +21,9 @@ export const works = sqliteTable("works", {
 	revision: integer("revision").notNull(),
 	createdAt: text("created_at").notNull(),
 	updatedAt: text("updated_at").notNull(),
+	/** A WebP made from this work's saved version. */
+	thumbnail: blob("thumbnail", { mode: "buffer" }),
+	thumbnailVersion: integer("thumbnail_version"),
 });
 
 /** All that a work has ever been. A version is never changed, and goes only with its work. */

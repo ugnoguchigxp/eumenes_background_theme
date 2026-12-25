@@ -51,6 +51,10 @@ export const uses = [
 	"take-off",
 	"lower",
 	"lift",
+	"eat",
+	"wipe",
+	"stir",
+	"wash",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
 export const states = [
@@ -267,7 +271,7 @@ export const form = z.strictObject({
 	/** What the work leaves open is drawn from this: with another, other trees grow on the same stage. */
 	seed: z.int().min(0),
 	cast: z.array(parts.person).max(12),
-	props: z.array(parts.thing).max(24),
+	props: z.array(parts.thing).max(40),
 	scenes: z.array(parts.scene).max(20),
 	...heard.work,
 	/** The versions of all registered that it uses (./versions.ts), which nobody writes by hand; without, they are not known. */

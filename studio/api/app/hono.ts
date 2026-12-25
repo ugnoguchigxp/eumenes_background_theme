@@ -16,12 +16,15 @@ import {
 	type Speak,
 	type Voices,
 } from "../modules/sounds/voices";
+import { createThumbnails, takeThumbnail } from "../modules/works/thumbnails";
+import { createVideos } from "../modules/videos/jobs";
 import { createWorks, type Works } from "../modules/works/works";
 import { createWriter } from "../modules/works/writer";
 import { claude, type Ask } from "../../shared/making";
 import { createHealthRoute } from "../routes/health.route";
 import { createMcpRoute } from "../routes/mcp.route";
 import { createSoundsRoute, createVoicesRoute } from "../routes/sounds.route";
+import { createVideoRoute } from "../routes/videos.route";
 import {
 	createEpisodeListRoute,
 	createWatchRoute,
@@ -88,10 +91,21 @@ export async function getAppRuntime(): Promise<AppDeps> {
 }
 
 export function createApiRoutes(deps: AppDeps, works: Works, voices: Voices) {
+	const thumbnail = createThumbnails(works, (work) =>
+		takeThumbnail(work, deps.stopping.signal),
+	);
 	return new Hono()
 		.route("/health", createHealthRoute())
 		.route("/episodes", createEpisodeListRoute(works))
 		.route("/sounds", createSoundsRoute(voices))
+		.route(
+			"/videos",
+			createVideoRoute(
+				works,
+				voices,
+				createVideos(deps.env.databaseUrl, deps.stopping.signal),
+			),
+		)
 		.route("/voices", createVoicesRoute(voices))
 		.route(
 			"/works",
@@ -99,6 +113,7 @@ export function createApiRoutes(deps: AppDeps, works: Works, voices: Voices) {
 				works,
 				createWriter(works, deps.ask, deps.stopping.signal),
 				voices,
+				thumbnail,
 			),
 		);
 }

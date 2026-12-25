@@ -16,7 +16,9 @@ export type HouseholdFile = keyof typeof heldFiles;
  * and so high as is said; or both hands have it at its ends.
  */
 export type HeldBy =
-	"round" | "both" | { flat: readonly [x: number, y: number] };
+	| "round"
+	| "both"
+	| { flat: readonly [x: number, y: number]; along?: V; about?: number };
 
 function gripsOf([wide, high]: V, held: HeldBy): NonNullable<Made["grips"]> {
 	if (held === "both")
@@ -27,11 +29,15 @@ function gripsOf([wide, high]: V, held: HeldBy): NonNullable<Made["grips"]> {
 		return {
 			one: { palm: [wide / 2, high * 0.5, 0], into: [-1, 0, 0], about: wide },
 		};
-	const [x, y] = held.flat;
-	return { one: { palm: [x, y, 0], into: [0, -1, 0], about: y } };
+	const { flat, along, about = flat[1] } = held;
+	const palm = [...flat, 0] as const;
+	return { one: { palm, into: [0, -1, 0], about, ...(along && { along }) } };
 }
 
-/** `size`: wide, high and deep, of what is in the file. `pours`: what, and where from. */
+/**
+ * `size`: wide, high and deep, of what is in the file. `pours`: what, and where from; `uses`: what else one can do with it;
+ * `within`: what it is of where it is bitten off.
+ */
 export function household(
 	file: HouseholdFile,
 	{
@@ -39,11 +45,15 @@ export function household(
 		size,
 		held,
 		pours,
+		uses = {},
+		within,
 	}: {
 		means: string;
 		size: V;
 		held: HeldBy;
 		pours?: { at: V; stuff: StuffName };
+		uses?: Made["uses"];
+		within?: StuffName;
 	},
 ): Staged {
 	const [x, high, z] = [size[0] / 2, size[1], size[2] / 2];
@@ -58,12 +68,16 @@ export function household(
 				// (As much as it takes up: what it looks like is in its file.)
 				parts: [{ name: "room", stuff: "white-paint", shape }],
 				grips: gripsOf(size, held),
+				uses: { ...uses, ...(pours && { pour: { at: pours.at } }) },
 				...(pours && {
-					uses: { pour: { at: pours.at } },
 					pours: { ...pours, way: [-0.3, 0.95, 0] as const },
 				}),
 			}),
 		}),
-		{ file, ...(held !== "both" && { hand: "one" as const }) },
+		{
+			file,
+			...(held !== "both" && { hand: "one" as const }),
+			...(within && { within }),
+		},
 	);
 }

@@ -41,6 +41,14 @@ export const puffs = {
 		curls: [120, 17],
 		hung: [34, 14],
 	},
+	tightCurls: {
+		lift: [17, 15, 16, 15],
+		past: [4, 0, 8],
+		bump: [10, 7],
+		curls: [140, 12],
+		hung: [24, 10],
+		taper: 0.45,
+	},
 	shortAfro: {
 		lift: [26, 22, 21, 22],
 		past: [0, 0, 8],
@@ -316,6 +324,20 @@ export const clumps = {
 		wide: 34,
 		flick: 26,
 		wave: [12, 92],
+	},
+	wildElder: {
+		cut: {
+			...under(["nose", "neck"], [30, 20, 62, 50]),
+			flare: 28,
+			under: 4,
+		},
+		to: ["eye", "neck"],
+		round: 22,
+		step: 32,
+		long: 74,
+		wide: 42,
+		flick: 24,
+		wave: [10, 48],
 	},
 } satisfies Record<string, Clumps>;
 

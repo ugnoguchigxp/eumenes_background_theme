@@ -107,13 +107,17 @@ const sentences = {
 	openAlready: (what: string) =>
 		`${what} is open already, and stays where it is`,
 	floating: (what: string, at: string) =>
-		`${what} floats at ${at}: it can only be opened, cut, struck or filled where it lies on something`,
+		`${what} floats at ${at}: it can only be opened, cut, struck, filled or wiped where it lies on something`,
 	cannotHold: (what: string, inner: string) =>
 		`${inner} cannot be in ${what}: one thing can be in one that can be opened, is in the scene and is itself in none`,
 	builtIn: (prop: string) =>
 		`${prop} is built into stages: no work can bring one of its own`,
 	state: (what: string, state: string) => `${what} cannot be ${state}`,
 	already: (what: string, state: string) => `${what} is ${state} already`,
+	isNot: (what: string, state: string) =>
+		`${what} is not ${state}: that has to come first`,
+	noWater: (what: string) =>
+		`there is no water there for ${what}: "on" has to be a tap that is on or a tub that is full, within reach, and may be left out only at a mark with water before it, as on a river's edge`,
 	handsFull: (who: string, what: string) =>
 		`${who} has both hands on ${what}, and none is free`,
 	farFrom: (who: string, at: string, place: string) =>

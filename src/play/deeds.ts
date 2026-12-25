@@ -2,6 +2,9 @@
 import type { Event, Use } from "./script";
 import type { said } from "./wrong";
 
+/** How much of a thing goes with one bite: after so many there is nothing left but what they hold it by. */
+export const BITE = 1 / 8;
+
 /** Uses that nobody has a seat for: for these one stands. */
 export const UPRIGHT: readonly Use[] = [
 	"cut",
@@ -14,6 +17,8 @@ export const UPRIGHT: readonly Use[] = [
 	"take-off",
 	"lower",
 	"lift",
+	"wipe",
+	"wash",
 ];
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
@@ -22,9 +27,13 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 	swing: "thing",
 	pour: "thing",
 	"put-on": "person",
+	wipe: "thing",
+	stir: "thing",
+	wash: "thing",
 };
 /** What has to be said in "on", and cannot be left out. */
-export const needsOn = (how: Use) => how === "cut" || how === "pour";
+export const needsOn = (how: Use) =>
+	how === "cut" || how === "pour" || how === "stir";
 /**
  * What is done to a thing where it stands, with a hand that is free, and how much of its second state it is in then.
  * All other things that are used are held.
@@ -51,7 +60,7 @@ export const wearerOf = (
 		: how === "take-off" || WORN[how] !== undefined
 			? wears.get(what)
 			: undefined;
-/** The thing that is cut or struck, or poured into. */
+/** The thing that is cut or struck, poured into, wiped or stirred, or that something is washed in. */
 const struck = (event: Event) =>
 	event.do === "use" && ON[event.how] === "thing" ? event.on : undefined;
 /** Of what is in a cup, so much is left after one has drunk of it. */
@@ -63,6 +72,7 @@ export function made(
 ): { what: string; much: number } | undefined {
 	if (how === "pour" && on !== undefined) return { what: on, much: 1 };
 	if (how === "drink" && was(what) > 0) return { what, much: was(what) * LEFT };
+	if (how === "eat") return { what, much: Math.min(1, was(what) + BITE) };
 	const much = WORKS[how] ?? WORN[how];
 	return much === undefined ? undefined : { what, much };
 }

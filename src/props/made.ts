@@ -6,6 +6,7 @@
  */
 import { mended } from "../algorithms/values";
 import { about, add, clamp, sub, type V } from "../algorithms/vector";
+import type { StuffName } from "../parts/household/kinds";
 import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
 import type { State, Worn } from "../play";
 import type { Joint, Making, OneGrip, Thing } from "../things/kit/thing";
@@ -40,12 +41,14 @@ export type Held = {
 
 /**
  * A thing as a stage has it: with `hand`, whoever holds it has it in one alone; `wears`: where somebody has it on from the
- * beginning of a scene; with `file`, its look is in that (./household.ts).
+ * beginning of a scene; with `file`, its look is in that (./household.ts), and `within` is what one sees of it where it is
+ * bitten off.
  */
 export type Staged = Making & {
 	hand?: "one";
 	wears?: Worn;
 	file?: HouseholdFile;
+	within?: StuffName;
 };
 
 /** Metres between it and whoever holds it; and how far off something small is, for the hands themselves take room. */
@@ -136,9 +139,9 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 						...(both!.tilt && { tilt: both!.tilt }),
 					},
 		uses: Object.fromEntries(
-			Object.entries(uses).map(([how, { at, ...used }]) => [
+			Object.entries(uses).map(([how, { at, bites, ...used }]) => [
 				how,
-				{ ...used, at: placed(at) },
+				{ ...used, at: placed(at), ...(bites && { bites: bites.map(placed) }) },
 			]),
 		),
 		middle,

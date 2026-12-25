@@ -82,7 +82,7 @@ export const sugarWater = taleScore("sugar-water", tale, {
 		["sunday startle sculley", "gasp-2"],
 		["sunday startle aide", "wood-1", 0.35],
 		["「うちは、炭酸も", "fizz-3", 3],
-		["「砂糖水が、負けた", "lose-1", 2.2],
+		["「砂糖水が、負けた", "lose-2", 2.2],
 		["「取締役会が", "door-1", 3.5],
 		["「砂糖水のほうも", "fizz-1", 4],
 	],

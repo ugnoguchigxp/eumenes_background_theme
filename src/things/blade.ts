@@ -5,6 +5,8 @@ import { thing } from "./kit/thing";
 /** How thick its handle is there where a hand has it, and metres from that along the blade to where it strikes. */
 const HANDLE = 0.026;
 const STRIKES = 0.36;
+/** Degrees that its point is down then. */
+const LEANS = 30;
 
 export const blade = thing({
 	means:
@@ -51,7 +53,12 @@ export const blade = thing({
 					hangs: true,
 				},
 			},
-			uses: { swing: { at: round([strikes, high, aside + wide / 2]) } },
+			uses: {
+				swing: {
+					at: round([strikes, high, aside + wide / 2]),
+					leans: LEANS,
+				},
+			},
 		};
 	},
 });

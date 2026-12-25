@@ -23,6 +23,8 @@ export type Mark = {
 	afloat?: boolean;
 	/** Metres from the ground up to where a thing lies there: on a table. */
 	high?: number;
+	/** Water within reach from there, to wash things in: where, and how high it stands over its bed. */
+	water?: { at: Spot; high: number };
 	/** There is no room behind who stands there to fall flat on their back. */
 	tight?: true;
 };
@@ -171,6 +173,8 @@ export type PropPlan = Version & {
 	wears?: Worn;
 	/** One can sit on it, so many metres high; nothing, if it is too high for that as it is asked for. */
 	sits?(asked: Readonly<Record<string, unknown>>): number | undefined;
+	/** It has a top that one can wipe. */
+	wiped?: true;
 	/** It is a part of a stage (`fixtures`), and nothing that a work brings. */
 	built?: true;
 	/** What can be done with it: by whoever holds it, or, if it can be turned or drawn, where it stands. */

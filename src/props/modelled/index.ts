@@ -1,5 +1,5 @@
 /** Draws a prop that was modelled in Blender: painted as those who hold it are, its lid on its joint. */
-import { Group, Matrix4 } from "three";
+import { Group, Matrix4, Vector3 } from "three";
 import { about, add, sub, type V } from "../../algorithms/vector";
 import type { Bulk, Grip, Grips, PropDrawn } from "../../player/drawn";
 import { celledPieces } from "../cel";
@@ -30,11 +30,34 @@ function bulksOf({ size: [wide, high, deep], raised }: Model): Bulk[] {
 		: [roll(Math.min(round, high / 2))];
 }
 
+/** At what part of its fall something comes to the ground, and how high it hops again, of what it hopped first. */
+const LANDS = 0.7;
+const AGAIN = 0.24;
+const arc = (t: number) => 4 * t * (1 - t);
+/** Where a piece is that has fallen so far, the line that it turns about going through `at`. */
+function fallen(
+	{ about, most, by, hops }: NonNullable<Model["falls"]>,
+	much: number,
+	at: V,
+) {
+	const hop =
+		much < LANDS
+			? arc(much / LANDS)
+			: AGAIN * arc((much - LANDS) / (1 - LANDS));
+	const to = new Vector3(...at)
+		.addScaledVector(new Vector3(...by), much)
+		.add(new Vector3(0, hops * hop, 0));
+	return new Matrix4()
+		.makeRotationAxis(new Vector3(...about).normalize(), most * much)
+		.setPosition(to)
+		.multiply(new Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
+}
+
 export const drawnModel =
 	(name: ModelName) =>
 	(asked: Asked = {}): PropDrawn => {
 		const model: Model = models[name];
-		const { size, grip, opens } = model;
+		const { size, grip, opens, falls } = model;
 		const middle: V = [0, size[1] / 2, 0];
 		const object = new Group();
 		object.matrixAutoUpdate = false;
@@ -75,6 +98,22 @@ export const drawnModel =
 				for (const each of all) each.dispose();
 			},
 		};
+		if (falls) {
+			const { at, inside = middle } = falls;
+			return {
+				...own,
+				opens: {
+					set(much) {
+						lid.matrix.copy(fallen(falls, much, sub(at, middle)));
+						lid.matrixWorldNeedsUpdate = true;
+					},
+					// (Nobody's hands open it.)
+					grips: () => own.grips as Grips,
+					inside: sub(inside, middle),
+					floor: true,
+				},
+			};
+		}
 		if (!opens) return own;
 		const { at, most, edge, inside } = opens;
 		const hinge = sub(at, middle);

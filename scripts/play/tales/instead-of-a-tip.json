@@ -15,13 +15,49 @@
 				"seed": 7070,
 				"sex": 1,
 				"age": 43,
-				"hair": {
-					"kind": "messy",
-					"hat": "none"
+				"variety": 0.3,
+				"looks": 0.5,
+				"drawn": 0.72,
+				"likeness": 0.95,
+				"origin": {
+					"middleEastern": 0.2,
+					"white": 0.8
 				},
-				"look": {
-					"hair": "grey",
-					"beard": "moustache"
+				"kinds": {
+					"contour": "long",
+					"eyes": "drooping",
+					"nose": "big",
+					"mouth": "own",
+					"ears": "large"
+				},
+				"face": {
+					"faceLength": 0.9,
+					"foreheadHeight": 1.4,
+					"jawWide": -0.1,
+					"cheekFull": 0.15,
+					"eyeSize": -0.2,
+					"eyeTilt": -0.65,
+					"eyeOuterLift": -0.55,
+					"eyeHood": 0.35,
+					"noseSize": 0.7,
+					"noseTip": 0.35,
+					"noseLength": 0.55,
+					"noseWidth": 0.4
+				},
+				"body": {
+					"weight": 0.15,
+					"height": -0.25,
+					"shoulderWidth": -0.05
+				},
+				"mood": {
+					"smile": 0.2
+				},
+				"hair": {
+					"kind": "wildElder",
+					"hat": "none",
+					"full": 0.45,
+					"line": 0.75,
+					"grey": 0.85
 				},
 				"wear": {
 					"top": "shirtVest",
@@ -31,18 +67,35 @@
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "tie",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
+					"glasses": "none",
+					"earrings": "none",
+					"watch": "none",
+					"necklace": "tie",
 					"topColour": "#ece9e1",
 					"overColour": "#42424a",
 					"bottomColour": "#42424a",
 					"shoeColour": "#302f34"
 				},
-				"blend": "southEuropean"
+				"look": {
+					"skin": 0.12,
+					"warmth": -0.1,
+					"blush": 0,
+					"freckles": 0,
+					"browThick": 0.5,
+					"browTilt": -4,
+					"browDark": 0.85,
+					"beardDark": 0.9,
+					"nasolabial": 0.65,
+					"eyeBags": 0.7,
+					"browFurrow": 0.45,
+					"foreheadLines": 0.75,
+					"hair": "silver",
+					"iris": "darkBrown",
+					"brow": "bushy",
+					"beard": "bigMoustache"
+				}
 			},
 			"voice": {
 				"name": "man-calm"

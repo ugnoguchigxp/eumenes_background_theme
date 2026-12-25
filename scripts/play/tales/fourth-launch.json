@@ -94,13 +94,52 @@
 				"seed": 5012,
 				"sex": 1,
 				"age": 37,
-				"hair": {
-					"kind": "short",
-					"hat": "none"
+				"variety": 0.35,
+				"looks": 0.55,
+				"drawn": 0.7,
+				"likeness": 0.92,
+				"origin": {
+					"white": 1
 				},
-				"look": {
-					"hair": "darkBrown",
-					"beard": "none"
+				"kinds": {
+					"contour": "square",
+					"eyes": "narrow",
+					"nose": "straight",
+					"mouth": "thin",
+					"ears": "own"
+				},
+				"face": {
+					"faceLength": 0.75,
+					"foreheadHeight": 1,
+					"jawWide": 0.2,
+					"jawCorner": 0,
+					"cheekboneOut": 0.35,
+					"chinOut": 0.05,
+					"chinWide": 0.3,
+					"eyeSize": -0.55,
+					"eyeUpper": -0.45,
+					"eyeDepth": 0.55,
+					"browOut": 0.4,
+					"noseLength": 0.35,
+					"noseBridge": 0.45,
+					"mouthWide": 0.15,
+					"mouthCorner": -0.1
+				},
+				"body": {
+					"weight": 0.45,
+					"height": 1.4,
+					"shoulderWidth": 0.95,
+					"chestDepth": 0.55
+				},
+				"mood": {
+					"smile": 0.15
+				},
+				"hair": {
+					"kind": "sweptBack",
+					"hat": "none",
+					"full": -0.15,
+					"line": 0.45,
+					"recess": 0.5
 				},
 				"wear": {
 					"top": "shirtRolled",
@@ -110,18 +149,31 @@
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
+					"glasses": "none",
+					"earrings": "none",
+					"watch": "none",
+					"necklace": "none",
 					"topColour": "#95959b",
 					"overColour": "#95959b",
 					"bottomColour": "#55719d",
 					"shoeColour": "#302f34"
 				},
-				"blend": "northEuropean"
+				"look": {
+					"skin": 0.08,
+					"warmth": -0.15,
+					"blush": 0,
+					"freckles": 0,
+					"browThick": -0.2,
+					"browDark": 0.65,
+					"nasolabial": 0.25,
+					"browFurrow": 0.2,
+					"hair": "darkBrown",
+					"iris": "hazel",
+					"brow": "straight",
+					"beard": "none"
+				}
 			},
 			"voice": {
 				"name": "man-calm"

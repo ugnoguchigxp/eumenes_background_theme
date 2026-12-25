@@ -56,12 +56,14 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 }
 
 /** All that has the same colour is drawn at once. */
-function drawn(parts: readonly Shaped[], held: Held) {
+function drawn(parts: readonly Shaped[], held: Held, within?: StuffName) {
 	const kinds = Map.groupBy(parts, ({ stuff }) => stuffOf(stuff).colour.join());
+	const { bites, round = 0 } = held.uses?.eat ?? {};
 	return celled(
 		[...kinds.values()].map(
 			(same) => [joined(same, held), paintOf(same[0]!.stuff)] as const,
 		),
+		bites && within && { bites, round, within: colourOf(within) },
 	);
 }
 
@@ -121,10 +123,15 @@ export const drawnBy =
 		});
 		const names = moving.map(({ name }) => name);
 		let over = false;
+		/** How much of it is eaten, and what shows that as soon as its file is there. */
+		let eaten = 0;
+		let bite: ((much: number) => void) | undefined;
 		const ready =
 			make.file &&
 			shapesIn(make.file).then((parts) => {
-				if (!over) put(drawn(parts, held));
+				if (over) return;
+				({ bite } = put(drawn(parts, held, make.within)));
+				bite?.(eaten);
 			});
 		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
 		ready?.catch(() => {});
@@ -157,9 +164,11 @@ export const drawnBy =
 		});
 		const within = fills && put(content(fills, middle));
 		const runs = pours && put(stream(placed(pours.at), turned(pours.way)));
-		const changes = works !== undefined || !!within;
+		const changes = works !== undefined || !!within || !!make.within;
 		const turns = (much: number) => {
 			within?.set(much);
+			eaten = much;
+			bite?.(much);
 			if (works) turnTo((most) => most * much);
 			for (const { from, object } of grown) {
 				object.visible = much > 0.02;

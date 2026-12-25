@@ -53,15 +53,23 @@ const said = saidIn(work, heard).map((it) => ({
 	file: join(out, "voices", `${it.name}.mp3`),
 }));
 
-/** The file of the same take of a sound that another work has asked for in the same words. */
-async function madeAlready(sound: Sound, take: number) {
-	const asked = ({ task, prompt, seconds, bpm, lyrics, language }: Sound) =>
-		JSON.stringify([task, prompt, seconds, bpm, lyrics, language]);
-	for (const { out: other, sounds: its } of Object.values(scores))
-		for (const [name, it] of Object.entries(its)) {
-			if (it.takes < take || asked(it) !== asked(sound)) continue;
-			const file = join(root, other, `${name}-${take}.mp3`);
-			if (await Bun.file(file).exists()) return file;
+/** All that says what a take comes out as. */
+const wordsFor = (
+	{ task, prompt, seconds, bpm, lyrics, language }: Sound,
+	take: number,
+) => JSON.stringify([task, prompt, seconds, bpm, lyrics, language, take]);
+/** What the takes in the folder of a work were made of, by their names. (Its score may ask for something else by now.) */
+const wordsIn = (folder: string) => join(root, folder, "asked.json");
+async function askedIn(folder: string): Promise<Record<string, string>> {
+	const file = Bun.file(wordsIn(folder));
+	return (await file.exists()) ? file.json() : {};
+}
+/** The file of the same take that another work has asked for in the same words. */
+async function madeAlready(words: string) {
+	for (const { out: other } of Object.values(scores))
+		for (const [name, own] of Object.entries(await askedIn(other))) {
+			const file = join(root, other, `${name}.mp3`);
+			if (own === words && (await Bun.file(file).exists())) return file;
 		}
 	return undefined;
 }
@@ -98,15 +106,16 @@ async function makeMissing() {
 			await keepVoice(said, file);
 		}
 	}
+	const words = await askedIn(folder);
 	for (const { name, file, sound, take, anew } of missing) {
-		const same = anew ? undefined : await madeAlready(sound, take);
-		if (same) {
-			await copyFile(same, file);
-			continue;
-		}
+		const own = wordsFor(sound, take);
+		const same = anew ? undefined : await madeAlready(own);
 		const make = async () =>
 			(await larm.make({ ...sound, seed: 1000 + take })).bytes;
-		await Bun.write(file, await timed(name, make));
+		if (same) await copyFile(same, file);
+		else await Bun.write(file, await timed(name, make));
+		words[name] = own;
+		await Bun.write(wordsIn(folder), JSON.stringify(words, null, "\t"));
 	}
 }
 

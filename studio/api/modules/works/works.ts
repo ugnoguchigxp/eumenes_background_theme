@@ -91,6 +91,9 @@ const idOfEpisode = (db: Reader, episode: string) =>
 		.where(eq(works.episode, episode))
 		.get()?.id;
 
+const publishedAt = (id: string, version: number) =>
+	and(eq(works.id, id), eq(works.head, version), eq(works.draft, false));
+
 function opened({
 	id,
 	episode,
@@ -268,6 +271,27 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 		idOfEpisode: (episode: string) => idOfEpisode(read, episode),
 
 		revision: (id: string) => rowOf(read, id).revision,
+
+		thumbnail: (id: string, version: number) =>
+			read
+				.select({ image: works.thumbnail })
+				.from(works)
+				.where(
+					and(publishedAt(id, version), eq(works.thumbnailVersion, version)),
+				)
+				.get()?.image ?? undefined,
+
+		/** A picture is saved only while the pictured version is still current. */
+		keepThumbnail: (id: string, version: number, image: Buffer) =>
+			together(
+				(db) =>
+					db
+						.update(works)
+						.set({ thumbnail: image, thumbnailVersion: version })
+						.where(publishedAt(id, version))
+						.returning({ id: works.id })
+						.get() !== undefined,
+			),
 
 		/** Of `raw`, or of nothing yet. */
 		async create(raw: unknown, by: Maker) {

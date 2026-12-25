@@ -399,8 +399,7 @@ function openingOf(
 			else if (carried) {
 				now.holds.set(where, who);
 				at.set(who, at.get(where)!);
-			}
-			else if (has) fault(3, said("worn", [where, has[0]]));
+			} else if (has) fault(3, said("worn", [where, has[0]]));
 			else {
 				now.wears.set(who, where);
 				at.set(who, at.get(where)!);
@@ -408,10 +407,7 @@ function openingOf(
 		} else if (!things.includes(where))
 			fault(2, said("missing", ["mark", where], [...rest, ...may]));
 		// (Nor is anything in it that could be opened itself: one would stand open in the other.)
-		else if (
-			!things.includes(who) ||
-			(!lost.has(who) && opening(can(who)))
-		)
+		else if (!things.includes(who) || (!lost.has(who) && opening(can(who))))
 			fault(2, said("cannotHold", [where, who], rest));
 		else if (!may.includes(where))
 			fault(2, said("cannotHold", [where, who], may));
@@ -500,7 +496,7 @@ function misnamed(
 				one(
 					"person or thing",
 					event.on,
-					[...people, ...about],
+					[...people, ...about, ...(event.how === "wash" ? built : [])],
 					[...cast, ...things],
 				);
 			if (event.do === "walk")

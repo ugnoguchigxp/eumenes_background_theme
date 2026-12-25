@@ -115,7 +115,9 @@ export const traits = `- seed: a whole number; it settles all that is not asked 
 - body, 0 as most people are: { ${build.map(({ name }) => `${name}: ${told("body", name)}`).join(", ")} }
 - costume: "world.role", or "world" for anybody of it. It settles all they have on, hair and hat as well, in colours that go together
 ${worlds.map(({ name, roles }) => `  - ${name} (${when[name]}): ${roles.map((it) => it.name).join(", ")}`).join("\n")}
-- hair: { kind, hat }; kind: ${told("hair", "kind")}; hat: ${told("hair", "hat")}
-- look: { hair }, its colour: ${told("look", "hair")}
+- look, { hair }, its colour: ${told("look", "hair")}; for distinct characters or real people you may also set brow, beard, blush (0 to 1), nasolabial, eyeBags, browFurrow, foreheadLines (0 to 1)
+- likeness: 0 to 1 (optional; 0 default for stylized crowd, 0.8 to 1 keeps real skeletal proportions and suppresses anime cheeks/eyes for named or real people)
+- kinds: optional { contour, eyes, nose, mouth, ears } when a specific silhouette is needed
+- hair: { kind, hat }; kind: ${told("hair", "kind")}; hat: ${told("hair", "hat")}; optional recess (0 to 1), bald (none, receding, crown, horseshoe), grey (0 to 1), line (-1 to 1)
 - wear, only for a piece that the story speaks of, "none" for nothing; the costume settles the others: { ${(["top", "over", "bottom", "shoes", "shoulders", "waist", "slung"] as const).map((slot) => `${slot}: ${seen(slot).replace("none, ", "")}`).join("; ")} }
 - mood, each 0 to 1: { ${moodDials.map(([name]) => name).join(", ")} }`;

@@ -83,7 +83,8 @@ const does = (how: Gesture, more: Loose = {}) => ({
 	...more,
 });
 const say = (text: string, who = "other") => ({ do: "say", who, text });
-const LONG = "これから、とても長い話をひとつ、ゆっくりと聞いていただきます。".repeat(2);
+const LONG =
+	"これから、とても長い話をひとつ、ゆっくりと聞いていただきます。".repeat(2);
 
 test("each can be done as somebody stands, but for one that is nothing without a whom", () => {
 	for (const how of gestures) {
@@ -146,7 +147,9 @@ test("they turn there first, look there, and what is held is held until the last
 		const then = sceneAt(table, move.from + 1).people.get("one")!;
 		expect(then.gesture).toMatchObject({ how, to: "other" });
 		expect(then.gesture!.since).toBeCloseTo(1, 5);
-		expect(Math.hypot(6 * Math.cos(then.yaw) - 5 * Math.sin(then.yaw))).toBeLessThan(0.1);
+		expect(
+			Math.hypot(6 * Math.cos(then.yaw) - 5 * Math.sin(then.yaw)),
+		).toBeLessThan(0.1);
 		const after = sceneAt(table, move.to + 0.01).people.get("one")!;
 		expect(after.gesture).toBeUndefined();
 	}
@@ -166,9 +169,9 @@ test("whoever does one is seen from near, and does nothing else with their hands
 	const near = table.shots.filter(
 		({ from }) => from >= event.from - 0.01 && from < event.to,
 	);
-	expect(near.some(({ of }) => of?.heads.some(({ who }) => who === "one"))).toBe(
-		true,
-	);
+	expect(
+		near.some(({ of }) => of?.heads.some(({ who }) => who === "one")),
+	).toBe(true);
 	const { manners } = table.people.get("one")!;
 	const tells = manners!.tells.filter(
 		({ from, to }) => from < event.to && to > event.from,

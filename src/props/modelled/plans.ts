@@ -20,6 +20,20 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	grip?: { palm: V; into: V };
 	/** A lid that turns about the line along x through `at`, up to `most` radians; the left hand takes it at `edge`. */
 	opens?: { at: V; most: number; edge: V; inside: V; room: V };
+	/**
+	 * What comes off by itself once it has been struck, all that is not the rest of it: to where it falls from where it was
+	 * (`by`), turned so far about a line through `at`, and with a hop so high on the way. A thing may be in it (`inside`,
+	 * `room`), which is seen then. It has been cut through over its middle.
+	 */
+	falls?: {
+		at: V;
+		about: V;
+		most: number;
+		by: V;
+		hops: number;
+		inside?: V;
+		room?: V;
+	};
 	/** It has its own foot under it, and stands as high as on a table. */
 	raised?: true;
 	/** One can have it on. */
@@ -167,32 +181,48 @@ export const models = {
 		version: 1,
 		label: "大蛇の首",
 		means:
-			"One of the eight heads of a huge serpent, come through a gate in a fence to a cask of its own; it drinks, or has drunk and sleeps. As high as a grown person, and nobody can stand right behind it",
+			"One of the eight heads of a huge serpent, come through a gate in a fence to a cask of its own; it drinks, has drunk and sleeps, or has been cut off, without blood. As high as a grown person, and nobody can stand right behind it",
 		can: [],
 		of: {
 			name: "does",
 			means:
-				"whether it drinks, its eyes open, or sleeps beside the empty cask",
+				"whether it drinks, its eyes open, sleeps beside the empty cask, or has been slain there",
 			usual: "drinks",
-			of: ["drinks", "sleeps"],
+			of: ["drinks", "sleeps", "slain"],
 		},
 		size: [1.56, 1.392, 1.66],
 	},
-	tail: {
+	neck: {
 		version: 1,
+		label: "寝ている首",
+		means:
+			"One of the heads of a huge serpent, asleep across the way beside its empty cask. Struck by a blade, it takes a moment: in a later beat it is had to comeOpen, and the head comes off, without blood",
+		can: ["comeOpen"],
+		size: [1.86, 0.54, 1.06],
+		falls: {
+			at: [-0.32, 0.14, 0.06],
+			about: [1, 0, 0],
+			most: 1.25,
+			by: [-0.14, 0.085, 0.26],
+			hops: 0.16,
+		},
+	},
+	tail: {
+		version: 2,
 		label: "大蛇の尾",
 		means:
-			"The end of a huge serpent's tail thrown over a rock, with small cedars on it; it can be opened as a box can, and a sword may lie in it: whoever opens it stands upright; nobody can carry it",
-		can: ["open"],
-		size: [1.89, 0.925, 0.45],
-		opens: {
-			at: [0, 0.63, 0.174],
-			most: 1.95,
-			edge: [0.16, 0.636, -0.17],
-			inside: [0, 0.545, 0],
+			"The end of a huge serpent's tail across the way, with small cedars on it. Struck by a blade, it takes a moment: in a later beat it is had to comeOpen, and its tip comes off; a sword that lies in it sticks out then",
+		can: ["comeOpen"],
+		size: [1.9, 0.64, 0.51],
+		falls: {
+			at: [-0.42, 0.15, 0.01],
+			about: [0, 1, 0],
+			most: -1.15,
+			by: [-0.46, 0, 0.16],
+			hops: 0.26,
+			inside: [0.05, 0.165, 0],
 			room: [0.92, 0.15, 0.18],
 		},
-		raised: true,
 	},
 	comb: {
 		version: 1,
@@ -231,7 +261,7 @@ export function fileOf(
 export const modelPlans: Readonly<Record<string, PropPlan>> =
 	Object.fromEntries(
 		Object.entries<Model>(models).map(
-			([name, { version, means, can, of, size, opens, wears }]) => [
+			([name, { version, means, can, of, size, opens, falls, wears }]) => [
 				name,
 				{
 					version,
@@ -243,7 +273,13 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 						},
 					}),
 					...(wears && { wears, uses: ["put-on", "take-off"] as const }),
-					room: () => ({ size, ...(opens && { in: opens.room }) }),
+					room: () => ({
+						size,
+						// (Where nothing may be there is no room.)
+						...((opens || falls) && {
+							in: opens?.room ?? falls?.room ?? [0, 0, 0],
+						}),
+					}),
 				},
 			],
 		),

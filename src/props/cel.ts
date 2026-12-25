@@ -7,12 +7,15 @@ import {
 	DoubleSide,
 	FrontSide,
 	Group,
+	type Material,
 	Mesh,
 	MeshBasicMaterial,
 	MeshLambertMaterial,
 	type Texture,
+	Vector4,
 } from "three";
 import type { Mesh as Shape } from "../algorithms/mesh";
+import type { V } from "../algorithms/vector";
 
 /** As a page writes colours. */
 type Rgb = readonly [number, number, number];
@@ -65,14 +68,7 @@ type Painted = Pick<Paint, "shade" | "thin" | "covers"> & {
 	/** How much of a metal it is, 0 to 1: it has the sky and the ground in it, as bands with an edge. */
 	metal?: number;
 };
-function painted({
-	shade,
-	thin,
-	covers,
-	colour,
-	map,
-	metal = 0,
-}: Painted) {
+function painted({ shade, thin, covers, colour, map, metal = 0 }: Painted) {
 	const material = new MeshLambertMaterial({
 		vertexColors: true,
 		side: thin ? DoubleSide : FrontSide,
@@ -136,15 +132,76 @@ function lined() {
 	return material;
 }
 
+/** What of a thing can be bitten off, one place after the other, and what colour it is within. */
+export type Bitten = { bites: readonly V[]; round: number; within: Rgb };
+/**
+ * Leaves those places out, as many as are gone. What is seen through them is the other side of the thing from within: in
+ * one colour, and with nothing on it, it looks as what is bitten through does.
+ */
+function bitten(
+	materials: readonly Material[],
+	{ bites, round, within }: Bitten,
+) {
+	const places = bites.map(() => new Vector4());
+	const uniforms = {
+		celBites: { value: places },
+		celWithin: { value: new Color().setRGB(...within, "srgb") },
+	};
+	for (const material of materials) {
+		const before = material.onBeforeCompile;
+		// (A program is found by its words and by these.)
+		material.defines = { ...material.defines, CEL_BITES: bites.length };
+		material.onBeforeCompile = (shader, renderer) => {
+			before.call(material, shader, renderer);
+			Object.assign(shader.uniforms, uniforms);
+			shader.vertexShader = shader.vertexShader
+				.replace("#include <common>", "#include <common>\nvarying vec3 celAt;")
+				.replace(
+					"#include <begin_vertex>",
+					"#include <begin_vertex>\ncelAt = position;",
+				);
+			shader.fragmentShader = shader.fragmentShader
+				.replace(
+					"#include <common>",
+					"#include <common>\nvarying vec3 celAt;\nuniform vec4 celBites[CEL_BITES];\nuniform vec3 celWithin;",
+				)
+				.replace(
+					"#include <clipping_planes_fragment>",
+					/* glsl */ `#include <clipping_planes_fragment>
+					for (int i = 0; i < CEL_BITES; i++)
+						if (distance(celAt, celBites[i].xyz) < celBites[i].w) discard;`,
+				);
+			if (material.side === DoubleSide)
+				shader.fragmentShader = shader.fragmentShader.replace(
+					"#include <opaque_fragment>",
+					"if (!gl_FrontFacing) outgoingLight = celWithin;\n#include <opaque_fragment>",
+				);
+		};
+	}
+	return (much: number) =>
+		bites.forEach((at, i) =>
+			places[i]!.set(
+				...at,
+				round * Math.min(1, Math.max(0, much * bites.length - i)),
+			),
+		);
+}
+
 /** All of a thing, its middle at the group's own; whoever has it sets the group's matrix. */
-export function celled(parts: readonly (readonly [Shape, Paint])[]) {
+export function celled(
+	parts: readonly (readonly [Shape, Paint])[],
+	eaten?: Bitten,
+) {
 	const object = new Group();
 	object.matrixAutoUpdate = false;
 	const line = lined();
+	const materials: Material[] = [line];
 	const gone: { dispose(): void }[] = [line];
 	for (const [shape, paint] of parts) {
 		const geometry = geometryOf(shape, paint);
 		const material = painted(paint);
+		if (eaten) material.side = DoubleSide;
+		materials.push(material);
 		const mesh = new Mesh(geometry, material);
 		mesh.castShadow = mesh.receiveShadow = true;
 		object.add(mesh);
@@ -153,6 +210,7 @@ export function celled(parts: readonly (readonly [Shape, Paint])[]) {
 	}
 	return {
 		object,
+		...(eaten && { bite: bitten(materials, eaten) }),
 		dispose() {
 			for (const each of gone) each.dispose();
 		},

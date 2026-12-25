@@ -96,8 +96,16 @@ export type Hold = Omit<Grips, "left" | "right"> & {
 };
 /** The hand that works a thing where it stands; `tips`: it is the tips of its fingers that are there, and not the palm. */
 export type Working = Grip & { along: V; tips?: true };
-/** The place on a thing that something is done with, from its middle; it may be any so far from there, if that is `round`. */
-export type Used = { at: V; round?: number };
+/**
+ * The place on a thing that something is done with, from its middle; it may be any so far from there, if that is `round`.
+ * `leans`: how many degrees its far end is down as it strikes. `bites`: where one bites it off, one place after the other.
+ */
+export type Used = {
+	at: V;
+	round?: number;
+	leans?: number;
+	bites?: readonly V[];
+};
 export type PropDrawn = {
 	/** Its middle is where the object is; the player sets the object's matrix, `matrixAutoUpdate` being off. */
 	object: Object3D;

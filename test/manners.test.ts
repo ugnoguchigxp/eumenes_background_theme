@@ -61,7 +61,12 @@ test("nothing waits for it: all else is when and where it is without it", () => 
 		const { plain, ruled } = played(work);
 		const bare = (tables: Timetable[]) =>
 			tables.map(({ from, to, events, words, opens, turns }) => ({
-				...{ from, to, events, words, opens: [...opens], turns: [...turns] },
+				from,
+				to,
+				events,
+				words,
+				opens: [...opens],
+				turns: [...turns],
 			}));
 		expect(bare(ruled)).toEqual(bare(plain));
 		const moves = (tables: Timetable[]) =>
@@ -139,7 +144,8 @@ test.each<[string, Telling | undefined]>([
 });
 
 test("what is said is taken apart where it is, and nothing of it is lost", () => {
-	const text = "まあ、大きな桃！これは、重くて、重くて、とても運べません。どうしましょう……";
+	const text =
+		"まあ、大きな桃！これは、重くて、重くて、とても運べません。どうしましょう……";
 	const parts = sentences(text, 12);
 	expect(parts.map((it) => it.text).join("")).toBe(text);
 	expect(parts[0]!.text).toBe("まあ、大きな桃！");

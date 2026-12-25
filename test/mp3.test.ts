@@ -32,6 +32,10 @@ test("a voice is kept as long as it was said, whatever it was said with", async 
 			expect(isMp3(bytes)).toBe(true);
 			expect(secondsOfMp3(bytes), `${rate}, ${sides}`).toBeCloseTo(seconds, 3);
 		}
+		// (Nothing takes the place of a voice before it is whole.)
+		const broken = join(folder, "broken.mp3");
+		await expect(keepVoice(new Uint8Array(9), broken)).rejects.toThrow();
+		expect(await Bun.file(broken).exists()).toBe(false);
 	} finally {
 		await rm(folder, { recursive: true, force: true });
 	}

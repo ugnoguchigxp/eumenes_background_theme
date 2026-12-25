@@ -60,7 +60,7 @@ export const notInHeaven = taleScore("not-in-heaven", tale, {
 		"music-oven": music(
 			"BGM（証拠にならない）",
 			`${folk}, a stubborn quarrel, question and answer, getting more and more worked up`,
-			131,
+			120,
 			112,
 		),
 		"music-voice": music(

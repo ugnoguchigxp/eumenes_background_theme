@@ -1,21 +1,9 @@
 {
 	"steps": {
-		"river-bank": [
-			"step-stones-1",
-			"step-stones-2",
-			"step-stones-3"
-		],
-		"old-house": [
-			"step-earth-1",
-			"step-earth-2",
-			"step-earth-3"
-		]
+		"river-bank": ["step-stones-1", "step-stones-2", "step-stones-3"],
+		"old-house": ["step-earth-1", "step-earth-2", "step-earth-3"]
 	},
-	"wet": [
-		"step-water-1",
-		"step-water-2",
-		"step-water-3"
-	],
+	"wet": ["step-water-1", "step-water-2", "step-water-3"],
 	"clips": {
 		"river-1": {
 			"seconds": 26,

@@ -124,6 +124,13 @@ export const cuts = {
 		wave: [6, 96],
 		sheet: "backward",
 	},
+	sweptBack: {
+		lift: [17, 14, 9, 10],
+		whorl: [50, 180],
+		past: [-2, 0, 7],
+		wave: [3, 110],
+		sheet: "sweptBack",
+	},
 	mediumWaves: {
 		lift: [26, 22, 25, 25],
 		parted: true,

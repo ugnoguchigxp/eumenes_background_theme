@@ -1,13 +1,13 @@
 import { expect, it } from "bun:test";
 import { sample } from "../shared/play";
-import { episodeMoment } from "./episode-moment";
+import { thumbnailMoment } from "./thumbnail-moment";
 
 const lead = sample.cast[0]!;
 const cast = [{ ...lead, id: "guest", name: "客" }, lead];
 
 it("prefers a close shot of the named lead during their line", () => {
 	const heads = (who: string) => [{ who, at: [0, 0] as const }];
-	const chosen = episodeMoment({ title: `${lead.name}の話`, cast }, [
+	const chosen = thumbnailMoment({ title: `${lead.name}の話`, cast }, [
 		{
 			to: 20,
 			shots: [
@@ -25,7 +25,7 @@ it("prefers a close shot of the named lead during their line", () => {
 });
 
 it("uses the opening cast and a speaking moment when there is no close shot", () => {
-	const chosen = episodeMoment({ title: "訪問", cast }, [
+	const chosen = thumbnailMoment({ title: "訪問", cast }, [
 		{
 			to: 20,
 			shots: [{ from: 0, shot: "wide" }],

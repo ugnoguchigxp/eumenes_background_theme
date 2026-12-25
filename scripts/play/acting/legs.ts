@@ -142,17 +142,18 @@ function reached(
 		.clone()
 		.addScaledVector(way, Math.cos(angle) * thigh)
 		.addScaledVector(front, Math.sin(angle) * thigh);
-	const along = (down: Vector3, fore: Vector3) => {
+	const along = (down: Vector3, aside: Vector3) => {
 		const y = down.clone().negate().normalize();
-		const x = new Vector3().crossVectors(y, fore).normalize();
+		const x = aside.clone().addScaledVector(y, -aside.dot(y)).normalize();
 		return frame(x, y, new Vector3().crossVectors(x, y));
 	};
-	const rest = new Vector3(0, 0, 1).applyQuaternion(about(Y, g * 6));
+	const rest = X.clone().applyQuaternion(about(Y, g * 6));
 	const [upper, lower] = [
 		[knee.clone().sub(from), b.clone().sub(a)],
 		[to.clone().sub(knee), c.clone().sub(b)],
 	].map(([now, was]) =>
-		along(now!, ahead).multiply(inverse(along(was!, rest))),
+		// (By what it bends about: by where ahead is, a thigh would turn half round once the knee is over the hip, and a skirt with it.)
+		along(now!, across).multiply(inverse(along(was!, rest))),
 	) as [ReturnType<typeof frame>, ReturnType<typeof frame>];
 	bones.face(`${side}_leg`, upper);
 	bones.face(`${side}_knee`, lower);

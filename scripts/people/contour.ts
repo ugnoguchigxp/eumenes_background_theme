@@ -197,7 +197,7 @@ export function contourer(model: Model) {
 			mouth: height("lip2"),
 			long: eyes - chin,
 		};
-		const kept = 0.3;
+		const kept = 0.3 + 0.5 * p.likeness;
 		const down =
 			half *
 				(1.41 + 0.07 * man - 0.08 * woman + 0.05 * old - 0.03 * big) *
@@ -212,7 +212,7 @@ export function contourer(model: Model) {
 				womanly[i]! * woman +
 				heavy[i]! * big +
 				aged[i]! * old +
-				full[i]!,
+				full[i]! * (1 - 0.7 * p.likeness),
 		);
 		/** What everything is counted in: half the width that the face will have at the eyes. */
 		const unit = half * curve[0]! * (1 - slim);
@@ -280,7 +280,10 @@ export function contourer(model: Model) {
 		// The widest corners move others past them: a second time brings those in as well.
 		for (let pass = 0; pass < 2; pass++) {
 			const now = widths(low);
-			const much = drawn * (p.kinds.contour === "own" ? 0.85 : 1);
+			const much =
+				drawn *
+				(p.kinds.contour === "own" ? 0.85 : 1) *
+				(1 - 0.55 * p.likeness);
 			for (let v = 0; v < model.head; v++) {
 				const front = face[v]!;
 				const t = (eyes - at[v * 3 + 1]!) / (eyes - low);

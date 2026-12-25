@@ -53,6 +53,7 @@
 		"./things/hob": "./src/things/hob.ts",
 		"./things/kettle": "./src/things/kettle.ts",
 		"./things/knife": "./src/things/knife.ts",
+		"./things/laundry": "./src/things/laundry.ts",
 		"./things/letter": "./src/things/letter.ts",
 		"./things/mug": "./src/things/mug.ts",
 		"./things/phone": "./src/things/phone.ts",

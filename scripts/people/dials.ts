@@ -249,6 +249,12 @@ export const lookDials: Record<string, Range[]> = {
 		["beardDark", "ひげの濃さ", 0, 1],
 		["scalp", "刈り上げ", 0, 1],
 	],
+	しわ: [
+		["nasolabial", "ほうれい線", 0, 1],
+		["eyeBags", "目の下のたるみ", 0, 1],
+		["browFurrow", "眉間のしわ", 0, 1],
+		["foreheadLines", "額のしわ", 0, 1],
+	],
 };
 export const hairDials: Range[] = [
 	["long", "長さ", -1, 1],

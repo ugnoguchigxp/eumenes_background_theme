@@ -17,7 +17,7 @@ import type {
 	Hold,
 	PropDrawn,
 } from "../../../src/player";
-import { arm, type How, laid, type Touch } from "./arms";
+import { arm, between, handAt, type How, laid, type Touch } from "./arms";
 import type { Built } from "./built";
 import { looked } from "./gaze";
 import { mirrored, ROUND } from "./handing";
@@ -35,7 +35,6 @@ import {
 	touched,
 } from "./lifting";
 import type { Side } from "./people";
-import { between, handAt } from "./reaching";
 import type { FootNow } from "./steps";
 import { about, Bones, clamp, eased, mix, span, X, Z } from "./turns";
 import type { Fit } from "./wearing";
@@ -129,7 +128,7 @@ const THEIRS = {
 		[0.12, 0.79],
 		[0.42, 0.7],
 	],
-	stretch: { neck: 0.85, face: 0.88, hair: 0.88 },
+	stretch: { neck: 0.85, face: 0.88, hair: 0.88, waist: 0.88 },
 	lifts: 0.73,
 } as const;
 /**
@@ -140,6 +139,8 @@ const DIPS = {
 	neck: { knees: 1, back: 0.45 },
 	face: { knees: 0.7, back: 0.9 },
 	hair: { knees: 0.7, back: 0.9 },
+	// (What is at a side is there from the beginning of a scene, and is not put on.)
+	waist: { knees: 0, back: 0 },
 };
 /** How much whoever gets a thing round their neck bows at the least. */
 const BOWS = 0.35;

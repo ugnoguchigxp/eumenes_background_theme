@@ -95,6 +95,8 @@ const names: Record<string, string> = {
 	"pool-corner-across": "沢の向こうの水際の端",
 	"low-by-the-pool": "滝つぼの草地を低く",
 	"close-to-the-pool": "滝つぼの草地に寄る",
+	"low-on-the-fall-path": "滝の前の道を低く",
+	"ground-of-the-fall-path": "滝の前の道の足もと",
 	"on-the-fall-path": "滝の前の道に寄る",
 	"across-the-brook": "沢の向こうに寄る",
 	kitchen: "いまの台所",
@@ -193,6 +195,10 @@ export const doings = {
 	"take-off": "外す",
 	lower: "下ろす",
 	lift: "めくる",
+	eat: "食べる",
+	wipe: "拭く",
+	stir: "混ぜる",
+	wash: "洗う",
 } satisfies Record<Use, string>;
 
 /** How a thing may be that has two states. */
@@ -260,6 +266,7 @@ const values: Record<string, string> = {
 	long: "長さ",
 	colour: "色",
 	blade: "刃の形",
+	edge: "刃の傷み",
 	sheath: "鞘",
 	metal: "金具",
 	head: "頭の長さ",
@@ -302,6 +309,9 @@ const words: Record<string, string> = {
 	bamboo: "竹",
 	curved: "反った刃",
 	straight: "まっすぐな刃",
+	whole: "傷みなし",
+	chipped: "大きく欠けた刃",
+	sword: "剣",
 	pole: "丸い棒",
 	crook: "曲がった握りの杖",
 	branch: "木の枝",
@@ -330,6 +340,7 @@ const words: Record<string, string> = {
 	bones: "骨だけ",
 	drinks: "飲んでいる",
 	sleeps: "寝ている",
+	slain: "斬られた後",
 	broad: "幅の広い刃",
 	narrow: "細い刃",
 	screen: "画面だけの電話",
@@ -471,6 +482,16 @@ function usedSo(
 		case "lower":
 		case "lift":
 			return `${own}が${tool}を${doings[how]}`;
+		case "eat":
+			return `${own}が${tool}を食べる`;
+		case "wipe":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}拭く`;
+		case "stir":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}混ぜる`;
+		case "wash":
+			return on === undefined
+				? `${own}が洗う（${tool}）`
+				: `${own}が${nameOf(on)}で${tool}を洗う`;
 	}
 }
 
@@ -580,12 +601,16 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}を「${states[state as State]}」にすることはできません`,
 	already: (of, what, state) =>
 		`${of(what)}は、もう${states[state as State]}ので、変わりません`,
+	isNot: (of, what, state) =>
+		`先に、${of(what)}を「${states[state as State]}」の状態にしてください`,
+	noWater: (of, what) =>
+		`${of(what)}を洗う水がありません。出ている蛇口か、水の入ったたらいを選んでください（川の水ぎわでは、書かなくてかまいません）`,
 	handsFull: (of, who, what) =>
 		`${of(who)}は${of(what)}を両手で持っていて、手が空いていません`,
 	farFrom: (of, who, at, place) =>
 		`${of(at)}にいる${of(who)}は、${of(place)}に手が届きません`,
 	floating: (of, what, at) =>
-		`${of(what)}は${of(at)}に浮いているので、開けたり、切ったり打ったり、注いだりはできません`,
+		`${of(what)}は${of(at)}に浮いているので、開けたり、切ったり打ったり、注いだり拭いたりはできません`,
 	cannotHold: (of, what, inner) =>
 		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
 	tooLarge: (of, inner, what, size, room) =>

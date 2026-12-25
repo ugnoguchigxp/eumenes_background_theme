@@ -110,6 +110,8 @@ export const tap = thing({
 				on: "lever",
 				tips: true,
 			},
+			// (Hands go under it, a little way down.)
+			uses: { wash: { at: [0, mouth[1] - 0.1, reach] } },
 			seconds: [
 				{ name: "water", stuff: "water", shape: meshOf(water), from: mouth },
 			],

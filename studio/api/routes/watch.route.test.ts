@@ -12,6 +12,7 @@ import {
 	workList,
 } from "../../shared/schemas/works";
 import { works } from "../db/schema";
+import { preparedAudio } from "../modules/works/episodes";
 import { openApp, site } from "../test/app";
 
 let app: Awaited<ReturnType<typeof openApp>>;
@@ -173,8 +174,10 @@ it("opens a single episode draft and lists it only after it is saved", async () 
 			.parse(await (await app.request("/api/works")).json())
 			.works.filter(({ id }) => id === draft.id);
 	expect(await listed()).toHaveLength(0);
-	const emptyAudio = await app.request(`/api/works/${draft.id}/audio`);
-	expect(await emptyAudio.json()).toBeNull();
+	// (Whether its sounds have been made here is another matter.)
+	const audio = await app.request(`/api/works/${draft.id}/audio`);
+	const prepared = (await preparedAudio("only-the-name")) ?? null;
+	expect(await audio.json()).toEqual(JSON.parse(JSON.stringify(prepared)));
 	const change = await app.request(`/api/works/${draft.id}/edits`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },

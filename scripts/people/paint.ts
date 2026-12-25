@@ -619,7 +619,8 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 				// Smiling draws a line from the nose to the mouth, the more so later in life.
 				(person.mood.smile ?? 0) * Math.min(1, Math.max(0, (age - 36) / 20)),
 				// On dark skin a blush is little darker than what is round it.
-				(0.38 + 0.42 * look.blush) *
+				(0.38 * (1 - person.likeness) +
+					(0.42 + 0.38 * person.likeness) * look.blush) *
 					(1 - 0.6 * THREE.MathUtils.smoothstep(look.skin, 0.4, 0.65)),
 			);
 			const { blinkLeft = 0, blinkRight = 0 } = person.mood;

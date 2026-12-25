@@ -33,6 +33,8 @@ for name in names:
         feast.built(of)
     elif what == "serpent":
         serpent.drunk(of)
+    elif name == "neck":
+        serpent.neck()
     elif name == "tail":
         serpent.tail()
     elif what == "podium":

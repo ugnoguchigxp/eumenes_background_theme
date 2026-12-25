@@ -4,10 +4,11 @@
  * to be: at their lips, at their ear, on the other thing. All places are in their own frame.
  */
 import { Matrix4, type Object3D, Quaternion, Raycaster, Vector3 } from "three";
-import { LOWERS, type PersonNow } from "../../../src/play";
+import { chores, LOWERS, type PersonNow } from "../../../src/play";
 import type { Grip, Hold, PropDrawn, Used } from "../../../src/player";
 import { arm, type How } from "./arms";
 import type { Built } from "./built";
+import { choreAt, choreFrom, choreNow } from "./chores";
 import { type Doing, touched } from "./lifting";
 import type { Side } from "./people";
 import { handOf, middleBy, turnedBy } from "./single";
@@ -55,6 +56,7 @@ export function using({ how, since, long }: Use): Using {
 		const [down, up] = [eased(t, 0, a), eased(t, b, 1)];
 		return { when: down + up, knees: down * (1 - up), back: down * (1 - up) };
 	};
+	if (chores(how)) return { ...none, ...choreNow(how, t, bent) };
 	switch (how) {
 		case "drink": {
 			const much = span(t, 0.02, 0.36) * (1 - span(t, 0.7, 0.98));
@@ -167,9 +169,9 @@ export function shownBy(grips: Hold, much: number, rounds: number): Hold {
 
 /** Degrees that a cup is tipped as it comes to the lips, and when it is empty; the head goes back a little with it. */
 const TIPPED = [12, 62] as const;
-const NODS = 13;
+const NODS: Partial<Record<Use["how"], number>> = { drink: -13, eat: 5 };
 export const sipping = (use: PersonNow["use"], { goes }: Using) =>
-	about(X, use?.how === "drink" ? -NODS * goes : 0);
+	about(X, ((use && NODS[use.how]) ?? 0) * goes);
 
 /** A thing with the hand that has it, as it is turned and where the hand is. */
 type Placed = { turn: Quaternion; palm: Vector3 };
@@ -194,21 +196,28 @@ export type Tool = {
 	built: Built;
 	grips: Hold;
 	used: Used;
-	/** The top of what is cut or struck. */
+	/** The top of what is cut or struck, or the place where something is wiped, stirred or washed. */
 	on?: Vector3 | undefined;
+	/** Metres to either side that a cloth goes there, if not as far as on a table. */
+	wide?: number;
+	/** How many times it had been bitten off before. */
+	bite?: number;
 };
-/** How a tool is turned as its edge or its face is on what it is to cut or strike: that looks down. */
-const struck = ({ grips }: Tool, tip: number) => {
+/** Degrees that the far end of any tool is down as its edge or its face comes to what it is to cut or strike. */
+const TIP = 6;
+/** How a tool is turned then: that edge or face looks down. */
+const struck = ({ grips, used }: Tool) => {
 	const side = handOf(grips)!;
 	const looks = new Vector3(side === "left" ? -1 : 1, 0, 0);
-	return about(X, tip).multiply(
+	return about(X, TIP + (used.leans ?? 0)).multiply(
 		turnedBy(grips[side]!, looks, new Vector3(0, -1, 0)),
 	);
 };
 /** Where a tool is that is on what lies there, or pours into it. */
 export function working(tool: Tool, how: Use["how"], on: Vector3): Matrix4 {
+	if (chores(how)) return choreFrom(tool, how);
 	const pours = how === "pour";
-	const turn = pours ? poured(tool, 1) : struck(tool, 6);
+	const turn = pours ? poured(tool, 1) : struck(tool);
 	const at = new Vector3(...tool.used.at).applyQuaternion(turn);
 	if (pours) at.y -= OVER;
 	return new Matrix4().compose(on.clone().sub(at), turn, ONE);
@@ -230,6 +239,14 @@ export function usedAt(
 	const middle = new Vector3();
 	const turn = new Quaternion();
 	carry.decompose(middle, turn, new Vector3());
+	if (!side && how === "wash") {
+		const own = choreAt(tool, how, use);
+		return new Matrix4().compose(
+			middle.lerp(own.middle, use.much),
+			turn.slerp(own.turn, use.much),
+			ONE,
+		);
+	}
 	if (!side) {
 		// It goes over, its near edge up, and looks at whoever is before them.
 		const shoulder = bones.at("left_arm").lerp(bones.at("right_arm"), 0.5);
@@ -324,6 +341,17 @@ export function usedAt(
 				const ear = bones.carried("head", built.ears[side]);
 				return toward(carried, by(held, at, ear), use.much);
 			}
+			case "eat":
+			case "wipe":
+			case "stir": {
+				const lips = bones.carried("head", built.lips);
+				const own = choreAt(tool, how, use, how === "eat" ? lips : undefined);
+				return toward(
+					carried,
+					by(own.turn, new Vector3(), own.middle),
+					use.much,
+				);
+			}
 			case "cut": {
 				const { on } = tool;
 				if (!on) return carried;
@@ -339,7 +367,7 @@ export function usedAt(
 							-0.035 * Math.cos(goes),
 						),
 					);
-				const turn = struck(tool, 6);
+				const turn = struck(tool);
 				return round(carried, by(turn, at, there), use.much);
 			}
 			case "pour": {
@@ -358,7 +386,7 @@ export function usedAt(
 						.clone()
 						.add(new Vector3(g * 0.14 * long, 0.3 * long, 0.2 * long)),
 				};
-				const blow = struck(tool, 6);
+				const blow = struck(tool);
 				const down: Placed = tool.on
 					? by(blow, at, tool.on)
 					: {

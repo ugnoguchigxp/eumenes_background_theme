@@ -15,13 +15,36 @@
 				"seed": 9020,
 				"sex": -1,
 				"age": 41,
+				"variety": 0.35,
+				"looks": 0.68,
+				"drawn": 0.74,
+				"likeness": 0.85,
+				"origin": {
+					"white": 1
+				},
+				"kinds": {
+					"contour": "long",
+					"eyes": "almond",
+					"nose": "straight",
+					"mouth": "wide",
+					"ears": "own"
+				},
+				"face": {
+					"faceLength": 0.7,
+					"chinLong": 0.15,
+					"eyeSize": -0.15,
+					"mouthWide": 0.25
+				},
+				"body": {
+					"weight": -0.45,
+					"height": 0.35
+				},
+				"mood": {
+					"smile": 0.55
+				},
 				"hair": {
 					"kind": "longWaves",
 					"hat": "none"
-				},
-				"look": {
-					"hair": "blond",
-					"beard": "none"
 				},
 				"wear": {
 					"top": "gatheredDress",
@@ -31,18 +54,29 @@
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
+					"glasses": "none",
+					"earrings": "none",
+					"watch": "none",
+					"necklace": "none",
 					"topColour": "#356c70",
 					"overColour": "#356c70",
 					"bottomColour": "#356c70",
 					"shoeColour": "#78533b"
 				},
-				"blend": "northEuropean"
+				"look": {
+					"skin": 0.1,
+					"warmth": 0,
+					"blush": 0.22,
+					"freckles": 0,
+					"browThick": -0.2,
+					"nasolabial": 0.2,
+					"hair": "blond",
+					"iris": "blue",
+					"brow": "highArch",
+					"beard": "none"
+				}
 			},
 			"voice": {
 				"name": "woman-lively"
@@ -55,16 +89,42 @@
 				"seed": 9021,
 				"sex": 1,
 				"age": 51,
+				"variety": 0.35,
+				"looks": 0.65,
+				"drawn": 0.7,
+				"likeness": 0.88,
+				"origin": {
+					"white": 1
+				},
+				"kinds": {
+					"contour": "square",
+					"eyes": "narrow",
+					"nose": "straight",
+					"mouth": "thin",
+					"ears": "own"
+				},
+				"face": {
+					"faceLength": 0.4,
+					"jawWide": 0.15,
+					"cheekFull": 0.2,
+					"chinWide": 0.15,
+					"eyeSize": -0.45,
+					"eyeUpper": -0.3,
+					"noseTip": 0.15
+				},
 				"body": {
-					"weight": 0.6
+					"weight": 0.35,
+					"height": 0.85,
+					"shoulderWidth": 0.4
+				},
+				"mood": {
+					"smile": 0.2
 				},
 				"hair": {
-					"kind": "slick",
-					"hat": "none"
-				},
-				"look": {
-					"hair": "brown",
-					"beard": "stubble"
+					"kind": "sweptBack",
+					"hat": "none",
+					"line": 0.2,
+					"grey": 0.15
 				},
 				"wear": {
 					"top": "shirt",
@@ -74,18 +134,33 @@
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "bowTie",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
+					"glasses": "none",
+					"earrings": "none",
+					"watch": "none",
+					"necklace": "bowTie",
 					"topColour": "#ece9e1",
 					"overColour": "#302f34",
 					"bottomColour": "#302f34",
 					"shoeColour": "#302f34"
 				},
-				"blend": "northEuropean"
+				"look": {
+					"skin": 0.14,
+					"warmth": 0.05,
+					"blush": 0,
+					"freckles": 0,
+					"browThick": 0.15,
+					"browDark": 0.7,
+					"beardDark": 0.6,
+					"nasolabial": 0.4,
+					"eyeBags": 0.25,
+					"browFurrow": 0.3,
+					"hair": "darkBlond",
+					"iris": "blue",
+					"brow": "angled",
+					"beard": "trimmed"
+				}
 			}
 		},
 		{

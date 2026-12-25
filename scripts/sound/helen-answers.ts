@@ -41,7 +41,7 @@ export const helenAnswers = taleScore("helen-answers", tale, {
 		"music-stage": music(
 			"BGM（一問一答）",
 			`${rag}, soft and witty, strolling, leaves room for jokes`,
-			127,
+			120,
 			96,
 		),
 		"music-pulse": music(

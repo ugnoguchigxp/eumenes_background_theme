@@ -15,6 +15,13 @@
 			"when": 1798201936118,
 			"tag": "0001_episode_drafts",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "6",
+			"when": 1798205845397,
+			"tag": "0002_work_thumbnails",
+			"breakpoints": true
 		}
 	]
 }

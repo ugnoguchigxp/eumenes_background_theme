@@ -23,6 +23,29 @@ export type Touch = {
 	about?: number;
 	along?: Vector3;
 };
+
+/** Where a palm is as they stand, which way it looks, and which way its fingers go. */
+export function handAt(bones: Bones, built: Built, side: Side): Touch {
+	const { palm, faces, fingers } = built.hands[side];
+	const turn = bones.turn(`${side}_hand`);
+	const own = (it: Vector3) => it.clone().applyQuaternion(turn);
+	return {
+		palm: own(palm).add(bones.at(`${side}_hand`)),
+		into: own(faces),
+		along: own(fingers),
+	};
+}
+/** So much of the way from one touch to another, round which the fingers close as far as it goes. */
+export function between(from: Touch, to: Touch, much: number): Touch {
+	const near = (a: Vector3, b: Vector3) => a.clone().lerp(b, much);
+	return {
+		...to,
+		palm: near(from.palm, to.palm),
+		into: near(from.into, to.into).normalize(),
+		along: near(from.along!, to.along!).normalize(),
+	};
+}
+
 export type How = {
 	/** Degrees that the elbow stands off to the side; 0 is straight back. */
 	aside: number;

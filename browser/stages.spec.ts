@@ -155,14 +155,18 @@ const open = {
 	"garden-pond": ["above", [0.5, 5], [-1.5, 1.5]],
 	"old-house": ["wide", [-2.5, 2.5], [2.5, 3.2]],
 	"river-bank": ["above", [-3, 4], [-5.5, -2]],
-	"station-platform": ["above", [-6, 0], [-8.5, -3.2]],
+	"station-platform": ["above", [0, 6], [-8.5, -3.2]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
 	"temple-veranda": ["wide", [-4, 4], [3.2, 6]],
 	"waterfall-basin": ["above", [-8, -3.4], [2.8, 5.6]],
 } as const;
 /** Whoever looks from there to there sees only what is under a roof. */
 const under = {
-	"station-platform": { eye: [3.2, 11, -7.1], to: [3.2, 9.05, -8.3], fov: 40 },
+	"station-platform": {
+		eye: [-4.7, 11, -7.1],
+		to: [-4.7, 9.05, -8.3],
+		fov: 40,
+	},
 	"old-house": { eye: [0, 1.6, 1.2], to: [1.8, 0, -0.6], fov: 40 },
 	"temple-veranda": { eye: [0, 1.4, 1.2], to: [1.5, 0.2, -1.2], fov: 40 },
 } as const;

@@ -843,6 +843,20 @@ const sheets = {
 			ends: 0.66,
 		},
 	},
+	/** Tighter sweep back without loose strands hanging over the brow. */
+	sweptBack: {
+		tips: { many: 1, long: 0.1, curl: 30, wide: 0.38 },
+		combed: {
+			many: 15,
+			span: 80,
+			to: [112, 0.56],
+			rise: [16, 15, 10],
+			lean: 12,
+			ends: 0.78,
+			uneven: 0.75,
+		},
+		rows: 30,
+	},
 	/** Back over the whole head to the nape. */
 	backward: {
 		tips: { many: 2, long: 0.15, curl: 50, wide: 0.42 },

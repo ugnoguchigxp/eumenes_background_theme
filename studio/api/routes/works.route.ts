@@ -1,6 +1,14 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { askFor, goTo, newWork, someEdits } from "../../shared/schemas/works";
+import { join } from "node:path";
+import { repositoryRoot } from "../../shared/root";
+import {
+	askFor,
+	goTo,
+	newWork,
+	someEdits,
+	type OpenWork,
+} from "../../shared/schemas/works";
 import { HttpError } from "../app/http-error";
 import { patient } from "../middleware/patient";
 import { preparedAudio } from "../modules/works/episodes";
@@ -8,25 +16,16 @@ import { heardBy, pageFor, sizesOf } from "../modules/works/playing";
 import type { Voices } from "../modules/sounds/voices";
 import { playable, type Works } from "../modules/works/works";
 import type { Writer } from "../modules/works/writer";
-import { sent, unread } from "./sent";
+import { namedAfter, sent, unread } from "./sent";
 
 const LARGEST = 4 * 1024 * 1024;
 
-/** The header that has a browser keep an answer as a file named after the work, whatever its title is made of. */
-function namedAfter(title: string, ending: "json" | "html") {
-	const name =
-		title
-			.replace(/[\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\\/:*?"<>|]+/gu, " ")
-			.replace(/^[. ]+/, "")
-			.trim() || "作品";
-	const coded = encodeURIComponent(`${name}.${ending}`).replace(
-		/['()*]/g,
-		(c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
-	);
-	return `attachment; filename="work.${ending}"; filename*=UTF-8''${coded}`;
-}
-
-export function createWorksRoute(works: Works, writer: Writer, voices: Voices) {
+export function createWorksRoute(
+	works: Works,
+	writer: Writer,
+	voices: Voices,
+	thumbnail: (open: OpenWork) => Promise<Buffer | undefined>,
+) {
 	const route = new Hono()
 		.use(async (c, next) => {
 			if (c.req.method === "GET") c.header("Cache-Control", "no-store");
@@ -45,6 +44,17 @@ export function createWorksRoute(works: Works, writer: Writer, voices: Voices) {
 			c.json(await works.create(c.req.valid("json").work, "person"), 201),
 		)
 		.get("/:id", (c) => c.json(works.open(c.req.param("id"))))
+		.get("/:id/thumbnail", patient, async (c) => {
+			const image = await thumbnail(works.open(c.req.param("id")));
+			const bytes =
+				image ??
+				(await Bun.file(
+					join(repositoryRoot(), "studio/web/assets/episode-stage.webp"),
+				).bytes());
+			return c.body(Uint8Array.from(bytes), 200, {
+				"Content-Type": "image/webp",
+			});
+		})
 		.post("/:id/save", async (c) => c.json(await works.save(c.req.param("id"))))
 		.get("/:id/audio", async (c) => {
 			const { episode } = works.open(c.req.param("id"));

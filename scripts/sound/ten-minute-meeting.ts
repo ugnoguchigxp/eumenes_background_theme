@@ -33,7 +33,7 @@ export const tenMinuteMeeting = taleScore("ten-minute-meeting", tale, {
 		"music-board": music(
 			"BGM（取締役会）",
 			`${combo}, a very short meeting that does not end, dry and steady, small pauses`,
-			130,
+			120,
 			100,
 		),
 		"music-after": music(
@@ -56,7 +56,7 @@ export const tenMinuteMeeting = taleScore("ten-minute-meeting", tale, {
 		["「話が、具体的に", "adding-1", 3.6],
 		["board startle clerk", "wood-1", 0.35],
 		["「十億ドルあれば", "rimshot-1", 4.6],
-		["「よくないです", "lose-1", 1.4],
+		["「よくないです", "lose-2", 1.4],
 		["「会社は、売られ", "gavel-2", 2],
 		["after startle clerk", "wood-2", 0.35],
 		["「一兆！", "cash-2", 0.8],

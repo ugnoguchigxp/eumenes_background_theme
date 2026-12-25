@@ -83,6 +83,106 @@ export function musicLeft(
 const heardAs = ({ clip, kind, from, to, piece, loud }: Cue) =>
 	[clip, kind, from.toFixed(4), to.toFixed(4), piece, loud].join(" ");
 
+/** Starts a clip with the same level and envelope in playback and in a recorded mix. */
+function startCue(
+	context: BaseAudioContext,
+	cue: Cue,
+	buffer: AudioBuffer,
+	loop: boolean,
+	destination: AudioNode,
+	{
+		from,
+		to,
+		into,
+		speed,
+	}: { from: number; to: number; into: number; speed: number },
+) {
+	if (!loop && into >= buffer.duration) return;
+	const source = context.createBufferSource();
+	source.buffer = buffer;
+	source.loop = loop;
+	source.playbackRate.value = speed;
+	const gain = context.createGain();
+	const much = 10 ** ((cue.loud ?? 0) / 20);
+	gain.gain.value = much;
+	source.connect(gain);
+	if (much > 1) {
+		const shaper = context.createWaveShaper();
+		shaper.curve = bent;
+		// The curve reads from -1 to 1 and accounts for this halving.
+		const half = context.createGain();
+		half.gain.value = 0.5;
+		gain.connect(half).connect(shaper).connect(destination);
+	} else gain.connect(destination);
+	const over = (cue.soft ? SOFT : QUICK) / speed;
+	if (cue.soft || into) {
+		gain.gain.setValueAtTime(0, from);
+		gain.gain.linearRampToValueAtTime(
+			much,
+			from + (into ? QUICK : Math.min(over, (to - from) / 2)),
+		);
+	}
+	if (cue.soft) {
+		gain.gain.setValueAtTime(much, Math.max(from + QUICK, to - over));
+		gain.gain.linearRampToValueAtTime(0, to);
+	}
+	source.start(from, loop ? into % buffer.duration : into);
+	if (cue.soft) source.stop(to);
+	return { cue, source, gain };
+}
+
+/** Renders the default mix at work time, with no audio device or playback clock. */
+export async function mixSound(
+	context: OfflineAudioContext,
+	clips: Clips,
+	cues: readonly Cue[],
+	end: number,
+) {
+	const heard = cues.filter(
+		({ kind, piece, from, to }) =>
+			(kind !== "music" || piece === 0) && from < end && to > 0,
+	);
+	const buffers = new Map(
+		await Promise.all(
+			[...new Set(heard.map(({ clip }) => clip))].map(
+				async (name) =>
+					[
+						name,
+						await context.decodeAudioData(bytesOf(clips[name]!.data)),
+					] as const,
+			),
+		),
+	);
+	const music = context.createGain();
+	const out = context.createGain();
+	music.connect(out);
+	out.connect(context.destination);
+	const moments = new Set([0]);
+	for (const cue of heard) {
+		const { kind, clip, from, to } = cue;
+		const began = startCue(
+			context,
+			cue,
+			buffers.get(clip)!,
+			!!clips[clip]!.loops,
+			kind === "music" ? music : out,
+			{ from: Math.max(0, from), to, into: Math.max(0, -from), speed: 1 },
+		);
+		if (began && (!cue.soft || to > end)) began.source.stop(end);
+		if (kind === "voice" || clips[clip]!.alone) {
+			moments.add(Math.max(0, from - GIVES));
+			moments.add(to);
+		}
+	}
+	let left = 1;
+	for (const second of [...moments].sort((a, b) => a - b)) {
+		const much = musicLeft(clips, heard, second);
+		if (much !== left) music.gain.setTargetAtTime(much, second, GIVES);
+		left = much;
+	}
+	return context.startRendering();
+}
+
 export async function createSound(
 	context: AudioContext,
 	clips: Clips,
@@ -152,42 +252,16 @@ export async function createSound(
 		for (const cue of some) {
 			if (cue.to <= first) continue;
 			if (cue.kind === "music" && cue.piece !== piece) continue;
-			const buffer = buffers.get(cue.clip)!;
-			const { loops } = clips[cue.clip]!;
 			const into = comes(cue) ? 0 : Math.max(0, first - cue.from);
-			if (!loops && into >= buffer.duration) continue;
-			const source = context.createBufferSource();
-			source.buffer = buffer;
-			source.loop = !!loops;
-			source.playbackRate.value = speed;
-			const gain = context.createGain();
-			const much = 10 ** ((cue.loud ?? 0) / 20);
-			gain.gain.value = much;
-			source.connect(gain);
-			if (much > 1) {
-				const shaper = context.createWaveShaper();
-				shaper.curve = bent;
-				// (It reads from -1 to 1, and is to read twice as far.)
-				const half = context.createGain();
-				half.gain.value = 0.5;
-				gain.connect(half).connect(shaper).connect(outs[cue.kind]);
-			} else gain.connect(outs[cue.kind]);
-			const [from, to] = [when(cue.from), when(cue.to)];
-			const over = (cue.soft ? SOFT : QUICK) / speed;
-			if (cue.soft || into) {
-				gain.gain.setValueAtTime(0, from);
-				gain.gain.linearRampToValueAtTime(
-					much,
-					from + (into ? QUICK : Math.min(over, (to - from) / 2)),
-				);
-			}
-			if (cue.soft) {
-				gain.gain.setValueAtTime(much, Math.max(from + QUICK, to - over));
-				gain.gain.linearRampToValueAtTime(0, to);
-			}
-			source.start(from, loops ? into % buffer.duration : into);
-			if (cue.soft) source.stop(to);
-			going.push({ cue, source, gain });
+			const began = startCue(
+				context,
+				cue,
+				buffers.get(cue.clip)!,
+				!!clips[cue.clip]!.loops,
+				outs[cue.kind],
+				{ from: when(cue.from), to: when(cue.to), into, speed },
+			);
+			if (began) going.push(began);
 		}
 	}
 	function level(kind: Cue["kind"], much: number, soon = GIVES) {

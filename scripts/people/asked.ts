@@ -46,6 +46,11 @@ export interface Look {
 	fold: number;
 	freckles: number;
 	blush: number;
+	/** Wrinkles requested explicitly regardless of age, 0 to 1 each. */
+	nasolabial: number;
+	eyeBags: number;
+	browFurrow: number;
+	foreheadLines: number;
 	lipColour: number;
 	shadow: number;
 	liner: number;
@@ -67,6 +72,8 @@ export interface Person {
 	looks: number;
 	/** How far it is drawn rather than copied from life: big eyes, little nose. 0 to 1. */
 	drawn: number;
+	/** How far a drawn face keeps its own proportions rather than converging to anime youth: 0 to 1. */
+	likeness: number;
 	kinds: Record<Feature, string>;
 	/** On top of who they are: spreads for measures, steps for shapings. 0 changes nothing. */
 	face: FaceDials;
@@ -203,6 +210,7 @@ export function settled(wish: Asked): Person {
 		variety: asked.variety ?? 0.75,
 		looks: asked.looks ?? looks,
 		drawn: asked.drawn ?? 0.8,
+		likeness: asked.likeness ?? 0,
 		kinds: { ...some, ...asked.kinds },
 		face: { ...asked.face },
 		body: build,
@@ -289,7 +297,7 @@ export function short(person: Person): Asked {
 	for (const name of ["bodySeed", "sex", "age", "origin"] as const)
 		if (!same(person[name], own[name])) out[name] = person[name];
 	const base = settled(out as Asked);
-	for (const name of ["variety", "looks", "drawn"] as const)
+	for (const name of ["variety", "looks", "drawn", "likeness"] as const)
 		if (person[name] !== base[name]) out[name] = person[name];
 	for (const name of ["face", "body", "mood"] as const)
 		if (!same(person[name], base[name])) out[name] = person[name];

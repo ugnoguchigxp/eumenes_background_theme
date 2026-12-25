@@ -3,6 +3,7 @@
  * follow from what the function gives; `most` is how large people can still hold it, in metres.
  */
 import type { PropPlan } from "../../src/play/registered";
+import type { V } from "../../src/algorithms/vector";
 import { uses, type State, type Use } from "../../src/play";
 import { household } from "../../src/props/household";
 import {
@@ -21,6 +22,7 @@ import { hammer } from "../../src/things/hammer";
 import { hob } from "../../src/things/hob";
 import { kettle } from "../../src/things/kettle";
 import { knife } from "../../src/things/knife";
+import { laundry } from "../../src/things/laundry";
 import { letter } from "../../src/things/letter";
 import { mug } from "../../src/things/mug";
 import { phone } from "../../src/things/phone";
@@ -33,12 +35,36 @@ import { tap } from "../../src/things/tap";
 import { toggle } from "../../src/things/toggle";
 import { tub } from "../../src/things/tub";
 
-type Made = Pick<PropPlan, "version" | "can" | "alike" | "seenInto"> & {
+type Made = Pick<
+	PropPlan,
+	"version" | "can" | "alike" | "seenInto" | "wiped"
+> & {
 	/** What people read. */
 	label: string;
 	make: Staged;
 };
 const both = ["pickUp", "putDown"] as const;
+/** Where one bites off a slice of bread and an apple, from the left as far as to the hand that has it. */
+const SLICE: readonly V[] = [
+	[-0.06, 0.0085, 0],
+	[-0.056, 0.0085, 0.029],
+	[-0.056, 0.0085, -0.029],
+	[-0.042, 0.0085, 0.012],
+	[-0.038, 0.0085, -0.017],
+	[-0.036, 0.0085, 0.043],
+	[-0.036, 0.0085, -0.046],
+	[-0.022, 0.0085, 0.004],
+];
+const APPLE: readonly V[] = [
+	[-0.037, 0.042, 0],
+	[-0.032, 0.046, 0.021],
+	[-0.032, 0.046, -0.021],
+	[-0.03, 0.022, 0.006],
+	[-0.026, 0.063, 0.004],
+	[-0.022, 0.026, 0.03],
+	[-0.022, 0.026, -0.027],
+	[-0.016, 0.042, 0],
+];
 
 export const made: Readonly<Record<string, Made>> = {
 	chest: {
@@ -74,9 +100,16 @@ export const made: Readonly<Record<string, Made>> = {
 		can: both,
 		make: onStage(tub, {
 			means:
-				"A low round tub of wooden boards, to carry washing in; nobody here can wash in it",
+				"A low round tub of wooden boards; full, there is water in it, to wash hands or things in",
 			most: { wide: 0.4 },
 		}),
+	},
+	laundry: {
+		version: 1,
+		label: "洗濯物",
+		can: both,
+		alike: true,
+		make: onStage(laundry),
 	},
 	letter: {
 		version: 1,
@@ -177,6 +210,7 @@ export const made: Readonly<Record<string, Made>> = {
 			means:
 				"A plate, or higher a bowl, empty; nobody here can put food on it or eat from it",
 		}),
+		wiped: true,
 	},
 	// Of the household's files.
 	bread: {
@@ -184,9 +218,11 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "パン",
 		can: both,
 		make: household("K74_bread_slice", {
-			means: "A thick slice of white bread",
+			means: "A thick slice of white bread, to eat bite by bite",
 			size: [0.116, 0.017, 0.118],
 			held: { flat: [0.02, 0.017] },
+			uses: { eat: { at: SLICE[0]!, round: 0.021, bites: SLICE } },
+			within: "bread",
 		}),
 	},
 	apple: {
@@ -194,9 +230,12 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "りんご",
 		can: both,
 		make: household("K73_apple", {
-			means: "An apple",
+			means: "An apple, to eat bite by bite",
 			size: [0.0788, 0.0796, 0.0774],
 			held: "round",
+			uses: { eat: { at: APPLE[0]!, round: 0.019, bites: APPLE } },
+			// (As pale as that is what is under its skin.)
+			within: "bread",
 		}),
 	},
 	milk: {
@@ -226,9 +265,12 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "スプーン",
 		can: both,
 		make: household("D19_spoon", {
-			means: "A teaspoon; nobody here can stir or eat with it",
+			means:
+				"A teaspoon, to stir what is in a cup; nobody here can eat with it",
 			size: [0.145, 0.018, 0.031],
-			held: { flat: [0.035, 0.0155] },
+			// (Its bowl is on its left: there the fingers point.)
+			held: { flat: [0.05, 0.011], along: [-1, 0, 0], about: 0.02 },
+			uses: { stir: { at: [-0.068, 0.006, 0] } },
 		}),
 	},
 	"cutting-board": {
@@ -240,15 +282,17 @@ export const made: Readonly<Record<string, Made>> = {
 			size: [0.32, 0.024, 0.2],
 			held: "both",
 		}),
+		wiped: true,
 	},
 	"dish-towel": {
 		version: 1,
 		label: "ふきん",
 		can: both,
 		make: household("K07_dish_towel_folded", {
-			means: "A dish towel, folded; nobody here can wipe with it",
+			means: "A dish towel, folded, to wipe a table with, or what stands there",
 			size: [0.115, 0.0139, 0.1779],
 			held: { flat: [0.01, 0.0139] },
+			uses: { wipe: { at: [0, 0, 0] } },
 		}),
 	},
 	// Built into stages, and worked where they stand.
@@ -275,9 +319,10 @@ function known(make: Staged): Partial<PropPlan> {
 		},
 	};
 	const states = statesOf(held);
-	const own = held.works
-		? (WORKED[states![1]] ?? [])
-		: uses.filter((how) => Object.hasOwn(held.uses ?? {}, how));
+	const own = [
+		...((held.works && WORKED[states![1]]) || []),
+		...uses.filter((how) => Object.hasOwn(held.uses ?? {}, how)),
+	];
 	return {
 		...seat,
 		...(own.length && { uses: own }),
@@ -291,13 +336,14 @@ function known(make: Staged): Partial<PropPlan> {
 /** The same as whoever writes a script and whoever checks it have to know them. */
 export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 	Object.entries(made).map(
-		([name, { version, can, alike, seenInto, make }]) => [
+		([name, { version, can, alike, seenInto, wiped, make }]) => [
 			name,
 			{
 				version,
 				can,
 				...(alike && { alike }),
 				...(seenInto && { seenInto }),
+				...(wiped && { wiped }),
 				...known(make),
 				means: make.means,
 				values: make.values,

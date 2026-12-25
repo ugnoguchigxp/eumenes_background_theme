@@ -53,7 +53,7 @@ export const insteadOfATip = taleScore("instead-of-a-tip", tale, {
 		"music-hotel": music(
 			"BGM（小銭が無い）",
 			`${salon}, absent-minded and friendly, strolling, sly humour`,
-			125,
+			120,
 			100,
 		),
 		"music-auction": music(

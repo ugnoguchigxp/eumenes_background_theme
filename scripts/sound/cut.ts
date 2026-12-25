@@ -1,4 +1,5 @@
 /** Cuts what LARM made to how it is heard in a work, with ffmpeg: as long, as loud and as small as it is to be. */
+import { rename } from "node:fs/promises";
 import type { Clip } from "../../src/player";
 import { secondsOfMp3 } from "./mp3";
 import type { Sound } from "./score";
@@ -129,14 +130,17 @@ export async function cutSung(
 	return written(file, out, filter, "-b:a", "128k");
 }
 
-/** Keeps what LARM said, which is a WAV file, as it is but for that. */
-export const keepVoice = (wav: Uint8Array, out: string) =>
-	run(
-		"ffmpeg -hide_banner -nostdin -y -i pipe:0 -c:a libmp3lame -b:a 128k"
+/** Keeps what LARM said, which is a WAV file, as it is but for that. (What is there is not made again: it is whole.) */
+export async function keepVoice(wav: Uint8Array, out: string) {
+	const part = `${out}.part`;
+	await run(
+		"ffmpeg -hide_banner -nostdin -y -i pipe:0 -c:a libmp3lame -b:a 128k -f mp3"
 			.split(" ")
-			.concat(out),
+			.concat(part),
 		wav,
 	);
+	await rename(part, out);
+}
 
 /** How loud a voice is, in LUFS. */
 const VOICE = -19;

@@ -3,7 +3,7 @@ import type { Timetable, Work } from "../shared/play";
 type Shots = Pick<Timetable, "to" | "shots" | "words">;
 
 /** Choose the closest scripted shot of the lead, stopping between cuts and during a line if possible. */
-export function episodeMoment(
+export function thumbnailMoment(
 	{ title, cast }: Pick<Work, "title" | "cast">,
 	tables: readonly Shots[],
 ) {

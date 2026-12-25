@@ -133,3 +133,34 @@ test("a crowd is the same for its number, and no two of twelve in a row are dres
 	expect(new Set(all.map(({ hair }) => hair.kind)).size).toBeGreaterThan(14);
 	expect(new Set(all.map(({ wear }) => wear.top)).size).toBeGreaterThan(8);
 });
+
+test("likeness and wrinkle dials default to zero and round-trip through understood and short", () => {
+	expect(settled({ seed: 12 })).toEqual(settled({ seed: 12, likeness: 0 }));
+	const asked: Asked = {
+		seed: 12,
+		likeness: 0.9,
+		look: {
+			nasolabial: 0.7,
+			eyeBags: 0.6,
+			browFurrow: 0.4,
+			foreheadLines: 0.8,
+			blush: 0,
+		},
+	};
+	const it = settled(asked);
+	expect(it.likeness).toBe(0.9);
+	expect(it.look.nasolabial).toBe(0.7);
+	expect(it.look.eyeBags).toBe(0.6);
+	expect(it.look.browFurrow).toBe(0.4);
+	expect(it.look.foreheadLines).toBe(0.8);
+	expect(settled(understood(JSON.parse(JSON.stringify(it))))).toEqual(it);
+	expect(settled(understood(JSON.parse(JSON.stringify(short(it)))))).toEqual(
+		it,
+	);
+	expect(
+		understood({ likeness: 5, look: { eyeBags: -1, nasolabial: 2 } }),
+	).toMatchObject({
+		likeness: 1,
+		look: { eyeBags: 0, nasolabial: 1 },
+	});
+});

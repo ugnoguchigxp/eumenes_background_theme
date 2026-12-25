@@ -47,6 +47,11 @@ const files = {
 		"./assets/serpent-sleeps.glb?no-inline",
 		import.meta.url,
 	),
+	"serpent-slain": new URL(
+		"./assets/serpent-slain.glb?no-inline",
+		import.meta.url,
+	),
+	neck: new URL("./assets/neck.glb?no-inline", import.meta.url),
 	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
 	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
 	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),

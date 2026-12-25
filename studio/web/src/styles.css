@@ -165,16 +165,36 @@
 		@apply mx-auto grid max-w-4xl gap-4 p-6;
 	}
 
+	.video-export {
+		@apply max-w-xl;
+	}
+
+	.video-section {
+		@apply grid justify-items-start gap-3 rounded-lg border border-border bg-surface p-4;
+	}
+
+	.video-section progress {
+		@apply h-3 w-full accent-chosen;
+	}
+
 	.work-cards {
 		@apply m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3 p-0;
 	}
 
 	.work-cards li {
-		@apply flex items-start gap-2 rounded border border-border bg-surface p-3;
+		@apply relative min-w-0 overflow-hidden rounded-md border border-[#61523f] bg-[#22201e] transition-colors hover:border-chosen;
 	}
 
 	.work-cards a {
-		@apply grid min-w-0 grow gap-1 text-ink no-underline;
+		@apply grid h-full min-w-0 grid-rows-[auto_1fr] text-ink no-underline;
+	}
+
+	.work-caption {
+		@apply grid min-w-0 gap-1 border-t border-[#61523f] py-2 pl-3 pr-12;
+	}
+
+	.work-cards li > button {
+		@apply absolute bottom-2 right-2;
 	}
 
 	.work-cards strong {
@@ -250,7 +270,7 @@
 		@apply grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-md border border-[#61523f] bg-[#22201e] text-ink no-underline transition-colors hover:border-chosen;
 	}
 
-	.episode-cover {
+	.catalog-cover {
 		@apply aspect-video h-auto w-full bg-[#191513] object-cover;
 	}
 

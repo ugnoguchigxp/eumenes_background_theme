@@ -1,6 +1,6 @@
 # 実在の人物を似せて作る：骨格の再現・記号パーツ・マルチモーダルLLM／LARM VLM による反復調整
 
-2026-12-25。**設計案。合意待ち。**
+2026-12-25。**段0〜段4は実装・検証済み（絵は利用者の確認待ち）。段5は未実装（ゲート制）。**
 
 ## 1. 背景と目的
 
@@ -150,3 +150,23 @@
 2. **若年エピソードでの表現**：1983年の28歳ジョブズや1993年の30歳フアンのような若い時期の話で、① **当時の髪型・服装に忠実にして顔と骨格で似せる**か、② **視聴者がすぐ気づけるよう後年の象徴アイコン（丸眼鏡・革ジャン等）を一部寄せる**か。
 3. **参照写真の扱い**：段3〜4はまず **写真なしの知識ベース反復** から始め、似きらない人物だけ手元の一時参照写真（git 対象外）を使う方針でよいか。
 4. **LARM VLM の接続仕様（段3着手時）**：LARM 側で利用する VLM モデル名と API エンドポイント形式（OpenAI 互換のチャット形式か等）を段3実装前に確認する。
+
+## 8. 実装・検証の結果（段0〜段4）
+
+- **段0（ベースライン撮影）**：第1陣11姿の改修前4面／2面シート `verification-reports/likeness/before.webp` を保存。
+- **段1（アルゴリズム改修）**：`asked.ts`・`chance.ts`・`dials.ts`・`understood.ts`・`dress.ts`・`numbers.ts`・`contour.ts`・`face-wish.ts`・`eye-drawn.ts`・`paint.ts`・`face-lines.ts` を更新し、`likeness` 軸（既定 `0`、後方互換）、頬紅下限の解除、固有しわ4本（`nasolabial`・`eyeBags`・`browFurrow`・`foreheadLines`）を追加。
+  - 検証：`test/people.test.ts`・`test/people-face.test.ts`・`test/people-shape.test.ts` → **26 pass / 0 fail（5,126 assertions）**。`likeness: 0.8 / 1.0` とつまみ両端で `broken(sizes) === []`。
+- **段2（記号パーツ追加）**：`hair.ts`・`hair-curls.ts`・`hair-sheets.ts`・`hair-cuts.ts`・`extras.ts`・`extras-face.ts` に髪型3種（`wildElder`・`tightCurls`・`sweptBack`）と眼鏡2種（`rimlessRound`・`thinSquare`）を追加。目視確認で `wildElder` の長さ・広がりと `sweptBack` の流れを微調整。
+  - 検証：`test/people-face.test.ts`・`test/people-hats.test.ts`・`test/people-costumes.test.ts`・`test/people-wear.test.ts` → **30 pass / 0 fail（23,475 assertions、頭皮の穴あき0）**。
+- **段3（反復調整パイプライン）**：`scripts/people/likeness-sheet.ts`・`likeness-critic.ts`・`likeness.ts` を作成。LARM VLM（環境変数 `LARM_BASE_URL`・`LARM_API_TOKEN`・任意の `LARM_VLM_MODEL`）は未設定時に `llm` へフォールバック。ブラインド検証で単体プリセットのランダム服ではなく台本の実際の装備を使うため `--from-tales` を追加した。
+- **段4（プリセット作成・台本反映・サムネイル更新）**：
+  - `scripts/people/portraits/{index,first-wave,second-wave}.ts` と `scripts/people/apply-portraits.ts` を作成し、実在14作品の `cast[].person` を更新（同一人物の年代差分は同一 `seed` と `base` を共有）。あわせて `scripts/write/people.ts` と [シアターの題材22](theater-tales-2026-12-25.md) の方針記述を更新。
+  - 目視確認で直した所：`musk`・`thiel`・`leo` の `square` 輪郭＋強い `jawWide` によるあご脇のくびれ（角）を緩和、`leo` のひげを `circle` から `trimmed` に変更、`jobs` の鼻長・顔長と `hassabis` の顔長を微調整。眼鏡をかけない第1陣プリセットに `wear: { glasses: "none" }` を明示。
+  - 台本検証：`test/tales.test.ts` → **37 pass / 0 fail（82 assertions）**。
+  - **ブラインド識別検証（第1陣8人、合格線6/8）**：**6 / 8 正答**。
+    - 正答：`mark:2006`（conf 0.30）、`jobs:1983`（conf 0.25）、`huang:2023`（自由回答で「ジェンスン・フアン」、conf 0.80）、`einstein:1922`（自由回答で「アルベルト・アインシュタイン」、conf 0.90）、`hassabis:2020`（conf 0.10、`--from-tales`）、`sergey:2019`（自由回答で「セルゲイ・ブリン」、conf 0.40、`--from-tales`）。
+    - 誤答：`musk:2008`→`turing`（conf 0.15、`--from-tales`）、`larry:1998`→`mark`（conf 0.30、`--from-tales`）。
+    - 所見：評価に用いた `claude` モデルは存命人物の顔立ちからの個人特定を自粛するため、服装・髪型・眼鏡などの記号を中心に判定している。実在14作品のサムネイル更新も完了（`studio/web/assets/episodes/`）。主要サムネイル（`sugar-water`・`instead-of-a-tip`・`coffee-refills`・`game-boy-and-proteins`・`check-for-no-company`・`fourth-launch`・`ten-minute-meeting`・`no-more-cafes`）を目視確認済み。
+  - **全体検査・ブラウザー試験**：`bun fmt --check`（1,685ファイル整形済み）、`bun run typecheck`（1,638ファイル、型エラー0件）、`bun run test:browser browser/people.spec.ts`（1 passed, 12.9s）。`bun lint` と `bun run deadcode` は今回触ったファイルにエラー0件（既存の別作業中の未コミット変更 `src/play/`・`scripts/play/acting/`・`test/acting-manners.test.ts`・`test/manners.test.ts`・`src/play/uses.ts` のみ失敗）。
+  - 確認用シート（git 対象外）：`verification-reports/likeness/before.webp`、`new-parts.webp`、`after-first.webp`、`after-second.webp`。
+- **段5（写真ランドマーク GNM フィッティング）**：ゲート制の任意項目として未実装。

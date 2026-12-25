@@ -262,7 +262,8 @@ export function lidder(model: Model) {
 		if (much <= 0) return;
 		const kind = curves[p.kinds.eyes] ?? common;
 		const { face, mood } = p;
-		const dial = (name: (typeof ofLids)[number]) => face[name] ?? 0;
+		const gain = 1 + 0.6 * p.likeness;
+		const dial = (name: (typeof ofLids)[number]) => (face[name] ?? 0) * gain;
 		const old = clamp((p.age - 42) / 34);
 		const merry = beaming(p);
 		const {

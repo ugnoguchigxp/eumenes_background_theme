@@ -10,9 +10,9 @@ import {
 	thumbnailPath,
 } from "../api/modules/works/episodes";
 import { pageOf, turn } from "../shared/making";
-import { check, registered, type Work } from "../shared/play";
+import { check, form, registered, type Work } from "../shared/play";
 import { repositoryRoot } from "../shared/root";
-import { episodeMoment } from "./episode-moment";
+import { thumbnailMoment } from "./thumbnail-moment";
 
 const SIZE = { width: 640, height: 360 };
 
@@ -29,7 +29,7 @@ async function photograph(tab: Page, work: Work, path: string, root: string) {
 		show.clock.stop(performance.now() / 1000);
 		return show.tables().map(({ to, shots, words }) => ({ to, shots, words }));
 	});
-	const moment = episodeMoment(work, tables);
+	const moment = thumbnailMoment(work, tables);
 	if (!moment) throw new Error("上演できる場面がありません。");
 	const url = await tab.evaluate(
 		({ second, width, height }) => {
@@ -52,67 +52,90 @@ async function photograph(tab: Page, work: Work, path: string, root: string) {
 }
 
 const root = repositoryRoot();
-const ids = process.argv.slice(2);
-const episodes = await listEpisodes();
-const selected = ids.length
-	? episodes.filter(({ id }) => ids.includes(id))
-	: episodes;
-const unknown = ids.filter(
-	(id) => !selected.some((episode) => episode.id === id),
-);
-if (unknown.length)
-	throw new Error(`エピソードがありません。 ${unknown.join(", ")}`);
 
-const folder = await mkdtemp(join(tmpdir(), "studio-thumbnails-"));
-let browser: Browser | undefined;
-let leave: (() => void) | undefined;
-try {
-	if (process.platform === "darwin") leave = await turn("browser", 2);
-	browser = await chromium.launch({
-		args: [
-			"--mute-audio",
-			"--use-gl=angle",
-			process.platform === "darwin"
-				? "--use-angle=metal"
-				: "--use-angle=swiftshader",
-			"--enable-unsafe-swiftshader",
-		],
-	});
-	for (const { id } of selected) {
-		const tab = await browser.newPage({
-			viewport: { width: 800, height: 600 },
+type Take = (work: Work) => ReturnType<typeof photograph>;
+
+async function withCamera(run: (take: Take) => Promise<void>) {
+	const folder = await mkdtemp(join(tmpdir(), "studio-thumbnails-"));
+	let browser: Browser | undefined;
+	let leave: (() => void) | undefined;
+	try {
+		if (process.platform === "darwin") leave = await turn("browser", 2);
+		const camera = await chromium.launch({
+			args: [
+				"--mute-audio",
+				"--use-gl=angle",
+				process.platform === "darwin"
+					? "--use-angle=metal"
+					: "--use-angle=swiftshader",
+				"--enable-unsafe-swiftshader",
+			],
 		});
-		try {
-			const work = await openEpisode(id, root);
-			if (!work) throw new Error("台本がありません。");
-			const { image, second, focused } = await photograph(
-				tab,
-				work,
-				join(folder, "episode.html"),
-				root,
-			);
-			if (!Bun.deepEquals(work, await openEpisode(id, root)))
-				throw new Error("撮影中に台本が変わりました。");
-			const target = thumbnailPath(id, root);
-			const temporary = `${target}.${crypto.randomUUID()}.tmp`;
+		browser = camera;
+		await run(async (work) => {
+			const tab = await camera.newPage({
+				viewport: { width: 800, height: 600 },
+			});
 			try {
-				await Bun.write(temporary, image);
-				await rename(temporary, target);
+				return await photograph(tab, work, join(folder, "work.html"), root);
 			} finally {
-				await rm(temporary, { force: true });
+				await tab.close();
 			}
-			console.log(`${id} ${second.toFixed(1)}秒${focused ? " 寄り" : ""}`);
-		} catch (error) {
-			console.error(
-				`${id} ${error instanceof Error ? error.message : String(error)}`,
-			);
-			process.exitCode = 1;
+		});
+	} finally {
+		try {
+			await browser?.close();
 		} finally {
-			await tab.close();
+			leave?.();
+			await rm(folder, { recursive: true, force: true });
 		}
 	}
-} finally {
-	await browser?.close();
-	await rm(folder, { recursive: true, force: true });
-	leave?.();
+}
+
+async function saveEpisodes(ids: string[]) {
+	const episodes = await listEpisodes();
+	const selected = ids.length
+		? episodes.filter(({ id }) => ids.includes(id))
+		: episodes;
+	const unknown = ids.filter(
+		(id) => !selected.some((episode) => episode.id === id),
+	);
+	if (unknown.length)
+		throw new Error(`エピソードがありません。 ${unknown.join(", ")}`);
+	await withCamera(async (take) => {
+		for (const { id } of selected) {
+			try {
+				const work = await openEpisode(id, root);
+				if (!work) throw new Error("台本がありません。");
+				const { image, second, focused } = await take(work);
+				if (!Bun.deepEquals(work, await openEpisode(id, root)))
+					throw new Error("撮影中に台本が変わりました。");
+				const target = thumbnailPath(id, root);
+				const temporary = `${target}.${crypto.randomUUID()}.tmp`;
+				try {
+					await Bun.write(temporary, image);
+					await rename(temporary, target);
+				} finally {
+					await rm(temporary, { force: true });
+				}
+				console.log(`${id} ${second.toFixed(1)}秒${focused ? " 寄り" : ""}`);
+			} catch (error) {
+				console.error(
+					`${id} ${error instanceof Error ? error.message : String(error)}`,
+				);
+				process.exitCode = 1;
+			}
+		}
+	});
+}
+
+const args = process.argv.slice(2);
+if (args.length === 1 && args[0] === "--work") {
+	const work = form.parse(await Bun.stdin.json());
+	await withCamera(async (take) => {
+		const { image } = await take(work);
+		await Bun.write(Bun.stdout, image);
+	});
+} else {
+	await saveEpisodes(args);
 }

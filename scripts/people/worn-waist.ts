@@ -75,7 +75,9 @@ export function belts(_: Model, rig: Rig) {
 		const laid = new Float32Array(flat.length);
 		const [of, hold] = [new Uint8Array(many * 4), new Uint8Array(many * 4)];
 		for (let v = 0; v < many; v++) {
-			at.fromArray(flat, v * 3).applyMatrix4(place).toArray(laid, v * 3);
+			at.fromArray(flat, v * 3)
+				.applyMatrix4(place)
+				.toArray(laid, v * 3);
 			[of[v * 4], hold[v * 4]] = [bone, 255];
 		}
 		return { at: laid, of, hold, comes: { bone: "hips", at: place } };

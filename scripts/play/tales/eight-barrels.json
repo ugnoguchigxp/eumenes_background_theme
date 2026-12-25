@@ -20,7 +20,7 @@
 					"height": 1.5
 				},
 				"hair": {
-					"kind": "longWaves",
+					"kind": "shoulder",
 					"hat": "none"
 				},
 				"look": {
@@ -129,7 +129,11 @@
 					"bottomColour": "#394367",
 					"shoeColour": "#78533b"
 				},
-				"blend": "eastAsian"
+				"blend": "eastAsian",
+				"kinds": {
+					"contour": "own",
+					"mouth": "own"
+				}
 			},
 			"voice": {
 				"name": "older-woman-warm"
@@ -139,11 +143,11 @@
 			"id": "kushinada",
 			"name": "クシナダヒメ",
 			"person": {
-				"seed": 4023,
+				"seed": 4059,
 				"sex": -1,
 				"age": 20,
 				"hair": {
-					"kind": "lowTail",
+					"kind": "long",
 					"hat": "none"
 				},
 				"look": {
@@ -169,7 +173,17 @@
 					"bottomColour": "#7a353f",
 					"shoeColour": "#78533b"
 				},
-				"blend": "eastAsian"
+				"blend": "eastAsian",
+				"kinds": {
+					"contour": "shortChin",
+					"mouth": "small",
+					"nose": "own",
+					"eyes": "round"
+				},
+				"face": {
+					"chinOut": -0.6,
+					"jawLong": -0.5
+				}
 			},
 			"voice": {
 				"name": "young-woman-dry"
@@ -199,12 +213,39 @@
 			}
 		},
 		{
-			"id": "sword",
+			"id": "sheathed",
 			"name": "スサノオの剣",
-			"prop": "sword",
+			"prop": "scabbard",
 			"values": {
 				"blade": "straight",
-				"sheath": "walnut"
+				"stuff": "walnut"
+			}
+		},
+		{
+			"id": "sheath",
+			"name": "剣の鞘",
+			"prop": "scabbard",
+			"values": {
+				"blade": "straight",
+				"holds": "nothing",
+				"stuff": "walnut"
+			}
+		},
+		{
+			"id": "drawn",
+			"name": "抜いた剣",
+			"prop": "blade",
+			"values": {
+				"blade": "straight"
+			}
+		},
+		{
+			"id": "chipped",
+			"name": "刃の欠けた剣",
+			"prop": "blade",
+			"values": {
+				"blade": "straight",
+				"edge": "chipped"
 			}
 		},
 		{
@@ -336,6 +377,75 @@
 			}
 		},
 		{
+			"id": "neck",
+			"name": "道で寝ている頭",
+			"prop": "neck"
+		},
+		{
+			"id": "slain1",
+			"name": "片づいた頭（1）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain2",
+			"name": "片づいた頭（2）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain3",
+			"name": "片づいた頭（3）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain4",
+			"name": "片づいた頭（4）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain5",
+			"name": "片づいた頭（5）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain6",
+			"name": "片づいた頭（6）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain7",
+			"name": "片づいた頭（7）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
+			"id": "slain8",
+			"name": "片づいた頭（8）",
+			"prop": "serpent",
+			"values": {
+				"does": "slain"
+			}
+		},
+		{
 			"id": "tail",
 			"name": "大蛇の尾",
 			"prop": "tail"
@@ -343,11 +453,10 @@
 		{
 			"id": "kusanagi",
 			"name": "草薙の剣",
-			"prop": "sword",
+			"prop": "blade",
 			"values": {
 				"long": 0.85,
 				"blade": "straight",
-				"sheath": "none",
 				"metal": "gold"
 			}
 		}
@@ -362,7 +471,8 @@
 			"begins": {
 				"at": {
 					"susanoo": "shallows",
-					"chopsticks": "upstream"
+					"chopsticks": "upstream",
+					"sheathed": "susanoo"
 				}
 			},
 			"beats": [
@@ -451,7 +561,8 @@
 					"kushinada": "washing-place",
 					"father": "bank",
 					"mother": "bank-beside",
-					"chopsticks": "upstream"
+					"chopsticks": "upstream",
+					"sheathed": "susanoo"
 				}
 			},
 			"beats": [
@@ -675,7 +786,8 @@
 					"susanoo": "shallows",
 					"kushinada": "washing-place",
 					"father": "bank",
-					"mother": "bank-beside"
+					"mother": "bank-beside",
+					"sheathed": "susanoo"
 				}
 			},
 			"beats": [
@@ -784,7 +896,8 @@
 					"susanoo": "washing-place",
 					"comb": "washing-place",
 					"father": "bank",
-					"mother": "bank-beside"
+					"mother": "bank-beside",
+					"sheathed": "susanoo"
 				}
 			},
 			"beats": [
@@ -981,7 +1094,7 @@
 				"at": {
 					"susanoo": "fall-path-beside",
 					"comb": "susanoo",
-					"sword": "fall-path-beside"
+					"sheathed": "susanoo"
 				}
 			},
 			"beats": [
@@ -1157,10 +1270,11 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"susanoo": "fall-path-beside",
+					"susanoo": "fall-path",
 					"comb": "susanoo",
-					"sword": "fall-path-beside",
-					"asleep1": "pool-shore",
+					"sheath": "susanoo",
+					"drawn": "susanoo",
+					"neck": "fall-path",
 					"asleep2": "pool-shore-across",
 					"asleep3": "pool-edge",
 					"asleep4": "pool-edge-across",
@@ -1183,13 +1297,13 @@
 						{
 							"id": "e86",
 							"do": "shot",
-							"shot": "medium"
+							"shot": "low-on-the-fall-path"
 						},
 						{
 							"id": "e87",
 							"do": "look",
 							"who": "susanoo",
-							"at": "asleep1"
+							"at": "neck"
 						},
 						{
 							"id": "e88",
@@ -1203,26 +1317,96 @@
 					"id": "b35",
 					"events": [
 						{
-							"id": "e89",
-							"do": "look",
-							"who": "susanoo",
-							"at": "asleep1"
-						},
-						{
 							"id": "e90",
 							"do": "shot",
-							"shot": "medium"
+							"shot": "low-on-the-fall-path"
 						},
 						{
 							"id": "e91",
-							"do": "pickUp",
+							"do": "use",
 							"who": "susanoo",
-							"what": "sword"
+							"what": "drawn",
+							"how": "swing",
+							"on": "neck"
 						},
 						{
 							"id": "e92",
 							"do": "narrate",
-							"text": "酔って暴れたことにされた神が、酔いつぶれた相手を、静かに片づけていきます。"
+							"text": "酔って暴れたことにされた神が、酔いつぶれた相手を、"
+						}
+					]
+				},
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e130",
+							"do": "shot",
+							"shot": "low-on-the-fall-path"
+						},
+						{
+							"id": "e131",
+							"do": "comeOpen",
+							"what": "neck"
+						},
+						{
+							"id": "e132",
+							"do": "narrate",
+							"text": "静かに、片づけました。"
+						}
+					]
+				},
+				{
+					"id": "b54",
+					"events": [
+						{
+							"id": "e133",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e134",
+							"do": "say",
+							"who": "susanoo",
+							"text": "一つ目……。これを、あと七つ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "slain",
+			"title": "計画どおり",
+			"stage": "waterfall-basin",
+			"time": "evening",
+			"seen": "by-rule",
+			"weather": "fog",
+			"begins": {
+				"at": {
+					"slain1": "pool-shore",
+					"slain2": "pool-shore-across",
+					"slain3": "pool-edge",
+					"slain4": "pool-edge-across",
+					"slain5": "pool-side",
+					"slain6": "pool-side-across",
+					"slain7": "pool-corner",
+					"slain8": "pool-corner-across"
+				}
+			},
+			"beats": [
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e135",
+							"do": "shot",
+							"shot": "low-by-the-pool"
+						},
+						{
+							"id": "e136",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				}
@@ -1230,7 +1414,7 @@
 		},
 		{
 			"id": "blade",
-			"title": "尾の中の剣",
+			"title": "最後のしっぽ",
 			"stage": "waterfall-basin",
 			"time": "evening",
 			"weather": "clear",
@@ -1239,9 +1423,10 @@
 				"at": {
 					"susanoo": "fall-path",
 					"comb": "susanoo",
+					"sheath": "susanoo",
+					"chipped": "susanoo",
 					"tail": "fall-path",
-					"kusanagi": "tail",
-					"sword": "pool-shore"
+					"kusanagi": "tail"
 				}
 			},
 			"beats": [
@@ -1251,8 +1436,29 @@
 						{
 							"id": "e93",
 							"do": "shot",
-							"shot": "medium"
+							"shot": "low-on-the-fall-path"
 						},
+						{
+							"id": "e137",
+							"do": "use",
+							"who": "susanoo",
+							"what": "chipped",
+							"how": "swing",
+							"on": "tail"
+						},
+						{
+							"id": "e95",
+							"do": "narrate",
+							"text": "ところが、しっぽの一つを斬ったとき、",
+							"voice": {
+								"read": "ところが、しっぽの一つを、切ったとき、"
+							}
+						}
+					]
+				},
+				{
+					"id": "b56",
+					"events": [
 						{
 							"id": "e94",
 							"do": "startle",
@@ -1260,11 +1466,17 @@
 							"how": "back"
 						},
 						{
-							"id": "e95",
+							"id": "e138",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e139",
 							"do": "narrate",
-							"text": "ところが、しっぽの一つを斬ったとき、剣の刃が欠けました。",
+							"text": "剣の刃が欠けました。",
 							"voice": {
-								"read": "ところが、しっぽの一つを、切ったとき、つるぎのはが欠けました。"
+								"read": "つるぎのはが欠けました。"
 							}
 						}
 					]
@@ -1273,15 +1485,19 @@
 					"id": "b37",
 					"events": [
 						{
+							"id": "e140",
+							"do": "shot",
+							"shot": "low-on-the-fall-path"
+						},
+						{
 							"id": "e96",
-							"do": "feel",
+							"do": "look",
 							"who": "susanoo",
-							"mood": "calm"
+							"at": "tail"
 						},
 						{
 							"id": "e97",
-							"do": "open",
-							"who": "susanoo",
+							"do": "comeOpen",
 							"what": "tail"
 						}
 					]
@@ -1289,6 +1505,11 @@
 				{
 					"id": "b38",
 					"events": [
+						{
+							"id": "e142",
+							"do": "shot",
+							"shot": "ground-of-the-fall-path"
+						},
 						{
 							"id": "e98",
 							"do": "feel",
@@ -1302,10 +1523,38 @@
 							"text": "何か、入っているぞ！"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "found",
+			"title": "尾の中の剣",
+			"stage": "waterfall-basin",
+			"time": "evening",
+			"seen": "by-rule",
+			"weather": "clear",
+			"begins": {
+				"at": {
+					"susanoo": "fall-path",
+					"comb": "susanoo",
+					"sheath": "susanoo",
+					"tail": "fall-path",
+					"kusanagi": "tail",
+					"chipped": "pool-corner-across"
 				},
+				"are": {
+					"tail": "open"
+				}
+			},
+			"beats": [
 				{
 					"id": "b39",
 					"events": [
+						{
+							"id": "e141",
+							"do": "shot",
+							"shot": "low-on-the-fall-path"
+						},
 						{
 							"id": "e100",
 							"do": "pickUp",

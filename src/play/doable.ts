@@ -9,6 +9,7 @@ import {
 	WORN,
 } from "./deeds";
 import { bearerOf, between } from "./casting";
+import { isBasin } from "./chores";
 import type { Edit } from "./edit";
 import { GESTURES } from "./gestures";
 import {
@@ -268,7 +269,8 @@ function stuck(
 	/** Whether they sit so that they do not get to what lies there. */
 	const off = (who: string) => {
 		const lies =
-			event.do === "pickUp" || (event.do === "use" && event.how === "pour")
+			event.do === "pickUp" ||
+			(event.do === "use" && (event.how === "pour" || event.how === "stir"))
 				? whereOf(event.do === "use" ? event.on! : event.what, stage, now)
 				: event.do === "putDown"
 					? placeOf(stage, event.at ?? now.at.get(who)!)!
@@ -368,6 +370,12 @@ function undressed(
 		: four(said("outOfReach", [who, here, wearer!, there]));
 }
 
+/** In what one could wash that is there. */
+const basins = ({ plan }: Known, stage: StagePlan, now: Standing) =>
+	[...Object.keys(stage.fixtures ?? {}), ...now.at.keys()].filter(
+		(it) => !now.people.has(it) && isBasin(plan(it, stage)),
+	);
+
 /** What is wrong with what is done with a thing. */
 function misused(
 	event: Extract<Event, { do: "use" }>,
@@ -399,17 +407,43 @@ function misused(
 				: reaches(who, what, stage, now))
 		);
 	}
-	if (holds.get(who) !== what) return three(said("notHeld", [who, what]));
-	if (on === undefined) return undefined;
-	if (wants !== (things.includes(on) ? "thing" : "person"))
+	const held = holds.get(who);
+	/** Whether a tap is on or a tub is full. */
+	const wet = (it: string) =>
+		(much.get(it) ?? 0) > 0
+			? undefined
+			: three(said("isNot", [it, plan(it, stage).states![1]]));
+	if (how === "wash" && isBasin(plan(what, stage)))
+		return on !== undefined
+			? three(said("onWhat", [how, ""]))
+			: held !== undefined
+				? three(said("held", [who, held]))
+				: heldBy(what, now) || reaches(who, what, stage, now) || wet(what);
+	if (held !== what) return three(said("notHeld", [who, what]));
+	if (on === undefined)
+		return how === "wash" && !stage.marks[now.at.get(who)!]!.water
+			? three(said("noWater", [what], basins(known, stage, now)))
+			: undefined;
+	const thing = things.includes(on) || !!own(stage.fixtures ?? {}, on);
+	if (wants !== (thing ? "thing" : "person"))
 		return three(said("onWhat", [how, wants!]));
 	if (on === who) return three(said("oneself", ["show"]));
 	if (wants === "person") return undefined;
-	const held = heldBy(on, now);
-	if (held) return held;
+	const taken = heldBy(on, now);
+	if (taken) return taken;
 	if (opened.has(on)) return three(said("openAlready", [on]));
+	if (how === "wipe" && !plan(on, stage).wiped)
+		return three(said("cannot", [on, how]));
+	if (how === "wash" && !isBasin(plan(on, stage)))
+		return three(said("noWater", [what], basins(known, stage, now)));
+	if (how === "stir" && !plan(on, stage).states?.includes("full"))
+		return three(said("state", [on, "full"]));
+	const dry = how === "wash" || how === "stir" ? wet(on) : undefined;
+	if (dry) return reaches(who, on, stage, now) ?? dry;
 	if (how === "pour") {
-		if (!plan(on, stage).states?.includes("full"))
+		// (Nobody fills a tub from a kettle.)
+		const into = plan(on, stage);
+		if (!into.states?.includes("full") || isBasin(into))
 			return three(said("state", [on, "full"]));
 		if (much.get(on) === 1) return three(said("already", [on, "full"]));
 	}

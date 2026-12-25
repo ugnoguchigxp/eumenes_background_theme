@@ -172,13 +172,28 @@ export function sitter(
 		stays!.push({ ...last, from, at, was: last.at, until: to });
 	};
 	return {
-		sits(who: string, { by: _, ...seat }: SeatNow, from: number, at: Spot) {
-			const begins = turned(who, from, seat.yaw, at);
-			const down = begins + DOWN[seat.kind];
-			const drawn = down + (seat.draws ? DRAWS : 0);
+		sits(
+			who: string,
+			{ on, kind, high, back, yaw, draws }: SeatNow,
+			from: number,
+			at: Spot,
+		) {
+			const begins = turned(who, from, yaw, at);
+			const down = begins + DOWN[kind];
+			const drawn = down + (draws ? DRAWS : 0);
 			const track = table.people.get(who)!;
-			(track.sits ??= []).push({ ...seat, from: begins, down, drawn });
-			slides(seat.on, down, drawn, seat.draws, seat.yaw);
+			(track.sits ??= []).push({
+				on,
+				kind,
+				high,
+				back,
+				yaw,
+				draws,
+				from: begins,
+				down,
+				drawn,
+			});
+			slides(on, down, drawn, draws, yaw);
 			return drawn;
 		},
 		/** At once, if they do not sit. */

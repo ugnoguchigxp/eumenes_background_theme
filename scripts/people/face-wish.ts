@@ -56,14 +56,17 @@ export function wished(p: Person, own: Own): Sizes {
 	const kindOf = (feature: "nose" | "mouth"): FaceDials =>
 		kinds[feature].find(({ name }) => name === p.kinds[feature])?.dials ?? {};
 	const kind = { ...kindOf("nose"), ...kindOf("mouth") };
+	const like = p.likeness;
+	const gain = 1 + 0.5 * like;
 	const more = (of: Measure, kindToo = false) =>
-		sum(dials[of], p.face) + (kindToo ? sum(dials[of], kind) : 0);
+		(sum(dials[of], p.face) + (kindToo ? sum(dials[of], kind) : 0)) * gain;
 
 	const eyeWide =
-		(0.58 - 0.03 * side - 0.045 * old) * (eye.wide ?? 1) + more("eyeWide");
+		(0.58 - 0.03 * side - 0.045 * old - 0.06 * like) * (eye.wide ?? 1) +
+		more("eyeWide");
 	const eyeTall =
 		eyeWide *
-			(0.64 - 0.09 * side - 0.09 * old) *
+			(0.64 - 0.09 * side - 0.09 * old - 0.12 * like) *
 			(tallest(eye) / tallest(curves.own!)) +
 		more("eyeTall");
 	const brow = brows.find(({ name }) => name === p.look.brow) ?? brows[0]!;
@@ -93,7 +96,8 @@ export function wished(p: Person, own: Own): Sizes {
 		noseAt:
 			own.chinAt * (0.435 + 0.012 * side + 0.7 * (own.nose - 0.49)) +
 			more("noseAt"),
-		noseHalf: 0.15 + 0.045 * side + 0.025 * old + more("noseHalf", true),
+		noseHalf:
+			0.15 + 0.045 * side + 0.025 * old + 0.02 * like + more("noseHalf", true),
 		mouthAt:
 			own.chinAt *
 				(0.635 - 0.004 * man - 0.02 * big + 0.5 * (own.mouth - 0.645)) +
@@ -126,7 +130,7 @@ export function weightOf(p: Person): Partial<Sizes> {
 			0,
 		);
 		const to = name as Measure;
-		out[to] = (out[to] ?? 1) * (1 + 8 * Math.min(1, much));
+		out[to] = (out[to] ?? 1) * (1 + (8 + 12 * p.likeness) * Math.min(1, much));
 	}
 	return out;
 }

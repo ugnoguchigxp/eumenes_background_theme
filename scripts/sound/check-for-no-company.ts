@@ -108,7 +108,7 @@ export const checkForNoCompany = taleScore("check-for-no-company", tale, {
 		["open larry drawer", "drawer-1"],
 		["「ありました", "glad-1", 0.6],
 		["waiting startle larry", "wood-1", 0.35],
-		["「それも、断られ", "lose-1", 1.8],
+		["「それも、断られ", "lose-2", 1.8],
 		["「今、その会社の", "rimshot-1", 9.2],
 	],
 });

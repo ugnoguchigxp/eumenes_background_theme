@@ -12,16 +12,49 @@
 			"id": "sergey",
 			"name": "セルゲイ・ブリン",
 			"person": {
-				"seed": 7050,
+				"seed": 7011,
 				"sex": 1,
 				"age": 46,
+				"variety": 0.35,
+				"looks": 0.58,
+				"drawn": 0.7,
+				"likeness": 0.92,
+				"origin": {
+					"middleEastern": 0.2,
+					"white": 0.8
+				},
+				"kinds": {
+					"contour": "long",
+					"eyes": "drooping",
+					"nose": "straight",
+					"mouth": "smiling",
+					"ears": "own"
+				},
+				"face": {
+					"faceLength": 1,
+					"jawWide": -0.25,
+					"cheekFull": -0.35,
+					"chinWide": -0.15,
+					"eyeSize": -0.3,
+					"eyeTilt": -0.3,
+					"noseLength": 0.45,
+					"noseBridge": 0.55
+				},
+				"body": {
+					"weight": -0.5,
+					"height": 0.1,
+					"shoulderWidth": 0.05
+				},
+				"mood": {
+					"smile": 0.25
+				},
 				"hair": {
 					"kind": "short",
-					"hat": "none"
-				},
-				"look": {
-					"hair": "darkBrown",
-					"beard": "stubble"
+					"hat": "none",
+					"full": -0.2,
+					"line": 0.45,
+					"recess": 0.5,
+					"grey": 0.25
 				},
 				"wear": {
 					"top": "longTee",
@@ -31,18 +64,33 @@
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
+					"glasses": "none",
+					"earrings": "none",
+					"watch": "none",
+					"necklace": "none",
 					"topColour": "#42424a",
 					"overColour": "#42424a",
 					"bottomColour": "#55719d",
 					"shoeColour": "#ece9e1"
 				},
-				"blend": "southEuropean"
+				"look": {
+					"skin": 0.14,
+					"warmth": 0,
+					"blush": 0,
+					"freckles": 0,
+					"browThick": 0.15,
+					"browDark": 0.8,
+					"beardDark": 0.7,
+					"nasolabial": 0.4,
+					"eyeBags": 0.35,
+					"foreheadLines": 0.25,
+					"hair": "darkBrown",
+					"iris": "darkBrown",
+					"brow": "natural",
+					"beard": "stubble"
+				}
 			},
 			"voice": {
 				"name": "man-calm"

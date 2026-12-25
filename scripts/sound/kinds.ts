@@ -43,7 +43,7 @@ export const stings =
 		above: 60,
 		alone: true,
 	});
-/** What goes on under a scene: longer than that is, or nothing is heard at its end. */
+/** What goes on under a scene: longer than that is, or nothing is heard at its end. (LARM makes 120 seconds at the most.) */
 export const music = (
 	means: string,
 	prompt: string,

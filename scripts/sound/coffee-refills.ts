@@ -27,7 +27,7 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 		),
 		dishes: once(
 			"皿洗い",
-			"Plates clattering while dishes are washed in a sink",
+			"Dishes and cutlery clattering in a kitchen sink with running water",
 			2.8,
 			-25,
 			{ above: 150 },
@@ -74,7 +74,7 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 	},
 	scenes: {
 		booth: { around: ["diner-1"], music: ["music-booth-1"] },
-		failure: { around: ["night-1"], music: ["music-failure-1"] },
+		failure: { around: ["night-2"], music: ["music-failure-1"] },
 		later: { around: ["diner-1"], music: ["music-later-1"] },
 	},
 	deeds: [
@@ -84,7 +84,7 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 		["「正直、分からない", "gasp-2", 4.6],
 		["「会社の名前にも", "roll-1", 5.2],
 		["failure startle chris down", "wood-1", 0.35],
-		["「売れない", "lose-1", 1.3],
+		["「売れない", "lose-2", 1.3],
 		["「助けてくれた", "cash-1", 7.4],
 		["「フアンさんは、あれで", "pulse-1", 0.8],
 		["「うちの会社は", "tick-1", 3.3],
@@ -92,6 +92,6 @@ export const coffeeRefills = taleScore("coffee-refills", tale, {
 		["later startle waiter-later down", "wood-2", 0.35],
 		["「即答", "gasp-1", 0.9],
 		["pickUp waiter-later mug", "pour-2", 0.6],
-		["「それは、何杯でも", "end-1", 1.6],
+		["「それは、何杯でも", "end-2", 1.6],
 	],
 });

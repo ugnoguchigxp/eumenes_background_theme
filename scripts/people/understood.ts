@@ -107,6 +107,7 @@ export function understood(raw: unknown): Asked {
 		variety: number(all.variety, 0, 1.6),
 		looks: number(all.looks, 0, 1),
 		drawn: number(all.drawn, 0, 1),
+		likeness: number(all.likeness, 0, 1),
 		origin: Object.values(shares).some((n) => n > 0) ? shares : undefined,
 		kinds: set(
 			Object.fromEntries(

@@ -6,7 +6,8 @@
 import type { Judged, Judgement } from "./check";
 import { made, wearerOf, WORKS } from "./deeds";
 import { type Cast, casting, spent, struckAt } from "./casting";
-import { DRESSES, dresser, PARTS } from "./dressing";
+import { choreLies } from "./chores";
+import { dresser } from "./dressing";
 import {
 	known,
 	type Body,
@@ -29,6 +30,7 @@ import {
 	whereOf,
 	type Standing,
 } from "./standing";
+import { HELD, LOWERS, TURNS, USES } from "./uses";
 import { carried, facing, routeOf, walked, type Step } from "./ways";
 
 export type Span = { from: number; to: number };
@@ -168,35 +170,6 @@ const RISE = 0.62;
 const FLAT = 1.5;
 /** Seconds in which a thing opens by itself. */
 const SPRINGS = 1.4;
-/** Seconds that it takes to drink, to cut, to swing and to pour something, to press something, to draw a door, and to dress. */
-const USES = {
-	drink: 4.4,
-	cut: 5.6,
-	swing: 2.8,
-	pour: 5.8,
-	"turn-on": 2.8,
-	"turn-off": 2.8,
-	open: 3.4,
-	close: 3.4,
-	...DRESSES,
-};
-/** From when to when, of all the time that a use takes, what it is done to or with becomes otherwise. */
-export const TURNS: Readonly<
-	Record<keyof typeof USES, readonly [number, number]>
-> = {
-	drink: [0.42, 0.62],
-	cut: [0, 0],
-	swing: [0, 0],
-	pour: [0.4, 0.7],
-	"turn-on": [0.44, 0.5],
-	"turn-off": [0.44, 0.5],
-	open: [0.36, 0.76],
-	close: [0.3, 0.72],
-	...PARTS,
-};
-/** What is held up stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
-const HELD = 3.6;
-export const LOWERS = 1.1;
 /** Seconds that a scene is seen for in which nothing happens yet. */
 const STILL = 1;
 /** How many times as fast as usual. */
@@ -594,12 +567,22 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 		const [x, , z] = stage.shots.wide.eye;
 		const to = other === undefined ? ([x, z] as const) : stage.marks[other]!.at;
 		/** What lies or stands there for it. */
-		const there = shows ? undefined : WORKS[how] === undefined ? on : what;
+		const there = shows
+			? undefined
+			: WORKS[how] !== undefined || before.holds.get(who) !== what
+				? what
+				: on;
+		const lies =
+			there !== undefined
+				? lying(stage, there, before)
+				: choreLies(event, before, stage, (down) =>
+						lying(stage, what, after(down, before)),
+					);
 		const begins = shows
 			? turned(who, from, facing(at, to, yaw), at)
-			: there === undefined
+			: !lies
 				? from
-				: faces(who, whereOf(there, stage, before).at, from, before);
+				: faces(who, lies.at, from, before);
 		const long =
 			how === "show" || how === "call"
 				? Math.max(HELD, quiet - begins + LOWERS)
@@ -612,7 +595,7 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 			what,
 			how,
 			...(on !== undefined && { on }),
-			...(there !== undefined && { lies: lying(stage, there, before) }),
+			...(lies && { lies }),
 		});
 		const turns = made(event, (it) => before.much.get(it) ?? 0);
 		if (turns && how in TURNS) {

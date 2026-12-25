@@ -34,8 +34,17 @@ export type Grip = { palm: V; into: V; about?: number };
  * end of a hanging arm, and not upright before one.
  */
 export type OneGrip = Grip & { along?: V; hangs?: true };
-/** The place on it that something is done with. It may be any so far from there, if that is `round`. */
-export type Used = { at: V; round?: number };
+/**
+ * The place on it that something is done with. It may be any so far from there, if that is `round`; and what is long has
+ * its far end so many degrees down as it strikes (`leans`): so nobody has to kneel for what lies on the ground. Of what is
+ * eaten, `bites` are the places where that is bitten off, one after the other, each so far `round`.
+ */
+export type Used = {
+	at: V;
+	round?: number;
+	leans?: number;
+	bites?: readonly V[];
+};
 /**
  * A hand that works it where it stands: turns it on, or draws its door open. `on`: the joint that the hand moves, and goes
  * with. `tips`: it is the tips of the fingers that are there, and not the palm. Of what it closes round, the left hand has
@@ -70,8 +79,9 @@ export type Made = {
 	spots?: Readonly<Record<string, Spot>>;
 	/**
 	 * What one can do with it who holds it, and with which place of it: to `drink`, what comes to the lips; to `call`, what
-	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, to `swing` it what strikes, and to
-	 * `pour` its mouth.
+	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, to `swing` it what strikes, to
+	 * `pour` its mouth, to `eat` it the edge that is bitten off, to `wipe` its underside, and to `stir` its end. To `wash`, its
+	 * middle; of what has water in it or lets some run, where that is.
 	 */
 	uses?: Readonly<Record<string, Used>>;
 	/** Where it pours from, and which way; and what, if that is not just what the cup is for. */

@@ -5,7 +5,7 @@
 import type { Scene, StagePlan } from "../play";
 import { known, own } from "../play/registered";
 import type { Seen } from "./drawn";
-import { near, type Heights } from "./near";
+import { near, portraitAngle, type Heights } from "./near";
 
 type Shots = Pick<StagePlan, "shots">;
 type Whole = Pick<StagePlan, "shots" | "marks" | "opening">;
@@ -26,6 +26,13 @@ export type View = {
 		stage: Whole,
 		heights?: Heights,
 	): Seen;
+	/** A portrait composition if the whole subject can be framed from the stage's cameras. */
+	portrait(
+		scene: Pick<Scene, "shot" | "of">,
+		stage: Whole,
+		heights: Heights,
+		aspect: number,
+	): Seen | undefined;
 };
 
 export function createView(): View {
@@ -57,6 +64,14 @@ export function createView(): View {
 			}
 			const { eye, to, fov } = known(stage.shots, shot, "shot");
 			return { eye, to, fov };
+		},
+		portrait(scene, stage, heights, aspect) {
+			const shot = shotOf(scene, stage);
+			if (scene.of && shot !== chosen)
+				return near(scene.of, stage, heights, aspect);
+			const { eye, to, fov } = known(stage.shots, shot, "shot");
+			const angle = portraitAngle(fov, aspect);
+			if (angle !== undefined) return { eye, to, fov: angle };
 		},
 	};
 }

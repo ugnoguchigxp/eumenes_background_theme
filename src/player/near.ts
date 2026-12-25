@@ -14,7 +14,14 @@ export type Heights = {
 	eyes(who: string): number;
 };
 /** The shots are laid out for pictures as wide as this for their height. */
-const WIDE = 16 / 9;
+export const WIDE = 16 / 9;
+/** Beyond this angle, keep the wide stage in the middle of the vertical picture. */
+const MAX_PORTRAIT_FOV = 80;
+const halfAngle = (fov: number) => Math.tan((fov * Math.PI) / 360);
+export function portraitAngle(fov: number, aspect: number) {
+	const angle = (Math.atan((halfAngle(fov) * WIDE) / aspect) * 360) / Math.PI;
+	return angle <= MAX_PORTRAIT_FOV ? angle : undefined;
+}
 /** Degrees from the bottom of such a picture to its top. */
 const FOV = 30;
 /** How much of the picture is filled, from its middle to its edge. */
@@ -41,6 +48,7 @@ export function near(
 	{ heads, low, by = [] }: Subject,
 	{ shots, marks }: Pick<StagePlan, "shots" | "marks">,
 	{ groundAt, eyes }: Heights,
+	aspect = WIDE,
 ): Seen | undefined {
 	const downTo = (below: number) => [
 		...heads.flatMap(({ who, at: [x, z], sits }) => {
@@ -80,7 +88,7 @@ export function near(
 			? all.reduce((sum, it) => sum + it.dot(flat), 0) / all.length
 			: 1;
 	const { above: _, ...rest } = shots;
-	const all: { shot: Seen; far: number }[] = [];
+	const all: { shot: Seen; fitted: Seen; far: number }[] = [];
 	const others = by.map(({ who, at: [x, z], sits }) => {
 		const ground = groundAt(x, z);
 		return { x, z, ground, top: ground + eyesAt(eyes(who), sits) + ABOVE };
@@ -97,13 +105,15 @@ export function near(
 			);
 		});
 		if (!inside) continue;
+		const fitted = brought(shot, points, middle, aspect);
+		if (!fitted) continue;
 		const off = new Vector3(...shot.eye).sub(middle);
 		const flat = off.clone().setY(0).normalize();
 		// (Whoever goes from the one side to the other is seen from where the marks are turned to.)
 		const goes = way.dot(flat);
 		const faced = Math.abs(goes) > 0.5 ? goes : facing(turned, flat);
 		const far = off.length() / Math.max(0.3, faced);
-		all.push({ shot, far });
+		all.push({ shot, fitted, far });
 	}
 	/** Where they are to be seen: of those who walk, all along their way. */
 	const seen = heads.flatMap(({ who, at }, i) => {
@@ -111,8 +121,8 @@ export function near(
 		return ALONG.map((t) => at.map((from, k) => from + (next[k]! - from) * t));
 	});
 	/** Whether somebody who stands by is before the face of one of those to be seen. */
-	const hidden = ({ shot }: (typeof all)[number]) => {
-		const [ex, , ez] = brought(shot, points, middle).eye;
+	const hidden = ({ fitted }: (typeof all)[number]) => {
+		const [ex, , ez] = fitted.eye;
 		return seen.some(([x, z]) => {
 			const [dx, dz] = [x! - ex, z! - ez];
 			const long = Math.hypot(dx, dz);
@@ -125,18 +135,19 @@ export function near(
 		});
 	};
 	all.sort((a, b) => Number(hidden(a)) - Number(hidden(b)) || a.far - b.far);
-	const [best] = all.map(({ shot }) => brought(shot, points, middle));
+	const best = all[0]?.fitted;
 	if (!best) return undefined;
 	const wide = ({ eye, to, fov }: Seen) =>
 		Math.tan((fov * Math.PI) / 360) *
 		new Vector3(...eye).distanceTo(new Vector3(...to));
 	const most = WIDER * wide(best);
 	// Nobody who stands by is seen without a head: their head is taken in, or it is looked at from elsewhere.
-	for (const { shot } of all) {
+	for (const { shot, fitted } of all) {
 		const taken = new Set<(typeof others)[number]>();
-		let found = brought(shot, points, middle);
-		for (let i = 0; i < ROUNDS && wide(found) <= most; i++) {
-			const headless = others.filter((it) => beheaded(found, it));
+		let found: Seen | undefined = fitted;
+		for (let i = 0; i < ROUNDS && found && wide(found) <= most; i++) {
+			const camera = found;
+			const headless = others.filter((it) => beheaded(camera, it, aspect));
 			if (!headless.length) return found;
 			for (const it of headless) taken.add(it);
 			// (Where their heads are seen beside whoever is nearer: far behind, they take no more room than that.)
@@ -147,7 +158,7 @@ export function near(
 				const way = new Vector3(x, top, z).sub(eye);
 				return eye.clone().addScaledVector(way, off / way.dot(fore));
 			});
-			found = brought(shot, [...downTo(CHEST), ...tops], middle);
+			found = brought(shot, [...downTo(CHEST), ...tops], middle, aspect);
 		}
 	}
 	return best;
@@ -157,6 +168,7 @@ export function near(
 function beheaded(
 	{ eye, to, fov }: Seen,
 	{ x, z, ground, top }: Record<"x" | "z" | "ground" | "top", number>,
+	aspect: number,
 ) {
 	const from = new Vector3(...eye);
 	const { fore, right, up } = axes(from, to);
@@ -167,7 +179,7 @@ function beheaded(
 		return { deep, x: way.dot(right) / deep, y: way.dot(up) / deep };
 	};
 	const [head, feet] = [on(top), on(ground)];
-	const beside = Math.abs(head.x) > WIDE + ASIDE / 2 / head.deep;
+	const beside = Math.abs(head.x) > aspect + ASIDE / 2 / head.deep;
 	return head.deep > 0 && !beside && head.y > 1 && feet.y < 1;
 }
 
@@ -183,7 +195,8 @@ function brought(
 	{ eye: from, fov }: Seen,
 	points: readonly Vector3[],
 	middle: Vector3,
-): Seen {
+	aspect: number,
+): Seen | undefined {
 	const eye = new Vector3(...from);
 	const { fore, right, up } = axes(eye, middle.toArray());
 	const own = points.map((it) => {
@@ -198,14 +211,19 @@ function brought(
 	const off = (angle: number) => {
 		const filled = Math.tan((angle * Math.PI) / 360) * FILLED;
 		const each = own.map((it) => {
-			const wide = (Math.abs(it.x - x) + ASIDE) / WIDE;
+			const wide = (Math.abs(it.x - x) + ASIDE) / aspect;
 			return Math.max(wide, Math.abs(it.y - y)) / filled - it.z;
 		});
 		return Math.max(NEAREST, ...each);
 	};
 	// (No further off than the shot itself, for something might be between: it takes in more instead.)
 	let angle = FOV;
-	while (angle < fov && off(angle) > most) angle++;
-	const back = eye.sub(to).setLength(Math.min(most, off(angle)));
+	const limit =
+		aspect === WIDE ? fov : (portraitAngle(fov, aspect) ?? MAX_PORTRAIT_FOV);
+	while (angle < limit && off(angle) > most) angle++;
+	if (aspect !== WIDE) angle = Math.min(angle, limit);
+	const distance = off(angle);
+	if (aspect !== WIDE && distance > most) return undefined;
+	const back = eye.sub(to).setLength(Math.min(most, distance));
 	return { eye: to.clone().add(back).toArray(), to: to.toArray(), fov: angle };
 }

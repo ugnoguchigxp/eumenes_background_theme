@@ -35,6 +35,7 @@ import type {
 import type { Heights } from "./near";
 import { obeyed } from "./orders";
 import { setting, type Setting } from "./scene";
+import { WIDE } from "./near";
 import { sample, spellKey } from "./spells";
 import { createView, type View } from "./view";
 
@@ -75,7 +76,10 @@ export type Show = {
 	 * Draws the work as it is at that second of it (`clock.at`), and says what it is. Nothing is drawn while there is
 	 * nothing to be seen, or it is still being made.
 	 */
-	draw(second: number): Shown | undefined;
+	draw(
+		second: number,
+		picture?: { width: number; height: number },
+	): Shown | undefined;
 	/** The marks that are to be seen in what was drawn last. */
 	marks(): Marked[];
 	dispose(): void;
@@ -172,6 +176,23 @@ async function preparing(own: Made, kept: () => boolean) {
 /** Whether the same things are in both. */
 const alike = (one = new Set<string>(), other = new Set<string>()) =>
 	one.size === other.size && [...one].every((it) => other.has(it));
+
+/** Who has what on at some time in these scenes. */
+function wornIn(
+	tables: readonly Timetable[],
+	keyOf: (id: string, table: Timetable) => string,
+) {
+	const all = new Map<string, Set<string>>();
+	for (const table of tables)
+		for (const [id, stays] of table.things)
+			for (const stay of stays) {
+				if (!("worn" in stay)) continue;
+				const who = keyOf(stay.worn, table);
+				all.set(who, (all.get(who) ?? new Set()).add(keyOf(id, table)));
+			}
+	return all;
+}
+
 /** Gives the page its turn. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
 
@@ -200,6 +221,8 @@ export function createShow({
 	const made = new Map<string, Made>();
 	let settings = new Map<Timetable, Setting>();
 	let size: Parameters<StageDrawn["resize"]> | undefined;
+	let captured:
+		{ stage: StageDrawn; width: number; height: number } | undefined;
 	let last: Shown | undefined;
 	/** Counts the works that have been put: one that is no longer the last need not be finished. */
 	let turn = 0;
@@ -224,19 +247,6 @@ export function createShow({
 		return `${id} ${JSON.stringify([prop, values])}`;
 	};
 	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
-
-	/** Who has what on at some time in these scenes. */
-	function wornIn(here: readonly Timetable[]) {
-		const all = new Map<string, Set<string>>();
-		for (const table of here)
-			for (const [id, stays] of table.things)
-				for (const stay of stays) {
-					if (!("worn" in stay)) continue;
-					const who = keyOf(stay.worn, table);
-					all.set(who, (all.get(who) ?? new Set()).add(keyOf(id, table)));
-				}
-		return all;
-	}
 
 	/** Has everything made that the tables need, and nothing else kept. */
 	function gather() {
@@ -297,7 +307,7 @@ export function createShow({
 					own.came++;
 				}
 			}
-			const worn = wornIn(here);
+			const worn = wornIn(here, keyOf);
 			// (What is new to somebody has to be fitted to them, and what they have on no more is to go.)
 			for (const who of people.keys())
 				if (!alike(worn.get(who), own.worn.get(who))) own.came++;
@@ -392,9 +402,10 @@ export function createShow({
 		},
 		resize(...now) {
 			size = now;
+			captured = undefined;
 			for (const { stage } of made.values()) stage.resize(...now);
 		},
-		draw(second) {
+		draw(second, picture) {
 			if (Number.isNaN(second)) throw new RangeError("the time is no number");
 			const table = tableAt(tables, second);
 			const own = table && made.get(stageOf(table));
@@ -406,8 +417,29 @@ export function createShow({
 			const scene = set(second);
 			const plan = planOf(table);
 			view.enter(table.scene);
+			const heights = heightsOn(table);
+			const portrait = picture && picture.width < picture.height;
+			const fitted = portrait
+				? view.portrait(scene, plan, heights, picture.width / picture.height)
+				: undefined;
+			if (picture) {
+				const { width } = picture;
+				const height =
+					portrait && !fitted ? Math.round(width / WIDE) : picture.height;
+				if (
+					captured?.stage !== stage ||
+					captured.width !== width ||
+					captured.height !== height
+				) {
+					stage.resize(width, height, 1);
+					captured = { stage, width, height };
+				}
+			} else if (captured && size) {
+				for (const { stage } of made.values()) stage.resize(...size);
+				captured = undefined;
+			}
 			stage.draw(
-				view.seen(scene, plan, heightsOn(table)),
+				fitted ?? view.seen(scene, plan, heights),
 				second,
 				scene.hour,
 				standing(scene),

@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Play } from "lucide-react";
 import { listEpisodes } from "../domains/works/server";
 
-const stage = new URL("../../assets/episode-stage.webp", import.meta.url).href;
+export const stageImage = new URL(
+	"../../assets/episode-stage.webp",
+	import.meta.url,
+).href;
 
 export function EpisodeGallery() {
 	const { data, error, isPending } = useQuery({
@@ -12,7 +15,7 @@ export function EpisodeGallery() {
 	return (
 		<section className="episodes" id="episodes" aria-labelledby="episode-title">
 			<header className="episode-hero">
-				<img src={stage} alt="" fetchPriority="high" />
+				<img src={stageImage} alt="" fetchPriority="high" />
 				<h2 id="episode-title">エピソード</h2>
 			</header>
 			{isPending && (
@@ -34,8 +37,8 @@ export function EpisodeGallery() {
 						<li key={id}>
 							<a href={`/episodes/${id}`}>
 								<img
-									className="episode-cover"
-									src={thumbnail ? `/api/episodes/${id}/thumbnail` : stage}
+									className="catalog-cover"
+									src={thumbnail ? `/api/episodes/${id}/thumbnail` : stageImage}
 									alt=""
 									width={640}
 									height={360}

@@ -2,7 +2,6 @@
 import { createHash } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { html } from "hono/html";
-import { check, registered, type Judgement } from "../../shared/play";
 import { episodeId } from "../../shared/schemas/episodes";
 import { serializeContentSecurityPolicy } from "../app/security-headers";
 import { HttpError } from "../app/http-error";
@@ -14,8 +13,13 @@ import {
 	openEpisode,
 	thumbnailPath,
 } from "../modules/works/episodes";
-import { heardBy, pageFor } from "../modules/works/playing";
-import { judgedOf, type Works } from "../modules/works/works";
+import { pageFor } from "../modules/works/playing";
+import {
+	watchSource,
+	watchStamp,
+	type WatchSource,
+} from "../modules/works/watching";
+import type { Works } from "../modules/works/works";
 
 /** Where it is. Its headers are its own, for all that the page runs is written in it. */
 export const isWatch = (path: string) =>
@@ -47,16 +51,22 @@ const policyOf = (page: string) =>
 
 async function watch(
 	c: Context,
-	{ work, faults }: Pick<Judgement, "work" | "faults">,
+	source: WatchSource,
+	works: Works,
 	voices: Pick<Voices, "track">,
-	editor: string,
 ) {
+	const opened = await watchSource(source, works, voices);
+	const { work, faults, editor } = opened;
+	const video = `/videos/${source.kind}/${encodeURIComponent(source.id)}?stamp=${watchStamp(opened)}`;
 	const header = await html`<header id="watch-header">
-		<a href="${editor}">編集画面に戻る</a>
-		<a href="/">メニューに戻る</a>
-		<h1>${work.title || "（題がありません）"}</h1>
+		<div class="watch-title">
+			<a href="${editor}">編集画面に戻る</a>
+			<a href="/">メニューに戻る</a>
+			<h1>${work.title || "（題がありません）"}</h1>
+		</div>
+		<a class="watch-video" href="${video}">動画に書き出す</a>
 	</header>`;
-	const page = await pageFor(work, voices, String(header));
+	const page = await pageFor(work, opened.voices, String(header));
 	c.header("Cache-Control", "no-store");
 	c.header("Content-Security-Policy", policyOf(page));
 	// (Of a work with faults the page says what they are.)
@@ -88,30 +98,11 @@ export function createEpisodeListRoute(works: Works) {
 }
 
 export function createWatchRoute(works: Works, voices: Voices) {
-	const watchWork = (c: Context, id: string) => {
-		const open = works.open(id);
-		return watch(
-			c,
-			judgedOf(open),
-			heardBy(voices, open.episode),
-			`/works/${open.id}`,
-		);
-	};
 	return new Hono()
-		.get("/works/:id/play", patient, (c) => watchWork(c, c.req.param("id")))
-		.get("/episodes/:id", patient, async (c) => {
-			const id = c.req.param("id");
-			const original = await openEpisode(id);
-			if (!original) return c.notFound();
-			const linked = works.idOfEpisode(id);
-			if (linked) return watchWork(c, linked);
-			const work = episodeDraft(id, original);
-			const { faults } = check(work, registered);
-			return watch(
-				c,
-				{ work, faults },
-				heardBy(voices, id),
-				`/episodes/${id}/edit`,
-			);
-		});
+		.get("/works/:id/play", patient, (c) =>
+			watch(c, { kind: "works", id: c.req.param("id") }, works, voices),
+		)
+		.get("/episodes/:id", patient, (c) =>
+			watch(c, { kind: "episodes", id: c.req.param("id") }, works, voices),
+		);
 }

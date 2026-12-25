@@ -123,6 +123,7 @@ export const plate = thing({
 		return {
 			parts: [{ name: "dish", stuff, shape }],
 			grips: { both: { left: held(1), right: held(-1) } },
+			uses: { wash: { at: [0, high / 2, 0] } },
 			spots: {
 				inside: {
 					at: [0, floor, 0],

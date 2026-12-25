@@ -39,7 +39,7 @@ export function deliver(part: Workshop, file: string) {
 }
 
 /** Waits for one of `most` places. What it returns gives the place back; it is given back anyway when the program ends. */
-export async function turn(kind: string, most: number) {
+export async function turn(kind: string, most: number, signal?: AbortSignal) {
 	// (Not before it is wanted: the tests read some of what reads this, on machines that have no such library.)
 	const { symbols: libc } = dlopen("libSystem.B.dylib", {
 		flock: { args: ["i32", "i32"], returns: "i32" },
@@ -47,6 +47,7 @@ export async function turn(kind: string, most: number) {
 	const base = join(models, ".turn");
 	mkdirSync(base, { recursive: true });
 	for (;;) {
+		signal?.throwIfAborted();
 		for (let i = 0; i < most; i++) {
 			const fd = openSync(join(base, `${kind}-${i}.lock`), "a");
 			if (libc.flock(fd, 2 | 4) === 0) return () => closeSync(fd);

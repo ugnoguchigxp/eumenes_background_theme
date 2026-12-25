@@ -92,6 +92,9 @@ describe("the list of works", () => {
 		render(<App />);
 		const link = await screen.findByRole("link", { name: /桃を拾う/ });
 		expect(link).toHaveAttribute("href", "/works/w1/play");
+		expect(link.querySelector("img")?.getAttribute("src")).toMatch(
+			/^\/api\/works\/w1\/thumbnail\?/,
+		);
 		const episode = await screen.findByRole("link", { name: "八つの酒樽" });
 		expect(episode).toHaveAttribute("href", "/episodes/eight-barrels");
 		expect(episode.querySelector("img")).toHaveAttribute(

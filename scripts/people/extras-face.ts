@@ -9,7 +9,9 @@ import type { Rig } from "./rig";
 /** Half width and half height of a lens in metres, and how square it is: 2 is round. */
 const lenses: Record<string, [a: number, b: number, square: number]> = {
 	round: [0.0232, 0.0226, 2],
+	rimlessRound: [0.0225, 0.022, 2],
 	square: [0.026, 0.0195, 3.4],
+	thinSquare: [0.0255, 0.0175, 3.6],
 	half: [0.0252, 0.0165, 3.2],
 	sunglasses: [0.028, 0.0215, 2.7],
 };
@@ -72,9 +74,10 @@ function optician(model: Model, rig: Rig) {
 			return new Vector3(x, y, zc + lean(x, y));
 		};
 		const dark = kind === "sunglasses";
+		const thin = kind === "rimlessRound" || kind === "thinSquare";
 		const mesh = builder();
 		const uv = (): Point => (dark ? [0.75, 0.5] : [0.5, 0.5]);
-		const how = { uv, bind: () => hold, line: 0.12 };
+		const how = { uv, bind: () => hold, line: thin ? 0.04 : 0.12 };
 		const round = 20;
 		for (const g of [1, -1]) {
 			const rim = Array.from({ length: round }, (_, i) =>
@@ -88,9 +91,13 @@ function optician(model: Model, rig: Rig) {
 						? Math.sin((i / round) * Math.PI * 2) > -0.1
 							? 0.0019
 							: 0.0005
-						: dark
-							? 0.0016
-							: 0.0019,
+						: kind === "rimlessRound"
+							? 0.00075
+							: kind === "thinSquare"
+								? 0.00095
+								: dark
+									? 0.0016
+									: 0.0019,
 				4,
 				{ ...how, loop: true },
 			);
@@ -125,7 +132,7 @@ function optician(model: Model, rig: Rig) {
 				const z = lerp(zc + lean(mid + inner, y), Math.max(zc, noseZ), rise);
 				return new Vector3(mid + f * (inner + 0.0004), y, z);
 			}),
-			0.0014,
+			thin ? 0.0008 : 0.0014,
 			4,
 			{ ...how, open: true },
 		);
@@ -156,7 +163,12 @@ function optician(model: Model, rig: Rig) {
 			});
 			const behind = top.clone().add(new Vector3(-g * 0.001, -0.004, -0.014));
 			const tip = top.clone().add(new Vector3(-g * 0.006, -0.024, -0.022));
-			mesh.tube([hinge, corner, ...along, top, behind, tip], 0.0014, 4, how);
+			mesh.tube(
+				[hinge, corner, ...along, top, behind, tip],
+				thin ? 0.0008 : 0.0014,
+				4,
+				how,
+			);
 		}
 		const frames = mesh.piece(
 			"glasses",

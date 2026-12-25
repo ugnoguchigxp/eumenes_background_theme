@@ -300,7 +300,10 @@ function folds(p: Person): Line[] {
 			],
 			[0.5, 1.25, 0.3],
 			0.4,
-			Math.min(1.1, soft * from(40, 24) + glad * 0.8),
+			Math.min(
+				1.15,
+				Math.max(soft * from(40, 24) + glad * 0.8, p.look.nasolabial),
+			),
 		),
 		// Bags under the eyes.
 		line(
@@ -311,7 +314,7 @@ function folds(p: Person): Line[] {
 			],
 			[0.3, 0.95, 0.3],
 			0.3,
-			soft * from(44, 22),
+			Math.max(soft * from(44, 22), p.look.eyeBags),
 		),
 		line(
 			[
@@ -342,7 +345,7 @@ function folds(p: Person): Line[] {
 			],
 			[0.2, 0.9, 0.2],
 			0.3,
-			soft * from(54, 18),
+			Math.max(soft * from(54, 18), p.look.foreheadLines),
 		),
 		line(
 			[
@@ -352,7 +355,7 @@ function folds(p: Person): Line[] {
 			],
 			[0.2, 0.75, 0.2],
 			0.3,
-			soft * from(62, 16),
+			Math.max(soft * from(62, 16), p.look.foreheadLines * 0.85),
 		),
 		// Between them.
 		line(
@@ -363,7 +366,7 @@ function folds(p: Person): Line[] {
 			],
 			[0.2, 0.7, 0.3],
 			0.3,
-			(1 - woman) * from(50, 20),
+			Math.max((1 - woman) * from(50, 20), p.look.browFurrow),
 		),
 		// What hangs beside the chin.
 		line(

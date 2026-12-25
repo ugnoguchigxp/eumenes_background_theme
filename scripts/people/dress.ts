@@ -53,8 +53,19 @@ const bodyOf = ({
 	origin,
 	variety,
 	drawn,
+	likeness,
 	body,
-}: Person) => [seed, bodySeed, sex, age, origin, variety, drawn, body];
+}: Person) => [
+	seed,
+	bodySeed,
+	sex,
+	age,
+	origin,
+	variety,
+	drawn,
+	likeness,
+	body,
+];
 const shapeOf = (person: Person) => {
 	const { looks, kinds, face, mood } = person;
 	return [bodyOf(person), padded(person), looks, kinds, face, mood];

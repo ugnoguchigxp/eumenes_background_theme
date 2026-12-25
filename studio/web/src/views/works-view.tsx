@@ -6,7 +6,7 @@ import { samples } from "@shared/play";
 import { ApiStatusError } from "../api";
 import { Dialog } from "../components/ui/dialog";
 import { createWork, listWorks, removeWork } from "../domains/works/server";
-import { EpisodeGallery } from "./episode-gallery";
+import { EpisodeGallery, stageImage } from "./episode-gallery";
 
 const when = new Intl.DateTimeFormat("ja-JP", {
 	dateStyle: "medium",
@@ -109,11 +109,25 @@ function Works() {
 				{data?.map(({ id, title, scenes, faults, updatedAt }) => (
 					<li key={id}>
 						<a href={`/works/${id}/play`}>
-							<strong>{title || "（題がありません）"}</strong>
-							<small>
-								{scenes}場面・{when.format(new Date(updatedAt))}
-								{faults > 0 && <em>間違い {faults}</em>}
-							</small>
+							<img
+								className="catalog-cover"
+								src={
+									scenes && !faults
+										? `/api/works/${id}/thumbnail?v=${encodeURIComponent(updatedAt)}`
+										: stageImage
+								}
+								alt=""
+								width={640}
+								height={360}
+								loading="lazy"
+							/>
+							<span className="work-caption">
+								<strong>{title || "（題がありません）"}</strong>
+								<small>
+									{scenes}場面・{when.format(new Date(updatedAt))}
+									{faults > 0 && <em>間違い {faults}</em>}
+								</small>
+							</span>
 						</a>
 						<button
 							type="button"

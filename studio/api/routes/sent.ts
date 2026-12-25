@@ -22,3 +22,17 @@ export const unread = (error: Error): never => {
 		throw new HttpError(400, "送られた物を JSON として読めません。");
 	throw error;
 };
+
+/** A safe download name, with a UTF-8 title and an ASCII fallback. */
+export function namedAfter(title: string, ending: "json" | "html" | "mp4") {
+	const name =
+		title
+			.replace(/[\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\\/:*?"<>|]+/gu, " ")
+			.replace(/^[. ]+/, "")
+			.trim() || "作品";
+	const coded = encodeURIComponent(`${name}.${ending}`).replace(
+		/['()*]/g,
+		(c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+	);
+	return `attachment; filename="work.${ending}"; filename*=UTF-8''${coded}`;
+}

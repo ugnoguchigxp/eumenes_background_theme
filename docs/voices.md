@@ -101,7 +101,7 @@ bun scripts/sound/check.ts <作品> hear   # 声を1つずつ聞き取らせ、�
 bun scripts/sound/catalog.ts             # 声の目録を取り直す
 ```
 
-- 配役を JSON に書いた作品の台帳は、`heard` を `...writtenIn(作品, 足音)` から始めると、配役を二度書かずに済む（手本は [`scripts/sound/momotaro.ts`](../scripts/sound/momotaro.ts)）。
+- 配役を JSON に書いた題材の台帳は、[`taleScore`](../scripts/sound/tale.ts) で書くと、配役と読みを二度書かずに済む（手本は [`scripts/sound/coffee-refills.ts`](../scripts/sound/coffee-refills.ts)）。
 - 1文を作るのに、声の長さの2〜3倍かかる（5秒の声で10〜15秒）。1つずつ頼む。LARM が混んでいて断ったときと、つながらないときは、10分まで頼み直す。
 - 音はすべて MP3 で残し、MP3 で再生する（利用者の決定、2026-12-25）。作った声は `verification-reports/sound/…/voices/` に入り、再生用に切りそろえた物が画面に入る。どの台詞の声かは、作品の出来事の番号（`e7` など）で結び付く。git に入れるのは、見本の桃太郎の分だけ。
 - 読み違える漢字は、画面に出す台詞（`text`）を変えず、合成に渡す文（その台詞の `voice.read`）だけをかなにする。

@@ -3,7 +3,7 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
 import type { Around, Grip, Hold, Working } from "../../../src/player";
 import { followed } from "../../../src/props/made";
-import { arm, laid, type Touch } from "./arms";
+import { arm, between, handAt, laid, type Touch } from "./arms";
 import type { Built } from "./built";
 import { type Lifting, lifting, REACHING, touched } from "./lifting";
 import type { Side } from "./people";
@@ -126,28 +126,6 @@ export function reaching(
 			const { turns } = arm(bones, built, side, way, manner);
 			laid(bones, turns, clamp(use.much / 0.55));
 		},
-	};
-}
-
-/** Where a palm is as they stand, which way it looks, and which way its fingers go. */
-export function handAt(bones: Bones, built: Built, side: Side): Touch {
-	const { palm, faces, fingers } = built.hands[side];
-	const turn = bones.turn(`${side}_hand`);
-	const own = (it: Vector3) => it.clone().applyQuaternion(turn);
-	return {
-		palm: own(palm).add(bones.at(`${side}_hand`)),
-		into: own(faces),
-		along: own(fingers),
-	};
-}
-/** So much of the way from one touch to another, round which the fingers close as far as it goes. */
-export function between(from: Touch, to: Touch, much: number): Touch {
-	const near = (a: Vector3, b: Vector3) => a.clone().lerp(b, much);
-	return {
-		...to,
-		palm: near(from.palm, to.palm),
-		into: near(from.into, to.into).normalize(),
-		along: near(from.along!, to.along!).normalize(),
 	};
 }
 

@@ -21,6 +21,7 @@ import {
 	type Track,
 } from "../../src/player";
 import { readModel } from "./acting/people";
+import { captureOf } from "./capture";
 import { createFeet, watched } from "./hearing";
 import { nameOf, namesIn, speeds, told, wrong } from "./japanese";
 import { createMakers } from "./makers";
@@ -46,6 +47,7 @@ export type PlayPage = {
 declare global {
 	interface Window {
 		play?: PlayPage;
+		capture?: ReturnType<typeof captureOf>;
 	}
 }
 
@@ -174,6 +176,14 @@ async function play(judged: Judgement) {
 		},
 	});
 	const { clock, view } = show;
+	if (document.getElementById("capture-mode")) {
+		await show.put(judged, 0);
+		const cues = track
+			? cuesOf(show.tables(), track, createFeet(await model, stage)(work))
+			: [];
+		window.capture = captureOf(show, renderer.domElement, track, cues, named);
+		return;
+	}
 
 	/** Each time the picture has to be drawn though the second is the same. */
 	let changed = true;

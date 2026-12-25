@@ -21,75 +21,83 @@ const now = (how: Gesture, since: number): PersonNow => ({
 	gesture: { how, to: "it", since, long: GESTURES[how].long },
 });
 
-test.each(gestures)("nothing jumps: %s", (how) => {
-	const most: Record<string, number> = { hand: 0, head: 0, foot: 0, hips: 0 };
-	for (const who of [0, 5, 13, 20, 21]) {
-		const one = people[who]!;
-		const last = new Map<string, Vector3>();
-		// (Before it and after it they stand as if there were nothing.)
-		for (let t = -FRAME; t < GESTURES[how].long + 2 * FRAME; t += FRAME) {
-			const does = t >= 0 && t < GESTURES[how].long;
-			const { at, yaw, ...rest } = now(how, t);
-			const it = does ? { at, yaw, ...rest } : { at, yaw };
-			const body = placed(one, acts[who]!(it, 4 + t, around));
-			const names = both.flatMap((it) => [`${it}_hand`, `${it}_foot`]);
-			for (const name of [...names, "head", "hips"]) {
-				const is = body.joint(name);
-				const part = name.replace(/.*_/, "");
-				if (last.has(name))
-					most[part] = Math.max(most[part]!, is.distanceTo(last.get(name)!));
-				last.set(name, is);
-			}
-		}
-	}
-	if (process.env.ACTING) console.log(how, most);
-	// (Whoever throws up their arms does it with a swing.)
-	expect(most.hand).toBeLessThan(how === "cheer" ? 0.045 : 0.03);
-	expect(most.head).toBeLessThan(0.02);
-	expect(most.hips).toBeLessThan(0.01);
-	expect(most.foot).toBeLessThan(0.0005);
-}, 60_000);
-
-test.each(gestures)("no palm goes into what they wear: %s", (how) => {
-	const worst = { much: -Infinity, who: "" };
-	/** The same on the way there and back, which nobody sees for longer than a moment. */
-	const way = { much: -Infinity, who: "" };
-	for (const [who, one] of people.entries()) {
-		const { built } = one;
-		const palms = both.map((side) => palmOf(one, side));
-		const stands = new Bones(built, built.idle.at(0));
-		for (let t = 0.05; t < GESTURES[how].long; t += 0.11) {
-			const acted = acts[who]!(now(how, t), 4 + t, around);
-			const body = placed(one, acted);
-			// (Their trunk is known as they stand upright: a hand is seen from there as from the breast that bends, or from the leg.)
-			const back = acted.root.clone().invert();
-			const seenFrom = (bone: string, place: Vector3) =>
-				place
-					.clone()
-					.sub(acted.bones.at(bone))
-					.applyQuaternion(
-						stands.turn(bone).multiply(acted.bones.turn(bone).invert()),
-					)
-					.add(stands.at(bone));
-			for (const palm of palms) {
-				const at = body.shape(palm);
-				for (let i = 0; i < at.length; i += 3) {
-					const place = new Vector3().fromArray(at, i).applyMatrix4(back);
-					const low = seenFrom("left_leg", place);
-					const much = deepIn(
-						built.trunk,
-						how === "bow" && low.y < stands.at("hips").y
-							? low
-							: seenFrom("spine_2", place),
-					);
-					const most = t > 1.1 && t < GESTURES[how].long - 1.15 ? worst : way;
-					if (much > most.much)
-						Object.assign(most, { much, who: `${who} at ${t.toFixed(2)}` });
+test.each(gestures)(
+	"nothing jumps: %s",
+	(how) => {
+		const most: Record<string, number> = { hand: 0, head: 0, foot: 0, hips: 0 };
+		for (const who of [0, 5, 13, 20, 21]) {
+			const one = people[who]!;
+			const last = new Map<string, Vector3>();
+			// (Before it and after it they stand as if there were nothing.)
+			for (let t = -FRAME; t < GESTURES[how].long + 2 * FRAME; t += FRAME) {
+				const does = t >= 0 && t < GESTURES[how].long;
+				const { at, yaw, ...rest } = now(how, t);
+				const it = does ? { at, yaw, ...rest } : { at, yaw };
+				const body = placed(one, acts[who]!(it, 4 + t, around));
+				const names = both.flatMap((it) => [`${it}_hand`, `${it}_foot`]);
+				for (const name of [...names, "head", "hips"]) {
+					const is = body.joint(name);
+					const part = name.replace(/.*_/, "");
+					if (last.has(name))
+						most[part] = Math.max(most[part]!, is.distanceTo(last.get(name)!));
+					last.set(name, is);
 				}
 			}
 		}
-	}
-	if (process.env.ACTING) console.log(how, worst, way);
-	expect(worst.much < 0.01 ? "" : `${worst.who}: ${worst.much}`).toBe("");
-	expect(way.much < 0.03 ? "" : `${way.who}: ${way.much}`).toBe("");
-}, 60_000);
+		if (process.env.ACTING) console.log(how, most);
+		// (Whoever throws up their arms does it with a swing.)
+		expect(most.hand).toBeLessThan(how === "cheer" ? 0.045 : 0.03);
+		expect(most.head).toBeLessThan(0.02);
+		expect(most.hips).toBeLessThan(0.01);
+		expect(most.foot).toBeLessThan(0.0005);
+	},
+	60_000,
+);
+
+test.each(gestures)(
+	"no palm goes into what they wear: %s",
+	(how) => {
+		const worst = { much: -Infinity, who: "" };
+		/** The same on the way there and back, which nobody sees for longer than a moment. */
+		const way = { much: -Infinity, who: "" };
+		for (const [who, one] of people.entries()) {
+			const { built } = one;
+			const palms = both.map((side) => palmOf(one, side));
+			const stands = new Bones(built, built.idle.at(0));
+			for (let t = 0.05; t < GESTURES[how].long; t += 0.11) {
+				const acted = acts[who]!(now(how, t), 4 + t, around);
+				const body = placed(one, acted);
+				// (Their trunk is known as they stand upright: a hand is seen from there as from the breast that bends, or from the leg.)
+				const back = acted.root.clone().invert();
+				const seenFrom = (bone: string, place: Vector3) =>
+					place
+						.clone()
+						.sub(acted.bones.at(bone))
+						.applyQuaternion(
+							stands.turn(bone).multiply(acted.bones.turn(bone).invert()),
+						)
+						.add(stands.at(bone));
+				for (const palm of palms) {
+					const at = body.shape(palm);
+					for (let i = 0; i < at.length; i += 3) {
+						const place = new Vector3().fromArray(at, i).applyMatrix4(back);
+						const low = seenFrom("left_leg", place);
+						const much = deepIn(
+							built.trunk,
+							how === "bow" && low.y < stands.at("hips").y
+								? low
+								: seenFrom("spine_2", place),
+						);
+						const most = t > 1.1 && t < GESTURES[how].long - 1.15 ? worst : way;
+						if (much > most.much)
+							Object.assign(most, { much, who: `${who} at ${t.toFixed(2)}` });
+					}
+				}
+			}
+		}
+		if (process.env.ACTING) console.log(how, worst, way);
+		expect(worst.much < 0.01 ? "" : `${worst.who}: ${worst.much}`).toBe("");
+		expect(way.much < 0.03 ? "" : `${way.who}: ${way.much}`).toBe("");
+	},
+	60_000,
+);

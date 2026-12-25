@@ -73,7 +73,8 @@ const sane: Record<string, [number, number]> = {
 /** The face's numbers, and the steps of the shapings that come on top. */
 export function faceOf(model: Model, p: Person) {
 	const d = dice(p.seed * 7 + 3);
-	const { looks, drawn } = p;
+	const { looks, drawn, likeness } = p;
+	const anime = 1 - 0.75 * likeness;
 	/** Eyes that laugh a little stay open in a drawing; who laughs heartily shuts them. */
 	const { laugh = 0, browsUp = 0 } = p.mood;
 	const merry = beaming(p);
@@ -116,7 +117,7 @@ export function faceOf(model: Model, p: Person) {
 		jawWide: man * 0.5 - woman * 0.5,
 		jawCorner: man * (0.2 + 0.4 * looks) - woman * 0.2,
 		// The high forehead is a young one's: men's faces and old ones sit higher on the head.
-		faceLow: (1.3 - 0.3 * man - 0.5 * Math.min(1, old)) * drawn,
+		faceLow: (1.3 - 0.3 * man - 0.5 * Math.min(1, old)) * drawn * anime,
 		jawLong: -0.2 * looks,
 		chinWide: man * 0.5 - woman * 0.15,
 		chinOut: man * 0.3 * looks,
@@ -126,32 +127,34 @@ export function faceOf(model: Model, p: Person) {
 		foreheadRound: -p.sex * 0.15,
 		eyeSize:
 			woman * 0.36 +
-			man * (1 - 0.95 * grown) * drawn * young +
+			man * (1 - 0.95 * grown) * drawn * anime * young +
 			0.35 * looks +
-			drawn * (2.1 - 0.5 * man * grown) * young,
-		eyeUp: -0.35 * drawn,
-		eyeApart: 1.1 * drawn,
+			drawn * anime * (2.1 - 0.5 * man * grown) * young,
+		eyeUp: -0.35 * drawn * anime,
+		eyeApart: 1.1 * drawn * anime,
 		eyeUpper:
 			drawn *
+				anime *
 				(1.95 + 0.4 * woman + 0.5 * laugh - 1.1 * browsUp) *
 				(0.4 + 0.6 * young) *
 				low *
 				(1 - merry) -
 			2 * merry,
-		eyeLower: drawn * (0.95 + 0.9 * laugh) * young * (1 - merry) - 5 * merry,
+		eyeLower:
+			drawn * anime * (0.95 + 0.9 * laugh) * young * (1 - merry) - 5 * merry,
 		// The upper lid is a round arch out to its end, and that a little higher than the inner one.
-		eyeHood: -0.85 * drawn * young * (1 - merry),
-		eyeOuterLift: 0.35 * drawn * young * (1 - merry),
-		noseSize: man * 0.25 - woman * 0.4 - 0.2 * looks - drawn * 0.85,
-		nostrils: -drawn * 0.5,
-		mouthSize: p.sex * 0.08 - drawn * (0.3 + 0.25 * woman),
-		lipUpperFull: woman * 0.25 - man * 0.12 - drawn * 0.45,
-		lipLowerFull: woman * 0.2 - man * 0.1 - drawn * 0.35,
+		eyeHood: -0.85 * drawn * anime * young * (1 - merry),
+		eyeOuterLift: 0.35 * drawn * anime * young * (1 - merry),
+		noseSize: man * 0.25 - woman * 0.4 - 0.2 * looks - drawn * 0.85 * anime,
+		nostrils: -drawn * 0.5 * anime,
+		mouthSize: p.sex * 0.08 - drawn * (0.3 + 0.25 * woman) * anime,
+		lipUpperFull: woman * 0.25 - man * 0.12 - drawn * 0.45 * anime,
+		lipLowerFull: woman * 0.2 - man * 0.1 - drawn * 0.35 * anime,
 		sag: old * 0.85 * (1 - 0.6 * looks),
-		mouthCorner: 0.22 + 0.4 * drawn,
+		mouthCorner: 0.22 + 0.4 * drawn * anime,
 		// Drawn ears are large and stand off a little: they show beside most hair.
-		earSize: 0.3 * drawn,
-		earOut: 0.4 * drawn,
+		earSize: 0.3 * drawn * anime,
+		earOut: 0.4 * drawn * anime,
 		uneven: d.bell() * 0.5 * Math.min(1, p.variety) * (1 - 0.6 * looks),
 	};
 	const add = (more: FaceDials) => {
@@ -172,8 +175,12 @@ export function faceOf(model: Model, p: Person) {
 		);
 	}
 	// A pointed kind of face on somebody whose own is so already would be a caricature.
+	const wide = 1 + 0.35 * likeness;
 	for (const [name, [least, most]] of Object.entries(sane))
-		steps[name] = Math.min(most, Math.max(least, steps[name] ?? 0));
+		steps[name] = Math.min(
+			most * wide,
+			Math.max(least * wide, steps[name] ?? 0),
+		);
 	// Who laughs has the corners up already.
 	steps.mouthCorner! *= 1 - Math.min(1, laugh * 1.4);
 	add(p.face);

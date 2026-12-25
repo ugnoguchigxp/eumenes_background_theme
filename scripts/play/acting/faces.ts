@@ -6,6 +6,7 @@
 import { BufferAttribute, type Mesh, type Object3D } from "three";
 import { gently } from "../../../src/algorithms/vector";
 import type { Mood, PersonNow } from "../../../src/play";
+import { chewing } from "./chores";
 import type { actor, Person, maker } from "./people";
 import { startled } from "./startling";
 
@@ -29,7 +30,12 @@ const mouths: Person["mood"][] = [{ laugh: 0.42 }, { pout: 0.45 }];
 
 /** How much of each mood a face has, and after them of each of the two mouths. */
 export function weights(
-	{ feels, says, startle }: Pick<PersonNow, "feels" | "says" | "startle">,
+	{
+		feels,
+		says,
+		startle,
+		use,
+	}: Pick<PersonNow, "feels" | "says" | "startle" | "use">,
 	seed: number,
 ): number[] {
 	const out = moods.map(() => 0);
@@ -46,7 +52,7 @@ export function weights(
 	if (startle)
 		out[moods.indexOf("surprised")]! +=
 			startled(startle).face * (1 - out.reduce((sum, it) => sum + it, 0));
-	if (!says) return [...out, 0, 0];
+	if (!says) return [...out, ...(use?.how === "eat" ? chewing(use) : [0, 0])];
 	const { since: t, long } = says;
 	const talks = gently(t / 0.1) * (1 - gently((t - (long - 0.2)) / 0.18)) || 0;
 	const own = (seed % 19) * 0.73;

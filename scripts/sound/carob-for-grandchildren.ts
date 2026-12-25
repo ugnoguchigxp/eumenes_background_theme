@@ -19,14 +19,14 @@ export const carobForGrandchildren = taleScore(
 			river,
 			drip: once(
 				"ぽつぽつと降る",
-				"A few single raindrops falling on dry ground",
+				"Water drops dripping slowly one by one into a puddle",
 				2.6,
 				-22,
 				{ above: 200, takes: 3 },
 			),
 			downpour: once(
 				"樽の口ほどの大雨",
-				"Extremely heavy rain pouring down and hammering on the ground",
+				"A heavy rainstorm pouring down loudly on a roof",
 				4.6,
 				-24,
 			),
@@ -84,7 +84,7 @@ export const carobForGrandchildren = taleScore(
 			),
 		},
 		scenes: {
-			rain: { around: ["dry-1"], music: ["music-rain-1"] },
+			rain: { around: ["dry-2"], music: ["music-rain-1"] },
 			planting: { around: ["river-2"], music: ["music-planting-1"] },
 			seventy: { around: ["river-2"], music: ["music-seventy-1"] },
 		},

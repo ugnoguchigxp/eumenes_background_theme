@@ -33,7 +33,9 @@ export const extras: Record<
 	glasses: [
 		none,
 		one("round", "丸めがね"),
+		one("rimlessRound", "細い丸めがね", 0, ["formal", "work", "casual"]),
 		one("square", "四角いめがね"),
+		one("thinSquare", "細い四角めがね", 0, ["formal", "work", "casual"]),
 		one("half", "ハーフリム", 0, ["formal", "work", "casual"]),
 		one("sunglasses", "サングラス", 0, ["casual", "sport"]),
 	],

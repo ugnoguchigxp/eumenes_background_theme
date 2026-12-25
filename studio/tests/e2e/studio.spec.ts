@@ -74,6 +74,10 @@ test("the menu opens players first and an episode is listed as a work after savi
 	await page.getByRole("link", { name: "作品一覧", exact: true }).click();
 	const work = works.getByRole("link", { name: new RegExp(savedTitle) });
 	await expect(work).toHaveAttribute("href", player);
+	await work.scrollIntoViewIfNeeded();
+	await expect(work.locator("img")).toHaveJSProperty("naturalWidth", 640, {
+		timeout: 50_000,
+	});
 	await work.click();
 	await expect(page).toHaveURL(new RegExp(`${player}$`));
 	await expect(page.getByRole("heading", { name: savedTitle })).toBeVisible();

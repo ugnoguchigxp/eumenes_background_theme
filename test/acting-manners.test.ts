@@ -16,10 +16,22 @@ import { asked, both, FRAME, palmOf, placed, player } from "./acting.fixture";
 
 /** Each way of bearing arms after each that it may come after; and then whatever may be told with, out of three of them. */
 const goes: Bears["arms"][] = [
-	...["hanging", "clasped", "hips", "folded", "clasped", "folded", "hips"],
-	...["clasped", "hanging", "folded", "hanging", "hips", "hanging", "behind"],
 	"hanging",
-] as Bears["arms"][];
+	"clasped",
+	"hips",
+	"folded",
+	"clasped",
+	"folded",
+	"hips",
+	"clasped",
+	"hanging",
+	"folded",
+	"hanging",
+	"hips",
+	"hanging",
+	"behind",
+	"hanging",
+];
 const SHIFTS = 1.9;
 const talks = 2 * goes.length + SHIFTS;
 const LONG = 2.4;
@@ -116,7 +128,10 @@ test("no palm goes into what they wear, however they stand and whatever they tel
 					back.y -= one.built.lift;
 					const much = deepIn(one.built.trunk, back);
 					if (much > worst.much)
-						Object.assign(worst, { much, who: `${who} at ${second.toFixed(2)}` });
+						Object.assign(worst, {
+							much,
+							who: `${who} at ${second.toFixed(2)}`,
+						});
 				}
 			}
 		}

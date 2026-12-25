@@ -49,7 +49,8 @@ export type PersonNow = {
 	};
 	/**
 	 * While they do with something what it is there for: seconds since they began, and seconds that it takes. `lies`: how
-	 * the thing lies that it is done to, `on`, or that is worked where it stands. `much`: how far that is open, or on.
+	 * the thing lies that it is done to, `on`, or that is worked where it stands. `much`: how far that is open, or on;
+	 * and of what they eat, how much of it is gone after this bite.
 	 */
 	use?: {
 		how: Use;
@@ -360,6 +361,8 @@ function doneAt(
 		since: t - from,
 		long: to - from,
 		...(works && { much: muchAt(turns.get(what), t) }),
+		// (Which bite it is does not change while it is bitten off.)
+		...(how === "eat" && { much: muchAt(turns.get(what), to) }),
 		...("has" in move && { grasp: (move.has - from) / (to - from) }),
 	};
 }
