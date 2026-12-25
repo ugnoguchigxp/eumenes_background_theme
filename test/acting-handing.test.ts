@@ -25,11 +25,20 @@ function sound(worst: Worst, pair: number, leap = 0.03) {
 	expect({ pair, swap: worst.swap < 0.01 }).toEqual({ pair, swap: true });
 }
 
-test.each(["peach", "baby"] satisfies Thing[])(
-	"twenty pairs hand the %s to and fro with their palms on it",
-	(what) => {
+/** The twenty pairs by fives, from each of these on: all of them at once take a slow machine too long for one test. */
+const fives = [0, 5, 10, 15] as const;
+const five = (from: number) =>
+	pairs.slice(from, from + 5).map((pair, i) => [from + i, pair] as const);
+
+test.each(
+	(["peach", "baby"] satisfies Thing[]).flatMap((what) =>
+		fives.map((from) => [what, from] as const),
+	),
+)(
+	"twenty pairs hand the %s to and fro with their palms on it, from the pair %i on",
+	(what, from) => {
 		const where = { one: "here", two: "beside", [what]: "here" };
-		for (const [i, pair] of pairs.entries())
+		for (const [i, pair] of five(from))
 			sound(measured(pair, handingOn(what), where), i);
 	},
 );
