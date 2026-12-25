@@ -2,6 +2,14 @@
 peer = false
 minimumReleaseAge = 604800
 
+[run]
+# Whatever `bun run` started ends with whoever started it.
+noOrphans = true
+
+[test]
+# No test run is left behind: neither one that never ends, nor one whose starter is gone.
+preload = ["./test/watched.ts"]
+
 [lint]
 config = "./lint.jsonc"
 maxWarnings = 0
