@@ -16,13 +16,13 @@ import { SceneSound } from "../sound/scene-sound";
 import { before, Tool } from "./cards";
 import {
 	best,
-	boxesIn,
+	boxesFor,
+	hadIn,
 	marksOf,
 	placesIn,
 	putAt,
 	statesIn,
 	statesNow,
-	wearablesIn,
 } from "./choices";
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
@@ -294,12 +294,7 @@ function Settings({
 								...("prop" in it ? putAt(stage) : marksOf(stage)).map(
 									(value) => ({ value, label: called(value) }),
 								),
-								...boxesIn(work)
-									.filter(
-										() =>
-											"prop" in it &&
-											!registered.props[it.prop]?.can.includes("open"),
-									)
+								...("prop" in it ? boxesFor(work, it.id) : [])
 									.map(({ id }) => ({
 										value: id,
 										label: `${nameOf(id)}の中`,
@@ -307,12 +302,11 @@ function Settings({
 								...work.cast
 									.filter(
 										({ id }) =>
-											Object.hasOwn(at, id) &&
-											wearablesIn(work).some((worn) => worn.id === it.id),
+											Object.hasOwn(at, id) && hadIn(work, it.id),
 									)
 									.map(({ id }) => ({
 										value: id,
-										label: `${nameOf(id)}が着けている`,
+										label: `${nameOf(id)}が${hadIn(work, it.id)}`,
 									})),
 							]}
 							onChoose={(mark) => {

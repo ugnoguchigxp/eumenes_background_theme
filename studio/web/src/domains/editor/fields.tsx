@@ -6,6 +6,7 @@ import {
 	gestures,
 	moods,
 	paces,
+	pairings,
 	pauses,
 	registered,
 	spellOf,
@@ -79,6 +80,8 @@ const asked: Record<string, Asked> = {
 		key: "to",
 		none: "なし",
 	},
+	partner: { label: "だれと", of: ({ people }) => people, key: "with" },
+	pairing: { label: "何をする", of: () => Object.keys(pairings), key: "how" },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
 	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
@@ -101,6 +104,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	sit: ["who", "seat"],
 	stand: ["who"],
 	gesture: ["who", "does", "towards"],
+	together: ["who", "partner", "pairing"],
 	// (All of it is asked for in <Casting>.)
 	cast: [],
 	drift: ["what", "along", "pace"],
@@ -111,7 +115,7 @@ const words: Record<string, Readonly<Record<string, string>>> = {
 	pace: paces,
 	long: pauses,
 	mood: faces,
-	how: { ...startles, ...gestures },
+	how: { ...startles, ...gestures, ...pairings },
 };
 
 export function Fields({

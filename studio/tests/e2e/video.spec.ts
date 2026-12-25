@@ -114,6 +114,17 @@ test("exports a work and an episode at 30 fps with the saved audio", async ({
 	await expect(page.getByText("声が未作成の台詞が1件あります。")).toBeVisible();
 	await post("/api/voices/one", { ...voice, pace: 1, high: 1, read: text });
 
+	await page.addInitScript(() => {
+		const decode = AudioContext.prototype.decodeAudioData;
+		const inspected = new Promise<void>((ready) => {
+			document.addEventListener("resume-audio-decoding", () => ready(), {
+				once: true,
+			});
+		});
+		AudioContext.prototype.decodeAudioData = function (...args) {
+			return inspected.then(() => decode.apply(this, args));
+		};
+	});
 	for (const [kind, path, viewport, size] of [
 		[
 			"wide",
@@ -130,9 +141,19 @@ test("exports a work and an episode at 30 fps with the saved audio", async ({
 	] as const) {
 		await page.setViewportSize(viewport);
 		await page.goto(path);
+		await expect(page.getByRole("status")).toHaveText("音声を読み込み中…", {
+			timeout: 40_000,
+		});
+		const bar = page.getByRole("progressbar", { name: "再生の準備" });
+		await expect(bar).toBeInViewport({ ratio: 1 });
+		await expect(bar).toHaveJSProperty("value", 3);
+		await page.evaluate(() =>
+			document.dispatchEvent(new Event("resume-audio-decoding")),
+		);
 		await page.waitForFunction(() => window.play?.heard, undefined, {
 			timeout: 40_000,
 		});
+		await expect(bar).toBeHidden();
 		const timeline = await page.evaluate(() => {
 			const { clock } = window.play!.show;
 			const { cues, sound } = window.play!.heard!;

@@ -1,9 +1,14 @@
 /** @jest-environment jsdom */
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	createMemoryHistory,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "bun:test";
 import type { VideoInfo, VideoJob } from "@shared/schemas/videos";
-import { App } from "../App";
 import { router } from "../router";
 
 const stamp = "a".repeat(64);
@@ -52,15 +57,21 @@ function api(added: Partial<VideoInfo> = {}) {
 	};
 }
 
-async function open(id: string, version = stamp) {
-	await act(async () => {
-		await router.navigate({
-			to: "/videos/$kind/$id",
-			params: { kind: "works", id },
-			search: { stamp: version },
-		});
+function open(id: string, version = stamp) {
+	const testRouter = createRouter({
+		routeTree: router.routeTree,
+		history: createMemoryHistory({
+			initialEntries: [`/videos/works/${id}?stamp=${version}`],
+		}),
 	});
-	render(<App />);
+	const queries = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	render(
+		<QueryClientProvider client={queries}>
+			<RouterProvider router={testRouter} />
+		</QueryClientProvider>,
+	);
 	return userEvent.setup();
 }
 
@@ -68,7 +79,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("shows audio that is missing, then polls an export and offers the checked file", async () => {
 	const { request, update } = api({ missingVoices: 2, missingSounds: ["雨"] });
-	const user = await open("wide-video");
+	const user = open("wide-video");
 	expect(
 		await screen.findByText("声が未作成の台詞が2件あります。"),
 	).toBeInTheDocument();
@@ -104,7 +115,7 @@ test("can stop an open job and labels a job from a different version", async () 
 			total: 0,
 		},
 	});
-	const user = await open("queue-video");
+	const user = open("queue-video");
 	expect(
 		await screen.findByText("先に開いた作品 ・ 第6版"),
 	).toBeInTheDocument();
@@ -114,7 +125,7 @@ test("can stop an open job and labels a job from a different version", async () 
 
 test("a playback link for a different version asks for a refresh", async () => {
 	api();
-	await open("stale-video", "b".repeat(64));
+	open("stale-video", "b".repeat(64));
 	expect(await screen.findByRole("alert")).toHaveTextContent(
 		"再生画面を開き直して",
 	);

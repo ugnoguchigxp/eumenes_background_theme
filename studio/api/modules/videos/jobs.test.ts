@@ -33,8 +33,8 @@ test("publishes a finished file and queues another source until the first one is
 	const allow = Promise.withResolvers<void>();
 	try {
 		const render = vi.fn<typeof captureVideo>(
-			async ({ html, output, progress }) => {
-				expect(html).toContain('<meta id="capture-mode">');
+			async ({ work, output, progress }) => {
+				expect(work).toEqual(sample);
 				progress({ state: "drawing", frames: 0, total: 15 });
 				await allow.promise;
 				progress({ state: "checking", frames: 15, total: 15 });

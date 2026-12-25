@@ -3,10 +3,14 @@ import {
 	check,
 	edited,
 	insideOf,
+	isBasin,
+	needsOn,
+	opening,
 	registered,
 	type Edit,
 	type Event,
 	type Judgement,
+	type PropPlan,
 	type State,
 	type Use,
 	type Work,
@@ -18,8 +22,13 @@ type Id = { id: string };
 const ids = (all: readonly Id[]) => all.map(({ id }) => id);
 
 /** The things of a work that can be opened, and may have another in them till then. */
-export const boxesIn = ({ props }: Work) =>
-	props.filter(({ prop }) => registered.props[prop]?.can.includes("open"));
+const boxesIn = ({ props }: Work) =>
+	props.filter(({ prop }) => opening(registered.props[prop]?.can ?? []));
+/** Those that this thing may be in: none, if it can be opened itself. */
+export const boxesFor = (work: Work, thing: string) => {
+	const boxes = boxesIn(work);
+	return boxes.some(({ id }) => id === thing) ? [] : boxes;
+};
 
 type Kinds = readonly (readonly [id: string, prop: string])[];
 /** What is built into a stage, and what it is. */
@@ -35,6 +44,8 @@ const usesOf = (kinds: Kinds) =>
 			return can ? [[id, can]] : [];
 		}),
 	) as Record<string, readonly Use[]>;
+/** The two states of what may stand open as a scene begins, and has no others. */
+const shutOrOpen = ["closed", "open"] as const;
 /** The two states of each of all in a scene that has them, and which of them it has if nothing is said: a lamp is on at night. */
 export const statesIn = (
 	{ props }: Work,
@@ -44,7 +55,8 @@ export const statesIn = (
 		...props.map(({ id, prop }) => [id, prop] as const),
 		...builtInto(stage),
 	].flatMap(([id, prop]) => {
-		const states = registered.props[prop]?.states;
+		const { can = [], states = opening(can) ? shutOrOpen : undefined } =
+			registered.props[prop] ?? {};
 		const { on } = registered.stages[stage]?.fixtures?.[id] ?? {};
 		return states
 			? [{ id, states, usual: states[on?.includes(time) ? 1 : 0] }]
@@ -62,18 +74,22 @@ export const putAt = (stage: string) => [
 export const statesNow = (
 	work: Work,
 	scene: SceneScript,
-	{ much }: Standing,
+	{ much, opened }: Standing,
 ): Record<string, State> =>
 	Object.fromEntries(
 		statesIn(work, scene).flatMap(({ id, states, usual }) => {
-			const is = states[much.get(id) ? 1 : 0];
+			const is = states[much.get(id) || opened.has(id) ? 1 : 0];
 			return is === usual ? [] : [[id, is]];
 		}),
 	);
 
-/** The things of a work that somebody can have on. */
-export const wearablesIn = ({ props }: Work) =>
-	props.filter(({ prop }) => registered.props[prop]?.wears !== undefined);
+/** How somebody has this thing as a scene begins, in place of a mark: on, or in their hands. Nothing, if nobody can. */
+export function hadIn({ props }: Work, thing: string) {
+	const kind = props.find(({ id }) => id === thing)?.prop;
+	const plan = kind === undefined ? undefined : registered.props[kind];
+	if (plan?.wears !== undefined) return "着けている";
+	return plan?.can.includes("pickUp") ? "持っている" : undefined;
+}
 
 /** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are, and what they have on stays on them. */
 export function placesIn(now: Standing) {
@@ -316,6 +332,14 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 			return people.map((who) => ({ do: deed, who }));
 		case "gesture":
 			return people.map((who) => ({ do: deed, who, how: "bow" }));
+		case "together":
+			return each(people, (who) =>
+				people.flatMap((other) =>
+					other === who
+						? []
+						: [{ do: deed, who, with: other, how: "hold-hands" }],
+				),
+			);
 		case "cast": {
 			const [how] = Object.keys(registered.spells ?? {});
 			return how === undefined

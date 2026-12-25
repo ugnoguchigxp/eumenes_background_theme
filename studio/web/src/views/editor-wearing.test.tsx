@@ -64,3 +64,40 @@ it("is put on somebody or on oneself, stays on in the next scene, and is off wit
 	expect(field("ベール")).toHaveDisplayValue("出ない");
 	expect(now().faults).toEqual([]);
 });
+
+it("begins with a sword in somebody's hand, and with its sheath at their side", async () => {
+	const { user, now } = await opened(emptyWork());
+	await user.click(button("人を足す"));
+	await user.clear(field("名前"));
+	await user.type(field("名前"), "神");
+	await user.click(button("抜いた剣を足す"));
+	await user.click(button("腰の剣を足す"));
+	await user.click(button("場面を足す"));
+	await user.selectOptions(field("抜いた剣"), "神が持っている");
+	await user.selectOptions(field("腰の剣"), "神が着けている");
+	const { work, faults } = now();
+	const [god] = work.cast;
+	const [blade, sheath] = work.props;
+	expect(work.scenes.at(-1)!.begins).toMatchObject({
+		at: { [blade!.id]: god!.id, [sheath!.id]: god!.id },
+	});
+	expect(faults).toEqual([]);
+});
+
+it("begins with what has come off lying there, and keeps that on another stage", async () => {
+	const { user, now } = await opened(emptyWork());
+	await user.click(button("大蛇の尾を足す"));
+	await user.click(button("場面を足す"));
+	const begins = () => now().work.scenes.at(-1)!.begins as { are?: unknown };
+	const tail = now().work.props[0]!.id;
+	expect(field("大蛇の尾の様子")).toHaveDisplayValue("閉まっている");
+	await user.selectOptions(field("大蛇の尾の様子"), "開いている");
+	expect(begins().are).toEqual({ [tail]: "open" });
+	expect(now().faults).toEqual([]);
+	const stage = field("舞台") as HTMLSelectElement;
+	const other = [...stage.options].find(({ value }) => value !== stage.value)!;
+	await user.selectOptions(stage, other.value);
+	expect(begins().are).toEqual({ [tail]: "open" });
+	await user.selectOptions(field("大蛇の尾の様子"), "閉まっている");
+	expect(begins().are).toBeUndefined();
+});

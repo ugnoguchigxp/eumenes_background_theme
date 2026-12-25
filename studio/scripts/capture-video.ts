@@ -2,7 +2,9 @@
 import type { Browser, Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { open, truncate } from "node:fs/promises";
-import { turn } from "../shared/making";
+import { pageOf, turn } from "../shared/making";
+import type { Track, Work } from "../shared/play";
+import { repositoryRoot } from "../shared/root";
 import { VIDEO_FPS, type VideoJob } from "../shared/schemas/videos";
 
 const RATE = 48_000;
@@ -200,7 +202,8 @@ export async function checkVideo(
 }
 
 export async function captureVideo({
-	html,
+	work,
+	track,
 	size,
 	tools,
 	audio,
@@ -208,7 +211,8 @@ export async function captureVideo({
 	signal,
 	progress,
 }: {
-	html: string;
+	work: Work;
+	track: Track | undefined;
 	size: Size;
 	tools: VideoTools;
 	audio: string;
@@ -216,6 +220,13 @@ export async function captureVideo({
 	signal: AbortSignal;
 	progress: (state: Progress) => void;
 }) {
+	signal.throwIfAborted();
+	const html = await pageOf(
+		work,
+		repositoryRoot(),
+		track,
+		'<meta id="capture-mode">',
+	);
 	const leave =
 		process.platform === "darwin"
 			? await turn("browser", 2, signal)

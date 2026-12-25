@@ -42,6 +42,7 @@ const kinds: Record<Event["do"], "narrate" | "say" | "act" | "picture"> = {
 	sit: "act",
 	stand: "act",
 	gesture: "act",
+	together: "act",
 	cast: "act",
 	drift: "act",
 	shot: "picture",

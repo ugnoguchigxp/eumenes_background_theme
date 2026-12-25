@@ -14,8 +14,11 @@ export {
 	emptyWork,
 	form,
 	insideOf,
+	isBasin,
 	lulls,
 	moods,
+	needsOn,
+	opening,
 	name,
 	orderForm,
 	partsOf,
@@ -37,6 +40,7 @@ export {
 	type Use,
 	type Work,
 } from "../../src/play";
+export type { PropPlan } from "../../src/play/registered";
 export { registered };
 export { heard } from "../../scripts/play/heard";
 export {
@@ -47,6 +51,7 @@ export {
 	nameOf,
 	namesIn,
 	paces,
+	pairings,
 	pauses,
 	speeds,
 	spellOf,

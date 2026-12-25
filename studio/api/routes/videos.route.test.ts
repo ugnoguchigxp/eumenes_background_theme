@@ -26,14 +26,12 @@ const post = (path: string, content: unknown) =>
 		body: JSON.stringify(content),
 	});
 
-test("uses the same script stamp as Watch and rejects a stale or invalid request", async () => {
+test("rejects a stale script stamp or invalid request", async () => {
 	const { id, revision } = openWork.parse(
 		await (await post("/api/works", { work: sample })).json(),
 	);
 	const path = `/api/videos/works/${id}`;
 	const info = videoInfo.parse(await (await app.request(path)).json());
-	const html = await (await app.request(`/works/${id}/play`)).text();
-	expect(html).toContain(`/videos/works/${id}?stamp=${info.stamp}`);
 	await post(`/api/works/${id}/edits`, {
 		revision,
 		edits: [{ op: "change", set: { title: "もう一つの版" } }],

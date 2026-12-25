@@ -6,9 +6,7 @@ import {
 	videoTools,
 	type VideoTools,
 } from "../../../scripts/capture-video";
-import { pageOf } from "../../../shared/making";
 import type { Track, Work } from "../../../shared/play";
-import { repositoryRoot } from "../../../shared/root";
 import {
 	VIDEO_FPS,
 	videoRunning,
@@ -67,15 +65,10 @@ export function createVideos(
 			const output = join(work, "output.part.mp4");
 			const audio = join(work, "mix.f32");
 			try {
-				const html = await pageOf(
-					input.work,
-					repositoryRoot(),
-					input.track,
-					'<meta id="capture-mode">',
-				);
 				signal.throwIfAborted();
 				await render({
-					html,
+					work: input.work,
+					track: input.track,
 					size: videoSizes[view.orientation],
 					tools,
 					audio,
