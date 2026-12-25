@@ -83,12 +83,12 @@ export type PropDrawn = {
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;
 	floats: number;
+	/** How large it is for the light round it, from its middle, when it stands open so far. */
+	bulks(open: number): readonly Bulk[];
 	/** There if it can be opened. */
 	opens?: {
 		/** Has it stand open so far: at 0 it is shut and looks whole, at 1 as open as it gets. */
 		set(much: number): void;
-	/** How large it is for the light round it, from its middle, when it stands open so far. */
-	bulks(open: number): readonly Bulk[];
 		/** Where the hands are that have opened it so far. */
 		grips(much: number): Grips;
 		/** Where the middle of what is in it lies, from its own; that is turned as it is itself. */
@@ -121,8 +121,8 @@ export type PersonDrawn = {
 	stand(now: PersonNow, second: number, around: Around): void;
 	/** Once they stand so: where on the stage the middle of what they hold is, and how it is turned. */
 	hands(into: Matrix4): Matrix4;
-	dispose(): void;
-};
 	/** And where on it what of them keeps light from the ground is, and their head. */
 	bulks(): readonly Bulk[];
 	head(): Head;
+	dispose(): void;
+};
