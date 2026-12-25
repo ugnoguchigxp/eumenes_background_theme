@@ -40,6 +40,8 @@ const sentences = {
 		least: string,
 		most: string,
 	) => `${name} of ${what} goes from ${least} to ${most}, not ${given}`,
+	whole: (what: string, name: string, given: string) =>
+		`${name} of ${what} is a whole number, not ${given}`,
 	version: (
 		what: "stage" | "prop" | "spell" | "people",
 		name: string,
@@ -67,17 +69,20 @@ const sentences = {
 	cannotWear: (what: string) =>
 		`${what} is nothing that one has on: it begins at a mark`,
 	lies: (who: string) =>
-		`${who} lies flat on the ground, and gets up no more in this scene`,
+		`${who} lies on the ground: for that they have to "stand" up first`,
 	sits: (who: string, on: string) =>
 		`${who} sits on ${on}: for that they have to "stand" up first`,
-	stands: (who: string) => `${who} does not sit`,
+	stands: (who: string) => `${who} stands already`,
+	toppled: (what: string) => `${what} has gone over, and lies there`,
 	noLap: (how: string) =>
 		`"${how}" is only for whoever sits on a chair or on an edge: they have to "sit" down first`,
 	noSeat: (what: string) => `nobody can sit on ${what} as it is there`,
 	noRoom: (who: string, at: string) =>
 		`there is no room behind ${who} at ${at} to fall flat`,
+	noRoomAhead: (who: string, at: string) =>
+		`there is no room before ${who} at ${at} to fall on their face`,
 	fallsOn: (who: string, other: string) =>
-		`${who} would fall on ${other}, who stands behind them`,
+		`${who} would fall on ${other}, which is right there`,
 	liesAt: (who: string, at: string) =>
 		`${who} lies flat on the ground at ${at}, where nobody can stand now`,
 	liesAcross: (who: string, other: string) =>
@@ -123,6 +128,8 @@ const sentences = {
 		`${what} is not ${state}: that has to come first`,
 	noWater: (what: string) =>
 		`there is no water there for ${what}: "on" has to be a tap that is on or a tub that is full, within reach, and may be left out only at a mark with water before it, as on a river's edge`,
+	onWater: (who: string, at: string) =>
+		`${who} is at ${at}, where there is water before them and nothing to wipe`,
 	handsFull: (who: string, what: string) =>
 		`${who} has both hands on ${what}, and none is free`,
 	farFrom: (who: string, at: string, place: string) =>
@@ -143,6 +150,8 @@ const sentences = {
 		`${who} stands at ${at}, which ${walker} has to walk past`,
 	towards: (one: string, other: string) =>
 		`${one} and ${other} walk towards each other on one way`,
+	round: (...who: string[]) =>
+		`${who.join(", ")} change places all round in one beat, and there is no room to go by each other: somebody has to go first, to where nobody is`,
 	crowded: (one: string, other: string, at: string) =>
 		`${one} and ${other} are both at ${at}, which has room for one`,
 };

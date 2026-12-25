@@ -89,9 +89,18 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 		text.split("\n").filter((line) => line.startsWith("  ") === of),
 	) as [string[], string[]];
 	// (Nor how long it takes to get anywhere.)
-	const placed = rest.filter((line) => !line.startsWith("In seconds, "));
-	expect(placed.length).toBe(rest.length - Object.keys(stages).length);
+	const placed = rest.filter(
+		(line) =>
+			!line.startsWith("In seconds, ") &&
+			// (Nor what a stage may be asked for: that is told once, however many may.)
+			!/^(May be asked for in|All else is as on) /.test(line),
+	);
+	const walks = rest.filter((line) => line.startsWith("In seconds, ")).length;
+	const kinds = new Set(Object.values(stages).map(({ marks }) => marks)).size;
+	expect(walks).toBe(kinds);
 	expect(placed.join("\n")).not.toMatch(/\d/);
+	const chosen = Object.values(stages).filter(({ values }) => values).length;
+	expect(rest.length - placed.length - walks).toBe(chosen);
 	const [some, many] = [stages, props].map((all) => Object.keys(all).length);
 	const cast = Object.keys(spells).length;
 	// (A line for all that is built in or can be sat on.)
@@ -101,7 +110,7 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	expect(long(placed)).toBeLessThan(
 		1152 * some! + 160 * (many! + cast) + 96 * own,
 	);
-	expect(long(rest) - long(placed)).toBeLessThan(256 * some!);
+	expect(long(rest) - long(placed)).toBeLessThan(256 * some! + 2048);
 	const things = [...Object.values(props), ...Object.values(spells)].filter(
 		({ values }) => values,
 	);
@@ -112,6 +121,9 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	// (How high one sits on a thing is asked of it, and no JSON has that.)
 	for (const [name, { sits }] of Object.entries(props))
 		if (sits) Object.assign(same.props[name]!, { sits });
+	// (Nor whether two stages are the same but for what is seen round them.)
+	for (const [name, { marks, shots }] of Object.entries(stages))
+		Object.assign(same.stages[name]!, { marks, shots });
 	expect(digest(same)).toBe(text);
 });
 

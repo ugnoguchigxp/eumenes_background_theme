@@ -1,7 +1,13 @@
 /** Draws an embedded theater page and streams full-size RGBA frames to FFmpeg. No server is needed. */
 import type { Browser, Page } from "@playwright/test";
 import { open, truncate } from "node:fs/promises";
-import { pageOf, turn, encodeMovie, type VideoTools } from "../shared/making";
+import {
+	pageOf,
+	turn,
+	encodeMovie,
+	videoTools as findTools,
+	type VideoTools,
+} from "../shared/making";
 import type { Track, Work } from "../shared/play";
 import { repositoryRoot } from "../shared/root";
 import { VIDEO_FPS, type VideoJob } from "../shared/schemas/videos";
@@ -11,7 +17,12 @@ const SAMPLES_PER_FRAME = RATE / VIDEO_FPS;
 const PCM_BATCH = RATE;
 const PAGE = "https://theater-capture.invalid/";
 
-export { checkVideo, videoTools, type VideoTools } from "../shared/making";
+export { checkVideo, type VideoTools } from "../shared/making";
+
+export async function videoTools(): Promise<VideoTools | string> {
+	const playwright = await import("@playwright/test").catch(() => undefined);
+	return findTools(playwright?.chromium.executablePath());
+}
 
 type Size = { width: number; height: number };
 type Progress = Pick<VideoJob, "state" | "frames" | "total">;

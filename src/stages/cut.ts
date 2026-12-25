@@ -7,7 +7,7 @@ import { Group, type Vector3, type WebGLRenderer } from "three";
 import { drawAhead } from "../parts/compile-ahead";
 import { type Place, poseFrom } from "../places/place";
 import type { Shine } from "../parts/shine";
-import type { Sight } from "../parts/sights";
+import type { Sight } from "../algorithms/sights";
 import type { Hour, StagePlan } from "../play";
 import type { MakeStage, Seen, StageDrawn, Standing } from "../player/drawn";
 import { createActors, type Surroundings } from "./actors";

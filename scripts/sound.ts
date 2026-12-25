@@ -14,7 +14,7 @@
 import { mkdirSync } from "node:fs";
 import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
-import { trackOf, type Clip, type Track } from "../src/player";
+import { stepsIn, trackOf, type Clip, type Track } from "../src/player";
 import type { Work } from "../src/play";
 import { known } from "../src/play/registered";
 import { pageOf } from "./play/build";
@@ -203,6 +203,7 @@ async function heardWith(): Promise<Track> {
 	if (own && (own.deeds.length || Object.keys(own.scenes).length)) return own;
 	return {
 		...rest,
+		steps: stepsIn(work, steps),
 		deeds,
 		clips: all,
 		voices: [

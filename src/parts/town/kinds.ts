@@ -6,7 +6,7 @@
  * metres above its surface there. In the world x and z lie flat, y is up, and a heading turns from
  * +x to +z: the way on is (cos heading, sin heading), the right of it (-sin heading, cos heading).
  */
-import type { Sight } from "../sights";
+import type { Sight } from "../../algorithms/sights";
 
 /** Left and right of the way on. */
 export type Side = -1 | 1;

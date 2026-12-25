@@ -280,13 +280,13 @@
 		{
 			"id": "debt",
 			"title": "借金は恋のために",
-			"stage": "stone-square",
+			"stage": "stone-quay",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"antonio": "meeting",
-					"bassanio": "tower"
+					"antonio": "promenade",
+					"bassanio": "left"
 				}
 			},
 			"beats": [
@@ -297,7 +297,7 @@
 							"id": "e1",
 							"do": "walk",
 							"who": "bassanio",
-							"to": "meeting-beside",
+							"to": "promenade-beside",
 							"pace": "fast"
 						},
 						{
@@ -435,7 +435,7 @@
 							"id": "e16",
 							"do": "walk",
 							"who": "bassanio",
-							"to": "glasshouse"
+							"to": "right"
 						},
 						{
 							"id": "e17",

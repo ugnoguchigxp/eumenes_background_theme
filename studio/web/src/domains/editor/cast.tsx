@@ -89,7 +89,12 @@ export function Cast({ scene }: { scene: Work["scenes"][number] | undefined }) {
 									? registered.props[it.prop]!.values
 									: undefined
 							}
-							it={it}
+							values={it.values}
+							onAsk={(values) =>
+								session.edit([
+									{ op: "change", id: it.id, set: { values: values ?? null } },
+								])
+							}
 						/>
 						<Remove id={it.id} does={remove} />
 					</Row>

@@ -1,6 +1,6 @@
 /** How the man who slept for seventy years (../play/tales/carob-for-grandchildren.json) is heard. */
 import tale from "../play/tales/carob-for-grandchildren.json" with { type: "json" };
-import { fallOn, klezmer, river } from "./common";
+import { fallOn, garden, klezmer } from "./common";
 import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
@@ -10,13 +10,13 @@ export const carobForGrandchildren = taleScore(
 	"carob-for-grandchildren",
 	tale,
 	{
-		walks: ["river-bank"],
+		walks: ["farmland"],
 		sounds: {
 			dry: around(
 				"日照りの広場",
 				"Dry hot wind blowing over an empty stone square, a cicada far away",
 			),
-			river,
+			garden,
 			drip: once(
 				"ぽつぽつと降る",
 				"Water drops dripping slowly one by one into a puddle",
@@ -60,7 +60,6 @@ export const carobForGrandchildren = taleScore(
 			donkeys: once("ろばの群れ", "Several donkeys braying loudly", 3, -24, {
 				takes: 3,
 			}),
-			stone: fallOn.stone,
 			grass: fallOn.grass,
 			gasp: klezmer.gasp,
 			lose: klezmer.lose,
@@ -85,13 +84,13 @@ export const carobForGrandchildren = taleScore(
 		},
 		scenes: {
 			rain: { around: ["dry-2"], music: ["music-rain-1"] },
-			planting: { around: ["river-2"], music: ["music-planting-1"] },
-			seventy: { around: ["river-2"], music: ["music-seventy-1"] },
+			planting: { around: ["garden-1"], music: ["music-planting-1"] },
+			seventy: { around: ["garden-1"], music: ["music-seventy-1"] },
 		},
 		deeds: [
 			["「神さまに向かって", "drip-1", 3.6],
 			["「今度は、一粒が", "downpour-1", 1.6],
-			["rain startle pupil down", "stone-1", 0.35],
+			["rain startle pupil down", "grass-2", 0.35],
 			["「注文の多い人", "drizzle-1", 2.2],
 			["planting startle honi", "gasp-1"],
 			["「すると、岩が", "rock-1", 0.6],

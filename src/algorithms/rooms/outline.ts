@@ -167,7 +167,7 @@ export const isAway = (inward: P) => inward[1] < -0.3;
  * back to the right, evenly; between them, and in front, it is a curve. Those that there is no room for are left out.
  */
 export function rounded(w: number, d: number, wides: readonly number[]) {
-	const many = 1440;
+	const many = 720;
 	/** Places round it, from the front by the left, and how far it is to each. */
 	const all = Array.from({ length: many + 1 }, (_, i): P => {
 		const a = Math.PI / 2 + (i / many) * Math.PI * 2;
@@ -199,12 +199,37 @@ export function rounded(w: number, d: number, wides: readonly number[]) {
 			})
 		]!;
 	const free = long - 2 * first;
-	/** A flat wall takes a little more of the curve than it is long. */
-	const takes = (wide: number) => wide * (1 + (wide / Math.min(w, d)) ** 2 / 5);
+	/** How much of the curve a flat wall takes that begins there. */
+	const takes = (from: number, wide: number) => {
+		const start = at(from);
+		let to = from + wide;
+		for (let k = 0; k < 12; k++) {
+			const short = wide - gap(start, at(to));
+			if (short < 1e-4 || to >= long) break;
+			to += short * 1.2;
+		}
+		return to - from;
+	};
 	const kept = [...wides];
-	const taken = () => kept.reduce((sum, wide) => sum + takes(wide), 0);
-	while (taken() > free) kept.pop();
-	const between = (free - taken()) / (kept.length + 1);
+	let own: number[] = [];
+	let between = 0;
+	for (;;) {
+		own = [...kept];
+		// (How much each takes hangs on where it is, and that on how much the others take.)
+		for (let round = 0; round < 4; round++) {
+			between =
+				(free - own.reduce((sum, it) => sum + it, 0)) / (kept.length + 1);
+			let s = first;
+			own = kept.map((wide, i) => {
+				s += Math.max(0, between);
+				const more = takes(s, wide);
+				s += own[i]!;
+				return more;
+			});
+		}
+		if (between >= 0) break;
+		kept.pop();
+	}
 	const stops: { s: number; flat?: number }[] = [];
 	const curve = (from: number, to: number) => {
 		// (What is next to nothing goes to what is before it.)
@@ -214,11 +239,11 @@ export function rounded(w: number, d: number, wides: readonly number[]) {
 	};
 	curve(0, first);
 	let s = first;
-	for (const [i, wide] of kept.entries()) {
+	for (const [i, more] of own.entries()) {
 		curve(s, s + between);
 		s += between;
 		stops.push({ s, flat: i });
-		s += takes(wide);
+		s += more;
 	}
 	curve(s, long - first);
 	curve(long - first, long);

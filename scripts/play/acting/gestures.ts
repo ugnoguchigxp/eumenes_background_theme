@@ -336,12 +336,21 @@ function clearOf({ arm, trunk, ...built }: Built, up: number) {
 	);
 	return (Math.max(...far) + trunk.middle + 0.045 - from.z) / arm;
 }
+/** Metres by which a thigh is less far ahead than it is so little higher where there is a hole in what they wear. */
+const HOLE = 0.05;
 /** A palm on the thigh of its own side, further down it the further they bow. */
 function onThigh(bones: Bones, built: Built, side: Side, much: number) {
 	const stands = new Bones(built, built.idle.at(0));
 	const leg = `${side}_leg`;
 	const high = stands.at("hips").y - 0.25;
-	const { at } = onTrunk(built.trunk, high, 24 * sideOf(side), 0.036);
+	const round = 24 * sideOf(side);
+	const [far, above] = [0, 0.055].map((up) =>
+		farAt(built.trunk, high + up, (round * Math.PI) / 180),
+	);
+	// (Where a mesh is coarse there may be no corner but of the leg in a coat.)
+	const hole = above! - far!;
+	const off = 0.036 + (hole > HOLE ? hole : 0);
+	const { at } = onTrunk(built.trunk, high, round, off);
 	const palm = at
 		.sub(stands.at(leg))
 		.applyQuaternion(bones.turn(leg).multiply(stands.turn(leg).invert()))

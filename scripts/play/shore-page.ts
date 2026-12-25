@@ -9,7 +9,7 @@ import type { Time } from "../../src/play";
 import type { MakeStage } from "../../src/player/drawn";
 import { riverBankWith } from "../../src/stages/river-bank";
 import { riverBank } from "../../src/stages/river-bank/plan";
-import type { Steps } from "../../src/stages/river-bank/actors";
+import type { Steps } from "../../src/stages/actors";
 import {
 	actor,
 	dresser,

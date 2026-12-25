@@ -1,6 +1,12 @@
 /** What the rules have to know of the people and the ground, as those who draw them have it. */
 import { join } from "node:path";
 import { groundAt as pond } from "../../src/stages/garden-pond/ground";
+import { planned, standsAt } from "../../src/algorithms/grounds";
+import {
+	type PresetName,
+	presets,
+	sceneryOf,
+} from "../../src/stages/grounds/presets";
 import { gridOf, standing } from "../../src/stages/river-bank/land";
 import { groundAt as platform } from "../../src/stages/station-platform/ground";
 import { groundAt as square } from "../../src/stages/stone-square/ground";
@@ -20,11 +26,18 @@ export const grounds = {
 	"river-bank": standing(gridOf()),
 	"old-house": () => 0,
 	kitchen: () => 0,
+	room: () => 0,
 	"garden-pond": pond,
 	"station-platform": platform,
 	"stone-square": square,
 	"temple-veranda": veranda,
 	"waterfall-basin": basin,
+	...Object.fromEntries(
+		Object.entries(presets).map(([name, { layout, look }]) => [
+			name,
+			standsAt(planned(layout, sceneryOf(name as PresetName), look)),
+		]),
+	),
 };
 
 export async function actingOf() {

@@ -44,6 +44,19 @@ export const facing = (a: Spot, b: Spot, other: number) =>
 export const nearest = (yaw: number, from: number) =>
 	yaw - 2 * Math.PI * Math.round((yaw - from) / (2 * Math.PI));
 
+/** How somebody goes who does not walk upright. */
+export type Goes = "run" | "crouch";
+/** How many times as fast as usual one goes; and whoever runs is quick to be so fast, and to stand and turn again. */
+const walking = { slow: 0.7, usual: 1, fast: 1.25, run: 2.4, crouch: 0.6 };
+const [DASHES, WHEELS] = [4, 1.5];
+export function paced(body: Body, pace: keyof typeof walking = "usual"): Body {
+	const { speed, quickening, turning } = body;
+	const goes = { ...body, speed: speed * walking[pace] };
+	return pace === "run"
+		? { ...goes, quickening: DASHES * quickening, turning: WHEELS * turning }
+		: goes;
+}
+
 /** The shortest way over the stage from mark to mark: the marks and all else that it passes; undefined if there is none. */
 export function routeOf(
 	{ marks, ways }: StagePlan,
@@ -95,7 +108,7 @@ const APART = 0.1;
 
 type Place = { at: Spot; yaw: number };
 /** Places along a line, close to one another, its corners rounded. Yaws go on from `yaw`. */
-function paced(line: readonly Spot[], yaw: number): Place[] {
+function placed(line: readonly Spot[], yaw: number): Place[] {
 	const own = line.filter((at, i) => !i || gap(line[i - 1]!, at) > 1e-6);
 	const out: Place[] = [];
 	let last = yaw;
@@ -150,7 +163,7 @@ export function walked(
 	}: Pick<Body, "speed" | "quickening" | "turning">,
 	looks?: number,
 ): Step[] {
-	const places = paced(line, yaw).map((it) =>
+	const places = placed(line, yaw).map((it) =>
 		looks === undefined ? it : { ...it, yaw: looks },
 	);
 	const paces = pacesOf(places, speed, quickening, turning);

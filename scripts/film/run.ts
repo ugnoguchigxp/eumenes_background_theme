@@ -6,7 +6,8 @@ import { source, nextSource, reports, root } from "./build";
 import { interval, moments } from "./clock";
 import { openFilm, type Session } from "./session";
 import { sheets } from "./sheet";
-import { videoTools, encodeMovie } from "./video";
+import { encodeMovie } from "./video";
+import { filmTools } from "./browser";
 
 export const actions = [
 	"validate",
@@ -37,6 +38,14 @@ export const describe = (e: unknown): string =>
 		: asError(e)
 	).replaceAll(root + "/", "");
 
+export class FilmFailure extends Error {
+	constructor(
+		readonly report: Record<string, unknown>,
+		message: string,
+	) {
+		super(message);
+	}
+}
 async function checkTypes(file: string) {
 	if (file.endsWith(".json")) return;
 	const proc = Bun.spawn(["bun", "check", "--no-script", file], {
@@ -151,15 +160,15 @@ export async function runFilm(
 			if (size.width % 2 || size.height % 2)
 				throw new Error("MP4 には偶数の幅と高さが必要です。");
 			const { first, end } = interval(plan, req.from, req.to);
-			const tools = await videoTools();
+			const tools = filmTools();
 			if (typeof tools === "string") throw new Error(tools);
 			const pcm = join(dir, "audio.pcm"),
 				temp = join(dir, "partial.mp4");
 			const count = end - first;
 			const begin = performance.now();
 			try {
-				stage = "audio";
-				const audio = await s.audio(pcm, first, end);
+				let audio: string | undefined;
+				let previous: string | undefined;
 				stage = "encode";
 				log(`${count} コマを書き出します。`);
 				await encodeMovie(
@@ -167,11 +176,23 @@ export async function runFilm(
 					size,
 					plan.fps,
 					count,
-					audio,
+					() => audio,
 					temp,
 					async (i) => {
 						frame = first + i;
-						return (await s.frame(frame)).rgba;
+						stage = "draw";
+						const { rgba, info } = await s.frame(frame);
+						if (previous !== info.cut && info.hasSound) {
+							stage = "audio";
+							audio = await s.audio(pcm, first, end, info.cut, Boolean(audio));
+							if (!audio)
+								throw new Error(
+									"音が必要なカットに音源がありません。" + info.cut,
+								);
+						}
+						previous = info.cut;
+						stage = "encode";
+						return rgba;
 					},
 					(n) => {
 						if (n % plan.fps === 0 || n === count)
@@ -182,6 +203,7 @@ export async function runFilm(
 					signal,
 				);
 				const name = action + ".mp4";
+				signal.throwIfAborted();
 				await rename(temp, join(dir, name));
 				video = {
 					first,
@@ -254,7 +276,8 @@ export async function runFilm(
 			skill: stage === "audio" ? "film-sound" : "film-debug",
 		};
 		await Bun.write(report, JSON.stringify(problem, null, 2));
-		throw new Error(
+		throw new FilmFailure(
+			problem,
 			`${stage}${frame === undefined ? "" : " #" + frame}  ${problem.error}\n${path}/report.json`,
 		);
 	} finally {

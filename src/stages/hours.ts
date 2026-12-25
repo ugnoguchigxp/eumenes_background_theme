@@ -29,6 +29,8 @@ export type Own = {
 	dull?: number;
 	/** So much light has to fall on people by day, and at night, for the darkest face to be made out (`madeOut`). */
 	least?: readonly [day: number, night: number];
+	/** So much of it has to be the sky's: where houses stand round, people are in their shade for half the day. */
+	shade?: number;
 	/** And by night, of the sky's and of the moon's. */
 	night: { sky: number; moon: number };
 	/** Where its nights stand in the moon's month, if not where the day's own does. */
@@ -104,10 +106,14 @@ export function lightAt(
 type Falling = Pick<Atmosphere, "sunColour" | "sunStrength" | "skyAmbient">;
 const bright = ([r, g, b]: Atmosphere["skyAmbient"]) =>
 	0.21 * r + 0.72 * g + 0.07 * b;
-/** That light, with as much more of the sky's as it takes for `least` to fall on somebody. */
-export function madeOut<T extends Falling>(light: T, least: number): T {
+/** That light, with as much more of the sky's as it takes for `least` to fall on somebody, and for `shade` to do so without the sun. */
+export function madeOut<T extends Falling>(
+	light: T,
+	least: number,
+	shade = 0,
+): T {
 	const { sunColour, sunStrength, skyAmbient } = light;
-	const lacks = least - bright(sunColour) * sunStrength;
+	const lacks = Math.max(shade, least - bright(sunColour) * sunStrength);
 	const more = Math.max(1, lacks / bright(skyAmbient));
 	const [r, g, b] = skyAmbient;
 	return { ...light, skyAmbient: [r * more, g * more, b * more] };

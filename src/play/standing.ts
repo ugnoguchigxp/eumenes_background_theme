@@ -1,15 +1,7 @@
 /** How things stand in a scene: where all are and who has what, by names alone; and what an event changes of that. */
 import { made } from "./deeds";
-import {
-	type Laid,
-	type Mark,
-	own,
-	placeOf,
-	type Spot,
-	type StagePlan,
-} from "./registered";
-import type { Event, Mood } from "./script";
-import { gap } from "./ways";
+import { type Laid, own, placeOf, type StagePlan } from "./registered";
+import { isDown, type Event, type Lies, type Mood } from "./script";
 
 export type Standing = {
 	/** The mark that each person of the scene is at, and the mark or the place of each thing: who is not here is not in it. Of a thing that is held, the last it was at. */
@@ -26,8 +18,10 @@ export type Standing = {
 	holds: Map<string, string>;
 	/** By thing: who has it on. */
 	wears: Map<string, string>;
-	/** Those who have fallen flat, and lie there. */
-	down: Set<string>;
+	/** By person: how those lie who have fallen, on the ground or in what they sat on. */
+	down: Map<string, Lies>;
+	/** Things to sit on that have gone over: they lie there. */
+	toppled: Set<string>;
 	/** By person: what they sit on. */
 	sits: Map<string, string>;
 	/** What each has turned their eyes to. */
@@ -70,7 +64,8 @@ export const nothing = (): Standing => ({
 	much: new Map(),
 	holds: new Map(),
 	wears: new Map(),
-	down: new Set(),
+	down: new Map(),
+	toppled: new Set(),
 	sits: new Map(),
 	looks: new Map(),
 	moods: new Map(),
@@ -87,14 +82,6 @@ export const whereOf = (what: string, stage: StagePlan, { at }: Standing) =>
 /** Whom a thing that lies there is turned to, by their mark. */
 export const facedBy = (what: string, stage: StagePlan, now: Standing) =>
 	now.faces.get(what) ?? whereOf(what, stage, now).by[0];
-/** Metres from where somebody stands to where the crown of their head comes to lie when they have fallen flat. */
-const LONG = 1.9;
-/** Where that is: they fall on their back, and so away from what lies before them. */
-export function fallsTo({ at, spot }: Pick<Mark, "at" | "spot">): Spot {
-	const far = gap(at, spot) || 1;
-	const by = (i: 0 | 1) => at[i] - ((spot[i] - at[i]) / far) * LONG;
-	return [by(0), by(1)];
-}
 /** The mark that a walk leads to: of those from which one gets to a thing or a place, where they are, or else the first with nobody at it. */
 export function goalOf(
 	{ who, to }: { who: string; to: string },
@@ -126,6 +113,7 @@ export function done(
 	if (event.do === "walk") now.at.set(event.who, goalOf(event, stage, before));
 	// (Whoever is to walk gets up for it.)
 	if (event.do === "walk" || event.do === "stand") now.sits.delete(event.who);
+	if (event.do === "stand") now.down.delete(event.who);
 	if (event.do === "sit") now.sits.set(event.who, event.on);
 	if (event.do === "look")
 		now.looks.set(event.who, now.became.get(event.at) ?? event.at);
@@ -171,7 +159,12 @@ export function done(
 		now.wears.delete(event.what);
 		now.holds.set(event.who, event.what);
 	}
-	if (event.do === "startle" && event.how === "flat") now.down.add(event.who);
+	if (event.do === "startle" && isDown(event.how)) {
+		now.down.set(event.who, event.how);
+		const on = before.sits.get(event.who);
+		if (on !== undefined) now.toppled.add(on);
+	} else if (event.do === "startle" && event.how !== "back")
+		now.sits.delete(event.who);
 	if (event.do === "cast" && event.into !== undefined)
 		become(event.on!, event.into);
 	if (event.do === "putDown" || event.do === "give")
@@ -228,7 +221,8 @@ export const copied = (it: Standing): Standing => ({
 	much: new Map(it.much),
 	holds: new Map(it.holds),
 	wears: new Map(it.wears),
-	down: new Set(it.down),
+	down: new Map(it.down),
+	toppled: new Set(it.toppled),
 	sits: new Map(it.sits),
 	looks: new Map(it.looks),
 	moods: new Map(it.moods),

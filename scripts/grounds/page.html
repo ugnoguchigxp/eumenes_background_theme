@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>屋外の広場の見本</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--line: #343d47;
+				--panel: #1d232a;
+				--quiet: #97a3ae;
+				--chosen: #c9a66b;
+				font:
+					15px/1.6 system-ui,
+					"Hiragino Sans",
+					sans-serif;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: #14181d;
+				color: #dfe4e8;
+			}
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 22rem;
+				gap: 1rem;
+				max-width: 110rem;
+				margin: auto;
+				padding: 1rem;
+			}
+			section {
+				position: sticky;
+				top: 1rem;
+				align-self: start;
+			}
+			h1 {
+				margin: 0;
+				font-size: 1.1rem;
+			}
+			h2 {
+				margin: 0.8rem 0 0.2rem;
+				font-size: 0.95rem;
+			}
+			canvas {
+				display: block;
+				width: 100%;
+				aspect-ratio: 16 / 9;
+				border-radius: 6px;
+			}
+			.seen {
+				position: relative;
+			}
+			#making {
+				position: absolute;
+				top: 0.6rem;
+				left: 0.6rem;
+				margin: 0;
+				padding: 0.1rem 0.7rem;
+				border-radius: 4px;
+				background: #14181dcc;
+			}
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.4rem;
+				margin: 0.5rem 0;
+			}
+			button,
+			select {
+				min-width: 0;
+				padding: 0.35rem 0.6rem;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			button[aria-pressed="true"] {
+				border-color: var(--chosen);
+				color: var(--chosen);
+			}
+			:focus-visible {
+				outline: 2px solid var(--chosen);
+				outline-offset: 2px;
+			}
+			input {
+				min-width: 0;
+				accent-color: var(--chosen);
+			}
+			output,
+			.quiet {
+				margin: 0;
+				color: var(--quiet);
+			}
+			#values label {
+				display: grid;
+				grid-template-columns: 9em 1fr 3em;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.15rem 0;
+			}
+			#values select {
+				grid-column: span 2;
+			}
+			#values output {
+				text-align: right;
+				font-variant-numeric: tabular-nums;
+			}
+			#values label.own span {
+				color: var(--chosen);
+			}
+			pre {
+				margin: 0;
+				padding: 0.7rem;
+				overflow-x: auto;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				font:
+					12.5px/1.6 ui-monospace,
+					monospace;
+			}
+			@media (width < 60rem) {
+				main {
+					grid-template-columns: minmax(0, 1fr);
+				}
+				section {
+					position: static;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section>
+				<h1>屋外の広場の見本</h1>
+				<div id="names" class="row" role="group" aria-label="見本"></div>
+				<div id="picture" class="seen">
+					<p id="making" role="status">作っています…</p>
+				</div>
+				<div id="hours" class="row" role="group" aria-label="時刻"></div>
+				<div id="weathers" class="row" role="group" aria-label="天気"></div>
+				<div id="shots" class="row" role="group" aria-label="見る場所"></div>
+				<p class="quiet" id="told" aria-live="polite"></p>
+				<h2>台本に書く形</h2>
+				<pre id="code"></pre>
+			</section>
+			<aside>
+				<p class="quiet">
+					値を変えると作り直します（数秒）。色の付いた名前は、見本から変えた値です。人の立ち位置、道、見る場所は、値を変えても動きません。
+				</p>
+				<div id="values"></div>
+				<div class="row">
+					<button id="back" type="button">見本に戻す</button>
+				</div>
+			</aside>
+		</main>
+		<script id="licence" type="text/plain">
+			<!--licence-->
+		</script>
+		<script id="model" type="application/octet-stream">
+			<!--model-->
+		</script>
+		<script>
+			/*worker*/
+		</script>
+		<script type="module">
+			/*code*/
+		</script>
+	</body>
+</html>

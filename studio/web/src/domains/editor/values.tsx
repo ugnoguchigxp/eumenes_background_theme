@@ -2,40 +2,54 @@
 import { useState } from "react";
 import { type Choice, type registered, valueOf, wordOf } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
-import { useEditor } from "./context";
 
 type Asked = Readonly<Record<string, string | number>>;
 type Values = NonNullable<(typeof registered.props)[string]["values"]>;
-/** What may be asked of a thing or of a spell: how large it is, and what it is like. */
+const anywhere = {
+	valueOf,
+	wordOf: (_: string, word: string) => wordOf(word),
+};
+/** What may be asked of a thing, of a spell or of a stage: how large it is, and what it is like. */
 export function Values({
 	of = {},
-	it: { id, values = {} },
+	values = {},
+	called = anywhere,
+	onAsk,
 }: {
 	of: Values | undefined;
-	it: { id: string; values?: Asked | undefined };
+	values: Asked | undefined;
+	/** What people read of them, if what they are asked of has names of its own for them. */
+	called?: typeof anywhere;
+	/** With all that is asked for now; nothing, if all is left as it is. */
+	onAsk: (values: Asked | undefined) => void;
 }) {
-	const { session } = useEditor();
 	const set = (name: string, value: Asked[string] | undefined) => {
 		const { [name]: _, ...others } = values;
 		const next = value === undefined ? others : { ...others, [name]: value };
-		const none = !Object.keys(next).length;
-		session.edit([{ op: "change", id, set: { values: none ? null : next } }]);
+		onAsk(Object.keys(next).length ? next : undefined);
 	};
 	return Object.entries(of).map(([name, value]) => {
-		const label = valueOf(name);
+		const label = called.valueOf(name);
 		const asked = values[name];
 		return "of" in value ? (
 			<Choose
 				key={name}
 				label={label}
 				value={String(asked ?? value.usual)}
-				options={value.of.map((word) => ({ value: word, label: wordOf(word) }))}
+				options={value.of.map((word) => ({
+					value: word,
+					label: called.wordOf(name, word),
+				}))}
 				onChoose={(word) => set(name, word === value.usual ? undefined : word)}
 			/>
 		) : (
 			<Amount
 				key={name}
-				choice={{ low: value.least, high: value.most, step: 0.005 }}
+				choice={{
+					low: value.least,
+					high: value.most,
+					step: value.whole ? 1 : 0.005,
+				}}
 				label={label}
 				usual={value.usual}
 				value={asked}

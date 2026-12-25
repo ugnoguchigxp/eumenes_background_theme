@@ -125,7 +125,15 @@ export function page(entry: Entry) {
 			);
 			return {
 				data: bytes.toBase64(),
-				info: { ...at, ms, calls, triangles, state },
+				info: {
+					...at,
+					ms,
+					calls,
+					triangles,
+					state,
+					hasSound: Boolean(shot.audio),
+					subtitle: text,
+				},
 			};
 		},
 	};

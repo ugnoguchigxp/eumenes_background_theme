@@ -4,7 +4,7 @@
  */
 import { Matrix4, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
-import { tipped } from "../../../src/player/places";
+import { tipped } from "../../../src/player/fallen";
 import { arm, laid } from "./arms";
 import type { Built } from "./built";
 import { looked } from "./gaze";

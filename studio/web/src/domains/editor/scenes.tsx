@@ -7,6 +7,7 @@ import {
 	states,
 	times,
 	weathers,
+	withOwn,
 	type Edit,
 	type State,
 	type Work,
@@ -27,6 +28,7 @@ import {
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
 import { useFocusNext } from "./focus";
+import { Scenery } from "./scenery";
 
 type SceneScript = Work["scenes"][number];
 const AWAY = "";
@@ -216,9 +218,9 @@ function Settings({
 			<Choose
 				label="舞台"
 				value={stage}
-				options={Object.keys(registered.stages).map((value) => ({
+				options={Object.keys(withOwn(work, registered).stages).map((value) => ({
 					value,
-					label: called(value),
+					label: nameOf(value),
 				}))}
 				onChoose={(value) => {
 					// (Nothing is said any more of what is not there.)
@@ -233,6 +235,7 @@ function Settings({
 					});
 				}}
 			/>
+			<Scenery scene={scene} />
 			<Choose
 				label="時刻"
 				value={time}
@@ -291,18 +294,19 @@ function Settings({
 							value={at[it.id] ?? AWAY}
 							options={[
 								{ value: AWAY, label: "出ない" },
-								...("prop" in it ? putAt(stage) : marksOf(stage)).map(
-									(value) => ({ value, label: called(value) }),
-								),
-								...("prop" in it ? boxesFor(work, it.id) : [])
-									.map(({ id }) => ({
+								...("prop" in it
+									? putAt(work, stage)
+									: marksOf(work, stage)
+								).map((value) => ({ value, label: called(value) })),
+								...("prop" in it ? boxesFor(work, it.id) : []).map(
+									({ id }) => ({
 										value: id,
 										label: `${nameOf(id)}の中`,
-									})),
+									}),
+								),
 								...work.cast
 									.filter(
-										({ id }) =>
-											Object.hasOwn(at, id) && hadIn(work, it.id),
+										({ id }) => Object.hasOwn(at, id) && hadIn(work, it.id),
 									)
 									.map(({ id }) => ({
 										value: id,

@@ -17,6 +17,7 @@ import {
 	type Registered,
 	type Work,
 } from "../../src/play";
+import { withOwn } from "../../src/play/own-stages";
 import { said } from "../../src/play/wrong";
 import { rules } from "./rules";
 import { silent, unheard } from "./silent";
@@ -301,9 +302,10 @@ function judged(
 function disobeyed(
 	order: Order,
 	work: Work,
-	{ stages }: Registered,
+	registered: Registered,
 	watched: Watched | undefined,
 ): Fault[] {
+	const { stages } = withOwn(work, registered);
 	if (order.do === "again" && order.of !== undefined) {
 		const may = work.scenes.flatMap(({ id, beats }) => [
 			id,

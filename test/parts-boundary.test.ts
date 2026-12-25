@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { expect, test } from "bun:test";
+import ts from "@typescript/typescript6";
 import manifest from "../package.json";
 
 /**
@@ -141,23 +142,63 @@ const playing: Record<string, RegExp> = {
 	player: /^((play|parts)(\/|$)|three(\/|$))/,
 	// (Of `play` and `player` only types: see below.)
 	props: /^((play|player|parts|things|algorithms)(\/|$)|three(\/|$))/,
-	stages: /^((play|player|places|parts|algorithms)(\/|$)|three(\/|$))/,
+	stages:
+		/^((play|player|places|parts|things|algorithms|rooms)(\/|$)|three(\/|$))/,
+	rooms: /^((algorithms|things)(\/|$)|parts\/rooms\/kinds$)/,
 };
 const layerOf = (path: string) => path.split("/")[0]!;
 const plays = (path: string) => layerOf(path) in playing;
 /** A stage or a thing on it: they know nothing of one another. */
 const drawn = (path: string) => ["stages", "props"].includes(layerOf(path));
-/** What a file imports or fetches: other files as paths from src, packages by name. */
+/** Literal module names and, in src, asset paths used by the file. */
+function specifiers(path: string, assets = false) {
+	const source = readFileSync(path, "utf8");
+	const names: string[] = [];
+	function read(node: ts.Node | undefined) {
+		if (node && ts.isStringLiteralLike(node)) names.push(node.text);
+	}
+	function visit(node: ts.Node) {
+		if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+			read(node.moduleSpecifier);
+		} else if (ts.isCallExpression(node)) {
+			const call = node.expression;
+			if (
+				call.kind === ts.SyntaxKind.ImportKeyword ||
+				(ts.isIdentifier(call) && call.text === "mock")
+			) {
+				read(node.arguments[0]);
+			}
+		} else if (
+			ts.isImportTypeNode(node) &&
+			ts.isLiteralTypeNode(node.argument)
+		) {
+			read(node.argument.literal);
+		} else if (
+			assets &&
+			ts.isNewExpression(node) &&
+			ts.isIdentifier(node.expression) &&
+			node.expression.text === "URL"
+		) {
+			read(node.arguments?.[0]);
+		}
+		ts.forEachChild(node, visit);
+	}
+	visit(ts.createSourceFile(path, source, ts.ScriptTarget.Latest));
+	return names;
+}
+
+const dependencies = new Map<string, string[]>();
+/** What a source file imports or fetches, as paths from src or package names. */
 function imports(path: string) {
-	const source = readFileSync(join(src, path), "utf8");
-	return [
-		...source.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*"([^"]+)"/g),
-		...source.matchAll(/new URL\(\s*"([^"]+)"/g),
-	].map(([, name]) =>
-		name!.startsWith(".")
-			? relative(src, resolve(src, dirname(path), name!))
-			: name!,
+	const cached = dependencies.get(path);
+	if (cached) return cached;
+	const found = specifiers(join(src, path), true).map((name) =>
+		name.startsWith(".")
+			? relative(src, resolve(src, dirname(path), name))
+			: name,
 	);
+	dependencies.set(path, found);
+	return found;
 }
 const isThree = (name: string) => /^three(\/|$)/.test(name);
 
@@ -238,6 +279,15 @@ test("each layer that plays a script reads only what it may, and what is drawn n
 			),
 		);
 	expect(values).toEqual([]);
+	expect(
+		files
+			.filter((path) => layerOf(path) === "rooms")
+			.filter((path) =>
+				/\bimport\s+(?!type\b)[^;]*?from\s*"(\.\.\/)+parts\//.test(
+					readFileSync(join(src, path), "utf8"),
+				),
+			),
+	).toEqual([]);
 });
 
 test("an algorithm reads only algorithms, a part those and parts, a place only itself and both, a theme places too, and nothing but three.js from outside", () => {
@@ -273,12 +323,7 @@ test("its tests and its own pages stay within the package and out of the studio,
 		readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })
 			.filter((path) => path.endsWith(".ts"))
 			.flatMap((path) =>
-				[
-					...readFileSync(join(root, folder, path), "utf8").matchAll(
-						/\b(?:from|import|mock)\s*\(?\s*"([^"]+)"/g,
-					),
-				]
-					.map(([, to]) => to!)
+				specifiers(join(root, folder, path))
 					.filter((to) =>
 						to.startsWith(".")
 							? /^(\.\.|studio)(\/|$)/.test(

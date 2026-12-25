@@ -219,6 +219,16 @@
 			}
 		}
 	],
+	"stages": {
+		"park": {
+			"name": "ブダペストの公園",
+			"like": "city-park",
+			"values": {
+				"lamp": "gas",
+				"trees": "avenue"
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "lecture",
@@ -379,14 +389,14 @@
 		{
 			"id": "park",
 			"title": "公園の夕日",
-			"stage": "garden-pond",
+			"stage": "park",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"tesla": "path",
-					"szigeti": "path-end-beside",
-					"stick": "path-end"
+					"tesla": "on-the-path-left",
+					"szigeti": "on-the-path-beside",
+					"stick": "on-the-path"
 				}
 			},
 			"beats": [
@@ -397,7 +407,7 @@
 							"id": "e18",
 							"do": "walk",
 							"who": "tesla",
-							"to": "path-end"
+							"to": "on-the-path"
 						},
 						{
 							"id": "e19",

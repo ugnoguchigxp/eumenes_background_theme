@@ -4,7 +4,7 @@ import type { Feet, Makers, StageDrawn } from "../../src/player";
 import { footfallsOf } from "./acting/footfalls";
 import type { Model } from "./acting/people";
 
-/** The makers, with whoever makes a stage telling which they have made. `instead` makes another in its place. */
+/** The makers, with whoever makes a stage telling which they have made, by the names that the work has for them. `instead` makes another in its place. */
 export function watched(
 	makers: Makers,
 	instead?: (name: string) => StageDrawn,
@@ -14,8 +14,9 @@ export function watched(
 		Object.entries(makers.stages).map(([name, make]) => [
 			name,
 			(...asked: Parameters<typeof make>) => {
-				const stage = instead?.(name) ?? make(...asked);
-				made.set(name, stage);
+				const called = asked[1].name ?? name;
+				const stage = instead?.(called) ?? make(...asked);
+				made.set(called, stage);
 				return stage;
 			},
 		]),
@@ -46,8 +47,11 @@ export function createFeet(
 		);
 		return (table, who, way) => {
 			const { groundAt, waterAt } = stage(table.stage);
-			const mood = moodAt(table.people.get(who)!, way[0]!.when);
-			return walks.get(who)!(way, groundAt, mood).map(
+			const track = table.people.get(who)!;
+			const mood = moodAt(track, way[0]!.when);
+			const move = track.moves.find((it) => "steps" in it && it.steps === way);
+			const how = move?.act === "walk" ? move.how : undefined;
+			return walks.get(who)!(way, groundAt, mood, how).map(
 				({ second, at: [x, z] }) => ({
 					second,
 					wet: waterAt(x, z) > groundAt(x, z) + WET,

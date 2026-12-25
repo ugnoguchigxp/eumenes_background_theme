@@ -61,6 +61,37 @@ const sexes: Record<string, number> = {
 	legLength: 0.55,
 	armLength: 0.65,
 };
+const weightScale: Record<string, number> = {
+	belly: 0.6,
+	waistWidth: 1.35,
+	shoulderWidth: 0.22,
+	chestDepth: 0.6,
+	hipWidth: 1.2,
+	thigh: 1.05,
+	calf: 0.6,
+	armThickness: 0.75,
+	neckThickness: 0.5,
+	bust: 0.25,
+};
+const petiteScale: Record<string, number> = {
+	hipWidth: 0.72,
+	waistWidth: 0.6,
+	belly: 0.46,
+	chestDepth: 0.42,
+	thigh: 0.58,
+	calf: 0.42,
+	armThickness: 0.38,
+	shoulderWidth: 0.3,
+	bust: 0.18,
+};
+const tallScale: Record<string, number> = {
+	hipWidth: 0.32,
+	waistWidth: 0.28,
+	chestDepth: 0.22,
+	thigh: 0.28,
+	calf: 0.2,
+	shoulderWidth: 0.18,
+};
 
 /** How far kind, sex and drawing together go; what is asked for by hand goes further. */
 const sane: Record<string, [number, number]> = {
@@ -247,19 +278,9 @@ export function bodyOf(model: Model, p: Person) {
 	const petite = Math.max(-2.5, Math.min(0, reqH + Math.min(0, p.sex) * 0.35));
 	const extra = d.bell() * 0.55 * p.variety;
 	const heavy =
-		(extra > 0 ? extra * (1 + 0.2 * petite) : extra) + (p.body.weight ?? 0);
-	for (const [name, much] of Object.entries({
-		belly: 0.6,
-		waistWidth: 1.35,
-		shoulderWidth: 0.22,
-		chestDepth: 0.6,
-		hipWidth: 1.2,
-		thigh: 1.05,
-		calf: 0.6,
-		armThickness: 0.75,
-		neckThickness: 0.5,
-		bust: 0.25,
-	}))
+		(extra > 0 ? extra * Math.max(0.4, 1 + 0.2 * petite) : extra) +
+		(p.body.weight ?? 0);
+	for (const [name, much] of Object.entries(weightScale))
 		// Who is thin is so all over, and not at the waist most of all.
 		dials[name] =
 			(dials[name] ?? 0) + Math.min(much, heavy < 0 ? 0.35 : much) * heavy;
@@ -268,28 +289,11 @@ export function bodyOf(model: Model, p: Person) {
 	const limbH = Math.max(-2.5, Math.min(0, reqH));
 	dials.legLength = (dials.legLength ?? 0) + limbH * 0.7;
 	if (petite < 0)
-		for (const [name, much] of Object.entries({
-			hipWidth: 0.72,
-			waistWidth: 0.6,
-			belly: 0.46,
-			chestDepth: 0.42,
-			thigh: 0.58,
-			calf: 0.42,
-			armThickness: 0.38,
-			shoulderWidth: 0.3,
-			bust: 0.18,
-		}))
+		for (const [name, much] of Object.entries(petiteScale))
 			dials[name] = (dials[name] ?? 0) + much * petite;
 	const tall = Math.min(2, Math.max(0, reqH));
 	if (tall > 0)
-		for (const [name, much] of Object.entries({
-			hipWidth: 0.32,
-			waistWidth: 0.28,
-			chestDepth: 0.22,
-			thigh: 0.28,
-			calf: 0.2,
-			shoulderWidth: 0.18,
-		}))
+		for (const [name, much] of Object.entries(tallScale))
 			dials[name] = (dials[name] ?? 0) + much * tall;
 	for (const { name } of model.measures.body)
 		dials[name] = (dials[name] ?? 0) + (p.body[name] ?? 0);

@@ -1,4 +1,5 @@
 /** What a work is heard with, out of what it says of that itself (../play/heard.ts) and what there is to be heard. */
+import { madeOf } from "../play/own-stages";
 import { own, type Registered } from "../play/registered";
 import type { Work } from "../play";
 import type { Clip, Track } from "./cues";
@@ -40,6 +41,19 @@ export function linesOf({ cast, scenes, sound }: Work): Line[] {
 		),
 	);
 }
+
+/** What feet are heard as on each stage of a work, out of how they sound on stages and on what is laid there: that sounds the same wherever it is laid. */
+export const stepsIn = (
+	work: Pick<Work, "scenes" | "stages">,
+	steps: Track["steps"],
+): Track["steps"] =>
+	Object.fromEntries(
+		work.scenes.flatMap(({ stage }) => {
+			const { like, values } = madeOf(work, stage);
+			const laid = own(steps, `${values?.floor ?? like}`);
+			return laid ? [[stage, laid]] : [];
+		}),
+	);
 
 /**
  * Nothing, if nothing is said in the work of how it is heard: then it is silent. `voiced` has the clip of a line, if
@@ -108,10 +122,7 @@ export function trackOf(
 		}
 	}
 	if (!says && !said.size) return undefined;
-	const stages = new Set(work.scenes.map(({ stage }) => stage));
-	const steps = Object.fromEntries(
-		Object.entries(shelf.steps).filter(([stage]) => stages.has(stage)),
-	);
+	const steps = stepsIn(work, shelf.steps);
 	const wet = Object.keys(steps).length ? shelf.wet : [];
 	for (const name of [...Object.values(steps).flat(), ...wet])
 		clips[name] = shelf.clips[name]!;

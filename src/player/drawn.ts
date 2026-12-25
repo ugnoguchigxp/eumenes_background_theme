@@ -65,7 +65,12 @@ export type StageDrawn = {
 export type MakeStage = (
 	renderer: WebGLRenderer,
 	/** What the stage leaves open is drawn from it: another seed, other trees. */
-	asked: { seed: number },
+	asked: {
+		seed: number;
+		/** What is asked of a stage that takes values, and what the work calls it: nothing, for one that is as it is registered. */
+		values?: Readonly<Record<string, number | string>>;
+		name?: string;
+	},
 ) => StageDrawn;
 
 /**
@@ -116,6 +121,11 @@ export type PropDrawn = {
 	grips: Hold;
 	/** What can be done with it. */
 	uses?: Readonly<Partial<Record<Use, Used>>>;
+	/**
+	 * There if it can go over backwards with whoever sits on it: how far behind its middle its hind feet are, on which it
+	 * goes, and by how many radians it has when it lies there.
+	 */
+	topples?: { feet: number; lies: number };
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;
 	floats: number;

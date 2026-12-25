@@ -160,17 +160,49 @@
 		}
 	],
 	"props": [],
+	"stages": {
+		"verona": {
+			"name": "ヴェローナの通り",
+			"like": "shopping-street",
+			"values": {
+				"town": "stone",
+				"floor": "cobbles",
+				"beyond": "hills",
+				"lamp": "gas",
+				"trees": "none",
+				"bins": 0,
+				"bollards": 0
+			}
+		},
+		"garden": {
+			"name": "館の庭",
+			"like": "front-steps",
+			"values": {
+				"town": "stone",
+				"shops": 0,
+				"houses": "back",
+				"gaps": 0,
+				"floor": "gravel",
+				"border": "hedge",
+				"trees": "avenue",
+				"tree": "cedar",
+				"tall": 8,
+				"planters": 6,
+				"bins": 0
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "street",
 			"title": "別の人の話",
-			"stage": "stone-square",
+			"stage": "verona",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"romeo": "meeting",
-					"benvolio": "meeting-beside"
+					"romeo": "mid-street",
+					"benvolio": "mid-street-beside"
 				}
 			},
 			"beats": [
@@ -265,7 +297,7 @@
 							"id": "e10",
 							"do": "look",
 							"who": "romeo",
-							"at": "square"
+							"at": "down-the-street"
 						},
 						{
 							"id": "e11",
@@ -316,13 +348,13 @@
 		{
 			"id": "night",
 			"title": "名前だけが敵",
-			"stage": "stone-square",
+			"stage": "garden",
 			"time": "night",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"juliet": "square",
-					"romeo": "glasshouse"
+					"juliet": "landing",
+					"romeo": "foot-right"
 				}
 			},
 			"beats": [
@@ -384,7 +416,7 @@
 							"id": "e21",
 							"do": "walk",
 							"who": "romeo",
-							"to": "meeting-beside"
+							"to": "foot-beside"
 						},
 						{
 							"id": "e22",
@@ -422,7 +454,7 @@
 							"id": "e25",
 							"do": "walk",
 							"who": "romeo",
-							"to": "meeting"
+							"to": "foot"
 						},
 						{
 							"id": "e26",
@@ -542,7 +574,8 @@
 							"id": "e38",
 							"do": "walk",
 							"who": "juliet",
-							"to": "tower"
+							"to": "top",
+							"pace": "fast"
 						},
 						{
 							"id": "e39",
@@ -559,7 +592,7 @@
 							"id": "e40",
 							"do": "walk",
 							"who": "juliet",
-							"to": "square",
+							"to": "landing",
 							"pace": "fast"
 						},
 						{

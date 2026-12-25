@@ -1,5 +1,5 @@
 import { mix, smooth, type V } from "../vector";
-import { mostAt, type Sight } from "../sights";
+import { mostAt, type Sight } from "../../algorithms/sights";
 import { hash2, noise2 } from "../value-noise";
 import { HALL_END } from "./roofs";
 import { farOf } from "./compose";

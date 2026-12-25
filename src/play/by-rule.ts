@@ -6,12 +6,13 @@
  * the rest anew while the work is watched changes no picture that has been seen.
  */
 import { randomOf } from "../algorithms/random";
-import { fallsTo, type Standing, whereOf } from "./standing";
+import { fallsTo } from "./falling";
+import { type Standing, whereOf } from "./standing";
 import type { Mark, Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
 import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
-import type { Event } from "./script";
+import { isDown, type Event } from "./script";
 import type { Lying, PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
 
@@ -115,11 +116,17 @@ const stillFrom = ({ people, casts }: Timetable, t: number) =>
 		.toSorted((a, b) => a - b)
 		.reduce((t, has) => (Math.abs(t - has) < HANDS ? has + HANDS : t), t);
 
-/** Where on the ground somebody comes to be whom something startles: all of whoever falls flat, up to their head. */
-function lowOf(how: Extract<Event, { do: "startle" }>["how"], mark: Mark) {
+/** Where on the ground somebody comes to be whom something startles: all of whoever falls and lies there, up to their head. */
+function lowOf(
+	how: Extract<Event, { do: "startle" }>["how"],
+	mark: Mark,
+	sits: boolean,
+) {
 	const feet = { at: mark.at, high: 0 };
 	if (how === "back") return [];
-	return how === "down" ? [feet] : [feet, { at: fallsTo(mark), high: 0 }];
+	return isDown(how)
+		? [feet, { at: fallsTo(mark, how, sits), high: 0 }]
+		: [feet];
 }
 
 /** Of these, whoever is there and not a thing by now. */
@@ -176,12 +183,12 @@ export function ruling(
 			return [{ who, at: spotOf(who, then).at, ...seated(people, who, t) }];
 		return wayOf(walk.steps).map((at) => ({ who, at }));
 	}
+	const lyingAt = (who: string, now: Standing) =>
+		lowOf(now.down.get(who) ?? "back", spotOf(who, now), now.sits.has(who));
 	const alone = (who: string, t: number, beat: Laid): Subject => ({
 		heads: headsOf(who, t, beat),
 		// (Whoever lies there is seen as they were when they fell.)
-		low: beat.before.down.has(who)
-			? lowOf("flat", spotOf(who, beat.before))
-			: [],
+		low: lyingAt(who, beat.before),
 	});
 
 	/** The same, and the thing with them that they look at, if it lies near: whoever wonders at it has it before them. */
@@ -323,7 +330,9 @@ export function ruling(
 			}
 			case "startle": {
 				const one = looking(event.who, t, beat);
-				const low = lowOf(event.how, spotOf(event.who, beat.before));
+				const { who, how } = event;
+				const sits = beat.before.sits.has(who);
+				const low = lowOf(how, spotOf(who, beat.before), sits);
 				return { ...one, low: [...one.low, ...low] };
 			}
 			case "give":

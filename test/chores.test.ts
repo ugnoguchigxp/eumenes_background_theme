@@ -124,6 +124,21 @@ const broken: [string, Loose[], Begins, string][] = [
 		"held",
 	],
 	[
+		"wiping the water one stands in",
+		[use("towel", "wipe")],
+		{
+			stage: "river-bank",
+			at: {
+				ann: "shallows",
+				towel: "ann",
+				ben: "bank",
+				mug: "bank",
+				spoon: "washing-place",
+			},
+		},
+		"onWater",
+	],
+	[
 		"a plate that is washed where no water is",
 		[takes("plate"), use("plate", "wash")],
 		{ at: { plate: "dining", spoon: "sink" } },

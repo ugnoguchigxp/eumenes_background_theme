@@ -13,6 +13,7 @@ import {
 	Scene,
 	SphereGeometry,
 	TorusGeometry,
+	Vector3,
 	type BufferGeometry,
 	type Object3D,
 } from "three";
@@ -198,9 +199,20 @@ export default {
 			-0.093,
 		);
 		rimOf(orbit, 0.048, 0, 0.65);
+		let m = at(0);
 		return {
+			inspect() {
+				return {
+					source: "examples/film/orrery/motion.ts",
+					declared: m,
+					measured: {
+						sun: head.getWorldPosition(new Vector3()).toArray(),
+						earth: earth.getWorldPosition(new Vector3()).toArray(),
+					},
+				};
+			},
 			draw({ time }) {
-				const m = at(time);
+				m = at(time);
 				lid.set(m.lid);
 				stems.forEach((stem, i) => {
 					stem.position.y = 0.033 + i * 0.098 * m.lift;

@@ -5,9 +5,9 @@ import { scatter } from "../../parts/rocks/scatter";
 import type { PlantName } from "../../parts/undergrowth/kinds";
 import { fbm2, hash2, noise2 } from "../../parts/value-noise";
 import { mix, smooth } from "../../parts/vector";
+import { footAt, type Tree, WOODS } from "../open-trees";
 import { offWays, onStone, shoreAt, woodsAt } from "./land";
 import { riverBank } from "./plan";
-import { WOODS } from "./shaders";
 
 /** The kinds of tree here, by their places in ../../parts/trees/species.ts. */
 const Sort = {
@@ -19,26 +19,7 @@ const Sort = {
 	cherry: 15,
 } as const;
 export const sorts: readonly number[] = Object.values(Sort);
-export type Tree = {
-	model: number;
-	x: number;
-	y: number;
-	z: number;
-	/** Metres high. */
-	tall: number;
-	turn: number;
-	seed: number;
-	shade: number;
-};
-
 type Ground = (x: number, z: number) => number;
-/** It stands in the ground with all of its foot, on a slope too. */
-const footAt = (ground: Ground, x: number, z: number) =>
-	Math.min(
-		...[0, 1, 2, 3].map((k) =>
-			ground(x + 0.4 * Math.cos(k * 1.57), z + 0.4 * Math.sin(k * 1.57)),
-		),
-	) - 0.12;
 
 /** Those that the picture is made with: which, where, how high, how turned. */
 const chosen: readonly (readonly [

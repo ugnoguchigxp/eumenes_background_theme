@@ -22,11 +22,13 @@
 		#watch-header {
 			grid-row: 1;
 			grid-column: 1 / -1;
+			z-index: 3;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: start;
 			gap: 6px 12px;
 			padding: 8px 14px;
+			background: inherit;
 			border-bottom: 1px solid #3a3f47;
 		}
 		.watch-title {
@@ -110,7 +112,7 @@
 			font-variant-numeric: tabular-nums;
 		}
 		/* Keep the space used to size the picture, but take the controls out of the tab order. */
-		body:has(#wait:not([hidden], [role="alert"])) #watch-header a,
+		body:has(#wait:not([hidden], [role="alert"])) #watch-header .watch-video,
 		body:has(#wait:not([hidden])) :is(#bar, #side) {
 			visibility: hidden;
 		}

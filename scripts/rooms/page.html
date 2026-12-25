@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>部屋の見本</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--back: #14181d;
+				--panel: #1d232a;
+				--line: #343d47;
+				--text: #dfe4e8;
+				--quiet: #97a3ae;
+				--chosen: #c9a66b;
+				font:
+					15px/1.6 system-ui,
+					"Hiragino Sans",
+					sans-serif;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--back);
+				color: var(--text);
+			}
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 21rem;
+				gap: 1rem;
+				max-width: 100rem;
+				margin: auto;
+				padding: 1rem;
+			}
+			section {
+				position: sticky;
+				top: 1rem;
+				align-self: start;
+			}
+			h1 {
+				margin: 0;
+				font-size: 1.1rem;
+			}
+			canvas {
+				display: block;
+				width: 100%;
+				aspect-ratio: 16 / 9;
+				border-radius: 6px;
+				cursor: grab;
+				touch-action: none;
+			}
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.4rem;
+				margin: 0.6rem 0;
+			}
+			button,
+			select {
+				min-width: 0;
+				padding: 0.4rem 0.6rem;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			button[aria-pressed="true"] {
+				border-color: var(--chosen);
+				color: var(--chosen);
+			}
+			:focus-visible {
+				outline: 2px solid var(--chosen);
+				outline-offset: 2px;
+			}
+			input[type="range"] {
+				min-width: 0;
+				accent-color: var(--chosen);
+			}
+			output,
+			.quiet {
+				margin: 0;
+				color: var(--quiet);
+				font-variant-numeric: tabular-nums;
+			}
+			output {
+				text-align: right;
+			}
+			#values label {
+				display: grid;
+				grid-template-columns: 7em 1fr 3em;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.15rem 0;
+			}
+			#values label.own span {
+				color: var(--chosen);
+			}
+			#values select {
+				grid-column: span 2;
+			}
+			h2 {
+				margin: 0.8rem 0 0.2rem;
+				font-size: 0.95rem;
+			}
+			pre {
+				margin: 0;
+				padding: 0.7rem;
+				overflow-x: auto;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				font:
+					12.5px/1.6 ui-monospace,
+					monospace;
+			}
+			@media (width < 60rem) {
+				main {
+					grid-template-columns: minmax(0, 1fr);
+				}
+				section {
+					position: static;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section>
+				<h1>部屋の見本</h1>
+				<div id="styles" class="row" role="group" aria-label="様式"></div>
+				<div id="picture"></div>
+				<div class="row">
+					<span id="hours" class="row" role="group" aria-label="時刻"></span>
+					<span id="weathers" class="row" role="group" aria-label="天気"></span>
+					<button id="front" type="button">正面に戻す</button>
+					<button id="other" type="button">別の配置</button>
+				</div>
+				<p class="quiet" id="told" aria-live="polite"></p>
+				<h2>頼む値</h2>
+				<pre id="code"></pre>
+			</section>
+			<aside>
+				<p class="quiet">
+					絵はドラッグで回り、ホイールで近づきます。色の付いた名前は、様式の普段の値から変えた物です。
+				</p>
+				<div id="values"></div>
+				<div class="row">
+					<button id="plan" type="button">計画を JSON で保存</button>
+				</div>
+			</aside>
+		</main>
+		<script type="module">
+			/*code*/
+		</script>
+	</body>
+</html>

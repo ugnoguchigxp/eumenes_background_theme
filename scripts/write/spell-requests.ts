@@ -1,4 +1,5 @@
 /** What is asked for with magic in it. */
+import { cobbled } from "./ground-requests";
 import type { Request } from "./requests";
 
 export const spellRequests: Request[] = [
@@ -8,7 +9,7 @@ export const spellRequests: Request[] = [
 		text: "夜の石畳の広場で、魔法使いの師匠と弟子が、火の玉と氷の魔法を一度ずつ撃ち合う場面をお願いします。当たった方はのけぞってください。",
 		casts: ["fire", "ice"],
 		needs: ["startle"],
-		stage: "stone-square",
+		stage: cobbled,
 	},
 	{
 		name: "spell-palm",
@@ -40,7 +41,7 @@ export const spellRequests: Request[] = [
 		text: "夕方の石畳の広場で、いたずら者の弟子を、師匠が魔法で樽に変えてしまう話。変えた後、師匠が樽を見て、ひとこと言ってください。",
 		casts: ["change"],
 		needs: ["say", "look"],
-		stage: "stone-square",
+		stage: cobbled,
 		wants: { prop: "barrel" },
 	},
 	{

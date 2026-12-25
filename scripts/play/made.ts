@@ -15,6 +15,7 @@ import {
 } from "../../src/props/made";
 import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
+import { bed } from "../../src/things/bed";
 import { blade } from "../../src/things/blade";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
@@ -31,6 +32,7 @@ import { pistol } from "../../src/things/pistol";
 import { plate } from "../../src/things/plate";
 import { scabbard } from "../../src/things/scabbard";
 import { shield } from "../../src/things/shield";
+import { sofa } from "../../src/things/sofa";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
 import { sword } from "../../src/things/sword";
@@ -48,6 +50,8 @@ type Made = Pick<
 	make: Staged;
 };
 const both = ["pickUp", "putDown"] as const;
+/** Metres that furniture goes before its place, at the most: whoever stands at its mark has their heels as near as that. */
+const FRONT = 0.43;
 /** Where one bites off a slice of bread and an apple, from the left as far as to the hand that has it. */
 const SLICE: readonly V[] = [
 	[-0.06, 0.0085, 0],
@@ -89,12 +93,47 @@ export const made: Readonly<Record<string, Made>> = {
 		}),
 	},
 	chair: {
-		version: 1,
+		version: 2,
 		label: "椅子",
 		can: both,
 		make: onStage(chair, {
-			means: "A wooden chair with a back, to sit on where it stands",
-			most: { wide: 0.42, high: 0.95 },
+			means:
+				"A chair with a frame of wood, for one, to sit on where it stands: for a dining table, with arms, with a pad",
+			most: { wide: 0.42, deep: 0.44, seat: 0.52, rise: 0.55 },
+		}),
+	},
+	settle: {
+		version: 1,
+		label: "長椅子",
+		can: [],
+		make: onStage(chair, {
+			means:
+				"A bench of wood, with a back or without: it takes up the ground to both sides of its mark, nobody can move it, and one alone sits on it",
+			least: { wide: 0.8 },
+			most: { wide: 1.8, seat: 0.52 },
+			usual: { wide: 1.3, back: "none", stands: "panels" },
+		}),
+	},
+	sofa: {
+		version: 1,
+		label: "ソファ",
+		can: [],
+		make: onStage(sofa, {
+			means:
+				"A soft armchair, or a sofa if it is wide, for indoors: it takes up the floor to both sides of its mark, nobody can move it, and one alone sits on it",
+			most: { wide: 2.2, deep: 0.95 },
+			front: FRONT,
+		}),
+	},
+	bed: {
+		version: 1,
+		label: "ベッド",
+		can: [],
+		make: onStage(bed, {
+			means:
+				"A bed for one, for indoors: one sits on its edge, and nobody lies in it or can move it; it takes up a metre of the floor to both sides of its mark",
+			most: { wide: 1, seat: 0.52 },
+			front: FRONT,
 		}),
 	},
 	toilet: {
@@ -356,8 +395,10 @@ function known(make: Staged): Partial<PropPlan> {
 	const held = heldOf(make);
 	const seat = make().spots?.seat && {
 		sits(asked: Readonly<Record<string, unknown>>) {
-			const [, high] = make(asked).spots!.seat!.at;
-			return high > HIGHEST ? undefined : high;
+			const { spots, seats } = make(asked);
+			const [, high] = spots!.seat!.at;
+			const ahead = seats?.[0]?.[2] ?? 0;
+			return high > HIGHEST ? undefined : { high, ahead };
 		},
 	};
 	const states = statesOf(held);

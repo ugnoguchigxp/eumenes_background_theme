@@ -55,21 +55,23 @@ const STEP = 4;
 const cell = (down: number, round: number) =>
 	Math.round(down / STEP) * 100 + (((Math.round(round / STEP) % 90) + 90) % 90);
 
-test("no hair of any kind comes through a hat", () => {
-	const { rig, dress } = dresser(model);
-	const read = headReader(model, rig);
-	const comb = hairdresser(model, rig);
-	const through: string[] = [];
-	// (These four are the closest, the flattest, the steepest and the highest; the others lie between.)
-	const only = process.env.HATS?.split(",") ?? [
-		"cap",
-		"strawHat",
-		"kasa",
-		"toque",
-	];
-	for (const [h, hat] of only.entries())
+const { rig, dress } = dresser(model);
+const read = headReader(model, rig);
+const comb = hairdresser(model, rig);
+// (These four are the closest, the flattest, the steepest and the highest; the others lie between.)
+const hats = process.env.HATS?.split(",") ?? [
+	"cap",
+	"strawHat",
+	"kasa",
+	"toque",
+];
+
+test.each(hats.map((hat, h) => [hat, h] as const))(
+	"no hair of any kind comes through %s",
+	(hat, h) => {
+		const through: string[] = [];
+		if (!isShaped(hat)) return;
 		for (const sex of [-0.8, 0.8]) {
-			if (!isShaped(hat)) continue;
 			const wish = { seed: 5, sex, age: 34, look: { beard: "none" } } as const;
 			const { made } = dress(settled(wish));
 			const skull = read(made, []);
@@ -108,5 +110,7 @@ test("no hair of any kind comes through a hat", () => {
 					);
 			}
 		}
-	expect(through).toEqual([]);
-}, 60_000);
+		expect(through).toEqual([]);
+	},
+	60_000,
+);

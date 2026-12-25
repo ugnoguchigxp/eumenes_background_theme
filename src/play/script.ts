@@ -72,21 +72,22 @@ export const states = [
 	"lowered",
 	"raised",
 ] as const;
-const pace = z
-	.enum(["slow", "usual", "fast"])
-	.optional()
-	.describe("usual if it is not said");
+const paces = ["slow", "usual", "fast"] as const;
+const usual = "usual if it is not said";
+const pace = z.enum(paces).optional().describe(usual);
 const heard = heardWith(name);
 const deed = heard.event;
 const line = { ...deed, ...heard.line };
 /** What is asked of whoever makes a prop or a spell, where one can be had in more ways than one; the rest is as usual. */
-const values = z
-	.record(name, z.union([z.number(), z.string().max(40)]))
-	.refine(
-		(it) => Object.keys(it).length <= 24,
-		"too much is asked of one thing",
-	)
-	.optional();
+const valuesUpTo = (most: number) =>
+	z
+		.record(name, z.union([z.number(), z.string().max(40)]))
+		.refine(
+			(it) => Object.keys(it).length <= most,
+			"too much is asked of one thing",
+		)
+		.optional();
+const values = valuesUpTo(24);
 /** The nineteen things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
@@ -98,7 +99,10 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			do: z.literal("walk"),
 			who: name,
 			to: name,
-			pace,
+			pace: z
+				.enum([...paces, "run", "crouch"])
+				.optional()
+				.describe(usual),
 		}),
 		z.strictObject({ id, ...deed, do: z.literal("look"), who: name, at: name }),
 		z.strictObject({
@@ -176,10 +180,11 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			do: z.literal("startle"),
 			who: name,
 			/**
-			 * They start back, or their legs give way: they sit down where they stand, and get up again by themselves. Or they
-			 * fall flat on their back, and lie there until the scene is over.
+			 * They start back; or their legs give way, or they slip: they sit on the ground, and get up again by themselves. Or
+			 * they fall flat on their back, or on their face, and lie there until they are to stand, or the scene is over.
+			 * Whoever sits slides off that (`down`), or goes over backwards with it (`flat`).
 			 */
-			how: z.enum(["back", "down", "flat"]),
+			how: z.enum(["back", "down", "flat", "slip", "prone"]),
 		}),
 		z.strictObject({
 			id,
@@ -285,6 +290,18 @@ export const form = z.strictObject({
 	seed: z.int().min(0),
 	cast: z.array(parts.person).max(12),
 	props: z.array(parts.thing).max(40),
+	/** Stages of its own, by the names that its scenes have for them: each `like` a registered one that takes values. */
+	stages: z
+		.record(
+			name,
+			z.strictObject({
+				name: shown.optional(),
+				like: name,
+				values: valuesUpTo(60),
+			}),
+		)
+		.refine((it) => Object.keys(it).length <= 20, "too many stages")
+		.optional(),
 	scenes: z.array(parts.scene).max(20),
 	...heard.work,
 	/** The versions of all registered that it uses (./versions.ts), which nobody writes by hand; without, they are not known. */
@@ -302,6 +319,11 @@ export type Work = z.infer<typeof form>;
 export type SceneScript = Work["scenes"][number];
 export type Beat = SceneScript["beats"][number];
 export type Event = Beat["events"][number];
+/** How somebody lies who has fallen: on their back, or on their face. */
+export type Lies = "flat" | "prone";
+type Falls = Extract<Event, { do: "startle" }>["how"];
+export const isDown = (how: Falls): how is Lies =>
+	how === "flat" || how === "prone";
 export type Time = SceneScript["time"];
 export type Weather = (typeof weathers)[number];
 /** What the light on a stage goes by. */

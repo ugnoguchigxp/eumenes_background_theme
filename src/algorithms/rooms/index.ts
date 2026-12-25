@@ -8,6 +8,7 @@ import { planned } from "./planned";
 import { type Shell, shellOf } from "./shell";
 import { sound } from "./sound";
 
+export { ceilingOf } from "./ceiling";
 export {
 	type Asked,
 	type Ceiling,

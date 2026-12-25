@@ -183,7 +183,7 @@ test.each(all)(
 				found.push(`${name} ${JSON.stringify(own)}: ${what}`);
 			const made = make(own, seed);
 			const faces = facesOf(made);
-			const { grips = {}, spots = {}, pours } = made;
+			const { grips = {}, spots = {}, seats = [], pours } = made;
 			const { left, right } = grips.both ?? {};
 			const hands = { one: grips.one, left, right };
 			for (const [hand, grip] of Object.entries(hands)) {
@@ -219,6 +219,19 @@ test.each(all)(
 					)
 						tell(`${spot}: ${floor} is under ${px}, ${pz}, not ${at[1]}`);
 				}
+			for (const [i, [x, high, z]] of seats.entries()) {
+				// (There are gaps between cushions, and between slats: something near by bears whoever sits.)
+				const far = [-0.09, 0, 0.09].flatMap((aside) =>
+					[-0.03, 0, 0.03].map((on) =>
+						Math.abs(under(open, [x + aside, high + 0.04, z + on]) - high),
+					),
+				);
+				if (Math.min(...far) > 0.012)
+					tell(`seat ${i}: nothing is under it at ${high}, by ${far}`);
+				const next = seats[i + 1];
+				if (next && Math.abs(next[0] - x) < 0.45)
+					tell(`seats ${i} and ${i + 1} are ${next[0] - x} apart`);
+			}
 			if (pours) {
 				const off = away(faces, pours.at);
 				if (off > 0.012) tell(`it pours ${off} off`);

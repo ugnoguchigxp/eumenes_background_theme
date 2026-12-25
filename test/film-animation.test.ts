@@ -1,7 +1,62 @@
 import { test, expect } from "bun:test";
+import {
+	AnimationClip,
+	NumberKeyframeTrack,
+	Object3D,
+	Quaternion,
+	Vector3,
+} from "three";
+import { trajectory, blendPose, clipAt } from "../film/animation";
 import { at, duration } from "../examples/film/orrery/motion";
 import { onStage, heldOf } from "../src/props/made";
 import { chest } from "../src/things/chest";
+
+test("film motion respects tangent units, joint masks and local additive order", () => {
+	const travel = trajectory([
+		[1, 0, 1],
+		[3, 2, 0],
+	]);
+	expect(travel(0)).toBe(0);
+	expect(travel(2)).toBe(1.25);
+	expect(travel(1.00001) / 0.00001).toBeCloseTo(1, 4);
+	expect(travel(3)).toBe(2);
+	const yaw = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 0.7);
+	const arm = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.6);
+	const step = new Map([
+		["leg", arm],
+		["shoulder", yaw],
+	]);
+	const wave = new Map([["shoulder", arm]]);
+	const result = blendPose(step, [{ turns: wave, weight: 0.5, mode: "add" }]);
+	expect(result.get("leg")).toEqual(arm);
+	expect(
+		result
+			.get("shoulder")!
+			.angleTo(yaw.clone().multiply(new Quaternion().slerp(arm, 0.5))),
+	).toBeCloseTo(0);
+	expect(
+		blendPose(step, [{ turns: wave, weight: 1, mode: "replace" }]).get(
+			"shoulder",
+		),
+	).toEqual(arm);
+	expect(yaw.x).toBe(0);
+});
+test("a clip is seekable through its final key and releases the original pose", () => {
+	const root = new Object3D();
+	root.position.x = -1;
+	const animation = clipAt(
+		root,
+		new AnimationClip("slide", 1, [
+			new NumberKeyframeTrack(".position[x]", [0, 1], [0, 2]),
+		]),
+	);
+	for (const t of [0.5, 1, 0.2, 0.8, 0, 1]) {
+		animation.set(t);
+		expect(root.position.x).toBeCloseTo(2 * t);
+	}
+	animation.dispose();
+	expect(root.position.x).toBe(-1);
+});
 test("key poses and the seam", () => {
 	expect(at(0)).toEqual({ lid: 0, lift: 0, angle: 0 });
 	expect(at(1.2)).toEqual({ lid: 1, lift: 0, angle: 0 });

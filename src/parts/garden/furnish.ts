@@ -1,5 +1,5 @@
 import { randomOf } from "../random";
-import { mostAt } from "../sights";
+import { mostAt } from "../../algorithms/sights";
 import { tube, works, type Works } from "../works/shape";
 import { corridorMoss, pathBanks } from "./banks";
 import { corridorOf, lampsOf } from "./corridor";

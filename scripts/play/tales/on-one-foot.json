@@ -178,17 +178,35 @@
 			}
 		}
 	],
+	"stages": {
+		"lane": {
+			"name": "土の家の通り",
+			"like": "shopping-street",
+			"values": {
+				"town": "adobe",
+				"floor": "earth",
+				"beyond": "hills",
+				"trees": "none",
+				"lamp": "torch",
+				"benches": 0,
+				"bins": 0,
+				"planters": 2,
+				"bollards": 0,
+				"gaps": 0.6
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "bet",
 			"title": "四百ズズの賭け",
-			"stage": "stone-square",
+			"stage": "lane",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"joker": "tower",
-					"hillel": "glasshouse"
+					"joker": "right-side",
+					"hillel": "left-side"
 				}
 			},
 			"beats": [
@@ -226,7 +244,7 @@
 							"id": "e4",
 							"do": "walk",
 							"who": "joker",
-							"to": "meeting",
+							"to": "mid-street-beside",
 							"pace": "fast"
 						},
 						{
@@ -260,7 +278,7 @@
 							"id": "e8",
 							"do": "walk",
 							"who": "hillel",
-							"to": "meeting-beside"
+							"to": "mid-street"
 						},
 						{
 							"id": "e9",
@@ -444,15 +462,15 @@
 		{
 			"id": "first",
 			"title": "厳しい先生",
-			"stage": "stone-square",
+			"stage": "mud-village",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"man": "square",
-					"shammai": "square-beside",
-					"hillel": "glasshouse",
-					"rule": "square-beside"
+					"man": "centre",
+					"shammai": "centre-beside",
+					"hillel": "right",
+					"rule": "centre-beside"
 				}
 			},
 			"beats": [
@@ -559,7 +577,7 @@
 							"id": "e40",
 							"do": "walk",
 							"who": "man",
-							"to": "tower",
+							"to": "left",
 							"pace": "fast"
 						},
 						{
@@ -574,13 +592,13 @@
 		{
 			"id": "second",
 			"title": "怒らない先生",
-			"stage": "stone-square",
+			"stage": "lane",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"man": "tower",
-					"hillel": "meeting-beside"
+					"man": "right-side",
+					"hillel": "mid-street"
 				}
 			},
 			"beats": [
@@ -591,7 +609,7 @@
 							"id": "e42",
 							"do": "walk",
 							"who": "man",
-							"to": "meeting",
+							"to": "mid-street-beside",
 							"pace": "fast"
 						},
 						{

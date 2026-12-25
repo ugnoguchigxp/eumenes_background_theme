@@ -1,12 +1,14 @@
 import { existsSync } from "node:fs";
+import { rename, rm } from "node:fs/promises";
 const RATE = 48000;
 export type VideoTools = { ffmpeg: string; ffprobe: string };
 
-export async function videoTools(): Promise<VideoTools | string> {
+/** Each caller resolves Chromium in its own installation of Playwright. */
+export function videoTools(
+	executable: string | undefined,
+): VideoTools | string {
 	const ffmpeg = Bun.which("ffmpeg");
 	const ffprobe = Bun.which("ffprobe");
-	const playwright = await import("@playwright/test").catch(() => undefined);
-	const executable = playwright?.chromium.executablePath();
 	const missing = [
 		!ffmpeg && "FFmpeg",
 		!ffprobe && "ffprobe",
@@ -27,60 +29,29 @@ export async function videoTools(): Promise<VideoTools | string> {
 }
 
 type Size = { width: number; height: number };
-function encodeArgs(
-	ffmpeg: string,
-	{ width, height }: Size,
-	audio: string | undefined,
-	output: string,
-	fps = 30,
-) {
-	const args = [
-		ffmpeg,
-		"-hide_banner",
-		"-loglevel",
-		"error",
-		"-nostdin",
-		"-n",
-		"-f",
-		"rawvideo",
-		"-pixel_format",
-		"rgba",
-		"-video_size",
-		`${width}x${height}`,
-		"-framerate",
-		String(fps),
-		"-i",
-		"pipe:0",
-		...(audio
-			? [
-					"-f",
-					"f32le",
-					"-ar",
-					String(RATE),
-					"-ac",
-					"2",
-					"-i",
-					audio,
-					"-map",
-					"0:v:0",
-					"-map",
-					"1:a:0",
-				]
-			: []),
-		"-vf",
-		"setsar=1,setfield=prog",
-		"-fps_mode",
-		"cfr",
-		"-c:v",
-		"libx264",
-		"-profile:v",
-		"high",
-		"-pix_fmt",
-		"yuv420p",
-		"-preset",
-		"medium",
-		"-crf",
-		"18",
+function command(ffmpeg: string) {
+	return [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n"];
+}
+function soundInput(audio: string | undefined) {
+	return audio
+		? [
+				"-f",
+				"f32le",
+				"-ar",
+				String(RATE),
+				"-ac",
+				"2",
+				"-i",
+				audio,
+				"-map",
+				"0:v:0",
+				"-map",
+				"1:a:0",
+			]
+		: [];
+}
+function mp4(output: string, audio?: string) {
+	return [
 		...(audio
 			? [
 					"-c:a",
@@ -101,7 +72,75 @@ function encodeArgs(
 		"mp4",
 		output,
 	];
-	return args;
+}
+function encodeArgs(
+	ffmpeg: string,
+	{ width, height }: Size,
+	audio: string | undefined,
+	output: string,
+	fps: number,
+) {
+	return [
+		...command(ffmpeg),
+		"-f",
+		"rawvideo",
+		"-pixel_format",
+		"rgba",
+		"-video_size",
+		width + "x" + height,
+		"-framerate",
+		String(fps),
+		"-i",
+		"pipe:0",
+		...soundInput(audio),
+		"-vf",
+		"setsar=1,setfield=prog",
+		"-fps_mode",
+		"cfr",
+		"-c:v",
+		"libx264",
+		"-profile:v",
+		"high",
+		"-pix_fmt",
+		"yuv420p",
+		"-preset",
+		"medium",
+		"-crf",
+		"18",
+		...mp4(output, audio),
+	];
+}
+
+/** An edit discovers sound only as each shot is opened. Keep its video stream untouched. */
+async function addSound(
+	ffmpeg: string,
+	output: string,
+	audio: string,
+	signal?: AbortSignal,
+) {
+	const silent = output + "." + crypto.randomUUID() + ".mp4";
+	await rename(output, silent);
+	try {
+		const mux = Bun.spawn(
+			[
+				...command(ffmpeg),
+				"-i",
+				silent,
+				...soundInput(audio),
+				"-c:v",
+				"copy",
+				...mp4(output, audio),
+			],
+			{ stdout: "ignore", stderr: "pipe", signal },
+		);
+		const [code, message] = await Promise.all([
+			mux.exited,
+			new Response(mux.stderr).text(),
+		]);
+		if (code) throw new Error("音を合わせられませんでした。" + message);
+	} finally {
+		await rm(silent, { force: true });
+	}
 }
 
 /** Reads the actual file before it can become available for download. */
@@ -175,14 +214,20 @@ export async function encodeMovie(
 	size: Size,
 	fps: number,
 	count: number,
-	audio: string | undefined,
+	audio: string | undefined | (() => string | undefined),
 	output: string,
 	read: (i: number) => Promise<Uint8Array>,
 	progress: (n: number) => void,
 	signal?: AbortSignal,
 ) {
 	const encoder = Bun.spawn(
-		encodeArgs(tools.ffmpeg, size, audio, output, fps),
+		encodeArgs(
+			tools.ffmpeg,
+			size,
+			typeof audio === "string" ? audio : undefined,
+			output,
+			fps,
+		),
 		{ stdin: "pipe", stdout: "ignore", stderr: "pipe", signal },
 	);
 	const error = new Response(encoder.stderr).text();
@@ -201,9 +246,14 @@ export async function encodeMovie(
 		if (code)
 			throw new Error("FFmpeg で MP4 を作れませんでした。", { cause: details });
 	} finally {
-		if (encoder.exitCode === null) encoder.kill();
+		// FFmpeg can defer SIGTERM indefinitely in a blocking read from an unfinished pipe.
+		// At this point a running encoder only owns an incomplete, discarded file.
+		if (encoder.exitCode === null) encoder.kill("SIGKILL");
 		await encoder.exited;
 	}
+	const track = typeof audio === "function" ? audio() : audio;
+	if (typeof audio === "function" && track)
+		await addSound(tools.ffmpeg, output, track, signal);
 	await checkVideo(
 		tools.ffprobe,
 		size,
@@ -211,7 +261,7 @@ export async function encodeMovie(
 		output,
 		signal,
 		fps,
-		Boolean(audio),
+		Boolean(track),
 	);
 	const decode = Bun.spawn(
 		[

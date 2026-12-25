@@ -26,12 +26,16 @@ export type Sheet = {
 	/** Metres from the bottom of a picture to its top, and how high above their feet its middle is. */
 	size?: number;
 	middle?: number;
+	/** Metres before them that the camera looks at, or behind them. */
+	ahead?: number;
 	/** Somebody else who is there, the same one beside every one of the people. */
 	other?: Record<string, unknown>;
 	/** Where all are to begin with; else one at the washing place and the peach before them. */
 	begins?: Record<string, string>;
 	/** Other things that are there, by the name of what each is; and where. */
 	things?: Record<string, { prop: string; at: string }>;
+	/** They are on the stone square, whose ground is level and open to all sides, one of them at `square` if nothing else is said. */
+	level?: true;
 	/** The camera looks at the head of one, or between the two, and not at where one stands. */
 	framing?: "face" | "both";
 };
@@ -59,7 +63,7 @@ function ground(high: (x: number, z: number) => number) {
 		}),
 	);
 	water.position.z = 3;
-	return [land, water];
+	return [land, water] as const;
 }
 
 export async function draw(sheet: Sheet) {
@@ -77,7 +81,8 @@ export async function draw(sheet: Sheet) {
 	renderer.shadowMap.enabled = true;
 	const bytes = await (await fetch("/people.bin")).arrayBuffer();
 	const actors = createActors(readModel(new Uint8Array(bytes)));
-	const groundAt = standing(gridOf());
+	const name = sheet.level ? "stone-square" : "river-bank";
+	const groundAt = sheet.level ? () => 0 : standing(gridOf());
 	const all = new THREE.Scene();
 	all.background = new THREE.Color(0xdfe5e4);
 	const sun = new THREE.DirectionalLight(0xffffff, Math.PI);
@@ -91,13 +96,18 @@ export async function draw(sheet: Sheet) {
 		far: 9,
 	});
 	sun.shadow.normalBias = 0.01;
-	all.add(sun, sun.target, ...ground(groundAt));
+	const [land, water] = ground(groundAt);
+	if (sheet.level) land.position.set(2, 0, 5);
+	all.add(sun, sun.target, land, ...(sheet.level ? [] : [water]));
 	const camera = new THREE.PerspectiveCamera(16, width / height, 0.1, 60);
 	const far = size / 2 / Math.tan((camera.fov * Math.PI) / 360);
 	// (Nothing that stands between them and the camera.)
 	camera.near = far - 1.1;
 	camera.updateProjectionMatrix();
-	const stage = registered.stages["river-bank"]!;
+	const stage = registered.stages[name]!;
+	const here = sheet.level
+		? { one: "square" }
+		: { one: "washing-place", peach: "shallows", baby: "peach" };
 	let cell = 0;
 	let long = 0;
 	let made = 0;
@@ -105,8 +115,12 @@ export async function draw(sheet: Sheet) {
 	for (const who of people) {
 		const cast = new Map<string, PersonDrawn>();
 		const things = new Map<string, PropDrawn>([
-			["peach", createGiantPeach()],
-			["baby", createBaby()],
+			...(sheet.level
+				? []
+				: ([
+						["peach", createGiantPeach()],
+						["baby", createBaby()],
+					] as const)),
 			...Object.entries(more).map(
 				([id, { prop }]) => [id, drawnBy(makes[prop]!.make)()] as const,
 			),
@@ -122,8 +136,12 @@ export async function draw(sheet: Sheet) {
 				seed: 1,
 				cast: [...cast.keys()].map((id) => ({ id, name: "", person: {} })),
 				props: [
-					{ id: "peach", name: "", prop: "giant-peach" },
-					{ id: "baby", name: "", prop: "baby" },
+					...(sheet.level
+						? []
+						: [
+								{ id: "peach", name: "", prop: "giant-peach" },
+								{ id: "baby", name: "", prop: "baby" },
+							]),
 					...Object.entries(more).map(([id, { prop }]) => ({
 						id,
 						name: "",
@@ -134,15 +152,11 @@ export async function draw(sheet: Sheet) {
 					{
 						id: "s1",
 						title: "",
-						stage: "river-bank",
+						stage: name,
 						time: "day",
 						begins: {
 							at: {
-								...(begins ?? {
-									one: "washing-place",
-									peach: "shallows",
-									baby: "peach",
-								}),
+								...(begins ?? here),
 								...Object.fromEntries(
 									Object.entries(more).map(([id, { at }]) => [id, at]),
 								),
@@ -187,6 +201,8 @@ export async function draw(sheet: Sheet) {
 					const beside = scene.people.get("two")!;
 					[x, z] = [(x + beside.at[0]) / 2, (z + beside.at[1]) / 2];
 				}
+				const off = sheet.ahead ?? 0;
+				[x, z] = [x + off * Math.sin(now.yaw), z + off * Math.cos(now.yaw)];
 				const to = new THREE.Vector3(x, groundAt(x, z) + high, z);
 				const turn = now.yaw + (angle * Math.PI) / 180;
 				const eye = new THREE.Vector3(

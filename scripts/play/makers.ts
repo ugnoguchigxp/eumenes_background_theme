@@ -6,9 +6,12 @@ import { drawnBy } from "../../src/props/made-drawn";
 import { modelled } from "../../src/props/modelled";
 import { createVeil } from "../../src/props/veil";
 import { createGardenPond } from "../../src/stages/garden-pond";
+import { createGround } from "../../src/stages/grounds";
+import { type PresetName, presets } from "../../src/stages/grounds/presets";
 import { createKitchen } from "../../src/stages/kitchen";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
+import { createRoom } from "../../src/stages/rooms";
 import { createStationPlatform } from "../../src/stages/station-platform";
 import { createStoneSquare } from "../../src/stages/stone-square";
 import { createTempleVeranda } from "../../src/stages/temple-veranda";
@@ -28,6 +31,13 @@ export const createMakers = (model: Model): Makers => ({
 		"station-platform": createStationPlatform,
 		"waterfall-basin": createWaterfallBasin,
 		kitchen: createKitchen,
+		room: createRoom,
+		...Object.fromEntries(
+			Object.keys(presets).map((name) => [
+				name,
+				createGround(name as PresetName),
+			]),
+		),
 	},
 	props: {
 		"giant-peach": createGiantPeach,

@@ -8,12 +8,17 @@ import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
 import { createGardenPond } from "../src/stages/garden-pond";
 import { gardenPond } from "../src/stages/garden-pond/plan";
+import { createGround } from "../src/stages/grounds";
+import { grounds, type PresetName } from "../src/stages/grounds/presets";
 import { createKitchen } from "../src/stages/kitchen";
 import { kitchen } from "../src/stages/kitchen/plan";
 import { createOldHouse } from "../src/stages/old-house";
 import { oldHouse } from "../src/stages/old-house/plan";
 import { createRiverBank } from "../src/stages/river-bank";
 import { riverBank } from "../src/stages/river-bank/plan";
+import { styleNames } from "../src/rooms";
+import { createRoom } from "../src/stages/rooms";
+import { room } from "../src/stages/rooms/plan";
 import { createStationPlatform } from "../src/stages/station-platform";
 import { stationPlatform } from "../src/stages/station-platform/plan";
 import { createStoneSquare } from "../src/stages/stone-square";
@@ -26,12 +31,28 @@ import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 const own: Record<string, [StagePlan, MakeStage]> = {
 	"garden-pond": [gardenPond, createGardenPond],
 	kitchen: [kitchen, createKitchen],
+	...Object.fromEntries(
+		styleNames.map((style) => [
+			`room-${style}`,
+			[
+				room.as!({ style }),
+				(renderer, asked) =>
+					createRoom(renderer, { ...asked, values: { style } }),
+			],
+		]),
+	),
 	"old-house": [oldHouse, createOldHouse],
 	"river-bank": [riverBank, createRiverBank],
 	"station-platform": [stationPlatform, createStationPlatform],
 	"stone-square": [stoneSquare, createStoneSquare],
 	"temple-veranda": [templeVeranda, createTempleVeranda],
 	"waterfall-basin": [waterfallBasin, createWaterfallBasin],
+	...Object.fromEntries(
+		Object.entries(grounds).map(([name, plan]) => [
+			name,
+			[plan, createGround(name as PresetName)] as [StagePlan, MakeStage],
+		]),
+	),
 };
 const times = ["morning", "day", "evening", "night"] as const;
 const people = [

@@ -1,0 +1,111 @@
+/** One room at a time on a canvas, from any side and at any hour: what the page (./page.ts), the pictures (../room.ts) and the tests look at. */
+import { WebGLRenderer } from "three";
+import { boundsOf, type RoomPlan } from "../../src/algorithms/rooms";
+import type { Hour, StagePlan } from "../../src/play";
+import type { StageDrawn } from "../../src/player/drawn";
+import type { RoomStuff } from "../../src/parts/rooms/kinds";
+import { planRoom } from "../../src/rooms";
+import { roomDrawn } from "../../src/stages/rooms/drawn";
+import { wholeOf } from "../../src/stages/rooms/view";
+
+export type Asked = Readonly<Record<string, number | string>>;
+/** Where one looks from: degrees to the right of the front, and up; and how far away, next to where all of it is seen. */
+export type Look = { round: number; up: number; far: number };
+export const FRONT: Look = { round: 0, up: 0, far: 1 };
+
+export function viewOf(
+	plan: RoomPlan,
+	{ round, up, far }: Look = FRONT,
+): StagePlan["shots"]["wide"] {
+	const { eye, to, fov } = wholeOf(plan);
+	const { back, front } = boundsOf(plan.outline);
+	if (!round && !up && far === 1) return { means: "", eye, to, fov };
+	const at = [to[0], to[1], back + (front - back) * 0.42] as const;
+	const away = Math.max(eye[2] - at[2], 5) * far;
+	const [a, b] = [(round * Math.PI) / 180, (up * Math.PI) / 180];
+	return {
+		means: "",
+		eye: [
+			at[0] + Math.sin(a) * away * Math.cos(b),
+			at[1] + Math.sin(b) * away,
+			at[2] + Math.cos(a) * away * Math.cos(b),
+		],
+		to: [...at],
+		fov,
+	};
+}
+const bare = (shot: StagePlan["shots"]["wide"]): StagePlan => ({
+	version: 1,
+	means: "",
+	marks: {},
+	ways: [],
+	streams: {},
+	shots: { wide: shot, medium: shot, above: shot },
+	opening: "wide",
+});
+
+export function createBench(canvas: HTMLCanvasElement) {
+	const renderer = new WebGLRenderer({
+		canvas,
+		antialias: true,
+		preserveDrawingBuffer: true,
+	});
+	let drawn: StageDrawn | undefined;
+	let size: [number, number, number] = [1280, 720, 1];
+	let plan: RoomPlan<RoomStuff> = planRoom();
+	let turn = 0;
+	/** Draws a plan from now on; the one before stays until this one is ready. */
+	async function open(next: RoomPlan<RoomStuff>, seed = 1) {
+		const own = ++turn;
+		const made = roomDrawn(next, bare(viewOf(next)))(renderer, { seed });
+		made.resize(...size);
+		await made.prepare();
+		if (own !== turn) {
+			made.dispose();
+			return false;
+		}
+		drawn?.dispose();
+		drawn = made;
+		plan = next;
+		return true;
+	}
+	const draw = (hour: Hour, look?: Look) =>
+		drawn?.draw(viewOf(plan, look), 1, hour);
+	return {
+		renderer,
+		open,
+		draw,
+		plan: () => plan,
+		async ask(asked: Asked, seed = 1) {
+			await open(planRoom(asked, seed), seed);
+			const { told, walls, lamps, pillars } = plan;
+			return {
+				told,
+				openings: walls.reduce((sum, wall) => sum + wall.openings.length, 0),
+				lamps: lamps.length,
+				pillars: pillars.length,
+				triangles: renderer.info.render.triangles,
+			};
+		},
+		size(wide: number, high: number, pixels = 1) {
+			size = [wide, high, pixels];
+			drawn?.resize(...size);
+		},
+		picture(hour: Hour, look?: Look) {
+			draw(hour, look);
+			return canvas.toDataURL("image/webp", 0.92);
+		},
+		/** Milliseconds that a picture takes: the middle one of many. */
+		pace(hour: Hour) {
+			const gl = renderer.getContext();
+			const pixel = new Uint8Array(4);
+			const all = Array.from({ length: 30 }, () => {
+				const began = performance.now();
+				draw(hour);
+				gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+				return performance.now() - began;
+			});
+			return all.slice(5).toSorted((a, b) => a - b)[12]!;
+		},
+	};
+}

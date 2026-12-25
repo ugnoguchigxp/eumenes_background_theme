@@ -1,15 +1,16 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
+import type { Was } from "./falling";
 import type { Gesture } from "./gestures";
 import { WORKS, WORN } from "./deeds";
 import { mannersAt, type MannersNow, moodAt } from "./manners";
 import type { Pairing } from "./pairs";
 import type { Spot } from "./registered";
-import type { Hour, Mood, Use } from "./script";
+import { isDown, type Hour, type Lies, type Mood, type Use } from "./script";
 import { drawnUp, satAt, type SatNow } from "./seats";
 import type { Lying, Move, PersonTrack, Stay, Timetable } from "./timetable";
-import { stepAt, type Step } from "./ways";
+import { type Goes, stepAt, type Step } from "./ways";
 
 export type PersonNow = {
 	at: Spot;
@@ -19,9 +20,16 @@ export type PersonNow = {
 	gone?: true;
 	/**
 	 * While they walk: metres gone on this walk, metres a second, and the whole walk from its beginning to its end, by
-	 * which it is known where each foot has come down and will come down; and how they felt as they set out.
+	 * which it is known where each foot has come down and will come down; how they felt as they set out; and how they
+	 * go, if they do not walk upright.
 	 */
-	walk?: { gone: number; pace: number; way: readonly Step[]; mood: Mood };
+	walk?: {
+		gone: number;
+		pace: number;
+		way: readonly Step[];
+		mood: Mood;
+		how?: Goes;
+	};
 	/**
 	 * While they pick something up, put it down or open it: how far they are with it, 0 to 1, how far they are when the
 	 * thing goes from where it lies to their hands or back, or begins to open, and how it lies there. `reach`: they put
@@ -94,11 +102,14 @@ export type PersonNow = {
 	> & { by: string };
 	/**
 	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
-	 * after which they get up, and seconds that all of it takes. Whoever falls flat stays so when it is over.
+	 * after which they get up, and seconds that all of it takes. Whoever falls flat or on their face stays so when it is
+	 * over. `was`: where they sat, if they slide off that.
 	 */
-	startle?: { since: number; long: number } & (
-		{ how: "back" | "flat" } | { how: "down"; rises: number }
+	startle?: { since: number; long: number; was?: Was } & (
+		{ how: "back" | Lies } | { how: "down" | "slip"; rises: number }
 	);
+	/** While they get up from where they lay: seconds since they began, seconds that it takes, and where that was. */
+	rises?: { how: Lies; since: number; long: number; was: Was };
 	/** While they sit, sit down or get up. */
 	sits?: SatNow;
 	/** What they have in their hands. */
@@ -267,17 +278,23 @@ function personAt(
 				pace: step.pace,
 				way: going.steps,
 				mood: moodAt(track, going.from),
+				...(going.how && { how: going.how }),
 			};
 	}
 	const sits = satAt(track, t);
 	if (sits) Object.assign(now, { sits, at: drawnUp(sits, now.at, now.yaw) });
-	if (move?.act === "startle" && (t < move.to || move.how === "flat")) {
+	if (move?.act === "startle" && (t < move.to || isDown(move.how))) {
 		const { from, to } = move;
 		const long = { since: t - from, long: to - from };
-		now.startle =
-			move.how === "down"
-				? { ...long, how: move.how, rises: move.rises - from }
-				: { ...long, how: move.how };
+		if ("rises" in move) {
+			const { how, rises, at, was } = move;
+			now.startle = { ...long, how, rises: rises - from, ...(was && { was }) };
+			if (at) now.at = at;
+		} else now.startle = { ...long, how: move.how };
+	} else if (move?.act === "rise" && t < move.to) {
+		const { from, to, how, at, yaw, was } = move;
+		now.rises = { how, since: t - from, long: to - from, was };
+		Object.assign(now, { at, yaw });
 	} else if (move?.act === "use" && t < move.to) {
 		const { what, how, on } = move;
 		now.use = {
@@ -317,6 +334,7 @@ function personAt(
 		move.act !== "gesture" &&
 		move.act !== "together" &&
 		move.act !== "startle" &&
+		move.act !== "rise" &&
 		move.act !== "use" &&
 		move.act !== "dressed" &&
 		t < move.to
@@ -400,6 +418,10 @@ function thingAt(stays: readonly Stay[], t: number): ThingNow {
 	if ("steps" in stay) {
 		const { at, yaw } = stepAt(stay.steps, t);
 		return { at, yaw, afloat: true };
+	}
+	if ("topples" in stay) {
+		const { from, topples, ...lies } = stay;
+		return { ...lies, over: Math.min(1, (t - from) / (topples - from)) };
 	}
 	if ("was" in stay) {
 		const { from, was, until, at, ...lies } = stay;

@@ -11,6 +11,7 @@ import {
 	type Registered,
 	type Work,
 } from "../../src/play";
+import { madeOf } from "../../src/play/own-stages";
 import { bodiesOf } from "../play/acting";
 import { readModel } from "../play/acting/people";
 import { asides, type Aside } from "./asides";
@@ -98,6 +99,7 @@ async function resultOf(
 			missed: [
 				...missedIn(request, written.work),
 				...unmet(request, written.work, registered),
+				...unseen(request, written.work, registered),
 			],
 			...played(written.work, registered),
 		};
@@ -181,8 +183,11 @@ const missedIn = (
 				)),
 		...(hears && !hears.some((it) => heard.includes(it)) ? [hears[0]!] : []),
 		...(right ? [] : [weather ?? "clear"]),
-		...(stage && !work.scenes.some((scene) => scene.stage === stage)
-			? [stage]
+		...(stage &&
+		!work.scenes.some((scene) =>
+			[stage].flat().includes(madeOf(work, scene.stage).like),
+		)
+			? [[stage].flat().join(" / ")]
 			: []),
 	];
 };
@@ -202,6 +207,35 @@ function unmet({ wants }: Request, { props }: Work, registered: Registered) {
 			}),
 	);
 	return met ? [] : [`${prop} ${JSON.stringify(values)}`];
+}
+/** What the stages of a work are not like, though they should be, and where nobody is or goes. */
+function unseen(
+	{ scenery = {}, marks = [] }: Request,
+	work: Work,
+	registered: Registered,
+) {
+	const there = work.scenes.map(({ stage }) => {
+		const { like, values = {} } = madeOf(work, stage);
+		const usual = registered.stages[like]?.values ?? {};
+		return (name: string) => values[name] ?? usual[name]?.usual;
+	});
+	const met = there.some((of) =>
+		Object.entries(scenery).every(([name, words]) =>
+			words.some((word) => of(name) === word),
+		),
+	);
+	const been = new Set(
+		work.scenes.flatMap(({ begins, beats }) => [
+			...(begins === "as-left" ? [] : Object.values(begins.at)),
+			...beats.flatMap(({ events }) =>
+				events.flatMap((it) => (it.do === "walk" ? [it.to] : [])),
+			),
+		]),
+	);
+	return [
+		...(met ? [] : [`a stage ${JSON.stringify(scenery)}`]),
+		...marks.filter((mark) => !been.has(mark)),
+	];
 }
 function fits(
 	{ right }: Aside,

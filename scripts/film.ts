@@ -1,7 +1,13 @@
 import { parseArgs } from "node:util";
 import { catalog, guide, guides, sample } from "./film/catalog";
-import { videoTools } from "./film/video";
-import { actions, describe, runFilm, type Action } from "./film/run";
+import { filmTools } from "./film/browser";
+import {
+	actions,
+	describe,
+	runFilm,
+	type Action,
+	FilmFailure,
+} from "./film/run";
 
 const help = `bun run film <操作> [対象] [オプション] [--json]
   guide [film-名前]      作業別の手引き。指定なしで一覧と動画出力環境
@@ -17,6 +23,7 @@ const abort = new AbortController();
 const cancel = () => abort.abort();
 process.once("SIGINT", cancel);
 process.once("SIGTERM", cancel);
+const range = { from: { type: "string" }, to: { type: "string" } } as const;
 async function main() {
 	const {
 		values,
@@ -32,8 +39,7 @@ async function main() {
 			last: { type: "boolean" },
 			take: { type: "string" },
 			takes: { type: "string" },
-			from: { type: "string" },
-			to: { type: "string" },
+			...range,
 			width: { type: "string" },
 			cache: { type: "boolean" },
 		},
@@ -47,7 +53,8 @@ async function main() {
 	const allowed = ["json", "help"];
 	if (actions.includes(action as Action)) {
 		allowed.push("width", "take", "cache");
-		if (["preview", "render"].includes(action)) allowed.push("from", "to");
+		if (["preview", "render"].includes(action))
+			allowed.push(...Object.keys(range));
 		if (["frame", "inspect", "contact"].includes(action))
 			allowed.push("at", "last");
 		if (action === "contact") allowed.push("every", "takes");
@@ -61,7 +68,7 @@ async function main() {
 			return print(s, s.body);
 		}
 		const skills = guides(),
-			tools = await videoTools(),
+			tools = filmTools(),
 			video =
 				typeof tools === "string" ? tools : "Chromium / FFmpeg / ffprobe OK";
 		return print(
@@ -129,7 +136,11 @@ try {
 	const message = describe(error);
 	if (process.argv.includes("--json"))
 		console.log(
-			JSON.stringify({ ok: false, error: message, skill: "film-debug" }),
+			JSON.stringify(
+				error instanceof FilmFailure
+					? error.report
+					: { ok: false, error: message, skill: "film-debug" },
+			),
 		);
 	else console.error(message);
 	process.exitCode = abort.signal.aborted ? 130 : 1;

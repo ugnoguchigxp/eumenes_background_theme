@@ -2,7 +2,7 @@
 
 `src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
 
-いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・NYC のビル群・マンハッタン全島です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・家・屋外の広場・NYC のビル群・マンハッタン全島です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
 
 ## 約束
 
@@ -341,6 +341,52 @@ const y = heightAt(low, 900, -40); // 端の外は、反対側から続く
 
 - **四方の端がつながる。** 同じ正方形を並べても継ぎ目がありません。`Field` の `repeats` がその印です。
 - 組み合わせによっては、滑る角度より急な升が残ります（勾配で2割ほど、約38度まで）。
+
+## 部屋（`algorithms/rooms`）
+
+値から部屋の計画を作り、計画から壁・床・天井・梁の形を作ります。窓・扉・柱・灯りは、場所と大きさだけを決めます。物を取り付けて部屋にするのは `src/rooms/` です（[値から作る部屋](rooms.md)）。
+
+| 入口 | 中身 |
+| --- | --- |
+| `plan(値, 種)` | 計画。ただの JSON で、手で直せる |
+| `shell(計画)` | 殻の形（材料の名前と役目が付いた `Mesh`）と、窓や扉を入れる場所。計画に無理があれば `RangeError` |
+| `lightsOf(計画)`・`sightOf(計画, …)` | 窓や灯りの光の出る面と、床の場所ごとにそれが見える割合 |
+| `ceilingOf(計画)` | 場所ごとの天井の高さ |
+
+材料の名前はただの文字で、意味を持ちません。使う側が決めます。
+
+## 家（`algorithms/house`）
+
+家1軒の外側です。正面の下の中央が原点で、+z を向きます。中身はありません。
+
+```ts
+import { house, styles } from "@eumenes/backdrops/algorithms/house";
+
+const { shape, eaves, high } = house({ style: "timber", wide: 6, deep: 7, floors: 2 }, 5);
+```
+
+| 値 | 範囲 |
+| --- | --- |
+| `style` | `styles` の名前。`stone`・`timber`・`log`・`adobe`・`machiya`・`brick`・`siding`・`shops`・`offices` |
+| `wide`・`deep` | 0 より大きい長さ |
+| `floors` | 1〜40 の整数。種類ごとのふつうの数は `styles` の `floors` |
+| `left`・`right` | 横の壁を作るか。隣の家に隠れるなら `false`。省くと作る |
+| `roof`・`shop` | 屋根の形と、1階が店か。省くと種から決まる |
+| 種 | 整数 |
+
+返る `shape` は、`Mesh` と同じ並びの普通の配列に、木目や石の段に沿った長さ（`grain`）、色（`tint`）、材料と種と影の番号（`look`）を頂点ごとに足した物です。材料の番号は、`src/algorithms/house/stuffs.ts` の並びの順です。`eaves` は正面の壁の高さ、`high` は全体の高さです。塗り方は `src/parts/grounds/built.ts` にあります。
+
+## 屋外の広場（`algorithms/grounds`）
+
+型と値から、家・木・街灯・置く物がどこに立つかを決めます。形は作りません。舞台にするのは `src/stages/grounds/` です（[値から作る屋外の広場](grounds.md)）。
+
+| 入口 | 中身 |
+| --- | --- |
+| `layouts` | 5つの型。立ち位置、道、見る場所、物を置ける範囲 |
+| `scenery` | 選べる値の表 |
+| `planned(型の名前, 値, 種)` | 計画。ただの JSON |
+| `landOf(計画)` | 場所ごとの土地。高さ（`at`）、舗装の縁からの距離（`paved`）、岸からの距離（`dry`）、森の濃さ（`woods`）と、水面の高さ（`water`） |
+| `stairsOf`・`upAt` | 段の縁と、場所ごとの段の高さ |
 
 ## NYC のビル群（`algorithms/nyc`）
 

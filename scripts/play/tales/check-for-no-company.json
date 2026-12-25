@@ -350,6 +350,16 @@
 			}
 		}
 	],
+	"stages": {
+		"porch": {
+			"name": "先生の家の玄関先",
+			"like": "front-steps",
+			"values": {
+				"beyond": "hills",
+				"floors": 2
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "name",
@@ -487,15 +497,15 @@
 		{
 			"id": "porch",
 			"title": "玄関先の朝",
-			"stage": "temple-veranda",
+			"stage": "porch",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"larry": "near-beside",
-					"sergey": "middle",
-					"andy": "far",
-					"cheque": "near"
+					"larry": "foot-beside",
+					"sergey": "foot-right",
+					"andy": "foot-left",
+					"cheque": "foot"
 				}
 			},
 			"beats": [
@@ -506,7 +516,7 @@
 							"id": "e14",
 							"do": "walk",
 							"who": "andy",
-							"to": "near",
+							"to": "foot",
 							"pace": "fast"
 						},
 						{
@@ -578,7 +588,7 @@
 							"id": "e23",
 							"do": "walk",
 							"who": "andy",
-							"to": "step-stone",
+							"to": "foot-left",
 							"pace": "fast"
 						},
 						{

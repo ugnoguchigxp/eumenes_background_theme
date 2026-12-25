@@ -98,21 +98,54 @@ export function lightsOf(plan: RoomPlan): Light[] {
 	return all;
 }
 
-/** Whether a wall or a pillar is between two places. */
-function hiddenIn({ outline, pillars }: RoomPlan) {
+/** What share of places in a row is seen from one, past the walls and the pillars. */
+function sharesIn({ outline, pillars }: RoomPlan) {
 	// (Where no corner stands into the room no wall is ever between them.)
 	const walls = isOpen(outline)
 		? []
 		: outline.map((a, i) => [a, after(outline, i)] as const);
-	return (a: P, b: P) => {
-		if (walls.some(([c, d]) => crosses(a, b, c, d))) return true;
-		return pillars.some(({ at, wide, kind }) => {
-			const [ux, uz] = [b[0] - a[0], b[1] - a[1]];
-			const along = (at[0] - a[0]) * ux + (at[1] - a[1]) * uz;
-			const t = clamp(along / (ux * ux + uz * uz || 1));
-			const off = Math.hypot(at[0] - a[0] - t * ux, at[1] - a[1] - t * uz);
-			return off < (wide / 2) * (kind === "square" ? 1.08 : 1);
-		});
+	const round = pillars.map(({ at, wide, kind }) => ({
+		x: at[0],
+		z: at[1],
+		thick: (wide / 2) * (kind === "square" ? 1.08 : 1),
+	}));
+	const [nearWalls, nearRound] = [[...walls], [...round]];
+	const hidden = (a: P, b: P) => {
+		for (const wall of nearWalls)
+			if (crosses(a, b, wall[0], wall[1])) return true;
+		const [ux, uz] = [b[0] - a[0], b[1] - a[1]];
+		const long = ux * ux + uz * uz || 1;
+		for (const { x, z, thick } of nearRound) {
+			const [px, pz] = [x - a[0], z - a[1]];
+			const t = clamp((px * ux + pz * uz) / long);
+			const [ox, oz] = [px - t * ux, pz - t * uz];
+			if (ox * ox + oz * oz < thick * thick) return true;
+		}
+		return false;
+	};
+	return (at: P, places: readonly P[]) => {
+		const [first, last] = [places[0]!, places.at(-1)!];
+		const [ax, az] = [first[0] - at[0], first[1] - at[1]];
+		const [bx, bz] = [last[0] - at[0], last[1] - at[1]];
+		const turns = Math.sign(ax * bz - az * bx);
+		const [a, b] = [turns / Math.hypot(ax, az), turns / Math.hypot(bx, bz)];
+		/** Whether something so thick is wholly to one side of all the ways there: for most that is so. */
+		const aside = (x: number, z: number, thick: number) => {
+			const [px, pz] = [x - at[0], z - at[1]];
+			if ((ax * pz - az * px) * a < -thick) return -1;
+			return (bx * pz - bz * px) * b > thick ? 1 : 0;
+		};
+		nearRound.length = nearWalls.length = 0;
+		for (const it of round)
+			if (!aside(it.x, it.z, it.thick)) nearRound.push(it);
+		for (const it of walls) {
+			const side = aside(it[0][0], it[0][1], 0);
+			if (!side || side !== aside(it[1][0], it[1][1], 0)) nearWalls.push(it);
+		}
+		if (!nearRound.length && !nearWalls.length) return 1;
+		let seen = 0;
+		for (const it of places) if (!hidden(at, it)) seen++;
+		return seen / places.length;
 	};
 }
 
@@ -176,29 +209,20 @@ export function sightOf(
 	const within = new Uint8Array(nx * nz);
 	for (const k of cells) within[k] = 1;
 	const open = !pillars.length && isOpen(outline);
-	const hidden = hiddenIn(plan);
-	/** What share of so many places is seen from one. */
-	const share = (at: P, places: readonly P[]) =>
-		places.filter((it) => !hidden(at, it)).length / places.length;
+	const share = sharesIn(plan);
 	/** Places all along an opening, a hair into the room. */
-	const along = lights.map(({ corners: [a, , , b] }) =>
-		Array.from({ length: 12 }, (_, s): P => {
+	const along = lights.map(({ corners: [a, , , b] }) => {
+		const [ux, uz] = [b[0] - a[0], b[2] - a[2]];
+		const off = 0.002 / (Math.hypot(ux, uz) || 1);
+		return Array.from({ length: 12 }, (_, s): P => {
 			const t = (s + 0.5) / 12;
-			return [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t];
-		}),
-	);
+			return [a[0] + ux * t - uz * off, a[2] + uz * t + ux * off];
+		});
+	});
 	for (const k of cells) {
 		const at = placeOf(k);
 		for (const [m, places] of along.entries())
-			values[m]![k] = open
-				? 1
-				: share(
-						at,
-						places.map(([x, z]) => [
-							x * 0.999 + at[0] * 0.001,
-							z * 0.999 + at[1] * 0.001,
-						]),
-					);
+			values[m]![k] = open ? 1 : share(at, places);
 		for (const [m, [x, , z]] of lamps.entries()) {
 			const [ux, uz] = [x - at[0], z - at[1]];
 			const far = Math.hypot(ux, uz) || 1;
@@ -215,27 +239,25 @@ export function sightOf(
 		}
 	}
 	/** Light that falls on a place, spread through the room as warmth would. */
+	const by = (SPREADS / STEP) ** 2;
+	const beside = [-1, 1, -nx, nx];
+	const near = cells.map((k) => beside.filter((d) => within[k + d]));
 	const thrown = (source: (at: V, k: number) => number) => {
-		const from = new Float32Array(nx * nz);
-		for (const k of cells) {
+		const from = cells.map((k) => {
 			const [x, z] = placeOf(k);
-			from[k] = source([x, 0.9, z], k);
-		}
-		const by = (SPREADS / STEP) ** 2;
-		let [now, next] = [from.slice(), from.slice()];
-		// (Taken as it comes, so that what is new is reckoned with at once.)
-		for (let round = 0; round < 260; round++) {
-			for (const k of cells) {
-				let [sum, n] = [0, 0];
-				for (const d of [-1, 1, -nx, nx])
-					if (within[k + d]) {
-						sum += now[k + d]!;
-						n++;
-					}
-				next[k] = (from[k]! + by * sum) / (1 + by * n);
+			return source([x, 0.9, z], k);
+		});
+		const start = from.reduce((sum, v) => sum + v, 0) / cells.length;
+		const now = new Float32Array(nx * nz).fill(start);
+		// (Each goes a good way past where it would come to rest: so they all do sooner.)
+		for (let round = 0; round < 50; round++)
+			for (const [i, k] of cells.entries()) {
+				const own = near[i]!;
+				let sum = 0;
+				for (const d of own) sum += now[k + d]!;
+				const rest = (from[i]! + by * sum) / (1 + by * own.length);
+				now[k]! += 1.85 * (rest - now[k]!);
 			}
-			[now, next] = [next, now];
-		}
 		const mean = cells.reduce((sum, k) => sum + now[k]!, 0) / cells.length || 1;
 		return (k: number) =>
 			Math.min(1, 0.5 * Math.max(0.25, (now[k]! / mean) ** 0.8));

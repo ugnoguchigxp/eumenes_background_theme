@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { composed, looks, opened } from "../src/parts/garden/compose";
 import { plan as garden } from "../src/parts/garden/tour";
-import { mostAt, type Sight } from "../src/parts/sights";
+import { mostAt, type Sight } from "../src/algorithms/sights";
 import { poseFrom } from "../src/places/place";
 import { createPlot } from "../src/places/town/street";
 

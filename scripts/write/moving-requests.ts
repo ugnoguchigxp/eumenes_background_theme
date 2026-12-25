@@ -1,4 +1,5 @@
 /** What is asked for that people do with their hands, their head and their back alone. */
+import { cobbled } from "./ground-requests";
 import type { Request } from "./requests";
 
 export const movingRequests: Request[] = [
@@ -31,7 +32,7 @@ export const movingRequests: Request[] = [
 		text: "夜の石畳の広場で、占い師が若者を手招きして、そばに来た若者にひとこと告げる短い話。",
 		shows: ["beckon"],
 		needs: ["walk", "say"],
-		stage: "stone-square",
+		stage: cobbled,
 	},
 	{
 		name: "moving-clap",
@@ -118,7 +119,7 @@ export const movingRequests: Request[] = [
 		text: "夜の石畳の広場に腰掛けを1つ置いて、占い師がそこに座って客を待つ場面。客が来て、ひとつ占ってもらう。",
 		needs: ["sit", "say"],
 		wants: { prop: "stool" },
-		stage: "stone-square",
+		stage: cobbled,
 	},
 	{
 		name: "moving-eat-apple",
@@ -185,7 +186,7 @@ export const movingRequests: Request[] = [
 		text: "夜の石畳の広場で、おじいさんとおばあさんが、若いころを思い出して手を取り合って踊る話。",
 		shows: ["dance"],
 		needs: ["say"],
-		stage: "stone-square",
+		stage: cobbled,
 	},
 	{
 		name: "moving-pass-by",
@@ -193,5 +194,46 @@ export const movingRequests: Request[] = [
 		text: "庭の橋を反対側から渡ってきた、けんか中の2人が、口もきかずにすれ違い、行き過ぎてから振り返る短い場面。",
 		needs: ["walk", "look"],
 		stage: "garden-pond",
+	},
+	{
+		name: "moving-whisper",
+		kind: "plain",
+		text: "駅のホームで、女学生が友達に口元へ手を添えてひそひそと秘密を打ち明け、友達が頬に手を当ててうっとりする場面。",
+		shows: ["whisper", "cheek"],
+		needs: ["say"],
+		stage: "station-platform",
+	},
+	{
+		name: "moving-despair",
+		kind: "plain",
+		text: "石畳の広場で、財布を落とした男が頭を抱え、じたんだを踏んでくやしがる短い話。",
+		shows: ["despair", "stamp"],
+		needs: ["say"],
+		stage: cobbled,
+	},
+	{
+		name: "moving-slip-run",
+		kind: "plain",
+		text: "駅のホームで、電車に遅れそうな会社員が走ってきて、すってんと転び、すぐ起き上がって照れる話。",
+		shows: ["slip", "shy"],
+		needs: ["walk", "startle"],
+		stage: "station-platform",
+	},
+	{
+		name: "moving-chair-over",
+		kind: "plain",
+		text: "石畳の広場で椅子に座って自慢話をしていた男が、椅子ごと後ろにひっくり返り、しばらくして起き上がる話。",
+		shows: ["flat"],
+		needs: ["sit", "startle", "stand"],
+		wants: { prop: "chair" },
+		stage: cobbled,
+	},
+	{
+		name: "moving-aim-guard",
+		kind: "plain",
+		text: "石畳の広場で、保安官が拳銃を構え、盾を構えた騎士とにらみ合ったあと、二人とも笑って武器を下ろす話。",
+		uses: ["aim", "guard"],
+		needs: ["say"],
+		stage: cobbled,
 	},
 ];

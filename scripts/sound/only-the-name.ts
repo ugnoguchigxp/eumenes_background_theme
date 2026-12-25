@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const lute =
 	"instrumental, Italian Renaissance, lute, recorder and viola da gamba, clear melody, acoustic, no vocals";
 export const onlyTheName = taleScore("only-the-name", tale, {
-	walks: ["stone-square", "temple-veranda"],
+	walks: ["gravel", "temple-veranda"],
 	sounds: {
 		town: around(
 			"ヴェローナの広場",
@@ -96,7 +96,7 @@ export const onlyTheName = taleScore("only-the-name", tale, {
 		["「そして、その夜", "harp-1", 5.4],
 		["「昼のあれは", "lose-1", 2.9],
 		["「ただし、そこは", "bushes-1", 6.4],
-		["night walk romeo meeting-beside", "bushes-2", 0.3],
+		["night walk romeo foot-beside", "bushes-2", 0.3],
 		["「だれ！", "gasp-2"],
 		["「おやすみなさい", "nightingale-1", 5.6],
 		["dawn startle friar", "gasp-1"],

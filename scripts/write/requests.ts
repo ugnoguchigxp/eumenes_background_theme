@@ -10,6 +10,7 @@ import {
 import { registered } from "../play/registered";
 import peach from "../play/momotaro-river.json" with { type: "json" };
 import tale from "../play/momotaro.json" with { type: "json" };
+import { groundRequests } from "./ground-requests";
 import { kitchenRequests } from "./kitchen-requests";
 import { movingRequests } from "./moving-requests";
 import { spellRequests } from "./spell-requests";
@@ -37,8 +38,12 @@ export type Request = {
 	shows?: string[];
 	/** What is to be heard in it: one of these, however it is written. */
 	hears?: readonly string[];
-	/** The stage of one of its scenes. */
-	stage?: string;
+	/** The stage of one of its scenes: one of these, if there are more that are as it is said. */
+	stage?: string | readonly string[];
+	/** What one of its stages has to be like, by the values that are asked of it or are usual there: one of these words. */
+	scenery?: Readonly<Record<string, readonly string[]>>;
+	/** Marks that somebody has to begin at or go to. */
+	marks?: readonly string[];
 	/** The weather of one of its scenes; without it that of all is clear. */
 	weather?: Weather;
 	/** A thing that has to be in it: of one of the words, or between the two numbers. */
@@ -732,6 +737,7 @@ export const requests: Request[] = [
 	...fresh,
 	...doing,
 	...things,
+	...groundRequests,
 	...kitchenRequests,
 	...spellRequests,
 	...wearingRequests,

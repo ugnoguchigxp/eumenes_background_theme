@@ -3,7 +3,7 @@
  * them as the scene has it. One set of them shares its tailor and its pictures.
  */
 import { Matrix4, Mesh, SkinnedMesh, type Material } from "three";
-import type { PersonNow } from "../../../src/play";
+import { isDown, type PersonNow } from "../../../src/play";
 import type { PersonDrawn } from "../../../src/player";
 import { ready } from "../asked";
 import { acting } from "./act";
@@ -45,9 +45,13 @@ export function bodiesOf(model: Model) {
 		builtOf(rig, dress(castOf(asked))).body;
 }
 
-/** How far the eyes of whoever has fallen flat are shut. */
-const shutBy = ({ startle }: PersonNow) =>
-	startle?.how === "flat" ? eased(startle.since, 0.6, 1.2) : 0;
+/** How far the eyes are shut of whoever has fallen flat or on their face: until they get up. (Over a chair they stay open: it is no more than a mishap.) */
+const shutBy = ({ startle, sits, rises }: PersonNow) => {
+	if (rises) return rises.was.sits ? 0 : 1 - eased(rises.since, 0.1, 0.6);
+	return startle && isDown(startle.how) && !sits
+		? eased(startle.since, 0.6, 1.2)
+		: 0;
+};
 
 export function createActors(model: Model) {
 	const { rig, dress, shut } = dresser(model);

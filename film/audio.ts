@@ -26,6 +26,10 @@ export function sound(clips: readonly Clip[]): Soundtrack {
 				src.buffer = await decoded.get(url.href)!;
 				if (
 					!Number.isFinite(gain) ||
+					!Number.isFinite(start) ||
+					!Number.isFinite(offset) ||
+					(duration !== undefined &&
+						(!Number.isFinite(duration) || duration <= 0)) ||
 					start < 0 ||
 					offset < 0 ||
 					offset >= src.buffer.duration

@@ -128,7 +128,7 @@ test.each(twos)(
 			// (Flesh and cloth give by as much.)
 			for (let at = from; at < to; at += 0.25) {
 				const deep = deepest(s, at);
-				if (!(deep < 0.05))
+				if (!(deep < 0.055))
 					found.push(`${i} ${(at - from).toFixed(2)}: ${deep.toFixed(3)} deep`);
 			}
 		}

@@ -14,7 +14,7 @@ import {
 import { sections, type District } from "../../parts/megacity/kinds";
 import { hallLong } from "../../parts/megacity/hall";
 import { randomOf } from "../../parts/random";
-import type { Sight } from "../../parts/sights";
+import type { Sight } from "../../algorithms/sights";
 
 export type Street<D extends string = District> = Road<D> & {
 	/** Lets go of what lies before `before`, long passed. */

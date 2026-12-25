@@ -12,6 +12,7 @@ import {
 	type Rig,
 	type Side,
 	type Stance,
+	run,
 	walk,
 	wound,
 } from "./people";
@@ -53,6 +54,7 @@ export type Built = {
 	lift: number;
 	idle: Motion;
 	walk: Motion;
+	run: Motion;
 	feet: Record<Side, Foot>;
 	hands: Record<Side, Hand>;
 	/** The leg from the hip to the ankle, the arm from the shoulder to the wrist. */
@@ -64,6 +66,9 @@ export type Built = {
 	front: Held;
 	/** What of them is on the ground when they lie on their back: their skin, as cloth gives. */
 	back: Held;
+	/** Corners all over their skin, but for their hands and feet: what may not go into the ground, however they lie. And those of each hand. */
+	skin: Held;
+	fists: Record<Side, Held>;
 	/** An apron hangs over their lap. */
 	apron: boolean;
 	/** Cloth is wound round both their legs: they take short steps in it, and either leg holds it back from the other. */
@@ -96,7 +101,11 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 	const { joints, sight } = made;
 	const who = { rig, joints, sight, age: person.age };
 	const old = clamp((person.age - 55) / 25);
-	const own = { idle: idle(who, fit), walk: walk(who, fit) };
+	const own = {
+		idle: idle(who, fit),
+		walk: walk(who, fit),
+		run: run(who, fit),
+	};
 	const stands = new Bones({ rig, joints }, own.idle.at(0));
 	const worn: Held[] = [made, ...pieces];
 	const between = (a: string, b: string) =>
@@ -127,6 +136,10 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		reach,
 		front,
 		back: backOf(rig, made),
+		skin: skinOver(rig, made, /^(?!.*(hem_|hand|foot|toe))/, 0.035),
+		fists: both((side) =>
+			skinOver(rig, made, new RegExp(`^${side}_hand`), 0.014),
+		),
 		apron: aproned(person.wear),
 		wound: wound(person.wear),
 		...slackOf(rig, joints, made, pieces),
@@ -148,6 +161,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 			handing: mix(3.7, 4.3, old),
 			reach,
 			front: Math.max(furthestOf(trunk), nose.z + 0.05),
+			tall: nose.y + lift,
 		},
 		eyes: nose.y + lift,
 		...faceOf(rig, made.at),
@@ -418,6 +432,20 @@ function backOf(rig: Rig, piece: Held): Held {
 	for (let v = 0; v < back.at.length / 3; v++)
 		back.at[v * 3 + 2]! += GIVES * share(back, v, new Set([seat]));
 	return back;
+}
+/** Of the skin that goes with those bones, one corner in every so many metres each way. */
+function skinOver(rig: Rig, piece: Held, bones: RegExp, cell: number): Held {
+	const own = new Set(
+		rig.names.flatMap((name, j) => (bones.test(name) ? [j] : [])),
+	);
+	const all = new Map<string, { piece: Held; v: number }>();
+	for (let v = 0; v < piece.at.length / 3; v++) {
+		if (share(piece, v, own) < 0.98) continue;
+		const at = piece.at.subarray(v * 3, v * 3 + 3);
+		const key = Array.from(at, (it) => Math.round(it / cell)).join(" ");
+		if (!all.has(key)) all.set(key, { piece, v });
+	}
+	return pickedOf([...all.values()]);
 }
 /** Some corners of several pieces as one. */
 function pickedOf(all: readonly { piece: Held; v: number }[]): Held {

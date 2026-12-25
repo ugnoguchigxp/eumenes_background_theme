@@ -1,6 +1,6 @@
 /** The line itself, for one who is out on it and does not look from a train: two tracks on their bed, and the wires over them. */
 import { Kind, type Writer } from "../../parts/buildings/writer";
-import { mostAt, type Sight } from "../../parts/sights";
+import { mostAt, type Sight } from "../../algorithms/sights";
 import { DECK, STATION } from "./parts";
 import { CHUNK, type LineEvent } from "./route";
 

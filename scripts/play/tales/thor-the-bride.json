@@ -339,16 +339,16 @@
 		{
 			"id": "stolen",
 			"title": "消えたハンマー",
-			"stage": "garden-pond",
+			"stage": "log-yard",
 			"time": "morning",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "bridge",
-					"heimdall": "bridge-far",
-					"loki": "path-end-beside",
-					"freyja": "path-end"
+					"thor": "centre",
+					"heimdall": "back",
+					"loki": "left",
+					"freyja": "right"
 				}
 			},
 			"beats": [
@@ -392,7 +392,7 @@
 							"id": "e5",
 							"do": "walk",
 							"who": "loki",
-							"to": "bridge-beside"
+							"to": "centre-beside"
 						},
 						{
 							"id": "e6",
@@ -632,18 +632,18 @@
 		{
 			"id": "dressed",
 			"title": "花嫁の出来上がり",
-			"stage": "garden-pond",
+			"stage": "log-yard",
 			"time": "day",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "bridge",
-					"freyja": "bridge-beside",
-					"necklace": "bridge-beside",
+					"bride": "centre",
+					"freyja": "centre-beside",
+					"necklace": "centre-beside",
 					"veil": "bride",
-					"heimdall": "bridge-far",
-					"maid": "path-end"
+					"heimdall": "right",
+					"maid": "left"
 				},
 				"are": {
 					"veil": "raised"
@@ -656,7 +656,7 @@
 						{
 							"id": "e35",
 							"do": "shot",
-							"shot": "on-the-bridge"
+							"shot": "medium"
 						},
 						{
 							"id": "e36",
@@ -736,7 +736,7 @@
 						{
 							"id": "e124",
 							"do": "shot",
-							"shot": "on-the-bridge"
+							"shot": "medium"
 						},
 						{
 							"id": "e46",
@@ -1343,15 +1343,15 @@
 		{
 			"id": "home",
 			"title": "帰り道",
-			"stage": "garden-pond",
+			"stage": "log-yard",
 			"time": "evening",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "bridge",
-					"hammer": "bridge",
-					"loki": "bridge-beside"
+					"thor": "centre",
+					"hammer": "centre",
+					"loki": "centre-beside"
 				}
 			},
 			"beats": [

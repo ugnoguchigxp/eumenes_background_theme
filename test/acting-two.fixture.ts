@@ -55,7 +55,16 @@ export const names = [
 	"dish-towel",
 ] as const;
 /** And what is built into stages. */
-export const builtIn = ["tap", "hob", "fridge", "toggle", "toilet"] as const;
+export const builtIn = [
+	"tap",
+	"hob",
+	"fridge",
+	"toggle",
+	"toilet",
+	"settle",
+	"sofa",
+	"bed",
+] as const;
 type MadeName = (typeof names | typeof builtIn)[number];
 /** The same, as large and as full as it can be asked for. */
 type Largest = `largest-${MadeName}`;

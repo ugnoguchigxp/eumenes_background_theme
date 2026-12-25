@@ -95,6 +95,7 @@ export async function openFilm(
 			firstFrameMs: 0,
 			drawMs: 0,
 			transferMs: 0,
+			audioMs: 0,
 			peakRssBytes: process.memoryUsage.rss(),
 		};
 		let selected: Part | undefined;
@@ -200,13 +201,21 @@ export async function openFilm(
 				};
 			},
 			/** Trim the full mix in samples, preserving cues that began before the requested interval. */
-			async audio(path: string, from: number, to: number) {
-				const out = await open(path, "wx");
+			async audio(
+				path: string,
+				from: number,
+				to: number,
+				cut?: string,
+				append = false,
+			) {
+				const since = performance.now();
+				const out = await open(path, append ? "r+" : "wx");
 				let audible = false;
 				try {
 					const zero = sampleAt(from, fps);
-					await out.truncate((sampleAt(to, fps) - zero) * 8);
+					if (!append) await out.truncate((sampleAt(to, fps) - zero) * 8);
 					for (const part of parts) {
+						if (cut !== undefined && part.name !== cut) continue;
 						const a = Math.max(from, part.first),
 							b = Math.min(to, part.end);
 						if (a >= b) continue;
@@ -237,6 +246,7 @@ export async function openFilm(
 					return audible ? path : undefined;
 				} finally {
 					await out.close();
+					metrics.audioMs += performance.now() - since;
 				}
 			},
 		};

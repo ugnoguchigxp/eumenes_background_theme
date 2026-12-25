@@ -15,7 +15,7 @@ import { taleScore } from "./tale";
 const salon =
 	"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals";
 export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
-	walks: ["garden-pond", "old-house"],
+	walks: ["city-park", "old-house"],
 	sounds: {
 		courtyard,
 		evening,

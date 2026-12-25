@@ -183,17 +183,33 @@
 			}
 		}
 	],
+	"stages": {
+		"field": {
+			"name": "木を植える畑",
+			"like": "farmland",
+			"values": {
+				"trees": "none"
+			}
+		},
+		"field-later": {
+			"name": "七十年後の畑",
+			"like": "farmland",
+			"values": {
+				"tall": 12
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "rain",
 			"title": "雨を呼ぶ人",
-			"stage": "stone-square",
+			"stage": "mud-village",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"honi": "meeting",
-					"pupil": "square"
+					"honi": "centre",
+					"pupil": "centre-beside"
 				}
 			},
 			"beats": [
@@ -367,14 +383,14 @@
 		{
 			"id": "planting",
 			"title": "七十年の木",
-			"stage": "river-bank",
+			"stage": "field",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"planter": "bank",
-					"honi": "washing-place",
-					"sapling": "bank"
+					"planter": "on-the-path-beside",
+					"honi": "on-the-path",
+					"sapling": "on-the-path-beside"
 				}
 			},
 			"beats": [
@@ -550,14 +566,14 @@
 		{
 			"id": "seventy",
 			"title": "目が覚めたら",
-			"stage": "river-bank",
+			"stage": "field-later",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"honi": "washing-place",
-					"grandson": "bank",
-					"basket": "bank"
+					"honi": "on-the-path-left",
+					"grandson": "on-the-path-beside",
+					"basket": "on-the-path-beside"
 				}
 			},
 			"beats": [
@@ -591,7 +607,7 @@
 							"id": "e42",
 							"do": "walk",
 							"who": "honi",
-							"to": "bank-beside"
+							"to": "on-the-path"
 						},
 						{
 							"id": "e43",

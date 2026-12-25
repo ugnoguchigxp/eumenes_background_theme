@@ -14,13 +14,26 @@ export const meets = (one: Way, other: Way) =>
 		legsOf(other).some(([c, d]) => a === d && b === c),
 	);
 
+/** All who change places in a round with somebody, each going to where the next one leaves: nobody, if it is none. The last written is first. */
+export function roundOf<T extends Way>(first: T, walks: readonly T[]): T[] {
+	const round: T[] = [];
+	for (let it: T | undefined = first; it && !round.includes(it);) {
+		round.push(it);
+		const to = it.marks.at(-1);
+		it = walks.find(({ marks }) => marks.length > 1 && marks[0] === to);
+		if (it === first)
+			return round.toSorted((a, b) => walks.indexOf(b) - walks.indexOf(a));
+	}
+	return [];
+}
+
 /** Metres that are to be between two who walk, from the middle of the one to that of the other; and else, if there is no way to it. */
 const NEAR = [0.55, 0.5, 0.35];
 /** Metres that both keep to their left of the middle of the way as they go by, and in which they get there. */
 const ASIDE = 0.29;
 const GETS = 0.8;
 /** On a way so short they go further to the side, for its corners are cut. */
-const SHORT = { long: 2.6, aside: 0.34 };
+const SHORT = { long: 2.6, aside: 0.35 };
 /** Metres from one place of such a way to the next, and before and behind each by which it is known which way it leads there. */
 const APART = 0.3;
 /** Places all along a way, each with the way that it leads there. */
@@ -80,7 +93,10 @@ export function linesOf(
 	return new Map(
 		walks.map((walk) => {
 			const { event, line } = walk;
-			const others = stage.narrow ? [] : walks.filter((it) => it !== walk);
+			// (Whoever is where they are to go to walks no way at all.)
+			const others = walks.filter(
+				(it) => !stage.narrow && it !== walk && it.line.length > 1,
+			);
 			const legs = legsOf(walk).map((leg) => {
 				const { line } = routeOf(stage, ...leg)!;
 				const met = others.some((it) => against(line, it.line));
@@ -95,23 +111,22 @@ export function linesOf(
 	);
 }
 
-/** Seconds between two moments at which it is looked at, by which somebody waits longer, and that they wait at the most. */
-const TICK = 0.1;
+/** Seconds by which somebody waits longer, and in how many moments of these it is looked at; so many times longer they wait at the most. */
 const WAITS = 0.25;
-const MOST = 12;
-/** The least that is ever between two, each of whom waits so long. */
-function nearest(
-	[one, a]: readonly [readonly Step[], number],
-	[other, b]: readonly [readonly Step[], number],
-) {
-	const from = Math.min(one[0]!.when + a, other[0]!.when + b);
-	const to = Math.max(one.at(-1)!.when + a, other.at(-1)!.when + b);
+const TICKS = 4;
+const MOST = 48;
+/** In so many orders it is tried to have them wait. */
+const TRIES = 24;
+type Trail = readonly Spot[];
+/** The least that is ever between two, the one of whom goes so many moments later. */
+function nearest(one: Trail, other: Trail, later: number) {
 	let least = Infinity;
-	for (let t = from; t <= to; t += TICK)
-		least = Math.min(
-			least,
-			gap(stepAt(one, t - a).at, stepAt(other, t - b).at),
-		);
+	const to = Math.max(one.length + later, other.length);
+	for (let t = Math.min(0, later); t < to; t++) {
+		const at = one[Math.min(one.length - 1, Math.max(0, t - later))]!;
+		const there = other[Math.min(other.length - 1, Math.max(0, t))]!;
+		least = Math.min(least, gap(at, there));
+	}
 	return least;
 }
 /**
@@ -120,21 +135,47 @@ function nearest(
  */
 export function waits(walks: readonly (readonly Step[])[]) {
 	const none = walks.map(() => 0);
-	const order = [...walks.keys()];
-	for (const near of NEAR)
-		for (const those of [order, order.toReversed()]) {
+	const from = Math.min(...walks.map(([first]) => first!.when));
+	const tick = WAITS / TICKS;
+	const trails = walks.map((steps): Trail => {
+		const many = Math.ceil((steps.at(-1)!.when - from) / tick) + 1;
+		return Array.from(
+			{ length: many },
+			(_, i) => stepAt(steps, from + i * tick).at,
+		);
+	});
+	const known = new Map<string, number>();
+	const apart = (i: number, k: number, later: number): number => {
+		if (i > k) return apart(k, i, -later);
+		const key = `${i} ${k} ${later}`;
+		const least =
+			known.get(key) ?? nearest(trails[i]!, trails[k]!, later * TICKS);
+		known.set(key, least);
+		return least;
+	};
+	for (const near of NEAR) {
+		const order = [...walks.keys()];
+		const orders = [order, order.toReversed()];
+		for (const those of orders) {
 			const by = [...none];
-			const free = those.every((i, n) => {
-				for (let wait = 0; wait <= MOST; wait += WAITS) {
+			const stuck = those.find((i, n) => {
+				for (let wait = 0; wait <= MOST; wait++) {
 					by[i] = wait;
-					const past = (k: number) =>
-						nearest([walks[i]!, wait], [walks[k]!, by[k]!]) >= near;
-					if (those.slice(0, n).every(past)) return true;
+					if (
+						those.slice(0, n).every((k) => apart(i, k, wait - by[k]!) >= near)
+					)
+						return false;
 				}
-				return false;
+				return true;
 			});
-			if (free) return { near, by };
+			if (stuck === undefined)
+				return { near, by: by.map((wait) => wait * WAITS) };
+			// Whoever finds no moment for it is asked first another time.
+			const next = [stuck, ...those.filter((it) => it !== stuck)];
+			if (orders.length < TRIES && !orders.some((it) => `${it}` === `${next}`))
+				orders.push(next);
 		}
+	}
 	return { near: 0, by: none };
 }
 /**
@@ -153,7 +194,7 @@ export function passed(
 		const k = moves.findLastIndex(({ act }) => act === "walk");
 		const move = moves[k];
 		return move?.act === "walk"
-			? [{ i, k, moves, steps: move.steps, aside: asides.get(event) }]
+			? [{ i, k, moves, move, steps: move.steps, aside: asides.get(event) }]
 			: [];
 	});
 	if (walks.length < 2) return;
@@ -170,13 +211,13 @@ export function passed(
 		(aside.near === straight.near &&
 			Math.max(...aside.by) < Math.max(...straight.by));
 	const { by } = goes ? aside : straight;
-	for (const [n, { i, k, moves }] of walks.entries()) {
+	for (const [n, { i, k, moves, move }] of walks.entries()) {
 		const steps = ways[goes ? 1 : 0]![n]!.map((it) => ({
 			...it,
 			when: it.when + by[n]!,
 		}));
 		const [from, to] = [steps[0]!.when, steps.at(-1)!.when];
-		moves[k] = { act: "walk", steps, from, to };
+		moves[k] = { ...move, steps, from, to };
 		spans[i]!.to = to;
 	}
 }

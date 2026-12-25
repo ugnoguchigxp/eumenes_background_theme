@@ -6,7 +6,7 @@
 import { Quaternion, Vector3 } from "three";
 import { stepAt, type Step } from "../../../src/play";
 import type { Built, Foot } from "./built";
-import { type Gait, gaits } from "./gaits";
+import { type Gait, gaitOf } from "./gaits";
 import { type Side, sides } from "./people";
 import { about, clamp, eased, mix, X, Y } from "./turns";
 
@@ -27,6 +27,8 @@ type Fall = {
 	/** How far it rolls over its heel when it comes and over its toes when it goes: 1 at a good pace, 0 on the spot. */
 	heel: number;
 	toes: number;
+	/** How far they run then: 0 as they walk. */
+	run: number;
 	/** What the way to the next print is lifted by, over uneven ground. */
 	raised?: { t: number; by: number }[];
 };
@@ -109,6 +111,8 @@ export function printed(
 
 const HEEL = -17;
 const TOES = 42;
+/** Metres that the foot of whoever runs is lifted more on its way. */
+const HIGH = 0.16;
 /** The ankle and the foot when a print is rolled over the heel (`tip` < 0) or over the joint of the toes. */
 function rolled({ ankle, turn }: Print, foot: Foot, tip: number) {
 	if (!tip) return { ankle: ankle.clone(), turn: turn.clone(), toes: 0 };
@@ -182,6 +186,8 @@ function swung(foot: Foot, a: Fall, b: Fall, t: number) {
 		0.12 * b.heel * t * t * (t - 1);
 	const ankle = from.ankle.clone().lerp(to.ankle, go);
 	ankle.y += (0.026 + 0.012 * a.toes) * Math.sin(Math.PI * t) ** 2;
+	// (Whoever runs draws the heel up behind them.)
+	ankle.y += HIGH * Math.min(a.run, b.run) * Math.sin(Math.PI * t);
 	ankle.y += raise(a.raised, t);
 	return {
 		ankle,
@@ -202,12 +208,18 @@ const raise = (raised: Fall["raised"], t: number) =>
 /** The prints of one foot, one after the other, with all that lies between them. */
 export function falling(
 	foot: Foot,
-	prints: readonly { print: Print; lands: number; lifts: number }[],
+	prints: readonly (Pick<Fall, "print" | "lands" | "lifts"> &
+		Partial<Pick<Fall, "run">>)[],
 	/** How far a foot goes at a good pace. */
 	stride: number,
 	groundAt: Ground,
 ): Fall[] {
-	const falls: Fall[] = prints.map((it) => ({ ...it, heel: 0, toes: 0 }));
+	const falls: Fall[] = prints.map((it) => ({
+		run: 0,
+		...it,
+		heel: 0,
+		toes: 0,
+	}));
 	for (const [i, a] of falls.entries()) {
 		const b = falls[i + 1];
 		if (!b) break;
@@ -218,7 +230,7 @@ export function falling(
 		a.toes =
 			mix(way.length() > 0.02 ? 0.22 : 0, 1, long ** 0.8) *
 			(1 + 1.6 * clamp(way.y, 0, 0.3));
-		b.heel = long ** 1.3;
+		b.heel = long ** 1.3 * mix(1, 0.4, b.run);
 		a.raised = [];
 		for (let k = 1; k < 30; k++) {
 			const t = k / 30;
@@ -253,6 +265,8 @@ export type Walk = {
 		/** How much of a full walk it is, 0 to 1; and 1 while they step at all, but for the first and the last moment. */
 		pace: number;
 		goes: number;
+		/** How far they run: 0 as they walk. */
+		run: number;
 		/** How much shorter and quicker their steps are than on even ground: 1 there, more on a slope. */
 		quick: number;
 		yaw: number;
@@ -264,6 +278,11 @@ export type Walk = {
 };
 /** Seconds from one moment of a plan to the next. */
 const TICK = 1 / 60;
+/** So many times as fast as they walk one begins to run, and does nothing else. */
+const RUNNING = [1.1, 1.8] as const;
+/** Parts of a step that the foot of whoever runs comes down later and leaves earlier; and metres that it stands further back. */
+const SHORT = 0.26;
+const BEHIND = 0.07;
 /** Radians that they turn on the spot in one step. */
 const ROUND = 0.96;
 /** Parts of a step by which a foot may come down earlier or later on the way than it would on even ground. */
@@ -274,7 +293,7 @@ export function planned(
 	way: readonly Step[],
 	built: Built,
 	groundAt: Ground,
-	gait: Gait = gaits.calm,
+	gait: Gait = gaitOf({ mood: "calm" }),
 ): Walk {
 	const [first, last] = [way[0]!, way.at(-1)!];
 	const long = Math.max(1e-6, last.when - first.when);
@@ -305,6 +324,10 @@ export function planned(
 		count.push(count[i - 1]! + ((even[i - 1]! + even[i]!) / 2) * tick);
 	const steps = Math.max(2, Math.round(count.at(-1)!));
 	const by = steps / count[many]!;
+	const runs = smoothed(
+		at.map(({ pace }) => (gait.runs ? eased(pace / speed, ...RUNNING) : 0)),
+		0.15 / tick,
+	);
 	for (const i of count.keys()) count[i]! *= by;
 	count[many] = steps;
 
@@ -316,6 +339,9 @@ export function planned(
 	};
 	/** Where on the way they are after so many steps. */
 	const after = (n: number) => stepAt(way, when(n));
+	/** How far they run then. */
+	const run = (n: number) =>
+		runs[clamp(Math.round((when(n) - first.when) / tick), 0, many)]!;
 	const early = after(1.5).yaw - first.yaw;
 	// Who turns goes off with the foot of that side; who does not, with the one that carries less.
 	const { left, right } = built.feet;
@@ -335,13 +361,21 @@ export function planned(
 			printed(foot, at, yaw, foot.stands, groundAt);
 		const one = side === begins ? 1 : 2;
 		const prints = [
-			{ print: stand(first), lands: -0.3, lifts: one === 1 ? 0.36 : 1.12 },
+			{
+				print: stand(first),
+				lands: -0.3,
+				lifts: one === 1 ? 0.36 : 1.12,
+				run: 0,
+			},
 		];
 		for (let i = one; i <= steps; i += 2) {
 			const slow = 1 - clamp(after(i + 0.5).pace / speed);
+			const goes = i < steps - 1 ? run(i + 0.5) : 0;
 			const own = {
 				x: g * mix(foot.hip - 0.028, Math.abs(foot.stands.x), slow),
-				z: mix(built.joints[ankleOf(built, side) + 2]!, foot.stands.z, slow),
+				z:
+					mix(built.joints[ankleOf(built, side) + 2]!, foot.stands.z, slow) -
+					BEHIND * goes,
 				out: mix(g * 3, foot.stands.out, slow),
 			};
 			// Nobody steps on the edge of a stone: a little before it or behind it the foot lies even.
@@ -356,8 +390,8 @@ export function planned(
 					? stand(last)
 					: tried.reduce((a, b) => (cost(b) < cost(a) ? b : a)).print;
 			// (The last is down and flat before they stand.)
-			const lands = Math.min(i - 0.12, steps - 0.3);
-			prints.push({ print, lands, lifts: i + 1.12 });
+			const lands = Math.min(i - 0.12 + SHORT * goes, steps - 0.3);
+			prints.push({ print, lands, lifts: i + 1.12 - SHORT * goes, run: goes });
 			if (i < steps - 1) highs.push({ n: i + 0.5, high: print.ground });
 		}
 		falls[side] = falling(
@@ -405,6 +439,7 @@ export function planned(
 				round: n / 2 + 0.06 + odd,
 				pace: read(pace),
 				goes: read(goes),
+				run: read(runs),
 				quick: read(quick),
 				yaw: read(yaws),
 				soon: mix(

@@ -7,6 +7,7 @@ import {
 	needsOn,
 	opening,
 	registered,
+	withOwn,
 	type Edit,
 	type Event,
 	type Judgement,
@@ -31,11 +32,18 @@ export const boxesFor = (work: Work, thing: string) => {
 };
 
 type Kinds = readonly (readonly [id: string, prop: string])[];
+type Stages = Pick<Work, "stages">;
+/** A stage by its name: one that is registered, or one of the work's own. */
+const stageOf = (work: Stages, stage: string) => {
+	const { stages } = withOwn(work, registered);
+	return Object.hasOwn(stages, stage) ? stages[stage] : undefined;
+};
 /** What is built into a stage, and what it is. */
-const builtInto = (stage: string): Kinds =>
-	Object.entries(registered.stages[stage]?.fixtures ?? {}).map(
-		([id, { prop }]) => [id, prop],
-	);
+const builtInto = (work: Stages, stage: string): Kinds =>
+	Object.entries(stageOf(work, stage)?.fixtures ?? {}).map(([id, { prop }]) => [
+		id,
+		prop,
+	]);
 /** What can be done with each of these, by their ids. */
 const usesOf = (kinds: Kinds) =>
 	Object.fromEntries(
@@ -48,27 +56,27 @@ const usesOf = (kinds: Kinds) =>
 const shutOrOpen = ["closed", "open"] as const;
 /** The two states of each of all in a scene that has them, and which of them it has if nothing is said: a lamp is on at night. */
 export const statesIn = (
-	{ props }: Work,
+	work: Work,
 	{ stage, time }: Pick<SceneScript, "stage" | "time">,
 ) =>
 	[
-		...props.map(({ id, prop }) => [id, prop] as const),
-		...builtInto(stage),
+		...work.props.map(({ id, prop }) => [id, prop] as const),
+		...builtInto(work, stage),
 	].flatMap(([id, prop]) => {
 		const { can = [], states = opening(can) ? shutOrOpen : undefined } =
 			registered.props[prop] ?? {};
-		const { on } = registered.stages[stage]?.fixtures?.[id] ?? {};
+		const { on } = stageOf(work, stage)?.fixtures?.[id] ?? {};
 		return states
 			? [{ id, states, usual: states[on?.includes(time) ? 1 : 0] }]
 			: [];
 	});
 /** Where somebody may stand. */
-export const marksOf = (stage: string) =>
-	Object.keys(registered.stages[stage]?.marks ?? {});
+export const marksOf = (work: Stages, stage: string) =>
+	Object.keys(stageOf(work, stage)?.marks ?? {});
 /** Where a thing may be put: before a mark, or at a place for things. */
-export const putAt = (stage: string) => [
-	...marksOf(stage),
-	...Object.keys(registered.stages[stage]?.places ?? {}),
+export const putAt = (work: Stages, stage: string) => [
+	...marksOf(work, stage),
+	...Object.keys(stageOf(work, stage)?.places ?? {}),
 ];
 /** What a scene that begins as things stand at a time has to say, for it is not so by itself. */
 export const statesNow = (
@@ -104,15 +112,13 @@ export function placesIn(now: Standing) {
 
 /** All names that may stand in a scene's events. */
 export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
-	const stage = Object.hasOwn(registered.stages, scene.stage)
-		? registered.stages[scene.stage]
-		: undefined;
+	const stage = stageOf(work, scene.stage);
 	const opening = scenes.find(({ id }) => id === scene.id)?.opening;
 	const here = (all: readonly Id[]) =>
 		ids(all).filter((id) => !opening || opening.at.has(id));
 	const things = here(work.props);
 	const kinds = work.props.map(({ id, prop }) => [id, prop] as const);
-	const built = builtInto(scene.stage);
+	const built = builtInto(work, scene.stage);
 	const planned = [...kinds.filter(([id]) => things.includes(id)), ...built];
 	const those = (are: (plan: PropPlan) => boolean | undefined) =>
 		planned.flatMap(([id, prop]) => {
@@ -383,7 +389,9 @@ export function placing(
 	];
 	const mark = best(
 		work,
-		add.op === "addProp" ? putAt(scene.stage) : marksOf(scene.stage),
+		add.op === "addProp"
+			? putAt(work, scene.stage)
+			: marksOf(work, scene.stage),
 		put,
 	);
 	return mark === undefined ? [add] : put(mark);

@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const folk =
 	"instrumental, klezmer trio, clarinet, violin and plucked double bass, clear melody, acoustic, comic, no vocals";
 export const notInHeaven = taleScore("not-in-heaven", tale, {
-	walks: ["river-bank"],
+	walks: ["earth"],
 	sounds: {
 		river,
 		dusk: around(

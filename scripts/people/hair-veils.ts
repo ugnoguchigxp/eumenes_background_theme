@@ -79,9 +79,12 @@ export function hijab(all: Solids, skull: Skull, hood = false) {
 		const k = (y - (brow + jaw) / 2) / ((brow - jaw) / 2);
 		const wide =
 			Math.abs(k) < 1
-				? Math.min(0.078 * (1 - k * k) ** 0.45, 0.96 * faceAt(y))
+				? Math.min(
+						(hood ? 0.074 : 0.088) * (1 - k * k) ** 0.42,
+						(hood ? 0.94 : 1) * faceAt(y),
+					)
 				: 0;
-		return wide ? Math.asin(Math.min(0.98, wide / headAt(0.7, y))) : 0;
+		return wide ? Math.asin(Math.min(0.92, wide / headAt(0.7, y))) : 0;
 	};
 	const covered = (y: number, share: number, inner: number): P => {
 		const edge = open(y);

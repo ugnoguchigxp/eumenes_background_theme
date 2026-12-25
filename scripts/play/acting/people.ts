@@ -6,7 +6,7 @@ export { type Model, readModel } from "../../people/model";
 export { skinOf } from "../../people/paint";
 export { facing } from "../../people/piece";
 export { maker } from "../../people/person";
-export { blinking, idle, type Motion, walk } from "../../people/motion";
+export { blinking, idle, type Motion, run, walk } from "../../people/motion";
 export {
 	bent,
 	hems,

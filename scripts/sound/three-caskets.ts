@@ -265,7 +265,12 @@ const heard: Heard = {
 		{ event: "court startle", clip: "blade-2" },
 		{ event: "「あなたの、妻です", clip: "ting-2", after: 1.15 },
 	],
-	steps: { "stone-square": takesOf("step-stone", sounds["step-stone"]) },
+	steps: Object.fromEntries(
+		["stone-quay", "stone-square"].map((it) => [
+			it,
+			takesOf("step-stone", sounds["step-stone"]),
+		]),
+	),
 	wet: [],
 };
 export const threeCaskets: Score = {

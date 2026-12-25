@@ -346,26 +346,34 @@ for (const deviceScaleFactor of [1, 2])
 		await page.close();
 	});
 
-test("the wait stays in the middle and nothing takes focus while the picture grows", async ({
+test("the wait stays in the middle and the two return links work during preparation", async ({
 	page,
 }) => {
-	// The real page before its scripts run, with a link as it has in the studio.
+	// Use fragments so that following the links keeps the waiting page open.
 	const template = readFileSync(join(root, "scripts/play/page.html"), "utf8");
-	await page.setContent(
-		template.replace(
-			"<!--header-->",
-			'<header id="watch-header"><a href="/">メニューに戻る</a></header>',
-		),
+	const markup = template.replace(
+		"<!--header-->",
+		`<header id="watch-header">
+			<div class="watch-title">
+				<a href="#edit">編集画面に戻る</a>
+				<a href="#menu">メニューに戻る</a>
+				<h1>桃太郎</h1>
+			</div>
+			<a class="watch-video" href="#video">動画に書き出す</a>
+		</header>`,
 	);
 	const wait = page.locator("#wait");
 	const progress = page.getByRole("progressbar", { name: "再生の準備" });
-	await expect(page.getByRole("status")).toHaveText("台本と人物を準備中…");
-	await expect(progress).toHaveJSProperty("value", 0);
+	const edit = page.getByRole("link", { name: "編集画面に戻る" });
+	const menu = page.getByRole("link", { name: "メニューに戻る" });
 	for (const [width, height] of [
 		[1280, 600],
 		[390, 750],
 	] as const) {
 		await page.setViewportSize({ width, height });
+		await page.setContent(markup);
+		await expect(page.getByRole("status")).toHaveText("台本と人物を準備中…");
+		await expect(progress).toHaveJSProperty("value", 0);
 		await page.locator("#picture").evaluate((picture) => {
 			picture.style.height = `${picture.parentElement!.clientHeight}px`;
 		});
@@ -373,7 +381,16 @@ test("the wait stays in the middle and nothing takes focus while the picture gro
 		expect(await wait.boundingBox()).toEqual({ x: 0, y: 0, width, height });
 		await expect(progress).toBeInViewport({ ratio: 1 });
 		await page.keyboard.press("Tab");
+		await expect(edit).toBeFocused();
+		await page.keyboard.press("Tab");
+		await expect(menu).toBeFocused();
+		await page.keyboard.press("Tab");
 		await expect(page.locator(":focus")).toHaveCount(0);
+		await expect(page.locator(".watch-video")).toBeHidden();
+		await edit.click();
+		await expect(page).toHaveURL(/#edit$/);
+		await menu.click();
+		await expect(page).toHaveURL(/#menu$/);
 	}
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect(progress).toHaveCSS("animation-name", "none");

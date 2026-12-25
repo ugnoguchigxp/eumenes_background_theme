@@ -11,8 +11,10 @@ import {
 	type WebGLRenderer,
 } from "three";
 import {
+	madeOf,
 	tableAt,
 	timetables,
+	withOwn,
 	type Order,
 	type Body,
 	type Judgement,
@@ -116,6 +118,33 @@ type Made = {
 	/** Goes on while something is still being got ready. */
 	busy?: Promise<void>;
 };
+
+function makeStage(
+	work: Work,
+	name: string,
+	makers: Makers["stages"],
+	renderer: WebGLRenderer,
+	size?: Parameters<StageDrawn["resize"]>,
+): Made {
+	const { like, values } = madeOf(work, name);
+	const make = known(makers, like, "maker of a stage");
+	const stage = make(renderer, {
+		seed: work.seed,
+		...(name !== like && { name }),
+		...(values && { values }),
+	});
+	if (size) stage.resize(...size);
+	return {
+		stage,
+		people: new Map(),
+		things: new Map(),
+		spells: new Map(),
+		worn: new Map(),
+		came: 1,
+		ready: 0,
+	};
+}
+
 /** How far each thing is in its second state, of those that are in it at all. */
 const turnedIn = ({ things }: Scene) =>
 	new Map([...things].flatMap(([id, { much }]) => (much ? [[id, much]] : [])));
@@ -369,8 +398,9 @@ export function createShow({
 	/** Counts the works that have been put: one that is no longer the last need not be finished. */
 	let turn = 0;
 	let gone = false;
-	const planOf = ({ stage }: Timetable) =>
-		known(registered.stages, stage, "stage");
+	/** All that is registered, and the stages of the work's own. */
+	let all = registered;
+	const planOf = ({ stage }: Timetable) => known(all.stages, stage, "stage");
 	const loses = () => {
 		gone = true;
 		lost?.();
@@ -388,7 +418,8 @@ export function createShow({
 		const { prop, values } = thingOf(id, table);
 		return `${id} ${JSON.stringify([prop, values])}`;
 	};
-	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
+	const stageOf = ({ stage }: Timetable) =>
+		`${stage} ${work!.seed} ${JSON.stringify(madeOf(work!, stage))}`;
 
 	/** Has everything made that the tables need, and nothing else kept. */
 	function gather() {
@@ -414,18 +445,7 @@ export function createShow({
 		for (const [key, here] of wanted) {
 			let own = made.get(key);
 			if (!own) {
-				const make = known(makers.stages, here[0]!.stage, "maker of a stage");
-				const stage = make(renderer, { seed: work!.seed });
-				if (size) stage.resize(...size);
-				own = {
-					stage,
-					people: new Map(),
-					things: new Map(),
-					spells: new Map(),
-					worn: new Map(),
-					came: 1,
-					ready: 0,
-				};
+				own = makeStage(work!, here[0]!.stage, makers.stages, renderer, size);
 				made.set(key, own);
 			}
 			const { people, things, spells } = own;
@@ -525,6 +545,7 @@ export function createShow({
 			});
 			const mine = ++turn;
 			[work, tables] = [judged.work, next];
+			all = withOwn(work, registered);
 			forget();
 			last = undefined;
 			clock.change(tables, now);

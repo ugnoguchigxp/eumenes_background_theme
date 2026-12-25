@@ -8,6 +8,7 @@ import { made, wearerOf, WORKS } from "./deeds";
 import { type Cast, casting, spent, struckAt } from "./casting";
 import { choreLies, choreLong, chores } from "./chores";
 import { dresser } from "./dressing";
+import { withOwn } from "./own-stages";
 import {
 	known,
 	type Body,
@@ -20,7 +21,16 @@ import { type Gesture, lasting } from "./gestures";
 import { mannering, type Manners, onward } from "./manners";
 import { pairing, type Pairing } from "./pairs";
 import { linesOf, passed } from "./passing";
-import type { Beat, Event, Hour, Mood, SceneScript, Use, Work } from "./script";
+import type {
+	Beat,
+	Event,
+	Hour,
+	Lies,
+	Mood,
+	SceneScript,
+	Use,
+	Work,
+} from "./script";
 import { aheadOf, seatOf, type Sits, sittable, sitter, sitting } from "./seats";
 import {
 	copied,
@@ -32,8 +42,9 @@ import {
 	whereOf,
 	type Standing,
 } from "./standing";
+import { falling, FLAT, START, type Was } from "./falling";
 import { HELD, isHeldUp, LOWERS, TOWARD, TURNS, USES } from "./uses";
-import { carried, facing, walked, type Step } from "./ways";
+import { carried, facing, type Goes, paced, type Step, walked } from "./ways";
 
 export type Span = { from: number; to: number };
 /** How a thing lies when nobody has it: on the ground, on the water, so high up on something, or in another thing that lies so. */
@@ -49,11 +60,13 @@ export type Lying = {
 	turned?: true;
 	/** Its lid goes over until it is flat, for it would stand before those who watch. */
 	flat?: true;
+	/** How long it has been going over backwards, with whoever sat on it, 0 to 1: at 1 it lies there. */
+	over?: number;
 };
 /** What somebody's body does. `has`: from when on the hands have the thing, or no longer have it; what is opened begins to open then. */
 export type Move = Span &
 	(
-		| { act: "walk"; steps: Step[] }
+		| { act: "walk"; steps: Step[]; how?: Goes }
 		| {
 				/** `reach`: they put their hands out to a thing, and start back as it opens before these are there. */
 				act: "pickUp" | "putDown" | "open" | "reach";
@@ -100,9 +113,18 @@ export type Move = Span &
 		| { act: "together"; how: Pairing; with: string; leads?: true }
 		/** `rises`: when whoever has sat down begins to get up. */
 		| { act: "startle"; how: "back" }
-		| { act: "startle"; how: "down"; rises: number }
-		/** Nothing comes after it: they stay on the ground. */
-		| { act: "startle"; how: "flat" }
+		/** `at`: where they come to sit on the ground who have slid off what they sat on. */
+		| {
+				act: "startle";
+				how: "down" | "slip";
+				rises: number;
+				at?: Spot;
+				was?: Was;
+		  }
+		/** Until they get up, they stay on the ground: if nothing comes after it, for good. */
+		| { act: "startle"; how: Lies }
+		/** They get up there, turned so. */
+		| { act: "rise"; how: Lies; at: Spot; yaw: number; was: Was }
 	);
 export type PersonTrack = {
 	at: Spot;
@@ -125,6 +147,8 @@ export type Stay = { from: number } & (
 	| Lying
 	/** It is drawn up to there from where it was, until then. */
 	| (Lying & { was: Spot; until: number })
+	/** It goes over backwards with whoever sits on it, until then. */
+	| (Lying & { topples: number })
 	| { steps: Step[] }
 	| { by: string; turned?: true }
 	/** Somebody has it on: since long ago, if it does not settle first. */
@@ -162,22 +186,11 @@ const pauses = { short: 0.5, usual: 1.2, long: 2.5 };
 const OPENING = 0.62;
 /** Seconds between two voices of one beat. */
 const BREATH = 0.35;
-/**
- * Seconds that somebody starts back for; that they take to fall; and that they sit there at the least and at the most:
- * between these it is for as long as somebody is heard. They get up in this part of the time that a lift takes them.
- */
-const START = 1.6;
-const FALL = 0.8;
-const SITS = [2.2, 9] as const;
-const RISE = 0.62;
-/** Seconds in which somebody falls flat. */
-const FLAT = 1.5;
 /** Seconds in which a thing opens by itself. */
 const SPRINGS = 1.4;
 /** Seconds that a scene is seen for in which nothing happens yet. */
 const STILL = 1;
 /** How many times as fast as usual. */
-const walking = { slow: 0.7, usual: 1, fast: 1.25 };
 const drifting = { slow: 0.6, usual: 1, fast: 1.5 };
 
 /** Seconds that a text stays to be read: a letter of the Latin kind takes less than a Japanese one. */
@@ -199,12 +212,13 @@ export type Timing = {
  */
 export function timetables(
 	{ work, scenes }: Judgement,
-	{ stages, props, spells }: Registered,
+	registered: Registered,
 	timing: Timing,
 ): Timetable[] {
+	const { stages, props, spells } = withOwn(work, registered);
 	const tables: Timetable[] = [];
 	const prelude = work.sound?.prelude ?? timing.prelude ?? 0;
-	const highOf = sittable(work, props);
+	const perchOf = sittable(work, props);
 	/** How much slower one walks with a thing. */
 	const slowed = (what?: string) =>
 		props[work.props.find(({ id }) => id === what)?.prop ?? ""]?.slows ?? 1;
@@ -222,7 +236,7 @@ export function timetables(
 			from: tables.at(-1)?.to ?? 0,
 			last: scene.begins === "as-left" ? last : undefined,
 		});
-		const by = { ...timing, prelude, spells, highOf, slowed };
+		const by = { ...timing, prelude, spells, perchOf, slowed };
 		lay(table, scene, { opening, plays }, stage, by, work.seed);
 		tables.push(table);
 		last = plays === scene.beats.length ? table : undefined;
@@ -261,11 +275,11 @@ function lay(
 		saying = reading,
 		prelude = 0,
 		spells,
-		highOf,
+		perchOf,
 		slowed,
 	}: Timing &
 		Pick<Registered, "spells"> & {
-			highOf: ReturnType<typeof sittable>;
+			perchOf: ReturnType<typeof sittable>;
 			slowed(what?: string): number;
 		},
 	seed: number,
@@ -278,6 +292,8 @@ function lay(
 	const { turned, faces, lyingFor, used, dressing, given, paired, after } =
 		doing(table, stage, bodies);
 	const { sits, rises } = sitter(table, turned);
+	const bodyOf = (who: string) => known(bodies, who, "body");
+	const { falls, getsUp } = falling(table, stage, { turned, lastYaw, bodyOf });
 	/** How those walk who may have to go by somebody. */
 	const asides = new Map<Event, Step[]>();
 	/** When whoever reaches for what comes open is turned to it. */
@@ -384,22 +400,23 @@ function lay(
 					.looks.push({ from, to: from + LOOK, at: event.at });
 				return LOOK;
 			case "walk": {
-				const { who, pace = "usual" } = event;
+				const { who, pace } = event;
+				const how = pace === "run" || pace === "crouch" ? pace : undefined;
 				const track = table.people.get(who)!;
 				const goal = goalOf(event, stage, before);
 				const { at, spot } = stage.marks[goal]!;
 				const yaw = lastYaw(track);
-				const body = known(bodies, who, "body");
+				const body = paced(known(bodies, who, "body"), pace);
 				const begins = rises(who, from);
-				const speed =
-					body.speed * walking[pace] * slowed(before.holds.get(who));
+				const speed = body.speed * slowed(before.holds.get(who));
 				const { line, aside } = lines.get(event)!;
 				const goes = (line: readonly Spot[]) =>
 					walked(line, begins, yaw, facing(at, spot, yaw), { ...body, speed });
 				const steps = goes(line);
 				if (aside) asides.set(event, goes(aside));
 				const to = steps.at(-1)!.when;
-				track.moves.push({ from: begins, to, act: "walk", steps });
+				const move = { from: begins, to, act: "walk", steps } as const;
+				track.moves.push({ ...move, ...(how && { how }) });
 				return to - from;
 			}
 			case "drift": {
@@ -471,39 +488,19 @@ function lay(
 					.moves.push({ from: begins, to, act: "reach", what, has, lies });
 				return to - from;
 			}
-			case "startle": {
-				const { who, how } = event;
-				const track = table.people.get(who)!;
-				const { moves } = track;
-				if (how === "flat") {
-					const { at, spot } = stage.marks[before.at.get(who)!]!;
-					const begins = turned(
-						who,
-						from,
-						facing(at, spot, lastYaw(track)),
-						at,
-					);
-					moves.push({ from: begins, to: begins + FLAT, act: "startle", how });
-					return begins + FLAT - from;
-				}
-				if (how === "back") {
-					moves.push({ from, to: from + START, act: "startle", how });
-					return START;
-				}
-				const [least, most] = SITS;
-				const rises =
-					from + FALL + Math.min(most, Math.max(least, quiet - from - FALL));
-				const to = rises + RISE * known(bodies, who, "body").lifting;
-				moves.push({ from, to, act: "startle", how, rises });
-				return to - from;
-			}
+			case "startle":
+				return falls(event, from, before, quiet) - from;
 			case "sit": {
-				const seat = seatOf(event.on, stage, before, highOf)!;
+				const seat = seatOf(event.on, stage, before, perchOf)!;
 				const { at } = stage.marks[seat.by[0]!]!;
 				return sits(event.who, seat, from, at) - from;
 			}
 			case "stand":
-				return rises(event.who, from) - from;
+				return (
+					(before.down.has(event.who)
+						? getsUp(event.who, from, before)
+						: rises(event.who, from)) - from
+				);
 			case "gesture": {
 				const { who, how, to } = event;
 				const begins =
@@ -705,6 +702,7 @@ function lying(stage: StagePlan, what: string, now: Standing): Lying {
 		...(box !== undefined && { in: box }),
 		...(turned && { turned }),
 		...(flat && { flat }),
+		...(now.toppled.has(what) && { over: 1 }),
 	};
 }
 /** That somebody has a thing in their hands. */
@@ -739,7 +737,7 @@ function begun(
 			yaw: before ? lastYaw(before) : facing(at, spot, 0),
 			// (Whoever lies there has fallen long ago.)
 			moves: down.has(who)
-				? [{ from: from - FLAT, to: from, act: "startle", how: "flat" }]
+				? [{ from: from - FLAT, to: from, act: "startle", how: down.get(who)! }]
 				: [],
 			// (Their eyes are there already.)
 			looks:

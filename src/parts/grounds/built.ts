@@ -1,0 +1,223 @@
+/** How the outside of houses looks (../../algorithms/house/stuffs.ts): what each stuff is like near by, in the light of the land. */
+import { type HouseStuff, stuffs } from "../../algorithms/house/stuffs";
+import { masonryGlsl } from "../masonry/glsl";
+import { lampsGlsl } from "./lamps";
+
+export const builtVertex = /* glsl */ `
+attribute vec2 aGrain;
+attribute vec3 aTint;
+attribute vec3 aLook;
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vGrain;
+varying vec3 vTint;
+varying float vOpen;
+flat varying vec2 vStuff;
+void main() {
+	vec4 world = modelMatrix * vec4(position, 1.0);
+	vWorld = world.xyz;
+	vNormal = normal;
+	vGrain = aGrain;
+	vTint = aTint;
+	vStuff = floor(aLook.xy * 255.0 + 0.5);
+	vOpen = aLook.z;
+	gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+const is = (...names: HouseStuff[]) =>
+	names.map((name) => `stuff == ${stuffs.indexOf(name)}`).join(" || ");
+
+const skin = /* glsl */ `
+/** Metres that it stands out of its face, how much it shines, and what light it gives itself. */
+struct Skin { vec3 colour; float relief; float gloss; vec3 own; float lies; };
+float within_(float at, float half_, float w) { return smoothstep(half_ + w, half_ - w, abs(at)); }
+/** Rows of something with a pitch: how far along one, from its middle, -0.5 to 0.5. */
+float inRow(float at, float pitch) { return fract(at / pitch) - 0.5; }
+Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 n) {
+	Skin s = Skin(tint, 0.0, 0.0, vec3(0.0), 1.0);
+	vec2 q = g + seed * vec2(1.7, 0.31);
+	float close = distinct(0.05, px);
+	if (${is("ashlar", "rubble", "brick")}) {
+		Masonry m;
+		if (${is("ashlar")}) m = ashlar(q, vec2(0.62, 0.31), 0.011, px);
+		else if (${is("rubble")}) m = rubble(q, px);
+		else {
+			Block b = coursed(q, vec2(0.235, 0.075), 0.011, px);
+			m = Masonry(GRANITE * mix(1.0, 0.78 + 0.44 * b.own, distinct(0.2, px)), b.joint, b.inside * 0.004);
+			m.colour = mix(m.colour, vec3(0.6, 0.58, 0.54) * GRANITE / max(tint, vec3(0.05)), b.joint * 0.8);
+		}
+		m = aged(m, q, 1.0, px);
+		s.colour = tint * m.colour / GRANITE;
+		s.relief = m.relief;
+	} else if (${is("plaster", "earth", "concrete")}) {
+		// Laid on by hand: patches of one day's work, stains under the eaves, and what the rain has splashed up.
+		float broad = fbm2(q * 0.55);
+		float fine = distinct(0.08, px) > 0.0 ? fbm2(q * 9.0) : 0.5;
+		float rough = ${is("earth")} ? 1.0 : 0.35;
+		s.colour *= 0.9 + 0.2 * broad + rough * 0.14 * (fine - 0.5);
+		float run = noise2(vec2(q.x * 2.1, q.y * 0.17)) * 0.6 + noise2(vec2(q.x * 6.3, q.y * 0.4)) * 0.4;
+		s.colour *= 1.0 - 0.17 * smoothstep(0.5, 0.85, run) * (1.0 - abs(n.y));
+		s.relief = rough * (0.012 * fbm2(q * 2.3) + 0.004 * fine * close);
+		if (${is("earth")}) {
+			float straw = smoothstep(0.84, 0.9, noise2(vec2(q.x * 70.0 + q.y * 16.0, q.y * 150.0)));
+			s.colour = mix(s.colour, vec3(0.76, 0.67, 0.5), 0.35 * straw * distinct(0.02, px));
+			s.colour = mix(s.colour, s.colour * vec3(0.86, 0.82, 0.78), smoothstep(0.55, 0.7, noise2(q * 0.9 + 7.0)) * 0.6);
+		}
+		if (${is("concrete")}) {
+			vec2 c = abs(vec2(inRow(g.x, 1.8) * 1.8, inRow(g.y, 0.9) * 0.9));
+			s.colour *= 1.0 - 0.2 * max(within_(c.x - 0.9, 0.006, px), within_(c.y - 0.45, 0.006, px)) * distinct(0.4, px);
+		}
+	} else if (${is("siding", "planks")}) {
+		// Board over board, or side by side: each its own piece of wood.
+		bool over = ${is("siding")};
+		float pitch = over ? 0.16 : 0.15;
+		float at = over ? g.y : g.x;
+		float along = over ? g.x : g.y;
+		float row = floor(at / pitch);
+		float in_ = fract(at / pitch);
+		float seen = distinct(pitch, px);
+		float own = hash(vec3(row, seed, 6.0));
+		float lines = noise2(vec2(along * 1.7 + own * 40.0, at * 70.0));
+		s.colour *= mix(1.0, 0.88 + 0.22 * own, seen) * (1.0 + 0.2 * (lines - 0.5) * distinct(0.03, px));
+		s.colour *= 1.0 - (over ? 0.5 * smoothstep(0.86, 1.0, in_) : 0.55 * (1.0 - smoothstep(0.02, 0.05 + px / pitch, min(in_, 1.0 - in_)))) * seen;
+		s.colour *= 0.93 + 0.14 * fbm2(q * 0.8);
+		s.relief = over ? (1.0 - in_) * 0.012 * seen : 0.0;
+	} else if (${is("timber")}) {
+		float lines = noise2(vec2(g.x * 1.4 + seed, g.y * 48.0));
+		float crack = smoothstep(0.1, 0.0, abs(noise2(vec2(g.x * 0.9 + seed * 3.0, g.y * 19.0)) - 0.5)) * smoothstep(0.45, 0.7, noise2(vec2(g.x * 1.3, g.y * 4.0 + seed)));
+		s.colour *= 0.84 + 0.34 * mix(0.5, lines, close);
+		s.colour *= 1.0 - 0.45 * crack * close;
+	} else if (${is("clay", "smoked-tile")}) {
+		// Rows of round tiles down the slope, each a little over the next below it.
+		bool smoked = ${is("smoked-tile")};
+		float pitch = smoked ? 0.26 : 0.2;
+		float long_ = smoked ? 0.24 : 0.34;
+		float x = inRow(g.x, pitch);
+		float col = floor(g.x / pitch);
+		float jit = 0.12 * hash(vec3(col, seed, 3.0)) * (smoked ? 0.2 : 1.0);
+		float up = fract(g.y / long_ + jit);
+		float own = hash(vec3(col, floor(g.y / long_ + jit), seed));
+		float seen = distinct(pitch, px);
+		float round_ = sqrt(max(0.0, 1.0 - 4.0 * x * x));
+		s.relief = seen * (smoked ? 0.035 * smoothstep(0.1, 0.45, abs(x)) : 0.05 * round_) + 0.012 * (1.0 - up) * distinct(long_, px);
+		s.colour *= mix(1.0, 0.8 + 0.36 * own, distinct(0.3, px));
+		s.colour *= 1.0 - 0.42 * seen * (smoked ? smoothstep(0.3, 0.12, abs(x)) * 0.5 : 1.0 - smoothstep(0.0, 0.55, round_));
+		s.colour *= 1.0 - 0.35 * smoothstep(0.86, 1.0, up) * distinct(long_, px);
+		s.colour = mix(s.colour, s.colour * vec3(0.86, 0.88, 0.8), smoothstep(0.52, 0.75, fbm2(g * 0.6 + seed)));
+		s.gloss = smoked ? 0.25 : 0.05;
+		s.lies = 0.9;
+	} else if (${is("flat-tile", "slate")}) {
+		Masonry m = roofing(q * (${is("flat-tile")} ? 0.95 : 0.75), ${is("flat-tile")} ? 1.0 : 0.0, px);
+		s.colour = tint * m.colour / (${is("flat-tile")} ? vec3(0.32, 0.28, 0.236) : vec3(0.228, 0.235, 0.244));
+		s.colour = mix(s.colour, s.colour * vec3(0.86, 0.9, 0.78), smoothstep(0.52, 0.72, fbm2(g * 0.5 + seed)) * 0.8);
+		s.relief = m.relief * 1.6;
+	} else if (${is("slats")}) {
+		float in_ = fract(g.y / 0.055);
+		float seen = distinct(0.055, px);
+		s.colour *= mix(0.84, mix(0.6, 1.08, in_), seen) * (0.94 + 0.12 * noise2(q * 1.3));
+		s.relief = in_ * 0.008 * seen;
+	} else if (${is("paint", "iron")}) {
+		s.colour *= 0.94 + 0.1 * noise2(q * 2.3) + 0.05 * (noise2(vec2(q.x * 3.0, q.y * 60.0)) - 0.5) * close;
+		s.gloss = ${is("iron")} ? 0.3 : 0.16;
+	} else if (${is("cloth")}) {
+		float stripe = smoothstep(-0.02 - px * 2.0, 0.02 + px * 2.0, abs(inRow(g.x, 0.44)) - 0.25);
+		s.colour = mix(tint, vec3(0.78, 0.75, 0.68), stripe) * (0.95 + 0.08 * noise2(q * 3.0));
+	} else if (${is("sign")}) {
+		// Rounds, strokes and boxes: nothing that is written.
+		float high = 0.36;
+		vec2 c = vec2(fract(g.x / high) - 0.5, clamp(g.y / high, -2.0, 2.0));
+		c.y = fract(g.y / high + 0.5) - 0.5;
+		float k = floor(hash(vec3(floor(g.x / high), seed, 1.0)) * 5.0);
+		float w = 0.02 + px / high;
+		float ring = abs(length(c) - 0.24) - 0.055;
+		float box_ = abs(max(abs(c.x), abs(c.y)) - 0.23) - 0.05;
+		float bars_ = max(abs(c.x) - 0.28, abs(abs(c.y) - 0.13) - 0.05);
+		float dot_ = min(length(c) - 0.16, abs(c.x) > 0.3 ? 1.0 : abs(c.y + 0.29) - 0.035);
+		float d = k < 1.0 ? ring : k < 2.0 ? box_ : k < 3.0 ? bars_ : k < 4.0 ? dot_ : 1.0;
+		if (smoothstep(w, -w, d) < 0.5) discard;
+	} else if (${is("leaves")}) {
+		float leaf = noise2(g * 34.0 + seed) * 0.6 + noise2(g * 90.0) * 0.4;
+		s.colour *= mix(1.0, 0.55 + 0.95 * leaf, distinct(0.04, px));
+		float flower = step(0.8, noise2(g * 23.0 + 9.0)) * step(0.5, fract(seed * 0.137));
+		s.colour = mix(s.colour, mix(vec3(0.72, 0.5, 0.46), vec3(0.76, 0.7, 0.55), fract(seed * 0.31)), flower * distinct(0.05, px));
+		s.relief = leaf * 0.02;
+	} else if (${is("lamp")}) {
+		s.colour = tint;
+		s.own = vec3(1.25, 1.02, 0.7) * uLampColour.r * 1.4;
+	} else if (${is("paper")}) {
+		s.colour = vec3(0.75, 0.73, 0.67);
+		s.own = vec3(0.95, 0.72, 0.42) * uNight * 0.75 * step(0.35, fract(seed * 0.618));
+	} else if (${is("glass")}) {
+		// By day the sky in it, and behind it the dark of the room; by night whoever is at home has a lamp lit.
+		float home = step(0.42, fract(seed * 0.618));
+		vec3 back = reflect(-view, n);
+		back.y = abs(back.y) + 0.04;
+		float thrown = 0.16 + 0.84 * pow(1.0 - max(dot(view, n), 0.0), 4.0);
+		float curtain = smoothstep(0.12, 0.2, abs(noise2(vec2(g.x * 3.0 + seed, 3.0)) - 0.5) + 0.1) * step(0.5, fract(seed * 0.37));
+		vec3 room = mix(vec3(0.11, 0.115, 0.12), vec3(0.3, 0.29, 0.27), curtain * 0.6);
+		s.colour = room;
+		s.own = mix(vec3(0.0), skyAt(normalize(back)) * 0.62, thrown);
+		s.own += home * uNight * vec3(0.98, 0.73, 0.43) * (0.55 + 0.28 * curtain + 0.2 * noise2(vec2(seed, 2.0)));
+		s.gloss = 0.55;
+	} else if (${is("facade")}) {
+		// A whole front seen from far off: floor over floor of windows, some of them lit by night.
+		vec2 cell = vec2(1.9 + 0.8 * fract(seed * 0.21), 3.1 + 0.5 * fract(seed * 0.47));
+		vec2 at = g / cell;
+		vec2 in_ = abs(fract(at) - 0.5);
+		float strip = step(0.55, fract(seed * 0.73));
+		float w = 0.5 * fwidth(at.x) + 0.01;
+		float pane = smoothstep(0.34 + w, 0.34 - w, in_.x) * smoothstep(0.3 + w, 0.3 - w, in_.y);
+		pane = mix(pane, smoothstep(0.3 + w, 0.3 - w, in_.y), strip);
+		float own = hash(vec3(floor(at), seed));
+		s.colour = mix(tint, mix(vec3(0.19, 0.22, 0.25), vec3(0.34, 0.38, 0.41), own), pane * 0.86);
+		s.own = pane * step(0.52, own) * uNight * mix(vec3(0.62, 0.5, 0.32), vec3(0.5, 0.52, 0.5), step(0.8, own)) * 0.8;
+		s.lies = 0.0;
+	} else if (${is("water")}) {
+		// Running over a rim or lying in a basin, with the sky in it.
+		vec3 back = reflect(-view, normalize(n + vec3(0.09 * (noise2(g * 9.0 + uClock * 0.9) - 0.5), 0.0, 0.09 * (noise2(g * 9.0 - uClock * 0.7 + 5.0) - 0.5))));
+		back.y = abs(back.y) + 0.03;
+		float thrown = 0.12 + 0.88 * pow(1.0 - max(dot(view, n), 0.0), 3.0);
+		s.colour = mix(vec3(0.2, 0.25, 0.25), vec3(0.62, 0.66, 0.67), 1.0 - abs(n.y));
+		s.own = skyAt(normalize(back)) * 0.7 * thrown;
+		s.gloss = 0.6;
+		s.lies = 0.0;
+	} else if (${is("dark")}) s.colour = vec3(0.09, 0.085, 0.08);
+	return s;
+}
+`;
+
+/** `light`: `common`, `groundNoise`, `shadowGlsl` and `landLight`. */
+export const builtFragment = (light: string) => /* glsl */ `
+${light}
+${masonryGlsl}
+${lampsGlsl}
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vGrain;
+varying vec3 vTint;
+varying float vOpen;
+flat varying vec2 vStuff;
+${skin}
+void main() {
+	int stuff = int(vStuff.x);
+	vec3 flat_ = normalize(vNormal);
+	vec3 toEye = cameraPosition - vWorld;
+	float dist = length(toEye);
+	vec3 view = toEye / dist;
+	vec2 spread = fwidth(vGrain);
+	float px = max(max(spread.x, spread.y), 1e-4);
+	Skin s = skinOf(stuff, vGrain, vTint, vStuff.y, px, view, flat_);
+	vec3 n = reliefNormal(flat_, dFdx(vWorld), dFdy(vWorld), dFdx(s.relief), dFdy(s.relief), 1.0);
+	float shade = shadowAt(vWorld, flat_);
+	// Near the ground it is damp and splashed; under the eaves there is less of the sky.
+	float foot = 1.0 - smoothstep(0.0, 0.7, vWorld.y + 0.3 * (noise2(vWorld.xz * 1.7 + vWorld.y) - 0.5));
+	vec3 colour = s.colour * (1.0 - 0.16 * foot * (1.0 - abs(flat_.y)));
+	// What the sun throws on the ground comes up again, on walls in the shade too.
+	vec3 thrown = uSunColour * uSunStrength * max(uSunDir.y, 0.0) * vec3(0.2, 0.185, 0.16) * (0.5 - 0.5 * flat_.y);
+	vec3 fall = (litWith(n, shade) + thrown) * mix(0.42, 1.0, vOpen) + lampsOn(vWorld, n);
+	vec3 seen = weathered(colour * fall, flat_, view, fall, s.lies * vOpen);
+	if (s.gloss > 0.0) seen += uSunColour * uSunStrength * pow(max(dot(n, normalize(uSunDir + view)), 0.0), 60.0) * s.gloss * (1.0 - shade * uShadowStrength);
+	seen += s.own;
+	gl_FragColor = vec4(fogged(seen, dist, view), 1.0);
+}
+`;

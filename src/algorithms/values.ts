@@ -10,6 +10,8 @@ export type Range = {
 	usual: number;
 	least: number;
 	most: number;
+	/** It counts something: there is no half of it. */
+	whole?: true;
 };
 /** One word out of a few. */
 export type Choice = { means: string; usual: string; of: readonly string[] };
@@ -39,20 +41,26 @@ export const misfits = (values: Values, asked: Given): Misfit[] =>
 			return own.of.includes(given as string)
 				? []
 				: [{ name, given, of: own.of }];
-		const { least, most } = own;
-		return typeof given === "number" && given >= least && given <= most
+		const { least, most, whole } = own;
+		return typeof given === "number" &&
+			given >= least &&
+			given <= most &&
+			(!whole || Number.isInteger(given))
 			? []
 			: [{ name, given, range: [least, most] }];
 	});
 
-/** The nearest to what is asked for that is to be had: a number as far as it may go, and of all else that will not do nothing. */
+/** The nearest to what is asked for that is to be had: a number as far as it may go, whole if it counts something, and of all else that will not do nothing. */
 export function mended(values: Values, asked: Given) {
 	const wrong = new Map(misfits(values, asked).map((it) => [it.name, it]));
 	return Object.fromEntries(
 		Object.entries(asked).flatMap(([name, given]) => {
 			const { range } = wrong.get(name) ?? {};
-			if (range && typeof given === "number" && !Number.isNaN(given))
-				return [[name, Math.min(range[1], Math.max(range[0], given))]];
+			if (range && typeof given === "number" && !Number.isNaN(given)) {
+				const near = Math.min(range[1], Math.max(range[0], given));
+				const { whole } = values[name] as Range;
+				return [[name, whole ? Math.round(near) : near]];
+			}
 			return wrong.has(name) ? [] : [[name, given as number | string]];
 		}),
 	);
@@ -64,7 +72,10 @@ export function understood<T extends Values>(values: T, asked: Given) {
 		Object.entries(asked).filter(([, given]) => given !== undefined),
 	);
 	for (const { name, given, of, range } of misfits(values, said)) {
-		if (range) within(name, given as number, ...range);
+		if (range) {
+			within(name, given as number, ...range);
+			throw new RangeError(`${name} is a whole number, not ${given}`);
+		}
 		throw new RangeError(
 			of
 				? `${name} is one of ${of.join(", ")}, not ${String(given)}`

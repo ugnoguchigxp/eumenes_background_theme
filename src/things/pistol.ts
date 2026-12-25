@@ -170,6 +170,15 @@ export const pistol = thing({
 			],
 			{ up: [0, 1, 0], rows: 10, sides: 16, even: 0.8 },
 		);
+		// Set the assembled prop on the floor and keep its attachment points with it.
+		const solids = [metal, handle];
+		let bottom = Infinity;
+		for (const { position } of solids)
+			for (let i = 1; i < position.length; i += 3)
+				bottom = Math.min(bottom, position[i]!);
+		for (const { position } of solids)
+			for (let i = 1; i < position.length; i += 3)
+				position[i] = position[i]! - bottom;
 		return {
 			parts: [
 				{ name: "metal", stuff, shape: meshOf(metal) },
@@ -177,13 +186,13 @@ export const pistol = thing({
 			],
 			grips: {
 				one: {
-					palm: [hand, HANDLE, lean(hand)],
+					palm: [hand, HANDLE - bottom, lean(hand)],
 					into: [0, -1, 0],
 					about: HANDLE,
 					hangs: true,
 				},
 			},
-			uses: { aim: { at: [barrel, middle, front] } },
+			uses: { aim: { at: [barrel, middle - bottom, front] } },
 		};
 	},
 });

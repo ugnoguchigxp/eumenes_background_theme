@@ -55,6 +55,7 @@ import {
 	thereOf,
 } from "./handing";
 import { kept } from "./kept";
+import { groundOn } from "./keys";
 import { stood } from "./legs";
 import {
 	carried,
@@ -81,6 +82,7 @@ import { bentTo, comesOn, resting, shrunk, sitting, tipped } from "./sitting";
 import { handOf, leftHand, rolled } from "./single";
 import { fallen, slid, startled, thrown } from "./startling";
 import { gesture, nodding, talking } from "./talking";
+import { tumbling } from "./tumbling";
 import { about, Bones, both, clamp, eased, mix, span, X, Y, Z } from "./turns";
 import {
 	shownBy,
@@ -121,9 +123,15 @@ export function acting(
 	const falls = new Map<string, Flat>();
 	const sitter = sitting(built);
 	const joins = pairing(built);
+	const tumbles = tumbling(built);
 	const { bow, bends: bowing, does } = dressings(built, fits);
 
-	return (now: PersonNow, second: number, around: Around): Acted => {
+	const acts = (now: PersonNow, second: number, around: Around): Acted => {
+		const { startle: _, rises: __, sits: ___, ...rest } = now;
+		const self = (part: Partial<PersonNow>) =>
+			acts({ ...rest, ...part }, second, around);
+		const tumbled = tumbles(now, self, around);
+		if (tumbled) return tumbled;
 		const on = footing(now, second, around);
 		const [x, z] = now.at;
 		const root = rootAt(new Vector3(x, on.ground + built.lift, z), on.yaw);
@@ -359,6 +367,10 @@ export function acting(
 			if (pair) {
 				joined = joins(bones, pair, other!, feet);
 				({ bent, feet } = joined);
+				hang();
+			}
+			if (on.walks?.low) {
+				bent = crouched(bones, built, on.walks.gait.low!, on.walks.low, 0);
 				hang();
 			}
 			if (start) {
@@ -615,6 +627,7 @@ export function acting(
 			...(bowed && { bowed: bowed.bones }),
 		};
 	};
+	return acts;
 
 	/** Whom they face, as they stand there. */
 	function otherOf(who: string, { at }: PersonNow, around: Around): Other {
@@ -827,14 +840,6 @@ export function acting(
 		const to = touched(grip, there, 0.1 * (1 - eased(much, 0.6, 1)));
 		const { turns, far } = arm(bones, built, side, to, REACHING);
 		laid(bones, turns, eased(much, 0.4, 1) * (1 - eased(far, 0.94, 1.12)));
-	}
-
-	/** How high the ground is somewhere in their own frame. */
-	function groundOn(root: Matrix4, around: Around) {
-		return (a: number, b: number) => {
-			const at = new Vector3(a, 0, b).applyMatrix4(root);
-			return around.groundAt(at.x, at.z) - root.elements[13]!;
-		};
 	}
 
 	/** What one lift is planned as, once for all of it. */

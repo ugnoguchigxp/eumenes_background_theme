@@ -1,6 +1,6 @@
 /** Playing, stopping, going to a second or a scene, and seeing it faster or from elsewhere. */
 import { Pause, Play, SkipBack, StepBack, StepForward } from "lucide-react";
-import { nameOf, registered, sceneFrom, speeds } from "@shared/play";
+import { nameOf, registered, sceneFrom, speeds, withOwn } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import { useEditing, useEditor, usePlaying } from "../editor/context";
 
@@ -13,7 +13,9 @@ export function Transport() {
 	// (Before anything is shown it is known what will be.)
 	const { stage = "" } =
 		scenes.find(({ id }) => id === scene) ?? scenes[0] ?? {};
-	const shots = Object.keys(registered.stages[stage]?.shots ?? {});
+	const shots = Object.keys(
+		withOwn(judged.work, registered).stages[stage]?.shots ?? {},
+	);
 	const off = state !== "ready" && !playing;
 	const beside = (by: 1 | -1) => {
 		const from = sceneFrom(now.scenes, second, by);

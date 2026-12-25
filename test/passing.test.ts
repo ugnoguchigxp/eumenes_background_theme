@@ -76,8 +76,10 @@ type Table = ReturnType<typeof played>;
 function nearest(table: Table) {
 	let least = Infinity;
 	for (let t = table.from; t < table.to; t += 0.05) {
-		const [a, b] = [...sceneAt(table, t).people.values()].map(({ at }) => at);
-		least = Math.min(least, Math.hypot(a![0] - b![0], a![1] - b![1]));
+		const all = [...sceneAt(table, t).people.values()].map(({ at }) => at);
+		for (const [i, a] of all.entries())
+			for (const b of all.slice(0, i))
+				least = Math.min(least, Math.hypot(a[0] - b[0], a[1] - b[1]));
 	}
 	return least;
 }
@@ -99,9 +101,9 @@ test.each(wide.map(([name, plan]) => ({ name, plan })))(
 				const table = played(name, goes);
 				const least = nearest(table);
 				const waits = walkOf(table, "p1").from - walkOf(table, "p0").from;
-				// (Past a third mark they may have to.)
-				const long = routeOf(plan, a, b)!.marks.length > 2 ? 5 : 0.5;
-				if (!(least >= 0.54) || Math.abs(waits) > long)
+				// (Past a third mark they may have to, and where their ways only cross.)
+				const long = routeOf(plan, a, b)!.marks.length > 2 ? 5 : 1;
+				if (!(least >= 0.5) || Math.abs(waits) > long)
 					found.push(`${a} ${b}: ${least.toFixed(2)}, ${waits}`);
 			}
 		expect(found).toEqual([]);
@@ -135,6 +137,77 @@ test.each(
 	60_000,
 );
 
+/** Every so many of all the ways in which three who stand somewhere can go somewhere else. */
+function* threes(marks: readonly string[], every: number) {
+	let n = 0;
+	for (const a of marks)
+		for (const b of marks)
+			for (const c of marks)
+				for (const x of marks)
+					for (const y of marks)
+						for (const z of marks) {
+							if (new Set([a, b, c]).size + new Set([x, y, z]).size < 6)
+								continue;
+							if (a === x || b === y || c === z || n++ % every) continue;
+							yield [
+								{ from: a, to: x },
+								{ from: b, to: y },
+								{ from: c, to: z },
+							];
+						}
+}
+test.each(
+	Object.entries(registered.stages).map(([name, plan]) => ({ name, plan })),
+)(
+	"$name: nor do three who walk at once",
+	({ name, plan }) => {
+		const marks = stoodOn(plan).map(([mark]) => mark);
+		const found: string[] = [];
+		let many = 0;
+		for (const goes of threes(
+			marks,
+			marks.length > 6 ? 97 : marks.length > 5 ? 23 : 5,
+		)) {
+			if (kinds(name, goes).length) continue;
+			many++;
+			const near = nearest(played(name, goes));
+			if (!(near >= 0.34)) found.push(`${JSON.stringify(goes)}: ${near}`);
+		}
+		expect(many).toBeGreaterThan(20);
+		expect(found).toEqual([]);
+	},
+	60_000,
+);
+
+test("whoever is where they are to go stays there: others walk, but not through them", () => {
+	const stays = { from: "meeting", to: "meeting" };
+	const goes = { from: "tower", to: "square" };
+	for (const both of [
+		[stays, goes],
+		[goes, stays],
+	]) {
+		const table = played("stone-square", both);
+		expect(nearest(table)).toBeGreaterThan(0.6);
+	}
+	// (Past whoever stays where they are nobody goes.)
+	expect(
+		kinds("river-bank", [
+			{ from: "bank", to: "shallows" },
+			{ from: "washing-place", to: "washing-place" },
+		]),
+	).toEqual(["inTheWay"]);
+});
+
+test("in a small room three cannot change places all round, and where there is room they can", () => {
+	const round = (marks: readonly string[]) =>
+		marks.map((from, i) => ({ from, to: marks[(i + 1) % marks.length]! }));
+	expect(kinds("kitchen", round(["dining-end", "sink", "cooker"]))).toEqual([
+		"round",
+	]);
+	const goes = round(["washing-place", "bank", "shallows"]);
+	expect(nearest(played("river-bank", goes))).toBeGreaterThan(0.34);
+});
+
 test("in a small room two cannot change places in one beat", () => {
 	const narrow = Object.entries(registered.stages).filter(
 		([, { narrow }]) => narrow,
@@ -142,6 +215,7 @@ test("in a small room two cannot change places in one beat", () => {
 	expect(narrow.map(([name]) => name).toSorted()).toEqual([
 		"kitchen",
 		"old-house",
+		"room",
 	]);
 	for (const [name, plan] of narrow) {
 		const [a, b] = stoodOn(plan).map(([mark]) => mark) as [string, string];

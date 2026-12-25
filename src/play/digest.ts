@@ -18,9 +18,19 @@ import { gap, routeOf } from "./ways";
 
 export const digest = ({ stages, props, spells = {} }: Registered): string =>
 	[
-		...Object.entries(stages).flatMap(([name, stage]) =>
-			staged(name, stage, props),
-		),
+		...Object.entries(stages).flatMap(([name, stage], i, all) => {
+			const before = all.slice(0, i);
+			const as = before.find(([, it]) => alike(it, stage));
+			return as
+				? varied(name, stage, as)
+				: [...staged(name, stage, props), ...askable(stage, before), ""];
+		}),
+		...(Object.values(stages).some(({ values }) => values)
+			? [
+					'A stage that may be asked for "values" can be made into one of the work\'s own, called as nothing else is, and scenes then name that: "stages": { "verona": { "name": "<what those who read call it>", "like": "<the stage>", "values": { … } } }. Only what is to be otherwise than usual is written there; where one can stand, walk and look from stays as it is.',
+					"",
+				]
+			: []),
 		'Props, their uses and "values" (metres unless noted):',
 		...Object.entries(props).flatMap(([name, prop]) => {
 			const { means, can, built, values = {} } = prop;
@@ -52,6 +62,66 @@ const valuesOf = (values: Values) =>
 		([value, own]) =>
 			`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
 	);
+/** The same in one line, for there may be a lot of them: whatever a stage before it may be asked for too is told of there. */
+function askable({ values }: StagePlan, before: [string, StagePlan][]) {
+	if (!values) return [];
+	const [as, told] =
+		before
+			.map(([name, it]) => [name, it.values ?? {}] as const)
+			.find(([, it]) =>
+				Object.entries(values).every(
+					([value, { means }]) => it[value]?.means === means,
+				),
+			) ?? [];
+	const list = Object.entries(values).map(([value, own], i, all) => {
+		// (What has the same words to choose from as one before it is told of by that one.)
+		const as = all
+			.slice(0, i)
+			.find(
+				([, it]) => "of" in it && "of" in own && `${it.of}` === `${own.of}`,
+			);
+		const words = as
+			? `as ${as[0]}`
+			: "of" in own
+				? own.of.join(", ")
+				: `${own.least} to ${own.most}`;
+		return `${value} (${words}; usually ${own.usual})`;
+	});
+	if (!told) return [`May be asked for in "values": ${list.join("; ")}.`];
+	const less = Object.keys(told).filter((it) => !Object.hasOwn(values, it));
+	const fewer = Object.entries(values).flatMap(([value, own]) => {
+		const all = told[value]!;
+		return "of" in own && "of" in all && own.of.length < all.of.length
+			? [`${value} only ${own.of.join(", ")}`]
+			: [];
+	});
+	return [
+		`May be asked for in "values" what ${as} may${less.length ? `, but not for ${less.join(", ")}` : ""}${fewer.length ? `; ${fewer.join("; ")}` : ""}; usually ${otherwise(values, told)}.`,
+	];
+}
+/** What is usual here and not there. */
+const otherwise = (values: Values, told: Values) =>
+	Object.entries(values)
+		.flatMap(([value, { usual }]) =>
+			told[value]?.usual === usual ? [] : [`${value} ${usual}`],
+		)
+		.join(", ") || "the same";
+/** Whether all that one does on them is the same, and only what is seen round it is not. */
+const alike = (one: StagePlan, other: StagePlan) =>
+	!!one.values &&
+	!!other.values &&
+	one.marks === other.marks &&
+	one.shots === other.shots;
+/** A stage that has been told of but for what is seen round it. */
+const varied = (
+	name: string,
+	{ means, values = {} }: StagePlan,
+	[as, { values: told = {} }]: [string, StagePlan],
+): string[] => [
+	`Stage ${name}: ${means}`,
+	`All else is as on ${as}, but usually ${otherwise(values, told)}.`,
+	"",
+];
 const usesOf = ({ uses = [] }: PropPlan) => uses.map((how) => `use to ${how}`);
 const worn = {
 	neck: "worn round the neck",
@@ -121,6 +191,7 @@ function staged(
 	const tight = Object.keys(marks).filter(
 		(it) => marks[it]!.tight && !alone.includes(it),
 	);
+	const open = Object.keys(marks).filter((it) => marks[it]!.open);
 	return [
 		`Stage ${name}: ${means}`,
 		"Marks:",
@@ -150,11 +221,16 @@ function staged(
 					"One can walk, either way, between:",
 					...ways.map(({ between }) => `- ${between.join(" and ")}`),
 				]),
+		...(stage.narrow ? ["Its ways are narrow."] : []),
 		"One can hand a thing over, either way, between:",
 		...reach.map((pair) => `- ${pair.join(" and ")}`),
 		...(alone.length ? [`Nobody can be at: ${alone.join(", ")}`] : []),
-		...(tight.length
-			? [`There is no room to fall flat at: ${tight.join(", ")}`]
+		...(tight.length ? [`No room to fall flat: ${tight.join(", ")}`] : []),
+		// (What that is good for is told with what one does there: ../../scripts/write/rules.ts.)
+		...(open.length
+			? [
+					`Open ground: ${open.length === Object.keys(marks).length ? "everywhere" : open.join(", ")}`,
+				]
 			: []),
 		...(wet.length
 			? [`There is water to wash a thing in before: ${wet.join(", ")}`]
@@ -169,6 +245,5 @@ function staged(
 		lasting(stage, anywhere(stage)),
 		`Shots; a scene opens with ${opening}:`,
 		...Object.entries(shots).map(([shot, { means }]) => `- ${shot}: ${means}`),
-		"",
 	];
 }

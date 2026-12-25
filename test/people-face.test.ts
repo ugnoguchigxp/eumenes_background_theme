@@ -42,21 +42,19 @@ test("nor does it on anybody, with any dial at its end", () => {
 }, 30_000);
 
 test("with likeness turned up, no feature stands in another's way either", () => {
-	const asked = [
-		...Array.from({ length: 60 }, (_, seed) => ({
-			seed,
-			likeness: seed % 2 ? 0.8 : 1,
-		})),
-		...all(faceDials).flatMap(({ name, low, high }) =>
-			[low, high].map((much) => ({
-				seed: 9,
-				likeness: 1,
-				face: { [name]: much },
-			})),
-		),
-	];
-	for (const it of asked)
+	for (let seed = 0; seed < 60; seed++) {
+		const it = { seed, likeness: seed % 2 ? 0.8 : 1 };
 		expect([it, broken(make(settled(it)).drawing.sizes)]).toEqual([it, []]);
+	}
+}, 30_000);
+
+test("with likeness turned up, every face dial can reach its ends", () => {
+	for (const { name, low, high } of all(faceDials)) {
+		for (const much of [low, high]) {
+			const it = { seed: 9, likeness: 1, face: { [name]: much } };
+			expect([it, broken(make(settled(it)).drawing.sizes)]).toEqual([it, []]);
+		}
+	}
 }, 30_000);
 
 test("what keeps the rules is left alone, and a small change makes a small one", () => {

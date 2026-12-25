@@ -3,7 +3,7 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import { type PersonNow, stepAt, type Step } from "../../../src/play";
 import type { Around } from "../../../src/player";
 import { type Built, rootAt } from "./built";
-import { type Gait, gaits } from "./gaits";
+import { type Gait, gaitOf } from "./gaits";
 import { kept } from "./kept";
 import { sinking } from "./legs";
 import { type Side } from "./people";
@@ -15,7 +15,7 @@ import {
 	printed,
 	type Walk,
 } from "./steps";
-import { about, Bones, both, clamp, mix, X } from "./turns";
+import { about, Bones, both, clamp, eased, mix, X } from "./turns";
 
 export type Footing = {
 	yaw: number;
@@ -23,12 +23,21 @@ export type Footing = {
 	ground: number;
 	/** On the stage. */
 	feet: Record<Side, FootNow>;
-	walks?: ReturnType<Walk["at"]> & { gait: Gait };
+	walks?: ReturnType<Walk["at"]> & {
+		gait: Gait;
+		/** How far they are down, of those who keep low as they go. */
+		low: number;
+	};
 	/** How far the hips come down for the feet to be reached. */
 	sunk?: number;
 };
+/** Seconds in which whoever keeps low goes down for it, and comes up again. */
+const LOW = 0.7;
+/** Of a round of two steps: how much later in it a foot comes down of whoever runs. */
+const LATER = 0.13;
 /** Moments in one step at which it is seen how far the hips have to come down. */
 const FINE = 10;
+const NONE = new Quaternion();
 /** A foot of the stage in somebody's own frame, which is at `root`. */
 export function within(
 	{ ankle, turn, ...rest }: FootNow,
@@ -62,13 +71,16 @@ export function going(built: Built) {
 	}
 	function footing(now: PersonNow, second: number, around: Around): Footing {
 		if (!now.walk) return standing(now, around);
-		const { way, mood } = now.walk;
-		const gait = gaits[mood];
+		const { way } = now.walk;
+		const gait = gaitOf(now.walk);
 		const walk = kept(walks, way, () => {
 			const plan = planned(way, built, around.groundAt, gait);
 			return { ...plan, sunk: sunkIn(plan, way, gait) };
 		});
 		const at = walk.at(second);
+		const [from, to] = [way[0]!.when, way.at(-1)!.when];
+		const near = Math.min(second - from, to - second);
+		const low = gait.low ? eased(near, 0, Math.min(LOW, (to - from) / 2)) : 0;
 		const i = clamp(at.steps * FINE, 0, walk.sunk.length - 1.001);
 		return {
 			sunk:
@@ -79,7 +91,7 @@ export function going(built: Built) {
 			feet: both((side) =>
 				footAt(walk.falls[side], built.feet[side], at.steps),
 			),
-			walks: { ...at, gait },
+			walks: { ...at, gait, low },
 		};
 	}
 
@@ -91,7 +103,11 @@ export function going(built: Built) {
 			const { yaw, ground, steps, ...rest } = walk.at(second);
 			const [x, z] = stepAt(way, second).at;
 			const root = rootAt(new Vector3(x, ground + built.lift, z), yaw);
-			const bones = posture(0, { ...rest, yaw, ground, steps, gait }, 0);
+			const bones = posture(
+				0,
+				{ ...rest, yaw, ground, steps, gait, low: 0 },
+				0,
+			);
 			const feet = both((side) =>
 				within(footAt(walk.falls[side], built.feet[side], steps), root),
 			);
@@ -108,14 +124,26 @@ export function going(built: Built) {
 	function posture(second: number, walks: Footing["walks"], full: number) {
 		const rest = built.idle.at(second + (built.seed % 23) * 1.7);
 		if (!walks) return new Bones(built, rest);
-		const { round, pace, goes, quick, gait } = walks;
+		const { round, pace, goes, quick, gait, run } = walks;
 		const goer = built.walk.at((((round % 1) + 1) % 1) * built.walk.seconds);
+		if (run) {
+			const part = (((round - LATER) % 1) + 1) % 1;
+			const runner = built.run.at(part * built.run.seconds);
+			for (const [name, turn] of goer.turns)
+				goer.turns.set(
+					name,
+					turn.clone().slerp(runner.turns.get(name) ?? NONE, run),
+				);
+			goer.hips.lerp(runner.hips, run);
+		}
 		const bones = new Bones(built, rest);
 		for (const [name, turn] of goer.turns) {
 			// Whoever carries something keeps the breast still over it.
 			const still = /spine|neck|head/.test(name) ? 0.65 * full : 0;
 			// Arms swing less the shorter the steps are.
-			const much = /arm|elbow|hand/.test(name) ? gait.arms / quick : 1 - still;
+			const much = /arm|elbow|hand/.test(name)
+				? mix(gait.arms / quick, 1, run)
+				: 1 - still;
 			bones.turns.set(name, bones.own(name).slerp(turn, pace * much));
 		}
 		if (gait.fore) bones.add("spine_2", about(X, pace * gait.fore));

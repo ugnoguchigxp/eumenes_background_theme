@@ -218,11 +218,85 @@ const seated = (what: string): Sheet => ({
 	moments: [0.3, 0.6, 1].map((part): Moment => [0, part]),
 	angles: [25, 90],
 });
+/** Whoever goes so over the square, from one part of the way to another. */
+const paced = (
+	pace: string,
+	from: number,
+	to: number,
+	count: number,
+	angle = 90,
+): Sheet => ({
+	level: true,
+	people: [young, { ...old, wear: { top: "apronKimono" } }],
+	begins: { [who]: "square" },
+	events: [{ do: "walk", who, to: "glasshouse", pace }],
+	moments: Array.from({ length: count }, (_, i) => [
+		0,
+		from + ((to - from) * i) / (count - 1),
+	]),
+	angles: [angle],
+	width: 230,
+	height: 330,
+	columns: count / 2,
+});
+/** Who falls so on level ground, or gets up again: `begun` is what is done before that. */
+const tumbles = (
+	how: string,
+	from: number,
+	to: number,
+	count: number,
+	part: { chair?: true; rises?: true; angle?: number; ahead?: number } = {},
+): Sheet => {
+	const { chair, rises, angle = 90, ahead = 0 } = part;
+	const at = (chair ? 1 : 0) + (rises ? 1 : 0);
+	return {
+		level: true,
+		people: [young, { ...old, wear: { top: "apronKimono" } }],
+		...(chair && { things: { chair: { prop: "chair", at: "square" } } }),
+		events: [
+			...(chair ? [{ do: "sit", who, on: "chair" }] : []),
+			{ do: "startle", who, how },
+			...(rises ? [{ do: "stand", who }] : []),
+		],
+		moments: Array.from({ length: count }, (_, i): Moment => [
+			at,
+			from + ((to - from) * i) / (count - 1),
+		]),
+		angles: [angle],
+		width: 260,
+		height: 170,
+		columns: 6,
+		size: 1.95,
+		middle: 0.75,
+		ahead,
+	};
+};
 Object.assign(sheets, {
+	slip: tumbles("slip", 0, 0.32, 12),
+	"slip-up": tumbles("slip", 0.4, 1, 12),
+	slide: tumbles("down", 0, 0.2, 12, { chair: true }),
+	prone: tumbles("prone", 0, 0.8, 12, { ahead: 0.6 }),
+	"prone-up": tumbles("prone", 0, 1, 24, { rises: true }),
+	"flat-up": tumbles("flat", 0, 1, 24, { rises: true }),
+	"chair-over": tumbles("flat", 0, 0.9, 12, { chair: true, ahead: -0.6 }),
+	"chair-up": tumbles("flat", 0, 1, 24, { chair: true, rises: true }),
+	"chair-up-front": tumbles("flat", 0, 0.6, 24, {
+		chair: true,
+		rises: true,
+		angle: 20,
+	}),
+	run: paced("run", 0, 0.5, 14),
+	"run-on": paced("run", 0.42, 0.62, 14),
+	"run-stop": paced("run", 0.6, 1, 14),
+	crouch: paced("crouch", 0, 0.4, 14),
+	"crouch-front": paced("crouch", 0.3, 0.5, 14, 30),
 	aim: armedWith("pistol", "aim"),
 	guard: armedWith("shield", "guard"),
 	"sit-chair": seated("chair"),
 	"sit-toilet": seated("toilet"),
+	"sit-settle": seated("settle"),
+	"sit-sofa": seated("sofa"),
+	"sit-bed": seated("bed"),
 	"gestures-sat": sat(["brood", "despair"]),
 	"gestures-fists": shown([
 		"refuse",

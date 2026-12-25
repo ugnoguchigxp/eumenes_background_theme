@@ -1,12 +1,22 @@
 import { expect, test } from "bun:test";
 import { PerspectiveCamera, Vector3 } from "three";
+import {
+	type Layout,
+	type LayoutName,
+	layouts,
+} from "../src/algorithms/grounds/layouts";
+import { stairsOf, upAt } from "../src/algorithms/grounds/stairs";
+import { shapes } from "../src/algorithms/rooms";
 import type { Event, StagePlan } from "../src/play";
 import { linesOf } from "../src/play/passing";
 import type { Standing } from "../src/play/standing";
 import { routeOf, walked } from "../src/play/ways";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
+import { groundPlans } from "../src/stages/grounds/plan";
 import { kitchen } from "../src/stages/kitchen/plan";
+import { styleNames } from "../src/rooms";
+import { room } from "../src/stages/rooms/plan";
 import { groundAt as platformGround } from "../src/stages/station-platform/ground";
 import { stationPlatform } from "../src/stages/station-platform/plan";
 import { groundAt as squareGround } from "../src/stages/stone-square/ground";
@@ -17,8 +27,35 @@ import { groundAt as basinGround } from "../src/stages/waterfall-basin/ground";
 import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 import { body } from "./play.fixture";
 
-/** The stages that are cut out of places (../src/stages/cut.ts) and the kitchen, each with how high its ground is. */
-const stages: Record<string, [StagePlan, (x: number, z: number) => number]> = {
+/** The layouts of squares, with as many steps as each may have. */
+const grounds = Object.entries(layouts).map(([name, layout]) => {
+	const { stairs }: Layout = layout;
+	const steps = stairsOf(layout, stairs?.most ?? 0);
+	return [
+		name,
+		[
+			groundPlans[name as LayoutName],
+			(x: number, z: number) => upAt(steps, stairs?.half ?? 0, x, z),
+		],
+	] as const;
+});
+/** A room of each style, of each shape, and as small as may be asked for. */
+const rooms = Object.entries({
+	...Object.fromEntries(styleNames.map((style) => [style, { style }])),
+	...Object.fromEntries(
+		shapes.map((shape) => [shape, { shape, pillars: 4, doorOpen: 0.6 }]),
+	),
+	"small room": { wide: 0, deep: 0 },
+}).map(
+	([name, asked]) => [`${name}, a room`, [room.as!(asked), () => 0]] as const,
+);
+/** The stages that are cut out of places (../src/stages/cut.ts), the kitchen, the rooms and the squares, each with how high its ground is. */
+const stages: Record<
+	string,
+	readonly [StagePlan, (x: number, z: number) => number]
+> = {
+	...Object.fromEntries(grounds),
+	...Object.fromEntries(rooms),
 	"garden-pond": [gardenPond, pondGround],
 	kitchen: [kitchen, () => 0],
 	"station-platform": [stationPlatform, platformGround],
@@ -66,12 +103,12 @@ each(
 	({ name, plan }) => {
 		const all = stoodOn(plan);
 		// (Between the counter and those at the table one goes by closer than out of doors, but touches nobody.)
-		const least = name === "kitchen" ? 0.5 : 0.79;
+		const least = plan.narrow ? 0.5 : 0.79;
 		for (const [from] of all)
 			for (const [to] of all) {
 				if (from === to) continue;
 				const route = routeOf(plan, from, to)!;
-				expect(route.marks).toEqual([from, to]);
+				expect(route.marks, `${from} to ${to} in ${name}`).toEqual([from, to]);
 				for (const { at } of walked(route.line, 0, 0, 0, body))
 					for (const [other, mark] of all)
 						if (other !== from && other !== to)

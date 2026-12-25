@@ -1,5 +1,5 @@
 import { randomOf } from "../random";
-import { mostAt } from "../sights";
+import { mostAt } from "../../algorithms/sights";
 import type { PlantName } from "../undergrowth/kinds";
 import { noise2 } from "../value-noise";
 import { mix, smooth, type V } from "../vector";

@@ -29,6 +29,8 @@ export type Mark = {
 	water?: { at: Spot; high: number };
 	/** There is no room behind who stands there to fall flat on their back. */
 	tight?: true;
+	/** The ground is level and free round it: who is there can fall on their face, slide off a chair, or go over with it. */
+	open?: true;
 };
 
 /** Where a thing may lie besides, and not right before a mark. */
@@ -115,6 +117,14 @@ export type StagePlan = Version & {
 		Readonly<Record<string, Shot>>;
 	/** The shot that a scene opens with. */
 	opening: string;
+	/**
+	 * What may be asked of it, if there is anything to choose, and its plan as it is asked for: a work makes stages of its own
+	 * of it (./own-stages.ts). Its marks, places and shots are called the same whatever is asked.
+	 */
+	values?: Values;
+	as?(asked: Readonly<Record<string, unknown>>): StagePlan;
+	/** What of that it has come to be otherwise, where there was no room for it as it was asked for: value by value, what it is. */
+	instead?: Readonly<Record<string, number | string>>;
 };
 
 /** The marks that no way leads to, where there are ways: things may be there, and nobody stands. */
@@ -139,7 +149,7 @@ export function placeOf(
 ): Laid | undefined {
 	const mark = own(marks, name);
 	if (!mark) return own(places, name) ?? own(fixtures, name);
-	const { at: _, spot, means: __, tight: ___, ...more } = mark;
+	const { at: _, spot, means: __, tight: ___, open: ____, ...more } = mark;
 	return { ...more, at: spot, by: [name] };
 }
 /** All where something may be put down. */
@@ -177,8 +187,8 @@ export type PropPlan = Version & {
 	hand?: "one";
 	/** One can have it on. */
 	wears?: Worn;
-	/** One can sit on it, so many metres high; nothing, if it is too high for that as it is asked for. */
-	sits?(asked: Readonly<Record<string, unknown>>): number | undefined;
+	/** One can sit on it; nothing, if it is too high for that as it is asked for. */
+	sits?(asked: Readonly<Record<string, unknown>>): Perch | undefined;
 	/** It has a top that one can wipe. */
 	wiped?: true;
 	/** It is a part of a stage (`fixtures`), and nothing that a work brings. */
@@ -195,6 +205,9 @@ export type PropPlan = Version & {
 	 */
 	room?(asked: Readonly<Record<string, unknown>>): { size: Size; in?: Size };
 };
+
+/** Where one sits on a thing: how high that is, and how far before its middle, for what is deep is sat on near its edge. */
+export type Perch = { high: number; ahead: number };
 
 /** Where one has a thing on: round the neck, over the head and before the face, in the hair, or at the side as a sword. */
 export type Worn = "neck" | "face" | "hair" | "waist";
@@ -246,6 +259,8 @@ export type Body = {
 	/** Metres from their shoulders to the middle of their palms, and from where they stand to the front of them, clothes and all. */
 	reach: number;
 	front: number;
+	/** Metres from the ground to their eyes, as they stand; about as high as of most, if it is not said. */
+	tall?: number;
 	/** The ways in which they can bear their arms with nothing going into them or what they wear: all, if it is not said. */
 	bears?: readonly Bearing[];
 };

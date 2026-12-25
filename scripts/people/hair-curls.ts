@@ -377,7 +377,7 @@ export function clumped(
 			return add(axis[i]!, sub(axis[i + 1]!, axis[i]!), far / each - i);
 		};
 		const hand = round < 0 ? -1 : 1;
-		const frontFace = of.clearFace ? smooth(82, 32, Math.abs(round)) : 0;
+		const frontFace = of.clearFace ? smooth(92, 32, Math.abs(round)) : 0;
 		const calm = 1 - 0.55 * frontFace;
 		for (
 			let end = total - (k % 2 ? 0.5 : 0) * 2 * step;
@@ -420,13 +420,18 @@ export function clumped(
 				const lowFace = frontFace
 					? frontFace * smooth(skull.brow + 0.02, skull.brow - 0.025, nudged[1])
 					: 0;
-				const cleared: P = lowFace
-					? [
-							nudged[0] + hand * 0.008 * lowFace,
-							nudged[1],
-							nudged[2] - 0.024 * lowFace,
-						]
-					: nudged;
+				let cleared: P = nudged;
+				if (lowFace) {
+					const shifted: P = [
+						nudged[0] + hand * 0.014 * lowFace,
+						nudged[1],
+						nudged[2] - 0.026 * lowFace,
+					];
+					const rel = sub(shifted, skull.c);
+					const d = unit(rel);
+					const minR = skull.radius(d) + 0.004;
+					cleared = Math.hypot(...rel) < minR ? add(skull.c, d, minR) : shifted;
+				}
 				return offEars(skull, cleared);
 			});
 			const wide = (of.wide / 1000) * full * (0.75 + 0.5 * next());

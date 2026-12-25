@@ -3,6 +3,7 @@ import { gently } from "../algorithms/vector";
 import {
 	known,
 	own,
+	type Perch,
 	type Registered,
 	type Seat,
 	type Spot,
@@ -26,10 +27,10 @@ export type SeatNow = Sat & {
 	draws: number;
 };
 
-/** How high one sits on a thing, if one can. */
+/** Where one sits on a thing, if one can. */
 export const sittable =
 	({ props: things }: Pick<Work, "props">, props: Registered["props"]) =>
-	(what: string, { fixtures = {} }: StagePlan): number | undefined => {
+	(what: string, { fixtures = {} }: StagePlan): Perch | undefined => {
 		const built = own(fixtures, what);
 		const { prop, values = {} } =
 			built ?? things.find(({ id }) => id === what) ?? {};
@@ -43,7 +44,7 @@ export function seatOf(
 	on: string,
 	stage: StagePlan,
 	now: Standing,
-	highOf: ReturnType<typeof sittable>,
+	perchOf: ReturnType<typeof sittable>,
 ): SeatNow | undefined {
 	const { marks, fixtures = {} } = stage;
 	const seat = own(stage.seats ?? {}, on);
@@ -66,8 +67,8 @@ export function seatOf(
 	}
 	const built = own(fixtures, on);
 	if (!built && !now.at.has(on)) return undefined;
-	const high = highOf(on, stage);
-	if (high === undefined || now.wears.has(on)) return undefined;
+	const perch = perchOf(on, stage);
+	if (!perch || now.wears.has(on) || now.toppled.has(on)) return undefined;
 	if ([...now.holds.values()].includes(on)) return undefined;
 	const { at, by, afloat, high: raised = 0 } = whereOf(on, stage, now);
 	if (afloat || raised) return undefined;
@@ -75,11 +76,11 @@ export function seatOf(
 	return {
 		on,
 		kind: "chair",
-		high,
+		high: perch.high,
 		// (There is one side from which one sits down on it.)
 		by: [by[0]],
 		yaw: facing(at, mark, 0),
-		back: gap(at, mark),
+		back: gap(at, mark) - perch.ahead,
 		draws: built?.draws ?? 0,
 	};
 }
@@ -110,13 +111,13 @@ export function handy(
 export const seatsIn = (
 	stage: StagePlan,
 	now: Standing,
-	highOf: ReturnType<typeof sittable>,
+	perchOf: ReturnType<typeof sittable>,
 ) =>
 	[
 		...Object.keys(stage.seats ?? {}),
 		...Object.keys(stage.fixtures ?? {}),
 		...now.at.keys(),
-	].filter((it) => seatOf(it, stage, now, highOf) !== undefined);
+	].filter((it) => seatOf(it, stage, now, perchOf) !== undefined);
 
 /** Seconds in which one sits down, draws the seat up, and gets up again. */
 const DOWN = { chair: 1.9, edge: 3.2, floor: 2.6 } as const;

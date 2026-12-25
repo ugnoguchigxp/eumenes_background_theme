@@ -14,6 +14,14 @@ export async function cast() {
 				`舞台に ${name} がありません。対象を渡すか film/play.ts を使ってください。`,
 			);
 		};
+		const emptyStage = {
+			groundAt: () => 0,
+			prop: absent,
+			lying: absent,
+			worn: absent,
+			reach: absent,
+			stature: absent,
+		};
 		return {
 			actor,
 			pose(
@@ -23,13 +31,11 @@ export async function cast() {
 				stage?: Partial<Around>,
 			) {
 				actor.stand(now, second, {
-					groundAt: () => 0,
-					seen: (name) => targets[name]?.clone() ?? absent(name),
-					prop: absent,
-					lying: absent,
-					worn: absent,
-					reach: absent,
-					stature: absent,
+					...emptyStage,
+					seen: (name) =>
+						Object.hasOwn(targets, name)
+							? targets[name]!.clone()
+							: absent(name),
 					...stage,
 				});
 			},

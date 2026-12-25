@@ -85,6 +85,11 @@ const asked: Record<string, Asked> = {
 	along: { label: "どの流れに", of: ({ streams }) => streams },
 	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
+	drifts: {
+		label: "速さ",
+		of: () => ["slow", "usual", "fast"],
+		key: "pace",
+	},
 	long: { label: "長さ", of: () => Object.keys(pauses) },
 };
 const fields: Record<Event["do"], readonly string[]> = {
@@ -107,7 +112,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	together: ["who", "partner", "pairing"],
 	// (All of it is asked for in <Casting>.)
 	cast: [],
-	drift: ["what", "along", "pace"],
+	drift: ["what", "along", "drifts"],
 	shot: ["shot"],
 	wait: ["long"],
 };
@@ -311,7 +316,13 @@ function Casting({
 					}
 				/>
 			)}
-			<Values of={spell?.values} it={event} />
+			<Values
+				of={spell?.values}
+				values={event.values}
+				onAsk={(values) =>
+					session.edit([{ op: "change", id, set: { values: values ?? null } }])
+				}
+			/>
 		</>
 	);
 }

@@ -1,10 +1,12 @@
 /** All that a script may name. When one of the versions has to go up is said in docs/play.md; test/versions.test.ts looks. */
 import type { Registered } from "../../src/play";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
+import { grounds } from "../../src/stages/grounds/presets";
 import { kitchen } from "../../src/stages/kitchen/plan";
 import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
 import { modelPlans } from "../../src/props/modelled/plans";
+import { room } from "../../src/stages/rooms/plan";
 import { stationPlatform } from "../../src/stages/station-platform/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
@@ -26,6 +28,8 @@ export const registered: Registered = {
 		"station-platform": stationPlatform,
 		"waterfall-basin": waterfallBasin,
 		kitchen,
+		room,
+		...grounds,
 	},
 	props: {
 		"giant-peach": {
@@ -60,7 +64,7 @@ export const registered: Registered = {
 		]),
 	),
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
-	people: { version: 5, misasked },
+	people: { version: 6, misasked },
 	sounds,
 	voices,
 };

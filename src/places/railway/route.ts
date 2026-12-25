@@ -1,5 +1,5 @@
 import { createRandom } from "../../parts/backdrop-gl";
-import type { Sight } from "../../parts/sights";
+import type { Sight } from "../../algorithms/sights";
 import { smooth } from "../../parts/vector";
 
 /** Metres and seconds throughout. The scenery is made and dropped in pieces of this length. */

@@ -98,6 +98,27 @@ function bulkOf({ size, middle, works }: Held): Bulk {
 		: { from: [0, y, -z!], to: [0, y, z!], round };
 }
 
+/** Metres over the ground up to which a corner is of a foot. */
+const FOOTING = 0.03;
+/** How it goes over backwards that one sits on: about its hind feet, until it lies on whatever of it comes down first. */
+function topplesOf({ thing, placed, middle }: Held) {
+	const all = thing.parts.flatMap(({ shape: { position } }) =>
+		Array.from({ length: position.length / 3 }, (_, i) =>
+			placed(position.subarray(i * 3, i * 3 + 3) as never as V),
+		),
+	);
+	// (Whoever sits on it has its back at +z behind them.)
+	const feet = Math.max(
+		...all.filter(([, y]) => y + middle < FOOTING).map(([, , z]) => z),
+	);
+	const lies = Math.min(
+		...all
+			.filter(([, y]) => y + middle > 0.1)
+			.map(([, y, z]) => Math.atan2(y + middle, z - feet)),
+	);
+	return { feet, lies };
+}
+
 /** What draws a thing, whatever is asked of it. */
 export const drawnBy =
 	(make: Staged) =>
@@ -184,6 +205,7 @@ export const drawnBy =
 			...(ready && { ready }),
 			grips,
 			...(uses && Object.keys(uses).length > 0 && { uses }),
+			...(thing.spots?.seat && { topples: topplesOf(held) }),
 			lies: middle,
 			floats: floatsOf(held),
 			...(changes && { turns }),

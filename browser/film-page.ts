@@ -77,6 +77,35 @@ async function audio() {
 		console.log("sound", part.length, "bytes, subtitle frames", withWords);
 	});
 }
+async function joinSound() {
+	const file = join(dir, "mix.ts"),
+		sound = relative(dir, source("examples/film/sound/main.ts")),
+		mute = relative(dir, source("examples/film/cup/main.ts"));
+	const shots = {
+		fps: 30,
+		size: [1920, 1080],
+		cuts: [
+			{ name: "first", file: sound, offset: 6, frames: 15 },
+			{ name: "gap", file: mute, frames: 12 },
+			{ name: "last", file: sound, offset: 6, frames: 15 },
+		],
+	};
+	await Bun.write(file, "export default " + JSON.stringify(shots));
+	await open(file, async (s) => {
+		const path = join(dir, "both.pcm");
+		await s.audio(path, 0, 42, "first");
+		await s.audio(path, 0, 42, "last", true);
+		const data = await Bun.file(path).bytes();
+		const left = data.slice(0, 15 * 1600 * 8),
+			right = data.slice(27 * 1600 * 8);
+		assert(left.some((v) => v !== 0));
+		assert.equal(hash(left), hash(right));
+		assert(!data.slice(left.length, 27 * 1600 * 8).some((v) => v !== 0));
+	});
+	const res = await runFilm({ file, action: "render", width: 384 }, signal);
+	assert(res.video?.audio);
+	assert.equal(res.sources.length, 4);
+}
 async function edit() {
 	const file = join(dir, "main.ts");
 	const cup = relative(dir, source("examples/film/cup/main.ts"));
@@ -84,12 +113,12 @@ async function edit() {
 	const shot = (name: string, src: string) =>
 		Bun.write(join(dir, name + ".ts"), src);
 	const seed = Date.now();
-	const coffee = `import film from "${cup}"; export default {...film,seed:${seed}}`;
+	const coffee = `import film from ${JSON.stringify(cup)}; export default {...film,seed:${seed}}`;
 	await shot("a", coffee);
 	const change = (title: string) =>
 		shot(
 			"b",
-			`import film from "${orrery}"; export default {...film,seed:${seed},subtitle:()=>"${title}"}`,
+			`import film from ${JSON.stringify(orrery)}; export default {...film,seed:${seed},subtitle:()=>${JSON.stringify(title)}}`,
 		);
 	await change("before");
 	const edit = {
@@ -128,6 +157,7 @@ async function edit() {
 	await save();
 	const resumed = await run();
 	assert.equal(resumed.metrics.reused, 21);
+	assert.equal(resumed.metrics.prepareMs, 0);
 	assert.equal(await movie(revised.path), await movie(resumed.path));
 	for (const r of [original, revised, clean, resumed])
 		console.log(r.path, r.ms, r.metrics);
@@ -136,6 +166,7 @@ try {
 	switch (process.argv[2]) {
 		case "edit":
 			await edit();
+			await joinSound();
 			break;
 		case "legacy":
 			await seek("scripts/play/momotaro-river.json", 225);

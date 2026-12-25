@@ -6,11 +6,21 @@ import { around, once, stings } from "./kinds";
 import { type Sound, step } from "./score";
 
 /** Feet, by the stage that they are on. */
+const onStone = {
+	name: "step-stone",
+	sound: step("足音（石畳）", "of a leather sole on hard stone paving", -26),
+};
+const onEarth = {
+	name: "step-earth",
+	sound: step("足音（土間）", "on a floor of packed earth", -29),
+};
+const onGravel = {
+	name: "step-gravel",
+	sound: step("足音（庭の道）", "on a fine gravel path", -26),
+};
+/** What feet are heard on: by the stage, or by what is laid there if a work asks for that itself. */
 export const feet = {
-	"stone-square": {
-		name: "step-stone",
-		sound: step("足音（石畳）", "of a leather sole on hard stone paving", -26),
-	},
+	"stone-square": onStone,
 	"station-platform": {
 		name: "step-platform",
 		sound: step("足音（ホーム）", "of a leather sole on smooth concrete", -26),
@@ -19,18 +29,30 @@ export const feet = {
 		name: "step-wood",
 		sound: step("足音（板の間）", "on an old wooden floor", -27),
 	},
-	"old-house": {
-		name: "step-earth",
-		sound: step("足音（土間）", "on a floor of packed earth", -29),
-	},
+	"old-house": onEarth,
 	"river-bank": {
 		name: "step-stones",
 		sound: step("足音（川原）", "on small river pebbles", -25),
 	},
-	"garden-pond": {
-		name: "step-gravel",
-		sound: step("足音（庭の道）", "on a fine gravel path", -26),
-	},
+	"garden-pond": onGravel,
+	"city-park": onGravel,
+	farmland: onEarth,
+	"front-steps": onStone,
+	"log-yard": onEarth,
+	"mud-village": onEarth,
+	"stone-quay": onStone,
+	"stone-town": onStone,
+	"seaside-town": onStone,
+	"shopping-street": onStone,
+	"festival-square": onGravel,
+	cobbles: onStone,
+	slabs: onStone,
+	tiles: onStone,
+	asphalt: onStone,
+	earth: onEarth,
+	grass: onEarth,
+	sand: onEarth,
+	gravel: onGravel,
 } as const;
 export const inWater = step("足音（浅瀬）", "into very shallow water", -22);
 

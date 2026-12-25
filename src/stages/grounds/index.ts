@@ -1,0 +1,184 @@
+/**
+ * A square, a street, steps, a quay or a park (./presets.ts), with whatever is asked for round it: drawn in the
+ * frame that all stages under the open sky have (../open.ts).
+ */
+import { Mesh, ShaderMaterial, Vector2, Vector3, Vector4 } from "three";
+import { type GroundPlan, landOf, planned } from "../../algorithms/grounds";
+import type { Atmosphere } from "../../parts/climate/atmosphere";
+import { builtFragment, builtVertex } from "../../parts/grounds/built";
+import { floorFragment, floorVertex } from "../../parts/grounds/floor";
+import { LAMPS, lampsGlsl } from "../../parts/grounds/lamps";
+import { calm, type Finish } from "../../parts/post";
+import { createOpenWater } from "../../parts/waters/open";
+import type { MakeStage } from "../../player/drawn";
+import type { Own } from "../hours";
+import { type Asked, openStage } from "../open";
+import { groundVertex, hillsFragment } from "../open-hills";
+import { lighting } from "../open-light";
+import { growing, sortsOf } from "./growing";
+import { beyondGlsl } from "./hills";
+import { groundPlans } from "./plan";
+import { type PresetName, presets, sceneryOf } from "./presets";
+import { builtGeometry, groundGeometries, waterGeometry } from "./shapes";
+import { townOf } from "./town";
+
+const own: Own = {
+	/** The evening's sun goes down behind whoever watches, to their left: it shines on the faces and on the fronts at the back. */
+	sunset: 165,
+	day: 1.35,
+	night: { sky: 2.7, moon: 2.6 },
+	moon: 0.46,
+	least: [0.76, 0.82],
+	shade: 0.82,
+	lamps: 0.75,
+};
+/** Along the foot of walls and round what stands on the ground it is dark. */
+const finish: Finish = {
+	...calm,
+	shade: { strength: 0.45, wide: 0.5, reach: 30, even: true },
+};
+/** What a lamp gives, as the eye has it once it is dark; and so many metres far. */
+const [LAMPLIGHT, FAR] = [[1.05, 0.78, 0.47], 9] as const;
+const lampsIn = ({ night }: Atmosphere) =>
+	Math.min(1, Math.max(0, (night - 0.15) / 0.5));
+/** What the land is where nothing is laid. */
+const landUnder = ({ floor, beyond, town }: GroundPlan["scenery"]) =>
+	floor === "sand" ||
+	(beyond === "sea" && floor === "earth" && town === "adobe")
+		? "sand"
+		: town === "adobe"
+			? "earth"
+			: "turf";
+/** The colour that the ground throws up on those who stand on it. */
+const floorOf = (floor: GroundPlan["scenery"]["floor"]) =>
+	floor === "grass" ? [0.36, 0.4, 0.28] : [0.45, 0.42, 0.37];
+
+export const createGround =
+	(name: PresetName): MakeStage =>
+	(renderer, asked) => {
+		const { layout, look } = presets[name];
+		const plan = planned(layout, sceneryOf(name, asked.values), look);
+		const land = landOf(plan);
+		const { floor, beyond } = plan.scenery;
+		const lamps = {
+			uLampAt: {
+				value: Array.from({ length: LAMPS }, (_, k) => {
+					const lamp = plan.lamps[k];
+					return lamp
+						? new Vector4(
+								lamp.x,
+								land.at(lamp.x, lamp.z) + lamp.high,
+								lamp.z,
+								FAR,
+							)
+						: new Vector4(0, 0, 0, 0);
+				}),
+			},
+			uLampColour: { value: new Vector3() },
+		};
+		const stage: Asked = {
+			own,
+			finish,
+			middle: new Vector3(0, 0, -7),
+			clear: beyond === "mountains" ? 2.4 : 1,
+			far: 14000,
+			grass: 0.1,
+			surroundings: {
+				name: "ground",
+				beyond: 2.2,
+				floor: floorOf(floor) as [number, number, number],
+				lamps: {
+					glsl: `${lampsGlsl}\nvec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) { return lampsAt(at, way); }`,
+					uniforms: lamps,
+				},
+			},
+			shots: Object.values(groundPlans[layout].shots),
+			sorts: sortsOf(plan),
+			land({ scene, renderer, shared, sky }) {
+				const uniforms = Object.assign(shared, lamps, {
+					uMeadow: { value: new Vector2(-1, 1) },
+					uRain: { value: 0 },
+				});
+				const shapes = groundGeometries(plan, land);
+				const town = builtGeometry(townOf(plan, land));
+				const drawn = [
+					new Mesh(
+						town,
+						new ShaderMaterial({
+							uniforms,
+							vertexShader: builtVertex,
+							fragmentShader: builtFragment(lighting),
+						}),
+					),
+					new Mesh(
+						shapes.near,
+						new ShaderMaterial({
+							uniforms,
+							vertexShader: floorVertex,
+							fragmentShader: floorFragment(
+								lighting,
+								floor,
+								landUnder(plan.scenery),
+							),
+						}),
+					),
+					new Mesh(
+						shapes.far,
+						new ShaderMaterial({
+							uniforms,
+							vertexShader: groundVertex,
+							fragmentShader: hillsFragment(0.7, beyondGlsl(plan.scenery)),
+							polygonOffset: true,
+							polygonOffsetFactor: 2,
+							polygonOffsetUnits: 8,
+						}),
+					),
+				];
+				const water =
+					land.water === undefined
+						? undefined
+						: createOpenWater(renderer, uniforms, sky.picture, false);
+				if (water)
+					drawn.push(
+						new Mesh(
+							waterGeometry(land, land.water!, beyond !== "lake"),
+							beyond === "lake" ? water.materials.river : water.materials.sea,
+						),
+					);
+				for (const [k, mesh] of drawn.entries()) {
+					mesh.frustumCulled = false;
+					mesh.renderOrder = k + 1;
+				}
+				scene.add(...drawn);
+				return {
+					groundAt: land.at,
+					waterAt: () => land.water ?? -99,
+					casts: [town],
+					trees: () => growing(plan, land),
+					light(day) {
+						const on = lampsIn(day);
+						lamps.uLampColour.value.set(...LAMPLIGHT).multiplyScalar(on);
+						uniforms.uRain.value = day.rain;
+					},
+					water: ({ eye, second, day }) =>
+						water?.update([0, 0], [...eye], second, day, {
+							sea: 24,
+							river: 60,
+						}),
+					dispose() {
+						for (const { geometry, material } of drawn) {
+							geometry.dispose();
+							material.dispose();
+						}
+						water?.dispose();
+					},
+				};
+			},
+		};
+		return openStage(
+			renderer,
+			asked,
+			{ cast: true, shaded: true, lines: true },
+			stage,
+		);
+	};

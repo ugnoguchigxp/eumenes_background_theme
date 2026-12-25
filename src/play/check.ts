@@ -5,7 +5,8 @@
  */
 import { mended, misfits, type Values } from "../algorithms/values";
 import { busyWith } from "./deeds";
-import { getUp, goThere, type Known, over, wrongWith } from "./doable";
+import { withOwn } from "./own-stages";
+import { bodyOf, getUp, goThere, type Known, over, wrongWith } from "./doable";
 import type { Edit } from "./edit";
 import {
 	opening,
@@ -35,7 +36,7 @@ import {
 } from "./standing";
 import { sittable } from "./seats";
 import { RENEW, usedIn } from "./versions";
-import { meets } from "./passing";
+import { meets, roundOf } from "./passing";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
 
@@ -173,17 +174,44 @@ function misasked(
 	return misfits(values, asked).map(({ name, given, of, range }) => {
 		const wrong = of
 			? said("word", [id, name, `${given}`], of)
-			: range
-				? said("range", [id, name, `${given}`, `${range[0]}`, `${range[1]}`])
-				: said("missing", ["value", name], Object.keys(values));
+			: range && (given as number) >= range[0] && (given as number) <= range[1]
+				? said("whole", [id, name, `${given}`])
+				: range
+					? said("range", [id, name, `${given}`, `${range[0]}`, `${range[1]}`])
+					: said("missing", ["value", name], Object.keys(values));
 		return { step: 2, of: id, ...wrong, fix };
 	});
+}
+
+/** What is wrong with the stages that a work makes for itself: each has its own name, is like one that takes values, and asks for what is to be had. */
+function unmade({ stages: made = {} }: Work, { stages }: Registered): Fault[] {
+	const change = (id: string, to: Partial<(typeof made)[string]>): Edit[] => [
+		{
+			op: "change",
+			set: { stages: { ...made, [id]: { ...made[id], ...to } } },
+		},
+	];
+	return Object.entries(made).flatMap(
+		([id, { like, values = {} }]): Fault[] => {
+			const taken = own(stages, id) && said("twice", [id]);
+			if (taken) return [{ step: 2, of: id, ...taken }];
+			const plan = own(stages, like);
+			if (!plan?.values) {
+				const may = Object.keys(stages).filter((it) => stages[it]!.values);
+				return [{ step: 2, of: id, ...said("missing", ["stage", like], may) }];
+			}
+			return misasked(id, plan.values, values).map((fault) => ({
+				...fault,
+				fix: change(id, { values: mended(plan.values!, values) }),
+			}));
+		},
+	);
 }
 
 /** What is wrong with the people and the things themselves, wherever they are. */
 function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 	const { cast, props: things, scenes } = work;
-	const { stages, props, spells = {}, people } = registered;
+	const { stages, props, spells = {}, people } = withOwn(work, registered);
 	const [lost, odd] = [new Set<string>(), new Set<string>()];
 	const others = new Set<string>();
 	/** Each version is told of once, where it is used first. */
@@ -215,7 +243,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		faults.push(...wrong);
 		if (wrong.length) odd.add(id);
 	}
-	faults.push(...unheard(work, registered));
+	faults.push(...unheard(work, registered), ...unmade(work, registered));
 	const marks = new Set(
 		scenes.flatMap(({ stage }) => {
 			const { marks, places, fixtures, seats } = own(stages, stage) ?? {};
@@ -630,7 +658,7 @@ function undoable(
 			const wrong = wrongWith(event, stage, before, known);
 			if (wrong) {
 				const fix =
-					wrong.kind === "sits"
+					wrong.kind === "sits" || wrong.kind === "lies"
 						? getUp(event, scene, beats[k - 1], before)
 						: ["apart", "farFrom", "outOfReach"].includes(wrong.kind) &&
 							goThere(event, scene, beats[k - 1], stage, before, known);
@@ -646,10 +674,14 @@ function undoable(
 			walks.push({ ...event, ...routeOf(stage, from, to)! });
 		}
 		blocked(walks, before, known, faults, stage);
-		// (Whoever falls in this beat may be down before the others have gone by.)
+		// (Whoever falls in this beat may be down before the others have gone by, and whoever gets up in it may not be up yet.)
+		const lying = [before, now].flatMap((then) =>
+			[...then.down.keys()].map((it) => [it, bodyOf(it, stage, then)] as const),
+		);
+		const bodies = new Map(lying);
 		for (const { id, who, line } of walks)
-			for (const it of now.down)
-				if (it !== who && over(line, stage.marks[now.at.get(it)!]!))
+			for (const [it, body] of bodies)
+				if (it !== who && over(line, body))
 					faults.push({ step: 4, of: id, ...said("liesAcross", [it, who]) });
 		crowded(now, known, scene.id, faults, { before, events, stage });
 		if (faults.length > had) first ??= k;
@@ -663,7 +695,7 @@ type Walk = {
 	marks: readonly string[];
 	line: readonly Spot[];
 };
-/** Nobody walks through anybody: tells of who stands where another goes past, and of two who go towards each other where there is no room for it. */
+/** Nobody walks through anybody: tells of who stands where another goes past, and where there is no room for it of two who go towards each other and of more who change places all round. */
 function blocked(
 	walks: readonly Walk[],
 	{ at }: Standing,
@@ -679,13 +711,23 @@ function blocked(
 			if (
 				mark !== undefined &&
 				walk.marks.slice(1, -1).includes(mark) &&
-				!walks.some(({ who }) => who === id)
+				// (Whoever is there already to which they are to go stays.)
+				!walks.some(({ who, line }) => who === id && line.length > 1)
 			)
 				fault(said("inTheWay", [id, mark, walk.who]));
 		}
 		for (const other of walks.slice(0, i))
 			if (narrow && meets(walk, other))
 				fault(said("towards", [walk.who, other.who]));
+		// (Of a round it is told once, by the last of them.)
+		const round = roundOf(walk, walks);
+		if (narrow && round.length > 2 && walks.indexOf(round[0]!) === i)
+			fault(
+				said(
+					"round",
+					round.map(({ who }) => who),
+				),
+			);
 	}
 }
 

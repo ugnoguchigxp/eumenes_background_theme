@@ -10,16 +10,19 @@ const marks = {
 		means: "The path from the garden's gate, some way before the pond",
 		at: [-5.9, 0.3],
 		spot: [-5.9, -0.3],
+		open: true,
 	},
 	"path-end": {
 		means: "The end of the path, right before the bridge",
 		at: [-2, 0.35],
 		spot: [-2, -0.25],
+		open: true,
 	},
 	"path-end-beside": {
 		means: "The end of the path too, within reach of whoever is at `path-end`",
 		at: [-2.95, 0.35],
 		spot: [-2.95, -0.25],
+		open: true,
 	},
 	bridge: {
 		means: "On the bridge, a few steps out over the water",
@@ -42,7 +45,7 @@ const marks = {
 } satisfies StagePlan["marks"];
 
 export const gardenPond: StagePlan = {
-	version: 3,
+	version: 4,
 	means:
 		"The pond of a temple's garden: a path of laid stones that leads onto a low bridge of stone slabs",
 	marks,

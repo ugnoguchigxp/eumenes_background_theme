@@ -10,16 +10,19 @@ const path = {
 		means: "The path before the pool, on one side of a plank bridge",
 		at: [-4.3, 0.75],
 		spot: [-4.3, 0.2],
+		open: true,
 	},
 	"fall-path-beside": {
 		means: "The path there, within reach of whoever is at `fall-path`",
 		at: [-5.25, 0.75],
 		spot: [-5.25, 0.2],
+		open: true,
 	},
 	"fall-path-across": {
 		means: "The path beyond the bridge",
 		at: [4.6, 0.75],
 		spot: [4.6, 0.2],
+		open: true,
 	},
 } satisfies StagePlan["marks"];
 const grass = {
@@ -87,7 +90,7 @@ const over = lane(marks, -0.1).filter(
 );
 
 export const waterfallBasin: StagePlan = {
-	version: 1,
+	version: 2,
 	means:
 		"The foot of a high waterfall between rocks and cedars in the mountains; its pool, and grass on both sides of the brook with room for something huge at every mark and place",
 	marks,

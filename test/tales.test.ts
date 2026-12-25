@@ -5,7 +5,9 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { registered } from "../scripts/play/registered";
+import { scores } from "../scripts/sound/scores";
 import { check, lulls, timetables } from "../src/play";
+import { stepsIn } from "../src/player";
 import { body } from "./play.fixture";
 
 const folder = join(import.meta.dir, "../scripts/play/tales");
@@ -46,6 +48,15 @@ test.each(files)("%s can be played, without a long silence", async (file) => {
 	const heard = tables.map((table) => ({ ...table, people: new Map() }));
 	expect(lulls(heard)).toEqual([]);
 	expect(tables.at(-1)!.to).toBeWithin(140, 220);
+	// Wherever somebody is told to walk, their feet are heard.
+	const { steps } = scores[file.replace(".json", "")]!.heard;
+	const there = stepsIn(judged.work, steps);
+	const mute = judged.work.scenes.filter(
+		({ stage, beats }) =>
+			!there[stage] &&
+			beats.some(({ events }) => events.some((it) => it.do === "walk")),
+	);
+	expect(mute.map(({ id }) => id)).toEqual([]);
 });
 
 test.each(real)("%s says at its end what of it is made up", async (name) => {

@@ -8,7 +8,8 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../src/parts/climate/atmosphere";
-import { createActors } from "../src/stages/river-bank/actors";
+import { createActors } from "../src/stages/actors";
+import { shadowMap } from "../src/stages/open-light";
 import { plantsOf, rocksOf, treesOf } from "../src/stages/river-bank/growing";
 import {
 	gridOf,
@@ -162,6 +163,12 @@ test("whoever has gone is no longer known to the light, and whoever is there is 
 		new Scene(),
 		shared,
 		{ cast: true, shaded: true, lines: true },
+		{
+			name: "river-bank",
+			shadow: shadowMap,
+			beyond: 2.2,
+			floor: [0.4, 0.4, 0.3],
+		},
 		{ groundAt: () => 0, waterAt: () => -1 },
 	);
 	const day = {

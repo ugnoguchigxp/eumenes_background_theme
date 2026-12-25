@@ -6,6 +6,7 @@ import {
 	sceneAt,
 	sceneFrom,
 	type Judgement,
+	withOwn,
 } from "../../src/play";
 import {
 	createShow,
@@ -24,7 +25,17 @@ import {
 import { readModel } from "./acting/people";
 import { captureOf } from "./capture";
 import { createFeet, watched } from "./hearing";
-import { nameOf, namesIn, speeds, told, wrong } from "./japanese";
+import {
+	inRoom,
+	nameOf,
+	namesIn,
+	speeds,
+	told,
+	valueOf,
+	wordOf,
+	wrong,
+	type NameOf,
+} from "./japanese";
 import { createMakers } from "./makers";
 import { registered } from "./registered";
 
@@ -58,7 +69,7 @@ const element = <E extends HTMLElement>(id: string) =>
 const wait = element("wait");
 
 /** The bar follows completed work across the preparation phases. */
-function playbackProgress(clips: number) {
+function playbackProgress(clips: number, named: NameOf) {
 	const bar = element<HTMLProgressElement>("wait-progress");
 	const phase = element("wait-phase");
 	const detail = element("wait-detail");
@@ -89,7 +100,7 @@ function playbackProgress(clips: number) {
 				const { shots, stage } = progress;
 				show(
 					1 + part,
-					`舞台「${nameOf(stage)}」を準備中…`,
+					`舞台「${named(stage)}」を準備中…`,
 					shots && shots.total > 0
 						? `${shots.done} / ${shots.total} ショット`
 						: "素材を読み込み中…",
@@ -245,7 +256,7 @@ async function play(judged: Judgement) {
 		return;
 	}
 	const clips = Object.keys(track?.clips ?? {}).length;
-	const progress = playbackProgress(clips);
+	const progress = playbackProgress(clips, named);
 
 	/** Each time the picture has to be drawn though the second is the same. */
 	let changed = true;
@@ -323,8 +334,9 @@ async function play(judged: Judgement) {
 		listen();
 	});
 
+	const { stages } = withOwn(work, registered);
 	const own = work.scenes.flatMap(({ stage }) =>
-		Object.keys(registered.stages[stage]!.shots),
+		Object.keys(stages[stage]!.shots),
 	);
 	const shots = [undefined, ...new Set(own)].map((shot) => ({
 		shot,
@@ -366,6 +378,21 @@ async function play(judged: Judgement) {
 			return { from, to, made };
 		});
 	});
+	for (const [id, { like }] of Object.entries(work.stages ?? {})) {
+		const { instead } = stages[id]!;
+		if (!instead) continue;
+		const { valueOf: called, wordOf: word } =
+			like === "room"
+				? inRoom
+				: { valueOf, wordOf: (_: string, it: string) => wordOf(it) };
+		const all = Object.entries(instead).map(
+			([value, it]) =>
+				`${called(value)} ${typeof it === "number" ? it : word(value, it)}`,
+		);
+		const made = document.createElement("p");
+		made.textContent = `注意：舞台「${named(id)}」は、頼みどおりでは場所が足りません。次の値で作りました：${all.join("、")}`;
+		element("notes").append(made);
+	}
 	element("notes").append(
 		...lulls(show.tables()).map(({ from, to }) => {
 			const made = document.createElement("p");

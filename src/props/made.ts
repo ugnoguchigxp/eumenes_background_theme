@@ -4,7 +4,7 @@
  *
  * It is turned round: its front looks at whoever stands before it, and its left is on the side of their left.
  */
-import { mended } from "../algorithms/values";
+import { type Choice, mended, type Range } from "../algorithms/values";
 import { about, add, clamp, sub, type V } from "../algorithms/vector";
 import type { StuffName } from "../parts/household/kinds";
 import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
@@ -13,7 +13,7 @@ import type { Joint, Making, OneGrip, Thing } from "../things/kit/thing";
 import type { HouseholdFile } from "./household";
 
 type Asked = Readonly<Record<string, unknown>>;
-type Most = Readonly<Record<string, number>>;
+type Ends = Readonly<Record<string, number>>;
 export type Held = {
 	thing: Thing;
 	/** From a place on the thing to the same as it is on the stage, from its middle; and from a way on it to the same there. */
@@ -189,37 +189,92 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 	};
 }
 
+/** The same furniture, so far further from whoever stands before it: nothing that opens, runs or is held in one hand. */
+function setBack(
+	{ parts, grips, spots = {}, seats, ...rest }: Thing,
+	by: number,
+) {
+	const back = ([x, y, z]: V): V => [x, y, z - by];
+	const held = ({ palm, ...grip }: Grip) => ({ ...grip, palm: back(palm) });
+	return {
+		...rest,
+		parts: parts.map(({ shape, ...part }) => ({
+			...part,
+			shape: {
+				...shape,
+				position: shape.position.map((v, i) => (i % 3 === 2 ? v - by : v)),
+			},
+		})),
+		...(grips?.both && {
+			grips: {
+				both: { left: held(grips.both.left), right: held(grips.both.right) },
+			},
+		}),
+		spots: Object.fromEntries(
+			Object.entries(spots).map(([name, it]) => [
+				name,
+				{ ...it, at: back(it.at) },
+			]),
+		),
+		...(seats && { seats: seats.map(back) }),
+	};
+}
+
 /**
- * The same thing for a stage: told of otherwise, or no larger than people there can hold. Of what cannot be had it makes
- * the nearest that can: a stage goes on with a work that has something wrong in it.
+ * The same thing for a stage: told of otherwise, no larger than people there can hold, or `usual` as one of its kinds. Of
+ * what cannot be had it makes the nearest that can: a stage goes on with a work that has something wrong in it. `front`:
+ * how far before its place its front may be, in metres; furniture that is deeper than that goes further back instead.
  */
 export function onStage(
 	make: Making,
 	{
 		means = make.means,
+		least = {},
 		most = {},
+		usual = {},
+		front = Infinity,
 		hand,
 		wears,
 	}: {
 		means?: string;
-		most?: Most;
+		least?: Ends;
+		most?: Ends;
+		usual?: Readonly<Record<string, number | string>>;
+		front?: number;
 		hand?: Staged["hand"];
 		wears?: Worn;
 	} = {},
 ): Staged {
-	/** What is usual elsewhere, but larger than can be had here. */
-	const lowered: Record<string, number> = {};
+	/** What is usual here, but not elsewhere. */
+	const other: Record<string, number | string> = {};
 	const values = Object.fromEntries(
-		Object.entries(make.values).map(([name, own]) => {
-			const end = most[name];
-			if (end === undefined || "of" in own) return [name, own];
-			if (own.usual > end) lowered[name] = end;
-			return [name, { ...own, usual: Math.min(own.usual, end), most: end }];
+		Object.entries(make.values).map(([name, was]) => {
+			const own = narrowed(name, was);
+			if (own.usual !== was.usual) other[name] = own.usual;
+			return [name, own];
 		}),
 	);
+	function narrowed(name: string, own: Range | Choice): Range | Choice {
+		const wanted = usual[name] ?? own.usual;
+		if ("of" in own) return { ...own, usual: String(wanted) };
+		const [from, to] = [least[name] ?? own.least, most[name] ?? own.most];
+		return {
+			...own,
+			usual: Math.min(to, Math.max(from, Number(wanted))),
+			least: from,
+			most: to,
+		};
+	}
 	return Object.assign(
-		(asked: Asked = {}, seed?: number) =>
-			make({ ...lowered, ...mended(values, asked) }, seed),
+		(asked: Asked = {}, seed?: number) => {
+			const own = make({ ...other, ...mended(values, asked) }, seed);
+			if (front === Infinity) return own;
+			let far = 0;
+			for (const { shape } of own.parts)
+				for (let i = 2; i < shape.position.length; i += 3)
+					far = Math.max(far, shape.position[i]!);
+			return far > front ? setBack(own, far - front) : own;
+		},
 		{ means, values, ...(hand && { hand }), ...(wears && { wears }) },
 	);
 }

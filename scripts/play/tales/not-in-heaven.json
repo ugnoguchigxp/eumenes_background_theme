@@ -133,18 +133,38 @@
 		}
 	],
 	"props": [],
+	"stages": {
+		"waterside": {
+			"name": "川べりの村",
+			"like": "stone-quay",
+			"values": {
+				"town": "adobe",
+				"floor": "earth",
+				"beyond": "hills",
+				"trees": "single",
+				"tree": "oak",
+				"tall": 7,
+				"gaps": 0.6,
+				"lamps": "corners",
+				"lamp": "torch",
+				"benches": 0,
+				"bins": 0,
+				"bollards": 0
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "oven",
 			"title": "かまどの話",
-			"stage": "river-bank",
+			"stage": "waterside",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"eliezer": "washing-place",
-					"joshua": "bank",
-					"sage": "bank-beside"
+					"eliezer": "left",
+					"joshua": "promenade",
+					"sage": "promenade-beside"
 				}
 			},
 			"beats": [
@@ -322,7 +342,8 @@
 							"id": "e19",
 							"do": "walk",
 							"who": "eliezer",
-							"to": "shallows"
+							"to": "by-the-water",
+							"pace": "fast"
 						},
 						{
 							"id": "e20",
@@ -496,14 +517,14 @@
 		{
 			"id": "voice",
 			"title": "天の声",
-			"stage": "river-bank",
+			"stage": "waterside",
 			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"eliezer": "shallows",
-					"joshua": "bank",
-					"sage": "bank-beside"
+					"eliezer": "by-the-water",
+					"joshua": "promenade",
+					"sage": "promenade-beside"
 				}
 			},
 			"beats": [

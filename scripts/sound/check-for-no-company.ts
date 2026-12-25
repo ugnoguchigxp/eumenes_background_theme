@@ -18,7 +18,7 @@ import { taleScore } from "./tale";
 const jazz =
 	"instrumental, light comic jazz, vibraphone, upright bass, brushes and piano, clear melody, no vocals";
 export const checkForNoCompany = taleScore("check-for-no-company", tale, {
-	walks: ["temple-veranda"],
+	walks: ["temple-veranda", "front-steps"],
 	sounds: {
 		garden,
 		hall,

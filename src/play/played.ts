@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { check, type Judgement } from "./check";
+import { madeOf } from "./own-stages";
 import type { Registered } from "./registered";
 import { name, type Work } from "./script";
 import { tableAt } from "./finding";
@@ -74,6 +75,7 @@ function pastOf(
 		sorted({
 			seed: work.seed,
 			sound: work.sound,
+			stages: scenes.map(({ stage }) => madeOf(work, stage)),
 			cast: seen.cast,
 			props: seen.props,
 			// (A title is in no picture.)

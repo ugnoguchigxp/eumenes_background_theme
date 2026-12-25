@@ -305,6 +305,16 @@
 		}
 	],
 	"props": [],
+	"stages": {
+		"park": {
+			"name": "ニューヨークの公園",
+			"like": "city-park",
+			"values": {
+				"beyond": "city",
+				"bins": 2
+			}
+		}
+	},
 	"scenes": [
 		{
 			"id": "caps",
@@ -459,14 +469,14 @@
 		{
 			"id": "weekends",
 			"title": "五か月の週末",
-			"stage": "garden-pond",
+			"stage": "park",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"jobs": "path",
-					"sculley": "bridge",
-					"aide": "bridge-beside"
+					"jobs": "on-the-path-left",
+					"sculley": "bench",
+					"aide": "bench-beside"
 				}
 			},
 			"beats": [
@@ -477,7 +487,7 @@
 							"id": "e17",
 							"do": "walk",
 							"who": "jobs",
-							"to": "path-end-beside"
+							"to": "on-the-path"
 						},
 						{
 							"id": "e18",
@@ -510,13 +520,13 @@
 							"id": "e21",
 							"do": "walk",
 							"who": "jobs",
-							"to": "path-end"
+							"to": "on-the-path-beside"
 						},
 						{
 							"id": "e22",
 							"do": "walk",
 							"who": "sculley",
-							"to": "bridge-far"
+							"to": "on-the-path-right"
 						},
 						{
 							"id": "e23",

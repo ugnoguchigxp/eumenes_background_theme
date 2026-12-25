@@ -5,6 +5,8 @@ import { turn } from "../workshop";
 import { bundle } from "./build";
 import type {} from "./page";
 import { plan, sampleAt } from "./clock";
+import { videoTools } from "./video";
+export const filmTools = () => videoTools(chromium.executablePath());
 const origin = "https://film.invalid";
 export async function openBrowser(folder: string, signal: AbortSignal) {
 	const dir = mkdtempSync(join(folder, ".build-"));
@@ -187,6 +189,8 @@ async function load(
 						throw new Error("音声の長さが一致しません。");
 					await write(data);
 				}
+				// A theater mix releases its buffer when the last sample was read.
+				if (start + count === sampleAt(total, fps)) mixed = false;
 			},
 		};
 	} catch (e) {

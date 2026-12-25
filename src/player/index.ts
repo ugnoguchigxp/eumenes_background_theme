@@ -17,5 +17,5 @@ export {
 	type Shown,
 } from "./show";
 export { createSound, type Sound } from "./sound";
-export { trackOf, type Asked } from "./track";
+export { stepsIn, trackOf, type Asked } from "./track";
 export { createSubtitles } from "./words";

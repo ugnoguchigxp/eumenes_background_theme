@@ -1,4 +1,5 @@
 /** What is asked for with something in it that people put on, with a face that is hidden, or with somebody who is beaten for good. */
+import { cobbled } from "./ground-requests";
 import type { Request } from "./requests";
 
 export const wearingRequests: Request[] = [
@@ -17,7 +18,7 @@ export const wearingRequests: Request[] = [
 		text: "夜の石畳の広場で結婚式。花嫁はベールで顔を隠しています。花婿がベールをめくると、花嫁の目が怒りで燃えていて、花婿は腰を抜かします。",
 		uses: ["lift"],
 		shows: ["blazing", "down"],
-		stage: "stone-square",
+		stage: cobbled,
 		wants: { prop: "veil" },
 	},
 	{
@@ -36,7 +37,7 @@ export const wearingRequests: Request[] = [
 		casts: ["thunder"],
 		shows: ["flat"],
 		needs: ["say"],
-		stage: "stone-square",
+		stage: cobbled,
 	},
 	{
 		name: "wearing-taken-off",

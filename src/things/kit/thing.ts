@@ -78,6 +78,11 @@ export type Made = {
 	};
 	spots?: Readonly<Record<string, Spot>>;
 	/**
+	 * Where people sit on it, side by side: the middle of their hips, as high as what is under them. If it is not said,
+	 * one of them sits over the middle of it, as high as the spot called `seat`.
+	 */
+	seats?: readonly V[];
+	/**
 	 * What one can do with it who holds it, and with which place of it: to `drink`, what comes to the lips; to `call`, what
 	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, to `swing` it what strikes, to
 	 * `pour` its mouth, to `eat` it the edge that is bitten off, to `wipe` its underside, and to `stir` its end. To `wash`, its
@@ -104,6 +109,23 @@ export const alike = ({ palm, into, ...grip }: Grip) => ({
 		into: [-into[0], into[1], into[2]] as const,
 	},
 });
+
+/** Metres of width that one takes who sits, and from their hips to the edge before them at the most: beyond, their knees do not bend. */
+const EACH = 0.48;
+const AHEAD = 0.27;
+/** The seats side by side on something so wide and so high that goes as far as `front`. */
+export function seatsOf(
+	wide: number,
+	high: number,
+	front: number,
+	many = Math.max(1, Math.floor(wide / EACH)),
+): V[] {
+	return Array.from({ length: many }, (_, i): V => [
+		((i + 0.5) / many - 0.5) * wide,
+		high,
+		Math.max(0, front - AHEAD),
+	]);
+}
 
 function sizeOf(parts: readonly Part[]): V {
 	const low = [Infinity, Infinity, Infinity];

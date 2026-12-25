@@ -16,6 +16,7 @@ import {
 } from "./openings";
 import { after, bendAt, inside, type WallAt, wallAt } from "./outline";
 import { createPieces, type Frame, growing, type Pieces } from "./pieces";
+import type { Mesh } from "../mesh";
 import type { V } from "../vector";
 
 /** What frames and leaves are put into: x along the wall from the middle of the opening, its foot at 0. */
@@ -26,8 +27,14 @@ export type Filled<S extends string> = {
 	frame: Frame;
 };
 
-/** Where one looks in, light comes in by a tall window over nearly all of the wall. */
-export const AWAY = { side: 0.08, low: 0.1, high: 0.92 } as const;
+/** Where one looks in, light comes in by tall windows over nearly all of the wall: about so far apart, with so much of the wall between two. */
+export const AWAY = {
+	side: 0.08,
+	low: 0.1,
+	high: 0.92,
+	each: 1.9,
+	between: 0.32,
+} as const;
 /** How deep what covers the foot of a wall is. */
 const BOARD = 0.016;
 
@@ -50,6 +57,7 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 		level(outline, 0.3, { up: sky.up, looks: -1, side: sky.side }),
 	);
 	beams(plan, out, sky);
+	shades(plan, out, sky);
 	const all = outline.map((_, i) => wallAt(plan, i));
 	const runs = alongRuns(plan, all);
 	const openings: Filled<S>[] = [];
@@ -57,9 +65,7 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 		const at = all[i]!;
 		const frame: Frame = { at: at.from, turn: at.turn };
 		const stuff = wall.stuff ?? finish.wall;
-		const holes = wall.away
-			? [opened(at.long, plan.high)]
-			: wall.openings.map(holeOf);
+		const holes = wall.away ? opened(plan, i, all) : wall.openings.map(holeOf);
 		const roof = (a: number) => sky.up(at.on(a));
 		const ridges = ridgesOf(sky, at);
 		const dado = wall.away ? undefined : finish.dado;
@@ -72,12 +78,14 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 			from: runs[i]!,
 			bends: bendsOf(plan, i),
 		});
-		const role = wall.away ? "unseen" : "wall";
+		if (wall.away) {
+			out.add("open", "unseen", stuff, lower!, frame);
+			continue;
+		}
 		if (upper && dado) {
-			out.add("dado", role, dado.stuff, lower!, frame);
-			out.add("wall", role, stuff, upper, frame);
-		} else out.add("wall", role, stuff, lower!, frame);
-		if (wall.away) continue;
+			out.add("dado", "wall", dado.stuff, lower!, frame);
+			out.add("wall", "wall", stuff, upper, frame);
+		} else out.add("wall", "wall", stuff, lower!, frame);
 		capped(plan, out, sky, i, all);
 		for (const [k, opening] of wall.openings.entries()) {
 			const boarded = opening.is === "window" && finish.casing > 0;
@@ -89,7 +97,10 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 				frame,
 			);
 			cased(plan, out, opening, frame);
-			if (leadsIn(opening)) hall(plan, out, opening, at, frame);
+			if (leadsIn(opening)) {
+				threshold(plan, out, opening, frame);
+				if (seenPast(opening)) hall(plan, out, opening, at, frame);
+			}
 			const [x, , z] = at.at(opening.at, 0);
 			openings.push({ opening, wall: i, frame: { at: [x, z], turn: at.turn } });
 		}
@@ -99,21 +110,106 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 	return { pieces: out.all, openings, sky };
 }
 
+/** Whether one sees through a door to what is past it. */
+const seenPast = ({ kind, open = 0 }: Opening) => kind === "none" || open > 0;
 /** Whether one comes through it to a hall, and not out of doors. */
 export const leadsIn = ({ is, kind }: Opening) =>
 	is === "door" && !doors[kind as keyof typeof doors];
 
-/** What the light comes in by where one looks in. */
-function opened(long: number, high: number): Hole {
-	const { side, low, high: top } = AWAY;
-	return {
-		from: long * side,
-		to: long * (1 - side),
-		low: () => high * low,
-		high: () => high * top,
-		breaks: [],
-		outline: [],
+/** What the light comes in by where one looks in: walls next to one another there have one row of windows. */
+function opened<S extends string>(
+	{ walls, high }: RoomPlan<S>,
+	i: number,
+	all: readonly WallAt[],
+): Hole[] {
+	const n = walls.length;
+	/** How far the row goes on from this wall to that side. */
+	const beside = (by: 1 | -1) => {
+		let long = 0;
+		for (let k = by; Math.abs(k) < n && after(walls, i, k).away; k += by)
+			long += after(all, i, k).long;
+		return long;
 	};
+	const { long } = all[i]!;
+	const before = beside(-1);
+	const row = before + long + beside(1);
+	const { side, low, high: top, each, between } = AWAY;
+	const free = row * (1 - 2 * side);
+	const many = Math.max(1, Math.round(free / each));
+	const wide = (free + between) / many - between;
+	return Array.from({ length: many }, (_, k): Hole => {
+		const from = row * side + k * (wide + between) - before;
+		return {
+			from: Math.max(0, from),
+			to: Math.min(long, from + wide),
+			low: () => high * low,
+			high: () => high * top,
+			breaks: [],
+			outline: [],
+		};
+	}).filter(({ from, to }) => to - from > 1e-3);
+}
+
+/**
+ * What keeps the sun out besides, a little behind walls and over the ceiling: a face alone lets some of it past its edges,
+ * as shadows are soft and begin a little off what throws them.
+ */
+function shades<S extends string>(plan: RoomPlan<S>, out: Pieces<S>, sky: Sky) {
+	const { outline, walls, finish, thick } = plan;
+	const { up, side } = sky;
+	/** How much further than a corner what is behind the walls there goes. */
+	const past = outline.map(
+		(_, i) => thick * Math.tan(Math.min(1.2, bendAt(outline, i)) / 2),
+	);
+	const behind = outline.map((_, i) => wallAt(plan, i).on(-past[i]!, -thick));
+	const over = (p: P) => up(p) + 0.06;
+	/** (Nobody sees how its stuff lies on it.) */
+	const shade = (stuff: S, shape: Mesh, frame?: Frame) =>
+		out.add(
+			"shade",
+			"unseen",
+			stuff,
+			{
+				...shape,
+				extra: {
+					on: { size: 3, data: new Float32Array(shape.position.length) },
+				},
+			},
+			frame,
+		);
+	shade(finish.ceiling, level(behind, 1, { up: over, side }));
+	for (const [i, { away, openings }] of walls.entries()) {
+		if (away) continue;
+		const at = wallAt(plan, i);
+		const [before, end] = [past[i]!, after(past, i)];
+		const [shape] = face({
+			long: at.long + before + end,
+			// (Past a door that is shut there is no daylight.)
+			holes: openings
+				.filter((it) => !leadsIn(it) || seenPast(it))
+				.map((opening) => {
+					const { from, to, low, high, breaks } = holeOf(opening);
+					return {
+						from: from + before,
+						to: to + before,
+						low: (a) => low(a - before),
+						high: (a) => high(a - before),
+						breaks: breaks.map((a) => a + before),
+						outline: [],
+					};
+				}),
+			roof: (a) => over(at.on(a - before, -thick)),
+			ridges: ridgesOf(sky, at).map((a) => a + before),
+			bands: [],
+			from: 0,
+			bends: [0, 0],
+			cell: 1,
+		});
+		shade(finish.wall, shape!, {
+			at: at.on(-before, -thick),
+			turn: at.turn,
+		});
+	}
 }
 /** Where along a wall the ridge of the ceiling is over it. */
 function ridgesOf({ side }: Sky, { on, long }: WallAt) {
@@ -249,7 +345,7 @@ function cased<S extends string>(
 	);
 }
 
-/** What one sees past a door: the end of a hall, seen from within alone. It keeps out of the room itself, where that goes round it. */
+/** What one sees past a door: the end of a hall. It keeps out of the room itself, where that goes round it. */
 function hall<S extends string>(
 	{ outline, finish, thick, high }: RoomPlan<S>,
 	out: Pieces<S>,
@@ -315,10 +411,18 @@ function hall<S extends string>(
 		);
 		return made.mesh();
 	};
-	out.add("hall", "wall", finish.wall, walls.mesh(), frame);
+	out.add("hall", "solid", finish.wall, walls.mesh(), frame);
 	out.add("hall-floor", "solid", finish.floor, flat(0, 1), frame);
-	out.add("hall-ceiling", "wall", finish.ceiling, flat(top, -1), frame);
-	// (The floor goes on under the door.)
+	out.add("hall-ceiling", "solid", finish.ceiling, flat(top, -1), frame);
+}
+
+/** The floor goes on under a door. */
+function threshold<S extends string>(
+	{ finish, thick }: RoomPlan<S>,
+	out: Pieces<S>,
+	{ at: middle, wide }: Opening<S>,
+	frame: Frame,
+) {
 	const sill = growing();
 	const four: [V, V, V, V] = [
 		[middle - wide / 2, 0.001, 0],

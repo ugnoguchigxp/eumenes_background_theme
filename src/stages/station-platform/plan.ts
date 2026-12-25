@@ -16,31 +16,37 @@ const marks = {
 		means: "On the platform, some way along it to the left",
 		at: [-4.9, ROW],
 		spot: [-4.9, BEFORE],
+		open: true,
 	},
 	waiting: {
 		means: "On the platform, where one waits for the train",
 		at: [-2.6, ROW],
 		spot: [-2.6, BEFORE],
+		open: true,
 	},
 	"waiting-beside": {
 		means: "On the platform too, within reach of whoever is at `waiting`",
 		at: [-1.65, ROW],
 		spot: [-1.65, BEFORE],
+		open: true,
 	},
 	"train-door": {
 		means: "On the platform, where a train's door would open",
 		at: [1.65, ROW],
 		spot: [1.65, BEFORE],
+		open: true,
 	},
 	"train-door-beside": {
 		means: "On the platform too, within reach of whoever is at `train-door`",
 		at: [2.6, ROW],
 		spot: [2.6, BEFORE],
+		open: true,
 	},
 	"platform-right": {
 		means: "On the platform, some way along it to the right",
 		at: [4.9, ROW],
 		spot: [4.9, BEFORE],
+		open: true,
 	},
 } satisfies StagePlan["marks"];
 
@@ -80,7 +86,7 @@ const toBench = Object.entries(byBench).flatMap(
 );
 
 export const stationPlatform: StagePlan = {
-	version: 4,
+	version: 5,
 	means:
 		"The platform of a small station by the sea, under the open sky; no train is there or comes",
 	marks: { ...marks, ...byBench },

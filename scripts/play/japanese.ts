@@ -12,6 +12,7 @@ import type {
 	Work,
 } from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
+import { roomWords, wordFor, words as ofRooms } from "../rooms/words";
 import { sounds, voices } from "../sound/shelf";
 import { made } from "./made";
 import { spells, spellWords } from "./spells";
@@ -119,6 +120,18 @@ const names: Record<string, string> = {
 	stovetop: "こんろの上に寄る",
 	tabletop: "食卓の上に寄る",
 	"into-the-fridge": "冷蔵庫の中をのぞく",
+	room: "部屋",
+	"behind-table": "机の向こう",
+	"behind-table-beside": "机の向こうの隣",
+	"floor-middle": "部屋の真ん中",
+	"floor-middle-beside": "部屋の真ん中の隣",
+	"by-the-window": "窓の前",
+	"inside-door": "扉の内側",
+	"table-seat": "机の席",
+	"table-seat-beside": "机の隣の席",
+	"at-the-table": "机に寄る",
+	"at-the-window": "窓の前に寄る",
+	"at-the-door": "扉の前に寄る",
 	"table-stool": "食卓の腰掛け",
 	"table-stool-beside": "食卓の隣の腰掛け",
 	"table-stool-end": "食卓の端の腰掛け",
@@ -137,6 +150,53 @@ const names: Record<string, string> = {
 	"bench-seat": "ベンチの席",
 	"bench-seat-beside": "ベンチの隣の席",
 	"at-the-bench": "ベンチに寄る",
+	"stone-town": "石の町の広場",
+	"mud-village": "土壁の村の広場",
+	"log-yard": "丸太の家の庭",
+	"city-park": "町の公園",
+	farmland: "畑の中の道",
+	"stone-quay": "石の岸壁",
+	"front-steps": "住宅の前の階段",
+	"shopping-street": "いまの商店街",
+	"seaside-town": "海辺の町の広場",
+	"festival-square": "夏祭りの広場",
+	centre: "広場の真ん中",
+	"centre-beside": "広場の真ん中の隣",
+	left: "左の方",
+	right: "右の方",
+	back: "奥の方",
+	"back-beside": "奥の方の隣",
+	"mid-street": "通りの真ん中",
+	"mid-street-beside": "通りの真ん中の隣",
+	"left-side": "通りの左側",
+	"right-side": "通りの右側",
+	further: "少し先",
+	"further-beside": "少し先の隣",
+	"down-the-street": "通りのずっと先",
+	foot: "段の下",
+	"foot-beside": "段の下の隣",
+	"foot-left": "段の下の左の方",
+	"foot-right": "段の下の右の方",
+	landing: "踊り場",
+	"landing-beside": "踊り場の隣",
+	top: "段の上",
+	"top-beside": "段の上の隣",
+	promenade: "岸の真ん中",
+	"promenade-beside": "岸の真ん中の隣",
+	"by-the-water": "水ぎわ",
+	"by-the-water-beside": "水ぎわの隣",
+	"on-the-path": "小道の真ん中",
+	"on-the-path-beside": "小道の真ん中の隣",
+	"on-the-path-left": "小道の左の方",
+	"on-the-path-right": "小道の右の方",
+	"at-the-left": "左の方に寄る",
+	"at-the-right": "右の方に寄る",
+	"at-the-back": "奥の方に寄る",
+	"further-along": "少し先に寄る",
+	"further-back": "少し先に寄る",
+	"on-the-landing": "踊り場に寄る",
+	"at-the-top": "段の上に寄る",
+	"at-the-water": "水ぎわに寄る",
 };
 export const times = {
 	morning: "朝",
@@ -157,7 +217,13 @@ export const speeds = [0.5, 1, 1.5, 2].map((speed) => ({
 	value: String(speed),
 	label: `${speed}倍`,
 }));
-export const paces = { slow: "ゆっくり", usual: "ふつう", fast: "はやく" };
+export const paces = {
+	slow: "ゆっくり",
+	usual: "ふつう",
+	fast: "はやく",
+	run: "走って",
+	crouch: "中腰で",
+};
 export const deeds = {
 	narrate: "語り",
 	say: "せりふ",
@@ -221,6 +287,8 @@ export const startles = {
 	back: "のけぞる",
 	down: "腰を抜かす",
 	flat: "仰向けに倒れる",
+	slip: "すっころぶ",
+	prone: "前にばったり倒れる",
 } satisfies Record<Extract<Event, { do: "startle" }>["how"], string>;
 
 export const gestures = {
@@ -267,6 +335,8 @@ export const faces = {
 
 /** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
 const values: Record<string, string> = {
+	// (What else has one of its names goes by it: whoever knows that it is a room asks `inRoom`.)
+	...roomWords,
 	...spellWords,
 	wide: "幅",
 	deep: "奥行き",
@@ -275,6 +345,13 @@ const values: Record<string, string> = {
 	bands: "帯",
 	stuff: "材料",
 	seat: "座面",
+	back: "背もたれ",
+	rise: "背もたれの高さ",
+	lean: "背もたれの傾き",
+	arms: "ひじ掛け",
+	top: "座面の形",
+	stands: "脚の形",
+	cover: "張り地",
 	legs: "脚の数",
 	splay: "脚の開き",
 	wood: "木の種類",
@@ -305,8 +382,39 @@ const values: Record<string, string> = {
 	reach: "先の長さ",
 	fall: "水の落ちる高さ",
 	hinge: "扉の軸",
+	clear: "床からの隙間",
+	plump: "柔らかさ",
+	pillows: "小さい枕",
+	headboard: "頭の側の板",
+	headrise: "頭の側の板の高さ",
+	fabric: "布",
+	footboard: "足の側の板",
+	posts: "四隅の柱",
+	bedding: "寝具",
+	headside: "頭の側",
+	town: "家並み",
+	houses: "家を建てる側",
+	floors: "家の階数（最大）",
+	gaps: "家と家のあき",
+	shops: "店の多さ",
+	beyond: "遠くの景色",
+	floor: "地面",
+	border: "縁に立てる物",
+	steps: "段の高さ",
+	centre: "真ん中の物",
+	trees: "木の並べ方",
+	tree: "木の種類",
+	tall: "木の高さ",
+	lamps: "街灯の並べ方",
+	lamp: "街灯の種類",
+	benches: "ベンチの数",
+	bins: "ゴミ箱の数",
+	planters: "植木鉢の数",
+	bollards: "車止めの数",
+	tables: "テーブルの数",
 };
 const words: Record<string, string> = {
+	...ofRooms,
 	...spellWords,
 	flat: "平ら",
 	round: "丸い",
@@ -385,6 +493,25 @@ const words: Record<string, string> = {
 	polished: "磨いた銀色",
 	steel: "ステンレス",
 	"black-steel": "黒い鋼",
+	upright: "縦桟",
+	across: "横桟",
+	board: "一枚板",
+	hoop: "曲げ木の枠",
+	padded: "クッション付き",
+	slats: "すのこ",
+	woven: "編みひも",
+	rungs: "横木付きの脚",
+	splayed: "外に開いた脚",
+	panels: "板脚",
+	runners: "鋼製フレーム脚",
+	upholstery: "椅子張り布",
+	felt: "フェルト",
+	"nap-blue": "青い起毛布",
+	"cushion-red": "赤い張り布",
+	"brown-leather": "茶色の革",
+	revolver: "回転式",
+	pointed: "先が尖った形",
+	tan: "黄褐色",
 	right: "右",
 	left: "左",
 	food: "食べ物",
@@ -399,6 +526,76 @@ const words: Record<string, string> = {
 	cream: "生成り",
 	grey: "灰色",
 	red: "くすんだ赤",
+	cushions: "背のクッション",
+	firm: "固い張り",
+	folds: "縦の畝",
+	one: "1つ",
+	two: "2つ",
+	arched: "丸い山形",
+	bars: "縦の格子",
+	low: "低い板",
+	tall: "高い柱",
+	canopy: "天蓋",
+	legs: "脚",
+	box: "箱",
+	drawers: "引き出し",
+	quilt: "掛け布団",
+	tucked: "折り込んだ毛布",
+	folded: "たたんだ布団",
+	stone: "石",
+	timber: "木組みと漆喰",
+	log: "丸太",
+	adobe: "土壁",
+	machiya: "瓦の町家",
+	brick: "煉瓦",
+	siding: "板張り",
+	shops: "いまの商店",
+	offices: "事務所の塔",
+	back: "奥",
+	"back-and-sides": "奥と両側",
+	sides: "両側",
+	hills: "丘",
+	mountains: "山",
+	sea: "海",
+	lake: "湖",
+	forest: "森",
+	fields: "畑",
+	city: "街",
+	cobbles: "石畳",
+	slabs: "敷石",
+	tiles: "タイル",
+	asphalt: "アスファルト",
+	earth: "土",
+	gravel: "砂利",
+	grass: "芝",
+	sand: "砂",
+	wall: "低い塀",
+	fence: "柵",
+	hedge: "生け垣",
+	balustrade: "石の手すり",
+	fountain: "泉",
+	well: "井戸",
+	clock: "時計の柱",
+	monument: "記念の柱",
+	tree: "大きな木",
+	stall: "屋台",
+	avenue: "並木",
+	row: "一列",
+	corners: "四隅",
+	grove: "木立",
+	scattered: "まばら",
+	single: "1本",
+	keyaki: "欅",
+	cherry: "桜",
+	maple: "楓",
+	ginkgo: "銀杏",
+	birch: "白樺",
+	pine: "松",
+	cedar: "杉",
+	gas: "ガス灯",
+	globe: "丸い灯り",
+	modern: "いまの街灯",
+	torch: "たいまつ",
 };
 const from =
 	(all: Record<string, string>): NameOf =>
@@ -406,6 +603,12 @@ const from =
 		Object.hasOwn(all, name) ? all[name]! : name;
 export const valueOf = from(values);
 export const wordOf = from(words);
+/** The same for the values of a room, some of which are called as those of things are and mean something else. */
+export const inRoom = {
+	valueOf: from(roomWords),
+	wordOf: (value: string, word: string) =>
+		Object.hasOwn(ofRooms, word) ? wordFor(value, word) : word,
+};
 /** (Some of their names stand for something else elsewhere: these are for spells alone.) */
 export const spellOf: NameOf = (name) =>
 	Object.hasOwn(spells, name)
@@ -417,8 +620,15 @@ export type NameOf = (name: string) => string;
 export const nameOf: NameOf = (name) =>
 	Object.hasOwn(names, name) ? names[name]! : name;
 /** The same with whoever and whatever is in a work. */
-export function namesIn({ cast, props }: Pick<Work, "cast" | "props">): NameOf {
-	const own = new Map([...cast, ...props].map(({ id, name }) => [id, name]));
+export function namesIn({
+	cast,
+	props,
+	stages = {},
+}: Pick<Work, "cast" | "props" | "stages">): NameOf {
+	const own = new Map([
+		...Object.entries(stages).map(([id, { name }]) => [id, name] as const),
+		...[...cast, ...props].map(({ id, name }) => [id, name] as const),
+	]);
 	return (name) => own.get(name) || nameOf(name);
 }
 
@@ -562,6 +772,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}の${valueOf(name)}は「${wordOf(given)}」にできません`,
 	range: (of, what, name, given, least, most) =>
 		`${of(what)}の${valueOf(name)}は${least}〜${most}です。${given}にはできません`,
+	whole: (of, what, name, given) =>
+		`${of(what)}の${valueOf(name)}は整数です。${given}にはできません`,
 	version: (of, what, name, had, here) =>
 		`この作品は${what === "people" ? "人の作り手" : `${parts[what]}「${(what === "spell" ? spellOf : of)(name)}」`}の版${had}で作られていて、ここにあるのは版${here}です。絵や秒数が変わることがあります`,
 	missing: (of, what, name) =>
@@ -589,17 +801,21 @@ const sentences: Record<Kind, Telling> = {
 	nobodyWears: (of, what) => `${of(what)}は、だれも着けていません`,
 	cannotWear: (of, what) =>
 		`${of(what)}は身に着ける物ではないので、立ち位置に置いて始めます`,
-	lies: (of, who) => `${of(who)}は倒れていて、この場面ではもう起き上がりません`,
+	lies: (of, who) =>
+		`${of(who)}は倒れています。先に「立ち上がる」を入れてください`,
 	sits: (of, who, on) =>
 		`${of(who)}は${of(on)}に座っています。先に「立ち上がる」を入れてください`,
-	stands: (of, who) => `${of(who)}は座っていません`,
+	stands: (of, who) => `${of(who)}はもう立っています`,
+	toppled: (of, what) => `${of(what)}は倒れています`,
 	noLap: (_, how) =>
 		`「${gestures[how as Gesture]}」のは、椅子や縁に腰掛けている人だけです。先に「座る」を入れてください`,
 	noSeat: (of, what) => `いまの${of(what)}には座れません`,
 	noRoom: (of, who, at) =>
 		`${of(at)}にいる${of(who)}の後ろには、倒れる場所がありません`,
+	noRoomAhead: (of, who, at) =>
+		`${of(at)}にいる${of(who)}の前には、倒れる場所がありません`,
 	fallsOn: (of, who, other) =>
-		`${of(who)}が、後ろにいる${of(other)}の上に倒れてしまいます`,
+		`${of(who)}が、そばの${of(other)}の上に倒れてしまいます`,
 	liesAt: (of, who, at) =>
 		`${of(at)}には${of(who)}が倒れていて、立つ場所がありません`,
 	liesAcross: (of, who, other) =>
@@ -644,6 +860,8 @@ const sentences: Record<Kind, Telling> = {
 		`先に、${of(what)}を「${states[state as State]}」の状態にしてください`,
 	noWater: (of, what) =>
 		`${of(what)}を洗う水がありません。出ている蛇口か、水の入ったたらいを選んでください（川の水ぎわでは、書かなくてかまいません）`,
+	onWater: (of, who, at) =>
+		`${of(at)}にいる${of(who)}の前は水なので、拭く所がありません`,
 	handsFull: (of, who, what) =>
 		`${of(who)}は${of(what)}を両手で持っていて、手が空いていません`,
 	farFrom: (of, who, at, place) =>
@@ -667,6 +885,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(at)}に立つ${of(who)}が、${of(walker)}の通り道をふさいでいます`,
 	towards: (of, one, other) =>
 		`${of(one)}と${of(other)}が、同じ道を向かい合って歩いています`,
+	round: (of, ...who) =>
+		`${who.map(of).join("、")}が、同時に輪になって場所を入れ替わろうとしていて、よける幅がありません。先に1人を、空いている所へ歩かせてください`,
 	crowded: (of, one, other, at) =>
 		`${of(one)}と${of(other)}が、どちらも${of(at)}にいます`,
 };

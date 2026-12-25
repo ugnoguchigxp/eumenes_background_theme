@@ -9,6 +9,7 @@ import {
 } from "../play";
 import { placeOf } from "../play/registered";
 import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import { headDown, tipped, toppledBy } from "./fallen";
 
 /** What floats goes up and down by so many metres, and leans by so many radians, in so many seconds. */
 const BOB = { up: 0.012, lean: 0.045, long: 3.1 };
@@ -17,9 +18,6 @@ const ONE = new Vector3(1, 1, 1);
 const SITS = 0.5;
 /** Seconds in which they fall. */
 const FALLS = 0.75;
-/** Seconds after which whoever falls flat begins to tip over, and lies there. */
-const TIPS = 0.22;
-const LANDS = 1.15;
 
 export type Places = {
 	around: Around;
@@ -34,12 +32,6 @@ export type Places = {
 const WORN = 0.9;
 const LIES = 0.17;
 
-/** Radians by which somebody has fallen over backwards: ever faster, as a tree does. */
-export function tipped({ startle }: Pick<PersonNow, "startle">): number {
-	if (startle?.how !== "flat") return 0;
-	const t = MathUtils.clamp((startle.since - TIPS) / (LANDS - TIPS), 0, 1);
-	return (Math.PI / 2) * t ** 2.4;
-}
 /** How far somebody is from standing to sitting on the ground. */
 function sunk({ startle }: PersonNow): number {
 	if (startle?.how !== "down") return 0;
@@ -83,12 +75,16 @@ export function placing(
 			high = 0,
 		} = lie;
 		const ground = groundAt(x, z) + high + lies;
-		if (!afloat)
-			return new Matrix4().compose(
+		if (!afloat) {
+			const stands = new Matrix4().compose(
 				new Vector3(x, ground, z),
 				new Quaternion().setFromEuler(new Euler(0, yaw, 0)),
 				ONE,
 			);
+			return lie.over
+				? stands.multiply(toppledBy(prop(name), lie.over))
+				: stands;
+		}
 		// Each thing has a beat of its own.
 		const beat = (2 * Math.PI * t) / BOB.long + names.indexOf(name) * 2.4;
 		const water = waterAt(x, z) + floats + BOB.up * Math.sin(beat);
@@ -156,6 +152,8 @@ export function placing(
 					const { eyes } = people.get(wearer ?? name)!;
 					// (What is round a neck is a little lower than their eyes.)
 					const high = wearer === undefined ? eyes : WORN * eyes;
+					const down = headDown(who, high);
+					if (down) return from({ ...who, at: down.at }, 0, down.eyes);
 					const flat = tipped(who);
 					if (who.sits) {
 						const { at, eyes } = headOf(who, high);

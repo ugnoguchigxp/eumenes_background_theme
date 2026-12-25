@@ -403,6 +403,18 @@
 		@apply m-0 grid gap-2 rounded border border-border p-2;
 	}
 
+	.scenery {
+		@apply rounded border border-border p-2;
+	}
+
+	.scenery[open] {
+		@apply grid gap-2;
+	}
+
+	.scenery summary {
+		@apply cursor-pointer text-sm;
+	}
+
 	.places legend,
 	.adding legend {
 		@apply px-1 text-xs text-muted;

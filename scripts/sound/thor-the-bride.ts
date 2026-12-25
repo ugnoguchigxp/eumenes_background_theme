@@ -192,7 +192,7 @@ export const thorTheBride: Score = {
 	sounds,
 	heard: {
 		...writtenIn(form.parse(tale), {
-			steps: { "garden-pond": snow, "stone-square": snow },
+			steps: { "log-yard": snow, "stone-square": snow },
 			wet: [],
 		}),
 		scenes: {

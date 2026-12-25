@@ -316,7 +316,7 @@ export function walk(who: Who, { arms, stick }: Pose): Motion {
 }
 
 /** A run on the spot: both feet are off the ground between two steps. The old take it slowly. */
-function run(who: Who, { arms, stick }: Pose): Motion {
+export function run(who: Who, { arms, stick }: Pose): Motion {
 	const { rig, joints, age } = who;
 	const place = (name: string, k: number) =>
 		joints[rig.names.indexOf(name) * 3 + k]!;

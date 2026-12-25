@@ -1,5 +1,6 @@
 /** Sitting down and getting up, as a script has it: where one can, what one does there, and when it is over. */
 import { expect, test } from "bun:test";
+import { made } from "../scripts/play/made";
 import { registered } from "../scripts/play/registered";
 import {
 	check,
@@ -77,13 +78,22 @@ const seats = Object.entries(registered.stages).flatMap(([name, stage]) => [
 		registered.props[prop]!.sits ? [[name, on, by[0]] as const] : [],
 	),
 ]);
-test("in four stages there is something to sit on, two next to each other at the least", () => {
+test("stages with seating have at least two places to sit", () => {
 	const per = Map.groupBy(seats, ([stage]) => stage);
 	expect([...per].map(([stage, { length }]) => [stage, length])).toEqual([
 		["old-house", 2],
 		["temple-veranda", 4],
 		["station-platform", 2],
 		["kitchen", 3],
+		["room", 2],
+		["stone-town", 2],
+		["mud-village", 2],
+		["log-yard", 2],
+		["city-park", 2],
+		["farmland", 2],
+		["stone-quay", 2],
+		["seaside-town", 2],
+		["festival-square", 2],
 	]);
 	const told = digest(registered);
 	for (const [, on] of seats) expect(told).toContain(`- ${on} (`);
@@ -192,7 +202,7 @@ test("one sits on what somebody has put there, and looks back the way they came"
 		"stool",
 		registered.stages["river-bank"]!,
 		opening!,
-		() => 0.4,
+		() => ({ high: 0.4, ahead: 0 }),
 	)!;
 	expect(seat.by).toContain("bank");
 	expect(seat.back).toBeGreaterThan(0.3);
@@ -211,6 +221,35 @@ test("one sits on what somebody has put there, and looks back the way they came"
 		{ barrel: "barrel" },
 	);
 	expect(faults(barrel)).toEqual([["noSeat", "a0e", "barrel"]]);
+});
+
+test("one sits near the front of what is deep, clear of it as they stand before it, and nobody goes over with it", () => {
+	const begins = { ann: "square", seat: "square" };
+	const on = (prop: string, ...events: Event[]) =>
+		work(
+			"stone-square",
+			begins,
+			[{ do: "sit", who: "ann", on: "seat" }, ...events],
+			{ seat: prop },
+		);
+	const over = { do: "startle", who: "ann", how: "flat" };
+	expect(faults(on("chair", over))).toEqual([]);
+	for (const prop of ["settle", "sofa", "bed"]) {
+		const [table] = played(on(prop));
+		const { sits } = sceneAt(table!, table!.to).people.get("ann")!;
+		const { size, seats } = made[prop]!.make();
+		const behind = sits!.back;
+		const [, high, ahead] = seats![0]!;
+		expect(sits!.high).toBe(high);
+		// (Between their hips and its front there is room for no more than their thighs, and a quilt.)
+		const front = Math.min(size[2] / 2, 0.43);
+		expect(front - ahead).toBeLessThan(0.32);
+		expect(front - ahead).toBeGreaterThan(0.15);
+		// (And their heels are not in it.)
+		expect(behind + ahead - front).toBeGreaterThan(0.1);
+		expect(faults(on(prop, over))).toEqual([["sits", "a1e", "ann", "seat"]]);
+		expect(faults(on(prop, { do: "stand", who: "ann" }))).toEqual([]);
+	}
 });
 
 test("what nobody does who sits is told, with what would mend it", () => {

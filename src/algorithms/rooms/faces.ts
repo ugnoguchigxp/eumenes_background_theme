@@ -10,6 +10,9 @@ import { after, boundsOf, doubled, inside } from "./outline";
 import { growing } from "./pieces";
 
 const CELL = 0.12;
+/** What two places have the same of, if they are the same to a hundredth of a millimetre. */
+const keyOf = (a: number, b: number) =>
+	Math.round(a * 1e5) * 4e6 + Math.round(b * 1e5) + 1e6;
 
 /** What of a shape is on that side of a line on which `keeps` is more than 0. */
 function cut(shape: readonly P[], keeps: (p: P) => number): P[] {
@@ -41,7 +44,7 @@ export function level(
 ) {
 	const out = growing();
 	const { left, right, back, front } = boundsOf(outline);
-	const ids = new Map<string, number>();
+	const ids = new Map<number, number>();
 	/** Whether a wall goes through a field. */
 	const crossed = (x: number, z: number) =>
 		outline.some(([ax, az], i) => {
@@ -53,7 +56,7 @@ export function level(
 				Math.max(az, bz) >= z
 			);
 		});
-	const lay = (shape: readonly P[], half: string) => {
+	const lay = (shape: readonly P[], half: 0 | 1) => {
 		if (shape.length < 3 || Math.abs(doubled(shape)) < 2e-7) return;
 		// (It leans the same way all over a field.)
 		const mean = [0, 1].map(
@@ -67,7 +70,7 @@ export function level(
 		const by = looks / Math.hypot(sx, 1, sz);
 		const look: V = [-sx * by, by, -sz * by];
 		const own = shape.map((p) => {
-			const key = `${half} ${p[0].toFixed(4)} ${p[1].toFixed(4)}`;
+			const key = keyOf(p[0] - left, p[1] - back) * 2 + half;
 			const there =
 				ids.get(key) ?? out.corner([p[0], up(p), p[1]], look, [p[0], p[1], 0]);
 			ids.set(key, there);
@@ -106,12 +109,12 @@ export function level(
 				])
 					shape = cut(shape, keeps);
 			} else if (!inside(outline, [x + cell / 2, z + cell / 2])) continue;
-			if (!side) lay(shape, "");
+			if (!side) lay(shape, 0);
 			else {
-				lay(cut(shape, side), "a");
+				lay(cut(shape, side), 0);
 				lay(
 					cut(shape, (p) => -side(p)),
-					"b",
+					1,
 				);
 			}
 		}
@@ -131,12 +134,23 @@ type Face = {
 	from: number;
 	/** How far the way it looks is turned to the left at both its ends: a piece of a curve. */
 	bends: P;
+	/** How large its fields are. */
+	cell?: number;
 };
 
 /** A wall seen from within, a shape for each of its bands from the lowest up. */
-export function face({ long, holes, roof, ridges, bands, from, bends }: Face) {
+export function face({
+	long,
+	holes,
+	roof,
+	ridges,
+	bands,
+	from,
+	bends,
+	cell = CELL,
+}: Face) {
 	const outs = Array.from({ length: bands.length + 1 }, growing);
-	const ids = outs.map(() => new Map<string, number>());
+	const ids = outs.map(() => new Map<number, number>());
 	const marks = [
 		0,
 		long,
@@ -147,7 +161,7 @@ export function face({ long, holes, roof, ridges, bands, from, bends }: Face) {
 		.toSorted((a, b) => a - b)
 		.filter((a, i, all) => !i || a - all[i - 1]! > 1e-5);
 	const corner = (band: number, a: number, up: number) => {
-		const key = `${a.toFixed(5)} ${up.toFixed(5)}`;
+		const key = keyOf(a, up);
 		const own = ids[band]!;
 		const turn = bends[0] + ((bends[1] - bends[0]) * a) / long;
 		const there =
@@ -162,8 +176,8 @@ export function face({ long, holes, roof, ridges, bands, from, bends }: Face) {
 	};
 	const rows = (low: number, high: number) => {
 		const all: number[] = bands.filter((b) => b > low && b < high);
-		for (let k = Math.floor(low / CELL) + 1; k * CELL < high; k++)
-			if (all.every((b) => Math.abs(b - k * CELL) > 0.02)) all.push(k * CELL);
+		for (let k = Math.floor(low / cell) + 1; k * cell < high; k++)
+			if (all.every((b) => Math.abs(b - k * cell) > 0.02)) all.push(k * cell);
 		return all.toSorted((a, b) => a - b);
 	};
 	/** Between two lines, from one height at either to another. */
@@ -193,13 +207,14 @@ export function face({ long, holes, roof, ridges, bands, from, bends }: Face) {
 	};
 	for (const [i, end] of marks.slice(1).entries()) {
 		const start = marks[i]!;
-		const many = Math.ceil((end - start) / CELL - 1e-6);
+		const half = (start + end) / 2;
+		const hole = holes.find((h) => half > h.from && half < h.to);
+		// (The edge of a hole may be a curve.)
+		const many = Math.ceil((end - start) / (hole ? CELL : cell) - 1e-6);
 		for (let k = 0; k < many; k++) {
 			const [a, b] = [k, k + 1].map(
 				(n) => start + ((end - start) * n) / many,
 			) as [number, number];
-			const middle = (a + b) / 2;
-			const hole = holes.find((h) => middle > h.from && middle < h.to);
 			const roofs: P = [roof(a), roof(b)];
 			if (!hole) {
 				strip(a, b, [0, 0], roofs);

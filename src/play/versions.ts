@@ -4,6 +4,7 @@
  * knows of it has said so.
  */
 import type { Edit } from "./edit";
+import { madeOf, withOwn } from "./own-stages";
 import { own, type Registered } from "./registered";
 import type { Work } from "./script";
 
@@ -19,10 +20,10 @@ type Used = {
 };
 
 /** Every use that a work makes of something registered. */
-export function usedIn(
-	{ cast, props: things, scenes, madeWith }: Work,
-	{ stages, props, spells = {}, people }: Registered,
-): Used[] {
+export function usedIn(work: Work, registered: Registered): Used[] {
+	const { cast, props: things, scenes, madeWith } = work;
+	const { props, spells = {}, people } = registered;
+	const { stages } = withOwn(work, registered);
 	const of = (
 		what: "stage" | "prop" | "spell",
 		id: string,
@@ -38,7 +39,13 @@ export function usedIn(
 	});
 	return [
 		...scenes.map(({ id, stage }) =>
-			of("stage", id, stage, madeWith?.stages, stages),
+			of(
+				"stage",
+				id,
+				madeOf(work, stage).like,
+				madeWith?.stages,
+				registered.stages,
+			),
 		),
 		...things.map(({ id, prop }) =>
 			of("prop", id, prop, madeWith?.props, props),

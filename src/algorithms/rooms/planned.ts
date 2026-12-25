@@ -1,8 +1,10 @@
 /** From a few values to a plan: which wall has which windows and doors, and where pillars stand and lamps hang. */
+import { ceilingOf } from "./ceiling";
 import { counted, seeded, within as inRange } from "../limits";
 import { randomOf } from "../random";
 import {
 	type Asked,
+	type Ceiling,
 	lampKinds,
 	type Opening,
 	type P,
@@ -27,8 +29,16 @@ const EDGE = 0.2;
 const APART = 0.28;
 /** Metres that are left between an opening and the ceiling. */
 const OVER = 0.16;
+/** One walks through a round opening as through any other: so wide it is at the least, and as high as a low door. */
+const ROUND = { wide: 1.92, high: 0.94 };
 /** How thick walls are. */
 const THICK = 0.16;
+/** So high is a room at the very most. */
+const HIGHEST = 6.4;
+/** So high over the floor lamps hang, or higher; one walks under them; and no cord is longer. */
+const HANGS = 2.75;
+const WALK = 1.95;
+const LONGEST = 2.4;
 /** What asks for whole numbers. */
 const many = ["windows", "doors", "pillars", "lamps"] as const;
 
@@ -36,7 +46,11 @@ type Wanted<S extends string> = Omit<Opening<S>, "at">;
 
 /** What the windows and the doors are like at that height of the room: they come down and get lower, for it to be there. */
 function wantedOf<S extends string>(asked: Asked<S>) {
-	const { high, head, doorHead, windowWide, doorWide } = asked;
+	const { high, head, doorHead, windowWide } = asked;
+	const doorWide =
+		doorHead === "round"
+			? Math.max(ROUND.wide, asked.doorWide)
+			: asked.doorWide;
 	const most = high - OVER;
 	const low = Math.min(asked.windowLow, most - 0.4);
 	const tall = Math.min(asked.windowHigh, most - low);
@@ -58,7 +72,7 @@ function wantedOf<S extends string>(asked: Asked<S>) {
 		// (The floor cuts a little off a round one.)
 		high: Math.min(
 			most,
-			doorHead === "round" ? doorWide * 0.94 : asked.doorHigh,
+			doorHead === "round" ? doorWide * ROUND.high : asked.doorHigh,
 		),
 		low: 0,
 		head: doorHead,
@@ -158,19 +172,19 @@ function curved<S extends string>(asked: Asked<S>, told: string[]) {
 	];
 	const flat = ({ wide }: Wanted<S>) => wide + 2 * EDGE;
 	// (Those that there is no room for are told of, windows before doors.)
-	const room = () =>
-		rounded(asked.wide, asked.deep, wanted.map(flat)).flats.filter(
-			(it) => it !== undefined,
-		).length;
 	let [windows, others] = [asked.windows, asked.doors];
-	while (room() < wanted.length) {
-		if (windows) {
-			told.push(`no wall has room for window ${windows--}`);
-			wanted.shift();
-		} else {
-			told.push(`no wall has room for door ${others--}`);
-			wanted.pop();
-		}
+	for (;;) {
+		const { flats } = rounded(asked.wide, asked.deep, wanted.map(flat));
+		const over = wanted.length - flats.filter((it) => it !== undefined).length;
+		if (!over) break;
+		for (let k = 0; k < over; k++)
+			if (windows) {
+				told.push(`no wall has room for window ${windows--}`);
+				wanted.shift();
+			} else {
+				told.push(`no wall has room for door ${others--}`);
+				wanted.pop();
+			}
 	}
 	const [first, ...rest] = wanted.slice(windows);
 	const order = [
@@ -204,8 +218,8 @@ function spread(
 	if (!many) return [];
 	const { left, right, back, front } = boundsOf(outline);
 	const all: P[] = [];
-	for (let x = left; x <= right; x += 0.1)
-		for (let z = back; z <= front; z += 0.1) {
+	for (let x = left; x <= right; x += 0.15)
+		for (let z = back; z <= front; z += 0.15) {
 			const at: P = [x, z];
 			if (
 				inside(outline, at) &&
@@ -291,7 +305,10 @@ export function planned<S extends string>(
 	}
 	const chance = randomOf(seed, 211);
 	const told: string[] = [];
-	const { shape, wide, deep, high, ceiling, rise } = asked;
+	const { shape, wide, deep, high, ceiling } = asked;
+	const rise = ceiling === "flat" ? 0 : Math.min(asked.rise, HIGHEST - high);
+	if (ceiling !== "flat" && rise < asked.rise)
+		told.push(`the ceiling rises by ${rise.toFixed(2)} m, and no more`);
 	const round = shape === "round" ? curved(asked, told) : undefined;
 	const outline = round?.outline ?? outlineOf(shape as "box", wide, deep);
 	const walls = round?.walls ?? cornered(asked, outline, told, chance);
@@ -305,23 +322,29 @@ export function planned<S extends string>(
 	);
 	if (pillars.length < asked.pillars)
 		told.push(`there is room for ${pillars.length} pillars`);
+	const roof: Ceiling<S> = {
+		kind: ceiling,
+		rise,
+		way: ceiling === "shed" ? -90 : 0,
+		...(asked.beams && { beams: asked.beams }),
+	};
+	const sky = ceilingOf({ outline, high, ceiling: roof });
 	const [down, across] = lampKinds[asked.lamp];
-	// (In a low room they hang so that one can walk under them.)
-	const drop = Math.min(down, Math.max(0.07, high - 1.95));
 	const lamps = spread(outline, asked.lamps, across / 2 + 0.2, pillars).map(
-		(at) => ({ kind: asked.lamp, at, drop }),
+		(at) => {
+			const over = sky.up(at);
+			// (Under a high ceiling they hang down to where their light is of use, and one can always walk under them.)
+			const least = down > 0.2 ? Math.max(down, over - HANGS) : down;
+			const drop = Math.max(0.07, Math.min(least, LONGEST, over - WALK));
+			return { kind: asked.lamp, at, drop };
+		},
 	);
 	if (lamps.length < asked.lamps) told.push("there is no room for the lamps");
 	return {
 		outline,
 		high,
 		thick: THICK,
-		ceiling: {
-			kind: ceiling,
-			rise: ceiling === "flat" ? 0 : rise,
-			way: ceiling === "shed" ? -90 : 0,
-			...(asked.beams && { beams: asked.beams }),
-		},
+		ceiling: roof,
 		walls,
 		pillars,
 		lamps,

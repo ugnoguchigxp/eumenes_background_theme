@@ -35,6 +35,8 @@ import {
 	unit,
 	type V,
 } from "../src/algorithms/vector";
+import { door } from "../src/things/door";
+import { window } from "../src/things/window";
 import { aloneOf } from "./alone";
 
 const usual: Asked = {
@@ -163,7 +165,7 @@ function* faultsOf(name: string, shape: Mesh) {
 /** How much of a wall an opening takes, reckoned across it at many heights. */
 function areaOfHole(o: Shaped) {
 	const { across } = edges(o);
-	const many = 400;
+	const many = 200;
 	let sum = 0;
 	for (let k = 0; k < many; k++) {
 		const [a, b] = across(o.low + (o.high * (k + 0.5)) / many);
@@ -221,19 +223,16 @@ function* faultsOfRoom(asked: Asked, seed: number) {
 		sum(all("ceiling"), (look) => -look[1]),
 		floor,
 	);
-	// The walls are as high as the ceiling over them, less the openings.
+	// The walls are as high as the ceiling over them, less the openings; where one looks in there is none.
 	const right = walls.reduce((total, wall, i) => {
+		if (wall.away) return total;
 		const w = wallAt(own, i);
-		const many = 2000;
+		const many = 200;
 		let area = 0;
 		for (let k = 0; k < many; k++)
 			area += (sky.up(w.on(((k + 0.5) / many) * w.long)) * w.long) / many;
 		return (
-			total +
-			area -
-			(wall.away
-				? w.long * 0.84 * own.high * 0.82
-				: wall.openings.reduce((o, it) => o + areaOfHole(it), 0))
+			total + area - wall.openings.reduce((o, it) => o + areaOfHole(it), 0)
 		);
 	}, 0);
 	yield near("the walls", sum(all("wall", "dado")), right);
@@ -241,13 +240,17 @@ function* faultsOfRoom(asked: Asked, seed: number) {
 	if (lights.length > 8) yield `${lights.length} lights are too many`;
 }
 
-test("a room in any of 200 ways is whole: all its openings are there or told of, and no wall has a gap or a lap", () => {
-	const faults: string[] = [];
-	for (let seed = 1; seed <= 200; seed++)
-		for (const fault of faultsOfRoom(any(seed), seed))
-			if (fault) faults.push(`${seed}: ${fault}`);
-	expect(faults).toEqual([]);
-});
+// (In four parts, for none to take long.)
+test.each([1, 51, 101, 151])(
+	"a room in any of 200 ways is whole, from %d on: all its openings are there or told of, and no wall has a gap or a lap",
+	(first) => {
+		const faults: string[] = [];
+		for (let seed = first; seed < first + 50; seed++)
+			for (const fault of faultsOfRoom(any(seed), seed))
+				if (fault) faults.push(`${seed}: ${fault}`);
+		expect(faults).toEqual([]);
+	},
+);
 
 test("the same values and seed make the same room, and there is nothing but the language in it", async () => {
 	const alone = await aloneOf<{ plan: typeof plan; shell: typeof shell }>(
@@ -304,6 +307,40 @@ test("light goes round no corner: in the arm of an L it is dark behind the wall"
 	// What the walls throw back does get there, and is less than at the lamp.
 	expect(at([3.5, -3.2], which + 2)).toBeGreaterThan(0.1);
 	expect(at([-3, 0.5], which + 2)).toBeGreaterThan(at([3.5, -3.2], which + 2));
+});
+
+test("a window and a door of every kind can be made in every shape, at any size", () => {
+	const wrong: string[] = [];
+	for (const [name, thing] of Object.entries({ window, door })) {
+		const { kind, wide, high } = thing.values;
+		for (const one of kind.of)
+			for (const head of heads)
+				for (const w of [0, 0.25, 0.6, 1])
+					for (const h of [0, 0.4, 1]) {
+						const [a, b] = [wide, high].map(
+							({ least, most }, i) => least + (most - least) * (i ? h : w),
+						) as [number, number];
+						const asked = { kind: one, head, wide: a, high: b };
+						try {
+							for (const it of (thing as typeof window)(asked as never).parts)
+								if (!it.shape.position.every(Number.isFinite))
+									wrong.push(`${name} ${JSON.stringify(asked)}: ${it.name}`);
+						} catch (error) {
+							wrong.push(`${name} ${JSON.stringify(asked)}: ${String(error)}`);
+						}
+					}
+	}
+	expect(wrong).toEqual([]);
+});
+
+test("one gets through a round door as through any other", () => {
+	for (const kind of ["none", "panelled"] as const) {
+		const own = plan({ ...usual, door: kind, doorHead: "round" }, 1);
+		const [found] = own.walls.flatMap(({ openings }) =>
+			openings.filter(({ is }) => is === "door"),
+		);
+		expect(found!.high).toBeGreaterThan(1.79);
+	}
 });
 
 test("an opening is as wide where it is measured as where it is drawn, whatever it ends in", () => {

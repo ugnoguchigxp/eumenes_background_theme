@@ -19,7 +19,8 @@ import {
 	woodsAt,
 } from "./land";
 import { cragFragment, cragVertex } from "../../parts/crags/glsl";
-import { groundFragment, groundVertex, weathered } from "./shaders";
+import { groundVertex } from "../open-hills";
+import { farFragment, groundFragment, weathered } from "./shaders";
 
 /** Places of the ground: where, which way it looks there, and what the shader is told of it. */
 function sheet(many: number) {
@@ -149,12 +150,12 @@ export function createGround(uniforms: Record<string, IUniform>, grid: Grid) {
 	const near = new ShaderMaterial({
 		uniforms: own,
 		vertexShader: groundVertex,
-		fragmentShader: groundFragment(false),
+		fragmentShader: groundFragment,
 	});
 	const far = new ShaderMaterial({
 		uniforms: own,
 		vertexShader: groundVertex,
-		fragmentShader: groundFragment(true),
+		fragmentShader: farFragment,
 		polygonOffset: true,
 		polygonOffsetFactor: 2,
 		polygonOffsetUnits: 8,

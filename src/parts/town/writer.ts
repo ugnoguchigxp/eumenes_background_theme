@@ -13,7 +13,7 @@ import {
 	type Tint,
 } from "./kinds";
 import { hash, randomOf } from "../random";
-import { mostAt } from "../sights";
+import { mostAt } from "../../algorithms/sights";
 
 export function scale(tint: Tint, by: number): Tint {
 	return [tint[0] * by, tint[1] * by, tint[2] * by];

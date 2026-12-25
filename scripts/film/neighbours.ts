@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import type { BuildConfig, BunPlugin } from "bun";
 
 /** `new URL("./scene.glb", import.meta.url)`, as a source writes the address of a file beside it. */
 const neighbour =
@@ -25,7 +24,7 @@ async function placed(
 /** Puts the address that `addressOf` gives in place of each neighbour's, wherever the source lies but in a package. */
 function neighbours(
 	addressOf: (path: string) => string | Promise<string>,
-): BunPlugin {
+): Bun.BunPlugin {
 	return {
 		name: "neighbours",
 		setup(build) {
@@ -60,13 +59,13 @@ function neighbours(
  * fails when an address is left that would lead nowhere.
  */
 export async function buildWithNeighbours(
-	config: BuildConfig & { outdir: string },
+	config: Bun.BuildConfig & { outdir: string },
 ) {
 	const { outdir, plugins = [] } = config;
 	const file = (path: string) =>
 		placed(outdir, path, readFileSync(path), extname(path));
 	const build = async (
-		of: BuildConfig,
+		of: Bun.BuildConfig,
 		addressOf: (path: string) => string | Promise<string>,
 	) => Bun.build({ ...of, plugins: [...plugins, neighbours(addressOf)] });
 

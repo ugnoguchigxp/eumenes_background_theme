@@ -12,36 +12,42 @@ const marks = {
 		means: "By the low wall of the glasshouse's garden, at its way in",
 		at: [-5.4, 4.5],
 		spot: [-5.4, 3.9],
+		open: true,
 	},
 	meeting: {
 		means: "Where people meet, at the corner of the glasshouse's wall",
 		at: [-1, 4.5],
 		spot: [-1, 3.9],
+		open: true,
 	},
 	"meeting-beside": {
 		means: "At the corner too, within reach of whoever is at `meeting`",
 		at: [-1.95, 4.5],
 		spot: [-1.95, 3.9],
+		open: true,
 	},
 	square: {
 		means: "Where the square opens towards the arches of the viaduct",
 		at: [2, 4.5],
 		spot: [2, 3.9],
+		open: true,
 	},
 	"square-beside": {
 		means: "There too, within reach of whoever is at `square`",
 		at: [2.95, 4.5],
 		spot: [2.95, 3.9],
+		open: true,
 	},
 	tower: {
 		means: "Further along the square, on the way to the tower",
 		at: [6, 4.5],
 		spot: [6, 3.9],
+		open: true,
 	},
 } satisfies StagePlan["marks"];
 
 export const stoneSquare: StagePlan = {
-	version: 3,
+	version: 4,
 	means:
 		"The square of an old town of stone: cobbles and tram rails, street lamps, a glasshouse, a tower and the arches of a viaduct",
 	marks,

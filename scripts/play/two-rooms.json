@@ -1,0 +1,202 @@
+{
+	"format": 2,
+	"title": "二つの部屋",
+	"seed": 4,
+	"cast": [
+		{
+			"id": "grandmother",
+			"name": "祖母",
+			"person": { "seed": 12, "sex": -1, "age": 72 }
+		},
+		{
+			"id": "girl",
+			"name": "孫",
+			"person": { "seed": 3, "sex": -1, "age": 18 }
+		}
+	],
+	"props": [
+		{
+			"id": "tea",
+			"name": "湯のみ",
+			"prop": "mug",
+			"values": {
+				"ear": "none",
+				"drink": "green-tea",
+				"high": 0.08,
+				"stuff": "stoneware"
+			}
+		},
+		{ "id": "letter", "name": "手紙", "prop": "letter" }
+	],
+	"stages": {
+		"tea-room": {
+			"name": "祖母の座敷",
+			"like": "room",
+			"values": { "style": "japanese" }
+		},
+		"tower-room": {
+			"name": "塔の部屋",
+			"like": "room",
+			"values": {
+				"style": "medieval",
+				"shape": "octagon",
+				"wide": 7.5,
+				"deep": 6.5
+			}
+		}
+	},
+	"scenes": [
+		{
+			"id": "at-home",
+			"title": "雨の座敷",
+			"stage": "tea-room",
+			"time": "day",
+			"weather": "rain",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"grandmother": "behind-table",
+					"girl": "inside-door",
+					"tea": "behind-table",
+					"letter": "girl"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "sit",
+							"who": "grandmother",
+							"on": "table-seat"
+						},
+						{
+							"id": "e2",
+							"do": "say",
+							"who": "girl",
+							"text": "おばあちゃん、手紙が来たよ。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "walk",
+							"who": "girl",
+							"to": "behind-table-beside"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "putDown",
+							"who": "girl",
+							"what": "letter",
+							"at": "behind-table-beside"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "sit",
+							"who": "girl",
+							"on": "table-seat-beside"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "grandmother",
+							"text": "遠い国の、塔の部屋の話だね。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{ "id": "e7", "do": "pickUp", "who": "grandmother", "what": "tea" }
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e8",
+							"do": "use",
+							"who": "grandmother",
+							"what": "tea",
+							"how": "drink"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "girl",
+							"text": "行ってみたいな。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "far-away",
+			"title": "雪の塔",
+			"stage": "tower-room",
+			"time": "night",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": { "girl": "by-the-window", "grandmother": "floor-middle" }
+			},
+			"beats": [
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "girl",
+							"text": "雪がやまないね。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e11",
+							"do": "walk",
+							"who": "girl",
+							"to": "floor-middle-beside"
+						},
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "grandmother",
+							"text": "こっちへおいで。ろうそくの下は暖かいよ。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{ "id": "e13", "do": "gesture", "who": "girl", "how": "clap" },
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "girl",
+							"text": "ほんとうに来ちゃった。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

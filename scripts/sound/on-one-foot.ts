@@ -7,7 +7,7 @@ import { taleScore } from "./tale";
 const folk =
 	"instrumental, klezmer trio, clarinet, accordion and plucked double bass, clear melody, acoustic, comic, no vocals";
 export const onOneFoot = taleScore("on-one-foot", tale, {
-	walks: ["stone-square"],
+	walks: ["mud-village", "earth"],
 	sounds: {
 		dusk,
 		courtyard,
@@ -49,7 +49,7 @@ export const onOneFoot = taleScore("on-one-foot", tale, {
 			-19,
 			{ takes: 3 },
 		),
-		stone: fallOn.stone,
+		grass: fallOn.grass,
 		gasp: klezmer.gasp,
 		lose: klezmer.lose,
 		glad: klezmer.glad,
@@ -83,7 +83,7 @@ export const onOneFoot = taleScore("on-one-foot", tale, {
 		["「ねらったのは", "pound-1", 6.8],
 		["「ヒレルは、バビ", "gasp-1", 2.2],
 		["「男は、しばらく", "washing-2", 4],
-		["bet startle joker down", "stone-1", 0.35],
+		["bet startle joker down", "grass-1", 0.35],
 		["「あんたのせいで", "coins-2", 3.5],
 		["「怒ったのは", "lose-1", 2.5],
 		["「片足で立っていると", "boing-1", 2.6],
@@ -91,7 +91,7 @@ export const onOneFoot = taleScore("on-one-foot", tale, {
 		["「原文によれば", "stick-3", 2.8],
 		["second startle man back", "gasp-2"],
 		["「何十冊が", "glad-1", 5.4],
-		["second startle man down", "stone-2", 0.35],
+		["second startle man down", "grass-2", 0.35],
 		["「その説明が", "books-1", 2.6],
 	],
 });

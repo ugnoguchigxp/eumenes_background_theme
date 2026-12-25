@@ -5,6 +5,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileAt, workers } from "./files";
+import { styleNames } from "../src/rooms";
+import { presets } from "../src/stages/grounds/presets";
 import type {} from "./stages.fixture";
 
 test.use({
@@ -79,6 +81,8 @@ for (const name of [
 	"stone-square",
 	"temple-veranda",
 	"waterfall-basin",
+	...styleNames.map((style) => `room-${style}`),
+	...Object.keys(presets),
 ])
 	test(`${name}: people are made out in every shot at any time of day, 24 pictures a second at Full HD`, async () => {
 		test.setTimeout(120_000);
@@ -152,11 +156,16 @@ for (const name of [
 
 /** Where in a shot open ground is seen, from left to right and from back to front. */
 const open = {
+	"city-park": ["above", [-3, 3], [1.5, 4]],
+	"front-steps": ["above", [-3, 3], [2.5, 5]],
 	"garden-pond": ["above", [0.5, 5], [-1.5, 1.5]],
 	"old-house": ["wide", [-2.5, 2.5], [2.5, 3.2]],
 	"river-bank": ["above", [-3, 4], [-5.5, -2]],
+	"shopping-street": ["above", [-3, 3], [1.5, 4]],
 	"station-platform": ["above", [0, 6], [-8.5, -3.2]],
+	"stone-quay": ["above", [-3, 3], [1.5, 4]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
+	"stone-town": ["above", [-3, 3], [1.5, 4]],
 	"temple-veranda": ["wide", [-4, 4], [3.2, 6]],
 	"waterfall-basin": ["above", [-8, -3.4], [2.8, 5.6]],
 } as const;
@@ -170,12 +179,22 @@ const under = {
 	"old-house": { eye: [0, 1.6, 1.2], to: [1.8, 0, -0.6], fov: 40 },
 	"temple-veranda": { eye: [0, 1.4, 1.2], to: [1.5, 0.2, -1.2], fov: 40 },
 } as const;
-/** Where water moves all the time, what falls on the land is seen from here and there. */
+/** Where nothing but sky is seen: no leaves in the wind, no fountain, and no white ground behind the snow. */
+const bare = [
+	{ eye: [0, 1.6, 4], to: [5, 13, 9], fov: 34 },
+	{ eye: [0, 1.6, 4], to: [-5, 13, 9], fov: 34 },
+] as const;
+/** Where water or leaves move all the time, what falls on the land is seen from here and there. */
 const dry = {
 	"waterfall-basin": [
 		{ eye: [-6, 1.6, -6], to: [-12, 1.4, 1], fov: 34 },
 		{ eye: [-6, 7, -3], to: [-13, 1, 7], fov: 34 },
 	],
+	"city-park": bare,
+	"front-steps": bare,
+	"shopping-street": bare,
+	"stone-quay": bare,
+	"stone-town": bare,
 } as const;
 /** The numbers of the fixture's scenes: by day under a cloudy sky, in rain and in snow. */
 const closed = [5, 9, 13] as const;

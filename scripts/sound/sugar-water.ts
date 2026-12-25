@@ -14,7 +14,7 @@ import { music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 export const sugarWater = taleScore("sugar-water", tale, {
-	walks: ["garden-pond", "temple-veranda"],
+	walks: ["city-park", "temple-veranda"],
 	sounds: {
 		office,
 		garden,

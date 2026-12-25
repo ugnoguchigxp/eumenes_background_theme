@@ -14,6 +14,7 @@ import {
 	type Registered,
 	type Timetable,
 } from "../../src/play";
+import { madeOf, withOwn } from "../../src/play/own-stages";
 import { known } from "../../src/play/registered";
 import { createView } from "../../src/player/view";
 import { nameOf } from "../play/japanese";
@@ -73,7 +74,11 @@ export function rulesOf(
 		plays: tables.at(-1)?.to ?? 0,
 		quiet: quietIn(tables, judged),
 		still: stillIn(tables),
-		faces: facesIn(tables, registered, acting),
+		faces: facesIn(tables, withOwn(judged.work, registered), {
+			...acting,
+			groundAt: (stage, x, z) =>
+				acting.groundAt(madeOf(judged.work, stage).like, x, z),
+		}),
 		pictures: picturesIn(tables),
 		done: eventsOf(judged).map((it) =>
 			"how" in it && it.how ? `${it.do} ${it.how}` : it.do,

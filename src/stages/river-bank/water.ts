@@ -27,7 +27,7 @@ import {
 import { flowAt, type Grid, landAt, shoreAt, WATER } from "./land";
 import { clamp } from "../../parts/vector";
 import type { Bulk } from "../../player/drawn";
-import { lighting } from "./shaders";
+import { lighting } from "../open-light";
 import { WADING, waterFragment, waterVertex } from "./water-glsl";
 
 /** A shin is told as thick as it is with what hangs about it: at the ankle, where the water is, it is so much of that. */

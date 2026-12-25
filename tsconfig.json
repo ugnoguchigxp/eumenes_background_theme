@@ -27,6 +27,7 @@
 		"film",
 		"examples/film",
 		"works/autumn-train",
+		"works/wishing-bridge",
 		"*.config.ts"
 	]
 }

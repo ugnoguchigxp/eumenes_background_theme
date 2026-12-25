@@ -68,21 +68,25 @@ function slice(
 			0,
 		);
 	const [start, end] = [nearest(from[0]), nearest(from[1])];
-	const path: [number, number][] = [];
-	for (let step = 0; step <= poly.length; step++) {
-		const i = (start + step) % poly.length;
-		path.push(poly[i]!);
-		if (step > 0 && i === end) break;
-	}
-	// If start/end still fell on the bottom chord without passing over the shoulder peak, walk the full upper arch.
-	const peak = Math.max(...poly.map((p) => p[1]));
-	if (poly.length >= 3 && Math.max(...path.map((p) => p[1])) < peak - 0.03) {
-		const full: [number, number][] = [];
-		for (let step = 0; step <= poly.length; step++)
-			full.push(poly[(start + step) % poly.length]!);
-		return { path: full, bare };
-	}
-	return { path, bare };
+	const walk = (dir: 1 | -1) => {
+		const out: [number, number][] = [];
+		let topY = -Infinity;
+		for (let step = 0; step <= poly.length; step++) {
+			const i = (start + dir * step + poly.length) % poly.length;
+			const pt = poly[i]!;
+			out.push(pt);
+			if (pt[1] > topY) topY = pt[1];
+			if (step > 0 && i === end) break;
+		}
+		return { path: out, topY };
+	};
+	const ccw = walk(1);
+	let peak = -Infinity;
+	for (const p of poly) if (p[1] > peak) peak = p[1];
+	// If the CCW arc took the bottom chord instead of passing over the shoulder peak, walk CW from start to end.
+	if (poly.length >= 3 && ccw.topY < peak - 0.03)
+		return { path: walk(-1).path, bare };
+	return { path: ccw.path, bare };
 }
 /**
  * What of a path lies on its own side of the neck: past that it bridges the neck to the other side.

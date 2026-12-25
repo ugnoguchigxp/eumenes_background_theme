@@ -13,7 +13,7 @@ import {
 	Wall,
 	type Writer,
 } from "../../parts/buildings/writer";
-import { mostAt } from "../../parts/sights";
+import { mostAt } from "../../algorithms/sights";
 import type { Dry } from "../../parts/weather/three";
 import { type Land, WATER } from "./land";
 import { DECK } from "./parts";

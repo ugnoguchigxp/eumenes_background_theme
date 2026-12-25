@@ -15,11 +15,24 @@ export const clips: Readonly<Record<string, Omit<Clip, "data">>> =
 			{ seconds, ...("loops" in rest && { loops: true as const }) },
 		]),
 	);
-/** Feet on each stage, and in water. */
+const { "old-house": earth, ...others } = kept.steps;
+/** Feet on each stage or on what is laid there, and in water. */
 export const feet: {
 	steps: Readonly<Record<string, readonly string[]>>;
 	wet: readonly string[];
-} = { steps: kept.steps, wet: kept.wet };
+} = {
+	steps: {
+		...others,
+		"old-house": earth,
+		farmland: earth,
+		"log-yard": earth,
+		"mud-village": earth,
+		earth,
+		grass: earth,
+		sand: earth,
+	},
+	wet: kept.wet,
+};
 
 /** `label` is what people read. */
 type Shown<T> = Readonly<Record<string, T & { means: string; label: string }>>;
