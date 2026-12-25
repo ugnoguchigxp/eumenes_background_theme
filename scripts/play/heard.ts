@@ -4,9 +4,9 @@
  */
 import type { Order } from "../../src/play";
 
-/** What may stand before an order and after it without saying anything. */
+/** What may stand before an order and after it without saying anything. (No two of these may make up a third: a long row of them could then be read in ever more ways, and would take ever longer.) */
 const before = String.raw`(?:(?:ちょっと|すこし|少し|いったん|一旦|一度|はい|じゃあ|では|ねえ|ごめん|すみません|すいません|あ|あの|えっと|劇を|映像を|再生を|上演を|画面を)[、,\s]*)*`;
-const after = String.raw`(?:[、,\s]*(?:ください|下さい|くれる|くれますか|くれませんか|もらえる|もらえますか|ちょうだい|ほしい|欲しい|ほしいです|欲しいです|お願い|おねがい|お願いします|おねがいします|ね|よ|な|です))*`;
+const after = String.raw`(?:[、,\s]*(?:ください|下さい|くれる|くれますか|くれませんか|もらえる|もらえますか|ちょうだい|ほしい|欲しい|お願い|おねがい|お願いします|おねがいします|ね|よ|な|です))*`;
 /** "show", "make it", "go back": how a sentence of the kind ends. */
 const show =
 	"(?:で|に|を|から|へ)?(?:みせて|見せて|みたい|見たい|みよう|見よう|うつして|映して|して|変えて|かえて|切り替えて)?";

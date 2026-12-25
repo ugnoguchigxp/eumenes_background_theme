@@ -49,6 +49,7 @@ export function obeyed(
 			const all = tables();
 			const here = tableAt(all, second);
 			const i = here ? all.indexOf(here) : -1;
+			// (Who says "the one before" means that. A button goes to this one's own beginning first: `sceneFrom`.)
 			return from(all[i + (order.to === "next" ? 1 : -1)]?.from);
 		}
 		case "view": {

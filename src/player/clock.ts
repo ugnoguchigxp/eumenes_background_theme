@@ -2,7 +2,7 @@
  * Which second of a work it is. The time itself comes from whoever calls: seconds that only ever grow, from
  * wherever they like. The second is worked out from when the clock was last set going, never added up.
  */
-import { playedAt, type Timetable } from "../play";
+import { playedAt, type Played, type Timetable } from "../play";
 
 export type Clock = {
 	/** The last second. */
@@ -49,19 +49,25 @@ export function createClock(from: readonly Timetable[]): Clock {
 	/** The second it was at when it was last set, and since when it has been going. */
 	let [set, since]: [number, number | undefined] = [0, undefined];
 	let speed = 1;
-	/** What it waits after, if it does: a beat, or the second that it was at before the first. */
-	let wait: { beat?: string | undefined; set: number } | undefined;
-	/** When the beat is over that it waits after; if that is gone, where it was. */
-	const over = ({ beat, set }: NonNullable<typeof wait>) =>
-		Math.max(
-			...events().flatMap((it) => (it.beat === beat ? [it.to] : [])),
-			beat === undefined ? set : 0,
-		) || set;
+	/** What it waits after, if it does: a beat, or how a scene begins of which no beat has. And the second it was at. */
+	let wait: ({ set: number } & Partial<Played>) | undefined;
+	/**
+	 * From where it goes on: where the beat is over that it waits after, or from the scene's beginning (there a beat may
+	 * have come that begins with it). If that is gone, where it was.
+	 */
+	const over = ({ scene, beat, set }: NonNullable<typeof wait>) =>
+		beat === undefined
+			? (tables.find((table) => table.scene === scene)?.from ?? set)
+			: Math.max(
+					0,
+					...events().flatMap((it) => (it.beat === beat ? [it.to] : [])),
+				) || set;
 	/** How far it goes by itself. */
 	const until = () => {
 		if (!wait) return seconds();
-		const end = over(wait);
-		return wait.beat === undefined ? end : Math.max(0, end - BEFORE);
+		return wait.beat === undefined
+			? wait.set
+			: Math.max(0, over(wait) - BEFORE);
 	};
 	const at = (now: number) =>
 		since === undefined
@@ -72,7 +78,8 @@ export function createClock(from: readonly Timetable[]): Clock {
 				);
 	const playing = (now: number) => since !== undefined && at(now) < until();
 	/** Whether it is to go on, if only later: whoever waits is. */
-	const goes = (now: number) => since !== undefined && at(now) < seconds();
+	const goes = (now: number) =>
+		since !== undefined && (wait !== undefined || at(now) < seconds());
 	function to(second: number, now: number, on = goes(now)) {
 		if (Number.isNaN(second)) throw new RangeError("the time is no number");
 		set = Math.min(seconds(), Math.max(0, second));
@@ -80,7 +87,11 @@ export function createClock(from: readonly Timetable[]): Clock {
 	}
 	/** It waits no longer. */
 	function leave(now: number) {
-		if (wait && since !== undefined && !playing(now)) to(over(wait), now, true);
+		if (!wait) return;
+		if (since !== undefined && !playing(now)) to(over(wait), now, true);
+		// (Whoever has stopped it stands there too: of a scene without a beat all is as it begins.)
+		else if (since === undefined && wait.beat === undefined)
+			set = Math.min(set, over(wait));
 		wait = undefined;
 	}
 	return {
@@ -108,7 +119,7 @@ export function createClock(from: readonly Timetable[]): Clock {
 		hasten(wanted, now) {
 			if (!(wanted > 0 && wanted < Infinity))
 				throw new RangeError(`no speed: ${wanted}`);
-			to(at(now), now);
+			to(at(now), now, since !== undefined);
 			speed = wanted;
 		},
 		again(event, now) {
@@ -121,7 +132,13 @@ export function createClock(from: readonly Timetable[]): Clock {
 			const [t, on] = [at(now), goes(now)];
 			// (Of those that began together, one that is not over: a glance is, long before what is told with it.)
 			const begun = t > 0 ? events().filter(({ from }) => from <= t) : [];
-			const old = begun.findLast(({ to }) => t < to) ?? begun.at(-1);
+			// Where all are over, the one that was so last.
+			const old =
+				begun.findLast(({ to }) => t < to) ??
+				begun.reduce<(typeof begun)[number] | undefined>(
+					(last, it) => (last && last.to > it.to ? last : it),
+					undefined,
+				);
 			tables = other;
 			const same = old && events().find(({ id }) => id === old.id);
 			to(
@@ -131,15 +148,17 @@ export function createClock(from: readonly Timetable[]): Clock {
 				now,
 				on,
 			);
+			// (Seconds of the tables before say nothing of these.)
+			if (wait) wait.set = set;
 		},
 		hold(now) {
-			const t = at(now);
-			const { beat } = playedAt(tables, t) ?? {};
-			to(t, now);
-			wait = { beat, set: t };
+			// (At the end of the work too it is to go on, with whatever is written there.)
+			const [t, on] = [at(now), since !== undefined];
+			wait = { ...playedAt(tables, t), set: t };
+			to(on ? Math.min(t, until()) : t, now, on);
 		},
 		release(now) {
-			if (wait) leave(now);
+			leave(now);
 		},
 	};
 }

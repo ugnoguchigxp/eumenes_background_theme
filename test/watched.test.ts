@@ -27,11 +27,7 @@ const asked = (played: { scene: string; beat?: string } | undefined) => ({
 
 test("the writer is told how far the work has been played, and how all stands then", async () => {
 	const { ask, prompts } = canned(
-		answered([]),
-		answered([]),
-		answered([]),
-		answered([]),
-		answered([]),
+		...Array.from({ length: 6 }, () => answered([])),
 	);
 	const told = async (played: Parameters<typeof asked>[0]) => {
 		await round(asked(played), registered, ask);
@@ -48,6 +44,40 @@ test("the writer is told how far the work has been played, and how all stands th
 	expect(later).toContain("- peach: at table, is open");
 	expect(later).toContain("- baby: in the arms of grandmother");
 	expect(await told({ scene: "home" })).toContain("only its beginning");
+	// What has been taken out is where it was laid, in the last scene that there may be too, whatever that is called.
+	const long = `home${"-again".repeat(6)}`;
+	const [home] = houseWork().scenes;
+	const last = {
+		...home!,
+		id: long,
+		beats: [
+			["n1", { do: "open", what: "peach" }],
+			["n2", { do: "pickUp", what: "baby" }],
+			["n3", { do: "walk", to: "door" }],
+			["n4", { do: "putDown", what: "baby" }],
+		].map(([id, does]) => ({
+			id,
+			events: [{ id: `${id}-e`, who: she, ...(does as object) }],
+		})),
+	};
+	const many = {
+		...houseWork(),
+		scenes: [
+			...Array.from({ length: 19 }, (_, i) => ({
+				...home!,
+				id: `s${i}`,
+				beats: [],
+			})),
+			last,
+		],
+	} as unknown as Work;
+	await round(
+		{ ...asked({ scene: long, beat: "n4" }), work: many },
+		registered,
+		ask,
+	);
+	expect(prompts.at(-1)!.user).toContain("- baby: at door");
+	expect(prompts.at(-1)!.user).toContain("- peach: at table, is open");
 	expect(await told(undefined)).toContain("nothing of it has been played yet");
 	expect(prompts[0]!.system).toContain("# While it is watched");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain('"leave"');

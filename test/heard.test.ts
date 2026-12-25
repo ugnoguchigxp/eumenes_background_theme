@@ -97,6 +97,18 @@ test("what is nothing else than an order is heard as that one", () => {
 	expect(Object.values(orders).flat().length).toBeGreaterThan(40);
 });
 
+test("however long somebody goes on, it is heard at once", () => {
+	const began = performance.now();
+	for (const word of ["ほしいです", "お願いします", "です、", "あの、", "ね"])
+		for (const words of [
+			`止めて${word.repeat(180)}x`,
+			`${word.repeat(180)}止めてx`,
+		])
+			expect(heard(words)).toBeUndefined();
+	expect(performance.now() - began).toBeLessThan(500);
+	expect(heard("止めてほしいです")).toEqual({ do: "stop" });
+});
+
 test("what asks for another work, or for an answer, is no order", () => {
 	expect(others.filter(heard)).toEqual([]);
 	expect(others.length).toBeGreaterThan(20);

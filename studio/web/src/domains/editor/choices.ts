@@ -2,6 +2,7 @@
 import {
 	check,
 	edited,
+	insideOf,
 	registered,
 	type Edit,
 	type Event,
@@ -10,12 +11,24 @@ import {
 } from "@shared/play";
 
 type SceneScript = Work["scenes"][number];
+type Standing = NonNullable<Judgement["scenes"][number]["opening"]>;
 type Id = { id: string };
 const ids = (all: readonly Id[]) => all.map(({ id }) => id);
 
 /** The things of a work that can be opened, and may have another in them till then. */
 export const boxesIn = ({ props }: Work) =>
 	props.filter(({ prop }) => registered.props[prop]?.can.includes("open"));
+
+/** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are. */
+export function placesIn(now: Standing) {
+	const by = new Map([...now.holds].map(([who, what]) => [what, who]));
+	return Object.fromEntries(
+		[...now.at.keys()].map((it) => [
+			it,
+			insideOf(it, now) ?? now.at.get(by.get(it) ?? it)!,
+		]),
+	);
+}
 
 /** All names that may stand in a scene's events. */
 export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {

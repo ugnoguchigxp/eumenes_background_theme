@@ -19,6 +19,8 @@ const [table] = tables;
 const when = (id: string) => table!.events.find((event) => event.id === id)!;
 const endOf = (beat: string) =>
 	Math.max(...table!.events.flatMap((it) => (it.beat === beat ? [it.to] : [])));
+/** What takes no time, as the last beat of a work often does. */
+const glance = { do: "shot", shot: "wide" } as const;
 /** Two scenes: the second at the river. */
 const both = () => {
 	const work = houseWork();
@@ -133,6 +135,73 @@ test("it waits after the last beat too, and goes on with what is added", () => {
 	over.hold(when("e8").from + 0.1);
 	over.release(1e3);
 	expect([over.at(1e4), over.playing(1e4)]).toEqual([table!.to, false]);
+});
+
+test("a work that has come to its end goes on with what is written there then, unless it was stopped", () => {
+	const longer = both();
+	longer.scenes[1]!.beats.push(beat("b8", { ...glance, id: "e10" }));
+	const ending = tablesOf(longer);
+	const end = ending.at(-1)!.to;
+	longer.scenes[1]!.beats.push(
+		beat("b9", { id: "e11", do: "say", who: "grandmother", text: "ええ。" }),
+	);
+	const next = tablesOf(longer);
+	for (const [stopped, faster] of [
+		[false, false],
+		[false, true],
+		[true, false],
+	]) {
+		const clock = createClock(ending);
+		clock.play(0);
+		expect([clock.at(1e3), clock.playing(1e3)]).toEqual([end, false]);
+		if (stopped) clock.stop(1e3);
+		if (faster) clock.hasten(2, 1e3);
+		clock.hold(1e3);
+		// (What has been added is not to be seen before it is told to go on.)
+		clock.change(next, 1010);
+		expect(clock.at(1020)).toBeWithin(end - 0.0011, end + 1e-9);
+		clock.release(1020);
+		expect(clock.at(1020)).toBeCloseTo(end, 9);
+		expect(clock.playing(1020)).toBe(!stopped);
+		expect(clock.at(1e4)).toBeCloseTo(stopped ? end : next.at(-1)!.to, 9);
+	}
+	// With nothing added it is over.
+	const clock = createClock(ending);
+	clock.play(0);
+	clock.hold(1e3);
+	clock.release(1e3);
+	expect([clock.at(1e4), clock.playing(1e4)]).toEqual([end, false]);
+});
+
+test("a scene of which nothing has begun goes on from its beginning, with whatever begins there by then", () => {
+	const empty = both();
+	const { beats } = empty.scenes[1]!;
+	empty.scenes[1]!.beats = [];
+	const still = tablesOf(empty);
+	const { from, to } = still[1]!;
+	empty.scenes[1]!.beats = beats;
+	const next = tablesOf(empty);
+	for (const stopped of [false, true]) {
+		const clock = createClock(still);
+		clock.to(from + 0.4, 0);
+		if (!stopped) clock.play(0);
+		clock.hold(0.2);
+		const seen = clock.at(0.2);
+		expect(seen).toBeCloseTo(from + (stopped ? 0.4 : 0.6), 9);
+		expect(clock.at(9)).toBe(seen);
+		clock.change(next, 9);
+		expect(clock.at(10)).toBeLessThanOrEqual(seen);
+		clock.release(10);
+		expect([clock.at(10), clock.playing(10)]).toEqual([from, !stopped]);
+		expect(clock.at(1e3)).toBe(stopped ? from : next[1]!.to);
+	}
+	// Given up, it goes on to the end of what there is.
+	const clock = createClock(still);
+	clock.to(from + 0.4, 0);
+	clock.play(0);
+	clock.hold(0.2);
+	clock.release(0.3);
+	expect(clock.at(1e3)).toBe(to);
 });
 
 test("whoever goes elsewhere or stops it while it waits has their way", () => {

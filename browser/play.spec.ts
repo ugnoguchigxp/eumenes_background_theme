@@ -346,9 +346,9 @@ test("a work that cannot be played says what is wrong with it", async ({
 	page,
 }) => {
 	const broken = structuredClone(peach);
-	Object.assign(broken.scenes[0]!.beats[1]!.events[0]!, { to: "bridge" });
+	Object.assign(broken.scenes[0]!.beats[1]!.events[0]!, { to: "nowhere" });
 	await page.goto(pageOf(broken));
-	await expect(page.locator("#faults li")).toHaveText([/e4.*bridge.*浅瀬/]);
+	await expect(page.locator("#faults li")).toHaveText([/e4.*nowhere.*浅瀬/]);
 });
 
 test("whatever the words are, they are words, and all of them are to be seen", async ({

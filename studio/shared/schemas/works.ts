@@ -1,6 +1,13 @@
 /** What the API and the pages tell each other of works. */
 import { z } from "zod";
-import { editForm, form, orderForm, playedForm, type Fault } from "../play";
+import {
+	editForm,
+	form,
+	name,
+	orderForm,
+	playedForm,
+	type Fault,
+} from "../play";
 
 const id = z.string().regex(/^[a-z0-9]{1,40}$/);
 /** Who made a version: a person at the page, the page's writer, or a program that came by MCP. */
@@ -92,7 +99,7 @@ export const askFor = z.strictObject({
 	watched: z
 		.strictObject({
 			played: playedForm.optional(),
-			shot: z.string().max(40).optional(),
+			shot: name.optional(),
 		})
 		.optional(),
 });

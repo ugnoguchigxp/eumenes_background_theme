@@ -77,6 +77,8 @@ export type Judged = {
 	other?: true;
 	/** So many of its beats can be played, from the first on. */
 	plays: number;
+	/** How all stands when it is over, if that can be told. */
+	end?: Standing;
 };
 /** A work with what there is to say of it; no faults, and all of it can be played. */
 export type Judgement = { work: Work; faults: Fault[]; scenes: Judged[] };
@@ -130,9 +132,9 @@ export function check(raw: unknown, registered: Registered): Checked {
 	const scenes: Judged[] = [];
 	let last: { stage: string; end?: Standing } | undefined;
 	for (const scene of work.scenes) {
-		const { end, ...judged } = judge(scene, last, known, faults);
-		scenes.push({ id: scene.id, ...judged });
-		last = { stage: scene.stage, ...(end && { end }) };
+		const judged = judge(scene, last, known, faults);
+		scenes.push(judged);
+		last = { ...judged, stage: scene.stage };
 	}
 	return { work, faults, scenes };
 }
@@ -220,25 +222,24 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 	};
 }
 
-/** `end`: how things stand when it is over, if that can be told. */
 function judge(
 	scene: SceneScript,
 	last: { stage: string; end?: Standing } | undefined,
 	known: Known,
 	faults: Fault[],
-): Omit<Judged, "id"> & { end?: Standing } {
+): Judged {
 	const { id, beats } = scene;
 	const stage = own(known.stages, scene.stage);
 	if (!stage) {
 		const may = Object.keys(known.stages);
 		const wrong = said("missing", ["stage", scene.stage], may);
 		faults.push({ step: 2, of: id, ...wrong });
-		return { plays: 0 };
+		return { id, plays: 0 };
 	}
 	const opening = openingOf(scene, stage, last, known, faults);
 	const unnamed = misnamed(scene, stage, opening, known, faults);
 	if (!opening || [...opening.at.keys()].some((it) => known.lost.has(it)))
-		return { plays: 0 };
+		return { id, plays: 0 };
 	const before = faults.length;
 	const now = copied(opening);
 	// (How a scene leaves all has been judged with it.)
@@ -257,6 +258,7 @@ function judge(
 	);
 	const other = [id, ...opening.at.keys()].some((it) => known.others.has(it));
 	return {
+		id,
 		opening,
 		...(other && { other }),
 		plays: begins && !other ? Math.min(wrong ?? beats.length, unnamed) : 0,
@@ -320,7 +322,13 @@ function openingOf(
 				2,
 				said("missing", ["mark", where], [...Object.keys(marks), ...may]),
 			);
-		else if (!things.includes(who) || !may.includes(where))
+		// (Nor is anything in it that could be opened itself: one would stand open in the other.)
+		else if (
+			!things.includes(who) ||
+			(!lost.has(who) && can(who).includes("open"))
+		)
+			fault(2, said("cannotHold", [where, who], Object.keys(marks)));
+		else if (!may.includes(where))
 			fault(2, said("cannotHold", [where, who], may));
 		else {
 			taken.add(where);

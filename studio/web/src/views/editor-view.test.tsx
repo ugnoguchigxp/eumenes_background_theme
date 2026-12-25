@@ -819,10 +819,13 @@ describe("two in the house", () => {
 			{ do: "give" },
 			{ do: "feel", mood: "laughing" },
 		]);
-		// Begun with its own places, a scene that goes on has what was in the peach in it still.
+		// Begun with its own places, a scene that goes on has what was taken out of the peach where that is by then.
 		await user.click(button("場面を足す"));
 		await user.click(field("前の場面の続きから始める"));
-		expect(now().work.scenes[1]!.begins).toMatchObject({ at: {} });
+		expect(now().work.scenes[1]!.begins).toMatchObject({
+			at: { t1: "table", t2: "beside" },
+		});
+		expect(now().faults).toEqual([]);
 	});
 });
 

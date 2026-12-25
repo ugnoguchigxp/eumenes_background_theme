@@ -400,6 +400,18 @@ test("what cannot be is told of at the step that it belongs to", () => {
 		begins: { at: { ...places, baby: "peach", twin: "peach" } },
 	});
 	expect(told(two)).toContainEqual([2, "cannotHold", "home"]);
+	// Nor one that opens in another that does.
+	two.props[2]!.prop = "giant-peach";
+	Object.assign(two.scenes[0]!, {
+		begins: { at: { ...places, baby: "beside", twin: "peach" } },
+	});
+	expect(check(two, registered).faults).toMatchObject([
+		{
+			kind: "cannotHold",
+			names: ["peach", "twin"],
+			may: expect.arrayContaining(["door"]),
+		},
+	]);
 	const both = instead([lifted]);
 	both.scenes[0]!.beats.push(
 		beat(

@@ -1,6 +1,7 @@
 /** What a program that writes is told of a work that is being played while it is written on. */
 import {
 	check,
+	insideOf,
 	type Judgement,
 	type Played,
 	type Registered,
@@ -34,7 +35,7 @@ export function watching(
 	].join("\n");
 }
 
-/** Who and what is where once a beat is over: that is how a scene would begin that went on from there. */
+/** Who and what is where once a beat is over. */
 function standing(
 	work: Work,
 	id: string,
@@ -50,17 +51,16 @@ function standing(
 		scenes: [
 			...work.scenes.slice(0, last),
 			{ ...scene, beats: scene.beats.slice(0, count + 1) },
-			{ ...scene, id: `after-${id}`, begins: "as-left" as const, beats: [] },
 		],
 	};
 	const { scenes = [] } = check(past, registered) as Judgement;
-	const now = scenes.at(-1)?.opening;
+	const now = scenes.at(-1)?.end;
 	if (!now) return ["- it cannot be played so far"];
 	const by = new Map([...now.holds].map(([who, what]) => [what, who]));
 	return [...now.at].map(([one, mark]) => {
 		const holds = now.holds.get(one);
 		const mood = now.moods.get(one);
-		const box = now.within.get(one);
+		const box = insideOf(one, now);
 		const holder = by.get(one);
 		return [
 			holder

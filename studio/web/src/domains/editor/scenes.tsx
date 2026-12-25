@@ -10,7 +10,7 @@ import {
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import { before, Tool } from "./cards";
-import { best, boxesIn } from "./choices";
+import { best, boxesIn, placesIn } from "./choices";
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
 import { useFocusNext } from "./focus";
@@ -210,10 +210,7 @@ function Settings({
 								begins: event.target.checked
 									? "as-left"
 									: {
-											at: Object.fromEntries([
-												...(opening?.at ?? []),
-												...(opening?.within ?? []),
-											]),
+											at: opening ? placesIn(opening) : {},
 										},
 							})
 						}
@@ -233,7 +230,11 @@ function Settings({
 								{ value: AWAY, label: "出ない" },
 								...marks.map((value) => ({ value, label: called(value) })),
 								...boxesIn(work)
-									.filter(({ id }) => "prop" in it && id !== it.id)
+									.filter(
+										() =>
+											"prop" in it &&
+											!registered.props[it.prop]?.can.includes("open"),
+									)
 									.map(({ id }) => ({
 										value: id,
 										label: `${nameOf(id)}の中`,
