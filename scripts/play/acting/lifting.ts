@@ -1,11 +1,12 @@
 /** Bending down to a thing with both hands, and coming up with it or without it. */
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
-import type { PropDrawn } from "../../../src/player";
+import type { Grip, Hold } from "../../../src/player";
 import { arm, type Touch } from "./arms";
 import { type Built, LAYER } from "./built";
 import { stood } from "./legs";
 import { bent, moved, type Side, sides } from "./people";
+import { carriedSo, handOf, middleBy, turnedBy } from "./single";
 import { falling, footAt, type FootNow, printed, raisedHeel } from "./steps";
 import {
 	about,
@@ -22,10 +23,10 @@ import {
 } from "./turns";
 
 type Lift = NonNullable<PersonNow["lift"]>;
-type Grips = PropDrawn["grips"];
 
 /** How far a thing stands out toward whoever holds it: as a ball does, if nothing else is said of it. */
-const thickOf = ({ thick, left }: Grips) => thick ?? Math.hypot(...left.palm);
+const thickOf = ({ thick, left, right }: Hold) =>
+	thick ?? Math.hypot(...(left ?? right)!.palm);
 
 /** How far each part of them is with it. The parts do not go together: that is what tells a person from a hinge. */
 export type Doing = {
@@ -209,7 +210,7 @@ export function leastBent(stretched: (much: number) => number, enough: number) {
 export type Lifting = {
 	/** What it takes to get there, if the middle of the thing is so high. */
 	much(high: number): number;
-	feet(doing: Doing): Record<Side, FootNow>;
+	feet(doing: Pick<Doing, "when" | "knees">): Record<Side, FootNow>;
 	/** How far before where they stand their feet are, in the middle. */
 	ahead(when: number): number;
 };
@@ -219,16 +220,19 @@ export function lifting(
 	built: Built,
 	far: number,
 	turned: Quaternion,
-	grips: Grips,
+	grips: Hold,
 	groundAt: (x: number, z: number) => number,
 	{
 		further,
 		raised,
+		over,
 	}: {
 		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
-		further?: Grips;
+		further?: Hold;
 		/** It does not lie on the ground that they stand on, but higher up on something. */
 		raised?: boolean;
+		/** Their hands are over something that stands there, and not at what lies on the ground. */
+		over?: boolean;
 	} = {},
 ): Lifting {
 	const thick = thickOf(grips);
@@ -275,7 +279,7 @@ export function lifting(
 	});
 	const ahead = (when: number) =>
 		(step / 2) * eased(when, 0.05, 0.6) * (1 - eased(when, 1.35, 1.9));
-	const feet = ({ when, knees }: Doing) =>
+	const feet = ({ when, knees }: Pick<Doing, "when" | "knees">) =>
 		both((side) => {
 			const foot = built.feet[side];
 			const now = footAt(falls[side], foot, when);
@@ -288,7 +292,7 @@ export function lifting(
 	const known = new Map<number, number>();
 	/** The least that they have to bend for both hands to get there without their arms being quite straight. */
 	const solved = (high: number) => {
-		const at = { knees: 1, back: 1, when: 1 } as Doing;
+		const at = { knees: 1, back: 1, when: 1 };
 		const place = new Matrix4().compose(
 			new Vector3(0, high, far),
 			turned,
@@ -300,16 +304,17 @@ export function lifting(
 			stood(bones, built, down, crouched(bones, built, at, much, ahead(1)));
 			return Math.max(
 				...[grips, further ?? grips].flatMap((hold) =>
-					sides.map(
-						({ side }) =>
-							arm(bones, built, side, touched(hold[side], place), REACHING).far,
+					gripped(hold).map(
+						({ side, grip }) =>
+							arm(bones, built, side, touched(grip, place), REACHING).far,
 					),
 				),
 			);
 		};
-		// What is high up may be got further from again by bending more.
-		if (raised) return leastBent(stretched, 0.925);
 		let [low, most] = [0.1, 3];
+		// What is high up may be got further from again by bending more, and so may what is beyond a thing.
+		if (raised || (over && stretched(most) > 0.925))
+			return leastBent(stretched, 0.925);
 		for (let i = 0; i < 10; i++) {
 			const middle = (low + most) / 2;
 			if (stretched(middle) > 0.925) low = middle;
@@ -332,10 +337,16 @@ export function lifting(
 		ahead,
 	};
 }
+/** The hands that have a thing, each with its grip. */
+export const gripped = (grips: Hold) =>
+	sides.flatMap(({ side }) => {
+		const grip = grips[side];
+		return grip ? [{ side, grip }] : [];
+	});
 
 /** A grip where the thing is, a little off it if need be. */
 export function touched(
-	{ palm, into, about }: Grips["left"],
+	{ palm, into, about, along }: Grip,
 	thing: Matrix4,
 	off = 0,
 ): Touch {
@@ -343,7 +354,8 @@ export function touched(
 	return {
 		palm: new Vector3(...palm).applyMatrix4(thing).addScaledVector(way, -off),
 		into: way,
-		about,
+		...(about !== undefined && { about }),
+		...(along && { along: new Vector3(...along).transformDirection(thing) }),
 	};
 }
 
@@ -387,7 +399,8 @@ export type Carrying = {
 	hips: Vector3;
 	level: Quaternion;
 	thick: number;
-	tilt: number;
+	/** How it is turned while they stand upright. */
+	turn: Quaternion;
 	aside: number;
 };
 /** Who carries something leans back a little against its weight. */
@@ -397,10 +410,28 @@ export function leaning(bones: Bones, much: number) {
 	bones.add("spine_2", about(X, -2.5 * much));
 	bones.hips.z -= 0.012 * much;
 }
-export function carrying(built: Built, grips: Grips): Carrying {
+export function carrying(built: Built, grips: Hold): Carrying {
 	const bones = new Bones(built, built.idle.at(0));
-	leaning(bones, 1);
+	const one = handOf(grips);
 	const thick = thickOf(grips);
+	const own = (middle: Vector3, turn: Quaternion, aside: number) => ({
+		middle,
+		chest: ownPlace(bones, "spine_3", middle),
+		hips: ownPlace(bones, "hips", middle),
+		level: bones.turn("spine_3"),
+		thick,
+		turn,
+		aside,
+	});
+	if (one) {
+		const { hangs = false } = grips;
+		const grip = grips[one]!;
+		const { palm, looks, points } = carriedSo(bones, built, one, hangs);
+		const turn = turnedBy(grip, looks, points);
+		return own(middleBy(grip, turn, palm), turn, hangs ? 14 : 22);
+	}
+	const left = grips.left!;
+	leaning(bones, 1);
 	const elbow = bones
 		.at("left_arm")
 		.addScaledVector(
@@ -417,7 +448,7 @@ export function carrying(built: Built, grips: Grips): Carrying {
 			bones,
 			built,
 			"left",
-			touched(grips.left, new Matrix4().setPosition(at)),
+			touched(left, new Matrix4().setPosition(at)),
 			HOLDING,
 		);
 		const cost = at.z + 1.2 * Math.abs(up + 0.05) + 2 * Math.max(0, far - 0.8);
@@ -426,7 +457,7 @@ export function carrying(built: Built, grips: Grips): Carrying {
 	const place = new Matrix4().setPosition(middle);
 	let aside = 24;
 	for (; aside < 80; aside += 4) {
-		const { elbow } = arm(bones, built, "left", touched(grips.left, place), {
+		const { elbow } = arm(bones, built, "left", touched(left, place), {
 			...HOLDING,
 			aside,
 		});
@@ -436,15 +467,7 @@ export function carrying(built: Built, grips: Grips): Carrying {
 		);
 		if (elbow.x > wide + 0.05) break;
 	}
-	return {
-		middle,
-		chest: ownPlace(bones, "spine_3", middle),
-		hips: ownPlace(bones, "hips", middle),
-		level: bones.turn("spine_3"),
-		thick,
-		tilt: grips.tilt ?? 0,
-		aside,
-	};
+	return own(middle, about(X, (-(grips.tilt ?? 0) * 180) / Math.PI), aside);
 }
 /** Where a place is in the frame of a bone. */
 const ownPlace = (bones: Bones, name: string, at: Vector3) =>
@@ -466,7 +489,7 @@ export const HOLDING = {
 export function carried(
 	bones: Bones,
 	built: Built,
-	{ middle: upright, chest, hips, level, tilt }: Carrying,
+	{ middle: upright, chest, hips, level, turn: held }: Carrying,
 	up: number,
 ) {
 	const at = (name: string, own: Vector3) =>
@@ -479,34 +502,35 @@ export function carried(
 		bones.turn("spine_3").multiply(inverse(level)),
 		0.4 * own,
 	);
-	if (tilt) turn.multiply(new Quaternion().setFromAxisAngle(X, -tilt));
-	return { middle, turn };
+	return { middle, turn: turn.multiply(held) };
 }
 
 /** The thing no further from the shoulders than the hands can have it. */
 export function held(
 	bones: Bones,
 	built: Built,
-	grips: Grips,
+	grips: Hold,
 	thick: number,
 	middle: Vector3,
 	turn: Quaternion,
-	manner: typeof HOLDING,
+	manner: Parameters<typeof arm>[4],
 	/** How much it has to be clear of the body: not yet when it is only just off the ground between their knees. */
 	clear: number,
 ) {
 	const one = new Vector3(1, 1, 1);
+	// (A hanging arm is as straight as it ever is.)
+	const most = grips.hangs ? 0.98 : 0.93;
 	for (let round = 0; round < 5; round++) {
 		const place = new Matrix4().compose(middle, turn, one);
-		for (const { side } of sides) {
-			const to = touched(grips[side], place);
+		for (const { side, grip } of gripped(grips)) {
+			const to = touched(grip, place);
 			const { far } = arm(bones, built, side, to, manner);
-			if (far <= 0.93) continue;
+			if (far <= most) continue;
 			const from = bones.at(`${side}_arm`);
 			const back = from
-				.sub(new Vector3(...grips[side].palm).applyMatrix4(place))
+				.sub(new Vector3(...grip.palm).applyMatrix4(place))
 				.normalize();
-			middle.addScaledVector(back, (far - 0.93) * built.arm * 0.9);
+			middle.addScaledVector(back, (far - most) * built.arm * 0.9);
 		}
 		middle.z += clear * pushed(bones, built, middle, thick);
 	}

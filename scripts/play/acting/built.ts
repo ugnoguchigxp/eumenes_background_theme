@@ -62,6 +62,9 @@ export type Built = {
 	wide: readonly number[];
 	body: Body;
 	eyes: number;
+	/** In the shape's own stance: between the lips, and the ears' own holes. */
+	lips: Vector3;
+	ears: Record<Side, Vector3>;
 };
 /** Corners, and the bones that hold them. */
 type Held = { at: Float32Array; of: Uint8Array; hold: Uint8Array };
@@ -104,6 +107,21 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 			handing: mix(3.7, 4.3, old),
 		},
 		eyes: nose.y + lift,
+		...faceOf(rig, made.at),
+	};
+}
+
+function faceOf(
+	{ marks }: Rig,
+	at: Float32Array,
+): Pick<Built, "lips" | "ears"> {
+	const mark = (name: string) => new Vector3().fromArray(at, marks[name]! * 3);
+	return {
+		lips: mark("lip2").lerp(mark("lip3"), 0.5),
+		// (Between where it grows from the head and its rim.)
+		ears: both((side) =>
+			mark(`earroot_${side[0]}`).lerp(mark(`ear_${side[0]}`), 0.6),
+		),
 	};
 }
 

@@ -94,16 +94,19 @@ export const mug = thing({
 			deep: r,
 			high: high - 0.0074,
 		} as const;
+		/** Any place of its brim may come to the lips. */
+		const drink = { at: [0, high, 0], round: out(high)[0] } as const;
 		if (ear === "none") {
 			const [side] = out(high / 2);
 			const palm: V = [side, high / 2, 0];
 			return {
 				parts,
 				grips: {
-					one: { palm, into: [-1, 0, 0] },
+					one: { palm, into: [-1, 0, 0], about: 2 * palm[0] },
 					both: alike({ palm, into: [-1, 0, 0] }),
 				},
 				spots: { inside: floor },
+				uses: { drink },
 			};
 		}
 		// It is drawn by how far out of the wall it is, and then laid along that: so its ends go into the wall whatever that is like.
@@ -150,13 +153,14 @@ export const mug = thing({
 			parts,
 			// (Of both hands the right one lies against its side.)
 			grips: {
-				one,
+				one: { ...one, about: 0.02 },
 				both: {
 					left: one,
 					right: { palm: [-out(up)[0], up, 0], into: [1, 0, 0] },
 				},
 			},
 			spots: { inside: floor },
+			uses: { drink },
 		};
 	},
 });

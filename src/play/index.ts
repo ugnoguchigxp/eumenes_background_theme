@@ -3,14 +3,7 @@
  * `sceneAt` what there is to see at a time. `edited` changes a work. Nothing is drawn here, and nothing remembered from
  * one time to the next.
  */
-export {
-	check,
-	insideOf,
-	partsOf,
-	read,
-	type Fault,
-	type Judgement,
-} from "./check";
+export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
 export { digest } from "./digest";
 export { edited, editForm, type Edit, type Edited } from "./edit";
@@ -22,12 +15,15 @@ export {
 	emptyWork,
 	form,
 	moods,
+	uses,
 	name,
 	type Event,
 	type Mood,
 	type Time,
+	type Use,
 	type Work,
 } from "./script";
+export { insideOf } from "./standing";
 export {
 	lulls,
 	sceneFrom,
@@ -37,6 +33,7 @@ export {
 	type Lying,
 	type Timetable,
 	type Timing,
+	LOWERS,
 } from "./timetable";
 export { recorded } from "./versions";
 export { stepAt, type Step } from "./ways";

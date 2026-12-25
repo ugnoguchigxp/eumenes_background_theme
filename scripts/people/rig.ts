@@ -7,6 +7,8 @@ import type { Held } from "./piece";
 export interface Rig extends Held {
 	names: string[];
 	parents: number[];
+	/** Corners that have a name: of the lips, of the ears and so on. */
+	marks: Model["marks"];
 }
 export const sides = [
 	{ side: "left", g: 1 },
@@ -66,7 +68,7 @@ export function rigOf(model: Model): Rig {
 		names.push(`hem_${hem}_low`);
 		parents.push(upper);
 	}
-	return { names, parents, of, hold };
+	return { names, parents, of, hold, marks: model.marks };
 }
 /** The rig's joints of a person whose model joints these are. */
 export function jointsOf(rig: Rig, joints: Float32Array) {

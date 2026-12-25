@@ -4,6 +4,7 @@
  * is said how far each scene can be played, and what is wrong with it, so that whoever wrote it can put it right.
  */
 import { mended, misfits } from "../algorithms/values";
+import { aboutThings, busyWith, ON } from "./deeds";
 import type { Edit } from "./edit";
 import {
 	near,
@@ -18,10 +19,19 @@ import {
 	form,
 	type Beat,
 	type Event,
-	type Mood,
 	type SceneScript,
+	type Use,
 	type Work,
 } from "./script";
+import {
+	copied,
+	done,
+	goalOf,
+	insideOf,
+	nothing,
+	shutIn,
+	type Standing,
+} from "./standing";
 import { RENEW, usedIn } from "./versions";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
@@ -35,39 +45,6 @@ export type Fault = Said & {
 	fix?: Edit[];
 };
 
-/** Where all are and who has what, by names alone. */
-export type Standing = {
-	/** The mark that each person and thing of the scene is at: who is not here is not in it. Of a thing that is held, the last it was at. */
-	at: Map<string, string>;
-	/** By person. */
-	holds: Map<string, string>;
-	/** What each has turned their eyes to. */
-	looks: Map<string, string>;
-	/** Of whoever does not have their own face on, what it says. */
-	moods: Map<string, Mood>;
-	/** Things that are the wrong way round for whoever has them or stands before them: they were handed over face to face. */
-	turned: Set<string>;
-	/** Things that have no wrong way round. */
-	alike: ReadonlySet<string>;
-	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
-	within: Map<string, string>;
-	/** Things that have been opened. */
-	opened: Set<string>;
-};
-/** What a thing lies in, if in anything: whoever takes it out may lay it back. */
-export function insideOf(
-	what: string,
-	{ at, holds, within }: Standing,
-): string | undefined {
-	const box = within.get(what);
-	const there = box !== undefined && at.get(box) === at.get(what);
-	return there && ![...holds.values()].includes(what) ? box : undefined;
-}
-/** The same, if that is still shut: nobody can see the thing then, or do anything with it. */
-export function shutIn(what: string, now: Standing): string | undefined {
-	const box = insideOf(what, now);
-	return box !== undefined && !now.opened.has(box) ? box : undefined;
-}
 export type Judged = {
 	/** The scene's. */
 	id: string;
@@ -146,6 +123,8 @@ type Known = {
 	can(what: string): readonly Deed[];
 	/** Things that have no wrong way round. */
 	alike: readonly string[];
+	seenInto: readonly string[];
+	uses(what: string): readonly Use[];
 	/** How large a thing is and what it has room for, if that is known. */
 	room(what: string): ReturnType<NonNullable<PropPlan["room"]>> | undefined;
 	/** Things that nobody knows how to make: where one is, nothing can be shown. */
@@ -215,6 +194,10 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		alike: things.flatMap(({ id, prop }) =>
 			own(props, prop)?.alike ? [id] : [],
 		),
+		seenInto: things.flatMap(({ id, prop }) =>
+			own(props, prop)?.seenInto ? [id] : [],
+		),
+		uses: (what) => own(props, kinds.get(what)!)!.uses ?? [],
 		room: (what) => own(props, kinds.get(what)!)?.room?.(asked.get(what)!),
 		lost,
 		odd,
@@ -270,7 +253,7 @@ function openingOf(
 	{ id, stage: name, begins }: SceneScript,
 	{ marks }: StagePlan,
 	last: { stage: string; end?: Standing } | undefined,
-	{ cast, things, lost, can, alike }: Known,
+	{ cast, things, lost, can, alike, seenInto }: Known,
 	faults: Fault[],
 ): Standing | undefined {
 	const fault = (step: 2 | 3, wrong: Said) =>
@@ -338,19 +321,10 @@ function openingOf(
 		}
 	}
 	if (faults.length > named) return undefined;
-	return { ...now, alike: new Set(alike.filter((it) => at.has(it))) };
+	const here = (all: readonly string[]) =>
+		new Set(all.filter((it) => at.has(it)));
+	return { ...now, alike: here(alike), seenInto: here(seenInto) };
 }
-const nothing = (): Standing => ({
-	at: new Map(),
-	holds: new Map(),
-	looks: new Map(),
-	moods: new Map(),
-	turned: new Set(),
-	alike: new Set(),
-	within: new Map(),
-	opened: new Set(),
-});
-
 /** Tells of all names that are none, and says in which beat the first of them is: how many beats there are, if none is. */
 function misnamed(
 	{ beats }: SceneScript,
@@ -384,6 +358,13 @@ function misnamed(
 			if ("who" in event && event.who !== undefined)
 				one("person", event.who, people, cast);
 			if ("what" in event) one("thing", event.what, about, things);
+			if (event.do === "use" && event.on !== undefined)
+				one(
+					"person or thing",
+					event.on,
+					[...people, ...about],
+					[...cast, ...things],
+				);
 			if (event.do === "walk")
 				one("mark or thing", event.to, [...named, ...about], things);
 			if (event.do === "look")
@@ -434,104 +415,6 @@ function badlyPlaced(
 	}
 	crowded(now, known, scene.id, faults);
 }
-
-type Busy = Parameters<typeof said<"busy">>[1];
-/** What an event keeps busy: nothing can be busy twice at once. */
-function busyWith(event: Event): [part: Busy[0], name: string][] {
-	switch (event.do) {
-		case "walk":
-		case "startle":
-			return [["body", event.who]];
-		case "look":
-			return [["eyes", event.who]];
-		case "pickUp":
-		case "putDown":
-		case "open":
-			return [
-				["body", event.who],
-				["thing", event.what],
-			];
-		case "comeOpen":
-			return [
-				...(event.who === undefined
-					? []
-					: [["body", event.who] as [Busy[0], string]]),
-				["thing", event.what],
-			];
-		case "give":
-			return [
-				["body", event.who],
-				["body", event.to],
-				["thing", event.what],
-			];
-		case "feel":
-			return [["face", event.who]];
-		case "drift":
-			return [["thing", event.what]];
-		case "shot":
-			return [["picture", ""]];
-		// (Two who speak in one beat are heard one after the other.)
-		case "narrate":
-		case "say":
-		case "wait":
-			return [];
-	}
-}
-
-/** The mark that a walk leads to. */
-export const goalOf = (to: string, { marks }: StagePlan, { at }: Standing) =>
-	own(marks, to) ? to : at.get(to)!;
-/** What has changed when an event is over. `before` is how things stood when its beat began. */
-export function done(
-	event: Event,
-	stage: StagePlan,
-	before: Standing,
-	now: Standing,
-) {
-	if (event.do === "walk")
-		now.at.set(event.who, goalOf(event.to, stage, before));
-	if (event.do === "look") now.looks.set(event.who, event.at);
-	if (event.do === "feel") {
-		if (event.mood === "calm") now.moods.delete(event.who);
-		else now.moods.set(event.who, event.mood);
-	}
-	if (event.do === "open" || event.do === "comeOpen")
-		now.opened.add(event.what);
-	if (event.do === "pickUp") now.holds.set(event.who, event.what);
-	if (event.do === "drift")
-		all(event.what, (it) =>
-			now.at.set(it, own(stage.streams, event.along)!.to),
-		);
-	if (event.do === "putDown")
-		all(event.what, (it) => now.at.set(it, before.at.get(event.who)!));
-	if (event.do === "give") {
-		now.holds.set(event.to, event.what);
-		if (!now.alike.has(event.what))
-			all(event.what, (it) => {
-				if (!now.turned.delete(it)) now.turned.add(it);
-			});
-	}
-	if (event.do === "putDown" || event.do === "give")
-		now.holds.delete(event.who);
-
-	/** Has it done to a thing, and to what is in that. */
-	function all(what: string, one: (it: string) => void) {
-		const inner = [...now.within.keys()].filter(
-			(it) => insideOf(it, now) === what,
-		);
-		for (const it of [what, ...inner]) one(it);
-	}
-}
-export const copied = (it: Standing): Standing => ({
-	at: new Map(it.at),
-	holds: new Map(it.holds),
-	looks: new Map(it.looks),
-	moods: new Map(it.moods),
-	turned: new Set(it.turned),
-	alike: it.alike,
-	within: new Map(it.within),
-	opened: new Set(it.opened),
-});
 
 /** Has `beats` done in `now`, and says in which of them the first thing is that cannot be done. */
 function undoable(
@@ -585,7 +468,7 @@ function wrongWith(
 	event: Event,
 	stage: StagePlan,
 	now: Standing,
-	{ can }: Known,
+	{ can, uses, things }: Known,
 ): (Said & { step: 3 | 4 }) | undefined {
 	const three = (wrong: Said) => ({ step: 3 as const, ...wrong });
 	const four = (wrong: Said) => ({ step: 4 as const, ...wrong });
@@ -598,7 +481,11 @@ function wrongWith(
 		const box = shutIn(it, now);
 		if (box !== undefined) return three(said("shutIn", [it, box]));
 	}
-	if ("what" in event) {
+	if (event.do === "use") {
+		const { what, how } = event;
+		if (!uses(what).includes(how))
+			return three(said("cannot", [what, how], uses(what)));
+	} else if ("what" in event) {
 		// (Whatever can be picked up can be given.)
 		const { do: deed, what } = event;
 		const has =
@@ -660,6 +547,29 @@ function wrongWith(
 			return holds.get(event.who) === event.what
 				? undefined
 				: three(said("notHeld", [event.who, event.what]));
+		case "use": {
+			const { who, what, how, on } = event;
+			if (holds.get(who) !== what) return three(said("notHeld", [who, what]));
+			const wants = ON[how];
+			if (on === undefined)
+				return how === "cut"
+					? three(said("onWhat", [how, "thing"]))
+					: undefined;
+			if (wants !== (things.includes(on) ? "thing" : "person"))
+				return three(said("onWhat", [how, wants ?? ""]));
+			if (on === who) return three(said("oneself", ["show"]));
+			if (wants === "person") return undefined;
+			const [here, there] = [at.get(who)!, at.get(on)!];
+			return (
+				heldBy(on) ||
+				(opened.has(on) && three(said("openAlready", [on]))) ||
+				(own(stage.marks, there)!.afloat &&
+					three(said("floating", [on, there]))) ||
+				(here === there
+					? undefined
+					: four(said("apart", [who, here, on, there])))
+			);
+		}
 		case "give": {
 			const { who, what, to } = event;
 			if (who === to) return three(said("oneself", ["give"]));
@@ -675,13 +585,6 @@ function wrongWith(
 	}
 }
 
-/** The names of things that an event is about; a mark or a person may be among them. */
-const aboutThings = (event: Event) => [
-	...("what" in event ? [event.what] : []),
-	...(event.do === "look" ? [event.at] : []),
-	...(event.do === "walk" ? [event.to] : []),
-];
-
 /** Whoever is to pick something up, to open it or to give it away goes there first, where nothing is against it. */
 function goThere(
 	event: Event,
@@ -695,7 +598,8 @@ function goThere(
 		event.do !== "pickUp" &&
 		event.do !== "open" &&
 		event.do !== "comeOpen" &&
-		event.do !== "give"
+		event.do !== "give" &&
+		event.do !== "use"
 	)
 		return;
 	const { who } = event;
@@ -705,7 +609,7 @@ function goThere(
 			? Object.keys(stage.marks).filter((it) =>
 					near(stage, it, at.get(event.to)!),
 				)
-			: [at.get(event.what)!];
+			: [at.get(event.do === "use" ? event.on! : event.what)!];
 	const to = goals.find(
 		(goal) =>
 			!cast.some((it) => at.get(it) === goal) &&

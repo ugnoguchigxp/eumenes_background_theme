@@ -3,25 +3,25 @@
  * and once: what there is to see at a time (./scene.ts) is then read off, whichever time it is and whatever was asked
  * for before.
  */
+import type { Judged, Judgement } from "./check";
+import {
+	known,
+	type Body,
+	type Mark,
+	type Registered,
+	type Spot,
+	type StagePlan,
+} from "./registered";
+import { ruling, type Subject } from "./by-rule";
+import type { Beat, Event, Mood, SceneScript, Time, Use, Work } from "./script";
 import {
 	copied,
 	done,
 	goalOf,
 	insideOf,
 	shutIn,
-	type Judged,
-	type Judgement,
 	type Standing,
-} from "./check";
-import {
-	known,
-	type Body,
-	type Registered,
-	type Spot,
-	type StagePlan,
-} from "./registered";
-import { ruling, type Subject } from "./by-rule";
-import type { Beat, Event, Mood, SceneScript, Time, Work } from "./script";
+} from "./standing";
 import { carried, facing, routeOf, walked, type Step } from "./ways";
 
 export type Span = { from: number; to: number };
@@ -34,6 +34,8 @@ export type Lying = {
 	in?: string;
 	/** It is the wrong way round for whoever stands before it. */
 	turned?: true;
+	/** Its lid goes over until it is flat, for it would stand before those who watch. */
+	flat?: true;
 };
 /** What somebody's body does. `has`: from when on the hands have the thing, or no longer have it; what is opened begins to open then. */
 export type Move = Span &
@@ -55,6 +57,8 @@ export type Move = Span &
 				/** The thing is the wrong way round for them. */
 				turned?: true;
 		  }
+		/** `lies`: how the thing lies that it is done to, `on`; of whoever it is shown to, nothing more is said. */
+		| { act: "use"; what: string; how: Use; on?: string; lies?: Lying }
 		/** `rises`: when whoever has sat down begins to get up. */
 		| { act: "startle"; how: "back" }
 		| { act: "startle"; how: "down"; rises: number }
@@ -114,6 +118,11 @@ const SITS = [2.2, 9] as const;
 const RISE = 0.62;
 /** Seconds in which a thing opens by itself. */
 const SPRINGS = 1.4;
+/** Seconds that it takes to drink, to cut something and to swing something. */
+const USES = { drink: 4.4, cut: 5.6, swing: 2.8 };
+/** What is held up stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
+const HELD = 3.6;
+export const LOWERS = 1.1;
 /** Seconds that a scene is seen for in which nothing happens yet. */
 const STILL = 1;
 /** How many times as fast as usual. */
@@ -368,12 +377,59 @@ function lay(
 			}
 			case "give":
 				return given(event, from, before) - from;
+			case "use":
+				return used(event, from, before, quiet) - from;
 			case "feel":
 				table.people
 					.get(event.who)!
 					.moods.push({ from, to: from + FEEL, mood: event.mood });
 				return FEEL;
 		}
+	}
+
+	/** Has somebody turn on the spot from a second on, as they walk, and says when they have. */
+	function turned(who: string, when: number, yaw: number, at: Spot) {
+		const track = table.people.get(who)!;
+		const body = known(bodies, who, "body");
+		const steps = walked([at], when, lastYaw(track), yaw, body);
+		const end = steps.at(-1)!.when;
+		if (end > when)
+			track.moves.push({ from: when, to: end, act: "walk", steps });
+		return end;
+	}
+
+	/** Somebody does with a thing what it is there for. Whoever shows it turns to whom they show it to, and back. */
+	function used(
+		{ who, what, how, on }: Extract<Event, { do: "use" }>,
+		from: number,
+		before: Standing,
+		quiet: number,
+	): number {
+		const track = table.people.get(who)!;
+		const { at } = stage.marks[before.at.get(who)!]!;
+		const yaw = lastYaw(track);
+		const shows = how === "show";
+		const other = shows && on !== undefined ? before.at.get(on) : undefined;
+		const [x, , z] = stage.shots.wide.eye;
+		const to = other === undefined ? ([x, z] as const) : stage.marks[other]!.at;
+		const begins = shows ? turned(who, from, facing(at, to, yaw), at) : from;
+		const long =
+			how === "show" || how === "call"
+				? Math.max(HELD, quiet - begins + LOWERS)
+				: USES[how];
+		const ends = begins + long;
+		track.moves.push({
+			from: begins,
+			to: ends,
+			act: "use",
+			what,
+			how,
+			...(on !== undefined && {
+				on,
+				...(!shows && { lies: lying(stage, on, before) }),
+			}),
+		});
+		return shows ? turned(who, ends, yaw, at) : ends;
 	}
 
 	/** Two turn to each other, one gives what the other takes, and both turn back. Says when that is over. */
@@ -394,17 +450,9 @@ function lay(
 				(it) => stage.marks[before.at.get(it)!]!.at,
 			) as [Spot, Spot];
 			const body = known(bodies, one, "body");
-			/** They turn on the spot; from when to when, as they walk. */
-			const turned = (when: number, yaw: number) => {
-				const steps = walked([own], when, lastYaw(track), yaw, body);
-				const end = steps.at(-1)!.when;
-				if (end > when)
-					track.moves.push({ from: when, to: end, act: "walk", steps });
-				return end;
-			};
 			const yaw = lastYaw(track);
-			const faces = turned(from, facing(own, there, yaw));
-			return { track, act, other, body, yaw, turned, faces };
+			const faces = turned(one, from, facing(own, there, yaw), own);
+			return { track, act, one, other, own, body, yaw, faces };
 		});
 		const begins = Math.max(...pair.map(({ faces }) => faces));
 		const ends = begins + Math.max(...pair.map(({ body }) => body.handing));
@@ -414,7 +462,7 @@ function lay(
 			...had(to, what, after(event, before)),
 		});
 		return Math.max(
-			...pair.map(({ track, act, other, yaw, turned }) => {
+			...pair.map(({ track, act, one, other, own, yaw }) => {
 				// (Face to face, it is round the right way for one of them alone.)
 				const wrong = before.turned.has(what) === (act === "give");
 				track.moves.push({
@@ -426,7 +474,7 @@ function lay(
 					with: other,
 					...(wrong && { turned: true }),
 				});
-				return turned(ends, yaw);
+				return turned(one, ends, yaw, own);
 			}),
 		);
 	}
@@ -438,10 +486,18 @@ function lay(
 		return now;
 	}
 }
+/** Whether whoever stands at a mark has those who watch before them. */
+function facesUs({ at, spot }: Mark, { shots: { wide } }: StagePlan) {
+	const [x, , z] = wide.eye;
+	const [ahead, aside] = [spot[0] - at[0], spot[1] - at[1]];
+	return ahead * (x - spot[0]) + aside * (z - spot[1]) > 0;
+}
 /** How a thing lies as things stand: turned to whoever stands at its mark, so that it need not turn in their hands. */
-function lying({ marks }: StagePlan, what: string, now: Standing): Lying {
-	const { at, spot, afloat = false, high } = marks[now.at.get(what)!]!;
+function lying(stage: StagePlan, what: string, now: Standing): Lying {
+	const mark = stage.marks[now.at.get(what)!]!;
+	const { at, spot, afloat = false, high } = mark;
 	const turned = now.turned.has(what);
+	const flat = now.seenInto.has(what) && facesUs(mark, stage);
 	const box = insideOf(what, now);
 	return {
 		at: spot,
@@ -450,6 +506,7 @@ function lying({ marks }: StagePlan, what: string, now: Standing): Lying {
 		...(high !== undefined && { high }),
 		...(box !== undefined && { in: box }),
 		...(turned && { turned }),
+		...(flat && { flat }),
 	};
 }
 /** That somebody has a thing in their hands. */

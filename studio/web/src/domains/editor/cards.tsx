@@ -36,6 +36,7 @@ const kinds: Record<Event["do"], "narrate" | "say" | "act" | "picture"> = {
 	give: "act",
 	open: "act",
 	comeOpen: "act",
+	use: "act",
 	feel: "act",
 	startle: "act",
 	drift: "act",

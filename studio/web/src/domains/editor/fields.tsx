@@ -1,6 +1,7 @@
 /** What is asked of an event, each thing with what may be chosen for it. */
 import { useEffect, useRef } from "react";
 import {
+	doings,
 	faces,
 	moods,
 	paces,
@@ -8,10 +9,11 @@ import {
 	startles,
 	type Event,
 	type NameOf,
+	type Use,
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
-import type { ThereIs } from "./choices";
-import { useEditor } from "./context";
+import { doneTo, usedElse, type ThereIs } from "./choices";
+import { useEditing, useEditor } from "./context";
 
 type Asked = {
 	label: string;
@@ -55,6 +57,8 @@ const fields: Record<Event["do"], readonly string[]> = {
 	give: ["who", "what", "whom"],
 	open: ["who", "box"],
 	comeOpen: ["itself", "about"],
+	// (With what, how, and to whom or to what: <Using>.)
+	use: ["who"],
 	feel: ["who", "mood"],
 	startle: ["who", "how"],
 	drift: ["what", "along", "pace"],
@@ -113,8 +117,65 @@ export function Fields({
 					/>
 				);
 			})}
+			{event.do === "use" && (
+				<Using event={event} there={there} nameOf={nameOf} />
+			)}
 			{"text" in event && <Words id={event.id} text={event.text} />}
 		</div>
+	);
+}
+
+/** What is done with which thing, and to whom or to what: one of these says what the others can be. */
+function Using({
+	event,
+	there,
+	nameOf,
+}: {
+	event: Extract<Event, { do: "use" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const { judged } = useEditing();
+	const { of, none } = doneTo(event, there);
+	const other = (set: Parameters<typeof usedElse>[2]) =>
+		session.edit([usedElse(judged.work, event, set, there)]);
+	return (
+		<>
+			<Choose
+				label="何を"
+				value={event.what}
+				options={Object.keys(there.uses).map((value) => ({
+					value,
+					label: nameOf(value),
+				}))}
+				onChoose={(what) => other({ what })}
+			/>
+			<Choose
+				label="どう使う"
+				value={event.how}
+				options={(there.uses[event.what] ?? []).map((value) => ({
+					value,
+					label: doings[value],
+				}))}
+				onChoose={(how) => other({ how: how as Use })}
+			/>
+			{of.length > 0 && (
+				<Choose
+					label={event.how === "show" ? "だれに見せる" : "何に"}
+					value={event.on ?? ""}
+					options={[
+						...(none ? [{ value: "", label: none }] : []),
+						...of.map((value) => ({ value, label: nameOf(value) })),
+					]}
+					onChoose={(on) =>
+						session.edit([
+							{ op: "change", id: event.id, set: { on: on || null } },
+						])
+					}
+				/>
+			)}
+		</>
 	);
 }
 

@@ -26,6 +26,15 @@ export type Joint = {
 };
 /** A hand on it: where the palm lies, and which way the thing is from there; `about`: how thick it is there, if the fingers close round it. */
 export type Grip = { palm: V; into: V; about?: number };
+/**
+ * The right hand of whoever stands before its front has it alone. `along`: which way the fingers point from the wrist, for
+ * the thing is turned as the hand is; away from them, if it is not said. The thumb is then on the side of -x: of what has
+ * a handle, the end that is used is there, and its edge or its face looks along the fingers. `hangs`: it is carried at the
+ * end of a hanging arm, and not upright before one.
+ */
+export type OneGrip = Grip & { along?: V; hangs?: true };
+/** The place on it that something is done with. It may be any so far from there, if that is `round`. */
+export type Used = { at: V; round?: number };
 /** Where something else may lie on it or in it: the middle of the place, how large that is, and how high it is if there is an end to it. */
 export type Spot = { at: V; wide: number; deep: number; high?: number };
 
@@ -38,10 +47,15 @@ export type Made = {
 	 * has it. `tilt`: how far whoever carries it has the far edge of it up, to look at it, in radians.
 	 */
 	grips?: {
-		one?: Grip;
+		one?: OneGrip;
 		both?: { left: Grip; right: Grip; tilt?: number };
 	};
 	spots?: Readonly<Record<string, Spot>>;
+	/**
+	 * What one can do with it who holds it, and with which place of it: to `drink`, what comes to the lips; to `call`, what
+	 * comes to the ear; to `show`, the middle of what is to be seen; to `cut` its edge, and to `swing` it what strikes.
+	 */
+	uses?: Readonly<Record<string, Used>>;
 	/** Where it pours from, and which way. */
 	pours?: { at: V; way: V };
 };

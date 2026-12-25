@@ -24,11 +24,15 @@ export type Talk = {
 	much: number;
 	beat: readonly [number, number];
 };
-/** `full`, 0 to 1: how far their hands are taken; with both full only head and breast are left to speak with. */
+/**
+ * `full`, 0 to 1: how far their hands are taken; with both full only head and breast are left to speak with. `free`: the
+ * one hand that has nothing, if the other has.
+ */
 export function talking(
 	says: Says | undefined,
 	seed: number,
 	full: number,
+	free?: Side,
 ): Talk | undefined {
 	if (!says) return undefined;
 	const much = speaking(says);
@@ -50,7 +54,7 @@ export function talking(
 			much * more * 1.3 * wave(t, 0.36, own + 2),
 			much * more * (1.1 * wave(t, 0.62, own) + 1.2 * first),
 		],
-		hand: seed % 3 ? "right" : "left",
+		hand: free ?? (seed % 3 ? "right" : "left"),
 		much: much * (1 - full) * eased(long, 0.6, 1.6),
 		beat: [wave(t, 0.83, own + 0.6), wave(t, 0.47, own + 3)],
 	};

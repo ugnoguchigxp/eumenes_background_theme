@@ -33,12 +33,14 @@ export {
 	type Order,
 	type Played,
 	type Timetable,
+	type Use,
 	type Work,
 } from "../../src/play";
 export { registered };
 export { heard } from "../../scripts/play/heard";
 export {
 	deeds,
+	doings,
 	faces,
 	nameOf,
 	namesIn,

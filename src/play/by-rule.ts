@@ -6,7 +6,7 @@
  * the rest anew while the work is watched changes no picture that has been seen.
  */
 import { randomOf } from "../algorithms/random";
-import type { Standing } from "./check";
+import type { Standing } from "./standing";
 import type { Spot, StagePlan } from "./registered";
 import type { Event } from "./script";
 import type { PersonTrack, Span, Timetable } from "./timetable";
@@ -93,7 +93,6 @@ export function ruling(
 	let speaker: string | undefined;
 	/** Whose eyes are where the rule has turned them. */
 	const led = new Set<string>();
-	const nodded = new Map<string, number>();
 
 	const spotOf = (who: string, { at }: Standing) => stage.marks[at.get(who)!]!;
 	/** Where somebody is at a moment of the beat, or all along their way while they walk. */
@@ -141,6 +140,20 @@ export function ruling(
 				const { at, spot, high = 0 } = spotOf(event.who, beat.before);
 				return {
 					heads: [{ who: event.who, at }],
+					low: [
+						{ at, high },
+						{ at: spot, high },
+					],
+				};
+			}
+			case "use": {
+				const { who, how, on } = event;
+				const one = alone(who, t, beat);
+				if (on === undefined) return one;
+				if (how === "show") return joined([one, alone(on, t, beat)]);
+				const { at, spot, high = 0 } = spotOf(who, beat.before);
+				return {
+					heads: [{ who, at }],
 					low: [
 						{ at, high },
 						{ at: spot, high },
@@ -286,8 +299,7 @@ export function ruling(
 					if (at !== undefined && !told.has(who) && speaksTo(track, who))
 						turned(track, who, at, begins, to);
 				} else if (!told.has(other)) turned(track, other, who, turns, to);
-				if (track.looks.at(-1)?.at === who)
-					nodding(track, other, random, word, to);
+				if (track.looks.at(-1)?.at === who) nodding(track, random, word, to);
 			}
 			speaker = who;
 		}
@@ -321,38 +333,34 @@ export function ruling(
 		looks.push({ from, to, at });
 		led.add(who);
 	}
-	/** Nods where a sentence ends, not at each, and not one after the other. */
-	function nodding(
-		track: PersonTrack,
-		who: string,
-		random: () => number,
-		{ from, to, text }: Timetable["words"][number],
-		end: number,
-	) {
-		const all = [...text];
-		for (const [i, letter] of all.entries()) {
-			const last = i === all.length - 1;
-			if (!last && !/[。．.!?！？、,]/.test(letter)) continue;
-			const [draw, late] = [random(), random()];
-			const [a, b] = NOD.late;
-			const after =
-				from + ((to - from) * (i + 1)) / all.length + a + late * (b - a);
-			// (It is over with the beat: nobody knows what they do then.)
-			const t = Math.min(after, end - NOD.long);
-			const before = nodded.get(who) ?? -Infinity;
-			if (draw > NOD.often || t - before < NOD.apart) continue;
-			// (Never before they have turned to them.)
-			if (t < track.looks.at(-1)!.to) continue;
-			if (track.moves.some((it) => it.from < t + NOD.long && t < it.to))
-				continue;
-			(track.nods ??= []).push({ from: t, to: t + NOD.long });
-			nodded.set(who, t);
-		}
-	}
-
 	return (beat) => {
 		pictured(beat);
 		heard(beat);
 	};
+}
+/** Has somebody nod where a sentence ends, not at each, and not one after the other. */
+function nodding(
+	track: PersonTrack,
+	random: () => number,
+	{ from, to, text }: Timetable["words"][number],
+	end: number,
+) {
+	const all = [...text];
+	for (const [i, letter] of all.entries()) {
+		const last = i === all.length - 1;
+		if (!last && !/[。．.!?！？、,]/.test(letter)) continue;
+		const [draw, late] = [random(), random()];
+		const [a, b] = NOD.late;
+		const after =
+			from + ((to - from) * (i + 1)) / all.length + a + late * (b - a);
+		// (It is over with the beat: nobody knows what they do then.)
+		const t = Math.min(after, end - NOD.long);
+		const before = track.nods?.at(-1)?.from ?? -Infinity;
+		if (draw > NOD.often || t - before < NOD.apart) continue;
+		// (Never before they have turned to them.)
+		if (t < track.looks.at(-1)!.to) continue;
+		if (track.moves.some((it) => it.from < t + NOD.long && t < it.to)) continue;
+		(track.nods ??= []).push({ from: t, to: t + NOD.long });
+	}
 }
 const letters = (it: string) => [...it].map((one) => one.codePointAt(0)!);

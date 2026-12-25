@@ -2,7 +2,7 @@
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
 import type { Spot } from "./registered";
-import type { Mood, Time } from "./script";
+import type { Mood, Time, Use } from "./script";
 import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
 import { stepAt, type Step } from "./ways";
 
@@ -38,6 +38,18 @@ export type PersonNow = {
 		with: string;
 		/** The thing is the wrong way round for them: each hand has the grip of the other. */
 		turned?: true;
+	};
+	/**
+	 * While they do with what they hold what it is there for: seconds since they began, and seconds that it takes. `lies`:
+	 * how the thing lies that it is done to, `on`.
+	 */
+	use?: {
+		how: Use;
+		what: string;
+		since: number;
+		long: number;
+		on?: string;
+		lies?: Lying;
 	};
 	/**
 	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
@@ -170,10 +182,14 @@ function personAt(
 			move.how === "down"
 				? { ...long, how: move.how, rises: move.rises - from }
 				: { ...long, how: move.how };
+	} else if (move?.act === "use" && t < move.to) {
+		const { from, to, act: _, ...use } = move;
+		now.use = { ...use, since: t - from, long: to - from };
 	} else if (
 		move &&
 		move.act !== "walk" &&
 		move.act !== "startle" &&
+		move.act !== "use" &&
 		t < move.to
 	) {
 		const { what, has, from, to } = move;

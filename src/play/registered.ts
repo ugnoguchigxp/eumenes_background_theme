@@ -5,6 +5,7 @@
  */
 
 import type { Values } from "../algorithms/values";
+import type { Use } from "./script";
 
 /** A place on the ground. */
 export type Spot = readonly [x: number, z: number];
@@ -90,6 +91,13 @@ export type PropPlan = Version & {
 	 * towards them.
 	 */
 	alike?: true;
+	/**
+	 * It is there for what is in it to be seen: opened by somebody who has those who watch before them, its lid goes over
+	 * until it is flat, and does not stand before what is in it.
+	 */
+	seenInto?: true;
+	/** What whoever holds it can do with it. */
+	uses?: readonly Use[];
 	/** What may be asked of one, if there is anything to choose. */
 	values?: Values;
 	/**

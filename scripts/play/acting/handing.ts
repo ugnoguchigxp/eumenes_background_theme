@@ -5,17 +5,17 @@
 import { Matrix4, Vector3 } from "three";
 import type { V } from "../../../src/algorithms/vector";
 import type { PersonNow } from "../../../src/play";
-import type { Around, Grip, PropDrawn } from "../../../src/player";
+import type { Around, Grip, Hold } from "../../../src/player";
 import { arm } from "./arms";
 import type { Built } from "./built";
 import { stood } from "./legs";
-import { crouched, HOLDING, leastBent, touched } from "./lifting";
-import { sides, type Side } from "./people";
+import { crouched, gripped, HOLDING, leastBent, touched } from "./lifting";
+import type { Side } from "./people";
+import { handleOf, handOf, thumb, turnedBy } from "./single";
 import type { FootNow } from "./steps";
-import { Bones, clamp, mix, span, Y } from "./turns";
+import { about, Bones, clamp, mix, span, Y, Z } from "./turns";
 
 type Hands = NonNullable<PersonNow["hands"]>;
-type Grips = PropDrawn["grips"];
 
 /** Half a turn about the way up: what makes of a thing the right way round one that is the wrong way round. */
 export const ROUND = new Matrix4().makeRotationY(Math.PI);
@@ -28,16 +28,17 @@ const turnedRound = ({
 	palm: [-x, y, -z],
 	into: [-a, b, -c],
 });
-const turned = new WeakMap<Grips, Grips>();
+const turned = new WeakMap<Hold, Hold>();
 /**
  * The grips of a thing that is the wrong way round, as if it were not: each hand has the grip of the other. The same
  * thing gets the same answer, so that what is worked out for it is worked out once.
  */
-export function mirrored(grips: Grips): Grips {
+export function mirrored(grips: Hold): Hold {
+	const { left, right } = grips;
 	const made = turned.get(grips) ?? {
 		...grips,
-		left: turnedRound(grips.right),
-		right: turnedRound(grips.left),
+		...(right && { left: turnedRound(right) }),
+		...(left && { right: turnedRound(left) }),
 	};
 	turned.set(grips, made);
 	return made;
@@ -120,6 +121,8 @@ export function meeting(
 const BESIDE = 0.07;
 /** Metres from the middle of a thing to a palm under it, at the least: two hands have room there side by side. */
 const APART = 0.045;
+/** Metres from one hand to the other where both have the same handle: as wide as a hand is, or not much less. */
+const NEXT = 0.06;
 /**
  * Where the hands of whoever takes a thing get hold of it at first: a little down from the grips, or towards its middle
  * under it, and a little to their own side, which is +z of the thing as it is held.
@@ -142,6 +145,12 @@ function under({ palm, into, ...grip }: Grip): Grip {
 	to.z += 0.03 + lost;
 	return { ...grip, palm: to.toArray() as unknown as V, into };
 }
+/** The same of what one hand has: it is next to the other's, on the side away from the thumb. */
+function next(grip: Grip, side: Side): Grip {
+	const way = thumb(grip, side);
+	const to = new Vector3(...grip.palm).addScaledVector(way, -NEXT);
+	return { ...grip, palm: to.toArray() as unknown as V };
+}
 const between = (a: Grip, b: Grip, t: number): Grip => {
 	const of = (from: V, to: V) =>
 		new Vector3(...from).lerp(new Vector3(...to), t);
@@ -152,37 +161,59 @@ const between = (a: Grip, b: Grip, t: number): Grip => {
 	};
 };
 /** Where the hands of whoever takes it are on it, `slid` of the way from where they took hold to the grips. */
-export function taking(grips: Grips, slid: number): Grips {
+export function taking(grips: Hold, slid: number): Hold {
 	if (slid >= 1) return grips;
-	return {
-		...grips,
-		left: between(under(grips.left), grips.left, slid),
-		right: between(under(grips.right), grips.right, slid),
-	};
+	const one = handOf(grips);
+	const made = { ...grips };
+	for (const { side, grip } of gripped(grips))
+		made[side] = between(one ? next(grip, one) : under(grip), grip, slid);
+	return made;
 }
 
 /** How the arms go while they reach to each other: the elbows nearer than when they carry. */
 export const offering = (aside: number, lean: number) => ({
 	...HOLDING,
 	aside: mix(aside, 30, lean),
+	firm: 1,
 });
+/** Degrees that what has a handle leans aside there: or its head would be right between their faces. */
+const ASIDE = 52;
+/** Metres that the hand on a handle is lower there than the middle of anything else would be. */
+const LOWER = 0.06;
+/**
+ * A thing where it changes hands, `middle` in their own frame: as they hold it, or upright in the one hand that has it.
+ * Of what has a handle that is between the two, for the hands of both are on it.
+ */
+export function thereOf(grips: Hold, middle: Vector3): Matrix4 {
+	const side = handOf(grips);
+	if (!side) return new Matrix4().setPosition(middle);
+	const g = side === "left" ? 1 : -1;
+	const looks = new Vector3(-g, 0, 0);
+	if (grips.hangs) looks.applyQuaternion(about(Z, -g * ASIDE));
+	const turn = turnedBy(grips[side]!, looks, new Vector3(0, 0, 1));
+	const at = middle.clone();
+	if (grips.hangs) {
+		at.y -= LOWER;
+		at.sub(handleOf(grips).middle.applyQuaternion(turn));
+	}
+	return new Matrix4().makeRotationFromQuaternion(turn).setPosition(at);
+}
 
 /** How much they have to bend for both hands to get to the thing where it changes hands, without their arms straight. */
 export function leant(
 	built: Built,
-	grips: Grips,
-	middle: Vector3,
+	grips: Hold,
+	place: Matrix4,
 	feet: Record<Side, FootNow>,
 ) {
-	const place = new Matrix4().setPosition(middle);
 	const stretched = (much: number) => {
 		const bones = new Bones(built, built.idle.at(0));
 		const bent = crouched(bones, built, { knees: KNEES, back: 1 }, much, 0);
 		stood(bones, built, feet, bent);
 		return Math.max(
-			...sides.map(
-				({ side }) =>
-					arm(bones, built, side, touched(grips[side], place), HOLDING).far,
+			...gripped(grips).map(
+				({ side, grip }) =>
+					arm(bones, built, side, touched(grip, place), HOLDING).far,
 			),
 		);
 	};

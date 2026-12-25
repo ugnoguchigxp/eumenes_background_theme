@@ -116,9 +116,11 @@ export function thrown(
 	built: Built,
 	{ hands, propped }: Started,
 	groundAt: (z: number) => number,
+	/** The hands that have nothing. */
+	free: readonly Side[] = ["left", "right"],
 ) {
 	const long = built.arm;
-	for (const side of ["left", "right"] as const) {
+	for (const side of free) {
 		const g = side === "left" ? 1 : -1;
 		const shoulder = bones.at(`${side}_arm`);
 		if (hands > 0)

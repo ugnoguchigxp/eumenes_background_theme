@@ -131,7 +131,10 @@ function strayedIn({ work, changes = [], adds }: Request, after: Work) {
 	];
 }
 
-const missedIn = ({ needs = [], hears }: Request, work: Work): string[] => {
+const missedIn = (
+	{ needs = [], uses = [], hears }: Request,
+	work: Work,
+): string[] => {
 	const events = [...partsOf(work)].flatMap((part) =>
 		part.kind === "event" ? [part.it] : [],
 	);
@@ -142,8 +145,10 @@ const missedIn = ({ needs = [], hears }: Request, work: Work): string[] => {
 	const heard = events
 		.map((it) => ("text" in it ? it.text.toLowerCase() : ""))
 		.join("\n");
+	const used = events.map((it) => (it.do === "use" ? it.how : undefined));
 	return [
 		...needs.filter((it) => !done.has(it)),
+		...uses.filter((it) => !used.includes(it)),
 		...(hears && !hears.some((it) => heard.includes(it)) ? [hears[0]!] : []),
 	];
 };

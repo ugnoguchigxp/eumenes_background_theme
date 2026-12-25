@@ -15,7 +15,7 @@ import {
 	type PersonNow,
 	type StagePlan,
 } from "../src/play";
-import type { Around, PersonDrawn, PropDrawn } from "../src/player";
+import type { Around, Hold, PersonDrawn, PropDrawn } from "../src/player";
 import { placing } from "../src/player/places";
 import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
@@ -24,7 +24,7 @@ import type { Making } from "../src/things/kit/thing";
 import { asked, palmOf, placed, soleOf } from "./acting.fixture";
 
 const file = `${import.meta.dir}/../scripts/people/people.bin`;
-const { rig, dress } = dresser(readModel(await Bun.file(file).bytes()));
+export const { rig, dress } = dresser(readModel(await Bun.file(file).bytes()));
 
 /** What a function makes, by its name (../scripts/play/made.ts). */
 export const names = [
@@ -39,6 +39,8 @@ export const names = [
 	"basket",
 	"hammer",
 	"mug",
+	"knife",
+	"phone",
 ] as const;
 type MadeName = (typeof names)[number];
 /** The same, as large and as full as it can be asked for. */
@@ -155,13 +157,17 @@ export type Id = "one" | "two";
 export type Scene2 = ReturnType<typeof played>;
 export function played(
 	pair: [Record<string, unknown>, Record<string, unknown>],
-	events: Event[],
+	/** One after the other; those of a list at once. */
+	events: (Event | Event[])[],
 	at: Record<string, string>,
 ) {
 	const cast = { one: one(pair[0]), two: one(pair[1]) };
 	const written = events.map((event, i) => ({
 		id: `b${i}`,
-		events: [{ id: `e${i}`, ...event }],
+		events: [event].flat().map((it, k) => ({
+			id: k ? `e${i}-${k}` : `e${i}`,
+			...it,
+		})),
 	}));
 	const judged = check(
 		{
@@ -215,8 +221,10 @@ export function played(
 	const acts = { one: acting(cast.one.built), two: acting(cast.two.built) };
 	const scene = (second: number) => {
 		const all = sceneAt(table!, second);
-		for (const [id, { opens }] of Object.entries(things))
-			opens?.set(all.things.get(id)?.open ?? 0);
+		for (const [id, { opens }] of Object.entries(things)) {
+			const { open = 0, ...it } = all.things.get(id) ?? {};
+			opens?.set(open, "flat" in it);
+		}
 		return { all, ...places(all, second) };
 	};
 	return {
@@ -245,6 +253,26 @@ export const at = (place: Matrix4) =>
 	new Vector3().setFromMatrixPosition(place);
 
 const SIDES = ["left", "right"] as const;
+/** Metres that a palm is off where it has a thing, or nothing if that hand has no part in it. */
+export function offGrip(
+	grips: Hold,
+	turned: boolean | undefined,
+	side: (typeof SIDES)[number],
+	palm: Vector3,
+	thing: Matrix4,
+): number | undefined {
+	const grip = grips[turned ? (side === "left" ? "right" : "left") : side];
+	if (!grip) return undefined;
+	const at = palm.clone().applyMatrix4(thing.clone().invert());
+	if (!grips.hangs) return at.distanceTo(new Vector3(...grip.palm));
+	// What has a handle may be any way round in the hand: this goes by how far the palm is from the middle of that.
+	const into = new Vector3(...grip.into);
+	const half = grip.about! / 2;
+	const axis = new Vector3(...grip.along!).cross(into).normalize();
+	const own = at.sub(new Vector3(...grip.palm).addScaledVector(into, half));
+	const along = own.dot(axis);
+	return Math.hypot(along, own.addScaledVector(axis, -along).length() - half);
+}
 /** Seconds from one picture to the next, as they are shown at the least. */
 export const PICTURE = 1 / 24;
 
@@ -308,9 +336,9 @@ export function measured(
 				const onto = held(now, around, acted, prop);
 				if (!onto) continue;
 				for (const [i, side] of SIDES.entries()) {
-					const grip = onto.grips[onto.turned ? SIDES[1 - i]! : side];
-					const target = new Vector3(...grip.palm).applyMatrix4(onto.thing);
-					put("palm", middleOf(body.shape(palms[id][i]!)).distanceTo(target));
+					const palm = middleOf(body.shape(palms[id][i]!));
+					const off = offGrip(onto.grips, onto.turned, side, palm, onto.thing);
+					if (off !== undefined) put("palm", off);
 				}
 			}
 		}
@@ -358,10 +386,10 @@ export function carriedOff(
 			const turned = now.turned || lift?.lies.turned;
 			const body = placed(s.cast[id], acted);
 			for (const [i, side] of SIDES.entries()) {
-				const grip = things[what].grips[turned ? SIDES[1 - i]! : side];
-				const target = new Vector3(...grip.palm).applyMatrix4(acted.holds!);
-				const far = middleOf(body.shape(palms[i]!)).distanceTo(target);
-				if (!(far <= most)) most = far;
+				const palm = middleOf(body.shape(palms[i]!));
+				const { grips } = things[what];
+				const far = offGrip(grips, turned, side, palm, acted.holds!);
+				if (far !== undefined && !(far <= most)) most = far;
 			}
 		}
 	}

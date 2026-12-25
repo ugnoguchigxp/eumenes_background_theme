@@ -3,9 +3,9 @@ import { Group, Matrix4, Quaternion, Vector3 } from "three";
 import type { Mesh } from "../algorithms/mesh";
 import { type StuffName, stuffOf } from "../parts/household/kinds";
 import type { Bulk, PropDrawn } from "../player/drawn";
-import type { Making, Part } from "../things/kit/thing";
+import type { Part } from "../things/kit/thing";
 import { celled } from "./cel";
-import { floatsOf, heldOf, type Held } from "./made";
+import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
 
 type Rgb = readonly [number, number, number];
 /** What shade makes of any stuff: a little towards the blue. */
@@ -70,16 +70,17 @@ function bulkOf({ thing: { size }, middle }: Held): Bulk {
 
 /** What draws a thing, whatever is asked of it. */
 export const drawnBy =
-	(make: Making) =>
+	(make: Staged) =>
 	(asked?: Readonly<Record<string, unknown>>): PropDrawn => {
 		const held = heldOf(make, asked);
-		const { thing, grips, middle, opens, placed } = held;
+		const { thing, grips, uses, middle, opens, placed } = held;
 		const object = new Group();
 		object.matrixAutoUpdate = false;
 		const bulks = [bulkOf(held)];
 		const own = {
 			object,
 			grips,
+			...(uses && Object.keys(uses).length > 0 && { uses }),
 			lies: middle,
 			floats: floatsOf(held),
 			bulks: () => bulks,
@@ -102,8 +103,10 @@ export const drawnBy =
 		return {
 			...own,
 			opens: {
-				set(much) {
-					turn.setFromAxisAngle(line, turns.most * much);
+				set(much, flat) {
+					const more = flat ? Math.max(0, Math.PI - turns.most) : 0;
+					const own = turns.most * much + more * overOf(much);
+					turn.setFromAxisAngle(line, own);
 					lid.object.matrix
 						.makeRotationFromQuaternion(turn)
 						.setPosition(hinge)

@@ -15,13 +15,17 @@ export const digest = ({ stages, props }: Registered): string =>
 	[
 		...Object.entries(stages).flatMap(([name, stage]) => staged(name, stage)),
 		'Props, with what may be done to them, and what each may be asked for in "values" (in metres, if it is not said otherwise):',
-		...Object.entries(props).flatMap(([name, { means, can, values = {} }]) => [
-			`- ${name} (${can.join(", ") || "nothing"}): ${means}`,
-			...Object.entries(values).map(
-				([value, own]) =>
-					`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
-			),
-		]),
+		...Object.entries(props).flatMap(([name, prop]) => {
+			const { means, can, uses = [], values = {} } = prop;
+			const all = [...can, ...uses.map((how) => `use to ${how}`)];
+			return [
+				`- ${name} (${all.join(", ") || "nothing"}): ${means}`,
+				...Object.entries(values).map(
+					([value, own]) =>
+						`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
+				),
+			];
+		}),
 	].join("\n");
 
 /** Metres a second, about, of whoever walks as usual, and seconds in which they turn and set off. */

@@ -6,18 +6,18 @@ import { anyOf } from "../scripts/things/all";
 import { randomOf } from "../src/algorithms/random";
 import type { V } from "../src/algorithms/vector";
 import type { PropDrawn } from "../src/player";
-import { heldOf } from "../src/props/made";
+import { heldOf, type Staged } from "../src/props/made";
 import { drawnBy } from "../src/props/made-drawn";
 import { chest } from "../src/things/chest";
-import type { Grip, Making } from "../src/things/kit/thing";
+import type { Grip } from "../src/things/kit/thing";
 import { stool } from "../src/things/stool";
 import { table } from "../src/things/table";
 
-const all = Object.entries(made).map(([name, { make }]): [string, Making] => [
+const all = Object.entries(made).map(([name, { make }]): [string, Staged] => [
 	name,
 	make,
 ]);
-const asked = (make: Making, many = 12) => {
+const asked = (make: Staged, many = 12) => {
 	const chance = randomOf(5);
 	return [{}, ...Array.from({ length: many }, () => anyOf(make, chance))];
 };
@@ -65,11 +65,27 @@ test.each(all)(
 			if (drawn.floats > drawn.lies || drawn.floats < drawn.lies - size[1])
 				tell("it floats over the water, or under it");
 			const { left, right } = drawn.grips;
-			if (left.palm[0] <= 0 || right.palm[0] >= 0) tell("its left is right");
-			if (Math.abs(left.palm[1]) > 0.1001)
+			if (make.hand ? left : !left || !right) tell("it is in the wrong hands");
+			if (left && right && (left.palm[0] <= 0 || right.palm[0] >= 0))
+				tell("its left is right");
+			if (left && Math.abs(left.palm[1]) > 0.1001)
 				tell("it is held far off its middle");
 			for (const grip of [left, right])
-				if (off(drawn, grip) > 0.005) tell(`a palm is ${off(drawn, grip)} off`);
+				if (grip && off(drawn, grip) > 0.005)
+					tell(`a palm is ${off(drawn, grip)} off`);
+			if (make.hand) {
+				const { palm, into, along, about } = right!;
+				const [far, on] = [new Vector3(...into), new Vector3(...along!)];
+				if (Math.abs(far.dot(on)) > 1e-9) tell("the hand is bent");
+				// (And from its other side too, if the left hand has it from there.)
+				const to = new Vector3(...palm).addScaledVector(far, about ?? 0);
+				const other = {
+					palm: to.toArray() as unknown as Grip["palm"],
+					into: far.negate().toArray() as unknown as Grip["into"],
+				};
+				if (drawn.grips.hangs && off(drawn, other) > 0.005)
+					tell(`the left palm is ${off(drawn, other)} off`);
+			}
 			drawn.dispose();
 		}
 		expect(found.slice(0, 5)).toEqual([]);
@@ -178,8 +194,8 @@ test("what is said to be alike from both sides is, while it is shut", () => {
 			const lone = [...one].filter((it) => !other.has(it));
 			expect(lone.length).toBeLessThan(one.size / 50);
 			const { left, right } = drawn.grips;
-			for (const [i, much] of left.palm.entries())
-				expect(right.palm[i]).toBeCloseTo(i === 1 ? much : -much, 9);
+			for (const [i, much] of left!.palm.entries())
+				expect(right!.palm[i]).toBeCloseTo(i === 1 ? much : -much, 9);
 			drawn.dispose();
 		}
 });

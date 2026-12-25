@@ -1,5 +1,5 @@
 /** What the pages call things and say of them, in Japanese. */
-import type { Event, Fault, Kind, Mood, Work } from "../../src/play";
+import type { Event, Fault, Kind, Mood, Use, Work } from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
 import { made } from "./made";
 
@@ -93,12 +93,22 @@ export const deeds = {
 	give: "渡す",
 	open: "開ける",
 	comeOpen: "ひとりでに開く",
+	use: "使う",
 	feel: "表情",
 	startle: "驚く動き",
 	drift: "流れる",
 	shot: "見る場所",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
+
+/** What is done with a thing that somebody has. */
+export const doings = {
+	drink: "飲む",
+	call: "電話で話す",
+	show: "見せる",
+	cut: "切る",
+	swing: "振る",
+} satisfies Record<Use, string>;
 
 export const startles = {
 	back: "のけぞる",
@@ -193,6 +203,13 @@ const words: Record<string, string> = {
 	straw: "わら",
 	lady: "貴婦人",
 	fool: "あほう",
+	broad: "幅の広い刃",
+	narrow: "細い刃",
+	screen: "画面だけの電話",
+	handset: "家の電話の受話器",
+	"dark-plastic": "黒",
+	"white-plastic": "白",
+	"blue-plastic": "青",
 };
 const from =
 	(all: Record<string, string>): NameOf =>
@@ -234,6 +251,8 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}が${nameOf(event.what)}を${nameOf(event.to)}に渡す`;
 		case "open":
 			return `${nameOf(event.who)}が${nameOf(event.what)}を開ける`;
+		case "use":
+			return usedSo(event, nameOf);
 		case "comeOpen":
 			return `${event.who === undefined ? "" : `${nameOf(event.who)}が手を伸ばすと、`}${nameOf(event.what)}がひとりでに開く`;
 		case "feel":
@@ -246,6 +265,27 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `見る場所を「${nameOf(event.shot)}」にする`;
 		case "wait":
 			return `${event.long === "usual" ? "" : pauses[event.long]}間を置く`;
+	}
+}
+
+function usedSo(
+	{ who, what, how, on }: Extract<Event, { do: "use" }>,
+	nameOf: NameOf,
+) {
+	const [own, tool] = [nameOf(who), nameOf(what)];
+	switch (how) {
+		case "drink":
+			return `${own}が${tool}から飲む`;
+		case "call":
+			return `${own}が${tool}で話す`;
+		case "show":
+			return `${own}が${tool}を${on === undefined ? "客席" : nameOf(on)}に見せる`;
+		case "cut":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}切る`;
+		case "swing":
+			return on === undefined
+				? `${own}が${tool}を振る`
+				: `${own}が${tool}で${nameOf(on)}を打つ`;
 	}
 }
 
@@ -292,16 +332,26 @@ const sentences: Record<Kind, Telling> = {
 				? `同じグループで、${of(name)}の表情を2回変えています`
 				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
 	cannot: (of, what, deed) =>
-		`${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
+		Object.hasOwn(doings, deed!)
+			? `${of(what)}は「${doings[deed as Use]}」のには使えません`
+			: `${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
 	notHeld: (of, who, what) => `${of(who)}は${of(what)}を持っていません`,
 	oneself: (_, deed) =>
-		deed === "look" ? "自分を見ることはできません" : "自分には渡せません",
+		deed === "look"
+			? "自分を見ることはできません"
+			: deed === "show"
+				? "自分には見せられません。客席に見せるなら、相手は書きません"
+				: "自分には渡せません",
+	onWhat: (_, how, what) =>
+		what
+			? `「${doings[how as Use]}」の相手は、${parts[what]}にしてください`
+			: `「${doings[how as Use]}」に、相手は書きません`,
 	shutIn: (of, what, box) =>
 		`${of(what)}は、まだ閉じている${of(box)}の中にあります`,
 	openAlready: (of, what) => `${of(what)}はもう開いているので、動かせません`,
 	floating: (of, what, at) =>
-		`${of(what)}は${of(at)}に浮いているので、開けられません`,
+		`${of(what)}は${of(at)}に浮いているので、開けたり、切ったり打ったりはできません`,
 	cannotHold: (of, what, inner) =>
 		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
 	tooLarge: (of, inner, what, size, room) =>

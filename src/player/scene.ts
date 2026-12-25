@@ -38,8 +38,10 @@ export function setting({
 		set(second) {
 			const scene = sceneAt(table, second);
 			const { around, where } = placesAt(scene, second);
-			for (const [id, { opens }] of things)
-				opens?.set(scene.things.get(id)!.open ?? 0);
+			for (const [id, { opens }] of things) {
+				const { open = 0, ...it } = scene.things.get(id)!;
+				opens?.set(open, "flat" in it);
+			}
 			const held = [...scene.things].flatMap(([id, { by }]) =>
 				by === undefined ? [] : [[id, by] as const],
 			);

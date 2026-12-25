@@ -29,11 +29,13 @@ export const moods = [
 	"angry",
 	"troubled",
 ] as const;
+/** What may be done with a thing that somebody holds; what each thing is good for, it says itself (./registered.ts). */
+export const uses = ["drink", "call", "show", "cut", "swing"] as const;
 const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
 	.describe("usual if it is not said");
-/** The fourteen things that can happen, each under an `id` of the form given. */
+/** The fifteen things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
 		z.strictObject({ id, do: z.literal("narrate"), text }),
@@ -50,6 +52,15 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			to: name,
 		}),
 		z.strictObject({ id, do: z.literal("open"), who: name, what: name }),
+		z.strictObject({
+			id,
+			do: z.literal("use"),
+			who: name,
+			what: name,
+			how: z.enum(uses),
+			/** Whom it is shown to, or what it is done to. */
+			on: name.optional(),
+		}),
 		z.strictObject({
 			id,
 			/** It opens by itself; just before the hands of `who` are on it, if anybody was about to open it. */
@@ -163,6 +174,7 @@ export type Beat = SceneScript["beats"][number];
 export type Event = Beat["events"][number];
 export type Time = SceneScript["time"];
 export type Mood = (typeof moods)[number];
+export type Use = (typeof uses)[number];
 
 /** A work in which there is nothing yet. */
 export const emptyWork = (title = ""): Work => ({

@@ -4,7 +4,7 @@
  * and lie by the stage's own x and z.
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
-import type { Body, Lying, PersonNow, Time } from "../play";
+import type { Body, Lying, PersonNow, Time, Use } from "../play";
 
 type V = readonly [number, number, number];
 /** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
@@ -64,9 +64,10 @@ export type MakeStage = (
 
 /**
  * A hand on a thing: where the palm lies, and which way the thing is from it; both from the thing's middle and as it is
- * turned. `about`: how thick it is there, if the fingers close round it.
+ * turned. `about`: how thick it is there, if the fingers close round it. `along`: which way the fingers point from the
+ * wrist, if there is but one.
  */
-export type Grip = { palm: V; into: V; about?: number };
+export type Grip = { palm: V; into: V; about?: number; along?: V };
 export type Grips = {
 	/** The left hand's is on the side of +x: that is the left of whoever is turned as the thing is. */
 	left: Grip;
@@ -76,6 +77,17 @@ export type Grips = {
 	/** How far they have the far edge of it up as they carry it, to look at it, in radians. */
 	tilt?: number;
 };
+/**
+ * How somebody has a thing in their hands. What takes one hand has a grip for that alone, which says how the fingers point:
+ * the thing is turned as the hand is. `hangs`: it is carried at the end of a hanging arm, and not before one.
+ */
+export type Hold = Omit<Grips, "left" | "right"> & {
+	left?: Grip;
+	right?: Grip;
+	hangs?: true;
+};
+/** The place on a thing that something is done with, from its middle; it may be any so far from there, if that is `round`. */
+export type Used = { at: V; round?: number };
 export type PropDrawn = {
 	/** Its middle is where the object is; the player sets the object's matrix, `matrixAutoUpdate` being off. */
 	object: Object3D;
@@ -83,7 +95,9 @@ export type PropDrawn = {
 	ready?: Promise<void>;
 	/** It has a foot of its own that has it up as high as a table has what lies there. */
 	raised?: true;
-	grips: Grips;
+	grips: Hold;
+	/** What can be done with it. */
+	uses?: Readonly<Partial<Record<Use, Used>>>;
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;
 	floats: number;
@@ -91,8 +105,8 @@ export type PropDrawn = {
 	bulks(open: number): readonly Bulk[];
 	/** There if it can be opened. */
 	opens?: {
-		/** Has it stand open so far: at 0 it is shut and looks whole, at 1 as open as it gets. */
-		set(much: number): void;
+		/** Has it stand open so far: at 0 it is shut and looks whole, at 1 as open as it gets. `flat`: its lid goes on until it is, once the hands have left it. */
+		set(much: number, flat?: boolean): void;
 		/** Where the hands are that have opened it so far. */
 		grips(much: number): Grips;
 		/** Where the middle of what is in it lies, from its own; that is turned as it is itself. */

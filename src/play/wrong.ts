@@ -53,16 +53,20 @@ const sentences = {
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
 	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,
-	oneself: (deed: "look" | "give") =>
+	oneself: (deed: "look" | "give" | "show") =>
 		deed === "look"
 			? "nobody looks at themselves"
-			: "nobody gives a thing to themselves",
+			: `nobody ${deed}s a thing to themselves`,
+	onWhat: (how: string, what: "person" | "thing" | "") =>
+		what
+			? `to ${how} with it, "on" has to be a ${what}`
+			: `to ${how}, nothing is said in "on"`,
 	shutIn: (what: string, in_: string) =>
 		`${what} is shut in ${in_}, which has to be opened first`,
 	openAlready: (what: string) =>
 		`${what} is open already, and stays where it is`,
 	floating: (what: string, at: string) =>
-		`${what} floats at ${at}: it can only be opened where it lies on something`,
+		`${what} floats at ${at}: it can only be opened, cut or struck where it lies on something`,
 	cannotHold: (what: string, inner: string) =>
 		`${inner} cannot be in ${what}: one thing can be in one that can be opened, is in the scene and is itself in none`,
 	tooLarge: (inner: string, what: string, size: string, room: string) =>

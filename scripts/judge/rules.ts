@@ -176,6 +176,7 @@ function unusedIn(judged: Judgement) {
 			"who" in it ? it.who : undefined,
 			"what" in it ? it.what : undefined,
 			it.do === "give" ? it.to : undefined,
+			it.do === "use" ? it.on : undefined,
 		]),
 	);
 	const opened = new Set(

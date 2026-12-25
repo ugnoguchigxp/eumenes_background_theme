@@ -185,7 +185,8 @@ export const chest = thing({
 			joints: [
 				{
 					name: "lid",
-					at: [0, top, -z],
+					// (Behind all of it, so that the lid can go over until it is flat.)
+					at: [0, top, -deep / 2],
 					turns: { about: [-1, 0, 0], most: 1.85 },
 				},
 			],

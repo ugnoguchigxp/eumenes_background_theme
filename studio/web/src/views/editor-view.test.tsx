@@ -866,6 +866,57 @@ describe("two in the house", () => {
 		});
 		expect(now().faults).toEqual([]);
 	});
+
+	it("use what they have, for what it is there for and on what that can be done to", async () => {
+		const { user, now, saved } = await opened(emptyWork());
+		for (const name of ["おばあさん", "おじいさん"]) {
+			await user.click(button("人を足す"));
+			await user.clear(field("名前"));
+			await user.type(field("名前"), name);
+		}
+		for (const name of ["カップ", "紙", "包丁", "かご"])
+			await user.click(button(`${name}を足す`));
+		await user.click(button("場面を足す"));
+		await user.selectOptions(field("舞台"), "昔の家");
+		await user.selectOptions(field("おばあさん"), "台の前");
+		await user.selectOptions(field("おじいさん"), "台の前の隣");
+		for (const [name, mark] of [
+			["カップ", "台の前の隣"],
+			["紙", "台の前"],
+			["包丁", "かまどの前"],
+			["かご", "上がりかまち"],
+		] as const)
+			await user.selectOptions(field(name), mark);
+		const last = (): object => {
+			const { id: _, ...event } = now()
+				.work.scenes[0]!.beats.flatMap(({ events }) => events)
+				.at(-1)!;
+			return event;
+		};
+		const own = { do: "use", who: "p1" };
+		await user.click(button("拾う"));
+		await user.selectOptions(field("だれが"), "おばあさん");
+		await user.selectOptions(field("何を"), "紙");
+		// What they hold is what is used at first; and it is shown to those who watch, or to somebody.
+		await user.click(button("使う"));
+		expect(last()).toEqual({ ...own, what: "t2", how: "show" });
+		await user.selectOptions(field("だれに見せる"), "おじいさん");
+		expect(last()).toEqual({ ...own, what: "t2", how: "show", on: "p2" });
+		await user.selectOptions(field("だれに見せる"), "客席");
+		expect(last()).not.toHaveProperty("on");
+		expect(now().faults).toEqual([]);
+		// Another thing brings its own use, and nothing of what the other was done to.
+		await user.selectOptions(field("だれに見せる"), "おじいさん");
+		await user.selectOptions(field("何を"), "カップ");
+		expect(last()).toEqual({ ...own, what: "t1", how: "drink" });
+		expect(screen.queryByLabelText("だれに見せる")).toBeNull();
+		expect(now().faults).toMatchObject([{ kind: "notHeld" }]);
+		await user.selectOptions(field("何を"), "包丁");
+		expect(last()).toMatchObject({ ...own, what: "t3", how: "cut" });
+		await user.selectOptions(field("何に"), "かご");
+		expect(last()).toEqual({ ...own, what: "t3", how: "cut", on: "t4" });
+		await saved();
+	});
 });
 
 describe("the picture", () => {

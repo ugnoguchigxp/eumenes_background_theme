@@ -123,7 +123,7 @@ test("a work that passes is asked for once", async () => {
 	expect(prompts[0]!.system).toContain(digest(registered));
 	expect(prompts[0]!.user).toContain("桃");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain("pickUp");
-	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(8400);
+	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(9000);
 });
 
 test("a work that can be played but is silent for long goes back once, and what is silent for less is kept", async () => {

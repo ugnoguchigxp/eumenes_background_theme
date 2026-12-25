@@ -126,6 +126,7 @@ export const letter = thing({
 					tilt: 1,
 				},
 			},
+			uses: { show: { at: [0, SHEET, 0] } },
 		};
 	},
 });

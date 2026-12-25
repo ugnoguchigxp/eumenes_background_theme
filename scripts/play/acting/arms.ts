@@ -13,15 +13,27 @@ import {
 	X,
 } from "./turns";
 
-/** Where a palm is to be, and which way it looks; `about`: how thick what the fingers close round is, in metres. */
-export type Touch = { palm: Vector3; into: Vector3; about?: number };
-type How = {
+/**
+ * Where a palm is to be, and which way it looks; `about`: how thick what the fingers close round is, in metres. `along`:
+ * which way the fingers point, if what they have says so.
+ */
+export type Touch = {
+	palm: Vector3;
+	into: Vector3;
+	about?: number;
+	along?: Vector3;
+};
+export type How = {
 	/** Degrees that the elbow stands off to the side; 0 is straight back. */
 	aside: number;
 	/** How far they are bent about the thing, 0 to 1. */
 	curl: number;
 	/** Which way the fingers point while the arm is bent. */
 	along: Vector3;
+	/** How much they point as the thing has it instead, 0 to 1. */
+	firm?: number;
+	/** How far down the elbow goes for each metre that it goes back or aside. */
+	low?: number;
 };
 
 /** How far an arm stretches, of its whole length. */
@@ -32,8 +44,8 @@ export function arm(
 	bones: Bones,
 	built: Built,
 	side: Side,
-	{ palm, into, about }: Touch,
-	{ aside, curl, along }: How,
+	{ palm, into, about, along: own }: Touch,
+	{ aside, curl, along, firm = 0, low = 0.25 }: How,
 ) {
 	const g = side === "left" ? 1 : -1;
 	const hand = built.hands[side];
@@ -47,7 +59,7 @@ export function arm(
 	const from = bones.at(`${side}_arm`);
 	const way = new Vector3(
 		g * Math.sin((aside * Math.PI) / 180),
-		-0.25,
+		-low,
 		-Math.cos((aside * Math.PI) / 180),
 	);
 
@@ -91,7 +103,8 @@ export function arm(
 	// The straighter the arm, the more the fingers go on where it goes.
 	const line = palm.clone().sub(from);
 	const straight = eased(line.length() / (upper + fore), 0.55, 1.05);
-	const turn = turned(along.clone().lerp(line.normalize(), straight));
+	const fingers_ = along.clone().lerp(line.normalize(), straight);
+	const turn = turned(own ? fingers_.normalize().lerp(own, firm) : fingers_);
 	const wrist = palm.clone().sub(hand.palm.clone().applyQuaternion(turn));
 	const { far, whole, out, elbow } = bent(wrist);
 

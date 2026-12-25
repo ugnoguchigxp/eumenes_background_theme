@@ -7,6 +7,7 @@ import {
 	type Edit,
 	type Event,
 	type Judgement,
+	type Use,
 	type Work,
 } from "@shared/play";
 
@@ -18,6 +19,15 @@ const ids = (all: readonly Id[]) => all.map(({ id }) => id);
 /** The things of a work that can be opened, and may have another in them till then. */
 export const boxesIn = ({ props }: Work) =>
 	props.filter(({ prop }) => registered.props[prop]?.can.includes("open"));
+
+/** What can be done with each of the things of a work, by their ids. */
+const usesIn = ({ props }: Work) =>
+	Object.fromEntries(
+		props.flatMap(({ id, prop }) => {
+			const can = registered.props[prop]?.uses;
+			return can ? [[id, can]] : [];
+		}),
+	) as Record<string, readonly Use[]>;
 
 /** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are. */
 export function placesIn(now: Standing) {
@@ -38,9 +48,14 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	const opening = scenes.find(({ id }) => id === scene.id)?.opening;
 	const here = (all: readonly Id[]) =>
 		ids(all).filter((id) => !opening || opening.at.has(id));
+	const uses = usesIn(work);
+	const things = here(work.props);
 	return {
 		people: here(work.cast),
-		things: here(work.props),
+		things,
+		uses: Object.fromEntries(
+			things.flatMap((id) => (uses[id] ? [[id, uses[id]]] : [])),
+		),
 		boxes: here(boxesIn(work)),
 		marks: Object.keys(stage?.marks ?? {}),
 		streams: Object.keys(stage?.streams ?? {}),
@@ -67,11 +82,64 @@ export function best<T>(
 }
 
 export type Draft = Extract<Edit, { op: "addEvent" }>["event"];
+export type Using = Extract<Draft, { do: "use" }>;
+/** To whom or to what something can be done, and what it is called if it is done to nobody and nothing: that is no choice for all. */
+export function doneTo(
+	{ who, what, how }: Pick<Using, "who" | "what" | "how">,
+	{ people, things }: Pick<ThereIs, "people" | "things">,
+): { of: string[]; none?: string } {
+	const others = things.filter((it) => it !== what);
+	switch (how) {
+		case "show":
+			return { of: people.filter((it) => it !== who), none: "客席" };
+		case "swing":
+			return { of: others, none: "なし" };
+		case "cut":
+			return { of: others };
+		default:
+			return { of: [] };
+	}
+}
+/** All that could be done with things: nobody has to have them. */
+const usings = (there: ThereIs): Using[] =>
+	Object.entries(there.uses).flatMap(([what, uses]) =>
+		uses.flatMap((how) =>
+			there.people.flatMap((who) => {
+				const own = { do: "use", who, what, how } as const;
+				const { of, none } = doneTo(own, there);
+				const to = of.map((on) => ({ ...own, on }));
+				return none || how === "drink" || how === "call" ? [own, ...to] : to;
+			}),
+		),
+	);
+/** The same event with another thing or another deed: what it is done to is as before if it can be, and what else suits it if not. */
+export function usedElse(
+	work: Work,
+	event: Extract<Event, { do: "use" }>,
+	set: { what: string } | { how: Use },
+	there: ThereIs,
+): Edit {
+	const asked = { ...event, ...set };
+	const same = usings(there).filter(
+		({ who, what }) => who === asked.who && what === asked.what,
+	);
+	const how = same.some((it) => it.how === asked.how)
+		? asked.how
+		: same[0]?.how;
+	const all = same
+		.filter((it) => it.how === how)
+		.sort((a, b) => +(b.on === event.on) - +(a.on === event.on));
+	const change = ({ what, how, on }: Using): Edit => ({
+		op: "change",
+		id: event.id,
+		set: { what, how, on: on ?? null },
+	});
+	return change(best(work, all, (it) => [change(it)]) ?? asked);
+}
+
 /** Everything that a deed could be about in the scene. Nothing, if somebody or something is lacking for it. */
-export function draftsOf(
-	deed: Event["do"],
-	{ people, things, boxes, marks, streams, shots }: ThereIs,
-): Draft[] {
+export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
+	const { people, things, boxes, marks, streams, shots } = there;
 	const each = <T>(names: readonly string[], make: (name: string) => T[]) =>
 		names.flatMap(make);
 	switch (deed) {
@@ -102,6 +170,8 @@ export function draftsOf(
 			return each(boxes, (what) =>
 				people.map((who) => ({ do: deed, who, what })),
 			);
+		case "use":
+			return usings(there);
 		case "comeOpen":
 			return boxes.map((what) => ({ do: deed, what }));
 		case "feel":
