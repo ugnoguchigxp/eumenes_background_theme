@@ -145,9 +145,13 @@ function makeStage(
 	};
 }
 
-/** How far each thing is in its second state, of those that are in it at all. */
+/** How far each thing is in its second state, of those that are in it at all; of what opens something, how far that is. */
 const turnedIn = ({ things }: Scene) =>
-	new Map([...things].flatMap(([id, { much }]) => (much ? [[id, much]] : [])));
+	new Map(
+		[...things].flatMap(([id, { much, goes = much }]) =>
+			goes ? [[id, goes]] : [],
+		),
+	);
 
 /** Has these in a group, and nothing else. */
 function only(objects: readonly Object3D[], group: Group) {

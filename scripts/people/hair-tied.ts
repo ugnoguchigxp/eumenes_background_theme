@@ -33,7 +33,7 @@ function capped(
 	/** How much further it stands off over the ears. */
 	loose = 0,
 ) {
-	const cut: typeof tight = { ...tight, fine: [72, 18], peak: true };
+	const cut: typeof tight = { ...tight, fine: [48, 14], peak: true };
 	const [top, front, side, back] = tight.lift.map((v) => v + lift) as [
 		number,
 		number,
@@ -51,20 +51,20 @@ function capped(
 		);
 		return (cut.lift[0] + 1.6 + loose * side) / 1000;
 	};
-	for (let k = 0; k < 28; k++) {
-		const round = (k / 28) * 360 - 173 + next() * 7;
+	for (let k = 0; k < 20; k++) {
+		const round = (k / 20) * 360 - 173 + next() * 9;
 		// Down from the top until the hair ends, which is no straight line.
 		const past = 2 - 7 * next();
 		let edge = 0;
 		while (edge < 140 && skull.within(dirOf(edge + 2, round), how) > past)
 			edge += 2;
 		const from = dirOf(edge, round);
-		const path = Array.from({ length: 11 }, (_, i) => {
-			const d = turned(from, tie, i / 11);
+		const path = Array.from({ length: 8 }, (_, i) => {
+			const d = turned(from, tie, i / 8);
 			return skull.at(d, off(d) * (0.45 + 0.55 * smooth(0, 1.6, i)));
 		});
 		solids.lock(path, {
-			wide: 0.024,
+			wide: 0.028,
 			thick: 0.006,
 			root: 0.25,
 			full: 3,
@@ -517,12 +517,12 @@ function locs(
 			...tight,
 			lift: long || twists ? [7, 5, 5, 5] : [15, 17, 9, 6],
 			past: [0, 0, long ? 4 : 18],
-			fine: [64, 14],
+			fine: [44, 12],
 		},
 		next,
 	);
 	// Those before the ears are laid out by hand.
-	const roots = spread(long ? 300 : twists ? 200 : 150, next()).filter(
+	const roots = spread(long ? 220 : twists ? 160 : 120, next()).filter(
 		(d) =>
 			skull.within(d, how) > 7 &&
 			(long || (d[2] < (twists ? 0.1 : -0.25) && !skull.hidden?.(d))),
@@ -535,7 +535,7 @@ function locs(
 		if (long && d[1] > 0.6 && d[2] > -0.2 && Math.abs(d[0] - parting) < 0.07)
 			continue;
 		const round = roundOf(d);
-		const thick = (long ? 0.0135 : 0.0165) * full * (0.8 + 0.4 * next());
+		const thick = (long ? 0.015 : 0.018) * full * (0.8 + 0.4 * next());
 		let path: P[];
 		if (!twists) {
 			// Those over the brow are laid aside, so that the face is free.
@@ -567,7 +567,7 @@ function locs(
 						0.0095 +
 						off * smooth(Math.max(60, top), Math.max(60, top) + 40, down),
 				},
-				long ? 18 : 12,
+				long ? 12 : 9,
 			);
 		} else {
 			// Short ones lie one over the other, away from the crown, and stand off at their ends.

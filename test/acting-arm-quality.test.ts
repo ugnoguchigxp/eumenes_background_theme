@@ -1,0 +1,341 @@
+/**
+ * Cross-action guard test for forearm-trunk clearance, wrist swing angle limits,
+ * sleeve deformation integrity, and castOf() default bag behavior.
+ */
+import { expect, test } from "bun:test";
+import { Matrix4, Quaternion, Vector3 } from "three";
+import { settled } from "../scripts/people/asked";
+import { dresser } from "../scripts/people/dress";
+import { bent, moved } from "../scripts/people/rig";
+import { understood } from "../scripts/people/understood";
+import { acting } from "../scripts/play/acting/act";
+import { builtOf } from "../scripts/play/acting/built";
+import { castOf } from "../scripts/play/acting/index";
+import { deepIn } from "../scripts/play/acting/trunk";
+import { model } from "./people.fixture";
+
+const d = dresser(model);
+const around = {
+	groundAt: () => 0,
+	prop: () => ({ at: [0, 0, 0] as [number, number, number], yaw: 0 }),
+	person: () => ({ at: [0, 0] as [number, number], eyes: 1.5, yaw: 0 }),
+};
+const baseNow = {
+	at: [0, 0] as [number, number],
+	yaw: 0,
+	stands: true,
+	pace: 0,
+	step: 0,
+	wears: {},
+};
+
+const archetypes = [
+	{
+		label: "slim-woman-cardigan",
+		asked: {
+			seed: 4,
+			sex: -0.8,
+			age: 28,
+			wear: {
+				top: "shirt",
+				over: "cardigan",
+				bottom: "longSkirt",
+				slung: "none",
+			},
+		},
+		sleeve: "cardigan",
+	},
+	{
+		label: "avg-man-blazer",
+		asked: {
+			seed: 3,
+			sex: 1,
+			age: 40,
+			wear: {
+				top: "shirt",
+				over: "blazer",
+				bottom: "straight",
+				slung: "none",
+			},
+		},
+		sleeve: "blazer",
+	},
+	{
+		label: "heavy-man-blazer",
+		asked: {
+			seed: 9,
+			sex: 1,
+			age: 46,
+			body: { weight: 1.8 },
+			wear: {
+				top: "shirt",
+				over: "blazer",
+				bottom: "straight",
+				slung: "none",
+			},
+		},
+		sleeve: "blazer",
+	},
+] as const;
+
+const establishedGestures = [
+	"bow",
+	"wave",
+	"point",
+	"beckon",
+	"clap",
+	"cheer",
+	"pray",
+	"think",
+	"shake-head",
+	"refuse",
+	"thumbs-up",
+	"thumbs-down",
+	"fist-pump",
+	"clench",
+	"stamp",
+	"despair",
+	"shy",
+	"pose",
+	"cheek",
+	"whisper",
+	"call-out",
+	"brood",
+	"laugh",
+	"weep",
+	"relief",
+	"doze",
+] as const;
+
+const bearings = ["folded", "clasped", "hips", "behind"] as const;
+const startles = ["back", "flinch", "flat"] as const;
+
+function wristSwingDeg(
+	q: Quaternion,
+	joints: Float32Array,
+	elbowIdx: number,
+	handIdx: number,
+) {
+	const axis = new Vector3()
+		.fromArray(joints, handIdx * 3)
+		.sub(new Vector3().fromArray(joints, elbowIdx * 3))
+		.normalize();
+	const spin = 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(axis), q.w);
+	const qTwist = new Quaternion().setFromAxisAngle(axis, spin);
+	const qSwing = q.clone().multiply(qTwist.invert());
+	return (2 * Math.acos(Math.min(1, Math.abs(qSwing.w))) * 180) / Math.PI;
+}
+
+function checkSleeve(
+	garment: { at: Float32Array; of: Uint8Array; hold: Uint8Array },
+	joints: Float32Array,
+	mats: Matrix4[],
+) {
+	const pos = bent(garment.at, garment, mats);
+	for (let i = 0; i < pos.length; i++) {
+		if (!Number.isFinite(pos[i]!)) return { nan: true, uBad: 100, fBad: 100 };
+	}
+	const jpos = (name: string) => {
+		const i = d.rig.names.indexOf(name);
+		return new Vector3().fromArray(joints, i * 3).applyMatrix4(mats[i]!);
+	};
+	let uBadMax = 0;
+	let fBadMax = 0;
+	const tmp = new Vector3();
+	for (const side of ["left", "right"] as const) {
+		const ai = d.rig.names.indexOf(`${side}_arm`);
+		const ati = d.rig.names.indexOf(`${side}_arm_twist`);
+		const ei = d.rig.names.indexOf(`${side}_elbow`);
+		const hi = d.rig.names.indexOf(`${side}_hand`);
+		const a = jpos(`${side}_arm`);
+		const e = jpos(`${side}_elbow`);
+		const h = jpos(`${side}_hand`);
+		const uAxis = e.clone().sub(a);
+		const fAxis = h.clone().sub(e);
+		const uLen = uAxis.length();
+		const fLen = fAxis.length();
+		uAxis.divideScalar(uLen);
+		fAxis.divideScalar(fLen);
+		const a0 = new Vector3().fromArray(joints, ai * 3);
+		const e0 = new Vector3().fromArray(joints, ei * 3);
+		const h0 = new Vector3().fromArray(joints, hi * 3);
+		const u0 = e0.clone().sub(a0).normalize();
+		const f0 = h0.clone().sub(e0).normalize();
+		const uSet = new Set([ai, ati]);
+		const fSet = new Set([
+			ei,
+			d.rig.names.indexOf(`${side}_forearm_twist`),
+			d.rig.names.indexOf(`${side}_forearm_wrist`),
+		]);
+		let uTot = 0;
+		let uBad = 0;
+		let fTot = 0;
+		let fBad = 0;
+		for (let v = 0; v < garment.at.length / 3; v++) {
+			let uw = 0;
+			let fw = 0;
+			for (let k = 0; k < 4; k++) {
+				const b = garment.of[v * 4 + k]!;
+				const w = garment.hold[v * 4 + k]! / 255;
+				if (uSet.has(b)) uw += w;
+				if (fSet.has(b)) fw += w;
+			}
+			if (uw > 0.7) {
+				const s = tmp
+					.fromArray(garment.at, v * 3)
+					.sub(a0)
+					.dot(u0);
+				if (s > 0.05 && s < uLen - 0.04) {
+					uTot++;
+					const p1 = new Vector3().fromArray(pos, v * 3).sub(a);
+					const r = p1.addScaledVector(uAxis, -p1.dot(uAxis)).length();
+					if (r < 0.022) uBad++;
+				}
+			}
+			if (fw > 0.7) {
+				const s = tmp
+					.fromArray(garment.at, v * 3)
+					.sub(e0)
+					.dot(f0);
+				if (s > 0.04 && s < fLen - 0.01) {
+					fTot++;
+					const p1 = new Vector3().fromArray(pos, v * 3).sub(e);
+					const r = p1.addScaledVector(fAxis, -p1.dot(fAxis)).length();
+					if (r < 0.018) fBad++;
+				}
+			}
+		}
+		if (uTot) uBadMax = Math.max(uBadMax, (uBad / uTot) * 100);
+		if (fTot) fBadMax = Math.max(fBadMax, (fBad / fTot) * 100);
+	}
+	return { nan: false, uBad: uBadMax, fBad: fBadMax };
+}
+
+test("established gestures, bearings, and startles stay clear of trunk, keep wrist bend anatomical, and preserve sleeves", () => {
+	const failures: string[] = [];
+	const spineIdx = d.rig.names.indexOf("spine_2");
+	const hipsIdx = d.rig.names.indexOf("hips");
+
+	for (const { label, asked, sleeve } of archetypes) {
+		const person = settled(understood(asked));
+		const dr = d.dress(person);
+		const built = builtOf(d.rig, dr);
+		const act = acting(built, () => {
+			throw new Error("no wear");
+		});
+		const garment = dr.pieces.find((p) => p.name === sleeve)!;
+		const idleMats = moved(d.rig, dr.made.joints, built.idle.at(0));
+		const idleSpine = idleMats[spineIdx]!;
+		const idleHipsY = new Vector3()
+			.fromArray(dr.made.joints, hipsIdx * 3)
+			.applyMatrix4(idleMats[hipsIdx]!).y;
+
+		const actions: {
+			name: string;
+			now: (t: number) => Record<string, unknown>;
+			times: number[];
+			maxWrist: number;
+			maxDeep: number;
+		}[] = [
+			...bearings.map((b) => ({
+				name: `bearing:${b}`,
+				now: () => ({
+					...baseNow,
+					manners: { arms: [{ how: b, much: 1 }], stand: [], head: [] },
+				}),
+				times: [1.0],
+				maxWrist: b === "folded" ? 115 : 72,
+				maxDeep: 0.015,
+			})),
+			...establishedGestures.map((how) => ({
+				name: `gesture:${how}`,
+				now: (t: number) => ({
+					...baseNow,
+					gesture: { how, since: t, long: 2.4 },
+				}),
+				times: [0.4, 0.9, 1.4, 1.9],
+				maxWrist: how === "think" ? 80 : 72,
+				maxDeep: how === "bow" ? 0.032 : 0.015,
+			})),
+			...startles.map((how) => ({
+				name: `startle:${how}`,
+				now: (t: number) => ({
+					...baseNow,
+					startle: { how, since: t, long: 2.0 },
+				}),
+				times: [0.25, 0.6, 1.0, 1.4],
+				maxWrist: how === "flat" ? 85 : 72,
+				maxDeep: 0.015,
+			})),
+		];
+
+		for (const action of actions) {
+			for (const t of action.times) {
+				const out = act(action.now(t) as never, t, around as never);
+				const mats = moved(d.rig, dr.made.joints, out.stance);
+				const toTrunk = idleSpine
+					.clone()
+					.multiply(mats[spineIdx]!.clone().invert());
+				const jpos = (name: string) => {
+					const i = d.rig.names.indexOf(name);
+					return new Vector3()
+						.fromArray(dr.made.joints, i * 3)
+						.applyMatrix4(mats[i]!);
+				};
+				const currentHipsY = new Vector3()
+					.fromArray(dr.made.joints, hipsIdx * 3)
+					.applyMatrix4(mats[hipsIdx]!).y;
+				let deep = -Infinity;
+				let maxWrist = 0;
+				for (const side of ["left", "right"] as const) {
+					const e = jpos(`${side}_elbow`);
+					const h = jpos(`${side}_hand`);
+					for (let k = 1; k <= 10; k++) {
+						const rawPt = e.clone().lerp(h, k / 10);
+						const pt = rawPt.clone().applyMatrix4(toTrunk);
+						if (rawPt.y > currentHipsY + 0.08 && pt.y > idleHipsY + 0.04)
+							deep = Math.max(deep, deepIn(built.trunk, pt));
+					}
+					const q = out.stance.turns.get(`${side}_hand`) ?? new Quaternion();
+					const w = wristSwingDeg(
+						q,
+						dr.made.joints,
+						d.rig.names.indexOf(`${side}_elbow`),
+						d.rig.names.indexOf(`${side}_hand`),
+					);
+					maxWrist = Math.max(maxWrist, w);
+				}
+				const s = checkSleeve(garment, dr.made.joints, mats);
+				if (deep > action.maxDeep)
+					failures.push(
+						`${label} ${action.name}@${t}: deep=${(deep * 1000).toFixed(1)}mm`,
+					);
+				if (maxWrist > action.maxWrist)
+					failures.push(
+						`${label} ${action.name}@${t}: wrist=${maxWrist.toFixed(1)}°`,
+					);
+				if (s.nan || s.uBad >= 5 || s.fBad >= 5)
+					failures.push(
+						`${label} ${action.name}@${t}: sleeve nan=${s.nan} u=${s.uBad.toFixed(1)}% f=${s.fBad.toFixed(1)}%`,
+					);
+			}
+		}
+	}
+
+	expect(failures).toEqual([]);
+}, 60000);
+
+test("castOf defaults wear.slung to none when omitted, while respecting explicit requests", () => {
+	for (let seed = 0; seed <= 30; seed++) {
+		const p = castOf({
+			seed,
+			wear: { top: "shirt", over: "blazer", bottom: "straight" },
+		});
+		expect(p.wear.slung).toBe("none");
+	}
+	const explicit = castOf({
+		seed: 3,
+		wear: { top: "shirt", slung: "rucksack" },
+	});
+	expect(explicit.wear.slung).toBe("rucksack");
+});

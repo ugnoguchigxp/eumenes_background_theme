@@ -181,6 +181,7 @@ export function aimed(
 	bones.face(`${side}_arm`, goes.clone().multiply(upper));
 	const fore = goes.clone().multiply(about(X, -bend));
 	bones.face(`${side}_elbow`, fore.multiply(lower));
+	bones.turns.set(`${side}_arm_twist`, new Quaternion());
 	bones.turns.set(`${side}_hand`, new Quaternion());
 	bones.turns.set(`${side}_forearm_twist`, new Quaternion());
 	bones.turns.set(`${side}_forearm_wrist`, new Quaternion());

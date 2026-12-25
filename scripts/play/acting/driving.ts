@@ -25,7 +25,10 @@ export function shaken(bones: Bones, { leans, bumps }: Road) {
 		["spine_2", 0.35],
 		["spine_3", 0.25],
 	] as const)
-		bones.add(name, about(Z, -LEANS * share * leans).multiply(about(X, 160 * share * bumps)));
+		bones.add(
+			name,
+			about(Z, -LEANS * share * leans).multiply(about(X, 160 * share * bumps)),
+		);
 }
 
 /** How much of the time they have their eyes on the road, whatever else they look at. `since`: a second that goes on. */
@@ -62,7 +65,11 @@ export function steering(
 			both((side) => {
 				const part = much[side];
 				if (!part) return;
-				const to = touched(grips[side], place, 0.05 * (1 - eased(part, 0.6, 1)));
+				const to = touched(
+					grips[side],
+					place,
+					0.05 * (1 - eased(part, 0.6, 1)),
+				);
 				const manner = { ...REACHING, aside: 24, firm: 0.9, low: 0.3 };
 				const way = between(handAt(bones, built, side), to, part);
 				const { turns } = arm(bones, built, side, way, manner);

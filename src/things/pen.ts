@@ -31,10 +31,13 @@ export const pen = thing({
 			quill: 0.0055,
 			stick: 0.0135,
 		}[like];
-		const r = thick / 2;
+		// (A stick is not even all along, and lies on where it is thickest.)
+		const r = (thick / 2) * (like === "stick" ? 1.04 : 1);
 		const [tip, end] = [-long / 2, long / 2];
 		/** Where the point ends and what is held begins. */
-		const neck = tip + { pen: 0.02, pencil: 0.018, brush: 0.032, quill: 0.012, stick: 0 }[like];
+		const neck =
+			tip +
+			{ pen: 0.02, pencil: 0.018, brush: 0.032, quill: 0.012, stick: 0 }[like];
 		const shaft = (from: number, wide: (t: number) => number, sides = 12) =>
 			swept(
 				body,
@@ -54,15 +57,32 @@ export const pen = thing({
 			shaft(tip, wide, 8);
 		} else shaft(neck, (t) => thick * ended(t), like === "pencil" ? 6 : 12);
 		if (like !== "stick")
-			post(point, [neck, r, 0], [tip, r, 0], [
-				thick * (like === "brush" ? 1.05 : 0.98),
-				like === "brush" ? 0.0016 : 0.0022,
-			], { sides: 12, bevel: 0.0002 });
+			post(
+				point,
+				[neck, r, 0],
+				[tip, r, 0],
+				[
+					thick * (like === "brush" ? 1.05 : 0.98),
+					like === "brush" ? 0.0016 : 0.0022,
+				],
+				{ sides: 12, bevel: 0.0002 },
+			);
 		const more = solid();
 		if (like === "pen") {
 			// (A clip, and a ring where it is taken apart.)
-			block(more, [end - 0.045, thick - 0.0006, -0.0016], [end - 0.006, thick + 0.0014, 0.0016], 0.0006);
-			post(more, [neck + 0.052, r, 0], [neck + 0.056, r, 0], [thick + 0.0008, thick + 0.0008], { sides: 14 });
+			block(
+				more,
+				[end - 0.045, thick - 0.0006, -0.0016],
+				[end - 0.006, thick + 0.0014, 0.0016],
+				0.0006,
+			);
+			post(
+				more,
+				[neck + 0.052, r, 0],
+				[neck + 0.056, r, 0],
+				[thick + 0.0008, thick + 0.0008],
+				{ sides: 14 },
+			);
 		}
 		if (like === "quill") {
 			// The vane of the feather, broader before its end.
@@ -76,7 +96,9 @@ export const pen = thing({
 				]),
 				[
 					() => 0.0016,
-					(t) => 0.03 * gently(t / 0.3) * (1 - 0.9 * gently((t - 0.72) / 0.28)) + 0.002,
+					(t) =>
+						0.03 * gently(t / 0.3) * (1 - 0.9 * gently((t - 0.72) / 0.28)) +
+						0.002,
 				],
 				{ rows: 18, sides: 8, even: 1 },
 			);

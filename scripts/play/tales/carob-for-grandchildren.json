@@ -598,7 +598,7 @@
 							"id": "g11",
 							"do": "gesture",
 							"who": "honi",
-							"how": "think"
+							"how": "doze"
 						}
 					]
 				},
@@ -663,7 +663,7 @@
 							"id": "g12",
 							"do": "gesture",
 							"who": "honi",
-							"how": "cheer"
+							"how": "stretch"
 						}
 					]
 				},
@@ -812,7 +812,7 @@
 							"id": "g14",
 							"do": "gesture",
 							"who": "honi",
-							"how": "despair"
+							"how": "weep"
 						}
 					]
 				},

@@ -333,7 +333,10 @@
 					"clerk": "floor-middle",
 					"thiel": "behind-table",
 					"breyer": "behind-table-beside",
-					"minutes": "floor-middle"
+					"minutes": "clerk"
+				},
+				"are": {
+					"minutes": "kept"
 				}
 			},
 			"beats": [
@@ -374,9 +377,10 @@
 					"events": [
 						{
 							"id": "e3",
-							"do": "pickUp",
+							"do": "use",
 							"who": "clerk",
-							"what": "minutes"
+							"what": "minutes",
+							"how": "take-out"
 						},
 						{
 							"id": "e4",
@@ -476,7 +480,10 @@
 					"thiel": "behind-table",
 					"breyer": "behind-table-beside",
 					"mark": "inside-door",
-					"minutes": "floor-middle-beside"
+					"minutes": "clerk"
+				},
+				"are": {
+					"minutes": "kept"
 				}
 			},
 			"beats": [
@@ -491,9 +498,10 @@
 						},
 						{
 							"id": "e12",
-							"do": "pickUp",
+							"do": "use",
 							"who": "clerk",
-							"what": "minutes"
+							"what": "minutes",
+							"how": "take-out"
 						},
 						{
 							"id": "e13",
@@ -640,9 +648,10 @@
 					"events": [
 						{
 							"id": "e24",
-							"do": "putDown",
+							"do": "use",
 							"who": "clerk",
-							"what": "minutes"
+							"what": "minutes",
+							"how": "put-away"
 						},
 						{
 							"id": "e25",

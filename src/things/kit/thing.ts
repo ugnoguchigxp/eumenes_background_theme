@@ -17,6 +17,8 @@ export type Part = {
 	shape: Mesh;
 	/** The joint that it moves with. */
 	on?: string;
+	/** Stuffs whose colours are laid over its own: how much of each, its shape says of every corner, as `washed`. */
+	washes?: readonly StuffName[];
 };
 /** Where a part turns, or is taken off if it does not turn. */
 export type Joint = {
@@ -92,6 +94,8 @@ export type Made = {
 	/** Where it pours from, and which way; and what, if that is not just what the cup is for. */
 	pours?: { at: V; way: V; stuff?: StuffName };
 	fills?: Fills;
+	/** How much of its height is under water, of what is built to float. */
+	draught?: number;
 	works?: Working;
 	/**
 	 * One steers by it who sits on it: how far the middle of the rim is from that of the wheel, and how thick it is. It turns
@@ -105,6 +109,22 @@ export type Thing = Made & {
 	/** All that it takes up, shut: wide, high and deep. */
 	size: V;
 };
+
+/** The colour of each corner of a shape that has others laid over its own, which comes first: three numbers a corner. */
+export function washedWith(
+	{ position, extra }: Mesh,
+	[own, ...others]: readonly (readonly [number, number, number])[],
+) {
+	const { size, data } = extra.washed!;
+	return position.map((_, i) => {
+		const [corner, k] = [Math.floor(i / 3), i % 3];
+		return others.reduce(
+			(sum, other, n) =>
+				sum + (other[k]! - own![k]!) * data[corner * size + n]!,
+			own![k]!,
+		);
+	});
+}
 
 /** The two grips of a thing that is the same on both sides, from the left one. */
 export const alike = ({ palm, into, ...grip }: Grip) => ({

@@ -4,10 +4,10 @@ import {
 	type LayoutName,
 	layouts,
 } from "../../algorithms/grounds/layouts";
-import { deckOf, opens } from "../../algorithms/bridge";
+import { deckOf, HALF, opens, roomUnder } from "../../algorithms/bridge";
 import { roomToFall } from "../../algorithms/grounds/layouts/kind";
 import type { Scenery } from "../../algorithms/grounds";
-import type { StagePlan } from "../../play";
+import type { Fixture, StagePlan } from "../../play";
 
 /** The marks, each with whether one can fall there on one's back or on one's face. */
 const marksOf = (layout: Layout): StagePlan["marks"] =>
@@ -67,6 +67,40 @@ export function bridged(
 ): Partial<StagePlan> {
 	const layout: Layout = layouts[name];
 	if (layout.water?.is !== "river" || bridge === "none") return {};
-	const { high } = deckOf(bridge, water, arch);
-	return { shots: shotsOf(layout, high), ...(opens(bridge) && {}) };
+	const deck = deckOf(bridge, water, arch);
+	const { level, lever, lane } = layout.water;
+	const free = roomUnder(bridge, deck, -level, lane ?? 0);
+	const moves = opens(bridge) && lever !== undefined;
+	return {
+		shots: shotsOf(layout, deck.high),
+		streams: Object.fromEntries(
+			Object.entries(layout.streams ?? {}).map(([name, stream]) => [
+				name,
+				{
+					...stream,
+					under: { high: free, ...(moves && { opens: "drawbridge" }) },
+				},
+			]),
+		),
+		...(moves && { fixtures: { drawbridge: opener(layout, lever, water) } }),
+	};
+}
+
+/** Seconds that a bridge takes to open for ships, or to shut again. */
+const OPENS = 7;
+/** What one opens such a bridge with, that lies over so much water. */
+function opener(
+	{ marks }: Layout,
+	{ by, at }: { by: string; at: readonly [number, number] },
+	span: number,
+): Fixture {
+	const [x, z] = marks[by]!.at;
+	return {
+		means: `The bridge itself, which one opens for ships and shuts again by the lever at its end: it goes up in ${OPENS} seconds, with nobody and nothing on it, and nobody gets over it until it is shut`,
+		by: [by],
+		at,
+		yaw: Math.atan2(at[0] - x, at[1] - z),
+		prop: "lever",
+		sets: { takes: OPENS, gap: { at: [0, 0], half: [span / 2, HALF + 0.1] } },
+	};
 }

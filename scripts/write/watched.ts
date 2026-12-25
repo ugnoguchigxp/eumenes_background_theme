@@ -73,9 +73,9 @@ function standing(
 					? `- ${one}: worn by ${wearer}`
 					: keeper !== undefined
 						? `- ${one}: in a pocket of ${keeper}`
-					: box !== undefined
-						? `- ${one}: in ${box}${now.opened.has(box) ? "" : ", which is shut"}`
-						: `- ${one}: at ${mark}`,
+						: box !== undefined
+							? `- ${one}: in ${box}${now.opened.has(box) ? "" : ", which is shut"}`
+							: `- ${one}: at ${mark}`,
 			...(holds ? [`holds ${holds}`] : []),
 			...(now.sits.has(one) ? [`sits on ${now.sits.get(one)}`] : []),
 			...(mood ? [`looks ${mood}`] : []),

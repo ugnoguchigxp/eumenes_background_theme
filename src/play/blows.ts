@@ -91,8 +91,7 @@ export function striking(
 		const far = gap(at, there);
 		// (Two who go for each other both come half the way.)
 		const both = all.some((it) => it?.who === to && it.to === who);
-		const goes =
-			(far - farFor(how, bodyOf(who), bodyOf(to))) / (both ? 2 : 1);
+		const goes = (far - farFor(how, bodyOf(who), bodyOf(to))) / (both ? 2 : 1);
 		// (For a blade they step back, if they are too near.)
 		const part =
 			goes > STEP || (how === "slash" && goes < -STEP) ? goes / far : 0;

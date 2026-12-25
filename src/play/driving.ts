@@ -40,7 +40,8 @@ const bendAt = (t: number) => {
 	if (own < 0) return 0;
 	const k = Math.floor(own / EVERY);
 	const since = own - k * EVERY;
-	const much = part(since, 0, INTO) * (1 - part(since, INTO + IN, 2 * INTO + IN));
+	const much =
+		part(since, 0, INTO) * (1 - part(since, INTO + IN, 2 * INTO + IN));
 	return bends[k % ROAD]! * much;
 };
 /** How near a wheel has been drawn: a hand gets hold of it first, and lets go of it last. */

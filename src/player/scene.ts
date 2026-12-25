@@ -21,7 +21,7 @@ import { castOn, shining } from "./spells";
 export type Playing = {
 	table: Timetable;
 	plan: StagePlan;
-	stage: Pick<StageDrawn, "groundAt" | "waterAt">;
+	stage: Pick<StageDrawn, "groundAt" | "waterAt" | "bedAt">;
 	/** All who are in the scene, by their ids. */
 	people: ReadonlyMap<string, PersonDrawn>;
 	things: ReadonlyMap<string, PropDrawn>;

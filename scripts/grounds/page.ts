@@ -38,6 +38,43 @@ const people = [
 	{ seed: 30, sex: -1, age: 19 },
 ];
 
+type Beat = { id: string; events: Record<string, string>[] };
+/** By the marks of a river (../../src/algorithms/grounds/layouts/river.ts): where those go who are on a bridge that is to open, and from where one opens it. */
+const OFF = { "mid-bridge": "bench", "mid-bridge-beside": "bench-beside" };
+const BY = "left-bank-beside";
+/** A boat comes down the river: one with a mast, if the bridge opens for it. */
+function shipping(at: Readonly<Record<string, string>>, opens: boolean) {
+	const who = (mark: string) => Object.keys(at).find((it) => at[it] === mark)!;
+	const beat = (id: string, ...events: Record<string, string>[]): Beat => ({
+		id,
+		events: events.map((it, i) => ({ id: `${id}-${i}`, ...it })),
+	});
+	const work = (how: string) =>
+		beat(how, { do: "use", who: who(BY), what: "drawbridge", how });
+	const drifts = beat("drifts", {
+		do: "drift",
+		what: "ship",
+		along: "towards-us",
+	});
+	const off = Object.entries(OFF).map(([from, to]) => ({
+		do: "walk",
+		who: who(from),
+		to,
+	}));
+	return {
+		prop: {
+			id: "ship",
+			name: "ship",
+			prop: "boat",
+			values: { kind: opens ? "sail" : "rowing" },
+		},
+		beats: opens
+			? [beat("off", ...off), work("open"), drifts, work("close")]
+			: [drifts],
+	};
+}
+/** In this scene it does, after that has been seen for a while as all the others are. */
+const SHIP = "clear-day";
 /** A work on a stage of its own that is like `like`: a scene for each weather and each time of day. */
 function workOn(like: PresetName, values: Given) {
 	const marks = Object.keys(registered.stages[like]!.marks).slice(
@@ -45,6 +82,8 @@ function workOn(like: PresetName, values: Given) {
 		people.length,
 	);
 	const at = Object.fromEntries(marks.map((mark, i) => [`p${i}`, mark]));
+	const { fixtures = {}, streams } = registered.stages[like]!.as!(values);
+	const ship = streams["towards-us"] && shipping(at, "drawbridge" in fixtures);
 	return {
 		format: 2,
 		title: like,
@@ -55,24 +94,25 @@ function workOn(like: PresetName, values: Given) {
 			name: `p${i}`,
 			person: people[i],
 		})),
-		props: [],
+		props: ship ? [ship.prop] : [],
 		scenes: weathers.flatMap((weather) =>
-			times.map((time) => ({
-				id: `${weather}-${time}`,
-				title: time,
-				stage: "own",
-				time,
-				weather,
-				begins: { at },
-				beats: [
-					{
-						id: `${weather}-${time}-rest`,
-						events: [
-							{ id: `${weather}-${time}-wait`, do: "wait", long: "long" },
-						],
-					},
-				],
-			})),
+			times.map((time) => {
+				const id = `${weather}-${time}`;
+				const own = id === SHIP ? ship : undefined;
+				const rest: Beat = {
+					id: `${id}-rest`,
+					events: [{ id: `${id}-wait`, do: "wait", long: "long" }],
+				};
+				return {
+					id,
+					title: time,
+					stage: "own",
+					time,
+					weather,
+					begins: { at: { ...at, ...(own && { ship: "upriver" }) } },
+					beats: [rest, ...(own?.beats ?? [])],
+				};
+			}),
 		),
 	};
 }
@@ -111,6 +151,17 @@ const bench = {
 			weathers.indexOf(weather) * times.length + times.indexOf(time);
 		own.draw(own.tables()[scene]!.from + 1.2);
 	},
+	/** The scene in which a boat comes by, `second` seconds after it has begun to; says how many it takes. */
+	async ship(shot: string, second: number) {
+		const own = await show;
+		const { events, to } = own
+			.tables()
+			.find(({ scene }) => scene.endsWith(SHIP))!;
+		const from = events.find(({ id }) => !id.endsWith("-wait"))?.from ?? to;
+		own.view.choose(shot);
+		own.draw(Math.min(to, from + second));
+		return to - from;
+	},
 	async picture(time: Time, weather: Weather, shot = "wide") {
 		await bench.draw(time, weather, shot);
 		return canvas.toDataURL("image/png");
@@ -127,7 +178,26 @@ let like: PresetName = names[0]!;
 let asked: Record<string, number | string> = {};
 let [time, weather, shot]: [Time, Weather, string] = ["day", "clear", "wide"];
 
-const redraw = () => bench.draw(time, weather, shot);
+/** Which of the times that a boat was sent by is to be seen, if one is under way. */
+let ship = 0;
+const redraw = () => {
+	ship = 0;
+	return bench.draw(time, weather, shot);
+};
+/** Lets a boat come by, from its first moment to its last. */
+async function sail() {
+	const own = performance.now();
+	ship = own;
+	const long = await bench.ship(shot, 0);
+	const goes = async (now: number) => {
+		if (ship !== own) return;
+		const second = (now - own) / 1000;
+		if (second >= long) return void redraw();
+		await bench.ship(shot, Math.max(0, second));
+		requestAnimationFrame(goes);
+	};
+	requestAnimationFrame(goes);
+}
 let waiting: ReturnType<typeof setTimeout> | undefined;
 /** One is made after the other: what is asked for meanwhile is made once the one before is there. */
 let making = Promise.resolve();
@@ -221,7 +291,8 @@ function choices<T extends string>(
 	element(id).replaceChildren(...buttons);
 }
 function choose(name: PresetName) {
-	const { values = {}, shots } = registered.stages[name]!;
+	const { values = {}, shots, streams } = registered.stages[name]!;
+	element("ships").hidden = !streams["towards-us"];
 	[like, asked, shot] = [name, {}, "wide"];
 	element("values").replaceChildren(
 		...Object.entries(values as Values).map(([value, own]) =>
@@ -234,7 +305,7 @@ function choose(name: PresetName) {
 		shot,
 		(one) => {
 			shot = one;
-			void redraw();
+			if (!ship) void redraw();
 		},
 	);
 	make(0);
@@ -259,6 +330,7 @@ choices(
 	},
 );
 element("back").addEventListener("click", () => choose(like));
+element("ships").addEventListener("click", () => void sail());
 
 /** Whoever takes pictures of it says what is to be drawn. */
 if (!new URLSearchParams(location.search).has("still")) {

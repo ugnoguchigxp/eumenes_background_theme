@@ -604,6 +604,24 @@
 							"do": "say",
 							"who": "susanoo",
 							"text": "なぜ、泣いている。"
+						},
+						{
+							"id": "g40",
+							"do": "gesture",
+							"who": "kushinada",
+							"how": "weep"
+						},
+						{
+							"id": "g41",
+							"do": "gesture",
+							"who": "father",
+							"how": "weep"
+						},
+						{
+							"id": "g42",
+							"do": "gesture",
+							"who": "mother",
+							"how": "weep"
 						}
 					]
 				},

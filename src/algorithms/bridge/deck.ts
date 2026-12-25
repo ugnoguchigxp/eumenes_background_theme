@@ -64,3 +64,24 @@ export function deckOf(style: BridgeName, span: number, round: number): Deck {
 		under: LAID + high - thick[own.carried],
 	};
 }
+
+/** So far under the bridge does nothing go that passes there. */
+const FREE = 0.1;
+/** How high something may stand out of the water, which lies `water` metres under the ends, that goes through under the middle and is so wide to either side. */
+export function roomUnder(
+	style: BridgeName,
+	{ under, high, long, bank }: Deck,
+	water: number,
+	half: number,
+) {
+	const { carried } = bridgeStyles[style];
+	const bow = Math.sqrt(1 - Math.min(1, half / bank) ** 2);
+	const crown = under + water;
+	return (
+		(carried === "vault"
+			? crown * bow
+			: carried === "ribs"
+				? crown * bow ** 1.3 - 0.1
+				: crown - high * (half / long) ** 2) - FREE
+	);
+}

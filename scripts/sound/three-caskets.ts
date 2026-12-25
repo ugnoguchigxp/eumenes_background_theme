@@ -228,7 +228,7 @@ const heard: Heard = {
 		"手紙いわく、『光るもの、必ずしも金ならず』。":
 			"手紙いわく、『光るもの、必ずしもきんならず』。",
 		"金は、見かけで人をだます。銀は、人の手から手へ渡るだけの、青ざめた下働きだ。":
-			"きんは、見かけで人をだます。ぎんは、人の手から手へ渡るだけの、青ざめた下働きだ。",
+			"きんは、見かけで人をだます。銀は、人の手から手へ渡るだけの、青ざめた下働きだ。",
 		"中に入っていたのは、どくろでした。": "中に入っていたのは、ドクロでした。",
 		"しかも、外した人は、一生だれにも結婚を申し込めない約束です。景品のわりに、罰の重いくじでした。":
 			"しかも、外した人は、一生だれにも結婚を申し込めない約束です。景品のわりに、罰の重い、クジでした。",
@@ -268,7 +268,7 @@ const heard: Heard = {
 		{ event: "open lead", clip: "drone-1" },
 		{ event: "open lead", clip: "slab-1" },
 		{ event: "pickUp lady", clip: "win-1", after: 0.4 },
-		{ event: "pickUp letter", clip: "paper-1" },
+		{ event: "take-out letter", clip: "paper-1", after: 1.1 },
 		{ event: "「アントーニオの船が", clip: "storm-1" },
 		{ event: "after startle", clip: "gasp-2" },
 		{ event: "court look antonio scales", clip: "staff-1" },

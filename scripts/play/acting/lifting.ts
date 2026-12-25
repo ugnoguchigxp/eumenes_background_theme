@@ -59,9 +59,24 @@ export function doing({ act, how, grasp }: Lift, light = false): Doing {
 	const rest = clamp((how - grasp) / (1 - grasp));
 	if (light) {
 		const down = clamp((own - LIGHT[0]) / (1 - LIGHT[0]));
-		const did = doing({ act, how: how < grasp ? down * grasp * 0.9999 : grasp + clamp(rest / LIGHT[1]) * (1 - grasp), grasp } as Lift);
+		const did = doing({
+			act,
+			how:
+				how < grasp
+					? down * grasp * 0.9999
+					: grasp + clamp(rest / LIGHT[1]) * (1 - grasp),
+			grasp,
+		} as Lift);
 		// (They look at it before they go down for it, and then at what they have.)
-		const looks = how < grasp ? eased(own, 0, 0.2) : 1 - eased(rest, act === "pickUp" ? 0.75 : 0.3, act === "pickUp" ? 1 : 0.7);
+		const looks =
+			how < grasp
+				? eased(own, 0, 0.2)
+				: 1 -
+					eased(
+						rest,
+						act === "pickUp" ? 0.75 : 0.3,
+						act === "pickUp" ? 1 : 0.7,
+					);
 		return { ...did, looks };
 	}
 	const [down, up] = [own, rest];
@@ -234,7 +249,7 @@ const LEANS = { knees: 0.1, on: 0.22, most: 3.4 };
  * Who gets something that has no weight: how much of a bend goes into their knees and into their back, how far that arm is
  * stretched, and degrees that they turn that shoulder down.
  */
-const LIGHTLY = { knees: 0.62, back: 1, arm: 0.985, turns: 26 };
+const LIGHTLY = { knees: 0.62, back: 1, arm: 0.95, turns: 26 };
 
 export type Lifting = {
 	/** How much of a bend goes into their knees, and into their back. */
@@ -291,8 +306,11 @@ export function lifting(
 ): Lifting {
 	const thick = thickOf(grips);
 	// (The foot across from the hand that gets it goes before.)
-	const front: Side = light ? (light === "left" ? "right" : "left") :
-		Math.abs(built.feet.left.stands.z - built.feet.right.stands.z) > 0.01
+	const front: Side = light
+		? light === "left"
+			? "right"
+			: "left"
+		: Math.abs(built.feet.left.stands.z - built.feet.right.stands.z) > 0.01
 			? built.feet.left.stands.z > built.feet.right.stands.z
 				? "left"
 				: "right"

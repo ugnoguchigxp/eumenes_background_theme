@@ -1,12 +1,12 @@
 /** Draws a thing that a function makes (../things) for the stage: painted as those who hold it are, its lid on its joint. */
 import { Group, type Object3D, Vector3 } from "three";
 import type { Mesh } from "../algorithms/mesh";
-import type { V } from "../algorithms/vector";
+import { mix, type V } from "../algorithms/vector";
 import { heldFiles } from "../parts/household/held-files";
 import { stuffNames, type StuffName, stuffOf } from "../parts/household/kinds";
 import { fetchThings } from "../parts/household/read";
 import type { Bulk, PropDrawn } from "../player/drawn";
-import type { Part } from "../things/kit/thing";
+import { washedWith, type Part } from "../things/kit/thing";
 import { celled, METAL_SHADE, SHADE } from "./cel";
 import { colourOf, content, isLit, stream, turning } from "./changing";
 import type { HouseholdFile } from "./household";
@@ -37,7 +37,7 @@ function paintOf(stuff: StuffName, grained: boolean) {
 	};
 }
 
-type Shaped = Pick<Part, "stuff" | "shape">;
+type Shaped = Pick<Part, "stuff" | "shape" | "washes">;
 /** Shapes of one colour as one, from the middle of the thing; `much` grows from its top to its foot. */
 function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 	const many = parts.reduce((n, { shape }) => n + shape.position.length, 0);
@@ -46,8 +46,18 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 	const much = new Float32Array(many / 3);
 	const piece = new Float32Array(many / 3);
 	const index = new Uint32Array(faces);
+	const washes = parts.some((part) => part.washes);
+	const painted = new Float32Array(washes ? many : 0);
 	let [corner, face] = [0, 0];
-	for (const [k, { shape }] of parts.entries()) {
+	for (const [k, { shape, stuff, washes }] of parts.entries()) {
+		if (washes)
+			painted.set(
+				washedWith(shape, [stuff, ...washes].map(colourOf)).map(
+					(c, i) =>
+						c * mix(FOOT, 1, shape.position[i - (i % 3) + 1]! / size[1]),
+				),
+				corner * 3,
+			);
 		piece.fill(k, corner, corner + shape.position.length / 3);
 		for (let i = 0; i < shape.index.length; i++)
 			index[face++] = shape.index[i]! + corner;
@@ -63,7 +73,11 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 		position,
 		normal,
 		index,
-		extra: { much: { size: 1, data: much }, piece: { size: 1, data: piece } },
+		extra: {
+			much: { size: 1, data: much },
+			piece: { size: 1, data: piece },
+			...(washes && { painted: { size: 3, data: painted } }),
+		},
 	} satisfies Mesh;
 }
 
@@ -74,8 +88,8 @@ function drawn(
 	grained = false,
 	within?: StuffName,
 ) {
-	const kinds = Map.groupBy(parts, ({ stuff }) =>
-		JSON.stringify(paintOf(stuff, grained)),
+	const kinds = Map.groupBy(parts, ({ stuff, washes }) =>
+		JSON.stringify([paintOf(stuff, grained), washes]),
 	);
 	const { bites, round = 0 } = held.uses?.eat ?? {};
 	return celled(

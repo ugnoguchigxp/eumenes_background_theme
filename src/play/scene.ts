@@ -158,6 +158,8 @@ type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow = {
 	/** Of what has two states, how much of the second it is in, if any: a cup is full at 1. */
 	much?: number;
+	/** How much of what it opens by itself is open, if any (`sets`). */
+	goes?: number;
 	/** While somebody sits on what has a wheel: how near to them that is, 0 to 1, and how many radians it is turned to the left. */
 	steered?: { near: number; turned: number };
 } &
@@ -215,12 +217,14 @@ export function sceneAt(table: Timetable, second: number): Scene {
 			[...table.things].map(([id, stays]) => {
 				const open = openAt(table.opens.get(id), t);
 				const much = muchAt(table.turns.get(id), t);
+				const goes = muchAt(table.goes.get(id), t);
 				return [
 					id,
 					{
 						...thingAt(stays, t),
 						...(open && { open }),
 						...(much && { much }),
+						...(goes && { goes }),
 						...(steered.has(id) && { steered: steered.get(id) }),
 					} as ThingNow,
 				];

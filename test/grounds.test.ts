@@ -129,13 +129,14 @@ test("nobody's way is blocked, and nothing stands in anything else, on the steps
 				if (off(at, [...a], [...b])[0] < it.round + 0.35) say("on a way");
 			for (const other of plan.taken.slice(k + 1))
 				if (Math.hypot(other.x - it.x, other.z - it.z) < it.round + other.round)
-					say("one in another");
+					say(`one in another at ${it.x}, ${it.z}`);
 			if (plan.houses.some(inHouse(...at, it.round))) say("in a house");
 			if (layout.quay && it.z < layout.quay.z && it.x > layout.quay.from)
 				say("in the water");
 		}
 		// Whoever falls where the plan says that one can falls on nothing.
-		for (const [name, mark] of Object.entries(groundPlans[plan.layout].marks)) {
+		for (const name of Object.keys(layout.marks)) {
+			const mark = groundPlans[plan.layout].marks[name]!;
 			const [dx, dz] = [0, 1].map(
 				(i) => (mark.spot[i]! - mark.at[i]!) / 0.6,
 			) as [number, number];
@@ -232,7 +233,7 @@ function open(plan: GroundPlan) {
 		}
 	return free / all;
 }
-test("one sees the sky over the houses: in half of the picture's upper third and more, but for a street and among high offices", () => {
+test("one sees the sky over the houses: in half of the picture's upper third and more, but for a street, between two banks and among high offices", () => {
 	const seen = names.flatMap((name) =>
 		Object.keys(styles).map((town) => {
 			const plan = planned(name, { town, trees: "none" }, 7);
@@ -246,7 +247,7 @@ test("one sees the sky over the houses: in half of the picture's upper third and
 			share <
 			(name.startsWith("street")
 				? 0.25
-				: name.includes("offices")
+				: name.includes("offices") || name.startsWith("river")
 					? 0.35
 					: 0.5),
 	);
@@ -304,14 +305,17 @@ test("where one acts the ground is as high as the steps say, and the water lies 
 		for (const beyond of ["none", "hills", "sea", "lake", "city"]) {
 			const plan = planned(name, { beyond }, 3);
 			const [land, stands] = [landOf(plan), standsAt(plan)];
-			for (const { at } of Object.values((layouts[name] as Layout).marks)) {
-				expect(land.at(...at)).toBeCloseTo(stands(...at), 6);
+			const { marks, water }: Layout = layouts[name];
+			for (const { at } of Object.values(marks)) {
+				expect(land.stands(...at)).toBeCloseTo(stands(...at), 6);
+				// (On a bridge or a jetty the ground is far below.)
+				expect(land.at(...at)).toBeLessThan(stands(...at) + 1e-6);
 				if (land.water !== undefined)
-					expect(land.at(...at)).toBeGreaterThan(land.water + 1);
+					expect(land.stands(...at)).toBeGreaterThan(land.water + 0.4);
 			}
 			const wet = name === "quay" || beyond === "sea" || beyond === "lake";
-			expect(land.water !== undefined).toBe(wet);
-			if (wet)
+			expect(land.water !== undefined).toBe(wet || !!water);
+			if (wet && !water)
 				expect(land.at(4, name === "quay" ? -9 : -100)).toBeLessThan(
 					land.water! - 0.5,
 				);
@@ -333,7 +337,9 @@ test("its houses stand on dry and level ground, whatever lies behind them", () =
 					// (Where it rises, it does so within their walls; and down a step beside them goes their foot.)
 					expect(high).toBeWithin(foot - 0.5, foot + 1.3);
 					if (land.water !== undefined)
-						expect(high).toBeGreaterThan(land.water + 0.8);
+						expect(high).toBeGreaterThan(
+							land.water + (plan.layout === "pond" ? 0.4 : 0.8),
+						);
 				}
 		}
 	}

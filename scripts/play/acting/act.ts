@@ -23,14 +23,7 @@ import { foldedBy, lounged } from "./lounging";
 import { choreOn, rubbing, turnedIn, washing, wipedBy } from "./chores";
 import { type Dressing, dressings, inReach, nods, onItsWay } from "./dressing";
 import { feeling } from "./feeling";
-import {
-	bows,
-	gestured,
-	gesturing,
-	handFor,
-	leaned,
-	footed,
-} from "./gestures";
+import { bows, gestured, gesturing, handFor, leaned, footed } from "./gestures";
 import {
 	covered,
 	evened,

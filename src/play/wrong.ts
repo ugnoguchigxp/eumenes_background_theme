@@ -158,6 +158,12 @@ const sentences = {
 	played: (scene: string, beat: string) =>
 		`all up to ${beat ? `the beat ${beat} of ` : "how it begins in "}the scene ${scene} has been played, and stays as it is: only what comes after that can be changed`,
 	noWay: (from: string, to: string) => `there is no way from ${from} to ${to}`,
+	onGap: (who: string, what: string) =>
+		`${who} is on what ${what} opens: there may be nobody and nothing as it goes up`,
+	overGap: (who: string, what: string) =>
+		`${who} would go over what ${what} has open then: it has to be shut before, in a beat of its own`,
+	tooHigh: (what: string, high: string, room: string) =>
+		`${what} stands ${high} metres out of the water, and the bridge there leaves room for ${room}`,
 	notThere: (what: string, at: string, not: string) =>
 		`${what} is at ${at}, not at ${not}`,
 	apart: (who: string, at: string, what: string, there: string) =>

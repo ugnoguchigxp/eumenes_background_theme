@@ -44,7 +44,7 @@ export function balanced(
 	bones.add("spine_1", about(Z, -g * 3 * up(much) - 3.4 * sway));
 	bones.add("spine_2", about(X, 2 * much));
 }
-/** An arm out to its side, that goes up and down as they sway. */
+/** An arm out to its side, that goes up and down as they sway: bent, for somebody may stand next to them. */
 export function outstretched(
 	bones: Bones,
 	built: Built,
@@ -56,10 +56,10 @@ export function outstretched(
 	laid(
 		bones,
 		put(bones, built, side, {
-			at: [0.9, -0.02 - goes, 0.2],
+			at: [0.46, -0.04 - goes, 0.42],
 			into: [0, -1, 0.1],
-			along: [1, 0.12 - goes, 0.2],
-			aside: 40,
+			along: [0.42, 0.34 - goes, 0.8],
+			aside: 62,
 			curl: 0.2,
 			low: 1,
 		}),

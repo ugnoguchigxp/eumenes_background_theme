@@ -24,7 +24,7 @@ import {
 	type Stuff,
 } from "./styles";
 
-export { type Deck, deckOf, HALF, LANDS } from "./deck";
+export { type Deck, deckOf, HALF, LANDS, roomUnder } from "./deck";
 export {
 	type BridgeName,
 	bridgeNames,

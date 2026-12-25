@@ -42,6 +42,8 @@ export type StageDrawn = {
 	groundAt(x: number, z: number): number;
 	/** How high the water stands where something floats. */
 	waterAt(x: number, z: number): number;
+	/** How high the ground is under the water, if that is not what one stands on there: a bridge is over it. */
+	bedAt?(x: number, z: number): number;
 	/** Makes what its shots show. Reports one completed step for the assets, then one for each warmed shot. */
 	prepare(progress?: (done: number) => void): Promise<void>;
 	/** The picture's size on the page, and how many of its pixels go to one of the page's. */

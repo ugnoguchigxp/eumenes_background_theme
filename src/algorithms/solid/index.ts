@@ -8,6 +8,7 @@ import type { Solid } from "./pieces";
 
 export type { Mesh } from "../mesh";
 export type { V } from "../vector";
+export { drawn, type Drawn } from "./drawing";
 export { line, type Way } from "./lines";
 export {
 	bent,
@@ -22,6 +23,7 @@ export {
 	type Solid,
 	type Thick,
 } from "./pieces";
+export { raised, scored } from "./raised";
 export {
 	cornered,
 	curve,

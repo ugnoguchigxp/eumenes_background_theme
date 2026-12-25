@@ -71,14 +71,17 @@ function longest(object: Object3D, { palm, into, along }: Grip): V {
 	object.traverse((it) => {
 		const { geometry } = it as Mesh;
 		if (!geometry) return;
-		geometry.boundingBox ?? geometry.computeBoundingBox();
+		if (!geometry.boundingBox) geometry.computeBoundingBox();
 		const own = back.clone().multiply(it.matrixWorld);
 		box.union(geometry.boundingBox!.clone().applyMatrix4(own));
 	});
 	const size = box.getSize(new Vector3());
 	const middle = box.getCenter(new Vector3()).sub(new Vector3(...palm));
 	const points = new Vector3(...along!);
-	const across = points.clone().cross(new Vector3(...into)).normalize();
+	const across = points
+		.clone()
+		.cross(new Vector3(...into))
+		.normalize();
 	const far = (way: Vector3) =>
 		size.dot(new Vector3(...way.toArray().map(Math.abs)));
 	const way = far(across) > far(points) ? across : points.clone();
@@ -89,6 +92,8 @@ function longest(object: Object3D, { palm, into, along }: Grip): V {
 }
 
 type Place = { bone: string; palm: Way; into: Way; along: Way; how: How };
+/** How far the fingers are bent in there. */
+const CLOSED = 1.15;
 /** Where the fingers point under a sheet. */
 const AHEAD: V = [0, 0, 1];
 /** So far a hand is off a pocket before it goes in, back along its fingers and away from the body. */
@@ -111,7 +116,10 @@ export function pocketing(built: Built) {
 				bone: "spine_3",
 				palm: at,
 				// (What hangs from it goes in further below, where a waist is.)
-				into: out.negate().add(new Vector3(0, 0.34, 0)).normalize(),
+				into: out
+					.negate()
+					.add(new Vector3(0, 0.34, 0))
+					.normalize(),
 				along: ways(g, [-0.84, 0.16, -0.56]).normalize(),
 				how: { aside: 62, curl: 0.35, low: 0.5, firm: 1 },
 			};
@@ -183,18 +191,22 @@ export function pocketing(built: Built) {
 					manner,
 					lap,
 					has,
-				}: { carried: Matrix4; manner: How; lap: Lap | undefined; has: boolean },
+				}: {
+					carried: Matrix4;
+					manner: How;
+					lap: Lap | undefined;
+					has: boolean;
+				},
 			): Matrix4 | undefined {
 				const { inside, before, how } = handsAt(bones, side);
 				if (!has) {
 					const [way, own] = lap
 						? onTheWay(lap[side], before, how, goes.near)
-						: [
-								between(handAt(bones, built, side), before, goes.near),
-								how,
-							];
+						: [between(handAt(bones, built, side), before, goes.near), how];
 					const to = between(way as Touch, inside, goes.in);
-					const { turns } = arm(bones, built, side, to, own);
+					// (Their fingers close on it in there, and stay under what they have on.)
+					const curl = mix(own.curl ?? 0, CLOSED, goes.in);
+					const { turns } = arm(bones, built, side, to, { ...own, curl });
 					laid(bones, turns, lap ? 1 : eased(goes.near, 0, 0.35));
 					return undefined;
 				}
@@ -237,8 +249,7 @@ export function pocketing(built: Built) {
 					const much = gets ? 1 : eased(part, 0.35, 0.95);
 					if (lap && !gets && much < 1) {
 						const way = onTheWay(lap[hand], to, own, much);
-						if (much > 0)
-							laid(bones, arm(bones, built, hand, ...way).turns, 1);
+						if (much > 0) laid(bones, arm(bones, built, hand, ...way).turns, 1);
 						continue;
 					}
 					laid(bones, arm(bones, built, hand, to, own).turns, much);

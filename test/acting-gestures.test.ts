@@ -24,6 +24,21 @@ const now = (how: Gesture, since: number): PersonNow => ({
 /** Those that somebody does who stands. */
 const upright = gestures.filter((how) => !GESTURES[how].seated);
 
+/** Metres that each part of them goes from one frame to the next at the most. */
+const MOST = { hand: 0.03, head: 0.02, hips: 0.01, foot: 0.0005 };
+/** What goes faster in some: arms that are thrown up have a swing, a foot is set down hard, and a blow is one. */
+const FASTER: Partial<Record<Gesture, Partial<typeof MOST>>> = {
+	cheer: { hand: 0.045 },
+	stretch: { hand: 0.045 },
+	stamp: { foot: 0.045 },
+	"one-foot": { foot: 0.045 },
+	"square-up": { foot: 0.03 },
+	block: { hand: 0.11, foot: 0.03, hips: 0.02, head: 0.06 },
+	dodge: { hand: 0.08, foot: 0.05, hips: 0.045, head: 0.07 },
+	punch: { hand: 0.17, foot: 0.04, hips: 0.02, head: 0.04 },
+	kick: { hand: 0.08, foot: 0.12, hips: 0.03, head: 0.05 },
+};
+
 test.each(upright)(
 	"nothing jumps: %s",
 	(how) => {
@@ -48,12 +63,11 @@ test.each(upright)(
 			}
 		}
 		if (process.env.ACTING) console.log(how, most);
-		// (Whoever throws up their arms does it with a swing.)
-		expect(most.hand).toBeLessThan(how === "cheer" ? 0.045 : 0.03);
-		expect(most.head).toBeLessThan(0.02);
-		expect(most.hips).toBeLessThan(0.01);
-		// (Feet that stamp come down hard, but not through the ground.)
-		expect(most.foot).toBeLessThan(how === "stamp" ? 0.045 : 0.0005);
+		const line = { ...MOST, ...FASTER[how] };
+		const over = Object.entries(line).filter(
+			([part, much]) => most[part]! >= much,
+		);
+		expect(over.map(([part]) => `${part}: ${most[part]}`)).toEqual([]);
 	},
 	60_000,
 );

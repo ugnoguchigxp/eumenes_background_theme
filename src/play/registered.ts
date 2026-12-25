@@ -66,6 +66,11 @@ export type Fixture = Place & {
 	on?: readonly Time[];
 	/** Metres that whoever sits on it draws it up to what stands before it. */
 	draws?: number;
+	/**
+	 * What opens and shuts by itself once this has been opened or shut, as a bridge does: the seconds that it takes, and the
+	 * gap that it leaves, its middle and how far that goes to either side. Nobody gets over it until it is shut again.
+	 */
+	sets?: { takes: number; gap: { at: Spot; half: Spot } };
 };
 
 /** What one may walk between two marks, either way; `by` is what it passes, from the first to the second. */
@@ -82,6 +87,8 @@ export type Stream = {
 	by?: readonly Spot[];
 	/** Metres a second. */
 	speed: number;
+	/** How high something may stand out of the water that goes under a bridge there; or, if a fixture opens that, higher too. */
+	under?: { high: number; opens?: string };
 };
 
 /** Where the stage may be looked at from. */
@@ -189,6 +196,8 @@ export type PropPlan = Version & {
 	wears?: Worn;
 	/** One can sit on it; nothing, if it is too high for that as it is asked for. */
 	sits?(asked: Readonly<Record<string, unknown>>): Perch | undefined;
+	/** Metres that it stands out of the water as it floats. */
+	rises?(asked: Readonly<Record<string, unknown>>): number;
 	/** It has a top that one can wipe. */
 	wiped?: true;
 	/** Nobody moves it, and another thing at the same mark lies on it: how high its top is, and how much room there is. */

@@ -28,18 +28,18 @@ export const solid = (): Solid => ({ position: [], normal: [], index: [] });
 const MANY = 1000;
 const TAU = Math.PI * 2;
 
-const taken = (list: readonly number[], i: number): V => [
+export const taken = (list: readonly number[], i: number): V => [
 	list[i * 3]!,
 	list[i * 3 + 1]!,
 	list[i * 3 + 2]!,
 ];
-function corner(out: Solid, at: V, look: V) {
+export function corner(out: Solid, at: V, look: V) {
 	out.position.push(...at);
 	out.normal.push(...unit(look));
 	return out.position.length / 3 - 1;
 }
 /** A triangle, turned to where its corners look. One that has come to nothing is left out. */
-function face(out: Solid, a: number, b: number, c: number) {
+export function face(out: Solid, a: number, b: number, c: number) {
 	const [p, q, r] = [a, b, c].map((i) => taken(out.position, i)) as [V, V, V];
 	const way = cross(sub(q, p), sub(r, p));
 	if (length(way) < 1e-14) return;
@@ -51,7 +51,7 @@ function face(out: Solid, a: number, b: number, c: number) {
 	else out.index.push(a, b, c);
 }
 /** Four corners, one after another round it, cut the shorter way across. */
-function four(out: Solid, a: number, b: number, c: number, d: number) {
+export function four(out: Solid, a: number, b: number, c: number, d: number) {
 	const far = (i: number, k: number) =>
 		length(sub(taken(out.position, i), taken(out.position, k)));
 	if (far(a, c) <= far(b, d)) {

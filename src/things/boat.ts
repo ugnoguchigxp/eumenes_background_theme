@@ -513,6 +513,6 @@ export const boat = thing({
 				shape: meshOf(own),
 			})),
 		];
-		return { parts };
+		return { parts, draught: own.draught };
 	},
 });

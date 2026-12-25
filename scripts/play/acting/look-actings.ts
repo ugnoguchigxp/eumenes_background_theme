@@ -155,7 +155,9 @@ const driving = (wheel: string): Sheet => ({
 		[20, 80],
 		{
 			begins: { one: "square" },
-			things: { seat: { prop: "driving-seat", at: "square", values: { wheel } } },
+			things: {
+				seat: { prop: "drivingseat", at: "square", values: { wheel } },
+			},
 			size: 1.8,
 			middle: 0.7,
 			columns: 10,
@@ -259,6 +261,7 @@ export const actings: Record<string, Sheet> = {
 	laugh: shown("laugh"),
 	weep: shown("weep"),
 	relief: shown("relief"),
+	search: shown("search", 8, [15, 75, -75]),
 	stretch: shown("stretch"),
 	doze: shown("doze", 10),
 	"one-foot": shown("one-foot"),

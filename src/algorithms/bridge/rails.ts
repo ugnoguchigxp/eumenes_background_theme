@@ -14,11 +14,11 @@ import {
 export const RAIL: Record<Rail, number> = {
 	none: 0,
 	kerb: 0.2,
-	bars: 0.96,
+	"iron-bars": 0.96,
 	lattice: 0.96,
 	rails: 0.92,
 	balusters: 0.8,
-	panels: 0.8,
+	"stone-panels": 0.8,
 	wall: 0.56,
 };
 const [STONE, IRON, WOOD]: readonly Stuff[] = [
@@ -28,7 +28,7 @@ const [STONE, IRON, WOOD]: readonly Stuff[] = [
 ];
 /** What a rail of a kind is of, on a bridge of a style: as all of that is, if such a rail can be. */
 function stuffOf(kind: Rail, { hold }: BridgeStyle): Stuff {
-	const metal = kind === "bars" || kind === "lattice";
+	const metal = kind === "iron-bars" || kind === "lattice";
 	const [mine, other] = metal
 		? [["iron"], IRON!]
 		: kind === "rails"
@@ -107,7 +107,7 @@ export function railed(
 					post(out, [x, z], on(x) - 0.3, on(x) + high + 0.2, 0.46, of(20 + k));
 			return;
 		}
-		case "bars": {
+		case "iron-bars": {
 			const at = evenly(1.5);
 			for (const [k, x] of at.entries())
 				post(out, [x, z], on(x) - 0.04, on(x) + high, 0.055, of(k));
@@ -193,7 +193,7 @@ export function railed(
 			}
 			return;
 		}
-		case "panels": {
+		case "stone-panels": {
 			const at = evenly(1.1);
 			for (const [k, x] of at.entries()) {
 				post(out, [x, z], on(x) - 0.12, on(x) + high + 0.1, 0.18, of(k));

@@ -44,6 +44,11 @@
 			"id": "baby",
 			"name": "赤ん坊",
 			"prop": "baby"
+		},
+		{
+			"id": "washing",
+			"name": "洗濯物",
+			"prop": "laundry"
 		}
 	],
 	"scenes": [
@@ -68,7 +73,8 @@
 			"begins": {
 				"at": {
 					"grandmother": "washing-place",
-					"peach": "upstream"
+					"peach": "upstream",
+					"washing": "grandmother"
 				}
 			},
 			"beats": [
@@ -88,6 +94,30 @@
 						},
 						{
 							"id": "e3",
+							"do": "look",
+							"who": "grandmother",
+							"at": "peach"
+						},
+						{
+							"id": "e42",
+							"do": "use",
+							"who": "grandmother",
+							"what": "washing",
+							"how": "wash"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e43",
+							"do": "putDown",
+							"who": "grandmother",
+							"what": "washing"
+						},
+						{
+							"id": "e44",
 							"do": "look",
 							"who": "grandmother",
 							"at": "peach"
@@ -175,7 +205,8 @@
 			"begins": {
 				"at": {
 					"grandmother": "washing-place",
-					"grandfather": "bank-beside"
+					"grandfather": "bank-beside",
+					"washing": "washing-place"
 				}
 			},
 			"beats": [

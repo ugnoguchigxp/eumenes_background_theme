@@ -37,7 +37,7 @@ import { HALF, overheadOf } from "./overhead";
 
 export const overhead = overheadGlsl(HALF);
 /** The wet ground is rough: what it throws back is drawn with so many times fewer texels to a side. */
-const COARSER = 3;
+const COARSER = 4;
 /** So many drops are thrown up again at once, at the most. */
 const SPLASHES = 1400;
 /** Into how small pieces a face is cut that people walk on, in metres; and how near to that it lies. */
@@ -156,7 +156,7 @@ export function createLying(
 			for (const { mesh } of coats) mesh.visible = cover > 0;
 			splashes.visible = rain > 0.01;
 			if (wet > 0.05 && cover < 0.5)
-				mirror ??= createMirror(scene, { coarser: COARSER, soft: true });
+				mirror ??= createMirror(scene, { soft: true });
 		},
 		/** It slides off what is tilted: `much` of a bridge that goes up is open. */
 		tilt(much: number) {
@@ -174,9 +174,16 @@ export function createLying(
 		) {
 			back.value = blank;
 			const drawn = mirror && wet > 0.05 && cover < 0.5;
-			if (drawn) mirror!.draw(renderer, camera, 0, [...hidden, splashes]);
+			// (What shines in what shines is not to be seen, and would be worked out for each of them.)
+			if (drawn) shared.uWet!.value = 0;
+			if (drawn)
+				mirror!.draw(renderer, camera, { level: 0, coarser: COARSER }, [
+					...hidden,
+					splashes,
+				]);
 			others();
 			if (!drawn) return;
+			shared.uWet!.value = wet;
 			back.value = mirror!.texture;
 			where.value.copy(mirror!.seen);
 		},

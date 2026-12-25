@@ -376,10 +376,11 @@ export function grown(
 			(asked.part < 0 ? -1 : 1) *
 			Math.max(cut.aside ?? 0, Math.abs(asked.part)),
 	};
-	const [many, count] = cut.fine ?? [
-		96,
-		(cut.hem ? 28 : 20) + (cut.wave ? 10 : 0),
-	];
+	const [many, count] =
+		cut.fine ??
+		(cut.sheet || cut.shade
+			? [60, cut.hem ? 18 : 14]
+			: [64, (cut.hem ? 22 : 16) + (cut.wave ? 6 : 0)]);
 	const phase = next();
 	const wavy = (path: P[], round: number) =>
 		cut.wave
@@ -448,7 +449,7 @@ export function grown(
 					const own = runOf(skull, how, cut, signed(round));
 					own.past += longer;
 					own.hem -= longer / 1000;
-					return run(skull, how, own, 40);
+					return run(skull, how, own, 28);
 				},
 				wavy,
 			});

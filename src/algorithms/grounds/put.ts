@@ -170,6 +170,7 @@ export function roomOf(
 	return {
 		taken,
 		clear,
+		apart,
 		behind,
 		sights,
 		/** Puts it as near to where it is wanted as there is room for it, and answers where; nothing if there is none. */

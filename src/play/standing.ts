@@ -57,9 +57,7 @@ export function insideOf(
 	const box = within.get(what);
 	const there = box !== undefined && at.get(box) === at.get(what);
 	const lies =
-		!wears.has(what) &&
-		!keeps.has(what) &&
-		![...holds.values()].includes(what);
+		!wears.has(what) && !keeps.has(what) && ![...holds.values()].includes(what);
 	return there && lies ? box : undefined;
 }
 /** The same, if that is still shut: nobody can see the thing then, or do anything with it. */

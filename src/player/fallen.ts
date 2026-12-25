@@ -171,8 +171,7 @@ export function headDown(who: PersonNow, eyes: number): Head | undefined {
 		// (The way that they will get up, backwards.)
 		const left = long - since;
 		const lies = SITS_UP.at(-1)![0];
-		if (left > LAYS)
-			return by(GETS_UP, (left - LAYS) / (long - LAYS));
+		if (left > LAYS) return by(GETS_UP, (left - LAYS) / (long - LAYS));
 		return by(SITS_UP, (Math.max(0, left) / LAYS) * lies);
 	}
 	if (how === "prone") return by(PITCHES, since);

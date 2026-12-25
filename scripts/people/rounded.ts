@@ -2,8 +2,8 @@
 import { alike, type Piece } from "./piece";
 
 /** How far apart the normals of an edge's ends are at least, as a cosine, and how long it is, in metres. */
-const bends = 0.991;
-const long = 0.013;
+const bends = 0.985;
+const long = 0.016;
 /** Ends that face so differently are a crease, not a curve. */
 const crease = 0.2;
 

@@ -14,7 +14,7 @@ import {
 	stuffOf,
 	type StuffName,
 } from "../../src/parts/household/kinds";
-import type { Thing } from "../../src/things/kit/thing";
+import { washedWith, type Thing } from "../../src/things/kit/thing";
 
 /** A joint is a node that turns about its own origin; how, stands in its `extras`. The shapes hang on it. */
 export async function fileOf(name: string, { parts, joints = [] }: Thing) {
@@ -31,23 +31,28 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 		root.addChild(node);
 		hung.set(name, { at, node });
 	}
-	const materials = new Map<StuffName, Material>();
-	const materialOf = (stuff: StuffName) => {
-		let own = materials.get(stuff);
+	const materials = new Map<string, Material>();
+	/** One whose colours are on its corners is white itself. */
+	const materialOf = (stuff: StuffName, washed: boolean) => {
+		const called = washed ? `${stuff}-washed` : stuff;
+		let own = materials.get(called);
 		if (!own) {
 			const { rough, metal, thin, hides = 1 } = stuffOf(stuff);
 			own = doc
-				.createMaterial(stuff)
-				.setBaseColorFactor([...albedoOf(stuff), hides])
+				.createMaterial(called)
+				.setBaseColorFactor([
+					...(washed ? ([1, 1, 1] as const) : albedoOf(stuff)),
+					hides,
+				])
 				.setAlphaMode(hides < 1 ? "BLEND" : "OPAQUE")
 				.setDoubleSided(Boolean(thin))
 				.setRoughnessFactor(rough)
 				.setMetallicFactor(metal ? 1 : 0);
-			materials.set(stuff, own);
+			materials.set(called, own);
 		}
 		return own;
 	};
-	for (const { name, stuff, shape, on } of parts) {
+	for (const { name, stuff, shape, on, washes } of parts) {
 		const joint = on === undefined ? undefined : hung.get(on);
 		if (on !== undefined && !joint)
 			throw new Error(`${name} moves with ${on}, and there is no such joint`);
@@ -57,22 +62,22 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 			type: "VEC3" | "SCALAR",
 			array: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
 		) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+		const primitive = doc
+			.createPrimitive()
+			.setAttribute("POSITION", list("VEC3", position))
+			.setAttribute("NORMAL", list("VEC3", shape.normal))
+			.setIndices(list("SCALAR", shape.index))
+			.setMaterial(materialOf(stuff, washes !== undefined));
+		if (washes)
+			primitive.setAttribute(
+				"COLOR_0",
+				list("VEC3", washedWith(shape, [stuff, ...washes].map(albedoOf))),
+			);
 		// (What makes a file small moves the node that a shape is on: a joint has to stay where it is.)
 		node.addChild(
 			doc
 				.createNode(`${name}-shape`)
-				.setMesh(
-					doc
-						.createMesh(name)
-						.addPrimitive(
-							doc
-								.createPrimitive()
-								.setAttribute("POSITION", list("VEC3", position))
-								.setAttribute("NORMAL", list("VEC3", shape.normal))
-								.setIndices(list("SCALAR", shape.index))
-								.setMaterial(materialOf(stuff)),
-						),
-				),
+				.setMesh(doc.createMesh(name).addPrimitive(primitive)),
 		);
 	}
 	await doc.transform(quantize({ quantizePosition: 14, quantizeNormal: 8 }));

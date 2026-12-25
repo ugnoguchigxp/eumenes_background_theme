@@ -13,6 +13,7 @@ import { bearerOf, between } from "./casting";
 import { isBasin } from "./chores";
 import type { Edit } from "./edit";
 import { fallsTo, staggersTo } from "./falling";
+import { onGap, overGap, tooHigh } from "./gaps";
 import { GESTURES } from "./gestures";
 import { pockets } from "./pocketing";
 import {
@@ -63,6 +64,8 @@ export type Known = {
 	room(what: string): ReturnType<NonNullable<PropPlan["room"]>> | undefined;
 	/** What may lie on a thing, if anything may. */
 	bears(what: string): Tabletop | undefined;
+	/** Metres that a thing stands out of the water as it floats. */
+	rises(what: string): number;
 	/** Where one sits on a thing, if one can. */
 	sits: ReturnType<typeof sittable>;
 	/** Things that nobody knows how to make: where one is, nothing can be shown. */
@@ -175,6 +178,11 @@ function reaches(who: string, what: string, stage: StagePlan, now: Standing) {
 	const from = own(stage.marks, there) ? undefined : by;
 	return four(said("apart", [who, here, what, there], from));
 }
+/** What there is on a bridge that is to be opened. */
+const filled = (...asked: Parameters<typeof onGap>) => {
+	const there = onGap(...asked);
+	return there && four(there);
+};
 const floats = (what: string, stage: StagePlan, now: Standing) =>
 	whereOf(what, stage, now).afloat
 		? three(said("floating", [what, now.at.get(what)!]))
@@ -249,6 +257,8 @@ export function wrongWith(
 			const from = at.get(event.who)!;
 			const to = goalOf(event, stage, now);
 			if (!routeOf(stage, from, to)) return four(said("noWay", [from, to]));
+			const open = overGap(event.who, [from, to], stage, now);
+			if (open) return four(open);
 			const lying = [...down.keys()].find((it) =>
 				onto(stage.marks[to]!.at, bodyOf(it, stage, now)),
 			);
@@ -297,10 +307,11 @@ export function wrongWith(
 		case "drift": {
 			const { from } = own(stage.streams, event.along)!;
 			const there = at.get(event.what)!;
+			const high = tooHigh(event, known.rises(event.what), stage, now);
 			return (
 				heldBy(event.what, now) ||
 				(there === from
-					? undefined
+					? high && three(high)
 					: four(said("notThere", [event.what, there, from])))
 			);
 		}
@@ -570,7 +581,7 @@ function misused(
 			heldBy(what, now) ||
 			(Math.sign(much.get(what) ?? 0) === to
 				? three(said("already", [what, states![to]]))
-				: reaches(who, what, stage, now))
+				: (reaches(who, what, stage, now) ?? filled(what, stage, now)))
 		);
 	}
 	const held = holds.get(who);

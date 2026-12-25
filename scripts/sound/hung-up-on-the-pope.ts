@@ -59,7 +59,7 @@ export const hungUpOnThePope = taleScore("hung-up-on-the-pope", tale, {
 		"music-call": music(
 			"BGM（本人確認）",
 			"instrumental, cheerful telephone hold music, soft bossa nova, electric organ, flute and light percussion, very polite and a little silly, no vocals",
-			111,
+			120,
 			108,
 		),
 		"music-second": music(

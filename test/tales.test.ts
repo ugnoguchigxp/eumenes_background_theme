@@ -7,8 +7,17 @@ import { join } from "node:path";
 import { registered } from "../scripts/play/registered";
 import { feet } from "../scripts/sound/common";
 import { scores } from "../scripts/sound/scores";
-import { check, lulls, timetables } from "../src/play";
+import {
+	check,
+	lulls,
+	sceneAt,
+	type Spot,
+	type Timetable,
+	timetables,
+	type Work,
+} from "../src/play";
 import { stepsIn } from "../src/player";
+import { roomFor } from "../src/stages/rooms/plan";
 import { body } from "./play.fixture";
 
 const folder = join(import.meta.dir, "../scripts/play/tales");
@@ -60,7 +69,48 @@ test.each(files)("%s can be played, without a long silence", async (file) => {
 			),
 	);
 	expect(mute.map(({ scene }) => scene)).toEqual([]);
+	expect(tables.flatMap((it) => against(it, judged.work!))).toEqual([]);
 });
+
+/** Metres behind their mark to which whoever sits down on the ground comes: hair, and hands. */
+const SITS = 0.95;
+/**
+ * Who sits down with a start where there is no room for it: with their back in a wall or a table, or onto a chair, somebody
+ * else or what lies there. Which way they face then is how they last turned, and not only how their mark does.
+ */
+function against(table: Timetable, { scenes, stages }: Work): string[] {
+	const scene = scenes.find(({ id }) => id === table.scene)!;
+	const own = stages?.[scene.stage];
+	const room =
+		(own?.like ?? scene.stage) === "room" ? roomFor(own?.values) : undefined;
+	return scene.beats
+		.flatMap(({ events }) => events)
+		.flatMap((event) => {
+			if (event.do !== "startle") return [];
+			if (event.how !== "down" && event.how !== "slip") return [];
+			const { from } = table.events.find(({ id }) => id === event.id)!;
+			const { people, things } = sceneAt(table, from + 1);
+			const { at, yaw } = people.get(event.who)!;
+			const others = [
+				...[...people].filter(([id, it]) => id !== event.who && !it.gone),
+				...things,
+			].flatMap(([, it]) => ("at" in it && it.at ? [it.at] : []));
+			const [x, z] = [-Math.sin(yaw), -Math.cos(yaw)];
+			const hits = [0.3, 0.45, 0.6, 0.75, SITS].some((far) =>
+				[-0.2, 0, 0.2].some((aside) => {
+					const to: Spot = [
+						at[0] + x * far + z * aside,
+						at[1] + z * far - x * aside,
+					];
+					return (
+						(room && room.placed.free(to) < 0.02) ||
+						others.some((it) => Math.hypot(it[0] - to[0], it[1] - to[1]) < 0.2)
+					);
+				}),
+			);
+			return hits ? [`${table.scene}: ${event.who} (${event.id})`] : [];
+		});
+}
 
 test("feet in a room are heard as its floor is, whichever a work lays there", () => {
 	const usual = registered.stages.room!.values!.floorStuff!;

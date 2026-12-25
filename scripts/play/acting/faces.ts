@@ -52,6 +52,7 @@ const SHOWS: Partial<Record<string, (typeof moods)[number]>> = {
 	laugh: "laughing",
 	weep: "sad",
 	relief: "relieved",
+	search: "troubled",
 	"square-up": "angry",
 	punch: "angry",
 	kick: "angry",

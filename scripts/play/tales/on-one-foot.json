@@ -582,6 +582,12 @@
 							"id": "e35",
 							"do": "narrate",
 							"text": "片足で立っていると、思ってください。教えは、本にすれば、何十冊もあります。"
+						},
+						{
+							"id": "g15",
+							"do": "gesture",
+							"who": "man",
+							"how": "one-foot"
 						}
 					]
 				},
@@ -681,7 +687,7 @@
 							"id": "g9",
 							"do": "gesture",
 							"who": "man",
-							"how": "pray"
+							"how": "one-foot"
 						}
 					]
 				},
@@ -726,6 +732,12 @@
 							"do": "say",
 							"who": "hillel",
 							"text": "自分がされて嫌なことを、人にしてはいけない。これで、全部だ。"
+						},
+						{
+							"id": "g16",
+							"do": "gesture",
+							"who": "man",
+							"how": "one-foot"
 						}
 					]
 				},
@@ -759,7 +771,7 @@
 							"id": "g11",
 							"do": "gesture",
 							"who": "man",
-							"how": "shake-head"
+							"how": "one-foot"
 						}
 					]
 				},

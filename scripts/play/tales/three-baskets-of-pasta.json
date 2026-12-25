@@ -505,6 +505,12 @@
 							"do": "gesture",
 							"who": "leo",
 							"how": "thumbs-up"
+						},
+						{
+							"id": "g22",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "laugh"
 						}
 					]
 				}
@@ -753,7 +759,7 @@
 							"do": "walk",
 							"who": "courier",
 							"to": "floor-middle",
-							"pace": "fast"
+							"pace": "run"
 						},
 						{
 							"id": "e40",

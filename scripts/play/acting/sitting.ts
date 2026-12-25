@@ -556,9 +556,11 @@ export function resting(
 			...LAP,
 			aside: mix(88, LAP.aside, clear),
 			...(crossed && {
-				along: LAP.along.map((it, i) =>
-					mix(it, ACROSS[i]!, crossed.much),
-				) as [number, number, number],
+				along: LAP.along.map((it, i) => mix(it, ACROSS[i]!, crossed.much)) as [
+					number,
+					number,
+					number,
+				],
 				curl: mix(LAP.curl, 0.7, crossed.much),
 			}),
 		};

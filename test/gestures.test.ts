@@ -86,8 +86,10 @@ const say = (text: string, who = "other") => ({ do: "say", who, text });
 const LONG =
 	"これから、とても長い話をひとつ、ゆっくりと聞いていただきます。".repeat(2);
 
-/** Those that somebody does who stands. */
-const upright = gestures.filter((how) => !GESTURES[how].seated);
+/** Those that somebody does who stands, whomever they are for. A blow is for whoever is near (./fighting.test.ts). */
+const upright = gestures.filter(
+	(how) => !GESTURES[how].seated && how !== "punch" && how !== "kick",
+);
 
 test("each can be done as somebody stands, but for one that is nothing without a whom", () => {
 	for (const how of upright) {
@@ -106,11 +108,33 @@ test("nobody does one to themselves, to what there is not, or while they do some
 		["e0-0", "oneself", ["gesture"]],
 	]);
 	expect(wrong([does("wave", { to: "moon" })])[0]![1]).toBe("missing");
-	const walks = { do: "walk", who: "one", to: "bank" };
-	expect(wrong([walks, does("wave")]).map(([, kind]) => kind)).toContain(
+	expect(wrong([does("wave"), does("bow")]).map(([, kind]) => kind)).toEqual([
 		"busy",
-	);
+	]);
 	expect(wrong([does("wave"), say("さようなら。", "one")])).toEqual([]);
+});
+
+test("only some are done on the way somewhere, and none by whoever runs or is bent low", () => {
+	const kinds = (how: Gesture, pace?: string) =>
+		wrong([
+			{ do: "walk", who: "one", to: "shallows", ...(pace && { pace }) },
+			does(how),
+		]).map(([, kind]) => kind);
+	for (const how of gestures) {
+		const { walks, needs } = GESTURES[how];
+		if (!needs) expect(kinds(how).includes("busy")).toBe(!walks);
+		for (const pace of ["run", "crouch"])
+			expect(kinds(how, pace)).toContain("busy");
+	}
+	const { people } = tableOf([
+		[{ do: "walk", who: "one", to: "shallows" }, does("wave")],
+	]);
+	const [walk, wave] = ["walk", "gesture"].map((what) =>
+		people.get("one")!.moves.find(({ act }) => act === what),
+	);
+	// (They have set off before, and do not stop for it.)
+	expect(wave!.from).toBeGreaterThan(walk!.from);
+	expect(wave!.from).toBeLessThan(walk!.from + 1);
 });
 
 test("with one hand full the other does it; with two of them wanted, or both full, nobody does", () => {

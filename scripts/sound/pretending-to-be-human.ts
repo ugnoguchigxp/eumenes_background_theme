@@ -223,7 +223,7 @@ const heard: Heard = {
 		{ event: "pickUp key", clip: "key-1", after: 0.6 },
 		{ event: "「機械！", clip: "wrong-1", after: 0.5 },
 		{ event: "later startle prone", clip: "fall-1", after: 0.9 },
-		{ event: "later wait", clip: "wind-1" },
+		{ event: "later stand", clip: "wind-1", after: 1.6 },
 	],
 	steps: {
 		"station-platform": takesOf("step-platform", sounds["step-platform"]),

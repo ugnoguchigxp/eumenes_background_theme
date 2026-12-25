@@ -14,30 +14,53 @@ const wave = (t: number, often: number) => Math.sin(2 * Math.PI * often * t);
 const bump = (t: number, from: number, to: number) =>
 	eased(t, from, (from + to) / 2) * (1 - eased(t, (from + to) / 2, to));
 
-/** Brings a palm to their own trunk, wherever the bone has gone that it lies over: so many metres over the hips, and degrees round to its side. */
-function onSelf(
+type Place = Record<"up" | "round" | "off", number> & { bone: string };
+type Lies = { along: Way; aside: number; low: number };
+/** A palm on their own trunk, wherever the bone has gone that it lies over: so many metres over the hips, and degrees round to its side. */
+function selfAt(
 	bones: Bones,
 	built: Built,
 	side: Side,
-	{ bone, up, round, off }: Record<"up" | "round" | "off", number> & {
-		bone: string;
-	},
-	{ along, aside, low }: { along: Way; aside: number; low: number },
-	{ much, lap }: Goes,
+	{ bone, up, round, off }: Place,
+	along: Way,
 ) {
 	const g = sideOf(side);
 	const stands = new Bones(built, built.idle.at(0));
 	const high = stands.at("hips").y + up;
 	const { at, out } = onTrunk(built.trunk, high, g * round, off);
 	const turn = bones.turn(bone).multiply(stands.turn(bone).invert());
-	const touch = {
+	return {
 		palm: at.sub(stands.at(bone)).applyQuaternion(turn).add(bones.at(bone)),
 		into: out.negate().applyQuaternion(turn),
 		along: ways(g, along).applyQuaternion(turn),
 	};
+}
+/** Brings it there; or, if `to` is said, so far on the way from there to another. */
+function onSelf(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	place: Place,
+	lies: Lies,
+	{ much, lap }: Goes,
+	to?: { place: Place; lies: Lies; part: number },
+) {
+	const touch = selfAt(bones, built, side, place, lies.along);
+	let { aside, low } = lies;
+	if (to?.part) {
+		const { part } = to;
+		const next = selfAt(bones, built, side, to.place, to.lies.along);
+		touch.palm
+			.lerp(next.palm, part)
+			// (Clear of what they wear on the way.)
+			.addScaledVector(touch.into, -0.24 * part * (1 - part));
+		touch.into.lerp(next.into, part).normalize();
+		touch.along.lerp(next.along, part).normalize();
+		aside = mix(aside, to.lies.aside, part);
+		low = mix(low, to.lies.low, part);
+	}
 	const how = { aside, low, curl: 0.25, firm: 1, along: touch.along };
-	if (!lap)
-		return laid(bones, arm(bones, built, side, touch, how).turns, much);
+	if (!lap) return laid(bones, arm(bones, built, side, touch, how).turns, much);
 	const way = onTheWay(lap[side], touch, how, much);
 	laid(bones, arm(bones, built, side, ...way).turns, 1);
 }
@@ -147,21 +170,71 @@ export function breathed(bones: Bones, much: number, since: number) {
 }
 export const eases = (much: number, since: number) =>
 	about(X, much * (13 * eased(since, ...OUT) - 9 * breath(since)));
+const breastOf = ({ eyes }: Built, round = -4, off = 0.032) => ({
+	place: { bone: "spine_3", up: 0.33 * (eyes / 1.5), round, off },
+	lies: { along: [-1, 0.35, 0.05] as const, aside: 102, low: 0.85 },
+});
 /** A hand flat on the breast. */
-export const onBreast = (
+export function onBreast(bones: Bones, built: Built, side: Side, goes: Goes) {
+	const { place, lies } = breastOf(built);
+	onSelf(bones, built, side, place, lies, goes);
+}
+
+/** Seconds in which they have been through all their pockets, and begin anew. */
+const ROUND = 5.4;
+/** When in that they feel for it on the one side, on the other, and in the breast. */
+const FEELS = [
+	[0, 1.7],
+	[1.7, 3.4],
+	[3.4, 5.4],
+] as const;
+/** How far they are at each of these, 0 to 1. */
+const feelsAt = (since: number) =>
+	FEELS.map(([from, to]) => {
+		const t = since % ROUND;
+		// (The first begins again where the last ends.)
+		return (
+			eased(t, from, from + 0.45) *
+			(to < ROUND ? 1 - eased(t, to, to + 0.45) : 1 - eased(t, to - 0.45, to))
+		);
+	}) as [number, number, number];
+/** Both hands feel their pockets, the one after the other, and one of them the breast. */
+export function searched(
 	bones: Bones,
 	built: Built,
-	side: Side,
+	hand: Side,
+	free: readonly Side[],
 	goes: Goes,
-) =>
-	onSelf(
-		bones,
-		built,
-		side,
-		{ bone: "spine_3", up: 0.33 * (built.eyes / 1.5), round: -4, off: 0.02 },
-		{ along: [-1, 0.35, 0.05], aside: 58, low: 0.6 },
-		goes,
+	since: number,
+) {
+	const [first, second, third] = feelsAt(since);
+	for (const side of free) {
+		const own = side === hand;
+		const feels = own ? first : second;
+		// (It is lifted, and pats what is there twice in a second.)
+		const lifted = (much: number) =>
+			0.012 + 0.02 * much * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.1 * since));
+		const breast = breastOf(built, 6, 0.014 + lifted(third));
+		onSelf(
+			bones,
+			built,
+			side,
+			{ bone: "hips", up: -0.02, round: 58, off: 0.012 + lifted(feels) },
+			{ along: [-0.25, -1, 0.25], aside: 52, low: 0.6 },
+			goes,
+			{ ...breast, part: own ? third : 0 },
+		);
+	}
+}
+/** They look where they feel for it. */
+export function searches(much: number, since: number, hand: Side) {
+	const g = sideOf(hand);
+	const [first, second, third] = feelsAt(since);
+	return all(
+		about(Y, much * g * (17 * (first - second) + 5 * third)),
+		about(X, much * (7 + 9 * Math.max(first, second, third))),
 	);
+}
 
 /** Both arms high over the head, where they pull for a while. */
 export function stretched(

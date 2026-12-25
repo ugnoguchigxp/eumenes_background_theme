@@ -143,11 +143,7 @@ export function busyWith(
 			];
 		}
 		case "give":
-			return [
-				...bodyOf(event.who),
-				...bodyOf(event.to),
-				["thing", event.what],
-			];
+			return [...bodyOf(event.who), ...bodyOf(event.to), ["thing", event.what]];
 		case "together":
 			return [...bodyOf(event.who), ...bodyOf(event.with)];
 		case "feel":

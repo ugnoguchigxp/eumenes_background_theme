@@ -6,8 +6,10 @@ const BENCH = { x: 6.7, z: -4.9 } as const;
 const [LEFT, RIGHT] = [BENCH.x - 0.48, BENCH.x + 0.48] as const;
 /** So far from its middle the banks are level, however broad it is; there one steps onto the bridge, and off it. */
 const [LEVEL, FOOT] = [5.2, 5.35] as const;
-/** Where houses begin, and how far back they go. */
-const [ROW, BACK] = [11.4, -46] as const;
+/** There one goes past those who stand on it: behind them, and before them. */
+const PASS = [-1.24, 0.44] as const;
+/** Where houses begin, how far back one walks, and the last of the houses: further on the river may bend to where they would be. */
+const [ROW, BACK, LAST] = [11.4, -46, -37] as const;
 const along = (x: number, from: number, apart: number, many: number): Spot[] =>
 	Array.from({ length: many }, (_, k) => [x, from - k * apart] as const);
 const both = (list: readonly Spot[]) =>
@@ -19,38 +21,38 @@ const drawn: Drawn = {
 	means:
 		"A river between two banks, with a bridge over it from the left to the right: from over the water before it one sees who is on the bridge and on either bank",
 	marks: {
-		"on-the-bridge": {
+		"mid-bridge": {
 			means: "In the middle of the bridge",
-			at: [-0.48, -0.15],
-			spot: [-0.48, 0.45],
+			at: [-0.48, -0.4],
+			spot: [-0.48, 0.2],
 		},
-		"on-the-bridge-beside": {
+		"mid-bridge-beside": {
 			means:
-				"In the middle of the bridge too, within reach of whoever is at `on-the-bridge`",
-			at: [0.48, -0.15],
-			spot: [0.48, 0.45],
+				"In the middle of the bridge too, within reach of whoever is at `mid-bridge`",
+			at: [0.48, -0.4],
+			spot: [0.48, 0.2],
 		},
 		"left-bank": {
 			means: "On the left bank, before one gets to the bridge",
-			at: [-7, 0.5],
-			spot: [-7, 1.1],
+			at: [-7.16, 0.5],
+			spot: [-7.16, 1.1],
 		},
 		"left-bank-beside": {
 			means:
 				"Right at the left end of the bridge, within reach of whoever is at `left-bank`",
-			at: [-6.04, 0.5],
-			spot: [-6.04, 1.1],
+			at: [-6.2, 0.5],
+			spot: [-6.2, 1.1],
 		},
 		"right-bank": {
 			means: "On the right bank, at that end of the bridge",
-			at: [6.04, 0.5],
-			spot: [6.04, 1.1],
+			at: [6.2, 0.5],
+			spot: [6.2, 1.1],
 		},
 		"right-bank-beside": {
 			means:
 				"On the right bank too, a little further from the bridge, within reach of whoever is at `right-bank`",
-			at: [7, 0.5],
-			spot: [7, 1.1],
+			at: [7.16, 0.5],
+			spot: [7.16, 1.1],
 		},
 		"up-the-river": {
 			means: "Further back on the left bank, on the way along the river",
@@ -94,7 +96,7 @@ const drawn: Drawn = {
 	},
 	bench: { at: [BENCH.x, BENCH.z], turn: 0 },
 	reach: [
-		["on-the-bridge", "on-the-bridge-beside"],
+		["mid-bridge", "mid-bridge-beside"],
 		["left-bank", "left-bank-beside"],
 		["right-bank", "right-bank-beside"],
 		["up-the-river", "up-the-river-beside"],
@@ -112,27 +114,27 @@ const drawn: Drawn = {
 		medium: {
 			means: "Closer to those on the bridge, the river behind them",
 			eye: [1.7, 1.75, 5.4],
-			to: [0, 1.2, -0.15],
-			fov: 30,
+			to: [0, 1.2, -0.4],
+			fov: 24,
 			rides: 1,
 		},
 		"at-the-left": {
 			means: "Close to who is on the left bank, the houses behind them",
-			eye: [-4.7, 1.55, 5.3],
-			to: [-6.52, 1.2, 0.5],
-			fov: 32,
+			eye: [-4.86, 1.55, 5.3],
+			to: [-6.68, 1.2, 0.5],
+			fov: 28,
 		},
 		"at-the-right": {
 			means: "Close to who is on the right bank, the houses behind them",
-			eye: [4.7, 1.55, 5.3],
-			to: [6.52, 1.2, 0.5],
-			fov: 32,
+			eye: [4.86, 1.55, 5.3],
+			to: [6.68, 1.2, 0.5],
+			fov: 28,
 		},
 		"up-the-river": {
 			means: "Close to those further back on the left bank, by the river",
 			eye: [-8.7, 1.6, -0.9],
 			to: [-6.82, 1.2, -5.2],
-			fov: 34,
+			fov: 30,
 		},
 		"at-the-bench": {
 			means: "Close to those at the bench or on it, the river behind them",
@@ -166,13 +168,13 @@ const drawn: Drawn = {
 		slope: 1.65,
 		// (On the bridge itself one stands dry, but nobody lies there.)
 		wet: (x, z) => Math.abs(x) < LEVEL && Math.abs(z) > HALF - 0.4,
-		// (Straight over it: as those on it stand, and past them before and behind.)
-		turns: [-0.99, -0.15, 0.69].flatMap((z) => [
+		// (Straight over it, past those who stand on it, and as they stand.)
+		turns: [...PASS, -0.4].flatMap((z) => [
 			...both([[FOOT, z]]),
 			...both([[1.02, z]]),
 		]),
 		rises: [1.1, LEVEL],
-		lever: { by: "left-bank-beside", at: [-5.6, 0.98] },
+		lever: { by: "left-bank-beside", at: [-5.76, 0.98] },
 		moorings: [
 			{ at: [-3.6, 6.7], turn: 0 },
 			{ at: [-3.6, -6.4], turn: 0 },
@@ -230,8 +232,8 @@ const drawn: Drawn = {
 		},
 	},
 	rows: {
-		left: { from: [-ROW, -4.5], to: [-ROW, BACK + 1] },
-		right: { from: [ROW, BACK + 1], to: [ROW, -4.5] },
+		left: { from: [-ROW, -4.5], to: [-ROW, LAST] },
+		right: { from: [ROW, LAST], to: [ROW, -4.5] },
 	},
 	// (What goes along its banks follows the water: ../plan.ts.)
 	edges: {},

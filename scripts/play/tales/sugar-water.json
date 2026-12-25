@@ -594,7 +594,7 @@
 			"begins": {
 				"at": {
 					"jobs": "on-the-path-left",
-					"sculley": "bench",
+					"sculley": "on-the-path-beside",
 					"aide": "bench-beside"
 				}
 			},
@@ -646,13 +646,14 @@
 							"id": "e21",
 							"do": "walk",
 							"who": "jobs",
-							"to": "on-the-path-beside"
+							"to": "further"
 						},
 						{
 							"id": "e22",
 							"do": "walk",
 							"who": "sculley",
-							"to": "on-the-path-right"
+							"to": "further-beside",
+							"beside": "jobs"
 						},
 						{
 							"id": "e23",

@@ -50,11 +50,13 @@ function geometryOf({ position, normal, index, extra }: Shape, paint: Paint) {
 		new Color().setRGB(...rgb, "srgb"),
 	) as [Color, Color];
 	const mixed = new Color();
+	// (Or each corner has its own.)
+	const own = extra.painted?.data;
 	much.forEach((t, i) =>
-		mixed
-			.copy(from)
-			.lerp(to, t)
-			.toArray(colours, i * 3),
+		(own
+			? mixed.setRGB(own[i * 3]!, own[i * 3 + 1]!, own[i * 3 + 2]!, "srgb")
+			: mixed.copy(from).lerp(to, t)
+		).toArray(colours, i * 3),
 	);
 	geometry.setAttribute("position", new BufferAttribute(position, 3));
 	geometry.setAttribute("normal", new BufferAttribute(normal, 3));

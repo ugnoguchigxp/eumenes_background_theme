@@ -62,7 +62,7 @@ export function pumped(
 				mix(0.5, 0.36, goes),
 			],
 			into: [-0.3, 0, -1],
-			along: [-0.1, 1, mix(0.1, 0.35, goes)],
+			along: [-0.1, 0.82, mix(0.25, 0.65, goes)],
 			aside: 24,
 			curl: FIST,
 			low: 0.9,

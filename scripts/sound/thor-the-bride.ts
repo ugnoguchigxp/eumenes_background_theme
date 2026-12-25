@@ -237,7 +237,7 @@ export const thorTheBride: Score = {
 			{ event: "bringing use veil", clip: "cloth-1", after: 1.1 },
 			{ event: "bringing cast hammer", clip: "crack-3" },
 			{ event: "bringing cast thrym", clip: "thunder-1" },
-			{ event: "bringing startle flat", clip: "slam-1", after: 0.9 },
+			{ event: "bringing startle flat", clip: "slam-2", after: 0.9 },
 			{ event: "home pickUp hammer", clip: "lift-2", after: 0.9 },
 			{ event: "home wait long", clip: "end-2" },
 		],

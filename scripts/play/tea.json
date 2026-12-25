@@ -108,6 +108,23 @@
 					]
 				},
 				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e28",
+							"do": "shot",
+							"shot": "counter"
+						},
+						{
+							"id": "e29",
+							"do": "use",
+							"who": "teacher",
+							"what": "tap",
+							"how": "wash"
+						}
+					]
+				},
+				{
 					"id": "b3",
 					"events": [
 						{

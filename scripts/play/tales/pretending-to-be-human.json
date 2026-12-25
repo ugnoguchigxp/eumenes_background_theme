@@ -1131,7 +1131,7 @@
 						{
 							"id": "g10",
 							"do": "shot",
-							"shot": "at-the-door"
+							"shot": "wide"
 						}
 					]
 				},
@@ -1167,16 +1167,11 @@
 							"do": "say",
 							"who": "other",
 							"text": "巻くのも、私なんですか。"
-						}
-					]
-				},
-				{
-					"id": "b48",
-					"events": [
+						},
 						{
-							"id": "e92",
-							"do": "wait",
-							"long": "long"
+							"id": "g11",
+							"do": "stand",
+							"who": "judge"
 						}
 					]
 				},
@@ -1194,11 +1189,6 @@
 							"do": "say",
 							"who": "turing",
 							"text": "先のことは、少ししか見えない。それでも、やるべきことは、たくさん見える。"
-						},
-						{
-							"id": "g11",
-							"do": "stand",
-							"who": "judge"
 						}
 					]
 				},

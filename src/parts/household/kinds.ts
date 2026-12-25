@@ -314,6 +314,17 @@ export const stuffs = {
 	"cedar-in": { colour: [158, 118, 82], rough: 0.6, look: "woodIn" },
 	marble: { colour: [216, 213, 207], rough: 0.2, look: "marble" },
 	"black-marble": { colour: [52, 53, 57], rough: 0.18, look: "marble" },
+	// What signs and marks are moulded of: the colours of those they stand for, with a good part of grey in them.
+	"sign-clay": { colour: [204, 118, 88], rough: 0.4 },
+	"sign-red": { colour: [198, 90, 88], rough: 0.36 },
+	"sign-yellow": { colour: [224, 188, 86], rough: 0.36 },
+	"sign-green": { colour: [54, 160, 108], rough: 0.36 },
+	"sign-blue": { colour: [78, 129, 202], rough: 0.36 },
+	"sign-indigo": { colour: [92, 110, 198], rough: 0.36 },
+	"sign-royal": { colour: [34, 54, 176], rough: 0.36 },
+	"sign-azure": { colour: [33, 93, 168], rough: 0.36 },
+	"sign-azure-pale": { colour: [42, 120, 192], rough: 0.36 },
+	"sign-azure-deep": { colour: [25, 63, 157], rough: 0.36 },
 } as const satisfies Record<string, Stuff>;
 export type StuffName = keyof typeof stuffs;
 export const stuffNames = Object.keys(stuffs) as StuffName[];

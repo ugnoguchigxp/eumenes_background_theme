@@ -31,7 +31,7 @@ export interface Lock {
 }
 
 /** Across a lock, from one side to the other: how far to its middle and how high. */
-const across = [0, 0.3, 0.66, 1] as const;
+const across = [0, 0.45, 1] as const;
 
 /** `round` closes the sheet: its last lock lies beside its first. */
 export function loft(

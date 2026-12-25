@@ -10,7 +10,15 @@ import {
 	swept,
 	type V,
 } from "../algorithms/solid";
-import { covers, cushion, flatOf, inOrder, leant, moved, stoodUp } from "./kit/soft";
+import {
+	covers,
+	cushion,
+	flatOf,
+	inOrder,
+	leant,
+	moved,
+	stoodUp,
+} from "./kit/soft";
 import { alike, thing } from "./kit/thing";
 
 /** How wide its cushions are, how thick, and how deep one sits on it. */
@@ -30,7 +38,7 @@ const POST = -0.34;
 const AWAY = (80 * Math.PI) / 180;
 const PIPE = 0.036;
 
-export const drivingSeat = thing({
+export const drivingseat = thing({
 	means:
 		"A seat out of a car, a lorry or a bus with a wheel to steer by: the wheel stands beside it on an arm, and whoever has sat down draws it before them",
 	values: {
@@ -41,7 +49,8 @@ export const drivingSeat = thing({
 			most: 0.52,
 		},
 		back: {
-			means: "how far its back goes up over that, without what the head is before",
+			means:
+				"how far its back goes up over that, without what the head is before",
 			usual: 0.52,
 			least: 0.36,
 			most: 0.6,
@@ -160,11 +169,18 @@ export const drivingSeat = thing({
 		for (const turn of [0, Math.PI, -Math.PI / 2])
 			swept(
 				hub,
-				line([on(turn, 0.03, -0.012), on(turn, round * 0.6, -0.012), on(turn, round, 0)]),
+				line([
+					on(turn, 0.03, -0.012),
+					on(turn, round * 0.6, -0.012),
+					on(turn, round, 0),
+				]),
 				[0.012, 0.034],
 				{ up: axis, rows: 8, sides: 8 },
 			);
-		post(hub, on(0, 0, -0.045), on(0, 0, 0.008), [0.1, 0.088], { sides: 24, bevel: 0.006 });
+		post(hub, on(0, 0, -0.045), on(0, 0, 0.008), [0.1, 0.088], {
+			sides: 24,
+			bevel: 0.006,
+		});
 		const arm = solid();
 		const elbow: V = [POST, at[1] - 0.16, 0.12];
 		const under = on(0, 0, -0.04);
@@ -184,7 +200,9 @@ export const drivingSeat = thing({
 		);
 		// The post that it goes round stands on the frame of the seat.
 		const stand = solid();
-		post(stand, [POST, 0, 0], [POST, at[1] - 0.14, 0], [0.05, 0.05], { sides: 16 });
+		post(stand, [POST, 0, 0], [POST, at[1] - 0.14, 0], [0.05, 0.05], {
+			sides: 16,
+		});
 		block(stand, [POST - 0.05, 0, -0.06], [-0.14, 0.024, 0.06], 0.004);
 		return {
 			parts: [
@@ -195,7 +213,11 @@ export const drivingSeat = thing({
 				{ name: "hub", stuff: "shell-low", shape: meshOf(hub), on: "wheel" },
 			],
 			joints: [
-				{ name: "arm", at: [POST, 0, 0], turns: { about: [0, -1, 0], most: AWAY } },
+				{
+					name: "arm",
+					at: [POST, 0, 0],
+					turns: { about: [0, -1, 0], most: AWAY },
+				},
 				{ name: "wheel", at, turns: { about: axis, most: Math.PI } },
 			],
 			grips,

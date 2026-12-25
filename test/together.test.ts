@@ -251,11 +251,14 @@ test("a face changes and stays so, until it is said to be calm again", () => {
 		mood: "surprised",
 		how: expect.closeTo(0.5, 9),
 		before: "calm",
+		since: expect.closeTo(0.3, 9),
+		was: 0,
 	});
-	expect(feels(table!.to)).toEqual({
+	expect(feels(table!.to)).toMatchObject({
 		mood: "surprised",
 		how: 1,
 		before: "calm",
+		since: expect.closeTo(table!.to - from, 9),
 	});
 	const work = goesOn(
 		beat("b7", {
@@ -521,7 +524,7 @@ test("the peach goes from the river to the table, and the baby from the peach to
 			part.kind === "event" ? [part.it.do] : [],
 		),
 	);
-	expect(deeds.size).toBe(12);
+	expect(deeds.size).toBe(13);
 	expect(deeds.has("open")).toBe(false);
 });
 

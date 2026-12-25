@@ -35,8 +35,8 @@ function rimOf({ from, to, round }: Bulk, level: number) {
 	const far = Math.sqrt(round ** 2 - off ** 2) * (up ? ANKLE : 1);
 	return [{ line: [...start, ...end], far }];
 }
-/** What the water throws back is drawn with so many times fewer texels to a side. */
-const COARSER = 2;
+/** What the water throws back is drawn with so many times fewer texels to a side; and when rain falls on it. */
+const [COARSER, ROUGH] = [2, 3] as const;
 
 /** The face of a river or a pond near by. */
 export type Face = {
@@ -57,7 +57,7 @@ export function createMirrorWater(
 	shared: Record<string, IUniform>,
 	{ geometry, level, near }: Face,
 ) {
-	const mirror = createMirror(scene, { coarser: COARSER });
+	const mirror = createMirror(scene);
 	const uniforms = {
 		...shared,
 		uMirror: { value: mirror.texture },
@@ -95,13 +95,19 @@ export function createMirrorWater(
 				if (rim) uniforms.uWading.value[k]!.fromArray(rim.line);
 			}
 		},
-		/** Draws what the water throws back to `camera`, but for what is `hidden` then. */
+		/** Draws what the water throws back to `camera`, but for what is `hidden` then; `rough`: rain falls on it. */
 		reflect(
 			renderer: WebGLRenderer,
 			camera: PerspectiveCamera,
 			hidden: readonly Object3D[],
+			rough = false,
 		) {
-			mirror.draw(renderer, camera, level, [river, ...hidden]);
+			mirror.draw(
+				renderer,
+				camera,
+				{ level, coarser: rough ? ROUGH : COARSER },
+				[river, ...hidden],
+			);
 		},
 		dispose() {
 			river.removeFromParent();

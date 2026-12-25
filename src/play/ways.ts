@@ -73,6 +73,9 @@ export function routeOf(
 			{ a: b, b: a, line: line.toReversed(), far },
 		];
 	});
+	// (Where a way is drawn between the two it goes past all others, even if past them one would be there sooner.)
+	const own = legs.find(({ a, b }) => a === from && b === to);
+	if (own) return { line: own.line, marks: [from, to] };
 	const best = new Map([
 		[from, { far: 0, line: [marks[from]!.at], marks: [from] }],
 	]);

@@ -11,6 +11,7 @@ import {
 	heldOf,
 	onStage,
 	roomOf,
+	risesOf,
 	statesOf,
 	type Staged,
 } from "../../src/props/made";
@@ -18,9 +19,10 @@ import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
 import { bed } from "../../src/things/bed";
 import { blade } from "../../src/things/blade";
+import { boat } from "../../src/things/boat";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
-import { drivingSeat } from "../../src/things/driving-seat";
+import { drivingseat } from "../../src/things/drivingseat";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
 import { hob } from "../../src/things/hob";
@@ -28,6 +30,8 @@ import { kettle } from "../../src/things/kettle";
 import { knife } from "../../src/things/knife";
 import { laundry } from "../../src/things/laundry";
 import { letter } from "../../src/things/letter";
+import { lever } from "../../src/things/lever";
+import { logo } from "../../src/things/logo";
 import { mug } from "../../src/things/mug";
 import { pen } from "../../src/things/pen";
 import { phone } from "../../src/things/phone";
@@ -135,11 +139,11 @@ export const made: Readonly<Record<string, Made>> = {
 			grained: true,
 		}),
 	},
-	"driving-seat": {
+	drivingseat: {
 		version: 1,
 		label: "運転席",
 		can: [],
-		make: onStage(drivingSeat, {
+		make: onStage(drivingseat, {
 			means:
 				"A seat out of a car, a lorry or a bus with a wheel, to drive on: it stands where it is, and only the wheel and whoever drives move. While nobody sits there the wheel stands on its arm to the left of whoever comes to it. Without a wheel it is the seat beside",
 			grained: true,
@@ -212,6 +216,19 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "紙",
 		can: both,
 		make: onStage(letter, { most: { wide: 0.4, deep: 0.34 } }),
+	},
+	logo: {
+		version: 1,
+		label: "ロゴ",
+		can: both,
+		make: onStage(logo, {
+			means:
+				"The mark of an AI or of who makes it, as a solid thing on a foot, for a story that speaks of one: to stand there, to carry and to give; its front looks at those who watch",
+			least: { wide: 0.1 },
+			most: { wide: 0.44, thickness: 1.5 },
+			usual: { foot: "block" },
+			away: true,
+		}),
 	},
 	sword: {
 		version: 2,
@@ -433,6 +450,16 @@ export const made: Readonly<Record<string, Made>> = {
 	hob: { version: 1, label: "こんろ", can: [], make: onStage(hob) },
 	fridge: { version: 1, label: "冷蔵庫", can: [], make: onStage(fridge) },
 	toggle: { version: 1, label: "灯り", can: [], make: onStage(toggle) },
+	lever: { version: 1, label: "レバー", can: [], make: onStage(lever) },
+	boat: {
+		version: 1,
+		label: "舟",
+		can: ["drift"],
+		make: onStage(boat, {
+			means:
+				"A boat that floats, with nobody in it: it begins on the water where a stream begins, and drifts along that, under a bridge too if there is room for it",
+		}),
+	},
 };
 
 /** What is done to a thing that has these two states, where it stands. */
@@ -492,6 +519,10 @@ export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 				means: make.means,
 				values: make.values,
 				room: (asked) => roomOf(heldOf(make, asked)),
+				...(can.includes("drift") && {
+					rises: (asked: Readonly<Record<string, unknown>>) =>
+						risesOf(heldOf(make, asked)),
+				}),
 			},
 		];
 	}),

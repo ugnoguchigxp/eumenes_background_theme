@@ -317,9 +317,10 @@ export function planned(
 						up: deck.at(x),
 					};
 				})
-				.find(({ x, z, up }) =>
-					room.clear({ round: lampRound, high: up + lampHigh }, x, z),
-				);
+				.find(({ x, z, up }) => {
+					const lamp = { round: lampRound, high: up + lampHigh };
+					return room.apart(lamp, x, z) && room.clear(lamp, x, z);
+				});
 			if (!spot) continue;
 			const { x, z, up } = spot;
 			room.taken.push({ round: lampRound, high: up + lampHigh, x, z });

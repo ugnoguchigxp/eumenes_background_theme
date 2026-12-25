@@ -569,9 +569,22 @@ export function stood(
 		// The collarbone gives a little, so that the shoulder does not cave in.
 		const give = about(Z, -g * 4);
 		turns.set(`${side}_shoulder`, give);
+		const armLocal = all(
+			give.clone().invert(),
+			chest.turn.clone().invert(),
+			aim,
+		);
+		turns.set(`${side}_arm`, armLocal);
+		const uSpin =
+			2 *
+			Math.atan2(
+				new Vector3(armLocal.x, armLocal.y, armLocal.z).dot(down),
+				armLocal.w,
+			);
+		const uRound = Math.atan2(Math.sin(uSpin), Math.cos(uSpin));
 		turns.set(
-			`${side}_arm`,
-			all(give.clone().invert(), chest.turn.clone().invert(), aim),
+			`${side}_arm_twist`,
+			new Quaternion().setFromAxisAngle(down, -0.5 * uRound),
 		);
 		const bend = all(
 			new Quaternion().setFromAxisAngle(hinge, -much * deg),

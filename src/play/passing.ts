@@ -1,9 +1,19 @@
 /** Walks of one beat that would bring two too near to each other: they go round each other, or whoever is asked later waits. */
-import type { Spot, StagePlan } from "./registered";
+import { lastYaw } from "./beginning";
+import type { Body, Spot, StagePlan } from "./registered";
 import type { Event } from "./script";
 import { goalOf, type Standing } from "./standing";
 import type { Span, Timetable } from "./timetable";
-import { between, facing, gap, routeOf, stepAt, type Step } from "./ways";
+import {
+	between,
+	facing,
+	gap,
+	paced,
+	routeOf,
+	stepAt,
+	type Step,
+	walked,
+} from "./ways";
 
 type Way = { marks: readonly string[] };
 const legsOf = ({ marks }: Way) =>
@@ -155,6 +165,60 @@ export function linesOf(
 			] as const;
 		}),
 	);
+}
+
+/** Has those walk who are to, and says when they are there. `asides`: how those go who may have to go by somebody. */
+export function walking(
+	table: Timetable,
+	stage: StagePlan,
+	{
+		bodyOf,
+		slowed,
+		rises,
+		asides,
+	}: {
+		bodyOf(who: string): Body;
+		/** How much slower one walks with a thing. */
+		slowed(what?: string): number;
+		/** Has whoever sits get up, and says when they have. */
+		rises(who: string, from: number): number;
+		asides: Map<Event, Step[]>;
+	},
+) {
+	return (
+		event: Extract<Event, { do: "walk" }>,
+		from: number,
+		before: Standing,
+		{ line, aside, mate }: Lines,
+	): number => {
+		const { who, pace } = event;
+		const how = pace === "run" || pace === "crouch" ? pace : undefined;
+		const track = table.people.get(who)!;
+		const { at, spot } = stage.marks[goalOf(event, stage, before)]!;
+		const yaw = lastYaw(track);
+		const body = paced(bodyOf(who), pace);
+		const begins = rises(who, from);
+		const speedOf = ({ who, pace }: typeof event) =>
+			paced(bodyOf(who), pace).speed * slowed(before.holds.get(who));
+		// (Two side by side go as fast as the slower of them, and are there at once.)
+		let speed = Math.min(...[event, mate ?? event].map(speedOf));
+		const goes = (line: readonly Spot[]) =>
+			walked(line, begins, yaw, facing(at, spot, yaw), { ...body, speed });
+		const first =
+			mate && event.beside !== undefined
+				? table.people.get(mate.who)!.moves.at(-1)
+				: undefined;
+		for (let i = 0; first && i < 5; i++) {
+			const part = (goes(line).at(-1)!.when - begins) / (first.to - begins);
+			speed *= Math.min(1.25, Math.max(0.8, part));
+		}
+		const steps = goes(line);
+		if (aside) asides.set(event, goes(aside));
+		const to = steps.at(-1)!.when;
+		const move = { from: begins, to, act: "walk", steps } as const;
+		track.moves.push({ ...move, ...(how && { how }) });
+		return to;
+	};
 }
 
 /** Seconds by which somebody waits longer, and in how many moments of these it is looked at; so many times longer they wait at the most. */

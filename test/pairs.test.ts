@@ -87,7 +87,9 @@ test.each(pairings)(
 		const [one, other] = [during.get("ann")!, during.get("ben")!];
 		expect(one.together).toMatchObject({ how, with: "ben", leads: true });
 		expect(far(one.at, other.at)).toBeCloseTo(
-			how === "hug" ? 2 * body.front + 0.02 : 2 * 0.62 * body.reach,
+			how === "hug"
+				? 2 * body.front + 0.02
+				: 2 * (how === "grapple" ? 0.76 : 0.62) * body.reach,
 			2,
 		);
 		for (const [a, b] of [

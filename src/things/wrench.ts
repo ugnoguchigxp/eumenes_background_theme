@@ -64,10 +64,7 @@ export const wrench = thing({
 					[half - end, -end],
 					...[-60, -30, 0, 30, 60].map((degrees): Flat => {
 						const turn = (degrees / 360) * TURN;
-						return [
-							half - end + end * Math.cos(turn),
-							end * Math.sin(turn),
-						];
+						return [half - end + end * Math.cos(turn), end * Math.sin(turn)];
 					}),
 				],
 				"y",
@@ -105,7 +102,7 @@ export const wrench = thing({
 				one: {
 					palm: [palm, thick, 0],
 					into: [0, -1, 0],
-					about: 0.02,
+					about: thick,
 					hangs: true,
 				},
 			},

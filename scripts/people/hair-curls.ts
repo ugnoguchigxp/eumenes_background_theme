@@ -118,7 +118,7 @@ export function puffed(
 			(base * full * (0.15 + 0.85 * edge) + bumped(d) * (0.4 + 0.6 * edge))
 		);
 	};
-	const many = 96;
+	const many = 60;
 	const strands = Array.from({ length: many }, (_, i) => {
 		const round = (((i / many) * 360 + 180) % 360) - 180;
 		const a = Math.abs(round);
@@ -136,7 +136,7 @@ export function puffed(
 				hem: Number.NEGATIVE_INFINITY,
 				lift: (down, within) => lifted(dirOf(down, round), within),
 			},
-			30,
+			20,
 		);
 	});
 	// Fine curls seen as one mass have no lines in it.
@@ -156,8 +156,8 @@ export function puffed(
 			const root = lifted(dirOf(from, round), 12) + 0.003;
 			const phase = next() * 6;
 			const way = next() < 0.5 ? -1 : 1;
-			const path = Array.from({ length: 11 }, (_, i) => {
-				const t = i / 10;
+			const path = Array.from({ length: 8 }, (_, i) => {
+				const t = i / 7;
 				// It falls in waves, and turns in at its end.
 				const turned = 5 * smooth(0.6, 1, t);
 				return skull.at(
@@ -214,7 +214,8 @@ export function puffed(
 			});
 		}
 	}
-	const [count, thick] = puff.curls;
+	const count = Math.round(puff.curls[0] * 0.72);
+	const thick = puff.curls[1] * 1.1;
 	if (!count) return;
 	let made = 0;
 	for (const d of spread(Math.round(count * 2.1), next() * 6)) {
@@ -243,8 +244,8 @@ function curl(
 	const two: P = cross(out, one);
 	const r = wide * (0.8 + 0.4 * next());
 	const turn = next() < 0.5 ? -1 : 1;
-	const path = Array.from({ length: 10 }, (_, i) => {
-		const t = i / 9;
+	const path = Array.from({ length: 7 }, (_, i) => {
+		const t = i / 6;
 		const b = t * 3.6;
 		return add(
 			add(add(at, one, Math.sin(b) * r), two, (1 - Math.cos(b)) * r * turn),
@@ -289,7 +290,7 @@ const under = (hem: [Level, Level], lift: Cut["lift"]): Cut => ({
 	peak: true,
 	shade: true,
 	wave: [8, 80],
-	fine: [72, 38],
+	fine: [44, 18],
 });
 export const clumps = {
 	fluffy: {
@@ -394,8 +395,8 @@ export function clumped(
 			// Over the top an end lies on the others: standing up it would be a horn.
 			const high = downOf(unit(sub(on(end), skull.c)));
 			const flick = (of.flick / 1000) * smooth(24, 92, high) * much * calm;
-			const path = Array.from({ length: 16 }, (_, i) => {
-				const t = i / 15;
+			const path = Array.from({ length: 10 }, (_, i) => {
+				const t = i / 9;
 				const p = on(mix(from, end, t));
 				const out = outward(skull, p);
 				const along = unit(sub(on(mix(from, end, t) + 0.004), p));

@@ -238,7 +238,7 @@ const guard = (ahead: boolean): Put =>
 				low: 1.1,
 			}
 		: {
-				at: [-0.2, 0.05, 0.42],
+				at: [-0.18, 0.05, 0.47],
 				into: [-0.85, 0, -0.45],
 				along: [-0.35, 1, 0.3],
 				aside: 30,
@@ -281,7 +281,7 @@ export function fought(
 			laid(
 				bones,
 				put(bones, built, own, {
-					at: [0.12, -0.16, 0.08],
+					at: [0.24, -0.16, 0.16],
 					into: [-1, 0.1, -0.2],
 					along: [-0.05, 0.35, 1],
 					aside: 14,

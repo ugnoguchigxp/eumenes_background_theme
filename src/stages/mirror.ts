@@ -24,10 +24,10 @@ import {
 	ZeroFactor,
 } from "three";
 
-/** `coarser`: it is drawn with so many times fewer texels to a side; `soft`: also ever more blurred, for a face that is rough. */
+/** `soft`: also ever more blurred, for a face that is rough. */
 export function createMirror(
 	scene: Scene,
-	{ coarser, soft = false }: { coarser: number; soft?: boolean },
+	{ soft = false }: { soft?: boolean } = {},
 ) {
 	const target = new WebGLRenderTarget(4, 4, {
 		type: HalfFloatType,
@@ -81,11 +81,11 @@ export function createMirror(
 		texture: target.texture,
 		seen,
 		reach,
-		/** Draws what a face at this `level` throws back to `camera`, but for what is `hidden` then. */
+		/** Draws what a face at this `level` throws back to `camera`, but for what is `hidden` then; with so many times fewer texels to a side, as it is `coarser`. */
 		draw(
 			renderer: WebGLRenderer,
 			camera: PerspectiveCamera,
-			level: number,
+			{ level, coarser }: { level: number; coarser: number },
 			hidden: readonly Object3D[],
 		) {
 			renderer.getDrawingBufferSize(size);

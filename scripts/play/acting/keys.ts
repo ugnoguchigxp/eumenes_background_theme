@@ -93,8 +93,20 @@ export function put(
 	bones.face(end, turn);
 	if (limb === "arm") twisted(bones, side);
 }
-/** The forearm takes half of what the hand is turned about it. */
+/** The upper arm and forearm share their joints' axial twist. */
 function twisted(bones: Bones, side: Side) {
+	const down = bones
+		.rest(`${side}_elbow`)
+		.sub(bones.rest(`${side}_arm`))
+		.normalize();
+	const upper = bones.own(`${side}_arm`);
+	const uSpin =
+		2 * Math.atan2(new Vector3(upper.x, upper.y, upper.z).dot(down), upper.w);
+	const uRound = Math.atan2(Math.sin(uSpin), Math.cos(uSpin));
+	bones.turns.set(
+		`${side}_arm_twist`,
+		new Quaternion().setFromAxisAngle(down, -0.5 * uRound),
+	);
 	const along = bones
 		.rest(`${side}_hand`)
 		.sub(bones.rest(`${side}_elbow`))

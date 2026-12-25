@@ -44,7 +44,11 @@ function sunk({ startle }: PersonNow): number {
 
 export function placing(
 	plan: Pick<StagePlan, "marks" | "places" | "fixtures">,
-	{ groundAt, waterAt }: Pick<StageDrawn, "groundAt" | "waterAt">,
+	{
+		groundAt,
+		waterAt,
+		bedAt = groundAt,
+	}: Pick<StageDrawn, "groundAt" | "waterAt" | "bedAt">,
 	people: ReadonlyMap<string, PersonDrawn>,
 	things: ReadonlyMap<string, PropDrawn>,
 ) {
@@ -74,7 +78,7 @@ export function placing(
 			afloat,
 			high = 0,
 		} = lie;
-		const ground = groundAt(x, z) + high + lies;
+		const ground = (afloat ? bedAt : groundAt)(x, z) + high + lies;
 		if (!afloat) {
 			const stands = new Matrix4().compose(
 				new Vector3(x, ground, z),

@@ -33,7 +33,16 @@ const KEPT = 16;
 
 /** Who is asked for, ready to act. */
 export function castOf(asked: Readonly<Record<string, unknown>>) {
-	const person = settled(understood(asked) as Asked);
+	const read = understood(asked) as Asked;
+	const rawWear =
+		asked.wear && typeof asked.wear === "object" && !Array.isArray(asked.wear)
+			? (asked.wear as Record<string, unknown>)
+			: undefined;
+	const withDefaults: Asked =
+		rawWear && !("slung" in rawWear)
+			? { ...read, wear: { ...read.wear, slung: "none" } }
+			: read;
+	const person = settled(withDefaults);
 	return ready.includes(person.pose)
 		? person
 		: { ...person, pose: ready[person.seed % ready.length]! };

@@ -212,10 +212,10 @@
 		{
 			"id": "stick",
 			"name": "木の枝",
-			"prop": "staff",
+			"prop": "pen",
 			"values": {
-				"like": "branch",
-				"long": 0.8
+				"like": "stick",
+				"long": 0.6
 			}
 		}
 	],
@@ -650,6 +650,13 @@
 							"id": "e35",
 							"do": "narrate",
 							"text": "テスラは、砂に、棒で図を描きます。火花の出る所を無くして、磁石の力のほうを、ぐるぐる回す。"
+						},
+						{
+							"id": "g36",
+							"do": "use",
+							"who": "tesla",
+							"what": "stick",
+							"how": "write"
 						}
 					]
 				},
@@ -667,12 +674,14 @@
 							"do": "say",
 							"who": "tesla",
 							"text": "止めて、逆へ。ほら、回った！"
-						}
-					]
-				},
-				{
-					"id": "b21",
-					"events": [
+						},
+						{
+							"id": "g37",
+							"do": "use",
+							"who": "tesla",
+							"what": "stick",
+							"how": "write"
+						},
 						{
 							"id": "e38",
 							"do": "narrate",

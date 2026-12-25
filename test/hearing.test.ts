@@ -132,7 +132,7 @@ test("what nobody knows is told, and the rest is played and heard without it", (
 		around: [{ sound: "splash-1" }],
 		music: { sound: "waltz" },
 	};
-	bad.scenes[0]!.beats[2]!.events[0]!.sounds = [
+	bad.scenes[0]!.beats[3]!.events[0]!.sounds = [
 		{ sound: "river-1" },
 		{ sound: "splash-1" },
 	];

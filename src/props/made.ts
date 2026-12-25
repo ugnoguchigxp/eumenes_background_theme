@@ -44,10 +44,12 @@ export type Held = {
 /**
  * A thing as a stage has it: with `hand`, whoever holds it has it in one alone; `wears`: where somebody has it on from the
  * beginning of a scene; with `file`, its look is in that (./household.ts), and `within` is what one sees of it where it is
- * bitten off. `grained`: one sees on it what it is of, as grain and veins and gleam (./grain-glsl.ts).
+ * bitten off. `grained`: one sees on it what it is of, as grain and veins and gleam (./grain-glsl.ts). `away`: its front
+ * looks away from whoever has it, at those who watch.
  */
 export type Staged = Making & {
 	grained?: true;
+	away?: true;
 	hand?: "one";
 	wears?: Worn;
 	file?: HouseholdFile;
@@ -65,6 +67,8 @@ const AHEAD: V = [0, 0, -1];
 const NEAR = 0.1;
 /** Turned half round, and that alone: ways, and places from its middle. */
 const round = ([x, y, z]: V): V => [-x, y, -z];
+/** Not turned: its front looks away from whoever stands there. */
+const ahead = (it: V): V => it;
 /** A quarter: what looks at its left there looks away from whoever stands before it here, and its front at their left. */
 const aside = ([x, y, z]: V): V => [z, y, -x];
 /** What the hand has from above has a handle across it: the fingers point away from its owner, whichever way it goes. */
@@ -135,11 +139,16 @@ function steering({ joints = [], steers }: Thing) {
 }
 
 /** What a function made, or nothing if two hands cannot take hold of it, or `hand` alone cannot. */
-export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
+export function held(
+	thing: Thing,
+	{ hand, away }: Pick<Staged, "hand" | "away"> = {},
+): Held | undefined {
 	const { grips = {}, size, joints = [], spots = {}, uses = {}, works } = thing;
 	const { one, both } = grips;
-	if (!works && (hand ? !one : !both)) return undefined;
-	const way = hand && across(one!) ? aside : round;
+	/** Worked where it stands, or afloat: nobody has it in their hands. */
+	const stays = works !== undefined || thing.draught !== undefined;
+	if (!stays && (hand ? !one : !both)) return undefined;
+	const way = hand && across(one!) ? aside : away ? ahead : round;
 	// (Hands far above it or below it would have to reach round it.)
 	const by = both?.left.palm[1] ?? 0;
 	const middle = hand ? size[1] / 2 : clamp(size[1] / 2, by - NEAR, by + NEAR);
@@ -155,7 +164,7 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 		placed,
 		turned: way,
 		size: way === aside ? [size[2], size[1], size[0]] : size,
-		grips: works
+		grips: stays
 			? {}
 			: hand
 				? {
@@ -166,8 +175,8 @@ export function held(thing: Thing, hand?: Staged["hand"]): Held | undefined {
 					}
 				: {
 						// (Turned round, what was its right is on the left.)
-						left: turned(both!.right),
-						right: turned(both!.left),
+						left: turned(away ? both!.left : both!.right),
+						right: turned(away ? both!.right : both!.left),
 						thick: Math.max(HANDS, size[2] / 2 + CLEAR),
 						...(both!.tilt && { tilt: both!.tilt }),
 					},
@@ -277,6 +286,7 @@ export function onStage(
 		usual = {},
 		front = Infinity,
 		grained,
+		away,
 		hand,
 		wears,
 	}: {
@@ -286,6 +296,7 @@ export function onStage(
 		usual?: Readonly<Record<string, number | string>>;
 		front?: number;
 		grained?: true;
+		away?: true;
 		hand?: Staged["hand"];
 		wears?: Worn;
 	} = {},
@@ -327,6 +338,7 @@ export function onStage(
 			means,
 			values,
 			...(grained && { grained }),
+			...(away && { away }),
 			...(hand && { hand }),
 			...(wears && { wears }),
 		},
@@ -335,7 +347,7 @@ export function onStage(
 
 /** The same of whatever is asked for. */
 export function heldOf(make: Staged, asked?: Asked): Held {
-	const own = held(make(asked), make.hand);
+	const own = held(make(asked), make);
 	if (!own) throw new RangeError(`nobody can hold this: ${make.means}`);
 	return own;
 }
@@ -356,8 +368,11 @@ export function roomOf({ thing: { parts }, size, turned, opens }: Held) {
 
 /** How much of a thing is under water when it floats: wood, or a vessel with air in it. */
 const UNDER = 0.55;
-export const floatsOf = ({ middle, thing: { size } }: Held) =>
-	middle - UNDER * size[1];
+const draughtOf = ({ thing: { size, draught = UNDER * size[1] } }: Held) =>
+	draught;
+export const floatsOf = (held: Held) => held.middle - draughtOf(held);
+/** Metres that it stands out of the water then. */
+export const risesOf = (held: Held) => held.thing.size[1] - draughtOf(held);
 
 /** The two states that it has, if any: it can be filled, it is drawn open, or it is turned on. */
 export function statesOf({

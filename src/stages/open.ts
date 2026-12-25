@@ -37,6 +37,7 @@ const FIRST: Hour = { time: "day", weather: "clear" };
 export type Land = {
 	groundAt(x: number, z: number): number;
 	waterAt(x: number, z: number): number;
+	bedAt?(x: number, z: number): number;
 	/** What throws shadows on it beside the trees and those who act. */
 	casts: readonly BufferGeometry[];
 	/** What moves while one watches, and throws a shadow where it is. */
@@ -214,6 +215,7 @@ export function openStage(
 		air: actors.air,
 		groundAt,
 		waterAt,
+		...(land.bedAt && { bedAt: land.bedAt }),
 		async prepare(progress) {
 			if (!trees) {
 				const stock = await closeTreeStock(asked.sorts);

@@ -40,6 +40,7 @@ mug.values; // 変えられる値の表
 | `lamppost` 街灯 | `high`、`kind`（ガス灯・丸い灯・いまの街灯・石灯籠・たいまつ） | |
 | `letter` 1枚の紙。手紙・書き付け・地図 | `wide`・`deep`、`says`（細かい字・大きな字・地図・なし）、`stuff`（白い紙・古い紙・茶色い紙） | |
 | `laundry` 両手で集めた洗濯物1枚 | `wide`、`stuff`（白い布・綿・青い綿・麻） | |
+| `logo` AI のロゴ | `mark`（Claude Code の小さな生き物・Gemini・Grok・OpenAI・DeepSeek・Qwen・Muse）、`wide`、`thickness`（厚み。1がふつう）、`board`（後ろの板。なし・角の丸い四角・丸）、`foot`（なし・木の台） | |
 | `monument` 段の上の石碑 | `high`、`kind`（とがった石柱・玉の載る柱・立てた石） | |
 | `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`drink`（注ぐと入る物。紅茶・緑茶・コーヒー・牛乳・水）、`stuff` | |
 | `phone` 電話 | `like`（画面の付いた板・受話器）、`long`、`stuff`（黒・白・青のプラスチック） | |
@@ -70,7 +71,7 @@ mug.values; // 変えられる値の表
 
 | 項目 | 中身 |
 | --- | --- |
-| `parts` | 部位ごとの `name`・`stuff`（[日用品の材料の表](../src/parts/household/kinds.ts)の名前）・`shape`（[`Mesh`](algorithms.md#形mesh)）。`on` があれば、その名前の `joints` と一緒に動く |
+| `parts` | 部位ごとの `name`・`stuff`（[日用品の材料の表](../src/parts/household/kinds.ts)の名前）・`shape`（[`Mesh`](algorithms.md#形mesh)）。`washes` があれば、その材料の色を重ねる。重なる割合は `shape.extra.washed` に、角ごとに入る。`on` があれば、その名前の `joints` と一緒に動く |
 | `size` | 閉じたときの大きさ（幅・高さ・奥行き）。出来た形から計算する |
 | `grips` | 手のひらの場所 `palm` と、そこから物への向き `into`。片手は `one`（右手。指の向き `along` と、腕を下ろして提げる物の `hangs` も）、両手は `both` の `left`・`right`。指を回して握る所には、太さ `about`。`both` の `tilt` は、持ったときに奥の縁を起こす角度（ラジアン。紙を読む向き） |
 | `uses` | 使い方（`drink`・`call`・`show`・`cut`・`swing`・`pour`・`eat`・`wipe`・`stir`・`wash`・`aim`・`guard`）ごとに、使う所の場所 `at`。まわりのどこでもよければ、そこからの距離 `round` |
@@ -85,6 +86,15 @@ mug.values; // 変えられる値の表
 家具（`chair`・`sofa`・`bed`・`table`）の `wood` は、木4種と、白・緑・青の塗装、漆から選べます（`src/things/kit/woods.ts` の `finishes`）。ほかの物の `wood` は木3種です。`cover`（張り地）は布4種と革、ベッドの `fabric` は同じ布4種です。柔らかい物の形（クッション、枕、垂れた布）は `src/things/kit/soft.ts` にあります。天板の形と縁、掛け布は `src/things/kit/tabletop.ts` にあります。
 
 持ち手や置ける所は値から計算するので、大きさを変えてもずれません。
+
+### ロゴを足す
+
+`src/things/kit/marks.ts` の `marks` に1件足します。要るのは、SVG の `path` の `d` の文字列、材料の名前、板の材料の3つです。立体にする計算、台、持ち手は共通です。シアターで使うなら、`scripts/play/japanese.ts` に名前の読みも足します。
+
+- 離れた部分があるロゴは、宙に浮かないように `bars` でつなぐ所を書きます。真ん中の下が支柱に向かない形は、`pin` に横の位置を書きます。
+- 色が移り変わるロゴは、`washes` に、重ねる色と、始まる所・消える所を書きます。
+- 色は `src/parts/household/kinds.ts` の `sign-…` に置き、[絵の決まり](../AGENTS.md#絵の決まり)に合わせて灰色を混ぜます。
+- 商標は各社の物です。形は変えず、その会社や製品を指すときだけに使います。
 
 ## 約束
 

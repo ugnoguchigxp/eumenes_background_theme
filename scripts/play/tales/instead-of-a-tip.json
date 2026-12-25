@@ -275,6 +275,11 @@
 				"shape": "round",
 				"stuff": "oak"
 			}
+		},
+		{
+			"id": "pen",
+			"name": "ペン",
+			"prop": "pen"
 		}
 	],
 	"stages": {
@@ -331,7 +336,11 @@
 					"boy": "inside-door",
 					"note": "behind-table",
 					"second": "table-middle",
-					"hotel-bed": "by-the-window"
+					"hotel-bed": "by-the-window",
+					"pen": "einstein"
+				},
+				"are": {
+					"pen": "kept"
 				}
 			},
 			"beats": [
@@ -425,7 +434,7 @@
 							"id": "g2",
 							"do": "gesture",
 							"who": "einstein",
-							"how": "despair"
+							"how": "search"
 						}
 					]
 				},
@@ -467,9 +476,10 @@
 					"events": [
 						{
 							"id": "g7",
-							"do": "pickUp",
+							"do": "use",
 							"who": "einstein",
-							"what": "note"
+							"what": "pen",
+							"how": "take-out"
 						}
 					]
 				},
@@ -487,6 +497,42 @@
 							"do": "walk",
 							"who": "boy",
 							"to": "behind-table-beside"
+						},
+						{
+							"id": "g13",
+							"do": "use",
+							"who": "einstein",
+							"what": "pen",
+							"how": "write",
+							"on": "note"
+						}
+					]
+				},
+				{
+					"id": "g14",
+					"events": [
+						{
+							"id": "g15",
+							"do": "use",
+							"who": "einstein",
+							"what": "pen",
+							"how": "put-away"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "ドイツ語です。"
+						}
+					]
+				},
+				{
+					"id": "g16",
+					"events": [
+						{
+							"id": "g17",
+							"do": "pickUp",
+							"who": "einstein",
+							"what": "note"
 						}
 					]
 				},
@@ -500,16 +546,6 @@
 							"what": "note",
 							"to": "boy"
 						},
-						{
-							"id": "e16",
-							"do": "narrate",
-							"text": "ドイツ語です。"
-						}
-					]
-				},
-				{
-					"id": "b10",
-					"events": [
 						{
 							"id": "e17",
 							"do": "feel",
@@ -528,10 +564,17 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e19",
+							"id": "g19",
 							"do": "putDown",
 							"who": "boy",
 							"what": "note"
+						},
+						{
+							"id": "e19",
+							"do": "use",
+							"who": "einstein",
+							"what": "pen",
+							"how": "take-out"
 						},
 						{
 							"id": "e20",
@@ -545,20 +588,17 @@
 					"events": [
 						{
 							"id": "e22",
-							"do": "pickUp",
+							"do": "use",
 							"who": "einstein",
-							"what": "second"
+							"what": "pen",
+							"how": "write",
+							"on": "second"
 						},
 						{
 							"id": "e23",
 							"do": "narrate",
 							"text": "もう一枚、書きました。"
-						}
-					]
-				},
-				{
-					"id": "b13",
-					"events": [
+						},
 						{
 							"id": "e24",
 							"do": "feel",
@@ -574,14 +614,14 @@
 					]
 				},
 				{
-					"id": "b14",
+					"id": "b13",
 					"events": [
 						{
-							"id": "e26",
-							"do": "give",
+							"id": "g20",
+							"do": "use",
 							"who": "einstein",
-							"what": "second",
-							"to": "boy"
+							"what": "pen",
+							"how": "put-away"
 						},
 						{
 							"id": "e27",
@@ -597,8 +637,26 @@
 					]
 				},
 				{
+					"id": "g21",
+					"events": [
+						{
+							"id": "g22",
+							"do": "pickUp",
+							"who": "einstein",
+							"what": "second"
+						}
+					]
+				},
+				{
 					"id": "b15",
 					"events": [
+						{
+							"id": "e26",
+							"do": "give",
+							"who": "einstein",
+							"what": "second",
+							"to": "boy"
+						},
 						{
 							"id": "e29",
 							"do": "feel",
@@ -610,12 +668,6 @@
 							"do": "say",
 							"who": "einstein",
 							"text": "取っておきなさい。いつか、ふつうのチップより、ずっと高い物になるかもしれない。"
-						},
-						{
-							"id": "g5",
-							"do": "gesture",
-							"who": "einstein",
-							"how": "thumbs-up"
 						}
 					]
 				},
@@ -633,6 +685,12 @@
 							"do": "say",
 							"who": "boy",
 							"text": "この、紙がですか。"
+						},
+						{
+							"id": "g5",
+							"do": "gesture",
+							"who": "einstein",
+							"how": "thumbs-up"
 						}
 					]
 				},

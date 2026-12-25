@@ -153,21 +153,22 @@ export const createGround =
 						),
 					}),
 				);
+				const far = new Mesh(
+					shapes.far,
+					new ShaderMaterial({
+						uniforms,
+						vertexShader: groundVertex,
+						fragmentShader: hillsFragment(0.7, beyondGlsl(plan.scenery)),
+						polygonOffset: true,
+						polygonOffsetFactor: 2,
+						polygonOffsetUnits: 8,
+					}),
+				);
 				const drawn = [
 					new Mesh(town, looks),
 					...leaves.map(({ mesh }) => mesh),
 					near,
-					new Mesh(
-						shapes.far,
-						new ShaderMaterial({
-							uniforms,
-							vertexShader: groundVertex,
-							fragmentShader: hillsFragment(0.7, beyondGlsl(plan.scenery)),
-							polygonOffset: true,
-							polygonOffsetFactor: 2,
-							polygonOffsetUnits: 8,
-						}),
-					),
+					far,
 				];
 				const water =
 					land.water === undefined || land.by
@@ -204,10 +205,11 @@ export const createGround =
 				return {
 					groundAt: land.stands,
 					waterAt: () => land.water ?? -99,
+					bedAt: land.at,
 					casts: [town],
 					moving: leaves.map(({ mesh }) => mesh),
 					turn(turned) {
-						const much = gently(turned.get("bridge") ?? 0);
+						const much = gently(turned.get("drawbridge") ?? 0);
 						lying.tilt(much);
 						for (const { mesh, at, most, hangs } of leaves) {
 							const [c, s] = [Math.cos(most * much), Math.sin(most * much)];
@@ -240,12 +242,14 @@ export const createGround =
 							renderer,
 							camera,
 							day,
-							[near, ...waters, ...sky.meshes],
+							[near, far, ...waters, ...sky.meshes],
 							() =>
-								mirror?.reflect(renderer, camera, [
-									lying.splashes,
-									...sky.meshes,
-								]),
+								mirror?.reflect(
+									renderer,
+									camera,
+									[lying.splashes, ...sky.meshes],
+									day.rain > 0.3,
+								),
 						);
 					},
 					dispose() {

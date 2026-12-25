@@ -1263,7 +1263,7 @@ function tipped(
 			path.push(at);
 		}
 		if (path.some((p) => skull.hidden?.(unit(sub(p, skull.c))))) continue;
-		solids.lock(evened(eased(path), 15), {
+		solids.lock(evened(eased(path), 9), {
 			wide: (part * wide) / skull.big,
 			thick: (0.46 * part * wide) / skull.big,
 			root: 0.2,
@@ -1294,9 +1294,10 @@ export function sheeted(
 		loose = [],
 		temples,
 		tips,
-		rows = 26,
+		rows: rawRows = 26,
 		blunt,
 	}: Sheet = sheets[name];
+	const rows = Math.max(14, Math.round(rawRows * 0.65));
 	const wavy = flow?.wavy ?? ((path: P[]) => path);
 	const hangs = side.some((it) => it.hangs);
 	const broad = one * (1 + 0.15 * how.full);
@@ -1439,7 +1440,7 @@ export function sheeted(
 			if (it.only && (it.only === "near") !== (s === near)) continue;
 			const places = place(it, s, (next() - 0.5) * 0.07);
 			if (places)
-				solids.lock(through(skull, places, 8 + 4 * it.way.length), {
+				solids.lock(through(skull, places, 6 + 2 * it.way.length), {
 					wide: (it.wide * broad) / skull.big,
 					thick: (0.12 * one) / skull.big,
 					root: 0.45,

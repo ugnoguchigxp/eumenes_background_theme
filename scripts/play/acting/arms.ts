@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from "three";
 import type { Built } from "./built";
 import type { Side } from "./people";
 import {
+	about as turnBy,
 	all,
 	type Bones,
 	clamp,
@@ -11,6 +12,8 @@ import {
 	inverse,
 	within,
 	X,
+	Y,
+	Z,
 } from "./turns";
 
 /**
@@ -79,7 +82,29 @@ export function arm(
 	const down = b.clone().sub(a).normalize();
 	const lower = c.clone().sub(b).normalize();
 	const hang = new Quaternion().setFromUnitVectors(down, new Vector3(0, -1, 0));
-	const from = bones.at(`${side}_arm`);
+	const baseFrom = bones.at(`${side}_arm`);
+	const reachDir = palm.clone().sub(baseFrom).normalize();
+	const raised = eased(reachDir.y, 0.3, 0.92);
+	const liftDeg = 10 * raised;
+	const protractDeg = 3 * raised * eased(reachDir.z, 0.2, 0.9);
+	const hasShoulder = liftDeg > 0.01 || protractDeg > 0.01;
+	const shoulderDelta = hasShoulder
+		? all(turnBy(Y, -g * protractDeg), turnBy(Z, g * liftDeg))
+		: undefined;
+	const shoulderTurn = shoulderDelta
+		? bones.own(`${side}_shoulder`).clone().multiply(shoulderDelta)
+		: undefined;
+	const shoulderWorld = shoulderDelta
+		? bones.turn(`${side}_shoulder`).multiply(shoulderDelta)
+		: bones.turn(`${side}_shoulder`);
+	const from = shoulderDelta
+		? bones.at(`${side}_shoulder`).add(
+				bones
+					.rest(`${side}_arm`)
+					.sub(bones.rest(`${side}_shoulder`))
+					.applyQuaternion(shoulderWorld),
+			)
+		: baseFrom;
 	const way = new Vector3(
 		g * Math.sin((aside * Math.PI) / 180),
 		-low,
@@ -151,8 +176,23 @@ export function arm(
 			wristTurn.w,
 		);
 	const round = Math.atan2(Math.sin(spin), Math.cos(spin));
+	const armLocal = inverse(shoulderWorld).multiply(aim);
+	const uSpin =
+		2 *
+		Math.atan2(
+			new Vector3(armLocal.x, armLocal.y, armLocal.z).dot(down),
+			armLocal.w,
+		);
+	const uRound = Math.atan2(Math.sin(uSpin), Math.cos(uSpin));
 	const turns = new Map<string, Quaternion>([
-		[`${side}_arm`, inverse(bones.turn(`${side}_shoulder`)).multiply(aim)],
+		...(shoulderTurn
+			? ([[`${side}_shoulder`, shoulderTurn]] as [string, Quaternion][])
+			: []),
+		[`${side}_arm`, armLocal],
+		[
+			`${side}_arm_twist`,
+			new Quaternion().setFromAxisAngle(down, -0.5 * uRound),
+		],
 		[`${side}_elbow`, elbowTurn],
 		[
 			`${side}_forearm_twist`,

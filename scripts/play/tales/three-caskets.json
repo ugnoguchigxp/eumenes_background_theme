@@ -1071,7 +1071,10 @@
 				"at": {
 					"portia": "meeting-beside",
 					"bassanio": "meeting",
-					"letter": "meeting"
+					"letter": "bassanio"
+				},
+				"are": {
+					"letter": "kept"
 				}
 			},
 			"beats": [
@@ -1080,9 +1083,10 @@
 					"events": [
 						{
 							"id": "e75",
-							"do": "pickUp",
+							"do": "use",
 							"who": "bassanio",
-							"what": "letter"
+							"what": "letter",
+							"how": "take-out"
 						},
 						{
 							"id": "e76",

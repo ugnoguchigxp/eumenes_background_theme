@@ -43,6 +43,8 @@ import {
 	laughing,
 	leansOver,
 	onBreast,
+	searched,
+	searches,
 	sobbed,
 	stretched,
 	weeping,
@@ -101,6 +103,7 @@ const TIMES: Readonly<Record<Gesture["how"], readonly [number, number]>> = {
 	laugh: [0.85, 1],
 	weep: [1.15, 1.2],
 	relief: [1, 1.1],
+	search: [0.75, 0.85],
 	stretch: [1.15, 1.2],
 	doze: [0.3, 0.3],
 	"one-foot": [1.25, 1.2],
@@ -150,6 +153,7 @@ const AWAY: ReadonlySet<Gesture["how"]> = new Set([
 	"laugh",
 	"weep",
 	"relief",
+	"search",
 	"stretch",
 	"doze",
 	"one-foot",
@@ -164,6 +168,7 @@ const DOWN: Partial<Record<Gesture["how"], number>> = {
 	laugh: 0.45,
 	weep: 0.75,
 	relief: 0.3,
+	search: 0.7,
 	doze: 0.6,
 };
 const wave = (t: number, often: number) => Math.sin(2 * Math.PI * often * t);
@@ -204,6 +209,7 @@ export function gesturing(
 		laugh: () => laughing(much, since),
 		weep: () => weeping(much, since),
 		relief: () => eases(much, since),
+		search: () => searches(much, since, hand),
 		stretch: () => about(X, -13 * much),
 		doze: () => dozing(now),
 	};
@@ -336,12 +342,16 @@ export function gestured(
 				0.02 + 0.075 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.3 * since));
 			for (const { side, g } of sides)
 				lay(side, {
-					at: [-x + gap, -0.36 + 0.02 * g, 0.55],
+					at: [
+						-x + gap,
+						-0.28 + 0.02 * g,
+						Math.max(0.6, clearOf(built, -0.28) + 0.1),
+					],
 					into: [-1, 0.12 * g, 0.05],
-					along: [-0.08, 0.75, 0.8],
-					aside: 82,
+					along: [-0.08, 0.42, 0.96],
+					aside: 96,
 					curl: 0.15,
-					low: 0.7,
+					low: 0.85,
 				});
 			return;
 		}
@@ -365,10 +375,10 @@ export function gestured(
 				lay(side, {
 					at: [-x + 0.018, -0.3, Math.max(0.46, clearOf(built, -0.3))],
 					into: [-1, 0, 0],
-					along: [0, 1, 0.35],
+					along: [0, 0.72, 0.68],
 					aside: 85,
 					curl: 0.06,
-					low: 0.7,
+					low: 0.9,
 				});
 			return;
 		}
@@ -378,12 +388,12 @@ export function gestured(
 			for (const { side } of sides)
 				if (both || side === hand)
 					lay(side, {
-						at: [-0.02 + 0.14 * wave(since, 1.4), -0.22, 0.62],
-						into: [0, -0.1, 1],
-						along: [-0.05 + 0.25 * wave(since, 1.4), 1, 0.15],
-						aside: 50,
+						at: [-0.02 + 0.14 * wave(since, 1.4), -0.1, 0.62],
+						into: [0, -0.28, 0.96],
+						along: [-0.05 + 0.22 * wave(since, 1.4), 0.95, 0.28],
+						aside: 58,
 						curl: 0.2,
-						low: 0.8,
+						low: 0.95,
 					});
 			return;
 		case "thumbs-up":
@@ -418,6 +428,8 @@ export function gestured(
 			return wiped(bones, built, free, goes, since);
 		case "relief":
 			return onBreast(bones, built, hand, goes);
+		case "search":
+			return searched(bones, built, hand, free, goes, since);
 		case "stretch":
 			return stretched(bones, built, much, since);
 		case "one-foot":

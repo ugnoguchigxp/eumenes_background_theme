@@ -300,6 +300,7 @@ export function rocking(built: Built) {
 					aimed(own, side, goes, bend);
 					const turns = [
 						"arm",
+						"arm_twist",
 						"elbow",
 						"forearm_twist",
 						"forearm_wrist",

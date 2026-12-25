@@ -175,6 +175,11 @@
 			"values": {
 				"stuff": "steel"
 			}
+		},
+		{
+			"id": "wrench",
+			"name": "レンチ",
+			"prop": "wrench"
 		}
 	],
 	"stages": {
@@ -536,7 +541,11 @@
 					"koch": "floor-middle-beside",
 					"mate": "floor-middle",
 					"houston": "behind-table",
-					"toilet": "by-the-window"
+					"toilet": "by-the-window",
+					"wrench": "koch"
+				},
+				"are": {
+					"wrench": "kept"
 				}
 			},
 			"beats": [
@@ -592,6 +601,13 @@
 							"do": "say",
 							"who": "houston",
 							"text": "次は、いったん切って、もう一度、入れてください。"
+						},
+						{
+							"id": "g33",
+							"do": "use",
+							"who": "koch",
+							"what": "wrench",
+							"how": "take-out"
 						}
 					]
 				},
@@ -615,22 +631,19 @@
 							"do": "gesture",
 							"who": "mate",
 							"how": "think"
-						}
-					]
-				},
-				{
-					"id": "b20",
-					"events": [
+						},
+						{
+							"id": "g34",
+							"do": "use",
+							"who": "koch",
+							"what": "wrench",
+							"how": "mend",
+							"on": "toilet"
+						},
 						{
 							"id": "e36",
 							"do": "narrate",
 							"text": "月へ行く船でも、まず、切って、入れます。"
-						},
-						{
-							"id": "g13",
-							"do": "gesture",
-							"who": "mate",
-							"how": "clap"
 						}
 					]
 				},
@@ -653,6 +666,14 @@
 							"do": "gesture",
 							"who": "mate",
 							"how": "despair"
+						},
+						{
+							"id": "g36",
+							"do": "use",
+							"who": "koch",
+							"what": "wrench",
+							"how": "mend",
+							"on": "toilet"
 						}
 					]
 				},
@@ -664,12 +685,15 @@
 							"do": "say",
 							"who": "houston",
 							"text": "部品を、もう一つ、外してみてください。"
-						}
-					]
-				},
-				{
-					"id": "b23",
-					"events": [
+						},
+						{
+							"id": "g37",
+							"do": "use",
+							"who": "koch",
+							"what": "wrench",
+							"how": "mend",
+							"on": "toilet"
+						},
 						{
 							"id": "e40",
 							"do": "feel",
@@ -878,7 +902,8 @@
 							"id": "e58",
 							"do": "walk",
 							"who": "koch",
-							"to": "floor-middle-beside"
+							"to": "floor-middle-beside",
+							"pace": "run"
 						},
 						{
 							"id": "e59",

@@ -77,8 +77,8 @@ export function anatomy(model: Model, rig: Rig) {
 	const own = (names: RegExp) =>
 		new Set(rig.names.flatMap((name, j) => (names.test(name) ? [j] : [])));
 	const sets = [
-		own(/^left_(arm$|elbow|hand|forearm)/),
-		own(/^right_(arm$|elbow|hand|forearm)/),
+		own(/^left_(arm($|_)|elbow|hand|forearm)/),
+		own(/^right_(arm($|_)|elbow|hand|forearm)/),
 		own(/^(head|left_eye|right_eye)$/),
 	];
 	const [left, right, head] = sets.map((set) => {

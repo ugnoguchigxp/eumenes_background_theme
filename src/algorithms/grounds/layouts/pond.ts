@@ -1,7 +1,7 @@
 /** The edge of a pond: a path along it, a jetty out over the water, and at the far end a bridge over its narrow place. */
 import { corners, type Drawn, ring, strewn, withWays } from "./kind";
 
-const BENCH = { x: -5.3, z: -0.55 } as const;
+const BENCH = { x: -5.7, z: -0.95 } as const;
 const [LEFT, RIGHT] = [BENCH.x - 0.48, BENCH.x + 0.48] as const;
 /** The jetty: from one side to the other, and from where it leaves the bank to its end. */
 const JETTY = {
@@ -131,11 +131,11 @@ const drawn: Drawn = {
 			means: "Close to those on the jetty, nothing but water behind them",
 			eye: [1.6, 1.65, -0.9],
 			to: [MIDDLE, 1.2, -5.3],
-			fov: 34,
+			fov: 32,
 		},
 		"at-the-bench": {
 			means: "Close to those at the bench or on it",
-			eye: [-6.4, 1.5, 3.8],
+			eye: [-6, 1.5, 3.8],
 			to: [BENCH.x, 1.05, BENCH.z + 0.3],
 			fov: 32,
 		},

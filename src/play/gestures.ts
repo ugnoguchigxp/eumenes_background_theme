@@ -18,7 +18,12 @@ type Plan = {
 };
 const all = {
 	bow: { means: "to greet, to thank or to beg pardon", hands: 0, long: 3 },
-	wave: { means: "to greet from afar or to see off", hands: 1, long: 3, walks: true },
+	wave: {
+		means: "to greet from afar or to see off",
+		hands: 1,
+		long: 3,
+		walks: true,
+	},
 	point: {
 		means: "at whom or what is meant",
 		hands: 1,
@@ -35,7 +40,13 @@ const all = {
 		long: 3.4,
 		held: true,
 	},
-	think: { means: "a hand at the chin", hands: 1, long: 3.2, held: true, walks: true },
+	think: {
+		means: "a hand at the chin",
+		hands: 1,
+		long: 3.2,
+		held: true,
+		walks: true,
+	},
 	"shake-head": { means: "for a no", hands: 0, long: 2.2, walks: true },
 	refuse: {
 		means: "both hands and the head say no: not me, not that",
@@ -43,9 +54,19 @@ const all = {
 		long: 2.8,
 		walks: true,
 	},
-	"thumbs-up": { means: "well done, or all is well", hands: 1, long: 2.6, walks: true },
+	"thumbs-up": {
+		means: "well done, or all is well",
+		hands: 1,
+		long: 2.6,
+		walks: true,
+	},
 	"thumbs-down": { means: "no good", hands: 1, long: 2.6, walks: true },
-	"fist-pump": { means: "a fist drawn in: done it!", hands: 1, long: 2.6, walks: true },
+	"fist-pump": {
+		means: "a fist drawn in: done it!",
+		hands: 1,
+		long: 2.6,
+		walks: true,
+	},
 	clench: {
 		means: "a fist that shakes, with anger or regret held back",
 		hands: 1,
@@ -121,6 +142,12 @@ const all = {
 		means: "a hand on the breast and a long breath out: thank goodness",
 		hands: 1,
 		long: 3.8,
+	},
+	search: {
+		means: "to feel in one pocket after the other for what is not there",
+		hands: 1,
+		long: 5.4,
+		held: true,
 	},
 	stretch: {
 		means: "both arms high over the head, after sleep or long work",

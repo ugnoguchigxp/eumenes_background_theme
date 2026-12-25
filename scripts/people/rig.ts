@@ -27,15 +27,19 @@ export function rigOf(model: Model): Rig {
 	const of = model.bones.of.slice();
 	const hold = model.bones.hold.slice();
 	for (const { side } of sides) {
+		const arm = names.indexOf(`${side}_arm`);
 		const elbow = names.indexOf(`${side}_elbow`);
 		const hand = names.indexOf(`${side}_hand`);
+		const armTwist = names.push(`${side}_arm_twist`) - 1;
+		parents.push(arm);
 		const twist = names.push(`${side}_forearm_twist`) - 1;
 		parents.push(elbow);
 		const wrist = names.push(`${side}_forearm_wrist`) - 1;
 		parents.push(elbow);
-		const [a, b] = [elbow, hand].map((j) =>
+		const [u0, a, b] = [arm, elbow, hand].map((j) =>
 			new Vector3().fromArray(model.bones.at, j * 3),
-		) as [Vector3, Vector3];
+		) as [Vector3, Vector3, Vector3];
+		const upperWay = a.clone().sub(u0);
 		const way = b.clone().sub(a);
 		for (let v = 0; v < model.corners; v++) {
 			const own = new Map<number, number>();
@@ -43,17 +47,23 @@ export function rigOf(model: Model): Rig {
 				const w = hold[v * 4 + k]!;
 				if (w) own.set(of[v * 4 + k]!, (own.get(of[v * 4 + k]!) ?? 0) + w);
 			}
+			const upperHeld = own.get(arm);
 			const held = own.get(elbow);
-			if (!held) continue;
-			const t =
-				new Vector3()
-					.fromArray(model.at, v * 3)
-					.sub(a)
-					.dot(way) / way.lengthSq();
-			const s = Math.min(1, Math.max(0, (t - 0.12) / 0.8)) * 2;
-			own.set(elbow, held * Math.max(0, 1 - s));
-			own.set(twist, held * (1 - Math.abs(1 - s)));
-			own.set(wrist, (own.get(wrist) ?? 0) + held * Math.max(0, s - 1));
+			if (!upperHeld && !held) continue;
+			const pos = new Vector3().fromArray(model.at, v * 3);
+			if (upperHeld) {
+				const t = pos.clone().sub(u0).dot(upperWay) / upperWay.lengthSq();
+				const prox = Math.max(0, Math.min(1, (0.72 - t) / 0.72));
+				own.set(arm, upperHeld * (1 - prox));
+				own.set(armTwist, (own.get(armTwist) ?? 0) + upperHeld * prox);
+			}
+			if (held) {
+				const t = pos.clone().sub(a).dot(way) / way.lengthSq();
+				const s = Math.min(1, Math.max(0, (t - 0.12) / 0.8)) * 2;
+				own.set(elbow, held * Math.max(0, 1 - s));
+				own.set(twist, held * (1 - Math.abs(1 - s)));
+				own.set(wrist, (own.get(wrist) ?? 0) + held * Math.max(0, s - 1));
+			}
 			const best = [...own].sort((p, q) => q[1] - p[1]).slice(0, 4);
 			const sum = best.reduce((n, [, w]) => n + w, 0);
 			const whole = best.map(([, w]) => Math.round((w / sum) * 255));
@@ -77,7 +87,9 @@ export function jointsOf(rig: Rig, joints: Float32Array) {
 	const out = new Float32Array(rig.names.length * 3);
 	out.set(joints);
 	for (const { side } of sides) {
-		const [a, b, t, w] = [
+		const [u, uTwist, a, b, t, w] = [
+			"arm",
+			"arm_twist",
 			"elbow",
 			"hand",
 			"forearm_twist",
@@ -87,8 +99,11 @@ export function jointsOf(rig: Rig, joints: Float32Array) {
 			number,
 			number,
 			number,
+			number,
+			number,
 		];
 		for (let k = 0; k < 3; k++) {
+			out[uTwist * 3 + k] = joints[u * 3 + k]!;
 			out[t * 3 + k] = (joints[a * 3 + k]! + joints[b * 3 + k]!) / 2;
 			out[w * 3 + k] = joints[b * 3 + k]!;
 		}

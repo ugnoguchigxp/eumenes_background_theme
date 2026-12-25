@@ -137,9 +137,15 @@ function tipped(
 	to: Touch,
 	manner: Parameters<typeof arm>[4],
 ): Touch {
-	const names = ["arm", "elbow", "forearm_twist", "forearm_wrist", "hand"].map(
-		(name) => `${side}_${name}`,
-	);
+	const names = [
+		"shoulder",
+		"arm",
+		"arm_twist",
+		"elbow",
+		"forearm_twist",
+		"forearm_wrist",
+		"hand",
+	].map((name) => `${side}_${name}`);
 	const finger = [1, 2, 3].map((k) => `${side}_hand_index_${k}`);
 	const kept = [...names, ...finger].map(
 		(name) => [name, bones.own(name).clone()] as const,

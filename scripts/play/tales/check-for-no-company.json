@@ -344,8 +344,8 @@
 			"name": "十万ドルの小切手",
 			"prop": "letter",
 			"values": {
-				"wide": 0.18,
-				"deep": 0.08,
+				"wide": 0.26,
+				"deep": 0.12,
 				"says": "words"
 			}
 		}
@@ -579,7 +579,10 @@
 					"larry": "foot-beside",
 					"sergey": "foot-right",
 					"andy": "foot-left",
-					"cheque": "foot"
+					"cheque": "andy"
+				},
+				"are": {
+					"cheque": "kept"
 				}
 			},
 			"beats": [
@@ -605,9 +608,10 @@
 					"events": [
 						{
 							"id": "e16",
-							"do": "pickUp",
+							"do": "use",
 							"who": "andy",
-							"what": "cheque"
+							"what": "cheque",
+							"how": "take-out"
 						},
 						{
 							"id": "e17",

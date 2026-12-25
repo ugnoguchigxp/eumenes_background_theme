@@ -182,11 +182,11 @@ export function cupped(
 		by(built.lips, side, loud ? [0.064, -0.034, 0.03] : [0.062, -0.04, 0.026]),
 		loud
 			? {
-					into: [-1, 0, 0.25],
-					along: [0.05, 0.6, 0.9],
-					aside: 105,
-					curl: 0.5,
-					low: 0.7,
+					into: [-0.82, 0, 0.55],
+					along: [-0.08, 0.92, 0.42],
+					aside: 112,
+					curl: 0.45,
+					low: 0.95,
 				}
 			: {
 					into: [-0.75, 0, 0.6],
