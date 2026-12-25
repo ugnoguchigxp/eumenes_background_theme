@@ -23,24 +23,31 @@ const FILLED = 0.92;
 const ABOVE = 0.3;
 const BELOW = 1;
 const ASIDE = 0.4;
+/** How often it is brought anew for them: each time they are seen from a little elsewhere. */
+const ROUNDS = 6;
+/** Metres below the eyes that are enough, where the head of somebody behind them is to have room. */
+const CHEST = 0.5;
 /** As near as one comes to anybody. */
 const NEAREST = 1.6;
+/** How many times as wide a picture may get for the head of somebody who only stands by. */
+const WIDER = 1.5;
 
 /** Nothing, if no shot of the stage has all of it. */
 export function near(
-	{ heads, low }: Subject,
+	{ heads, low, by = [] }: Subject,
 	{ shots, marks }: Pick<StagePlan, "shots" | "marks">,
 	{ groundAt, eyes }: Heights,
 ): Seen | undefined {
-	const points = [
+	const downTo = (below: number) => [
 		...heads.flatMap(({ who, at: [x, z] }) => {
 			const high = groundAt(x, z) + eyes(who);
-			return [high + ABOVE, high - BELOW].map((y) => new Vector3(x, y, z));
+			return [high + ABOVE, high - below].map((y) => new Vector3(x, y, z));
 		}),
 		...low.map(({ at: [x, z], high }) => {
 			return new Vector3(x, groundAt(x, z) + high, z);
 		}),
 	];
+	const points = downTo(BELOW);
 	const middle = new Vector3();
 	for (const it of points) middle.addScaledVector(it, 1 / points.length);
 	/** Which way they are turned at the marks where they are: they are seen from before rather than from the side. */
@@ -50,7 +57,11 @@ export function near(
 			.map(({ spot }) => new Vector3(spot[0] - x, 0, spot[1] - z).normalize()),
 	);
 	const { above: _, ...rest } = shots;
-	let best: { shot: Seen; far: number } | undefined;
+	const all: { shot: Seen; far: number }[] = [];
+	const others = by.map(({ who, at: [x, z] }) => {
+		const ground = groundAt(x, z);
+		return { x, z, ground, top: ground + eyes(who) + ABOVE };
+	});
 	for (const shot of Object.values(rest)) {
 		const { fore, right, up } = axes(new Vector3(...shot.eye), shot.to);
 		const half = Math.tan((shot.fov * Math.PI) / 360);
@@ -69,9 +80,53 @@ export function near(
 			? turned.reduce((sum, it) => sum + it.dot(flat), 0) / turned.length
 			: 1;
 		const far = way.length() / Math.max(0.3, faced);
-		if (!best || far < best.far) best = { shot, far };
+		all.push({ shot, far });
 	}
-	return best && brought(best.shot, points, middle);
+	all.sort((a, b) => a.far - b.far);
+	const [best] = all.map(({ shot }) => brought(shot, points, middle));
+	if (!best) return undefined;
+	const wide = ({ eye, to, fov }: Seen) =>
+		Math.tan((fov * Math.PI) / 360) *
+		new Vector3(...eye).distanceTo(new Vector3(...to));
+	const most = WIDER * wide(best);
+	// Nobody who stands by is seen without a head: their head is taken in, or it is looked at from elsewhere.
+	for (const { shot } of all) {
+		const taken = new Set<(typeof others)[number]>();
+		let found = brought(shot, points, middle);
+		for (let i = 0; i < ROUNDS && wide(found) <= most; i++) {
+			const headless = others.filter((it) => beheaded(found, it));
+			if (!headless.length) return found;
+			for (const it of headless) taken.add(it);
+			// (Where their heads are seen beside whoever is nearer: far behind, they take no more room than that.)
+			const eye = new Vector3(...found.eye);
+			const { fore } = axes(eye, found.to);
+			const off = middle.clone().sub(eye).dot(fore);
+			const tops = [...taken].map(({ x, top, z }) => {
+				const way = new Vector3(x, top, z).sub(eye);
+				return eye.clone().addScaledVector(way, off / way.dot(fore));
+			});
+			found = brought(shot, [...downTo(CHEST), ...tops], middle);
+		}
+	}
+	return best;
+}
+
+/** Whether the upper edge of a picture goes through somebody. */
+function beheaded(
+	{ eye, to, fov }: Seen,
+	{ x, z, ground, top }: Record<"x" | "z" | "ground" | "top", number>,
+) {
+	const from = new Vector3(...eye);
+	const { fore, right, up } = axes(from, to);
+	const half = Math.tan((fov * Math.PI) / 360);
+	const on = (y: number) => {
+		const way = new Vector3(x, y, z).sub(from);
+		const deep = way.dot(fore) * half;
+		return { deep, x: way.dot(right) / deep, y: way.dot(up) / deep };
+	};
+	const [head, feet] = [on(top), on(ground)];
+	const beside = Math.abs(head.x) > WIDE + ASIDE / 2 / head.deep;
+	return head.deep > 0 && !beside && head.y > 1 && feet.y < 1;
 }
 
 function axes(eye: Vector3, to: Seen["to"]) {

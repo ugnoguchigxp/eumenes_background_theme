@@ -20,6 +20,14 @@ test("whoever wears one old thing has all of them old, and what was asked for st
 				for (const it of today)
 					expect([it, wear[it as "belt"]]).toEqual([it, "none"]);
 			}
+	// Nor do they carry a leather backpack or have a jumper about them, but for who is asked to.
+	for (let seed = 1; seed <= 200; seed++) {
+		const { wear } = settled({ seed, wear: { top: "kimono" } });
+		for (const it of ["waist", "slung", "shoulders", "gloves"] as const)
+			expect([seed, it, wear[it]]).toEqual([seed, it, "none"]);
+	}
+	const slung = { top: "kimono", slung: "backpack" };
+	expect(settled({ seed: 3, wear: slung }).wear.slung).toBe("backpack");
 	// Nobody has dyed hair.
 	for (let seed = 1; seed <= 60; seed++) {
 		const { look } = settled({ seed, wear: { top: "kimono" } });

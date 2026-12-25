@@ -9,15 +9,12 @@ export type Judged = {
 	name: string;
 	/** What was asked for. */
 	text: string;
-	/** It was written from nothing. */
-	fresh: boolean;
 	judged: Judgement;
 };
 type Measured = {
 	results: {
 		name: string;
 		text: string;
-		work?: Work;
 		written?: { work: Work };
 	}[];
 };
@@ -38,7 +35,7 @@ export async function worksOf(
 						written: { work: read },
 					},
 				];
-	return results.flatMap(({ name, text, work: from, written }) => {
+	return results.flatMap(({ name, text, written }) => {
 		if (!written) return [];
 		const hash = Bun.hash(text + JSON.stringify(written.work)).toString(36);
 		const key = `${name}-${hash.slice(0, 6)}`;
@@ -48,6 +45,6 @@ export async function worksOf(
 			console.error(`${name}: left out, ${judged.faults[0]!.why}`);
 			return [];
 		}
-		return [{ key, name, text, fresh: !from, judged }];
+		return [{ key, name, text, judged }];
 	});
 }

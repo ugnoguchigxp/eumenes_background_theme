@@ -143,7 +143,9 @@ const shaped = /* glsl */ `
 	vec3 n = normalize(normal * mat3(viewMatrix));
 	vec3 light = mix(uStageShade, uStageLit, open);
 	// Shade has a light and a dark side of its own.
-	float form = ${step2("dot(n, uStageOpen)", 0.12)};
+	// (Sinews make a neck uneven: on it there is no edge between them.)
+	float neck = uStageHead.w > 0.0 ? smoothstep(2.3, 1.7, distance(vStage, uStageHead.xyz) / uStageHead.w) : 0.0;
+	float form = mix(${step2("dot(n, uStageOpen)", 0.12)}, smoothstep(-0.7, 0.9, dot(n, uStageOpen)), neck);
 	light *= mix(1.0, mix(${f(1 - FORM.dark)}, ${f(1 + FORM.bright)}, form), max(1.0 - open, stageDark) * mix(1.0, ${f(ON_FACE)}, face));
 	light *= 1.0 - ${f(DEEP)} * stageDark * (1.0 - face);
 	light += ${f(BACK)} * smoothstep(0.1, -0.7, n.y) * uStageFloor * mix(uStageLit, uStageShade, stageDark);

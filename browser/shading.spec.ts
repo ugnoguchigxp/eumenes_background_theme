@@ -280,6 +280,36 @@ for (const [name, cheeks] of Object.entries(was))
 		}
 	});
 
+test("in the shade no throat is as if the sun fell on it, and no edge goes across a neck", async () => {
+	// (Their necks are bare.)
+	const bare = [12, 3, 8, 21, 34, 45].map((seed, i) => ({
+		seed,
+		sex: i % 2 ? 1 : -1,
+		age: 25 + 9 * i,
+		body: {},
+		wear: { top: "tee", over: "none", necklace: "none" },
+		hair: { kind: "buzz", hat: "none" },
+		look: { beard: "none" },
+	}));
+	const all = await page.evaluate(async (cast) => {
+		const { stages, shading } = window;
+		await stages.open("temple-veranda", 7, [1920, 1080], cast.length, cast);
+		return shading.throats("day");
+	}, bare);
+	expect(all).toHaveLength(bare.length);
+	for (const [who, down] of all.entries()) {
+		// From the chin over the painted shade of the jaw to the middle of the neck, but for the line of the jaw.
+		const chin = mean(down.slice(2, 4).map(({ red }) => red));
+		for (const { red, bright } of down.slice(4, 10))
+			if (bright > 100) expect.soft(red / chin, `${who}`).toBeLessThan(1.1);
+		// It only gets darker down the neck. (With an edge it was a quarter brighter there again.)
+		if (who < 5)
+			expect
+				.soft(down[15]!.bright - down[13]!.bright, `${who}`)
+				.toBeLessThan(5);
+	}
+});
+
 test("no shade of the ground's lies on what lies there itself", async () => {
 	for (const name of ["old-house", "stone-square"]) {
 		await open(name);

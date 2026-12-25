@@ -15,6 +15,8 @@ import type { Judged } from "./works";
 
 /** Each picture, and how many of them go side by side. */
 const [WIDE, HIGH, ACROSS] = [640, 360, 3];
+/** Drawn so many times as large, in Full HD as whoever watches has it: drawn small, lines and teeth come and go by dots. */
+const FINER = 3;
 const GAP = 12;
 const root = join(import.meta.dir, "../..");
 
@@ -72,10 +74,10 @@ async function drawn(browser: Browser, { key, judged }: Judged, out: string) {
 		}),
 	);
 	const pictures = await tab.evaluate(
-		({ seconds, wide, high }) => {
+		({ seconds, wide, high, finer }) => {
 			const { show, renderer } = window.play!;
 			show.clock.stop(performance.now() / 1000);
-			show.resize(wide, high, 1);
+			show.resize(wide, high, finer);
 			return seconds.map((second) => {
 				if (!show.draw(second))
 					throw new Error(`nothing is drawn at ${second}`);
@@ -83,7 +85,12 @@ async function drawn(browser: Browser, { key, judged }: Judged, out: string) {
 				return renderer.domElement.toDataURL("image/webp", 0.92);
 			});
 		},
-		{ seconds: beats.map((it) => it.second), wide: WIDE, high: HIGH },
+		{
+			seconds: beats.map((it) => it.second),
+			wide: WIDE,
+			high: HIGH,
+			finer: FINER,
+		},
 	);
 	await tab.close();
 	await Bun.file(path).delete();

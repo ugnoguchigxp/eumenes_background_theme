@@ -22,6 +22,9 @@ const STRETCH = 0.9965;
 /** Degrees that an apron comes up towards the breast at the most, from where it hangs. */
 const LAP = 128;
 
+/** How much the leg that is behind holds back cloth that is wound round both, while they stand and walk. */
+const TAUT = 0.3;
+
 /** How near the ankle may come to the hip, of the same. */
 const FOLDED = 0.29;
 
@@ -69,14 +72,28 @@ export function stood(
 	for (const { hem, way } of hems) {
 		const furthest = (of: "thigh" | "shin") =>
 			way * most(...(gone.map((it) => way * it[of]) as [number, number]), 0.5);
-		const [lifted, shin] = [furthest("thigh"), furthest("shin")];
+		// (Before them it hangs a little way off, and stays as it hangs until they have come so far.)
+		const held = built.wound ? TAUT * (1 - deep) : 0;
+		const other = way * Math.min(...gone.map(({ thigh }) => way * thigh));
+		const pushed = mix(furthest("thigh"), other, held);
+		const slack = hem === "front" ? built.slack : 0;
+		// (Both legs may go from under it. Then it hangs; but somebody who crouches or sits has it with them, or it would end in the ground.)
+		const lifted =
+			way *
+			(most(way * pushed - slack, 0, 6) - deep * most(-way * pushed, 0, 6));
+		const shin = furthest("shin");
 		// What lies in a lap stays there: it goes no nearer to a breast that is bent over it, or it would come out behind.
 		const thigh =
 			hem === "front" && built.apron
 				? within(lifted + pitch + round, LAP, 0.75) - pitch - round
 				: lifted;
 		// Cloth is heavy: it does not fly up behind a heel as far as the shin goes.
-		const low = clamp(shin, mix(-16, -80, deep), mix(16, 30, deep));
+		// (Wound round both, it is pulled in under the knee that is ahead.)
+		const low = clamp(
+			shin,
+			mix(built.wound && hem === "front" ? -30 : -16, -80, deep),
+			mix(16, 30, deep),
+		);
 		bones.turns.set(`hem_${hem}`, about(X, -thigh - pitch));
 		bones.turns.set(`hem_${hem}_low`, about(X, thigh - low));
 	}

@@ -5,6 +5,7 @@
  */
 import { PerspectiveCamera, Vector3 } from "three";
 import {
+	lulls,
 	sceneAt,
 	silences,
 	timetables,
@@ -47,6 +48,8 @@ type Rules = {
 	plays: number;
 	/** Where nobody is heard: how often for longer than five seconds, and the longest of all. A `wait` is no silence. */
 	quiet: { many: number; longest: number };
+	/** Seconds in which nobody speaks, walks or lifts, a `wait` or not: all of them together, and the longest. */
+	still: { all: number; longest: number };
 	/**
 	 * Seconds in which somebody speaks, and what was seen of their faces then: the moments of it, and what they add up
 	 * to (`sized`).
@@ -54,6 +57,8 @@ type Rules = {
 	faces: { spoken: number; glimpses: Glimpse[] } & ReturnType<typeof sized>;
 	/** Seconds that each picture stands, one after the other: between two of them it is cut. */
 	pictures: number[];
+	/** What is done, one after the other. */
+	done: string[];
 	/** The names of those of the cast and the things that never do anything and are never touched. */
 	unused: string[];
 };
@@ -67,8 +72,12 @@ export function rulesOf(
 	return {
 		plays: tables.at(-1)?.to ?? 0,
 		quiet: quietIn(tables, judged),
+		still: stillIn(tables),
 		faces: facesIn(tables, registered, acting),
 		pictures: picturesIn(tables),
+		done: eventsOf(judged).map((it) =>
+			"how" in it && it.how ? `${it.do} ${it.how}` : it.do,
+		),
 		unused: unusedIn(judged),
 	};
 }
@@ -82,6 +91,28 @@ function quietIn(tables: readonly Timetable[], judged: Judgement) {
 		many: all.filter((long) => long > QUIET).length,
 		longest: Math.max(0, ...all),
 	};
+}
+
+function stillIn(tables: readonly Timetable[]) {
+	const all = lulls(tables, 0).map(({ from, to }) => to - from);
+	return {
+		all: all.reduce((sum, long) => sum + long, 0),
+		longest: Math.max(0, ...all),
+	};
+}
+
+/** The part of what is done in two works that is the same in both, in the same order: 1, if there is no difference. */
+export function alike(one: readonly string[], other: readonly string[]) {
+	let row = Array<number>(other.length + 1).fill(0);
+	for (const done of one) {
+		const next = [0];
+		for (const [i, it] of other.entries())
+			next.push(
+				done === it ? row[i]! + 1 : Math.max(row[i + 1]!, next.at(-1)!),
+			);
+		row = next;
+	}
+	return (2 * row.at(-1)!) / (one.length + other.length);
 }
 
 /** Whether eyes are within the angle of the shot; what may stand before them is not looked at. */
@@ -229,6 +260,13 @@ export function report(all: readonly { name: string; rules: Rules }[]): string {
 			`${middle(quiet).toFixed(1)}、${Math.max(...quiet).toFixed(1)}`,
 		),
 		row(
+			"誰も話さず動かない時間の割合（間を含む）",
+			percent(
+				sum((it) => it.still.all),
+				sum((it) => it.plays),
+			),
+		),
+		row(
 			"話す人の顔が絵に入る割合（全部の話す秒のうち）",
 			percent(
 				faces.seen,
@@ -271,6 +309,7 @@ export function report(all: readonly { name: string; rules: Rules }[]): string {
 			"秒",
 			"5秒超の無言",
 			"最長の無言",
+			"動かない時間",
 			"顔が入る",
 			"顔の高さ（中央）",
 			"小さい顔の時間",
@@ -278,14 +317,21 @@ export function report(all: readonly { name: string; rules: Rules }[]): string {
 			"絵の秒（最短、中央、最長）",
 			"切り替え",
 			"使われない物",
+			"いちばん似た作品",
 		),
-		row(...Array<string>(11).fill("---")),
-		...all.map(({ name, rules: { plays, quiet, faces, pictures, unused } }) =>
-			row(
+		row(...Array<string>(13).fill("---")),
+		...all.map(({ name, rules: { done, still, ...own } }) => {
+			const { plays, quiet, faces, pictures, unused } = own;
+			const [near] = all
+				.filter((it) => it.name !== name)
+				.map((it) => ({ name: it.name, same: alike(done, it.rules.done) }))
+				.toSorted((a, b) => b.same - a.same);
+			return row(
 				name,
 				plays.toFixed(1),
 				quiet.many,
 				quiet.longest.toFixed(1),
+				percent(still.all, plays),
 				percent(faces.seen, faces.spoken),
 				sizeOf(faces),
 				percent(faces.small, faces.seen),
@@ -295,7 +341,8 @@ export function report(all: readonly { name: string; rules: Rules }[]): string {
 					.join("、"),
 				pictures.length - 1,
 				unused.join("、"),
-			),
-		),
+				near ? `${near.name} ${percent(near.same, 1)}` : "",
+			);
+		}),
 	].join("\n")}\n`;
 }

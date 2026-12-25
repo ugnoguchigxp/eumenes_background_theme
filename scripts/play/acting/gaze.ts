@@ -27,8 +27,13 @@ export type Gaze = {
 	how: number;
 	/** What they have to look at for what their hands do, and how much they do. */
 	work?: { at: Vector3; much: number };
+	/** What they have in both hands, as a ball: no face goes into it. */
+	thing?: Ball;
 };
+export type Ball = { at: Vector3; wide: number };
 const DEG = 180 / Math.PI;
+/** Degrees that a head can be held up from a bent back. */
+const RAISED = 66;
 
 function wayTo(place: Vector3 | undefined, eyes: Vector3, ahead: Way): Way {
 	if (!place) return ahead;
@@ -90,10 +95,33 @@ function headed(bones: Bones, wanted: Quaternion) {
 	bones.turns.set("head", inverse(neck).multiply(turn));
 }
 
+/** Metres from the face to what they hold; less than 0 if it is in it. */
+function clearOf(bones: Bones, { profile }: Built, { at, wide }: Ball) {
+	const [rest, head] = [bones.rest("head"), bones.at("head")];
+	const turn = bones.turn("head");
+	return (
+		Math.min(
+			...profile.map((it) =>
+				it.clone().sub(rest).applyQuaternion(turn).add(head).distanceTo(at),
+			),
+		) - wide
+	);
+}
+/** Degrees down that they look with their head as far up as it goes. */
+function highest(bones: Bones) {
+	const up = Y.clone().applyQuaternion(bones.turn("spine_3"));
+	return Math.max(-25, Math.atan2(up.z, up.y) * DEG - RAISED);
+}
+/** How far their face can keep from it, bent as they are. */
+export function clearest(bones: Bones, built: Built, thing: Ball) {
+	headed(bones, about(X, highest(bones)));
+	return clearOf(bones, built, thing);
+}
+
 /** `level` is how the head is held when it looks straight ahead; `nod` is what else it does. */
 export function looked(
 	bones: Bones,
-	{ sight }: Built,
+	built: Built,
 	gaze: Gaze,
 	level: Quaternion,
 	nod: Quaternion,
@@ -102,13 +130,24 @@ export function looked(
 	headed(bones, about(X, 45).multiply(level));
 	const head = aimed(gaze, eyesOf(bones), 0.04, 1);
 	// (The eyes do the rest, and all of what is only a little to the side.)
-	const wanted = all(
-		about(Y, within(head.left * 0.74, 72)),
-		about(X, within(head.down * 0.7, 60)),
-		nod,
-		level,
-	);
-	headed(bones, wanted);
+	const bowed = (down: number) => {
+		const aside = about(Y, within(head.left * 0.74, 72));
+		headed(bones, all(aside, about(X, down), nod, level));
+	};
+	const bow = within(head.down * 0.7, 60);
+	bowed(bow);
+	const { thing } = gaze;
+	// They hold their head up from what they have in their hands, by no more than it takes.
+	if (thing && clearOf(bones, built, thing) < 0) {
+		let [free, into] = [Math.min(bow, highest(bones)), bow];
+		for (let i = 0; i < 9; i++) {
+			const half = (free + into) / 2;
+			bowed(half);
+			if (clearOf(bones, built, thing) < 0) into = half;
+			else free = half;
+		}
+		bowed(free);
+	}
 
 	const now = eyesOf(bones);
 	const { left, down, far } = aimed(gaze, now, 0, 0.42);
@@ -135,7 +174,7 @@ export function looked(
 		bones.turns.set(
 			`${name}_eye`,
 			new Quaternion().setFromUnitVectors(
-				sight[i]!,
+				built.sight[i]!,
 				new Vector3(
 					Math.sin(turned) * Math.cos(sunk),
 					-Math.sin(sunk),

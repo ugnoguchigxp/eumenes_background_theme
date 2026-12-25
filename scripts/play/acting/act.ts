@@ -37,6 +37,7 @@ import {
 	leaning,
 	type Lifting,
 	lifting,
+	wideOf,
 	REACHING,
 	touched,
 } from "./lifting";
@@ -177,7 +178,7 @@ export function acting(built: Built) {
 			bent = crouched(
 				bones,
 				built,
-				{ back: act.back, knees: act.knees * plan.knees },
+				{ back: act.back * plan.back, knees: act.knees * plan.knees },
 				much,
 				plan.ahead(act.when, much),
 			);
@@ -224,6 +225,8 @@ export function acting(built: Built) {
 		stood(bones, built, feet, bent);
 
 		const gaze = gazeOf(now, act, hand, lies ?? meet, on, around, back);
+		if (holdable && !lone && !use && (act || now.holds))
+			gaze.thing = { at: gaze.own, wide: wideOf(holdable) };
 		// (Only somebody with free hands may turn their breast to look: what they hold goes with it.)
 		chestTurned(
 			bones,
@@ -444,6 +447,11 @@ export function acting(built: Built) {
 		const [from, to] = further
 			? [further.from, further.to].map((it) => (wrong ? mirrored(it) : it))
 			: [grips];
+		const raised =
+			lies.high !== undefined ||
+			!!around.prop(lies.in ?? now.lift!.what).raised;
+		const there = around.lying(now.lift!.what, lies);
+		const low = there.elements[13]! - root.elements[13]!;
 		const plan = lifting(
 			built,
 			Math.hypot(lies.at[0] - x, lies.at[1] - z),
@@ -456,9 +464,8 @@ export function acting(built: Built) {
 			{
 				further: to,
 				closed: !!lies.closed,
-				raised:
-					lies.high !== undefined ||
-					!!around.prop(lies.in ?? now.lift!.what).raised,
+				raised,
+				...(!raised && !lies.closed && from!.left && from!.right && { low }),
 			},
 		);
 		all.set(key, plan);
@@ -572,7 +579,7 @@ export function acting(built: Built) {
 		{ walks, yaw }: Footing,
 		around: Around,
 		back: Matrix4,
-	): Gaze & { held?: (place: Matrix4) => void } {
+	): Gaze & { own: Vector3; held?: (place: Matrix4) => void } {
 		const own = hands?.what ?? lift?.what ?? holds;
 		const middle = new Vector3();
 		const there = (name: string) =>
@@ -612,6 +619,7 @@ export function acting(built: Built) {
 			...(looks && { at: seen(looks.at)! }),
 			how: looks?.how ?? 0,
 			...(work && { work }),
+			own: middle,
 			held: at,
 		};
 	}

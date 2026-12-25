@@ -56,20 +56,20 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 	const { front, back } = panels(fit, cut, cols, xs, ring);
 	const corner = Math.max(...front.cols.map((i) => Math.abs(ring.at[i]![0])));
 	// An arm let down holds the cloth in under it: from the armhole it widens on its way down only.
-	if (cut.sleeve)
-		for (const row of rows) {
-			// (The last ring may be a hair above it.)
-			const down = Math.max(0, (armpit - row.rest) / 0.14);
-			if (down >= 1) continue;
-			const most = corner + 0.35 * cut.ease + 0.06 * down ** 1.7;
-			row.at = row.at.map(([x, y, z]) => [
-				Math.sign(x) * Math.min(Math.abs(x), most),
-				y,
-				z,
-			]);
-		}
+	for (const row of rows) {
+		// (In their own height: on somebody short the same way out would be a ledge.)
+		const down = Math.max(0, ring.y - row.y) / 0.14;
+		// (Without sleeves it goes over what has some.)
+		const over = 0.35 * cut.ease + (cut.sleeve ? 0 : 0.01);
+		const most = corner + over + 0.06 * down ** 1.7;
+		row.at = row.at.map(([x, y, z]) => [
+			Math.sign(x) * Math.min(Math.abs(x), most),
+			y,
+			z,
+		]);
+	}
 	// Without sleeves the armhole is cut in: under the arm nothing stands out past it.
-	else {
+	if (!cut.sleeve) {
 		// Before and behind the arm it stands off: an arm let down pushes the skin there out.
 		for (const [row, more, off] of [
 			[ring, 0.006, 0.018],

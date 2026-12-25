@@ -4,6 +4,7 @@ import type { PersonNow } from "../../../src/play";
 import type { Grip, Hold } from "../../../src/player";
 import { arm, type Touch } from "./arms";
 import { type Built, LAYER } from "./built";
+import { clearest } from "./gaze";
 import { stood } from "./legs";
 import { bent, moved, type Side, sides } from "./people";
 import { carriedSo, handOf, middleBy, turnedBy } from "./single";
@@ -27,6 +28,10 @@ type Lift = NonNullable<PersonNow["lift"]>;
 /** How far a thing stands out toward whoever holds it: as a ball does, if nothing else is said of it. */
 const thickOf = ({ thick, left, right }: Hold) =>
 	thick ?? Math.hypot(...(left ?? right)!.palm);
+
+/** How far from its middle a face keeps: a little further than the hands are, but of a flat thing no more than of a round one. */
+export const wideOf = ({ left, right }: Hold) =>
+	Math.min(0.27, 1.5 * Math.hypot(...(left ?? right)!.palm));
 
 /** How far each part of them is with it. The parts do not go together: that is what tells a person from a hinge. */
 export type Doing = {
@@ -215,8 +220,9 @@ export function leastBent(
 const LEANS = { knees: 0.1, on: 0.2, most: 3.4 };
 
 export type Lifting = {
-	/** How much of a bend goes into their knees. */
+	/** How much of a bend goes into their knees, and into their back. */
 	knees: number;
+	back: number;
 	/** What it takes to get there, if the middle of the thing is so high. */
 	much(high: number): number;
 	feet(doing: Pick<Doing, "when" | "knees">): Record<Side, FootNow>;
@@ -238,19 +244,22 @@ export function lifting(
 		closed,
 		leans = closed,
 		aside = 0,
+		low,
 	}: {
 		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
 		further?: Hold;
 		/** It does not lie on the ground that they stand on, but higher up on something. */
 		raised?: boolean;
-		/** Their hands are over something that stands there, and not at what lies on the ground. */
-		over?: boolean;
 		/** What it is on goes down to the ground: no foot gets any nearer. */
 		closed?: boolean;
+		/** How high its middle is where it lies on the ground, if both their arms go round it. */
+		low?: number;
 		/** Metres to their left that its middle is. */
 		aside?: number;
 		/** They stay upright on their legs. */
 		leans?: boolean;
+		/** Their hands are over something that stands there, and not at what lies on the ground. */
+		over?: boolean;
 	} = {},
 ): Lifting {
 	const thick = thickOf(grips);
@@ -297,8 +306,10 @@ export function lifting(
 			groundAt,
 		);
 	});
-	const ahead = (when: number, much: number) =>
-		(step / 2 + (leans ? LEANS.on * clamp(much / 1.2) : 0)) *
+	/** Who squats has their weight over the foot before, and their back the more upright for it. */
+	const upright = (squat: number) => 1 - 0.2 * squat;
+	const ahead = (when: number, much: number, squat: number) =>
+		(step * (0.5 + 0.4 * squat) + (leans ? LEANS.on * clamp(much / 1.2) : 0)) *
 		eased(when, 0.05, 0.6) *
 		(1 - eased(when, 1.35, 1.9));
 	const feet = ({ when, knees }: Pick<Doing, "when" | "knees">) =>
@@ -313,53 +324,70 @@ export function lifting(
 
 	const knees = leans ? LEANS.knees : 1;
 	const known = new Map<number, number>();
-	/** The least that they have to bend for both hands to get there without their arms being quite straight. */
-	const solved = (high: number) => {
-		const at = { knees, back: 1, when: 1 };
-		const place = new Matrix4().compose(
-			new Vector3(aside, high, far),
-			turned,
-			new Vector3(1, 1, 1),
-		);
+	/** Bent so much to it: how far their arms are stretched, and how clear of it their face is. */
+	const bentTo = (high: number, squat: number) => {
+		const at = { knees, back: upright(squat), when: 1 };
+		const middle = new Vector3(aside, high, far);
+		const place = new Matrix4().compose(middle, turned, new Vector3(1, 1, 1));
 		const down = feet(at);
-		const stretched = (much: number) => {
+		const posed = (much: number) => {
 			const bones = new Bones(built, built.idle.at(0));
-			const on = ahead(1, much);
+			const on = ahead(1, much, squat);
 			stood(bones, built, down, crouched(bones, built, at, much, on));
-			return Math.max(
-				...[grips, further ?? grips].flatMap((hold) =>
-					gripped(hold).map(
-						({ side, grip }) =>
-							arm(bones, built, side, touched(grip, place), REACHING).far,
-					),
-				),
-			);
+			return bones;
 		};
-		let [low, most] = [0.1, 3];
+		return {
+			stretched(much: number) {
+				const bones = posed(much);
+				return Math.max(
+					...[grips, further ?? grips].flatMap((hold) =>
+						gripped(hold).map(
+							({ side, grip }) =>
+								arm(bones, built, side, touched(grip, place), REACHING).far,
+						),
+					),
+				);
+			},
+			clear: (much: number) =>
+				clearest(posed(much), built, { at: middle, wide: wideOf(grips) }),
+		};
+	};
+	/** The least that they have to bend for both hands to get there without their arms being quite straight. */
+	const solved = (high: number, squat: number) => {
+		const { stretched } = bentTo(high, squat);
+		let [least, most] = [0.1, 3];
 		// What is high up may be got further from again by bending more, and so may what is beyond a thing.
 		if (raised || (over && stretched(most) > 0.925))
 			return leastBent(stretched, 0.925, leans ? LEANS.most : MOST);
 		for (let i = 0; i < 10; i++) {
-			const middle = (low + most) / 2;
-			if (stretched(middle) > 0.925) low = middle;
+			const middle = (least + most) / 2;
+			if (stretched(middle) > 0.925) least = middle;
 			else most = middle;
 		}
 		return most;
 	};
+	/** Somebody small would lie on a big thing with their face: they squat to it, by no more than it takes. */
+	const squat =
+		low === undefined
+			? 0
+			: ([0, 0.25, 0.5, 0.75].find(
+					(squat) => bentTo(low, squat).clear(solved(low, squat)) >= 0,
+				) ?? 1);
 	const cell = 0.03;
 	const at = (i: number) => {
-		const old = known.get(i) ?? solved(i * cell);
+		const old = known.get(i) ?? solved(i * cell, squat);
 		known.set(i, old);
 		return old;
 	};
 	return {
 		knees,
+		back: upright(squat),
 		much(high) {
 			const i = Math.floor(high / cell);
 			return mix(at(i), at(i + 1), high / cell - i);
 		},
 		feet,
-		ahead,
+		ahead: (when, much) => ahead(when, much, squat),
 	};
 }
 /** The hands that have a thing, each with its grip. */

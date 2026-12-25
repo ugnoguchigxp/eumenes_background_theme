@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
-import { agreement } from "../scripts/judge/agree";
-import { asked, type Answers } from "../scripts/judge/ask";
-import { rulesOf } from "../scripts/judge/rules";
+import { both, told, type Broken } from "../scripts/judge/broken";
+import { alike, rulesOf } from "../scripts/judge/rules";
 import { check, type Body, type Registered } from "../src/play";
 
 /** A room: the middle is in the picture, the back far in it, and the left corner, twenty metres off, is not. */
@@ -138,32 +137,44 @@ test("who and what never does anything or is touched is named", () => {
 	).toEqual([]);
 });
 
-test("people and the model agree when both find a work good, or neither does", () => {
-	/** Yes to all that is asked but so many. */
-	const answers = (no: number) =>
-		Object.fromEntries(
-			Array.from({ length: asked }, (_, i) => [i, { yes: i >= no, why: "" }]),
-		) as unknown as Answers;
-	const rating = (key: string, score: number | null) => ({
-		key,
-		name: key,
-		score,
-		note: "",
+test("while nobody speaks and nobody moves a work stands still, a pause or not", () => {
+	const { still, plays } = rules([say(), wait, wait, say(), walk]);
+	expect(still.longest).toBeCloseTo(5);
+	expect(still.all).toBeGreaterThanOrEqual(5);
+	expect(still.all).toBeLessThan(plays - 2 * SAID);
+});
+
+test("two works in which the same is done in the same order are alike", () => {
+	const [pick, back] = ["pickUp", "say wait"];
+	expect(alike([pick, back], [pick, back])).toBe(1);
+	expect(alike([pick, back], ["walk"])).toBe(0);
+	// Two of the five and three that they have are the same, one after the other.
+	expect(alike(["a", "b", "c", "d", "e"], ["b", "x", "d"])).toBeCloseTo(4 / 8);
+});
+
+test("both have found what is of one kind and in a picture of both", () => {
+	const broken = (kind: Broken["kind"], ...pictures: number[]): Broken => ({
+		kind,
+		pictures,
+		what: "",
 	});
-	const all = agreement(
-		[
-			rating("good", 3),
-			rating("bad", 2),
-			rating("split", 5),
-			rating("no", null),
-		],
-		new Map([
-			["good", answers(0)],
-			["bad", answers(1)],
-			["split", answers(3)],
-			["no", answers(0)],
-		]),
+	const { agreed, alone } = both(
+		[broken("face", 3, 4), broken("cut", 2), broken("missing")],
+		[broken("face", 4, 5), broken("cut", 7), broken("missing")],
 	);
-	expect(all).toMatchObject({ compared: 3, same: 2, left: 1 });
-	expect(all.differ.map((it) => it.name)).toEqual(["split"]);
+	expect(agreed.map(({ kind }) => kind)).toEqual(["face", "missing"]);
+	expect(alone).toEqual([broken("cut", 2), broken("cut", 7)]);
+});
+
+test("nothing that either model has found is left out of what is told", () => {
+	const missing = (what: string): Broken => ({
+		kind: "missing",
+		pictures: [],
+		what,
+	});
+	const text = told([
+		{ name: "it", both: both([missing("no dog")], [missing("no bridge")]) },
+	]);
+	expect(text).toContain("no dog");
+	expect(text).toContain("no bridge");
 });

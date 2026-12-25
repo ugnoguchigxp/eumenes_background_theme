@@ -12,6 +12,7 @@ import {
 	type Side,
 	type Stance,
 	walk,
+	wound,
 } from "./people";
 import { Bones, both, clamp, mix } from "./turns";
 
@@ -58,6 +59,10 @@ export type Built = {
 	front: Held;
 	/** An apron hangs over their lap. */
 	apron: boolean;
+	/** Cloth is wound round both their legs: they take short steps in it, and either leg holds it back from the other. */
+	wound: boolean;
+	/** Degrees that a thigh goes forward before it touches the cloth that hangs over it. */
+	slack: number;
 	/** Half as wide as they are at each height, every few centimetres from the ground, as they stand. */
 	wide: readonly number[];
 	body: Body;
@@ -65,6 +70,8 @@ export type Built = {
 	/** In the shape's own stance: between the lips, and the ears' own holes. */
 	lips: Vector3;
 	ears: Record<Side, Vector3>;
+	/** Down the middle of the face from the brow to the chin. */
+	profile: readonly Vector3[];
 };
 /** Corners, and the bones that hold them. */
 type Held = { at: Float32Array; of: Uint8Array; hold: Uint8Array };
@@ -97,6 +104,8 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		arm: between("left_arm", "left_elbow") + between("left_elbow", "left_hand"),
 		front: frontOf(rig, stands, worn),
 		apron: aproned(person.wear),
+		wound: wound(person.wear),
+		slack: slackOf(rig, joints, made, pieces),
 		wide: wideOf(rig, joints, own.idle.at(0), worn),
 		body: {
 			speed: own.walk.speed,
@@ -108,6 +117,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		},
 		eyes: nose.y + lift,
 		...faceOf(rig, made.at),
+		profile: profileOf(joints[rig.names.indexOf("left_eye") * 3 + 1]!, made.at),
 	};
 }
 
@@ -123,6 +133,59 @@ function faceOf(
 			mark(`earroot_${side[0]}`).lerp(mark(`ear_${side[0]}`), 0.6),
 		),
 	};
+}
+
+/** The foremost corner of the skin at every centimetre, from a little over the height of the eyes. */
+function profileOf(eyes: number, at: Float32Array) {
+	const all = new Map<number, Vector3>();
+	for (let v = 0; v < at.length; v += 3) {
+		const place = new Vector3().fromArray(at, v);
+		const row = Math.round((eyes - place.y) * 100);
+		if (row < -3 || row > 12 || Math.abs(place.x) > 0.02) continue;
+		if (place.z > (all.get(row)?.z ?? 0)) all.set(row, place);
+	}
+	return [...all.values()];
+}
+
+/** How near cloth lies to the skin before it goes with the leg. */
+const TOUCH = 0.025;
+/** How loosely a hem hangs before the knees, and before the trousers that are under it. */
+function slackOf(
+	rig: Rig,
+	joints: Float32Array,
+	skin: Held,
+	pieces: readonly Held[],
+) {
+	const at = (name: string) =>
+		new Vector3().fromArray(joints, rig.names.indexOf(name) * 3);
+	const [hip, knee] = [at("left_leg"), at("left_knee")];
+	/** The corners before the knees, a strip two centimetres wide each: how far the furthest of each goes. */
+	const furthest = (some: readonly Held[], better: typeof Math.max) => {
+		const strips = new Map<number, number>();
+		for (const { at } of some)
+			for (let v = 0; v < at.length; v += 3) {
+				const [x, y, z] = [at[v]!, at[v + 1]!, at[v + 2]!];
+				if (Math.abs(y - knee.y) > 0.04 || Math.abs(x) > 0.13) continue;
+				if (z < knee.z) continue;
+				const key = Math.round(x / 0.02);
+				strips.set(key, better(strips.get(key) ?? z, z));
+			}
+		return strips;
+	};
+	const bones = ["", "_low"].map((low) => rig.names.indexOf(`hem_front${low}`));
+	const hangs = (piece: Held) =>
+		piece.of.some((j, i) => bones.includes(j) && piece.hold[i]);
+	const legs = furthest([skin, ...pieces.filter((it) => !hangs(it))], Math.max);
+	const gaps = pieces
+		.filter(hangs)
+		.flatMap((piece) =>
+			[...furthest([piece], Math.min)].flatMap(([key, z]) =>
+				legs.has(key) ? [z - legs.get(key)!] : [],
+			),
+		);
+	const gap = gaps.length ? Math.min(...gaps) - TOUCH : 0;
+	const long = hip.distanceTo(knee);
+	return (Math.asin(clamp(gap / long, 0, 0.5)) * 180) / Math.PI;
 }
 
 /** How much of a corner goes with some bones, 0 to 1. */

@@ -152,6 +152,42 @@ export const shading = {
 			return [{ who, bright: mean(skin), top, at, r }];
 		});
 	},
+	/** How bright and how red, for how blue, each of them is down the front of the throat, from the chin to the hollow between the collarbones. */
+	throats(time: Time) {
+		const { stage, show, size } = stageNow();
+		show.draw(show.tables()[0]!.from + 1);
+		const [, second, , standing] = asked.get(stage)!;
+		return stage.actors.children.flatMap((one) => {
+			const [left, right, head, neck] = [
+				"left_eye",
+				"right_eye",
+				"head",
+				"neck",
+			].map((name) => placeOf(one, name));
+			if (!left || !right || !head || !neck) return [];
+			const eyes = left.clone().add(right).divideScalar(2);
+			const ahead = eyes.clone().sub(head).setY(0).normalize();
+			const to = neck.clone().lerp(head, 0.5);
+			const { x, y, z } = to.clone().addScaledVector(ahead, 0.8);
+			const seen = {
+				eye: [x, y - 0.1, z],
+				to: [to.x, to.y, to.z],
+				fov: 16,
+			} as const;
+			stage.draw(seen, second, clear(time), standing);
+			const [all, on] = [pixels(), lens([seen])];
+			const down = Array.from({ length: 16 }, (_, i) => {
+				const at = neck.clone().lerp(head, 1.2 - i * 0.07);
+				const [x, y] = on(at.addScaledVector(ahead, 0.05));
+				const k = (Math.round(y) * size.width + Math.round(x)) * 4;
+				return {
+					bright: mean(spots(all, [x, y], 6)),
+					red: all[k]! / all[k + 2]!,
+				};
+			});
+			return [down];
+		});
+	},
 	/** The light that a ball there takes, by the way that its faces look: brightness 0 to 255. `head`: it is somebody's; `but`: with that part of the shader otherwise. */
 	ball(
 		time: Time,

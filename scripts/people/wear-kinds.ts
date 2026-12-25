@@ -1,7 +1,13 @@
 /** Every garment there is, and the other lists a choice is made from. */
 import { worlds } from "./costumes";
 import { bottoms } from "./wear-bottoms";
-import { type Choice, type Detail, type Kind, kind } from "./wear-kind";
+import {
+	type Choice,
+	type Detail,
+	type Kind,
+	kind,
+	wrapped,
+} from "./wear-kind";
 import { overs } from "./wear-overs";
 import { tops } from "./wear-tops";
 
@@ -47,6 +53,12 @@ export const sleeveless = (wear: Record<keyof typeof garments, string>) =>
 export const aproned = ({ top }: { top: string }) =>
 	garments.top.some(
 		({ name, details }) => name === top && details.includes("apron"),
+	);
+/** Cloth is wound round both legs down to the shins: no long step can be taken in it. */
+export const wound = ({ top }: { top: string }) =>
+	garments.top.some(
+		({ name, top: cut }) =>
+			name === top && cut && wrapped(cut) && cut.hem < 0.45,
 	);
 
 export const patterns: Choice[] = [

@@ -354,7 +354,9 @@ function hemHolder(rig: Rig, joints: Float32Array) {
 		const t = down * down * (3 - 2 * down);
 		const low = clamp((kneeY + 0.06 - p[1]) / 0.12);
 		const fore = clamp((p[2] - legZ) / 0.09 + 0.5);
-		const side = wraps ? 0.72 * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
+		// (Behind them more than before them, where it is drawn over the knees.)
+		const lies = 0.72 - 0.37 * fore;
+		const side = wraps ? lies * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
 		const goes = [
 			[...hem[0]!, fore * (1 - side)],
 			[...hem[1]!, (1 - fore) * (1 - side)],

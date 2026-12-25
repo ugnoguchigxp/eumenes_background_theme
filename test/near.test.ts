@@ -1,6 +1,6 @@
 /** Where people are seen from near, on every stage: whoever is to be seen is in the picture, and nothing of the ground is before them. */
 import { expect, test } from "bun:test";
-import { Vector3 } from "three";
+import { PerspectiveCamera, Vector3 } from "three";
 import { grounds } from "../scripts/judge/acting";
 import { registered } from "../scripts/play/registered";
 import type { StagePlan, Subject } from "../src/play";
@@ -66,6 +66,48 @@ test.each(stages)(
 				}
 			}
 		expect(seen).toBeGreaterThan(0.8 * each.length * EYES.length);
+	},
+);
+
+test.each(stages)(
+	"nobody who only stands by is cut off at the head, and whoever is to be seen stays as near: %s",
+	(_, plan, groundAt) => {
+		const marks = Object.entries(plan.marks).flatMap(([name, { at }]) =>
+			drifting(plan).has(name) ? [] : [at],
+		);
+		const [high, wide] = [1.45, 16 / 9];
+		const how = { groundAt, eyes: () => high };
+		let [all, cut] = [0, 0];
+		for (const at of marks)
+			for (const other of marks) {
+				if (Math.hypot(at[0] - other[0], at[1] - other[1]) < 0.5) continue;
+				const of: Subject = { heads: [{ who: "one", at }], low: [] };
+				const alone = near(of, plan, how);
+				const found = near(
+					{ ...of, by: [{ who: "other", at: other }] },
+					plan,
+					how,
+				);
+				if (!alone || !found) continue;
+				const camera = new PerspectiveCamera(found.fov, wide);
+				camera.position.set(...found.eye);
+				camera.lookAt(...found.to);
+				camera.updateMatrixWorld();
+				const on = ([x, z]: readonly [number, number], y: number) =>
+					new Vector3(x, groundAt(x, z) + y, z).project(camera);
+				const face = on(at, high);
+				expect(Math.max(Math.abs(face.x), Math.abs(face.y))).toBeLessThan(1);
+				const size = ({ eye, to, fov }: typeof found) =>
+					Math.hypot(...eye.map((it, i) => it - to[i]!)) *
+					Math.tan((fov * Math.PI) / 360);
+				expect(size(found)).toBeLessThan(1.51 * size(alone));
+				const [head, feet] = [on(other, high + 0.15), on(other, 0)];
+				all++;
+				if (head.z < 1 && Math.abs(head.x) < 1 && head.y > 1 && feet.y < 1)
+					cut++;
+			}
+		expect(all).toBeGreaterThan(5);
+		expect(cut).toBe(0);
 	},
 );
 

@@ -34,8 +34,8 @@ import { beardGlsl } from "./paint-beard";
 import { celled } from "./toon";
 
 const skinHead = /* glsl */ `
-varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen;
-uniform vec4 rim[16]; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
+varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen, vLid;
+uniform vec4 rim[16]; uniform vec4 shutting[16]; uniform float blinked; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
 uniform vec4 brow[9]; uniform vec4 beardA; uniform vec4 beardB;
 uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights; uniform vec2 legs; uniform vec4 glove;
 float die(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -131,13 +131,14 @@ vec3 painted(vec3 p) {
 	if (lid > .5) {
 		int first = p.x > 0. ? 0 : 8; float best_ = 30.;
 		for (int i = 0; i < 7; i++) {
-			vec4 a = rim[first + i], b = rim[first + i + 1]; vec2 u = b.xy - a.xy, v = vMade.xy - a.xy;
+			// (Lids that shut are drawn out over the whole eye: the line stays at their edge, and is not drawn out with them.)
+			vec4 a = rim[first + i] + shutting[first + i] * blinked, b = rim[first + i + 1] + shutting[first + i + 1] * blinked; vec2 u = b.xy - a.xy, v = vLid - a.xy;
 			float t = clamp(dot(v, u) / max(dot(u, u), .001), 0., 1.);
 			best_ = min(best_, length(v - u * t) - max(mix(a.z, b.z, t), (.55 + .45 * step(float(i) + t, 6.)) * fine));
 		}
 		lash = ink(best_, 0.);
 		// The fold goes along with them, a little higher.
-		c = mix(c, mark * .5, makeup.w * max(0., 1. - shut) * ink(abs(best_ - 2.6), max(.42, .5 * fine)) * smoothstep(1., 3., o.y + .1 * o.x) * smoothstep(-10., -6., o.x) * smoothstep(13., 9., o.x));
+		c = mix(c, mark * .5, makeup.w * max(0., 1. - max(shut, blinked)) * ink(abs(best_ - 2.6), max(.42, .5 * fine)) * smoothstep(1., 3., o.y + .1 * o.x) * smoothstep(-10., -6., o.x) * smoothstep(13., 9., o.x));
 	}
 	float under = ink(gap, max(.26 + .2 * makeup.y, .4 * fine)) * (1. - up) * smoothstep(3., 6., o.x) * smoothstep(17., 14., o.x);
 	// Lips: one colour, over and under the line between them.
@@ -155,7 +156,8 @@ vec3 painted(vec3 p) {
 	c = mix(c, teeth, front * open_ * step(along_, 1.) * step(part, 0.) * step(-gape, part));
 	float inside = open_ * step(along_, 1.) * step(part, -.56 * gape - 1.5) * step(-gape, part) * step(8., mouth.z);
 	c = mix(c, mix(dark * vec3(.20, .08, .08), vec3(.50, .17, .15), step(length(vec2(side.x * .55, part + gape + 1.)), 6.)), inside);
-	float wide_ = max(.95, 2.1 * fine);
+	// (From afar its edges are drawn broader, but never so that they meet: teeth are what makes it a laugh.)
+	float wide_ = max(.95, min(2.1 * fine, .24 * gape));
 	c = mix(c, dark * vec3(.14, .08, .08), front * open_ * step(along_, 1.) * max(ink(max(part, -part * 1.), wide_ * sqrt(ends)), ink(abs(part + gape), .8 * wide_)));
 	// The lines of the face: ./face-lines.ts.
 	if (front > 0.) for (int i = 0; i < ${lineCount}; i++) {
@@ -189,7 +191,8 @@ vec3 painted(vec3 p) {
 	/** How much a dot of the screen covers here, whichever way the skin lies: the same on both sides of a crease. */
 	float dot_ = .7 * length(vec2(length(dFdx(vSeen)), length(dFdy(vSeen))));
 	float throat_ = more.y * smoothstep(36., 37.5, p.z) * step(vZone.y, .5) * step(ax - .42 * edge, 68.) * step(edge, 0.) * smoothstep(-.7, .7, p.y - 1455. - .0075 * ax * ax);
-	c = mix(c, c * throatTone * mix(vec3(1.), throatTone, .3), throat_);
+	shadeDrawn = mix(vec3(1.), throatTone * mix(vec3(1.), throatTone, .3), throat_);
+	c *= shadeDrawn;
 	shadeMuch *= 1. - throat_;
 	// Under the chin no skin turns away from who looks at it, so no line comes of itself: it is painted there,
 	// heaviest in the middle, and thins out along the jaw to the ear.
@@ -400,6 +403,9 @@ export function paints(model: Model) {
 		shadowTone: { value: new THREE.Color("#7a5a56") },
 		brow: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
 		rim: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) },
+		/** What becomes of it when both eyes shut, and how far they are shut while they blink. */
+		shutting: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) },
+		blinked: { value: 0 },
 		beardA: { value: new THREE.Vector4() },
 		beardB: { value: new THREE.Vector4() },
 		face: { value: new THREE.Vector4() },
@@ -419,8 +425,9 @@ export function paints(model: Model) {
 	const skin = celled(new THREE.MeshLambertMaterial(), shade, {
 		uniforms: own,
 		vertex: [
-			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen;",
+			"attribute vec3 rest; varying vec3 vRest; attribute vec3 zone; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen, vLid;",
 			"vRest = rest * 1000.; vZone = zone; vMade = position * 1000.; vAside = normalize((modelViewMatrix * skinMatrix * vec4(1., 0., 0., 0.)).xyz).z; vSeen = (modelViewMatrix * skinMatrix * vec4(position, 1.)).xy * 1000.;",
+			"vLid = transformed.xy * 1000.;",
 		],
 		fragment: [skinHead, "diffuseColor.rgb = painted(vRest);"],
 	});
@@ -429,6 +436,8 @@ export function paints(model: Model) {
 		iris: { value: new THREE.Color() },
 		pale: { value: new THREE.Color() },
 		wide: { value: 1 },
+		/** How far the irises are from the middle, the left one first. */
+		glance: { value: [new THREE.Vector2(), new THREE.Vector2()] },
 	};
 	const ball = new THREE.MeshBasicMaterial();
 	ball.onBeforeCompile = (shader) => {
@@ -436,7 +445,7 @@ export function paints(model: Model) {
 		shader.vertexShader = shader.vertexShader
 			.replace(
 				"#include <common>",
-				"#include <common>\nattribute vec3 gaze; varying vec3 vGaze;",
+				"#include <common>\nattribute vec3 gaze; varying vec3 vGaze; uniform vec2 glance[2];",
 			)
 			.replace(
 				"#include <begin_vertex>",
@@ -450,7 +459,10 @@ export function paints(model: Model) {
 				{
 					vec3 aside = normalize((modelViewMatrix * skinMatrix * vec4(1., 0., 0., 0.)).xyz);
 					float from = dot(aside, normalize(-mvPosition.xyz));
-					vGaze.x -= sign(from) * .85 * smoothstep(.55, 1., abs(from));
+					// (An eye that is turned that way is as far round already.)
+					vec2 to = glance[position.x > 0. ? 0 : 1];
+					vGaze.x -= sign(from) * max(0., .85 * smoothstep(.55, 1., abs(from)) - max(0., sign(from) * to.x));
+					vGaze.xy -= to;
 				}`,
 			);
 		shader.fragmentShader = shader.fragmentShader
@@ -465,9 +477,9 @@ export function paints(model: Model) {
 	) =>
 		new THREE.ShaderMaterial({
 			uniforms: { ...uniforms, shift: { value: new THREE.Vector2() } },
-			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade; varying float vAside; varying vec2 vSeen;
-void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = position * 1000.; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
-			fragmentShader: `float shadeMuch = 1.; bool castOn = true;\n${head}\nvoid main() { gl_FragColor = sRGBTransferOETF(vec4(${colour}, 1.)); }`,
+			vertexShader: `attribute vec3 rest, zone, gaze; uniform vec2 shift; varying vec3 vRest, vZone, vGaze, vMade; varying float vAside; varying vec2 vSeen, vLid;
+void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = position * 1000.; vLid = vMade.xy; vZone = zone; ${looking("rest")} gl_Position = vec4(uv.x * 2. - 1. + shift.x, 1. - uv.y * 2. + shift.y, 0., 1.); }`,
+			fragmentShader: `float shadeMuch = 1.; vec3 shadeDrawn; bool castOn = true;\n${head}\nvoid main() { gl_FragColor = sRGBTransferOETF(vec4(${colour}, 1.)); }`,
 			side: THREE.DoubleSide,
 			depthTest: false,
 			depthWrite: false,
@@ -476,7 +488,8 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 	return {
 		skin,
 		flat: {
-			skin: flat(skinHead, "painted(vRest)", own),
+			// (With open eyes, whoever blinks meanwhile.)
+			skin: flat(skinHead, "painted(vRest)", { ...own, blinked: { value: 0 } }),
 			eye: flat(eyeHead, "eyed(vGaze.xy)", iris),
 		},
 		/** What the line round the skin is the darker of. */
@@ -484,8 +497,25 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 		/** What shade makes of the skin. */
 		shade: shade.tone,
 		eye: ball,
-		/** Colours them for a person. Without a drawing the last one stays: a mood changes no features. */
-		wear(person: Person, at: Float32Array, now?: Drawing) {
+		/** Has the line of the lashes go with lids that shut from how they are now, for `blink`. */
+		shuts(person: Person, at: Float32Array) {
+			const { value } = own.shutting;
+			lashLine(value, person, at, 1);
+			for (const [i, it] of value.entries()) it.sub(own.rim.value[i]!);
+		},
+		/** Where the eyes look: what `glancing` says. */
+		look(to: readonly [number, number][]) {
+			for (const [i, it] of iris.glance.value.entries()) it.fromArray(to[i]!);
+		},
+		/** How far the eyes are shut, 0 to 1. */
+		blink(much: number) {
+			own.blinked.value = much;
+		},
+		/**
+		 * Colours them for a person. Without a drawing the last one stays: a mood changes no features. What is painted
+		 * sticks to the skin of `at`, but for the line of the lashes: that is at the edge of the lids as `lids` have them.
+		 */
+		wear(person: Person, at: Float32Array, now?: Drawing, lids = at) {
 			if (now) drawn_ = now;
 			if (!drawn_) throw new Error("a face is painted by its drawing");
 			const drawing = drawn_;
@@ -623,7 +653,7 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 				Math.min(blinkLeft, blinkRight),
 				beaming(person) * 2,
 			);
-			lashLine(own.rim.value, person, at, own.shut.value);
+			lashLine(own.rim.value, person, lids, own.shut.value);
 			{
 				const [a, b] = [rims[0]![0]!, rims[0]![6]!];
 				const wide = (at[b * 3]! - at[a * 3]!) * 1000;

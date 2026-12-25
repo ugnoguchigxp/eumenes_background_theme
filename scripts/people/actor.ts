@@ -1,7 +1,7 @@
 /** One dressed person on the screen: meshes on bones, and the line round them. */
 import * as THREE from "three";
 import type { Dressed } from "./dress";
-import { gazes, lined, softened, zones } from "./head";
+import { gazes, glancing, lined, softened, zones } from "./head";
 import type { Model } from "./model";
 import { paints } from "./paint";
 import type { Art, Piece } from "./piece";
@@ -64,6 +64,7 @@ export function actor(
 	);
 	const wide = { value: 0.0011 };
 	const own = paints(model);
+	const glances = glancing(model, rig);
 	const none = new THREE.Matrix4();
 	const everywhere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3);
 	const mesh = (g: THREE.BufferGeometry, m: THREE.Material) => {
@@ -163,6 +164,7 @@ export function actor(
 	let joints: Float32Array = new Float32Array(rig.names.length * 3);
 	/** 1 shuts the eyes. */
 	const blink = (much: number) => {
+		own.blink(much);
 		for (const it of [skin, skinLine]) it.morphTargetInfluences = [much];
 	};
 	return {
@@ -197,6 +199,7 @@ export function actor(
 			// Whoever was caught blinking does not stay so.
 			blink(0);
 			own.wear(person, made.at, made.drawing);
+			if (closed) own.shuts(person, closed.at);
 			for (const piece of pieces) wear(piece);
 			joints = made.joints;
 			bones.forEach((_, j) => {
@@ -213,10 +216,12 @@ export function actor(
 				bone.position.fromArray(joints, j * 3);
 				if (up < 0) bone.position.add(hips);
 				else bone.position.sub(new THREE.Vector3().fromArray(joints, up * 3));
-				const turn = turns.get(rig.names[j]!);
+				const name = rig.names[j]!;
+				const turn = name.endsWith("_eye") ? undefined : turns.get(name);
 				if (turn) bone.quaternion.copy(turn);
 				else bone.quaternion.identity();
 			});
+			own.look(glances(place.array, joints, (name) => turns.get(name)));
 			group.updateMatrixWorld(true);
 		},
 		blink,

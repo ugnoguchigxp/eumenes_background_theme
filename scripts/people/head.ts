@@ -1,7 +1,8 @@
 /** What the light and the drawn line have to know of a head. Needs no screen. */
-import { Box3, Vector3 } from "three";
+import { Box3, type Quaternion, Vector3 } from "three";
 import type { Model } from "./model";
 import type { Made } from "./person";
+import { type Rig, sides } from "./rig";
 
 const smooth = (a: number, b: number, x: number) => {
 	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -27,6 +28,44 @@ export function gazes(model: Model) {
 		if (model.gaze[v * 3 + 2])
 			out[v * 3]! -= Math.sign(model.at[v * 3]!) * 0.26;
 	return out;
+}
+/**
+ * Says how far an iris goes from the middle of its opening when an eye is turned, in its own radii, left eye first. The
+ * ball itself stays: it is not round, and would come out through its lids.
+ */
+export function glancing(model: Model, rig: Rig) {
+	const eyes = sides.map(({ side, g }) => {
+		const own: number[] = [];
+		for (let v = 0; v < model.head; v++)
+			if (model.gaze[v * 3 + 2] && model.at[v * 3]! * g > 0) own.push(v);
+		const by = (much: (v: number) => number) =>
+			own.reduce((a, b) => (much(b) < much(a) ? b : a));
+		const gaze = (v: number, k: number) => model.gaze[v * 3 + k]!;
+		return {
+			joint: rig.names.indexOf(`${side}_eye`),
+			middle: by((v) => Math.hypot(gaze(v, 0), gaze(v, 1))),
+			ends: [0, 1].map((k) => [by((v) => gaze(v, k)), by((v) => -gaze(v, k))]),
+		};
+	});
+	return (
+		at: ArrayLike<number>,
+		joints: ArrayLike<number>,
+		turn: (name: string) => Quaternion | undefined,
+	) =>
+		eyes.map(({ joint, middle, ends }) => {
+			const own = new Vector3()
+				.fromArray(at, middle * 3)
+				.sub(new Vector3().fromArray(joints, joint * 3));
+			const by = turn(rig.names[joint]!);
+			const goes = by
+				? own.clone().applyQuaternion(by).sub(own)
+				: own.set(0, 0, 0);
+			return ends.map(([a, b], k) => {
+				const wide = at[b! * 3 + k]! - at[a! * 3 + k]!;
+				const radii = model.gaze[b! * 3 + k]! - model.gaze[a! * 3 + k]!;
+				return (goes.getComponent(k) * radii) / wide;
+			}) as [number, number];
+		});
 }
 /** How thick the line is at each corner: none round the eyes, on the lips, in the nose and the mouth. */
 export function lined(model: Model) {

@@ -79,6 +79,12 @@ export function ofOld(
 		necklace: "none",
 		belt: "none",
 		tights: "none",
+		waist: "none",
+		slung: "none",
+		shoulders: "none",
+		gloves: "none",
+		undone: 0,
+		rolled: 0,
 		...own,
 	};
 	const some = d.of(

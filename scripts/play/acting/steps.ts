@@ -283,6 +283,8 @@ export function planned(
 	);
 	const { speed } = built.body;
 	const often = 2 / built.walk.seconds;
+	/** So many times as often they step to come as far. */
+	const short = built.wound ? 1.4 : 1;
 	const rate = at.map(({ pace, yaw, at: [x, z] }, i) => {
 		const turns = Math.abs(yaw - at[Math.max(0, i - 1)]!.yaw) / tick / ROUND;
 		// Up and down a slope the steps are shorter.
@@ -291,7 +293,7 @@ export function planned(
 			Math.abs(groundAt(x + s, z + c) - groundAt(x - s, z - c)) / 0.4;
 		return Math.max(
 			0.6 * often,
-			Math.hypot(often * Math.sqrt(pace / speed), turns) *
+			Math.hypot(short * often * Math.sqrt(pace / speed), turns) *
 				(1 + 0.75 * Math.min(0.6, steep)),
 		);
 	});

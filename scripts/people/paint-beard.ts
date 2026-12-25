@@ -52,7 +52,9 @@ vec3 bearded(vec3 c, vec3 p, vec2 m, float jawed_) {
 	beard = max(beard, hugs);
 	// Drawn with the razor: a line along the jaw, one under the nose and a dot below the lip.
 	beard = max(beard, thin * max(smoothstep(.5, -.5, abs(p.y - 1545.6 + .011 * ax * ax) - 2.5 * smoothstep(34., 12., ax)) * step(.8, ax), smoothstep(1.06, .94, length((q - vec2(0., 1516.5)) / vec2(3.6, 3.)))));
-	beard = smoothstep(.25, .35, beard) * max(max(clear_, hugs), step(.5, over * beardA.x) * step(1536.5, p.y)) * step(vZone.y, .5) * max(step(ax, 76.) * smoothstep(54., 60., p.z), jaw * beardA.w * step(beardB.x, .5) * (1. - whole)) * (1. - bow_);
+	// Under the jaw it narrows to the ear, and ends there in hairs.
+	float ends_ = smoothstep(-1.5, 1.5, p.z - 56. - 1.3 * max(0., -jawed_ - 2.) - 9. * barbs(p.y * .3, of + 3.));
+	beard = smoothstep(.25, .35, beard) * max(max(clear_, hugs), step(.5, over * beardA.x) * step(1536.5, p.y)) * step(vZone.y, .5) * max(step(ax, 76.) * ends_, jaw * beardA.w * step(beardB.x, .5) * (1. - whole)) * (1. - bow_);
 	// It lies in strokes that run down and apart from the nose, and of a full one the moustache stands out.
 	vec2 fan = vec2(atan(ax, 1562. - p.y) * 24., length(vec2(ax, 1562. - p.y)) / 11.); float dark_ = dot(beardTone, vec3(.3, .59, .11));
 	float lay = hairs(fan, of, .17, min(.5, .3 * fine)) * smoothstep(1.4, .5, fine);

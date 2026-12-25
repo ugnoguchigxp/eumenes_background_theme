@@ -171,6 +171,89 @@ test("two who are close and talk to each other are seen together, and whoever go
 	expect(heads("b3")).toEqual(new Set([he]));
 });
 
+test("what somebody looks at is seen with them if it lies near, and nothing that lies far off", () => {
+	const lowWith = (one: string) => {
+		const work = houseWork();
+		work.props = [{ id: "one", name: "one", prop: "giant-peach" }];
+		work.scenes[0]!.begins = { at: { [she]: "table", [he]: "door", one } };
+		work.scenes[0]!.beats = ["a", "b"].map((id) =>
+			beat(
+				id,
+				{ id: `${id}-look`, do: "look", who: he, at: "one" },
+				{ id: `${id}-say`, do: "say", who: he, text: "これは、大きいなあ。" },
+			),
+		);
+		const [table] = played(ruled(work));
+		const { to } = table!.events.find(({ id }) => id === "b-say")!;
+		return sceneAt(table!, to - 0.1).of?.low;
+	};
+	const { spot: at, high } = registered.stages["house"]!.marks["table"]!;
+	// Three metres from the door, and six.
+	expect(lowWith("table")).toEqual([{ at, high: high! }]);
+	expect(lowWith("tub")).toEqual([]);
+});
+
+test("whoever walks to a thing is seen with it", () => {
+	const work = houseWork();
+	work.props = [{ id: "one", name: "one", prop: "giant-peach" }];
+	work.scenes[0]!.begins = {
+		at: { [she]: "beside", [he]: "door", one: "table" },
+	};
+	work.scenes[0]!.beats = [
+		beat("a", { id: "say", do: "say", who: he, text: "どれどれ。" }),
+		beat("b", { id: "walk", do: "walk", who: he, to: "table" }),
+	];
+	const [table] = played(ruled(work));
+	const { to } = table!.events.find(({ id }) => id === "walk")!;
+	const { spot } = registered.stages["house"]!.marks["table"]!;
+	expect(sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at)).toEqual([spot]);
+});
+
+test("what is looked at stays in the picture when that is seen from further off after long", () => {
+	const work = houseWork();
+	work.props = [{ id: "one", name: "one", prop: "giant-peach" }];
+	work.scenes[0]!.begins = { at: { [she]: "tub", [he]: "door", one: "table" } };
+	const text = "これは、大きいなあ。こんなのは初めてだ。";
+	work.scenes[0]!.beats = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+		beat(
+			`b${i}`,
+			{ id: `look${i}`, do: "look", who: he, at: "one" },
+			{ id: `say${i}`, do: "say", who: he, text },
+		),
+	);
+	const [table] = played(ruled(work));
+	const { spot } = registered.stages["house"]!.marks["table"]!;
+	const says = table!.events.filter(({ id }) => id.startsWith("say"));
+	const lows = says.slice(1).map(({ to }) => sceneAt(table!, to - 0.1).of!.low);
+	for (const low of lows) expect(low.map(({ at }) => at)).toContainEqual(spot);
+	// And it is seen from further off for a while: with where he stands.
+	expect(lows.some((low) => low.length === 2)).toBe(true);
+});
+
+test("whoever comes back to where they took a thing is seen with what has been put there since", () => {
+	const work = houseWork();
+	work.props = [
+		{ id: "one", name: "one", prop: "baby" },
+		{ id: "two", name: "two", prop: "giant-peach" },
+	];
+	work.scenes[0]!.begins = {
+		at: { [she]: "tub", [he]: "table", one: "table", two: "tub" },
+	};
+	work.scenes[0]!.beats = [
+		beat("a", { id: "take", do: "pickUp", who: he, what: "one" }),
+		beat("b", { id: "go", do: "walk", who: he, to: "door" }),
+		beat("c", { id: "lift", do: "pickUp", who: she, what: "two" }),
+		beat("d", { id: "bring", do: "walk", who: she, to: "table" }),
+		beat("e", { id: "put", do: "putDown", who: she, what: "two" }),
+		beat("f", { id: "leave", do: "walk", who: she, to: "tub" }),
+		beat("g", { id: "back", do: "walk", who: he, to: "table" }),
+	];
+	const [table] = played(ruled(work));
+	const { to } = table!.events.find(({ id }) => id === "back")!;
+	const { spot } = registered.stages["house"]!.marks["table"]!;
+	expect(sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at)).toEqual([spot]);
+});
+
 test("a face that changes is seen if nothing else is done, for as long as is told of it", () => {
 	const work = talk(
 		[she, "庭がきれいですね。"],
@@ -212,6 +295,17 @@ test("whoever listens turns to whoever speaks a little later, unless they are to
 	const seen = (beat: number) =>
 		sceneAt(told!, told!.words[beat]!.to - 0.01).people.get(he)!.looks?.at;
 	expect([seen(0), seen(1)]).toEqual(["peach", she]);
+});
+
+test("a picture says who else is there, and where, for their heads not to be cut off", () => {
+	const said: [string, string][] = [
+		[she, "きょうは、よい天気だねえ。むかしのことを思い出すよ。".repeat(3)],
+	];
+	const [table] = played(talk(...said));
+	const { of } = table!.shots.find((it) => it.of)!;
+	expect(of!.heads.map(({ who }) => who)).toEqual([she]);
+	const { at } = sceneAt(table!, table!.from).people.get(he)!;
+	expect(of!.by).toEqual([{ who: he, at }]);
 });
 
 test("only whoever listens nods, never while they are busy, and each work in its own way", () => {

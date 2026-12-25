@@ -19,6 +19,8 @@ export type Subject = {
 	heads: readonly { who: string; at: Spot }[];
 	/** What else is to be in it: places so high above the ground. */
 	low: readonly { at: Spot; high: number }[];
+	/** Who else is there, and where when it is cut to: they need not be in it, but nobody's head is to be cut off. */
+	by?: Subject["heads"];
 };
 type Laid = {
 	events: readonly Event[];
@@ -42,6 +44,8 @@ const WORTH = 1;
 const ALONE = 4;
 /** Two who are no further from each other than this, in metres, are seen as near together as one of them alone. */
 const TOGETHER = 1.5;
+/** Metres off at which a thing that somebody looks at, or walks to, is seen with them. */
+const REACH = 3.5;
 /** Seconds after a voice begins in which those who listen turn to it. */
 const LATE = [0.3, 0.8] as const;
 /** How a nod goes: seconds that it takes, seconds that it comes after the words, and seconds from one to the next. */
@@ -113,6 +117,24 @@ export function ruling(
 		heads: headsOf(who, t, beat),
 		low: [],
 	});
+
+	/** The same, and the thing with them that they look at, if it lies near: whoever wonders at it has it before them. */
+	function looking(who: string, t: number, beat: Laid): Subject {
+		const one = alone(who, t, beat);
+		const at = people.get(who)!.looks.findLast(({ from }) => from <= t)?.at;
+		return at === undefined ? one : withIt(one, at, beat);
+	}
+	/** Whether it is a thing, and nobody has it in their hands. */
+	const lies = (what: string, { before: { holds } }: Laid) =>
+		!people.has(what) && ![...holds.values()].includes(what);
+	function withIt(one: Subject, what: string, beat: Laid): Subject {
+		const built = stage.fixtures?.[what];
+		if (!built && (!beat.before.at.has(what) || !lies(what, beat))) return one;
+		const { at, high = 0 } = whereOf(what, stage, beat.before);
+		const near = one.heads.some((it) => gap(it.at, at) <= REACH);
+		return near ? { ...one, low: [...one.low, { at, high }] } : one;
+	}
+
 	/** Somebody at what lies before them: both, and their legs as high up as that is. */
 	function at(who: string, { at, high = 0 }: Lies, beat: Laid): Subject {
 		const { at: own } = spotOf(who, beat.before);
@@ -130,11 +152,21 @@ export function ruling(
 		switch (event.do) {
 			case "drift":
 				return "all";
-			case "walk":
-				return alone(event.who, t, beat);
+			case "walk": {
+				const { at: places } = beat.before;
+				const goal = beat.now.at.get(event.who);
+				const there = [event.to, ...places.keys()].find(
+					(it) =>
+						places.has(it) &&
+						lies(it, beat) &&
+						whereOf(it, stage, beat.before).by.includes(goal!),
+				);
+				const one = alone(event.who, t, beat);
+				return there === undefined ? one : withIt(one, there, beat);
+			}
 			case "say": {
 				const { events, spans } = beat;
-				const one = alone(event.who, t, beat);
+				const one = looking(event.who, t, beat);
 				const i = events.indexOf(event);
 				// Two who speak to each other are seen together, but for whoever goes on for long.
 				const before = events.findLast(
@@ -169,9 +201,10 @@ export function ruling(
 				return joined(near.map((who) => at(who, there, beat))) ?? "all";
 			}
 			case "startle": {
-				const one = alone(event.who, t, beat);
+				const one = looking(event.who, t, beat);
 				const { at } = spotOf(event.who, beat.before);
-				return event.how === "down" ? { ...one, low: [{ at, high: 0 }] } : one;
+				if (event.how !== "down") return one;
+				return { ...one, low: [...one.low, { at, high: 0 }] };
 			}
 			case "give":
 				return joined([alone(event.who, t, beat), alone(event.to, t, beat)]);
@@ -190,17 +223,30 @@ export function ruling(
 		// A face that changes, or eyes that turn, are worth it if nothing else in the beat is.
 		if (events.some((it) => wanted(it, t, beat))) return undefined;
 		const faces = events.flatMap((it) =>
-			it.do === "feel" || it.do === "look" ? [alone(it.who, t, beat)] : [],
+			it.do === "feel" || it.do === "look" ? [looking(it.who, t, beat)] : [],
 		);
 		return joined(faces);
 	}
 
-	function cut(to: Picture, t: number) {
+	/** Whoever is there and is not to be seen: where they are before the beat and after it. */
+	const others = ({ heads }: Subject, { before, now }: Laid) =>
+		[...people.keys()]
+			.filter((who) => !heads.some((it) => it.who === who))
+			.flatMap((who) =>
+				[...new Set([spotOf(who, before).at, spotOf(who, now).at])].map(
+					(at) => ({ who, at }),
+				),
+			);
+	function cut(to: Picture, t: number, beat: Laid) {
 		[picture, since, least] = [to, t, SHORTEST];
 		shots.push(
 			to === "all"
 				? { from: t, shot: stage.opening }
-				: { from: t, shot: "medium", of: to },
+				: {
+						from: t,
+						shot: "medium",
+						of: { ...to, by: others(to, beat) },
+					},
 		);
 	}
 	/** Has the picture change as it is wished, within one beat. */
@@ -260,16 +306,17 @@ export function ruling(
 					same(picture, next) || (holds(picture, next) && near && !risen);
 				if (enough && stood < LONGEST) continue;
 				// (What has been seen for long is seen from a little further off.)
-				if (same(picture, next))
-					next = {
-						...next,
-						low: next.heads.map(({ at }) => ({ at, high: 0 })),
-					};
+				if (same(picture, next)) {
+					const feet = next.heads.map(({ at }) => ({ at, high: 0 }));
+					// (Not once more, if they are in it already.)
+					if (!holds(next, { ...next, low: feet }))
+						next = { ...next, low: [...next.low, ...feet] };
+				}
 			}
-			if (!same(picture, next)) cut(next, t);
+			if (!same(picture, next)) cut(next, t, beat);
 		}
 		while (to - since > LONGEST + SHORTEST && picture !== "all")
-			cut("all", still(since + LONGEST));
+			cut("all", still(since + LONGEST), beat);
 	}
 
 	/** Has whoever listens turn to whoever speaks, a little later, and each in their own time; and nod now and then. */

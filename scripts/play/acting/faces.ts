@@ -100,17 +100,24 @@ function write(uniform: { value: unknown }, numbers: number[]) {
 
 /**
  * The lines of the face, as the makers paint them for each mood, and in between. `at` are the corners that their own
- * face has: what is painted sticks to the skin, and goes where that goes.
+ * face has: what is painted sticks to the skin, and goes where that goes. Only the line of the lashes (`rim`) stays at
+ * the edge of the lids, wherever `differ`, what `shapes` made, has them go.
  */
-function painting(one: Actor, person: Person, at: Float32Array) {
+function painting(
+	one: Actor,
+	person: Person,
+	at: Float32Array,
+	differ: readonly Float32Array[],
+) {
 	const { uniforms } = one.paints.flat.skin;
-	const worn = (mood: Person["mood"]) => {
-		one.paints.wear({ ...person, mood }, at);
+	const worn = (mood: Person["mood"], by?: Float32Array) => {
+		const lids = by && at.map((it, i) => it + by[i]!);
+		one.paints.wear({ ...person, mood }, at, undefined, lids);
 		return read(uniforms);
 	};
-	const faces = moods.map((name) => worn(made[name]));
+	const faces = moods.map((name, i) => worn(made[name], differ[i]));
 	const still = worn({});
-	const talk = mouths.map(worn);
+	const talk = mouths.map((it, i) => worn(it, differ[moods.length + i]));
 	// (Last their own, so that it is painted so until something else is said.)
 	const own = worn(person.mood);
 	const changing = [...own.keys()].filter((key) =>
@@ -131,7 +138,10 @@ function painting(one: Actor, person: Person, at: Float32Array) {
 				const part = much[moods.length + i]!;
 				const to = mouth.get(key)!;
 				if (!part || to.every((n, k) => n === still.get(key)![k])) continue;
-				for (const [k, n] of to.entries()) out[k]! += part * (n - out[k]!);
+				for (const [k, n] of to.entries())
+					// (Lids go as far from where a mood has them as they would from a still face.)
+					out[k]! +=
+						part * (n - (key === "rim" ? still.get(key)![k]! : out[k]!));
 			}
 			write(uniforms[key]!, out);
 		}
@@ -164,10 +174,10 @@ export function facing(
 	const lidded = new Set(
 		meshes.filter(({ material }) => material !== one.paints.eye),
 	);
-	const paint = painting(one, person, at);
+	const paint = painting(one, person, at, differ);
 	return (blink: number, much: readonly number[]) => {
-		one.blink(blink);
 		const shut = blink * (1 - 0.6 * (much[moods.indexOf("laughing")] ?? 0));
+		one.blink(shut);
 		for (const mesh of meshes)
 			mesh.morphTargetInfluences = [lidded.has(mesh) ? shut : 0, ...much];
 		paint(much);

@@ -20,6 +20,8 @@ const lit = /* glsl */ `
 	float shade = 1. - smoothstep(shadeAt - .02, shadeAt + .02, l);
 	vec3 tone = mix(shadeTone, shadePale, smoothstep(PALE, dot(base, vec3(.3, .6, .1))));
 	outgoingLight = base * mix(vec3(1.), tone, shade * shadeMuch);
+	// (Whoever asks how much light falls here is not to take a shade that is painted for the colour of what is lit.)
+	diffuseColor.rgb /= shadeDrawn;
 }
 #include <opaque_fragment>`.replace(
 	"PALE",
@@ -46,7 +48,8 @@ export function celled(
 	shade: Shade,
 	more: {
 		uniforms?: Record<string, THREE.IUniform>;
-		vertex?: [head: string, body: string];
+		/** `moved` comes when the corner is where moods and lids have it, and before the bones take it. */
+		vertex?: [head: string, body: string, moved?: string];
 		fragment?: [head: string, body: string];
 	} = {},
 ) {
@@ -64,11 +67,15 @@ export function celled(
 				.replace(
 					"#include <begin_vertex>",
 					`#include <begin_vertex>\n${more.vertex[1]}`,
+				)
+				.replace(
+					"#include <skinning_vertex>",
+					`${more.vertex[2] ?? ""}\n#include <skinning_vertex>`,
 				);
 		shader.fragmentShader = shader.fragmentShader
 			.replace(
 				"#include <common>",
-				`#include <common>\nuniform float shadeAt; uniform vec3 shadeTone; uniform vec3 shadePale; float shadeMuch = 1.; bool castOn = true;\n${more.fragment?.[0] ?? ""}`,
+				`#include <common>\nuniform float shadeAt; uniform vec3 shadeTone; uniform vec3 shadePale; float shadeMuch = 1.; vec3 shadeDrawn = vec3(1.); bool castOn = true;\n${more.fragment?.[0] ?? ""}`,
 			)
 			.replace(
 				"#include <map_fragment>",
