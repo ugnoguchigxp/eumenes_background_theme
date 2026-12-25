@@ -31,6 +31,7 @@
 ## 道具とファイル
 
 - **Blender は、このMacで同時に1つだけ動かす。** 誰が動かしたかを問わず、サブエージェントの分も数える。`scripts/workshop.ts` か `scripts/blender.ts` を通し、直接は起動しない。
+- ほかのリポジトリへ渡す GLB は `models/<作り元>/` に置く（いまは Kakudo の物流の画面に渡す `models/logistics/` だけ）。Eumenes には配らず、テーマも部品も読まない。
 - README の紹介用の絵だけは `docs/images/` に置く（512×512、WebP の品質60、1枚 100 KB 以下）。
 - それ以外の確認用の絵、設計用の絵、作る途中の物は git に入れない。`verification-reports/` に出す。`spec/` の文書には、確認した場面を文章で書く。
 - 鍵、手元のパス、LAN のアドレスを書かない。このリポジトリは公開されている。

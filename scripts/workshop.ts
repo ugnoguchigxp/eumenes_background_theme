@@ -14,7 +14,8 @@ import {
 import { join } from "node:path";
 
 const models = join(import.meta.dirname, "../verification-reports/models");
-export type Workshop = "birds" | "creatures" | "hangar" | "household";
+export type Workshop =
+	"birds" | "creatures" | "hangar" | "household" | "logistics";
 /** Where the files on the way lie: raw, glb, source and check, made if they are not there. */
 export function workOf(part: Workshop) {
 	const work = join(models, part);

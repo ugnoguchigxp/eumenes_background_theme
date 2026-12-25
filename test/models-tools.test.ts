@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
-import { NodeIO } from "@gltf-transform/core";
+import { getBounds, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import sharp from "sharp";
 import { SphereGeometry, type BufferGeometry } from "three";
@@ -11,6 +11,7 @@ import {
 	faultsOfPropFile,
 	faultsOfShape,
 } from "../scripts/models/check";
+import type { Baked } from "../scripts/models/bake-page";
 import { modelsOf } from "../scripts/models/files";
 import { keep } from "../scripts/models/keep";
 import { kit } from "../scripts/models/kit";
@@ -223,6 +224,64 @@ test("the pictures of a baked thing are written as wide as is asked, with what i
 			expect(data[at + 3]).toBe(there);
 		}
 	}
+});
+
+test("what hangs on a joint can be turned about it, and nothing else of the file changes", async () => {
+	const grey = await sharp({
+		create: { width: 16, height: 16, channels: 3, background: "#808080" },
+	})
+		.webp({ lossless: true })
+		.toBuffer();
+	const picture = grey.toString("base64");
+	const pictures = {
+		colour: picture,
+		normal: picture,
+		made: picture,
+		glow: undefined,
+		mask: undefined,
+		soft: false,
+	} as unknown as Baked;
+	const { shape } = unwrap(ball(), [512], 1);
+	/** The same ball, further up and ahead. */
+	const at = (y: number, z: number): Shape => ({
+		...shape,
+		position: shape.position.map((v, i) => v + [0, y, z][i % 3]!),
+	});
+	const pieces = [
+		{ name: "body", shape: at(1, 0), pictures },
+		{ name: "arm", shape: at(3, 2), pictures },
+	];
+	const bytes = await standard("thing", pieces, 1, [
+		{ name: "body", at: [0, 0, 0] },
+		{ name: "mast", at: [0, 1, 2], on: "body" },
+		{ name: "arm", at: [0, 3, 2], on: "mast" },
+		{ name: "load", at: [0, 3, 4], on: "arm" },
+	]);
+	expect(await faultsOfFile(bytes)).toEqual([]);
+	const root = (
+		await new NodeIO().registerExtensions(ALL_EXTENSIONS).readBinary(bytes)
+	).getRoot();
+	const node = (name: string) =>
+		root.listNodes().find((one) => one.getName() === name)!;
+	for (const [name, on, from] of [
+		["mast", "body", [0, 1, 2]],
+		["arm", "mast", [0, 2, 0]],
+		["load", "arm", [0, 0, 2]],
+	] as const) {
+		expect(node(name).getParentNode()!.getName()).toBe(on);
+		expect(node(name).getTranslation()).toEqual([...from]);
+		expect(node(name).getScale()).toEqual([1, 1, 1]);
+	}
+	// One picture is there once, however many wear it; and the ball is still where it was.
+	expect(root.listTextures().length).toBe(1);
+	const { min, max } = getBounds(node("arm"));
+	for (const [k, middle] of [0, 3, 2].entries()) {
+		expect(min[k]).toBeCloseTo(middle - 1, 2);
+		expect(max[k]).toBeCloseTo(middle + 1, 2);
+	}
+	const hangs = (on: string) =>
+		standard("thing", pieces, 1, [{ name: "arm", at: [0, 0, 0], on }]);
+	expect(hangs("nosuch")).rejects.toThrow("nosuch");
 });
 
 test("a file with a fault does not take the place of the one its part has", () => {

@@ -14,6 +14,7 @@
 | [`garden/`](garden/GUIDE.md) | 散歩の「日本庭園」の小物28点（景石、灯籠、手水鉢、瓦、竹の道具、藁の飾り、鯉など。`src/parts/garden/assets/`。1点 5,000 バイトまで。画面で使っているのは、景石・沓脱石・草履・手水鉢・柄杓・灯籠・鬼瓦・鯉の19点） | `make.ts` の先頭。確認の写真は `look.ts` の先頭 |
 | `household/` | 「小人の散歩」の家の物293品303点（食器、調理道具、玄関の物、布もの、文具、おもちゃ、庭の道具と、家具、家電、建具、食べ物、草木。名前の頭は品目の番号、開いた形と畳んだ形などは別の点。`src/parts/household/assets/`。画面で使っているのは約290点）。実寸で、1点 5,000 バイトを目指し、超える物は `specs.ts` に上限を書く | `make.ts` の先頭。確認の写真は `look.ts` の先頭 |
 | `hangar/` | 整備ドックの機体31点（`build.py`）と小物16点（`goods.py`。砲塔、操作卓、椅子、固定具、ホース、台車、扉、制御盤など）、廃棄所の14点（`wrecks.py`。座った機体、残骸、くず鉄の山、塊、クレーンの爪）（`src/parts/hangar/assets/`。1点 40,000 バイトまで） | `make.ts` の先頭 |
+| `logistics/` | Kakudo の物流の画面へ渡すモデル（`models/logistics/`）。フォークリフト、荷を載せたパレット、棚の柱の枠と梁。フォークリフトは Blender で作り、`forklift.blend` を隣に置く。部品の名前、親子、回転の中心は[設計書](../spec/logistics-sim-2026-12-25.md)の3章 | `make.ts` の先頭 |
 
 `steamtown/`・`ringtown/`・`craft/`・`garden/` は、作って、詰めて、寸法と大きさを確かめる所を [`props.ts`](props.ts) で共用します。
 

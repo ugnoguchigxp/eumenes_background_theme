@@ -2,10 +2,11 @@
  * Writes a baked thing as a GLB that any program reads: three.js' and Blender's own materials, its pattern
  * in pictures.
  */
-import { Document, Logger, NodeIO } from "@gltf-transform/core";
+import { Document, Logger, NodeIO, type Node } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { dedup, prune, quantize, weld } from "@gltf-transform/functions";
 import sharp from "sharp";
+import { sub, type V } from "../../src/parts/vector";
 import type { Baked } from "./bake-page";
 import { unpacked } from "./sent";
 import type { Shape } from "./shape";
@@ -56,18 +57,27 @@ said.warn = (text) => {
 	if (!text.startsWith("quantize: Skipping TEXCOORD_0")) console.warn(text);
 };
 
+/**
+ * The shares of the width they were baked at that pictures go into a file at, over 0 and up to 1. Without `normal`
+ * its picture is left out: then the faces are as smooth as their corners say.
+ */
+export type Detail = { colour: number; made: number; normal?: number };
+
 /** The pictures as they go into a file. */
-async function pressed(baked: Baked, detail: number) {
-	const drawn = (called: "colour" | "normal" | "made" | "glow", quality = 80) =>
-		lighter(unpacked(baked[called]!), detail, quality);
+async function pressed(baked: Baked, detail: Detail) {
+	const drawn = (
+		called: "colour" | "normal" | "made" | "glow",
+		share: number,
+		quality = 80,
+	) => lighter(unpacked(baked[called]!), share, quality);
 	const { colour, mask, soft } = baked;
 	const [seen, normal, made, glow] = await Promise.all([
 		mask
-			? clearAt(unpacked(colour), unpacked(mask), soft, detail)
-			: drawn("colour"),
-		drawn("normal"),
-		drawn("made", 65),
-		baked.glow ? drawn("glow") : undefined,
+			? clearAt(unpacked(colour), unpacked(mask), soft, detail.colour)
+			: drawn("colour", detail.colour),
+		detail.normal ? drawn("normal", detail.normal) : undefined,
+		drawn("made", detail.made, 65),
+		baked.glow ? drawn("glow", detail.colour) : undefined,
 	]);
 	return { colour: seen, normal, made, glow };
 }
@@ -87,18 +97,56 @@ export type Piece = {
 	cutoff?: number;
 };
 
-/** The file of `pieces`. Their pictures go into it at `detail` of the width they were baked at, over 0 and up to 1. */
+/**
+ * A place that a part of the thing turns about or slides from: a node of its own, for a program to move. The piece
+ * called as it is hangs on it; without one it is a place to hang something on.
+ */
+export type Joint = {
+	name: string;
+	/** Metres, where the thing stands as its shapes are given. */
+	at: V;
+	/** The joint it goes along with, which comes before it. */
+	on?: string;
+};
+
+/**
+ * The file of `pieces`. A number for `detail` goes for all their pictures alike.
+ * All shapes are given as the thing stands, those that hang on one of `joints` too. `ways`: the bits the way a
+ * corner faces is told in; with 8 a corner weighs a fifth less, and is up to half a degree off.
+ */
 export async function standard(
 	name: string,
 	pieces: readonly Piece[],
-	detail: number,
+	detail: number | Detail,
+	joints: readonly Joint[] = [],
+	ways = 10,
 ) {
 	const doc = new Document().setLogger(said);
 	doc.createExtension(EXTTextureWebP).setRequired(true);
 	const buffer = doc.createBuffer();
-	const scene = doc.createScene(name);
+	// (three.js names the scene first, and a joint of the same name then something else.)
+	const scene = doc.createScene(joints.length ? "" : name);
+	const hung = new Map<string, { at: V; node: Node }>();
+	for (const { name, at, on } of joints) {
+		if (hung.has(name)) throw new Error(`two joints are called ${name}`);
+		const from = on === undefined ? undefined : hung.get(on);
+		if (on !== undefined && !from)
+			throw new Error(`${name} hangs on ${on}, which does not come before it`);
+		const node = doc
+			.createNode(name)
+			.setTranslation([...(from ? sub(at, from.at) : at)]);
+		(from?.node ?? scene).addChild(node);
+		hung.set(name, { at, node });
+	}
 	const written = await Promise.all(
-		pieces.map(({ pictures }) => pressed(pictures, detail)),
+		pieces.map(({ pictures }) =>
+			pressed(
+				pictures,
+				typeof detail === "number"
+					? { colour: detail, made: detail, normal: detail }
+					: detail,
+			),
+		),
 	);
 	for (const [
 		i,
@@ -114,7 +162,7 @@ export async function standard(
 		const material = doc
 			.createMaterial(name)
 			.setBaseColorTexture(picture("colour", files.colour))
-			.setNormalTexture(picture("normal", files.normal))
+			.setNormalTexture(files.normal ? picture("normal", files.normal) : null)
 			.setOcclusionTexture(made)
 			.setMetallicRoughnessTexture(made)
 			.setRoughnessFactor(1)
@@ -126,12 +174,16 @@ export async function standard(
 			material
 				.setEmissiveTexture(picture("glow", files.glow))
 				.setEmissiveFactor([1, 1, 1]);
+		const joint = hung.get(name);
+		const position = joint
+			? shape.position.map((v, k) => v - joint.at[k % 3]!)
+			: shape.position;
 		const list = (type: "VEC2" | "VEC3" | "VEC4", array: Shape["position"]) =>
 			doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
 		const primitive = doc
 			.createPrimitive()
 			.setMaterial(material)
-			.setAttribute("POSITION", list("VEC3", shape.position))
+			.setAttribute("POSITION", list("VEC3", position))
 			.setAttribute("NORMAL", list("VEC3", shape.normal))
 			.setAttribute("TEXCOORD_0", list("VEC2", shape.uv!))
 			.setIndices(
@@ -147,20 +199,21 @@ export async function standard(
 				"COLOR_0",
 				list(tint.size === 4 ? "VEC4" : "VEC3", tint.data),
 			);
-		scene.addChild(
+		// (What makes a file small moves the node a shape is on: a joint has to stay where it is.)
+		(joint?.node ?? scene).addChild(
 			doc
-				.createNode(name)
+				.createNode(joint ? `${name}-shape` : name)
 				.setMesh(doc.createMesh(name).addPrimitive(primitive)),
 		);
 	}
 	await doc.transform(
 		weld(),
 		dedup(),
-		prune(),
+		prune({ keepLeaves: joints.length > 0 }),
 		quantize({
 			quantizePosition: 14,
 			quantizeTexcoord: 14,
-			quantizeNormal: 10,
+			quantizeNormal: ways,
 		}),
 	);
 	return new NodeIO().registerExtensions(ALL_EXTENSIONS).writeBinary(doc);
