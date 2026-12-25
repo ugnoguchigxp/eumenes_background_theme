@@ -59,9 +59,15 @@ said.warn = (text) => {
 
 /**
  * The shares of the width they were baked at that pictures go into a file at, over 0 and up to 1. Without `normal`
- * its picture is left out: then the faces are as smooth as their corners say.
+ * its picture is left out: then the faces are as smooth as their corners say. `quality`: that of the colours, 80 if
+ * not given; it goes for nothing where they are left as they were baked, or where something is cut out of them.
  */
-export type Detail = { colour: number; made: number; normal?: number };
+export type Detail = {
+	colour: number;
+	made: number;
+	normal?: number;
+	quality?: number;
+};
 
 /** The pictures as they go into a file. */
 async function pressed(baked: Baked, detail: Detail) {
@@ -74,7 +80,7 @@ async function pressed(baked: Baked, detail: Detail) {
 	const [seen, normal, made, glow] = await Promise.all([
 		mask
 			? clearAt(unpacked(colour), unpacked(mask), soft, detail.colour)
-			: drawn("colour", detail.colour),
+			: drawn("colour", detail.colour, detail.quality),
 		detail.normal ? drawn("normal", detail.normal) : undefined,
 		drawn("made", detail.made, 65),
 		baked.glow ? drawn("glow", detail.colour) : undefined,

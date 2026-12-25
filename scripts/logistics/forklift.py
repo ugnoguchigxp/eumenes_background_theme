@@ -192,16 +192,19 @@ box("mat", (1525, 0, 508), (600, 814, 10), "grip")
 layers("seat pan", [(760, 1815, 2469, 408, 60, 60), (806, 1815, 2469, 408, 60, 60), (818, 1825, 2456, 391, 55, 55)], "body", steps=2)
 box("cowl", (1274, 0, 459), (132, 786, 185), "body", 9)
 
+# (Its upper edge leans little and that of the cap much, so that each is laid out flat with the large faces beside it: a
+# corner that is painted apart from them shows. What meets has the same outline: two that cross make a ragged line.)
+neck = (2338, 2762, 471, 22, 330)
 weight = layers("weight", [
     (281, 2342, 2717, 428, 25, 300), (296, 2321, 2748, 471, 22, 330), (519, 2318, 2787, 502, 22, 360),
-    (578, 2318, LONG, 508, 22, 365), (715, 2318, LONG, 508, 22, 365), (763, 2338, 2759, 466, 22, 340),
+    (578, 2318, LONG, 508, 22, 365), (715, 2318, LONG, 508, 22, 365), (757, 2330, 2782, 495, 22, 352),
 ], "cast", steps=7, turning=LONG - FRONT)
 # The two wheels behind turn right round in there.
 cut(weight, rod("well", (REAR, 0, 150), (REAR, 0, 420), 272, "gap", 20))
 cut(weight, box("socket", (2800, 0, 563), (120, 200, 116), "gap", 14))
 rod("towing pin", (2768, 0, 497), (2768, 0, 640), 15, "rim", 6)
-layers("joint", [(754, 2332, 2772, 484, 4, 345), (776, 2332, 2772, 484, 4, 345)], "gap", steps=7, turning=1500)
-layers("cap", [(765, 2321, 2763, 474, 25, 345), (774, 2312, 2776, 491, 25, 355), (868, 2312, 2762, 487, 25, 355), (897, 2320, 2745, 474, 25, 340), (906, 2346, 2706, 431, 25, 315)], "body", steps=7, turning=1505)
+layers("joint", [(750, *neck), (768, *neck)], "gap", steps=7, turning=1505)
+layers("cap", [(768, *neck), (776, 2312, 2776, 491, 25, 355), (868, 2312, 2762, 487, 25, 355), (888, 2322, 2742, 467, 25, 335), (906, 2350, 2709, 434, 25, 302)], "body", steps=7, turning=1505)
 box("latch", (2629, 0, 908), (54, 228, 9), "frame")
 
 # Four slim posts and an open roof: what they hide from who drives goes by these.
@@ -261,9 +264,10 @@ for j in range(3):
 # and behind that the outer one. So nothing that goes up runs into what stays.
 group = "mast"
 for s in SIDES:
-    box("web", (1067, 343 * s, 1022.5), (126, 16, 1895), "frame")
+    # (What ends in one plane with what it runs into would flicker there: each ends a little sooner, or within the stop.)
+    box("web", (1067, 343 * s, 1019), (126, 16, 1882), "frame")
     for x, deep in ((1121, 22), (1014, 23)):
-        box("flange", (x, 316 * s, 1022.5), (deep, 71, 1895), "tube")
+        box("flange", (x, 316 * s, 1017.5), (deep, 71, 1885), "tube")
     box("rail", (1070, 298 * s, 1009), (81, 19, 1783), "carriage")
     box("stop", (1083, 316 * s, 1955), (162, 75, 30), "frame")
     rod("lift cylinder", (1114, 200 * s, 157), (1114, 200 * s, 1700), 32, "iron", 8)
@@ -277,7 +281,7 @@ box("header", (1152, 0, 1917), (24, 664, 86), "frame", 5)
 
 group = "inner"
 for s in SIDES:
-    box("inner rail", (1060, 263 * s, 1066.5), (92, 25, 1753), "iron")
+    box("inner rail", (1060, 263 * s, 1066.5), (92, 25, 1747), "iron")
     box("inner channel", (1021, 254 * s, 1066.5), (22, 44, 1753), "carriage")
     box("inner back", (1096, 255 * s, 1066.5), (28, 43, 1753), "tube")
     rod("lift rod", (1114, 200 * s, 195), (1114, 200 * s, 1905), 17, "chrome", 6)
@@ -391,23 +395,27 @@ for name, tris in groups.items():
         # What lies inside other pieces that go along with it nobody ever sees.
         if any(outside(at, n, own, name not in ("inner", "forks")) for at in places(corners)):
             seen.append((corners, thing, mat, n))
-    # A corner looks where the large faces beside it look, if that is not far off.
+    # A corner looks where the large faces beside it look, if that is not far off, and is as open as they are there: with
+    # an openness of its own for each face, one sees where the one ends and the other begins.
     beside = {}
     for corners, thing, _, n in seen:
-        for i, p in enumerate(corners):
-            area = (corners[1] - corners[0]).cross(corners[2] - corners[0]).length
-            beside.setdefault((thing.name, *(round(v, 1) for v in p)), []).append((n, area))
+        middle = sum(corners, V()) / 3
+        area = (corners[1] - corners[0]).cross(corners[2] - corners[0]).length
+        for p in corners:
+            open_ = openness(p.lerp(middle, min(0.4, 12 / max((middle - p).length, 1e-6))), n, everything, 450)
+            beside.setdefault((thing.name, *(round(v, 1) for v in p)), []).append((n, area, open_))
     got = {"position": [], "normal": [], "paint": [], "look": []}
     for corners, thing, mat, n in seen:
         colour, stuff = MATS[NAMES[mat]]
-        middle = sum(corners, V()) / 3
         for p in corners:
-            way = V()
-            for other, area in beside[(thing.name, *(round(v, 1) for v in p))]:
+            way, whole, open_ = V(), 0.0, 0.0
+            for other, area, there in beside[(thing.name, *(round(v, 1) for v in p))]:
                 if other.dot(n) > math.cos(math.radians(48)):
                     way += other * area
+                    whole += area
+                    open_ += there * area
             way.normalize()
-            open_ = openness(p.lerp(middle, min(0.4, 12 / max((middle - p).length, 1e-6))), n, everything, 450)
+            open_ /= whole
             got["position"] += [round(v / 1000, 5) for v in (-p.y, p.z, MIDDLE - p.x)]
             got["normal"] += [round(v, 4) for v in (-way.y, way.z, -way.x)]
             got["paint"] += [*(round(int(colour[i:i + 2], 16) / 255, 4) for i in (0, 2, 4)), 0]

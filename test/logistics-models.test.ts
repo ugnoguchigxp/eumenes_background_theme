@@ -54,6 +54,15 @@ async function nodesOf(name: keyof typeof promised) {
 		expect(node.getParentNode()?.getName()).toBe(on);
 		const where = node.getWorldTranslation();
 		for (let k = 0; k < 3; k++) expect(where[k]).toBeCloseTo(at[k]!, 5);
+		// (Whoever sets many of them side by side takes its mesh by this name.)
+		const shown = root
+			.listNodes()
+			.filter((one) => one.getName() === `${part}-shape`);
+		expect(shown.length).toBe(part === "load" ? 0 : 1);
+		for (const one of shown) {
+			expect(one.getParentNode()).toBe(node);
+			expect(one.getMesh()).not.toBeNull();
+		}
 	}
 	return nodes;
 }
@@ -93,14 +102,13 @@ test("the pallet and its goods are as large as they are said to be, and stand wh
 	}
 });
 
-test("a fork gets into the pallet from every side", () => {
-	const { position, index } = wood();
+test("a fork gets into the pallet from every side", async () => {
+	const corners = cornersOf(shapeOf(await nodesOf("pallet"), "pallet"));
 	/** How many of its faces a block reaches into. */
 	const into = (low: readonly number[], high: readonly number[]) => {
 		let many = 0;
-		for (let t = 0; t < index.length; t += 3) {
-			const on = (k: number) =>
-				[0, 1, 2].map((i) => position[index[t + i]! * 3 + k]!);
+		for (let t = 0; t < corners.length; t += 3) {
+			const on = (k: number) => [0, 1, 2].map((i) => corners[t + i]![k]!);
 			// (Every face lies along the axes: what holds it is as large as it is.)
 			if (
 				[0, 1, 2].every(
@@ -128,6 +136,13 @@ test("a fork gets into the pallet from every side", () => {
 			if (along === 2) expect(into(low, high)).toBeGreaterThan(0);
 		}
 });
+
+/** What a part shows by itself, without those that hang on it. */
+const shapeOf = (nodes: ReadonlyMap<string, Node>, part: string) =>
+	nodes
+		.get(part)!
+		.listChildren()
+		.find((one) => one.getName() === `${part}-shape`)!;
 
 type Point = readonly [number, number, number];
 /** The corners of what a node shows, and of all that goes along with it, three to a face, as the thing stands. */
@@ -217,13 +232,26 @@ test("whoever drives the forklift sees past the mast and the posts", async () =>
 		expect(hidden(aside)).toBe(true);
 });
 
-test("what ships of the pallet and the rack covers what was painted, and faces the same way", () => {
-	for (const { position, normal, index, few } of [
-		wood(),
-		cartons(),
-		frame(),
-		beam(),
-	]) {
+test("what ships of the pallet and the rack covers what was painted, and faces the same way", async () => {
+	const [stacked, shelved] = [await nodesOf("pallet"), await nodesOf("rack")];
+	for (const [{ position, normal, index, few }, nodes, part] of [
+		[wood(), stacked, "pallet"],
+		[cartons(), stacked, "goods"],
+		[frame(), shelved, "frame"],
+		[beam(), shelved, "beam"],
+	] as const) {
+		// The file is of what is built here, and not of what was built before.
+		const corners = cornersOf(shapeOf(nodes, part));
+		expect(corners.length).toBe(few.length);
+		for (const k of [0, 1, 2] as const) {
+			const of = (all: readonly number[]) => [
+				Math.min(...all),
+				Math.max(...all),
+			];
+			const built = of(Array.from(few, (i) => position[index[i]! * 3 + k]!));
+			for (const [i, at] of of(corners.map((p) => p[k])).entries())
+				expect(Math.abs(at - built[i]!)).toBeLessThan(0.0005);
+		}
 		/** How much of it looks each way, and whether every triangle is turned to where its corners face. */
 		const sides = (corners: ArrayLike<number>) => {
 			const all = new Map<string, number>();

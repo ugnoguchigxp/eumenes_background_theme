@@ -130,9 +130,10 @@ export function frame(): Parted {
 		face(across, scale(x, -1), up, steel);
 		face(add(at, d), scale(d, -1), up, steel);
 		face(add(at, up), x, d, steel);
-		// The plate it stands on.
-		const [half, long, thick] = [0.06, s * -0.11, 0.008];
-		const foot: V = [-s * half, 0, z];
+		// The plate it stands on. (It stands out a little: in one plane with the post's face the two would flicker.)
+		const [half, out, thick] = [0.06, 0.002, 0.008];
+		const long = -s * (0.11 + out);
+		const foot: V = [-s * half, 0, z + s * out];
 		const [fx, fz]: [V, V] = [
 			[2 * s * half, 0, 0],
 			[0, 0, long],

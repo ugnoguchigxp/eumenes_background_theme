@@ -56,7 +56,7 @@ const models: Record<string, () => Model | Promise<Model>> = {
 		const shape = together(parts);
 		return {
 			joints: ofTruck,
-			kilobytes: 240,
+			kilobytes: 232,
 			// (That of the way its faces look changes nothing one can see.)
 			detail: { colour: 0.3, made: 0.22 },
 			pieces: [{ name: "forklift", shape, skin: "prop", fine: 330, parts }],
@@ -66,8 +66,8 @@ const models: Record<string, () => Model | Promise<Model>> = {
 		const [boards, goods] = [wood(), cartons()];
 		return {
 			joints: ofPallet,
-			kilobytes: 50,
-			detail: { colour: 0.3, made: 0.2 },
+			kilobytes: 46,
+			detail: { colour: 0.3, made: 0.2, quality: 65 },
 			pieces: [
 				{
 					name: "pallet",
@@ -90,8 +90,8 @@ const models: Record<string, () => Model | Promise<Model>> = {
 		const [post, shelf] = [frame(), beam()];
 		return {
 			joints: ofRack,
-			kilobytes: 36,
-			detail: { colour: 0.5, made: 0.25 },
+			kilobytes: 32,
+			detail: { colour: 0.5, made: 0.25, quality: 65 },
 			pieces: [
 				{ name: "frame", shape: post, few: post.few, skin: "prop", fine: 400 },
 				{ name: "beam", shape: shelf, few: shelf.few, skin: "prop", fine: 300 },
@@ -109,7 +109,7 @@ for (const name of wanted)
 		);
 const root = join(import.meta.dir, "../..");
 const aside = join(root, "verification-reports/logistics");
-mkdirSync(aside, { recursive: true });
+mkdirSync(join(aside, "draft"), { recursive: true });
 const studio = await openStudio();
 let failed = false;
 for (const name of wanted.length ? wanted : Object.keys(models)) {
