@@ -1,0 +1,58 @@
+# 物を作る関数
+
+`src/things/` は、マグや机のような**名前のある物**を作る層です。1つの物が、1つの関数と1つの値の表です。
+
+```ts
+import { mug } from "@eumenes/backdrops/things/mug";
+
+mug(); // 普通の1つ
+mug({ high: 0.12, ear: "none" }, 7); // 値と種
+mug.means; // 何か（1文）
+mug.values; // 変えられる値の表
+```
+
+返るのは数と名前だけです。three.js も、画面も、サーバーも要りません。塗り方は、使う側が材料の名前から決めます。
+
+## いまある物
+
+| 物 | 値 | 動く所 |
+| --- | --- | --- |
+| `chest` 蓋付きの木箱 | `wide`・`deep`・`high`、`lid`（平ら・丸い）、`bands`（鉄の帯）、`stuff` | 蓋が開く |
+| `kettle` やかん | `high`・`wide`、`spout`（注ぎ口の長さ）、`grip`（木・金属のまま）、`stuff` | 蓋が外れる、つるが倒れる |
+| `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`stuff` | |
+| `plate` 皿。高くすると鉢 | `wide`・`high`、`rim`（縁の幅）、`uneven`（手作りのゆがみ）、`stuff` | |
+| `stool` 腰掛け | `high`・`wide`、`seat`（丸・四角）、`legs`（3本・4本）、`splay`（脚の開き）、`wood` | |
+| `table` 机。低くすると座卓 | `wide`・`deep`・`high`、`leg`（脚の太さ）、`top`（四角・丸）、`wood` | |
+
+範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。
+
+## 返る物（`Thing`）
+
+| 項目 | 中身 |
+| --- | --- |
+| `parts` | 部位ごとの `name`・`stuff`（[日用品の材料の表](../src/parts/household/kinds.ts)の名前）・`shape`（[`Mesh`](algorithms.md#形mesh)）。`on` があれば、その名前の `joints` と一緒に動く |
+| `size` | 閉じたときの大きさ（幅・高さ・奥行き）。出来た形から計算する |
+| `grips` | 手のひらの場所 `palm` と、そこから物への向き `into`。片手は `one`、両手は `both` の `left`・`right` |
+| `joints` | 動く所の中心 `at`。回るなら `turns` に、軸 `about`（右ねじの向き）と、いちばん開いた角度 `most`（ラジアン）。`turns` が無ければ、外れるだけ |
+| `spots` | 物を載せる所、入れる所。まん中 `at`、広さ `wide`・`deep`、上に限りがあれば高さ `high` |
+| `pours` | 注ぎ口の場所 `at` と向き `way` |
+
+持ち手や置ける所は値から計算するので、大きさを変えてもずれません。
+
+## 約束
+
+- 単位はメートル、+y が上、+z が正面です。床に立つ面が y = 0、まん中が原点です。左手は +x の側です。
+- **同じ値と種からは、同じ形ができる。** 時刻と `Math.random` は使いません。
+- **範囲の中なら、どの組み合わせでも形になる。** 値どうしの無理は、物の側で吸収します。`high` は、出来た物の高さと同じです（差は0.5 mm 以内）。
+- **知らない値の名前、範囲の外、選択肢に無い言葉は `RangeError` で止める。** `high goes from 0.06 to 0.14, not 3` のように、名前と範囲を言います。
+- **色は持たない。** 材料の名前までです。
+- **値は意味で名付ける。** `high`・`belly` はよく、`radius3` や分け数は出しません。
+- 物が読むのは、[アルゴリズム](algorithms.md)、`src/things/kit/`、材料の名前の型だけです。`test/parts-boundary.test.ts` が確かめます。
+
+## 1点足す
+
+1. `src/things/<名前>.ts` に、ファイルと同じ名前の物を1つ書く。形は [`algorithms/solid`](algorithms.md#ろくろと板algorithmssolid) の動詞で作る。
+2. `package.json` の `exports` に `"./things/<名前>"` を足す。
+3. `bun scripts/thing.ts <名前>` で、値の両端と、いくつもの値を同時に端へ寄せた物を並べた絵を見る。形は正しくても見た目が悪い所は、試験では見つかりません。悪ければ、作り方を直すか範囲を狭めます。
+
+試験は書き足しません。`test/things.test.ts` が、入口にある全部の物について、表から値を選んで確かめます。形の不良、高さ、持ち手が表面にあること、置ける所に面があること、同じ種で同じ形になること、何も無い所で動くこと、GLB の検査です。

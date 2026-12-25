@@ -49,6 +49,13 @@ export function anyway(random: () => number): V {
 	return [Math.cos(turn) * flat, y, Math.sin(turn) * flat];
 }
 
+/** A direction, or a place from the origin, turned about a line through the origin by the right hand (Rodrigues). */
+export function about(line: V, angle: number, a: V): V {
+	const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+	const along = scale(line, dot(line, a) * (1 - cos));
+	return add(add(scale(a, cos), cross(line, a), sin), along);
+}
+
 /** The axes of something stood along `up` and turned `yaw` about it. */
 export function axesOf(up: V, yaw: number): [V, V, V] {
 	const [c, s] = [Math.cos(yaw), Math.sin(yaw)];

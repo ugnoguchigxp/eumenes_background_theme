@@ -1,0 +1,97 @@
+/**
+ * What a thing is: one function that makes it, and one table of what may be asked of it. Whoever offers a thing, checks
+ * what is asked for or tries it out reads the same table. All in numbers and names: metres, +y up, +z the front, its foot at
+ * y = 0 and its middle over x = 0 and z = 0. How its stuffs are drawn is for whoever draws it.
+ */
+import { seeded } from "../../algorithms/limits";
+import type { Mesh } from "../../algorithms/mesh";
+import { randomOf } from "../../algorithms/random";
+import { type Asked, understood, type Values } from "../../algorithms/values";
+import type { V } from "../../algorithms/vector";
+import type { StuffName } from "../../parts/household/kinds";
+
+export type Part = {
+	name: string;
+	stuff: StuffName;
+	shape: Mesh;
+	/** The joint that it moves with. */
+	on?: string;
+};
+/** Where a part turns, or is taken off if it does not turn. */
+export type Joint = {
+	name: string;
+	at: V;
+	/** The line it turns about, by the right hand, and by how much it does at the most, in radians. */
+	turns?: { about: V; most: number };
+};
+/** A hand on it: where the palm lies, and which way the thing is from there. */
+export type Grip = { palm: V; into: V };
+/** Where something else may lie on it or in it: the middle of the place, how large that is, and how high it is if there is an end to it. */
+export type Spot = { at: V; wide: number; deep: number; high?: number };
+
+/** What comes out. */
+export type Made = {
+	parts: readonly Part[];
+	joints?: readonly Joint[];
+	/** `one`: for one hand. `left` and `right`: for both, the left one's at +x, as whoever looks the way that the thing does has it. */
+	grips?: { one?: Grip; both?: { left: Grip; right: Grip } };
+	spots?: Readonly<Record<string, Spot>>;
+	/** Where it pours from, and which way. */
+	pours?: { at: V; way: V };
+};
+export type Thing = Made & {
+	/** All that it takes up, shut: wide, high and deep. */
+	size: V;
+};
+
+/** The two grips of a thing that is the same on both sides, from the left one. */
+export const alike = ({ palm, into }: Grip) => ({
+	left: { palm, into },
+	right: {
+		palm: [-palm[0], palm[1], palm[2]] as const,
+		into: [-into[0], into[1], into[2]] as const,
+	},
+});
+
+function sizeOf(parts: readonly Part[]): V {
+	const low = [Infinity, Infinity, Infinity];
+	const high = [-Infinity, -Infinity, -Infinity];
+	for (const { shape } of parts)
+		for (const [i, v] of shape.position.entries()) {
+			const k = i % 3;
+			low[k] = Math.min(low[k]!, v);
+			high[k] = Math.max(high[k]!, v);
+		}
+	return high.map((v, k) => v - low[k]!) as unknown as V;
+}
+
+/**
+ * A thing that can be made. `make` has to come to something whatever is asked of it within the table, all at once too:
+ * what does not go together it sees to itself. A value called `high` is how high all of it is, to half a millimetre.
+ */
+export function thing<const T extends Values>({
+	means,
+	values,
+	make,
+}: {
+	/** What it is, in one sentence: whoever chooses among things goes by it. */
+	means: string;
+	values: T;
+	make: (asked: Asked<T>, chance: () => number) => Made;
+}) {
+	return Object.assign(
+		/** Makes one; the same values and seed make the same. */
+		(asked: Partial<Asked<T>> = {}, seed = 0): Thing => {
+			seeded(seed);
+			const own = understood(values, asked);
+			const made = make(own, randomOf(seed));
+			return { ...made, size: sizeOf(made.parts) };
+		},
+		{ means, values },
+	);
+}
+
+/** A thing as those see it who do not know which it is: what they ask of it is looked at when they do. */
+export type Making = { means: string; values: Values } & {
+	make(asked?: Readonly<Record<string, unknown>>, seed?: number): Thing;
+}["make"];
