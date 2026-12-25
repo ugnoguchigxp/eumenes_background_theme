@@ -14,7 +14,7 @@ import { createNatureScene } from "../src/themes/walk/nature/scene";
 import { natureWay } from "../src/themes/walk/nature/way";
 import { createWalkRenderer } from "../src/themes/walk/renderer";
 import { AHEAD, createWalkShadows } from "../src/themes/walk/shadows";
-import { createWalker } from "../src/themes/walk/walker";
+import { createWalker } from "../src/parts/walking/walker";
 import { standIn, type Draw, type FakeCard } from "./stand-ins";
 
 /**

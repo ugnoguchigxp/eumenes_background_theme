@@ -4,6 +4,7 @@ import type { Body, Registered } from "../src/play";
 export const registered: Registered = {
 	stages: {
 		"river-bank": {
+			version: 1,
 			means: "A shallow place in a river, where washing is done",
 			marks: {
 				bank: { means: "The top of the bank", at: [8, 6], spot: [8, 5] },
@@ -53,10 +54,11 @@ export const registered: Registered = {
 	},
 	props: {
 		"giant-peach": {
+			version: 1,
 			means: "A peach so large that it takes both arms",
 			can: ["pickUp", "putDown", "drift"],
 		},
-		stone: { means: "A stone to beat washing on", can: [] },
+		stone: { version: 1, means: "A stone to beat washing on", can: [] },
 	},
 };
 

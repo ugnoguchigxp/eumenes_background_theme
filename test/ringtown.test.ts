@@ -67,7 +67,7 @@ import { ringVertex } from "../src/parts/ringtown/wall-glsl";
 import { barkVertex, foliageVertex } from "../src/parts/trees/shaders";
 import { sprigVertex } from "../src/parts/trees/sprig-shaders";
 import { ringWay } from "../src/themes/walk/ring-way";
-import { createWalker } from "../src/themes/walk/walker";
+import { createWalker } from "../src/parts/walking/walker";
 
 const seeds = [1, 7, 42];
 const rowsOf = (values: readonly number[]) =>

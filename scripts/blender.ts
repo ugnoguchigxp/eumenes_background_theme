@@ -1,7 +1,8 @@
 /**
  * Blender, for the build scripts beside this, with Blender's own arguments:
- *   bun scripts/blender.ts --background …
+ *   bun scripts/blender.ts --factory-startup --python …
  *
+ * It never opens a window, whether that is asked for or not: a rule of the owner's.
  * Never three at a time on this machine, whoever started the others, and never one that grows without
  * end: both are rules of the owner's. Do not raise the limits to let a script through.
  */
@@ -12,7 +13,7 @@ const text = (command: string[]) =>
 	new TextDecoder().decode(Bun.spawnSync(command).stdout).trim();
 await blenderTurn();
 const run = Bun.spawn(
-	[process.env.BLENDER ?? "blender", ...process.argv.slice(2)],
+	[process.env.BLENDER ?? "blender", "--background", ...process.argv.slice(2)],
 	{ stdout: "inherit", stderr: "inherit" },
 );
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const)

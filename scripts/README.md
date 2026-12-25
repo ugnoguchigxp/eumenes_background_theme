@@ -13,6 +13,7 @@
 | `craft/` | 宇宙旅行の小惑星4点と砕けた月（`src/parts/craft/assets/`。1点 22,000 バイト、砕けた月だけ 40,000 バイトまで） | `make.ts` の先頭 |
 | [`garden/`](garden/GUIDE.md) | 散歩の「日本庭園」の小物28点（景石、灯籠、手水鉢、瓦、竹の道具、藁の飾り、鯉など。`src/parts/garden/assets/`。1点 5,000 バイトまで。画面で使っているのは、景石・沓脱石・草履・手水鉢・柄杓・灯籠・鬼瓦・鯉の19点） | `make.ts` の先頭。確認の写真は `look.ts` の先頭 |
 | `household/` | 「小人の散歩」の家の物293品303点（食器、調理道具、玄関の物、布もの、文具、おもちゃ、庭の道具と、家具、家電、建具、食べ物、草木。名前の頭は品目の番号、開いた形と畳んだ形などは別の点。`src/parts/household/assets/`。画面で使っているのは約290点）。実寸で、1点 5,000 バイトを目指し、超える物は `specs.ts` に上限を書く | `make.ts` の先頭。確認の写真は `look.ts` の先頭 |
+| `mont/` | テーマ「モンサンミッシェル」の島の外（`src/themes/mont/assets/island.glb.gz`。600,000 バイトまで）、近くで見る通り（`street.glb.gz`）、修道院の部屋（`rooms.glb.gz`）。3つで 1,900,000 バイトまで。GLB を gzip で詰めた物で、テーマが読むときにほどく。フランス国土地理院の測量を初めの1回だけ取り、Blender で組み、光を焼き、道順と見える組を調べ、測量と比べた差を出す。全部で約3分 | `bun scripts/mont/make.ts`。光を焼かずに形だけなら `sketch`（約25秒）、比べるだけなら `check`、見るページを1つの HTML にするのは `page`（`verification-reports/mont/mont.html`） |
 | `hangar/` | 整備ドックの機体31点（`build.py`）と小物16点（`goods.py`。砲塔、操作卓、椅子、固定具、ホース、台車、扉、制御盤など）、廃棄所の14点（`wrecks.py`。座った機体、残骸、くず鉄の山、塊、クレーンの爪）（`src/parts/hangar/assets/`。1点 40,000 バイトまで） | `make.ts` の先頭 |
 | `logistics/` | Kakudo の物流の画面へ渡すモデル（`models/logistics/`）。フォークリフト、荷を載せたパレット、棚の柱の枠と梁。フォークリフトは Blender で作り、`forklift.blend` を隣に置く。部品の名前、親子、回転の中心は[設計書](../spec/logistics-sim-2026-12-25.md)の3章 | `make.ts` の先頭 |
 
@@ -48,7 +49,7 @@
 
 検査で落ちた GLB は `src/parts/` に入りません（`town`・`steamtown`・`ringtown`・`craft`・`garden` は1点ずつ、`hangar` は全部まとめて）。落ちた物は作業フォルダに残り、場所が表示されるので、`look.ts` に渡せば見られます。共通の検査は [`models/check.ts`](models/check.ts) です。
 
-`creatures/`・`birds/`・`hangar/`・`household/` は [`workshop.ts`](workshop.ts) を通して Blender を動かします。ほかの作り元と `blender.ts` も、同じ順番待ち（`blenderTurn`）に並びます。
+`creatures/`・`birds/`・`hangar/`・`household/`・`mont/` は [`workshop.ts`](workshop.ts) を通して Blender を動かします。ほかの作り元と `blender.ts` も、同じ順番待ち（`blenderTurn`）に並びます。
 
 - **このMacで同時に動く Blender は2つまで。** 空きが出るまで待ち、メモリーか時間の上限を超えたら止めます。`verification-reports/models/STOP` という名前のファイルを置くと、起動しなくなります。
 - 途中の物（圧縮前の GLB、作業中の `.blend`、確認の写真）は作業フォルダ `verification-reports/models/<birds・creatures・hangar・household>/` に出ます。git の対象外で、消してもかまいません。

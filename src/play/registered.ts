@@ -44,7 +44,13 @@ export type Shot = {
 	fov: number;
 };
 
-export type StagePlan = {
+/**
+ * One more each time that works which were made with it would look or go otherwise than they did: such a work is then
+ * not played before somebody has said that it may be (./versions.ts).
+ */
+type Version = { version: number };
+
+export type StagePlan = Version & {
 	means: string;
 	marks: Readonly<Record<string, Mark>>;
 	ways: readonly Way[];
@@ -64,14 +70,16 @@ export function unreached({ marks, ways }: StagePlan): string[] {
 
 /** What a work may have done to a thing. */
 export type Deed = "pickUp" | "putDown" | "drift";
-export type PropPlan = { means: string; can: readonly Deed[] };
+export type PropPlan = Version & { means: string; can: readonly Deed[] };
 
 /** All that there is to choose from. */
 export type Registered = {
 	stages: Readonly<Record<string, StagePlan>>;
 	props: Readonly<Record<string, PropPlan>>;
-	/** What is wrong with what a script asks of a person, as those who make people know it; if any of them look. */
-	people?: (asked: Readonly<Record<string, unknown>>) => Wrong[];
+	/** Those who make people, if they are to be asked: `misasked` says what is wrong with what a script asks of a person. */
+	people?: Version & {
+		misasked(asked: Readonly<Record<string, unknown>>): Wrong[];
+	};
 };
 /** Why something will not do, and what would. */
 export type Wrong = { why: string; may?: string[] };

@@ -28,7 +28,7 @@ function round(corners: readonly (readonly [turn: number, far: number])[]) {
 }
 
 export const blades = {
-	/** Beech, zelkova, cherry, birch. */
+	/** Beech, zelkova, cherry, birch, and the leaflets of an ash. */
 	ovate: {
 		half: {
 			fine: [
@@ -51,6 +51,37 @@ export const blades = {
 		heart: 0.4,
 		fold: 0.45,
 		hang: 0.2,
+	},
+	/** An oak's, with round lobes, widest beyond its middle. */
+	lobed: {
+		half: {
+			fine: [
+				[0.1, 0.3],
+				[0.24, 0.52],
+				[0.3, 0.3],
+				[0.44, 0.86],
+				[0.52, 0.46],
+				[0.68, 1],
+				[0.76, 0.56],
+				[0.9, 0.62],
+				[0.95, 0.3],
+				[1, 0],
+			],
+			plain: [
+				[0.24, 0.5],
+				[0.32, 0.38],
+				[0.66, 0.98],
+				[0.9, 0.56],
+				[1, 0],
+			],
+			coarse: [
+				[0.62, 0.98],
+				[1, 0],
+			],
+		},
+		heart: 0.46,
+		fold: 0.3,
+		hang: 0.16,
 	},
 	/** A maple's hand of seven narrow fingers, cut deep. */
 	palm: {

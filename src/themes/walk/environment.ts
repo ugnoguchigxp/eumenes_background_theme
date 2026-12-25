@@ -4,6 +4,7 @@ import {
 	sceneryWeathers,
 	type SceneryChoice,
 } from "../../parts/climate/choice";
+import { paces, type Pace } from "../../parts/walking/walker";
 
 /**
  * What the walker chose for the walk: the time of day, the season and the weather, as for the
@@ -15,8 +16,8 @@ import {
 export const walkTimes = sceneryTimes;
 export const walkSeasons = scenerySeasons;
 export const walkWeathers = sceneryWeathers;
-export const walkPaces = ["walk", "jog", "bike"] as const;
-export type WalkPace = (typeof walkPaces)[number];
+export const walkPaces = paces;
+export type WalkPace = Pace;
 /** Where one walks: the natural land (./nature/), one of the towns, or a house for one as small as a thumb (./tiny/). */
 export const walkLands = [
 	"nature",

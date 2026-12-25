@@ -84,6 +84,7 @@ export function partsWith<I extends z.ZodType>(id: I) {
 }
 
 const parts = partsWith(name);
+const version = z.int().min(1);
 export const form = z.strictObject({
 	format: z.literal(2),
 	title: shown,
@@ -92,6 +93,14 @@ export const form = z.strictObject({
 	cast: z.array(parts.person).max(12),
 	props: z.array(parts.thing).max(24),
 	scenes: z.array(parts.scene).max(20),
+	/** The versions of all registered that it uses (./versions.ts), which nobody writes by hand; without, they are not known. */
+	madeWith: z
+		.strictObject({
+			stages: z.record(name, version),
+			props: z.record(name, version),
+			people: version.optional(),
+		})
+		.optional(),
 });
 
 export type Work = z.infer<typeof form>;

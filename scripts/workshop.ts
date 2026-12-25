@@ -192,7 +192,7 @@ export async function blender(
 		: run.lines.filter((line) => line.startsWith("["));
 	return { ...run, said: said.join("\n") };
 }
-/** `scripted` for the props of a town, all in one go; one that fails stops the program with the last it said. */
+/** `scripted` for the props of a town, all in one go: what it said of itself. One that fails stops the program with the last it said. */
 export async function buildProps(script: string, ...args: string[]) {
 	const most = { gigabytes: 12, seconds: 20 * 60 };
 	const { code, why, lines } = await scripted(script, args, most);
@@ -200,4 +200,5 @@ export async function buildProps(script: string, ...args: string[]) {
 		throw new Error(
 			`${script}: ${why || `ended with ${code}`}\n${lines.join("\n").slice(-6000)}`,
 		);
+	return lines.filter((line) => line.startsWith("["));
 }

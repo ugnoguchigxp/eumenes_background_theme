@@ -2,7 +2,7 @@
 
 [Eumenes](https://github.com/ugnoguchigxp/eumenes) の会話背景のテーマ5つと、それを組み立てる three.js 向けの部品です。パッケージ名は `@eumenes/backdrops` です。会話、感情、声、設定、人物のモデルは何も知りません。
 
-- 5つのテーマが何をどう描くか：[背景テーマの見え方](docs/themes.md)
+- 6つのテーマが何をどう描くか：[背景テーマの見え方](docs/themes.md)
 - 部品の使い方：[背景テーマの部品](docs/avatar-parts.md)
 - 形を作る計算だけを使う：[形を作るアルゴリズム](docs/algorithms.md)
 - 作品（JSON）を人と小道具に演じさせる：[作品を演じる仕組み](docs/play.md)
@@ -34,6 +34,18 @@
 | :-: | :-: | :-: |
 | ![海中探索：イルカの群れ](docs/images/submarine-dolphins.webp) | ![海中探索：サンゴ礁](docs/images/submarine-reef.webp) | ![海中探索：沈んだ古代都市](docs/images/submarine-ancient-city.webp) |
 
+### モンサンミッシェル
+
+橋から門、大通り、大階段、修道院の中、庭、城壁を通って戻る、約 2 km の1周です。形は、フランスの国土地理院（IGN）の LiDAR HD と BD TOPO（Licence Ouverte 2.0）から作りました（[出典](THIRD-PARTY-LICENSES.txt)）。
+
+| 橋から | 大通り | 城壁 |
+| :-: | :-: | :-: |
+| ![モンサンミッシェル：橋から](docs/images/mont-bridge.webp) | ![モンサンミッシェル：大通り](docs/images/mont-street.webp) | ![モンサンミッシェル：城壁](docs/images/mont-ramparts.webp) |
+| **教会** | **回廊** | **騎士の間** |
+| ![モンサンミッシェル：教会](docs/images/mont-church.webp) | ![モンサンミッシェル：回廊](docs/images/mont-cloister.webp) | ![モンサンミッシェル：騎士の間](docs/images/mont-knights.webp) |
+| **満潮** | **日の入り** | **夜** |
+| ![モンサンミッシェル：満潮](docs/images/mont-tide.webp) | ![モンサンミッシェル：日の入り](docs/images/mont-sunset.webp) | ![モンサンミッシェル：夜](docs/images/mont-night.webp) |
+
 ### 散歩
 
 | 自然（春） | 自然（雪） | サイバーパンク |
@@ -58,9 +70,9 @@
 
 | 場所 | 中身 | 読んでよいもの |
 | --- | --- | --- |
-| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
-| `src/parts/` | 部品34種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・マンハッタン全島・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
-| `src/themes/` | テーマ5つ（`flight`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、アルゴリズム、部品、three.js |
+| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・丸天井・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
+| `src/parts/` | 部品36種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・石積み・歩く人の目・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・マンハッタン全島・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
+| `src/themes/` | テーマ6つ（`flight`・`mont`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、アルゴリズム、部品、three.js |
 | `src/play/` | 作品の形・検査・編集・時刻表・場面の計算。数と文字だけ（[説明](docs/play.md)） | 自分、アルゴリズム、Zod |
 | `src/player/` | 作品の再生：時計、見る場所、字幕、描く順番 | 自分、`play`、部品、three.js |
 | `src/stages/`、`src/props/` | 作品の舞台（いまは川辺）と小道具（いまは大きな桃） | 自分、`play` と `player` の型、部品、アルゴリズム、three.js |
@@ -85,6 +97,7 @@
 | `@eumenes/backdrops/algorithms/nyc` | 2016年の NYC の建物と街区を、市の法律と実測の表から作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/rock` | 岩と、積み重なった岩の形を作る関数、種類の表。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/scatter` | 岩などを地面に散らす置き方を作る関数。three.js も画面も要らない |
+| `@eumenes/backdrops/algorithms/vault` | 石の丸天井（かまぼこ形・交差・リブ付き）と、それを支えるアーチを作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/works` | 梁・板・縄・石積み・古い木などを組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/parts/climate/choice` | 時刻・季節・天候の選択肢 |
 | `@eumenes/backdrops/parts/manhattan/three` | そのファイルの場所（`cityFile`）と、全島を three.js の物にする `createManhattan` |

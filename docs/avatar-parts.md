@@ -1,13 +1,13 @@
 # 背景テーマの部品
 
-会話背景のテーマ（車窓・散歩・海中探索など）を組み立てるための、three.js 向けの部品です。空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・巨大都市の通り・宇宙船・時刻と天候・雨と雪・ビジョンがあり、新しいテーマはこの中から要るものだけを使います。テーマの見え方は[背景テーマの見え方](themes.md)、部品化の設計と今後の段は[設計書](../spec/avatar-scenery-parts-2026-12-22.md)にあります。
+会話背景のテーマ（車窓・散歩・海中探索など）を組み立てるための、three.js 向けの部品です。空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・石積み・歩く人の目・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・巨大都市の通り・宇宙船・時刻と天候・雨と雪・ビジョンがあり、新しいテーマはこの中から要るものだけを使います。テーマの見え方は[背景テーマの見え方](themes.md)、部品化の設計と今後の段は[設計書](../spec/avatar-scenery-parts-2026-12-22.md)にあります。
 
 場所は `src/parts/` です。この文書のファイル名は、断りがなければここから数えます。パッケージの構成と、外から読める入口は[パッケージの説明](../README.md)にあります。
 
 ## 決まり
 
 - 部品はテーマを知らない。テーマは他のテーマを知らない。`test/parts-boundary.test.ts` が import を読んで確かめる。
-- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物・NYC のビル群・マンハッタン全島。
+- 形の計算だけで使える物は、部品の下の層 [`src/algorithms/`](algorithms.md) に置く。いまは山・岩・岩壁・砂丘・散布・造り物・丸天井・NYC のビル群・マンハッタン全島。
 - 町（`megacity/`・`steamtown/`・`ringtown/`・`hangar/`）はよその町を読まない。町が共有する物は `town/` に置く。`town/` と `models/` はどの町も読まない。同じ試験が確かめる。
 - 1つの部品は「数値の表（`kinds.ts`）→ 形の計算 → 描画の入口（`three.ts`）」に分かれる。形の計算は three.js も画面も使わないので、固定試験や Web Worker、three.js を使わないテーマ（飛行）からも呼べる。
 - 単位はメートル、+y が上。
@@ -42,6 +42,8 @@
 | 沢と滝 | `streams/shape.ts` の `layStream(...)`、`streams/three.ts` の `createSceneStreams(...)` | 流れの線、水面の高さ、幅 | [沢と滝](#沢と滝) |
 | 霧・水しぶき・潮吹き | `mist/three.ts` の `createSceneMist(...)` | かたまりの場所と動き方（`Puff`） | [沢と滝](#沢と滝) |
 | 古い造り物 | `works/shape.ts` の `beam`・`block`・`rope`・`archRing` など、`works/three.ts` の `createSceneWorks(...)` | 端から端まで、太さ、材料 | [古い造り物](#古い造り物) |
+| 石積み | `masonry/glsl.ts` の `masonryGlsl` | 面の上の場所（m）、石の大きさ、1画素の大きさ | [石積み](#石積み) |
+| 歩く人の目 | `walking/walker.ts` の `createWalker(way, start, pace)` | 道（`walking/way.ts` の `Way`）、進んだ距離、歩き方（`walk`・`jog`・`bike`） | [歩く人の目](#歩く人の目) |
 | 雨・雪・窓の水滴 | `weather/three.ts` の `createWeather(renderer, glass)` | `Atmosphere` と見る側の速さ | 場面を描いたあとの仕上げまで |
 | 岩 | `rocks/scatter.ts` の `scatter(...)`、`rocks/three.ts` の `createSceneRocks(...)` | 種類・置き方・地面の高さ | [岩](#岩) |
 | 建物 | `buildings/town.ts` の `layBlocks(...)`、`buildings/three.ts` の `createSceneBuildings(...)` | 地区・長さ・奥行き | [建物](#建物) |
@@ -171,11 +173,14 @@ scene.add(crags.build(rock));
 - 実寸の葉は、遠くでは細かすぎて薄く見えます。`far` に、絵の濃さ（`cover`）と明るさ（`light`）を書くと、縮んだ絵と地面の影がその値になります。
 - 同じ絵を使う樹種どうしは、札の縦横の比をそろえます（立体の小枝も共用するため）。試験が確かめます。
 - 1つの画面で使える型は16本までです（樹種の表と遠景の絵の大きさ）。`createTreeKit(..., { roster })` に、使う型の番号を渡します。省くと、自然に育つ16本です（`species.ts` の `wild`）。ほかの型は `species` の後ろに足します。`plant` へ渡す番号は、`roster` があっても `species` の番号のままです。遠くの札（`trees/far-glsl.ts`）を `roster` と一緒に使うときは、`MODELS` に `kit.count` を定義し、`aKind` に `roster` の中の順番を渡します（`garden/grove-three.ts` が手本）。
+- 目の近くで立体になる小枝は、`createTreeKit` の `sprigs`（0〜1、省くと1）で上限を減らせます。木の下を長く歩くテーマで、三角形の数を抑えるのに使います（「モンサンミッシェル」は 0.15）。
+- ヨーロッパの楢（`Kind.pedunculateOak`）とトネリコ（`Kind.ash`）は `trees/atlantic.ts` にあり、`species` の後ろに並びます。自然に育つ16本には入らないので、使うテーマが `roster` で選びます（「モンサンミッシェル」が使っています）。
+- 遠くの札の木の影は、`cardCastVertex` と `cardCastFragment` で影の地図に描けます。札と同じ絵を日の方へ向けて立てるので、冬は枝だけの薄い影になります。札と同じ `aAt`・`aKind`・`MODELS` を渡します（`themes/mont/woods.ts` が見本）。季節が変わったら影の地図を描き直します。
 - 仕立てた松（`Kind.trainedPine`）は、枝の伸び方ではなく、幹の線と棚の形（`species` の `training`）を先に決め、棚の中だけに枝を育てます（`trees/trained.ts`）。葉の絵は、自然の松と同じ物です。
 - `Species` の `solidTo`（m）は、立体の小枝に替える距離を、その樹種だけ短くします。仕立てた松は5 mです。それより遠いと針葉が画素より細くなり、絵の葉と並んで粗く光るためです。書かない樹種は12 m（`nearness.ts` の `close.reach`）のままです。
 - 近づいても、枝と葉の位置と長さは変わりません。葉の2枚目の面は溶けて現れ、細い枝と短い枝は細い線から太くなります。
 - `createTreeKit(..., { sheds: true })` で、近くの木から花びらと葉が舞い落ちます。`plant` に `base`（原点が土地のどこにあるか）も渡し、毎コマ `blow(light, clock, still, vision)` を呼びます。`light` は `Atmosphere` です（`wind` と `rain` を使います）。`still` では毎回同じ絵になり、`vision` が `"none"` 以外の間は描きません。`sheds` を渡さないテーマでは何も作られません。
-- `createTreeKit(..., { finer: 2 })` で、遠くの木の絵を縦横2倍の細かさにします。絵の板が30 m ほどの近さから見えるテーマ向けです。GPU の記憶は約22 MB から約90 MB に増えます。
+- `createTreeKit(..., { finer: 2 })` で、遠くの木の絵を縦横2倍の細かさにします。絵の板が30 m ほどの近さから見えるテーマ向けです。GPU の記憶は、載せる木の種類4つまでごとに、約6 MB から約22 MB に増えます。
 - `until`（m）を渡すと、本物の木はその距離から1 m の間に現れます。札には `uCardNear` を `until` より `GOES + 1` m 小さく渡します。札は `uCardNear` までの `GOES` m（4 m）で溶けて消えるので、入れ替わりで跳びません。
 - `woods`（影の地図）を渡すと、林の中を歩くテーマとして、幹の根元に苔が生え、幹に影が落ち、葉の奥の影が明るめになります。遠くの札には、近くの木と同じ小枝の絵から葉の濃淡が付きます。
 - 何が、いつ、どれだけ散るかは `trees/shed.ts` だけで決まります。樹種の `year`・`spray`・`flowers` から出すので、樹種を足しても書き足すものはありません。落ちる速さ・枚数・見える距離もここの表です。
@@ -335,6 +340,45 @@ const mesh = createSceneWorks({ uniforms, light }).build(built);
 - 樹皮葺き（`shingle`）は切り口に薄い層が見え、竹（`bamboo`）と割り竹の垣（`slats`）は節の間隔を持ちます。白壁（`plaster`）は軒の下に使う壁で、日陰でも青くなりません。
 - 1枚の板は `slab`（へこみの無い輪郭と厚さ）、敷石1枚は `flag`（縁を落とした上の面と側面）で足します。
 - 縁板・床・障子は屋根の下の物なので、雨にも雪にも濡れません。瓦の雪は、丸い瓦の間にも積もります。
+
+## 石積み
+
+切石の壁と丸天井、野石の壁、スレートと板の屋根、敷石を描く GLSL です。光は持たず、色と凹凸だけを返すので、昼の外でも、焼き込んだ光の部屋でも使えます。`climate/glsl.ts` の `common` と `groundNoise` の後に入れます。
+
+```glsl
+Masonry stone = ashlar(p, vec2(0.48, 0.21), 0.014, px); // p は面の上の場所（m）。段に沿った長さと、段を横切る長さ
+stone = aged(stone, p, 1.0, px);                        // 外なら、雨だれと地衣
+n = reliefNormal(n, dFdx(at), dFdy(at), dFdx(stone.relief), dFdy(stone.relief), 0.9);
+vec3 seen = stone.colour * light;
+```
+
+| 関数 | 描くもの |
+| --- | --- |
+| `ashlar(p, size, joint, px)` | 切石。`size` は普通の石の長さと高さ、`joint` は目地の幅。長さを0にすると1段が1つの石になる（柱とリブ） |
+| `rubble(p, px)` | 厚い目地に積んだ野石 |
+| `roofing(p, shingle, px)` | 屋根。`shingle` が0でスレート、1で板。`p` は軒に沿った長さと、斜面を上る長さ |
+| `paving(p, size, px)` | 踏まれて滑らかな敷石 |
+| `aged(stone, p, upright, px)` | 外の汚れを足す。`upright` は壁が1、寝た面が0 |
+
+- 返る `Masonry` は、`colour`（色）・`joint`（目地の割合、0〜1）・`relief`（出っ張り、m）です。
+- `px` は1画素が面の上で覆う長さ（m）です。それより細かい模様は平均の色に替わるので、遠くでちらつきません。消えた模様は計算もしないので、遠い面ほど軽くなります。
+- 丸天井（[`algorithms/vault`](algorithms.md#丸天井algorithmsvault)）の `uv` は、そのまま `p` に渡せます。
+- 使っているのは「モンサンミッシェル」の壁・屋根・敷石です（`src/themes/mont/glsl.ts`）。
+
+```sh
+bun run test:browser browser/masonry.spec.ts
+```
+
+丸天井3種類の広間と、面8種類の近くと遠くの絵を `verification-reports/images/masonry/` に出します。
+
+## 歩く人の目
+
+道に沿って進む人の目の場所と、見る向きを出します。道の先へ目をやり、一歩ごとに少し上下し、横が開けた所では見回します。three.js は使いません。
+
+道の側は `Way` を渡します。距離 `s` ごとに、道の中心と向き、どちらへ寄って歩くか、何 m 先を見るか、どれだけ見上げるか、どの向きが開けているかを返す関数の組です。散歩の道は `src/themes/walk/` にあります。
+
+- `step(秒)` で進め、`pose(秒, 静止画か)` で目の場所・向き・傾き・歩幅の中の位置を読みます。
+- 歩き方ごとの速さ・歩幅・目の高さは `gaits` の表にあり、切り替えは数秒かけてなじませます。
 
 ## 石庭
 
@@ -1001,6 +1045,8 @@ bun run test:browser browser/parts.spec.ts
 | `parts-boundary.test.ts` | 部品とテーマの境界、パッケージの外を読まないこと、公開した入口があること、three.js を使うファイル、形の計算が乱数と時刻に頼らないこと |
 | `rocks.test.ts` | 穴・裏返りがない、同じ番号で同じ形、底が地面より下、`topAt` と描いた面の一致 |
 | `algorithms.test.ts`・`algorithms-land.test.ts` | アルゴリズムの層が1つずつ、言語だけの場所で動くこと、値の範囲、範囲の中で形が壊れないこと、形が前と1ビットも違わないこと |
+| `vault.test.ts` | 丸天井の面が全部下を向き、隙間が無く、隣の区画と縁が合うこと。頼んだ高さになること。リブとアーチの背が天井に隠れること。値の範囲 |
+| `browser/masonry.spec.ts` | 石積みの8種類が描けて GPU の誤りがないこと。遠くで色が変わらず、目が少し動いてもちらつかないこと |
 | `crags.test.ts` | 岩壁・沖の岩・アーチ・石柱と、古い造り物の面が全部外を向くこと |
 | `undergrowth.test.ts` | 下草の株が自分の区画に入ること、遠い区画を描かないこと、季節の移り変わりに飛びがないこと |
 | `walk-areas.test.ts` | 散歩の「地形」で1つのエリアを選んだときの道：エリアの過不足、区画の順番、広場と運河の端が家並みで閉じること、自然で遠景が替わらないこと、歩き始めがそのエリアの始まる15 m 手前になること |

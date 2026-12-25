@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { digest, edited, emptyWork, type Work } from "../src/play";
+import { digest, edited, emptyWork, recorded, type Work } from "../src/play";
 import { registered as everything } from "../scripts/play/registered";
 import { choices, traits } from "../scripts/write/people";
 import { round, type Prompt } from "../scripts/write/round";
@@ -80,7 +80,8 @@ test("the digest says where nobody can walk, and what nothing can be done to", (
 test("a work that passes is asked for once", async () => {
 	const { ask, prompts } = canned(good);
 	const { written, tries } = await round(nothing, registered, ask);
-	expect(written!.work).toEqual({ ...peachWork(), seed: 1 } as never);
+	const should = { ...peachWork(), seed: 1 } as unknown as Work;
+	expect(written!.work).toEqual(recorded(should, registered));
 	expect(written).toMatchObject({ without: ["犬"], says: good.says });
 	expect(tries).toMatchObject([{ faults: [] }]);
 	expect(prompts).toHaveLength(1);
@@ -159,13 +160,33 @@ test("a work that was broken before may be changed where it is not, and be broke
 		canned(change).ask,
 	);
 	expect(written!.work).toEqual(
-		edited(work, change.edits as never).work as Work,
+		edited(work, change.edits as never, registered).work as Work,
 	);
 	const { ask, prompts } = canned(worse, worse);
 	const again = await round({ text: "川へ", work }, registered, ask);
 	expect(again.written).toBeUndefined();
 	expect(again.tries[1]!.faults[0]).toMatchObject({ of: "e8" });
 	expect(prompts[0]!.user).toContain(JSON.stringify(work));
+});
+
+test("whoever writes is not told what the work was made with, nor blamed for it", async () => {
+	const madeWith = { stages: { "river-bank": 9 }, props: { "giant-peach": 1 } };
+	const work = { ...twoScenes(), madeWith } as unknown as Work;
+	// (With the first scene gone, that is told of beside the second.)
+	const { ask, prompts } = canned(
+		answered([
+			{ op: "remove", id: "river" },
+			{
+				op: "change",
+				id: "home",
+				set: { begins: { at: { grandmother: "washing-place" } } },
+			},
+			{ op: "remove", id: "b6" },
+		]),
+	);
+	const { written } = await round({ text: "土手だけ", work }, registered, ask);
+	expect(written!.work.madeWith).toEqual(madeWith);
+	expect(prompts[0]!.user).not.toContain("madeWith");
 });
 
 test("nothing need be changed, if what is asked for is not to be had", async () => {
@@ -214,7 +235,7 @@ test("all that may be chosen of a person is understood by whoever makes them", (
 				(it, key) => ({ [key]: it }),
 				value,
 			);
-			expect(everything.people!(person as never)).toEqual([]);
+			expect(everything.people!.misasked(person as never)).toEqual([]);
 			if (typeof value === "string") expect(traits).toContain(value);
 		}
 	}

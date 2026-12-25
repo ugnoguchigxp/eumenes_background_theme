@@ -4,6 +4,7 @@ import {
 	edited,
 	emptyWork,
 	partsOf,
+	recorded,
 	sceneAt,
 	timetables,
 	type Work,
@@ -11,14 +12,14 @@ import {
 import { registered as everything } from "../scripts/play/registered";
 import { bodies, body, peachWork, registered, twoScenes } from "./play.fixture";
 
-const work = twoScenes() as unknown as Work;
+const work = recorded(twoScenes() as unknown as Work, registered);
 const done = (raw: unknown, on: Work = work) => {
-	const { work, made, faults } = edited(on, raw);
+	const { work, made, faults } = edited(on, raw, registered);
 	expect(faults).toBeUndefined();
 	return { work: work!, made: made! };
 };
 const refused = (raw: unknown, on: Work = work) => {
-	const { work, faults } = edited(on, raw);
+	const { work, faults } = edited(on, raw, registered);
 	expect(work).toBeUndefined();
 	return faults!.map(({ step, why }) => `${step} ${why}`);
 };
@@ -192,7 +193,9 @@ test("what would spoil the form is refused, and says why", () => {
 	]);
 	expect(refused("all of it")).toHaveLength(1);
 	const sly = '{"op":"change","id":"e6","set":{"__proto__":{"text":""}}}';
-	expect(edited(work, [JSON.parse(sly)]).work ?? work).toEqual(work);
+	expect(edited(work, [JSON.parse(sly)], registered).work ?? work).toEqual(
+		work,
+	);
 	// Nothing of a list is done if one of it cannot be.
 	const before = structuredClone(work);
 	refused([
@@ -322,6 +325,7 @@ test("a thousand lots of edits at random leave a work that has its form, and is 
 		const { work: after } = edited(
 			now,
 			Array.from({ length: 1 + next() * 3 }, some),
+			registered,
 		);
 		expect(JSON.stringify(now)).toBe(before);
 		if (!after) {

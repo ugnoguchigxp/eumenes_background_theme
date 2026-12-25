@@ -1,6 +1,9 @@
-import type { WalkPace } from "./environment";
-import { steps } from "../../parts/steps";
+import { steps } from "../steps";
 import type { Way } from "./way";
+
+/** On foot, jogging or on a road bike. */
+export const paces = ["walk", "jog", "bike"] as const;
+export type Pace = (typeof paces)[number];
 
 /** How one goes along the road, at each pace. */
 type Gait = {
@@ -19,8 +22,8 @@ type Gait = {
 	/** How often one looks round at a view: on a bike, seldom. */
 	glances: number;
 };
-/** On foot, the figure's own steps (../../parts/steps.ts). */
-export const gaits: Record<WalkPace, Gait> = {
+/** On foot, the figure's own steps (../steps.ts). */
+export const gaits: Record<Pace, Gait> = {
 	walk: {
 		speed: steps.walk.stride * steps.walk.rate,
 		stride: steps.walk.stride,
@@ -98,7 +101,7 @@ export type Pose = {
  * the highland) they now and then turn their head to take it in. A change of pace comes in over
  * a few seconds.
  */
-export function createWalker(way: Way, start = 0, pace: WalkPace = "walk") {
+export function createWalker(way: Way, start = 0, pace: Pace = "walk") {
 	let walked = start;
 	let target = gaits[pace];
 	const gait: Gait = { ...target };
@@ -109,6 +112,8 @@ export function createWalker(way: Way, start = 0, pace: WalkPace = "walk") {
 	let glance = 0;
 	let glanceAim = 0;
 	let lookedAt = Number.NEGATIVE_INFINITY;
+	/** How much of the pace the way leaves. */
+	let slow = way.slowAt?.(start) ?? 1;
 	/** How far the eyes are raised to what they look at. */
 	let raised = 0;
 
@@ -150,7 +155,7 @@ export function createWalker(way: Way, start = 0, pace: WalkPace = "walk") {
 			return walked;
 		},
 		/** The pace from now on: walking, jogging or riding. */
-		set pace(next: WalkPace) {
+		set pace(next: Pace) {
 			target = gaits[next];
 		},
 		/** Takes up the chosen pace at once, as before the first step. */
@@ -173,8 +178,10 @@ export function createWalker(way: Way, start = 0, pace: WalkPace = "walk") {
 			] as const)
 				toward(key, 2);
 			gait.leans = target.leans;
+			slow +=
+				((way.slowAt?.(walked) ?? 1) - slow) * (1 - Math.exp(-seconds / 0.8));
 			const metres =
-				gait.speed * (1 + 0.04 * Math.sin(walked * 0.011)) * seconds;
+				gait.speed * slow * (1 + 0.04 * Math.sin(walked * 0.011)) * seconds;
 			walked += metres;
 			phase += (metres / gait.stride) * Math.PI;
 		},
@@ -230,7 +237,7 @@ export function createWalker(way: Way, start = 0, pace: WalkPace = "walk") {
 				glance += (glanceAim - glance) * toward;
 				raised += (rise - raised) * toward;
 			}
-			const speed = gait.speed;
+			const speed = gait.speed * slow;
 			const viewYaw = yaw + glance;
 			return {
 				eye,

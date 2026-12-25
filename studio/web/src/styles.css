@@ -470,7 +470,7 @@
 	}
 
 	.instead {
-		@apply absolute inset-0 grid place-content-center gap-3 p-6 text-center text-muted;
+		@apply absolute inset-0 grid place-content-center gap-3 p-6 text-center text-muted justify-items-center;
 	}
 
 	.mark {

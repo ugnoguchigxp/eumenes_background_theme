@@ -30,7 +30,7 @@ export const growTree = (s: Species) =>
 		s.seed,
 	);
 
-/** The 8 most prominent spray pictures receive a 3rd variation (8*3 + 3*2 = 30 <= 32 atlas tiles). */
+/** The 8 most prominent spray pictures receive a 3rd variation: with 2 of each other one the atlas is full. */
 const threeVariantPictures = new Set<SprayPicture>([
 	oak.spray,
 	cherry.spray,

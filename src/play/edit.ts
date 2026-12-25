@@ -5,7 +5,9 @@
  */
 import { z } from "zod";
 import { partsOf, read, type Fault } from "./check";
+import type { Registered } from "./registered";
 import { name, partsWith, type Beat, type Event, type Work } from "./script";
+import { recorded } from "./versions";
 import { said } from "./wrong";
 
 const drafts = partsWith(name.optional());
@@ -90,8 +92,15 @@ class Wrong extends Error {
 const missing = (id: string, may?: string[]) =>
 	new Wrong(said("missing", ["part of the work", id], may));
 
-/** `work` with what `raw` says done to it, one after the other; it stays itself as it was. */
-export function edited(work: Work, raw: unknown): Edited {
+/**
+ * `work` with what `raw` says done to it, one after the other; it stays itself as it was. What it uses of what is
+ * registered is recorded with it.
+ */
+export function edited(
+	work: Work,
+	raw: unknown,
+	registered: Registered,
+): Edited {
 	const { data, error } = edits.safeParse(raw);
 	if (!data)
 		return {
@@ -114,7 +123,10 @@ export function edited(work: Work, raw: unknown): Edited {
 	const { work: whole, faults } = read(next);
 	if (!whole) return { faults };
 	const left = new Set([...partsOf(whole)].map(({ it }) => it.id));
-	return { work: whole, made: made.filter((id) => left.has(id)) };
+	return {
+		work: recorded(whole, registered),
+		made: made.filter((id) => left.has(id)),
+	};
 }
 
 type Naming = <T extends { id?: string | undefined }>(
@@ -239,7 +251,9 @@ function apply(work: Work, one: Edit, named: Naming) {
 			const it: Record<string, unknown> =
 				one.id === undefined ? work : find(one.id).it;
 			for (const [key, value] of Object.entries(one.set)) {
-				if (FIXED.includes(key)) throw new Wrong(said("fixed", [key]));
+				// (That is recorded, and not said: it can only be forgotten.)
+				const kept = key === "madeWith" && value !== null;
+				if (kept || FIXED.includes(key)) throw new Wrong(said("fixed", [key]));
 				if (value === null) delete it[key];
 				else it[key] = value;
 			}

@@ -21,7 +21,7 @@ import type { Look } from "../../parts/vision/kinds";
 import type { Roof } from "../../parts/weather/precipitation";
 import { createWeather } from "../../parts/weather/three";
 import type { Street } from "./street";
-import { createWalker, type Pose } from "./walker";
+import { createWalker, type Pose } from "../../parts/walking/walker";
 import { cityWay } from "./way";
 
 /**

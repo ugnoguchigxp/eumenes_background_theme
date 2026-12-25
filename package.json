@@ -16,6 +16,7 @@
 		"./algorithms/nyc": "./src/algorithms/nyc/index.ts",
 		"./algorithms/rock": "./src/algorithms/rock/index.ts",
 		"./algorithms/scatter": "./src/algorithms/scatter/index.ts",
+		"./algorithms/vault": "./src/algorithms/vault/index.ts",
 		"./algorithms/works": "./src/algorithms/works/index.ts",
 		"./parts/backdrop-gl": "./src/parts/backdrop-gl.ts",
 		"./parts/climate/choice": "./src/parts/climate/choice.ts",

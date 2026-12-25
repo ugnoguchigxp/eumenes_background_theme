@@ -8,6 +8,7 @@ import {
 	edited,
 	emptyWork,
 	happens,
+	recorded,
 	registered,
 	type Edit,
 	type Fault,
@@ -236,7 +237,9 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 				db.insert(works)
 					.values({ id, head: 0, revision: 1, createdAt: now, updatedAt: now })
 					.run();
-				const head = put(db, id, work, { by, madeAt: now });
+				// (Of one that does not say what it was made with, it is taken that it is what there is.)
+				const whole = recorded(work, registered);
+				const head = put(db, id, whole, { by, madeAt: now });
 				db.update(works).set({ head }).where(eq(works.id, id)).run();
 				return opened(rowOf(db, id));
 			});
@@ -249,7 +252,7 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 				id,
 				revision,
 				(db, row, madeAt) => {
-					const done = edited(opened(row).work, edits);
+					const done = edited(opened(row).work, edits, registered);
 					if (!done.work)
 						throw new HttpError(422, "この直しはできません。", {
 							faults: done.faults,

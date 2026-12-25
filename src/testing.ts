@@ -16,4 +16,4 @@ export { createJourney } from "./themes/submarine/journey";
 export { createLand } from "./themes/walk/nature/land";
 export { createRoute } from "./themes/walk/nature/route";
 export { natureWay } from "./themes/walk/nature/way";
-export { createWalker } from "./themes/walk/walker";
+export { createWalker } from "./parts/walking/walker";

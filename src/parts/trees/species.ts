@@ -1,3 +1,4 @@
+import { ash, pedunculateOak } from "./atlantic";
 import {
 	birch,
 	birchClump,
@@ -42,9 +43,14 @@ const free: readonly Species[] = [
 	larch,
 	roadsideCherry,
 ];
-/** Every base model, those that are only seen in gardens last. */
-export const species: readonly Species[] = [...free, trainedPine];
-/** The places in `species` of all that grow as they will. */
+/** Every base model: after them the one that is only seen in gardens, and those of a coast far from here. */
+export const species: readonly Species[] = [
+	...free,
+	trainedPine,
+	pedunculateOak,
+	ash,
+];
+/** The places in `species` of all that grow as they will in these woods. */
 export const wild: readonly number[] = free.map((_, model) => model);
 
 const placesOf = new Map<Kind, number[]>();

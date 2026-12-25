@@ -3,7 +3,8 @@
  * ./making.ts, and nowhere else but in tests. This one is for both sides.
  */
 import peach from "../../scripts/play/momotaro-river.json" with { type: "json" };
-import { form, type Work } from "../../src/play";
+import { registered } from "../../scripts/play/registered";
+import { form, recorded, type Work } from "../../src/play";
 
 export {
 	check,
@@ -13,6 +14,7 @@ export {
 	form,
 	lulls,
 	partsOf,
+	recorded,
 	sceneFrom,
 	tableAt,
 	timetables,
@@ -24,7 +26,7 @@ export {
 	type Timetable,
 	type Work,
 } from "../../src/play";
-export { registered } from "../../scripts/play/registered";
+export { registered };
 export {
 	deeds,
 	nameOf,
@@ -44,4 +46,4 @@ export const happens = ({ scenes }: Work) =>
 	scenes.some(({ beats }) => beats.length > 0);
 
 /** A work to begin from, which can be played. */
-export const sample = form.parse(peach);
+export const sample = recorded(form.parse(peach), registered);

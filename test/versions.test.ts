@@ -1,0 +1,226 @@
+/** A work and the versions of the parts that it was made with. */
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { expect, test } from "bun:test";
+import { bodiesOf, castOf } from "../scripts/play/acting";
+import { readModel } from "../scripts/play/acting/people";
+import momotaro from "../scripts/play/momotaro-river.json" with { type: "json" };
+import { registered as everything } from "../scripts/play/registered";
+import {
+	check,
+	edited,
+	emptyWork,
+	form,
+	recorded,
+	timetables,
+	type Registered,
+	type Work,
+} from "../src/play";
+import { createGiantPeach } from "../src/props/giant-peach";
+import {
+	bodies,
+	peachWork,
+	registered as fixture,
+	twoScenes,
+} from "./play.fixture";
+
+const bank = fixture.stages["river-bank"]!;
+const stone = fixture.props.stone!;
+/** As the fixture, with a second stage, and people. */
+const registered: Registered = {
+	stages: { ...fixture.stages, yard: { ...bank, version: 4 } },
+	props: fixture.props,
+	people: { version: 7, misasked: () => [] },
+};
+/** The same, some of it later. */
+const later: Registered = {
+	stages: { ...registered.stages, "river-bank": { ...bank, version: 2 } },
+	props: { ...registered.props, stone: { ...stone, version: 2 } },
+	people: { version: 8, misasked: () => [] },
+};
+const made = (raw: unknown = twoScenes(), by = registered) =>
+	recorded(form.parse(raw), by);
+const done = (work: Work, edits: unknown, by = registered) => {
+	const { work: after, faults } = edited(work, edits, by);
+	expect(faults).toBeUndefined();
+	return after!;
+};
+const faultsOf = (work: Work, by: Registered) =>
+	check(work, by).faults.map(({ of, kind, names }) => [of, kind, ...names]);
+/** How many beats of each scene are played; none, and it is not even seen how it begins. */
+const playsOf = (work: Work, by: Registered) => {
+	const all = check(work, by);
+	if (!all.work) throw new Error("no work");
+	const tables = timetables(all, by, { bodies });
+	const plays = all.scenes.map(({ plays }) => plays);
+	expect(tables.map(({ scene }) => scene)).toEqual(
+		work.scenes.flatMap(({ id }, i) => (plays[i] ? [id] : [])),
+	);
+	return plays;
+};
+
+test("a work is recorded with the version of all that it uses, and of nothing else", () => {
+	const work = made();
+	expect(work.madeWith).toEqual({
+		stages: { "river-bank": 1 },
+		props: { "giant-peach": 1 },
+		people: 7,
+	});
+	expect(recorded(work, registered)).toEqual(work);
+	expect(form.parse(work)).toEqual(work);
+	expect(made(emptyWork())).toEqual(emptyWork());
+	// What nobody knows has no version.
+	const strange = peachWork();
+	strange.props[0]!.prop = "castle";
+	expect(made(strange).madeWith!.props).toEqual({});
+	// Letter for letter it is the same, however it came to be recorded.
+	const words = [{ op: "change", id: "e4", set: { pace: "slow" } }];
+	expect(JSON.stringify(done(form.parse(twoScenes()), words))).toBe(
+		JSON.stringify(done(work, words)),
+	);
+});
+
+test("what is put in has the version of its day, and what was there keeps its own", () => {
+	const work = done(
+		made(),
+		[
+			{ op: "addProp", thing: { name: "石", prop: "stone" } },
+			{ op: "addCast", person: { name: "おじいさん", person: {} } },
+		],
+		later,
+	);
+	expect(work.madeWith).toEqual({
+		stages: { "river-bank": 1 },
+		props: { "giant-peach": 1, stone: 2 },
+		people: 7,
+	});
+	const less = done(work, [{ op: "remove", id: "peach", deeds: true }], later);
+	expect(less.madeWith!.props).toEqual({ stone: 2 });
+});
+
+test("a work made with other versions is not played, and says once of each which they are", () => {
+	const work = made();
+	expect(faultsOf(work, registered)).toEqual([]);
+	expect(playsOf(work, registered)).toEqual([4, 2]);
+	expect(faultsOf(work, later)).toEqual([
+		["river", "version", "stage", "river-bank", "1", "2"],
+		["grandmother", "version", "people", "", "7", "8"],
+	]);
+	expect(playsOf(work, later)).toEqual([0, 0]);
+	// (Nor is one from a later day than ours.)
+	const from = made(twoScenes(), later);
+	expect(faultsOf(from, registered)).toEqual([
+		["river", "version", "stage", "river-bank", "2", "1"],
+		["grandmother", "version", "people", "", "8", "7"],
+	]);
+	// It is played if nobody knows what it was made with.
+	expect(faultsOf(form.parse(twoScenes()), later)).toEqual([]);
+});
+
+test("only the scenes that use what is another are not played", () => {
+	const raw = twoScenes();
+	raw.scenes[1]!.stage = "yard";
+	raw.scenes[1]!.begins = { at: { peach: "bank" } };
+	raw.scenes[1]!.beats = [
+		{ id: "b5", events: [{ id: "e8", do: "wait", long: "short" }] },
+	];
+	const work = made(raw);
+	const plays = (by: Registered) => playsOf(work, { ...registered, ...by });
+	expect(plays(registered)).toEqual([4, 1]);
+	expect(plays({ ...registered, stages: later.stages })).toEqual([0, 1]);
+	expect(plays({ ...registered, people: later.people! })).toEqual([0, 1]);
+	const peach = { ...fixture.props["giant-peach"]!, version: 2 };
+	expect(plays({ ...registered, props: { "giant-peach": peach } })).toEqual([
+		0, 0,
+	]);
+	// What else is wrong is told all the same.
+	raw.scenes[0]!.beats.splice(1, 1);
+	expect(faultsOf(made(raw), later).map(([, kind]) => kind)).toContain("apart");
+});
+
+test("whoever knows of it can have it made with what there is, and nobody can say what it was made with", () => {
+	const work = made();
+	const { fix } = check(work, later).faults[0]!;
+	const anew = done(work, fix, later);
+	expect(faultsOf(anew, later)).toEqual([]);
+	expect(playsOf(anew, later)).toEqual([4, 2]);
+	expect({ ...anew, madeWith: undefined }).toEqual({
+		...work,
+		madeWith: undefined,
+	});
+	const { madeWith } = work;
+	for (const said of [madeWith, {}, 1])
+		expect(
+			edited(work, [{ op: "change", set: { madeWith: said } }], later).faults,
+		).toMatchObject([{ kind: "fixed", names: ["madeWith"] }]);
+	for (const version of [0, 1.5, "1"])
+		expect(
+			check({ ...work, madeWith: { ...madeWith, people: version } }, later)
+				.work,
+		).toBeUndefined();
+});
+
+/**
+ * What hangs on a version, in short: of a stage where everything is, of a prop how it is held and lies, of people who
+ * they are and how they move. If this test fails, one of these has become another. Would works that were made before
+ * look or go otherwise with it? Then raise its version: a stage's in its plan.ts, the others in
+ * scripts/play/registered.ts. Either way write its new letters here.
+ * (Whoever changes only how something is drawn has to think of it alone: that is not seen here.)
+ */
+const PRINTS = {
+	"river-bank 1": "07ada3e31ab3",
+	"giant-peach 1": "ae4ee4285dcc",
+	"people 1": "af07b21b4a13",
+};
+const model = join(import.meta.dir, "../scripts/people/people.bin");
+
+test("nothing that a version stands for has changed since it got its number", async () => {
+	const print = (it: unknown) =>
+		createHash("sha256")
+			.update(
+				// (The last digits are another on another machine; the order of names says nothing.)
+				JSON.stringify(it, (key, value) =>
+					key === "means" || key === "version"
+						? undefined
+						: typeof value === "number"
+							? Number(value.toFixed(3))
+							: value && typeof value === "object" && !Array.isArray(value)
+								? Object.fromEntries(Object.entries(value).sort())
+								: value,
+				),
+			)
+			.digest("hex")
+			.slice(0, 12);
+	const bodyOf = bodiesOf(readModel(await Bun.file(model).bytes()));
+	const people = [
+		momotaro.cast[0]!.person,
+		...Array.from({ length: 8 }, (_, seed) => ({ seed })),
+	];
+	const { grips, lies, floats, dispose } = createGiantPeach();
+	dispose();
+	const stands: Record<string, unknown> = {
+		...everything.stages,
+		"giant-peach": {
+			...everything.props["giant-peach"],
+			grips,
+			lies,
+			floats,
+		},
+		people: people.map((asked) => [castOf(asked), bodyOf(asked)]),
+	};
+	const versions: Record<string, number> = {
+		people: everything.people!.version,
+	};
+	for (const all of [everything.stages, everything.props])
+		for (const [name, { version }] of Object.entries(all))
+			versions[name] = version;
+	expect(Object.keys(stands).sort()).toEqual(Object.keys(versions).sort());
+	expect(
+		Object.fromEntries(
+			Object.entries(stands).map(([name, it]) => [
+				`${name} ${versions[name]}`,
+				print(it),
+			]),
+		),
+	).toEqual(PRINTS);
+});

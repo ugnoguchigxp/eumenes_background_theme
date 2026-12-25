@@ -159,6 +159,41 @@ test("what is wrong is found from the list of it", async ({ page }) => {
 	await expect(page.locator("#card-e5")).toBeInViewport();
 });
 
+test("a work made with other versions of its parts is not shown before somebody takes those that there are", async ({
+	page,
+}) => {
+	await open(page, "見本");
+	await ready(page);
+	await saved(page);
+	const before = await stored(page);
+	const id = await page.evaluate(async (text) => {
+		const work = JSON.parse(text);
+		work.madeWith.people += 1;
+		work.madeWith.stages["river-bank"] += 1;
+		const answer = await fetch("/api/works", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ work }),
+		});
+		return ((await answer.json()) as { id: string }).id;
+	}, before);
+	await page.goto(`/works/${id}`);
+	const instead = page.locator(".instead");
+	await expect(instead).toContainText("今と違う版の部品で作られています", {
+		timeout: 40_000,
+	});
+	await expect(button(page, /^間違いが2つあります/)).toBeVisible();
+	await expect(page.locator(".picture p")).toBeHidden();
+	await pictured(page, "other-versions");
+	await instead.getByRole("button", { name: "今の版に替える" }).click();
+	await ready(page);
+	await saved(page);
+	expect(await stored(page)).toBe(before);
+	await expect(page.getByRole("link", { name: "見る" })).toBeVisible();
+	await button(page, "取り消す").click();
+	await expect(instead).toContainText("今と違う版の部品で作られています");
+});
+
 test("cards are put in, changed, moved and taken out by the keyboard alone", async ({
 	page,
 }) => {

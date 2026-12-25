@@ -4,6 +4,7 @@ import {
 	flightCountries,
 	type FlightCountry,
 } from "../src/themes/flight/environment";
+import { createMont } from "../src/themes/mont";
 import { createSpace } from "../src/themes/space";
 import { createSubmarine } from "../src/themes/submarine";
 import { createTrain } from "../src/themes/train";
@@ -29,6 +30,21 @@ const scenes: Record<string, (host: HTMLElement) => Layer> = {
 	space: (host) => createSpace(host, undefined, SEED),
 	train: (host) => createTrain(host, undefined, { seed: SEED, now }),
 	submarine: (host) => createSubmarine(host, undefined, { seed: SEED, now }),
+	// (Metres along its way: out on the bridge, among the trees at the rock's foot, on the great stairs, in the church and
+	// in the gardens under the abbey.)
+	...Object.fromEntries(
+		Object.entries({
+			bridge: 0,
+			foot: 260,
+			stairs: 575,
+			nave: 820,
+			gardens: 1565,
+		}).map(([name, start]) => [
+			`mont-${name}`,
+			(host: HTMLElement) =>
+				createMont(host, undefined, { seed: SEED, start, now }),
+		]),
+	),
 	...Object.fromEntries(
 		flightCountries.map((land: FlightCountry) => [
 			`flight-${land}`,

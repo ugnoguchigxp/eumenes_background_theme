@@ -17,6 +17,9 @@ export const Kind = {
 	larch: 8,
 	/** A pine that a gardener shapes, to stand in a garden. */
 	trainedPine: 9,
+	/** Those of Europe's Atlantic coast. */
+	pedunculateOak: 10,
+	ash: 11,
 } as const;
 export type Kind = (typeof Kind)[keyof typeof Kind];
 

@@ -14,7 +14,9 @@ export function Faults({ of, nameOf }: { of: string; nameOf: NameOf }) {
 					{wrong(fault, nameOf)}
 					{fault.fix && (
 						<button type="button" onClick={() => session.edit(fault.fix!)}>
-							「歩く」を足して直す
+							{fault.kind === "version"
+								? "今の版に替える"
+								: "「歩く」を足して直す"}
 						</button>
 					)}
 				</li>

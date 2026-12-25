@@ -1,5 +1,12 @@
 /** A server with one work that is kept nowhere: what `createSession` asks of the real one. */
-import { edited, form, sample, type Edit, type Work } from "@shared/play";
+import {
+	edited,
+	form,
+	registered,
+	sample,
+	type Edit,
+	type Work,
+} from "@shared/play";
 import type { OpenWork } from "@shared/schemas/works";
 import { ApiStatusError } from "../src/api";
 import type { Server } from "../src/domains/editor/session";
@@ -30,7 +37,7 @@ export function fakeServer(work: Work = sample) {
 			});
 	};
 	const does = (edits: readonly Edit[]) => {
-		const done = edited(versions[head - 1]!.work, edits);
+		const done = edited(versions[head - 1]!.work, edits, registered);
 		if (!done.work)
 			throw new ApiStatusError(422, {
 				message: "入れられません。",

@@ -11,11 +11,9 @@ export const SPECIES_TEX_W = 16;
 export const SPECIES_TEX_H = 12;
 
 export const IMPOSTOR_COLS = 16;
-export const IMPOSTOR_ROWS = 4;
 export const IMPOSTOR_W = 2048;
-export const IMPOSTOR_H = 1024;
 export const IMPOSTOR_CELL_W = IMPOSTOR_W / IMPOSTOR_COLS;
-export const IMPOSTOR_CELL_H = IMPOSTOR_H / IMPOSTOR_ROWS;
+export const IMPOSTOR_CELL_H = 256;
 export const IMPOSTOR_PAD = 4;
 
 /** Shared helpers reading per-model parameters from uSpeciesData (16 x 12 RGBA32F). */

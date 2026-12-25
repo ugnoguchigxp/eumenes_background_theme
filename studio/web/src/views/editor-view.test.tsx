@@ -301,6 +301,40 @@ describe("the cards", () => {
 		expect(button(/^間違いが2つあります/)).toBeVisible();
 	});
 
+	it("are played with the parts that there are now only once somebody says so", async () => {
+		const madeWith = { ...sample.madeWith!, people: 99 };
+		const { user, now, saved, asked, stage, session } = await opened({
+			...sample,
+			madeWith: { ...madeWith, stages: { "river-bank": 99 } },
+		});
+		const other = () =>
+			within(document.querySelector<HTMLElement>(".room")!).getByRole("status");
+		expect(other()).toHaveTextContent(/今と違う版の部品で作られています/);
+		expect(button(/^間違いが2つあります/)).toBeVisible();
+		await user.click(button(/^おばあさん 人/));
+		expect(screen.getByText(/人の作り手の版99で作られていて/)).toBeVisible();
+		// It can be written on meanwhile.
+		await user.click(button(/2\. 土手へ運ぶ/));
+		await user.click(field("前の場面の続きから始める"));
+		expect(now().work.scenes[1]!.begins).toEqual({
+			at: { grandmother: "shallows", peach: "shallows" },
+		});
+		await user.click(field("前の場面の続きから始める"));
+		await user.click(button(/^おばあさん 人/));
+		// Beside the person, and on the picture: either does for all of it.
+		expect(
+			screen.getAllByRole("button", { name: "今の版に替える" }),
+		).toHaveLength(2);
+		await user.click(within(other()).getByRole("button"));
+		expect(JSON.stringify(now().work)).toBe(JSON.stringify(sample));
+		expect(now().faults).toEqual([]);
+		expect(stage.host.now().state).toBe("ready");
+		await saved();
+		expect(asked.at(-1)).toBe("今の版の部品に替えた");
+		await act(() => session.goTo("before"));
+		expect(other()).toHaveTextContent(/今と違う版の部品/);
+	});
+
 	it("are sent to a mark that is chosen on the picture", async () => {
 		const { user, now } = await opened();
 		expect(screen.queryByRole("button", { name: "土手の上" })).toBeNull();

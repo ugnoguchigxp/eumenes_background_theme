@@ -1,5 +1,6 @@
 import type { RingRoad } from "../../parts/ringtown/kinds";
-import { cityWay, type Way } from "./way";
+import type { Way } from "../../parts/walking/way";
+import { cityWay } from "./way";
 
 /** The way through the ring: as through a town, but one looks out where there is a view. */
 export function ringWay(road: RingRoad): Way {

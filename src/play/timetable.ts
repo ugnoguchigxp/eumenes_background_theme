@@ -90,8 +90,8 @@ export function timetables(
 	let last: Timetable | undefined;
 	for (const [i, judged] of scenes.entries()) {
 		const scene = work.scenes[i]!;
-		const { opening, plays } = judged;
-		if (!opening) {
+		const { opening, other, plays } = judged;
+		if (!opening || other) {
 			last = undefined;
 			continue;
 		}
@@ -136,7 +136,7 @@ export function sceneFrom(
 function lay(
 	table: Timetable,
 	{ beats }: SceneScript,
-	{ opening, plays }: Required<Omit<Judged, "id">>,
+	{ opening, plays }: Required<Pick<Judged, "opening" | "plays">>,
 	stage: StagePlan,
 	{ bodies, saying = reading }: Timing,
 ) {

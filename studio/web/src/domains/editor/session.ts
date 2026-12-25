@@ -59,6 +59,8 @@ export type Session = ReturnType<typeof createSession>;
 /** Milliseconds without a letter after which words that are being written are saved. */
 const PAUSE = 1000;
 const judgedOf = (work: Work) => check(work, registered) as Judgement;
+const editedHere = (work: Work, edits: unknown) =>
+	edited(work, edits, registered);
 
 export function createSession(opened: OpenWork, server: Server) {
 	/** `key` tells the server that something is sent once more. */
@@ -101,7 +103,7 @@ export function createSession(opened: OpenWork, server: Server) {
 			const edits = renamed(one.edits, names) as Edit[];
 			const done = lost.some((id) => all.includes(`"${id}"`))
 				? undefined
-				: edited(now, edits);
+				: editedHere(now, edits);
 			one.made.forEach((id, i) => {
 				const other = done?.made?.[i];
 				if (other === undefined) lost.push(id);
@@ -120,7 +122,7 @@ export function createSession(opened: OpenWork, server: Server) {
 			const done =
 				id !== undefined && lost.includes(id)
 					? undefined
-					: edited(now, changing(same, said));
+					: editedHere(now, changing(same, said));
 			if (done?.work) {
 				typing = { id: same, set: said, before: now };
 				now = done.work;
@@ -172,7 +174,7 @@ export function createSession(opened: OpenWork, server: Server) {
 				});
 				queue.shift();
 				// (The server's word counts, whatever was thought here: others may have been at it since it was first sent.)
-				const thought = JSON.stringify(edited(before, edits).work);
+				const thought = JSON.stringify(editedHere(before, edits).work);
 				if (JSON.stringify(saved.work) === thought) set({ saved, cut: false });
 				else rebase(saved);
 			} catch (error) {
@@ -253,7 +255,7 @@ export function createSession(opened: OpenWork, server: Server) {
 		edit(edits: Edit[]): string[] | undefined {
 			settle();
 			if (locked()) return;
-			const done = edited(work(), edits);
+			const done = editedHere(work(), edits);
 			if (!done.work) {
 				tell(done.faults.map(({ why }: Fault) => why).join(" "));
 				return;
@@ -269,7 +271,7 @@ export function createSession(opened: OpenWork, server: Server) {
 			if (typing && typing.id !== id) settle();
 			const before = typing?.before ?? work();
 			const said = { ...typing?.set, ...words };
-			const done = edited(before, changing(id, said));
+			const done = editedHere(before, changing(id, said));
 			if (!done.work) return;
 			typing = { id, set: said, before };
 			set({ judged: judgedOf(done.work), changed: [] });

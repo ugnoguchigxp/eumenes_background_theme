@@ -28,10 +28,12 @@ const folders = [
 	"parts/craft/assets",
 	"parts/garden/assets",
 	"parts/household/assets",
+	"themes/mont/assets",
 ].map((path) => join(src, path));
 /** @type {Record<string, string>} */
 const types = {
 	glb: "model/gltf-binary",
+	"glb.gz": "application/gzip",
 	webp: "image/webp",
 	avif: "image/avif",
 };
@@ -42,7 +44,7 @@ const types = {
  */
 export function fileAt(directory, path) {
 	const [, name, type] =
-		/^\/assets\/([\w-]+\.(glb|webp|avif))$/.exec(path) ?? [];
+		/^\/assets\/([\w-]+\.(glb|glb\.gz|webp|avif))$/.exec(path) ?? [];
 	const folder = name && folders.find((at) => existsSync(join(at, name)));
 	if (folder) return { contentType: types[type], path: join(folder, name) };
 	if (!/^\/[a-z]+-worker\.ts$/.test(path)) return;

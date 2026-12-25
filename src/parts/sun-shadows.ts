@@ -49,7 +49,8 @@ function disc(count: number) {
 }
 
 /**
- * `shadowAt(place, normal)`: how much of the sun's disc is hidden there, 0 to 1. Needs `uSunDir`.
+ * `shadowAt(place, normal)`: how much of the sun's disc is hidden there, 0 to 1. Needs `uSunDir`. (Behind a branch one asks
+ * `shadowThere`, with what `onShadowMap` says of the place, and with how that changes from one pixel to the next.)
  *
  * The samples lie evenly over the disc, each blended by the hardware from the four texels round it,
  * so an edge is a smooth slope: no noise, no steps. Where a pixel covers more of the land than the
@@ -61,11 +62,8 @@ uniform highp sampler2DShadow uShadowMap;
 uniform mat4 uShadowMatrix;
 uniform float uShadowStrength;
 const vec2 sunDisc[${samples}] = vec2[${samples}](${disc(samples)});
-float shadowAt(vec3 worldPos, vec3 n) {
-	// (Before any branch: what the pixel covers comes from its neighbours.)
-	vec3 at = (uShadowMatrix * vec4(worldPos, 1.0)).xyz * 0.5 + 0.5;
-	vec2 dx = dFdx(at.xy);
-	vec2 dy = dFdy(at.xy);
+vec3 onShadowMap(vec3 worldPos) { return (uShadowMatrix * vec4(worldPos, 1.0)).xyz * 0.5 + 0.5; }
+float shadowThere(vec3 at, vec3 n, vec2 dx, vec2 dy) {
 	if (uShadowStrength <= 0.01) return 0.0;
 	float edge = min(min(at.x, 1.0 - at.x), min(at.y, 1.0 - at.y));
 	if (edge <= 0.0 || at.z >= 1.0 || at.z <= 0.0) return 0.0;
@@ -93,6 +91,11 @@ float shadowAt(vec3 worldPos, vec3 n) {
 		open += texture(uShadowMap, vec3(at.xy + off, at.z + dot(off, slope)));
 	}
 	return (1.0 - open * ${f(1 / samples)}) * smoothstep(0.0, 0.12, edge);
+}
+float shadowAt(vec3 worldPos, vec3 n) {
+	// (Before any branch: what the pixel covers comes from its neighbours.)
+	vec3 at = onShadowMap(worldPos);
+	return shadowThere(at, n, dFdx(at.xy), dFdy(at.xy));
 }
 `;
 

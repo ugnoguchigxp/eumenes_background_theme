@@ -25,6 +25,9 @@ const scenes = [
 	"space",
 	"train",
 	"submarine",
+	...["bridge", "foot", "stairs", "nave", "gardens"].map(
+		(place) => `mont-${place}`,
+	),
 	...flightCountries.map((land) => `flight-${land}`),
 	...walkLands.map((land) => `walk-${land}`),
 ];

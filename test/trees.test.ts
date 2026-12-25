@@ -13,10 +13,15 @@ import { foliageAt } from "../src/parts/trees/seasons";
 import { buildSpeciesData, createTreeKit } from "../src/parts/trees/kit";
 import { Kind, modelOf, species, wild } from "../src/parts/trees/species";
 import { buildAlphaMipmaps } from "../src/parts/trees/mipmaps";
-import { SIDE, sprigOn } from "../src/parts/trees/sprays";
+import {
+	ATLAS_COLS,
+	ATLAS_ROWS,
+	SIDE,
+	sprigOn,
+} from "../src/parts/trees/sprays";
 import { type FormName, sprigForm } from "../src/parts/trees/sprig-forms";
 import { needlesOf } from "../src/parts/trees/sprigs";
-import { growTree } from "../src/parts/trees/orders";
+import { growTree, layers } from "../src/parts/trees/orders";
 import { add, cross, length, sub, unit, type V } from "../src/parts/vector";
 
 const nameOf = (s: Species) =>
@@ -72,6 +77,14 @@ test.each(models.map((m) => [nameOf(m.s), m] as const))(
 	},
 );
 
+test("the atlas has a tile for every variation of the sprays", () => {
+	const used = layers.flatMap(([leaf, leaves, flower, flowers]) => [
+		leaf + leaves,
+		flower + flowers,
+	]);
+	expect(Math.max(...used)).toBeLessThanOrEqual(ATLAS_COLS * ATLAS_ROWS);
+});
+
 test("a kit has no room for more models than its shaders look up", () => {
 	const roster = Array.from({ length: 17 }, (_, model) => model);
 	const none = null as never;
@@ -108,11 +121,18 @@ test("a kit tells of a model that is not there or is there twice, and has each o
 	});
 });
 
-test("all 16 wild Japanese base models, as many as a kit has room for, and the trained ones after them, across all kinds", () => {
+test("all 16 wild Japanese base models, as many as a kit has room for, and the trained ones and those of another coast after them, across all kinds", () => {
 	expect(wild).toEqual(Array.from({ length: 16 }, (_, model) => model));
-	expect(species.map(({ training }) => !training)).toEqual(
-		species.map((_, model) => wild.includes(model)),
-	);
+	const others = species.slice(wild.length);
+	expect(others.map(({ training }) => !!training)).toEqual([
+		true,
+		false,
+		false,
+	]);
+	// (None of a coast far from here comes up in these woods.)
+	for (const kind of new Set(wild.map((model) => species[model]!.kind)))
+		for (let seed = 0; seed < 60; seed++)
+			expect(modelOf(kind, seed)).toBeLessThan(wild.length);
 	for (const kind of Object.values(Kind)) {
 		expect(species.some((s) => s.kind === kind)).toBe(true);
 	}
@@ -402,7 +422,7 @@ const pictures = [
 ];
 
 test("every kind's sprig bears leaves or needles of their real size, within its card", () => {
-	expect(pictures.length).toBe(11);
+	expect(pictures.length).toBe(12);
 	for (const [k, [picture, room]] of pictures.entries()) {
 		const { leaves, tufts } = sprigOn(k, picture, room);
 		const within = ([x, y]: V) => {

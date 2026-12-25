@@ -23,6 +23,8 @@ export function Stage() {
 				? "at"
 				: undefined;
 	const chosen = key && part ? Object(part.it)[key] : undefined;
+	/** What has it played with the parts that there are, where it was made with others. */
+	const renew = judged.faults.find(({ kind }) => kind === "version")?.fix;
 	return (
 		<div className="room">
 			<div className="picture-place" ref={place} data-state={state}>
@@ -48,7 +50,18 @@ export function Stage() {
 					<div className="instead" role="status">
 						{state === "making" && "舞台を用意しています…"}
 						{state === "empty" &&
-							"まだ見せられる場面がありません。左で場面を、右でカードを足してください。"}
+							(renew ? (
+								<>
+									<p>
+										この作品は、今と違う版の部品で作られています。今の版に替えると、絵や秒数が変わることがあります。
+									</p>
+									<button type="button" onClick={() => session.edit(renew)}>
+										今の版に替える
+									</button>
+								</>
+							) : (
+								"まだ見せられる場面がありません。左で場面を、右でカードを足してください。"
+							))}
 						{(state === "lost" || state === "failed") && (
 							<>
 								<p>

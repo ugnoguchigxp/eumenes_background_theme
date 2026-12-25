@@ -171,7 +171,7 @@ export function createMcp(works: Works, env: AppEnv) {
 					.record(z.string(), z.unknown())
 					.optional()
 					.describe(
-						"a whole work, in the form that read_work gives; if it is left out the work is empty, and edit_work writes it",
+						'a whole work, in the form that read_work gives, and without "madeWith", which the studio records; if it is left out the work is empty, and edit_work writes it',
 					),
 			}),
 			async ({ work }) => outcome(await works.create(work, "mcp")),

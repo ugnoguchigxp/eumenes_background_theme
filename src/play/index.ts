@@ -18,5 +18,6 @@ export {
 	type Timetable,
 	type Timing,
 } from "./timetable";
+export { recorded } from "./versions";
 export { stepAt, type Step } from "./ways";
 export type { Kind } from "./wrong";

@@ -1,5 +1,5 @@
 import { noise2 } from "../../../parts/value-noise";
-import type { Way } from "../way";
+import type { Way } from "../../../parts/walking/way";
 import type { SceneName } from "./kinds";
 import type { Land } from "./land";
 

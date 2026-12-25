@@ -100,6 +100,8 @@ const sentences: Record<Kind, Telling> = {
 	likeAMark: (_, name) => `番号「${name}」が、舞台の立ち位置の名前と同じです`,
 	person: (of, who, what) =>
 		`${of(who)}の特徴に、使えない物があります（${what}）`,
+	version: (of, what, name, had, here) =>
+		`この作品は${what === "people" ? "人の作り手" : `${parts[what]}「${of(name)}」`}の版${had}で作られていて、ここにあるのは版${here}です。絵や秒数が変わることがあります`,
 	missing: (of, what, name) =>
 		`${parts[what] ?? what}「${of(name)}」は、ここにはありません`,
 	away: (of, name) => `${of(name)}は、この場面に出ていません`,

@@ -24,6 +24,13 @@ const sentences = {
 	twice: (name: string) => `two are called ${name}`,
 	likeAMark: (name: string) => `a mark of the stage is called ${name} too`,
 	person: (who: string, what: string) => `the person of ${who}: ${what}`,
+	version: (
+		what: "stage" | "prop" | "people",
+		name: string,
+		had: string,
+		here: string,
+	) =>
+		`the work was made with version ${had} of ${what === "people" ? "the people" : `the ${what} ${name}`}, and here is version ${here}: it may look and go otherwise`,
 	missing: (what: Missing, name: string) => `no such ${what}: ${name}`,
 	away: (name: string) => `${name} is not in this scene`,
 	nothingBefore: () =>

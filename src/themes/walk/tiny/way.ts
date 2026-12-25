@@ -1,4 +1,5 @@
-import { cityWay, type Way } from "../way";
+import type { Way } from "../../../parts/walking/way";
+import { cityWay } from "../way";
 import type { HouseRoad } from "./kinds";
 
 /**

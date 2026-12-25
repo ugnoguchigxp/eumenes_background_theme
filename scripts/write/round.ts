@@ -61,7 +61,9 @@ const schema = z.toJSONSchema(answer, { reused: "ref", target: "draft-7" });
  * is selected, and the ones beside them; without any, all are.
  */
 const LONG = 16_000;
-function shown({ scenes, ...rest }: Work, selected: readonly string[]) {
+function shown(work: Work, selected: readonly string[]) {
+	// (What it was made with is nothing that a writer could use.)
+	const { scenes, madeWith: _, ...rest } = work;
 	const all = JSON.stringify({ ...rest, scenes });
 	if (all.length <= LONG) return all;
 	const near = new Set(
@@ -140,7 +142,7 @@ function judged(
 	const { edits: wanted, ...rest } = read.data;
 	if (!wanted.length)
 		return { faults: [], written: { edits: wanted, work, ...rest } };
-	const done = edited(work, wanted);
+	const done = edited(work, wanted, registered);
 	if (!done.work) return { faults: done.faults };
 	const had = new Set(faultsOf(work, registered).map(keyOf));
 	const faults = faultsOf(done.work, registered).filter(
@@ -150,7 +152,8 @@ function judged(
 		? { faults }
 		: { faults, written: { edits: wanted, work: done.work, ...rest } };
 }
+/** (That it was made with another version is no fault of whoever writes.) */
 const faultsOf = (work: Work, registered: Registered) =>
-	check(work, registered).faults;
+	check(work, registered).faults.filter(({ kind }) => kind !== "version");
 /** A fault is the same one as before if it is of the same kind, about the same part. */
 const keyOf = ({ step, of }: Fault) => `${step} ${of}`;

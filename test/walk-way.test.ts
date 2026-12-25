@@ -4,7 +4,7 @@ import { BLOCK } from "../src/parts/town/kinds";
 import { sections } from "../src/parts/megacity/kinds";
 import { createStrip } from "../src/parts/town/strip";
 import { createStreet } from "../src/themes/walk/street";
-import { createWalker } from "../src/themes/walk/walker";
+import { createWalker } from "../src/parts/walking/walker";
 import { cityWay } from "../src/themes/walk/way";
 
 const seeds = [1, 1007, 54330];

@@ -13,7 +13,7 @@ import type { TreeStock } from "../../../parts/trees/stock";
 import { mix, smooth } from "../../../parts/vector";
 import type { Look } from "../../../parts/vision/kinds";
 import { AHEAD } from "../shadows";
-import { createWalker, type Pose } from "../walker";
+import { createWalker, type Pose } from "../../../parts/walking/walker";
 import { walkHaunt, walkPassage } from "./birds";
 import { createGround } from "./ground";
 import { groveOf, groves } from "./groves";

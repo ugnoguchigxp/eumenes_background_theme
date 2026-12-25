@@ -12,7 +12,8 @@ import {
 	type TourRoad,
 } from "../../parts/garden/tour";
 import { add, smooth, type V } from "../../parts/vector";
-import { cityWay, type Way } from "./way";
+import type { Way } from "../../parts/walking/way";
+import { cityWay } from "./way";
 
 /** Metres that one keeps nearer to the garden than the veranda's middle, and on the way to its posts and from them. */
 const NEARER = 0.3;

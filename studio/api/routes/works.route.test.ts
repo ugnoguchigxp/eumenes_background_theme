@@ -119,6 +119,28 @@ describe("works", () => {
 		db.close();
 	});
 
+	it("records what a work is made with, and stops one that was made with something else", async () => {
+		const { madeWith, ...unsaid } = sample;
+		const first = await made(unsaid);
+		expect(text(first.work)).toBe(text(sample));
+		const older = {
+			...sample,
+			madeWith: { ...madeWith!, people: madeWith!.people! + 1 },
+		};
+		const { id, work } = await made(older);
+		expect(text(work)).toBe(text(older));
+		const refused = await app.request(`/api/works/${id}/page`);
+		expect(refused.status).toBe(409);
+		const { faults } = await problemOf(refused);
+		expect(faults).toMatchObject([{ kind: "version", of: "grandmother" }]);
+		// Another change leaves it so.
+		const titledOnly = await edit(id, 1, titled(sample.title));
+		expect(text(titledOnly.work)).toBe(text(older));
+		const anew = await edit(id, 2, faults![0]!.fix!);
+		expect(text(anew.work)).toBe(text(sample));
+		expect(text((await go(id, 3, "before")).work)).toBe(text(older));
+	});
+
 	it("begins with an empty work, and lists the one changed last first", async () => {
 		const empty = await made();
 		expect(empty.work).toEqual(emptyWork());

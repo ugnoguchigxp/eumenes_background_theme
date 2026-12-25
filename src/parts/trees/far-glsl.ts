@@ -7,7 +7,6 @@ import {
 	IMPOSTOR_CELL_H,
 	IMPOSTOR_CELL_W,
 	IMPOSTOR_COLS,
-	IMPOSTOR_H,
 	IMPOSTOR_PAD,
 	IMPOSTOR_W,
 	LEAF_GLOW,
@@ -29,7 +28,7 @@ const onSheetGlsl = /* glsl */ `
 vec2 onSheet(float m, float view, vec2 within) {
 	float cell = floor(m + 0.5) * 4.0 + mod(view + 8.0, 4.0);
 	vec2 corner = vec2(mod(cell, ${num(IMPOSTOR_COLS)}), floor(cell / ${num(IMPOSTOR_COLS)})) * vec2(${num(IMPOSTOR_CELL_W)}, ${num(IMPOSTOR_CELL_H)}) + ${num(IMPOSTOR_PAD)};
-	return (corner + within * vec2(${num(IMPOSTOR_CELL_W - 2 * IMPOSTOR_PAD)}, ${num(IMPOSTOR_CELL_H - 2 * IMPOSTOR_PAD)})) / vec2(${num(IMPOSTOR_W)}, ${num(IMPOSTOR_H)});
+	return (corner + within * vec2(${num(IMPOSTOR_CELL_W - 2 * IMPOSTOR_PAD)}, ${num(IMPOSTOR_CELL_H - 2 * IMPOSTOR_PAD)})) / vec2(${num(IMPOSTOR_W)}, ${num(IMPOSTOR_CELL_H)} * ceil(float(MODELS) * 4.0 / ${num(IMPOSTOR_COLS)}));
 }
 `;
 /**
@@ -208,5 +207,47 @@ void main() {
 	if (vLeft < 0.999) alpha = dissolved(alpha * vLeft, vec3(vLeaves.xy, vModel));
 	if (alpha < 0.125) discard;
 	gl_FragColor = vec4(fogged(colour, dist, view), alpha);
+}
+`;
+
+/**
+ * The same pictures of trees as the sun sees them, for its map of shadows (../sun-shadows.ts): each stands before it
+ * like a sail, through the middle of the crown. So a tree's shadow is as thin as the tree itself is then.
+ */
+export const cardCastVertex = /* glsl */ `
+attribute vec4 aAt;
+attribute vec4 aKind;
+uniform vec4 uFrames[MODELS];
+uniform vec3 uSunDir;
+varying vec2 vUv;
+${onSheetGlsl}
+void main() {
+	vec4 frame = uFrames[int(aKind.x + 0.5)];
+	if (frame.z <= 0.0) {
+		gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
+		return;
+	}
+	float size = aAt.w / frame.z;
+	vec3 right = normalize(vec3(uSunDir.z, 0.0, -uSunDir.x) + vec3(1e-4, 0.0, 0.0));
+	vec3 up = normalize(cross(uSunDir, right));
+	float c = cos(aKind.w);
+	float s = sin(aKind.w);
+	float view = floor(atan(uSunDir.x * c + uSunDir.z * s, -uSunDir.x * s + uSunDir.z * c) / 1.5707963 + 0.5);
+	vUv = onSheet(aKind.x, view, vec2(position.x + 0.5, position.y));
+	vec3 middle = aAt.xyz + vec3(0.0, 0.5 * frame.y * size, 0.0);
+	vec3 at = middle + right * position.x * frame.x * 2.0 * size + up * (position.y - 0.5) * frame.y * size;
+	gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(at, 1.0);
+}
+`;
+export const cardCastFragment = /* glsl */ `
+uniform sampler2D uSheet;
+varying vec2 vUv;
+void main() {
+	// (Where twigs are too fine for the sheet, as many texels in a square of four by four as they would cover.)
+	ivec2 at = ivec2(gl_FragCoord.xy) & 3;
+	int order = (at.x ^ at.y) * 4 + at.y;
+	order = ((order & 1) << 3) | ((order & 2) << 1) | ((order & 4) >> 1) | ((order & 8) >> 3);
+	if (texture2D(uSheet, vUv).a < (float(order) + 0.5) / 16.0) discard;
+	gl_FragColor = vec4(1.0);
 }
 `;

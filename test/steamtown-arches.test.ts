@@ -5,7 +5,7 @@ import { buildTown } from "../src/parts/steamtown/block";
 import { ARCH, Kind, plan } from "../src/parts/steamtown/kinds";
 import { cityWay } from "../src/themes/walk/way";
 import { createTownStreet } from "../src/themes/walk/street";
-import { createWalker } from "../src/themes/walk/walker";
+import { createWalker } from "../src/parts/walking/walker";
 
 const rowsOf = (values: readonly number[]) =>
 	Array.from({ length: values.length / STRIDE }, (_, i) =>

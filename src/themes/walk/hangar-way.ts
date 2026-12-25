@@ -1,7 +1,8 @@
 import { isHall, mastSide, type HangarRoad } from "../../parts/hangar/kinds";
 import { meltSide, meltsOf } from "../../parts/hangar/smelter";
 import { BLOCK } from "../../parts/town/kinds";
-import { cityWay, type Way } from "./way";
+import type { Way } from "../../parts/walking/way";
+import { cityWay } from "./way";
 
 /** Metres before what is molten in the scrapyard from where one looks at it, and to where. */
 const [FROM_AFAR, NEARLY_BY] = [36, 4];

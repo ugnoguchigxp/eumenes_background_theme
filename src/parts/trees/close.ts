@@ -121,7 +121,8 @@ function branchesOf(tree: readonly number[], cards: readonly SprayData[]) {
 
 /**
  * The solid sprigs round the eye (./nearness.ts: `close`), for the models whose cards are painted from
- * sprigs. Which cards are near and in view is worked out anew for every picture.
+ * sprigs. Which cards are near and in view is worked out anew for every picture. `share` of as many as that says are
+ * drawn at the most: where many trees stand close about the way, all of them would be more than there is time for.
  */
 export function createCloseSprigs(
 	scene: Scene,
@@ -129,7 +130,10 @@ export function createCloseSprigs(
 	/** The kit's models, and the tiles of each. */
 	species: readonly Species[],
 	layers: TreeStock["layers"],
+	share = 1,
 ) {
+	const mostOf = (name: keyof typeof close.forms) =>
+		Math.ceil(close.forms[name].most * share);
 	const reach = uniforms.uCloseReach as { value: number };
 	const seenTo = uniforms.uCloseForms as { value: Vector2 };
 	const from = uniforms.uCloseFrom as { value: Vector3 };
@@ -281,7 +285,7 @@ export function createCloseSprigs(
 					createDraw(
 						forms[name],
 						made[inFlower(tile) ? 1 : 0]![level]!,
-						close.forms[name].most,
+						mostOf(name),
 					),
 				);
 				draws.set(tile, each);
@@ -320,15 +324,14 @@ export function createCloseSprigs(
 				for (const draw of each) draw.count = 0;
 			const found = inReach();
 			// Where there are too many the reach is less, so that a card and its sprig agree which is seen.
-			const { fine, plain, coarse } = close.forms;
 			reach.value = Math.min(
 				close.reach,
-				found[coarse.most]?.key ?? close.reach,
+				found[mostOf("coarse")]?.key ?? close.reach,
 			);
 			const nearest = found.map(({ far }) => far).sort((a, b) => a - b);
-			const within = ({ to, most }: { to: number; most: number }) =>
-				Math.min(to, (nearest[most] ?? 1e6) - SLACK);
-			seenTo.value.set(within(fine), within(plain));
+			const within = (name: "fine" | "plain") =>
+				Math.min(close.forms[name].to, (nearest[mostOf(name)] ?? 1e6) - SLACK);
+			seenTo.value.set(within("fine"), within("plain"));
 			const ends = [...seenTo.value.toArray(), 1e6];
 			for (const card of found) {
 				if (card.key >= reach.value) break;

@@ -25,7 +25,6 @@ import {
 	IMPOSTOR_CELL_H,
 	IMPOSTOR_CELL_W,
 	IMPOSTOR_COLS,
-	IMPOSTOR_H,
 	IMPOSTOR_PAD,
 	IMPOSTOR_W,
 	impostorBakeFragment,
@@ -41,6 +40,8 @@ void main() {
 	gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
 }
 `;
+/** The large picture is given back after so many pictures with nothing to paint: while a season turns, there is something every few. */
+const IDLE = 48;
 /** Each place of a cell from its LARGER by LARGER of the large picture: colours as much as they cover, and what most of it is. */
 const shrinkFragment = /* glsl */ `
 precision highp float;
@@ -86,7 +87,9 @@ export function createImpostorBaker(
 	/** So many times the sheet's size each way. */
 	finer = 1,
 ) {
-	const [sheetW, sheetH] = [IMPOSTOR_W * finer, IMPOSTOR_H * finer];
+	// (Only as high as its models need: a sheet of all that there may ever be is mostly empty.)
+	const rows = Math.ceil((most * VIEW_ANGLES.length) / IMPOSTOR_COLS);
+	const [sheetW, sheetH] = [IMPOSTOR_W * finer, IMPOSTOR_CELL_H * rows * finer];
 	const target = new WebGLRenderTarget(sheetW, sheetH, {
 		count: 2,
 		samples: 0,
@@ -176,10 +179,17 @@ export function createImpostorBaker(
 		};
 	}
 
+	/** Pictures since the last in which something was painted. */
+	let idle = 0;
 	/** Paints the models whose phase in `phases` is another than when they were last painted. */
 	function bake(phases: readonly string[], hasFoliage: readonly boolean[]) {
 		const due = [...entries].filter(([m, e]) => e.painted !== phases[m]);
-		if (!due.length) return;
+		if (!due.length) {
+			// (It is needed again only when the leaves turn: until then it takes no room on the card.)
+			if (idle < IDLE && ++idle === IDLE) large.dispose();
+			return;
+		}
+		idle = 0;
 		const beforeTarget = renderer.getRenderTarget();
 		const beforeClearAlpha = renderer.getClearAlpha();
 		renderer.setClearAlpha(0);

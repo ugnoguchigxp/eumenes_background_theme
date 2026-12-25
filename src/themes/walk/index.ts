@@ -44,7 +44,7 @@ import {
 	type District as HouseDistrict,
 } from "./tiny/kinds";
 import { tinyWay } from "./tiny/way";
-import { createWalker, type CompanionGait } from "./walker";
+import { createWalker, type CompanionGait } from "../../parts/walking/walker";
 import { cityWay } from "./way";
 
 /** The most that a city's walls throw on it. */
@@ -661,4 +661,4 @@ export {
 	type WalkLand,
 	type WalkPace,
 } from "./environment";
-export { gaits, type CompanionGait } from "./walker";
+export { gaits, type CompanionGait } from "../../parts/walking/walker";

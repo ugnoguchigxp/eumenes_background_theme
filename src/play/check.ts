@@ -18,6 +18,7 @@ import {
 	type SceneScript,
 	type Work,
 } from "./script";
+import { RENEW, usedIn } from "./versions";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
 
@@ -44,6 +45,8 @@ export type Judged = {
 	id: string;
 	/** How it begins, if that can be told. */
 	opening?: Standing;
+	/** It was made with another version of something than there is: nothing of it is shown. */
+	other?: true;
 	/** So many of its beats can be played, from the first on. */
 	plays: number;
 };
@@ -115,16 +118,26 @@ type Known = {
 	lost: Set<string>;
 	/** Whoever is wanted otherwise than they can be had: where one is, nothing is played. */
 	odd: Set<string>;
+	/** Scenes, people and things that were made with another version than there is. */
+	others: Set<string>;
 };
 /** What is wrong with the people and the things themselves, wherever they are. */
-function knownIn(
-	{ cast, props: things, scenes }: Work,
-	{ stages, props, people }: Registered,
-	faults: Fault[],
-): Known {
+function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
+	const { cast, props: things, scenes } = work;
+	const { stages, props, people } = registered;
 	const [lost, odd] = [new Set<string>(), new Set<string>()];
+	const others = new Set<string>();
+	/** Each version is told of once, where it is used first. */
+	const seen = new Set<string>();
+	for (const { what, name, of, had, here } of usedIn(work, registered)) {
+		if (had === undefined || here === undefined || had === here) continue;
+		others.add(of);
+		if (seen.size === seen.add(`${what} ${name}`).size) continue;
+		const wrong = said("version", [what, name, `${had}`, `${here}`]);
+		faults.push({ step: 2, of, ...wrong, fix: RENEW });
+	}
 	for (const { id, person } of cast)
-		for (const { why, may } of people?.(person) ?? []) {
+		for (const { why, may } of people?.misasked(person) ?? []) {
 			faults.push({ step: 2, of: id, ...said("person", [id, why], may) });
 			odd.add(id);
 		}
@@ -150,6 +163,7 @@ function knownIn(
 		can: (what) => own(props, kinds.get(what)!)!.can,
 		lost,
 		odd,
+		others,
 	};
 }
 
@@ -188,9 +202,11 @@ function judge(
 		known,
 		faults,
 	);
+	const other = [id, ...opening.at.keys()].some((it) => known.others.has(it));
 	return {
 		opening,
-		plays: begins ? Math.min(wrong ?? beats.length, unnamed) : 0,
+		...(other && { other }),
+		plays: begins && !other ? Math.min(wrong ?? beats.length, unnamed) : 0,
 		...(unnamed === beats.length && { end: now }),
 	};
 }

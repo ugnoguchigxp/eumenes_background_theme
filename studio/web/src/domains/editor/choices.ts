@@ -39,7 +39,7 @@ export function best<T>(
 ): T | undefined {
 	let [found, least]: [T | undefined, number] = [undefined, Infinity];
 	for (const one of all) {
-		const { work: now } = edited(work, does(one));
+		const { work: now } = edited(work, does(one), registered);
 		if (!now) continue;
 		const wrong = check(now, registered).faults.length;
 		if (wrong < least) [found, least] = [one, wrong];
@@ -93,7 +93,7 @@ export function placing(
 	add: Edit,
 	scene: SceneScript | undefined,
 ): Edit[] {
-	const [id] = edited(work, [add]).made ?? [];
+	const [id] = edited(work, [add], registered).made ?? [];
 	if (!scene || scene.begins === "as-left" || id === undefined) return [add];
 	const { at } = scene.begins;
 	const put = (mark: string): Edit[] => [

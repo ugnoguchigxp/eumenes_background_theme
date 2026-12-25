@@ -43,7 +43,7 @@ import {
 	turnedUnit,
 } from "../src/parts/steamtown/moulds";
 import { createTownStreet } from "../src/themes/walk/street";
-import { createWalker } from "../src/themes/walk/walker";
+import { createWalker } from "../src/parts/walking/walker";
 import { cityWay } from "../src/themes/walk/way";
 
 const seeds = [1, 7, 42];

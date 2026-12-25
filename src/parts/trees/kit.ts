@@ -214,6 +214,23 @@ function createMaterials(
 }
 
 /**
+ * `sheds`: petals and leaves come down from them (./shed.ts), blown about by `blow`. `woods`: one goes
+ * in among them, so moss grows on their feet and the shadows of that map fall on their trunks. `finer`: so many
+ * times as many pixels each way in the pictures of whole trees, where those are seen from near by. `until`: so
+ * far off a tree begins to come in over its picture (cardVertex in ./far-glsl.ts), a metre further in it is whole.
+ * `sprigs`: so large a share of the solid sprigs that may be drawn round the eye (./close.ts).
+ * `roster`: the models it is for, by their places in ./species.ts, SPECIES_TEX_W at the most.
+ */
+type Options = {
+	sheds?: boolean;
+	woods?: ShadowMap;
+	finer?: 1 | 2;
+	until?: number;
+	sprigs?: number;
+	roster?: readonly number[];
+};
+
+/**
  * Shared-material instanced tree renderer. A model takes up nothing until it is in the stock and is drawn:
  * - Split FrontSide bark (drawn first for Early-Z) and alpha-to-coverage foliage. The bark is solid but
  *   for the few trees where a finer or coarser one is dissolving in or out (./nearness.ts).
@@ -226,26 +243,14 @@ export function createTreeKit(
 	renderer: WebGLRenderer,
 	uniforms: Uniforms,
 	stock: TreeStock,
-	/**
-	 * `sheds`: petals and leaves come down from them (./shed.ts), blown about by `blow`. `woods`: one goes
-	 * in among them, so moss grows on their feet and the shadows of that map fall on their trunks. `finer`: so many
-	 * times as many pixels each way in the pictures of whole trees, where those are seen from near by. `until`: so
-	 * far off a tree begins to come in over its picture (cardVertex in ./far-glsl.ts), a metre further in it is whole.
-	 * `roster`: the models it is for, by their places in ./species.ts, SPECIES_TEX_W at the most.
-	 */
 	{
 		sheds = false,
 		woods,
 		finer = 1,
 		until = barks.light.to,
+		sprigs = 1,
 		roster = wild,
-	}: {
-		sheds?: boolean;
-		woods?: ShadowMap;
-		finer?: 1 | 2;
-		until?: number;
-		roster?: readonly number[];
-	} = {},
+	}: Options = {},
 ) {
 	if (roster.length > SPECIES_TEX_W)
 		throw new Error(`${roster.length} models, over ${SPECIES_TEX_W}`);
@@ -259,7 +264,8 @@ export function createTreeKit(
 	const layers = roster.map((model) => stock.layers[model]!);
 	const letSprigsGo = stock.hold?.();
 	Object.assign(uniforms, closeUniforms());
-	const closeBy = stock.hold && createCloseSprigs(scene, uniforms, own, layers);
+	const closeBy =
+		stock.hold && createCloseSprigs(scene, uniforms, own, layers, sprigs);
 	const atlas = createSprayAtlas(renderer);
 	const barkTex = barkTexture(stock.bark);
 	const speciesBuf = buildSpeciesData(own, layers);
@@ -327,7 +333,7 @@ export function createTreeKit(
 
 	const laid = new Set<number>();
 	/** Takes up a model that is in the stock: from now on its trees are drawn. */
-	function take(of: number, { model, sprays, sprigs }: GrownTree) {
+	function take(of: number, { model, sprays, sprigs: solid }: GrownTree) {
 		const m = rowOf(of);
 		for (const [tile, levels] of sprays) {
 			if (laid.has(tile)) continue;
@@ -346,8 +352,8 @@ export function createTreeKit(
 		const { full } = model;
 		impostor.add(m, model, surfaceOf(full.bark), surfaceOf(full.foliage));
 		shed?.add(m, model);
-		if (!closeBy || !sprigs) return;
-		closeBy.add(m, model, sprigs);
+		if (!closeBy || !solid) return;
+		closeBy.add(m, model, solid);
 		speciesBuf.solid(m);
 	}
 	const arrivals = createArrivals(stock, take, rows);

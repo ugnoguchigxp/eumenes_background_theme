@@ -41,3 +41,15 @@ The island of parts/manhattan (src/parts/manhattan/assets/manhattan.bin) is made
   to the nature of such a product.
 
 Neither has checked or endorsed what is made of it here.
+
+
+The island of themes/mont (src/themes/mont/assets/*.glb.gz, scripts/mont/island.blend) is made of public data, as
+fetched on 2026-12-25 and changed by scripts/mont/make.ts (simplified, joined, and built upon):
+
+- Institut national de l'information geographique et forestiere (IGN), https://geoservices.ign.fr: LiDAR HD (heights of
+  the surface and of the ground, survey of 2026) and BD TOPO (buildings, lines and roads). Licence Ouverte / Open
+  Licence 2.0 (https://www.etalab.gouv.fr/licence-ouverte-open-licence).
+- Edouard Corroyer, Description de l'abbaye du Mont Saint-Michel et de ses abords, Paris 1877: its plans. The author
+  died in 1904; the work is in the public domain.
+
+IGN has not checked or endorsed what is made of it here.
