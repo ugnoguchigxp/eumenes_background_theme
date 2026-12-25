@@ -106,8 +106,8 @@ describe("/mcp", () => {
 			"undo_work",
 			"export_work",
 		]);
-		// (Two of them have all fifteen things that can happen in a work.)
-		expect(JSON.stringify(tools).length).toBeLessThan(15_800);
+		// (Two of them have all twenty things that can happen in a work.)
+		expect(JSON.stringify(tools).length).toBeLessThan(17_500);
 	});
 
 	it("makes, changes, takes back and exports a work", async () => {

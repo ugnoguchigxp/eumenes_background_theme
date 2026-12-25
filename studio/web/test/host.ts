@@ -18,6 +18,8 @@ const body = {
 	lifting: 4,
 	grasp: 0.45,
 	handing: 2.4,
+	reach: 0.55,
+	front: 0.18,
 };
 
 export function fakeHost() {

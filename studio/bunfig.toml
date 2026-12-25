@@ -8,9 +8,14 @@ minimumReleaseAgeExcludes = ["@types/bun@1.5.0", "bun-types@1.5.0"]
 [fmt]
 useTabs = true
 
+[run]
+# Whatever `bun run` started ends with whoever started it.
+noOrphans = true
+
 [test]
 pathIgnorePatterns = ["tests/e2e/**"]
-preload = ["./web/test/setup.ts"]
+# (The first ends a run that never ends, or whose starter is gone.)
+preload = ["../test/watched.ts", "./web/test/setup.ts"]
 coverageSkipTestFiles = true
 coveragePathIgnorePatterns = [
 	"scripts/**",
