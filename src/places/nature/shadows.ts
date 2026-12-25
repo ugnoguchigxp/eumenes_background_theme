@@ -56,6 +56,7 @@ export function createWalkShadows(
 	const origin = new Vector3();
 
 	return {
+		casters,
 		/** `base`: where the places are counted from, x and z in the land. */
 		update(
 			eyeLocal: Vector3,

@@ -157,26 +157,54 @@
 	],
 	"props": [
 		{
-			"id": "mug",
-			"name": "チューリングのカップ",
-			"prop": "mug",
+			"id": "bicycle",
+			"name": "チューリングの自転車",
+			"prop": "bicycle"
+		},
+		{
+			"id": "radiator",
+			"name": "鎖でつないだカップ",
+			"prop": "radiator"
+		},
+		{
+			"id": "teleprinter",
+			"name": "文字を送る機械",
+			"prop": "teleprinter"
+		},
+		{
+			"id": "ring",
+			"name": "丸の台",
+			"prop": "podium",
 			"values": {
-				"stuff": "enamel"
+				"sign": "ring"
 			}
+		},
+		{
+			"id": "wedge",
+			"name": "三角の台",
+			"prop": "podium",
+			"values": {
+				"sign": "wedge"
+			}
+		},
+		{
+			"id": "key",
+			"name": "ぜんまいの鍵",
+			"prop": "winding-key"
 		}
 	],
 	"scenes": [
 		{
 			"id": "oddities",
 			"title": "変わり者の数学者",
-			"stage": "old-house",
+			"stage": "station-platform",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"turing": "stove",
-					"other": "beside",
-					"mug": "table"
+					"turing": "train-door",
+					"bicycle": "train-door",
+					"other": "train-door-beside"
 				}
 			},
 			"beats": [
@@ -185,6 +213,11 @@
 					"events": [
 						{
 							"id": "e1",
+							"do": "shot",
+							"shot": "at-the-train-door"
+						},
+						{
+							"id": "e2",
 							"do": "narrate",
 							"text": "戦争中、暗号を解く秘密の職場に、変わった数学者がいました。アラン・チューリングです。"
 						}
@@ -194,13 +227,19 @@
 					"id": "b2",
 					"events": [
 						{
-							"id": "e2",
+							"id": "e3",
+							"do": "look",
+							"who": "other",
+							"at": "bicycle"
+						},
+						{
+							"id": "e4",
 							"do": "startle",
 							"who": "other",
 							"how": "back"
 						},
 						{
-							"id": "e3",
+							"id": "e5",
 							"do": "narrate",
 							"text": "花粉の季節には、ガスマスクを着けて、自転車で通います。"
 						}
@@ -210,21 +249,15 @@
 					"id": "b3",
 					"events": [
 						{
-							"id": "e4",
-							"do": "walk",
-							"who": "turing",
-							"to": "table"
-						},
-						{
-							"id": "e5",
-							"do": "feel",
-							"who": "turing",
-							"mood": "calm"
-						},
-						{
 							"id": "e6",
+							"do": "look",
+							"who": "turing",
+							"at": "bicycle"
+						},
+						{
+							"id": "e7",
 							"do": "narrate",
-							"text": "自転車の鎖は、決まった回数こぐと、外れました。直しません。回数を数えて、外れる直前に降ります。"
+							"text": "その自転車は、決まった回数こぐと、鎖が外れました。"
 						}
 					]
 				},
@@ -232,15 +265,16 @@
 					"id": "b4",
 					"events": [
 						{
-							"id": "e7",
-							"do": "startle",
+							"id": "e8",
+							"do": "look",
 							"who": "other",
-							"how": "back"
+							"at": "turing"
 						},
 						{
-							"id": "e8",
-							"do": "narrate",
-							"text": "ロンドンの会議へは、六十キロを、走って行くこともありました。"
+							"id": "e9",
+							"do": "say",
+							"who": "other",
+							"text": "直さないんですか。"
 						}
 					]
 				},
@@ -248,10 +282,15 @@
 					"id": "b5",
 					"events": [
 						{
-							"id": "e9",
-							"do": "say",
-							"who": "other",
-							"text": "電車、ありますけど。"
+							"id": "e10",
+							"do": "feel",
+							"who": "turing",
+							"mood": "calm"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "直しません。回数を数えて、外れる直前に降ります。"
 						}
 					]
 				},
@@ -259,15 +298,22 @@
 					"id": "b6",
 					"events": [
 						{
-							"id": "e10",
-							"do": "pickUp",
-							"who": "turing",
-							"what": "mug"
+							"id": "e12",
+							"do": "feel",
+							"who": "other",
+							"mood": "troubled"
 						},
 						{
-							"id": "e11",
+							"id": "e13",
+							"do": "walk",
+							"who": "turing",
+							"to": "platform-right",
+							"pace": "fast"
+						},
+						{
+							"id": "e14",
 							"do": "narrate",
-							"text": "自分のカップは、盗まれないように、暖房の管に、鎖でつなぎました。"
+							"text": "ロンドンの会議へは、六十キロを、走って行くこともありました。"
 						}
 					]
 				},
@@ -275,16 +321,16 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e12",
-							"do": "feel",
+							"id": "e15",
+							"do": "look",
 							"who": "other",
-							"mood": "laughing"
+							"at": "bicycle"
 						},
 						{
-							"id": "e13",
+							"id": "e16",
 							"do": "say",
 							"who": "other",
-							"text": "直すのは、自転車のほうだと、思いますけど。"
+							"text": "電車、ありますけど。"
 						}
 					]
 				},
@@ -292,15 +338,95 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e14",
-							"do": "putDown",
-							"who": "turing",
-							"what": "mug"
+							"id": "e17",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cup",
+			"title": "カップの鎖",
+			"stage": "stone-square",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"turing": "meeting",
+					"radiator": "meeting",
+					"other": "glasshouse"
+				}
+			},
+			"beats": [
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e18",
+							"do": "shot",
+							"shot": "at-the-meeting"
 						},
 						{
-							"id": "e15",
+							"id": "e19",
+							"do": "walk",
+							"who": "other",
+							"to": "meeting-beside"
+						},
+						{
+							"id": "e20",
 							"do": "narrate",
-							"text": "これから、機械が人間らしいかどうかを決めるのは、この人です。"
+							"text": "職場では、自分のカップを、盗まれないように、暖房のパイプに、鎖でつなぎました。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e21",
+							"do": "look",
+							"who": "other",
+							"at": "radiator"
+						},
+						{
+							"id": "e22",
+							"do": "feel",
+							"who": "other",
+							"mood": "laughing"
+						},
+						{
+							"id": "e23",
+							"do": "say",
+							"who": "other",
+							"text": "その鎖、自転車のほうに、必要だと思いますけど。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e24",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "turing",
+							"mood": "calm"
+						},
+						{
+							"id": "e26",
+							"do": "narrate",
+							"text": "機械は、人間のふりができるのか。その確かめ方を考えたのは、この人です。"
 						}
 					]
 				}
@@ -317,77 +443,21 @@
 					"turing": "meeting-beside",
 					"judge": "meeting",
 					"first": "square",
-					"other": "square-beside"
+					"other": "square-beside",
+					"teleprinter": "meeting",
+					"ring": "square",
+					"wedge": "square-beside",
+					"key": "ring"
 				}
 			},
 			"beats": [
 				{
-					"id": "b9",
-					"events": [
-						{
-							"id": "e16",
-							"do": "narrate",
-							"text": "一九五〇年。彼は、論文で、こう問いかけました。"
-						}
-					]
-				},
-				{
-					"id": "b10",
-					"events": [
-						{
-							"id": "e17",
-							"do": "say",
-							"who": "turing",
-							"text": "機械は、考えることができるか。"
-						}
-					]
-				},
-				{
-					"id": "b11",
-					"events": [
-						{
-							"id": "e18",
-							"do": "narrate",
-							"text": "『考える』とは何か。言い合いになるので、彼は、これをゲームに変えます。"
-						}
-					]
-				},
-				{
-					"id": "b12",
-					"events": [
-						{
-							"id": "e19",
-							"do": "feel",
-							"who": "first",
-							"mood": "calm"
-						},
-						{
-							"id": "e20",
-							"do": "feel",
-							"who": "other",
-							"mood": "calm"
-						},
-						{
-							"id": "e21",
-							"do": "narrate",
-							"text": "隠れた二人に、文字だけで質問する。一人は人間、一人は機械。見分けられなければ、機械の勝ちです。"
-						}
-					]
-				},
-				{
 					"id": "b13",
 					"events": [
 						{
-							"id": "e22",
-							"do": "feel",
-							"who": "judge",
-							"mood": "glad"
-						},
-						{
-							"id": "e23",
-							"do": "say",
-							"who": "judge",
-							"text": "橋の詩を、一つ、作ってください。"
+							"id": "e27",
+							"do": "narrate",
+							"text": "一九五〇年。彼は、論文で、こう問いかけました。"
 						}
 					]
 				},
@@ -395,16 +465,10 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e24",
-							"do": "feel",
-							"who": "first",
-							"mood": "troubled"
-						},
-						{
-							"id": "e25",
+							"id": "e28",
 							"do": "say",
-							"who": "first",
-							"text": "それは、勘弁してください。詩は、昔から苦手で。"
+							"who": "turing",
+							"text": "機械は、考えることができるか。"
 						}
 					]
 				},
@@ -412,16 +476,9 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e26",
-							"do": "startle",
-							"who": "judge",
-							"how": "back"
-						},
-						{
-							"id": "e27",
-							"do": "say",
-							"who": "judge",
-							"text": "人間っぽい！"
+							"id": "e29",
+							"do": "narrate",
+							"text": "『考える』とは何か。言い合いになるので、彼は、これをゲームに変えます。"
 						}
 					]
 				},
@@ -429,10 +486,21 @@
 					"id": "b16",
 					"events": [
 						{
-							"id": "e28",
-							"do": "say",
-							"who": "judge",
-							"text": "では、三万四千九百五十七、足す、七万七百六十四は。"
+							"id": "e30",
+							"do": "feel",
+							"who": "first",
+							"mood": "calm"
+						},
+						{
+							"id": "e31",
+							"do": "feel",
+							"who": "other",
+							"mood": "calm"
+						},
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "隠れた二人に、文字だけで質問する。一人は人間、一人は機械。見分けられなければ、機械の勝ちです。"
 						}
 					]
 				},
@@ -440,9 +508,16 @@
 					"id": "b17",
 					"events": [
 						{
-							"id": "e29",
-							"do": "narrate",
-							"text": "三十秒ほど、黙りました。"
+							"id": "e33",
+							"do": "feel",
+							"who": "judge",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "judge",
+							"text": "鉄橋について、詩を一つ、書いてください。"
 						}
 					]
 				},
@@ -450,16 +525,16 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "e30",
+							"id": "e35",
 							"do": "feel",
 							"who": "first",
 							"mood": "troubled"
 						},
 						{
-							"id": "e31",
+							"id": "e36",
 							"do": "say",
 							"who": "first",
-							"text": "……十万五千、六百二十一。"
+							"text": "それは、勘弁してください。詩を書くのは、昔から苦手で。"
 						}
 					]
 				},
@@ -467,16 +542,16 @@
 					"id": "b19",
 					"events": [
 						{
-							"id": "e32",
-							"do": "feel",
+							"id": "e37",
+							"do": "startle",
 							"who": "judge",
-							"mood": "glad"
+							"how": "back"
 						},
 						{
-							"id": "e33",
+							"id": "e38",
 							"do": "say",
 							"who": "judge",
-							"text": "百、間違えました。この人は、人間です！"
+							"text": "人間っぽい！"
 						}
 					]
 				},
@@ -484,10 +559,10 @@
 					"id": "b20",
 					"events": [
 						{
-							"id": "e34",
+							"id": "e39",
 							"do": "say",
 							"who": "judge",
-							"text": "では、チェスです。この形なら、どう指しますか。"
+							"text": "では、三万四千九百五十七、足す、七万七百六十四は。"
 						}
 					]
 				},
@@ -495,9 +570,15 @@
 					"id": "b21",
 					"events": [
 						{
-							"id": "e35",
+							"id": "e40",
+							"do": "feel",
+							"who": "first",
+							"mood": "calm"
+						},
+						{
+							"id": "e41",
 							"do": "narrate",
-							"text": "十五秒ほど、考えました。"
+							"text": "三十秒ほど、黙りました。"
 						}
 					]
 				},
@@ -505,16 +586,22 @@
 					"id": "b22",
 					"events": [
 						{
-							"id": "e36",
-							"do": "feel",
-							"who": "first",
-							"mood": "glad"
+							"id": "e42",
+							"do": "look",
+							"who": "other",
+							"at": "first"
 						},
 						{
-							"id": "e37",
+							"id": "e43",
+							"do": "feel",
+							"who": "other",
+							"mood": "troubled"
+						},
+						{
+							"id": "e44",
 							"do": "say",
-							"who": "first",
-							"text": "飛車で、詰みです。"
+							"who": "other",
+							"text": "……隣から、歯車の音、しますけど。"
 						}
 					]
 				},
@@ -522,16 +609,9 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e38",
-							"do": "startle",
-							"who": "judge",
-							"how": "back"
-						},
-						{
-							"id": "e39",
-							"do": "say",
-							"who": "judge",
-							"text": "急に、強い！"
+							"id": "e45",
+							"do": "narrate",
+							"text": "文字だけのゲームなので、だれにも伝わりません。"
 						}
 					]
 				},
@@ -539,16 +619,16 @@
 					"id": "b24",
 					"events": [
 						{
-							"id": "e40",
-							"do": "startle",
-							"who": "judge",
-							"how": "down"
+							"id": "e46",
+							"do": "feel",
+							"who": "first",
+							"mood": "troubled"
 						},
 						{
-							"id": "e41",
+							"id": "e47",
 							"do": "say",
-							"who": "turing",
-							"text": "機械は、人を惑わせるために、わざと間違えることもできる。"
+							"who": "first",
+							"text": "……十万五千、六百二十一。"
 						}
 					]
 				},
@@ -556,15 +636,16 @@
 					"id": "b25",
 					"events": [
 						{
-							"id": "e42",
+							"id": "e48",
 							"do": "feel",
-							"who": "first",
-							"mood": "laughing"
+							"who": "judge",
+							"mood": "glad"
 						},
 						{
-							"id": "e43",
-							"do": "narrate",
-							"text": "詩が苦手で、計算を間違える機械。論文に、本当に、この会話が載っています。"
+							"id": "e49",
+							"do": "say",
+							"who": "judge",
+							"text": "百だけ、間違っています。この人は、人間です！"
 						}
 					]
 				},
@@ -572,9 +653,10 @@
 					"id": "b26",
 					"events": [
 						{
-							"id": "e44",
-							"do": "narrate",
-							"text": "彼は、大まじめに、超能力の心配もしました。心を読まれたら、ゲームにならない。"
+							"id": "e50",
+							"do": "say",
+							"who": "judge",
+							"text": "では、チェスです。この形なら、次は、どう動かしますか。"
 						}
 					]
 				},
@@ -582,16 +664,15 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "e45",
+							"id": "e51",
 							"do": "feel",
-							"who": "judge",
-							"mood": "surprised"
+							"who": "first",
+							"mood": "calm"
 						},
 						{
-							"id": "e46",
-							"do": "say",
-							"who": "judge",
-							"text": "どうするんですか。"
+							"id": "e52",
+							"do": "narrate",
+							"text": "十五秒ほど、考えました。"
 						}
 					]
 				},
@@ -599,22 +680,114 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e47",
+							"id": "e53",
 							"do": "feel",
-							"who": "turing",
-							"mood": "calm"
+							"who": "first",
+							"mood": "glad"
 						},
 						{
-							"id": "e48",
+							"id": "e54",
+							"do": "say",
+							"who": "first",
+							"text": "ルークで、チェックメイトです。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e55",
 							"do": "startle",
 							"who": "judge",
 							"how": "back"
 						},
 						{
-							"id": "e49",
+							"id": "e56",
+							"do": "say",
+							"who": "judge",
+							"text": "急に、強い！"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "詩は書けないと断って、足し算は、百だけ間違える。論文に、本当に、この会話が載っています。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e58",
+							"do": "feel",
+							"who": "turing",
+							"mood": "calm"
+						},
+						{
+							"id": "e59",
 							"do": "say",
 							"who": "turing",
-							"text": "テレパシーの通らない部屋に、入れればよい。"
+							"text": "機械は、人を混乱させるために、わざと間違えることもできる。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e60",
+							"do": "narrate",
+							"text": "彼は、大まじめに、超能力の心配もしました。心を読まれたら、ゲームにならない。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e61",
+							"do": "feel",
+							"who": "judge",
+							"mood": "surprised"
+						},
+						{
+							"id": "e62",
+							"do": "say",
+							"who": "judge",
+							"text": "どうするんですか。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "turing",
+							"text": "テレパシーが通らない部屋に、入れればよい。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e64",
+							"do": "startle",
+							"who": "judge",
+							"how": "back"
+						},
+						{
+							"id": "e65",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				}
@@ -628,142 +801,30 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"turing": "meeting-beside",
-					"judge": "meeting",
+					"turing": "meeting",
+					"judge": "meeting-beside",
 					"first": "square",
-					"other": "square-beside"
+					"other": "square-beside",
+					"teleprinter": "meeting",
+					"ring": "square",
+					"wedge": "square-beside",
+					"key": "ring"
 				}
 			},
 			"beats": [
 				{
-					"id": "b29",
-					"events": [
-						{
-							"id": "e50",
-							"do": "feel",
-							"who": "turing",
-							"mood": "glad"
-						},
-						{
-							"id": "e51",
-							"do": "narrate",
-							"text": "予想では、五十年後には、五分話して、三割の人が、だまされる。"
-						}
-					]
-				},
-				{
-					"id": "b30",
-					"events": [
-						{
-							"id": "e52",
-							"do": "narrate",
-							"text": "実際は、もう少しかかりました。二〇二五年、最新のAIに、人間のふりをさせて試したところ。"
-						}
-					]
-				},
-				{
-					"id": "b31",
-					"events": [
-						{
-							"id": "e53",
-							"do": "feel",
-							"who": "judge",
-							"mood": "glad"
-						},
-						{
-							"id": "e54",
-							"do": "look",
-							"who": "judge",
-							"at": "first"
-						},
-						{
-							"id": "e55",
-							"do": "say",
-							"who": "judge",
-							"text": "人間は、こちら！"
-						}
-					]
-				},
-				{
-					"id": "b32",
-					"events": [
-						{
-							"id": "e56",
-							"do": "startle",
-							"who": "judge",
-							"how": "back"
-						},
-						{
-							"id": "e57",
-							"do": "narrate",
-							"text": "機械でした。七割を超える人が、機械のほうを、人間だと答えたのです。"
-						}
-					]
-				},
-				{
-					"id": "b33",
-					"events": [
-						{
-							"id": "e58",
-							"do": "feel",
-							"who": "other",
-							"mood": "troubled"
-						},
-						{
-							"id": "e59",
-							"do": "say",
-							"who": "other",
-							"text": "……本物の人間は、私だったんですけど。"
-						}
-					]
-				},
-				{
-					"id": "b34",
-					"events": [
-						{
-							"id": "e60",
-							"do": "startle",
-							"who": "judge",
-							"how": "down"
-						},
-						{
-							"id": "e61",
-							"do": "say",
-							"who": "judge",
-							"text": "ええっ！"
-						}
-					]
-				},
-				{
-					"id": "b35",
-					"events": [
-						{
-							"id": "e62",
-							"do": "feel",
-							"who": "first",
-							"mood": "glad"
-						},
-						{
-							"id": "e63",
-							"do": "narrate",
-							"text": "本物より、人間らしい。間違え方まで、上手になりました。"
-						}
-					]
-				},
-				{
 					"id": "b36",
 					"events": [
 						{
-							"id": "e64",
+							"id": "e66",
 							"do": "feel",
 							"who": "turing",
 							"mood": "glad"
 						},
 						{
-							"id": "e65",
-							"do": "say",
-							"who": "turing",
-							"text": "先のことは、少ししか見えない。それでも、やるべきことは、たくさん見える。"
+							"id": "e67",
+							"do": "narrate",
+							"text": "予想では、五十年後には、五分話して、三割の人が、だまされる。"
 						}
 					]
 				},
@@ -771,15 +832,9 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e66",
-							"do": "feel",
-							"who": "other",
-							"mood": "laughing"
-						},
-						{
-							"id": "e67",
+							"id": "e68",
 							"do": "narrate",
-							"text": "論文の、最後の一行です。カップの鎖の話は、載っていません。"
+							"text": "実際は、もう少しかかりました。二〇二五年、最新のAIに、人間のふりをさせて試したところ。"
 						}
 					]
 				},
@@ -787,9 +842,232 @@
 					"id": "b38",
 					"events": [
 						{
-							"id": "e68",
+							"id": "e69",
+							"do": "feel",
+							"who": "judge",
+							"mood": "glad"
+						},
+						{
+							"id": "e70",
+							"do": "look",
+							"who": "judge",
+							"at": "first"
+						},
+						{
+							"id": "e71",
+							"do": "say",
+							"who": "judge",
+							"text": "人間は、こちら！"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e72",
+							"do": "open",
+							"who": "first",
+							"what": "ring"
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e73",
+							"do": "pickUp",
+							"who": "first",
+							"what": "key"
+						},
+						{
+							"id": "e74",
 							"do": "narrate",
-							"text": "チューリングの言葉は、論文から。ゲームの会話は、論文の例をもとにした創作です。"
+							"text": "中から、大きな鍵が出てきました。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e75",
+							"do": "feel",
+							"who": "first",
+							"mood": "glad"
+						},
+						{
+							"id": "e76",
+							"do": "look",
+							"who": "first",
+							"at": "judge"
+						},
+						{
+							"id": "e77",
+							"do": "say",
+							"who": "first",
+							"text": "すみません。ぜんまいを、巻いてもらえますか。"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e78",
+							"do": "feel",
+							"who": "judge",
+							"mood": "surprised"
+						},
+						{
+							"id": "e79",
+							"do": "startle",
+							"who": "judge",
+							"how": "back"
+						},
+						{
+							"id": "e80",
+							"do": "say",
+							"who": "judge",
+							"text": "機械！"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e81",
+							"do": "narrate",
+							"text": "七割を超える人が、機械のほうを、人間だと答えたのです。"
+						}
+					]
+				},
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e82",
+							"do": "feel",
+							"who": "other",
+							"mood": "troubled"
+						},
+						{
+							"id": "e83",
+							"do": "look",
+							"who": "other",
+							"at": "judge"
+						},
+						{
+							"id": "e84",
+							"do": "say",
+							"who": "other",
+							"text": "……本物の人間は、私だったんですけど。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e85",
+							"do": "startle",
+							"who": "judge",
+							"how": "down"
+						},
+						{
+							"id": "e86",
+							"do": "say",
+							"who": "judge",
+							"text": "ええっ！"
+						},
+						{
+							"id": "e87",
+							"do": "narrate",
+							"text": "本物より、人間らしい。間違え方まで、上手になりました。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e88",
+							"do": "give",
+							"who": "first",
+							"what": "key",
+							"to": "other"
+						},
+						{
+							"id": "e89",
+							"do": "say",
+							"who": "first",
+							"text": "では、お願いします。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e90",
+							"do": "look",
+							"who": "other",
+							"at": "first"
+						},
+						{
+							"id": "e91",
+							"do": "say",
+							"who": "other",
+							"text": "巻くのも、私なんですか。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e92",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e93",
+							"do": "feel",
+							"who": "turing",
+							"mood": "glad"
+						},
+						{
+							"id": "e94",
+							"do": "say",
+							"who": "turing",
+							"text": "先のことは、少ししか見えない。それでも、やるべきことは、たくさん見える。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e95",
+							"do": "narrate",
+							"text": "論文の、最後の一行です。カップの鎖の話は、載っていません。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e96",
+							"do": "narrate",
+							"text": "チューリングの言葉は、論文から。ゲームの場面は、論文の例をもとにした創作です。歯車も、ぜんまいも、出てきません。"
 						}
 					]
 				}

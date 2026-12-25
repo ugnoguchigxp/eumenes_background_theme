@@ -4,16 +4,17 @@ import type { AppEnv } from "../app/env";
 import { HttpError } from "../app/http-error";
 import { patient } from "../middleware/patient";
 import { createMcp } from "../modules/mcp/tools";
+import type { Voices } from "../modules/sounds/voices";
 import type { Works } from "../modules/works/works";
 
 const digest = (text: string) => createHash("sha256").update(text).digest();
 
 /** Open only to programs that know the token. */
-export function createMcpRoute(works: Works, env: AppEnv) {
+export function createMcpRoute(works: Works, env: AppEnv, voices: Voices) {
 	const { mcpToken } = env;
 	if (!mcpToken) return new Hono().all("/", (c) => c.notFound());
 	const expected = digest(`Bearer ${mcpToken}`);
-	const mcp = createMcp(works, env);
+	const mcp = createMcp(works, env, voices);
 	return new Hono().all("/", patient, (c) => {
 		// (Of one length whatever was sent, so the time it takes to compare them tells nothing.)
 		if (

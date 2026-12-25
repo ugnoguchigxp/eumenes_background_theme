@@ -179,6 +179,7 @@ export const drawnBy =
 			floats: floatsOf(held),
 			...(changes && { turns }),
 			...(works && { works }),
+			...(make.wears && { wears: { on: make.wears } }),
 			...(within && {
 				fills: {
 					brim: held.size[1] - middle,

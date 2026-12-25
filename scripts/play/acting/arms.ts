@@ -42,7 +42,7 @@ const STRETCH = 0.985;
 /** The turns that bring one palm there. `far`: how far the arm is stretched for it, as a part of its length. */
 export function arm(
 	bones: Bones,
-	built: Built,
+	built: Pick<Built, "hands">,
 	side: Side,
 	{ palm, into, about, along: own }: Touch,
 	{ aside, curl, along, firm = 0, low = 0.25 }: How,
@@ -154,7 +154,7 @@ const closed = (about: number) =>
 /** How far a thumb bends where fingers close round something thin: out, to lie along it. */
 const ALONG = -1.5;
 /** Fingers a little apart, laid round something wide. */
-function fingers(built: Built, side: Side, curl: number) {
+function fingers(built: Pick<Built, "hands">, side: Side, curl: number) {
 	const { across, faces } = built.hands[side];
 	const out: [string, Quaternion][] = [];
 	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())
@@ -181,6 +181,40 @@ function fingers(built: Built, side: Side, curl: number) {
 			),
 		]);
 	return out;
+}
+
+/**
+ * A palm on its way from where it lies to a thing: at 0 there, at 1 as it is on that. (The arm is turned to each place
+ * by itself. From one arm to another that is far off, bones would turn whichever way is shorter, and over one's head.)
+ */
+export function onTheWay(
+	from: Touch & { along: Vector3; how: How },
+	to: Touch,
+	how: How,
+	part: number,
+): [Touch, How] {
+	const palm = from.palm.clone().lerp(to.palm, part);
+	palm.y += 0.07 * Math.sin(Math.PI * part);
+	const { along, about } = to;
+	const curl = how.curl * (about ? closed(about) : 1);
+	const much = (a = 0.25, b = 0.25) => a + (b - a) * part;
+	return [
+		{
+			palm,
+			into: from.into.clone().lerp(to.into, part).normalize(),
+			along: from.along
+				.clone()
+				.lerp(along ?? from.along, part)
+				.normalize(),
+		},
+		{
+			aside: much(from.how.aside, how.aside),
+			low: much(from.how.low, how.low),
+			curl: much(from.how.curl, curl),
+			along: from.how.along.clone().lerp(how.along, part).normalize(),
+			firm: much(1, along ? (how.firm ?? 0) : 0),
+		},
+	];
 }
 
 /** Lays turns over those that the bones have: at 1 they are as said, at 0 as they were. */

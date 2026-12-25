@@ -4,7 +4,7 @@
  */
 import { add, along, clamp, type Fit, type V3 } from "./wear-body";
 import { type TopCut, wrapped } from "./wear-kind";
-import { charts, type Cloth, type Part } from "./wear-mesh";
+import { charts, type Cloth, KNEE, type Part } from "./wear-mesh";
 import { panels, parted, type Upper } from "./wear-panels";
 import {
 	backNeck,
@@ -68,20 +68,25 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 			z,
 		]);
 	}
-	// Without sleeves the armhole is cut in: under the arm nothing stands out past it.
-	if (!cut.sleeve) {
-		// Before and behind the arm it stands off: an arm let down pushes the skin there out.
-		for (const [row, more, off] of [
-			[ring, 0.006, 0.018],
-			[rows.at(-2)!, 0.012, 0.008],
-		] as const)
-			row.at = row.at.map(([x, y, z], i) => [
-				Math.sign(x) * Math.min(Math.abs(x), corner + more),
-				y,
-				z +
-					cols[i]!.face * off * clamp((Math.abs(x) / corner - 0.6) / 0.4) ** 2,
-			]);
-	}
+	// Without sleeves the armhole is cut in, and its foot is round: right under the arm it is lowest and goes furthest out.
+	if (!cut.sleeve)
+		for (const row of rows) {
+			const down = ring.y - row.y;
+			const high = clamp(1 - down / 0.1);
+			if (!high) continue;
+			row.at = row.at.map(([x, y, z], i) => {
+				const { face } = cols[i]!;
+				const most = corner + (face ? 0.003 : 0.012) + down / 4;
+				const near = clamp((Math.abs(x) / corner - 0.6) / 0.4) ** 2;
+				// (Before and behind the arm it stands off: an arm let down pushes the skin there out.)
+				const off = 0.018 * clamp(1 - down / 0.075);
+				return [
+					Math.sign(x) * Math.min(Math.abs(x), most),
+					face ? y : y - 0.03 * high,
+					z + face * off * near,
+				];
+			});
+		}
 	const gapAt = (y: number) => (cut.open ? along(cut.open, y) : 0);
 	const topRest = (col: Column) => {
 		const t = Math.abs(col.x) / neck.half;
@@ -91,8 +96,13 @@ export function torso(cloth: Cloth, fit: Fit, cut: TopCut): Torso {
 			: backNeck;
 	};
 	const long = cut.hem < 0.78;
+	const hangs = wrapped(cut)
+		? "wrap"
+		: cut.hem > KNEE && !cut.open && !cut.along
+			? "short"
+			: "skirt";
 	const partOf = (rest: number): Part =>
-		!long || rest >= 0.95 ? "torso" : wrapped(cut) ? "wrap" : "skirt";
+		!long || rest >= 0.95 ? "torso" : hangs;
 
 	const frontCols = front.cols;
 	const frontOf = (k: number) =>

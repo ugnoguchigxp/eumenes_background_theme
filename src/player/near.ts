@@ -4,7 +4,7 @@
  * that the stage was made to be seen from.
  */
 import { Vector3 } from "three";
-import type { StagePlan, Subject } from "../play";
+import { eyesAt, type StagePlan, type Subject } from "../play";
 import type { Seen } from "./drawn";
 
 /** What has to be known of whoever is to be seen, and of the ground that they stand on. */
@@ -31,6 +31,8 @@ const CHEST = 0.5;
 const NEAREST = 1.6;
 /** Metres from the middle of somebody within which they hide what is behind them. */
 const BROAD = 0.3;
+/** At so much of the way from one place to the next it is looked whether they are hidden. */
+const ALONG = [0, 0.25, 0.5, 0.75];
 /** How many times as wide a picture may get for the head of somebody who only stands by. */
 const WIDER = 1.5;
 
@@ -41,8 +43,8 @@ export function near(
 	{ groundAt, eyes }: Heights,
 ): Seen | undefined {
 	const downTo = (below: number) => [
-		...heads.flatMap(({ who, at: [x, z] }) => {
-			const high = groundAt(x, z) + eyes(who);
+		...heads.flatMap(({ who, at: [x, z], sits }) => {
+			const high = groundAt(x, z) + eyesAt(eyes(who), sits);
 			return [high + ABOVE, high - below].map((y) => new Vector3(x, y, z));
 		}),
 		...low.map(({ at: [x, z], high }) => {
@@ -53,16 +55,35 @@ export function near(
 	const middle = new Vector3();
 	for (const it of points) middle.addScaledVector(it, 1 / points.length);
 	/** Which way they are turned at the marks where they are: they are seen from before rather than from the side. */
-	const turned = heads.flatMap(({ at: [x, z] }) =>
-		Object.values(marks)
-			.filter(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 0.05)
-			.map(({ spot }) => new Vector3(spot[0] - x, 0, spot[1] - z).normalize()),
+	const turned = heads.flatMap(({ at: [x, z], yaw }) =>
+		yaw !== undefined
+			? [new Vector3(Math.sin(yaw), 0, Math.cos(yaw))]
+			: Object.values(marks)
+					.filter(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 0.05)
+					.map(({ spot }) =>
+						new Vector3(spot[0] - x, 0, spot[1] - z).normalize(),
+					),
 	);
+	/**
+	 * Which way they go, if they walk: whoever comes nearer is seen from before, and not from behind as they go away.
+	 * (Not if there is somebody else: whoever they come to would be seen from behind.)
+	 */
+	const everybody = new Set([...heads, ...by].map(({ who }) => who));
+	const way = new Vector3();
+	if (everybody.size === 1 && heads.length > 1) {
+		const [[ax, az], [bx, bz]] = [heads[0]!.at, heads.at(-1)!.at];
+		way.set(bx - ax, 0, bz - az).normalize();
+	}
+	/** From 1, right from before, to -1; 1 if nothing is known of them. */
+	const facing = (all: readonly Vector3[], flat: Vector3) =>
+		all.length
+			? all.reduce((sum, it) => sum + it.dot(flat), 0) / all.length
+			: 1;
 	const { above: _, ...rest } = shots;
 	const all: { shot: Seen; far: number }[] = [];
-	const others = by.map(({ who, at: [x, z] }) => {
+	const others = by.map(({ who, at: [x, z], sits }) => {
 		const ground = groundAt(x, z);
-		return { x, z, ground, top: ground + eyes(who) + ABOVE };
+		return { x, z, ground, top: ground + eyesAt(eyes(who), sits) + ABOVE };
 	});
 	for (const shot of Object.values(rest)) {
 		const { fore, right, up } = axes(new Vector3(...shot.eye), shot.to);
@@ -76,19 +97,24 @@ export function near(
 			);
 		});
 		if (!inside) continue;
-		const way = new Vector3(...shot.eye).sub(middle);
-		const flat = way.clone().setY(0).normalize();
-		const faced = turned.length
-			? turned.reduce((sum, it) => sum + it.dot(flat), 0) / turned.length
-			: 1;
-		const far = way.length() / Math.max(0.3, faced);
+		const off = new Vector3(...shot.eye).sub(middle);
+		const flat = off.clone().setY(0).normalize();
+		// (Whoever goes from the one side to the other is seen from where the marks are turned to.)
+		const goes = way.dot(flat);
+		const faced = Math.abs(goes) > 0.5 ? goes : facing(turned, flat);
+		const far = off.length() / Math.max(0.3, faced);
 		all.push({ shot, far });
 	}
+	/** Where they are to be seen: of those who walk, all along their way. */
+	const seen = heads.flatMap(({ who, at }, i) => {
+		const next = heads.slice(i + 1).find((it) => it.who === who)?.at ?? at;
+		return ALONG.map((t) => at.map((from, k) => from + (next[k]! - from) * t));
+	});
 	/** Whether somebody who stands by is before the face of one of those to be seen. */
 	const hidden = ({ shot }: (typeof all)[number]) => {
 		const [ex, , ez] = brought(shot, points, middle).eye;
-		return heads.some(({ at: [x, z] }) => {
-			const [dx, dz] = [x - ex, z - ez];
+		return seen.some(([x, z]) => {
+			const [dx, dz] = [x! - ex, z! - ez];
 			const long = Math.hypot(dx, dz);
 			return others.some((it) => {
 				const [ox, oz] = [it.x - ex, it.z - ez];

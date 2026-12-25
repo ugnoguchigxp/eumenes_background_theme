@@ -31,6 +31,7 @@ import { drawAhead, pause } from "../parts/compile-ahead";
 import type { Heap } from "../parts/household/pile";
 import { CUBE, noiseCube } from "../parts/household/skin-glsl";
 import { calm, createBackdropPost, type Finish } from "../parts/post";
+import type { Shine } from "../parts/shine";
 import { createSunShadows, type ShadowMap } from "../parts/sun-shadows";
 import { createPrecipitation, roofOver } from "../parts/weather/precipitation";
 import type { Hour, StagePlan } from "../play";
@@ -305,6 +306,7 @@ export const roomStage =
 			hour: Hour,
 			standing?: readonly Standing[],
 			turned = NONE,
+			shines?: readonly Shine[],
 		) {
 			const light = its.light(hour, turned);
 			camera.position.set(...eye);
@@ -318,7 +320,7 @@ export const roomStage =
 				.premultiply(turning);
 			set(shared, light, second);
 			its.set(light, second);
-			actors.update(light.people, standing);
+			actors.update(light.people, standing, shines);
 			if (shadows.aim(light.shadowing, middle, origin)) shadows.draw();
 			onPeople.value = its.onPeople * shared.uShadowStrength.value;
 			const show = () => {
@@ -342,6 +344,7 @@ export const roomStage =
 
 		return {
 			actors: actors.group,
+			air: actors.air,
 			groundAt,
 			waterAt,
 			async prepare() {

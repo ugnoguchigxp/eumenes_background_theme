@@ -283,14 +283,27 @@ function laidOut(seed: number, event: LineEvent) {
 		) >
 		TOP + 3;
 	const middle = (event.start + event.end) / 2;
-	const off = 3 + 0.4 * random();
+	const bench = event.halt?.bench;
+	// (Not over a bench in the middle.)
+	const off = (bench ? 4.4 : 3) + 0.4 * random();
 	const first = random() < 0.5 ? -1 : 1;
 	const side = [first, -first].find((way) =>
 		clear(middle + way * off, SHELTER.front, SHELTER.wide),
 	);
 	if (!side) throw new RangeError("a halt has no room for its shelter");
 	const at = middle + side * off;
-	return { wood, roof, fence, slab, clear, middle, side, at, random };
+	return {
+		wood,
+		roof,
+		fence,
+		slab,
+		clear,
+		middle,
+		side,
+		at,
+		random,
+		bench: bench && { x: middle + bench.x, z: bench.z },
+	};
 }
 
 /** Where the station's shelter keeps off rain and snow, in metres along the line and across it. */
@@ -328,10 +341,8 @@ export function halt(
 		b,
 		variant: stationVariant(event, landscape),
 	};
-	const { wood, roof, fence, slab, clear, middle, side, at, random } = laidOut(
-		land.seed,
-		event,
-	);
+	const own = laidOut(land.seed, event);
+	const { wood, roof, fence, slab, clear, middle, side, at, random } = own;
 	const mid = (a + b) / 2 - from;
 	platform(scope, mid, b - a, slab);
 	face(scope);
@@ -359,6 +370,7 @@ export function halt(
 		lamp(scope, x);
 
 	shelter(scope, at, wood, roof);
+	if (own.bench) bench(scope, own.bench.x, own.bench.z);
 	const beside = at + side * (SHELTER.wide / 2 + 1.1);
 	if (clear(beside, -8.3, 2.4)) vendingArea(scope, beside, beside + 1.1 * side);
 	const board = middle - side * (3.1 + 1.3 * random());

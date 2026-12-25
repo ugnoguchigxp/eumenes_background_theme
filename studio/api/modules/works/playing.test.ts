@@ -1,6 +1,14 @@
 import fs from "node:fs/promises";
 import { expect, it, vi } from "bun:test";
-import { check, emptyWork, registered, sample } from "../../../shared/play";
+import {
+	check,
+	emptyWork,
+	registered,
+	sample,
+	samples,
+	type Work,
+} from "../../../shared/play";
+import { createVoices } from "../sounds/voices";
 import { bodiesFor, secondsOf } from "./playing";
 
 it("reads what is known of people when somebody is first asked for, and again if that failed", async () => {
@@ -19,10 +27,16 @@ it("reads what is known of people when somebody is first asked for, and again if
 });
 
 it("adds up how long a work plays", async () => {
-	const judged = check(sample, registered);
-	expect(
-		await secondsOf(judged.work ? judged : expect.unreachable()),
-	).toBeGreaterThan(20);
-	const empty = check(emptyWork(), registered);
-	expect(await secondsOf(empty.work ? empty : expect.unreachable())).toBe(0);
+	const voices = createVoices({ folder: "/nobody/has/said/anything" });
+	const long = async (work: Work) => {
+		const judged = check(work, registered);
+		return secondsOf(judged.work ? judged : expect.unreachable(), voices);
+	};
+	expect(await long(sample)).toBeGreaterThan(20);
+	expect(await long(emptyWork())).toBe(0);
+	// (With the voices that are kept it is as long as it is heard.)
+	const { sound: _, ...silent } = samples[1]!;
+	const heard = await long(samples[1]!);
+	expect(heard).toBeCloseTo(87.1, 1);
+	expect(await long(silent)).not.toBeCloseTo(heard, 1);
 });

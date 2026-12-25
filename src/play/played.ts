@@ -7,7 +7,8 @@ import { z } from "zod";
 import { check, type Judgement } from "./check";
 import type { Registered } from "./registered";
 import { name, type Work } from "./script";
-import { tableAt, type Timetable } from "./timetable";
+import { tableAt } from "./finding";
+import type { Timetable } from "./timetable";
 import { usedIn } from "./versions";
 
 /** The last beat that has begun, and its scene; without a beat, only how the scene begins has been seen. */
@@ -72,6 +73,7 @@ function pastOf(
 	return JSON.stringify(
 		sorted({
 			seed: work.seed,
+			sound: work.sound,
 			cast: seen.cast,
 			props: seen.props,
 			// (A title is in no picture.)

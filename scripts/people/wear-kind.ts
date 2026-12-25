@@ -125,6 +125,8 @@ export interface TopCut {
 	/** Where it is gathered or tied in, and how many folds hang from there. */
 	waist?: number;
 	gathers?: number;
+	/** Something under it hangs further down: it goes with that. */
+	along?: boolean;
 	/** Of what is crossed in front: how deep the sash round the waist is. */
 	obi?: number;
 	/** Half the opening in front, from the hem up: [height, half width]. */

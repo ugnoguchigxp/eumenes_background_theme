@@ -7,7 +7,7 @@
  */
 import { type Choice, mended } from "../../algorithms/values";
 import type { V } from "../../algorithms/vector";
-import type { PropPlan } from "../../play/registered";
+import type { PropPlan, Worn } from "../../play/registered";
 
 export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	/** What people read. */
@@ -22,6 +22,8 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	opens?: { at: V; most: number; edge: V; inside: V; room: V };
 	/** It has its own foot under it, and stands as high as on a table. */
 	raised?: true;
+	/** One can have it on. */
+	wears?: Worn;
 };
 
 export const models = {
@@ -80,6 +82,137 @@ export const models = {
 		size: [0.606, 1.147, 0.487],
 		raised: true,
 	},
+	bicycle: {
+		version: 1,
+		label: "自転車",
+		means:
+			"A bicycle on its stand, its chain come off, with a gas mask hung on its bar; nobody can ride it or take any of it",
+		can: [],
+		size: [1.54, 0.902, 0.622],
+	},
+	radiator: {
+		version: 1,
+		label: "暖房器とカップ",
+		means:
+			"A radiator with a mug on it that is chained and locked to its pipe; nobody can take any of it",
+		can: [],
+		size: [0.756, 0.866, 0.252],
+	},
+	teleprinter: {
+		version: 1,
+		label: "文字を送る機械",
+		means:
+			"A machine on a desk of its own that writes to somebody elsewhere, with a long paper out of it; whoever writes stands behind it",
+		can: [],
+		size: [0.6, 1.034, 0.516],
+		raised: true,
+	},
+	podium: {
+		version: 1,
+		label: "解答台",
+		means:
+			"A stand to answer questions behind, as in a game before people, with a lamp on its lid and a hollow under it in which something may lie: whoever opens it stands upright; nobody can carry it",
+		can: ["open"],
+		of: {
+			name: "sign",
+			means: "which sign is on its front, each with a colour of its own",
+			usual: "ring",
+			of: ["ring", "wedge"],
+		},
+		size: [0.5, 0.796, 0.322],
+		opens: {
+			at: [0, 0.63, 0.152],
+			most: 1.95,
+			edge: [0.16, 0.638, -0.155],
+			inside: [0, 0.446, 0],
+			room: [0.42, 0.3, 0.24],
+		},
+		raised: true,
+	},
+	"winding-key": {
+		version: 1,
+		label: "ぜんまいの鍵",
+		means:
+			"A key to wind up clockwork with, as large as a face; whoever holds it shows it to those who watch",
+		can: ["pickUp", "putDown"],
+		size: [0.272, 0.272, 0.056],
+		grip: { palm: [0.137, 0.196, 0], into: [-1, 0, 0] },
+	},
+	feast: {
+		version: 1,
+		label: "ごちそうの食卓",
+		means:
+			"A table with an ox roasted whole, eight salmon and three casks of mead, or with what is left when all of it has been eaten; whoever eats stands behind it, nobody can take any of it",
+		can: [],
+		of: {
+			name: "left",
+			means: "whether all of it is still there, or only bones and empty casks",
+			usual: "all",
+			of: ["all", "bones"],
+		},
+		size: [1.3, 0.952, 0.506],
+		raised: true,
+	},
+	necklace: {
+		version: 2,
+		label: "首飾り",
+		means:
+			"A broad collar of gold with stones and drops of amber, fit for a goddess; whoever holds it shows it to those who watch, and one can have it on round the neck",
+		can: ["pickUp", "putDown"],
+		size: [0.284, 0.316, 0.038],
+		grip: { palm: [0.082, 0.284, 0], into: [-1, 0, 0] },
+		wears: "neck",
+	},
+	serpent: {
+		version: 1,
+		label: "大蛇の首",
+		means:
+			"One of the eight heads of a huge serpent, come through a gate in a fence to a cask of its own; it drinks, or has drunk and sleeps. As high as a grown person, and nobody can stand right behind it",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"whether it drinks, its eyes open, or sleeps beside the empty cask",
+			usual: "drinks",
+			of: ["drinks", "sleeps"],
+		},
+		size: [1.56, 1.392, 1.66],
+	},
+	tail: {
+		version: 1,
+		label: "大蛇の尾",
+		means:
+			"The end of a huge serpent's tail thrown over a rock, with small cedars on it; it can be opened as a box can, and a sword may lie in it: whoever opens it stands upright; nobody can carry it",
+		can: ["open"],
+		size: [1.89, 0.925, 0.45],
+		opens: {
+			at: [0, 0.63, 0.174],
+			most: 1.95,
+			edge: [0.16, 0.636, -0.17],
+			inside: [0, 0.545, 0],
+			room: [0.92, 0.15, 0.18],
+		},
+		raised: true,
+	},
+	comb: {
+		version: 1,
+		label: "くし",
+		means:
+			"A small comb with an arched back and a blossom on it, of the colours of a girl's kimono; whoever holds it shows it to those who watch, and one can have it in their hair",
+		can: ["pickUp", "putDown"],
+		size: [0.172, 0.112, 0.022],
+		grip: { palm: [0.085, 0.066, 0], into: [-1, 0, 0] },
+		wears: "hair",
+	},
+	chopsticks: {
+		version: 1,
+		label: "箸",
+		means:
+			"A pair of lacquered chopsticks; they float, and may come down a river",
+		can: ["pickUp", "putDown", "drift"],
+		size: [0.262, 0.02, 0.056],
+		grip: { palm: [0.118, 0.009, 0], into: [-1, 0, 0] },
+	},
 } as const satisfies Record<string, Model>;
 export type ModelName = keyof typeof models;
 
@@ -98,7 +231,7 @@ export function fileOf(
 export const modelPlans: Readonly<Record<string, PropPlan>> =
 	Object.fromEntries(
 		Object.entries<Model>(models).map(
-			([name, { version, means, can, of, size, opens }]) => [
+			([name, { version, means, can, of, size, opens, wears }]) => [
 				name,
 				{
 					version,
@@ -109,6 +242,7 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 							[of.name]: { means: of.means, usual: of.usual, of: of.of },
 						},
 					}),
+					...(wears && { wears, uses: ["put-on", "take-off"] as const }),
 					room: () => ({ size, ...(opens && { in: opens.room }) }),
 				},
 			],

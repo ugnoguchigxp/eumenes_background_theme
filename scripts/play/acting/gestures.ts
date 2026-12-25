@@ -1,0 +1,252 @@
+/** What a body does for each gesture (../../../src/play/gestures.ts): how the back bends for it, where the hands go, and what the head does. */
+import { Quaternion, Vector3 } from "three";
+import type { PersonNow } from "../../../src/play";
+import { laid } from "./arms";
+import type { Built } from "./built";
+import { away, pondered } from "./manners";
+import { type Side, sides } from "./people";
+import { palmAt, type Put, put, sideOf } from "./poses";
+import { farAt, onTrunk } from "./trunk";
+import { about, Bones, clamp, mix, span, X, Y, Z } from "./turns";
+
+type Gesture = NonNullable<PersonNow["gesture"]>;
+export type Gesturing = Gesture & {
+	/** How far they are in it, 0 to 1. */
+	much: number;
+	/** Degrees that they bow, and that their breast bends back. */
+	bows: number;
+	back: number;
+	nod: Quaternion;
+	/** How much they look at whom or what it is for, and whether they look down before them, or up. */
+	looks: number;
+	down: number;
+};
+
+/** Seconds in which they come to it, and in which they leave it. */
+const TIMES: Readonly<Record<Gesture["how"], readonly [number, number]>> = {
+	bow: [1, 1.15],
+	wave: [0.95, 1],
+	point: [0.8, 0.85],
+	beckon: [0.9, 0.95],
+	clap: [0.7, 0.8],
+	cheer: [1, 1.05],
+	pray: [0.95, 1],
+	think: [1.05, 1.1],
+	"shake-head": [0.3, 0.4],
+};
+/** Degrees that somebody bows who greets, and with something in their arms; and with their palms together. */
+const BOWS = 40;
+const LADEN = 20;
+const PRAYS = 10;
+const wave = (t: number, often: number) => Math.sin(2 * Math.PI * often * t);
+
+/** `load`: how far their arms are taken by what they hold. */
+export function gesturing(now: Gesture, load: number): Gesturing {
+	const { how, since, long } = now;
+	const [up, down] = TIMES[how];
+	// (An arm goes a long way for some of them: it is nowhere quicker than it need be.)
+	const much =
+		span(since, 0, up, 0.35) * (1 - span(since, long - down, long, 0.35));
+	const nods: Partial<Record<Gesture["how"], () => Quaternion>> = {
+		wave: () => about(Z, 5 * much).multiply(about(X, -4 * much)),
+		beckon: () => about(X, 4 * much * wave(since, 1.1)),
+		cheer: () => about(X, -8 * much),
+		pray: () => about(X, 11 * much),
+		think: () => about(X, 7 * much).multiply(about(Z, 5 * much)),
+		"shake-head": () => about(Y, 17 * much * wave(since, 1.15)),
+	};
+	return {
+		...now,
+		much,
+		bows:
+			much *
+			(how === "bow" ? mix(BOWS, LADEN, load) : how === "pray" ? PRAYS : 0),
+		back: how === "cheer" ? 7 * much : 0,
+		nod: nods[how]?.() ?? new Quaternion(),
+		looks: ["bow", "pray", "think"].includes(how) ? 0 : much,
+		down: how === "bow" ? much : how === "pray" ? 0.7 * much : 0,
+	};
+}
+
+/** Bends them for it, before their legs are set under them; says how. */
+export function bows(bones: Bones, { bows, back }: Gesturing, sits?: boolean) {
+	const pitch = 0.62 * bows;
+	bones.add("hips", about(X, pitch));
+	for (const name of ["spine_1", "spine_2", "spine_3"])
+		bones.add(name, about(X, (0.38 * bows - back) / 3));
+	if (!sits) bones.hips.z -= 0.2 * Math.sin((bows * Math.PI) / 180);
+	return { deep: 0, open: 0, pitch };
+}
+
+type At = {
+	/** The hand that does it, or begins it, and whether the other is free as well. */
+	hand: Side;
+	both: boolean;
+	/** Where whom or what it is for is, in their own frame. */
+	to: Vector3 | undefined;
+};
+
+/** Has their hands do it. */
+export function gestured(
+	bones: Bones,
+	built: Built,
+	{ how, much, since }: Gesturing,
+	{ hand, both, to }: At,
+) {
+	if (much <= 0) return;
+	const lay = (side: Side, pose: Put) =>
+		laid(bones, put(bones, built, side, pose), much);
+	switch (how) {
+		case "bow":
+			for (const { side } of sides)
+				if (both || side === hand) onThigh(bones, built, side, much);
+			return;
+		case "wave": {
+			const to = wave(since, 1.5);
+			return lay(hand, {
+				at: [0.36 + 0.13 * to, 0.42 - 0.02 * to * to, 0.4],
+				into: [0.05, 0, 1],
+				along: [0.1 + 0.4 * to, 1, 0.05],
+				aside: 70,
+				curl: 0.12,
+				low: 1,
+			});
+		}
+		case "beckon": {
+			// (The palm down, and the fingers go down and up, as one calls in Japan.)
+			const flap = 0.5 - 0.5 * Math.cos(2 * Math.PI * 1.3 * since);
+			return lay(hand, {
+				at: [0.16, 0.12 - 0.05 * flap, 0.66],
+				into: [0, mix(-0.35, -1, 1 - flap), mix(1, 0.2, 1 - flap) - flap],
+				along: [-0.1, mix(0.5, -0.9, flap), mix(1, 0.35, flap)],
+				aside: 45,
+				curl: mix(0.25, 1.1, flap),
+				low: 0.8,
+			});
+		}
+		case "point":
+			return pointed(bones, built, hand, much, to);
+		case "clap": {
+			const x = Math.abs(bones.at("left_arm").x) / built.arm;
+			const gap =
+				0.02 + 0.075 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.3 * since));
+			for (const { side, g } of sides)
+				lay(side, {
+					at: [-x + gap, -0.36 + 0.02 * g, 0.55],
+					into: [-1, 0.12 * g, 0.05],
+					along: [-0.08, 0.75, 0.8],
+					aside: 48,
+					curl: 0.15,
+					low: 0.7,
+				});
+			return;
+		}
+		case "cheer": {
+			const dip = 0.5 - 0.5 * Math.cos(2 * Math.PI * 0.85 * (since - 0.5));
+			const low = since > 0.5 && since < 0.5 + 2 / 0.85 ? dip : 0;
+			for (const { side } of sides)
+				lay(side, {
+					at: [0.32, 0.92 - 0.22 * low, 0.16 + 0.12 * low],
+					into: [-0.35, 0, 1],
+					along: [0.12, 1, 0],
+					aside: 80,
+					curl: 0.15,
+					low: 0.6,
+				});
+			return;
+		}
+		case "pray": {
+			const x = Math.abs(bones.at("left_arm").x) / built.arm;
+			for (const { side } of sides)
+				lay(side, {
+					at: [-x + 0.018, -0.3, Math.max(0.46, clearOf(built, -0.3))],
+					into: [-1, 0, 0],
+					along: [0, 1, 0.35],
+					aside: 55,
+					curl: 0.06,
+					low: 0.7,
+				});
+			return;
+		}
+		case "think":
+			return pondered(bones, built, hand, much, !both);
+	}
+}
+/** Of an arm's length: how far before a shoulder two palms are clear of the breast, so high over that. */
+function clearOf({ arm, trunk, ...built }: Built, up: number) {
+	const from = new Bones(built, built.idle.at(0)).at("left_arm");
+	const far = [-0.08, -0.04, 0, 0.04].map((more) =>
+		farAt(trunk, from.y + up * arm + more, 0),
+	);
+	return (Math.max(...far) + trunk.middle + 0.045 - from.z) / arm;
+}
+/** A palm on the thigh of its own side, further down it the further they bow. */
+function onThigh(bones: Bones, built: Built, side: Side, much: number) {
+	const stands = new Bones(built, built.idle.at(0));
+	const leg = `${side}_leg`;
+	const high = stands.at("hips").y - 0.25;
+	const { at } = onTrunk(built.trunk, high, 24 * sideOf(side), 0.036);
+	const palm = at
+		.sub(stands.at(leg))
+		.applyQuaternion(bones.turn(leg).multiply(stands.turn(leg).invert()))
+		.add(bones.at(leg));
+	const how = {
+		into: [0, 0.1, -1],
+		along: [-0.2, -1, -0.16],
+		aside: 40,
+		curl: 0.25,
+	} as const;
+	laid(bones, palmAt(bones, built, side, palm, how).turns, much);
+	// (Before their hips on the way there, and not through them.)
+	away(bones, side, 0, -24 * much * (1 - much));
+}
+/** An arm stretched towards it, and one finger. */
+function pointed(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	much: number,
+	to = new Vector3(0, 1.2, 4),
+) {
+	const g = sideOf(side);
+	const way = to.clone().sub(bones.at(`${side}_arm`));
+	const round = clamp(g * Math.atan2(way.x, way.z), -0.3, 1.4);
+	const up = clamp(Math.atan2(way.y, Math.hypot(way.x, way.z)), -0.9, 0.7);
+	const at = [
+		Math.sin(round) * Math.cos(up),
+		Math.sin(up),
+		Math.cos(round) * Math.cos(up),
+	] as const;
+	const shown = (curl: number) =>
+		put(bones, built, side, {
+			at: [1.02 * at[0], 1.02 * at[1], 1.02 * at[2]],
+			into: [-0.35 * at[2], -1, 0.35 * at[0]],
+			along: at,
+			aside: 60,
+			curl,
+			low: 0.5,
+		});
+	const [fist, open] = [shown(3.4), shown(0.12)];
+	const turns = new Map(
+		[...fist].map(([name, turn]) => [
+			name,
+			name.includes("_index_") ? open.get(name)! : turn,
+		]),
+	);
+	laid(bones, turns, much);
+}
+/** The hand that they do it with: the free one, or that on the side where it is. */
+export const handFor = (
+	{ how }: Gesture,
+	free: Side | undefined,
+	seed: number,
+	to: Vector3 | undefined,
+): Side =>
+	free ??
+	(how === "point" && to && Math.abs(to.x) > 0.3
+		? to.x > 0
+			? "left"
+			: "right"
+		: seed % 5
+			? "right"
+			: "left");

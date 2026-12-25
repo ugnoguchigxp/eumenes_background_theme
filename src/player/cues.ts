@@ -5,7 +5,7 @@
 import type { Step, Timetable } from "../play";
 import { reading, type Span, type Timing } from "../play/timetable";
 
-/** `data` is an Opus file in base64. One that `loops` ends as it begins. */
+/** `data` is an MP3 file in base64. One that `loops` ends as it begins. */
 export type Clip = {
 	data: string;
 	seconds: number;
@@ -15,20 +15,45 @@ export type Clip = {
 };
 export type Track = {
 	clips: Readonly<Record<string, Clip>>;
-	/** Who says what; nobody, if it is told. */
-	voices: readonly { who?: string; text: string; clip: string }[];
+	/**
+	 * Who says what; nobody, if it is told. With an `event`, it is meant for that alone. Here and below, `loud` is by how
+	 * many decibels something is louder than its clip is by itself.
+	 */
+	voices: readonly {
+		event?: string;
+		who?: string;
+		text: string;
+		clip: string;
+		loud?: number;
+	}[];
 	/** What goes on all the time in a scene, and the pieces of music of which one is played. */
 	scenes: Readonly<
-		Record<string, { around: readonly string[]; music: readonly string[] }>
+		Record<
+			string,
+			{
+				around: readonly string[];
+				music: readonly string[];
+				/** By the names of the clips. */
+				loud?: Readonly<Record<string, number>>;
+			}
+		>
 	>;
 	/**
-	 * What is heard when something is done: when hands are on a thing or leave it, or it begins to open, and with all else
-	 * when it begins; or so many seconds after that.
+	 * What is heard when something is done: when hands are on a thing or leave it, it begins to open, or a spell leaves the hand, and with all else
+	 * when it begins; or so many seconds after that. `nth`: which of the event's own sounds it is.
 	 */
-	deeds: readonly { event: string; clip: string; after?: number }[];
+	deeds: readonly {
+		event: string;
+		clip: string;
+		after?: number;
+		loud?: number;
+		nth?: number;
+	}[];
 	/** Feet on each stage, and in water. */
 	steps: Readonly<Record<string, readonly string[]>>;
 	wet: readonly string[];
+	/** Seconds at the beginning in which nobody is heard yet; three if it is not said. */
+	prelude?: number;
 };
 export type Cue = {
 	clip: string;
@@ -40,6 +65,11 @@ export type Cue = {
 	soft?: true;
 	/** Which of the pieces of music it is. */
 	piece?: number;
+	/** Decibels by which it is louder than its clip is by itself. */
+	loud?: number;
+	/** The event that it belongs to, and which of that event's sounds it is. */
+	event?: string;
+	nth?: number;
 };
 /** When somebody's feet come down on a way, and whether in water. */
 export type Feet = (
@@ -52,18 +82,26 @@ export type Feet = (
 const REST = 0.25;
 /** Seconds at the beginning in which one hears only where one is, and the music. */
 const PRELUDE = 3;
-const saidBy = (track: Track, text: string, who?: string) =>
-	track.voices.find((it) => it.text === text && it.who === who)?.clip;
+const saidBy = (
+	track: Pick<Track, "voices">,
+	text: string,
+	who?: string,
+	event?: string,
+) =>
+	track.voices.find((it) => it.event !== undefined && it.event === event) ??
+	track.voices.find(
+		(it) => it.event === undefined && it.text === text && it.who === who,
+	);
 
 /** What a work's timetables go by when it is heard. A text without a voice takes as long as one reads it. */
 export const timingOf = (
-	track: Track,
+	track: Pick<Track, "clips" | "voices" | "prelude">,
 ): Required<Pick<Timing, "saying" | "prelude">> => ({
-	saying(text, who) {
-		const clip = saidBy(track, text, who);
-		return clip ? track.clips[clip]!.seconds + REST : reading(text);
+	saying(text, who, event) {
+		const voice = saidBy(track, text, who, event);
+		return voice ? track.clips[voice.clip]!.seconds + REST : reading(text);
 	},
-	prelude: PRELUDE,
+	prelude: track.prelude ?? PRELUDE,
 });
 
 export function cuesOf(
@@ -75,43 +113,72 @@ export function cuesOf(
 	/** What went on in the scene before goes on without a break. */
 	function through(
 		table: Timetable,
-		cue: Pick<Cue, "clip" | "kind" | "piece">,
+		cue: Pick<Cue, "clip" | "kind" | "piece" | "loud">,
 	) {
 		const { from, to } = table;
 		const before = cues.find(
-			(it) => it.soft && it.clip === cue.clip && it.to === from,
+			(it) =>
+				it.soft &&
+				it.clip === cue.clip &&
+				it.to === from &&
+				it.loud === cue.loud,
 		);
 		if (before) before.to = to;
 		else cues.push({ ...cue, from, to, soft: true });
 	}
-	const once = (clip: string, kind: Cue["kind"], from: number) =>
-		cues.push({ clip, kind, from, to: from + track.clips[clip]!.seconds });
+	const once = (
+		clip: string,
+		kind: Cue["kind"],
+		from: number,
+		own?: Pick<Cue, "loud" | "event" | "nth">,
+	) =>
+		cues.push({
+			clip,
+			kind,
+			from,
+			to: from + track.clips[clip]!.seconds,
+			...own,
+		});
 
 	for (const table of tables) {
-		const { around, music } = track.scenes[table.scene] ?? {
+		const { around, music, loud } = track.scenes[table.scene] ?? {
 			around: [],
 			music: [],
 		};
-		for (const clip of around) through(table, { clip, kind: "effect" });
+		const louder = (clip: string) => {
+			const by = loud?.[clip];
+			return by ? { loud: by } : {};
+		};
+		for (const clip of around)
+			through(table, { clip, kind: "effect", ...louder(clip) });
 		for (const [piece, clip] of music.entries())
-			through(table, { clip, kind: "music", piece });
-		for (const { from, who, text } of table.words) {
-			const clip = saidBy(track, text, who);
-			if (clip) once(clip, "voice", from);
+			through(table, { clip, kind: "music", piece, ...louder(clip) });
+		for (const { from, who, text, event } of table.words) {
+			const voice = saidBy(track, text, who, event);
+			if (!voice) continue;
+			const { clip, loud } = voice;
+			once(clip, "voice", from, { event, ...(loud && { loud }) });
 		}
 		const moves = [...table.people.values()].flatMap(({ moves }) => moves);
-		for (const { event, clip, after = 0 } of track.deeds) {
+		for (const { event, clip, after = 0, loud, nth } of track.deeds) {
 			const own = table.events.find(({ id }) => id === event);
 			// (It ends with what hands do for it. Somebody else may have theirs on something meanwhile.)
 			const its = (it: Span) =>
 				!!own && it.from >= own.from && it.to === own.to;
 			const has = moves.find((it) => "has" in it && its(it));
+			const spell = table.casts.find((it) => it.event === event);
 			// (What opens by itself has nobody's hands on it.)
 			const when =
+				spell?.leaves ??
 				(has && "has" in has ? has.has : undefined) ??
 				[...table.opens.values()].find(its)?.from ??
 				own?.from;
-			if (when !== undefined) once(clip, "effect", when + after);
+			if (when !== undefined)
+				once(clip, "effect", when + after, {
+					event,
+					...(loud && { loud }),
+					...(nth !== undefined && { nth }),
+				});
 		}
 		const dry = track.steps[table.stage] ?? [];
 		for (const [who, { moves }] of table.people)

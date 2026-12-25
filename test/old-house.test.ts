@@ -51,7 +51,10 @@ const routes = names.flatMap((from) =>
 );
 
 test("from every mark to every other one leads past nobody who stands elsewhere", () => {
-	expect(reach).toEqual([["table", "beside"]]);
+	expect(reach).toEqual([
+		["table", "beside"],
+		["step", "step-beside"],
+	]);
 	for (const { from, to, passes, places } of routes) {
 		expect(passes).toEqual([from, to]);
 		// (Half of one who stands, and half of one who walks by with the peach in their arms.)
@@ -88,7 +91,12 @@ test("where a thing may lie high there is something at just that height, with ro
 	const ray = new Raycaster();
 	const down = new Vector3(0, -1, 0);
 	const high = Object.entries(marks).filter(([, mark]) => mark.high);
-	expect(high.map(([name]) => name)).toEqual(["table", "beside", "step"]);
+	expect(high.map(([name]) => name)).toEqual([
+		"table",
+		"beside",
+		"step",
+		"step-beside",
+	]);
 	for (const [, { spot, high: top = 0 }] of high)
 		for (let k = 0; k <= 16; k++) {
 			// (The middle, and all round as far as its leaves reach.)

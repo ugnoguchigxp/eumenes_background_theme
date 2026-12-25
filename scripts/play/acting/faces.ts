@@ -5,7 +5,7 @@
  */
 import { BufferAttribute, type Mesh, type Object3D } from "three";
 import { gently } from "../../../src/algorithms/vector";
-import type { PersonNow } from "../../../src/play";
+import type { Mood, PersonNow } from "../../../src/play";
 import type { actor, Person, maker } from "./people";
 import { startled } from "./startling";
 
@@ -19,6 +19,11 @@ const made: Record<(typeof moods)[number], Person["mood"]> = {
 	angry: { browsDown: 1, squint: 0.4 },
 	troubled: { browsDown: -1.3, pout: 1, squint: 0.3 },
 };
+/** Which of these a face makes for what it is told to say: eyes that blaze are in an angry one. */
+const faceFor = (mood: Mood) =>
+	moods.indexOf(
+		(mood === "blazing" ? "angry" : mood) as (typeof moods)[number],
+	);
 /** A mouth a little open and one drawn together: speaking goes between them, and to neither word. */
 const mouths: Person["mood"][] = [{ laugh: 0.42 }, { pout: 0.45 }];
 
@@ -30,8 +35,10 @@ export function weights(
 	const out = moods.map(() => 0);
 	if (feels) {
 		const how = gently(feels.how);
-		const before = moods.indexOf(feels.before as (typeof moods)[number]);
-		const mood = moods.indexOf(feels.mood as (typeof moods)[number]);
+		const [before, mood] = [feels.before, feels.mood].map(faceFor) as [
+			number,
+			number,
+		];
 		if (before >= 0) out[before]! += 1 - how;
 		if (mood >= 0) out[mood]! += how;
 	}

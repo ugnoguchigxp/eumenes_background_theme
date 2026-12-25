@@ -69,6 +69,7 @@ export const drawnModel =
 			floats: 0,
 			bulks: () => bulks,
 			...(model.raised && { raised: true }),
+			...(model.wears && { wears: { on: model.wears } }),
 			dispose() {
 				gone = true;
 				for (const each of all) each.dispose();

@@ -1,6 +1,6 @@
 /** Cloth that hangs about the legs: an apron over a kimono, a hem on both legs, and what becomes of it when they sit. */
 import { expect, test } from "bun:test";
-import { Vector3 } from "three";
+import { Ray, Vector3 } from "three";
 import { parts } from "../scripts/people/wear-crossed";
 import { sheet, strips } from "../scripts/people/wear-mesh";
 import { planned } from "../scripts/play/acting/steps";
@@ -209,6 +209,179 @@ test.each([
 	},
 );
 
+/** How much of the skin of the legs that a garment is made to cover has none of it over it. */
+function uncovered(
+	{ dressed: { made, bare, skin } }: Player,
+	shape: ReturnType<typeof placed>["shape"],
+	cloth: Player["dressed"]["pieces"][number],
+) {
+	const hem = Math.min(...cloth.at.filter((_, i) => i % 3 === 1));
+	const [at, over] = [shape({ ...made, at: skin }), shape(cloth)];
+	const ray = new Ray();
+	const [a, b, c, hit] = [0, 1, 2, 3].map(() => new Vector3()) as Vector3[];
+	const corners = (of: Float32Array, index: ArrayLike<number>, i: number) =>
+		[a!, b!, c!].forEach((it, k) => it.fromArray(of, index[i + k]! * 3));
+	let [all, out] = [0, 0];
+	for (let i = 0; i < bare.length; i += 3) {
+		const highs = [0, 1, 2].map((k) => made.at[bare[i + k]! * 3 + 1]!);
+		if (Math.min(...highs) < hem + 0.05 || Math.max(...highs) > 0.8) continue;
+		if (Math.abs(made.at[bare[i]! * 3]!) > 0.3) continue;
+		corners(at, bare, i);
+		ray.origin
+			.copy(a!)
+			.add(b!)
+			.add(c!)
+			.multiplyScalar(1 / 3);
+		ray.direction.copy(b!.sub(a!).cross(c!.sub(a!)));
+		const size = ray.direction.length();
+		ray.direction.normalize();
+		all += size;
+		let found = false;
+		for (let j = 0; j < cloth.index.length && !found; j += 3) {
+			corners(over, cloth.index, j);
+			if (a!.distanceToSquared(ray.origin) > 0.36) continue;
+			found = !!ray.intersectTriangle(a!, b!, c!, false, hit!);
+		}
+		if (!found) out += size;
+	}
+	return out / all;
+}
+
+test.each([
+	["longSkirt", { top: "tee", bottom: "longSkirt" }, 0.1],
+	["hakama", { top: "shortKimono", bottom: "hakama" }, 0.1],
+	["cassock", { top: "cassock" }, 0.1],
+	// (Their knees are apart: what is between them is seen under one that ends over them.)
+	["closeSkirt", { top: "tee", bottom: "closeSkirt" }, 0.45],
+	["chiton", { top: "chiton" }, 0.45],
+	["pleatedSkirt", { top: "tee", bottom: "pleatedSkirt" }, 0.25],
+])(
+	"no thigh comes out at the side of the %s of somebody who sits or crouches",
+	(name, wear, most) => {
+		const actor = player(
+			{ seed: 11, sex: -1, age: 40, wear },
+			{
+				first: 1,
+				beats: [
+					[{ do: "walk", to: "shallows" }],
+					[{ do: "startle", how: "down" }],
+					[{ do: "pickUp", what: "peach" }],
+				],
+			},
+		);
+		const cloth = actor.dressed.pieces.find((it) => it.name === name)!;
+		for (const i of [1, 2])
+			for (const part of [0.35, 0.65]) {
+				const { from, to } = actor.table.events[i]!;
+				const { shape } = placed(actor, actor.at(from + part * (to - from)));
+				expect(uncovered(actor, shape, cloth)).toBeLessThan(most);
+			}
+	},
+	30_000,
+);
+
+test.each([
+	["longSkirt", { top: "tee", bottom: "longSkirt" }, 0.12],
+	["cassock", { top: "cassock" }, 0.095],
+])(
+	"the %s of somebody who sits with their knees apart lies on them, and does not stand up before them",
+	(name, wear, most) => {
+		const actor = player(
+			{ seed: 11, sex: -1, age: 40, wear },
+			{
+				first: 1,
+				beats: [
+					[{ do: "walk", to: "shallows" }],
+					[{ do: "startle", how: "down" }],
+				],
+			},
+		);
+		const { made, pieces, skin } = actor.dressed;
+		const cloth = pieces.find((it) => it.name === name)!;
+		const { from, to } = actor.table.events[1]!;
+		const { shape } = placed(actor, actor.at((from + to) / 2));
+		/** How high what hangs so low when they stand comes now. */
+		const top = (own: Float32Array, at: Float32Array) =>
+			at.reduce(
+				(most, high, i) =>
+					i % 3 === 1 && own[i]! < 0.6 ? Math.max(most, high) : most,
+				-Infinity,
+			);
+		const over =
+			top(cloth.at, shape(cloth)) - top(made.at, shape({ ...made, at: skin }));
+		// (With the knees taken from the side, as if they were not apart, it was 0.2 and 0.17.)
+		expect(over).toBeLessThan(most);
+	},
+);
+
+/** How much of what hangs under the lowest of another garment stands out of that, by two centimetres and more. */
+function outside(
+	shape: ReturnType<typeof placed>["shape"],
+	inner: Player["dressed"]["pieces"][number],
+	outer: Player["dressed"]["pieces"][number],
+) {
+	const hem = Math.min(...outer.at.filter((_, i) => i % 3 === 1));
+	const [at, over] = [shape(inner), shape(outer)];
+	const ray = new Ray();
+	const [a, b, c, hit] = [0, 1, 2, 3].map(() => new Vector3()) as Vector3[];
+	const corners = (of: Float32Array, index: ArrayLike<number>, i: number) =>
+		[a!, b!, c!].forEach((it, k) => it.fromArray(of, index[i + k]! * 3));
+	const nearest = () => {
+		let least = Infinity;
+		for (let j = 0; j < outer.index.length; j += 3) {
+			corners(over, outer.index, j);
+			if (a!.distanceToSquared(ray.origin) > 0.09) continue;
+			if (ray.intersectTriangle(a!, b!, c!, false, hit!))
+				least = Math.min(least, hit!.distanceTo(ray.origin));
+		}
+		return least;
+	};
+	let [all, out] = [0, 0];
+	for (let i = 0; i < inner.index.length; i += 3) {
+		const highs = [0, 1, 2].map((k) => inner.at[inner.index[i + k]! * 3 + 1]!);
+		if (Math.min(...highs) < hem + 0.02 || Math.max(...highs) > hem + 0.25)
+			continue;
+		corners(at, inner.index, i);
+		ray.origin
+			.copy(a!)
+			.add(b!)
+			.add(c!)
+			.multiplyScalar(1 / 3);
+		ray.direction.copy(b!.sub(a!).cross(c!.sub(a!)));
+		const size = ray.direction.length();
+		ray.direction.normalize();
+		all += size;
+		if (nearest() < Infinity) continue;
+		ray.direction.negate();
+		const far = nearest();
+		if (far > 0.02 && far < 0.15) out += size;
+	}
+	return out / all;
+}
+
+test.each(["tunic", "kameez"])(
+	"a long skirt under a %s does not come through it on the way",
+	(top) => {
+		const actor = player(
+			{ seed: 11, sex: -1, age: 40, wear: { top, bottom: "longSkirt" } },
+			{
+				first: 1,
+				beats: [[{ do: "walk", to: "shallows" }], [{ do: "walk", to: "bank" }]],
+			},
+		);
+		const [inner, outer] = ["longSkirt", top].map((name) =>
+			actor.dressed.pieces.find((it) => it.name === name)!,
+		);
+		const { from, to } = actor.table.events[1]!;
+		for (const part of [0.3, 0.38, 0.46, 0.54, 0.62]) {
+			const { shape } = placed(actor, actor.at(from + part * (to - from)));
+			// (With the tunic on the thighs and the skirt on its hem it was up to a quarter.)
+			expect(outside(shape, inner!, outer!)).toBeLessThan(0.03);
+		}
+	},
+	30_000,
+);
+
 test("wide trousers take up the room that a coat over them has before the legs", () => {
 	const slack = (bottom: string) =>
 		player({
@@ -218,4 +391,41 @@ test("wide trousers take up the room that a coat over them has before the legs",
 			wear: { top: "tee", over: "longCoat", bottom },
 		}).built.slack;
 	expect(slack("palazzo")).toBeLessThan(slack("slim") - 2);
+});
+
+test.each([
+	["closeSkirt", { top: "tee", bottom: "closeSkirt" }],
+	["beltedTunic", { top: "beltedTunic", bottom: "slim" }],
+])("an apron over the %s of somebody who sits lies on it", (name, wear) => {
+	const actor = player(
+		{ seed: 11, sex: -1, age: 40, wear: { ...wear, waist: "waistApron" } },
+		{
+			first: 1,
+			beats: [
+				[{ do: "walk", to: "shallows" }],
+				[{ do: "startle", how: "down" }],
+			],
+		},
+	);
+	const { pieces } = actor.dressed;
+	const [cloth, apron] = [
+		pieces.find((it) => it.name === name)!,
+		pieces.find((it) => it.name === "waist")!,
+	];
+	const { from, to } = actor.table.events[1]!;
+	const { shape } = placed(actor, actor.at((from + to) / 2));
+	const [under, over] = [shape(cloth), shape(apron)];
+	let far = 0;
+	for (let v = 0; v < over.length; v += 3) {
+		if (apron.at[v + 1]! > 0.75) continue;
+		let least = Infinity;
+		for (let c = 0; c < under.length; c += 3)
+			least = Math.min(
+				least,
+				Math.hypot(...[0, 1, 2].map((k) => under[c + k]! - over[v + k]!)),
+			);
+		far = Math.max(far, least);
+	}
+	// (Held by the hem's bones it stood up before them like an arch.)
+	expect(far).toBeLessThan(0.05);
 });

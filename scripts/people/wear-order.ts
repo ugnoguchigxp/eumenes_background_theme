@@ -11,6 +11,7 @@ import {
 } from "./wear-kind";
 import { along } from "./wear-body";
 import { belts, garments } from "./wear-kinds";
+import { KNEE } from "./wear-mesh";
 
 /** What a garment is made of. */
 export interface Stuff extends Woven {
@@ -282,5 +283,10 @@ export function orders(wear: Outfit, pads: number, stout: boolean): Order[] {
 			},
 		);
 	}
-	return [suit, ...first, outer].filter((o) => o !== undefined);
+	const all = [suit, ...first, outer].filter((o) => o !== undefined);
+	const long = ({ top, bottom }: Order) =>
+		bottom?.shape === "skirt" ? bottom.hem <= KNEE : !!top && top.hem <= KNEE;
+	for (const [i, { top }] of all.entries())
+		if (top && all.slice(0, i).some(long)) top.along = true;
+	return all;
 }

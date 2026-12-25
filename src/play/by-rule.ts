@@ -6,9 +6,10 @@
  * the rest anew while the work is watched changes no picture that has been seen.
  */
 import { randomOf } from "../algorithms/random";
-import { type Standing, whereOf } from "./standing";
-import type { Laid as Lies, Spot, StagePlan } from "./registered";
-import { WORKS } from "./deeds";
+import { fallsTo, type Standing, whereOf } from "./standing";
+import type { Laid as Lies, Mark, Spot, StagePlan } from "./registered";
+import { struckAt } from "./casting";
+import { wearerOf, WORKS } from "./deeds";
 import type { Event } from "./script";
 import type { PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
@@ -16,7 +17,13 @@ import { gap } from "./ways";
 /** What a picture is to hold. From where it is seen follows from the shots of the stage (../player/near.ts). */
 export type Subject = {
 	/** Whose heads, and where they are: of whoever walks, all along their way. */
-	heads: readonly { who: string; at: Spot }[];
+	heads: readonly {
+		who: string;
+		at: Spot;
+		/** Metres that they sit over the ground, and which way they look there. */
+		sits?: number;
+		yaw?: number;
+	}[];
 	/** What else is to be in it: places so high above the ground. */
 	low: readonly { at: Spot; high: number }[];
 	/** Who else is there, and where when it is cut to: they need not be in it, but nobody's head is to be cut off. */
@@ -56,7 +63,7 @@ type Picture = Subject | "all";
 const same = (a: Picture | undefined, b: Picture | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 const sameHead = (a: Subject["heads"][number], b: Subject["heads"][number]) =>
-	a.who === b.who && gap(a.at, b.at) < 0.01;
+	a.who === b.who && a.sits === b.sits && gap(a.at, b.at) < 0.01;
 /** Whether whoever and whatever is to be seen is in the picture already. */
 const holds = (one: Subject, next: Picture) =>
 	next !== "all" &&
@@ -83,21 +90,79 @@ function joined(all: readonly Picture[]): Picture | undefined {
 	};
 }
 
+/** Whoever is nearest to a place, if they are near. */
+const nearest = (heads: Subject["heads"], to: Spot): Subject[] =>
+	heads
+		.filter(({ at }) => gap(at, to) <= REACH)
+		.toSorted((a, b) => gap(a.at, to) - gap(b.at, to))
+		.slice(0, 1)
+		.map((it) => ({ heads: [it], low: [] }));
+/** Both ends of a walk, and its middle; a turn on the spot is no way. */
+function wayOf(steps: readonly { at: Spot }[]): Spot[] {
+	const [first, last] = [steps[0]!.at, steps.at(-1)!.at];
+	if (gap(first, last) < 0.1) return [first];
+	return [first, steps[Math.floor(steps.length / 2)]!.at, last];
+}
+/** The first moment from `t` on at which nothing changes hands, and no spell lands. */
+const stillFrom = ({ people, casts }: Timetable, t: number) =>
+	[
+		...[...people.values()].flatMap(({ moves }) =>
+			moves.flatMap((it) => ("has" in it ? it.has : [])),
+		),
+		...casts.flatMap(({ lands }) => lands ?? []),
+	]
+		.toSorted((a, b) => a - b)
+		.reduce((t, has) => (Math.abs(t - has) < HANDS ? has + HANDS : t), t);
+
+/** Where on the ground somebody comes to be whom something startles: all of whoever falls flat, up to their head. */
+function lowOf(how: Extract<Event, { do: "startle" }>["how"], mark: Mark) {
+	const feet = { at: mark.at, high: 0 };
+	if (how === "back") return [];
+	return how === "down" ? [feet] : [feet, { at: fallsTo(mark), high: 0 }];
+}
+
+/** Of these, whoever is there and not a thing by now. */
+const hereOf = (people: Timetable["people"], { at }: Standing) =>
+	[...people.keys()].filter((who) => at.has(who));
+
+/** How high somebody sits who has sat down by then. */
+const seated = (people: Timetable["people"], who: string, t: number) => {
+	const last = people.get(who)!.sits?.at(-1);
+	return last && t >= last.down && t < (last.rises ?? Infinity)
+		? { sits: last.high, yaw: last.yaw }
+		: {};
+};
+/** Whoever is there and is not to be seen: where they are before the beat and after it. */
+const others = (
+	{ heads }: Subject,
+	{ before, now }: Laid,
+	people: Timetable["people"],
+	{ marks }: StagePlan,
+): Subject["heads"] =>
+	[...people.keys()]
+		.filter((who) => !heads.some((it) => it.who === who))
+		.flatMap((who) => {
+			const there = [before, now].flatMap(({ at }) => at.get(who) ?? []);
+			return [...new Set(there)].map((mark) => ({
+				who,
+				at: marks[mark]!.at,
+				...seated(people, who, Infinity),
+			}));
+		});
+
 /** Makes up one scene: to be told of each of its beats as soon as all of that is in the table. */
 export function ruling(
 	table: Timetable,
 	stage: StagePlan,
 	{ seed, look: LOOK }: { seed: number; look: number },
 ): (beat: Laid) => void {
-	const { people, shots, words } = table;
+	const { people, shots } = table;
 	/** Since when the picture stands, what is seen in it, and how long it has to stand; nothing is known of a shot that is written. */
 	let picture: Picture | undefined = "all";
 	let since = table.from;
 	let least = FIRST;
 	/** Who spoke last. */
-	let speaker: string | undefined;
-	/** Whose eyes are where the rule has turned them. */
-	const led = new Set<string>();
+	const last: { speaker?: string } = {};
 
 	const spotOf = (who: string, { at }: Standing) => stage.marks[at.get(who)!]!;
 	/** Where somebody is at a moment of the beat, or all along their way while they walk. */
@@ -105,17 +170,17 @@ export function ruling(
 		const walk = people
 			.get(who)!
 			.moves.findLast(({ act, from }) => act === "walk" && from <= t);
+		const then = walk && now.at.has(who) ? now : before;
 		if (walk?.act !== "walk" || t >= walk.to)
-			return [{ who, at: spotOf(who, walk ? now : before).at }];
-		const [first, last] = [walk.steps[0]!.at, walk.steps.at(-1)!.at];
-		// (A turn on the spot is no way.)
-		if (gap(first, last) < 0.1) return [{ who, at: first }];
-		const middle = walk.steps[Math.floor(walk.steps.length / 2)]!.at;
-		return [first, middle, last].map((at) => ({ who, at }));
+			return [{ who, at: spotOf(who, then).at, ...seated(people, who, t) }];
+		return wayOf(walk.steps).map((at) => ({ who, at }));
 	}
 	const alone = (who: string, t: number, beat: Laid): Subject => ({
 		heads: headsOf(who, t, beat),
-		low: [],
+		// (Whoever lies there is seen as they were when they fell.)
+		low: beat.before.down.has(who)
+			? lowOf("flat", spotOf(who, beat.before))
+			: [],
 	});
 
 	/** The same, and the thing with them that they look at, if it lies near: whoever wonders at it has it before them. */
@@ -124,9 +189,11 @@ export function ruling(
 		const at = people.get(who)!.looks.findLast(({ from }) => from <= t)?.at;
 		return at === undefined ? one : withIt(one, at, beat);
 	}
-	/** Whether it is a thing, and nobody has it in their hands. */
-	const lies = (what: string, { before: { holds } }: Laid) =>
-		!people.has(what) && ![...holds.values()].includes(what);
+	/** Whether it is a thing, and nobody has it in their hands or on. */
+	const lies = (what: string, { before: { holds, wears } }: Laid) =>
+		!people.has(what) &&
+		!wears.has(what) &&
+		![...holds.values()].includes(what);
 	function withIt(one: Subject, what: string, beat: Laid): Subject {
 		const built = stage.fixtures?.[what];
 		if (!built && (!beat.before.at.has(what) || !lies(what, beat))) return one;
@@ -139,7 +206,7 @@ export function ruling(
 	function at(who: string, { at, high = 0 }: Lies, beat: Laid): Subject {
 		const { at: own } = spotOf(who, beat.before);
 		return {
-			heads: [{ who, at: own }],
+			heads: [{ who, at: own, ...seated(people, who, beat.from) }],
 			low: [
 				{ at: own, high },
 				{ at, high },
@@ -154,14 +221,19 @@ export function ruling(
 				return "all";
 			case "walk": {
 				const { at: places } = beat.before;
-				const goal = beat.now.at.get(event.who);
-				const there = [event.to, ...places.keys()].find(
-					(it) =>
-						places.has(it) &&
-						lies(it, beat) &&
-						whereOf(it, stage, beat.before).by.includes(goal!),
-				);
-				const one = alone(event.who, t, beat);
+				const by = (mark: string) =>
+					[event.to, ...places.keys()].find(
+						(it) =>
+							places.has(it) &&
+							lies(it, beat) &&
+							whereOf(it, stage, beat.before).by.includes(mark),
+					);
+				// (Where nothing is, they are seen with what they leave behind.)
+				const there =
+					by(beat.now.at.get(event.who)!) ?? by(places.get(event.who)!);
+				const { heads } = alone(event.who, t, beat);
+				// (Down to their feet: with what they walk on.)
+				const one = { heads, low: heads.map(({ at }) => ({ at, high: 0 })) };
 				return there === undefined ? one : withIt(one, there, beat);
 			}
 			case "say": {
@@ -172,8 +244,9 @@ export function ruling(
 				const before = events.findLast(
 					(it, k) => it.do === "say" && spans[k]!.from < spans[i]!.from,
 				);
-				const other = before?.do === "say" ? before.who : speaker;
-				if (other === undefined || other === event.who) return one;
+				const other = before?.do === "say" ? before.who : last.speaker;
+				const gone = other !== undefined && !beat.before.at.has(other);
+				if (other === undefined || gone || other === event.who) return one;
 				const both = joined([one, alone(other, t, beat)]) as Subject;
 				const long = spans[i]!.to - spans[i]!.from;
 				return together(both) && long < 2 * ALONE ? both : one;
@@ -187,24 +260,58 @@ export function ruling(
 			case "use": {
 				const { who, what, how, on } = event;
 				const one = alone(who, t, beat);
+				const wearer = wearerOf(event, beat.before.wears);
+				if (wearer !== undefined) return joined([one, alone(wearer, t, beat)]);
 				const there = WORKS[how] === undefined ? on : what;
 				if (there === undefined) return one;
 				if (how === "show") return joined([one, alone(there, t, beat)]);
 				return at(who, whereOf(there, stage, beat.before), beat);
 			}
+			case "sit":
+			case "stand": {
+				const { at } = spotOf(event.who, beat.before);
+				const one = alone(event.who, t, beat);
+				return { ...one, low: [{ at, high: 0 }] };
+			}
+			case "gesture": {
+				const { who, to } = event;
+				const one = alone(who, t, beat);
+				if (to === undefined) return one;
+				const both =
+					people.has(to) && beat.before.at.has(to)
+						? joined([one, alone(to, t, beat)])
+						: undefined;
+				if (both && both !== "all" && extent(both) <= REACH) return both;
+				return withIt(one, to, beat);
+			}
 			case "comeOpen": {
 				// (Whoever stands before it is seen with it, though they do nothing.)
 				const there = whereOf(event.what, stage, beat.before);
-				const near = [...people.keys()].filter((it) =>
+				const near = hereOf(people, beat.before).filter((it) =>
 					there.by.includes(beat.before.at.get(it)!),
 				);
 				return joined(near.map((who) => at(who, there, beat))) ?? "all";
 			}
+			case "cast": {
+				const { who, on, into } = event;
+				const one = who === undefined ? [] : [alone(who, t, beat)];
+				if (on === undefined) return joined(one);
+				// (It goes on about their feet when it has landed.)
+				const at = struckAt(on, stage, beat.before);
+				const low = [{ at, high: 0 }];
+				if (into) low.push({ at: whereOf(into, stage, beat.now).at, high: 0 });
+				if (people.has(on))
+					return joined([...one, { ...alone(on, t, beat), low }]);
+				// (Of what comes down on a thing, whoever is next to that is seen too.)
+				const here = hereOf(people, beat.before);
+				const all = here.flatMap((who) => headsOf(who, t, beat));
+				const [next] = one.length ? one : nearest(all, at);
+				return next ? { ...next, low } : "all";
+			}
 			case "startle": {
 				const one = looking(event.who, t, beat);
-				const { at } = spotOf(event.who, beat.before);
-				if (event.how !== "down") return one;
-				return { ...one, low: [...one.low, { at, high: 0 }] };
+				const low = lowOf(event.how, spotOf(event.who, beat.before));
+				return { ...one, low: [...one.low, ...low] };
 			}
 			case "give":
 				return joined([alone(event.who, t, beat), alone(event.to, t, beat)]);
@@ -228,15 +335,6 @@ export function ruling(
 		return joined(faces);
 	}
 
-	/** Whoever is there and is not to be seen: where they are before the beat and after it. */
-	const others = ({ heads }: Subject, { before, now }: Laid) =>
-		[...people.keys()]
-			.filter((who) => !heads.some((it) => it.who === who))
-			.flatMap((who) =>
-				[...new Set([spotOf(who, before).at, spotOf(who, now).at])].map(
-					(at) => ({ who, at }),
-				),
-			);
 	function cut(to: Picture, t: number, beat: Laid) {
 		[picture, since, least] = [to, t, SHORTEST];
 		shots.push(
@@ -245,7 +343,7 @@ export function ruling(
 				: {
 						from: t,
 						shot: "medium",
-						of: { ...to, by: others(to, beat) },
+						of: { ...to, by: others(to, beat, people, stage) },
 					},
 		);
 	}
@@ -256,17 +354,6 @@ export function ruling(
 			[picture, since, least] = [undefined, from, SHORTEST];
 			return;
 		}
-		const changes = [...people.values()]
-			.flatMap(({ moves }) =>
-				moves.flatMap((it) => ("has" in it ? it.has : [])),
-			)
-			.toSorted((a, b) => a - b);
-		/** The first moment from `t` on at which nothing changes hands. */
-		const still = (t: number) =>
-			changes.reduce(
-				(t, has) => (Math.abs(t - has) < HANDS ? has + HANDS : t),
-				t,
-			);
 		/** What is to be seen from when on: only what changes that counts. */
 		const wishes: { from: number; wish: Picture | undefined }[] = [];
 		const moments = spans.flatMap((it) => [it.from, it.to]);
@@ -287,7 +374,8 @@ export function ruling(
 			}
 			// (Whoever is heard and not seen is waited for less long.)
 			const missed = picture && picture !== "all" && !holds(picture, next);
-			const t = still(
+			const t = stillFrom(
+				table,
 				Math.max(moment, since + (missed ? Math.min(least, HEARD) : least)),
 			);
 			const stood = t - since;
@@ -316,8 +404,28 @@ export function ruling(
 			if (!same(picture, next)) cut(next, t, beat);
 		}
 		while (to - since > LONGEST + SHORTEST && picture !== "all")
-			cut("all", still(since + LONGEST), beat);
+			cut("all", stillFrom(table, since + LONGEST), beat);
 	}
+
+	const heard = listening(table, stage, { seed, look: LOOK, last });
+	return (beat) => {
+		pictured(beat);
+		heard(beat);
+	};
+}
+/** Has eyes go to whoever speaks, and says at the end who that was last. */
+function listening(
+	{ people, words }: Timetable,
+	{ marks }: StagePlan,
+	{
+		seed,
+		look: LOOK,
+		last,
+	}: { seed: number; look: number; last: { speaker?: string } },
+): (beat: Laid) => void {
+	/** Whose eyes are where the rule has turned them. */
+	const led = new Set<string>();
+	const spotOf = (who: string, { at }: Standing) => marks[at.get(who)!]!;
 
 	/** Has whoever listens turn to whoever speaks, a little later, and each in their own time; and nod now and then. */
 	function heard(beat: Laid) {
@@ -331,6 +439,7 @@ export function ruling(
 			const { who, from: begins, to: ends } = word;
 			if (who === undefined || begins < from || begins >= to) continue;
 			for (const [other, track] of people) {
+				if (beat.now.down.has(other) || !beat.now.at.has(other)) continue;
 				const random = randomOf(seed, ...letters(other), begins * 1000);
 				const late = LATE[0] + random() * (LATE[1] - LATE[0]);
 				const turns = begins + Math.min(late, (ends - begins) / 2);
@@ -341,7 +450,7 @@ export function ruling(
 				} else if (!told.has(other)) turned(track, other, who, turns, to);
 				if (track.looks.at(-1)?.at === who) nodding(track, random, word, to);
 			}
-			speaker = who;
+			last.speaker = who;
 		}
 	}
 	/** Whether somebody looks at nothing of their own when they begin to speak. */
@@ -349,9 +458,11 @@ export function ruling(
 		!looks.length || led.has(who);
 	/** Whom somebody speaks to: who spoke before, or else who is nearest. */
 	function partnerOf(who: string, { now }: Laid): string | undefined {
-		if (speaker !== undefined && speaker !== who) return speaker;
+		const here = hereOf(people, now);
+		const { speaker } = last;
+		if (speaker !== who && here.includes(speaker!)) return speaker;
 		const { at } = spotOf(who, now);
-		return [...people.keys()]
+		return here
 			.filter((it) => it !== who)
 			.toSorted(
 				(a, b) => gap(at, spotOf(a, now).at) - gap(at, spotOf(b, now).at),
@@ -373,10 +484,7 @@ export function ruling(
 		looks.push({ from, to, at });
 		led.add(who);
 	}
-	return (beat) => {
-		pictured(beat);
-		heard(beat);
-	};
+	return heard;
 }
 /** Has somebody nod where a sentence ends, not at each, and not one after the other. */
 function nodding(

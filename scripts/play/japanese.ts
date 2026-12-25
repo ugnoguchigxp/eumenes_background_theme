@@ -2,6 +2,7 @@
 import type {
 	Event,
 	Fault,
+	Gesture,
 	Kind,
 	Mood,
 	State,
@@ -10,15 +11,16 @@ import type {
 	Work,
 } from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
+import { sounds, voices } from "../sound/shelf";
 import { made } from "./made";
+import { spells, spellWords } from "./spells";
 
 /** By the names in ./registered.ts. */
 const names: Record<string, string> = {
 	...Object.fromEntries(
-		Object.entries({ ...made, ...models }).map(([name, { label }]) => [
-			name,
-			label,
-		]),
+		Object.entries({ ...made, ...models, ...sounds, ...voices }).map(
+			([name, { label }]) => [name, label],
+		),
 	),
 	"river-bank": "川辺",
 	bank: "土手の上",
@@ -39,6 +41,7 @@ const names: Record<string, string> = {
 	stove: "かまどの前",
 	step: "上がりかまち",
 	baby: "赤ん坊",
+	veil: "ベール",
 	"garden-pond": "庭の池",
 	path: "庭の小道",
 	"path-end": "橋のたもと",
@@ -78,6 +81,22 @@ const names: Record<string, string> = {
 	"at-waiting": "電車を待つ所に寄る",
 	"at-the-train-door": "ドアが開く所に寄る",
 	"along-the-platform": "ホームに沿って",
+	"waterfall-basin": "山の滝つぼ",
+	"fall-path": "滝の前の道",
+	"fall-path-beside": "滝の前の道の隣",
+	"fall-path-across": "滝の前の橋の向こう",
+	"pool-shore": "滝つぼの手前の草地",
+	"pool-side": "その草地の、沢から遠い方",
+	"pool-edge": "滝つぼの水際",
+	"pool-corner": "滝つぼの水際の端",
+	"pool-shore-across": "沢の向こうの草地",
+	"pool-side-across": "沢の向こうの草地の、沢から遠い方",
+	"pool-edge-across": "沢の向こうの水際",
+	"pool-corner-across": "沢の向こうの水際の端",
+	"low-by-the-pool": "滝つぼの草地を低く",
+	"close-to-the-pool": "滝つぼの草地に寄る",
+	"on-the-fall-path": "滝の前の道に寄る",
+	"across-the-brook": "沢の向こうに寄る",
 	kitchen: "いまの台所",
 	sink: "流しの前",
 	cooker: "こんろの前",
@@ -97,6 +116,24 @@ const names: Record<string, string> = {
 	stovetop: "こんろの上に寄る",
 	tabletop: "食卓の上に寄る",
 	"into-the-fridge": "冷蔵庫の中をのぞく",
+	"table-stool": "食卓の腰掛け",
+	"table-stool-beside": "食卓の隣の腰掛け",
+	"table-stool-end": "食卓の端の腰掛け",
+	"step-beside": "上がりかまちの隣",
+	"step-edge": "上がりかまちの縁",
+	"step-edge-beside": "上がりかまちの縁の隣",
+	edge: "縁側の縁",
+	"edge-beside": "縁側の縁の隣",
+	"boards-middle": "障子の前の板の間",
+	"boards-middle-beside": "障子の前の隣の板の間",
+	"veranda-edge": "縁側の縁の席",
+	"veranda-edge-beside": "縁側の縁の隣の席",
+	bench: "ベンチの前",
+	"bench-beside": "ベンチの前の隣",
+	"bench-middle": "ベンチの上",
+	"bench-seat": "ベンチの席",
+	"bench-seat-beside": "ベンチの隣の席",
+	"at-the-bench": "ベンチに寄る",
 };
 export const times = {
 	morning: "朝",
@@ -131,7 +168,11 @@ export const deeds = {
 	use: "使う",
 	feel: "表情",
 	startle: "驚く動き",
+	sit: "座る",
+	stand: "立ち上がる",
+	gesture: "身ぶり",
 	drift: "流れる",
+	cast: "魔法",
 	shot: "見る場所",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
@@ -148,6 +189,10 @@ export const doings = {
 	"turn-off": "止める",
 	open: "開ける",
 	close: "閉める",
+	"put-on": "着ける",
+	"take-off": "外す",
+	lower: "下ろす",
+	lift: "めくる",
 } satisfies Record<Use, string>;
 
 /** How a thing may be that has two states. */
@@ -158,12 +203,27 @@ export const states = {
 	on: "ついている",
 	closed: "閉まっている",
 	open: "開いている",
+	lowered: "下りている",
+	raised: "めくってある",
 } satisfies Record<State, string>;
 
 export const startles = {
 	back: "のけぞる",
 	down: "腰を抜かす",
+	flat: "仰向けに倒れる",
 } satisfies Record<Extract<Event, { do: "startle" }>["how"], string>;
+
+export const gestures = {
+	bow: "お辞儀をする",
+	wave: "手を振る",
+	point: "指さす",
+	beckon: "手招きする",
+	clap: "手をたたく",
+	cheer: "両手を上げて喜ぶ",
+	pray: "手を合わせる",
+	think: "あごに手を当てて考える",
+	"shake-head": "首を横に振る",
+} satisfies Record<Gesture, string>;
 
 export const faces = {
 	calm: "いつもの顔",
@@ -172,10 +232,12 @@ export const faces = {
 	surprised: "驚く",
 	angry: "怒る",
 	troubled: "困る",
+	blazing: "怒って目が燃える",
 } satisfies Record<Mood, string>;
 
 /** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
 const values: Record<string, string> = {
+	...spellWords,
 	wide: "幅",
 	deep: "奥行き",
 	high: "高さ",
@@ -196,6 +258,7 @@ const values: Record<string, string> = {
 	uneven: "ゆがみ",
 	ear: "耳",
 	long: "長さ",
+	colour: "色",
 	blade: "刃の形",
 	sheath: "鞘",
 	metal: "金具",
@@ -206,12 +269,14 @@ const values: Record<string, string> = {
 	says: "書いてある物",
 	handle: "弦",
 	shows: "描かれた人",
+	does: "していること",
 	drink: "飲み物",
 	reach: "先の長さ",
 	fall: "水の落ちる高さ",
 	hinge: "扉の軸",
 };
 const words: Record<string, string> = {
+	...spellWords,
 	flat: "平ら",
 	round: "丸い",
 	square: "四角い",
@@ -259,6 +324,12 @@ const words: Record<string, string> = {
 	straw: "わら",
 	lady: "貴婦人",
 	fool: "あほう",
+	ring: "丸",
+	wedge: "三角",
+	all: "手つかず",
+	bones: "骨だけ",
+	drinks: "飲んでいる",
+	sleeps: "寝ている",
 	broad: "幅の広い刃",
 	narrow: "細い刃",
 	screen: "画面だけの電話",
@@ -282,6 +353,13 @@ const words: Record<string, string> = {
 	"grey-body": "灰色",
 	"paint-green": "くすんだ緑",
 	"paint-blue": "くすんだ青",
+	chin: "あごまで",
+	lips: "口元まで",
+	chest: "胸まで",
+	white: "白",
+	cream: "生成り",
+	grey: "灰色",
+	red: "くすんだ赤",
 };
 const from =
 	(all: Record<string, string>): NameOf =>
@@ -289,6 +367,11 @@ const from =
 		Object.hasOwn(all, name) ? all[name]! : name;
 export const valueOf = from(values);
 export const wordOf = from(words);
+/** (Some of their names stand for something else elsewhere: these are for spells alone.) */
+export const spellOf: NameOf = (name) =>
+	Object.hasOwn(spells, name)
+		? spells[name as keyof typeof spells].label
+		: name;
 
 export type NameOf = (name: string) => string;
 /** What a stage, a mark, a shot and all else that is registered is called; what has no such name goes by its own. */
@@ -331,8 +414,23 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}の表情を「${faces[event.mood]}」にする`;
 		case "startle":
 			return `${nameOf(event.who)}が${startles[event.how]}`;
+		case "sit":
+			return `${nameOf(event.who)}が${nameOf(event.on)}に座る`;
+		case "stand":
+			return `${nameOf(event.who)}が立ち上がる`;
+		case "gesture":
+			return `${nameOf(event.who)}が${event.to === undefined ? "" : `${nameOf(event.to)}${event.how === "point" ? "を" : "に向かって"}`}${gestures[event.how]}`;
 		case "drift":
 			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
+		case "cast": {
+			const spell = `「${spellOf(event.how)}」の魔法`;
+			const on = event.on === undefined ? "" : `${nameOf(event.on)}に`;
+			const own = event.who === undefined ? "" : `${nameOf(event.who)}が`;
+			if (event.into !== undefined)
+				return `${own}${spell}で${nameOf(event.on!)}を${nameOf(event.into)}に変える`;
+			if (event.who === undefined) return `${on}${spell}が降りかかる`;
+			return `${own}${on}${spell}を${on ? "放つ" : "手の上に出す"}`;
+		}
 		case "shot":
 			return `見る場所を「${nameOf(event.shot)}」にする`;
 		case "wait":
@@ -364,6 +462,14 @@ function usedSo(
 		case "turn-off":
 		case "open":
 		case "close":
+		case "take-off":
+			return `${own}が${tool}を${doings[how]}`;
+		case "put-on":
+			return on === undefined || on === who
+				? `${own}が${tool}を着ける`
+				: `${own}が${nameOf(on)}に${tool}を着ける`;
+		case "lower":
+		case "lift":
 			return `${own}が${tool}を${doings[how]}`;
 	}
 }
@@ -378,9 +484,13 @@ const parts: Record<string, string> = {
 	"person or thing": "人や物",
 	"mark or thing": "行き先",
 	"mark, thing or person": "見る相手",
+	seat: "座る所",
 	stream: "流れ",
 	shot: "見る場所",
-	value: "小道具の値",
+	value: "小道具や魔法の値",
+	spell: "魔法",
+	sound: "音",
+	voice: "声",
 	"part of the work": "部分",
 };
 type Telling = (nameOf: NameOf, ...names: string[]) => string;
@@ -399,9 +509,9 @@ const sentences: Record<Kind, Telling> = {
 	range: (of, what, name, given, least, most) =>
 		`${of(what)}の${valueOf(name)}は${least}〜${most}です。${given}にはできません`,
 	version: (of, what, name, had, here) =>
-		`この作品は${what === "people" ? "人の作り手" : `${parts[what]}「${of(name)}」`}の版${had}で作られていて、ここにあるのは版${here}です。絵や秒数が変わることがあります`,
+		`この作品は${what === "people" ? "人の作り手" : `${parts[what]}「${(what === "spell" ? spellOf : of)(name)}」`}の版${had}で作られていて、ここにあるのは版${here}です。絵や秒数が変わることがあります`,
 	missing: (of, what, name) =>
-		`${parts[what] ?? what}「${(what === "value" ? valueOf : of)(name)}」は、ここにはありません`,
+		`${parts[what] ?? what}「${(what === "value" ? valueOf : what === "spell" ? spellOf : of)(name)}」は、ここにはありません`,
 	away: (of, name) => `${of(name)}は、この場面に出ていません`,
 	nothingBefore: () => "最初の場面なので、始まりの立ち位置を決めてください",
 	elsewhere: () => "前の場面と舞台が違うので、始まりの立ち位置を決めてください",
@@ -418,12 +528,45 @@ const sentences: Record<Kind, Telling> = {
 			: `${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
 	notHeld: (of, who, what) => `${of(who)}は${of(what)}を持っていません`,
+	worn: (of, who, what) => `${of(who)}が${of(what)}を着けています`,
+	notWorn: (of, who, what) => `${of(who)}は${of(what)}を着けていません`,
+	nobodyWears: (of, what) => `${of(what)}は、だれも着けていません`,
+	cannotWear: (of, what) =>
+		`${of(what)}は身に着ける物ではないので、立ち位置に置いて始めます`,
+	lies: (of, who) => `${of(who)}は倒れていて、この場面ではもう起き上がりません`,
+	sits: (of, who, on) =>
+		`${of(who)}は${of(on)}に座っています。先に「立ち上がる」を入れてください`,
+	stands: (of, who) => `${of(who)}は座っていません`,
+	noSeat: (of, what) => `いまの${of(what)}には座れません`,
+	noRoom: (of, who, at) =>
+		`${of(at)}にいる${of(who)}の後ろには、倒れる場所がありません`,
+	fallsOn: (of, who, other) =>
+		`${of(who)}が、後ろにいる${of(other)}の上に倒れてしまいます`,
+	liesAt: (of, who, at) =>
+		`${of(at)}には${of(who)}が倒れていて、立つ場所がありません`,
+	liesAcross: (of, who, other) =>
+		`${of(other)}が歩く途中に、${of(who)}が倒れています`,
+	atWhat: (_, how) => `「${gestures[how as Gesture]}」相手を決めてください`,
 	oneself: (_, deed) =>
 		deed === "look"
 			? "自分を見ることはできません"
 			: deed === "show"
 				? "自分には見せられません。客席に見せるなら、相手は書きません"
-				: "自分には渡せません",
+				: deed === "cast"
+					? "自分や、自分が持っている物には放てません"
+					: deed === "gesture"
+						? "自分には向けられません。相手がいないなら、書かなくてかまいません"
+						: "自分には渡せません",
+	castThrough: (of, who, at, caster) =>
+		`${of(at)}に立つ${of(who)}が、${of(caster)}と相手の間にいて、魔法が突き抜けてしまいます`,
+	castAtNothing: () =>
+		"だれも放たない魔法は、ひとりでに降ってきます。どこに降るかを決めてください",
+	changesNobody: (_, spell) =>
+		`「${spellOf(spell)}」の魔法では、人を物に変えられません`,
+	changesWhom: (_, spell) =>
+		`「${spellOf(spell)}」の魔法で物に変えられるのは、この場面にいる人だけです`,
+	hereAlready: (of, what) =>
+		`${of(what)}は、もうこの場面に出ているので、だれかを変えた物にはできません`,
 	onWhat: (_, how, what) =>
 		what
 			? `「${doings[how as Use]}」の相手は、${parts[what]}にしてください`
@@ -465,8 +608,11 @@ const sentences: Record<Kind, Telling> = {
 };
 /** What is wrong, to be read beside what it is about. */
 export function wrong({ kind, names, may }: Fault, nameOf: NameOf) {
-	const value = kind === "missing" && names[0] === "value";
-	const of = kind === "word" ? wordOf : value ? valueOf : nameOf;
+	const what = kind === "missing" ? names[0] : undefined;
+	const missing =
+		what === "value" ? valueOf : what === "spell" ? spellOf : nameOf;
+	const of =
+		kind === "word" ? wordOf : kind === "changesNobody" ? spellOf : missing;
 	return `${sentences[kind](nameOf, ...names)}。${
 		may?.length && kind !== "cannot"
 			? `使えるのは、${may.map(of).join("、")}です。`

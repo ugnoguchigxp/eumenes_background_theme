@@ -72,8 +72,8 @@ test("knees that walk stay within a long skirt", () => {
 						);
 				}
 			}
-			// The knee itself is thinner than this. What is wrapped round the legs lies closer than a skirt.
-			const room = name.endsWith("imono") ? 0.08 : 0.1;
+			// The knee itself is thinner than this. What is wrapped round the legs lies closer than a skirt, whose sides go along with them.
+			const room = name.endsWith("imono") ? 0.08 : 0.09;
 			expect([name, who, least > room, least]).toEqual([
 				name,
 				who,

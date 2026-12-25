@@ -2,7 +2,23 @@ import { expect, spyOn, test } from "bun:test";
 import { heardIn } from "../scripts/sound/cut";
 import { createLarm, secondsOf } from "../scripts/sound/larm";
 
-const opus = new TextEncoder().encode("OggS and more");
+/** The first bytes of an MP3 file that says something of itself. */
+const mp3 = Uint8Array.of(
+	0x49,
+	0x44,
+	0x33,
+	4,
+	0,
+	0,
+	0,
+	0,
+	0,
+	2,
+	9,
+	9,
+	0xff,
+	0xfb,
+);
 const done = {
 	id: "music_1",
 	audioUrl: "/v1/music/generations/music_1/audio",
@@ -42,7 +58,7 @@ function larmOf(states: object[], instead?: Record<string, Response>) {
 			if (method === "DELETE") return new Response(null, { status: 204 });
 			if (method === "POST")
 				return Response.json({ jobId: "music_1" }, { status: 202 });
-			if (url.pathname.endsWith("/audio")) return new Response(opus);
+			if (url.pathname.endsWith("/audio")) return new Response(mp3);
 			return Response.json(states.shift());
 		},
 	});
@@ -56,7 +72,7 @@ test("a sound is asked for once, waited for, fetched, and taken out of the owner
 		{ status: "completed", result: done },
 	]);
 	expect(await larm.make(wanted)).toEqual({
-		bytes: opus,
+		bytes: mp3,
 		seconds: 3,
 		model: "some-model",
 	});
@@ -75,7 +91,7 @@ test("a sound is asked for once, waited for, fetched, and taken out of the owner
 		prompt: "a stream",
 		durationSeconds: 3,
 		seed: 7,
-		outputFormat: "opus",
+		outputFormat: "mp3",
 	});
 	expect(new Set(asked.map(({ key }) => key))).toEqual(
 		new Set(["Bearer secret"]),
@@ -88,7 +104,7 @@ test("what is made is not lost when LARM keeps it as well", async () => {
 	});
 	const warned = spyOn(console, "warn").mockImplementation(() => {});
 	try {
-		expect((await larm.make(wanted)).bytes).toEqual(opus);
+		expect((await larm.make(wanted)).bytes).toEqual(mp3);
 		expect(warned).toHaveBeenCalledTimes(1);
 	} finally {
 		warned.mockRestore();
@@ -128,6 +144,27 @@ test("what goes wrong is told, without the key, and not asked for again", async 
 	expect(full.asked).toHaveLength(1);
 });
 
+test("a sound is asked for again while LARM is full, or is being started anew", async () => {
+	const answers = [
+		() => {
+			throw Object.assign(new Error("no way in"), { code: "ECONNREFUSED" });
+		},
+		() => Response.json({ error: { code: "queue_full" } }, { status: 429 }),
+		() => Response.json({ jobId: "music_1" }, { status: 202 }),
+		() => Response.json({ status: "completed", result: done }),
+		() => new Response(mp3),
+		() => new Response(null, { status: 204 }),
+	];
+	const larm = createLarm({
+		base: "http://larm.test:1",
+		key: "secret",
+		pause: 0,
+		fetch: async () => answers.shift()!(),
+	});
+	expect((await larm.make(wanted)).bytes).toEqual(mp3);
+	expect(answers).toHaveLength(0);
+});
+
 test("the key goes nowhere but to LARM, and only a sound is taken for one", async () => {
 	const away = larmOf([
 		{
@@ -139,7 +176,7 @@ test("the key goes nowhere but to LARM, and only a sound is taken for one", asyn
 	const other = larmOf([{ status: "completed", result: done }], {
 		"GET /v1/music/generations/music_1/audio": new Response("<html>"),
 	});
-	await expect(other.larm.make(wanted)).rejects.toThrow("no Opus file");
+	await expect(other.larm.make(wanted)).rejects.toThrow("no MP3 file");
 	// (It stays where it is while it is not here.)
 	expect(other.asked.some(({ what }) => what.startsWith("DELETE"))).toBe(false);
 });
@@ -163,6 +200,48 @@ test("LARM is asked who speaks, and says a text at once", async () => {
 		input: "まあ",
 		response_format: "wav",
 	});
+});
+
+test("LARM tells who can speak with a model, and is asked again while it has too much to do", async () => {
+	const lad = {
+		id: "lad",
+		display_name: "少年",
+		group: "children",
+		age: "7〜10歳",
+		description: "元気。",
+	};
+	const answers = [
+		Response.json({ error: { code: "queue_full" } }, { status: 429 }),
+		Response.json({
+			model: "stage voices",
+			revision: "1",
+			sample_rate: 24_000,
+			voices: [{ ...lad, styles: [] }],
+		}),
+		new Response(null, { status: 503 }),
+		new Response(wavOf(0.6)),
+		Response.json({ model: "stage voices", revision: "1", voices: [] }),
+		new Response(null, { status: 404 }),
+	];
+	const asked: string[] = [];
+	const larm = createLarm({
+		base: "http://larm.test:1",
+		key: "secret",
+		pause: 0,
+		fetch: async (url) => {
+			asked.push(`${url.pathname}${url.search}`);
+			return answers.shift()!;
+		},
+	});
+	const who = await larm.catalog("stage voices");
+	expect(who).toEqual({ model: "stage voices", revision: "1", voices: [lad] });
+	expect(asked).toEqual(Array(2).fill("/v1/audio/voices?model=stage%20voices"));
+	const how = { model: who.model, voice: "lad" };
+	expect(secondsOf(await larm.say("まあ", how))).toBeCloseTo(0.6);
+	expect(asked).toHaveLength(4);
+	await expect(larm.catalog("none")).rejects.toThrow("nobody who speaks");
+	await expect(larm.catalog("none")).rejects.toThrow("404");
+	expect(answers).toEqual([]);
 });
 
 test("a voice that breaks off is asked again, but not for ever", async () => {

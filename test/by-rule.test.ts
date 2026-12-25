@@ -206,7 +206,29 @@ test("whoever walks to a thing is seen with it", () => {
 	const [table] = played(ruled(work));
 	const { to } = table!.events.find(({ id }) => id === "walk")!;
 	const { spot } = registered.stages["house"]!.marks["table"]!;
-	expect(sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at)).toEqual([spot]);
+	const low = sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at);
+	expect(low).toContainEqual(spot);
+});
+
+test("whoever walks is seen down to their feet, and with what they leave behind where nothing is ahead", () => {
+	const work = houseWork();
+	work.props = [{ id: "one", name: "one", prop: "giant-peach" }];
+	work.scenes[0]!.begins = {
+		at: { [she]: "tub", [he]: "table", one: "table" },
+	};
+	work.scenes[0]!.beats = [
+		beat("a", { id: "say", do: "say", who: he, text: "どれどれ。" }),
+		beat("b", { id: "walk", do: "walk", who: he, to: "door" }),
+	];
+	const [table] = played(ruled(work));
+	const { to } = table!.events.find(({ id }) => id === "walk")!;
+	const { low, heads } = sceneAt(table!, to - 0.1).of!;
+	const { table: from, door } = registered.stages["house"]!.marks;
+	expect(low.map(({ at }) => at)).toContainEqual(from!.spot);
+	for (const { at } of [from!, door!]) {
+		expect(heads).toContainEqual({ who: he, at });
+		expect(low).toContainEqual({ at, high: 0 });
+	}
 });
 
 test("what is looked at stays in the picture when that is seen from further off after long", () => {
@@ -251,7 +273,8 @@ test("whoever comes back to where they took a thing is seen with what has been p
 	const [table] = played(ruled(work));
 	const { to } = table!.events.find(({ id }) => id === "back")!;
 	const { spot } = registered.stages["house"]!.marks["table"]!;
-	expect(sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at)).toEqual([spot]);
+	const low = sceneAt(table!, to - 0.1).of?.low.map(({ at }) => at);
+	expect(low).toContainEqual(spot);
 });
 
 test("a face that changes is seen if nothing else is done, for as long as is told of it", () => {

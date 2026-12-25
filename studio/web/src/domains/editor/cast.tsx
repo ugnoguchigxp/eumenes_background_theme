@@ -1,23 +1,22 @@
 /** Whoever and whatever there is in the work, with what is asked of the one that is open. */
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
-import { useState } from "react";
 import {
 	choices,
 	nameOf as called,
 	namesIn,
 	registered,
-	valueOf,
-	wordOf,
 	type Choice,
 	type Edit,
 	type Work,
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
+import { Speaking } from "../sound/speaking";
 import { Tool } from "./cards";
 import { placing } from "./choices";
 import { useEditing, useEditor } from "./context";
 import { Faults } from "./faults";
 import { useFocusNext } from "./focus";
+import { Amount, Values } from "./values";
 
 type Person = Work["cast"][number];
 type Thing = Work["props"][number];
@@ -52,6 +51,12 @@ export function Cast({ scene }: { scene: Work["scenes"][number] | undefined }) {
 				{cast.map((it) => (
 					<Row key={it.id} id={it.id} name={nameOf(it.id)} kind="人">
 						<Named it={it} />
+						<Speaking
+							value={it.voice}
+							onChoose={(voice) =>
+								session.edit([{ op: "change", id: it.id, set: { voice } }])
+							}
+						/>
 						<Traits it={it} />
 						<Remove id={it.id} does={remove} />
 					</Row>
@@ -78,7 +83,14 @@ export function Cast({ scene }: { scene: Work["scenes"][number] | undefined }) {
 								])
 							}
 						/>
-						<Values it={it} />
+						<Values
+							of={
+								Object.hasOwn(registered.props, it.prop)
+									? registered.props[it.prop]!.values
+									: undefined
+							}
+							it={it}
+						/>
 						<Remove id={it.id} does={remove} />
 					</Row>
 				))}
@@ -237,43 +249,6 @@ function Traits({ it: { id, person } }: { it: Person }) {
 	);
 }
 
-type Asked = NonNullable<Thing["values"]>;
-/** What may be asked of a thing: how large it is, and what it is like. */
-function Values({ it: { id, prop, values = {} } }: { it: Thing }) {
-	const { session } = useEditor();
-	const set = (name: string, value: Asked[string] | undefined) => {
-		const { [name]: _, ...others } = values;
-		const next = value === undefined ? others : { ...others, [name]: value };
-		const none = !Object.keys(next).length;
-		session.edit([{ op: "change", id, set: { values: none ? null : next } }]);
-	};
-	const own = Object.hasOwn(registered.props, prop)
-		? registered.props[prop]!.values
-		: undefined;
-	return Object.entries(own ?? {}).map(([name, value]) => {
-		const label = valueOf(name);
-		const asked = values[name];
-		return "of" in value ? (
-			<Choose
-				key={name}
-				label={label}
-				value={String(asked ?? value.usual)}
-				options={value.of.map((word) => ({ value: word, label: wordOf(word) }))}
-				onChoose={(word) => set(name, word === value.usual ? undefined : word)}
-			/>
-		) : (
-			<Amount
-				key={name}
-				choice={{ low: value.least, high: value.most, step: 0.005 }}
-				label={label}
-				usual={value.usual}
-				value={asked}
-				onChoose={(much) => set(name, much as number | undefined)}
-			/>
-		);
-	});
-}
-
 /** Each trait can be left to whoever makes the people. */
 function Trait({
 	choice,
@@ -306,65 +281,5 @@ function Trait({
 		);
 	return (
 		<Amount choice={choice} label={label} value={value} onChoose={onChoose} />
-	);
-}
-const middle = (low: number, high: number, step: number) =>
-	Number((Math.round((low + high) / 2 / step) * step).toFixed(3));
-
-function Amount({
-	choice: { low, high, step },
-	label,
-	usual,
-	value,
-	onChoose,
-}: {
-	choice: Pick<Extract<Choice, { low: number }>, "low" | "high" | "step">;
-	label: string;
-	/** What it is if nothing is asked; without it, whoever makes them chooses. */
-	usual?: number;
-	value: unknown;
-	onChoose: (value: unknown) => void;
-}) {
-	const asked = typeof value === "number";
-	const left = usual ?? middle(low, high, step);
-	/** While it is being moved: whoever it is about is made anew only when it is let go. */
-	const [moved, move] = useState<number>();
-	const settle = () => {
-		move(undefined);
-		if (moved !== undefined && moved !== value) onChoose(moved);
-	};
-	return (
-		<div className="field range">
-			<label>
-				<input
-					type="checkbox"
-					checked={asked}
-					onChange={(event) =>
-						onChoose(event.target.checked ? left : undefined)
-					}
-				/>
-				{label}
-			</label>
-			<input
-				type="range"
-				aria-label={`${label}の値`}
-				min={low}
-				max={high}
-				step={step}
-				disabled={!asked}
-				value={moved ?? (asked ? value : left)}
-				onChange={(event) => move(Number(event.target.value))}
-				onPointerUp={settle}
-				onKeyUp={settle}
-				onBlur={settle}
-			/>
-			<output>
-				{asked
-					? (moved ?? value)
-					: usual === undefined
-						? "おまかせ"
-						: `ふつう（${usual}）`}
-			</output>
-		</div>
 	);
 }

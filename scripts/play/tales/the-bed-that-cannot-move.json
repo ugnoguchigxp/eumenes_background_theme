@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "二十年の遅刻と、動かない寝台（オデュッセイア）",
 	"seed": 204,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "penelope",
@@ -38,6 +43,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "woman-low"
 			}
 		},
 		{
@@ -78,6 +86,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "man-commanding"
 			}
 		},
 		{
@@ -118,6 +129,9 @@
 					"shoeColour": "#302f34"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "older-woman-warm"
 			}
 		},
 		{
@@ -157,6 +171,9 @@
 					"shoes": "sandals"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "man-commanding"
 			}
 		},
 		{
@@ -189,6 +206,9 @@
 					"bottom": "wide",
 					"shoes": "sandals"
 				}
+			},
+			"voice": {
+				"name": "young-man-serious"
 			}
 		}
 	],
@@ -416,7 +436,10 @@
 						{
 							"id": "e19",
 							"do": "narrate",
-							"text": "年老いた飼い犬だけは、二十年ぶりの主人が分かって、しっぽを振りました。人間は、だれも気づきません。"
+							"text": "年老いた飼い犬だけは、二十年ぶりの主人が分かって、しっぽを振りました。人間は、だれも気づきません。",
+							"voice": {
+								"read": "としおいた飼い犬だけは、二十年ぶりの主人が分かって、しっぽを振りました。人間は、だれも気づきません。"
+							}
 						}
 					]
 				},
@@ -433,7 +456,10 @@
 							"id": "e21",
 							"do": "say",
 							"who": "nurse",
-							"text": "旅のお方、足を洗ってさしあげましょう。"
+							"text": "旅のお方、足を洗ってさしあげましょう。",
+							"voice": {
+								"read": "旅のおかた、足を洗ってさしあげましょう。"
+							}
 						}
 					]
 				},
@@ -500,7 +526,10 @@
 							"id": "e29",
 							"do": "say",
 							"who": "penelope",
-							"text": "夫の弓に弦を張り、十二本の斧の穴を射抜いた方と、結婚します。"
+							"text": "夫の弓に弦を張り、十二本の斧の穴を射抜いた方と、結婚します。",
+							"voice": {
+								"read": "夫の弓に、弦を張り、十二本の斧の穴を、射抜いた、かたと、結婚します。"
+							}
 						}
 					]
 				},
@@ -733,7 +762,10 @@
 							"id": "e55",
 							"do": "say",
 							"who": "odysseus",
-							"text": "動かしただと！だれが、あの寝台を！"
+							"text": "動かしただと！だれが、あの寝台を！",
+							"voice": {
+								"read": "動かしただと！だれが、あのシンダイを！"
+							}
 						}
 					]
 				},

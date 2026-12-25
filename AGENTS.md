@@ -48,6 +48,7 @@
 - 台本を演じる層（`src/play/`・`src/player/`・`src/stages/`・`src/props/`）は、テーマを読まない。テーマも、この層を読まない。どの層が何を読んでよいかは[説明書の「層」](docs/play.md#層)の表のとおりで、`test/parts-boundary.test.ts` が確かめる。
 - `src/algorithms/` は形を作る計算だけの層。部品もテーマも three.js も知らない。入口は `作る(値, 種)` の形にそろえる（[約束](docs/algorithms.md)）。
 - `src/things/` は名前のある物を作る層。読むのは `src/algorithms/` と、日用品の材料の名前の型だけ。1点は、ファイル1つと `exports` の1行で足す（[足し方](docs/things.md)）。
+- `src/spells/` は魔法の見た目を出す層。読むのは `src/algorithms/`・`src/parts/`・three.js だけ。場所と秒だけで絵が決まり、前のコマを覚えない。1種は、`plans.ts` の1項目、ファイル1つ、`exports` と `scripts/play/spells.ts` の1行ずつで足す（[足し方](docs/spells.md)）。
 - 会話、感情、声、設定、API、React、会話の人物の GLB を持ち込まない。それらは Eumenes にある。`scripts/people/` で作るモブの人物はよい。
 - 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。Eumenes には入れず、MCP で使ってもらう（利用者の決定、2026-12-25）。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
 - 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。git に置く音は、見本の桃太郎の分（`scripts/sound/samples/momotaro/`）だけ（利用者の決定、2026-12-25）。

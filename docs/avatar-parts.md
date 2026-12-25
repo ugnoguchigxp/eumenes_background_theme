@@ -62,6 +62,7 @@
 | 機体の並ぶ格納庫 | `hangar/three.ts` の `createSceneHangar(...)`、`hangar/load.ts` の `loadHangar()` | 道（`HangarRoad`）、空（`SceneSky`） | [機体の並ぶ格納庫](#機体の並ぶ格納庫) |
 | 宇宙船と施設 | `craft/three.ts` の `buildCraft(kind, design)` | 種類と番号 | [宇宙船と施設](#宇宙船と施設) |
 | 錆と付着 | `corrosion/three.ts` の `createCorrosion(...)`・`createBarnacles(...)`、`corrosion/glsl.ts` の `corrosionGlsl(...)` | 機能の入切と量 | [錆と付着](#錆と付着) |
+| 飛び交う光 | `shine.ts` の `createShines()`・`setShines(...)`・`shineGlsl` | 光の場所・色と強さ・吸う量（`Shine`）。同時に2つまで | 材質に入れる uniforms と、受けた光を足す GLSL `shineOn(...)`。舞台の人と物を[魔法](spells.md)が照らすのに使う |
 | ビジョン | `post.ts` の `createBackdropPost(renderer, look)`、`weather/three.ts` の `createWeather(renderer, glass, look)`、`vision/three.ts` の `createVisionPass(renderer)`、three.js を使わないテーマは `vision/picture.ts` | いまのビジョン（`Look`）、カメラ、目の場所 | [ビジョン](#ビジョン) |
 | 影 | `sun-shadows.ts` の `createSunShadows(renderer, uniforms, map)` | 影の地図の大きさ | 影を落とすものを入れる `casters` |
 

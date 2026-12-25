@@ -8,6 +8,7 @@ import {
 	playedForm,
 	type Fault,
 } from "../play";
+import { episodeId } from "./episodes";
 
 const id = z.string().regex(/^[a-z0-9]{1,40}$/);
 /** Who made a version: a person at the page, the page's writer, or a program that came by MCP. */
@@ -34,6 +35,8 @@ export const workList = z.object({
 /** One work as it is now: GET /api/works/:id, and the answer to all that changes it. */
 export const openWork = z.object({
 	id,
+	episode: episodeId.optional(),
+	draft: z.boolean().optional(),
 	/** One more each time that the work becomes another, forward or back. Whoever changes it says which they saw. */
 	revision: z.number(),
 	/** The version that it is now. */

@@ -12,7 +12,7 @@ import type { TreeKit } from "../../parts/trees/kit";
 import type { TreeStock } from "../../parts/trees/stock";
 import { mix, smooth } from "../../parts/vector";
 import type { Look } from "../../parts/vision/kinds";
-import { AHEAD } from "./shadows";
+import { AHEAD, walkShadowMap } from "./shadows";
 import type { Pose } from "../../parts/walking/walker";
 import { walkHaunt, walkPassage } from "./birds";
 import { createGround } from "./ground";
@@ -84,7 +84,7 @@ function createNearTrees(kit: TreeKit) {
 		keep(
 			{ eye, yaw }: Pose,
 			base: readonly [number, number],
-			aspect: number,
+			{ aspect, fov }: PerspectiveCamera,
 			changes: number,
 			lists: () => List[],
 		) {
@@ -93,13 +93,14 @@ function createNearTrees(kit: TreeKit) {
 				Math.round(eye[2] / REFILL),
 				Math.round(yaw / RETURN),
 				aspect,
+				fov,
 				changes,
 				kit.draws.length,
 				...base,
 			].join();
 			if (now === at) return;
 			at = now;
-			const spread = Math.tan((FOV * Math.PI) / 360) * aspect + RETURN * 2;
+			const spread = Math.tan((fov * Math.PI) / 360) * aspect + RETURN * 2;
 			const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
 			const seen: number[] = [];
 			const unseen: number[] = [];
@@ -227,24 +228,27 @@ export function createNatureScene(
 	/** The big mountains, which every land has in common, are made. */
 	let raised = false;
 	let disposed = false;
+	let stays = false;
 	let [width, height] = [1, 1];
+
+	function rebase(x: number, z: number) {
+		[base[0], base[1]] = [x, z];
+		country.ground.rebase(...base);
+		country.stands.rebase(...base);
+		shared.uBase!.value = [...base];
+	}
 
 	/** Makes what is to be seen from `pose` and still lacks, for so many milliseconds. Returns whether all is there. */
 	function keep({ eye, walked }: Pose, longest: number) {
 		const { land, ground, stands, ranges } = country;
-		if (Math.hypot(eye[0] - base[0], eye[2] - base[1]) > REBASE) {
-			base[0] = Math.round(eye[0] / 100) * 100;
-			base[1] = Math.round(eye[2] / 100) * 100;
-			ground.rebase(...base);
-			stands.rebase(...base);
-			shared.uBase!.value = [...base];
-		}
+		if (Math.hypot(eye[0] - base[0], eye[2] - base[1]) > REBASE)
+			rebase(Math.round(eye[0] / 100) * 100, Math.round(eye[2] / 100) * 100);
 		const began = performance.now();
 		const enough = () => performance.now() - began > longest;
 		mountains.range.aim(ranges, eye[0], eye[2], ...base);
 		// (What stands nearest is wanted soonest; the ground takes little.)
 		const laid = ground.keep(eye[0], eye[2], enough);
-		const stood = stands.keep(walked, eye[0], enough);
+		const stood = stands.keep(walked, eye[0], enough, stays);
 		land.route.forget(walked);
 		// (The kinds of tree that are new there, one to a picture.)
 		const grown = kit.come(longest === BUDGET ? 1 : undefined);
@@ -279,13 +283,10 @@ export function createNatureScene(
 		turning.extractRotation(camera.matrixWorld);
 		unproject.copy(camera.projectionMatrixInverse).premultiply(turning);
 		skyUniforms.uUnproject.value.copy(unproject);
-		nearTrees.keep(
-			pose,
-			base,
-			camera.aspect,
-			ground.changes + stands.changes,
-			() => [...ground.woods(), ...stands.woods()],
-		);
+		nearTrees.keep(pose, base, camera, ground.changes + stands.changes, () => [
+			...ground.woods(),
+			...stands.woods(),
+		]);
 
 		const { trees, broadleaf, rock, inside } = country.shade(walked);
 		// (Bare branches shut out little of the sky.)
@@ -357,7 +358,7 @@ export function createNatureScene(
 			{
 				eye,
 				forward: [Math.cos(pose.yaw), Math.sin(pose.yaw)],
-				half: Math.atan(Math.tan((FOV * Math.PI) / 360) * camera.aspect),
+				half: Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect),
 				velocity: [pose.velocity[0], pose.velocity[2]],
 			},
 			walkHaunt(land, eye[0], under, light),
@@ -370,9 +371,26 @@ export function createNatureScene(
 			dt,
 			still,
 			tunnel: inside,
+			clocked: stays,
 		});
 	}
 	return {
+		people: {
+			into: scene,
+			casters: looks.shadows.casters,
+			shared,
+			map: walkShadowMap,
+		},
+		/** (They count from there until one is far from it.) */
+		settle(x: number, z: number) {
+			rebase(x, z);
+			stays = true;
+		},
+		/** Degrees from the top of the picture to its bottom, for one who looks closer than the walk does. */
+		lens(degrees: number) {
+			camera.fov = degrees;
+			camera.updateProjectionMatrix();
+		},
 		resize(w: number, h: number, pixels: number) {
 			[width, height] = [w, h].map((n) => Math.max(1, Math.round(n))) as [
 				number,

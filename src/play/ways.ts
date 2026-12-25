@@ -14,6 +14,25 @@ export type Step = {
 };
 
 export const gap = (a: Spot, b: Spot) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/** Metres from a place to the nearest of a straight way. */
+export function off(it: Spot, from: Spot, to: Spot) {
+	const [x, z] = [to[0] - from[0], to[1] - from[1]];
+	const along = (it[0] - from[0]) * x + (it[1] - from[1]) * z;
+	const part = Math.min(1, Math.max(0, along / (x * x + z * z || 1)));
+	return gap(it, [from[0] + part * x, from[1] + part * z]);
+}
+type Straight = readonly [Spot, Spot];
+/** Metres between two straight ways where they are nearest: none, if they cross. */
+export function apart(one: Straight, other: Straight): number {
+	const side = ([a, b]: Straight, it: Spot) =>
+		Math.sign((b[0] - a[0]) * (it[1] - a[1]) - (b[1] - a[1]) * (it[0] - a[0]));
+	const parts = (a: Straight, b: Straight) => side(a, b[0]) * side(a, b[1]) < 0;
+	if (parts(one, other) && parts(other, one)) return 0;
+	return Math.min(
+		...one.map((it) => off(it, ...other)),
+		...other.map((it) => off(it, ...one)),
+	);
+}
 export const between = (a: Spot, b: Spot, t: number): Spot => [
 	mix(a[0], b[0], t),
 	mix(a[1], b[1], t),

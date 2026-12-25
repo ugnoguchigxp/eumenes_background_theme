@@ -43,11 +43,13 @@ export {
 	deeds,
 	doings,
 	faces,
+	gestures,
 	nameOf,
 	namesIn,
 	paces,
 	pauses,
 	speeds,
+	spellOf,
 	startles,
 	states,
 	times,
@@ -59,6 +61,14 @@ export {
 	type NameOf,
 } from "../../scripts/play/japanese";
 export { choices, type Choice } from "../../scripts/write/people";
+export { clips, feet, sounds, voices } from "../../scripts/sound/shelf";
+export { cuesOf, timingOf, type Cue } from "../../src/player/cues";
+export {
+	linesOf,
+	trackOf,
+	type Asked,
+	type Track,
+} from "../../src/player/track";
 
 /** Without this there is nothing to play. */
 export const happens = ({ scenes }: Work) =>

@@ -64,6 +64,8 @@ function rowOf(db: Reader, id: string) {
 	const row = db
 		.select({
 			id: works.id,
+			episode: works.episode,
+			draft: works.draft,
 			revision: works.revision,
 			head: works.head,
 			updatedAt: works.updatedAt,
@@ -82,7 +84,22 @@ function rowOf(db: Reader, id: string) {
 }
 type Row = ReturnType<typeof rowOf>;
 
-function opened({ id, revision, head, updatedAt, ...row }: Row): OpenWork {
+const idOfEpisode = (db: Reader, episode: string) =>
+	db
+		.select({ id: works.id })
+		.from(works)
+		.where(eq(works.episode, episode))
+		.get()?.id;
+
+function opened({
+	id,
+	episode,
+	draft,
+	revision,
+	head,
+	updatedAt,
+	...row
+}: Row): OpenWork {
 	const work = judged(row.text)?.work;
 	if (!work)
 		throw new HttpError(
@@ -91,6 +108,7 @@ function opened({ id, revision, head, updatedAt, ...row }: Row): OpenWork {
 		);
 	return {
 		id,
+		...(episode !== null && { episode, draft }),
 		revision,
 		version: head,
 		work,
@@ -158,6 +176,33 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 				behavior: "immediate",
 			}),
 		);
+	function make(
+		db: Writer,
+		work: Work,
+		by: Maker,
+		now: string,
+		episode?: string,
+	) {
+		let id = newId();
+		while (
+			db.select({ id: works.id }).from(works).where(eq(works.id, id)).get()
+		)
+			id = newId();
+		db.insert(works)
+			.values({
+				id,
+				episode,
+				draft: episode !== undefined,
+				head: 0,
+				revision: 1,
+				createdAt: now,
+				updatedAt: now,
+			})
+			.run();
+		const head = put(db, id, recorded(work, registered), { by, madeAt: now });
+		db.update(works).set({ head }).where(eq(works.id, id)).run();
+		return opened(rowOf(db, id));
+	}
 	/**
 	 * Makes of a work the version that `next` gives, if nobody has changed it since `revision`. If there is one of that
 	 * `key` it has been done, and is not done again.
@@ -205,6 +250,7 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 				})
 				.from(works)
 				.innerJoin(versions, eq(versions.id, works.head))
+				.where(eq(works.draft, false))
 				.orderBy(desc(works.updatedAt), works.id)
 				.all()
 				.map(({ text, ...row }) => {
@@ -219,6 +265,8 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 
 		open: (id: string) => opened(rowOf(read, id)),
 
+		idOfEpisode: (episode: string) => idOfEpisode(read, episode),
+
 		revision: (id: string) => rowOf(read, id).revision,
 
 		/** Of `raw`, or of nothing yet. */
@@ -229,22 +277,29 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 			);
 			if (!work)
 				throw new HttpError(422, "作品として読めない形です。", { faults });
-			return together((db, now) => {
-				let id = newId();
-				while (
-					db.select({ id: works.id }).from(works).where(eq(works.id, id)).get()
-				)
-					id = newId();
-				db.insert(works)
-					.values({ id, head: 0, revision: 1, createdAt: now, updatedAt: now })
-					.run();
-				// (Of one that does not say what it was made with, it is taken that it is what there is.)
-				const whole = recorded(work, registered);
-				const head = put(db, id, whole, { by, madeAt: now });
-				db.update(works).set({ head }).where(eq(works.id, id)).run();
-				return opened(rowOf(db, id));
-			});
+			return together((db, now) => make(db, work, by, now));
 		},
+
+		/** One editable work per episode, initially visible from the episode gallery only. */
+		openEpisode: (episode: string, work: Work) =>
+			together((db, now) => {
+				const id = idOfEpisode(db, episode);
+				return id
+					? opened(rowOf(db, id))
+					: make(db, work, "person", now, episode);
+			}),
+
+		/** Puts the existing draft in the works list, preserving its history. */
+		save: (id: string) =>
+			together((db, now) => {
+				const row = rowOf(db, id);
+				if (!row.draft) return opened(row);
+				db.update(works)
+					.set({ draft: false, revision: row.revision + 1, updatedAt: now })
+					.where(eq(works.id, id))
+					.run();
+				return opened(rowOf(db, id));
+			}),
 
 		/** Does all of `edits` or none. What the work then lacks to be played does not keep it from being stored. */
 		async edit(

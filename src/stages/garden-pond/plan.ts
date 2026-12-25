@@ -25,16 +25,19 @@ const marks = {
 		means: "On the bridge, a few steps out over the water",
 		at: [1.2, 0.4],
 		spot: [1.2, -0.2],
+		tight: true,
 	},
 	"bridge-beside": {
 		means: "On the bridge too, within reach of whoever is at `bridge`",
 		at: [2.15, 0.4],
 		spot: [2.15, -0.2],
+		tight: true,
 	},
 	"bridge-far": {
 		means: "Further out on the bridge, towards the other bank",
 		at: [6.3, 0.1],
 		spot: [6.3, -0.45],
+		tight: true,
 	},
 } satisfies StagePlan["marks"];
 

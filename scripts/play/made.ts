@@ -14,6 +14,7 @@ import {
 } from "../../src/props/made";
 import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
+import { blade } from "../../src/things/blade";
 import { chest } from "../../src/things/chest";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
@@ -24,6 +25,7 @@ import { letter } from "../../src/things/letter";
 import { mug } from "../../src/things/mug";
 import { phone } from "../../src/things/phone";
 import { plate } from "../../src/things/plate";
+import { scabbard } from "../../src/things/scabbard";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
 import { sword } from "../../src/things/sword";
@@ -52,7 +54,7 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "腰掛け",
 		can: both,
 		make: onStage(stool, {
-			means: "A wooden stool, without a back; nobody here can sit down on it",
+			means: "A wooden stool, without a back, to sit on where it stands",
 			most: { wide: 0.4, high: 0.6 },
 		}),
 	},
@@ -89,6 +91,27 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(sword, {
 			means:
 				"A sword that lies on both hands, in its sheath or bare: curved like a samurai's, or straight like those of old tales; nobody here can draw it or strike with it",
+			most: { long: 1.1 },
+		}),
+	},
+	blade: {
+		version: 1,
+		label: "抜いた剣",
+		can: both,
+		make: onStage(blade, {
+			hand: "one",
+			means: "A sword that is drawn, held in one hand, to strike with",
+			most: { long: 1.1 },
+		}),
+	},
+	scabbard: {
+		version: 1,
+		label: "腰の剣",
+		can: [],
+		make: onStage(scabbard, {
+			wears: "waist",
+			means:
+				"A sword in its sheath, or the sheath alone, that somebody has on from the beginning of a scene; nobody can draw it",
 			most: { long: 1.1 },
 		}),
 	},
@@ -240,18 +263,28 @@ const WORKED: Partial<Record<State, Use[]>> = {
 	on: ["turn-on", "turn-off"],
 	open: ["open", "close"],
 };
+/** Metres up to a seat on which one sits down without climbing onto it. */
+const HIGHEST = 0.56;
 /** What it is good for on a stage, and how it may be: of what the thing says of itself, all that a script can say. */
 function known(make: Staged): Partial<PropPlan> {
 	const held = heldOf(make);
+	const seat = make().spots?.seat && {
+		sits(asked: Readonly<Record<string, unknown>>) {
+			const [, high] = make(asked).spots!.seat!.at;
+			return high > HIGHEST ? undefined : high;
+		},
+	};
 	const states = statesOf(held);
 	const own = held.works
 		? (WORKED[states![1]] ?? [])
 		: uses.filter((how) => Object.hasOwn(held.uses ?? {}, how));
 	return {
+		...seat,
 		...(own.length && { uses: own }),
 		...(states && { states }),
 		...(held.works && { built: true }),
 		...(make.hand && { hand: make.hand }),
+		...(make.wears && { wears: make.wears }),
 	};
 }
 

@@ -24,6 +24,7 @@ import { belt, skirt, trousers } from "./wear-legs";
 import {
 	charts,
 	Cloth,
+	isHanging,
 	lay,
 	piece,
 	paired,
@@ -157,6 +158,7 @@ export function tailor(model: Model, rig: Rig) {
 			// Pushed up it has fewer rings, whoever wore the same one down before.
 			order.top?.sleeve,
 			order.top?.open?.[0]?.[1],
+			order.top?.along,
 			order.bottom?.hem,
 			// Its rings above the shoe.
 			order.bottom?.stacked,
@@ -217,6 +219,7 @@ export function tailor(model: Model, rig: Rig) {
 			const it = piece(name, cloth, art, held);
 			// One leg would throw blots on the other where they part.
 			it.shadowless = !!order.bottom && order.bottom.shape !== "skirt";
+			if (cloth.part.some(isHanging)) it.short = cloth.part.includes("short");
 			pieces.push(it);
 			// What lies under something else gives way to it, or the one comes through the other.
 			for (const over of usual.slice(i + 1))

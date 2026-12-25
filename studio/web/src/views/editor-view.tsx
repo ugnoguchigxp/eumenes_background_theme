@@ -14,6 +14,7 @@ import {
 } from "../domains/editor/context";
 import { useFocusFollows, useFocusNext } from "../domains/editor/focus";
 import { Scenes } from "../domains/editor/scenes";
+import { Timeline } from "../domains/sound/timeline";
 import { Call } from "../domains/stage/call";
 import { Stage } from "../domains/stage/stage";
 import { Transport } from "../domains/stage/transport";
@@ -59,6 +60,19 @@ function Desk() {
 		session.select(id);
 		setTab("script");
 		focusNext(`${row}-${id}`);
+	};
+	/** Its card is brought into view, and the keyboard stays where it is. */
+	const [picked, setPicked] = useState<{ id: string }>();
+	useEffect(() => {
+		if (!picked) return;
+		const card = document.getElementById(`card-${picked.id}`);
+		card?.scrollIntoView?.({ block: "nearest" });
+	}, [picked]);
+	const pick = (id: string) => {
+		const part = partOf(id);
+		if (part?.kind === "event") open(part.scene.id);
+		session.select(id);
+		setPicked({ id });
 	};
 	return (
 		<main className="editor">
@@ -106,6 +120,9 @@ function Desk() {
 					]}
 				/>
 			</section>
+			<div className="below" inert={locked}>
+				<Timeline onPick={pick} />
+			</div>
 		</main>
 	);
 }

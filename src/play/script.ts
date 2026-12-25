@@ -4,6 +4,8 @@
  * form (./edit.ts).
  */
 import { z } from "zod";
+import { gestures } from "./gestures";
+import { heardWith } from "./heard";
 
 /** What people, things, places, scenes and events are called by. */
 export const name = z
@@ -28,6 +30,8 @@ export const moods = [
 	"surprised",
 	"angry",
 	"troubled",
+	// (Angry, and their eyes burn.)
+	"blazing",
 ] as const;
 /** What it is like out of doors. In snow it is winter: nothing is in leaf or in flower. */
 export const weathers = ["clear", "cloudy", "rain", "snow", "fog"] as const;
@@ -43,23 +47,61 @@ export const uses = [
 	"turn-off",
 	"open",
 	"close",
+	"put-on",
+	"take-off",
+	"lower",
+	"lift",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
-export const states = ["empty", "full", "off", "on", "closed", "open"] as const;
+export const states = [
+	"empty",
+	"full",
+	"off",
+	"on",
+	"closed",
+	"open",
+	"lowered",
+	"raised",
+] as const;
 const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
 	.describe("usual if it is not said");
-/** The fifteen things that can happen, each under an `id` of the form given. */
+const heard = heardWith(name);
+const deed = heard.event;
+const line = { ...deed, ...heard.line };
+/** What is asked of whoever makes a prop or a spell, where one can be had in more ways than one; the rest is as usual. */
+const values = z
+	.record(name, z.union([z.number(), z.string().max(40)]))
+	.refine(
+		(it) => Object.keys(it).length <= 24,
+		"too much is asked of one thing",
+	)
+	.optional();
+/** The nineteen things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
-		z.strictObject({ id, do: z.literal("narrate"), text }),
-		z.strictObject({ id, do: z.literal("say"), who: name, text }),
-		z.strictObject({ id, do: z.literal("walk"), who: name, to: name, pace }),
-		z.strictObject({ id, do: z.literal("look"), who: name, at: name }),
-		z.strictObject({ id, do: z.literal("pickUp"), who: name, what: name }),
+		z.strictObject({ id, ...line, do: z.literal("narrate"), text }),
+		z.strictObject({ id, ...line, do: z.literal("say"), who: name, text }),
 		z.strictObject({
 			id,
+			...deed,
+			do: z.literal("walk"),
+			who: name,
+			to: name,
+			pace,
+		}),
+		z.strictObject({ id, ...deed, do: z.literal("look"), who: name, at: name }),
+		z.strictObject({
+			id,
+			...deed,
+			do: z.literal("pickUp"),
+			who: name,
+			what: name,
+		}),
+		z.strictObject({
+			id,
+			...deed,
 			do: z.literal("putDown"),
 			who: name,
 			what: name,
@@ -68,14 +110,30 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 		}),
 		z.strictObject({
 			id,
+			...deed,
 			do: z.literal("give"),
 			who: name,
 			what: name,
 			to: name,
 		}),
-		z.strictObject({ id, do: z.literal("open"), who: name, what: name }),
 		z.strictObject({
 			id,
+			...deed,
+			do: z.literal("open"),
+			who: name,
+			what: name,
+		}),
+		z.strictObject({
+			id,
+			...deed,
+			/** It opens by itself; just before the hands of `who` are on it, if anybody was about to open it. */
+			do: z.literal("comeOpen"),
+			what: name,
+			who: name.optional(),
+		}),
+		z.strictObject({
+			id,
+			...deed,
 			do: z.literal("use"),
 			who: name,
 			what: name,
@@ -85,34 +143,64 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 		}),
 		z.strictObject({
 			id,
-			/** It opens by itself; just before the hands of `who` are on it, if anybody was about to open it. */
-			do: z.literal("comeOpen"),
-			what: name,
+			...deed,
+			/** A spell. With nobody to cast it, it comes down by itself. */
+			do: z.literal("cast"),
 			who: name.optional(),
+			how: name,
+			/** Whom it is cast at, or what; at nothing, it is held up and goes out. */
+			on: name.optional(),
+			/** The thing that they are from then on: it lies where they stood, and they are gone. */
+			into: name.optional(),
+			values,
 		}),
 		z.strictObject({
 			id,
+			...deed,
 			do: z.literal("feel"),
 			who: name,
 			mood: z.enum(moods),
 		}),
 		z.strictObject({
 			id,
+			...deed,
 			do: z.literal("startle"),
 			who: name,
-			/** They start back, or their legs give way: they sit down where they stand, and get up again by themselves. */
-			how: z.enum(["back", "down"]),
+			/**
+			 * They start back, or their legs give way: they sit down where they stand, and get up again by themselves. Or they
+			 * fall flat on their back, and lie there until the scene is over.
+			 */
+			how: z.enum(["back", "down", "flat"]),
 		}),
 		z.strictObject({
 			id,
+			...deed,
+			do: z.literal("sit"),
+			who: name,
+			on: name,
+		}),
+		z.strictObject({ id, ...deed, do: z.literal("stand"), who: name }),
+		z.strictObject({
+			id,
+			...deed,
+			do: z.literal("gesture"),
+			who: name,
+			how: z.enum(gestures),
+			/** Whom it is done to, or at what: they turn there. */
+			to: name.optional(),
+		}),
+		z.strictObject({
+			id,
+			...deed,
 			do: z.literal("drift"),
 			what: name,
 			along: name,
 			pace,
 		}),
-		z.strictObject({ id, do: z.literal("shot"), shot: name }),
+		z.strictObject({ id, ...deed, do: z.literal("shot"), shot: name }),
 		z.strictObject({
 			id,
+			...deed,
 			do: z.literal("wait"),
 			long: z.enum(["short", "usual", "long"]),
 		}),
@@ -133,7 +221,7 @@ export function partsWith<I extends z.ZodType>(id: I) {
 			time: z.enum(["morning", "day", "evening", "night"]),
 			/** If it is not said it is as in the scene before for one that goes on from that, and else clear. */
 			weather: z.enum(weathers).optional(),
-			/** All as the scene before it leaves them, or each who is in it at a mark, or in a thing that can be opened. */
+			/** All as the scene before it leaves them, or each who is in it at a mark, in a thing that can be opened, or on whoever wears it. */
 			begins: z.union([
 				z.literal("as-left"),
 				z.strictObject({
@@ -148,6 +236,7 @@ export function partsWith<I extends z.ZodType>(id: I) {
 			 * Without it, it is seen in one shot until another is written, and nobody does what is not written.
 			 */
 			seen: z.literal("by-rule").optional(),
+			...heard.scene,
 		}),
 		person: z.strictObject({
 			id,
@@ -159,19 +248,13 @@ export function partsWith<I extends z.ZodType>(id: I) {
 					(it) => shallow(it, 4) && JSON.stringify(it).length <= 4000,
 					"too much is asked of one person",
 				),
+			...heard.person,
 		}),
 		thing: z.strictObject({
 			id,
 			name: shown,
 			prop: name,
-			/** What is asked of whoever makes the prop, where one can be had in more ways than one; the rest is as usual. */
-			values: z
-				.record(name, z.union([z.number(), z.string().max(40)]))
-				.refine(
-					(it) => Object.keys(it).length <= 24,
-					"too much is asked of one thing",
-				)
-				.optional(),
+			values,
 		}),
 	};
 }
@@ -186,11 +269,13 @@ export const form = z.strictObject({
 	cast: z.array(parts.person).max(12),
 	props: z.array(parts.thing).max(24),
 	scenes: z.array(parts.scene).max(20),
+	...heard.work,
 	/** The versions of all registered that it uses (./versions.ts), which nobody writes by hand; without, they are not known. */
 	madeWith: z
 		.strictObject({
 			stages: z.record(name, version),
 			props: z.record(name, version),
+			spells: z.record(name, version).optional(),
 			people: version.optional(),
 		})
 		.optional(),

@@ -1,11 +1,4 @@
 /** @jest-environment jsdom */
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/react-router";
 import {
 	act,
 	createEvent,
@@ -15,58 +8,11 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "bun:test";
-import { emptyWork, sample, type Work } from "@shared/play";
-import { fakeHost } from "../../test/host";
-import { fakeServer } from "../../test/server";
-import { openEditor, useEditor, type Editor } from "../domains/editor/context";
-import { createSession } from "../domains/editor/session";
-import { EditorView } from "./editor-view";
+import { describe, expect, it, vi } from "bun:test";
+import { emptyWork, sample } from "@shared/play";
+import { opened } from "../../test/editor";
+import { useEditor } from "../domains/editor/context";
 
-let editor: Editor | undefined;
-afterEach(() => {
-	editor?.close();
-	editor = undefined;
-	vi.unstubAllGlobals();
-});
-
-async function opened(work: Work = sample) {
-	const server = fakeServer(work);
-	const stage = fakeHost();
-	const session = createSession(server.opened(), server.server);
-	const own = openEditor(session, stage.host);
-	editor = own;
-	const router = createRouter({
-		routeTree: createRootRoute({
-			component: () => <EditorView editor={own} />,
-		}),
-		history: createMemoryHistory({ initialEntries: ["/works/w1"] }),
-	});
-	render(
-		<QueryClientProvider
-			client={
-				new QueryClient({ defaultOptions: { queries: { retry: false } } })
-			}
-		>
-			<RouterProvider router={router as never} />
-		</QueryClientProvider>,
-	);
-	await screen.findByRole("button", { name: "場面を足す" });
-	const now = () => session.now().judged;
-	return {
-		...server,
-		stage,
-		session,
-		now,
-		user: userEvent.setup(),
-		beats: (scene = 0) =>
-			now().work.scenes[scene]!.beats.map(({ events }) =>
-				events.map(({ id }) => id).join(" "),
-			),
-		saved: () => waitFor(() => expect(session.unsaved()).toBe(false)),
-	};
-}
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const card = (id: string) => document.getElementById(`card-${id}`)!;
 const field = (name: string) => screen.getByLabelText(name);
@@ -422,6 +368,59 @@ describe("scenes and cast", () => {
 			{ do: "startle", who: "grandmother", how: "down" },
 		]);
 		expect(faults).toEqual([]);
+	});
+
+	it("do something with their hands alone, to somebody or as they stand", async () => {
+		const { user, now } = await opened();
+		await user.click(card("e4"));
+		await user.click(button("身ぶり"));
+		const last = () => now().work.scenes[0]!.beats[2]!.events[0]!;
+		const own = { do: "gesture", who: "grandmother" };
+		expect(last()).toMatchObject({ ...own, how: "bow" });
+		await user.selectOptions(field("だれに・何に"), "桃");
+		await user.selectOptions(field("どの身ぶり"), "指さす");
+		expect(last()).toMatchObject({ ...own, how: "point", to: "peach" });
+		expect(now().faults).toEqual([]);
+	});
+
+	it("cast a spell at somebody, on their own palm, or from the sky", async () => {
+		const { user, now, session, saved } = await opened();
+		await user.click(card("e4"));
+		await user.click(button("魔法"));
+		const last = () => now().work.scenes[0]!.beats[2]!.events[0]!;
+		const own = { do: "cast", who: "grandmother", how: "fire" };
+		// (There is nobody else: at the peach, then.)
+		expect(last()).toMatchObject({ ...own, on: "peach" });
+		expect(now().faults).toEqual([]);
+		await user.click(field("煙"));
+		fireEvent.change(field("煙の値"), { target: { value: "0.2" } });
+		fireEvent.blur(field("煙の値"));
+		expect(last()).toMatchObject({ values: { smoke: 0.2 } });
+		// Another spell has values of its own.
+		await user.selectOptions(field("どの魔法"), "氷");
+		expect(last()).toMatchObject({ ...own, how: "ice", on: "peach" });
+		expect(last()).not.toHaveProperty("values");
+		await user.selectOptions(field("何に向けて"), "向けない（手の上）");
+		expect(last()).not.toHaveProperty("on");
+		expect(now().faults).toEqual([]);
+		// What nobody casts comes down on something.
+		await user.selectOptions(field("だれが"), "ひとりでに降る");
+		expect(last()).not.toHaveProperty("who");
+		expect(last()).toHaveProperty("on");
+		expect(now().faults).toEqual([]);
+		expect(screen.queryByText("向けない（手の上）")).toBeNull();
+		// One of them makes a thing of whoever it is cast at, and it is said which; the others do not ask.
+		expect(screen.queryByLabelText("何に変える")).toBeNull();
+		await user.selectOptions(field("どの魔法"), "変身");
+		// (All that there is is in the scene already.)
+		const charm = { id: "charm", name: "守り", prop: "giant-peach" };
+		act(() => void session.edit([{ op: "addProp", thing: charm }]));
+		await user.selectOptions(field("何に変える"), "守り");
+		expect(last()).toHaveProperty("into", "charm");
+		await user.selectOptions(field("どの魔法"), "火の玉");
+		expect(last()).not.toHaveProperty("into");
+		expect(now().faults).toEqual([]);
+		await saved();
 	});
 
 	it("shows the cards of the scene that is played", async () => {
@@ -966,7 +965,7 @@ describe("the picture", () => {
 	});
 
 	it("tells when it cannot be drawn", async () => {
-		const { stage, user } = await opened();
+		const { editor, stage, user } = await opened();
 		for (const [state, says] of [
 			["making", /舞台を用意しています/],
 			["lost", /絵を描く装置が使えなくなりました/],
@@ -979,7 +978,7 @@ describe("the picture", () => {
 		const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
 		await user.click(button("開き直す"));
 		quiet.mockRestore();
-		editor!.close();
+		editor.close();
 		expect(stage.closed()).toBe(true);
 	});
 });

@@ -206,8 +206,11 @@ function unusedIn(judged: Judgement) {
 		events.flatMap((it) => [
 			"who" in it ? it.who : undefined,
 			"what" in it ? it.what : undefined,
-			it.do === "give" ? it.to : undefined,
-			it.do === "use" ? it.on : undefined,
+			it.do === "give" || it.do === "gesture" ? it.to : undefined,
+			it.do === "use" || it.do === "cast" || it.do === "sit"
+				? it.on
+				: undefined,
+			it.do === "cast" ? it.into : undefined,
 		]),
 	);
 	const opened = new Set(

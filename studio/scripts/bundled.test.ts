@@ -16,6 +16,8 @@ it("stores a work and exports it, with no port open", async () => {
 			...process.env,
 			NODE_ENV: "development",
 			DATABASE_URL: join(folder, "studio.sqlite"),
+			// (Nobody is looked for who speaks.)
+			LARM_API_TOKEN: "",
 		};
 		const built = await buildApi(folder, join(studio, "api/app/hono.ts"));
 		expect(built.success).toBe(true);

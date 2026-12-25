@@ -19,6 +19,7 @@ import {
 } from "../../src/play";
 import { said } from "../../src/play/wrong";
 import { rules } from "./rules";
+import { silent, unheard } from "./silent";
 import { watching, type Watched } from "./watched";
 
 export type Prompt = { system: string; user: string; schema: object };
@@ -75,7 +76,7 @@ const answer = z.strictObject({
 const watchedAnswer = answer.extend({ order: orderForm.optional() });
 /** (The command line tool knows no later draft than this.) */
 const [schema, watchedSchema] = [answer, watchedAnswer].map((form) =>
-	z.toJSONSchema(form, { reused: "ref", target: "draft-7" }),
+	silent(z.toJSONSchema(form, { reused: "ref", target: "draft-7" })),
 ) as [object, object];
 
 /**
@@ -85,7 +86,7 @@ const [schema, watchedSchema] = [answer, watchedAnswer].map((form) =>
 const LONG = 16_000;
 function shown(work: Work, selected: readonly string[]) {
 	// (What it was made with is nothing that a writer could use.)
-	const { scenes, madeWith: _, ...rest } = work;
+	const { scenes, madeWith: _, ...rest } = unheard(work);
 	const all = JSON.stringify({ ...rest, scenes });
 	if (all.length <= LONG) return all;
 	const near = new Set(

@@ -1,9 +1,14 @@
 /** Cuts what LARM made to how it is heard in a work, with ffmpeg: as long, as loud and as small as it is to be. */
 import type { Clip } from "../../src/player";
+import { secondsOfMp3 } from "./mp3";
 import type { Sound } from "./score";
 
-async function run(command: string[]) {
-	const ran = Bun.spawn(command, { stdout: "pipe", stderr: "pipe" });
+async function run(command: string[], given?: Uint8Array) {
+	const ran = Bun.spawn(command, {
+		stdin: given ?? "ignore",
+		stdout: "pipe",
+		stderr: "pipe",
+	});
 	const [bytes, told] = await Promise.all([
 		new Response(ran.stdout).bytes(),
 		new Response(ran.stderr).text(),
@@ -68,11 +73,11 @@ async function written(
 	filter: string,
 	...kind: string[]
 ): Promise<Clip> {
-	await ffmpeg(file, filter, "-c:a", "libopus", ...kind, out);
-	const probe = "ffprobe -v error -show_entries format=duration -of csv=p=0";
-	const { bytes } = await run(probe.split(" ").concat(out));
-	const data = Buffer.from(await Bun.file(out).bytes()).toString("base64");
-	return { data, seconds: Number(new TextDecoder().decode(bytes)) };
+	await ffmpeg(file, filter, "-c:a", "libmp3lame", ...kind, out);
+	const bytes = await Bun.file(out).bytes();
+	const seconds = secondsOfMp3(bytes);
+	if (seconds === undefined) throw new Error(`nothing is heard in ${out}`);
+	return { data: bytes.toBase64(), seconds };
 }
 
 /** Seconds of a steady sound that are taken (it comes and goes at its ends), and that its end overlaps its beginning. */
@@ -96,16 +101,16 @@ export async function cut(
 		const part = `atrim=${from}:${from + once},asetpts=PTS-STARTPTS`;
 		const ends = `afade=t=in:d=0.003,afade=t=out:st=${once - away}:d=${away}`;
 		const filter = `${clean},${part},volume=${gain.toFixed(2)}dB,${limit},${ends}`;
-		return written(file, out, filter, "-b:a", "64k");
+		return written(file, out, filter, "-b:a", "128k");
 	}
 	const gain = `volume=${(loud - (await loudness(file, clean))).toFixed(2)}dB`;
 	if (goes !== "steady")
-		return written(file, out, `${clean},${gain}`, "-b:a", "80k");
+		return written(file, out, `${clean},${gain}`, "-b:a", "128k");
 	const end = `atrim=${FROM + OVER}:${TO}`;
 	const start = `atrim=${FROM}:${FROM + OVER}`;
 	const round = `asplit[a][b];[a]${end},asetpts=PTS-STARTPTS[c];[b]${start},asetpts=PTS-STARTPTS[d];[c][d]acrossfade=d=${OVER}:c1=qsin:c2=qsin`;
 	const filter = `${clean},${gain},${round}`;
-	const clip = await written(file, out, filter, "-b:a", "56k");
+	const clip = await written(file, out, filter, "-b:a", "96k");
 	return { ...clip, loops: true };
 }
 
@@ -121,8 +126,17 @@ export async function cutSung(
 	const part = `atrim=${from}:${to},asetpts=PTS-STARTPTS`;
 	const ends = `afade=t=in:d=0.02,afade=t=out:st=${to - from - 0.2}:d=0.2`;
 	const filter = `${clean},${part},volume=${gain.toFixed(2)}dB,${limit},${ends}`;
-	return written(file, out, filter, "-b:a", "80k");
+	return written(file, out, filter, "-b:a", "128k");
 }
+
+/** Keeps what LARM said, which is a WAV file, as it is but for that. */
+export const keepVoice = (wav: Uint8Array, out: string) =>
+	run(
+		"ffmpeg -hide_banner -nostdin -y -i pipe:0 -c:a libmp3lame -b:a 128k"
+			.split(" ")
+			.concat(out),
+		wav,
+	);
 
 /** How loud a voice is, in LUFS. */
 const VOICE = -19;
@@ -132,15 +146,20 @@ export async function cutVoice(
 	{ pace, high = 1 }: { pace: number; high?: number },
 	out: string,
 ): Promise<Clip> {
-	const head = await Bun.file(file).slice(0, 44).arrayBuffer();
-	const rate = new DataView(head).getUint32(24, true);
+	const probe =
+		"ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0";
+	const { bytes } = await run(probe.split(" ").concat(file));
+	const rate = Number(new TextDecoder().decode(bytes));
 	// (Played faster it is higher, throat and all; then it is given its time back.)
 	const other =
 		high === 1 ? "" : `asetrate=${Math.round(rate * high)},aresample=48000,`;
-	const clean = `${other}highpass=f=60,atempo=${pace / high}`;
+	// (It goes no slower than half as fast at once.)
+	const slow = pace / high;
+	const time = slow < 0.5 ? `0.5,atempo=${slow / 0.5}` : slow;
+	const clean = `${other}highpass=f=60,atempo=${time}`;
 	const { from, to } = await heard(file, clean, 40);
 	const part = `${clean},atrim=${Math.max(0, from - 0.01)}:${to + 0.06},asetpts=PTS-STARTPTS`;
 	const gain = VOICE - (await loudness(file, part));
 	const filter = `${part},volume=${gain.toFixed(2)}dB,${limit}`;
-	return written(file, out, filter, "-ac", "1", "-b:a", "40k");
+	return written(file, out, filter, "-ac", "1", "-b:a", "64k");
 }

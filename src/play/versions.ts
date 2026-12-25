@@ -8,7 +8,7 @@ import { own, type Registered } from "./registered";
 import type { Work } from "./script";
 
 type Used = {
-	what: "stage" | "prop" | "people";
+	what: "stage" | "prop" | "spell" | "people";
 	/** What it is registered as; whoever makes the people has no name. */
 	name: string;
 	/** What of the work uses it, by its id. */
@@ -21,10 +21,10 @@ type Used = {
 /** Every use that a work makes of something registered. */
 export function usedIn(
 	{ cast, props: things, scenes, madeWith }: Work,
-	{ stages, props, people }: Registered,
+	{ stages, props, spells = {}, people }: Registered,
 ): Used[] {
 	const of = (
-		what: "stage" | "prop",
+		what: "stage" | "prop" | "spell",
 		id: string,
 		name: string,
 		had: Readonly<Record<string, number>> = {},
@@ -49,6 +49,16 @@ export function usedIn(
 				of("prop", id, prop, madeWith?.props, props),
 			),
 		),
+		// (And so is what is cast in them.)
+		...scenes.flatMap(({ id, beats }) =>
+			beats.flatMap(({ events }) =>
+				events.flatMap((it) =>
+					it.do === "cast"
+						? [of("spell", id, it.how, madeWith?.spells, spells)]
+						: [],
+				),
+			),
+		),
 		...cast.map(({ id }) => ({
 			what: "people" as const,
 			name: "",
@@ -69,6 +79,7 @@ export function recorded(work: Work, registered: Registered): Work {
 		if (version === undefined) continue;
 		any = true;
 		if (what === "people") now.people = version;
+		else if (what === "spell") (now.spells ??= {})[name] = version;
 		else now[what === "stage" ? "stages" : "props"][name] = version;
 	}
 	return any ? { ...rest, madeWith: now } : rest;

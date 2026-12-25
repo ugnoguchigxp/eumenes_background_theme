@@ -14,6 +14,8 @@ if (typeof HTMLDialogElement !== "undefined") {
 
 	// Nothing is laid out here, so there is nowhere to scroll to; jsdom only says so.
 	window.scrollTo = () => {};
+	// Nor is there a pointer that is pressed when a test says so; jsdom looks for it.
+	Element.prototype.setPointerCapture = () => {};
 	// jsdom has no native dialog methods; real focus/Escape behavior is covered by Playwright.
 	Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
 		configurable: true,

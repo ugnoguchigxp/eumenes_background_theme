@@ -20,6 +20,13 @@ const optionalToken = z.preprocess(
 	z.string().trim().min(32).optional(),
 );
 
+/** (It is told nowhere: what is wrong with it is said without it.) */
+const optionalAddress = z.preprocess(
+	(value) =>
+		typeof value === "string" && value.trim() === "" ? undefined : value,
+	z.url({ protocol: /^https?$/, error: "must be an address" }).optional(),
+);
+
 const EnvSchema = z.object({
 	NODE_ENV: z
 		.enum(["development", "test", "production"])
@@ -28,6 +35,8 @@ const EnvSchema = z.object({
 	PORT: optionalPort,
 	DATABASE_URL: optionalTrimmedString,
 	MCP_TOKEN: optionalToken,
+	LARM_BASE_URL: optionalAddress,
+	LARM_API_TOKEN: optionalTrimmedString,
 });
 
 export type AppEnv = {
@@ -37,6 +46,8 @@ export type AppEnv = {
 	databaseUrl: string;
 	/** What programs that come by MCP must know. Without one, none can come. */
 	mcpToken?: string | undefined;
+	/** Where voices are made, if that is not to be looked for (../modules/sounds/neighbour.ts), and what lets one in. */
+	larm: { base?: string | undefined; key?: string | undefined };
 };
 
 export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
@@ -47,5 +58,6 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
 		port: parsed.PORT ?? APP_CONFIG_DEFAULTS.port,
 		databaseUrl: parsed.DATABASE_URL ?? APP_CONFIG_DEFAULTS.databaseUrl,
 		mcpToken: parsed.MCP_TOKEN,
+		larm: { base: parsed.LARM_BASE_URL, key: parsed.LARM_API_TOKEN },
 	};
 }

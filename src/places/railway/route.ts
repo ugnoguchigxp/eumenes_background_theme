@@ -9,13 +9,15 @@ const FIRST = [520, 900] as const;
 const GAP = [900, 2200] as const;
 
 export type EventKind = "station" | "river" | "tunnel";
+/** A bench in the open: metres from the station's middle along the line, and where it is across that. */
+export type Bench = { x: number; z: number };
 /** One stretch of the line that is not plain town or country. A station's stop is its middle. */
 export type LineEvent = {
 	kind: EventKind;
 	start: number;
 	end: number;
 	/** The station is a small one under the open sky (./halt.ts), looked at from over the rails: nothing stands before that. */
-	halt?: { sights: readonly Sight[] };
+	halt?: { sights: readonly Sight[]; bench?: Bench };
 };
 
 /** A small integer hash: the same seed and index always give the same number. */
@@ -268,12 +270,13 @@ export function createHalt(
 	middle: number,
 	long: number,
 	sights: readonly Sight[] = [],
+	bench?: Bench,
 ): Route {
 	const event: LineEvent = {
 		kind: "station",
 		start: middle - long / 2,
 		end: middle + long / 2,
-		halt: { sights },
+		halt: { sights, ...(bench && { bench }) },
 	};
 	return {
 		seed,

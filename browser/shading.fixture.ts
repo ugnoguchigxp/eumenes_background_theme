@@ -72,7 +72,8 @@ function painted(of: Object3D, much: number) {
 	of.traverse((it) => {
 		if (it instanceof Mesh)
 			for (const one of [it.material as MeshBasicMaterial].flat())
-				known.add(one);
+				// (What glows about somebody has no colour of its own.)
+				if (one.color) known.add(one);
 	});
 	for (const { color } of known) color.multiplyScalar(much);
 	return () => {

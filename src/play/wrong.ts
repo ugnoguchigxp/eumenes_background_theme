@@ -6,14 +6,18 @@ type Missing =
 	| "mark"
 	| "place"
 	| "prop"
+	| "spell"
 	| "person"
 	| "thing"
 	| "person or thing"
 	| "mark or thing"
 	| "mark, thing or person"
+	| "seat"
 	| "stream"
 	| "shot"
 	| "value"
+	| "sound"
+	| "voice"
 	| "part of the work";
 
 /** Told to whoever writes: a program as a rule. */
@@ -37,7 +41,7 @@ const sentences = {
 		most: string,
 	) => `${name} of ${what} goes from ${least} to ${most}, not ${given}`,
 	version: (
-		what: "stage" | "prop" | "people",
+		what: "stage" | "prop" | "spell" | "people",
 		name: string,
 		had: string,
 		here: string,
@@ -55,10 +59,45 @@ const sentences = {
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
 	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,
-	oneself: (deed: "look" | "give" | "show") =>
-		deed === "look"
-			? "nobody looks at themselves"
-			: `nobody ${deed}s a thing to themselves`,
+	worn: (who: string, what: string) => `${who} has ${what} on`,
+	notWorn: (who: string, what: string) => `${who} does not have ${what} on`,
+	nobodyWears: (what: string) => `nobody has ${what} on`,
+	cannotWear: (what: string) =>
+		`${what} is nothing that one has on: it begins at a mark`,
+	lies: (who: string) =>
+		`${who} lies flat on the ground, and gets up no more in this scene`,
+	sits: (who: string, on: string) =>
+		`${who} sits on ${on}: for that they have to "stand" up first`,
+	stands: (who: string) => `${who} does not sit`,
+	noSeat: (what: string) => `nobody can sit on ${what} as it is there`,
+	noRoom: (who: string, at: string) =>
+		`there is no room behind ${who} at ${at} to fall flat`,
+	fallsOn: (who: string, other: string) =>
+		`${who} would fall on ${other}, who stands behind them`,
+	liesAt: (who: string, at: string) =>
+		`${who} lies flat on the ground at ${at}, where nobody can stand now`,
+	liesAcross: (who: string, other: string) =>
+		`${who} lies flat on the ground across the way that ${other} goes`,
+	atWhat: (how: string) => `to ${how}, "to" has to say at whom or at what`,
+	oneself: (deed: "look" | "give" | "show" | "cast" | "gesture") =>
+		({
+			gesture:
+				'nobody does it to themselves: without "to" it is done as they stand',
+			look: "nobody looks at themselves",
+			cast: 'nobody casts a spell at themselves, or at what they have: without "who" it comes down on that by itself',
+			give: "nobody gives a thing to themselves",
+			show: "nobody shows a thing to themselves",
+		})[deed],
+	castThrough: (who: string, at: string, caster: string) =>
+		`${who} at ${at} stands between ${caster} and what the spell is cast at: it would go through them`,
+	castAtNothing: () =>
+		'a spell that nobody casts comes down on something: "on"',
+	changesNobody: (spell: string) =>
+		`${spell} makes nothing else of anybody: without "into" it can be cast`,
+	changesWhom: (spell: string) =>
+		`${spell} makes a thing of a person who is in the scene: "on" has to be one`,
+	hereAlready: (what: string) =>
+		`${what} is in this scene already: nobody can become it`,
 	onWhat: (how: string, what: "person" | "thing" | "") =>
 		what
 			? `to ${how} with it, "on" has to be a ${what}`

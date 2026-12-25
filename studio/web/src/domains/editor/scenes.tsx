@@ -12,6 +12,7 @@ import {
 	type Work,
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
+import { SceneSound } from "../sound/scene-sound";
 import { before, Tool } from "./cards";
 import {
 	best,
@@ -21,6 +22,7 @@ import {
 	putAt,
 	statesIn,
 	statesNow,
+	wearablesIn,
 } from "./choices";
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
@@ -302,13 +304,26 @@ function Settings({
 										value: id,
 										label: `${nameOf(id)}の中`,
 									})),
+								...work.cast
+									.filter(
+										({ id }) =>
+											Object.hasOwn(at, id) &&
+											wearablesIn(work).some((worn) => worn.id === it.id),
+									)
+									.map(({ id }) => ({
+										value: id,
+										label: `${nameOf(id)}が着けている`,
+									})),
 							]}
 							onChoose={(mark) => {
-								const { [it.id]: _, ...others } = at;
-								if (mark !== AWAY)
-									return begin({ ...others, [it.id]: mark }, are);
-								const { [it.id]: __, ...left } = are ?? {};
-								begin(others, left);
+								if (mark !== AWAY) return begin({ ...at, [it.id]: mark }, are);
+								// (What they have on, or what is in it, goes with them.)
+								const goes = (id: string) => id === it.id || at[id] === it.id;
+								const left = <T,>(all: Record<string, T> = {}) =>
+									Object.fromEntries(
+										Object.entries(all).filter(([id]) => !goes(id)),
+									);
+								begin(left(at), left(are));
 							}}
 						/>
 					))}
@@ -335,6 +350,7 @@ function Settings({
 					))}
 				</fieldset>
 			)}
+			<SceneSound scene={scene} />
 			<div className="tools">
 				<Tool
 					id={`scene-up-${id}`}

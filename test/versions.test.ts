@@ -22,6 +22,7 @@ import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
 import { drawnBy } from "../src/props/made-drawn";
 import { modelled } from "../src/props/modelled";
+import { createVeil } from "../src/props/veil";
 import {
 	bodies,
 	peachWork,
@@ -166,19 +167,20 @@ test("whoever knows of it can have it made with what there is, and nobody can sa
 });
 
 /**
- * What hangs on a version, in short: of a stage where everything is, of a prop how it is held and lies, of people who
- * they are and how they move. If this test fails, one of these has become another. Would works that were made before
+ * What hangs on a version, in short: of a stage where everything is, of a prop how it is held and lies, of a spell when
+ * it goes and lands, of people who they are and how they move. If this test fails, one of these has become another. Would works that were made before
  * look or go otherwise with it? Then raise its version: a stage's in its plan.ts, the others in
  * scripts/play/registered.ts. Either way write its new letters here.
  * (Whoever changes only how something is drawn has to think of it alone: that is not seen here.)
  */
 const PRINTS = {
-	"river-bank 4": "960d3a6d926e",
-	"old-house 3": "a901fc168c67",
-	"garden-pond 3": "cc8baa9f57f5",
-	"temple-veranda 3": "d44a49b05759",
+	"river-bank 4": "c41278c26a6b",
+	"old-house 4": "c11cb0b50006",
+	"garden-pond 3": "da307db7d9ab",
+	"temple-veranda 4": "3778ce17ca9c",
 	"stone-square 3": "afea98322ce9",
-	"station-platform 3": "dc2c87faa8be",
+	"station-platform 4": "f99f346baa6c",
+	"waterfall-basin 1": "85e133fc2fcc",
 	"giant-peach 1": "da70f71bb7d2",
 	"baby 1": "7a606bba6140",
 	"chest 2": "cbe0788f3043",
@@ -190,7 +192,7 @@ const PRINTS = {
 	"cutting-board 1": "701bd7dcfd58",
 	"dish-towel 1": "2c29960d677c",
 	"milk 1": "260a4baddaa1",
-	"kitchen 1": "98527f9874cb",
+	"kitchen 2": "f3177ff35e2f",
 	"plate 1": "e0c577fdcf25",
 	"spoon 1": "42318b21e80d",
 	"tap 1": "126dd3b2a271",
@@ -211,7 +213,28 @@ const PRINTS = {
 	"skull 1": "af7040301524",
 	"portrait 1": "346a55fa5340",
 	"scales 1": "1ef26d6ddc24",
+	"bicycle 1": "dfa4fdff1bd3",
+	"radiator 1": "b71d8fbfd89a",
+	"teleprinter 1": "2787cb2e4e06",
+	"podium 1": "0d193c9f89d0",
+	"feast 1": "9b13f3f9fa08",
+	"necklace 2": "5c9a8f37edbb",
+	"veil 1": "5deb93e9631d",
+	"serpent 1": "0d302693a748",
+	"tail 1": "3a9ecb4a3fdb",
+	"comb 1": "e1fcf5e56e89",
+	"chopsticks 1": "a06c6057a72c",
+	"winding-key 1": "5d0a91df362b",
 	"people 3": "2ee34b1b4350",
+	"spell fire 1": "bb76bd402155",
+	"spell thunder 1": "47cde936d176",
+	"spell earth 1": "153702ccfa22",
+	"spell wind 1": "0c05ecfe1b99",
+	"spell water 1": "ba8d274b33c2",
+	"spell ice 1": "3df9e7a286cc",
+	"spell change 1": "98687f57b1df",
+	"spell dark 1": "7fd3e06ee571",
+	"spell light 1": "3f4e57d0f319",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");
 
@@ -256,6 +279,7 @@ test("nothing that a version stands for has changed since it got its number", as
 		...everything.stages,
 		"giant-peach": heldOf("giant-peach", createGiantPeach),
 		baby: heldOf("baby", createBaby),
+		veil: heldOf("veil", createVeil),
 		...Object.fromEntries(
 			Object.entries(things).map(([name, { make }]) => [
 				name,
@@ -269,6 +293,13 @@ test("nothing that a version stands for has changed since it got its number", as
 			]),
 		),
 		people: people.map((asked) => [castOf(asked), bodyOf(asked)]),
+		// (When it leaves the hand, lands and is over: all that a timetable knows of it.)
+		...Object.fromEntries(
+			Object.entries(everything.spells!).map(([name, { times, values }]) => [
+				`spell ${name}`,
+				[values, times(), times(1), times(7)],
+			]),
+		),
 	};
 	const versions: Record<string, number> = {
 		people: everything.people!.version,
@@ -276,6 +307,8 @@ test("nothing that a version stands for has changed since it got its number", as
 	for (const all of [everything.stages, everything.props])
 		for (const [name, { version }] of Object.entries(all))
 			versions[name] = version;
+	for (const [name, { version }] of Object.entries(everything.spells!))
+		versions[`spell ${name}`] = version;
 	expect(Object.keys(stands).sort()).toEqual(Object.keys(versions).sort());
 	expect(
 		Object.fromEntries(

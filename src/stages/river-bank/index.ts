@@ -15,6 +15,7 @@ import {
 } from "three";
 import { drawAhead } from "../../parts/compile-ahead";
 import { calm, type Finish } from "../../parts/post";
+import type { Shine } from "../../parts/shine";
 import { createSunShadows } from "../../parts/sun-shadows";
 import { closeTreeStock } from "../../parts/trees/stock";
 import { createWeather } from "../../parts/weather/three";
@@ -100,6 +101,8 @@ export function riverBankWith(
 		second: number,
 		hour: Hour,
 		standing?: readonly Standing[],
+		_turned?: ReadonlyMap<string, number>,
+		shines?: readonly Shine[],
 	) {
 		const { outside, day, shadowing, people } = lights(hour);
 		camera.position.set(...eye);
@@ -127,7 +130,7 @@ export function riverBankWith(
 				caster.position.copy(mesh.position);
 			}
 		}
-		actors.update(people, standing);
+		actors.update(people, standing, shines);
 		if (shadows.aim(shadowing, SHADOWS, origin)) shadows.draw();
 		sky.render({
 			light: outside,
@@ -138,6 +141,7 @@ export function riverBankWith(
 			// (Else the clouds are drawn a little otherwise each time; they go on with the clock all the same.)
 			still: true,
 		});
+		water.wade((standing ?? []).flatMap(({ bulks }) => bulks));
 		water.reflect(renderer, camera, sky.meshes);
 		weather.render(scene, camera, day, second, {
 			origin: [...eye],
@@ -152,6 +156,7 @@ export function riverBankWith(
 
 	return {
 		actors: actors.group,
+		air: actors.air,
 		groundAt,
 		waterAt,
 		async prepare() {

@@ -11,6 +11,8 @@ import { groundAt as squareGround } from "../src/stages/stone-square/ground";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { groundAt as verandaGround } from "../src/stages/temple-veranda/ground";
 import { templeVeranda } from "../src/stages/temple-veranda/plan";
+import { groundAt as basinGround } from "../src/stages/waterfall-basin/ground";
+import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 import { body } from "./play.fixture";
 
 /** The stages that are cut out of places (../src/stages/cut.ts) and the kitchen, each with how high its ground is. */
@@ -20,6 +22,7 @@ const stages: Record<string, [StagePlan, (x: number, z: number) => number]> = {
 	"station-platform": [stationPlatform, platformGround],
 	"stone-square": [stoneSquare, squareGround],
 	"temple-veranda": [templeVeranda, verandaGround],
+	"waterfall-basin": [waterfallBasin, basinGround],
 };
 const each = test.each(
 	Object.entries(stages).map(([name, [plan, ground]]) => ({

@@ -4,7 +4,9 @@
  * for before.
  */
 import type { Judged, Judgement } from "./check";
-import { made, WORKS } from "./deeds";
+import { made, wearerOf, WORKS } from "./deeds";
+import { type Cast, casting, spent, struckAt } from "./casting";
+import { DRESSES, dresser, PARTS } from "./dressing";
 import {
 	known,
 	type Body,
@@ -13,7 +15,10 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
+import { type Gesture, lasting } from "./gestures";
+import { mannering, type Manners, onward } from "./manners";
 import type { Beat, Event, Hour, Mood, SceneScript, Use, Work } from "./script";
+import { aheadOf, seatOf, type Sits, sittable, sitter, sitting } from "./seats";
 import {
 	copied,
 	done,
@@ -60,12 +65,38 @@ export type Move = Span &
 				with: string;
 				/** The thing is the wrong way round for them. */
 				turned?: true;
+				/** Metres of the stage by which the two have it before them there, if one of them sits. */
+				before?: Spot;
 		  }
 		/** `lies`: how the thing lies that it is done to, `on`, or that is worked where it stands; of whoever it is shown to, nothing more is said. */
-		| { act: "use"; what: string; how: Use; on?: string; lies?: Lying }
+		| {
+				act: "use";
+				what: string;
+				how: Use;
+				/** Of what is done to a thing that another has on: whoever that is. */
+				on?: string;
+				lies?: Lying;
+		  }
+		/** `has`: when what is put on or taken off goes from their hands to where it is worn, or back. */
+		| {
+				act: "use";
+				what: string;
+				how: Use;
+				on?: string;
+				lies?: never;
+				has: number;
+		  }
+		/** Another, `by`, puts something on them, or lowers or lifts what they have on. */
+		| { act: "dressed"; what: string; how: Use; by: string }
+		| { act: "dressed"; what: string; how: Use; by: string; has: number }
+		/** A spell gathers before their hand and leaves it. */
+		| ({ act: "cast" } & Pick<Cast, "how" | "on" | "leaves">)
+		| { act: "gesture"; how: Gesture; at?: string }
 		/** `rises`: when whoever has sat down begins to get up. */
 		| { act: "startle"; how: "back" }
 		| { act: "startle"; how: "down"; rises: number }
+		/** Nothing comes after it: they stay on the ground. */
+		| { act: "startle"; how: "flat" }
 	);
 export type PersonTrack = {
 	at: Spot;
@@ -77,13 +108,22 @@ export type PersonTrack = {
 	moods: (Span & { mood: Mood })[];
 	/** When they nod to whom they listen to. */
 	nods?: Span[];
+	sits?: Sits[];
+	/** From when on they are a thing, and not to be seen. */
+	until?: number;
+	/** What they do of themselves, where a scene leaves it to be made up. */
+	manners?: Manners;
 };
 /** Where a thing is from a time on. */
 export type Stay = { from: number } & (
 	| Lying
+	/** It is drawn up to there from where it was, until then. */
+	| (Lying & { was: Spot; until: number })
 	| { steps: Step[] }
 	| { by: string; turned?: true }
-	/** In another, where nobody sees it. */
+	/** Somebody has it on: since long ago, if it does not settle first. */
+	| { worn: string; settles?: true }
+	/** In another, where nobody sees it; or it is not there yet. */
 	| { shut: true }
 );
 /** One scene. All seconds are counted from the beginning of the work: so nothing jumps where one scene goes on from another. */
@@ -92,16 +132,18 @@ export type Timetable = Span &
 		/** Its id. */
 		scene: string;
 		stage: string;
-		/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another, and for whoever is startled by what comes open. */
+		/** In the order they are written; those of one beat have the same `from`, but for a voice that waits for another, and for whoever is startled by what comes open or strikes them. */
 		events: (Span & { id: string; beat: string })[];
 		/** Those who are in it, and nobody else. */
 		people: ReadonlyMap<string, PersonTrack>;
-		things: ReadonlyMap<string, Stay[]>;
+		things: Map<string, Stay[]>;
 		/** When each thing opens that does; what is open to begin with has done so. */
 		opens: Map<string, Span>;
 		/** Of what has two states and is not always in the first: from when to when it comes to be so much in the second. */
 		turns: Map<string, (Span & { much: number })[]>;
-		words: (Span & { who?: string; text: string })[];
+		casts: Cast[];
+		/** What is said, by the event that says it. */
+		words: (Span & { event: string; who?: string; text: string })[];
 		/** `of`: what is to be seen from near, if the shot is made up (./by-rule.ts). */
 		shots: { from: number; shot: string; of?: Subject }[];
 	};
@@ -122,9 +164,11 @@ const START = 1.6;
 const FALL = 0.8;
 const SITS = [2.2, 9] as const;
 const RISE = 0.62;
+/** Seconds in which somebody falls flat. */
+const FLAT = 1.5;
 /** Seconds in which a thing opens by itself. */
 const SPRINGS = 1.4;
-/** Seconds that it takes to drink, to cut, to swing and to pour something, to press something and to draw a door. */
+/** Seconds that it takes to drink, to cut, to swing and to pour something, to press something, to draw a door, and to dress. */
 const USES = {
 	drink: 4.4,
 	cut: 5.6,
@@ -134,6 +178,7 @@ const USES = {
 	"turn-off": 2.8,
 	open: 3.4,
 	close: 3.4,
+	...DRESSES,
 };
 /** From when to when, of all the time that a use takes, what it is done to or with becomes otherwise. */
 export const TURNS: Readonly<
@@ -147,6 +192,7 @@ export const TURNS: Readonly<
 	"turn-off": [0.44, 0.5],
 	open: [0.36, 0.76],
 	close: [0.3, 0.72],
+	...PARTS,
 };
 /** What is held up stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
 const HELD = 3.6;
@@ -164,9 +210,9 @@ export const reading = (text: string) =>
 export type Timing = {
 	/** How each of the cast moves, by their id. */
 	bodies: Readonly<Record<string, Body>>;
-	/** Seconds that a text takes; as long as one reads it, if there is no voice to tell. */
-	saying?: (text: string, who?: string) => number;
-	/** The second of the work before which no voice is heard. All else begins at once: nothing stands and waits for it. */
+	/** Seconds that a text takes, which an event says; as long as one reads it, if there is no voice to tell. */
+	saying?: (text: string, who?: string, event?: string) => number;
+	/** The second of the work before which no voice is heard, unless the work says it. All else begins at once: nothing stands and waits for it. */
 	prelude?: number;
 };
 
@@ -176,10 +222,12 @@ export type Timing = {
  */
 export function timetables(
 	{ work, scenes }: Judgement,
-	{ stages }: Registered,
+	{ stages, props, spells }: Registered,
 	timing: Timing,
 ): Timetable[] {
 	const tables: Timetable[] = [];
+	const prelude = work.sound?.prelude ?? timing.prelude ?? 0;
+	const highOf = sittable(work, props);
 	/** The scene right before, if that has been played to its end. */
 	let last: Timetable | undefined;
 	for (const [i, judged] of scenes.entries()) {
@@ -194,36 +242,12 @@ export function timetables(
 			from: tables.at(-1)?.to ?? 0,
 			last: scene.begins === "as-left" ? last : undefined,
 		});
-		lay(table, scene, { opening, plays }, stage, timing, work.seed);
+		const by = { ...timing, prelude, spells, highOf };
+		lay(table, scene, { opening, plays }, stage, by, work.seed);
 		tables.push(table);
 		last = plays === scene.beats.length ? table : undefined;
 	}
 	return tables;
-}
-
-/** The scene of a second: at the very moment that one ends and another begins, the later. */
-export const tableAt = (tables: readonly Timetable[], second: number) =>
-	tables.findLast(({ from }) => from <= second) ?? tables[0];
-
-/** Seconds after which a scene has been seen, and not only come to. */
-const SEEN = 1;
-/**
- * Where the scene after the one at a second begins, or the one before it (`by` -1): that is the scene's own beginning,
- * once it has been seen for a moment. Nothing, if there is nowhere to go.
- */
-export function sceneFrom(
-	tables: readonly { from: number }[],
-	second: number,
-	by: 1 | -1,
-): number | undefined {
-	const i = Math.max(
-		0,
-		tables.findLastIndex(({ from }) => from <= second),
-	);
-	const own = tables[i]?.from;
-	if (by > 0 || own === undefined) return tables[i + 1]?.from;
-	if (second > own + SEEN) return own;
-	return tables[i - 1]?.from ?? (second > own ? own : undefined);
 }
 
 /** Puts all that happens in a scene into its table. */
@@ -232,18 +256,32 @@ function lay(
 	{ beats, seen }: SceneScript,
 	{ opening, plays }: Required<Pick<Judged, "opening" | "plays">>,
 	stage: StagePlan,
-	{ bodies, saying = reading, prelude = 0 }: Timing,
+	{
+		bodies,
+		saying = reading,
+		prelude = 0,
+		spells,
+		highOf,
+	}: Timing &
+		Pick<Registered, "spells"> & { highOf: ReturnType<typeof sittable> },
 	seed: number,
 ) {
 	const now = copied(opening);
 	const rule =
 		seen === "by-rule" ? ruling(table, stage, { seed, look: LOOK }) : undefined;
-	const { faces, lyingFor, used, given, after } = doing(table, stage, bodies);
+	const manner =
+		seen === "by-rule" ? mannering(table, { seed, bodies }) : undefined;
+	const { turned, faces, lyingFor, used, dressing, given, after } = doing(
+		table,
+		stage,
+		bodies,
+	);
+	const { sits, rises } = sitter(table, turned);
 	/** When whoever reaches for what comes open is turned to it. */
 	const reaches = new Map<Event, number>();
 	let { from } = table;
 	for (const beat of beats.slice(0, plays)) from = laid(beat, from);
-	if (from > table.from) table.to = from;
+	if (from > table.from) table.to = Math.max(from, spent(table));
 
 	/** Lays a beat down from a second on, and says when it is over. */
 	function laid({ id: beat, events }: Beat, from: number): number {
@@ -262,19 +300,48 @@ function lay(
 			it.do === "comeOpen" ? [springsAt(it, reaches.get(it) ?? from)] : [],
 		);
 		const startles = springs.length ? Math.min(...springs) : from;
+		const by = { table, stage, spells, from, before, seed, faces };
+		const { ends, changed, strikes } = casting(events, by);
 		for (const event of events) {
-			const since = event.do === "startle" ? startles : from;
+			const since =
+				strikes(event) ?? (event.do === "startle" ? startles : from);
 			const span =
 				event.do === "narrate" || event.do === "say"
 					? heard.get(event)!
-					: { from: since, to: since + happens(event, since, before, quiet) };
+					: event.do === "cast"
+						? { from, to: ends.get(event)! }
+						: {
+								from: since,
+								to: since + happens(event, since, before, quiet),
+							};
 			table.events.push({ id: event.id, beat, ...span });
 			spans.push(span);
 			end = Math.max(end, span.to);
 			done(event, stage, before, now);
 		}
 		rule?.({ events, spans, before, now, from, to: end });
+		manner?.({ before, now, from, to: end });
+		for (const it of changed) becomes(it, now);
 		return end;
+	}
+
+	/** Has a thing be there from a second on, and whoever it is made of no longer: all who look at them, or at what they have on, look at it. */
+	function becomes(
+		{ who, what, from }: { who: string; what: string; from: number },
+		now: Standing,
+	) {
+		table.people.get(who)!.until = from;
+		table.things.set(what, [
+			{ from: table.from, shut: true },
+			{ from, ...lying(stage, what, now) },
+		]);
+		for (const { looks } of table.people.values()) {
+			const last = looks.at(-1);
+			if (!last || (last.at !== who && now.wears.get(last.at) !== who))
+				continue;
+			const since = Math.max(from, last.to);
+			looks.push({ from: since, to: since + LOOK, at: what });
+		}
 	}
 
 	/** When a thing opens by itself: at once, or when the hands of whoever is about to open it are nearly on it. */
@@ -299,12 +366,13 @@ function lay(
 			if (event.do !== "narrate" && event.do !== "say") continue;
 			const { text } = event;
 			const who = event.do === "say" ? event.who : undefined;
-			const long = saying(text, who);
+			const long = saying(text, who, event.id);
 			if (!(long > 0 && long < 600))
 				throw new RangeError(`"${text}" cannot take ${long} seconds`);
+			next += event.voice?.after ?? 0;
 			const span = { from: next, to: next + long };
 			all.set(event, span);
-			table.words.push({ ...span, ...(who && { who }), text });
+			table.words.push({ ...span, event: event.id, ...(who && { who }), text });
 			next = span.to + BREATH;
 		}
 		return all;
@@ -312,7 +380,7 @@ function lay(
 
 	/** Puts what happens into its track, and says how many seconds it takes. `quiet`: when no voice of the beat is heard any more. */
 	function happens(
-		event: Exclude<Event, { do: "narrate" | "say" }>,
+		event: Exclude<Event, { do: "narrate" | "say" | "cast" }>,
 		from: number,
 		before: Standing,
 		quiet: number,
@@ -336,12 +404,13 @@ function lay(
 				const { at, spot } = stage.marks[goal]!;
 				const yaw = lastYaw(track);
 				const body = known(bodies, who, "body");
-				const steps = walked(line, from, yaw, facing(at, spot, yaw), {
+				const begins = rises(who, from);
+				const steps = walked(line, begins, yaw, facing(at, spot, yaw), {
 					...body,
 					speed: body.speed * walking[pace],
 				});
 				const to = steps.at(-1)!.when;
-				track.moves.push({ from, to, act: "walk", steps });
+				track.moves.push({ from: begins, to, act: "walk", steps });
 				return to - from;
 			}
 			case "drift": {
@@ -415,7 +484,19 @@ function lay(
 			}
 			case "startle": {
 				const { who, how } = event;
-				const { moves } = table.people.get(who)!;
+				const track = table.people.get(who)!;
+				const { moves } = track;
+				if (how === "flat") {
+					const { at, spot } = stage.marks[before.at.get(who)!]!;
+					const begins = turned(
+						who,
+						from,
+						facing(at, spot, lastYaw(track)),
+						at,
+					);
+					moves.push({ from: begins, to: begins + FLAT, act: "startle", how });
+					return begins + FLAT - from;
+				}
 				if (how === "back") {
 					moves.push({ from, to: from + START, act: "startle", how });
 					return START;
@@ -427,10 +508,37 @@ function lay(
 				moves.push({ from, to, act: "startle", how, rises });
 				return to - from;
 			}
+			case "sit": {
+				const seat = seatOf(event.on, stage, before, highOf)!;
+				const { at } = stage.marks[seat.by[0]!]!;
+				return sits(event.who, seat, from, at) - from;
+			}
+			case "stand":
+				return rises(event.who, from) - from;
+			case "gesture": {
+				const { who, how, to } = event;
+				const begins =
+					to === undefined
+						? from
+						: faces(who, struckAt(to, stage, before), from, before);
+				const ends = begins + lasting(how, quiet - begins);
+				table.people.get(who)!.moves.push({
+					from: begins,
+					to: ends,
+					act: "gesture",
+					how,
+					...(to !== undefined && { at: to }),
+				});
+				return ends - from;
+			}
 			case "give":
 				return given(event, from, before) - from;
 			case "use":
-				return used(event, from, before, quiet) - from;
+				return (
+					(wearerOf(event, before.wears) === undefined
+						? used(event, from, before, quiet)
+						: dressing(event, from, before)) - from
+				);
 			case "feel":
 				table.people
 					.get(event.who)!
@@ -442,11 +550,14 @@ function lay(
 
 /** How two get on with a thing, or one with what lies there: they turn to it first, and it takes them its time. */
 function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
-	return { faces, lyingFor, used, given, after };
+	const { faced, dressing } = dresser(table, stage, { turned, lastYaw });
+	return { turned, faces, lyingFor, used, dressing, given, after };
 
 	/** Has somebody turn on the spot from a second on, as they walk, and says when they have. */
 	function turned(who: string, when: number, yaw: number, at: Spot) {
 		const track = table.people.get(who)!;
+		// (Whoever sits turns no more than their head and their breast.)
+		if (sitting(track)) return when;
 		const body = known(bodies, who, "body");
 		const steps = walked([at], when, lastYaw(track), yaw, body);
 		const end = steps.at(-1)!.when;
@@ -521,44 +632,34 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 		before: Standing,
 	): number {
 		const { who, what, to } = event;
-		const pair = (
-			[
-				[who, to, "give"],
-				[to, who, "take"],
-			] as const
-		).map(([one, other, act]) => {
-			const track = table.people.get(one)!;
-			const [own, there] = [one, other].map(
-				(it) => stage.marks[before.at.get(it)!]!.at,
-			) as [Spot, Spot];
-			const body = known(bodies, one, "body");
-			const yaw = lastYaw(track);
-			const faces = turned(one, from, facing(own, there, yaw), own);
-			return { track, act, one, other, own, body, yaw, faces };
-		});
-		const begins = Math.max(...pair.map(({ faces }) => faces));
-		const ends = begins + Math.max(...pair.map(({ body }) => body.handing));
+		const { begins, back } = faced([who, to], from, before);
+		const ends =
+			begins +
+			Math.max(...[who, to].map((it) => known(bodies, it, "body").handing));
 		const has = (begins + ends) / 2;
+		const ahead = aheadOf([who, to].map((it) => table.people.get(it)!));
 		table.things.get(what)!.push({
 			from: has,
 			...had(to, what, after(event, before)),
 		});
-		return Math.max(
-			...pair.map(({ track, act, one, other, own, yaw }) => {
-				// (Face to face, it is round the right way for one of them alone.)
-				const wrong = before.turned.has(what) === (act === "give");
-				track.moves.push({
-					from: begins,
-					to: ends,
-					act,
-					what,
-					has,
-					with: other,
-					...(wrong && { turned: true }),
-				});
-				return turned(one, ends, yaw, own);
-			}),
-		);
+		for (const [one, other, act] of [
+			[who, to, "give"],
+			[to, who, "take"],
+		] as const) {
+			// (Face to face, it is round the right way for one of them alone.)
+			const wrong = before.turned.has(what) === (act === "give");
+			table.people.get(one)!.moves.push({
+				from: begins,
+				to: ends,
+				act,
+				what,
+				has,
+				with: other,
+				...(wrong && { turned: true }),
+				...(ahead && { before: ahead }),
+			});
+		}
+		return back(ends);
 	}
 
 	/** How things stand when nothing but this has been done. */
@@ -606,13 +707,13 @@ const had = (by: string, what: string, { turned }: Standing) => ({
 
 /** All as a scene begins, in which nothing has happened yet. `last` is the one it goes on from, if it does. */
 function begun(
-	{ id, stage: name, time, weather }: SceneScript,
+	{ id, stage: name, time, weather, seen: made }: SceneScript,
 	opening: Standing,
 	{ cast, props }: Work,
 	stage: StagePlan,
 	{ from, last }: { from: number; last: Timetable | undefined },
 ): Timetable {
-	const { at: marks, holds, looks, moods, opened, much } = opening;
+	const { at: marks, holds, wears, down, looks, moods, opened, much } = opening;
 	const here = (all: readonly { id: string }[]) =>
 		all.map(({ id }) => id).filter((id) => marks.has(id));
 	const track = (who: string): PersonTrack => {
@@ -621,10 +722,17 @@ function begun(
 		const seen = last?.people.get(who)?.looks.at(-1)?.at ?? looks.get(who);
 		const mood = moods.get(who);
 		const before = last?.people.get(who);
+		const manners = before && onward(before, from, made === "by-rule");
+		const sits = before && sitting(before);
 		return {
+			...(manners && { manners }),
+			...(sits && { sits: [sits] }),
 			at,
 			yaw: before ? lastYaw(before) : facing(at, spot, 0),
-			moves: [],
+			// (Whoever lies there has fallen long ago.)
+			moves: down.has(who)
+				? [{ from: from - FLAT, to: from, act: "startle", how: "flat" }]
+				: [],
 			// (Their eyes are there already.)
 			looks:
 				seen === undefined ? [] : [{ from: from - LOOK, to: from, at: seen }],
@@ -646,6 +754,19 @@ function begun(
 				(what): [string, Stay[]] => {
 					const holder = by.get(what);
 					if (holder) return [what, [{ from, ...had(holder, what, opening) }]];
+					const drawn = last?.things.get(what)?.at(-1);
+					// (What somebody sits on stays as far drawn up as they have it.)
+					if (
+						drawn &&
+						"at" in drawn &&
+						[...opening.sits.values()].includes(what)
+					)
+						return [
+							what,
+							[{ from, ...lying(stage, what, opening), at: drawn.at }],
+						];
+					const worn = wears.get(what);
+					if (worn !== undefined) return [what, [{ from, worn }]];
 					if (shutIn(what, opening) !== undefined)
 						return [what, [{ from, shut: true }]];
 					return [what, [{ from, ...lying(stage, what, opening) }]];
@@ -656,6 +777,7 @@ function begun(
 		turns: new Map(
 			[...much].map(([what, much]) => [what, [{ from, to: from, much }]]),
 		),
+		casts: [],
 		words: [],
 		shots: [{ from, shot: stage.opening }],
 	};
@@ -664,63 +786,4 @@ function begun(
 function lastYaw({ yaw, moves }: PersonTrack) {
 	const walk = moves.findLast((move) => move.act === "walk");
 	return walk?.act === "walk" ? walk.steps.at(-1)!.yaw : yaw;
-}
-
-/**
- * Where nobody is heard for longer than `longest` seconds, whatever is done meanwhile, and the beats that go on then.
- * A pause that is written is meant, and no silence.
- */
-export function silences(
-	tables: readonly Timetable[],
-	{ scenes }: Work,
-	longest = 5,
-): (Span & { beats: string[] })[] {
-	const waits = new Set(
-		scenes.flatMap(({ beats }) =>
-			beats.flatMap(({ events }) =>
-				events.flatMap((it) => (it.do === "wait" ? [it.id] : [])),
-			),
-		),
-	);
-	const events = tables.flatMap((table) => table.events);
-	const heard = tables.map((table) => ({
-		...table,
-		people: new Map(),
-		words: [
-			...table.words,
-			...table.events
-				.filter(({ id }) => waits.has(id))
-				.map((it) => ({ ...it, text: "" })),
-		],
-	}));
-	return lulls(heard, longest).map(({ from, to }) => ({
-		from,
-		to,
-		beats: [
-			...new Set(
-				events.flatMap((it) =>
-					it.from < to - 0.01 && from + 0.01 < it.to ? [it.beat] : [],
-				),
-			),
-		],
-	}));
-}
-
-/** Where for longer than `longest` seconds nobody says anything, walks or lifts: a work may stand it, but seldom should. */
-export function lulls(tables: readonly Timetable[], longest = 5): Span[] {
-	const busy = tables
-		.flatMap(({ words, people }) => [
-			...words,
-			...[...people.values()].flatMap(({ moves }) => moves),
-		])
-		.map(({ from, to }) => ({ from, to }))
-		.toSorted((a, b) => a.from - b.from);
-	const end = tables.at(-1)?.to ?? 0;
-	const out: Span[] = [];
-	let from = 0;
-	for (const span of [...busy, { from: end, to: end }]) {
-		if (span.from - from > longest) out.push({ from, to: span.from });
-		from = Math.max(from, span.to);
-	}
-	return out;
 }

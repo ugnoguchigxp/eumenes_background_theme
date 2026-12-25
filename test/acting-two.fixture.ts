@@ -173,7 +173,12 @@ export function played(
 	{
 		floor = stage,
 		are,
-	}: { floor?: StagePlan; are?: Record<string, string> } = {},
+		groundAt = () => 0,
+	}: {
+		floor?: StagePlan;
+		are?: Record<string, string>;
+		groundAt?: (x: number, z: number) => number;
+	} = {},
 ) {
 	/** All that may be there, and what is built into the stage. */
 	const there: Record<string, PropDrawn> = {
@@ -237,7 +242,7 @@ export function played(
 	);
 	const places = placing(
 		floor,
-		{ groundAt: () => 0, waterAt: () => 0 },
+		{ groundAt, waterAt: () => 0 },
 		drawn,
 		new Map(Object.entries(there)),
 	);

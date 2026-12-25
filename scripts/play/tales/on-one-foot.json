@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "怒らない先生と、片足の男（タルムード）",
 	"seed": 801,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "man",
@@ -38,6 +43,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "middleEastern"
+			},
+			"voice": {
+				"name": "young-man-bright"
 			}
 		},
 		{
@@ -78,6 +86,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "middleEastern"
+			},
+			"voice": {
+				"name": "older-man-sharp"
 			}
 		},
 		{
@@ -115,6 +126,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "middleEastern"
+			},
+			"voice": {
+				"name": "older-man-kind"
 			}
 		},
 		{
@@ -147,6 +161,9 @@
 					"bottom": "wide",
 					"shoes": "sandals"
 				}
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		}
 	],
@@ -457,7 +474,10 @@
 						{
 							"id": "e31",
 							"do": "narrate",
-							"text": "同じ町に、もう一人、厳しい先生がいました。シャンマイです。本業は、大工だとも、いわれます。"
+							"text": "同じ町に、もう一人、厳しい先生がいました。シャンマイです。本業は、大工だとも、いわれます。",
+							"voice": {
+								"read": "同じ町に、もう一人、厳しい先生がいました。シャンマイです。本業は、ダイクだとも、いわれます。"
+							}
 						}
 					]
 				},
@@ -687,7 +707,10 @@
 						{
 							"id": "e55",
 							"do": "narrate",
-							"text": "何十冊が、一行になりました。男は、大喜びです。"
+							"text": "何十冊が、一行になりました。男は、大喜びです。",
+							"voice": {
+								"read": "何十冊が、いちぎょうになりました。男は、大喜びです。"
+							}
 						}
 					]
 				},

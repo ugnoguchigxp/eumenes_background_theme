@@ -17,8 +17,9 @@ import { bare } from "./soil";
 import type { Stage } from "./stage";
 import { TREE_STRIDE } from "./trees";
 
-/** Metres before a scene that it is put up, and after it that it is taken down again. */
+/** Metres before a scene that it is put up, and after it that it is taken down again; and before it, for one who does not go on. */
 const AHEAD = 430;
+const STAYING = 60;
 const BEHIND = 70;
 
 type Stand = {
@@ -344,12 +345,12 @@ export function createStands(scene: Scene, land: Land, looks: Looks) {
 	return {
 		/**
 		 * Keeps the scenes round `walked` metres along, and the islands seen from `x`; makes what lacks, the
-		 * nearest first, until `enough` says so. Returns whether nothing lacks.
+		 * nearest first, until `enough` says so. Returns whether nothing lacks. `stays`: one goes no further.
 		 */
-		keep(walked: number, x: number, enough: () => boolean) {
+		keep(walked: number, x: number, enough: () => boolean, stays: boolean) {
 			const visits = land.route.between(
 				Math.max(0, walked - BEHIND),
-				walked + AHEAD,
+				walked + (stays ? STAYING : AHEAD),
 			);
 			for (const index of stands.keys())
 				if (!visits.some((v) => v.index === index)) drop(index);

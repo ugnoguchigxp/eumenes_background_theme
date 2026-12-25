@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "夕日と、回る磁石（ニコラ・テスラ）",
 	"seed": 708,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "tesla",
@@ -42,6 +47,9 @@
 					"shoeColour": "#302f34"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "young-man-serious"
 			}
 		},
 		{
@@ -79,6 +87,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "southEuropean"
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -111,6 +122,9 @@
 					"bottom": "straight",
 					"shoes": "leather"
 				}
+			},
+			"voice": {
+				"name": "man-commanding"
 			}
 		},
 		{
@@ -143,6 +157,9 @@
 					"bottom": "straight",
 					"shoes": "leather"
 				}
+			},
+			"voice": {
+				"name": "man-calm"
 			}
 		}
 	],
@@ -357,7 +374,10 @@
 							"id": "e21",
 							"do": "say",
 							"who": "tesla",
-							"text": "日は沈み、一日の仕事は終わる。光は去って、新しい命の野へ急ぐ。"
+							"text": "日は沈み、一日の仕事は終わる。光は去って、新しい命の野へ急ぐ。",
+							"voice": {
+								"read": "日は沈み、いちにちの仕事は終わる。光は去って、新しい命の野へ急ぐ。"
+							}
 						}
 					]
 				},
@@ -385,7 +405,10 @@
 							"id": "e24",
 							"do": "say",
 							"who": "tesla",
-							"text": "ああ、この身を、地面から持ち上げる翼は、無いのか。"
+							"text": "ああ、この身を、地面から持ち上げる翼は、無いのか。",
+							"voice": {
+								"read": "ああ、このみを、地面から持ち上げる翼は、無いのか。"
+							}
 						}
 					]
 				},
@@ -728,7 +751,10 @@
 						{
 							"id": "e61",
 							"do": "narrate",
-							"text": "火花の出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。"
+							"text": "火花の出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。",
+							"voice": {
+								"read": "ひばなの出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。"
+							}
 						}
 					]
 				},

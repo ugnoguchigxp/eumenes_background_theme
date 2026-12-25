@@ -4,7 +4,7 @@
  */
 import { Matrix4, Vector3 } from "three";
 import type { V } from "../../../src/algorithms/vector";
-import type { PersonNow } from "../../../src/play";
+import { headOf, type PersonNow } from "../../../src/play";
 import type { Around, Grip, Hold } from "../../../src/player";
 import { arm } from "./arms";
 import type { Built } from "./built";
@@ -103,15 +103,19 @@ const HIGH = 0.69;
  * heights of their eyes are to each other, so that either of them finds the very same place.
  */
 export function meeting(
-	{ eyes }: Pick<Built, "eyes">,
-	{ at: [x, z], hands }: PersonNow,
+	{ eyes: standing }: Pick<Built, "eyes">,
+	now: PersonNow,
 	around: Around,
 ) {
-	const other = around.seen(hands!.with);
+	const other = around.seen(now.hands!.with);
+	const own = headOf(now, standing);
+	const { eyes } = own;
+	const [x, z] = own.at;
 	const theirs = other.y - around.groundAt(other.x, other.z);
 	// (However they differ, neither has it in their belly.)
 	const part = clamp(eyes / (eyes + theirs), 0.37, 0.63);
-	const [mx, mz] = [mix(x, other.x, part), mix(z, other.z, part)];
+	const [bx, bz] = now.hands!.before ?? [0, 0];
+	const [mx, mz] = [mix(x, other.x, part) + bx, mix(z, other.z, part) + bz];
 	// (Mostly as high as suits the lower of the two.)
 	const both = (2 * eyes * theirs) / (eyes + theirs);
 	return new Vector3(mx, around.groundAt(mx, mz) + HIGH * both, mz);
@@ -170,11 +174,15 @@ export function taking(grips: Hold, slid: number): Hold {
 	return made;
 }
 
-/** How the arms go while they reach to each other: the elbows nearer than when they carry. */
-export const offering = (aside: number, lean: number) => ({
+/**
+ * How the arms go while they reach to each other: the elbows nearer than when they carry. Who sits next to the other
+ * reaches across themselves, or straight aside: an elbow that hangs down does not turn over on the way.
+ */
+export const offering = (aside: number, lean: number, low: number) => ({
 	...HOLDING,
 	aside: mix(aside, 30, lean),
 	firm: 1,
+	low: mix(low, Math.max(low, 1.2), low > 0.25 ? clamp(3 * lean) : 0),
 });
 /** Degrees that what has a handle leans aside there: or its head would be right between their faces. */
 const ASIDE = 52;

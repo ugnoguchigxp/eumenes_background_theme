@@ -24,6 +24,8 @@ type Paint = {
 	shade: Rgb;
 	/** It is seen from both sides, and has no line round it but its own edge. */
 	thin?: boolean;
+	/** How much of what is behind it one does not see, if some of that shows through. */
+	covers?: number;
 };
 
 /** How far from the lamp a face may be turned before it lies in shade, and how soft the edge is. */
@@ -50,21 +52,33 @@ function geometryOf({ position, normal, index, extra }: Shape, paint: Paint) {
 	geometry.setAttribute("normal", new BufferAttribute(normal, 3));
 	geometry.setAttribute("color", new BufferAttribute(colours, 3));
 	geometry.setIndex(new BufferAttribute(index, 1));
+	// (Where a corner is on the flat cloth: whoever has it on goes by that.)
+	const { sheet } = extra;
+	if (sheet)
+		geometry.setAttribute("sheet", new BufferAttribute(sheet.data, sheet.size));
 	return geometry;
 }
 
-type Painted = Pick<Paint, "shade" | "thin"> & {
+type Painted = Pick<Paint, "shade" | "thin" | "covers"> & {
 	colour?: Color;
 	map?: Texture;
 	/** How much of a metal it is, 0 to 1: it has the sky and the ground in it, as bands with an edge. */
 	metal?: number;
 };
-function painted({ shade, thin, colour, map, metal = 0 }: Painted) {
+function painted({
+	shade,
+	thin,
+	covers,
+	colour,
+	map,
+	metal = 0,
+}: Painted) {
 	const material = new MeshLambertMaterial({
 		vertexColors: true,
 		side: thin ? DoubleSide : FrontSide,
 		...(colour && { color: colour }),
 		...(map && { map }),
+		...(covers !== undefined && { transparent: true, opacity: covers }),
 	});
 	const tone = { value: new Color(...shade) };
 	// (Three.js takes materials of the same words for one program: what differs has to be a number of theirs.)

@@ -6,6 +6,7 @@
 import { Group, type Vector3, type WebGLRenderer } from "three";
 import { drawAhead } from "../parts/compile-ahead";
 import { type Place, poseFrom } from "../places/place";
+import type { Shine } from "../parts/shine";
 import type { Sight } from "../parts/sights";
 import type { Hour, StagePlan } from "../play";
 import type { MakeStage, Seen, StageDrawn, Standing } from "../player/drawn";
@@ -37,7 +38,7 @@ const FIRST: Hour = { time: "day", weather: "clear" };
 /** The pictures are as wide as this for their height. */
 const WIDE = 16 / 9;
 /** What a stage's shots look at, from where they do: all that stands there, from its feet on. */
-const sightsOf = (
+export const sightsOf = (
 	{ shots }: StagePlan,
 	[ox, oz]: Cut["at"],
 ): readonly Sight[] =>
@@ -60,7 +61,7 @@ export const cutOut =
 			{ place: Place; actors: ReturnType<typeof createActors> } | undefined;
 		let making: Promise<void> | undefined;
 		/** Where whoever comes waits until there is something to stand on. */
-		const waiting = new Group();
+		const waiting = { group: new Group(), air: new Group() };
 		let gone = false;
 
 		function draw(
@@ -68,6 +69,8 @@ export const cutOut =
 			second: number,
 			hour: Hour,
 			standing?: readonly Standing[],
+			_turned?: ReadonlyMap<string, number>,
+			shines?: readonly Shine[],
 		) {
 			if (!made) return;
 			const { place, actors } = made;
@@ -75,7 +78,7 @@ export const cutOut =
 			const own = place.on?.(people) ?? people;
 			// (Said before the place says it: they are turned to it first.)
 			(place.people!.shared.uSunDir!.value as Vector3).set(...own.sun);
-			actors.update(madeOut(own, least), standing);
+			actors.update(madeOut(own, least), standing, shines);
 			place.lens(fov);
 			const [there, towards] = [eye, to].map(
 				([x, y, z]) => [x + at[0], y, z + at[1]] as const,
@@ -103,13 +106,18 @@ export const cutOut =
 				},
 				cut,
 			);
-			actors.group.add(...waiting.children);
+			actors.group.add(...waiting.group.children);
+			// (Three.js takes offence at being given nothing; and whoever goes to the other is no longer among these.)
+			for (const one of waiting.air.children.slice()) actors.air.add(one);
 			made = { place, actors };
 		}
 
 		return {
 			get actors() {
-				return made?.actors.group ?? waiting;
+				return (made?.actors ?? waiting).group;
+			},
+			get air() {
+				return (made?.actors ?? waiting).air;
 			},
 			groundAt: cut.groundAt,
 			waterAt: cut.waterAt,

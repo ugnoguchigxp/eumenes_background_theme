@@ -11,6 +11,9 @@ import { registered } from "../play/registered";
 import peach from "../play/momotaro-river.json" with { type: "json" };
 import tale from "../play/momotaro.json" with { type: "json" };
 import { kitchenRequests } from "./kitchen-requests";
+import { movingRequests } from "./moving-requests";
+import { spellRequests } from "./spell-requests";
+import { wearingRequests } from "./wearing-requests";
 
 export type Request = {
 	name: string;
@@ -28,6 +31,10 @@ export type Request = {
 	needs?: Event["do"][];
 	/** What has to be done with some thing of it. */
 	uses?: Use[];
+	/** The spells that somebody has to cast in it, or that come down by themselves. */
+	casts?: string[];
+	/** How somebody has to fall or start back in it, or to look. */
+	shows?: string[];
 	/** What is to be heard in it: one of these, however it is written. */
 	hears?: readonly string[];
 	/** The stage of one of its scenes. */
@@ -725,6 +732,9 @@ export const requests: Request[] = [
 	...doing,
 	...things,
 	...kitchenRequests,
+	...spellRequests,
+	...wearingRequests,
+	...movingRequests,
 	...otherwise.map((one) => ({ ...one, kind: "plain" as const, work: boxes })),
 	...changes.map((one) => ({ ...one, kind: "plain" as const, work })),
 	...later.map((one) => ({ ...one, kind: "plain" as const, work: whole })),

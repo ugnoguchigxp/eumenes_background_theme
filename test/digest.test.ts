@@ -61,14 +61,16 @@ test("the digest names all that is registered, with what it means, and nothing e
 				Object.entries(all.props).filter(([, { built }]) => !built),
 			),
 			...stages.flatMap(
-				({ marks, places = {}, fixtures = {}, streams, shots }) => [
+				({ marks, places = {}, seats = {}, fixtures = {}, streams, shots }) => [
 					marks,
 					places,
+					seats,
 					fixtures,
 					streams,
 					shots,
 				],
 			),
+			all.spells ?? {},
 		];
 		const names = new Set(may.flatMap((some) => Object.keys(some)));
 		expect(new Set(named)).toEqual(names);
@@ -79,7 +81,7 @@ test("the digest names all that is registered, with what it means, and nothing e
 
 test("the digest has no places in numbers, is short, and always the same", () => {
 	const text = digest(everything);
-	const { stages, props } = everything;
+	const { stages, props, spells = {} } = everything;
 	const long = (all: string[]) =>
 		new TextEncoder().encode(all.join("\n")).length;
 	// (What may be asked of a thing is told by itself, and has numbers.)
@@ -91,11 +93,25 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	expect(placed.length).toBe(rest.length - Object.keys(stages).length);
 	expect(placed.join("\n")).not.toMatch(/\d/);
 	const [some, many] = [stages, props].map((all) => Object.keys(all).length);
-	expect(long(placed)).toBeLessThan(1152 * some! + 160 * many!);
+	const cast = Object.keys(spells).length;
+	// (A line for all that is built in or can be sat on.)
+	const own = Object.values(stages).flatMap(({ fixtures = {}, seats = {} }) =>
+		Object.keys({ ...fixtures, ...seats }),
+	).length;
+	expect(long(placed)).toBeLessThan(
+		1152 * some! + 160 * (many! + cast) + 96 * own,
+	);
 	expect(long(rest) - long(placed)).toBeLessThan(256 * some!);
-	const things = Object.values(props).filter(({ values }) => values);
+	const things = [...Object.values(props), ...Object.values(spells)].filter(
+		({ values }) => values,
+	);
 	expect(long(asked)).toBeLessThan(640 * things.length);
-	const same = JSON.parse(JSON.stringify({ stages, props })) as Registered;
+	const same = JSON.parse(
+		JSON.stringify({ stages, props, spells }),
+	) as Registered;
+	// (How high one sits on a thing is asked of it, and no JSON has that.)
+	for (const [name, { sits }] of Object.entries(props))
+		if (sits) Object.assign(same.props[name]!, { sits });
 	expect(digest(same)).toBe(text);
 });
 
@@ -136,7 +152,7 @@ test("a work that passes is asked for once", async () => {
 	expect(prompts[0]!.system).toContain(digest(registered));
 	expect(prompts[0]!.user).toContain("桃");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain("pickUp");
-	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(9100);
+	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(9000);
 });
 
 test("a work that can be played but is silent for long goes back once, and what is silent for less is kept", async () => {

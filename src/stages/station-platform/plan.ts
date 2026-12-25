@@ -44,15 +44,82 @@ const marks = {
 	},
 } satisfies StagePlan["marks"];
 
+/** The bench by the fence in the middle has four seats: two that are not next to each other are sat on. */
+export const BENCH = { x: 0, z: -8.15 } as const;
+const [LEFT, RIGHT] = [BENCH.x - 0.82, BENCH.x + 0.26] as const;
+const AT_BENCH = -7.76;
+const byBench = {
+	bench: {
+		means: "Before the bench by the fence, behind all the others",
+		at: [LEFT, AT_BENCH],
+		// (Beside the feet of whoever sits there, and off the way to them.)
+		spot: [LEFT - 0.38, AT_BENCH + 0.4],
+	},
+	"bench-beside": {
+		means: "Before the same bench, within reach of whoever is at `bench`",
+		at: [RIGHT, AT_BENCH],
+		spot: [RIGHT + 0.38, AT_BENCH + 0.4],
+	},
+} satisfies StagePlan["marks"];
+/** Behind those who wait at the platform's edge. */
+const BEHIND = -6.4;
+const toBench = Object.entries(byBench).flatMap(
+	([
+		bench,
+		{
+			at: [x],
+		},
+	]) =>
+		Object.entries(marks).map(([name, { at }]) => ({
+			between: [bench, name] as const,
+			by: [
+				[x, BEHIND],
+				[at[0], BEHIND],
+			] as const,
+		})),
+);
+
 export const stationPlatform: StagePlan = {
-	version: 3,
+	version: 4,
 	means:
 		"The platform of a small station by the sea, under the open sky; no train is there or comes",
-	marks,
-	ways: lane(marks, -4.6),
+	marks: { ...marks, ...byBench },
+	places: {
+		"bench-middle": {
+			means: "On the bench, between those two seats",
+			by: ["bench", "bench-beside"],
+			at: [(LEFT + RIGHT) / 2, BENCH.z + 0.13],
+			high: 0.49,
+		},
+	},
+	seats: {
+		"bench-seat": {
+			means: "On the bench",
+			by: "bench",
+			kind: "chair",
+			at: [LEFT, BENCH.z],
+			high: 0.49,
+		},
+		"bench-seat-beside": {
+			means: "On the bench, one seat further on",
+			by: "bench-beside",
+			kind: "chair",
+			at: [RIGHT, BENCH.z],
+			high: 0.49,
+		},
+	},
+	ways: [
+		...lane(marks, -4.6),
+		...toBench,
+		{
+			between: ["bench", "bench-beside"],
+			by: [[(LEFT + RIGHT) / 2, AT_BENCH + 0.2]],
+		},
+	],
 	reach: [
 		["waiting", "waiting-beside"],
 		["train-door", "train-door-beside"],
+		["bench", "bench-beside"],
 	],
 	streams: {},
 	shots: {
@@ -78,6 +145,12 @@ export const stationPlatform: StagePlan = {
 			means: "Close to those at `train-door`",
 			eye: [1.4, TOP + 1.5, -1.6],
 			to: [2.15, TOP + 1.12, ROW],
+			fov: 34,
+		},
+		"at-the-bench": {
+			means: "Close to those at `bench` and beside them",
+			eye: [0.5, TOP + 1.35, -3.9],
+			to: [(LEFT + RIGHT) / 2, TOP + 0.85, AT_BENCH],
 			fov: 34,
 		},
 		"along-the-platform": {

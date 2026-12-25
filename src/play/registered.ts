@@ -5,6 +5,7 @@
  */
 
 import type { Values } from "../algorithms/values";
+import type { Bearing } from "./manners";
 import type { State, Time, Use } from "./script";
 
 /** A place on the ground. */
@@ -22,6 +23,8 @@ export type Mark = {
 	afloat?: boolean;
 	/** Metres from the ground up to where a thing lies there: on a table. */
 	high?: number;
+	/** There is no room behind who stands there to fall flat on their back. */
+	tight?: true;
 };
 
 /** Where a thing may lie besides, and not right before a mark. */
@@ -35,6 +38,17 @@ export type Place = {
 	closed?: true;
 };
 
+/** Where one may sit, built in or on the floor: whoever sits there is at the mark `by` as before. */
+export type Seat = {
+	means: string;
+	by: string;
+	/** `chair`: their feet are before it; `edge`: they sit on the floor that they stand on, their legs over its edge; `floor`: they kneel at the mark. */
+	kind: "chair" | "edge" | "floor";
+	/** The middle of what one sits on; or the edge, right before the mark. */
+	at: Spot;
+	high?: number;
+};
+
 /** What is built into a stage: it is in all of its scenes, and may be used from the marks named. */
 export type Fixture = Place & {
 	/** The prop that it is, and what is asked of that. */
@@ -44,6 +58,8 @@ export type Fixture = Place & {
 	yaw: number;
 	/** The times of day at which it is on when a scene begins. */
 	on?: readonly Time[];
+	/** Metres that whoever sits on it draws it up to what stands before it. */
+	draws?: number;
 };
 
 /** What one may walk between two marks, either way; `by` is what it passes, from the first to the second. */
@@ -83,6 +99,7 @@ export type StagePlan = Version & {
 	/** Not called as any of the marks is, nor as each other. */
 	places?: Readonly<Record<string, Place>>;
 	fixtures?: Readonly<Record<string, Fixture>>;
+	seats?: Readonly<Record<string, Seat>>;
 	ways: readonly Way[];
 	/** Pairs of marks so near to each other that a thing can be handed over from one to the other. */
 	reach?: readonly (readonly [string, string])[];
@@ -116,7 +133,7 @@ export function placeOf(
 ): Laid | undefined {
 	const mark = own(marks, name);
 	if (!mark) return own(places, name) ?? own(fixtures, name);
-	const { at: _, spot, means: __, ...more } = mark;
+	const { at: _, spot, means: __, tight: ___, ...more } = mark;
 	return { ...more, at: spot, by: [name] };
 }
 /** All where something may be put down. */
@@ -125,8 +142,14 @@ export const restingPlaces = ({ marks, places = {} }: StagePlan) => [
 	...Object.keys(places),
 ];
 
-/** What a work may have done to a thing. What can be picked up can be given; in what can be opened, something may be. */
-export type Deed = "pickUp" | "putDown" | "drift" | "open";
+/**
+ * What a work may have done to a thing. What can be picked up can be given; in what can be opened, something may be. What
+ * can only `comeOpen` does so by itself, and by nobody's hands: a piece of it comes off once it has been struck.
+ */
+export type Deed = "pickUp" | "putDown" | "drift" | "open" | "comeOpen";
+/** Whether it can stand open at all. */
+export const opening = (can: readonly Deed[]) =>
+	can.includes("open") || can.includes("comeOpen");
 /** Wide, high and deep, in metres. */
 type Size = readonly [number, number, number];
 export type PropPlan = Version & {
@@ -144,6 +167,10 @@ export type PropPlan = Version & {
 	seenInto?: true;
 	/** Whoever has it has a hand free. */
 	hand?: "one";
+	/** One can have it on. */
+	wears?: Worn;
+	/** One can sit on it, so many metres high; nothing, if it is too high for that as it is asked for. */
+	sits?(asked: Readonly<Record<string, unknown>>): number | undefined;
 	/** It is a part of a stage (`fixtures`), and nothing that a work brings. */
 	built?: true;
 	/** What can be done with it: by whoever holds it, or, if it can be turned or drawn, where it stands. */
@@ -159,14 +186,36 @@ export type PropPlan = Version & {
 	room?(asked: Readonly<Record<string, unknown>>): { size: Size; in?: Size };
 };
 
+/** Where one has a thing on: round the neck, over the head and before the face, in the hair, or at the side as a sword. */
+export type Worn = "neck" | "face" | "hair" | "waist";
+/**
+ * What may be cast. `times`: seconds from when it begins to gather until it leaves whoever casts it, until it lands on what
+ * is so many metres away, and until nothing is left of it; without these it is only held up, and never lands.
+ */
+export type SpellPlan = Version & {
+	means: string;
+	times(far?: number): { leaves: number; lands?: number; ends: number };
+	/** Whoever it lands on may be a thing so many seconds later; without it, nobody is changed by it. */
+	changes?: number;
+	/** What may be asked of it, if there is anything to choose. */
+	values?: Values;
+};
 /** All that there is to choose from. */
 export type Registered = {
 	stages: Readonly<Record<string, StagePlan>>;
 	props: Readonly<Record<string, PropPlan>>;
+	spells?: Readonly<Record<string, SpellPlan>>;
 	/** Those who make people, if they are to be asked: `misasked` says what is wrong with what a script asks of a person. */
 	people?: Version & {
 		misasked(asked: Readonly<Record<string, unknown>>): Wrong[];
 	};
+	/** What may be heard. Only what is there for it goes on all the time, and only music is played as such. */
+	sounds?: Readonly<
+		Record<string, { means: string; kind: "around" | "effect" | "music" }>
+	>;
+	/** Who may speak. */
+	/** `former`: works that have one keep it, and to others it is not named. */
+	voices?: Readonly<Record<string, { means: string; former?: true }>>;
 };
 /** Why something will not do, and what would. */
 export type Wrong = { why: string; may?: string[] };
@@ -184,6 +233,8 @@ export type Body = {
 	grasp: number;
 	/** Seconds to hand a thing to somebody whom they face, or to take it from them. */
 	handing: number;
+	/** The ways in which they can bear their arms with nothing going into them or what they wear: all, if it is not said. */
+	bears?: readonly Bearing[];
 };
 
 /** What `name` stands for, if it is one of the names given: never what every object has, such as `constructor`. */

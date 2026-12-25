@@ -2,12 +2,26 @@
 import type { Event, Use } from "./script";
 import type { said } from "./wrong";
 
+/** Uses that nobody has a seat for: for these one stands. */
+export const UPRIGHT: readonly Use[] = [
+	"cut",
+	"swing",
+	"turn-on",
+	"turn-off",
+	"open",
+	"close",
+	"put-on",
+	"take-off",
+	"lower",
+	"lift",
+];
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
 	show: "person",
 	cut: "thing",
 	swing: "thing",
 	pour: "thing",
+	"put-on": "person",
 };
 /** What has to be said in "on", and cannot be left out. */
 export const needsOn = (how: Use) => how === "cut" || how === "pour";
@@ -21,7 +35,22 @@ export const WORKS: Readonly<Partial<Record<Use, 0 | 1>>> = {
 	open: 1,
 	close: 0,
 };
+/** What is done to a thing that somebody has on, by them or by another, and how much of its second state it is in then. */
+export const WORN: Readonly<Partial<Record<Use, 0 | 1>>> = {
+	lower: 0,
+	lift: 1,
+};
 type Used = Extract<Event, { do: "use" }>;
+/** Who has the thing on that somebody puts on or takes off, lowers or lifts; nobody, if it is something else that is done. */
+export const wearerOf = (
+	{ who, what, how, on }: Used,
+	wears: ReadonlyMap<string, string>,
+) =>
+	how === "put-on"
+		? (on ?? who)
+		: how === "take-off" || WORN[how] !== undefined
+			? wears.get(what)
+			: undefined;
 /** The thing that is cut or struck, or poured into. */
 const struck = (event: Event) =>
 	event.do === "use" && ON[event.how] === "thing" ? event.on : undefined;
@@ -34,16 +63,24 @@ export function made(
 ): { what: string; much: number } | undefined {
 	if (how === "pour" && on !== undefined) return { what: on, much: 1 };
 	if (how === "drink" && was(what) > 0) return { what, much: was(what) * LEFT };
-	const much = WORKS[how];
+	const much = WORKS[how] ?? WORN[how];
 	return much === undefined ? undefined : { what, much };
 }
 
 type Busy = Parameters<typeof said<"busy">>[1];
-/** What an event keeps busy: nothing can be busy twice at once. */
-export function busyWith(event: Event): [part: Busy[0], name: string][] {
+const bodyOf = (who: string | undefined): [Busy[0], string][] =>
+	who === undefined ? [] : [["body", who]];
+/** What an event keeps busy: nothing can be busy twice at once. `wears`: who has each thing on, by the thing. */
+export function busyWith(
+	event: Event,
+	wears: ReadonlyMap<string, string>,
+): [part: Busy[0], name: string][] {
 	switch (event.do) {
 		case "walk":
 		case "startle":
+		case "gesture":
+		case "sit":
+		case "stand":
 			return [["body", event.who]];
 		case "look":
 			return [["eyes", event.who]];
@@ -55,16 +92,23 @@ export function busyWith(event: Event): [part: Busy[0], name: string][] {
 				["thing", event.what],
 			];
 		case "comeOpen":
+			return [...bodyOf(event.who), ["thing", event.what]];
+		case "cast":
+			// (Whoever is changed by it stands still for that.)
 			return [
-				...(event.who === undefined
+				...bodyOf(event.who),
+				...(event.into === undefined
 					? []
-					: [["body", event.who] as [Busy[0], string]]),
-				["thing", event.what],
+					: [...bodyOf(event.on), ["thing", event.into] as [Busy[0], string]]),
 			];
 		case "use": {
 			const on = struck(event);
+			const wearer = wearerOf(event, wears);
 			return [
 				["body", event.who],
+				...(wearer === undefined || wearer === event.who
+					? []
+					: [["body", wearer] as [Busy[0], string]]),
 				["thing", event.what],
 				...(on === undefined ? [] : [["thing", on] as [Busy[0], string]]),
 			];
@@ -92,7 +136,11 @@ export function busyWith(event: Event): [part: Busy[0], name: string][] {
 /** The names of things that an event is about; a mark or a person may be among them. */
 export const aboutThings = (event: Event) => [
 	...("what" in event ? [event.what] : []),
-	...(event.do === "use" && event.on !== undefined ? [event.on] : []),
+	...((event.do === "use" || event.do === "cast") && event.on !== undefined
+		? [event.on]
+		: []),
+	...(event.do === "sit" ? [event.on] : []),
 	...(event.do === "look" ? [event.at] : []),
 	...(event.do === "walk" ? [event.to] : []),
+	...(event.do === "gesture" && event.to !== undefined ? [event.to] : []),
 ];

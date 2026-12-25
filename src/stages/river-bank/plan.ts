@@ -26,12 +26,14 @@ export const riverBank: StagePlan = {
 			at: [-1.4, -0.35],
 			spot: [-1.4, 0.25],
 			afloat: true,
+			tight: true,
 		},
 		upstream: {
 			means: "The river before it reaches the bank; nobody can walk there",
 			at: [-5.5, 1.2],
 			spot: [-5, 1.5],
 			afloat: true,
+			tight: true,
 		},
 	},
 	ways: [
@@ -89,6 +91,13 @@ export const riverBank: StagePlan = {
 			eye: [1.9, 3.1, -0.6],
 			to: [2.9, 2.6, -6],
 			fov: 28,
+		},
+		"up-the-bank": {
+			means:
+				"From the top of the bank down to the river: whoever comes up the path is seen from before",
+			eye: [6.6, 3.5, -9.6],
+			to: [2.3, 1.7, -2.9],
+			fov: 38,
 		},
 	},
 	opening: "wide",

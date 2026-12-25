@@ -17,7 +17,7 @@ import type {} from "../play/page";
 import { turn } from "../workshop";
 import { createLarm } from "./larm";
 import { saidIn } from "./score";
-import { scores } from "./scores";
+import { scoreOf } from "./score-of";
 
 /** Decibels that a voice is to be above all else that is heard meanwhile. */
 const ABOVE = 6;
@@ -28,9 +28,7 @@ const LOOK = 0.25;
 
 const root = join(import.meta.dir, "../..");
 const [asked = "", way, first = "1"] = process.argv.slice(2);
-if (!Object.hasOwn(scores, asked))
-	throw new Error(`name a work: ${Object.keys(scores).join(", ")}`);
-const { work: file, out, heard } = scores[asked]!;
+const { work: file, out, heard } = await scoreOf(asked);
 
 /** What a text is without signs, which nobody hears. */
 const bare = (text: string) => text.replace(/[\p{P}\p{Z}\p{S}]/gu, "");
@@ -44,10 +42,10 @@ async function hearBack() {
 	const all = saidIn(work, heard);
 	for (const [i, { who, text, name }] of all.entries()) {
 		if (i + 1 < Number(first)) continue;
-		const wav = await Bun.file(
-			join(root, out, "voices", `${name}.wav`),
+		const said = await Bun.file(
+			join(root, out, "voices", `${name}.mp3`),
 		).bytes();
-		const told = await larm.hear(wav);
+		const told = await larm.hear(said);
 		const same = bare(told) === bare(text);
 		console.log(
 			`${same ? "=" : "≠"} ${i + 1}/${all.length} ${who ?? ""}「${text}」${same ? "" : `\n    → ${told}`}`,
@@ -96,14 +94,16 @@ async function measured() {
 					const out = context.createGain();
 					out.connect(context.destination);
 					if (music) out.gain.setValueCurveAtTime(left, 0, left.length * STEP);
-					for (const { clip, from, to } of its) {
+					for (const { clip, from, to, loud = 0 } of its) {
 						const { data, loops } = clips[clip]!;
 						const source = context.createBufferSource();
 						source.buffer = await context.decodeAudioData(
 							Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer,
 						);
 						source.loop = !!loops;
-						source.connect(out);
+						const own = context.createGain();
+						own.gain.value = 10 ** (loud / 20);
+						source.connect(own).connect(out);
 						source.start(from);
 						source.stop(to);
 					}

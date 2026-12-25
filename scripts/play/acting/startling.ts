@@ -42,6 +42,17 @@ export function startled(startle: Startle): Started {
 			face: eased(t, 0, 0.2) * (1 - eased(t, long - 0.6, long)),
 		};
 	}
+	// (What else is to be seen of it is in ./flat.ts.)
+	if (startle.how === "flat")
+		return {
+			hands: 0.55 * eased(t, 0, 0.3) * (1 - eased(t, 0.3, 0.8)),
+			back: 0,
+			down: 0,
+			propped: 0,
+			fore: 0,
+			face: eased(t, 0, 0.2) * (1 - eased(t, 1, 1.7)),
+		};
+	if (startle.how !== "down") throw new RangeError("they do not fall so");
 	const { rises } = startle;
 	const up = clamp((t - rises) / (long - rises));
 	return {

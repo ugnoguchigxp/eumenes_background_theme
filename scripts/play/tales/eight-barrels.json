@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "八つの酒樽（ヤマタノオロチ）",
 	"seed": 402,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "susanoo",
@@ -42,6 +47,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -79,6 +87,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "older-man-kind"
 			}
 		},
 		{
@@ -119,6 +130,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "older-woman-warm"
 			}
 		},
 		{
@@ -156,10 +170,23 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "young-woman-dry"
 			}
 		}
 	],
 	"props": [
+		{
+			"id": "chopsticks",
+			"name": "流れてきた箸",
+			"prop": "chopsticks"
+		},
+		{
+			"id": "comb",
+			"name": "くしになった姫",
+			"prop": "comb"
+		},
 		{
 			"id": "barrel",
 			"name": "酒の樽",
@@ -181,10 +208,144 @@
 			}
 		},
 		{
+			"id": "awake1",
+			"name": "飲んでいる頭（1）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake2",
+			"name": "飲んでいる頭（2）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake3",
+			"name": "飲んでいる頭（3）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake4",
+			"name": "飲んでいる頭（4）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake5",
+			"name": "飲んでいる頭（5）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake6",
+			"name": "飲んでいる頭（6）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake7",
+			"name": "飲んでいる頭（7）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "awake8",
+			"name": "飲んでいる頭（8）",
+			"prop": "serpent",
+			"values": {
+				"does": "drinks"
+			}
+		},
+		{
+			"id": "asleep1",
+			"name": "寝ている頭（1）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep2",
+			"name": "寝ている頭（2）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep3",
+			"name": "寝ている頭（3）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep4",
+			"name": "寝ている頭（4）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep5",
+			"name": "寝ている頭（5）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep6",
+			"name": "寝ている頭（6）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep7",
+			"name": "寝ている頭（7）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "asleep8",
+			"name": "寝ている頭（8）",
+			"prop": "serpent",
+			"values": {
+				"does": "sleeps"
+			}
+		},
+		{
+			"id": "tail",
+			"name": "大蛇の尾",
+			"prop": "tail"
+		},
+		{
 			"id": "kusanagi",
 			"name": "草薙の剣",
 			"prop": "sword",
 			"values": {
+				"long": 0.85,
 				"blade": "straight",
 				"sheath": "none",
 				"metal": "gold"
@@ -193,17 +354,15 @@
 	],
 	"scenes": [
 		{
-			"id": "tears",
-			"title": "泣いている家族",
+			"id": "exile",
+			"title": "川を流れてきた箸",
 			"stage": "river-bank",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
 					"susanoo": "shallows",
-					"kushinada": "washing-place",
-					"father": "bank",
-					"mother": "bank-beside"
+					"chopsticks": "upstream"
 				}
 			},
 			"beats": [
@@ -218,26 +377,8 @@
 						},
 						{
 							"id": "e2",
-							"do": "feel",
-							"who": "kushinada",
-							"mood": "troubled"
-						},
-						{
-							"id": "e3",
-							"do": "feel",
-							"who": "father",
-							"mood": "troubled"
-						},
-						{
-							"id": "e4",
-							"do": "feel",
-							"who": "mother",
-							"mood": "troubled"
-						},
-						{
-							"id": "e5",
 							"do": "narrate",
-							"text": "日の神アマテラスの弟、スサノオ。姉の田んぼを壊し、御殿を汚し、とうとう天から追い出されたところです。"
+							"text": "太陽の神、アマテラスの弟、スサノオ。姉の田んぼを壊して、とうとう、天から追い出されたところです。"
 						}
 					]
 				},
@@ -245,9 +386,15 @@
 					"id": "b2",
 					"events": [
 						{
-							"id": "e6",
+							"id": "e3",
+							"do": "drift",
+							"what": "chopsticks",
+							"along": "river-flow"
+						},
+						{
+							"id": "e4",
 							"do": "narrate",
-							"text": "姉は初め、『酔っていたのでしょう』と、かばってくれました。古事記に、そう書いてあります。"
+							"text": "姉は初め、『酔っていたのでしょう』と、かばいました。古事記に、そう書いてあります。"
 						}
 					]
 				},
@@ -255,9 +402,21 @@
 					"id": "b3",
 					"events": [
 						{
+							"id": "e5",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e6",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
 							"id": "e7",
-							"do": "narrate",
-							"text": "出雲の川で、上から箸が流れてきました。人がいる。行ってみると、家族が泣いています。"
+							"do": "pickUp",
+							"who": "susanoo",
+							"what": "chopsticks"
 						}
 					]
 				},
@@ -266,6 +425,65 @@
 					"events": [
 						{
 							"id": "e8",
+							"do": "look",
+							"who": "susanoo",
+							"at": "chopsticks"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "susanoo",
+							"text": "お箸が、流れてきたぞ。川上に、だれか、いるな。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "tears",
+			"title": "泣いている家族",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "shallows",
+					"kushinada": "washing-place",
+					"father": "bank",
+					"mother": "bank-beside",
+					"chopsticks": "upstream"
+				}
+			},
+			"beats": [
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e11",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "troubled"
+						},
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "father",
+							"mood": "troubled"
+						},
+						{
+							"id": "e13",
+							"do": "feel",
+							"who": "mother",
+							"mood": "troubled"
+						},
+						{
+							"id": "e14",
 							"do": "say",
 							"who": "susanoo",
 							"text": "なぜ、泣いている。"
@@ -273,24 +491,13 @@
 					]
 				},
 				{
-					"id": "b5",
-					"events": [
-						{
-							"id": "e9",
-							"do": "say",
-							"who": "father",
-							"text": "娘は八人おりました。毎年、大蛇に食べられて、この子が最後です。名は、ヤマタノオロチ。"
-						}
-					]
-				},
-				{
 					"id": "b6",
 					"events": [
 						{
-							"id": "e10",
+							"id": "e15",
 							"do": "say",
-							"who": "mother",
-							"text": "目は、ほおずきのように真っ赤。体は一つで、頭が八つ、尾が八つ。"
+							"who": "father",
+							"text": "娘は、八人おりました。毎年、大きな蛇が来て、一人ずつ、食べてしまうのです。この子が、最後です。"
 						}
 					]
 				},
@@ -298,10 +505,13 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e11",
+							"id": "e16",
 							"do": "say",
-							"who": "father",
-							"text": "背中には、杉と、ひのきが生えております。長さは、谷を八つ、山を八つ、またぎます。"
+							"who": "mother",
+							"text": "目は、ほおずきのように真っ赤。体は一つで、頭が八つ、しっぽが八つ。",
+							"voice": {
+								"read": "目は、ホオズキのように真っ赤。体は一つで、頭が八つ、しっぽが八つ。"
+							}
 						}
 					]
 				},
@@ -309,16 +519,10 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e12",
-							"do": "startle",
-							"who": "susanoo",
-							"how": "back"
-						},
-						{
-							"id": "e13",
+							"id": "e17",
 							"do": "say",
-							"who": "susanoo",
-							"text": "……大きすぎないか。"
+							"who": "father",
+							"text": "背中には、杉が生えております。長さは、谷を八つ、山を八つ、またぎます。"
 						}
 					]
 				},
@@ -326,9 +530,16 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e14",
-							"do": "narrate",
-							"text": "ところが、次の言葉が、これでした。"
+							"id": "e18",
+							"do": "startle",
+							"who": "susanoo",
+							"how": "back"
+						},
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "susanoo",
+							"text": "……大きすぎないか。"
 						}
 					]
 				},
@@ -336,25 +547,31 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e15",
+							"id": "e20",
 							"do": "feel",
 							"who": "susanoo",
 							"mood": "glad"
 						},
 						{
-							"id": "e16",
+							"id": "e21",
+							"do": "look",
+							"who": "susanoo",
+							"at": "kushinada"
+						},
+						{
+							"id": "e22",
 							"do": "startle",
 							"who": "father",
 							"how": "back"
 						},
 						{
-							"id": "e17",
+							"id": "e23",
 							"do": "startle",
 							"who": "mother",
 							"how": "back"
 						},
 						{
-							"id": "e18",
+							"id": "e24",
 							"do": "say",
 							"who": "susanoo",
 							"text": "その娘を、私の妻にくれないか。"
@@ -365,13 +582,13 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e19",
+							"id": "e25",
 							"do": "feel",
 							"who": "father",
 							"mood": "surprised"
 						},
 						{
-							"id": "e20",
+							"id": "e26",
 							"do": "say",
 							"who": "father",
 							"text": "恐れながら、お名前も、存じません。"
@@ -382,7 +599,7 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e21",
+							"id": "e27",
 							"do": "say",
 							"who": "susanoo",
 							"text": "アマテラスの弟だ。たった今、天から下りてきた。"
@@ -393,7 +610,13 @@
 					"id": "b13",
 					"events": [
 						{
-							"id": "e22",
+							"id": "e28",
+							"do": "look",
+							"who": "susanoo",
+							"at": "upstream"
+						},
+						{
+							"id": "e29",
 							"do": "narrate",
 							"text": "追い出された、とは言いませんでした。"
 						}
@@ -403,13 +626,13 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e23",
+							"id": "e30",
 							"do": "feel",
 							"who": "father",
 							"mood": "glad"
 						},
 						{
-							"id": "e24",
+							"id": "e31",
 							"do": "say",
 							"who": "father",
 							"text": "では、さしあげます。"
@@ -420,26 +643,233 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e25",
+							"id": "e32",
 							"do": "feel",
 							"who": "kushinada",
 							"mood": "surprised"
 						},
 						{
-							"id": "e26",
+							"id": "e33",
+							"do": "look",
+							"who": "kushinada",
+							"at": "father"
+						},
+						{
+							"id": "e34",
 							"do": "say",
 							"who": "kushinada",
 							"text": "あの、私の、意見は。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "hidden",
+			"title": "いちばん安全な場所",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "shallows",
+					"kushinada": "washing-place",
+					"father": "bank",
+					"mother": "bank-beside"
+				}
+			},
+			"beats": [
 				{
 					"id": "b16",
 					"events": [
 						{
-							"id": "e27",
+							"id": "e35",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e36",
+							"do": "look",
+							"who": "susanoo",
+							"at": "kushinada"
+						},
+						{
+							"id": "e37",
+							"do": "look",
+							"who": "kushinada",
+							"at": "susanoo"
+						},
+						{
+							"id": "e38",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e39",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e40",
+							"do": "cast",
+							"who": "susanoo",
+							"how": "change",
+							"on": "kushinada",
+							"into": "comb",
+							"values": {
+								"tone": "rose"
+							}
+						},
+						{
+							"id": "e41",
 							"do": "narrate",
-							"text": "スサノオは、姫を小さなくしに変えて、自分の髪にさしました。いちばん安全な場所です。姫の意見は、記録に残っていません。"
+							"text": "スサノオは、姫を、小さなくしに変えて、"
+						},
+						{
+							"id": "e42",
+							"do": "startle",
+							"who": "father",
+							"how": "back"
+						},
+						{
+							"id": "e43",
+							"do": "startle",
+							"who": "mother",
+							"how": "back"
+						},
+						{
+							"id": "e44",
+							"do": "feel",
+							"who": "father",
+							"mood": "surprised"
+						},
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "mother",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e46",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e47",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "worn",
+			"title": "髪にさす",
+			"stage": "river-bank",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "washing-place",
+					"comb": "washing-place",
+					"father": "bank",
+					"mother": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e48",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "calm"
+						},
+						{
+							"id": "e50",
+							"do": "pickUp",
+							"who": "susanoo",
+							"what": "comb"
+						},
+						{
+							"id": "e51",
+							"do": "narrate",
+							"text": "自分の髪に、さしました。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e52",
+							"do": "use",
+							"who": "susanoo",
+							"what": "comb",
+							"how": "put-on"
+						},
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "いちばん、安全な場所です。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "glad"
+						},
+						{
+							"id": "e55",
+							"do": "narrate",
+							"text": "くしは、何か、言いたそうでした。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e56",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e57",
+							"do": "look",
+							"who": "susanoo",
+							"at": "father"
+						},
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "susanoo",
+							"text": "何度も仕込んだ、強い酒を造れ。垣根に門を八つ。そこに、樽を八つ。頭の数だけだ。",
+							"voice": {
+								"read": "何度も仕込んだ、強い酒をつくれ。垣根に門を八つ。そこに、樽を八つ。頭の数だけだ。"
+							}
 						}
 					]
 				}
@@ -453,7 +883,6 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"susanoo": "washing-place",
 					"father": "bank",
 					"mother": "bank-beside",
 					"barrel": "bank"
@@ -461,27 +890,16 @@
 			},
 			"beats": [
 				{
-					"id": "b17",
+					"id": "b23",
 					"events": [
 						{
-							"id": "e28",
-							"do": "say",
-							"who": "susanoo",
-							"text": "八回仕込んだ、強い酒を造れ。垣根に門を八つ。そこに、樽を八つ。頭の数だけだ。"
-						}
-					]
-				},
-				{
-					"id": "b18",
-					"events": [
-						{
-							"id": "e29",
+							"id": "e59",
 							"do": "pickUp",
 							"who": "father",
 							"what": "barrel"
 						},
 						{
-							"id": "e30",
+							"id": "e60",
 							"do": "say",
 							"who": "father",
 							"text": "はい、ただいま！"
@@ -489,22 +907,22 @@
 					]
 				},
 				{
-					"id": "b19",
+					"id": "b24",
 					"events": [
 						{
-							"id": "e31",
+							"id": "e61",
 							"do": "feel",
 							"who": "father",
 							"mood": "troubled"
 						},
 						{
-							"id": "e32",
+							"id": "e62",
 							"do": "feel",
 							"who": "mother",
 							"mood": "troubled"
 						},
 						{
-							"id": "e33",
+							"id": "e63",
 							"do": "say",
 							"who": "father",
 							"text": "一つ目……。これを、あと七つ。"
@@ -512,16 +930,16 @@
 					]
 				},
 				{
-					"id": "b20",
+					"id": "b25",
 					"events": [
 						{
-							"id": "e34",
+							"id": "e64",
 							"do": "putDown",
 							"who": "father",
 							"what": "barrel"
 						},
 						{
-							"id": "e35",
+							"id": "e65",
 							"do": "say",
 							"who": "father",
 							"text": "こ、腰が！"
@@ -529,145 +947,90 @@
 					]
 				},
 				{
-					"id": "b21",
+					"id": "b26",
 					"events": [
 						{
-							"id": "e36",
+							"id": "e66",
 							"do": "startle",
 							"who": "father",
 							"how": "down"
 						},
 						{
-							"id": "e37",
+							"id": "e67",
 							"do": "feel",
 							"who": "mother",
 							"mood": "surprised"
 						},
 						{
-							"id": "e38",
+							"id": "e68",
 							"do": "narrate",
-							"text": "お父さんは、もう、だいぶお年です。続きは、夜までかかりました。"
+							"text": "お父さんは、もう、お年です。続きは、夕方までかかりました。"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "drunk",
-			"title": "大蛇が来る",
-			"stage": "river-bank",
+			"id": "shaking",
+			"title": "八つの門、八つの樽",
+			"stage": "waterfall-basin",
 			"time": "evening",
+			"weather": "fog",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"susanoo": "washing-place",
-					"sword": "washing-place"
+					"susanoo": "fall-path-beside",
+					"comb": "susanoo",
+					"sword": "fall-path-beside"
 				}
 			},
 			"beats": [
 				{
-					"id": "b22",
+					"id": "b27",
 					"events": [
 						{
-							"id": "e39",
+							"id": "e69",
+							"do": "shot",
+							"shot": "on-the-fall-path"
+						},
+						{
+							"id": "e70",
 							"do": "startle",
 							"who": "susanoo",
 							"how": "back"
 						},
 						{
-							"id": "e40",
-							"do": "narrate",
-							"text": "地面が、揺れました。"
-						}
-					]
-				},
-				{
-					"id": "b23",
-					"events": [
-						{
-							"id": "e41",
+							"id": "e71",
 							"do": "feel",
 							"who": "susanoo",
 							"mood": "surprised"
 						},
 						{
-							"id": "e42",
+							"id": "e72",
 							"do": "narrate",
-							"text": "本当に来ました。八つの頭が、八つの門から入って、八つの樽へ。取り合いにならない、よい計画です。"
-						}
-					]
-				},
-				{
-					"id": "b24",
-					"events": [
-						{
-							"id": "e43",
-							"do": "pickUp",
-							"who": "susanoo",
-							"what": "sword"
-						},
-						{
-							"id": "e44",
-							"do": "narrate",
-							"text": "がぶ、がぶ、がぶ。八つの頭が、いっせいに飲んで、いっせいに酔って、いっせいに寝ました。"
-						}
-					]
-				},
-				{
-					"id": "b25",
-					"events": [
-						{
-							"id": "e45",
-							"do": "feel",
-							"who": "susanoo",
-							"mood": "calm"
-						},
-						{
-							"id": "e46",
-							"do": "say",
-							"who": "susanoo",
-							"text": "……飲みすぎだ。"
-						}
-					]
-				},
-				{
-					"id": "b26",
-					"events": [
-						{
-							"id": "e47",
-							"do": "narrate",
-							"text": "酔って暴れたことにされた神が、酔いつぶれた相手を、静かに退治していきます。"
-						}
-					]
-				},
-				{
-					"id": "b27",
-					"events": [
-						{
-							"id": "e48",
-							"do": "putDown",
-							"who": "susanoo",
-							"what": "sword"
-						},
-						{
-							"id": "e49",
-							"do": "narrate",
-							"text": "ところが、尾の一つを斬ったとき、剣の刃が欠けました。"
+							"text": "地面が、揺れました。"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "tail",
-			"title": "尾の中の剣",
-			"stage": "river-bank",
+			"id": "drinks",
+			"title": "取り合いにならない計画",
+			"stage": "waterfall-basin",
 			"time": "evening",
+			"weather": "fog",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"susanoo": "washing-place",
-					"kusanagi": "washing-place"
+					"awake1": "pool-shore",
+					"awake2": "pool-shore-across",
+					"awake3": "pool-edge",
+					"awake4": "pool-edge-across",
+					"awake5": "pool-side",
+					"awake6": "pool-side-across",
+					"awake7": "pool-corner",
+					"awake8": "pool-corner-across"
 				}
 			},
 			"beats": [
@@ -675,16 +1038,14 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e50",
-							"do": "pickUp",
-							"who": "susanoo",
-							"what": "kusanagi"
+							"id": "e73",
+							"do": "shot",
+							"shot": "low-by-the-pool"
 						},
 						{
-							"id": "e51",
-							"do": "say",
-							"who": "susanoo",
-							"text": "何か、入っているぞ！"
+							"id": "e74",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -692,15 +1053,14 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e52",
-							"do": "feel",
-							"who": "susanoo",
-							"mood": "surprised"
+							"id": "e75",
+							"do": "shot",
+							"shot": "low-by-the-pool"
 						},
 						{
-							"id": "e53",
+							"id": "e76",
 							"do": "narrate",
-							"text": "のちに三種の神器の一つとなる、草薙の剣です。"
+							"text": "本当に来ました。ヤマタノオロチです。"
 						}
 					]
 				},
@@ -708,10 +1068,14 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "e54",
-							"do": "say",
-							"who": "susanoo",
-							"text": "これは、姉上にさしあげよう。"
+							"id": "e77",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e78",
+							"do": "narrate",
+							"text": "八つの頭が、八つの門から、八つの樽へ。取り合いにならない、よい計画です。"
 						}
 					]
 				},
@@ -719,21 +1083,332 @@
 					"id": "b31",
 					"events": [
 						{
-							"id": "e55",
-							"do": "putDown",
+							"id": "e79",
+							"do": "shot",
+							"shot": "close-to-the-pool"
+						},
+						{
+							"id": "e80",
+							"do": "narrate",
+							"text": "八つの頭が、いっせいに飲んで、"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "sleeps",
+			"title": "いっせいに",
+			"stage": "waterfall-basin",
+			"time": "evening",
+			"weather": "fog",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"asleep1": "pool-shore",
+					"asleep2": "pool-shore-across",
+					"asleep3": "pool-edge",
+					"asleep4": "pool-edge-across",
+					"asleep5": "pool-side",
+					"asleep6": "pool-side-across",
+					"asleep7": "pool-corner",
+					"asleep8": "pool-corner-across"
+				}
+			},
+			"beats": [
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e81",
+							"do": "shot",
+							"shot": "close-to-the-pool"
+						},
+						{
+							"id": "e82",
+							"do": "narrate",
+							"text": "いっせいに、寝ました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e83",
+							"do": "shot",
+							"shot": "low-by-the-pool"
+						},
+						{
+							"id": "e84",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "drunk",
+			"title": "飲みすぎ",
+			"stage": "waterfall-basin",
+			"time": "evening",
+			"weather": "fog",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "fall-path-beside",
+					"comb": "susanoo",
+					"sword": "fall-path-beside",
+					"asleep1": "pool-shore",
+					"asleep2": "pool-shore-across",
+					"asleep3": "pool-edge",
+					"asleep4": "pool-edge-across",
+					"asleep5": "pool-side",
+					"asleep6": "pool-side-across",
+					"asleep7": "pool-corner",
+					"asleep8": "pool-corner-across"
+				}
+			},
+			"beats": [
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e85",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "calm"
+						},
+						{
+							"id": "e86",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e87",
+							"do": "look",
+							"who": "susanoo",
+							"at": "asleep1"
+						},
+						{
+							"id": "e88",
+							"do": "say",
+							"who": "susanoo",
+							"text": "……飲みすぎだ。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e89",
+							"do": "look",
+							"who": "susanoo",
+							"at": "asleep1"
+						},
+						{
+							"id": "e90",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e91",
+							"do": "pickUp",
+							"who": "susanoo",
+							"what": "sword"
+						},
+						{
+							"id": "e92",
+							"do": "narrate",
+							"text": "酔って暴れたことにされた神が、酔いつぶれた相手を、静かに片づけていきます。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "blade",
+			"title": "尾の中の剣",
+			"stage": "waterfall-basin",
+			"time": "evening",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"susanoo": "fall-path",
+					"comb": "susanoo",
+					"tail": "fall-path",
+					"kusanagi": "tail",
+					"sword": "pool-shore"
+				}
+			},
+			"beats": [
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e93",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e94",
+							"do": "startle",
+							"who": "susanoo",
+							"how": "back"
+						},
+						{
+							"id": "e95",
+							"do": "narrate",
+							"text": "ところが、しっぽの一つを斬ったとき、剣の刃が欠けました。",
+							"voice": {
+								"read": "ところが、しっぽの一つを、切ったとき、つるぎのはが欠けました。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e96",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "calm"
+						},
+						{
+							"id": "e97",
+							"do": "open",
+							"who": "susanoo",
+							"what": "tail"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e98",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e99",
+							"do": "say",
+							"who": "susanoo",
+							"text": "何か、入っているぞ！"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e100",
+							"do": "pickUp",
 							"who": "susanoo",
 							"what": "kusanagi"
 						},
 						{
-							"id": "e56",
+							"id": "e101",
+							"do": "narrate",
+							"text": "のちに三種の神器の一つとなる、草薙の剣です。",
+							"voice": {
+								"read": "のちに三種の神器の一つとなる、くさなぎのつるぎです。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e102",
 							"do": "feel",
 							"who": "susanoo",
 							"mood": "glad"
 						},
 						{
-							"id": "e57",
+							"id": "e103",
+							"do": "say",
+							"who": "susanoo",
+							"text": "これは、姉上にさしあげよう。",
+							"voice": {
+								"read": "これは、あねうえにさしあげよう。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e104",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e105",
+							"do": "say",
+							"who": "susanoo",
+							"text": "追い出されたままでは、困るからな。"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e106",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e107",
 							"do": "narrate",
-							"text": "田んぼのおわび、だったのかもしれません。"
+							"text": "髪のくしが、かたかた、鳴りました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "returned",
+			"title": "戻った姫",
+			"stage": "river-bank",
+			"time": "morning",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"kushinada": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e108",
+							"do": "shot",
+							"shot": "bank-close"
+						},
+						{
+							"id": "e109",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "calm"
+						},
+						{
+							"id": "e110",
+							"do": "say",
+							"who": "kushinada",
+							"text": "私、戻りました。"
 						}
 					]
 				}
@@ -744,36 +1419,27 @@
 			"title": "新しい家",
 			"stage": "river-bank",
 			"time": "morning",
+			"weather": "clear",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
 					"susanoo": "bank",
-					"kushinada": "bank-beside"
+					"kushinada": "bank-beside",
+					"kusanagi": "washing-place"
 				}
 			},
 			"beats": [
 				{
-					"id": "b32",
+					"id": "b44",
 					"events": [
 						{
-							"id": "e58",
-							"do": "say",
-							"who": "kushinada",
-							"text": "川が、静かです。それから、私、戻りました。"
-						}
-					]
-				},
-				{
-					"id": "b33",
-					"events": [
-						{
-							"id": "e59",
+							"id": "e111",
 							"do": "feel",
 							"who": "susanoo",
 							"mood": "glad"
 						},
 						{
-							"id": "e60",
+							"id": "e112",
 							"do": "say",
 							"who": "susanoo",
 							"text": "ここは、すがすがしい。ここに、家を建てよう。"
@@ -781,56 +1447,143 @@
 					]
 				},
 				{
-					"id": "b34",
+					"id": "b45",
 					"events": [
 						{
-							"id": "e61",
+							"id": "e113",
 							"do": "narrate",
-							"text": "すがすがしいから、地名も、須賀になりました。そこで詠んだのが、日本で最初の和歌といわれる一首です。"
+							"text": "そこで詠んだのが、日本で最初といわれる、和歌です。"
 						}
 					]
 				},
 				{
-					"id": "b35",
+					"id": "b46",
 					"events": [
 						{
-							"id": "e62",
+							"id": "e114",
 							"do": "say",
 							"who": "susanoo",
-							"text": "八雲立つ、出雲八重垣、妻ごみに、八重垣作る、その八重垣を。"
+							"text": "八雲立つ、出雲八重垣、妻ごみに、八重垣作る、その八重垣を。",
+							"voice": {
+								"read": "やくも、たつ。いずも、やえがき。つまごみに。やえがき、つくる。その、やえがきを。"
+							}
 						}
 					]
 				},
 				{
-					"id": "b36",
+					"id": "b47",
 					"events": [
 						{
-							"id": "e63",
+							"id": "e115",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "glad"
+						},
+						{
+							"id": "e116",
+							"do": "narrate",
+							"text": "妻のために、垣根を何重にも作る、という歌です。蛇のときと、同じ工夫です。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e117",
+							"do": "look",
+							"who": "kushinada",
+							"at": "washing-place"
+						},
+						{
+							"id": "e118",
+							"do": "say",
+							"who": "kushinada",
+							"text": "くしの間も、話は、全部、聞こえていました。"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e119",
+							"do": "look",
+							"who": "kushinada",
+							"at": "washing-place"
+						},
+						{
+							"id": "e120",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
+						},
+						{
+							"id": "e121",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e122",
 							"do": "feel",
 							"who": "kushinada",
 							"mood": "laughing"
 						},
 						{
-							"id": "e64",
-							"do": "narrate",
-							"text": "妻のために、垣根を八重に作るぞ。大蛇のときと、同じ工夫です。"
+							"id": "e123",
+							"do": "look",
+							"who": "kushinada",
+							"at": "susanoo"
+						},
+						{
+							"id": "e124",
+							"do": "say",
+							"who": "kushinada",
+							"text": "あなた、追い出されたんですって？"
 						}
 					]
 				},
 				{
-					"id": "b37",
+					"id": "b51",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e125",
 							"do": "startle",
 							"who": "susanoo",
-							"how": "back"
+							"how": "down"
 						},
 						{
-							"id": "e66",
+							"id": "e126",
+							"do": "feel",
+							"who": "kushinada",
+							"mood": "calm"
+						},
+						{
+							"id": "e127",
 							"do": "say",
 							"who": "kushinada",
 							"text": "次は、くしにする前に、ひとこと言ってくださいね。"
+						}
+					]
+				},
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e128",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e129",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				}

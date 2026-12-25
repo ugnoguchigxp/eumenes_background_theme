@@ -11,6 +11,7 @@ import { hanging } from "./pose";
 import { bent, hems, moved, type Rig } from "./rig";
 import { clamp } from "./wear-body";
 import { back } from "./wear-hang";
+import { hemHolder } from "./wear-mesh";
 
 const TURNS = 72;
 const RISES = 20;
@@ -85,7 +86,7 @@ class Reach {
 	}
 }
 
-/** Cloth that hangs about the legs goes with neither: with the hem's bones, before them or behind. */
+/** Cloth that hangs about bare legs or trousers goes with neither: with the hem's bones, before them or behind. */
 function hangers(rig: Rig, middle: number) {
 	const bone = (name: string) => rig.names.indexOf(name);
 	const hem = hems.map(({ hem }) => [
@@ -136,6 +137,14 @@ export function overBody(rig: Rig, made: Made, worn: Piece[]) {
 	const points: number[] = [];
 	const holders: { arm: number; held: Bind }[] = [];
 	const hang = hangers(rig, joint("left_leg").z);
+	const thighs = worn.findLast(({ short }) => short !== undefined)?.short
+		? hemHolder(rig, made.joints)
+		: undefined;
+	const below = new Set(
+		rig.names.flatMap((name, j) =>
+			/^hem_|_(leg|knee|foot|toe_base)$/.test(name) ? [j] : [],
+		),
+	);
 	for (const piece of [made, ...worn]) {
 		const skin = piece === made;
 		const at = bent(piece.at, piece, bones);
@@ -220,6 +229,20 @@ export function overBody(rig: Rig, made: Made, worn: Piece[]) {
 		}
 		return [...held];
 	};
+	/** What holds what is tied round the waist: over what ends over the knees it goes with the thighs, just as that does. */
+	const lap = (p: Vector3): Bind => {
+		const held = bind(p, 0);
+		if (!thighs) return held;
+		const [t, goes] = thighs([p.x, p.y, p.z], "short");
+		const above = held.filter(([bone]) => !below.has(bone));
+		const all = above.reduce((sum, [, much]) => sum + much, 0) || 1;
+		return [
+			...above.map(([bone, much]): Bind[number] => {
+				return [bone, (much / all) * (1 - t)];
+			}),
+			...goes,
+		];
+	};
 	/** What is stiff goes as a whole with so much of these bones. */
 	const rigid = (held: [name: string, much: number][]) => {
 		const own = held.map(([name, much]): Bind[number] => [
@@ -255,6 +278,7 @@ export function overBody(rig: Rig, made: Made, worn: Piece[]) {
 	return {
 		piece,
 		bind,
+		lap,
 		rigid,
 		points,
 		whole,

@@ -10,6 +10,10 @@ import type { Maker } from "../../shared/schemas/works";
 /** Each work, and which of its versions it is now. Times are in ISO 8601, in UTC. */
 export const works = sqliteTable("works", {
 	id: text("id").primaryKey(),
+	/** The episode this was made from, if any. */
+	episode: text("episode").unique(),
+	/** An episode is kept out of the list until it is saved there. */
+	draft: integer("draft", { mode: "boolean" }).notNull().default(false),
 	/** The version that it is now. */
 	head: integer("head").notNull(),
 	/** One more each time that `head` becomes another. */

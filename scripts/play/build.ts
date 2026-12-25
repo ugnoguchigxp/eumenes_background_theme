@@ -76,11 +76,12 @@ function modelsIn(work: unknown): string[] {
 	];
 }
 
-/** `root` is the folder of this repository. Without a `track` nothing is heard. */
+/** `root` is the repository. `header` is the hosting application's HTML, when opened from an application. */
 export async function pageOf(
 	work: Work,
 	root: string,
 	track?: Track,
+	header = "",
 ): Promise<string> {
 	let frame = frames.get(root);
 	if (!frame) {
@@ -98,6 +99,7 @@ export async function pageOf(
 		JSON.stringify(it).replaceAll("<", "\\u003c");
 	const all: Record<string, string> = {
 		...inside,
+		"<!--header-->": header,
 		"/*worker*/": await carried(without),
 		"<!--work-->": written(work),
 		"<!--track-->": written(track ?? null),

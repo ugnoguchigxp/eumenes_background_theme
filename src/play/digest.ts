@@ -3,6 +3,7 @@
  * with what. Of places no numbers but how long it takes to get there: whoever writes has no use for others, and might
  * put them into a script.
  */
+import type { Values } from "../algorithms/values";
 import {
 	known,
 	unreached,
@@ -15,7 +16,7 @@ import {
 } from "./registered";
 import { gap, routeOf } from "./ways";
 
-export const digest = ({ stages, props }: Registered): string =>
+export const digest = ({ stages, props, spells = {} }: Registered): string =>
 	[
 		...Object.entries(stages).flatMap(([name, stage]) =>
 			staged(name, stage, props),
@@ -24,18 +25,42 @@ export const digest = ({ stages, props }: Registered): string =>
 		...Object.entries(props).flatMap(([name, prop]) => {
 			const { means, can, built, values = {} } = prop;
 			if (built) return [];
-			const all = [...can, ...usesOf(prop)].join(", ") || "nothing";
+			const all =
+				[...can, ...usesOf(prop), ...wornOf(prop), ...seatFor(prop)].join(
+					", ",
+				) || "nothing";
 			return [
 				`- ${name} (${all}${statesOf(prop)}): ${means}`,
-				...Object.entries(values).map(
-					([value, own]) =>
-						`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
-				),
+				...valuesOf(values),
 			];
 		}),
+		...(Object.keys(spells).length
+			? [
+					'Spells that may be cast, with what each may be asked for in "values":',
+				]
+			: []),
+		...Object.entries(spells).flatMap(
+			([name, { means, changes, values = {} }]) => [
+				`- ${name}${changes === undefined ? "" : ' (makes a thing of whoever it is cast at, if "into" says which)'}: ${means}`,
+				...valuesOf(values),
+			],
+		),
 	].join("\n");
 
+const valuesOf = (values: Values) =>
+	Object.entries(values).map(
+		([value, own]) =>
+			`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
+	);
 const usesOf = ({ uses = [] }: PropPlan) => uses.map((how) => `use to ${how}`);
+const worn = {
+	neck: "worn round the neck",
+	face: "worn over the head",
+	hair: "worn in the hair",
+	waist: "worn at the side",
+};
+const wornOf = ({ wears }: PropPlan) => (wears ? [worn[wears]] : []);
+const seatFor = ({ sits }: PropPlan) => (sits ? ["to sit on"] : []);
 /** What it may be, as it is to begin with first. */
 const statesOf = ({ states }: PropPlan) =>
 	states ? `; ${states.join(" or ")}` : "";
@@ -92,6 +117,9 @@ function staged(
 		Object.entries(all),
 	) as [[string, Place][], [string, Fixture][]];
 	const alone = unreached(stage);
+	const tight = Object.keys(marks).filter(
+		(it) => marks[it]!.tight && !alone.includes(it),
+	);
 	return [
 		`Stage ${name}: ${means}`,
 		"Marks:",
@@ -109,9 +137,16 @@ function staged(
 			: []),
 		...fixtures.map(([it, { means, by, prop, on }]) => {
 			const plan = known(props, prop, "prop");
+			const does = [...usesOf(plan), ...seatFor(plan)].join(", ");
 			const lit = on?.length ? `, on in the ${on.join(" and ")}` : "";
-			return `- ${it} (${by.join(", ")}; ${usesOf(plan).join(", ")}${statesOf(plan)}${lit}): ${means}`;
+			return `- ${it} (${by.join(", ")}; ${does}${statesOf(plan)}${lit}): ${means}`;
 		}),
+		...(Object.keys(stage.seats ?? {}).length
+			? ["To sit on besides, each from the mark named:"]
+			: []),
+		...Object.entries(stage.seats ?? {}).map(
+			([seat, { means, by }]) => `- ${seat} (${by}): ${means}`,
+		),
 		...(anywhere(stage)
 			? ["One can walk from every mark to every other, past nobody."]
 			: [
@@ -121,6 +156,9 @@ function staged(
 		"One can hand a thing over, either way, between:",
 		...reach.map((pair) => `- ${pair.join(" and ")}`),
 		...(alone.length ? [`Nobody can be at: ${alone.join(", ")}`] : []),
+		...(tight.length
+			? [`There is no room to fall flat at: ${tight.join(", ")}`]
+			: []),
 		...(Object.keys(streams).length
 			? ["Streams, which carry a thing from one mark to another:"]
 			: ["There is no stream: nothing drifts."]),

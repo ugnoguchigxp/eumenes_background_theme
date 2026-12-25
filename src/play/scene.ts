@@ -1,16 +1,21 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
 import type { Subject } from "./by-rule";
-import { WORKS } from "./deeds";
+import type { Gesture } from "./gestures";
+import { WORKS, WORN } from "./deeds";
+import { mannersAt, type MannersNow } from "./manners";
 import type { Spot } from "./registered";
 import type { Hour, Mood, Use } from "./script";
-import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
+import { drawnUp, satAt, type SatNow } from "./seats";
+import type { Lying, Move, PersonTrack, Stay, Timetable } from "./timetable";
 import { stepAt, type Step } from "./ways";
 
 export type PersonNow = {
 	at: Spot;
 	/** Which way the body is turned. */
 	yaw: number;
+	/** They are a thing now, and not to be seen. */
+	gone?: true;
 	/**
 	 * While they walk: metres gone on this walk, metres a second, and the whole walk from its beginning to its end, by
 	 * which it is known where each foot has come down and will come down.
@@ -32,6 +37,8 @@ export type PersonNow = {
 	};
 	/** While they hand something to somebody whom they face, or take it from them: how far they are, and when it changes hands. */
 	hands?: {
+		/** Metres of the stage by which the two have it before them there, if one of them sits and cannot turn to the other. */
+		before?: Spot;
 		act: "give" | "take";
 		what: string;
 		how: number;
@@ -52,14 +59,38 @@ export type PersonNow = {
 		on?: string;
 		lies?: Lying;
 		much?: number;
+		/** At what part of it the thing goes from their hands to where it is worn, or back. */
+		grasp?: number;
 	};
 	/**
+	 * While they cast a spell: seconds since it began to gather, seconds that all of it takes them, and when it leaves
+	 * their hand. Cast at nothing, it is held up.
+	 */
+	cast?: {
+		how: string;
+		on?: string;
+		since: number;
+		long: number;
+		leaves: number;
+	};
+	/** While they do something with their hands, their head or their back alone, to somebody or something or as they stand. */
+	gesture?: { how: Gesture; to?: string; since: number; long: number };
+	/** What they have on, how far each has come to lie as it is worn, 0 to 1, and how much of its second state it is in. */
+	wears?: readonly { what: string; laid: number; much: number }[];
+	/** While another, `by`, does that to something that they have on, or get to have on: the same. */
+	dressed?: Pick<
+		NonNullable<PersonNow["use"]>,
+		"how" | "what" | "since" | "long" | "much" | "grasp"
+	> & { by: string };
+	/**
 	 * While something has them start back, or sit down where they stand and get up again: seconds since it began, seconds
-	 * after which they get up, and seconds that all of it takes.
+	 * after which they get up, and seconds that all of it takes. Whoever falls flat stays so when it is over.
 	 */
 	startle?: { since: number; long: number } & (
-		{ how: "back" } | { how: "down"; rises: number }
+		{ how: "back" | "flat" } | { how: "down"; rises: number }
 	);
+	/** While they sit, sit down or get up. */
+	sits?: SatNow;
 	/** What they have in their hands. */
 	holds?: string;
 	/** It is the wrong way round for them. */
@@ -72,6 +103,8 @@ export type PersonNow = {
 	says?: { since: number; long: number };
 	/** While they nod: how far they are with it, 0 to 1. */
 	nods?: number;
+	/** What they do of themselves, where that is made up. */
+	manners?: MannersNow;
 };
 type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow = {
@@ -80,11 +113,13 @@ export type ThingNow = {
 } &
 	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
 	(
-		| (Lying & { open?: number } & No<"by" | "shut">)
+		| (Lying & { open?: number } & No<"by" | "shut" | "worn">)
 		/** Somebody holds it. */
-		| ({ by: string } & No<"at" | "open" | "shut">)
+		| ({ by: string } & No<"at" | "open" | "shut" | "worn">)
+		/** Somebody has it on, and `laid` says how far it has come to lie as it is worn, 0 to 1. */
+		| ({ worn: string; laid: number } & No<"at" | "open" | "shut" | "by">)
 		/** It is in another, where nobody sees it. */
-		| ({ shut: true } & No<"at" | "open" | "by">)
+		| ({ shut: true } & No<"at" | "open" | "by" | "worn">)
 	);
 export type Scene = {
 	people: ReadonlyMap<string, PersonNow>;
@@ -111,6 +146,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 				personAt(track, t, {
 					says: said?.who === id ? said : undefined,
 					holds: holding(table, id, t),
+					wears: wearing(table, id, t),
 					opens: table.opens,
 					turns: table.turns,
 				}),
@@ -137,6 +173,17 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		...(of && { of }),
 		hour: { time: table.time, weather: table.weather },
 	};
+}
+
+/** What somebody has on. */
+function wearing({ things, turns }: Timetable, who: string, t: number) {
+	const wears = [...things].flatMap(([what, stays]) => {
+		const now = thingAt(stays, t);
+		return now.worn === who
+			? [{ what, laid: now.laid, much: muchAt(turns.get(what), t) }]
+			: [];
+	});
+	return wears.length ? { wears } : undefined;
 }
 
 /** The last to have begun by then. */
@@ -172,25 +219,32 @@ const partOf = ({ from, to }: { from: number; to: number }, t: number) =>
 	Math.min(1, (t - from) / (to - from));
 
 function personAt(
-	{ at, yaw, moves, looks, moods, nods = [] }: PersonTrack,
+	track: PersonTrack,
 	t: number,
 	{
 		says,
 		holds,
+		wears,
 		opens,
 		turns,
 	}: {
 		says: Timetable["words"][number] | undefined;
 		holds: Pick<PersonNow, "holds" | "turned"> | undefined;
+		wears: Pick<PersonNow, "wears"> | undefined;
 		opens: Timetable["opens"];
 		turns: Timetable["turns"];
 	},
 ): PersonNow {
+	const { at, yaw, moves, looks, moods } = track;
+	const { nods = [], until = Infinity, manners } = track;
 	const now: PersonNow = {
 		at,
 		yaw,
 		...holds,
+		...wears,
 		...(says && { says: { since: t - says.from, long: says.to - says.from } }),
+		...(t >= until && { gone: true }),
+		...(manners && { manners: mannersAt(manners, t) }),
 	};
 	const move = lastOf(moves, t);
 	const going = moves.findLast(({ act, from }) => act === "walk" && from <= t);
@@ -200,7 +254,9 @@ function personAt(
 		if (t < going.to)
 			now.walk = { gone: step.gone, pace: step.pace, way: going.steps };
 	}
-	if (move?.act === "startle" && t < move.to) {
+	const sits = satAt(track, t);
+	if (sits) Object.assign(now, { sits, at: drawnUp(sits, now.at, now.yaw) });
+	if (move?.act === "startle" && (t < move.to || move.how === "flat")) {
 		const { from, to } = move;
 		const long = { since: t - from, long: to - from };
 		now.startle =
@@ -208,19 +264,42 @@ function personAt(
 				? { ...long, how: move.how, rises: move.rises - from }
 				: { ...long, how: move.how };
 	} else if (move?.act === "use" && t < move.to) {
-		const { from, to, act: _, ...use } = move;
-		const works = WORKS[use.how] !== undefined;
+		const { what, how, on } = move;
 		now.use = {
-			...use,
+			what,
+			how,
+			...(on !== undefined && { on }),
+			...(move.lies && { lies: move.lies }),
+			...doneAt(move, t, turns),
+		};
+	} else if (move?.act === "dressed" && t < move.to) {
+		const { what, how, by } = move;
+		now.dressed = { what, how, by, ...doneAt(move, t, turns) };
+	} else if (move?.act === "gesture" && t < move.to) {
+		const { how, at, from, to } = move;
+		now.gesture = {
+			how,
+			...(at !== undefined && { to: at }),
 			since: t - from,
 			long: to - from,
-			...(works && { much: muchAt(turns.get(use.what), t) }),
+		};
+	} else if (move?.act === "cast" && t < move.to) {
+		const { how, on, from, to, leaves } = move;
+		now.cast = {
+			how,
+			...(on !== undefined && { on }),
+			since: t - from,
+			long: to - from,
+			leaves: leaves - from,
 		};
 	} else if (
 		move &&
 		move.act !== "walk" &&
+		move.act !== "cast" &&
+		move.act !== "gesture" &&
 		move.act !== "startle" &&
 		move.act !== "use" &&
+		move.act !== "dressed" &&
 		t < move.to
 	) {
 		const { what, has, from, to } = move;
@@ -237,8 +316,14 @@ function personAt(
 			if (act === "reach" && t >= has)
 				now.startle = { how: "back", since: t - has, long: to - has };
 		} else {
-			const { act, with: other, turned } = move;
-			now.hands = { act, ...how, with: other, ...(turned && { turned }) };
+			const { act, with: other, turned, before } = move;
+			now.hands = {
+				act,
+				...how,
+				with: other,
+				...(turned && { turned }),
+				...(before && { before }),
+			};
 		}
 	}
 	const look = lastOf(looks, t);
@@ -263,13 +348,46 @@ function personAt(
 	return now;
 }
 
+/** How far something is with which somebody does something, or that is done to them. */
+function doneAt(
+	move: Extract<Move, { act: "use" | "dressed" }>,
+	t: number,
+	turns: Timetable["turns"],
+) {
+	const { from, to, what, how } = move;
+	const works = WORKS[how] !== undefined || WORN[how] !== undefined;
+	return {
+		since: t - from,
+		long: to - from,
+		...(works && { much: muchAt(turns.get(what), t) }),
+		...("has" in move && { grasp: (move.has - from) / (to - from) }),
+	};
+}
+
+/** Seconds in which what is put on comes to lie as it is worn, and in which it is gathered up to be taken off. */
+const SETTLES = 0.7;
 function thingAt(stays: readonly Stay[], t: number): ThingNow {
 	const stay = lastOf(stays, t)!;
 	if ("by" in stay) return { by: stay.by };
+	if ("worn" in stay) {
+		const { worn, settles, from } = stay;
+		const next = stays[stays.indexOf(stay) + 1]?.from ?? Infinity;
+		const on = settles ? (t - from) / SETTLES : 1;
+		return { worn, laid: gently(Math.min(on, (next - t) / SETTLES)) };
+	}
 	if ("shut" in stay) return { shut: true };
 	if ("steps" in stay) {
 		const { at, yaw } = stepAt(stay.steps, t);
 		return { at, yaw, afloat: true };
+	}
+	if ("was" in stay) {
+		const { from, was, until, at, ...lies } = stay;
+		const part = gently(Math.min(1, (t - from) / (until - from)));
+		const [x, z] = was;
+		return {
+			...lies,
+			at: [x + (at[0] - x) * part, z + (at[1] - z) * part],
+		};
 	}
 	const { from: _, ...lies } = stay;
 	return lies;

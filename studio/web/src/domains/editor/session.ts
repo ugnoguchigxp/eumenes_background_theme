@@ -332,6 +332,18 @@ export function createSession(opened: OpenWork, server: Server) {
 			});
 		},
 		giveUp: () => asking?.abort(),
+		save: (put: () => Promise<OpenWork>) =>
+			alone(async () => {
+				set({ doing: "going" });
+				try {
+					taken(await put(), {
+						text: "作品一覧に保存しました。",
+						wrong: false,
+					});
+				} catch (error) {
+					failed(error);
+				}
+			}),
 		/** To be called every few seconds: sends what could not be sent, and looks whether somebody else was at work. */
 		async look() {
 			if (queue.length) return send();
@@ -363,8 +375,8 @@ export function createSession(opened: OpenWork, server: Server) {
 }
 
 type Names = ReadonlyMap<string, string>;
-/** What people write: it is never an id. */
-const WORDS = ["text", "title", "name"];
+/** What people write, and what is registered under names of its own: it is never an id. */
+const WORDS = ["text", "title", "name", "read", "sound"];
 /** The same with other ids in it. */
 function renamed(it: unknown, names: Names, of = ""): unknown {
 	if (typeof it === "string")

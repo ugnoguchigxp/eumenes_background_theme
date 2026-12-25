@@ -78,6 +78,7 @@ for (const name of [
 	"station-platform",
 	"stone-square",
 	"temple-veranda",
+	"waterfall-basin",
 ])
 	test(`${name}: people are made out in every shot at any time of day, 24 pictures a second at Full HD`, async () => {
 		test.setTimeout(120_000);
@@ -107,7 +108,13 @@ for (const name of [
 					`${when} ${shot} ${(100 * share).toFixed(1)} % ${bright.toFixed(0)}`,
 				);
 				expect.soft(share, said.at(-1)).toBeGreaterThan(0.01);
-				expect.soft(bright, said.at(-1)).toBeGreaterThan(60);
+				// (Those at the top of the bank have their backs to this one, and no face is in it.)
+				const backs = shot === "up-the-bank" && when === "night";
+				// (And here is hardly anybody but one in a coat that is all but black: faces are seen to in ./shading.spec.ts.)
+				const coat = /^(low-by|close-to)-the-pool$/.test(shot);
+				expect
+					.soft(bright, said.at(-1))
+					.toBeGreaterThan(coat ? 40 : backs ? 45 : 60);
 			}
 		// A second gone back to is as it was, whatever has been seen in between.
 		const again = () =>
@@ -151,6 +158,7 @@ const open = {
 	"station-platform": ["above", [-6, 0], [-8.5, -3.2]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
 	"temple-veranda": ["wide", [-4, 4], [3.2, 6]],
+	"waterfall-basin": ["above", [-8, -3.4], [2.8, 5.6]],
 } as const;
 /** Whoever looks from there to there sees only what is under a roof. */
 const under = {
@@ -158,27 +166,42 @@ const under = {
 	"old-house": { eye: [0, 1.6, 1.2], to: [1.8, 0, -0.6], fov: 40 },
 	"temple-veranda": { eye: [0, 1.4, 1.2], to: [1.5, 0.2, -1.2], fov: 40 },
 } as const;
+/** Where water moves all the time, what falls on the land is seen from here and there. */
+const dry = {
+	"waterfall-basin": [
+		{ eye: [-6, 1.6, -6], to: [-12, 1.4, 1], fov: 34 },
+		{ eye: [-6, 7, -3], to: [-13, 1, 7], fov: 34 },
+	],
+} as const;
 /** The numbers of the fixture's scenes: by day under a cloudy sky, in rain and in snow. */
 const closed = [5, 9, 13] as const;
 for (const [name, [shot, x, z]] of Object.entries(open))
 	test(`${name}: the evening is an evening, and it rains and snows where the sky is open`, async () => {
 		const got = await page.evaluate(
-			async ([name, shot, x, z, under, scenes]) => {
+			async ([name, shot, x, z, under, [far, down], scenes]) => {
 				const { stages } = window;
 				await stages.open(name, 7, [960, 540]);
 				const ground = (scene: number) =>
 					stages.ground(name, scene, shot, x, z);
-				const stirs = (from: typeof shot | typeof under) =>
+				const stirs = (from: typeof far | typeof down | typeof under) =>
 					scenes.map((scene) => (from ? stages.stirs(name, scene, from) : 0));
 				return {
 					tones: [1, 2, 3].map((scene) => stages.tone(name, scene, "wide")),
 					ground: scenes.map(ground),
-					open: stirs("wide"),
-					above: stirs("above"),
+					open: stirs(far),
+					above: stirs(down),
 					under: stirs(under),
 				};
 			},
-			[name, shot, x, z, under[name as keyof typeof under], closed] as const,
+			[
+				name,
+				shot,
+				x,
+				z,
+				under[name as keyof typeof under],
+				dry[name as keyof typeof dry] ?? (["wide", "above"] as const),
+				closed,
+			] as const,
 		);
 		console.log(name, JSON.stringify(got));
 		const [day, evening, night] = got.tones;

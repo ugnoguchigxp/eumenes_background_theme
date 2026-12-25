@@ -170,7 +170,7 @@ function namer(work: Work, edits: readonly Edit[], made: string[]): Naming {
 	};
 }
 /** Where an event names somebody or something. */
-const ABOUT = ["who", "what", "to", "at", "on"];
+const ABOUT = ["who", "what", "to", "at", "on", "into"];
 const aboutOf = (event: Event) =>
 	ABOUT.flatMap((key) => (event as Record<string, unknown>)[key] ?? []);
 const namedIn = ({ begins, beats }: Work["scenes"][number]) => [
@@ -258,12 +258,19 @@ function apply(work: Work, one: Edit, named: Naming) {
 		case "change": {
 			const it: Record<string, unknown> =
 				one.id === undefined ? work : find(one.id).it;
+			const { text } = it;
 			for (const [key, value] of Object.entries(one.set)) {
 				// (That is recorded, and not said: it can only be forgotten.)
 				const kept = key === "madeWith" && value !== null;
 				if (kept || FIXED.includes(key)) throw new Wrong(said("fixed", [key]));
 				if (value === null) delete it[key];
 				else it[key] = value;
+			}
+			// (How something is to be read belongs to the words that it was said of.)
+			if (it.text !== text && !("voice" in one.set)) {
+				const { read: _, ...voice } = Object(it.voice) as { read?: string };
+				if (Object.keys(voice).length) it.voice = voice;
+				else delete it.voice;
 			}
 			return;
 		}

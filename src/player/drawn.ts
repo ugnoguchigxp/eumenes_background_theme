@@ -4,7 +4,8 @@
  * and lie by the stage's own x and z.
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
-import type { Body, Hour, Lying, PersonNow, Use } from "../play";
+import type { Shine } from "../parts/shine";
+import type { Body, Hour, Lying, PersonNow, Use, Worn } from "../play";
 
 type V = readonly [number, number, number];
 /** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
@@ -35,6 +36,8 @@ export type Standing = {
 export type StageDrawn = {
 	/** The player puts the people and the things in here; how they are lit, and throw their shadows, the stage sees to. */
 	actors: Group;
+	/** And in here what one sees through, and what gives light itself, as flames: it is drawn as it is, after all of them. */
+	air: Group;
 	/** How high the ground is that one stands on, under water too. */
 	groundAt(x: number, z: number): number;
 	/** How high the water stands where something floats. */
@@ -47,7 +50,7 @@ export type StageDrawn = {
 	 * Draws the whole picture, actors and all. What moves by itself (water, leaves) hangs on `second` alone, and the
 	 * light on the `hour` and its weather: one stage does for all the scenes that are played on it. `standing`: all that is to be seen of
 	 * `actors`; what is not said of anybody is not seen of their shade. `turned`: how far each of what is built into it is
-	 * in its second state, as a switch of its light is.
+	 * in its second state, as a switch of its light is. `shines`: what light there is besides for a moment.
 	 */
 	draw(
 		from: Seen,
@@ -55,6 +58,7 @@ export type StageDrawn = {
 		hour: Hour,
 		standing?: readonly Standing[],
 		turned?: ReadonlyMap<string, number>,
+		shines?: readonly Shine[],
 	): void;
 	dispose(): void;
 };
@@ -118,6 +122,13 @@ export type PropDrawn = {
 	fills?: { brim: number; top(much: number): number; colour: V };
 	/** There if one pours from it: has something of that colour run from its mouth to a place, from its own middle; or nothing. */
 	pours?(to?: V, colour?: V): void;
+	/**
+	 * There if one can have it on. Whoever has draws it themselves, of its own meshes shaped to them: of what goes over a
+	 * face, each has an attribute `sheet` that says where a corner is on the flat cloth, in metres to the left from its
+	 * middle, and from the fold on top of the head to the front, or behind it if that is less than 0; and `low` says how
+	 * many metres below a chin its hem hangs before them. `alike`: it has no wrong side.
+	 */
+	wears?: { on: Worn; low?: number; alike?: true };
 	/** How large it is for the light round it, from its middle, when it stands open so far. */
 	bulks(open: number): readonly Bulk[];
 	/** There if it can be opened. */
@@ -134,6 +145,16 @@ export type PropDrawn = {
 	dispose(): void;
 };
 
+/** A thing as somebody has it on. */
+export type Fitted = {
+	/** Where its middle is and how it is turned as it comes there out of hands, or goes back into them. */
+	at: Matrix4;
+	/**
+	 * There if it can be lifted off a face: where its hem is, so many metres to their left, when it has been lifted so far;
+	 * and which way is out from them there.
+	 */
+	hem?(much: number, aside: number): { at: Vector3; out: Vector3 };
+};
 /** What somebody has to know of what is round them. */
 export type Around = {
 	groundAt(x: number, z: number): number;
@@ -142,6 +163,10 @@ export type Around = {
 	prop(name: string): PropDrawn;
 	/** Where the middle of a thing is that lies so, and how it is turned. */
 	lying(name: string, lies: Lying): Matrix4;
+	/** A thing on the stage as `who` has it on, who stands already. `bowed`: when they have bent to whoever dresses them. */
+	worn(name: string, who: string, bowed?: boolean): Fitted;
+	/** How far somebody reaches: metres from their shoulders to the middle of their palms. */
+	reach(who: string): number;
 };
 export type PersonDrawn = {
 	object: Object3D;
@@ -149,11 +174,17 @@ export type PersonDrawn = {
 	body: Body;
 	/** Metres from the ground to their eyes when they stand. */
 	eyes: number;
+	/** Metres from their shoulders to the middle of their palms. */
+	reach?: number;
 	/**
 	 * Has them stand, walk, lift and look as the scene has it at `second`. It may be called more than once for one
 	 * picture: whatever they look at, their hands are where they were.
 	 */
 	stand(now: PersonNow, second: number, around: Around): void;
+	/** Has all made that they will have on: what is not said any more is let go of. */
+	fits?(things: readonly PropDrawn[]): void;
+	/** Once they stand so: something that they have on, or are to get on, where it is on the stage. */
+	fitted?(thing: PropDrawn, bowed?: boolean): Fitted;
 	/** Once they stand so: where on the stage the middle of what they hold is, and how it is turned. */
 	hands(into: Matrix4): Matrix4;
 	/** And where on it what of them keeps light from the ground is, and their head. */
@@ -161,3 +192,32 @@ export type PersonDrawn = {
 	head(): Head;
 	dispose(): void;
 };
+
+export type Place = [x: number, y: number, z: number];
+/** A spell that is cast. Whoever draws it counts its seconds from when it begins to gather. */
+export type SpellDrawn = {
+	/** All that is seen of it; what is `solid` of that is lit as other things are, and is among the actors. */
+	object: Object3D;
+	solid: Object3D;
+	/** Has it be as it is at a second: nothing is seen of it before it begins and when it is over. */
+	set(second: number): void;
+	/** The light that it throws on what is round it. */
+	light(second: number): Shine;
+	dispose(): void;
+};
+/** What of `values` may be asked for besides is registered. */
+export type MakeSpell = (
+	asked: Readonly<Record<string, unknown>> & {
+		/** Where it gathers, and where it lands; it is held up, if that is not said. */
+		from: Place;
+		to?: Place;
+		/** Where what it makes of whoever it lands on lies. */
+		into?: Place;
+		/** Metres by which its times are reckoned, as the timetable has them. */
+		far?: number | undefined;
+		ground: (x: number, z: number) => number;
+		/** The light of the sky there, as a screen shows it. */
+		sky: Place;
+		seed: number;
+	},
+) => SpellDrawn;

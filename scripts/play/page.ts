@@ -13,7 +13,6 @@ import {
 	createSubtitles,
 	type Cue,
 	cuesOf,
-	type Makers,
 	type Show,
 	type Shown,
 	type Sound,
@@ -21,8 +20,8 @@ import {
 	timingOf,
 	type Track,
 } from "../../src/player";
-import { footfallsOf } from "./acting/footfalls";
 import { readModel } from "./acting/people";
+import { createFeet, watched } from "./hearing";
 import { nameOf, namesIn, speeds, told, wrong } from "./japanese";
 import { createMakers } from "./makers";
 import { registered } from "./registered";
@@ -85,6 +84,7 @@ function groundOf({ groundAt, waterAt }: StageDrawn): StageDrawn {
 	const actors = new Group();
 	return {
 		actors,
+		air: new Group(),
 		groundAt,
 		waterAt,
 		prepare: async () => {},
@@ -102,43 +102,15 @@ function placed({ actors }: StageDrawn) {
 		);
 	return out;
 }
-/** The makers, with whoever makes a stage telling which they have made. `instead` makes another in its place. */
-function watched(makers: Makers, instead?: (name: string) => StageDrawn) {
-	const made = new Map<string, StageDrawn>();
-	const stages = Object.fromEntries(
-		Object.entries(makers.stages).map(([name, make]) => [
-			name,
-			(...asked: Parameters<typeof make>) => {
-				const stage = instead?.(name) ?? make(...asked);
-				made.set(name, stage);
-				return stage;
-			},
-		]),
-	);
-	return {
-		makers: { ...makers, stages },
-		stage: (name: string) => made.get(name)!,
-	};
-}
-
 /** What is heard of a work that is shown, with what one chooses of it. */
 async function hearing(
 	track: Track,
 	show: Show,
-	{ cast }: Judgement["work"],
+	work: Judgement["work"],
 	stage: (name: string) => StageDrawn,
 ) {
-	const footfalls = footfallsOf(await model);
-	const walks = new Map(
-		cast.map(({ id, person }) => [id, footfalls(person)] as const),
-	);
-	const cues = cuesOf(show.tables(), track, (table, who, way) => {
-		const { groundAt, waterAt } = stage(table.stage);
-		return walks.get(who)!(way, groundAt).map(({ second, at: [x, z] }) => ({
-			second,
-			wet: waterAt(x, z) > groundAt(x, z) + 0.01,
-		}));
-	});
+	const feet = createFeet(await model, stage);
+	const cues = cuesOf(show.tables(), track, feet(work));
 	const context = new AudioContext();
 	const sound = await createSound(context, track.clips, cues);
 	const kind = (label: string, kind: Cue["kind"]) => {
@@ -343,7 +315,12 @@ async function play(judged: Judgement) {
 		sceneAt,
 		async another() {
 			const own = watched(await makers, (name) => groundOf(stage(name)));
-			const other = createShow({ renderer, registered, makers: own.makers });
+			const other = createShow({
+				renderer,
+				registered,
+				makers: own.makers,
+				...(track && timingOf(track)),
+			});
 			await other.put(judged, 0);
 			return { show: other, stage: own.stage };
 		},

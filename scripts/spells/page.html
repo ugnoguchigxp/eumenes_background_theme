@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>魔法の見本</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--back: #14181d;
+				--panel: #1d232a;
+				--line: #343d47;
+				--text: #dfe4e8;
+				--quiet: #97a3ae;
+				--chosen: #c9a66b;
+				font:
+					15px/1.6 system-ui,
+					"Hiragino Sans",
+					sans-serif;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--back);
+				color: var(--text);
+			}
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 20rem;
+				gap: 1rem;
+				max-width: 90rem;
+				margin: auto;
+				padding: 1rem;
+			}
+			h1 {
+				margin: 0;
+				font-size: 1.1rem;
+			}
+			#picture canvas {
+				display: block;
+				width: 100%;
+				aspect-ratio: 16 / 9;
+				border-radius: 6px;
+			}
+			#names {
+				display: grid;
+				grid-template-columns: repeat(8, 1fr);
+				gap: 0.4rem;
+				margin: 0.6rem 0;
+			}
+			button,
+			select {
+				padding: 0.45rem 0.6rem;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			button[aria-pressed="true"] {
+				border-color: var(--chosen);
+				color: var(--chosen);
+			}
+			:focus-visible {
+				outline: 2px solid var(--chosen);
+				outline-offset: 2px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+			}
+			.row input[type="range"] {
+				flex: 1;
+			}
+			output {
+				min-width: 3.4em;
+				color: var(--quiet);
+				font-variant-numeric: tabular-nums;
+				text-align: right;
+			}
+			input[type="range"] {
+				min-width: 0;
+				accent-color: var(--chosen);
+			}
+			aside {
+				display: flex;
+				flex-direction: column;
+				gap: 0.8rem;
+			}
+			#values label {
+				display: grid;
+				grid-template-columns: 5.5em 1fr 3.4em;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.2rem 0;
+			}
+			#means,
+			.quiet {
+				margin: 0;
+				color: var(--quiet);
+			}
+			pre {
+				margin: 0;
+				padding: 0.7rem;
+				overflow-x: auto;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--panel);
+				font:
+					12.5px/1.6 ui-monospace,
+					monospace;
+			}
+			h2 {
+				margin: 0 0 0.3rem;
+				font-size: 0.95rem;
+			}
+			@media (width < 60rem) {
+				main {
+					grid-template-columns: minmax(0, 1fr);
+				}
+				#names {
+					grid-template-columns: repeat(4, 1fr);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section>
+				<h1>魔法の見本</h1>
+				<div id="names" role="group" aria-label="魔法"></div>
+				<div id="picture"></div>
+				<div class="row">
+					<button id="play" type="button">とめる</button>
+					<input
+						id="second"
+						type="range"
+						min="0"
+						step="0.01"
+						aria-label="始まりからの秒"
+					/>
+					<output id="told"></output>
+					<button id="hour" type="button" aria-pressed="true">夜</button>
+					<button id="held" type="button" aria-pressed="false">
+						掲げるだけ
+					</button>
+				</div>
+			</section>
+			<aside>
+				<div>
+					<h2>選べる値</h2>
+					<div id="values"></div>
+				</div>
+				<div>
+					<h2>台本に書く</h2>
+					<pre id="script"></pre>
+				</div>
+				<div>
+					<h2>コードから使う</h2>
+					<pre id="code"></pre>
+				</div>
+				<p class="quiet">
+					値と種（seed）が同じなら、同じ絵になります。途中で止めても、巻き戻しても変わりません。
+				</p>
+			</aside>
+		</main>
+		<script type="module">
+			/*code*/
+		</script>
+	</body>
+</html>

@@ -20,6 +20,8 @@ import { createStoneSquare } from "../src/stages/stone-square";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { createTempleVeranda } from "../src/stages/temple-veranda";
 import { templeVeranda } from "../src/stages/temple-veranda/plan";
+import { createWaterfallBasin } from "../src/stages/waterfall-basin";
+import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 
 const own: Record<string, [StagePlan, MakeStage]> = {
 	"garden-pond": [gardenPond, createGardenPond],
@@ -29,6 +31,7 @@ const own: Record<string, [StagePlan, MakeStage]> = {
 	"station-platform": [stationPlatform, createStationPlatform],
 	"stone-square": [stoneSquare, createStoneSquare],
 	"temple-veranda": [templeVeranda, createTempleVeranda],
+	"waterfall-basin": [waterfallBasin, createWaterfallBasin],
 };
 const times = ["morning", "day", "evening", "night"] as const;
 const people = [

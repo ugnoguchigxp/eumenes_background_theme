@@ -11,6 +11,7 @@ import { turn } from "../../../scripts/workshop";
 import { readAppEnv } from "../../api/app/env";
 import { createApp, getAppRuntime } from "../../api/app/hono";
 import { runSqliteMigrations } from "../../api/db/migrate-sqlite";
+import { wavOf } from "../../api/test/tone";
 import { buildWeb } from "../../scripts/build-web";
 import { repositoryRoot } from "../../shared/root";
 
@@ -25,10 +26,16 @@ async function openStudio() {
 		NODE_ENV: "test",
 		DATABASE_URL: join(folder, "studio.sqlite"),
 		STUDIO_WEB_ROOT: web,
+		// (Nobody is asked for a voice who has other work to do.)
+		LARM_BASE_URL: "",
 	});
 	await Promise.all([buildWeb(web), runSqliteMigrations(readAppEnv())]);
 	const runtime = await getAppRuntime();
-	const app = createApp(runtime);
+	// Whoever speaks here only hums, for as long as there are words.
+	const app = createApp({
+		...runtime,
+		speak: async (read) => wavOf(read.length * 0.12),
+	});
 	const answers: Answers = (url, asked) => app.request(url.href, asked);
 	return {
 		answers,

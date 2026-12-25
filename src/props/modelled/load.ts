@@ -28,6 +28,29 @@ const files = {
 		import.meta.url,
 	),
 	scales: new URL("./assets/scales.glb?no-inline", import.meta.url),
+	bicycle: new URL("./assets/bicycle.glb?no-inline", import.meta.url),
+	radiator: new URL("./assets/radiator.glb?no-inline", import.meta.url),
+	teleprinter: new URL("./assets/teleprinter.glb?no-inline", import.meta.url),
+	"podium-ring": new URL("./assets/podium-ring.glb?no-inline", import.meta.url),
+	"podium-wedge": new URL(
+		"./assets/podium-wedge.glb?no-inline",
+		import.meta.url,
+	),
+	"feast-all": new URL("./assets/feast-all.glb?no-inline", import.meta.url),
+	"feast-bones": new URL("./assets/feast-bones.glb?no-inline", import.meta.url),
+	necklace: new URL("./assets/necklace.glb?no-inline", import.meta.url),
+	"serpent-drinks": new URL(
+		"./assets/serpent-drinks.glb?no-inline",
+		import.meta.url,
+	),
+	"serpent-sleeps": new URL(
+		"./assets/serpent-sleeps.glb?no-inline",
+		import.meta.url,
+	),
+	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
+	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
+	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),
+	"winding-key": new URL("./assets/winding-key.glb?no-inline", import.meta.url),
 };
 export type FileName = keyof typeof files;
 export const fileNames = Object.keys(files) as FileName[];

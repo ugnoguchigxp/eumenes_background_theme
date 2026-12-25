@@ -5,6 +5,7 @@ import { gridOf, standing } from "../../src/stages/river-bank/land";
 import { groundAt as platform } from "../../src/stages/station-platform/ground";
 import { groundAt as square } from "../../src/stages/stone-square/ground";
 import { groundAt as veranda } from "../../src/stages/temple-veranda/ground";
+import { groundAt as basin } from "../../src/stages/waterfall-basin/ground";
 import { known } from "../../src/play/registered";
 import { castOf } from "../play/acting";
 import { builtOf } from "../play/acting/built";
@@ -23,6 +24,7 @@ export const grounds = {
 	"station-platform": platform,
 	"stone-square": square,
 	"temple-veranda": veranda,
+	"waterfall-basin": basin,
 };
 
 export async function actingOf() {

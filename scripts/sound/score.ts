@@ -94,6 +94,13 @@ export function eventOf(work: Work, said: string): string {
 /** What the file is called that a text is kept in: the same words said by the same voice are one file, in whatever work. */
 const fileOf = (read: string, { model, voice }: Voice) =>
 	`voice-${Bun.hash.xxHash32([voice, read, ...(model ? [model] : [])].join(" ")).toString(36)}`;
+/** The same as it is heard: two may say the same with one voice, each in their own way. */
+export const clipOf = (read: string, voice: Voice) =>
+	[
+		fileOf(read, voice),
+		voice.pace,
+		...(voice.high && voice.high !== 1 ? [voice.high] : []),
+	].join("-");
 /** All that is said in a work, each text once for whoever says it, with the voice and what that is given to read. */
 export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 	const all = new Map<
@@ -118,5 +125,6 @@ export function saidIn(work: Work, { voices, readings, sung = {} }: Heard) {
 	return [...all.values()].map((it) => ({
 		...it,
 		name: fileOf(it.read, it.voice),
+		clip: clipOf(it.read, it.voice),
 	}));
 }

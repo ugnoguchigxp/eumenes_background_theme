@@ -3,9 +3,11 @@
  * them as the scene has it. One set of them shares its tailor and its pictures.
  */
 import { Matrix4, Mesh, SkinnedMesh, type Material } from "three";
+import type { PersonNow } from "../../../src/play";
 import type { PersonDrawn } from "../../../src/player";
 import { ready } from "../asked";
 import { acting } from "./act";
+import { blazing } from "./blazing";
 import { bulkOf } from "./bulk";
 import { builtOf } from "./built";
 import { facing, shapes, weights } from "./faces";
@@ -22,6 +24,8 @@ import {
 	skinOf,
 	understood,
 } from "./people";
+import { eased } from "./turns";
+import { onStage, wardrobe } from "./wearing";
 
 /** How many people are kept in numbers: more than are ever cast in one work. */
 const KEPT = 16;
@@ -41,11 +45,16 @@ export function bodiesOf(model: Model) {
 		builtOf(rig, dress(castOf(asked))).body;
 }
 
+/** How far the eyes of whoever has fallen flat are shut. */
+const shutBy = ({ startle }: PersonNow) =>
+	startle?.how === "flat" ? eased(startle.since, 0.6, 1.2) : 0;
+
 export function createActors(model: Model) {
 	const { rig, dress, shut } = dresser(model);
 	const arts = pictures();
 	const lids = blinking(8);
 	const make = maker(model);
+	const wardrobes = wardrobe(model, rig);
 	/** Whoever has been asked for of late: how somebody moves is wanted each time that a work changes. */
 	const known = new Map<string, ReturnType<typeof made>>();
 	function made(asked: Readonly<Record<string, unknown>>) {
@@ -76,28 +85,44 @@ export function createActors(model: Model) {
 			const one = actor(model, rig, arts);
 			one.show(dressed, shut(person));
 			const face = facing(one, person, dressed.made.at, faces());
-			const act = acting(built);
+			const wears = wardrobes(dressed);
+			const act = acting(built, wears.of);
 			const { skin, warmth } = person.look;
 			const bulk = bulkOf(one.group, rig, dressed, skinOf(skin, warmth));
 			const held = new Matrix4();
 			const { group } = one;
+			group.add(wears.object);
+			const blazes = blazing(group, built);
+			/** How they stand since they were last asked to. */
+			let last: ReturnType<typeof act> | undefined;
 			return {
 				object: group,
 				body: built.body,
 				eyes: built.eyes,
+				reach: built.reach,
 				stand(now, second, around) {
-					const { stance, root, holds } = act(now, second, around);
+					last = act(now, second, around);
+					const { stance, root, holds } = last;
 					root.decompose(group.position, group.quaternion, group.scale);
 					one.stand(stance);
+					wears.set(now.wears, around.prop, dressed.made.joints, stance);
 					face(
-						lids(second + (person.seed % 13) * 0.61),
+						Math.max(lids(second + (person.seed % 13) * 0.61), shutBy(now)),
 						weights(now, person.seed),
 					);
+					blazes(now, second);
 					if (holds) held.copy(holds);
 				},
 				hands: (into) => into.copy(held),
+				fits: wears.fits,
+				fitted(thing, bowed) {
+					if (!last) throw new RangeError("they do not stand yet");
+					return onStage(wears.of(thing), last, bowed);
+				},
 				...bulk,
 				dispose() {
+					// (What they have on is of materials that are the thing's.)
+					wears.dispose();
 					group.traverse((it) => {
 						if (!(it instanceof Mesh)) return;
 						if (it instanceof SkinnedMesh) it.skeleton.dispose();

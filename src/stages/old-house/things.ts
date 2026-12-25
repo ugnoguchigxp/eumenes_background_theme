@@ -248,9 +248,9 @@ function harvest(building: Building) {
 	const { chance, solids } = building;
 	const radius = 0.2;
 	const bales: V[] = [
-		[3.5, radius, -0.45],
-		[3.09, radius, -0.45],
-		[3.3, radius * 2.72, -0.45],
+		[3.5, radius, -0.15],
+		[3.09, radius, -0.15],
+		[3.3, radius * 2.72, -0.15],
 	];
 	for (const [x, y, z] of bales) {
 		const end = z + 0.34 + (chance() - 0.5) * 0.05;
@@ -270,7 +270,7 @@ function harvest(building: Building) {
 		for (const at of [-0.24, -0.02, 0.2])
 			band(building, [x, y, z + at], radius * (at ? 0.985 : 1.02), "z");
 	}
-	solids.push({ low: [2.88, 0, -0.8], high: [3.72, 0.74, -0.08] });
+	solids.push({ low: [2.88, 0, -0.5], high: [3.72, 0.74, 0.22] });
 
 	const [mx, mz] = [-3.3, 0.55];
 	round(

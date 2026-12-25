@@ -11,7 +11,7 @@ import {
 	type V3,
 } from "./wear-body";
 import type { BottomCut } from "./wear-kind";
-import { type Chart, charts, type Cloth, type Patch } from "./wear-mesh";
+import { type Chart, charts, type Cloth, KNEE, type Patch } from "./wear-mesh";
 
 /** Where on the middling body the two legs part. */
 export const split = 0.815;
@@ -62,7 +62,7 @@ function ringed(
 	columns: number,
 	chart: Chart,
 	radius: (r: number, i: number, k: number) => number,
-	part: "torso" | "skirt",
+	part: "torso" | "skirt" | "short",
 ): Hips & { rows: number[][] } {
 	const cuts = heights.map((rest) => level(fit, rest));
 	const turn = (i: number) => -Math.PI + (i * 2 * Math.PI) / columns;
@@ -133,7 +133,7 @@ export function skirt(cloth: Cloth, fit: Fit, cut: BottomCut): Hips {
 			const deep = 0.02 * clamp((cut.top - 0.03 - rest) / 0.22);
 			return hung + deep * ([0, 0.45, 1, 0.1][i % 4]! - 0.3);
 		},
-		"skirt",
+		cut.hem > KNEE ? "short" : "skirt",
 	);
 	above = [];
 	const hem = out.rows.at(-1)!;
@@ -155,11 +155,10 @@ interface Station {
 }
 /** Where the rings of a leg stand, and what its end makes of the last ones. */
 function legStations(cut: BottomCut, ribbed: boolean, turned: boolean) {
-	const knee = 0.465;
 	const eases: [number, number][] = [
 		[0, cut.end!],
 		[cut.hem, cut.end!],
-		[knee, cut.knee!],
+		[KNEE, cut.knee!],
 		[0.72, cut.ease],
 		[1, cut.ease],
 	];
@@ -178,7 +177,7 @@ function legStations(cut: BottomCut, ribbed: boolean, turned: boolean) {
 		straight:
 			cut.end! > 0.075 && cut.hem < 0.4
 				? clamp((split - rest) / 0.1)
-				: clamp((knee + 0.04 - rest) / 0.08),
+				: clamp((KNEE + 0.04 - rest) / 0.08),
 		...(rest < 0.5 ? { sway: soft * 0.007 * Math.sin(rest * 38) } : {}),
 	}));
 	const low = (rest: number, more?: Partial<Station>) =>

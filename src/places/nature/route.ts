@@ -126,9 +126,15 @@ function winding(
 /**
  * The way through open country: one scene after another (./order.ts), each with its own bends and level,
  * and between any two a bend that hides the next. It goes on for as far as it is asked for, always
- * on towards +x, and the same seed makes the same way. `only` and `past`: see ./order.ts.
+ * on towards +x, and the same seed makes the same way. `only` and `past`: see ./order.ts. `held`: for whoever stays in
+ * the middle of a scene, the way goes straight on along x there, at a height of 0.
  */
-export function createRoute(seed: number, only?: Only, past?: number) {
+export function createRoute(
+	seed: number,
+	only?: Only,
+	past?: number,
+	held = false,
+) {
 	const random = randomOf(seed, 77);
 	const order = createOrder(seed, only, past);
 	/** The scenes planned; the last of them is not laid until the one after it is planned. */
@@ -172,15 +178,18 @@ export function createRoute(seed: number, only?: Only, past?: number) {
 		const { long } = call;
 		const asked = mix(...wish(call, last), random());
 		const free = last ? STEEP * between(last, call) : 0;
-		const level = last
-			? clamp(asked, last.level - free, last.level + free)
-			: asked;
+		const level = held
+			? 0
+			: last
+				? clamp(asked, last.level - free, last.level + free)
+				: asked;
 		// It swings from one side to the other, further on the side that brings it back.
 		const before = last?.heading ?? (random() < 0.5 ? 0.3 : -0.3);
 		const swing = before > 0 ? -1 : 1;
 		const off = end.z * swing;
-		const heading =
-			call.dress === "bends"
+		const heading = held
+			? 0
+			: call.dress === "bends"
 				? 0.28 * swing
 				: swing *
 					(off > STRAY

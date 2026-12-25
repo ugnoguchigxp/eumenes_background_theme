@@ -131,8 +131,18 @@ function strayedIn({ work, changes = [], adds }: Request, after: Work) {
 	];
 }
 
+/** What nobody does, and how nobody falls or looks, unless it is asked for. */
+const rare = ["put-on", "take-off", "lift", "lower", "flat", "blazing"];
 const missedIn = (
-	{ needs = [], uses = [], hears, stage, weather }: Request,
+	{
+		needs = [],
+		uses = [],
+		casts = [],
+		shows = [],
+		hears,
+		stage,
+		weather,
+	}: Request,
 	work: Work,
 ): string[] => {
 	const events = [...partsOf(work)].flatMap((part) =>
@@ -146,6 +156,15 @@ const missedIn = (
 		.map((it) => ("text" in it ? it.text.toLowerCase() : ""))
 		.join("\n");
 	const used = events.map((it) => (it.do === "use" ? it.how : undefined));
+	const cast = events.map((it) => (it.do === "cast" ? it.how : undefined));
+	const shown = events.flatMap((it) =>
+		it.do === "startle" || it.do === "gesture"
+			? [it.how]
+			: it.do === "feel"
+				? [it.mood]
+				: [],
+	);
+	const asked = [...uses, ...shows].some((it) => rare.includes(it));
 	const skies = work.scenes.map((scene) => scene.weather ?? "clear");
 	const right = weather
 		? skies.includes(weather)
@@ -153,6 +172,13 @@ const missedIn = (
 	return [
 		...needs.filter((it) => !done.has(it)),
 		...uses.filter((it) => !used.includes(it)),
+		...casts.filter((it) => !cast.includes(it)),
+		...shows.filter((it) => !shown.some((one) => one === it)),
+		...(asked
+			? []
+			: [...used, ...shown].flatMap((it) =>
+					it && rare.includes(it) ? [`not asked for: ${it}`] : [],
+				)),
 		...(hears && !hears.some((it) => heard.includes(it)) ? [hears[0]!] : []),
 		...(right ? [] : [weather ?? "clear"]),
 		...(stage && !work.scenes.some((scene) => scene.stage === stage)

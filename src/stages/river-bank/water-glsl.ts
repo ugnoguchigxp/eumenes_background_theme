@@ -1,8 +1,12 @@
 /** The river's face: which way it goes, what it throws back, and what is seen through it. */
 import { rainRings } from "../../parts/waters/rain-rings";
 
+/** Of so many things that stand in it at a time the water knows. */
+export const WADING = 12;
+
 const ripples = /* glsl */ `
 ${rainRings}
+#define WADING ${WADING}
 /** One layer of ripples, longer across the stream than along it, \`size\` metres from one to the next. */
 float rippled(vec2 p, vec2 way, float size) {
 	vec2 q = vec2(dot(p, way), dot(p, vec2(-way.y, way.x)) * 0.62) / size;
@@ -36,6 +40,27 @@ vec2 leaning(vec2 p, vec2 flow, float px) {
 	// Smooth where it hardly goes, broken up where it is quick.
 	lean *= mix(0.22, 1.0, smoothstep(0.05, 0.5, speed)) * (0.7 + 0.6 * noise2(p * 0.23 + 3.0));
 	return lean;
+}
+/** What stands in it, as lines along its face, and how far it is from each of them to where the water meets it: 0 if it is none. */
+uniform vec4 uWading[WADING];
+uniform float uWadingRound[WADING];
+/** How the face leans in the rings about all that, and how much of its edge is there. */
+vec3 wading(vec2 p, float px) {
+	vec2 lean = vec2(0.0);
+	float least = 1e3;
+	for (int k = 0; k < WADING; k++) {
+		if (uWadingRound[k] <= 0.0) continue;
+		vec2 along = uWading[k].zw - uWading[k].xy;
+		vec2 off = p - uWading[k].xy;
+		off -= along * clamp(dot(off, along) / max(dot(along, along), 1e-6), 0.0, 1.0);
+		float far = length(off);
+		float past = far - uWadingRound[k];
+		least = min(least, past);
+		if (past > 0.0 && past < 0.7)
+			lean += off / far * 0.09 * sin(past * 62.0 - uClock * 8.0) * exp(-past * 7.0);
+	}
+	float wide = max(0.007, px);
+	return vec3(lean * (1.0 - smoothstep(0.02, 0.06, px)), smoothstep(-wide, 0.0, least) * smoothstep(2.0 * wide, wide, least));
 }
 /** How much of the light is thrown back by it, and does not go in, along a ray that rises by \`up\`. */
 float thrownBack(float up) { return 0.02 + 0.98 * pow(1.0 - clamp(up, 0.0, 1.0), 5.0); }
@@ -72,7 +97,8 @@ void main() {
 	float dist = length(toEye);
 	vec3 view = toEye / dist;
 	float px = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
-	vec2 lean = leaning(vWorld.xz, vWater.yz, px) + rained(vWorld.xz, px);
+	vec3 about = wading(vWorld.xz, px);
+	vec2 lean = leaning(vWorld.xz, vWater.yz, px) + rained(vWorld.xz, px) + about.xy;
 	vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y));
 	float up = max(dot(n, view), 0.02);
 	vec3 back = reflect(-view, n);
@@ -99,7 +125,7 @@ void main() {
 	vec3 own = mirrored * share + murk * (1.0 - share) * (1.0 - through);
 	// Where it laps at the shingle there is a thread of light on it.
 	float laps = smoothstep(0.0, 0.008, vWater.x) * smoothstep(0.03, 0.012, vWater.x + 0.012 * (noise2(vWorld.xz * 5.0 + uClock * 0.35) - 0.5));
-	own += 0.12 * laps * (uSkyAmbient + 0.5 * uSunColour * uSunStrength * (1.0 - shade)) * (1.0 - smoothstep(9.0, 20.0, dist));
+	own += (0.12 * laps + 0.3 * about.z) * (uSkyAmbient + 0.5 * uSunColour * uSunStrength * (1.0 - shade)) * (1.0 - smoothstep(9.0, 20.0, dist));
 	float covers = 1.0 - (1.0 - share) * dot(through, vec3(0.3, 0.5, 0.2));
 	gl_FragColor = vec4(mix(own, fogged(own / max(covers, 1e-3), dist, view) * covers, smoothstep(20.0, 40.0, dist)), covers) * edge;
 }

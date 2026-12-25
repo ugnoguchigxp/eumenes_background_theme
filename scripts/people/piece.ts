@@ -24,6 +24,8 @@ export interface Piece extends Held {
 	thin?: boolean;
 	/** It throws no shadow, where that would fall on itself, or on the eyes. */
 	shadowless?: boolean;
+	/** Of what hangs about the legs: it ends over the knees, and goes with the thighs, as does whatever lies on it. */
+	short?: boolean;
 }
 /** A picture drawn when it is needed: sRGB colours, flat. */
 export interface Art {

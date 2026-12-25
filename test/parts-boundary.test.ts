@@ -133,6 +133,8 @@ const isAlgorithm = (path: string) => path.startsWith("algorithms/");
 const isPlace = (path: string) => path.startsWith("places/");
 /** Things that are made by a function (docs/things.md): numbers and names, for whoever draws them. */
 const isThing = (path: string) => path.startsWith("things/");
+/** Spells that are cast on a stage or in any other scene (docs/spells.md): they draw themselves. */
+const isSpell = (path: string) => path.startsWith("spells/");
 /** What each layer that plays a script may read besides itself. */
 const playing: Record<string, RegExp> = {
 	play: /^(algorithms\/|zod$)/,
@@ -160,15 +162,18 @@ function imports(path: string) {
 const isThree = (name: string) => /^three(\/|$)/.test(name);
 
 test("there are algorithms, parts, places and themes, what plays a script, and what a test may ask for", () => {
-	expect(readdirSync(src).sort()).toEqual([
-		"algorithms",
-		"parts",
-		"places",
-		...Object.keys(playing),
-		"testing.ts",
-		"themes",
-		"things",
-	]);
+	expect(readdirSync(src).sort()).toEqual(
+		[
+			"algorithms",
+			"parts",
+			"places",
+			"spells",
+			...Object.keys(playing),
+			"testing.ts",
+			"themes",
+			"things",
+		].sort(),
+	);
 });
 
 test("a thing reads only algorithms, what the things share, and the names of the stuffs", () => {
@@ -192,6 +197,23 @@ test("a thing reads only algorithms, what the things share, and the names of the
 				),
 			),
 	).toEqual([]);
+});
+
+test("a spell reads only algorithms, parts, three.js and what the spells share, and their plans nothing that draws", () => {
+	const found = files.filter(isSpell).flatMap((path) =>
+		imports(path)
+			.filter(
+				(to) =>
+					!isAlgorithm(to) &&
+					(path === "spells/plans.ts" ||
+						(!isPart(to) &&
+							!isThree(to) &&
+							!to.startsWith("spells/kit/") &&
+							to !== "spells/plans")),
+			)
+			.map((to) => `${path} -> ${to}`),
+	);
+	expect(found).toEqual([]);
 });
 
 test("each layer that plays a script reads only what it may, and what is drawn no more of the others than their types", () => {
@@ -220,7 +242,13 @@ test("each layer that plays a script reads only what it may, and what is drawn n
 
 test("an algorithm reads only algorithms, a part those and parts, a place only itself and both, a theme places too, and nothing but three.js from outside", () => {
 	const found = files
-		.filter((path) => path !== "testing.ts" && !plays(path) && !isThing(path))
+		.filter(
+			(path) =>
+				path !== "testing.ts" &&
+				!plays(path) &&
+				!isThing(path) &&
+				!isSpell(path),
+		)
 		.flatMap((path) =>
 			imports(path)
 				.filter(
@@ -313,11 +341,12 @@ test("only the parts' drawing files need three.js", () => {
 	expect(found.sort()).toEqual(drawing.map((path) => `parts/${path}`));
 });
 
-test("what the algorithms, the things, the parts and a script's playing work out does not hang on chance or on the hour", () => {
+test("what the algorithms, the things, the spells, the parts and a script's playing work out does not hang on chance or on the hour", () => {
 	const found = files.filter(
 		(path) =>
 			(isAlgorithm(path) ||
 				isThing(path) ||
+				isSpell(path) ||
 				plays(path) ||
 				(isPart(path) && !drawing.includes(path.slice("parts/".length)))) &&
 			/Math\.random|Date\.now|performance\.now/.test(

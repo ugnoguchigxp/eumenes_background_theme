@@ -57,20 +57,28 @@ function standing(
 	const now = scenes.at(-1)?.end;
 	if (!now) return ["- it cannot be played so far"];
 	const by = new Map([...now.holds].map(([who, what]) => [what, who]));
+	const kinds = new Map(work.props.map(({ id, prop }) => [id, prop]));
 	return [...now.at].map(([one, mark]) => {
 		const holds = now.holds.get(one);
 		const mood = now.moods.get(one);
 		const box = insideOf(one, now);
 		const holder = by.get(one);
+		const wearer = now.wears.get(one);
+		const { states } = registered.props[kinds.get(one) ?? ""] ?? {};
 		return [
 			holder
 				? `- ${one}: in the arms of ${holder}`
-				: box !== undefined
-					? `- ${one}: in ${box}${now.opened.has(box) ? "" : ", which is shut"}`
-					: `- ${one}: at ${mark}`,
+				: wearer !== undefined
+					? `- ${one}: worn by ${wearer}`
+					: box !== undefined
+						? `- ${one}: in ${box}${now.opened.has(box) ? "" : ", which is shut"}`
+						: `- ${one}: at ${mark}`,
 			...(holds ? [`holds ${holds}`] : []),
+			...(now.sits.has(one) ? [`sits on ${now.sits.get(one)}`] : []),
 			...(mood ? [`looks ${mood}`] : []),
 			...(now.opened.has(one) ? ["is open"] : []),
+			...(now.down.has(one) ? ["lies flat on the ground"] : []),
+			...(states && now.much.get(one) ? [`is ${states[1]}`] : []),
 		].join(", ");
 	});
 }

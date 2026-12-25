@@ -199,7 +199,7 @@ export function apron(over: Over, kind: string, colour: string): Piece[] {
 				0.255 + (0.74 * k) / (all[0]!.length - 1),
 				lerp(from, to, i / (all.length - 1)),
 			],
-			bind: (p) => over.bind(p, 0),
+			bind: (p) => over.lap(p),
 			line: 1,
 			toward: new Vector3(0, 0, jacket ? -1 : 1),
 		});

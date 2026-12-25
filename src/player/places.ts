@@ -1,6 +1,12 @@
 /** Where everything of a scene is on the stage, in metres and with its height: people know it by this, and things are put by it. */
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
-import type { Lying, PersonNow, Scene, StagePlan } from "../play";
+import {
+	headOf,
+	type Lying,
+	type PersonNow,
+	type Scene,
+	type StagePlan,
+} from "../play";
 import { placeOf } from "../play/registered";
 import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
 
@@ -11,6 +17,9 @@ const ONE = new Vector3(1, 1, 1);
 const SITS = 0.5;
 /** Seconds in which they fall. */
 const FALLS = 0.75;
+/** Seconds after which whoever falls flat begins to tip over, and lies there. */
+const TIPS = 0.22;
+const LANDS = 1.15;
 
 export type Places = {
 	around: Around;
@@ -21,6 +30,16 @@ export type Places = {
 	where: ReadonlyMap<string, Matrix4>;
 };
 
+/** Of the height of somebody's eyes: how high up is what they have on; and metres from the ground to their eyes as they lie on it. */
+const WORN = 0.9;
+const LIES = 0.17;
+
+/** Radians by which somebody has fallen over backwards: ever faster, as a tree does. */
+export function tipped({ startle }: Pick<PersonNow, "startle">): number {
+	if (startle?.how !== "flat") return 0;
+	const t = MathUtils.clamp((startle.since - TIPS) / (LANDS - TIPS), 0, 1);
+	return (Math.PI / 2) * t ** 2.4;
+}
 /** How far somebody is from standing to sitting on the ground. */
 function sunk({ startle }: PersonNow): number {
 	if (startle?.how !== "down") return 0;
@@ -86,6 +105,11 @@ export function placing(
 			ONE,
 		);
 	}
+	/** On the stage, for what is so far before somebody's mark, or behind it if it is less than 0, and so high up. */
+	const from = ({ at: [x, z], yaw }: PersonNow, far: number, up: number) => {
+		const [a, b] = [x + far * Math.sin(yaw), z + far * Math.cos(yaw)];
+		return new Vector3(a, groundAt(a, b) + up, b);
+	};
 	/** Before the breast of somebody who holds a thing. */
 	const before = ({ at: [x, z], yaw }: PersonNow, eyes: number) =>
 		new Matrix4()
@@ -99,7 +123,8 @@ export function placing(
 	return (scene: Scene, second: number): Places => {
 		const where = new Map(
 			[...scene.things].flatMap(([id, now]): [string, Matrix4][] => {
-				if (now.shut) return [];
+				// (What somebody has on they show themselves.)
+				if (now.shut || now.worn !== undefined) return [];
 				if (now.by === undefined) return [[id, lying(id, now, second)]];
 				const holder = scene.people.get(now.by)!;
 				return [[id, before(holder, people.get(now.by)!.eyes)]];
@@ -109,13 +134,34 @@ export function placing(
 			groundAt,
 			prop,
 			lying: (name, lies) => lying(name, lies, second),
+			worn(name, who, bowed) {
+				const { fitted } = people.get(who) ?? {};
+				if (!fitted) throw new RangeError(`${who} cannot have ${name} on`);
+				return fitted(prop(name), bowed);
+			},
+			reach(who) {
+				const { reach } = people.get(who)!;
+				if (reach === undefined) throw new RangeError(`${who} has no arms`);
+				return reach;
+			},
 			seen(name) {
-				const who = scene.people.get(name);
+				const wearer = scene.things.get(name)?.worn;
+				const who = scene.people.get(wearer ?? name);
 				if (who) {
-					const [x, z] = who.at;
-					const { eyes } = people.get(name)!;
-					const up = eyes * (1 - SITS * sunk(who));
-					return new Vector3(x, groundAt(x, z) + up, z);
+					const { eyes } = people.get(wearer ?? name)!;
+					// (What is round a neck is a little lower than their eyes.)
+					const high = wearer === undefined ? eyes : WORN * eyes;
+					const flat = tipped(who);
+					if (who.sits) {
+						const { at, eyes } = headOf(who, high);
+						return from({ ...who, at }, 0, eyes);
+					}
+					return from(
+						who,
+						-Math.sin(flat) * high,
+						Math.cos(flat) * high * (1 - SITS * sunk(who)) +
+							Math.sin(flat) * LIES,
+					);
 				}
 				const thing = where.get(name);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);

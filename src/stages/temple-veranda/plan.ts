@@ -6,6 +6,9 @@
 import type { StagePlan } from "../../play";
 import { lane } from "../lane";
 
+/** Where the boards end before the garden. */
+const EDGE = 1.5;
+
 const marks = {
 	far: {
 		means: "Along the veranda, beyond the next post",
@@ -15,39 +18,81 @@ const marks = {
 	middle: {
 		means: "Before the doors in the middle of the hall",
 		at: [-0.5, -0.4],
-		spot: [-0.5, 0.2],
+		spot: [-0.5, 0.1],
+		tight: true,
 	},
 	"middle-beside": {
 		means: "Before the doors too, within reach of whoever is at `middle`",
 		at: [-1.45, -0.4],
-		spot: [-1.45, 0.2],
+		spot: [-1.45, 0.1],
+		tight: true,
 	},
 	"step-stone": {
 		means: "Above the stone by which one steps down to the garden",
 		at: [1.4, -0.4],
 		spot: [1.4, 0.2],
+		tight: true,
 	},
 	near: {
 		means: "On the other side, past the post there",
 		at: [3.9, -0.4],
 		spot: [3.9, 0.2],
+		tight: true,
 	},
 	"near-beside": {
 		means: "There too, within reach of whoever is at `near`",
 		at: [4.85, -0.4],
 		spot: [4.85, 0.2],
 	},
+	edge: {
+		means: "At the edge of the boards, over the garden",
+		at: [-1.05, 1.2],
+		// (Beside whoever sits there.)
+		spot: [-1.54, 1.32],
+	},
+	"edge-beside": {
+		means: "At the edge too, within reach of whoever is at `edge`",
+		at: [-0.1, 1.2],
+		spot: [0.39, 1.32],
+	},
 } satisfies StagePlan["marks"];
 
 export const templeVeranda: StagePlan = {
-	version: 3,
+	version: 4,
 	means:
 		"The veranda of a temple's hall: boards under wide eaves, doors of paper behind them, a garden of raked sand before them",
 	marks,
+	seats: {
+		"boards-middle": {
+			means: "On one's knees on the boards, at `middle`",
+			by: "middle",
+			kind: "floor",
+			at: [-0.5, -0.53],
+		},
+		"boards-middle-beside": {
+			means: "On one's knees too, at `middle-beside`",
+			by: "middle-beside",
+			kind: "floor",
+			at: [-1.45, -0.53],
+		},
+		"veranda-edge": {
+			means: "On the edge of the boards, one's legs over the garden",
+			by: "edge",
+			kind: "edge",
+			at: [-1.05, EDGE],
+		},
+		"veranda-edge-beside": {
+			means: "On the edge too, next to that",
+			by: "edge-beside",
+			kind: "edge",
+			at: [-0.1, EDGE],
+		},
+	},
 	ways: lane(marks, 0.4),
 	reach: [
 		["middle", "middle-beside"],
 		["near", "near-beside"],
+		["edge", "edge-beside"],
 	],
 	streams: {},
 	shots: {

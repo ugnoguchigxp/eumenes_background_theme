@@ -15,7 +15,8 @@ import {
 	errorLogFields,
 	writeStructuredLog,
 } from "../../app/structured-log";
-import { exportWork, secondsOf } from "../works/playing";
+import type { Voices } from "../sounds/voices";
+import { exportWork, heardBy, secondsOf } from "../works/playing";
 import { formFault, judgedOf, playable, type Works } from "../works/works";
 
 const id = z.string().describe("the id of the work");
@@ -75,14 +76,14 @@ function failure(error: unknown) {
 	return answer({ message, faults: faults?.map(told), now }, true);
 }
 
-export function createMcp(works: Works, env: AppEnv) {
+export function createMcp(works: Works, env: AppEnv, voices: Voices) {
 	const outcome = async (open: OpenWork) => {
 		const judged = judgedOf(open);
 		return {
 			id: open.id,
 			revision: open.revision,
 			faults: judged.faults.map(told),
-			seconds: await secondsOf(judged),
+			seconds: await secondsOf(judged, heardBy(voices, open.episode)),
 			url: `http://localhost:${env.port}/works/${open.id}/play`,
 		};
 	};
@@ -212,7 +213,12 @@ export function createMcp(works: Works, env: AppEnv) {
 			z.strictObject({ id }),
 			async ({ id }) => {
 				const open = works.open(id);
-				const path = await exportWork(id, playable(open), env.databaseUrl);
+				const path = await exportWork(
+					id,
+					playable(open),
+					env.databaseUrl,
+					heardBy(voices, open.episode),
+				);
 				return { id, revision: open.revision, path };
 			},
 		);

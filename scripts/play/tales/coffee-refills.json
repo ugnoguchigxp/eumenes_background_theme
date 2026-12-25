@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "おかわり自由の席から（ジェンスン・フアンとNVIDIA）",
 	"seed": 710,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "huang",
@@ -38,6 +43,9 @@
 					"shoeColour": "#302f34"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -75,6 +83,9 @@
 					"shoeColour": "#78533b"
 				},
 				"blend": "northEuropean"
+			},
+			"voice": {
+				"name": "young-man-serious"
 			}
 		},
 		{
@@ -112,6 +123,9 @@
 					"shoeColour": "#ece9e1"
 				},
 				"blend": "northEuropean"
+			},
+			"voice": {
+				"name": "man-soft"
 			}
 		},
 		{
@@ -149,6 +163,9 @@
 					"shoeColour": "#ece9e1"
 				},
 				"blend": "northEuropean"
+			},
+			"voice": {
+				"name": "woman-lively"
 			}
 		},
 		{
@@ -186,6 +203,9 @@
 					"shoeColour": "#302f34"
 				},
 				"blend": "eastAsian"
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -223,6 +243,9 @@
 					"shoeColour": "#ece9e1"
 				},
 				"blend": "latin"
+			},
+			"voice": {
+				"name": "young-woman-bright"
 			}
 		}
 	],
@@ -264,7 +287,10 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "一九九三年、アメリカ。この家を、二十四時間開いている、ファミリーレストランと思ってください。"
+							"text": "一九九三年、アメリカ。この家を、二十四時間開いている、ファミリーレストランと思ってください。",
+							"voice": {
+								"read": "一九九三年、アメリカ。この家を、二十四時間あいている、ファミリーレストランと思ってください。"
+							}
 						}
 					]
 				},
@@ -691,7 +717,10 @@
 						{
 							"id": "e49",
 							"do": "narrate",
-							"text": "三十年後。会社の値打ちは、一兆ドルを超えます。その後、五兆ドルも超えました。"
+							"text": "三十年後。会社の値打ちは、一兆ドルを超えます。その後、五兆ドルも超えました。",
+							"voice": {
+								"read": "三十年後。会社のねうちは、一兆ドルを超えます。その後、五兆ドルも超えました。"
+							}
 						}
 					]
 				},
@@ -752,7 +781,10 @@
 							"id": "e56",
 							"do": "say",
 							"who": "waiter-later",
-							"text": "即答！"
+							"text": "即答！",
+							"voice": {
+								"read": "ソクトー！"
+							}
 						}
 					]
 				},

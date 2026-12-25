@@ -113,6 +113,12 @@ export function using({ how, since, long }: Use): Using {
 				bends: bent(on, off),
 			};
 		}
+		// (Getting something on or off is another matter: ./dressing.ts.)
+		case "put-on":
+		case "take-off":
+		case "lower":
+		case "lift":
+			throw new RangeError(`nothing is used by ${how}`);
 	}
 }
 

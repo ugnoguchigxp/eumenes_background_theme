@@ -13,6 +13,13 @@ export type Sound = {
 	let(kind: Cue["kind"], heard: boolean): void;
 	/** Which piece of music is played, counted from 0; none if it is not said. */
 	choose(piece?: number): void;
+	/**
+	 * From now on this is heard, once what is new in it has been unpacked. What is heard in both goes on as if nothing
+	 * had happened.
+	 */
+	put(clips: Clips, cues: readonly Cue[]): Promise<void>;
+	/** What has been unpacked of a clip, to be looked at. */
+	clip(name: string): AudioBuffer | undefined;
 	/** Seconds that what is heard now is ahead of the second given, while it plays. */
 	ahead(second: number): number | undefined;
 	dispose(): void;
@@ -34,15 +41,34 @@ const BEGUN = 0.2;
 const UNDER = 0.45;
 const GIVES = 0.25;
 
-const bytesOf = (data: string) =>
-	Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer;
+/** What is not written down on a page need not be in base64. */
+type Clips = Readonly<
+	Record<
+		string,
+		Omit<Clip, "data"> & { data: string | Uint8Array<ArrayBuffer> }
+	>
+>;
+/** (Of bytes a copy: whoever unpacks them keeps them.) */
+const bytesOf = (data: string | Uint8Array<ArrayBuffer>) =>
+	typeof data === "string"
+		? Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer
+		: data.slice().buffer;
+/** What is louder than a file can say is bent and not cut off: that would crackle. All below is left as it is. */
+const FULL = 0.8;
+const bent = Float32Array.from({ length: 2049 }, (_, i) => {
+	const it = i / 1024 - 1;
+	const over = Math.abs(it) * 2 - FULL;
+	return over <= 0
+		? it * 2
+		: Math.sign(it) * (FULL + (1 - FULL) * Math.tanh(over / (1 - FULL)));
+});
 
 /**
  * How much of the music is left at a second of the work: it gives way to whoever speaks, and is silent for what is to
  * be heard alone.
  */
 export function musicLeft(
-	clips: Readonly<Record<string, Clip>>,
+	clips: Clips,
 	cues: readonly Cue[],
 	second: number,
 ): number {
@@ -53,19 +79,24 @@ export function musicLeft(
 	return now.some(({ kind }) => kind === "voice") ? UNDER : 1;
 }
 
+/** Two for which this is the same sound the same. */
+const heardAs = ({ clip, kind, from, to, piece, loud }: Cue) =>
+	[clip, kind, from.toFixed(4), to.toFixed(4), piece, loud].join(" ");
+
 export async function createSound(
 	context: AudioContext,
-	clips: Readonly<Record<string, Clip>>,
+	clips: Clips,
 	cues: readonly Cue[],
 ): Promise<Sound> {
-	const buffers = new Map(
-		await Promise.all(
-			Object.entries(clips).map(
-				async ([name, { data }]) =>
-					[name, await context.decodeAudioData(bytesOf(data))] as const,
-			),
-		),
-	);
+	const buffers = new Map<string, AudioBuffer>();
+	const unpacked = (clips: Clips) =>
+		Promise.all(
+			Object.entries(clips).map(async ([name, { data }]) => {
+				if (!buffers.has(name))
+					buffers.set(name, await context.decodeAudioData(bytesOf(data)));
+			}),
+		);
+	await unpacked(clips);
 	const kinds = { voice: true, effect: true, music: true };
 	const outs = Object.fromEntries(
 		Object.keys(kinds).map((kind) => {
@@ -75,7 +106,10 @@ export async function createSound(
 		}),
 	) as Record<Cue["kind"], GainNode>;
 	let piece: number | undefined;
-	let going: { source: AudioBufferSourceNode; gain: GainNode }[] = [];
+	type Going = { cue: Cue; source: AudioBufferSourceNode; gain: GainNode };
+	let going: Going[] = [];
+	/** Counts what has been put: only the last of it need be heard. */
+	let turn = 0;
 	/** The second of the work that was heard at a time of the context's, and how fast it goes on from there. */
 	let since: { second: number; time: number; speed: number } | undefined;
 
@@ -85,13 +119,16 @@ export async function createSound(
 		since &&
 		since.second + (context.currentTime - late() - since.time) * since.speed;
 
-	function silence() {
+	function end(some: readonly Going[]) {
 		const now = context.currentTime;
-		for (const { source, gain } of going) {
+		for (const { source, gain } of some) {
 			gain.gain.cancelScheduledValues(now);
 			gain.gain.setTargetAtTime(0, now, QUICK / 3);
 			source.stop(now + QUICK * 2);
 		}
+	}
+	function silence() {
+		end(going);
 		going = [];
 		since = undefined;
 	}
@@ -101,37 +138,56 @@ export async function createSound(
 		// What is sent out then is heard later still, and the work has gone on meanwhile.
 		const first = second + (LEAD + late()) * speed;
 		since = { second: first, time, speed };
+		const comes = (cue: Cue) =>
+			anew && cue.kind === "voice" && second - cue.from <= BEGUN;
+		add(cues, { first, time, speed }, comes);
+	}
+	/** Has all of these heard that are not over at the second `first`, which is heard at `time`; `whole` ones from their beginning. */
+	function add(
+		some: readonly Cue[],
+		{ first, time, speed }: { first: number; time: number; speed: number },
+		comes: (cue: Cue) => boolean = () => false,
+	) {
 		const when = (it: number) => time + Math.max(0, it - first) / speed;
-		for (const cue of cues) {
+		for (const cue of some) {
 			if (cue.to <= first) continue;
 			if (cue.kind === "music" && cue.piece !== piece) continue;
 			const buffer = buffers.get(cue.clip)!;
 			const { loops } = clips[cue.clip]!;
-			const whole = anew && cue.kind === "voice" && second - cue.from <= BEGUN;
-			const into = whole ? 0 : Math.max(0, first - cue.from);
+			const into = comes(cue) ? 0 : Math.max(0, first - cue.from);
 			if (!loops && into >= buffer.duration) continue;
 			const source = context.createBufferSource();
 			source.buffer = buffer;
 			source.loop = !!loops;
 			source.playbackRate.value = speed;
 			const gain = context.createGain();
-			source.connect(gain).connect(outs[cue.kind]);
+			const much = 10 ** ((cue.loud ?? 0) / 20);
+			gain.gain.value = much;
+			source.connect(gain);
+			if (much > 1) {
+				const shaper = context.createWaveShaper();
+				shaper.curve = bent;
+				// (It reads from -1 to 1, and is to read twice as far.)
+				const half = context.createGain();
+				half.gain.value = 0.5;
+				gain.connect(half).connect(shaper).connect(outs[cue.kind]);
+			} else gain.connect(outs[cue.kind]);
 			const [from, to] = [when(cue.from), when(cue.to)];
 			const over = (cue.soft ? SOFT : QUICK) / speed;
 			if (cue.soft || into) {
 				gain.gain.setValueAtTime(0, from);
 				gain.gain.linearRampToValueAtTime(
-					1,
+					much,
 					from + (into ? QUICK : Math.min(over, (to - from) / 2)),
 				);
 			}
 			if (cue.soft) {
-				gain.gain.setValueAtTime(1, Math.max(from + QUICK, to - over));
+				gain.gain.setValueAtTime(much, Math.max(from + QUICK, to - over));
 				gain.gain.linearRampToValueAtTime(0, to);
 			}
 			source.start(from, loops ? into % buffer.duration : into);
 			if (cue.soft) source.stop(to);
-			going.push({ source, gain });
+			going.push({ cue, source, gain });
 		}
 	}
 	function level(kind: Cue["kind"], much: number, soon = GIVES) {
@@ -168,6 +224,29 @@ export async function createSound(
 			piece = other;
 			silence();
 		},
+		async put(nextClips, nextCues) {
+			const mine = ++turn;
+			await unpacked(nextClips);
+			if (mine !== turn) return;
+			for (const name of buffers.keys())
+				if (!nextClips[name]) buffers.delete(name);
+			[clips, cues] = [nextClips, nextCues];
+			if (!since) return;
+			const left = new Map(cues.map((cue) => [heardAs(cue), cue]));
+			const [stay, go] = [new Array<Going>(), new Array<Going>()];
+			for (const it of going) {
+				const as = heardAs(it.cue);
+				(left.has(as) ? stay : go).push(it);
+				left.delete(as);
+			}
+			end(go);
+			going = stay;
+			const { speed } = since;
+			const time = context.currentTime + LEAD;
+			const first = since.second + (time - since.time) * speed;
+			add([...left.values()], { first, time, speed });
+		},
+		clip: (name) => buffers.get(name),
 		ahead(second) {
 			const now = heard();
 			return now === undefined ? undefined : now - second;

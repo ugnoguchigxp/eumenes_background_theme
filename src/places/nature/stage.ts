@@ -230,7 +230,7 @@ export function tree(
 	const r = stage.random;
 	// (None stands in the water.)
 	const { bank, woods } = stage.land.soil(x, z);
-	if (bank < 0.5) return;
+	if (bank < 0.5 || stage.land.free(x, z) > 0.4) return;
 	stage.trees.push({
 		model: modelAt(stage.land, name, x, z, woods),
 		x,
@@ -263,6 +263,7 @@ export function strew(
 		ground: stage.land.height,
 		random: stage.random,
 	})) {
+		if (stage.land.free(rock.at[0], rock.at[2]) > 0.4) continue;
 		const near = route.near(rock.at[0], rock.at[2], 9);
 		if (near && near.away < 1.15 + rock.width * 0.62) continue;
 		stage.rocks[dry ? "dry" : "green"].push(rock);
@@ -346,6 +347,7 @@ export function* undergrowth(stage: Stage, tries: number): Generator<void> {
 		land.soil(x, z, soil);
 		const { path } = soil;
 		if (path < 1.3 || soil.sea > 0 || soil.bank < 0.5) continue;
+		if (land.free(x, z) > 0.4) continue;
 		// Low where it grows into the path.
 		const edge = 0.55 + 0.45 * smooth(1.3, 3, path);
 		if (soil.woods > 0.45) {

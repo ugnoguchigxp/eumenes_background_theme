@@ -2,6 +2,12 @@
 	"format": 2,
 	"title": "桃太郎のはじまり",
 	"seed": 12,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		},
+		"prelude": 3
+	},
 	"cast": [
 		{
 			"id": "grandmother",
@@ -10,6 +16,9 @@
 				"seed": 12,
 				"sex": -1,
 				"age": 72
+			},
+			"voice": {
+				"name": "older-woman-warm"
 			}
 		},
 		{
@@ -19,6 +28,9 @@
 				"seed": 7,
 				"sex": 1,
 				"age": 74
+			},
+			"voice": {
+				"name": "older-man-kind"
 			}
 		}
 	],
@@ -40,6 +52,19 @@
 			"title": "川",
 			"stage": "river-bank",
 			"time": "morning",
+			"sound": {
+				"around": [
+					{
+						"sound": "river-1"
+					},
+					{
+						"sound": "birds-1"
+					}
+				],
+				"music": {
+					"sound": "music-river-1"
+				}
+			},
 			"begins": {
 				"at": {
 					"grandmother": "washing-place",
@@ -93,7 +118,12 @@
 							"id": "e6",
 							"do": "pickUp",
 							"who": "grandmother",
-							"what": "peach"
+							"what": "peach",
+							"sounds": [
+								{
+									"sound": "splash-1"
+								}
+							]
 						}
 					]
 				},
@@ -104,7 +134,10 @@
 							"id": "e7",
 							"do": "say",
 							"who": "grandmother",
-							"text": "まあ、大きな桃だこと。おじいさんに見せましょう。"
+							"text": "まあ、大きな桃だこと。おじいさんに見せましょう。",
+							"voice": {
+								"read": "まあ、おおきな、ももだこと。おじいさんに見せましょう。"
+							}
 						},
 						{
 							"id": "e8",
@@ -126,6 +159,19 @@
 			"title": "土手",
 			"stage": "river-bank",
 			"time": "morning",
+			"sound": {
+				"around": [
+					{
+						"sound": "river-1"
+					},
+					{
+						"sound": "birds-1"
+					}
+				],
+				"music": {
+					"sound": "music-river-1"
+				}
+			},
 			"begins": {
 				"at": {
 					"grandmother": "washing-place",
@@ -162,7 +208,10 @@
 							"id": "e13",
 							"do": "say",
 							"who": "grandfather",
-							"text": "これは重そうだ。わしが持とう。"
+							"text": "これは重そうだ。わしが持とう。",
+							"voice": {
+								"read": "これは重そうだ。わしがもとう。"
+							}
 						},
 						{
 							"id": "e38",
@@ -207,6 +256,16 @@
 			"title": "家",
 			"stage": "old-house",
 			"time": "evening",
+			"sound": {
+				"around": [
+					{
+						"sound": "hearth-1"
+					}
+				],
+				"music": {
+					"sound": "music-house-1"
+				}
+			},
 			"begins": {
 				"at": {
 					"grandmother": "beside",
@@ -244,7 +303,12 @@
 							"id": "e20",
 							"do": "putDown",
 							"who": "grandfather",
-							"what": "peach"
+							"what": "peach",
+							"sounds": [
+								{
+									"sound": "puts-1"
+								}
+							]
 						}
 					]
 				},
@@ -277,7 +341,16 @@
 							"id": "e24",
 							"do": "comeOpen",
 							"what": "peach",
-							"who": "grandfather"
+							"who": "grandfather",
+							"sounds": [
+								{
+									"sound": "opens-1"
+								},
+								{
+									"sound": "baby-1",
+									"after": 1.5
+								}
+							]
 						},
 						{
 							"id": "e39",

@@ -3,7 +3,13 @@
  * the things made that it needs: each once, and kept while the work changes under it. Whoever calls runs the loop and
  * tells the time.
  */
-import { PerspectiveCamera, Vector3, type WebGLRenderer } from "three";
+import {
+	type Group,
+	type Object3D,
+	PerspectiveCamera,
+	Vector3,
+	type WebGLRenderer,
+} from "three";
 import {
 	tableAt,
 	timetables,
@@ -18,10 +24,18 @@ import {
 } from "../play";
 import { known, own } from "../play/registered";
 import { createClock, type Clock } from "./clock";
-import type { MakeStage, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import type {
+	MakeSpell,
+	MakeStage,
+	PersonDrawn,
+	PropDrawn,
+	SpellDrawn,
+	StageDrawn,
+} from "./drawn";
 import type { Heights } from "./near";
 import { obeyed } from "./orders";
 import { setting, type Setting } from "./scene";
+import { sample, spellKey } from "./spells";
 import { createView, type View } from "./view";
 
 type Asked = Readonly<Record<string, unknown>>;
@@ -29,6 +43,7 @@ type Asked = Readonly<Record<string, unknown>>;
 export type Makers = {
 	stages: Readonly<Record<string, MakeStage>>;
 	props: Readonly<Record<string, (values?: Asked) => PropDrawn>>;
+	spells?: Readonly<Record<string, MakeSpell>>;
 	person(asked: Asked): PersonDrawn;
 	/** How somebody moves, without anybody being drawn. */
 	body(asked: Asked): Body;
@@ -71,6 +86,10 @@ type Made = {
 	stage: StageDrawn;
 	people: Map<string, PersonDrawn>;
 	things: Map<string, PropDrawn>;
+	/** One of each spell that is cast here, never seen: with it the graphics card is ready for all others. */
+	spells: Map<string, SpellDrawn>;
+	/** What each of the people ever has on, by what both are kept by. */
+	worn: Map<string, Set<string>>;
 	/** How often somebody new came onto it, and up to which of them all has been got ready to be drawn. */
 	came: number;
 	ready: number;
@@ -81,6 +100,78 @@ type Made = {
 const turnedIn = ({ things }: Scene) =>
 	new Map([...things].flatMap(([id, { much }]) => (much ? [[id, much]] : [])));
 
+/** Has these in a group, and nothing else. */
+function only(objects: readonly Object3D[], group: Group) {
+	const same =
+		group.children.length === objects.length &&
+		objects.every(({ parent }) => parent === group);
+	if (same) return;
+	group.clear();
+	for (const object of objects) group.add(object);
+}
+/** Lets go of whoever and whatever is not kept there any more. */
+function release(
+	{ people, things, spells }: Made,
+	kept: ReadonlySet<string> = new Set(),
+) {
+	for (const all of [people, things])
+		for (const [key, drawn] of all) {
+			if (kept.has(key)) continue;
+			drawn.object.removeFromParent();
+			drawn.dispose();
+			all.delete(key);
+		}
+	for (const [key, drawn] of spells) {
+		if (kept.has(key)) continue;
+		drawn.dispose();
+		spells.delete(key);
+	}
+}
+/** Gets ready all who have come onto a stage, for as long as it is `kept`. */
+async function preparing(own: Made, kept: () => boolean) {
+	const { stage, people, things, spells } = own;
+	let waited = false;
+	while (own.ready < own.came && kept()) {
+		const { came } = own;
+		const fetched = [...things].flatMap(([key, thing]) =>
+			thing.ready
+				? thing.ready.catch((why: unknown) => {
+						// What failed once may not fail again: it is made anew for whoever asks next.
+						if (things.get(key) === thing) things.delete(key);
+						thing.dispose();
+						throw why;
+					})
+				: [],
+		);
+		if (!waited && fetched.length) {
+			await Promise.all(fetched);
+			// (Others may have come meanwhile, or it may have gone.)
+			waited = own.came === came;
+			continue;
+		}
+		waited = false;
+		for (const [key, { fits }] of people)
+			fits?.([...(own.worn.get(key) ?? [])].map((it) => things.get(it)!));
+		stage.actors.clear();
+		for (const { object } of [...people.values(), ...things.values()]) {
+			// (Even what is still shut in another: it is not to be made when that is opened.)
+			object.visible = true;
+			stage.actors.add(object);
+		}
+		stage.air.clear();
+		for (const { object, solid } of spells.values()) {
+			// (All of it, though nothing is there yet: what is not seen is not made ready.)
+			solid.traverse((it) => void (it.visible = true));
+			stage.actors.add(solid);
+			stage.air.add(object);
+		}
+		await stage.prepare();
+		own.ready = came;
+	}
+}
+/** Whether the same things are in both. */
+const alike = (one = new Set<string>(), other = new Set<string>()) =>
+	one.size === other.size && [...one].every((it) => other.has(it));
 /** Gives the page its turn. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
 
@@ -134,6 +225,19 @@ export function createShow({
 	};
 	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
 
+	/** Who has what on at some time in these scenes. */
+	function wornIn(here: readonly Timetable[]) {
+		const all = new Map<string, Set<string>>();
+		for (const table of here)
+			for (const [id, stays] of table.things)
+				for (const stay of stays) {
+					if (!("worn" in stay)) continue;
+					const who = keyOf(stay.worn, table);
+					all.set(who, (all.get(who) ?? new Set()).add(keyOf(id, table)));
+				}
+		return all;
+	}
+
 	/** Has everything made that the tables need, and nothing else kept. */
 	function gather() {
 		const wanted = new Map<string, Timetable[]>();
@@ -141,22 +245,18 @@ export function createShow({
 			const key = stageOf(table);
 			wanted.set(key, [...(wanted.get(key) ?? []), table]);
 		}
-		for (const [key, { stage, people, things }] of made) {
+		for (const [key, own] of made) {
 			const here = wanted.get(key) ?? [];
 			const keys = new Set(
 				here.flatMap((it) =>
 					[...it.people.keys(), ...it.things.keys()].map((id) => keyOf(id, it)),
 				),
 			);
-			for (const all of [people, things])
-				for (const [one, drawn] of all) {
-					if (keys.has(one)) continue;
-					drawn.object.removeFromParent();
-					drawn.dispose();
-					all.delete(one);
-				}
+			for (const { casts } of here)
+				for (const cast of casts) keys.add(spellKey(cast));
+			release(own, keys);
 			if (here.length) continue;
-			stage.dispose();
+			own.stage.dispose();
 			made.delete(key);
 		}
 		for (const [key, here] of wanted) {
@@ -169,13 +269,20 @@ export function createShow({
 					stage,
 					people: new Map(),
 					things: new Map(),
+					spells: new Map(),
+					worn: new Map(),
 					came: 1,
 					ready: 0,
 				};
 				made.set(key, own);
 			}
-			const { people, things } = own;
+			const { people, things, spells } = own;
 			for (const table of here) {
+				for (const cast of table.casts) {
+					if (spells.has(spellKey(cast))) continue;
+					spells.set(spellKey(cast), sample(cast, makers.spells));
+					own.came++;
+				}
 				for (const id of table.people.keys()) {
 					const { person } = work!.cast.find((one) => one.id === id)!;
 					if (people.has(keyOf(id, table))) continue;
@@ -190,45 +297,20 @@ export function createShow({
 					own.came++;
 				}
 			}
+			const worn = wornIn(here);
+			// (What is new to somebody has to be fitted to them, and what they have on no more is to go.)
+			for (const who of people.keys())
+				if (!alike(worn.get(who), own.worn.get(who))) own.came++;
+			own.worn = worn;
 		}
 	}
 	/** Gets ready whoever is on a stage, one lot after another: a stage is never at it twice at once. */
 	function prepared(own: Made): Promise<void> {
 		if (own.ready === own.came) return Promise.resolve();
-		own.busy ??= preparing(own).finally(() => (own.busy = undefined));
+		own.busy ??= preparing(own, () => [...made.values()].includes(own)).finally(
+			() => (own.busy = undefined),
+		);
 		return own.busy;
-	}
-	async function preparing(own: Made) {
-		const { stage, people, things } = own;
-		let waited = false;
-		while (own.ready < own.came && [...made.values()].includes(own)) {
-			const { came } = own;
-			const fetched = [...things].flatMap(([key, thing]) =>
-				thing.ready
-					? thing.ready.catch((why: unknown) => {
-							// What failed once may not fail again: it is made anew for whoever asks next.
-							if (things.get(key) === thing) things.delete(key);
-							thing.dispose();
-							throw why;
-						})
-					: [],
-			);
-			if (!waited && fetched.length) {
-				await Promise.all(fetched);
-				// (Others may have come meanwhile, or it may have gone.)
-				waited = own.came === came;
-				continue;
-			}
-			waited = false;
-			stage.actors.clear();
-			for (const { object } of [...people.values(), ...things.values()]) {
-				// (Even what is still shut in another: it is not to be made when that is opened.)
-				object.visible = true;
-				stage.actors.add(object);
-			}
-			await stage.prepare();
-			own.ready = came;
-		}
 	}
 	/** What the view has to know of a scene to go near to somebody. */
 	function heightsOn(table: Timetable): Heights {
@@ -250,9 +332,16 @@ export function createShow({
 			stage,
 			people: of(table.people.keys(), people),
 			things: of(table.things.keys(), things),
+			spells: makers.spells,
 		});
 		settings.set(table, own);
 		return own;
+	}
+
+	/** Lets go of what was made for the scenes of the work that was put last. */
+	function forget() {
+		for (const own of settings.values()) own.dispose();
+		settings = new Map();
 	}
 
 	return {
@@ -281,7 +370,7 @@ export function createShow({
 			});
 			const mine = ++turn;
 			[work, tables] = [judged.work, next];
-			settings = new Map();
+			forget();
 			last = undefined;
 			clock.change(tables, now);
 			gather();
@@ -310,15 +399,10 @@ export function createShow({
 			const table = tableAt(tables, second);
 			const own = table && made.get(stageOf(table));
 			if (gone || !table || !own || own.ready < own.came) return;
-			const { objects, set, standing } = settingOf(table);
+			const { objects, air, set, standing, shines } = settingOf(table);
 			const { stage } = own;
-			if (
-				stage.actors.children.length !== objects.length ||
-				objects.some(({ parent }) => parent !== stage.actors)
-			) {
-				stage.actors.clear();
-				for (const object of objects) stage.actors.add(object);
-			}
+			only(objects, stage.actors);
+			only(air, stage.air);
 			const scene = set(second);
 			const plan = planOf(table);
 			view.enter(table.scene);
@@ -328,6 +412,7 @@ export function createShow({
 				scene.hour,
 				standing(scene),
 				turnedIn(scene),
+				shines(second),
 			);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;
@@ -363,12 +448,10 @@ export function createShow({
 			turn++;
 			gone = true;
 			renderer.domElement.removeEventListener("webglcontextlost", loses);
-			for (const { stage, people, things } of made.values()) {
-				for (const one of [...people.values(), ...things.values()]) {
-					one.object.removeFromParent();
-					one.dispose();
-				}
-				stage.dispose();
+			forget();
+			for (const own of made.values()) {
+				release(own);
+				own.stage.dispose();
 			}
 			made.clear();
 		},

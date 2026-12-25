@@ -7,7 +7,7 @@
 import { mended } from "../algorithms/values";
 import { about, add, clamp, sub, type V } from "../algorithms/vector";
 import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
-import type { State } from "../play";
+import type { State, Worn } from "../play";
 import type { Joint, Making, OneGrip, Thing } from "../things/kit/thing";
 import type { HouseholdFile } from "./household";
 
@@ -38,8 +38,15 @@ export type Held = {
 	};
 };
 
-/** A thing as a stage has it: with `hand`, whoever holds it has it in one alone; with `file`, its look is in that (./household.ts). */
-export type Staged = Making & { hand?: "one"; file?: HouseholdFile };
+/**
+ * A thing as a stage has it: with `hand`, whoever holds it has it in one alone; `wears`: where somebody has it on from the
+ * beginning of a scene; with `file`, its look is in that (./household.ts).
+ */
+export type Staged = Making & {
+	hand?: "one";
+	wears?: Worn;
+	file?: HouseholdFile;
+};
 
 /** Metres between it and whoever holds it; and how far off something small is, for the hands themselves take room. */
 const CLEAR = 0.01;
@@ -189,7 +196,13 @@ export function onStage(
 		means = make.means,
 		most = {},
 		hand,
-	}: { means?: string; most?: Most; hand?: Staged["hand"] } = {},
+		wears,
+	}: {
+		means?: string;
+		most?: Most;
+		hand?: Staged["hand"];
+		wears?: Worn;
+	} = {},
 ): Staged {
 	/** What is usual elsewhere, but larger than can be had here. */
 	const lowered: Record<string, number> = {};
@@ -204,7 +217,7 @@ export function onStage(
 	return Object.assign(
 		(asked: Asked = {}, seed?: number) =>
 			make({ ...lowered, ...mended(values, asked) }, seed),
-		{ means, values, ...(hand && { hand }) },
+		{ means, values, ...(hand && { hand }), ...(wears && { wears }) },
 	);
 }
 

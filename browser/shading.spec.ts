@@ -94,6 +94,7 @@ for (const [name, times] of [
 	["station-platform", [1, 3]],
 	["stone-square", [1, 3]],
 	["temple-veranda", [1, 3]],
+	["waterfall-basin", [1, 3]],
 ] as const)
 	test(`${name}: it is dark round shoes, and nowhere else`, async () => {
 		await open(name);
@@ -246,6 +247,7 @@ const was = {
 	"station-platform": [126, 140, 115, 121],
 	"stone-square": [108, 118, 110, 106],
 	"temple-veranda": [133, 139, 137, 128],
+	"waterfall-basin": [110, 125, 124, 103],
 } as const;
 /** Of the others the second has the darkest skin that there is. */
 const cast = [

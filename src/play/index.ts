@@ -5,16 +5,21 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
+export type { Gesture } from "./gestures";
 export { digest } from "./digest";
+export { type Dress, dresses } from "./dressing";
+export { sceneFrom, tableAt } from "./finding";
 export { edited, editForm, type Edit, type Edited } from "./edit";
 export { orderForm, type Order } from "./order";
 export { playedAt, playedForm, type Played } from "./played";
 export type {
 	Body,
+	Fixture,
 	Registered,
 	Spot,
 	StagePlan,
 	Way,
+	Worn,
 	Wrong,
 } from "./registered";
 export { sceneAt, type PersonNow, type Scene } from "./scene";
@@ -36,10 +41,6 @@ export {
 } from "./script";
 export { insideOf } from "./standing";
 export {
-	lulls,
-	sceneFrom,
-	silences,
-	tableAt,
 	timetables,
 	TURNS,
 	type Lying,
@@ -47,6 +48,8 @@ export {
 	type Timing,
 	LOWERS,
 } from "./timetable";
+export { eyesAt, headOf, seatOf } from "./seats";
 export { recorded } from "./versions";
 export { stepAt, type Step } from "./ways";
 export type { Kind } from "./wrong";
+export { lulls, silences } from "./silences";

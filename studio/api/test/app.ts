@@ -6,16 +6,18 @@ import type { Ask } from "../../shared/making";
 import { readAppEnv } from "../app/env";
 import { createApp } from "../app/hono";
 import { createSqliteDbRuntime } from "../db";
+import type { Speak } from "../modules/sounds/voices";
 import { runSqliteMigrations } from "../db/migrate-sqlite";
 
 export const site = "http://localhost:5173";
 
-/** `ask` stands for the model: without it nobody writes. */
+/** `ask` stands for the model: without it nobody writes. `speak` stands for LARM: without it nobody speaks. */
 export async function openApp(
 	more: Record<string, string> = {},
 	ask: Ask = async () => {
 		throw new Error("nobody is asked in this test");
 	},
+	speak?: Speak,
 ) {
 	const folder = mkdtempSync(join(tmpdir(), "studio-api-"));
 	const databaseUrl = join(folder, "studio.sqlite");
@@ -27,7 +29,13 @@ export async function openApp(
 	await runSqliteMigrations(env);
 	const dbRuntime = createSqliteDbRuntime(env);
 	const stopping = new AbortController();
-	const app = createApp({ env, dbRuntime, ask, stopping });
+	const app = createApp({
+		env,
+		dbRuntime,
+		ask,
+		stopping,
+		...(speak && { speak }),
+	});
 	return {
 		folder,
 		databaseUrl,

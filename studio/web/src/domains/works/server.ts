@@ -1,4 +1,6 @@
 /** The ways of the API to works, with their answers read. */
+import { episodeList } from "@shared/schemas/episodes";
+import { episodeAudio } from "@shared/schemas/sounds";
 import {
 	askedWork,
 	editedWork,
@@ -15,6 +17,23 @@ const one = client.works[":id"];
 
 export const listWorks = async () =>
 	(await read(await client.works.$get(), workList)).works;
+export const listEpisodes = async () =>
+	(await read(await client.episodes.$get(), episodeList)).episodes;
+export const openEpisode = async (id: string, signal: AbortSignal) =>
+	read(
+		await client.episodes[":id"].work.$post(
+			{ param: { id } },
+			{ init: { signal } },
+		),
+		openWork,
+	);
+export const loadEpisodeAudio = async (id: string, signal: AbortSignal) =>
+	read(
+		await one.audio.$get({ param: { id } }, { init: { signal } }),
+		episodeAudio.nullable(),
+	);
+export const saveWork = async (id: string) =>
+	read(await one.save.$post({ param: { id } }), openWork);
 /** Makes a work: an empty one if none is given. */
 export const createWork = async (work?: unknown) =>
 	read(

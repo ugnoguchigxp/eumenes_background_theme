@@ -2,6 +2,11 @@
 	"format": 2,
 	"title": "花嫁トール（スリュムの歌）",
 	"seed": 301,
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"cast": [
 		{
 			"id": "thor",
@@ -12,37 +17,40 @@
 				"age": 36,
 				"body": {
 					"muscle": 2.2,
-					"height": 2.5,
+					"height": 2,
 					"weight": 1
-				},
-				"hair": {
-					"kind": "longWaves",
-					"hat": "none"
 				},
 				"look": {
 					"hair": "copper",
 					"beard": "longFull"
 				},
+				"blend": "northEuropean",
+				"costume": "medieval.northman",
+				"hair": {
+					"kind": "longWaves",
+					"hat": "none"
+				},
 				"wear": {
-					"top": "tunic",
-					"over": "none",
-					"bottom": "shalwar",
-					"shoes": "tallBoots",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "brown",
-					"tights": "none",
+					"shoulders": "cloak",
+					"over": "none",
 					"topColour": "#7a353f",
-					"overColour": "#7a353f",
 					"bottomColour": "#78533b",
-					"shoeColour": "#302f34"
-				},
-				"blend": "northEuropean"
+					"shoeColour": "#4a3a32",
+					"shouldersColour": "#3f4a5c",
+					"slung": "none",
+					"necklace": "none"
+				}
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -54,37 +62,41 @@
 				"age": 36,
 				"body": {
 					"muscle": 2.2,
-					"height": 2.5,
+					"height": 2,
 					"weight": 1
-				},
-				"hair": {
-					"kind": "longWaves",
-					"hat": "none"
 				},
 				"look": {
 					"hair": "copper",
 					"beard": "longFull"
 				},
+				"blend": "northEuropean",
+				"costume": "medieval.noblewoman",
+				"hair": {
+					"kind": "pigtails",
+					"hat": "none"
+				},
 				"wear": {
-					"top": "gatheredDress",
-					"over": "none",
-					"bottom": "none",
-					"shoes": "sandals",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "pearls",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
+					"top": "gown",
+					"over": "none",
+					"bottom": "none",
+					"shoulders": "none",
 					"topColour": "#ece9e1",
-					"overColour": "#ece9e1",
-					"bottomColour": "#ece9e1",
-					"shoeColour": "#78533b"
-				},
-				"blend": "northEuropean"
+					"trimColour": "#cbbd97",
+					"overColour": "#d9d3c4",
+					"slung": "none",
+					"necklace": "none"
+				}
+			},
+			"voice": {
+				"name": "man-rough"
 			}
 		},
 		{
@@ -97,34 +109,37 @@
 				"body": {
 					"weight": -1.2
 				},
-				"hair": {
-					"kind": "undercut",
-					"hat": "none"
-				},
 				"look": {
 					"hair": "black",
 					"beard": "goatee"
 				},
+				"blend": "northEuropean",
+				"costume": "medieval.northman",
+				"hair": {
+					"kind": "undercut",
+					"hat": "none"
+				},
 				"wear": {
-					"top": "tunic",
-					"over": "longCoat",
-					"bottom": "slim",
-					"shoes": "tallBoots",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#42424a",
-					"overColour": "#446151",
+					"over": "none",
+					"shoulders": "cape",
+					"topColour": "#446151",
 					"bottomColour": "#42424a",
-					"shoeColour": "#302f34"
-				},
-				"blend": "northEuropean"
+					"shoeColour": "#302f34",
+					"shouldersColour": "#3b4540",
+					"slung": "none",
+					"necklace": "none"
+				}
+			},
+			"voice": {
+				"name": "man-soft"
 			}
 		},
 		{
@@ -137,34 +152,38 @@
 				"body": {
 					"weight": -1.2
 				},
-				"hair": {
-					"kind": "undercut",
-					"hat": "none"
-				},
 				"look": {
 					"hair": "black",
 					"beard": "goatee"
 				},
+				"blend": "northEuropean",
+				"costume": "medieval.peasant",
+				"hair": {
+					"kind": "undercut",
+					"hat": "kerchief",
+					"hatColour": "#d9d2c0"
+				},
 				"wear": {
-					"top": "looseDress",
-					"over": "none",
-					"bottom": "none",
-					"shoes": "sandals",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#a0c3ac",
-					"overColour": "#a0c3ac",
-					"bottomColour": "#a0c3ac",
-					"shoeColour": "#78533b"
-				},
-				"blend": "northEuropean"
+					"top": "kirtle",
+					"over": "none",
+					"bottom": "none",
+					"shoulders": "none",
+					"topColour": "#7f9a86",
+					"slung": "none",
+					"waist": "waistApron",
+					"necklace": "none"
+				}
+			},
+			"voice": {
+				"name": "man-soft"
 			}
 		},
 		{
@@ -174,34 +193,35 @@
 				"seed": 3014,
 				"sex": -1,
 				"age": 28,
+				"costume": "medieval.noblewoman",
+				"blend": "northEuropean",
 				"hair": {
 					"kind": "braid",
 					"hat": "none"
 				},
 				"look": {
-					"hair": "blond",
-					"beard": "none"
+					"hair": "blond"
 				},
 				"wear": {
-					"top": "gatheredDress",
-					"over": "none",
-					"bottom": "none",
-					"shoes": "ankleBoots",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#688eb3",
-					"overColour": "#688eb3",
-					"bottomColour": "#688eb3",
-					"shoeColour": "#78533b"
-				},
-				"blend": "northEuropean"
+					"top": "gown",
+					"over": "none",
+					"bottom": "none",
+					"shoulders": "none",
+					"topColour": "#5f7f9e",
+					"slung": "none",
+					"necklace": "none"
+				}
+			},
+			"voice": {
+				"name": "young-woman-bright"
 			}
 		},
 		{
@@ -211,39 +231,31 @@
 				"seed": 3015,
 				"sex": 1,
 				"age": 52,
+				"costume": "medieval.king",
+				"blend": "northEuropean",
 				"body": {
 					"height": 3.5,
 					"weight": 2.8,
 					"muscle": 1
-				},
-				"hair": {
-					"kind": "messy",
-					"hat": "none"
 				},
 				"look": {
 					"hair": "darkBrown",
 					"beard": "longGoatee"
 				},
 				"wear": {
-					"top": "tunic",
-					"over": "wrapCoat",
-					"bottom": "shalwar",
-					"shoes": "tallBoots",
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#7c805b",
-					"overColour": "#42424a",
-					"bottomColour": "#78533b",
-					"shoeColour": "#302f34"
-				},
-				"blend": "northEuropean"
+					"slung": "none"
+				}
+			},
+			"voice": {
+				"name": "man-commanding"
 			}
 		},
 		{
@@ -253,67 +265,90 @@
 				"seed": 3016,
 				"sex": 1,
 				"age": 45,
+				"costume": "medieval.northman",
 				"blend": "northEuropean",
 				"look": {
 					"beard": "full"
 				},
 				"wear": {
+					"blocks": "none",
+					"overBlocks": "none",
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "none",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
-					"belt": "brown",
-					"tights": "none",
+					"over": "fleece",
+					"shoulders": "none",
 					"topColour": "#ece2c9",
-					"overColour": "#c79a4e",
-					"bottomColour": "#78533b",
-					"shoeColour": "#78533b",
-					"top": "bandShirt",
-					"over": "wrapCoat",
-					"bottom": "straight",
-					"shoes": "leather"
+					"overColour": "#b08d55",
+					"bottomColour": "#6b5a4a",
+					"shoeColour": "#5a4234",
+					"slung": "none",
+					"necklace": "none"
 				}
+			},
+			"voice": {
+				"name": "young-man-serious"
 			}
 		}
 	],
 	"props": [
 		{
 			"id": "hammer",
-			"name": "トールの槌",
+			"name": "トールのハンマー",
 			"prop": "hammer",
 			"values": {
-				"long": 0.6,
+				"long": 0.5,
 				"head": 0.24,
 				"stuff": "iron"
 			}
 		},
 		{
-			"id": "mead",
-			"name": "蜜酒の樽",
-			"prop": "barrel",
+			"id": "necklace",
+			"name": "フレイヤの首飾り",
+			"prop": "necklace"
+		},
+		{
+			"id": "veil",
+			"name": "花嫁のベール",
+			"prop": "veil",
 			"values": {
-				"belly": 0.16,
-				"hoops": "iron",
-				"wood": "oak"
+				"long": "lips"
+			}
+		},
+		{
+			"id": "feast",
+			"name": "お祝いのごちそう",
+			"prop": "feast",
+			"values": {
+				"left": "all"
+			}
+		},
+		{
+			"id": "bones",
+			"name": "食べ終わったごちそう",
+			"prop": "feast",
+			"values": {
+				"left": "bones"
 			}
 		}
 	],
 	"scenes": [
 		{
 			"id": "stolen",
-			"title": "消えた槌",
-			"stage": "old-house",
+			"title": "消えたハンマー",
+			"stage": "garden-pond",
 			"time": "morning",
+			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "table",
-					"heimdall": "stove",
-					"loki": "step",
-					"freyja": "door"
+					"thor": "bridge",
+					"heimdall": "bridge-far",
+					"loki": "path-end-beside",
+					"freyja": "path-end"
 				}
 			},
 			"beats": [
@@ -330,7 +365,7 @@
 							"id": "e2",
 							"do": "say",
 							"who": "thor",
-							"text": "無い。無いぞ。おれの槌が、無い！"
+							"text": "無い。無いぞ。おれのハンマーが、無い！"
 						}
 					]
 				},
@@ -346,7 +381,7 @@
 						{
 							"id": "e4",
 							"do": "narrate",
-							"text": "雷の神、トール。神々でいちばんの力持ちです。今朝は寝起きで、髪もひげも、逆立っています。"
+							"text": "雷の神、トール。神々でいちばんの力持ちです。ハンマーが無いと、ただの、力持ちです。"
 						}
 					]
 				},
@@ -357,12 +392,15 @@
 							"id": "e5",
 							"do": "walk",
 							"who": "loki",
-							"to": "beside"
+							"to": "bridge-beside"
 						},
 						{
 							"id": "e6",
 							"do": "narrate",
-							"text": "いたずらの神ロキが、フレイヤの羽の衣を借りて、空から調べに行きます。犯人は、あっさり認めました。"
+							"text": "いたずらの神ロキが、羽の衣を借りて、空から調べに行きます。犯人は、あっさり認めました。",
+							"voice": {
+								"read": "いたずらの神ロキが、はねのころもを借りて、空から調べに行きます。犯人は、あっさり認めました。"
+							}
 						}
 					]
 				},
@@ -371,9 +409,21 @@
 					"events": [
 						{
 							"id": "e7",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e8",
+							"do": "look",
+							"who": "thor",
+							"at": "loki"
+						},
+						{
+							"id": "e9",
 							"do": "say",
 							"who": "loki",
-							"text": "巨人の王スリュムです。槌は、地面の下、八マイルに埋めた。返してほしければ、フレイヤを嫁によこせ、と。"
+							"text": "巨人の王、スリュムです。ハンマーは、地の底に埋めた。返してほしければ、フレイヤと結婚させろ、と。"
 						}
 					]
 				},
@@ -381,13 +431,19 @@
 					"id": "b5",
 					"events": [
 						{
-							"id": "e8",
+							"id": "e10",
 							"do": "feel",
 							"who": "thor",
 							"mood": "glad"
 						},
 						{
-							"id": "e9",
+							"id": "e11",
+							"do": "look",
+							"who": "thor",
+							"at": "freyja"
+						},
+						{
+							"id": "e12",
 							"do": "say",
 							"who": "thor",
 							"text": "よし。フレイヤ、花嫁衣装を着ろ。"
@@ -398,28 +454,9 @@
 					"id": "b6",
 					"events": [
 						{
-							"id": "e10",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "angry"
-						},
-						{
-							"id": "e11",
-							"do": "startle",
-							"who": "thor",
-							"how": "back"
-						},
-						{
-							"id": "e12",
-							"do": "startle",
-							"who": "loki",
-							"how": "back"
-						},
-						{
 							"id": "e13",
-							"do": "say",
-							"who": "freyja",
-							"text": "絶対に、いや！"
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -428,8 +465,33 @@
 					"events": [
 						{
 							"id": "e14",
-							"do": "narrate",
-							"text": "女神の怒りの鼻息で、館じゅうが揺れ、自慢の首飾りが、はじけ飛びました。原作どおりです。"
+							"do": "feel",
+							"who": "freyja",
+							"mood": "angry"
+						},
+						{
+							"id": "e15",
+							"do": "look",
+							"who": "freyja",
+							"at": "thor"
+						},
+						{
+							"id": "e16",
+							"do": "startle",
+							"who": "thor",
+							"how": "back"
+						},
+						{
+							"id": "e17",
+							"do": "startle",
+							"who": "loki",
+							"how": "back"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "freyja",
+							"text": "絶対に、いや！"
 						}
 					]
 				},
@@ -437,15 +499,9 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e15",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "calm"
-						},
-						{
-							"id": "e16",
+							"id": "e19",
 							"do": "narrate",
-							"text": "神々は会議を開きます。出た案が、こちらです。"
+							"text": "女神が怒って、鼻を鳴らすと、お屋敷が揺れ、自慢の首飾りが、はじけ飛びました。原作どおりです。"
 						}
 					]
 				},
@@ -453,10 +509,15 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e17",
-							"do": "say",
+							"id": "e20",
+							"do": "feel",
 							"who": "heimdall",
-							"text": "花嫁衣装は、トールに着せましょう。"
+							"mood": "calm"
+						},
+						{
+							"id": "e21",
+							"do": "narrate",
+							"text": "見張りの神ヘイムダルが、思いつきます。"
 						}
 					]
 				},
@@ -464,22 +525,16 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e18",
-							"do": "startle",
-							"who": "thor",
-							"how": "down"
+							"id": "e22",
+							"do": "look",
+							"who": "heimdall",
+							"at": "thor"
 						},
 						{
-							"id": "e19",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "laughing"
-						},
-						{
-							"id": "e20",
+							"id": "e23",
 							"do": "say",
-							"who": "thor",
-							"text": "おれに！"
+							"who": "heimdall",
+							"text": "花嫁衣装は、トールに着せましょう。"
 						}
 					]
 				},
@@ -487,16 +542,9 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e21",
-							"do": "feel",
-							"who": "thor",
-							"mood": "troubled"
-						},
-						{
-							"id": "e22",
-							"do": "say",
-							"who": "thor",
-							"text": "いやだ。みんなに、笑われる。"
+							"id": "e24",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -504,21 +552,34 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e23",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "laughing"
+							"id": "e25",
+							"do": "startle",
+							"who": "thor",
+							"how": "down"
 						},
 						{
-							"id": "e24",
+							"id": "e26",
 							"do": "feel",
 							"who": "freyja",
 							"mood": "laughing"
 						},
 						{
-							"id": "e25",
-							"do": "narrate",
-							"text": "長い衣装。腰には、じゃらじゃらと鍵。胸には、大きな宝石。頭には、かわいい飾り。原作の、細かい指示です。"
+							"id": "e27",
+							"do": "feel",
+							"who": "thor",
+							"mood": "troubled"
+						},
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "thor",
+							"text": "おれに！"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "thor",
+							"text": "いやだ。みんなに、笑われる。"
 						}
 					]
 				},
@@ -526,10 +587,16 @@
 					"id": "b13",
 					"events": [
 						{
-							"id": "e26",
+							"id": "e30",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e31",
 							"do": "say",
 							"who": "loki",
-							"text": "黙って着なさい。槌が戻らなければ、この神々の国に、巨人が住みますよ。"
+							"text": "ハンマーが戻らなければ、この国に、巨人が住みますよ。"
 						}
 					]
 				},
@@ -537,16 +604,16 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e27",
+							"id": "e32",
 							"do": "feel",
 							"who": "loki",
 							"mood": "glad"
 						},
 						{
-							"id": "e28",
+							"id": "e33",
 							"do": "say",
 							"who": "loki",
-							"text": "大丈夫。私も、侍女になって付いていきますから。"
+							"text": "大丈夫。私も、召使いの娘になって、ついていきますから。"
 						}
 					]
 				},
@@ -554,7 +621,7 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e29",
+							"id": "e34",
 							"do": "narrate",
 							"text": "なぜか、こちらは乗り気でした。"
 						}
@@ -563,17 +630,23 @@
 			]
 		},
 		{
-			"id": "wedding",
-			"title": "大きな花嫁",
-			"stage": "old-house",
-			"time": "evening",
+			"id": "dressed",
+			"title": "花嫁の出来上がり",
+			"stage": "garden-pond",
+			"time": "day",
+			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "table",
-					"maid": "door",
-					"thrym": "stove",
-					"mead": "beside"
+					"bride": "bridge",
+					"freyja": "bridge-beside",
+					"necklace": "bridge-beside",
+					"veil": "bride",
+					"heimdall": "bridge-far",
+					"maid": "path-end"
+				},
+				"are": {
+					"veil": "raised"
 				}
 			},
 			"beats": [
@@ -581,9 +654,20 @@
 					"id": "b16",
 					"events": [
 						{
-							"id": "e30",
-							"do": "narrate",
-							"text": "巨人の館に、やって来た花嫁です。ひげは、ベールで隠れていると思ってください。"
+							"id": "e35",
+							"do": "shot",
+							"shot": "on-the-bridge"
+						},
+						{
+							"id": "e36",
+							"do": "feel",
+							"who": "bride",
+							"mood": "troubled"
+						},
+						{
+							"id": "e37",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				},
@@ -591,32 +675,27 @@
 					"id": "b17",
 					"events": [
 						{
-							"id": "e31",
+							"id": "e38",
 							"do": "feel",
-							"who": "thrym",
+							"who": "bride",
+							"mood": "angry"
+						},
+						{
+							"id": "e40",
+							"do": "feel",
+							"who": "freyja",
 							"mood": "glad"
 						},
 						{
-							"id": "e32",
-							"do": "say",
-							"who": "thrym",
-							"text": "金の角の牛もある。宝石もある。足りないのは、フレイヤ、おまえだけだった！"
-						}
-					]
-				},
-				{
-					"id": "b18",
-					"events": [
-						{
-							"id": "e33",
-							"do": "look",
-							"who": "bride",
-							"at": "mead"
+							"id": "e41",
+							"do": "pickUp",
+							"who": "freyja",
+							"what": "necklace"
 						},
 						{
-							"id": "e34",
+							"id": "e39",
 							"do": "narrate",
-							"text": "花嫁は、牛を一頭、鮭を八匹、女の客のごちそうを全部たいらげ、蜜酒を三樽、飲みほしました。"
+							"text": "長い衣装に、白いベールに、赤いひげ。"
 						}
 					]
 				},
@@ -624,16 +703,30 @@
 					"id": "b19",
 					"events": [
 						{
-							"id": "e35",
-							"do": "startle",
-							"who": "thrym",
-							"how": "back"
+							"id": "e43",
+							"do": "feel",
+							"who": "freyja",
+							"mood": "laughing"
 						},
 						{
-							"id": "e36",
+							"id": "e123",
+							"do": "feel",
+							"who": "bride",
+							"mood": "troubled"
+						},
+						{
+							"id": "e44",
+							"do": "use",
+							"who": "freyja",
+							"what": "necklace",
+							"how": "put-on",
+							"on": "bride"
+						},
+						{
+							"id": "e45",
 							"do": "say",
-							"who": "thrym",
-							"text": "あんなに大口で食べる花嫁は、見たことがない！"
+							"who": "freyja",
+							"text": "はい、花嫁さん。首飾りも、つなぎ直したわ。"
 						}
 					]
 				},
@@ -641,10 +734,21 @@
 					"id": "b20",
 					"events": [
 						{
-							"id": "e37",
+							"id": "e124",
+							"do": "shot",
+							"shot": "on-the-bridge"
+						},
+						{
+							"id": "e46",
+							"do": "look",
+							"who": "heimdall",
+							"at": "bride"
+						},
+						{
+							"id": "e47",
 							"do": "say",
-							"who": "maid",
-							"text": "八日間、何も召し上がっていなかったのです。お式が、楽しみで、楽しみで。"
+							"who": "heimdall",
+							"text": "……よく、お似合いです。"
 						}
 					]
 				},
@@ -652,38 +756,87 @@
 					"id": "b21",
 					"events": [
 						{
-							"id": "e38",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e39",
+							"id": "e48",
 							"do": "feel",
 							"who": "bride",
-							"mood": "troubled"
+							"mood": "angry"
 						},
 						{
-							"id": "e40",
+							"id": "e49",
+							"do": "use",
+							"who": "bride",
+							"what": "veil",
+							"how": "lower"
+						},
+						{
+							"id": "e50",
 							"do": "say",
-							"who": "thrym",
-							"text": "かわいいやつだ。"
+							"who": "bride",
+							"text": "言うな。"
+						},
+						{
+							"id": "e126",
+							"do": "feel",
+							"who": "freyja",
+							"mood": "laughing"
+						},
+						{
+							"id": "e127",
+							"do": "narrate",
+							"text": "顔は、隠れました。ひげは、隠れませんでした。"
 						}
 					]
 				},
 				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e51",
+							"do": "look",
+							"who": "maid",
+							"at": "bride"
+						},
+						{
+							"id": "e52",
+							"do": "feel",
+							"who": "maid",
+							"mood": "laughing"
+						},
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "maid",
+							"text": "まあ、低いお声。向こうでは、私が代わりに話しますね。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "wedding",
+			"title": "大きな花嫁",
+			"stage": "stone-square",
+			"time": "evening",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"bride": "square",
+					"necklace": "bride",
+					"veil": "bride",
+					"feast": "square",
+					"maid": "meeting",
+					"thrym": "tower"
+				}
+			},
+			"beats": [
+				{
 					"id": "b22",
 					"events": [
 						{
-							"id": "e41",
-							"do": "walk",
-							"who": "thrym",
-							"to": "beside"
-						},
-						{
-							"id": "e42",
+							"id": "e54",
 							"do": "narrate",
-							"text": "納得しました。気をよくしたスリュムは、口づけをしようと、ベールの中をのぞきます。"
+							"text": "巨人のお屋敷に、大きな花嫁が、着きました。"
 						}
 					]
 				},
@@ -691,16 +844,22 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e43",
-							"do": "startle",
+							"id": "e55",
+							"do": "feel",
 							"who": "thrym",
-							"how": "down"
+							"mood": "glad"
 						},
 						{
-							"id": "e44",
+							"id": "e56",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e57",
 							"do": "say",
 							"who": "thrym",
-							"text": "うわあ！目が、燃えている！"
+							"text": "宝石も、牛も、なんでもある。足りないのは、フレイヤ、おまえだけだった！"
 						}
 					]
 				},
@@ -708,16 +867,18 @@
 					"id": "b24",
 					"events": [
 						{
-							"id": "e45",
-							"do": "feel",
-							"who": "maid",
-							"mood": "calm"
+							"id": "e58",
+							"do": "look",
+							"who": "bride",
+							"at": "feast"
 						},
 						{
-							"id": "e46",
-							"do": "say",
-							"who": "maid",
-							"text": "八日間、眠っていらっしゃらないのです。お式が、楽しみで、楽しみで。"
+							"id": "e59",
+							"do": "narrate",
+							"text": "お祝いのごちそうは、牛が一頭、鮭が八匹、蜂蜜のお酒が三樽。もちろん、みんなで食べる分です。",
+							"voice": {
+								"read": "お祝いのごちそうは、牛が一頭、鮭が八匹、はちみつのお酒が、さんたる。もちろん、みんなで食べる分です。"
+							}
 						}
 					]
 				},
@@ -725,26 +886,61 @@
 					"id": "b25",
 					"events": [
 						{
-							"id": "e47",
-							"do": "narrate",
-							"text": "言いわけは、二回とも、同じです。"
+							"id": "e60",
+							"do": "shot",
+							"shot": "on-the-square"
+						},
+						{
+							"id": "e61",
+							"do": "feel",
+							"who": "bride",
+							"mood": "glad"
+						},
+						{
+							"id": "e62",
+							"do": "wait",
+							"long": "long"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "eaten",
+			"title": "八日間",
+			"stage": "stone-square",
+			"time": "night",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"bride": "square",
+					"necklace": "bride",
+					"veil": "bride",
+					"bones": "square",
+					"maid": "meeting",
+					"thrym": "tower"
+				}
+			},
+			"beats": [
 				{
 					"id": "b26",
 					"events": [
 						{
-							"id": "e48",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "laughing"
+							"id": "e63",
+							"do": "shot",
+							"shot": "on-the-square"
 						},
 						{
-							"id": "e49",
-							"do": "say",
-							"who": "thrym",
-							"text": "なんと、いじらしい！"
+							"id": "e64",
+							"do": "feel",
+							"who": "bride",
+							"mood": "calm"
+						},
+						{
+							"id": "e65",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				},
@@ -752,9 +948,15 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "e50",
+							"id": "e66",
+							"do": "look",
+							"who": "bride",
+							"at": "bones"
+						},
+						{
+							"id": "e67",
 							"do": "narrate",
-							"text": "二回とも、信じました。恋は、耳も悪くするようです。"
+							"text": "全部、花嫁が食べました。"
 						}
 					]
 				},
@@ -762,43 +964,45 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e51",
+							"id": "e68",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "surprised"
+						},
+						{
+							"id": "e69",
+							"do": "startle",
+							"who": "thrym",
+							"how": "back"
+						},
+						{
+							"id": "e70",
 							"do": "say",
 							"who": "thrym",
-							"text": "では、式を清めよう。槌を、花嫁の膝に置くのだ。"
+							"text": "あんなに大口で食べる花嫁は、見たことがない！"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "bringing",
-			"title": "返ってきた槌",
-			"stage": "old-house",
-			"time": "evening",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"bride": "table",
-					"maid": "door",
-					"thrym": "beside",
-					"hammer": "beside"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b29",
 					"events": [
 						{
-							"id": "e52",
-							"do": "pickUp",
-							"who": "thrym",
-							"what": "hammer"
+							"id": "e71",
+							"do": "feel",
+							"who": "maid",
+							"mood": "calm"
 						},
 						{
-							"id": "e53",
-							"do": "narrate",
-							"text": "盗んだ物を、盗まれた本人の膝へ。だれも、おかしいと思いません。"
+							"id": "e72",
+							"do": "look",
+							"who": "maid",
+							"at": "thrym"
+						},
+						{
+							"id": "e73",
+							"do": "say",
+							"who": "maid",
+							"text": "フレイヤ様は、八日間、何も食べていらっしゃらないのです。お式が、楽しみで、楽しみで。"
 						}
 					]
 				},
@@ -806,39 +1010,22 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "e54",
-							"do": "give",
+							"id": "e74",
+							"do": "feel",
 							"who": "thrym",
-							"what": "hammer",
-							"to": "bride"
+							"mood": "glad"
 						},
 						{
-							"id": "e55",
+							"id": "e76",
+							"do": "walk",
+							"who": "thrym",
+							"to": "square-beside"
+						},
+						{
+							"id": "e75",
 							"do": "say",
 							"who": "thrym",
-							"text": "さあ、花嫁よ。"
-						}
-					]
-				},
-				{
-					"id": "b31",
-					"events": [
-						{
-							"id": "e56",
-							"do": "feel",
-							"who": "bride",
-							"mood": "laughing"
-						},
-						{
-							"id": "e57",
-							"do": "feel",
-							"who": "maid",
-							"mood": "laughing"
-						},
-						{
-							"id": "e58",
-							"do": "narrate",
-							"text": "原作によれば、このとき花嫁の心は、胸の中で大笑いしたそうです。"
+							"text": "かわいいやつだ。"
 						}
 					]
 				},
@@ -846,16 +1033,44 @@
 					"id": "b32",
 					"events": [
 						{
-							"id": "e59",
-							"do": "feel",
-							"who": "bride",
-							"mood": "angry"
+							"id": "e78",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
 						},
 						{
-							"id": "e60",
-							"do": "say",
+							"id": "e79",
+							"do": "look",
 							"who": "bride",
-							"text": "返してもらったぞ。おれの槌を！"
+							"at": "thrym"
+						},
+						{
+							"id": "e81",
+							"do": "use",
+							"who": "thrym",
+							"what": "veil",
+							"how": "lift"
+						},
+						{
+							"id": "e77",
+							"do": "narrate",
+							"text": "口づけをしようと、ベールをめくります。"
+						}
+					]
+				},
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e80",
+							"do": "feel",
+							"who": "bride",
+							"mood": "blazing"
+						},
+						{
+							"id": "e139",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -863,16 +1078,16 @@
 					"id": "b33",
 					"events": [
 						{
-							"id": "e61",
+							"id": "e82",
 							"do": "startle",
 							"who": "thrym",
-							"how": "back"
+							"how": "down"
 						},
 						{
-							"id": "e62",
+							"id": "e83",
 							"do": "say",
 							"who": "thrym",
-							"text": "その声は！"
+							"text": "うわあ！目が、燃えている！"
 						}
 					]
 				},
@@ -880,15 +1095,246 @@
 					"id": "b34",
 					"events": [
 						{
-							"id": "e63",
-							"do": "startle",
-							"who": "thrym",
-							"how": "down"
+							"id": "e84",
+							"do": "look",
+							"who": "maid",
+							"at": "thrym"
 						},
 						{
-							"id": "e64",
+							"id": "e85",
+							"do": "say",
+							"who": "maid",
+							"text": "八日間、眠っていらっしゃらないのです。お式が、楽しみで、楽しみで。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e86",
 							"do": "narrate",
-							"text": "雷が鳴って、結婚式は、それきり終わりました。"
+							"text": "言いわけは、二回とも、同じです。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e87",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "laughing"
+						},
+						{
+							"id": "e88",
+							"do": "say",
+							"who": "thrym",
+							"text": "なんと、いじらしい！"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e89",
+							"do": "narrate",
+							"text": "二回とも、信じました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bringing",
+			"title": "返ってきたハンマー",
+			"stage": "stone-square",
+			"time": "night",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"bride": "square",
+					"necklace": "bride",
+					"veil": "bride",
+					"maid": "meeting",
+					"thrym": "square-beside",
+					"hammer": "square-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e90",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e91",
+							"do": "say",
+							"who": "thrym",
+							"text": "さあ、結婚式を清めよう。あのハンマーで！"
+						},
+						{
+							"id": "e92",
+							"do": "pickUp",
+							"who": "thrym",
+							"what": "hammer"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e94",
+							"do": "give",
+							"who": "thrym",
+							"what": "hammer",
+							"to": "bride"
+						},
+						{
+							"id": "e95",
+							"do": "say",
+							"who": "thrym",
+							"text": "受け取れ、花嫁よ。"
+						},
+						{
+							"id": "e93",
+							"do": "narrate",
+							"text": "盗んだ物を、盗まれた本人に渡す。だれも、おかしいと思いません。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e96",
+							"do": "feel",
+							"who": "bride",
+							"mood": "laughing"
+						},
+						{
+							"id": "e97",
+							"do": "feel",
+							"who": "maid",
+							"mood": "laughing"
+						},
+						{
+							"id": "e98",
+							"do": "narrate",
+							"text": "原作によれば、花嫁の心は、胸の中で大笑いしたそうです。"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e99",
+							"do": "feel",
+							"who": "bride",
+							"mood": "blazing"
+						},
+						{
+							"id": "e100",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e128",
+							"do": "use",
+							"who": "bride",
+							"what": "veil",
+							"how": "lift"
+						},
+						{
+							"id": "e101",
+							"do": "say",
+							"who": "bride",
+							"text": "返してもらったぞ。おれのハンマーを！"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e102",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "surprised"
+						},
+						{
+							"id": "e104",
+							"do": "say",
+							"who": "thrym",
+							"text": "その声は！"
+						},
+						{
+							"id": "e105",
+							"do": "use",
+							"who": "bride",
+							"what": "hammer",
+							"how": "swing"
+						},
+						{
+							"id": "e129",
+							"do": "cast",
+							"how": "thunder",
+							"on": "hammer"
+						},
+						{
+							"id": "e103",
+							"do": "startle",
+							"who": "thrym",
+							"how": "back"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e135",
+							"do": "shot",
+							"shot": "on-the-square"
+						},
+						{
+							"id": "e137",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e130",
+							"do": "cast",
+							"how": "thunder",
+							"on": "thrym",
+							"values": {
+								"size": 1.4
+							}
+						},
+						{
+							"id": "e107",
+							"do": "startle",
+							"who": "thrym",
+							"how": "flat"
+						},
+						{
+							"id": "e108",
+							"do": "narrate",
+							"text": "雷が落ちて、式は、それきり終わりました。",
+							"voice": {
+								"after": 2.4
+							}
 						}
 					]
 				}
@@ -897,28 +1343,57 @@
 		{
 			"id": "home",
 			"title": "帰り道",
-			"stage": "old-house",
-			"time": "night",
+			"stage": "garden-pond",
+			"time": "evening",
+			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "table",
-					"hammer": "table",
-					"loki": "beside"
+					"thor": "bridge",
+					"hammer": "bridge",
+					"loki": "bridge-beside"
 				}
 			},
 			"beats": [
 				{
-					"id": "b35",
+					"id": "b46",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e109",
+							"do": "feel",
+							"who": "thor",
+							"mood": "glad"
+						},
+						{
+							"id": "e110",
+							"do": "pickUp",
+							"who": "thor",
+							"what": "hammer"
+						},
+						{
+							"id": "e111",
+							"do": "narrate",
+							"text": "ハンマーは、無事に、戻りました。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e112",
 							"do": "feel",
 							"who": "thor",
 							"mood": "troubled"
 						},
 						{
-							"id": "e66",
+							"id": "e113",
+							"do": "look",
+							"who": "thor",
+							"at": "hammer"
+						},
+						{
+							"id": "e114",
 							"do": "say",
 							"who": "thor",
 							"text": "今日のことは、だれにも言うな。"
@@ -926,16 +1401,22 @@
 					]
 				},
 				{
-					"id": "b36",
+					"id": "b48",
 					"events": [
 						{
-							"id": "e67",
+							"id": "e115",
 							"do": "feel",
 							"who": "loki",
 							"mood": "calm"
 						},
 						{
-							"id": "e68",
+							"id": "e116",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e117",
 							"do": "say",
 							"who": "loki",
 							"text": "もちろんです。"
@@ -943,24 +1424,44 @@
 					]
 				},
 				{
-					"id": "b37",
+					"id": "b49",
 					"events": [
 						{
-							"id": "e69",
+							"id": "e118",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e119",
 							"do": "feel",
 							"who": "loki",
 							"mood": "laughing"
 						},
 						{
-							"id": "e70",
-							"do": "startle",
+							"id": "e120",
+							"do": "narrate",
+							"text": "七百年以上前に本になり、今も、世界中で読まれています。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e121",
+							"do": "feel",
 							"who": "thor",
-							"how": "back"
+							"mood": "surprised"
 						},
 						{
-							"id": "e71",
-							"do": "narrate",
-							"text": "七百年以上前に本に書きとめられ、今も、世界中で読まれています。"
+							"id": "e122",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				}

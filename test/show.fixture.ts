@@ -4,6 +4,7 @@ import type { Hour, Registered } from "../src/play";
 import {
 	createShow,
 	type Around,
+	type Makers,
 	type PersonDrawn,
 	type PropDrawn,
 	type Seen,
@@ -24,6 +25,7 @@ type Asked = Readonly<Record<string, unknown>>;
 export function theatre(
 	registered: Registered,
 	saying?: (text: string) => number,
+	spells?: Makers["spells"],
 ) {
 	const drawn: { from: Seen; second: number; hour: Hour }[] = [];
 	const stood: {
@@ -54,6 +56,7 @@ export function theatre(
 				const actors = new Group();
 				const stage: StageDrawn = {
 					actors,
+					air: new Group(),
 					groundAt: (x, z) => x / 10 + z,
 					waterAt: () => 2,
 					async prepare() {
@@ -94,6 +97,7 @@ export function theatre(
 					dispose: () => void log.push(`${called} goes`),
 				};
 			}),
+			...(spells && { spells }),
 			body: () => body,
 			person(who): PersonDrawn {
 				const { age = "somebody" } = who;

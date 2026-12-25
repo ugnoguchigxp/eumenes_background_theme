@@ -21,6 +21,8 @@
 		"format:check": "bun fmt --check --ignore-unknown '{api,web,shared,scripts,tests}/**' drizzle.config.ts playwright.config.ts",
 		"build:web": "bun scripts/build-web.ts",
 		"build": "bun run build:web",
+		"thumbnails": "bun scripts/episode-thumbnails.ts",
+		"voices:import": "bun scripts/episode-voices.ts",
 		"verify": "bun scripts/verify.ts",
 		"verify:local": "bun scripts/verify.ts --local",
 		"verify:e2e": "bun run --bun playwright test",

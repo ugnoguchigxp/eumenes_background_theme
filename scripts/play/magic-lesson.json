@@ -1,0 +1,413 @@
+{
+	"format": 2,
+	"title": "魔法のけいこ",
+	"seed": 8,
+	"cast": [
+		{
+			"id": "master",
+			"name": "師匠",
+			"person": {
+				"seed": 8,
+				"sex": 1,
+				"age": 71,
+				"costume": "medieval.wizard",
+				"look": {
+					"hair": "grey"
+				}
+			}
+		},
+		{
+			"id": "pupil",
+			"name": "弟子",
+			"person": {
+				"seed": 31,
+				"sex": -1,
+				"age": 19,
+				"costume": "medieval.townsfolk"
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "barrel",
+			"name": "樽",
+			"prop": "barrel"
+		}
+	],
+	"scenes": [
+		{
+			"id": "lesson",
+			"title": "広場",
+			"stage": "stone-square",
+			"time": "night",
+			"begins": {
+				"at": {
+					"master": "meeting",
+					"pupil": "square-beside",
+					"barrel": "square"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "b1e1",
+							"do": "narrate",
+							"text": "夜の広場で、魔法のけいこが始まりました。"
+						},
+						{
+							"id": "b1e2",
+							"do": "look",
+							"who": "pupil",
+							"at": "master"
+						},
+						{
+							"id": "b1e3",
+							"do": "look",
+							"who": "master",
+							"at": "pupil"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "b2e1",
+							"do": "say",
+							"who": "master",
+							"text": "まずは火じゃ。よく見ておれ。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "b3e1",
+							"do": "cast",
+							"who": "master",
+							"how": "fire"
+						},
+						{
+							"id": "b3e2",
+							"do": "say",
+							"who": "master",
+							"text": "火よ、ともれ。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "b4e1",
+							"do": "say",
+							"who": "pupil",
+							"text": "すごい！ 私もやってみます。"
+						},
+						{
+							"id": "b4e2",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "glad"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "b5e1",
+							"do": "cast",
+							"who": "pupil",
+							"how": "fire",
+							"on": "master"
+						},
+						{
+							"id": "b5e2",
+							"do": "say",
+							"who": "pupil",
+							"text": "火よ！"
+						},
+						{
+							"id": "b5e3",
+							"do": "startle",
+							"who": "master",
+							"how": "back"
+						},
+						{
+							"id": "b5e4",
+							"do": "feel",
+							"who": "master",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "b6e1",
+							"do": "say",
+							"who": "master",
+							"text": "こら。人に向けるでない。水で頭を冷やせ。"
+						},
+						{
+							"id": "b6e2",
+							"do": "feel",
+							"who": "master",
+							"mood": "angry"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "b7e1",
+							"do": "cast",
+							"who": "master",
+							"how": "water",
+							"on": "pupil"
+						},
+						{
+							"id": "b7e2",
+							"do": "startle",
+							"who": "pupil",
+							"how": "back"
+						},
+						{
+							"id": "b7e3",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "b8e1",
+							"do": "say",
+							"who": "master",
+							"text": "次は風。"
+						},
+						{
+							"id": "b8e2",
+							"do": "cast",
+							"who": "master",
+							"how": "wind",
+							"on": "pupil"
+						},
+						{
+							"id": "b8e3",
+							"do": "startle",
+							"who": "pupil",
+							"how": "back"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "b9e1",
+							"do": "say",
+							"who": "master",
+							"text": "そして氷。"
+						},
+						{
+							"id": "b9e2",
+							"do": "cast",
+							"who": "master",
+							"how": "ice",
+							"on": "pupil",
+							"values": {
+								"size": 0.8
+							}
+						},
+						{
+							"id": "b9e3",
+							"do": "startle",
+							"who": "pupil",
+							"how": "back"
+						},
+						{
+							"id": "b9e4",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "troubled"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "b10e1",
+							"do": "say",
+							"who": "pupil",
+							"text": "つ、冷たいです。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "b11e1",
+							"do": "say",
+							"who": "master",
+							"text": "土は、あの樽に向けよう。"
+						},
+						{
+							"id": "b11e2",
+							"do": "feel",
+							"who": "master",
+							"mood": "calm"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "b12e1",
+							"do": "cast",
+							"who": "master",
+							"how": "earth",
+							"on": "barrel"
+						},
+						{
+							"id": "b12e2",
+							"do": "look",
+							"who": "pupil",
+							"at": "barrel"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "b13e1",
+							"do": "say",
+							"who": "master",
+							"text": "雷は、天から呼ぶ。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "b14e1",
+							"do": "cast",
+							"how": "thunder",
+							"on": "barrel",
+							"values": {
+								"size": 1.3
+							}
+						},
+						{
+							"id": "b14e2",
+							"do": "startle",
+							"who": "pupil",
+							"how": "down"
+						},
+						{
+							"id": "b14e3",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "b15e1",
+							"do": "say",
+							"who": "master",
+							"text": "闇は、心の弱い者を包む。"
+						},
+						{
+							"id": "b15e2",
+							"do": "cast",
+							"who": "master",
+							"how": "dark",
+							"on": "pupil"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "b16e1",
+							"do": "say",
+							"who": "pupil",
+							"text": "何も、見えません……。"
+						},
+						{
+							"id": "b16e2",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "troubled"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "b17e1",
+							"do": "say",
+							"who": "master",
+							"text": "案ずるな。最後は光じゃ。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "b18e1",
+							"do": "cast",
+							"how": "light",
+							"on": "pupil"
+						},
+						{
+							"id": "b18e2",
+							"do": "feel",
+							"who": "pupil",
+							"mood": "glad"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "b19e1",
+							"do": "say",
+							"who": "pupil",
+							"text": "あたたかい。師匠、ありがとうございます。"
+						},
+						{
+							"id": "b19e2",
+							"do": "look",
+							"who": "pupil",
+							"at": "master"
+						}
+					]
+				}
+			],
+			"seen": "by-rule"
+		}
+	]
+}

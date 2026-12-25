@@ -1,0 +1,146 @@
+{
+	"model": "theater-ja",
+	"revision": "222d896a86ddc8d223ea1fe89aaedd803ad4520635b43f36803284fc09a42f4a",
+	"voices": [
+		{
+			"id": "young-man-bright",
+			"display_name": "青年・明るく軽い",
+			"group": "men",
+			"age": "20代",
+			"description": "明るく軽やかな青年。軽いテノールですばやく応じる。"
+		},
+		{
+			"id": "young-man-serious",
+			"display_name": "青年・まじめ",
+			"group": "men",
+			"age": "20〜30代",
+			"description": "落ち着いた中音。歯切れよく、ていねいに言い切る。"
+		},
+		{
+			"id": "man-calm",
+			"display_name": "壮年男性・穏やか",
+			"group": "men",
+			"age": "40〜50代",
+			"description": "静かな低めの声。間を取り、聞き手を安心させる。"
+		},
+		{
+			"id": "man-commanding",
+			"display_name": "壮年男性・威厳",
+			"group": "men",
+			"age": "40〜50代",
+			"description": "太く張りのある声。王や支配人のように力強く指示する。"
+		},
+		{
+			"id": "older-man-kind",
+			"display_name": "老年男性・温厚",
+			"group": "men",
+			"age": "70代",
+			"description": "少し息の混じる丸い声。ゆっくり、やさしく話す。"
+		},
+		{
+			"id": "older-man-sharp",
+			"display_name": "老年男性・頑固",
+			"group": "men",
+			"age": "70代",
+			"description": "乾いた響きで歯切れがよく、語尾が鋭い。"
+		},
+		{
+			"id": "man-rough",
+			"display_name": "壮年男性・豪快",
+			"group": "men",
+			"age": "30〜40代",
+			"description": "少しかすれ、ときどき笑いが混じる。気さくな親方や船乗り向け。"
+		},
+		{
+			"id": "man-soft",
+			"display_name": "成人男性・ひかえめ",
+			"group": "men",
+			"age": "30代",
+			"description": "やわらかな裏声寄りの響き。小声で丁寧に相談する役向け。"
+		},
+		{
+			"id": "young-woman-bright",
+			"display_name": "青年女性・朗らか",
+			"group": "women",
+			"age": "20代",
+			"description": "弾む明るい声。反応が速く、笑顔が聞こえる。"
+		},
+		{
+			"id": "young-woman-calm",
+			"display_name": "青年女性・落ち着き",
+			"group": "women",
+			"age": "20〜30代",
+			"description": "落ち着いた中音。波を抑え、言葉を滑らかにつなぐ。"
+		},
+		{
+			"id": "woman-firm",
+			"display_name": "壮年女性・しっかり者",
+			"group": "women",
+			"age": "40代",
+			"description": "芯があり、要点をはっきり伝える。会話を仕切る役向け。"
+		},
+		{
+			"id": "older-woman-warm",
+			"display_name": "老年女性・おだやか",
+			"group": "women",
+			"age": "70代",
+			"description": "ふわっと息を含んだ穏やかな声。間合いに余裕がある。"
+		},
+		{
+			"id": "woman-low",
+			"display_name": "壮年女性・低く堂々",
+			"group": "women",
+			"age": "40〜50代",
+			"description": "低音に厚みがある。堂々とした女王や院長向け。"
+		},
+		{
+			"id": "young-woman-dry",
+			"display_name": "青年女性・さっぱり",
+			"group": "women",
+			"age": "20〜30代",
+			"description": "抑揚が小さく、切れのある語尾。淡々と冗談を言う役向け。"
+		},
+		{
+			"id": "woman-lively",
+			"display_name": "壮年女性・気さく",
+			"group": "women",
+			"age": "30〜40代",
+			"description": "響きが前に出る。張りのある声で親しげに話す。"
+		},
+		{
+			"id": "older-woman-sharp",
+			"display_name": "老年女性・きびきび",
+			"group": "women",
+			"age": "70代",
+			"description": "細めで高い響き。はっきり言い切る年長者向け。"
+		},
+		{
+			"id": "boy-adventurous",
+			"display_name": "男の子・わんぱく",
+			"group": "children",
+			"age": "7〜10歳・男の子",
+			"description": "元気で前のめり。少し鼻にかかる弾む声。"
+		},
+		{
+			"id": "boy-thoughtful",
+			"display_name": "男の子・物静か",
+			"group": "children",
+			"age": "9〜11歳・男の子",
+			"description": "少し低めで慎重。考えてから小さめの声で話す。"
+		},
+		{
+			"id": "girl-bright",
+			"display_name": "女の子・はきはき",
+			"group": "children",
+			"age": "7〜10歳・女の子",
+			"description": "よく通る明るい声。はっきり、弾む調子で話す。"
+		},
+		{
+			"id": "girl-gentle",
+			"display_name": "女の子・おっとり",
+			"group": "children",
+			"age": "8〜10歳・女の子",
+			"description": "角のないやさしい響き。ゆったり、語尾を丸くおさめる。"
+		}
+	]
+}

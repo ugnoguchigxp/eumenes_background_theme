@@ -189,9 +189,91 @@
 		@apply ml-2 text-wrong not-italic;
 	}
 
+	/* The episode program. */
+	.studio-menu {
+		@apply mx-auto max-w-[82rem] px-4 sm:px-8;
+	}
+
+	.studio-nav {
+		@apply sticky top-0 z-10 flex min-h-14 flex-wrap items-center justify-between gap-x-5 gap-y-1 border-b border-[#675742] bg-page py-2;
+	}
+
+	.studio-nav h1,
+	.episode-hero h2 {
+		font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+	}
+
+	.studio-nav h1 {
+		@apply text-2xl font-semibold tracking-wide text-[#f1e8d7];
+	}
+
+	.studio-nav nav {
+		@apply flex flex-wrap gap-x-5 text-sm font-medium text-ink;
+	}
+
+	.studio-nav nav a {
+		@apply border-b border-transparent py-2 no-underline hover:border-chosen hover:text-chosen;
+	}
+
+	.episodes {
+		@apply grid scroll-mt-20 gap-4 pb-6;
+	}
+
+	.episode-hero {
+		@apply relative isolate flex h-[clamp(74px,8vw,94px)] items-center overflow-hidden border-b border-[#675742] bg-[#171412] px-4 sm:px-7;
+	}
+
+	.episode-hero img {
+		@apply absolute inset-y-0 right-0 -z-10 h-full w-full max-w-4xl object-cover object-[center_76%];
+	}
+
+	.episode-hero::after {
+		@apply absolute inset-0 -z-10;
+		content: "";
+		background: linear-gradient(
+			90deg,
+			#191513 0%,
+			#191513bf 32%,
+			transparent 77%
+		);
+	}
+
+	.episode-hero h2 {
+		@apply text-[clamp(1.8rem,4vw,2.8rem)] font-semibold tracking-wide text-[#f1e8d7];
+	}
+
+	.episode-cards {
+		@apply m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3;
+	}
+
+	.episode-cards a {
+		@apply grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-md border border-[#61523f] bg-[#22201e] text-ink no-underline transition-colors hover:border-chosen;
+	}
+
+	.episode-cover {
+		@apply aspect-video h-auto w-full bg-[#191513] object-cover;
+	}
+
+	.episode-caption {
+		@apply flex min-h-14 items-center justify-between gap-3 border-t border-[#61523f] px-3 py-2 text-sm font-semibold;
+		overflow-wrap: anywhere;
+	}
+
+	.episode-open {
+		@apply flex size-7 shrink-0 items-center justify-center rounded-full border border-chosen text-chosen;
+	}
+
+	.episode-open .icon {
+		@apply size-3;
+	}
+
+	.menu-works {
+		@apply mx-0 max-w-none scroll-mt-20 border-t border-border px-0 py-6;
+	}
+
 	/* The editor: scenes and cast, the picture, the script. */
 	.editor {
-		@apply grid h-dvh min-w-[68rem] grid-cols-[17rem_minmax(0,1fr)_23rem] grid-rows-[auto_auto_minmax(0,1fr)];
+		@apply grid h-dvh min-w-[68rem] grid-cols-[17rem_minmax(0,1fr)_23rem] grid-rows-[auto_auto_minmax(0,1fr)_auto];
 	}
 
 	.bar {
@@ -541,6 +623,179 @@
 
 	.lulls button {
 		@apply mr-3 text-muted underline;
+	}
+
+	/* What is heard, along the time of the work. */
+	.below {
+		@apply col-span-3 row-start-4 min-w-0;
+	}
+
+	.timeline {
+		@apply grid grid-cols-[minmax(0,1fr)] gap-1.5 border-t border-border bg-surface px-3 py-2 text-xs;
+	}
+
+	.timeline header,
+	.chosen {
+		@apply flex flex-wrap items-center gap-x-3 gap-y-1;
+	}
+
+	.chosen {
+		@apply min-h-8;
+	}
+
+	.chosen .pair {
+		@apply flex gap-3;
+	}
+
+	.chosen strong {
+		@apply max-w-72 truncate;
+	}
+
+	.chosen .field,
+	.much,
+	.zoom,
+	.reading {
+		@apply flex items-center gap-1.5 whitespace-nowrap text-muted;
+	}
+
+	.much input {
+		@apply w-18 rounded border border-border bg-page px-1.5 py-0.5 text-ink tabular-nums;
+	}
+
+	.chosen .field select,
+	.reading input {
+		@apply w-auto py-0.5 text-xs;
+	}
+
+	.zoom {
+		@apply ml-auto;
+	}
+
+	.making {
+		@apply flex items-center gap-2;
+	}
+
+	.making [role="alert"] {
+		@apply text-wrong;
+	}
+
+	.settings .much {
+		@apply justify-between;
+	}
+
+	.around {
+		@apply grid gap-1;
+	}
+
+	.lanes {
+		@apply grid grid-cols-[4rem_minmax(0,1fr)];
+	}
+
+	.lane-names {
+		@apply grid text-muted;
+	}
+
+	.lanes-room {
+		@apply overflow-x-auto;
+	}
+
+	.lanes-all {
+		@apply relative grid;
+	}
+
+	.lane-names,
+	.lanes-all {
+		grid-template-rows: 1.1rem 1.5rem 1.9rem 1.9rem 1rem 1.9rem 1.1rem;
+	}
+
+	.lane-names span {
+		@apply flex items-center;
+	}
+
+	.lane {
+		@apply relative border-t border-border/60;
+	}
+
+	button.axis {
+		@apply relative text-left text-[0.65rem] text-muted;
+	}
+
+	button.axis span {
+		@apply pointer-events-none absolute top-0 border-l border-border pl-0.5;
+	}
+
+	.lane-bar {
+		@apply absolute inset-y-0.5 cursor-ew-resize overflow-hidden rounded-sm border border-transparent text-left whitespace-nowrap;
+		background: color-mix(in srgb, var(--kind) 38%, var(--color-page));
+		touch-action: none;
+	}
+
+	.lane-bar[data-kind="voice"] {
+		--kind: var(--color-say);
+	}
+
+	.lane-bar[data-kind="effect"] {
+		--kind: var(--color-act);
+	}
+
+	.lane-bar[data-silent="true"] {
+		@apply border-dashed border-muted bg-transparent text-muted;
+	}
+
+	.lane-bar[aria-pressed="true"] {
+		@apply z-10 border-chosen;
+	}
+
+	.lane-bar[data-moved="true"]::after {
+		@apply absolute top-0 right-0.5 text-[0.6rem] text-chosen;
+		content: "●";
+	}
+
+	.lane-bar span {
+		@apply relative px-1 text-[0.7rem];
+	}
+
+	.lane-bar svg {
+		@apply pointer-events-none absolute inset-0 size-full opacity-45;
+	}
+
+	.lane-bar path {
+		@apply stroke-ink;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.walk {
+		@apply absolute bottom-0.5 h-1 rounded bg-muted/60;
+	}
+
+	.foot {
+		@apply absolute inset-y-1 w-0.5 bg-act;
+	}
+
+	.lasting {
+		@apply absolute flex items-center overflow-hidden rounded-sm border-b border-page bg-raised px-1 text-[0.6rem] leading-none whitespace-nowrap text-muted;
+	}
+
+	.lane-mark,
+	.lane-scene,
+	.lane-head {
+		@apply pointer-events-none absolute top-[1.1rem] bottom-0 border-l;
+	}
+
+	.lane-mark {
+		@apply border-dashed border-muted/70;
+	}
+
+	.lane-mark i {
+		@apply absolute top-0 left-0.5 text-[0.65rem] whitespace-nowrap text-ink not-italic;
+	}
+
+	.lane-scene {
+		@apply border-l-2 border-border;
+	}
+
+	.lane-head {
+		@apply top-0 z-20 border-l-2 border-chosen;
 	}
 
 	/* What opens over the page. */

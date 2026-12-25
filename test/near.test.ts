@@ -146,4 +146,68 @@ test("whoever speaks is not looked at through the back of somebody else, if they
 	expect(aside(alone.eye)).toBeLessThan(0.3);
 	expect(aside(beside.eye)).toBeGreaterThan(0.3);
 });
+
+test("whoever comes up the bank from the river is seen from before, and whoever goes down to it too", () => {
+	const plan = registered.stages["river-bank"]!;
+	const { bank, "washing-place": stone } = plan.marks;
+	const way = plan.ways.find(
+		({ between }) =>
+			between.includes("bank") && between.includes("washing-place"),
+	)!;
+	const up = [stone!.at, way.by![0]!, bank!.at];
+	for (const spots of [up, up.toReversed()]) {
+		const { eye } = near(
+			{ heads: spots.map((at) => ({ who: "one", at })), low: [] },
+			plan,
+			{ groundAt: grounds["river-bank"], eyes: () => 1.4 },
+		)!;
+		const [from, to] = [spots[0]!, spots.at(-1)!];
+		const [x, z] = [to[0] - from[0], to[1] - from[1]];
+		expect(x * (eye[0] - to[0]) + z * (eye[2] - to[1])).toBeGreaterThan(0);
+	}
+	// Whoever waits for them there is not seen from behind.
+	const beside = plan.marks["bank-beside"]!.at;
+	const [one, two] = [
+		up.map((at) => ({ who: "one", at })),
+		{ who: "two", at: beside },
+	];
+	for (const of of [
+		{ heads: one, low: [], by: [two] },
+		{ heads: [...one, two], low: [] },
+	]) {
+		const { eye } = near(of, plan, {
+			groundAt: grounds["river-bank"],
+			eyes: () => 1.4,
+		})!;
+		expect(eye[2]).toBeGreaterThan(beside[1]);
+	}
+});
+
+test("nobody walks past behind somebody who stands by, if they can be seen from elsewhere", () => {
+	const shot = (eye: [number, number, number]) => ({
+		means: "",
+		eye,
+		to: [0, 1, 0] as [number, number, number],
+		fov: 50,
+	});
+	const shots = {
+		wide: shot([0, 1.6, 9]),
+		medium: shot([6, 1.6, 9]),
+		above: shot([0, 9, 0.1]),
+	};
+	const way = [-2, 0, 2].map((x) => ({
+		who: "one",
+		at: [x, 0] as [number, number],
+	}));
+	const seen = (by: [number, number][]) =>
+		near(
+			{ heads: way, low: [], by: by.map((at) => ({ who: "two", at })) },
+			{ shots, marks: {} },
+			{ groundAt: () => 0, eyes: () => 1.5 },
+		)!.eye[0];
+	expect(seen([])).toBeLessThan(0.5);
+	// (Before them at a quarter of their way, and neither at its ends nor in the middle.)
+	expect(seen([[-0.8, 2]])).toBeGreaterThan(1);
+});
+
 const marks = (name: string) => registered.stages.kitchen!.marks[name]!.at;

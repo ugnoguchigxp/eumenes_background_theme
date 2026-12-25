@@ -4,22 +4,52 @@ import {
 	useSyncExternalStore,
 	type ReactNode,
 } from "react";
+import { clips, feet, registered, trackOf, type Judgement } from "@shared/play";
+import { withEpisodeAudio } from "@shared/episode-audio";
+import type { EpisodeAudio } from "@shared/schemas/sounds";
+import type { Voices } from "../sound/voices";
 import type { Host, Playing } from "../stage/host";
 import type { Editing, Session } from "./session";
 
 /** How often it is looked whether somebody else has changed the work. */
 const LOOK = 3000;
 
-export type Editor = { session: Session; host: Host; close(): void };
+/** What is always there to be heard. (What is in the files is read when it is to be heard.) */
+const shelf = {
+	...feet,
+	clips: Object.fromEntries(
+		Object.entries(clips).map(([name, it]) => [name, { ...it, data: "" }]),
+	),
+};
+
+export type Editor = {
+	session: Session;
+	host: Host;
+	voices: Voices;
+	close(): void;
+};
 /** Has the stage show the work as it is edited, for as long as the page is there. React has no part in it. */
-export function openEditor(session: Session, host: Host): Editor {
+export function openEditor(
+	session: Session,
+	host: Host,
+	voices: Voices,
+	audio?: EpisodeAudio | null,
+): Editor {
 	let shown = session.now().judged;
-	host.put(shown);
+	const show = (judged: Judgement) => {
+		const { work } = judged;
+		const ordinary = trackOf(work, registered, shelf, voices.voiced);
+		host.put(judged, withEpisodeAudio(work, ordinary, audio));
+	};
+	show(shown);
+	voices.put(shown.work);
+	voices.onHeard(() => show(shown));
 	const leave = session.subscribe(() => {
 		const { judged } = session.now();
 		if (judged === shown) return;
 		shown = judged;
-		host.put(judged);
+		show(judged);
+		voices.put(judged.work);
 	});
 	const look = () => {
 		if (!document.hidden) void session.look();
@@ -35,12 +65,14 @@ export function openEditor(session: Session, host: Host): Editor {
 	return {
 		session,
 		host,
+		voices,
 		close() {
 			clearInterval(timer);
 			document.removeEventListener("visibilitychange", look);
 			window.removeEventListener("beforeunload", leaving);
 			leave();
 			session.close();
+			voices.close();
 			host.close();
 		},
 	};

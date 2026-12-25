@@ -38,8 +38,16 @@ function clear(soil: Soil) {
 	soil.bloom[0] = soil.bloom[1] = soil.bloom[2] = 0;
 }
 
-/** The ground of a walk along `route`: the far view, and near the way its scene. Everything stands on it. */
-export function createLand(route: Route) {
+/** A round piece of ground on which nothing grows or lies that one would run into: for whoever stays there. */
+export type Glade = { x: number; z: number; round: number };
+/** Metres over which the woods begin round a glade. */
+const EDGE = 3;
+
+/**
+ * The ground of a walk along `route`: the far view, and near the way its scene. Everything stands on it. With a `glade`
+ * that is kept free.
+ */
+export function createLand(route: Route, glade?: Glade) {
 	const views = createViews(route);
 	const plans = new Map<number, Plan>();
 	function plan(visit: Visit) {
@@ -146,6 +154,16 @@ export function createLand(route: Route) {
 		}
 		return into;
 	}
+	/** How much of a glade it is there, 0 to 1. */
+	const free = (x: number, z: number) =>
+		glade
+			? 1 -
+				smooth(
+					glade.round,
+					glade.round + EDGE,
+					Math.hypot(x - glade.x, z - glade.z),
+				)
+			: 0;
 	const asked = bare();
 	const coasts = new Map<number, Pick<Column, "sea" | "side" | "shore">>();
 	return {
@@ -155,6 +173,7 @@ export function createLand(route: Route) {
 		seed: route.seed,
 		soil,
 		height: (x: number, z: number) => soil(x, z, asked).h,
+		free,
 		plan,
 		/** How much of a coast there is at `x`, on which side its sea is and how far from z = 0: to within a few metres. */
 		coastAt(x: number) {

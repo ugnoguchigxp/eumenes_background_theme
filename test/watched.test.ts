@@ -1,7 +1,8 @@
 /** A work that is written on while somebody watches it: what the writer is told, and what it may answer. */
 import { expect, test } from "bun:test";
-import type { Work } from "../src/play";
+import { registered as everything } from "../scripts/play/registered";
 import { round } from "../scripts/write/round";
+import { check, type Work } from "../src/play";
 import { canned } from "./canned";
 import { houseWork, registered } from "./house.fixture";
 
@@ -148,4 +149,45 @@ test("an answer may be an order alone, a word alone, or an order beside edits, b
 	);
 	const unseen = await round({ text: "上から", work }, registered, ask);
 	expect(unseen.written).toBeUndefined();
+});
+
+test("the writer is told what somebody has on, and who lies on the ground", async () => {
+	const { ask, prompts } = canned(answered([]), answered([]));
+	const events = [
+		{ do: "use", who: "king", what: "veil", how: "lift" },
+		{ do: "startle", who: "king", how: "flat" },
+	];
+	const wedding = {
+		format: 2,
+		title: "花嫁",
+		seed: 3,
+		cast: [
+			{ id: "bride", name: "花嫁", person: {} },
+			{ id: "king", name: "王", person: {} },
+		],
+		props: [{ id: "veil", name: "ベール", prop: "veil" }],
+		scenes: [
+			{
+				id: "hall",
+				title: "広場",
+				stage: "stone-square",
+				time: "night",
+				begins: {
+					at: { bride: "square", king: "square-beside", veil: "bride" },
+				},
+				beats: events.map((event, i) => ({
+					id: `b${i}`,
+					events: [{ id: `e${i}`, ...event }],
+				})),
+			},
+		],
+	} as unknown as Work;
+	expect(check(wedding, everything).faults).toEqual([]);
+	const told = async (beat: string) => {
+		const played = { scene: "hall", beat };
+		await round({ ...asked(played), work: wedding }, everything, ask);
+		return prompts.at(-1)!.user;
+	};
+	expect(await told("b0")).toContain("- veil: worn by bride, is raised");
+	expect(await told("b1")).toContain("lies flat on the ground");
 });

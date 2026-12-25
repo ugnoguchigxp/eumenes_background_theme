@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { sample } from "@shared/play";
@@ -53,6 +53,12 @@ function api(works: { title: string; faults: number }[] = []) {
 				path: String(url),
 				body: init?.body ? JSON.parse(String(init.body)) : undefined,
 			};
+			if (one.path === "/api/episodes")
+				return Response.json({
+					episodes: [
+						{ id: "eight-barrels", title: "八つの酒樽", thumbnail: true },
+					],
+				});
 			asked.push(one);
 			if (other.answer) return other.answer.clone();
 			try {
@@ -77,7 +83,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the list of works", () => {
-	it("shows all there are, and takes one away when that is meant", async () => {
+	it("links to the players, and takes a work away when that is meant", async () => {
 		const { asked } = api([
 			{ title: "桃を拾う", faults: 0 },
 			{ title: "", faults: 2 },
@@ -85,7 +91,13 @@ describe("the list of works", () => {
 		const user = userEvent.setup();
 		render(<App />);
 		const link = await screen.findByRole("link", { name: /桃を拾う/ });
-		expect(link).toHaveAttribute("href", "/works/w1");
+		expect(link).toHaveAttribute("href", "/works/w1/play");
+		const episode = await screen.findByRole("link", { name: "八つの酒樽" });
+		expect(episode).toHaveAttribute("href", "/episodes/eight-barrels");
+		expect(episode.querySelector("img")).toHaveAttribute(
+			"src",
+			"/api/episodes/eight-barrels/thumbnail",
+		);
 		expect(screen.getByText("間違い 2")).toBeVisible();
 		await user.click(
 			screen.getByRole("button", { name: "「桃を拾う」を消す" }),
@@ -159,6 +171,46 @@ describe("the list of works", () => {
 });
 
 describe("the page of one work", () => {
+	it("opens an episode draft in the editor and places it in works on explicit save", async () => {
+		const { opened } = api();
+		let saved: OpenWork = {
+			...opened(),
+			episode: "eight-barrels",
+			draft: true,
+		};
+		const otherwise = fetch;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string | URL, init?: RequestInit) => {
+				const path = String(url);
+				if (
+					path === "/api/episodes/eight-barrels/work" ||
+					path === `/api/works/${saved.id}`
+				)
+					return Response.json(saved);
+				if (path === `/api/works/${saved.id}/audio`) return Response.json(null);
+				if (path === `/api/works/${saved.id}/save`) {
+					saved = { ...saved, draft: false, revision: saved.revision + 1 };
+					return Response.json(saved);
+				}
+				return otherwise(url, init);
+			}),
+		);
+		const user = userEvent.setup();
+		render(<App />);
+		await act(() =>
+			router.navigate({
+				to: "/episodes/$id/edit",
+				params: { id: "eight-barrels" },
+			}),
+		);
+		expect(await screen.findByText("下書きを保存しました")).toBeVisible();
+		const publish = screen.getByRole("button", { name: "作品一覧に保存" });
+		await user.click(publish);
+		await waitFor(() => expect(publish).not.toBeInTheDocument());
+		expect(screen.getByText("作品一覧に保存しました。")).toBeVisible();
+	});
+
 	it("opens a new one, saves what is done, and closes the stage as it is left", async () => {
 		const { asked, opened } = api();
 		const user = userEvent.setup();

@@ -303,8 +303,10 @@ export const overs: Kind[] = [
 		label: "ニットベスト",
 		top: {
 			...sweater,
-			hem: 0.96,
-			ease: 0.019,
+			// (Over the belly and down to the hips: ending where that is widest it would be a ring round it.)
+			hem: 0.86,
+			ease: 0.012,
+			loose: 0.5,
 			neck: "v",
 			collar: "none",
 			sleeve: 0,

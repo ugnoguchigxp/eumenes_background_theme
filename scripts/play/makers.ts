@@ -4,6 +4,7 @@ import { createBaby } from "../../src/props/baby";
 import { createGiantPeach } from "../../src/props/giant-peach";
 import { drawnBy } from "../../src/props/made-drawn";
 import { modelled } from "../../src/props/modelled";
+import { createVeil } from "../../src/props/veil";
 import { createGardenPond } from "../../src/stages/garden-pond";
 import { createKitchen } from "../../src/stages/kitchen";
 import { createOldHouse } from "../../src/stages/old-house";
@@ -11,9 +12,11 @@ import { createRiverBank } from "../../src/stages/river-bank";
 import { createStationPlatform } from "../../src/stages/station-platform";
 import { createStoneSquare } from "../../src/stages/stone-square";
 import { createTempleVeranda } from "../../src/stages/temple-veranda";
+import { createWaterfallBasin } from "../../src/stages/waterfall-basin";
 import { createActors } from "./acting";
 import type { Model } from "./acting/people";
 import { made } from "./made";
+import { spells } from "./spells";
 
 export const createMakers = (model: Model): Makers => ({
 	stages: {
@@ -23,15 +26,20 @@ export const createMakers = (model: Model): Makers => ({
 		"temple-veranda": createTempleVeranda,
 		"stone-square": createStoneSquare,
 		"station-platform": createStationPlatform,
+		"waterfall-basin": createWaterfallBasin,
 		kitchen: createKitchen,
 	},
 	props: {
 		"giant-peach": createGiantPeach,
 		baby: createBaby,
+		veil: createVeil,
 		...Object.fromEntries(
 			Object.entries(made).map(([name, { make }]) => [name, drawnBy(make)]),
 		),
 		...modelled,
 	},
+	spells: Object.fromEntries(
+		Object.entries(spells).map(([name, { make }]) => [name, make]),
+	),
 	...createActors(model),
 });

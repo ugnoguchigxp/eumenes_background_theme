@@ -1,7 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
 import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { eq } from "drizzle-orm";
 import { emptyWork, sample } from "../../shared/play";
-import { openWork, pageSize, problem } from "../../shared/schemas/works";
+import { repositoryRoot } from "../../shared/root";
+import { episodeList } from "../../shared/schemas/episodes";
+import {
+	openWork,
+	pageSize,
+	problem,
+	workList,
+} from "../../shared/schemas/works";
+import { works } from "../db/schema";
 import { openApp, site } from "../test/app";
 
 let app: Awaited<ReturnType<typeof openApp>>;
@@ -34,6 +44,7 @@ describe("the page of a work", () => {
 		expect(response.status).toBe(200);
 		const page = await response.text();
 		expect(page).not.toContain("<script>alert");
+		expect(page).toContain('<a href="/">メニューに戻る</a>');
 		const policy = response.headers.get("content-security-policy")!;
 		const allowed = /script-src ([^;]+)/.exec(policy)![1]!.split(" ");
 		const code = [
@@ -63,7 +74,9 @@ describe("the page of a work", () => {
 		expect(response.headers.get("content-disposition")).toContain(
 			`filename*=UTF-8''${encodeURIComponent("桃を拾う.html")}`,
 		);
-		const bytes = (await response.arrayBuffer()).byteLength;
+		const page = await response.text();
+		expect(page).not.toContain("メニューに戻る");
+		const bytes = Buffer.byteLength(page);
 		const size = pageSize.parse(
 			await (await app.request(`/api/works/${id}/page/size`)).json(),
 		);
@@ -83,6 +96,9 @@ describe("the page of a work", () => {
 		const watched = await app.request(`/works/${id}/play`);
 		expect(watched.status).toBe(409);
 		expect(watched.headers.get("content-type")).toContain("text/html");
+		const page = await watched.text();
+		expect(page).toContain(`<a href="/works/${id}">編集画面に戻る</a>`);
+		expect(page).toContain('<a href="/">メニューに戻る</a>');
 		const empty = await made(emptyWork());
 		expect((await app.request(`/api/works/${empty}/page`)).status).toBe(409);
 		expect((await app.request("/works/none/play")).status).toBe(404);
@@ -97,3 +113,100 @@ describe("the page of a work", () => {
 		expect(timeout).toHaveBeenCalledWith(expect.any(Request), 0);
 	});
 });
+
+it("lists the repository's episodes and opens one by its own address", async () => {
+	const list = await app.request("/api/episodes");
+	expect(list.status).toBe(200);
+	const { episodes } = episodeList.parse(await list.json());
+	const folder = join(repositoryRoot(), "scripts/play/tales");
+	expect(episodes.map(({ id }) => `${id}.json`).sort()).toEqual(
+		[...new Bun.Glob("*.json").scanSync(folder)].sort(),
+	);
+	const id = "only-the-name";
+	const title = "五日間の恋（ロミオとジュリエット）";
+	expect(episodes).toContainEqual({ id, title, thumbnail: true });
+	const image = await app.request(`/api/episodes/${id}/thumbnail`);
+	expect(image.status).toBe(200);
+	expect(image.headers.get("content-type")).toBe("image/webp");
+	const bytes = Buffer.from(await image.arrayBuffer());
+	expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+	for (const missing of ["no-such-episode", "only-the-name.json", "momotaro"])
+		expect(
+			(await app.request(`/api/episodes/${missing}/thumbnail`)).status,
+		).toBe(404);
+	const watched = await app.request(`/episodes/${id}`);
+	expect(watched.status).toBe(200);
+	expect(watched.headers.get("content-security-policy")).toContain(
+		"default-src 'none'",
+	);
+	const page = await watched.text();
+	expect(page).toContain(`<h1>${title}</h1>`);
+	expect(page).toContain(
+		'<a href="/episodes/only-the-name/edit">編集画面に戻る</a>',
+	);
+	expect(page).toContain('<a href="/">メニューに戻る</a>');
+	expect(
+		app.dbRuntime.client.read
+			.select({ id: works.id })
+			.from(works)
+			.where(eq(works.episode, id))
+			.get(),
+	).toBeUndefined();
+	for (const missing of ["no-such-episode", "only-the-name.json", "momotaro"])
+		expect((await app.request(`/episodes/${missing}`)).status).toBe(404);
+}, 20_000);
+
+it("opens a single episode draft and lists it only after it is saved", async () => {
+	const open = (id = "only-the-name") =>
+		app.request(`/api/episodes/${id}/work`, { method: "POST" });
+	const [a, b] = await Promise.all([open(), open()]);
+	expect([a.status, b.status]).toEqual([200, 200]);
+	const draft = openWork.parse(await a.json());
+	expect(openWork.parse(await b.json()).id).toBe(draft.id);
+	expect(draft).toMatchObject({
+		episode: "only-the-name",
+		draft: true,
+		work: { title: "五日間の恋（ロミオとジュリエット）" },
+	});
+	const listed = async () =>
+		workList
+			.parse(await (await app.request("/api/works")).json())
+			.works.filter(({ id }) => id === draft.id);
+	expect(await listed()).toHaveLength(0);
+	const emptyAudio = await app.request(`/api/works/${draft.id}/audio`);
+	expect(await emptyAudio.json()).toBeNull();
+	const change = await app.request(`/api/works/${draft.id}/edits`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			revision: draft.revision,
+			edits: [{ op: "change", set: { title: "ロミオとジュリエットの下書き" } }],
+		}),
+	});
+	expect(change.status).toBe(200);
+	const edited = openWork.parse(await (await open()).json());
+	expect(edited).toMatchObject({
+		id: draft.id,
+		draft: true,
+		work: { title: "ロミオとジュリエットの下書き" },
+	});
+	expect(await listed()).toHaveLength(0);
+	const response = await app.request("/episodes/only-the-name");
+	expect(response.status).toBe(200);
+	const page = await response.text();
+	expect(page).toContain("<h1>ロミオとジュリエットの下書き</h1>");
+	expect(page).toContain(`<a href="/works/${draft.id}">編集画面に戻る</a>`);
+
+	const save = () =>
+		app.request(`/api/works/${draft.id}/save`, { method: "POST" });
+	const saved = openWork.parse(await (await save()).json());
+	expect(saved).toMatchObject({
+		id: draft.id,
+		draft: false,
+		version: edited.version,
+	});
+	expect(openWork.parse(await (await save()).json())).toEqual(saved);
+	expect(await listed()).toHaveLength(1);
+	for (const id of ["no-such-episode", "momotaro"])
+		expect((await open(id)).status).toBe(404);
+}, 20_000);

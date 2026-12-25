@@ -22,6 +22,7 @@ const root = join(import.meta.dir, "../..");
 
 /** What of a beat is most to be seen comes first. */
 const FIRST: readonly Event["do"][] = [
+	"cast",
 	"pickUp",
 	"open",
 	"comeOpen",
@@ -29,6 +30,9 @@ const FIRST: readonly Event["do"][] = [
 	"use",
 	"putDown",
 	"startle",
+	"gesture",
+	"sit",
+	"stand",
 	"say",
 	"walk",
 	"drift",

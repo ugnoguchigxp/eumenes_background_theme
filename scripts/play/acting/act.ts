@@ -3,11 +3,28 @@
  * the picture before is remembered; what is kept is what follows from a way or a lift as a whole.
  */
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { PersonNow } from "../../../src/play";
-import type { Around, Hold } from "../../../src/player";
-import { arm, laid } from "./arms";
+import { dresses, headOf, type PersonNow } from "../../../src/play";
+import type { Around, Hold, PropDrawn } from "../../../src/player";
+import { gathersAt } from "../../../src/player/spells";
+import { arm, laid, onTheWay } from "./arms";
 import { type Built, rootAt } from "./built";
+import { braced, castNow, castWith } from "./casting";
+import { type Dressing, dressings, inReach, nods, onItsWay } from "./dressing";
 import { feeling } from "./feeling";
+import { bows, gestured, gesturing, handFor } from "./gestures";
+import {
+	covered,
+	evened,
+	type Flat,
+	lowest,
+	lyingFlat,
+	overBy,
+	sprawled,
+	stiff,
+	tippedBack,
+	toppled,
+	upward,
+} from "./flat";
 import { chestTurned, type Gaze, looked } from "./gaze";
 import { type Footing, going, within } from "./going";
 import {
@@ -41,8 +58,10 @@ import {
 	REACHING,
 	touched,
 } from "./lifting";
+import { borneBy, stirring, telling, told, weighed } from "./manners";
 import { type Side, sides, type Stance } from "./people";
 import { reaching } from "./reaching";
+import { bentTo, resting, shrunk, sitting, tipped } from "./sitting";
 import { handOf, leftHand, rolled } from "./single";
 import { fallen, slid, startled, thrown } from "./startling";
 import { gesture, nodding, talking } from "./talking";
@@ -57,6 +76,7 @@ import {
 	using,
 	working,
 } from "./using";
+import type { Fit } from "./wearing";
 
 export type Acted = {
 	stance: Stance;
@@ -66,12 +86,25 @@ export type Acted = {
 	holds?: Matrix4;
 	/** Which feet are on the ground. */
 	down: Record<Side, boolean>;
+	/** The same stance as bones; and how they stand when they have bowed as far as they do to whoever dresses them. */
+	bones: Bones;
+	bowed?: Bones;
 };
-export function acting(built: Built) {
+const unfitted = (): Fit => {
+	throw new RangeError("nobody has fitted that to them");
+};
+/** `fits`: how a thing sits that they have on. */
+export function acting(
+	built: Built,
+	fits: (thing: PropDrawn) => Fit = unfitted,
+) {
 	const { footing, posture } = going(built);
 	const lifts = new WeakMap<object, Map<string, Lifting>>();
 	const carries = new WeakMap<object, Carrying>();
 	const leans = new WeakMap<object, Map<string, number>>();
+	const falls = new Map<string, Flat>();
+	const sitter = sitting(built);
+	const { bow, bends: bowing, does } = dressings(built, fits);
 
 	return (now: PersonNow, second: number, around: Around): Acted => {
 		const on = footing(now, second, around);
@@ -79,7 +112,12 @@ export function acting(built: Built) {
 		const root = rootAt(new Vector3(x, on.ground + built.lift, z), on.yaw);
 		const back = root.clone().invert();
 
-		const what = now.hands?.what ?? now.lift?.what ?? now.holds;
+		const dressed = now.use && dresses(now.use.how);
+		// (What they get on or off has ways of its own.)
+		const what =
+			dressed && now.use!.what === now.holds
+				? undefined
+				: (now.hands?.what ?? now.lift?.what ?? now.holds);
 		const grips = what === undefined ? undefined : gripsOf(what, now, around);
 		const turned = now.hands
 			? now.hands.turned
@@ -95,24 +133,58 @@ export function acting(built: Built) {
 		const hand = now.hands && handed(now.hands);
 		/** With the hand that is free, if it is something that stands there that they do something with. */
 		const work =
-			now.use?.much === undefined ? undefined : workOf(now, one, root, around);
-		const use = work ? undefined : now.use && using(now.use);
+			dressed || now.use?.much === undefined
+				? undefined
+				: workOf(now, one, root, around);
+		const use = work || dressed ? undefined : now.use && using(now.use);
+		const dress = dressed
+			? does(now, {
+					back,
+					around,
+					free: one && (one === "left" ? "right" : "left"),
+					groundAt: groundOn(root, around),
+				})
+			: undefined;
+		const casts = now.cast && castNow(now.cast);
+		const shows =
+			now.gesture && gesturing(now.gesture, lone || !now.holds ? 0 : 1);
 		/** How much of the way they carry it, as against reaching for it. */
-		const full = act ? act.up : hand ? hand.full : now.holds ? 1 : 0;
+		const full = act
+			? act.up
+			: hand
+				? hand.full
+				: dress?.thing
+					? carriedBy(dress, now)
+					: now.holds
+						? 1
+						: 0;
 		/** How much of it they feel: what one hand has is no weight. */
 		const load = lone ? 0 : full;
 		const busy =
-			act?.busy ?? hand?.busy ?? work?.use.looks ?? (use && !one ? 1 : load);
+			act?.busy ??
+			hand?.busy ??
+			dress?.busy ??
+			work?.use.looks ??
+			(use && !one ? 1 : Math.max(load, casts?.raised ?? 0, shows?.much ?? 0));
 		const bones = posture(second, on.walks, load);
 		const level = bones.turn("head");
+		const { manners, sits } = now;
+		const stirs =
+			manners &&
+			stirring(built.seed, second, (1 - busy) * (1 - (on.walks?.goes ?? 0)));
+		const stand = sits ? 1 - eased(sits.how, 0, 0.5) : 1;
+		const weight = stirs
+			? stand * (manners.weight * (1 - (on.walks?.goes ?? 0)) + stirs.sway)
+			: 0;
+		weighed(bones, weight);
 		const free = one && (one === "left" ? "right" : "left");
-		const says = talking(
-			now.says,
-			built.seed,
-			// (Bent to a thing, they do not speak with the hand that is free either.)
-			use && now.use!.lies ? Math.max(busy, use.looks) : busy,
-			free,
-		);
+		// (Bent to a thing, they do not speak with the hand that is free either.)
+		const taken = use && now.use!.lies ? Math.max(busy, use.looks) : busy;
+		const says = talking(now.says, built.seed, taken, free);
+		// (Whoever lies there tells nothing with their hands.)
+		const tells =
+			says && now.startle?.how !== "flat" && telling(manners?.tells);
+		if (tells) bones.add("spine_2", about(X, tells.fore * (1 - taken)));
 		if (says) {
 			const [left, round, fore] = says.chest;
 			bones.add(
@@ -134,8 +206,18 @@ export function acting(built: Built) {
 			for (const [side, turn] of arms) bones.face(`${side}_arm`, turn);
 		};
 		if (load) leaning(bones, load);
+		/** The hand that they cast with, if the other has something in it. */
+		const casting = free || "right";
+		if (casts) {
+			braced(bones, casts, casting);
+			hang();
+		}
 
 		const start = now.startle && startled(now.startle);
+		const flat =
+			now.startle?.how === "flat"
+				? { ...flatOf(now, root, around), over: overBy(now.startle) }
+				: undefined;
 		const groundBy = (z: number) => {
 			const at = new Vector3(0, 0, z).applyMatrix4(root);
 			return around.groundAt(at.x, at.z) - root.elements[13]!;
@@ -161,7 +243,28 @@ export function acting(built: Built) {
 		let meet: Matrix4 | undefined;
 		let standing: Bones | undefined;
 		let bent = { deep: 0, pitch: 0, open: 0 };
+		let tips: Quaternion | undefined;
 		let { feet } = on;
+		const bowed =
+			now.dressed &&
+			bow(
+				now,
+				around,
+				back,
+				both((side) => within(on.feet[side], root)),
+			);
+		const meets = () => {
+			const to = meeting(built, now, around);
+			// (They face each other, but for somebody who sits: between those two it is turned as if they did.)
+			const other = around.seen(now.hands!.with);
+			const own = headOf(now, 0).at;
+			const turn = now.hands!.before
+				? Math.atan2(other.x - own[0], other.z - own[1]) - now.yaw
+				: 0;
+			const middle = to.applyMatrix4(back);
+			const there = thereOf(holdable!, middle);
+			return turn ? turnedAt(there, middle, turn) : there;
+		};
 		/** As they are before they lean or bend to anything. */
 		const stands = () => {
 			const own = new Bones(built, bones.stance());
@@ -171,7 +274,43 @@ export function acting(built: Built) {
 		};
 		const tool =
 			use && holdable ? toolOf(now, holdable, around, back) : undefined;
-		if (act && lies && holdable && now.lift) {
+		const grounds = groundOn(root, around);
+		const where = `${now.at} ${now.yaw}`;
+		const seat = sits && sitter.seated(bones, sits, grounds, where);
+		if (sits && seat) {
+			({ feet, bent } = seat);
+			hang();
+			/** Bends them to a thing from the hips up, as far as it takes. */
+			const goes = (part: number, grips: Hold, to: Matrix4) => {
+				const much = sitter.much(sits, grips, to, grounds, where);
+				const at = new Vector3().setFromMatrixPosition(to);
+				const pitch = bentTo(bones, part, much, sitter.round(bones, at));
+				bent = { ...bent, pitch: bent.pitch + pitch };
+				hang();
+			};
+			if (shows) {
+				const { pitch } = bows(bones, shows, true);
+				bent = { ...bent, pitch: bent.pitch + pitch };
+				hang();
+			}
+			if (start) {
+				shrunk(bones, start.back);
+				hang();
+			}
+			if (act && lies && holdable) {
+				standing = stands();
+				goes(act.back, holdable, lies);
+			} else if (hand && holdable) {
+				meet = meets();
+				standing = stands();
+				const taken =
+					now.hands!.act === "take" ? taking(holdable, 0) : holdable;
+				goes(hand.lean, taken, meet);
+			} else if (use && tool?.on) {
+				standing = stands();
+				goes(use.bends.back, tool.grips, working(tool, now.use!.how, tool.on));
+			}
+		} else if (act && lies && holdable && now.lift) {
 			const plan = planOf(now, grips!.further, holdable, wrong, root, around);
 			feet = plan.feet(act);
 			const much = plan.much(new Vector3().setFromMatrixPosition(lies).y);
@@ -185,20 +324,31 @@ export function acting(built: Built) {
 			hang();
 		} else {
 			feet = both((side) => within(on.feet[side], root));
+			if (shows) {
+				bent = bows(bones, shows);
+				hang();
+			}
 			if (start) {
 				bent = fallen(bones, built, start, groundBy);
 				feet = slid(feet, built, start);
 				hang();
 			}
+			if (flat) {
+				feet = evened(feet, built, flat.over);
+				stiff(bones, flat, flat.over);
+			}
+			if (bowed) {
+				bent = bowing(bones, bowed);
+				hang();
+			}
 			if (hand && holdable) {
-				const middle = meeting(built, now, around).applyMatrix4(back);
-				meet = thereOf(holdable, middle);
+				meet = meets();
 				const taken =
 					now.hands!.act === "take" ? taking(holdable, 0) : holdable;
 				// (By its grips: a thing of the same name may be of another size by now.)
 				const own = kept(leans, holdable, () => new Map<string, number>());
-				const key = `${now.hands!.act} ${middle
-					.toArray()
+				const key = `${now.hands!.act} ${meet.elements
+					.slice(12)
 					.map((it) => it.toFixed(4))}`;
 				const much = own.get(key) ?? leant(built, taken, meet, feet);
 				if (own.size > 32) own.clear();
@@ -209,22 +359,45 @@ export function acting(built: Built) {
 				hang();
 			}
 			const near =
-				work ?? (use && tool?.on && strokeOf(now, tool, root, around));
+				dress?.near ??
+				work ??
+				(use && tool?.on && strokeOf(now, tool, root, around));
 			if (near) {
 				const { plan, high } = near;
-				const { bends } = (work?.use ?? use)!;
-				if (use) standing = stands();
+				const { bends } = (dress ?? work?.use ?? use)!;
+				if (use || dress) standing = stands();
 				feet = plan.feet(bends);
 				const much = plan.much(high);
 				const part = { back: bends.back, knees: bends.knees * plan.knees };
 				bent = crouched(bones, built, part, much, plan.ahead(bends.when, much));
+				if (dress) tips = dress.sways(bones);
 				hang();
 			}
 		}
 		bones.hips.y -= on.sunk ?? 0;
 		stood(bones, built, feet, bent);
+		if (seat) tipped(bones, seat);
 
-		const gaze = gazeOf(now, act, hand, lies ?? meet, on, around, back);
+		const gaze = gazeOf(now, act, hand, lies ?? meet, on, around, back, dress);
+		if (bowed) gaze.work = { at: bowed.at, much: bowed.part };
+		if (casts) gaze.work = { at: castAt(now, around, back), much: casts.looks };
+		if (shows) {
+			const { to, looks, down } = shows;
+			if (down) gaze.work = { at: new Vector3(0, 0, 1.1), much: down };
+			else if (to !== undefined)
+				gaze.work = {
+					at: around.seen(to).clone().applyMatrix4(back),
+					much: looks,
+				};
+		}
+		if (flat)
+			Object.assign(gaze, {
+				ahead: upward,
+				work: {
+					at: new Vector3(0, bones.at("head").y, 50),
+					much: eased(now.startle!.since, 0, 0.5),
+				},
+			});
 		if (holdable && !lone && !use && (act || now.holds))
 			gaze.thing = { at: gaze.own, wide: wideOf(holdable) };
 		// (Only somebody with free hands may turn their breast to look: what they hold goes with it.)
@@ -235,12 +408,26 @@ export function acting(built: Built) {
 				? 1 - act.reach
 				: hand
 					? 1 - hand.busy
-					: 1 - Math.max(load, (use ?? work?.use)?.much ?? 0),
+					: 1 - Math.max(load, dress?.reach ?? (use ?? work?.use)?.much ?? 0),
 		);
+		if (manners) {
+			const arms = manners.arms.map((it) => ({ ...it, much: it.much * stand }));
+			borneBy(bones, built, { arms, weight });
+		}
+		const lap = seat && resting(bones, built, seat, grounds);
+		/** How far their elbows hang down: who sits has a lap before them, and somebody beside them. */
+		const low = seat ? 0.9 : 0.25;
 		const nod = says?.nod.clone() ?? new Quaternion();
+		if (tells) nod.multiply(tells.nod);
+		if (stirs) nod.multiply(stirs.nod);
 		if (now.nods !== undefined) nod.multiply(nodding(now.nods));
 		if (felt) nod.multiply(felt.nod);
+		if (shows) nod.multiply(shows.nod);
+		if (tips) nod.premultiply(tips);
 		if (use) nod.multiply(sipping(now.use, use));
+		if (dress?.thing)
+			nod.multiply(nods(dress, around.prop(now.use!.what).wears!.on));
+		if (flat) nod.multiply(tippedBack(flat.head * flat.over));
 
 		let holds: Matrix4 | undefined;
 		if (holdable && what !== undefined) {
@@ -250,10 +437,10 @@ export function acting(built: Built) {
 			const reach = act ? act.reach : hand ? hand.reach : 1;
 			const goes = { act, lies, hand, meet, standing, walks: on.walks };
 			const manner = hand
-				? offering(carry!.aside, hand.lean)
+				? offering(carry!.aside, hand.lean, low)
 				: use
-					? mannerIn(now.use!.how, carry!.aside, use.much)
-					: mannerOf(carry?.aside, full);
+					? mannerIn(now.use!.how, carry!.aside, use.much, low)
+					: mannerOf(carry?.aside, full, low);
 			// (Bent to what is to be cut or struck, they have it at the end of the same arm as when they stand.)
 			const from = (use && standing) || bones;
 			let place = placed(from, holdable, carry, goes);
@@ -278,6 +465,11 @@ export function acting(built: Built) {
 			const touching = now.hands?.act === "give" && !now.holds ? meet! : place;
 			for (const { side, grip } of gripped(at)) {
 				const to = touched(grip, touching, hand?.off ?? act?.off);
+				if (lap && reach < 1) {
+					const way = onTheWay(lap[side], to, manner, reach);
+					if (reach > 0) laid(bones, arm(bones, built, side, ...way).turns, 1);
+					continue;
+				}
 				const { turns } = arm(bones, built, side, to, manner);
 				laid(bones, turns, reach);
 			}
@@ -289,27 +481,131 @@ export function acting(built: Built) {
 			if (rolls) holds.multiply(rolled(holdable, rolls));
 			if (rounds) holds.multiply(new Matrix4().makeRotationY(Math.PI * rounds));
 		}
+		if (dress) {
+			// (Their own head first: what they do is done at it.)
+			if (dress.self) looked(bones, built, gaze, level, nod);
+			if (dress.thing) {
+				const place = dressedBy(bones, standing, dress, now, on.walks);
+				if (now.holds) holds = root.clone().multiply(place);
+			} else dress.lay(bones);
+		}
 		work?.lay(bones);
+		if (casts) castWith(bones, built, casts, casting);
+		if (shows) {
+			const to =
+				shows.to === undefined
+					? undefined
+					: around.seen(shows.to).clone().applyMatrix4(back);
+			const hand = handFor(shows, free, built.seed, to);
+			// (Who sits has their hands on their thighs as they bow.)
+			if (!load && !(seat && shows.how === "bow"))
+				gestured(bones, built, shows, { hand, both: !one, to });
+		}
 		// (Whoever has let go of the thing, or not yet gone for it, may speak with their hands meanwhile.)
-		if (says && says.much > 0)
-			laid(
-				bones,
-				gesture(bones, built, says),
-				says.much * mix(1, 0.6, on.walks?.goes ?? 0),
-			);
+		const spoken = (much: number) => much * mix(1, 0.6, on.walks?.goes ?? 0);
+		if (tells)
+			told(bones, built, tells, {
+				talk: says,
+				much: spoken(tells.much * (1 - taken)),
+				at: now.looks && around.seen(now.looks.at).clone().applyMatrix4(back),
+				alone: !!free,
+			});
+		else if (says && says.much > 0 && !manners)
+			laid(bones, gesture(bones, built, says), spoken(says.much));
 
 		// (What they hold they hold on to.)
 		if (start && !load)
 			thrown(bones, built, start, groundBy, full && free ? [free] : undefined);
+		if (flat) {
+			covered(bones, built, flat.over);
+			sprawled(bones, built, now.startle!, lowest(bones, built));
+		}
 
 		looked(bones, built, gaze, level, nod);
+		if (flat) {
+			const over = toppled(bones, built, flat, flat.over, groundBy);
+			holds?.premultiply(root.clone().multiply(over).multiply(back));
+			root.multiply(over);
+		}
 		return {
 			stance: bones.stance(),
 			root,
 			...(holds && { holds }),
 			down: { left: feet.left.down, right: feet.right.down },
+			bones,
+			...(bowed && { bowed: bowed.bones }),
 		};
 	};
+
+	/** How they come to lie where they fall, once for each place. */
+	function flatOf(now: PersonNow, root: Matrix4, around: Around) {
+		const ground = groundOn(root, around);
+		const key = [...now.at, now.yaw, ground(0, -1)].join();
+		const lies =
+			falls.get(key) ??
+			lyingFlat(built, standingFeet(now, around, root), (z) => ground(0, z));
+		if (falls.size > 32) falls.clear();
+		falls.set(key, lies);
+		return lies;
+	}
+	function standingFeet(now: PersonNow, around: Around, root: Matrix4) {
+		const { feet } = footing({ at: now.at, yaw: now.yaw }, 0, around);
+		return both((side) => within(feet[side], root));
+	}
+	/** What they look at as they cast: whom or what it is for, or what they hold up. */
+	function castAt({ cast }: PersonNow, around: Around, back: Matrix4) {
+		if (cast!.on !== undefined)
+			return around.seen(cast!.on).clone().applyMatrix4(back);
+		const { up, ahead } = gathersAt(cast!, built.eyes);
+		return new Vector3(0, up - built.lift, ahead);
+	}
+	/** How much of the weight of what they get on or off is in their hands. */
+	function carriedBy({ way, how }: Dressing, { holds }: PersonNow) {
+		return holds === undefined ? 0 : how === "take-off" ? way : 1 - way;
+	}
+	/** Hands on what they get on or off, wherever it is; says where, as it is drawn. */
+	function dressedBy(
+		bones: Bones,
+		standing: Bones | undefined,
+		dress: Dressing,
+		{ holds }: PersonNow,
+		walks: Footing["walks"],
+	) {
+		const { self, reach, off } = dress;
+		const { grips, carries: base, goal, drawn, over } = dress.thing!;
+		const to = goal(bones);
+		const carry = kept(carries, base, () => carrying(built, base));
+		const way = dress.how === "take-off" ? 1 - dress.way : dress.way;
+		const manner = {
+			...mannerOf(mix(carry.aside, over ? 58 : 46, way), 1),
+			firm: 1 - 0.5 * way,
+			low: mix(0.25, over ? 0.1 : 0.4, way),
+		};
+		let place = to;
+		if (holds !== undefined) {
+			const own = placed(standing ?? bones, base, carry, {
+				act: undefined,
+				lies: undefined,
+				hand: undefined,
+				meet: undefined,
+				standing: undefined,
+				walks,
+			});
+			const goes = onItsWay(own, to, way, { over, self });
+			place = inReach(bones, built, grips, goes, manner);
+		}
+		for (const { side, grip } of gripped(grips)) {
+			const { turns } = arm(
+				bones,
+				built,
+				side,
+				touched(grip, place, off),
+				manner,
+			);
+			laid(bones, turns, reach);
+		}
+		return place.clone().multiply(drawn);
+	}
 
 	/**
 	 * Where hands go on the thing that they are about. `carried`: it may be in their hands; what is opened stays where
@@ -488,6 +784,15 @@ export function acting(built: Built) {
 	): Matrix4 {
 		const { act, lies, hand, meet, walks } = goes;
 		if (act && lies && !act.up) return lies;
+		if (act && lies && goes.standing) {
+			// (Who sits leans far over to it: were it to go by their breast as that is then, it would go up first.)
+			const own = placed(goes.standing, grips, carry, {
+				...goes,
+				act: undefined,
+				lies: undefined,
+			});
+			return between(lies, own, act.up);
+		}
 		if (hand && meet) {
 			// It goes from the breast of whoever gives it, and comes to that of whoever takes it.
 			// (As they would carry it upright: were it to sink with their breast, it would dip on the way.)
@@ -539,12 +844,13 @@ export function acting(built: Built) {
 	}
 
 	/** From how arms go down to a thing to how they carry it. */
-	function mannerOf(aside: number | undefined, up: number) {
+	function mannerOf(aside: number | undefined, up: number, low?: number) {
 		return {
 			aside: mix(REACHING.aside, aside ?? REACHING.aside, up),
 			curl: 1,
 			along: REACHING.along.clone().lerp(HOLDING.along, up).normalize(),
 			firm: up,
+			...(low !== undefined && { low }),
 		};
 	}
 	/** From how they carry a thing to how the arm is that uses it: a wrist gives, where the hand would have to go far round. */
@@ -552,10 +858,12 @@ export function acting(built: Built) {
 		how: NonNullable<PersonNow["use"]>["how"],
 		aside: number,
 		much: number,
+		hangs: number,
 	) {
 		const [to, gives, low] = {
 			drink: [40, 0.3, 1.3],
-			call: [30, 0.4, 1.6],
+			// (With the elbow before them: at the ear a hand is right over the shoulder.)
+			call: [125, 0.4, 1],
 			show: [34, 0, 0.25],
 			cut: [34, 0.5, 0.25],
 			swing: [44, 0.4, 0.25],
@@ -567,7 +875,7 @@ export function acting(built: Built) {
 			// (Flat behind a sheet, or their tips would go through it.)
 			curl: shows ? mix(1, 0.2, much) : 1,
 			firm: shows ? eased(much, 0, 0.35) : 1 - gives * much,
-			low: mix(0.25, low, much),
+			low: mix(hangs, low, much),
 		};
 	}
 
@@ -579,6 +887,7 @@ export function acting(built: Built) {
 		{ walks, yaw }: Footing,
 		around: Around,
 		back: Matrix4,
+		dress: Dressing | undefined,
 	): Gaze & { own: Vector3; held?: (place: Matrix4) => void } {
 		const own = hands?.what ?? lift?.what ?? holds;
 		const middle = new Vector3();
@@ -599,16 +908,22 @@ export function acting(built: Built) {
 			? { at: middle, much: act.looks * 0.94 }
 			: hand
 				? { at: middle, much: hand.looks }
-				: use && {
-						// (Straight before them, if it is done to nothing that lies there.)
-						at:
-							use.lies && use.on !== undefined
-								? there(use.on)
-								: use.lies
-									? there(use.what)
-									: new Vector3(0, 0.9 * built.eyes, 3),
-						much: using(use).looks * 0.94,
-					};
+				: dress
+					? {
+							// (Nobody sees their own neck: they look before them.)
+							at: dress.at ?? new Vector3(0, 0.96 * built.eyes, 3),
+							much: dress.looks * 0.94,
+						}
+					: use && {
+							// (Straight before them, if it is done to nothing that lies there.)
+							at:
+								use.lies && use.on !== undefined
+									? there(use.on)
+									: use.lies
+										? there(use.what)
+										: new Vector3(0, 0.9 * built.eyes, 3),
+							much: using(use).looks * 0.94,
+						};
 		return {
 			ahead: {
 				left: clamp(soon * 1.1, -50, 50),
@@ -626,6 +941,13 @@ export function acting(built: Built) {
 }
 /** How far open it is that the arms are to be able to follow: they let go a little before. */
 const MOSTLY = 0.6;
+/** The same turned about a place, by so many radians to the left. */
+const turnedAt = (there: Matrix4, at: Vector3, turn: number) =>
+	new Matrix4()
+		.setPosition(at)
+		.multiply(new Matrix4().makeRotationY(turn))
+		.multiply(new Matrix4().setPosition(at.clone().negate()))
+		.multiply(there);
 /** So much of the way from where one thing is, and how it is turned, to where another is. */
 function between(a: Matrix4, b: Matrix4, t: number) {
 	const [from, to] = [new Vector3(), new Vector3()];

@@ -7,6 +7,7 @@ import {
 	about,
 	type Bones,
 	clamp,
+	eased,
 	frame,
 	inverse,
 	mix,
@@ -16,6 +17,7 @@ import {
 	Y,
 } from "./turns";
 
+const DOWN = new Vector3(0, -1, 0);
 /** How far a leg stretches, of its whole length: quite straight, a knee would snap. */
 const STRETCH = 0.9965;
 
@@ -125,7 +127,14 @@ function reached(
 		.setY(0)
 		.normalize()
 		.applyQuaternion(about(Y, g * (5 + open)));
-	const across = new Vector3().crossVectors(ahead, way).normalize();
+	// (A leg that goes straight ahead, as of whoever sits on the ground, has its knee over it: it would turn over to either side for nothing.)
+	const across = new Vector3()
+		.crossVectors(ahead, way)
+		.normalize()
+		.lerp(
+			new Vector3().crossVectors(ahead, DOWN),
+			eased(ahead.dot(way), 0.6, 0.85),
+		);
 	const front = new Vector3().crossVectors(way, across).normalize();
 	const cos = (thigh ** 2 + far ** 2 - shin ** 2) / (2 * thigh * far);
 	const angle = Math.acos(clamp(cos, -1, 1));

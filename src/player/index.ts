@@ -1,5 +1,12 @@
 /** Plays a work that has been checked (../play) on the screen. */
-export { cuesOf, timingOf, type Clip, type Cue, type Track } from "./cues";
+export {
+	cuesOf,
+	timingOf,
+	type Clip,
+	type Cue,
+	type Feet,
+	type Track,
+} from "./cues";
 export type * from "./drawn";
 export {
 	createShow,
@@ -9,4 +16,5 @@ export {
 	type Shown,
 } from "./show";
 export { createSound, type Sound } from "./sound";
+export { trackOf, type Asked } from "./track";
 export { createSubtitles } from "./words";

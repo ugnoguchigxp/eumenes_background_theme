@@ -24,6 +24,7 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Atmosphere } from "../parts/climate/atmosphere";
+import { createShines, setShines, type Shine } from "../parts/shine";
 import type { Standing } from "../player/drawn";
 import { ABOVE_SHEET, createContact, type Ground } from "./contact";
 import {
@@ -74,9 +75,12 @@ export function createActors(
 	ground: Ground,
 ) {
 	const group = new Group();
+	const air = new Group();
 	const head = fragmentHead(surroundings);
+	const shone = createShines();
 	const own = {
 		...surroundings.lamps?.uniforms,
+		...shone,
 		uSunDir: shared.uSunDir!,
 		uFog: shared.uFog ?? { value: new Color(0, 0, 0) },
 		uFogDistance: shared.uFogDistance ?? { value: 1e9 },
@@ -109,7 +113,7 @@ export function createActors(
 	sun.shadow.mapSize.set(FINE, FINE);
 	sun.shadow.bias = -0.0008;
 	sun.shadow.radius = 1.5;
-	scene.add(sun, sun.target, sky, group);
+	scene.add(sun, sun.target, sky, group, air);
 
 	/** What each material was before it came on the stage. */
 	const before = new Map<
@@ -230,11 +234,15 @@ export function createActors(
 	const tint = new Color();
 	return {
 		group,
+		/** What is not lit, as flames are: see `StageDrawn`. */
+		air,
 		/** Before the land's shadows are drawn: they are lit as the land is. */
 		update(
 			day: Pick<Atmosphere, "sunStrength" | "sunColour" | "skyAmbient">,
 			standing: readonly Standing[] = [],
+			shines?: readonly Shine[],
 		) {
+			setShines(shone, shines);
 			group.updateMatrixWorld(true);
 			throwShadows(gather());
 			const way = own.uSunDir.value as Vector3;
@@ -287,8 +295,7 @@ export function createActors(
 			dark.dispose();
 			contact.dispose();
 			sun.dispose();
-			group.clear();
-			group.removeFromParent();
+			for (const one of [group, air]) one.clear().removeFromParent();
 		},
 	};
 }

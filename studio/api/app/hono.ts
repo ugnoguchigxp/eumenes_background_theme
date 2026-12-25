@@ -9,12 +9,24 @@ import type { DbRuntime } from "../db";
 import { createSqliteDbRuntime } from "../db";
 import { createHostGuard } from "../middleware/own-host";
 import { createRequestLogger } from "../middleware/request-logger";
+import { larmOfEumenes } from "../modules/sounds/neighbour";
+import {
+	createVoices,
+	speakerOf,
+	type Speak,
+	type Voices,
+} from "../modules/sounds/voices";
 import { createWorks, type Works } from "../modules/works/works";
 import { createWriter } from "../modules/works/writer";
 import { claude, type Ask } from "../../shared/making";
 import { createHealthRoute } from "../routes/health.route";
 import { createMcpRoute } from "../routes/mcp.route";
-import { createWatchRoute, isWatch } from "../routes/watch.route";
+import { createSoundsRoute, createVoicesRoute } from "../routes/sounds.route";
+import {
+	createEpisodeListRoute,
+	createWatchRoute,
+	isWatch,
+} from "../routes/watch.route";
 import { createWorksRoute } from "../routes/works.route";
 import { readAppEnv, type AppEnv } from "./env";
 import { HttpError } from "./http-error";
@@ -30,6 +42,8 @@ export type AppDeps = {
 	dbRuntime: DbRuntime;
 	/** Whoever writes on works when the page asks for it. */
 	ask: Ask;
+	/** Whoever says the lines of works; without them no voices are made. */
+	speak?: Speak;
 	/** Aborted when the server is to stop: nobody writes on. */
 	stopping: AbortController;
 };
@@ -41,11 +55,24 @@ declare global {
 export async function createDefaultAppDeps(): Promise<AppDeps> {
 	const env = readAppEnv();
 	// (What is only for the studio is not for whoever writes.)
-	const { MCP_TOKEN: _token, DATABASE_URL: _works, ...others } = process.env;
+	const {
+		MCP_TOKEN: _token,
+		DATABASE_URL: _works,
+		LARM_BASE_URL: _larm,
+		LARM_API_TOKEN: _key,
+		...others
+	} = process.env;
+	const { key } = env.larm;
+	const cuts = Bun.which("ffmpeg") && Bun.which("ffprobe");
+	// (No test asks the real one by itself.)
+	const base =
+		env.larm.base ??
+		(key && cuts && env.nodeEnv !== "test" ? await larmOfEumenes() : undefined);
 	return {
 		env,
 		dbRuntime: createSqliteDbRuntime(env),
 		ask: claude("claude-opus-5-6", { env: others }),
+		...(base && key && cuts && { speak: speakerOf({ base, key }) }),
 		stopping: new AbortController(),
 	};
 }
@@ -60,14 +87,18 @@ export async function getAppRuntime(): Promise<AppDeps> {
 	return globalThis.__studioRuntime__;
 }
 
-export function createApiRoutes(deps: AppDeps, works: Works) {
+export function createApiRoutes(deps: AppDeps, works: Works, voices: Voices) {
 	return new Hono()
 		.route("/health", createHealthRoute())
+		.route("/episodes", createEpisodeListRoute(works))
+		.route("/sounds", createSoundsRoute(voices))
+		.route("/voices", createVoicesRoute(voices))
 		.route(
 			"/works",
 			createWorksRoute(
 				works,
 				createWriter(works, deps.ask, deps.stopping.signal),
+				voices,
 			),
 		);
 }
@@ -152,9 +183,16 @@ export function createApp(deps: AppDeps) {
 	});
 
 	const works = createWorks(deps.dbRuntime.client);
-	app.route("/api", createApiRoutes(deps, works));
-	app.route("/mcp", createMcpRoute(works, deps.env));
-	app.route("/works", createWatchRoute(works));
+	const voices = createVoices({
+		folder: path.join(
+			path.dirname(path.resolve(deps.env.databaseUrl)),
+			"voices",
+		),
+		speak: deps.speak,
+	});
+	app.route("/api", createApiRoutes(deps, works, voices));
+	app.route("/mcp", createMcpRoute(works, deps.env, voices));
+	app.route("/", createWatchRoute(works, voices));
 	app.use("/assets/*", serveStatic({ root: distWebRoot }));
 	app.use("/favicon.ico", serveStatic({ root: distWebRoot }));
 	app.get("*", async (c) => {

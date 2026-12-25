@@ -3,6 +3,7 @@
  * All of it is in two steps, as they are drawn; how they look in themselves stays as it is.
  */
 import { type IUniform, ShaderChunk } from "three";
+import { shineGlsl } from "../parts/shine";
 import { shadowGlsl, type ShadowMap } from "../parts/sun-shadows";
 
 /** What one stage does otherwise than another. */
@@ -95,6 +96,7 @@ float stageShadow(float face) {
 	return uStageShaded * uShadowStrength * dark;
 }
 ${lamps?.glsl ?? "vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) { way = vec3(0.0); return vec3(0.0); }"}
+${shineGlsl}
 /**
  * How much more light a face has than what is round it, for eyes and mouth to be made out: as much on all of it, so
  * that its own light and shade stay. What is brighter than the skin, such as grey hair, does without.
@@ -151,6 +153,7 @@ const shaped = /* glsl */ `
 	light += ${f(BACK)} * smoothstep(0.1, -0.7, n.y) * uStageFloor * mix(uStageLit, uStageShade, stageDark);
 	vec3 way;
 	vec3 lamps = stageLamps(vStage, light, way);
+	shineOn(vStage, light, lamps, way);
 	float even = 1.0 - min(length(way), 1.0);
 	vec3 to = way / max(length(way), 1e-4);
 	light += lamps * mix(mix(mix(${f(LAMP.off)}, 1.0, 0.9 * face), ${f(LAMP.to)}, ${step2("dot(n, to)", 0.05)}), 1.0, even);
@@ -169,6 +172,7 @@ const flat = (line: boolean) => /* glsl */ `
 	vec3 way;
 	vec3 light = mix(uStageShade, uStageLit, 0.75 * (1.0 - stageDark));
 	vec3 lamps = stageLamps(vStage, light, way);
+	shineOn(vStage, light, lamps, way);
 	shown *= light + lamps;`;
 /**
  * Everything on the stage is reckoned as it shows on a screen (../parts/climate/glsl.ts), three.js's own

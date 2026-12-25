@@ -2,25 +2,29 @@
  * Has LARM make the sounds, the music and the voices for a work, and has it played with them.
  *   bun scripts/sound.ts <work>              makes what is not there yet, and writes the pages
  *   bun scripts/sound.ts <work> <name>...    makes these sounds anew, and the rest as above
- * ./sound/scores.ts has the works; what is asked for a work and where it is heard is in its score beside that.
+ * ./sound/scores.ts has the works; what is asked for a work and where it is heard is in its score beside that. A tale
+ * (./play/tales) that has no score yet is heard with its voices alone.
  * play.html is the work as it is heard; listen.html has every sound by itself, as LARM made it. LARM_BASE_URL and
  * LARM_API_TOKEN say where LARM is and what lets one in. ffmpeg cuts the sounds. All goes to verification-reports/sound
  * (not kept by git).
  */
 import { mkdirSync } from "node:fs";
+import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Clip, Track } from "../src/player";
+import { trackOf, type Clip, type Track } from "../src/player";
 import type { Work } from "../src/play";
+import { known } from "../src/play/registered";
 import { pageOf } from "./play/build";
-import { cut, cutSung, cutVoice } from "./sound/cut";
+import { registered } from "./play/registered";
+import { cut, cutSung, cutVoice, keepVoice } from "./sound/cut";
 import { createLarm } from "./sound/larm";
-import { eventOf, saidIn, takesOf } from "./sound/score";
+import { clipOf, eventOf, saidIn, type Sound, takesOf } from "./sound/score";
+import { scoreOf } from "./sound/score-of";
 import { scores } from "./sound/scores";
+import { voices } from "./sound/shelf";
 
 const [asked = "", ...anew] = process.argv.slice(2);
-if (!Object.hasOwn(scores, asked))
-	throw new Error(`name a work: ${Object.keys(scores).join(", ")}`);
-const { title, work: file, out: folder, sounds, heard } = scores[asked]!;
+const { title, work: file, out: folder, sounds, heard } = await scoreOf(asked);
 for (const name of anew)
 	if (!Object.hasOwn(sounds, name)) throw new Error(`no such sound: ${name}`);
 
@@ -38,7 +42,7 @@ const deeds = heard.deeds.map((it) => ({
 const takes = Object.entries(sounds).flatMap(([name, sound]) =>
 	takesOf(name, sound).map((own, i) => ({
 		name: own,
-		file: join(out, `${own}.opus`),
+		file: join(out, `${own}.mp3`),
 		sound,
 		take: i + 1,
 		anew: anew.includes(name),
@@ -46,15 +50,21 @@ const takes = Object.entries(sounds).flatMap(([name, sound]) =>
 );
 const said = saidIn(work, heard).map((it) => ({
 	...it,
-	file: join(out, "voices", `${it.name}.wav`),
-	// (Two may say the same with one voice, each in their own way.)
-	clip: [
-		it.name,
-		it.voice.pace,
-		...(it.voice.high ? [it.voice.high] : []),
-	].join("-"),
+	file: join(out, "voices", `${it.name}.mp3`),
 }));
 
+/** The file of the same take of a sound that another work has asked for in the same words. */
+async function madeAlready(sound: Sound, take: number) {
+	const asked = ({ task, prompt, seconds, bpm, lyrics, language }: Sound) =>
+		JSON.stringify([task, prompt, seconds, bpm, lyrics, language]);
+	for (const { out: other, sounds: its } of Object.values(scores))
+		for (const [name, it] of Object.entries(its)) {
+			if (it.takes < take || asked(it) !== asked(sound)) continue;
+			const file = join(root, other, `${name}-${take}.mp3`);
+			if (await Bun.file(file).exists()) return file;
+		}
+	return undefined;
+}
 /** One after the other: LARM has other work to do as well. */
 async function makeMissing() {
 	const isThere = (file: string) => Bun.file(file).exists();
@@ -82,22 +92,25 @@ async function makeMissing() {
 		const usual = await larm.speaker();
 		for (const { read, voice: own, file } of unsaid) {
 			const { voice, model = usual } = own;
-			await Bun.write(
-				file,
-				await timed(`${voice}「${read}」`, () =>
-					larm.say(read, { model, voice }),
-				),
+			const said = await timed(`${voice}「${read}」`, () =>
+				larm.say(read, { model, voice }),
 			);
+			await keepVoice(said, file);
 		}
 	}
-	for (const { name, file, sound, take } of missing) {
+	for (const { name, file, sound, take, anew } of missing) {
+		const same = anew ? undefined : await madeAlready(sound, take);
+		if (same) {
+			await copyFile(same, file);
+			continue;
+		}
 		const make = async () =>
 			(await larm.make({ ...sound, seed: 1000 + take })).bytes;
 		await Bun.write(file, await timed(name, make));
 	}
 }
 
-async function trackOf(): Promise<Track> {
+async function heardWith(): Promise<Track> {
 	const { voices: _, readings: _read, sung = {}, ...rest } = heard;
 	const named = new Set([
 		...Object.values(heard.scenes).flatMap(({ around, music }) => [
@@ -113,31 +126,48 @@ async function trackOf(): Promise<Track> {
 		text,
 		name: `${it.clip}-from-${it.from}`,
 	}));
-	const clipOf = (name: string) => join(out, "clips", `${name}.opus`);
+	const cutTo = (name: string) => join(out, "clips", `${name}.mp3`);
 	const clips = await Promise.all<[string, Clip]>([
 		...takes
 			.filter(({ name }) => named.has(name))
 			.map(async ({ name, file, sound }): Promise<[string, Clip]> => [
 				name,
 				{
-					...(await cut(file, sound, clipOf(name))),
+					...(await cut(file, sound, cutTo(name))),
 					...(sound.alone && { alone: true as const }),
 				},
 			]),
 		...songs.map(async ({ name, clip, ...part }): Promise<[string, Clip]> => {
 			const { file, sound } = takes.find((it) => it.name === clip)!;
-			const own = await cutSung(file, sound, part, clipOf(name));
+			const own = await cutSung(file, sound, part, cutTo(name));
 			return [name, { ...own, ...(sound.alone && { alone: true as const }) }];
 		}),
 		...said.map(async ({ clip, file, voice }): Promise<[string, Clip]> => [
 			clip,
-			await cutVoice(file, voice, clipOf(clip)),
+			await cutVoice(file, voice, cutTo(clip)),
 		]),
 	]);
+	const all = Object.fromEntries(clips);
+	const { steps, wet } = heard;
+	// (A work that names its sounds itself says it in more words than a score has. One may name but its voices.)
+	const own = trackOf(
+		work,
+		registered,
+		{ clips: all, steps, wet },
+		({ name, pace, high, read }) => {
+			const clip = clipOf(read, {
+				...known(voices, name, "voice"),
+				pace,
+				high,
+			});
+			return { name: clip, clip: all[clip]! };
+		},
+	);
+	if (own && (own.deeds.length || Object.keys(own.scenes).length)) return own;
 	return {
 		...rest,
 		deeds,
-		clips: Object.fromEntries(clips),
+		clips: all,
 		voices: [
 			...said.map(({ who, text, clip }) => ({
 				...(who && { who }),
@@ -154,7 +184,7 @@ async function listening() {
 		takes.map(async ({ file, sound, take }) => {
 			const data = Buffer.from(await Bun.file(file).bytes()).toString("base64");
 			const called = `${sound.means}${sound.takes > 1 ? ` ${take}` : ""}`;
-			return `<li><span>${called}</span><audio controls preload="metadata" src="data:audio/ogg;base64,${data}"></audio></li>`;
+			return `<li><span>${called}</span><audio controls preload="metadata" src="data:audio/mpeg;base64,${data}"></audio></li>`;
 		}),
 	);
 	return `<!doctype html>
@@ -176,7 +206,7 @@ audio { flex: 1 1 20em; height: 36px }
 }
 
 await makeMissing();
-const track = await trackOf();
+const track = await heardWith();
 const pages = {
 	"play.html": await pageOf(work, root, track),
 	"listen.html": await listening(),

@@ -11,6 +11,7 @@ describe("readAppEnv", () => {
 			expect(readAppEnv(said)).toEqual({
 				...APP_CONFIG_DEFAULTS,
 				mcpToken: undefined,
+				larm: {},
 			});
 	});
 

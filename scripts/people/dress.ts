@@ -18,6 +18,8 @@ export interface Dressed {
 	person: Person;
 	made: Made;
 	pieces: Piece[];
+	/** Those of them that are sewn, as they lie on the body: what is put on later goes over them. */
+	clothes: Piece[];
 	/** The skin that is still seen: corners, three a triangle. */
 	bare: Uint16Array;
 	/** Where the skin's corners are drawn: a little within themselves where cloth lies on them. */
@@ -156,6 +158,7 @@ export function dresser(model: Model) {
 				person,
 				made,
 				pieces: pieces.map((it) => (sewn.has(it) ? rounded(it) : it)),
+				clothes: dressed,
 				bare: bare.slice(0, count),
 				skin: drawn,
 				lift: shod.lift,

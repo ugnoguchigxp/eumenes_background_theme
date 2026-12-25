@@ -71,13 +71,17 @@ export const statesNow = (
 		}),
 	);
 
-/** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are. */
+/** The things of a work that somebody can have on. */
+export const wearablesIn = ({ props }: Work) =>
+	props.filter(({ prop }) => registered.props[prop]?.wears !== undefined);
+
+/** Where all are at a time, as a scene has it that begins so: what somebody has in their hands is laid where they are, and what they have on stays on them. */
 export function placesIn(now: Standing) {
 	const by = new Map([...now.holds].map(([who, what]) => [what, who]));
 	return Object.fromEntries(
 		[...now.at.keys()].map((it) => [
 			it,
-			insideOf(it, now) ?? now.at.get(by.get(it) ?? it)!,
+			insideOf(it, now) ?? now.wears.get(it) ?? now.at.get(by.get(it) ?? it)!,
 		]),
 	);
 }
@@ -96,6 +100,13 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	const fills = statesIn(work, scene).flatMap(({ id, states }) =>
 		states[1] === "full" ? [id] : [],
 	);
+	const possibleSeats = [
+		...Object.entries(stage?.fixtures ?? {}).map(([id, fixture]) => ({
+			id,
+			...fixture,
+		})),
+		...work.props.filter(({ id }) => things.includes(id)),
+	];
 	return {
 		people: here(work.cast),
 		things,
@@ -104,6 +115,12 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 		built: built.map(([id]) => id),
 		fills: things.filter((id) => fills.includes(id)),
 		places: Object.keys(stage?.places ?? {}),
+		seats: [
+			...Object.keys(stage?.seats ?? {}),
+			...possibleSeats.flatMap(({ id, prop, values }) =>
+				registered.props[prop]?.sits?.(values ?? {}) === undefined ? [] : [id],
+			),
+		],
 		boxes: here(boxesIn(work)),
 		marks: Object.keys(stage?.marks ?? {}),
 		streams: Object.keys(stage?.streams ?? {}),
@@ -140,6 +157,8 @@ export function doneTo(
 	switch (how) {
 		case "show":
 			return { of: people.filter((it) => it !== who), none: "客席" };
+		case "put-on":
+			return { of: people.filter((it) => it !== who), none: "自分" };
 		case "swing":
 			return { of: others, none: "なし" };
 		case "cut":
@@ -185,6 +204,39 @@ export function usedElse(
 		set: { what, how, on: on ?? null },
 	});
 	return change(best(work, all, (it) => [change(it)]) ?? asked);
+}
+
+type Casting = Extract<Draft, { do: "cast" }>;
+/** Whoever can cast, or nobody, at all that a spell can be cast at; somebody can have it on their palm too. */
+const castings = (
+	who: string | undefined,
+	how: string,
+	{ people, things, built, marks }: ThereIs,
+): Casting[] => {
+	const own = { do: "cast", ...(who !== undefined && { who }), how } as const;
+	const at = [...people.filter((it) => it !== who), ...things];
+	return [
+		...at.map((on) => ({ ...own, on })),
+		...(who === undefined ? [] : [own]),
+		...[...built, ...marks].map((on) => ({ ...own, on })),
+	];
+};
+/** The same spell, cast by another or by nobody: at what it was cast at if it can be, and at what else suits it if not. */
+export function castElse(
+	work: Work,
+	{ id, how, on }: Extract<Event, { do: "cast" }>,
+	who: string | undefined,
+	there: ThereIs,
+): Edit {
+	const change = (on: string | undefined): Edit => ({
+		op: "change",
+		id,
+		set: { who: who ?? null, on: on ?? null },
+	});
+	const all = castings(who, how, there)
+		.map((it) => it.on)
+		.sort((a, b) => +(b === on) - +(a === on));
+	return change(best(work, all, (it) => [change(it)]) ?? on);
 }
 
 /** Everything that a deed could be about in the scene. Nothing, if somebody or something is lacking for it. */
@@ -237,6 +289,20 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 			return people.map((who) => ({ do: deed, who, mood: "glad" }));
 		case "startle":
 			return people.map((who) => ({ do: deed, who, how: "back" }));
+		case "sit":
+			return each(there.seats, (on) =>
+				people.map((who) => ({ do: deed, who, on })),
+			);
+		case "stand":
+			return people.map((who) => ({ do: deed, who }));
+		case "gesture":
+			return people.map((who) => ({ do: deed, who, how: "bow" }));
+		case "cast": {
+			const [how] = Object.keys(registered.spells ?? {});
+			return how === undefined
+				? []
+				: people.flatMap((who) => castings(who, how, there));
+		}
 		case "drift":
 			return each(things, (what) =>
 				streams.map((along) => ({ do: deed, what, along })),

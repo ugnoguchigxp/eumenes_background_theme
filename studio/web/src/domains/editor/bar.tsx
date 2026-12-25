@@ -4,6 +4,7 @@ import { ChevronLeft, History as Clock, Redo2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { happens } from "@shared/play";
 import { Dialog } from "../../components/ui/dialog";
+import { saveWork } from "../works/server";
 import { useEditing, useEditor } from "./context";
 import { Export } from "./export";
 import { History } from "./history";
@@ -24,8 +25,12 @@ export function Bar({ onGo }: { onGo: (id: string) => void }) {
 		: doing === "asking"
 			? "AI が書いています"
 			: doing === "saving" || session.unsaved()
-				? "保存しています"
-				: "保存しました";
+				? saved.draft
+					? "下書きを保存しています"
+					: "保存しています"
+				: saved.draft
+					? "下書きを保存しました"
+					: "保存しました";
 	return (
 		<header className="bar">
 			<Link to="/" className="back">
@@ -74,6 +79,16 @@ export function Bar({ onGo }: { onGo: (id: string) => void }) {
 			<a className="tool" href={`/api/works/${saved.id}/file`} download>
 				JSON
 			</a>
+			{saved.draft && (
+				<button
+					type="button"
+					className="tool primary"
+					disabled={locked}
+					onClick={() => void session.save(() => saveWork(saved.id))}
+				>
+					作品一覧に保存
+				</button>
+			)}
 			{wrong ? (
 				<button
 					type="button"
@@ -90,14 +105,27 @@ export function Bar({ onGo }: { onGo: (id: string) => void }) {
 					<a
 						className="tool"
 						href={`/works/${saved.id}/play`}
-						target="_blank"
-						rel="noreferrer"
+						onClick={(event) => {
+							if (
+								!session.unsaved() ||
+								event.metaKey ||
+								event.ctrlKey ||
+								event.shiftKey ||
+								event.altKey
+							)
+								return;
+							event.preventDefault();
+							const href = event.currentTarget.href;
+							void session.sent().then((saved) => {
+								if (saved) window.location.assign(href);
+							});
+						}}
 					>
 						見る
 					</a>
 					<button
 						type="button"
-						className="tool primary"
+						className={saved.draft ? "tool" : "tool primary"}
 						disabled={locked}
 						onClick={() => setExported(true)}
 					>

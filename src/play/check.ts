@@ -3,16 +3,18 @@
  * done can be done then, and whether one can get there. Only what has not the form is no work at all: of any other it
  * is said how far each scene can be played, and what is wrong with it, so that whoever wrote it can put it right.
  */
-import { mended, misfits } from "../algorithms/values";
+import { mended, misfits, type Values } from "../algorithms/values";
 import { busyWith } from "./deeds";
-import { goThere, type Known, wrongWith } from "./doable";
+import { getUp, goThere, type Known, over, wrongWith } from "./doable";
 import type { Edit } from "./edit";
 import {
+	opening,
 	own,
 	placeOf,
 	restingPlaces,
 	unreached,
 	type Registered,
+	type Spot,
 	type StagePlan,
 } from "./registered";
 import {
@@ -26,10 +28,12 @@ import {
 	copied,
 	done,
 	goalOf,
+	goingOn,
 	insideOf,
 	nothing,
 	type Standing,
 } from "./standing";
+import { sittable } from "./seats";
 import { RENEW, usedIn } from "./versions";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
@@ -114,9 +118,71 @@ export function check(raw: unknown, registered: Registered): Checked {
 	return { work, faults, scenes };
 }
 
+/** The sounds and voices that a work names and nobody knows. It can be played all the same, without them. */
+function unheard(
+	{ cast, scenes, sound }: Work,
+	{ sounds, voices }: Registered,
+): Fault[] {
+	const lost = (
+		what: "sound" | "voice",
+		all: readonly string[] | undefined,
+		of?: string,
+		name?: string,
+	): Fault[] => {
+		if (!all || name === undefined || all.includes(name)) return [];
+		if (what === "voice" && own(voices!, name)) return [];
+		const wrong = said("missing", [what, name], all);
+		return [{ step: 2, ...(of !== undefined && { of }), ...wrong }];
+	};
+	const speakers =
+		voices && Object.keys(voices).filter((name) => !voices[name]!.former);
+	const [around, effects, music] = (["around", "effect", "music"] as const).map(
+		(kind) =>
+			sounds &&
+			Object.keys(sounds).filter((name) => sounds[name]!.kind === kind),
+	);
+	return [
+		...lost("voice", speakers, undefined, sound?.told?.name),
+		...cast.flatMap(({ id, voice }) =>
+			lost("voice", speakers, id, voice?.name),
+		),
+		...scenes.flatMap(({ id, sound, beats }) => [
+			...(sound?.around ?? []).flatMap((it) =>
+				lost("sound", around, id, it.sound),
+			),
+			...lost("sound", music, id, sound?.music?.sound),
+			...beats.flatMap(({ events }) =>
+				events.flatMap(({ id, sounds = [] }) =>
+					sounds.flatMap((it) => lost("sound", effects, id, it.sound)),
+				),
+			),
+		]),
+	];
+}
+
+/** What is asked of a thing or a spell that is not to be had; the nearest that is would put it right. */
+function misasked(
+	id: string,
+	values: Values = {},
+	asked: NonNullable<Work["props"][number]["values"]> = {},
+): Fault[] {
+	const nearest = mended(values, asked);
+	const set = { values: Object.keys(nearest).length ? nearest : null };
+	const fix: Edit[] = [{ op: "change", id, set }];
+	return misfits(values, asked).map(({ name, given, of, range }) => {
+		const wrong = of
+			? said("word", [id, name, `${given}`], of)
+			: range
+				? said("range", [id, name, `${given}`, `${range[0]}`, `${range[1]}`])
+				: said("missing", ["value", name], Object.keys(values));
+		return { step: 2, of: id, ...wrong, fix };
+	});
+}
+
+/** What is wrong with the people and the things themselves, wherever they are. */
 function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 	const { cast, props: things, scenes } = work;
-	const { stages, props, people } = registered;
+	const { stages, props, spells = {}, people } = registered;
 	const [lost, odd] = [new Set<string>(), new Set<string>()];
 	const others = new Set<string>();
 	/** Each version is told of once, where it is used first. */
@@ -144,24 +210,15 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			lost.add(id);
 			continue;
 		}
-		const { values = {} } = plan;
-		const nearest = mended(values, asked);
-		const set = { values: Object.keys(nearest).length ? nearest : null };
-		for (const { name, given, of, range } of misfits(values, asked)) {
-			const wrong = of
-				? said("word", [id, name, `${given}`], of)
-				: range
-					? said("range", [id, name, `${given}`, `${range[0]}`, `${range[1]}`])
-					: said("missing", ["value", name], Object.keys(values));
-			const fix: Edit[] = [{ op: "change", id, set }];
-			faults.push({ step: 2, of: id, ...wrong, fix });
-			odd.add(id);
-		}
+		const wrong = misasked(id, plan.values, asked);
+		faults.push(...wrong);
+		if (wrong.length) odd.add(id);
 	}
+	faults.push(...unheard(work, registered));
 	const marks = new Set(
 		scenes.flatMap(({ stage }) => {
-			const { marks, places, fixtures } = own(stages, stage) ?? {};
-			return Object.keys({ ...marks, ...places, ...fixtures });
+			const { marks, places, fixtures, seats } = own(stages, stage) ?? {};
+			return Object.keys({ ...marks, ...places, ...fixtures, ...seats });
 		}),
 	);
 	for (const { id } of [...cast, ...things])
@@ -173,6 +230,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 	const asked = new Map(things.map(({ id, values = {} }) => [id, values]));
 	return {
 		stages,
+		spells,
 		cast: cast.map(({ id }) => id),
 		things: things.map(({ id }) => id),
 		can: (what) => own(props, kinds.get(what)!)!.can,
@@ -190,6 +248,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			return plan;
 		},
 		room: (what) => own(props, kinds.get(what)!)?.room?.(asked.get(what)!),
+		sits: sittable(work, props),
 		lost,
 		odd,
 		others,
@@ -212,15 +271,18 @@ function judge(
 	}
 	const opening = openingOf(scene, stage, last, known, faults);
 	const unnamed = misnamed(scene, stage, opening, known, faults);
-	if (!opening || [...opening.at.keys()].some((it) => known.lost.has(it)))
-		return { id, plays: 0 };
+	/** Whoever and whatever is in it, from the first or only later. */
+	const all = [
+		...(opening?.at.keys() ?? []),
+		...beats.flatMap(({ events }) => events.flatMap(becomes)),
+	];
+	if (!opening || all.some((it) => known.lost.has(it))) return { id, plays: 0 };
 	const before = faults.length;
 	const now = copied(opening);
 	// (How a scene leaves all has been judged with it.)
 	if (scene.begins !== "as-left") badlyPlaced(scene, now, stage, known, faults);
 	const begins =
-		faults.length === before &&
-		![...now.at.keys()].some((it) => known.odd.has(it));
+		faults.length === before && !all.some((it) => known.odd.has(it));
 	// What is done with a name that nobody has cannot be judged, nor what comes after it.
 	const wrong = undoable(
 		scene,
@@ -230,7 +292,7 @@ function judge(
 		known,
 		faults,
 	);
-	const other = [id, ...opening.at.keys()].some((it) => known.others.has(it));
+	const other = [id, ...all].some((it) => known.others.has(it));
 	return {
 		id,
 		opening,
@@ -239,6 +301,19 @@ function judge(
 		...(unnamed === beats.length && { end: now }),
 	};
 }
+
+/** What an event makes of somebody. */
+const becomes = (event: Event) => (event.do === "cast" && event.into) || [];
+/** Whether it does so, if only it can be cast: by such a spell, and of somebody who is there. */
+const isChange = (
+	event: Event,
+	people: Iterable<string>,
+	spells: Known["spells"],
+) =>
+	event.do === "cast" &&
+	event.into !== undefined &&
+	own(spells, event.how)?.changes !== undefined &&
+	[...people].includes(event.on!);
 
 function openingOf(
 	{ id, stage: name, time, begins }: SceneScript,
@@ -254,7 +329,7 @@ function openingOf(
 	if (begins === "as-left") {
 		if (!last) return fault(3, said("nothingBefore", []));
 		if (last.stage !== name) return fault(3, said("elsewhere", []));
-		return last.end && copied(last.end);
+		return last.end && goingOn(last.end);
 	}
 	// In the order of the work, whatever order they are written in.
 	const placed = [...cast, ...things].flatMap((it) => {
@@ -290,6 +365,11 @@ function openingOf(
 			bring(inner, who);
 		}
 	}
+	for (const [what, who] of end?.wears ?? []) {
+		if (!comes(what, who)) continue;
+		now.wears.set(what, who);
+		bring(what, who);
+	}
 
 	const named = faults.length;
 	const all = [...cast, ...things];
@@ -297,19 +377,40 @@ function openingOf(
 		if (!all.includes(who))
 			fault(2, said("missing", ["person or thing", who], all));
 	const boxes = things.filter(
-		(it) => at.has(it) && !lost.has(it) && can(it).includes("open"),
+		(it) => at.has(it) && !lost.has(it) && opening(can(it)),
 	);
 	const taken = new Set(now.within.values());
 	for (const [who, where] of Object.entries(begins.at)) {
 		if (lies(who, where)) continue;
 		const may = boxes.filter((it) => it !== who && !taken.has(it));
 		const rest = things.includes(who) ? places : Object.keys(marks);
-		if (!things.includes(where))
+		if (things.includes(who) && cast.includes(where)) {
+			if (lost.has(who)) continue;
+			const { wears } = known.plan(who, stage);
+			const has = [...now.wears].find(
+				([it, by]) => by === where && known.plan(it, stage).wears === wears,
+			);
+			const carried = !wears && can(who).includes("pickUp");
+			const held = carried ? now.holds.get(where) : undefined;
+			if (!wears && !carried)
+				fault(2, said("cannotWear", [who], [...rest, ...may]));
+			else if (!at.has(where)) fault(2, said("away", [where]));
+			else if (held !== undefined) fault(3, said("held", [where, held]));
+			else if (carried) {
+				now.holds.set(where, who);
+				at.set(who, at.get(where)!);
+			}
+			else if (has) fault(3, said("worn", [where, has[0]]));
+			else {
+				now.wears.set(who, where);
+				at.set(who, at.get(where)!);
+			}
+		} else if (!things.includes(where))
 			fault(2, said("missing", ["mark", where], [...rest, ...may]));
 		// (Nor is anything in it that could be opened itself: one would stand open in the other.)
 		else if (
 			!things.includes(who) ||
-			(!lost.has(who) && can(who).includes("open"))
+			(!lost.has(who) && opening(can(who)))
 		)
 			fault(2, said("cannotHold", [where, who], rest));
 		else if (!may.includes(where))
@@ -328,6 +429,10 @@ function openingOf(
 		];
 		if (!all.includes(what)) {
 			if (!lost.has(what)) fault(2, said("missing", ["thing", what], all));
+			continue;
+		}
+		if (things.includes(what) && opening(can(what)) && state === "open") {
+			now.opened.add(what);
 			continue;
 		}
 		const { states = [] } = known.plan(what, stage);
@@ -350,7 +455,7 @@ function misnamed(
 	{ beats }: SceneScript,
 	stage: StagePlan,
 	opening: Standing | undefined,
-	{ cast, things }: Known,
+	{ cast, things, spells }: Known,
 	faults: Fault[],
 ): number {
 	/** Those of a list who are in this scene, or all while that cannot be told. */
@@ -358,11 +463,16 @@ function misnamed(
 		opening ? all.filter((it) => opening.at.has(it)) : all;
 	const [people, about] = [here(cast), here(things)];
 	const { streams, shots, fixtures = {} } = stage;
+	/** Whoever is a thing from the next beat on, and what they are then. */
+	const gone: string[] = [];
+	const come: string[] = [];
 	const places = restingPlaces(stage);
 	const built = Object.keys(fixtures);
 	const named = [...places, ...built];
 	let first = beats.length;
-	for (const [k, { events }] of beats.entries())
+	for (const [k, { events }] of beats.entries()) {
+		for (const who of gone.splice(0)) people.splice(people.indexOf(who), 1);
+		about.push(...come.splice(0));
 		for (const event of events) {
 			const one = (
 				what: Parameters<typeof said<"missing">>[1][0],
@@ -395,18 +505,55 @@ function misnamed(
 				);
 			if (event.do === "walk")
 				one("mark or thing", event.to, [...named, ...about], things);
-			if (event.do === "look")
+			if (event.do === "sit") {
+				const all = [...Object.keys(stage.seats ?? {}), ...built, ...about];
+				one("seat", event.on, all, [...all, ...things]);
+			}
+			const at =
+				event.do === "look"
+					? event.at
+					: event.do === "gesture"
+						? event.to
+						: undefined;
+			const seen = event.do === "cast" ? event.on : at;
+			if (seen !== undefined)
 				one(
 					"mark, thing or person",
-					event.at,
+					seen,
 					[...named, ...about, ...people],
 					[...cast, ...things],
 				);
+			if (event.do === "cast") {
+				one("spell", event.how, Object.keys(spells));
+				const wrong = misasked(
+					event.id,
+					own(spells, event.how)?.values,
+					own(spells, event.how) && event.values,
+				);
+				faults.push(...wrong);
+				if (wrong.length) first = Math.min(first, k);
+				const { on, into } = event;
+				if (into !== undefined && [...about, ...come].includes(into)) {
+					first = Math.min(first, k);
+					faults.push({
+						step: 2,
+						of: event.id,
+						...said("hereAlready", [into]),
+					});
+				} else if (into !== undefined) {
+					one("thing", into, things);
+					if (isChange(event, people, spells)) {
+						come.push(into);
+						if (!gone.includes(on!)) gone.push(on!);
+					}
+				}
+			}
 			if (event.do === "give") one("person", event.to, people, cast);
 			if (event.do === "drift")
 				one("stream", event.along, Object.keys(streams));
 			if (event.do === "shot") one("shot", event.shot, Object.keys(shots));
 		}
+	}
 	return first;
 }
 
@@ -459,39 +606,57 @@ function undoable(
 		const before = copied(now);
 		const busy = new Map<string, string>();
 		const walks: Walk[] = [];
+		const changes = (event: Event) =>
+			isChange(event, before.people, known.spells);
 		for (const event of events) {
-			const taken = busyWith(event).find((it) => busy.has(it.join()));
+			const taken = busyWith(event, before.wears).find((it) =>
+				busy.has(it.join()),
+			);
 			if (taken) {
 				const by = busy.get(taken.join())!;
 				const wrong = said("busy", [...taken, by]);
 				faults.push({ step: 3, of: event.id, ...wrong });
+				if (changes(event)) done(event, stage, before, now);
 				continue;
 			}
-			for (const it of busyWith(event)) busy.set(it.join(), event.id);
+			for (const it of busyWith(event, before.wears))
+				busy.set(it.join(), event.id);
 			const wrong = wrongWith(event, stage, before, known);
 			if (wrong) {
 				const fix =
-					["apart", "farFrom", "outOfReach"].includes(wrong.kind) &&
-					goThere(event, scene, beats[k - 1], stage, before);
+					wrong.kind === "sits"
+						? getUp(event, scene, beats[k - 1], before)
+						: ["apart", "farFrom", "outOfReach"].includes(wrong.kind) &&
+							goThere(event, scene, beats[k - 1], stage, before, known);
 				faults.push({ of: event.id, ...wrong, ...(fix && { fix }) });
 			}
 			// What is only out of reach is taken as done, or all that comes after would be found wrong as well. (But nobody
-			// is ever where no way leads.)
-			if (wrong?.step !== 3 && wrong?.kind !== "noWay")
+			// is ever where no way leads. And whoever is to be a thing is taken for it, whatever is wrong: it is named later.)
+			if ((wrong?.step !== 3 && wrong?.kind !== "noWay") || changes(event))
 				done(event, stage, before, now);
 			if (event.do !== "walk" || wrong) continue;
 			const from = before.at.get(event.who)!;
 			const to = goalOf(event, stage, before);
-			walks.push({ ...event, marks: routeOf(stage, from, to)!.marks });
+			walks.push({ ...event, ...routeOf(stage, from, to)! });
 		}
 		blocked(walks, before, known, faults);
+		// (Whoever falls in this beat may be down before the others have gone by.)
+		for (const { id, who, line } of walks)
+			for (const it of now.down)
+				if (it !== who && over(line, stage.marks[now.at.get(it)!]!))
+					faults.push({ step: 4, of: id, ...said("liesAcross", [it, who]) });
 		crowded(now, known, scene.id, faults, { before, events, stage });
 		if (faults.length > had) first ??= k;
 	}
 	return first;
 }
 
-type Walk = { id: string; who: string; marks: readonly string[] };
+type Walk = {
+	id: string;
+	who: string;
+	marks: readonly string[];
+	line: readonly Spot[];
+};
 /** Nobody walks through anybody: tells of who stands where another goes past, and of two who go towards each other. */
 function blocked(
 	walks: readonly Walk[],
@@ -536,8 +701,8 @@ function crowded(
 	}: { before?: Standing; events?: readonly Event[]; stage?: StagePlan } = {},
 ) {
 	const pairs = (standing: Standing) => {
-		const { at, holds } = standing;
-		const held = new Set(holds.values());
+		const { at, holds, wears } = standing;
+		const held = new Set([...holds.values(), ...wears.keys()]);
 		return [cast, things].flatMap((all) =>
 			all
 				.filter(
@@ -561,7 +726,8 @@ function crowded(
 		const event = events?.findLast(
 			(event) =>
 				("who" in event && [id, other].includes(event.who ?? "")) ||
-				("what" in event && [id, other].includes(event.what)),
+				("what" in event && [id, other].includes(event.what)) ||
+				[id, other].includes(`${becomes(event)}`),
 		);
 		// (What is put down may lie somewhere else that is as near.)
 		const at = event?.do === "putDown" && now.at.get(event.who);

@@ -2,6 +2,10 @@
 import { expect, test } from "bun:test";
 import { settled } from "../scripts/people/asked";
 import { dresser } from "../scripts/people/dress";
+import { anatomy, fitted } from "../scripts/people/wear-body";
+import { garments } from "../scripts/people/wear-kinds";
+import { Cloth } from "../scripts/people/wear-mesh";
+import { torso } from "../scripts/people/wear-torso";
 import { model } from "./people.fixture";
 
 const { rig, dress } = dresser(model);
@@ -34,4 +38,26 @@ test("a vest has no ledge under its arms, however small or stout they are", () =
 		}),
 	);
 	expect(steep.filter(({ most }) => most > 0.05)).toEqual([]);
+});
+
+test("the foot of its armhole is round: lowest right under the arm, where it goes furthest out", () => {
+	const body = anatomy(model, rig);
+	for (const who of bodies)
+		for (const over of ["knitVest", "waistcoat", "vest"]) {
+			const { made } = dress(settled(who));
+			const cloth = new Cloth();
+			const { top } = garments.over.find(({ name }) => name === over)!;
+			const [[corner, ...rest]] = torso(cloth, fitted(body, made), top!).holes;
+			const at = (v: number) => cloth.at.slice(v * 3, v * 3 + 2);
+			const [x, y] = at(corner!) as [number, number];
+			const [out, low] = rest
+				.map((v) => at(v) as [number, number])
+				.reduce((a, b) => (b[1] < a[1] ? b : a));
+			expect([over, who.seed, y - low > 0.025, out > x]).toEqual([
+				over,
+				who.seed,
+				true,
+				true,
+			]);
+		}
 });

@@ -8,7 +8,7 @@ import {
 } from "../../places/railway/station-light";
 import { cutOut } from "../cut";
 import { groundAt, LONG, MIDDLE } from "./ground";
-import { stationPlatform } from "./plan";
+import { BENCH, stationPlatform } from "./plan";
 
 export const createStationPlatform = cutOut({
 	name: "station-platform",
@@ -16,7 +16,7 @@ export const createStationPlatform = cutOut({
 	async load(renderer, seed, sights) {
 		const place = createPlatform(
 			renderer,
-			createHalt(seed, "sea", MIDDLE, LONG, sights),
+			createHalt(seed, "sea", MIDDLE, LONG, sights, BENCH),
 			await treeStock(),
 		);
 		try {

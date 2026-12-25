@@ -6,7 +6,9 @@
 - 部品の使い方：[背景テーマの部品](docs/avatar-parts.md)
 - 形を作る計算だけを使う：[形を作るアルゴリズム](docs/algorithms.md)
 - マグや机を、値を変えて作る：[物を作る関数](docs/things.md)
+- 火の玉・雷・氷などの魔法を出す：[魔法を出す関数](docs/spells.md)
 - 作品（JSON）を人と小道具に演じさせる：[作品を演じる仕組み](docs/play.md)
+- 登場人物に声を割り当て、台詞の音声を作る：[配役と台詞の声](docs/voices.md)
 - 散歩と車窓の景色から舞台を切り出す：[場所と舞台](docs/places.md)
 - 作品を画面と AI で作り、試写し、1つの HTML に書き出す：[シアターの制作画面](studio/README.md)
 - 設計と記録、これからの計画：[設計書の一覧](spec/README.md)
@@ -72,14 +74,15 @@
 
 | 場所 | 中身 | 読んでよいもの |
 | --- | --- | --- |
-| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
+| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
 | `src/things/` | 名前のある物を作る関数と、変えられる値の表（マグ・やかん・箱・たらい・刀など13点）。数と名前だけ（[説明](docs/things.md)） | アルゴリズム、日用品の材料の名前の型 |
 | `src/parts/` | 部品36種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・石積み・歩く人の目・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・マンハッタン全島・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
 | `src/places/` | 散歩と車窓が通る場所4つ（街と庭・自然・家・線路）。目の位置と光を受け取って描く（[説明](docs/places.md)） | 自分のフォルダ、アルゴリズム、部品、three.js |
 | `src/themes/` | テーマ6つ（`flight`・`mont`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、場所、アルゴリズム、部品、three.js |
+| `src/spells/` | 魔法の見た目を出す関数と、その時刻と値の表。場所と秒だけで絵が決まる（[説明](docs/spells.md)） | 自分、アルゴリズム、部品、three.js |
 | `src/play/` | 作品の形・検査・編集・時刻表・場面の計算。数と文字だけ（[説明](docs/play.md)） | 自分、アルゴリズム、Zod |
 | `src/player/` | 作品の再生：時計、見る場所、字幕、描く順番 | 自分、`play`、部品、three.js |
-| `src/stages/`、`src/props/` | 作品の舞台（川辺、昔の家、いまの台所と、景色から切り出した4つ）と小道具 | 自分、`play` と `player` の型、場所、部品、アルゴリズム、three.js |
+| `src/stages/`、`src/props/` | 作品の舞台（川辺、昔の家、いまの台所と、景色から切り出した5つ）と小道具 | 自分、`play` と `player` の型、場所、部品、アルゴリズム、three.js |
 | `src/testing.ts` | 人物と背景を合わせて試すときに使うもの。画面のコードからは読まない | テーマ、部品 |
 | `test/` | 固定試験（`bun test`） | このリポジトリの中 |
 | `browser/` | 部品とテーマを1つずつ描く見本のページと、そのブラウザー試験 | このリポジトリの中 |
@@ -94,6 +97,7 @@
 | 入口 | 中身 |
 | --- | --- |
 | `@eumenes/backdrops/themes/<名前>` | テーマを作る関数、選択肢の表と既定値、人物に渡す値の型 |
+| `@eumenes/backdrops/algorithms/bolt` | 稲妻の道筋（折れ線と枝）を作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/crag` | 崖・沖の岩・岩のアーチ・石柱を組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/dune` | 風が作る砂丘の地形を作る関数、種類の表、高さの読み方。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/manhattan` | 2016年のマンハッタン全島を、市の測量のファイルから読み、建物・地面・道・木・橋の形にする関数。three.js も画面も要らない |
@@ -105,6 +109,8 @@
 | `@eumenes/backdrops/algorithms/vault` | 石の丸天井（かまぼこ形・交差・リブ付き）と、それを支えるアーチを作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/works` | 梁・板・縄・石積み・古い木などを組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/things/<名前>` | 物を1つ作る関数と、その値の表（`chest`・`kettle`・`mug`・`plate`・`stool`・`table`）。three.js も画面も要らない |
+| `@eumenes/backdrops/spells/<名前>` | 魔法を1つ出す関数（`fire`・`thunder` など）。three.js の場面に足し、秒を渡して描く |
+| `@eumenes/backdrops/spells/plans` | 魔法の名前・時刻・値の表と、距離から時刻を出す関数。three.js も画面も要らない |
 | `@eumenes/backdrops/parts/climate/choice` | 時刻・季節・天候の選択肢 |
 | `@eumenes/backdrops/parts/manhattan/three` | そのファイルの場所（`cityFile`）と、全島を three.js の物にする `createManhattan` |
 | `@eumenes/backdrops/parts/pixels` | 描く画素数の決め方 |

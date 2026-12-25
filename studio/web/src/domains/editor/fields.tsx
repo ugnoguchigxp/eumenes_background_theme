@@ -3,17 +3,21 @@ import { useEffect, useRef } from "react";
 import {
 	doings,
 	faces,
+	gestures,
 	moods,
 	paces,
 	pauses,
+	registered,
+	spellOf,
 	startles,
 	type Event,
 	type NameOf,
 	type Use,
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
-import { doneTo, usedElse, type ThereIs } from "./choices";
+import { castElse, doneTo, usedElse, type ThereIs } from "./choices";
 import { useEditing, useEditor } from "./context";
+import { Values } from "./values";
 
 type Asked = {
 	label: string;
@@ -62,6 +66,19 @@ const asked: Record<string, Asked> = {
 	},
 	mood: { label: "表情", of: () => moods },
 	how: { label: "どう驚く", of: () => Object.keys(startles) },
+	seat: { label: "何に座る", of: ({ seats }) => seats, key: "on" },
+	does: { label: "どの身ぶり", of: () => Object.keys(gestures), key: "how" },
+	towards: {
+		label: "だれに・何に",
+		of: ({ people, things, built, marks }) => [
+			...people,
+			...things,
+			...built,
+			...marks,
+		],
+		key: "to",
+		none: "なし",
+	},
 	along: { label: "どの流れに", of: ({ streams }) => streams },
 	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
@@ -81,6 +98,11 @@ const fields: Record<Event["do"], readonly string[]> = {
 	use: ["who"],
 	feel: ["who", "mood"],
 	startle: ["who", "how"],
+	sit: ["who", "seat"],
+	stand: ["who"],
+	gesture: ["who", "does", "towards"],
+	// (All of it is asked for in <Casting>.)
+	cast: [],
 	drift: ["what", "along", "pace"],
 	shot: ["shot"],
 	wait: ["long"],
@@ -89,7 +111,7 @@ const words: Record<string, Readonly<Record<string, string>>> = {
 	pace: paces,
 	long: pauses,
 	mood: faces,
-	how: startles,
+	how: { ...startles, ...gestures },
 };
 
 export function Fields({
@@ -142,11 +164,19 @@ export function Fields({
 			{event.do === "use" && (
 				<Using event={event} there={there} nameOf={nameOf} />
 			)}
+			{event.do === "cast" && (
+				<Casting event={event} there={there} nameOf={nameOf} />
+			)}
 			{"text" in event && <Words id={event.id} text={event.text} />}
 		</div>
 	);
 }
 
+/** What is asked of a use that is done to a person. */
+const toWhom: Partial<Record<Use, string>> = {
+	show: "だれに見せる",
+	"put-on": "だれに着ける",
+};
 /** What is done with which thing, and to whom or to what: one of these says what the others can be. */
 function Using({
 	event,
@@ -184,7 +214,7 @@ function Using({
 			/>
 			{of.length > 0 && (
 				<Choose
-					label={event.how === "show" ? "だれに見せる" : "何に"}
+					label={toWhom[event.how] ?? "何に"}
 					value={event.on ?? ""}
 					options={[
 						...(none ? [{ value: "", label: none }] : []),
@@ -197,6 +227,87 @@ function Using({
 					}
 				/>
 			)}
+		</>
+	);
+}
+
+/** Who casts which spell at whom or what, and what it is like. */
+function Casting({
+	event,
+	there,
+	nameOf,
+}: {
+	event: Extract<Event, { do: "cast" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const { judged } = useEditing();
+	const { id, who, how, on, into } = event;
+	const { people, things, built, marks } = there;
+	const spells = registered.spells ?? {};
+	const spell = Object.hasOwn(spells, how) ? spells[how] : undefined;
+	/** What is in the scene already nobody can become. */
+	const others = (judged.work?.props ?? [])
+		.map(({ id }) => id)
+		.filter((it) => !things.includes(it) || it === into);
+	const at = [...people, ...things, ...built, ...marks];
+	return (
+		<>
+			<Choose
+				label="だれが"
+				value={who ?? ""}
+				options={[
+					...people.map((value) => ({ value, label: nameOf(value) })),
+					{ value: "", label: "ひとりでに降る" },
+				]}
+				onChoose={(who) =>
+					session.edit([castElse(judged.work, event, who || undefined, there)])
+				}
+			/>
+			<Choose
+				label="どの魔法"
+				value={how}
+				options={Object.keys(spells).map((value) => ({
+					value,
+					label: spellOf(value),
+				}))}
+				onChoose={(how) =>
+					// (Each has values of its own, and hardly any makes a thing of somebody.)
+					session.edit([
+						{ op: "change", id, set: { how, values: null, into: null } },
+					])
+				}
+			/>
+			<Choose
+				label="何に向けて"
+				value={on ?? ""}
+				options={[
+					...(who === undefined
+						? []
+						: [{ value: "", label: "向けない（手の上）" }]),
+					...at
+						.filter((it) => it !== who)
+						.map((value) => ({ value, label: nameOf(value) })),
+				]}
+				onChoose={(on) =>
+					session.edit([{ op: "change", id, set: { on: on || null } }])
+				}
+			/>
+			{(spell?.changes !== undefined || into !== undefined) && (
+				<Choose
+					label="何に変える"
+					value={into ?? ""}
+					options={[
+						{ value: "", label: "変えない" },
+						...others.map((value) => ({ value, label: nameOf(value) })),
+					]}
+					onChoose={(into) =>
+						session.edit([{ op: "change", id, set: { into: into || null } }])
+					}
+				/>
+			)}
+			<Values of={spell?.values} it={event} />
 		</>
 	);
 }

@@ -2,11 +2,14 @@
 import { type Color, type Object3D, Vector3 } from "three";
 import type { Bulk, Head } from "../../../src/player";
 import { type Dressed, type Rig, sides } from "./people";
+import { clamp } from "./turns";
 
 /** Metres round the bones: of a shoe, of a shin, and of all that is about the hips. */
 const ROUND = { shoe: 0.05, shin: 0.085, hips: 0.2 };
 /** All of a body is over the ground of whoever stands: it is seen there from as high as this on, wide and faint. */
 const BODY = 1.6;
+/** It is under all of a back whose neck is less than so much of its length above the hips: nobody but who lies has it so low. */
+const LOW = 0.3;
 /** A shoe goes so far beyond its joints: behind the ankle, and before the ball of the foot. */
 const HEEL = 0.03;
 const TOES = 0.06;
@@ -42,7 +45,11 @@ export function bulkOf(
 		if (!found) throw new RangeError(`no such bone: ${name}`);
 		return found;
 	};
-	const [hips, head] = ["hips", "head"].map(bone) as [Object3D, Object3D];
+	const [hips, neck, head] = ["hips", "neck", "head"].map(bone) as [
+		Object3D,
+		Object3D,
+		Object3D,
+	];
 	const legs = sides.map(({ side }) => ({
 		knee: bone(`${side}_knee`),
 		foot: bone(`${side}_foot`),
@@ -62,7 +69,9 @@ export function bulkOf(
 		new Vector3(x, y, z).applyMatrix4(from.matrixWorld);
 	return {
 		bulks(): Bulk[] {
-			const middle = at(hips).toArray();
+			const [middle, top] = [at(hips), at(neck)];
+			const up = (top.y - middle.y) / top.distanceTo(middle);
+			const end = middle.clone().lerp(top, clamp(1 - up / LOW));
 			return [
 				...legs.flatMap(({ knee, foot, toes }, k) => {
 					const [ankle, ball] = soles[k]!;
@@ -77,7 +86,12 @@ export function bulkOf(
 						},
 					];
 				}),
-				{ from: middle, to: middle, round: ROUND.hips, high: BODY },
+				{
+					from: middle.toArray(),
+					to: end.toArray(),
+					round: ROUND.hips,
+					high: BODY,
+				},
 			];
 		},
 		head: (): Head => ({ at: at(head, off.toArray()).toArray(), round, skin }),

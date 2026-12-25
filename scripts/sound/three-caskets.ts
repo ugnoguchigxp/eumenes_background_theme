@@ -1,6 +1,6 @@
 /** How the three caskets (../play/tales/three-caskets.json) are heard. */
+import { music, once, stings } from "./kinds";
 import {
-	close,
 	type Heard,
 	place,
 	type Score,
@@ -9,57 +9,9 @@ import {
 	takesOf,
 } from "./score";
 
-/** Something that is over at once. */
-const once = (
-	means: string,
-	prompt: string,
-	seconds: number,
-	loud: number,
-	more: Partial<Sound> = {},
-): Sound => ({
-	means,
-	task: "sound-effect",
-	prompt: `${prompt}, ${close}`,
-	seconds: Math.ceil(seconds + 0.6),
-	takes: 2,
-	loud,
-	goes: { once: seconds },
-	above: 70,
-	...more,
-});
-/** A few notes that say what to think of it. */
-const sting = (
-	means: string,
-	prompt: string,
-	seconds: number,
-	loud: number,
-): Sound => ({
-	means,
-	task: "music",
-	prompt: `${prompt}, very short musical sting, Renaissance instruments, dry, no drums, no vocals`,
-	seconds: Math.ceil(seconds + 1),
-	takes: 2,
-	loud,
-	goes: { once: seconds },
-	above: 60,
-	alone: true,
-});
+const sting = stings("Renaissance instruments, dry, no drums");
 const lute =
 	"instrumental, Italian Renaissance, solo lute and soft recorder, light and witty, clear melody, acoustic, no vocals";
-const music = (
-	means: string,
-	prompt: string,
-	seconds: number,
-	bpm: number,
-): Sound => ({
-	means,
-	task: "music",
-	prompt,
-	seconds,
-	bpm,
-	takes: 1,
-	loud: -29,
-});
 
 const sounds = {
 	canal: {

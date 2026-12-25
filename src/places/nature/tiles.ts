@@ -152,7 +152,7 @@ export function buildTile(
 			const { woods, bank, sand, verge } = soil;
 			info.set([verge, woods, Math.min(99, bank), sand], v * 4);
 			grown.set([...soil.bloom, soil.silver], v * 4);
-			clear[v] = soil.sea > 0 ? 1 : soil.clear;
+			clear[v] = soil.sea > 0 ? 1 : Math.max(soil.clear, land.free(x, z));
 			grows[v] = soil.sea > 0 ? 0 : soil.grass * (1 - smooth(0.36, 0.5, woods));
 		}
 	}

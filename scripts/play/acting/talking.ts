@@ -89,7 +89,8 @@ export function gesture(
 			into: new Vector3(-g * 0.72, 0.62 + 0.08 * up, 0.12).normalize(),
 		},
 		{
-			aside: 34,
+			aside: 16,
+			low: 0.8,
 			curl: 0.9,
 			along: new Vector3(-g * 0.3, 0.25, 1).normalize(),
 		},

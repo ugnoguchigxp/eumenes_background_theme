@@ -1,18 +1,38 @@
 /** Whether something can be done as things stand, and got to: the third and the fourth step of ./check.ts, of one event. */
-import { aboutThings, needsOn, ON, WORKS } from "./deeds";
+import {
+	aboutThings,
+	needsOn,
+	ON,
+	UPRIGHT,
+	wearerOf,
+	WORKS,
+	WORN,
+} from "./deeds";
+import { bearerOf, between } from "./casting";
 import type { Edit } from "./edit";
+import { GESTURES } from "./gestures";
 import {
 	near,
 	own,
 	placeOf,
 	type Deed,
+	type Mark,
 	type PropPlan,
 	type Registered,
+	type Spot,
 	type StagePlan,
 } from "./registered";
 import type { Beat, Event, SceneScript } from "./script";
-import { goalOf, shutIn, whereOf, type Standing } from "./standing";
-import { routeOf } from "./ways";
+import {
+	fallsTo,
+	goalOf,
+	goneWith,
+	shutIn,
+	whereOf,
+	type Standing,
+} from "./standing";
+import { handy, seatOf, seatsIn, type sittable } from "./seats";
+import { apart, off, routeOf } from "./ways";
 import { said, type Said } from "./wrong";
 
 /** What has been found out of a work and of all that it names. */
@@ -26,8 +46,11 @@ export type Known = {
 	seenInto: readonly string[];
 	/** What a thing of the work, or of the stage, is. */
 	plan(what: string, stage: StagePlan): PropPlan;
+	spells: NonNullable<Registered["spells"]>;
 	/** How large a thing is and what it has room for, if that is known. */
 	room(what: string): ReturnType<NonNullable<PropPlan["room"]>> | undefined;
+	/** How high one sits on a thing, if one can. */
+	sits: ReturnType<typeof sittable>;
 	/** Things that nobody knows how to make: where one is, nothing can be shown. */
 	lost: Set<string>;
 	/** Whoever and whatever is wanted otherwise than they can be had: where one is, nothing is played. */
@@ -39,11 +62,42 @@ type Wrong = Said & { step: 3 | 4 };
 const three = (wrong: Said): Wrong => ({ step: 3, ...wrong });
 const four = (wrong: Said): Wrong => ({ step: 4, ...wrong });
 
-/** What keeps a thing from anybody else: that somebody has it in their hands. */
-const heldBy = (what: string, { holds }: Standing) => {
+/** What keeps a thing from anybody else: that somebody has it in their hands, or on. */
+const heldBy = (what: string, { holds, wears }: Standing) => {
 	const holder = [...holds].find(([, held]) => held === what)?.[0];
-	return holder && three(said("held", [holder, what]));
+	if (holder) return three(said("held", [holder, what]));
+	const wearer = wears.get(what);
+	return wearer && three(said("worn", [wearer, what]));
 };
+/** All who do something in an event, or have something done to them: whoever lies flat on the ground does neither, but that they may speak. */
+const doers = (event: Event, { people, wears }: Standing) =>
+	[
+		"who" in event && event.do !== "say" ? event.who : undefined,
+		event.do === "give" ? event.to : undefined,
+		...(event.do === "use" ? [event.on, wearerOf(event, wears)] : []),
+	].filter((it) => it !== undefined && people.has(it)) as string[];
+/** Metres that whoever falls flat takes to either side of them. */
+const WIDE = 0.45;
+/** Whether a way leads over whoever lies there, or falls there, who has stood at a mark. */
+export const over = (line: readonly Spot[], mark: Mark) =>
+	line.some((to, i) => {
+		const from = line[i - 1] ?? to;
+		const body = [mark.at, fallsTo(mark)] as const;
+		return apart([from, to], body) < WIDE;
+	});
+/** Whether a place is where somebody comes to lie who falls flat at a mark. */
+const onto = (place: Spot, mark: Mark) =>
+	off(place, mark.at, fallsTo(mark)) < WIDE;
+/** What keeps somebody from falling flat where they stand. */
+function tight(who: string, { marks }: StagePlan, { at, people }: Standing) {
+	const here = at.get(who)!;
+	const mark = marks[here]!;
+	if (mark.tight) return four(said("noRoom", [who, here]));
+	const other = [...people].find(
+		(it) => it !== who && onto(marks[at.get(it)!]!.at, mark),
+	);
+	return other === undefined ? undefined : four(said("fallsOn", [who, other]));
+}
 /** Whether somebody gets to a thing from the mark where they are. */
 function reaches(who: string, what: string, stage: StagePlan, now: Standing) {
 	const { by } = whereOf(what, stage, now);
@@ -66,7 +120,13 @@ export function wrongWith(
 	now: Standing,
 	known: Known,
 ): Wrong | undefined {
-	const { at, holds, opened } = now;
+	const { at, holds, opened, down } = now;
+	const gone = aboutThings(event).find((it) => goneWith(it, now));
+	if (gone !== undefined) return three(said("away", [gone]));
+	const lies = doers(event, now).find((it) => down.has(it));
+	if (lies !== undefined) return three(said("lies", [lies]));
+	const sat = stuck(event, stage, now, known);
+	if (sat) return sat;
 	for (const it of aboutThings(event)) {
 		const box = shutIn(it, now);
 		if (box !== undefined) return three(said("shutIn", [it, box]));
@@ -74,9 +134,15 @@ export function wrongWith(
 	if (event.do !== "use" && "what" in event) {
 		// (Whatever can be picked up can be given.)
 		const { do: deed, what } = event;
-		const has =
-			deed === "give" ? "pickUp" : deed === "comeOpen" ? "open" : deed;
 		const can = known.can(what);
+		// (What opens by itself alone has nobody before it who was about to open it.)
+		const alone = deed === "comeOpen" && event.who === undefined;
+		const has =
+			deed === "give"
+				? "pickUp"
+				: deed === "comeOpen" && !(alone && can.includes(deed))
+					? "open"
+					: deed;
 		if (!can.includes(has)) return three(said("cannot", [what, deed], can));
 		if (opened.has(what)) return three(said("openAlready", [what]));
 	}
@@ -89,18 +155,48 @@ export function wrongWith(
 			if (held) return held;
 			const from = at.get(event.who)!;
 			const to = goalOf(event, stage, now);
-			return routeOf(stage, from, to)
+			if (!routeOf(stage, from, to)) return four(said("noWay", [from, to]));
+			const lying = [...down].find((it) =>
+				onto(stage.marks[to]!.at, stage.marks[at.get(it)!]!),
+			);
+			return lying === undefined
 				? undefined
-				: four(said("noWay", [from, to]));
+				: four(said("liesAt", [lying, to]));
 		}
+		case "sit":
+			return unseated(event, stage, now, known);
+		case "stand":
+			return now.sits.has(event.who)
+				? undefined
+				: three(said("stands", [event.who]));
 		case "look":
 			return event.at === event.who
 				? three(said("oneself", ["look"]))
 				: undefined;
 		case "startle": {
 			// (Who falls has their hands behind them, and nowhere to leave a thing.)
-			const held = event.how === "down" && holds.get(event.who);
-			return held ? three(said("held", [event.who, held])) : undefined;
+			const held = event.how !== "back" && holds.get(event.who);
+			if (held) return three(said("held", [event.who, held]));
+			return event.how === "flat" ? tight(event.who, stage, now) : undefined;
+		}
+		case "gesture":
+			return ungestured(event, stage, now, known);
+		case "cast": {
+			const { who, on, into } = event;
+			const wrong =
+				into === undefined ? undefined : unchanged(event, now, known);
+			if (wrong) return wrong;
+			if (who === undefined)
+				return on === undefined ? three(said("castAtNothing", [])) : undefined;
+			if (on !== undefined && (on === who || bearerOf(on, now) === who))
+				return three(said("oneself", ["cast"]));
+			const held = holds.get(who);
+			if (held !== undefined && known.plan(held, stage).hand !== "one")
+				return three(said("handsFull", [who, held]));
+			const other = on === undefined ? undefined : between(who, on, stage, now);
+			return other === undefined
+				? undefined
+				: three(said("castThrough", [other, at.get(other)!, who]));
 		}
 		case "drift": {
 			const { from } = own(stage.streams, event.along)!;
@@ -151,6 +247,127 @@ export function wrongWith(
 	}
 }
 
+/** What nobody does who sits, and nobody does with what another sits on: says who that is. */
+function stuck(
+	event: Event,
+	stage: StagePlan,
+	now: Standing,
+	known: Known,
+): Wrong | undefined {
+	const { sits } = now;
+	const seated = [...sits].find(
+		([, on]) =>
+			on === (event.do === "sit" ? event.on : "what" in event && event.what),
+	);
+	const bound =
+		event.do === "sit" ||
+		event.do === "open" ||
+		event.do === "comeOpen" ||
+		(event.do === "startle" && event.how !== "back") ||
+		(event.do === "use" && UPRIGHT.includes(event.how));
+	/** Whether they sit so that they do not get to what lies there. */
+	const off = (who: string) => {
+		const lies =
+			event.do === "pickUp" || (event.do === "use" && event.how === "pour")
+				? whereOf(event.do === "use" ? event.on! : event.what, stage, now)
+				: event.do === "putDown"
+					? placeOf(stage, event.at ?? now.at.get(who)!)!
+					: undefined;
+		const seat = seatOf(sits.get(who)!, stage, now, known.sits)!;
+		return !!lies && !handy(seat, stage.marks[now.at.get(who)!]!.at, lies);
+	};
+	const who = doers(event, now).find(
+		(it) => sits.has(it) && (bound || off(it)),
+	);
+	const [by, on] = who === undefined ? (seated ?? []) : [who, sits.get(who)!];
+	return by === undefined ? undefined : three(said("sits", [by, on!]));
+}
+/** What keeps somebody from sitting down there. */
+function unseated(
+	{ who, on }: Extract<Event, { do: "sit" }>,
+	stage: StagePlan,
+	now: Standing,
+	{ sits }: Known,
+): Wrong | undefined {
+	const seat = seatOf(on, stage, now, sits);
+	if (!seat) return three(said("noSeat", [on], seatsIn(stage, now, sits)));
+	const here = now.at.get(who)!;
+	return seat.by.includes(here)
+		? undefined
+		: four(said("farFrom", [who, here, on], seat.by));
+}
+
+/** What keeps somebody from doing something with their hands alone. */
+function ungestured(
+	{ who, how, to }: Extract<Event, { do: "gesture" }>,
+	stage: StagePlan,
+	{ holds }: Standing,
+	{ plan }: Known,
+): Wrong | undefined {
+	const { hands, needs } = GESTURES[how];
+	if (needs && to === undefined) return three(said("atWhat", [how]));
+	if (to === who) return three(said("oneself", ["gesture"]));
+	const held = holds.get(who);
+	if (held === undefined || !hands) return undefined;
+	if (hands === 2) return three(said("held", [who, held]));
+	return plan(held, stage).hand === "one"
+		? undefined
+		: three(said("handsFull", [who, held]));
+}
+
+/** What keeps a spell from making a thing of whoever it is cast at. */
+function unchanged(
+	{ how, on }: Extract<Event, { do: "cast" }>,
+	{ people, holds }: Standing,
+	{ spells }: Known,
+): Wrong | undefined {
+	const may = Object.keys(spells).filter(
+		(name) => spells[name]!.changes !== undefined,
+	);
+	if (!may.includes(how)) return three(said("changesNobody", [how], may));
+	if (on === undefined || !people.has(on))
+		return three(said("changesWhom", [how]));
+	// (What they have on goes with them; what is in their hands would be left in the air.)
+	const held = holds.get(on);
+	return held === undefined ? undefined : three(said("held", [on, held]));
+}
+
+/** Whether a thing can be put on somebody or taken off, lowered or lifted, by whoever is to do it. */
+function undressed(
+	event: Extract<Event, { do: "use" }>,
+	stage: StagePlan,
+	now: Standing,
+	{ plan }: Known,
+): Wrong | undefined {
+	const { who, what, how } = event;
+	const { at, holds, wears, much } = now;
+	const wearer = wearerOf(event, wears);
+	const held = holds.get(who);
+	if (how === "put-on") {
+		if (held !== what) return three(said("notHeld", [who, what]));
+		const { wears: where } = plan(what, stage);
+		const has = [...wears].find(
+			([it, by]) => by === wearer && plan(it, stage).wears === where,
+		);
+		if (has) return three(said("worn", [wearer!, has[0]]));
+	} else if (wearer === undefined)
+		return heldBy(what, now) || three(said("nobodyWears", [what]));
+	else if (how === "take-off") {
+		if (wearer !== who) return three(said("notWorn", [who, what]));
+		if (held !== undefined) return three(said("held", [who, held]));
+	} else {
+		if (held !== undefined && plan(held, stage).hand !== "one")
+			return three(said("handsFull", [who, held]));
+		const to = WORN[how]!;
+		if (Math.sign(much.get(what) ?? 0) === to)
+			return three(said("already", [what, plan(what, stage).states![to]]));
+	}
+	const [here, there] = [at.get(who)!, at.get(wearer!)!];
+	return wearer === who || near(stage, here, there)
+		? undefined
+		: four(said("outOfReach", [who, here, wearer!, there]));
+}
+
 /** What is wrong with what is done with a thing. */
 function misused(
 	event: Extract<Event, { do: "use" }>,
@@ -166,6 +383,10 @@ function misused(
 	const wants = ON[how];
 	if (on === undefined ? needsOn(how) : !wants)
 		return three(said("onWhat", [how, wants ?? ""]));
+	if (how === "put-on" || how === "take-off" || WORN[how] !== undefined)
+		return on !== undefined && things.includes(on)
+			? three(said("onWhat", [how, wants!]))
+			: undressed(event, stage, now, known);
 	const to = WORKS[how];
 	if (to !== undefined) {
 		const held = holds.get(who);
@@ -195,6 +416,19 @@ function misused(
 	return floats(on, stage, now) ?? reaches(who, on, stage, now);
 }
 
+/** Whoever sits gets up first, for what nobody does who sits. */
+export function getUp(
+	event: Event,
+	{ id }: SceneScript,
+	last: Beat | undefined,
+	now: Standing,
+): Edit[] | undefined {
+	const who = doers(event, now).find((it) => now.sits.has(it));
+	if (who === undefined || event.do === "sit") return;
+	const stand = { do: "stand" as const, who };
+	const place = last ? { after: last.id } : ("first" as const);
+	return [{ op: "addBeat", to: id, beat: { events: [stand] }, place }];
+}
 /** Whoever is to pick something up, to open it or to give it away goes there first, where nothing is against it. */
 export function goThere(
 	event: Event,
@@ -202,8 +436,9 @@ export function goThere(
 	last: Beat | undefined,
 	stage: StagePlan,
 	now: Standing,
+	known: Known,
 ): Edit[] | undefined {
-	const goals = goalsOf(event, stage, now);
+	const goals = goalsOf(event, stage, now, known);
 	if (!goals || !("who" in event) || event.who === undefined) return;
 	const { at, people } = now;
 	const { who } = event;
@@ -222,8 +457,11 @@ function goalsOf(
 	event: Event,
 	stage: StagePlan,
 	now: Standing,
+	{ sits }: Known,
 ): readonly string[] | undefined {
 	switch (event.do) {
+		case "sit":
+			return seatOf(event.on, stage, now, sits)?.by;
 		case "pickUp":
 		case "open":
 		case "comeOpen":
@@ -234,8 +472,14 @@ function goalsOf(
 			return Object.keys(stage.marks).filter((it) =>
 				near(stage, it, now.at.get(event.to)!),
 			);
-		case "use":
-			return whereOf(event.on ?? event.what, stage, now).by;
+		case "use": {
+			const wearer = wearerOf(event, now.wears);
+			return wearer === undefined
+				? whereOf(event.on ?? event.what, stage, now).by
+				: Object.keys(stage.marks).filter((it) =>
+						near(stage, it, now.at.get(wearer)!),
+					);
+		}
 		default:
 			return undefined;
 	}

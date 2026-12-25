@@ -34,6 +34,36 @@ STUFFS = {
     "walnut": ((0.43, 0.29, 0.20), 0.0),
     "pine": ((0.66, 0.50, 0.33), 0.0),
     "back": ((0.40, 0.33, 0.25), 0.0),
+    "copper": ((0.62, 0.42, 0.32), 1.0),
+    "rubber": ((0.24, 0.25, 0.25), 0.0),
+    "strap": ((0.55, 0.47, 0.34), 0.0),
+    "olive": ((0.44, 0.45, 0.34), 0.0),
+    "glass": ((0.72, 0.77, 0.76), 0.6),
+    "ink": ((0.25, 0.25, 0.29), 0.0),
+    "amber": ((0.74, 0.51, 0.27), 0.4),
+    "roast": ((0.58, 0.36, 0.23), 0.0),
+    "roast-deep": ((0.36, 0.24, 0.18), 0.0),
+    "salmon": ((0.79, 0.54, 0.44), 0.0),
+    "scales": ((0.55, 0.59, 0.61), 0.0),
+    "leaf": ((0.40, 0.48, 0.33), 0.0),
+    "snake": ((0.40, 0.46, 0.37), 0.0),
+    "snake-deep": ((0.27, 0.33, 0.29), 0.0),
+    "belly": ((0.76, 0.69, 0.52), 0.0),
+    "lantern": ((0.70, 0.28, 0.21), 0.0),
+    "blush": ((0.76, 0.46, 0.41), 0.0),
+    "flesh": ((0.62, 0.34, 0.33), 0.0),
+    "bamboo": ((0.63, 0.59, 0.41), 0.0),
+    "lacquer-red": ((0.54, 0.21, 0.18), 0.0),
+    "lacquer-rose": ((0.68, 0.32, 0.35), 0.0),
+    "lamp-pale": ((0.93, 0.86, 0.64), 0.0),
+    "enamel-white": ((0.90, 0.89, 0.84), 0.0),
+    "enamel-cream": ((0.83, 0.79, 0.68), 0.0),
+    "enamel-shade": ((0.60, 0.57, 0.50), 0.0),
+    "enamel-grey": ((0.58, 0.60, 0.59), 0.0),
+    "enamel-navy": ((0.24, 0.29, 0.41), 0.0),
+    "enamel-green": ((0.33, 0.43, 0.38), 0.0),
+    "enamel-teal": ((0.34, 0.49, 0.51), 0.0),
+    "enamel-rust": ((0.63, 0.41, 0.31), 0.0),
 }
 
 
@@ -206,6 +236,40 @@ def tube(line, r, n=6, closed=False):
         faces += [(last + i, last + (i + 1) % n, (i + 1 + turn) % n, (i + turn) % n) for i in range(n)]
         return places, faces
     return rings(loops)
+
+
+def swept(line, radii, side, n=16, reach=None):
+    """Loops of `n` places along a line, for `rings`: the first of each on the side of `side`, which is carried along
+    without turning; a quarter of the way round is what is its back there. `reach(i, a)`: how far out it goes, 1 if not told."""
+    line = [Vector(p) for p in line]
+    loops, frames = [], []
+    side = Vector(side)
+    for i, at in enumerate(line):
+        way = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        side = (side - way * side.dot(way)).normalized()
+        back = way.cross(side)
+        frames.append((at, way, side, back))
+        loop = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            r = radii[i] * (reach(i, a) if reach else 1)
+            loop.append(at + r * (math.cos(a) * side + math.sin(a) * back))
+        loops.append(loop)
+    return loops, frames
+
+
+def curve(points, steps):
+    """A smooth line through places, or through numbers, with `steps` steps from each to the next."""
+    many = not isinstance(points[0], (int, float))
+    p = [Vector(q) if many else q for q in points]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    out = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1 : i + 3]
+        for k in range(steps):
+            t = k / steps
+            out.append(0.5 * (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t**3))
+    return [*out, p[-2]]
 
 
 def spiral(r, turns=1.4, steps=15, inner=0.2):

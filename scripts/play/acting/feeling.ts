@@ -23,6 +23,8 @@ const motions: Record<Exclude<Feels["mood"], "calm">, (t: number) => Motion> = {
 	}),
 	surprised: () => ({ fore: -9, up: 10, nod: [-9, 0, 0] }),
 	angry: (t) => ({ fore: 8, up: 5, nod: [7, 6 * wave(t, 2.3), 0] }),
+	// (It is in their eyes: the head hardly shakes, and comes down so that they look from under their brows.)
+	blazing: (t) => ({ fore: 6, up: 9, nod: [10, 1.5 * wave(t, 5.1), 0] }),
 	troubled: () => ({ fore: 6, up: -5, nod: [9, 0, 11] }),
 };
 

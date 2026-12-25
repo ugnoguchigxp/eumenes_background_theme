@@ -8,8 +8,13 @@ import { modelPlans } from "../../src/props/modelled/plans";
 import { stationPlatform } from "../../src/stages/station-platform/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
+import { waterfallBasin } from "../../src/stages/waterfall-basin/plan";
+import { veil } from "../../src/props/veil/plan";
+import { sounds, voices } from "../sound/shelf";
 import { misasked } from "./asked";
+import { timesOf } from "../../src/spells/plans";
 import { plans } from "./made";
+import { spells } from "./spells";
 
 export const registered: Registered = {
 	stages: {
@@ -19,6 +24,7 @@ export const registered: Registered = {
 		"temple-veranda": templeVeranda,
 		"stone-square": stoneSquare,
 		"station-platform": stationPlatform,
+		"waterfall-basin": waterfallBasin,
 		kitchen,
 	},
 	props: {
@@ -35,9 +41,24 @@ export const registered: Registered = {
 			can: ["pickUp", "putDown"],
 			room: () => ({ size: [0.302, 0.131, 0.145] }),
 		},
+		veil,
 		...plans,
 		...modelPlans,
 	},
+	spells: Object.fromEntries(
+		Object.entries(spells).map(([name, { version, make }]) => [
+			name,
+			{
+				version,
+				means: make.means,
+				values: make.values,
+				times: (far?: number) => timesOf(make, far),
+				...(make.changes !== undefined && { changes: make.changes }),
+			},
+		]),
+	),
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
 	people: { version: 3, misasked },
+	sounds,
+	voices,
 };

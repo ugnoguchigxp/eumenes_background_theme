@@ -14,6 +14,8 @@ import {
 	walk,
 	wound,
 } from "./people";
+import { bearingsOf, type Borne } from "./manners";
+import { type Trunk, trunkOf } from "./trunk";
 import { Bones, both, clamp, mix } from "./turns";
 
 export type Foot = {
@@ -55,16 +57,26 @@ export type Built = {
 	/** The leg from the hip to the ankle, the arm from the shoulder to the wrist. */
 	leg: number;
 	arm: number;
+	/** And from the shoulder to the middle of the palm, the arm quite straight. */
+	reach: number;
 	/** The front of the belly, the breast and the thighs, clothes and all, as a few hundred corners. */
 	front: Held;
+	/** What of them is on the ground when they lie on their back: their skin, as cloth gives. */
+	back: Held;
 	/** An apron hangs over their lap. */
 	apron: boolean;
 	/** Cloth is wound round both their legs: they take short steps in it, and either leg holds it back from the other. */
 	wound: boolean;
 	/** Degrees that a thigh goes forward before it touches the cloth that hangs over it. */
 	slack: number;
+	/** And how many more the shin does then, before it touches that. */
+	drop: number;
 	/** Half as wide as they are at each height, every few centimetres from the ground, as they stand. */
 	wide: readonly number[];
+	/** How far their trunk goes each way, as they stand. */
+	trunk: Trunk;
+	/** Where their hands lie in each way in which they bear their arms. */
+	borne: Borne;
 	body: Body;
 	eyes: number;
 	/** In the shape's own stance: between the lips, and the ears' own holes. */
@@ -90,7 +102,10 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		.at("left_eye")
 		.add(stands.at("right_eye"))
 		.multiplyScalar(0.5);
-	return {
+	const hands = both((side, g) => handOf(stands, made, side, g));
+	const arm =
+		between("left_arm", "left_elbow") + between("left_elbow", "left_hand");
+	const built = {
 		rig,
 		joints,
 		sight,
@@ -99,14 +114,17 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		lift,
 		...own,
 		feet: both((side) => footOf(stands, worn, lift, side)),
-		hands: both((side, g) => handOf(stands, made, side, g)),
+		hands,
 		leg: between("left_leg", "left_knee") + between("left_knee", "left_foot"),
-		arm: between("left_arm", "left_elbow") + between("left_elbow", "left_hand"),
+		arm,
+		reach: arm + hands.left.palm.length(),
 		front: frontOf(rig, stands, worn),
+		back: backOf(rig, made),
 		apron: aproned(person.wear),
 		wound: wound(person.wear),
-		slack: slackOf(rig, joints, made, pieces),
+		...slackOf(rig, joints, made, pieces),
 		wide: wideOf(rig, joints, own.idle.at(0), worn),
+		trunk: trunkOf(rig, joints, stands, worn),
 		body: {
 			speed: own.walk.speed,
 			quickening: mix(1.2, 0.85, old),
@@ -119,7 +137,23 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		...faceOf(rig, made.at),
 		profile: profileOf(joints[rig.names.indexOf("left_eye") * 3 + 1]!, made.at),
 	};
+	const { borne, bears } = bearingsOf(built, handsOf(rig, made));
+	return { ...built, borne, body: { ...built.body, bears } };
 }
+
+/** Some corners of the skin of their hands and of the half of the forearm that is next to these. */
+const handsOf = (rig: Rig, made: Held) =>
+	both((side) => {
+		const own = new Set(
+			rig.names.flatMap((name, j) =>
+				name.startsWith(side) && /_hand|forearm_twist/.test(name) ? [j] : [],
+			),
+		);
+		const all: { piece: Held; v: number }[] = [];
+		for (let v = 0; v < made.at.length / 3; v += 5)
+			if (share(made, v, own) > 0.98) all.push({ piece: made, v });
+		return pickedOf(all);
+	});
 
 function faceOf(
 	{ marks }: Rig,
@@ -149,23 +183,29 @@ function profileOf(eyes: number, at: Float32Array) {
 
 /** How near cloth lies to the skin before it goes with the leg. */
 const TOUCH = 0.025;
-/** How loosely a hem hangs before the knees, and before the trousers that are under it. */
+/** Metres over the ground at which it is looked for how loosely a hem hangs before the shins. */
+const SHIN = 0.2;
+/** How loosely a hem hangs before the knees and before the shins, and before the trousers that are under it. */
 function slackOf(
 	rig: Rig,
 	joints: Float32Array,
 	skin: Held,
 	pieces: readonly Held[],
-) {
+): Pick<Built, "slack" | "drop"> {
 	const at = (name: string) =>
 		new Vector3().fromArray(joints, rig.names.indexOf(name) * 3);
 	const [hip, knee] = [at("left_leg"), at("left_knee")];
-	/** The corners before the knees, a strip two centimetres wide each: how far the furthest of each goes. */
-	const furthest = (some: readonly Held[], better: typeof Math.max) => {
+	/** The corners so high before the legs, a strip two centimetres wide each: how far the furthest of each goes. */
+	const furthest = (
+		some: readonly Held[],
+		high: number,
+		better: typeof Math.max,
+	) => {
 		const strips = new Map<number, number>();
 		for (const { at } of some)
 			for (let v = 0; v < at.length; v += 3) {
 				const [x, y, z] = [at[v]!, at[v + 1]!, at[v + 2]!];
-				if (Math.abs(y - knee.y) > 0.04 || Math.abs(x) > 0.13) continue;
+				if (Math.abs(y - high) > 0.04 || Math.abs(x) > 0.13) continue;
 				if (z < knee.z) continue;
 				const key = Math.round(x / 0.02);
 				strips.set(key, better(strips.get(key) ?? z, z));
@@ -175,17 +215,26 @@ function slackOf(
 	const bones = ["", "_low"].map((low) => rig.names.indexOf(`hem_front${low}`));
 	const hangs = (piece: Held) =>
 		piece.of.some((j, i) => bones.includes(j) && piece.hold[i]);
-	const legs = furthest([skin, ...pieces.filter((it) => !hangs(it))], Math.max);
-	const gaps = pieces
-		.filter(hangs)
-		.flatMap((piece) =>
-			[...furthest([piece], Math.min)].flatMap(([key, z]) =>
-				legs.has(key) ? [z - legs.get(key)!] : [],
-			),
-		);
-	const gap = gaps.length ? Math.min(...gaps) - TOUCH : 0;
+	const under = [skin, ...pieces.filter((it) => !hangs(it))];
+	const gapAt = (high: number) => {
+		const legs = furthest(under, high, Math.max);
+		const gaps = pieces
+			.filter(hangs)
+			.flatMap((piece) =>
+				[...furthest([piece], high, Math.min)].flatMap(([key, z]) =>
+					legs.has(key) ? [z - legs.get(key)!] : [],
+				),
+			);
+		return gaps.length ? Math.min(...gaps) - TOUCH : 0;
+	};
+	const degrees = (gap: number, long: number) =>
+		(Math.asin(clamp(gap / long, 0, 0.5)) * 180) / Math.PI;
 	const long = hip.distanceTo(knee);
-	return (Math.asin(clamp(gap / long, 0, 0.5)) * 180) / Math.PI;
+	const gap = Math.max(0, gapAt(knee.y));
+	// (Turned about the hips so far that it is at the knees, it has come nearer to the shins as well.)
+	const low = knee.y - SHIN;
+	const left = gapAt(SHIN) - gap * (1 + low / long);
+	return { slack: degrees(gap, long), drop: degrees(left, low) };
 }
 
 /** How much of a corner goes with some bones, 0 to 1. */
@@ -325,7 +374,37 @@ function frontOf(rig: Rig, stands: Bones, worn: readonly Held[]) {
 			if ((best.get(key)?.z ?? -1) < z) best.set(key, { piece, v, z });
 		}
 	}
-	const all = [...best.values()];
+	return pickedOf([...best.values()]);
+}
+/** Metres by which a seat gives as somebody lies on it: so much of it is taken off what lies on the ground. */
+const GIVES = 0.04;
+/** The same of their back, from their heels to the back of their head. */
+function backOf(rig: Rig, piece: Held): Held {
+	const cell = 0.03;
+	const seat = rig.names.indexOf("hips");
+	const others = new Set(
+		rig.names.flatMap((name, j) =>
+			/hem_|arm|elbow|hand/.test(name) ? [j] : [],
+		),
+	);
+	const best = new Map<string, { piece: Held; v: number; z: number }>();
+	for (let v = 0; v < piece.at.length / 3; v++) {
+		const [x, y, z] = [0, 1, 2].map((k) => piece.at[v * 3 + k]!) as [
+			number,
+			number,
+			number,
+		];
+		if (share(piece, v, others) > 0.02) continue;
+		const key = `${Math.round(x / cell)} ${Math.round(y / cell)}`;
+		if ((best.get(key)?.z ?? Infinity) > z) best.set(key, { piece, v, z });
+	}
+	const back = pickedOf([...best.values()]);
+	for (let v = 0; v < back.at.length / 3; v++)
+		back.at[v * 3 + 2]! += GIVES * share(back, v, new Set([seat]));
+	return back;
+}
+/** Some corners of several pieces as one. */
+function pickedOf(all: readonly { piece: Held; v: number }[]): Held {
 	const picked = <T extends Float32Array | Uint8Array>(
 		of: (piece: Held) => T,
 		size: number,

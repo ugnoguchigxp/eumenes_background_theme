@@ -16,13 +16,14 @@ import {
 } from "./wear-body";
 
 /**
- * Which part of the body a corner takes its weights from; "skirt" hangs over both legs, and "wrap" lies
- * round them: at the sides it goes along with the leg that is there.
+ * How cloth hangs about the legs: "skirt" is before and behind them both, and "wrap" lies round them; at the sides
+ * they go along with the leg that is there. "short" ends over the knees: each thigh has its half.
  */
+type Hanging = "skirt" | "wrap" | "short";
+/** Which part of the body a corner takes its weights from. */
 export type Part =
 	| "torso"
-	| "skirt"
-	| "wrap"
+	| Hanging
 	| "armL"
 	| "armR"
 	| "legL"
@@ -31,6 +32,12 @@ export type Part =
 	/** Half the body's, half the arm's. */
 	| "capL"
 	| "capR";
+
+export const isHanging = (part: Part): part is Hanging =>
+	part === "skirt" || part === "wrap" || part === "short";
+
+/** How high the knee is of the middling body. */
+export const KNEE = 0.465;
 
 /** Dots of the picture to a metre, and the picture's sides. */
 export const ppm = 560;
@@ -333,11 +340,8 @@ function sameAs(at: number[]) {
 	});
 }
 
-/**
- * What holds cloth that hangs about the legs: how much of it no longer goes with the hips at a place, and
- * the bones that have it. `wraps` lies on the legs at the sides.
- */
-function hemHolder(rig: Rig, joints: Float32Array) {
+/** What holds cloth that hangs about the legs: how much of it no longer goes with the hips at a place, and the bones that have it. */
+export function hemHolder(rig: Rig, joints: Float32Array) {
 	const bone = (name: string) => rig.names.indexOf(name);
 	const at = (name: string) =>
 		joints.subarray(bone(name) * 3) as ArrayLike<number>;
@@ -349,18 +353,28 @@ function hemHolder(rig: Rig, joints: Float32Array) {
 	const hem = hems.map(
 		({ hem }) => [bone(`hem_${hem}`), bone(`hem_${hem}_low`)] as const,
 	);
-	return (p: V3, wraps: boolean): [number, [number, number][]] => {
+	return (p: V3, part: Hanging): [number, [number, number][]] => {
 		const down = clamp((legY + 0.05 - p[1]) / 0.2);
 		const t = down * down * (3 - 2 * down);
 		const low = clamp((kneeY + 0.06 - p[1]) / 0.12);
 		const fore = clamp((p[2] - legZ) / 0.09 + 0.5);
 		// (Behind them more than before them, where it is drawn over the knees.)
 		const lies = 0.72 - 0.37 * fore;
-		const side = wraps ? lies * clamp((Math.abs(p[0]) - 0.02) / 0.08) : 0;
+		const side = {
+			wrap: lies * clamp((Math.abs(p[0]) - 0.02) / 0.08),
+			// (All of it from the knee down: a bent one would come through what is held back from it.)
+			skirt:
+				(0.8 + 0.2 * clamp((kneeY + 0.2 - p[1]) / 0.15)) *
+				clamp((Math.abs(p[0]) - 0.04) / 0.08),
+			short: 1,
+		}[part];
+		// (What is between the thighs is drawn from the one to the other.)
+		const left = part === "short" ? clamp(p[0] / 0.18 + 0.5) : +(p[0] > 0);
 		const goes = [
 			[...hem[0]!, fore * (1 - side)],
 			[...hem[1]!, (1 - fore) * (1 - side)],
-			[...beside[p[0] > 0 ? 0 : 1]!, side],
+			[...beside[0]!, side * left],
+			[...beside[1]!, side * (1 - left)],
 		] as const;
 		return [
 			t,
@@ -390,6 +404,7 @@ export function weigher(body: Anatomy) {
 		torso: [[torso, 1]],
 		skirt: [[torso, 1]],
 		wrap: [[torso, 1]],
+		short: [[torso, 1]],
 		neck: [[torso, 1]],
 		armL: [[armL, 1]],
 		armR: [[armR, 1]],
@@ -414,13 +429,13 @@ export function weigher(body: Anatomy) {
 			const p = cloth.point(v);
 			own.fill(0);
 			for (const [at, much] of from[cloth.part[v]!]) at(p, much, own);
-			const wraps = cloth.part[v] === "wrap";
-			if (wraps || cloth.part[v] === "skirt") {
+			const part = cloth.part[v]!;
+			if (isHanging(part)) {
 				// It leaves the hips where the legs under it do.
 				let held = 0;
 				for (const j of legs) held += own[j]!;
 				for (const j of legs) own[j] = 0;
-				const [t, goes] = hemmed(p, wraps);
+				const [t, goes] = hemmed(p, part);
 				if (held < 1)
 					for (let j = 0; j < own.length; j++) own[j]! *= (1 - t) / (1 - held);
 				for (const [j, much] of goes) own[j]! += much;

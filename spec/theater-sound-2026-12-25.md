@@ -22,7 +22,7 @@
 | `scripts/sound/score.ts` | 作品1つに書く物の形（音、声、割り当て）と、出来事を言葉で指す決まり |
 | `scripts/sound/check.ts` | 混ぜた音の大きさを測る。声を聞き取らせて、台本と比べる |
 | `scripts/sound/wanted.ts` | 桃太郎の音の一覧。頼む文章、長さ、作る数、音量 |
-| `scripts/sound/momotaro.ts` | 桃太郎の割り当て。誰がどの声か、場面で鳴り続ける物、出来事の音、足音、読み間違える文の読み方 |
+| `scripts/play/momotaro.json`、`scripts/sound/momotaro.ts` | 桃太郎の割り当て。誰がどの声か、場面で鳴り続ける物、出来事の音、読み間違える文の読み方は作品に書いてあり（[移した経緯](theater-studio-sound-2026-12-25.md)）、`momotaro.ts` はそれを読む |
 | `scripts/sound/cut.ts` | 切りそろえる。音の頭を出す、音量をそろえる、環境音の終わりを頭につなぐ |
 | `src/player/cues.ts` | 時刻表から、何がいつ鳴るかを出す。計算だけ |
 | `src/player/sound.ts` | 鳴らす。作品の時計に従い、0.04秒より離れたら合わせ直す。機器の遅れ（ブラウザーの答える値）の分だけ早く出す。話す間は BGM を下げる |
