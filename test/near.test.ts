@@ -126,3 +126,24 @@ test.each(stages)(
 		}
 	},
 );
+
+test("whoever speaks is not looked at through the back of somebody else, if they can be seen from elsewhere", () => {
+	const [sink, cooker] = [marks("sink"), marks("cooker")];
+	const how = { groundAt: () => 0, eyes: () => 1.55 };
+	const of: Subject = { heads: [{ who: "one", at: cooker }], low: [] };
+	const alone = near(of, registered.stages.kitchen!, how)!;
+	const beside = near(
+		{ ...of, by: [{ who: "other", at: sink }] },
+		registered.stages.kitchen!,
+		how,
+	)!;
+	const aside = ([x, , z]: readonly number[]) => {
+		const [dx, dz] = [cooker[0] - x!, cooker[1] - z!];
+		return (
+			Math.abs((sink[0] - x!) * dz - (sink[1] - z!) * dx) / Math.hypot(dx, dz)
+		);
+	};
+	expect(aside(alone.eye)).toBeLessThan(0.3);
+	expect(aside(beside.eye)).toBeGreaterThan(0.3);
+});
+const marks = (name: string) => registered.stages.kitchen!.marks[name]!.at;

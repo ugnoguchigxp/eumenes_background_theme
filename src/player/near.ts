@@ -29,6 +29,8 @@ const ROUNDS = 6;
 const CHEST = 0.5;
 /** As near as one comes to anybody. */
 const NEAREST = 1.6;
+/** Metres from the middle of somebody within which they hide what is behind them. */
+const BROAD = 0.3;
 /** How many times as wide a picture may get for the head of somebody who only stands by. */
 const WIDER = 1.5;
 
@@ -82,7 +84,21 @@ export function near(
 		const far = way.length() / Math.max(0.3, faced);
 		all.push({ shot, far });
 	}
-	all.sort((a, b) => a.far - b.far);
+	/** Whether somebody who stands by is before the face of one of those to be seen. */
+	const hidden = ({ shot }: (typeof all)[number]) => {
+		const [ex, , ez] = brought(shot, points, middle).eye;
+		return heads.some(({ at: [x, z] }) => {
+			const [dx, dz] = [x - ex, z - ez];
+			const long = Math.hypot(dx, dz);
+			return others.some((it) => {
+				const [ox, oz] = [it.x - ex, it.z - ez];
+				const along = (ox * dx + oz * dz) / long;
+				const aside = Math.abs(ox * dz - oz * dx) / long;
+				return along > 0 && along < long - BROAD && aside < BROAD;
+			});
+		});
+	};
+	all.sort((a, b) => Number(hidden(a)) - Number(hidden(b)) || a.far - b.far);
 	const [best] = all.map(({ shot }) => brought(shot, points, middle));
 	if (!best) return undefined;
 	const wide = ({ eye, to, fov }: Seen) =>
