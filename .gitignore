@@ -12,10 +12,27 @@ playwright-report/
 __pycache__/
 *.pyc
 *.blend
-# The one original that no script can make again.
-!/scripts/ai-lab/AI-Lab-LowPoly.blend
-*.blend1
-*.blend2
+# Only the finished file of a model is kept: right in the folder of what makes it.
+!/scripts/*/*.blend
+*.blend[0-9]*
+*.blend@
+/scripts/**/*.glb
+/scripts/**/*.gltf
+/scripts/**/*.bin
+# What the people maker knows of people.
+!/scripts/people/people.bin
+/scripts/**/*.fbx
+/scripts/**/*.obj
+/scripts/**/*.mtl
+/scripts/**/*.ply
+/scripts/**/*.stl
+/scripts/**/*.abc
+/scripts/**/*.usd
+/scripts/**/*.usda
+/scripts/**/*.usdc
+/scripts/**/*.usdz
+/scripts/**/*.npy
+/scripts/**/*.npz
 /scripts/**/*.png
 /scripts/**/*.jpg
 /scripts/**/*.jpeg
