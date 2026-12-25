@@ -98,6 +98,34 @@ describe("asking for a change", () => {
 		expect(revision).toBe(1);
 	});
 
+	it("leaves what has been watched as it is, and tells what the show is to do", async () => {
+		const { id } = await made();
+		const watched = { played: { scene: "river", beat: "b4" }, shot: "medium" };
+		ask.mockResolvedValue(answer({ edits: [surprised] }));
+		const request = "もっと驚いて。";
+		const refused = await send(`/${id}/ask`, { revision: 1, request, watched });
+		expect(refused.status).toBe(422);
+		expect((await problemOf(refused)).faults).toMatchObject([
+			{ kind: "played" },
+		]);
+		expect(ask.mock.calls[0]![0].user).toContain("It is at the beat b4");
+		const order = { do: "view", shot: "above" };
+		ask.mockResolvedValueOnce(answer({ order }));
+		const response = await send(`/${id}/ask`, {
+			revision: 1,
+			request: "見えない",
+			watched,
+		});
+		expect(askedWork.parse(await response.json())).toMatchObject({
+			revision: 1,
+			order,
+		});
+		const later = { op: "change", id: "e11", set: { text: "おや。" } };
+		ask.mockResolvedValueOnce(answer({ edits: [later] }));
+		const done = await send(`/${id}/ask`, { revision: 1, request, watched });
+		expect(askedWork.parse(await done.json()).revision).toBe(2);
+	});
+
 	it("makes no version when there is nothing to be done", async () => {
 		const { id } = await made();
 		ask.mockResolvedValueOnce(answer({ without: ["踊り"] }));

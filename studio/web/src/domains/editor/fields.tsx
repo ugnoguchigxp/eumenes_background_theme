@@ -1,11 +1,23 @@
 /** What is asked of an event, each thing with what may be chosen for it. */
 import { useEffect, useRef } from "react";
-import { paces, pauses, type Event, type NameOf } from "@shared/play";
+import {
+	faces,
+	moods,
+	paces,
+	pauses,
+	type Event,
+	type NameOf,
+} from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import type { ThereIs } from "./choices";
 import { useEditor } from "./context";
 
-type Asked = { label: string; of: (there: ThereIs) => readonly string[] };
+type Asked = {
+	label: string;
+	of: (there: ThereIs) => readonly string[];
+	/** What it is called in an event, if not as here. */
+	key?: string;
+};
 const asked: Record<string, Asked> = {
 	who: { label: "だれが", of: ({ people }) => people },
 	to: { label: "どこへ", of: ({ marks, things }) => [...marks, ...things] },
@@ -14,6 +26,9 @@ const asked: Record<string, Asked> = {
 		of: ({ things, people, marks }) => [...things, ...people, ...marks],
 	},
 	what: { label: "何を", of: ({ things }) => things },
+	whom: { label: "だれに", of: ({ people }) => people, key: "to" },
+	box: { label: "何を", of: ({ boxes }) => boxes, key: "what" },
+	mood: { label: "表情", of: () => moods },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
 	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
@@ -26,6 +41,9 @@ const fields: Record<Event["do"], readonly string[]> = {
 	look: ["who", "at"],
 	pickUp: ["who", "what"],
 	putDown: ["who", "what"],
+	give: ["who", "what", "whom"],
+	open: ["who", "box"],
+	feel: ["who", "mood"],
 	drift: ["what", "along", "pace"],
 	shot: ["shot"],
 	wait: ["long"],
@@ -33,6 +51,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 const words: Record<string, Readonly<Record<string, string>>> = {
 	pace: paces,
 	long: pauses,
+	mood: faces,
 };
 
 export function Fields({
@@ -48,29 +67,32 @@ export function Fields({
 	const said: Record<string, unknown> = event;
 	return (
 		<div className="fields">
-			{fields[event.do].map((key) => (
-				<Choose
-					key={key}
-					label={asked[key]!.label}
-					value={String(said[key] ?? "usual")}
-					options={asked[key]!.of(there).map((value) => ({
-						value,
-						label: words[key]?.[value] ?? nameOf(value),
-					}))}
-					onChoose={(value) =>
-						session.edit([
-							{
-								op: "change",
-								id: event.id,
-								// (Nothing is said of what is usual.)
-								set: {
-									[key]: key === "pace" && value === "usual" ? null : value,
+			{fields[event.do].map((name) => {
+				const { label, of, key = name } = asked[name]!;
+				return (
+					<Choose
+						key={key}
+						label={label}
+						value={String(said[key] ?? "usual")}
+						options={of(there).map((value) => ({
+							value,
+							label: words[key]?.[value] ?? nameOf(value),
+						}))}
+						onChoose={(value) =>
+							session.edit([
+								{
+									op: "change",
+									id: event.id,
+									// (Nothing is said of what is usual.)
+									set: {
+										[key]: key === "pace" && value === "usual" ? null : value,
+									},
 								},
-							},
-						])
-					}
-				/>
-			))}
+							])
+						}
+					/>
+				);
+			})}
 			{"text" in event && <Words id={event.id} text={event.text} />}
 		</div>
 	);

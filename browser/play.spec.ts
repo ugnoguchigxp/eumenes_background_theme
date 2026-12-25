@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import type {} from "../scripts/play/page";
 import peach from "../scripts/play/momotaro-river.json" with { type: "json" };
+import tale from "../scripts/play/momotaro.json" with { type: "json" };
+import { registered } from "../scripts/play/registered";
 
 test.use({
 	viewport: { width: 1280, height: 720 },
@@ -44,9 +46,13 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(bad).toEqual([]));
 
 /** Opens the page; with `slow`, its time goes on only when the test says so. */
-async function open(page: Page, slow = false) {
+async function open(
+	page: Page,
+	slow = false,
+	href = pathToFileURL(written).href,
+) {
 	if (slow) await page.clock.install({ time: 0 });
-	await page.goto(pathToFileURL(written).href);
+	await page.goto(href);
 	await page.waitForFunction(() => window.play?.shown());
 	if (slow) await page.clock.pauseAt(60_000);
 }
@@ -87,141 +93,161 @@ test("it opens and plays to its end by itself, and stays there", async ({
 	expect((await shown(page)).second).toBeLessThan(long);
 });
 
-test("a hundred times stopped, seen from elsewhere and resumed, the scene is what it is at that second", async ({
-	page,
-}) => {
-	test.setTimeout(120_000);
-	await open(page, true);
-	const play = page.locator("#start");
-	const views = page.locator("#shots button");
-	const many = await views.count();
-	const seen = { reaching: 0, holding: 0, walking: 0, cut: 0, over: 0 };
-	const scenes = new Set<string>();
-	await page.locator('[data-event="e1"]').click();
-	for (let i = 0; i < 100; i++) {
-		// (The seconds between are not drawn: a scene hangs on none before it.)
-		await page.clock.fastForward((i * 997) % 4100);
-		await page.clock.runFor(40);
-		// At the end it has stopped by itself.
-		if ((await play.textContent()) === "止める") await play.click();
-		else seen.over++;
-		await page.clock.runFor(40);
-		await expect(play).not.toHaveText("止める");
-		const before = await shown(page);
-		const view = views.nth(i % many);
-		await view.click();
-		await page.clock.runFor(40);
-		await expect(view).toHaveAttribute("aria-pressed", "true");
-		const asked = page.evaluate(async () => {
-			const page = window.play!;
-			const { second, shot, scene, table } = page.shown()!;
-			const told = ({ people, things, ...rest }: typeof scene) =>
-				JSON.stringify([[...people], [...things], rest]);
-			// What another show draws of that second, which has never drawn anything else.
-			const fresh = await page.another();
-			const should = fresh.show.draw(second)!.scene;
-			const [a, b] = [page.placed(page.stage()), page.placed(fresh.stage)];
-			fresh.show.dispose();
-			const her = scene.people.get("grandmother")!;
-			return {
-				second,
-				shot,
-				asked: scene.shot,
-				in: table.scene,
-				same: told(scene) === told(page.sceneAt(table, second)),
-				again: told(scene) === told(should),
-				off: Math.max(...a.map((x, i) => Math.abs(x - b[i]!))),
-				many: a.length,
-				lift: her.lift && her.lift.how < her.lift.grasp,
-				holds: her.holds,
-				walks: Boolean(her.walk),
-				words: scene.words && table.words.find(({ to }) => second < to),
-			};
-		});
-		// (Another show gives the page its turn while it is made, and the page has none but what it is given here.)
-		let made = false;
-		void asked.finally(() => (made = true)).catch(() => {});
-		while (!made) await page.clock.runFor(40);
-		const now = await asked;
-		// Another view, and not another second.
-		expect(now.second).toBe(before.second);
-		expect(now.shot).toBe([now.asked, "wide", "medium", "above"][i % many]!);
-		expect(now).toMatchObject({ same: true, again: true });
-		expect(now.many).toBeGreaterThan(100);
-		expect(now.off).toBeLessThan(1e-9);
-		scenes.add(now.in);
-		if (now.lift) seen.reaching++;
-		if (now.holds) seen.holding++;
-		if (now.walks) seen.walking++;
-		await play.click();
-		await page.clock.runFor(40);
-		const on = (await shown(page)).second;
-		if (now.words && now.second > now.words.from) {
-			// In the middle of words: they are said again from their beginning.
-			seen.cut++;
-			expect(on - now.words.from).toBeLessThan(0.1);
-		}
-		await expect(play).toHaveText("止める");
-	}
-	for (const times of [seen.reaching, seen.holding, seen.walking, seen.cut])
-		expect(times).toBeGreaterThan(4);
-	expect(seen.over).toBeGreaterThan(0);
-	expect(scenes.size).toBe(2);
-});
-
-test("a second gone to looks as it does when played through, in numbers and in the picture", async ({
-	page,
-}) => {
-	test.setTimeout(120_000);
-	await open(page, true);
-	const found = await page.evaluate(() => {
-		const page = window.play!;
-		const { show, renderer } = page;
-		const stage = page.stage();
-		const gl = renderer.getContext();
-		const [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
-		const pixels = () => {
-			const out = new Uint8Array(wide * high * 4);
-			gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, out);
-			return out;
-		};
-		const times = Array.from(
-			{ length: Math.floor(show.clock.seconds() * 5) + 1 },
-			(_, i) => i / 5,
-		);
-		// Played through, picture after picture.
-		const through = new Map<number, { placed: number[]; seen?: Uint8Array }>();
-		for (const [i, t] of times.entries()) {
-			for (let k = 5; k > 0; k--) show.draw(Math.max(0, t - k / 60));
-			show.draw(t);
-			through.set(t, {
-				placed: page.placed(stage),
-				...(i % 20 === 0 && { seen: pixels() }),
+for (const [name, work] of [
+	["the peach", peach],
+	["the tale", tale],
+] as const) {
+	test(`a hundred times stopped, seen from elsewhere and resumed, ${name} is what it is at that second`, async ({
+		page,
+	}) => {
+		test.setTimeout(240_000);
+		await open(page, true, pageOf(work));
+		const play = page.locator("#start");
+		const views = page.locator("#shots button");
+		const many = await views.count();
+		const seen = { reaching: 0, holding: 0, walking: 0, cut: 0, over: 0 };
+		const scenes = new Set<string>();
+		await page.locator('[data-event="e1"]').click();
+		for (let i = 0; i < 100; i++) {
+			// (The seconds between are not drawn: a scene hangs on none before it. Some leaps are longer than any words
+			// are: who is stopped in the middle of them begins them again, and would never get past.)
+			await page.clock.fastForward((i * 997) % 7300);
+			await page.clock.runFor(40);
+			// At the end it has stopped by itself.
+			if ((await play.textContent()) === "止める") await play.click();
+			else seen.over++;
+			await page.clock.runFor(40);
+			await expect(play).not.toHaveText("止める");
+			const before = await shown(page);
+			const view = views.nth(i % many);
+			await view.click();
+			await page.clock.runFor(40);
+			await expect(view).toHaveAttribute("aria-pressed", "true");
+			const asked = page.evaluate(async () => {
+				const page = window.play!;
+				const { second, shot, scene, table } = page.shown()!;
+				const told = ({ people, things, ...rest }: typeof scene) =>
+					JSON.stringify([[...people], [...things], rest]);
+				// What another show draws of that second, which has never drawn anything else.
+				const fresh = await page.another();
+				const should = fresh.show.draw(second)!.scene;
+				const [a, b] = [page, fresh].map((it) =>
+					page.placed(it.stage(table.stage)),
+				);
+				fresh.show.dispose();
+				const all = [...scene.people.values()];
+				return {
+					second,
+					shot,
+					asked: scene.shot,
+					in: table.scene,
+					stage: table.stage,
+					same: told(scene) === told(page.sceneAt(table, second)),
+					again: told(scene) === told(should),
+					off: Math.max(...a!.map((x, i) => Math.abs(x - b![i]!))),
+					many: a!.length,
+					lift: all.some(({ lift }) => lift && lift.how < lift.grasp),
+					holds: all.some(({ holds }) => holds),
+					walks: all.some(({ walk }) => walk),
+					words: scene.words && table.words.find(({ to }) => second < to),
+				};
 			});
+			// (Another show gives the page its turn while it is made, and the page has none but what it is given here.)
+			let made = false;
+			void asked.finally(() => (made = true)).catch(() => {});
+			while (!made) await page.clock.runFor(40);
+			const now = await asked;
+			// Another view, and not another second.
+			expect(now.second).toBe(before.second);
+			// (One that this scene's stage does not have leaves it as the work has it.)
+			const chosen = Object.keys(registered.stages["river-bank"]!.shots)[
+				(i % many) - 1
+			];
+			expect(now.shot).toBe(
+				chosen && chosen in registered.stages[now.stage]!.shots
+					? chosen
+					: now.asked,
+			);
+			expect(now).toMatchObject({ same: true, again: true });
+			expect(now.many).toBeGreaterThan(100);
+			expect(now.off).toBeLessThan(1e-9);
+			scenes.add(now.in);
+			if (now.lift) seen.reaching++;
+			if (now.holds) seen.holding++;
+			if (now.walks) seen.walking++;
+			await play.click();
+			await page.clock.runFor(40);
+			const on = (await shown(page)).second;
+			if (now.words && now.second > now.words.from) {
+				// In the middle of words: they are said again from their beginning.
+				seen.cut++;
+				expect(on - now.words.from).toBeLessThan(0.1);
+			}
+			await expect(play).toHaveText("止める");
 		}
-		let [off, other, looked] = [0, 0, 0];
-		// And gone to, in no order.
-		for (const t of times.toSorted(
-			(a, b) => ((a * 79190) % 1009) - ((b * 79190) % 1009),
-		)) {
-			show.draw(t);
-			const { placed, seen } = through.get(t)!;
-			for (const [i, x] of page.placed(stage).entries())
-				off = Math.max(off, Math.abs(x - placed[i]!));
-			if (!seen) continue;
-			looked++;
-			if (pixels().some((x, i) => x !== seen[i])) other++;
-		}
-		const different = new Set(
-			[...through.values()].map(({ placed }) => placed.join()),
-		).size;
-		return { off, other, looked, times: times.length, different };
+		for (const times of [seen.reaching, seen.holding, seen.walking, seen.cut])
+			expect(times).toBeGreaterThan(4);
+		expect(seen.over).toBeGreaterThan(0);
+		expect(scenes.size).toBe(work.scenes.length);
 	});
-	expect(found.times).toBeGreaterThan(100);
-	expect(found.different).toBeGreaterThan(100);
-	expect(found.looked).toBeGreaterThan(5);
-	expect(found).toMatchObject({ off: 0, other: 0 });
-});
+
+	test(`a second of ${name} gone to looks as it does when played through, in numbers and in the picture`, async ({
+		page,
+	}) => {
+		test.setTimeout(240_000);
+		await open(page, true, pageOf(work));
+		const found = await page.evaluate(() => {
+			const page = window.play!;
+			const { show, renderer } = page;
+			/** Draws that second, and says where everything is then. */
+			const placedAt = (t: number) =>
+				page.placed(page.stage(show.draw(t)!.table.stage));
+			const gl = renderer.getContext();
+			const [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+			const pixels = () => {
+				const out = new Uint8Array(wide * high * 4);
+				gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, out);
+				return out;
+			};
+			const times = Array.from(
+				{ length: Math.floor(show.clock.seconds() * 5) + 1 },
+				(_, i) => i / 5,
+			);
+			// Played through, picture after picture.
+			const through = new Map<
+				number,
+				{ placed: number[]; seen?: Uint8Array }
+			>();
+			for (const [i, t] of times.entries()) {
+				for (let k = 5; k > 0; k--) show.draw(Math.max(0, t - k / 60));
+				through.set(t, {
+					placed: placedAt(t),
+					...(i % 20 === 0 && { seen: pixels() }),
+				});
+			}
+			let [off, other, looked] = [0, 0, 0];
+			// And gone to, in no order.
+			for (const t of times.toSorted(
+				(a, b) => ((a * 79190) % 1009) - ((b * 79190) % 1009),
+			)) {
+				const { placed, seen } = through.get(t)!;
+				for (const [i, x] of placedAt(t).entries())
+					off = Math.max(off, Math.abs(x - placed[i]!));
+				if (!seen) continue;
+				looked++;
+				if (pixels().some((x, i) => x !== seen[i])) other++;
+			}
+			const different = new Set(
+				[...through.values()].map(({ placed }) => placed.join()),
+			).size;
+			return { off, other, looked, times: times.length, different };
+		});
+		expect(found.times).toBeGreaterThan(100);
+		expect(found.different).toBeGreaterThan(100);
+		expect(found.looked).toBeGreaterThan(5);
+		expect(found).toMatchObject({ off: 0, other: 0 });
+	});
+}
 
 test("the light of one scene leaves nothing behind in the next", async ({
 	page,

@@ -2,7 +2,7 @@
  * Which second of a work it is. The time itself comes from whoever calls: seconds that only ever grow, from
  * wherever they like. The second is worked out from when the clock was last set going, never added up.
  */
-import type { Timetable } from "../play";
+import { playedAt, type Timetable } from "../play";
 
 export type Clock = {
 	/** The last second. */
@@ -30,7 +30,17 @@ export type Clock = {
 	 * goes on if it did, and what has not begun yet begins with what comes first now.
 	 */
 	change(tables: readonly Timetable[], now: number): void;
+	/**
+	 * Has it wait at the end of the beat that is being played, for a work that is being written on: a moment before, so
+	 * that nothing of the next is to be seen or heard yet. Whoever goes elsewhere or sets it going does not wait.
+	 */
+	hold(now: number): void;
+	/** Goes on, if it did before it was to wait: from the end of that beat, whatever comes after it by now. */
+	release(now: number): void;
 };
+
+/** Seconds before the end of a beat at which it is waited. */
+const BEFORE = 1e-3;
 
 export function createClock(from: readonly Timetable[]): Clock {
 	let tables = from;
@@ -39,15 +49,39 @@ export function createClock(from: readonly Timetable[]): Clock {
 	/** The second it was at when it was last set, and since when it has been going. */
 	let [set, since]: [number, number | undefined] = [0, undefined];
 	let speed = 1;
+	/** What it waits after, if it does: a beat, or the second that it was at before the first. */
+	let wait: { beat?: string | undefined; set: number } | undefined;
+	/** When the beat is over that it waits after; if that is gone, where it was. */
+	const over = ({ beat, set }: NonNullable<typeof wait>) =>
+		Math.max(
+			...events().flatMap((it) => (it.beat === beat ? [it.to] : [])),
+			beat === undefined ? set : 0,
+		) || set;
+	/** How far it goes by itself. */
+	const until = () => {
+		if (!wait) return seconds();
+		const end = over(wait);
+		return wait.beat === undefined ? end : Math.max(0, end - BEFORE);
+	};
 	const at = (now: number) =>
 		since === undefined
 			? set
-			: Math.min(seconds(), set + speed * Math.max(0, now - since));
-	const playing = (now: number) => since !== undefined && at(now) < seconds();
-	function to(second: number, now: number, goes = playing(now)) {
+			: Math.min(
+					Math.max(set, until()),
+					set + speed * Math.max(0, now - since),
+				);
+	const playing = (now: number) => since !== undefined && at(now) < until();
+	/** Whether it is to go on, if only later: whoever waits is. */
+	const goes = (now: number) => since !== undefined && at(now) < seconds();
+	function to(second: number, now: number, on = goes(now)) {
 		if (Number.isNaN(second)) throw new RangeError("the time is no number");
 		set = Math.min(seconds(), Math.max(0, second));
-		since = goes ? now : undefined;
+		since = on ? now : undefined;
+	}
+	/** It waits no longer. */
+	function leave(now: number) {
+		if (wait && since !== undefined && !playing(now)) to(over(wait), now, true);
+		wait = undefined;
 	}
 	return {
 		seconds,
@@ -55,6 +89,8 @@ export function createClock(from: readonly Timetable[]): Clock {
 		playing,
 		play(now) {
 			if (playing(now)) return;
+			if (wait && since !== undefined) return leave(now);
+			wait = undefined;
 			const t = at(now);
 			const cut = tables
 				.flatMap(({ words }) => words)
@@ -64,7 +100,10 @@ export function createClock(from: readonly Timetable[]): Clock {
 		stop(now) {
 			[set, since] = [at(now), undefined];
 		},
-		to,
+		to(second, now) {
+			to(second, now);
+			wait = undefined;
+		},
 		speed: () => speed,
 		hasten(wanted, now) {
 			if (!(wanted > 0 && wanted < Infinity))
@@ -76,9 +115,10 @@ export function createClock(from: readonly Timetable[]): Clock {
 			const found = events().find(({ id }) => id === event);
 			if (!found) throw new RangeError(`no such event: ${event}`);
 			to(found.from, now);
+			wait = undefined;
 		},
 		change(other, now) {
-			const [t, goes] = [at(now), playing(now)];
+			const [t, on] = [at(now), goes(now)];
 			// (Of those that began together, one that is not over: a glance is, long before what is told with it.)
 			const begun = t > 0 ? events().filter(({ from }) => from <= t) : [];
 			const old = begun.findLast(({ to }) => t < to) ?? begun.at(-1);
@@ -89,8 +129,17 @@ export function createClock(from: readonly Timetable[]): Clock {
 					? Math.min(same.from + t - old.from, Math.max(same.from, same.to))
 					: t,
 				now,
-				goes,
+				on,
 			);
+		},
+		hold(now) {
+			const t = at(now);
+			const { beat } = playedAt(tables, t) ?? {};
+			to(t, now);
+			wait = { beat, set: t };
+		},
+		release(now) {
+			if (wait) leave(now);
 		},
 	};
 }

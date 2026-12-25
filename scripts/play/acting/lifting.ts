@@ -15,6 +15,7 @@ import {
 	eased,
 	inverse,
 	mix,
+	span,
 	within,
 	X,
 	Y,
@@ -44,6 +45,7 @@ export type Doing = {
 export function doing({ act, how, grasp }: Lift): Doing {
 	const down = clamp(how / grasp);
 	const up = clamp((how - grasp) / (1 - grasp));
+	if (act === "open") return opened(down, up, how < grasp);
 	if (act === "pickUp")
 		return how < grasp
 			? {
@@ -91,6 +93,35 @@ export function doing({ act, how, grasp }: Lift): Doing {
 			};
 }
 
+/**
+ * Of the time from when the hands are on what they open, the part in which they stay on it: it is by then about half
+ * open, and goes on by its own weight.
+ */
+export const LET = 0.23;
+/** As little as a ramp can be without a jolt: the tall have a long way down and up in the time that there is. */
+const FLAT = 0.1;
+/** And the part from which on they come up again: the back begins while the hands are still on it. */
+const RISE = 0.14;
+/** Bending to what is to be opened as to what is picked up, then coming up with empty hands. */
+function opened(down: number, up: number, going: boolean): Doing {
+	// (Nothing is so quick in it that a hand leaps: there is less time to come up in than to go down.)
+	const rise = clamp((up - RISE) / (1 - RISE));
+	const off = clamp((up - LET) / (1 - LET));
+	const bent = going ? span(down, 0, 1, FLAT) : 1 - span(rise, 0, 1, FLAT);
+	return {
+		when: going ? down : 1 + rise,
+		knees: bent,
+		back: bent,
+		reach: going ? span(down, 0, 1, FLAT) : 1 - span(off, 0.1, 1, FLAT),
+		busy: going ? eased(down, 0, 0.4) : 1 - eased(off, 0.6, 1),
+		off: going
+			? 0.09 * (1 - eased(down, 0.4, 0.97))
+			: 0.1 * eased(off, 0, 0.45),
+		up: 0,
+		looks: going ? eased(down, 0, 0.22) : 1 - eased(off, 0.55, 1),
+	};
+}
+
 export type Bent = { deep: number; pitch: number; open: number };
 /** Bends them, and keeps their weight over their feet, the middle of which is `ahead` of where it is when they stand. */
 export function crouched(
@@ -127,6 +158,31 @@ export function crouched(
 	return { deep: clamp(knees * much), pitch, open: 14 * knees * much };
 }
 
+/** How far one bends at the most for what is high up, and in what steps it is tried. */
+const MOST = 2;
+const STEP = 0.2;
+/**
+ * The least that somebody has to bend for their arms to be stretched no further than `enough`, where bending more does
+ * not always help: after some point the shoulders go past the thing, and the hands have to go back for it. So it is
+ * looked for from upright on, and failing that what comes nearest.
+ */
+export function leastBent(stretched: (much: number) => number, enough: number) {
+	let best = 0;
+	let nearest = stretched(0);
+	for (let much = 0; much < MOST && nearest > enough; much += STEP) {
+		const far = stretched(much + STEP);
+		if (far < nearest) [best, nearest] = [much + STEP, far];
+	}
+	if (nearest > enough || !best) return best;
+	let [low, high] = [best - STEP, best];
+	for (let i = 0; i < 8; i++) {
+		const half = (low + high) / 2;
+		if (stretched(half) > enough) low = half;
+		else high = half;
+	}
+	return high;
+}
+
 export type Lifting = {
 	/** What it takes to get there, if the middle of the thing is so high. */
 	much(high: number): number;
@@ -142,6 +198,15 @@ export function lifting(
 	turned: Quaternion,
 	grips: Grips,
 	groundAt: (x: number, z: number) => number,
+	{
+		further,
+		raised,
+	}: {
+		/** Where the hands have gone to when they let go, if not where they took hold: as of what they open. */
+		further?: Grips;
+		/** It does not lie on the ground that they stand on, but higher up on something. */
+		raised?: boolean;
+	} = {},
 ): Lifting {
 	const thick = Math.hypot(...grips.left.palm);
 	const front: Side =
@@ -153,8 +218,10 @@ export function lifting(
 				? "left"
 				: "right";
 	const { stands, tip } = built.feet[front];
-	// As near as the toes may come to it.
-	const step = clamp(far - thick - 0.02 - tip - stands.z, 0, 0.36);
+	// As near as the toes may come to it: under what is high up they may come further.
+	const step = raised
+		? clamp(far - thick / 2 - tip - stands.z, 0, 0.42)
+		: clamp(far - thick - 0.02 - tip - stands.z, 0, 0.36);
 	const print = (side: Side, on: number, out: number) => {
 		const { stands } = built.feet[side];
 		const g = side === "left" ? 1 : -1;
@@ -209,12 +276,16 @@ export function lifting(
 			const bones = new Bones(built, built.idle.at(0));
 			stood(bones, built, down, crouched(bones, built, at, much, ahead(1)));
 			return Math.max(
-				...sides.map(
-					({ side }) =>
-						arm(bones, built, side, touched(grips[side], place), REACHING).far,
+				...[grips, further ?? grips].flatMap((hold) =>
+					sides.map(
+						({ side }) =>
+							arm(bones, built, side, touched(hold[side], place), REACHING).far,
+					),
 				),
 			);
 		};
+		// What is high up may be got further from again by bending more.
+		if (raised) return leastBent(stretched, 0.925);
 		let [low, most] = [0.1, 3];
 		for (let i = 0; i < 10; i++) {
 			const middle = (low + most) / 2;

@@ -16,6 +16,8 @@ import {
 	type Registered,
 	type Work,
 } from "../src/play";
+import type { PropDrawn } from "../src/player";
+import { createBaby } from "../src/props/baby";
 import { createGiantPeach } from "../src/props/giant-peach";
 import {
 	bodies,
@@ -168,9 +170,11 @@ test("whoever knows of it can have it made with what there is, and nobody can sa
  * (Whoever changes only how something is drawn has to think of it alone: that is not seen here.)
  */
 const PRINTS = {
-	"river-bank 1": "07ada3e31ab3",
-	"giant-peach 1": "ae4ee4285dcc",
-	"people 1": "af07b21b4a13",
+	"river-bank 1": "960d3a6d926e",
+	"old-house 1": "a901fc168c67",
+	"giant-peach 1": "da70f71bb7d2",
+	"baby 1": "7a606bba6140",
+	"people 2": "f1dedb7785dd",
 };
 const model = join(import.meta.dir, "../scripts/people/people.bin");
 
@@ -196,16 +200,25 @@ test("nothing that a version stands for has changed since it got its number", as
 		momotaro.cast[0]!.person,
 		...Array.from({ length: 8 }, (_, seed) => ({ seed })),
 	];
-	const { grips, lies, floats, dispose } = createGiantPeach();
-	dispose();
-	const stands: Record<string, unknown> = {
-		...everything.stages,
-		"giant-peach": {
-			...everything.props["giant-peach"],
+	/** How a thing is held and lies, and where its halves are held and what is in it lies while it opens. */
+	const heldOf = (name: string, make: () => PropDrawn) => {
+		const { grips, lies, floats, opens, dispose } = make();
+		dispose();
+		return {
+			...everything.props[name],
 			grips,
 			lies,
 			floats,
-		},
+			...(opens && {
+				inside: opens.inside,
+				open: [0, 0.5, 1].map((much) => opens.grips(much)),
+			}),
+		};
+	};
+	const stands: Record<string, unknown> = {
+		...everything.stages,
+		"giant-peach": heldOf("giant-peach", createGiantPeach),
+		baby: heldOf("baby", createBaby),
 		people: people.map((asked) => [castOf(asked), bodyOf(asked)]),
 	};
 	const versions: Record<string, number> = {

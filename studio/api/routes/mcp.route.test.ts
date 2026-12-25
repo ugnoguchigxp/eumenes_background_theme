@@ -204,6 +204,33 @@ describe("/mcp", () => {
 		);
 	});
 
+	it("leaves what has been watched of a work as it is, and writes on what comes after it", async () => {
+		const { id } = await done("create_work", { work: sample });
+		const played = { scene: "river", beat: "b2" };
+		const say = { do: "say", who: "grandmother", text: "おや。" };
+		const put = (after: string) => ({
+			id,
+			revision: 1,
+			played,
+			edits: [
+				{
+					op: "addBeat",
+					to: "river",
+					beat: { events: [say] },
+					place: { after },
+				},
+			],
+		});
+		const seen = await refused("edit_work", put("b1"));
+		expect(seen.faults).toMatchObject([
+			{ step: 1, why: expect.stringContaining("has been played") },
+		]);
+		expect(await done("edit_work", put("b2"))).toMatchObject({
+			revision: 2,
+			faults: [],
+		});
+	});
+
 	it("keeps to its log what goes wrong in the studio itself", async () => {
 		const { id } = await done("create_work", { work: sample });
 		const fails = vi

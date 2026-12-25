@@ -1,6 +1,6 @@
 /** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
 
-type Part = "voice" | "body" | "eyes" | "thing" | "picture";
+type Part = "voice" | "body" | "eyes" | "face" | "thing" | "picture";
 type Missing =
 	| "stage"
 	| "mark"
@@ -39,11 +39,26 @@ const sentences = {
 		'the scene before it is on another stage: it begins with "at"',
 	unwritten: () => "the words are not written yet",
 	busy: (part: Part, name: string, with_: string) =>
-		`${{ voice: "the voice", picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}` }[part]} is busy with ${with_} at once`,
+		`${{ voice: "the voice", picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
 	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,
-	oneself: () => "nobody looks at themselves",
+	oneself: (deed: "look" | "give") =>
+		deed === "look"
+			? "nobody looks at themselves"
+			: "nobody gives a thing to themselves",
+	shutIn: (what: string, in_: string) =>
+		`${what} is shut in ${in_}, which has to be opened first`,
+	openAlready: (what: string) =>
+		`${what} is open already, and stays where it is`,
+	floating: (what: string, at: string) =>
+		`${what} floats at ${at}: it can only be opened where it lies on something`,
+	cannotHold: (what: string, inner: string) =>
+		`${inner} cannot be in ${what}: one thing can be in one that can be opened, is in the scene and is itself in none`,
+	outOfReach: (who: string, at: string, to: string, there: string) =>
+		`${who} at ${at} cannot reach ${to} at ${there}`,
+	played: (scene: string, beat: string) =>
+		`all up to ${beat ? `the beat ${beat} of ` : "how it begins in "}the scene ${scene} has been played, and stays as it is: only what comes after that can be changed`,
 	noWay: (from: string, to: string) => `there is no way from ${from} to ${to}`,
 	notThere: (what: string, at: string, not: string) =>
 		`${what} is at ${at}, not at ${not}`,

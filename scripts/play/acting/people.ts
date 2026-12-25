@@ -1,8 +1,9 @@
 /** All that acting needs of the makers of people: when they move, this is the one file to change. */
 export { actor, pictures } from "../../people/actor";
-export { type Asked, settled } from "../../people/asked";
+export { type Asked, type Person, settled } from "../../people/asked";
 export { type Dressed, dresser } from "../../people/dress";
 export { type Model, readModel } from "../../people/model";
+export { maker } from "../../people/person";
 export { blinking, idle, type Motion, walk } from "../../people/motion";
 export {
 	bent,

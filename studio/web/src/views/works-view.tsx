@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { FileJson, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { sample } from "@shared/play";
+import { samples } from "@shared/play";
 import { ApiStatusError } from "../api";
 import { Dialog } from "../components/ui/dialog";
 import { createWork, listWorks, removeWork } from "../domains/works/server";
@@ -48,14 +48,17 @@ export function WorksView() {
 					<Plus className="icon" aria-hidden="true" />
 					空の作品
 				</button>
-				<button
-					type="button"
-					disabled={making.isPending}
-					onClick={() => making.mutate(sample)}
-				>
-					<Sparkles className="icon" aria-hidden="true" />
-					見本「{sample.title}」から
-				</button>
+				{samples.map((sample) => (
+					<button
+						key={sample.title}
+						type="button"
+						disabled={making.isPending}
+						onClick={() => making.mutate(sample)}
+					>
+						<Sparkles className="icon" aria-hidden="true" />
+						見本「{sample.title}」から
+					</button>
+				))}
 				<button
 					type="button"
 					disabled={making.isPending}

@@ -27,12 +27,12 @@ export type PlayPage = {
 	renderer: WebGLRenderer;
 	sceneAt: typeof sceneAt;
 	/** Another show of the same work, with people and things of its own on the same ground; it draws nothing. */
-	another(): Promise<{ show: Show; stage: StageDrawn }>;
+	another(): Promise<{ show: Show; stage(name: string): StageDrawn }>;
 	/** What was drawn last on the screen. */
 	shown(): Shown | undefined;
-	/** The stage that the work is played on. */
-	stage(): StageDrawn;
-	/** Where everything of the people and the things is, down to the last stick. */
+	/** A stage that the work is played on, by its name. */
+	stage(name: string): StageDrawn;
+	/** Where everything is that can be seen of the people and the things, down to the last stick. */
 	placed(stage: StageDrawn): number[];
 };
 declare global {
@@ -86,23 +86,28 @@ function groundOf({ groundAt, waterAt }: StageDrawn): StageDrawn {
 function placed({ actors }: StageDrawn) {
 	const out: number[] = [];
 	for (const object of actors.children)
-		object.traverse(({ matrixWorld }) => out.push(...matrixWorld.elements));
+		object.traverseVisible(({ matrixWorld }) =>
+			out.push(...matrixWorld.elements),
+		);
 	return out;
 }
-/** The makers, with whoever makes a stage telling which they have made. */
-function watched(
-	makers: Makers,
-	make: Makers["stages"][string] = (...asked) =>
-		makers.stages["river-bank"]!(...asked),
-) {
-	let stage: StageDrawn | undefined;
+/** The makers, with whoever makes a stage telling which they have made. `instead` makes another in its place. */
+function watched(makers: Makers, instead?: (name: string) => StageDrawn) {
+	const made = new Map<string, StageDrawn>();
 	const stages = Object.fromEntries(
-		Object.keys(makers.stages).map((name) => [
+		Object.entries(makers.stages).map(([name, make]) => [
 			name,
-			(...asked: Parameters<typeof make>) => (stage = make(...asked)),
+			(...asked: Parameters<typeof make>) => {
+				const stage = instead?.(name) ?? make(...asked);
+				made.set(name, stage);
+				return stage;
+			},
 		]),
 	);
-	return { makers: { ...makers, stages }, stage: () => stage! };
+	return {
+		makers: { ...makers, stages },
+		stage: (name: string) => made.get(name)!,
+	};
 }
 
 /** Plays the work with buttons round it. */
@@ -262,10 +267,10 @@ async function play(judged: Judgement) {
 		renderer,
 		sceneAt,
 		async another() {
-			const own = watched(await makers, () => groundOf(stage()));
+			const own = watched(await makers, (name) => groundOf(stage(name)));
 			const other = createShow({ renderer, registered, makers: own.makers });
 			await other.put(judged, 0);
-			return { show: other, stage: own.stage() };
+			return { show: other, stage: own.stage };
 		},
 		shown: () => last,
 		stage,

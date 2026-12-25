@@ -1,6 +1,7 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
+import { gently } from "../algorithms/vector";
 import type { Spot } from "./registered";
-import type { Time } from "./script";
+import type { Mood, Time } from "./script";
 import type { Lying, PersonTrack, Stay, Timetable } from "./timetable";
 import { stepAt, type Step } from "./ways";
 
@@ -14,27 +15,47 @@ export type PersonNow = {
 	 */
 	walk?: { gone: number; pace: number; way: readonly Step[] };
 	/**
-	 * While they pick something up or put it down: how far they are with it, 0 to 1, how far they are when the thing
-	 * goes from where it lies to their hands or back, and how it lies there.
+	 * While they pick something up, put it down or open it: how far they are with it, 0 to 1, how far they are when the
+	 * thing goes from where it lies to their hands or back, or begins to open, and how it lies there.
 	 */
 	lift?: {
-		act: "pickUp" | "putDown";
+		act: "pickUp" | "putDown" | "open";
 		what: string;
 		how: number;
 		grasp: number;
 		lies: Lying;
+		/** How far it has opened, 0 to 1. */
+		open?: number;
+	};
+	/** While they hand something to somebody whom they face, or take it from them: how far they are, and when it changes hands. */
+	hands?: {
+		act: "give" | "take";
+		what: string;
+		how: number;
+		grasp: number;
+		with: string;
+		/** The thing is the wrong way round for them: each hand has the grip of the other. */
+		turned?: true;
 	};
 	/** What they have in their hands. */
 	holds?: string;
+	/** It is the wrong way round for them. */
+	turned?: true;
 	/** What they look at, and how far their eyes have turned to it from `before`, or from straight ahead. */
 	looks?: { at: string; how: number; before?: string };
+	/** What their face says, if it is not their own, and how far it has changed to that from `before`; calm is their own. */
+	feels?: { mood: Mood; how: number; before: Mood };
 	/** While they speak: seconds since they began, and seconds that it takes. */
 	says?: { since: number; long: number };
 };
+type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow =
-	| (Lying & { by?: undefined })
+	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
+	| (Lying & { open?: number } & No<"by" | "shut">)
 	/** Somebody holds it. */
-	| { by: string; at?: undefined };
+	| ({ by: string } & No<"at" | "open" | "shut">)
+	/** It is in another, where nobody sees it. */
+	| ({ shut: true } & No<"at" | "open" | "by">);
 export type Scene = {
 	people: ReadonlyMap<string, PersonNow>;
 	things: ReadonlyMap<string, ThingNow>;
@@ -57,11 +78,18 @@ export function sceneAt(table: Timetable, second: number): Scene {
 				personAt(track, t, {
 					says: said?.who === id ? said : undefined,
 					holds: holding(table, id, t),
+					opens: table.opens,
 				}),
 			]),
 		),
 		things: new Map(
-			[...table.things].map(([id, stays]) => [id, thingAt(stays, t)]),
+			[...table.things].map(([id, stays]) => {
+				const open = openAt(table.opens.get(id), t);
+				return [
+					id,
+					{ ...thingAt(stays, t), ...(open && { open }) } as ThingNow,
+				];
+			}),
 		),
 		...(said && {
 			words: { ...(said.who && { who: said.who }), text: said.text },
@@ -78,23 +106,38 @@ const lastOf = <T extends { from: number }>(all: readonly T[], t: number) =>
 function holding({ things }: Timetable, who: string, t: number) {
 	for (const [id, stays] of things) {
 		const stay = lastOf(stays, t)!;
-		if ("by" in stay && stay.by === who) return id;
+		if ("by" in stay && stay.by === who)
+			return { holds: id, ...(stay.turned && { turned: stay.turned }) };
 	}
 	return undefined;
 }
+/** How far a thing has opened. */
+const openAt = (span: { from: number; to: number } | undefined, t: number) =>
+	span &&
+	(span.to > span.from
+		? gently(Math.max(0, Math.min(1, (t - span.from) / (span.to - span.from))))
+		: 1);
+/** How much of a change is done. */
+const partOf = ({ from, to }: { from: number; to: number }, t: number) =>
+	Math.min(1, (t - from) / (to - from));
 
 function personAt(
-	{ at, yaw, moves, looks }: PersonTrack,
+	{ at, yaw, moves, looks, moods }: PersonTrack,
 	t: number,
 	{
 		says,
 		holds,
-	}: { says?: Timetable["words"][number]; holds: string | undefined },
+		opens,
+	}: {
+		says: Timetable["words"][number] | undefined;
+		holds: Pick<PersonNow, "holds" | "turned"> | undefined;
+		opens: Timetable["opens"];
+	},
 ): PersonNow {
 	const now: PersonNow = {
 		at,
 		yaw,
-		...(holds && { holds }),
+		...holds,
 		...(says && { says: { since: t - says.from, long: says.to - says.from } }),
 	};
 	const move = lastOf(moves, t);
@@ -105,22 +148,38 @@ function personAt(
 		if (t < going.to)
 			now.walk = { gone: step.gone, pace: step.pace, way: going.steps };
 	}
-	if (move && move.act !== "walk" && t < move.to)
-		now.lift = {
-			act: move.act,
-			what: move.what,
-			how: (t - move.from) / (move.to - move.from),
-			grasp: (move.has - move.from) / (move.to - move.from),
-			lies: move.lies,
+	if (move && move.act !== "walk" && t < move.to) {
+		const { what, has, from, to } = move;
+		const how = {
+			what,
+			how: partOf(move, t),
+			grasp: (has - from) / (to - from),
 		};
+		if ("lies" in move) {
+			const { act, lies } = move;
+			const open = act === "open" && openAt(opens.get(what), t);
+			now.lift = { act, ...how, lies, ...(open && { open }) };
+		} else {
+			const { act, with: other, turned } = move;
+			now.hands = { act, ...how, with: other, ...(turned && { turned }) };
+		}
+	}
 	const look = lastOf(looks, t);
 	if (look) {
 		const before = looks[looks.indexOf(look) - 1]?.at;
 		now.looks = {
 			at: look.at,
-			how: Math.min(1, (t - look.from) / (look.to - look.from)),
+			how: partOf(look, t),
 			...(before !== undefined && { before }),
 		};
+	}
+	const feel = lastOf(moods, t);
+	if (feel) {
+		const { mood } = feel;
+		const how = partOf(feel, t);
+		const before = moods[moods.indexOf(feel) - 1]?.mood ?? "calm";
+		if (mood !== "calm" || (how < 1 && before !== mood))
+			now.feels = { mood, how, before };
 	}
 	return now;
 }
@@ -128,9 +187,11 @@ function personAt(
 function thingAt(stays: readonly Stay[], t: number): ThingNow {
 	const stay = lastOf(stays, t)!;
 	if ("by" in stay) return { by: stay.by };
+	if ("shut" in stay) return { shut: true };
 	if ("steps" in stay) {
 		const { at, yaw } = stepAt(stay.steps, t);
 		return { at, yaw, afloat: true };
 	}
-	return { at: stay.at, yaw: stay.yaw, afloat: stay.afloat };
+	const { from: _, ...lies } = stay;
+	return lies;
 }

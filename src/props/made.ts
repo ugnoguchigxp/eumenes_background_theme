@@ -1,0 +1,146 @@
+/**
+ * A thing that a function makes (../things), as people on a stage have to do with it: where its middle is, where hands go,
+ * how it opens, and how much room it takes and has. Numbers alone; ./made-drawn.ts draws it.
+ *
+ * It is turned round: its front looks at whoever stands before it, and its left is on the side of their left.
+ */
+import { mended } from "../algorithms/values";
+import { about, add, clamp, sub, type V } from "../algorithms/vector";
+import type { Grip, Joint, Making, Thing } from "../things/kit/thing";
+
+type Asked = Readonly<Record<string, unknown>>;
+type Most = Readonly<Record<string, number>>;
+type Hands = { left: Grip; right: Grip };
+/** Wide, high and deep. */
+export type Room = V;
+export type Held = {
+	thing: Thing;
+	/** From a place on the thing to the same as it is on the stage, from its middle. */
+	placed(at: V): V;
+	grips: Hands;
+	/** How far its middle is above its foot. */
+	middle: number;
+	/** There if it has a lid that turns and a place in it. */
+	opens?: {
+		joint: Joint & { turns: NonNullable<Joint["turns"]> };
+		grips(much: number): Hands;
+		/** What something in it lies on. */
+		inside: V;
+		room: Room;
+	};
+};
+
+/** Metres that hands are above or below the middle, at the most. */
+const NEAR = 0.1;
+/** Turned half round, and that alone: ways, and places from its middle. */
+const round = ([x, y, z]: V): V => [-x, y, -z];
+/** Metres from the middle of a lid to each hand that opens it, at the most: about as far apart as shoulders are. */
+const APART = 0.2;
+/** Where hands take hold of what turns on a joint: at its edge in front, on either side of the middle. */
+function edgeOf({ parts }: Thing, joint: string): { left: V; right: V } {
+	const corners = parts
+		.filter(({ on }) => on === joint)
+		.flatMap(({ shape: { position } }) =>
+			Array.from(
+				{ length: position.length / 3 },
+				(_, i) => Array.from(position.subarray(i * 3, i * 3 + 3)) as never as V,
+			),
+		);
+	const front = Math.max(...corners.map(([, , z]) => z));
+	const edge = corners.filter(([, , z]) => z > front - 0.002);
+	const heights = edge.map(([, y]) => y);
+	const high = (Math.min(...heights) + Math.max(...heights)) / 2;
+	const wide = Math.max(...edge.map(([x]) => x));
+	const out = Math.min(APART, wide * 0.6);
+	return { left: [out, high, front], right: [-out, high, front] };
+}
+
+/** How far open a lid is when the hands leave it to go on by itself, and over how much of the way they come to rest. */
+const LEFT = 0.25;
+const REST = 0.12;
+/** How far the hands are with a lid that is so far open. */
+function followed(much: number) {
+	const over = Math.min(2 * REST, Math.max(0, much - LEFT));
+	return Math.min(much, LEFT) + over - over ** 2 / (4 * REST);
+}
+
+/** What a function made, or nothing if no two hands can take hold of it. */
+export function held(thing: Thing): Held | undefined {
+	const { grips, size, joints = [], spots = {} } = thing;
+	if (!grips?.both) return undefined;
+	// (Hands far above it or below it would have to reach round it.)
+	const by = grips.both.left.palm[1];
+	const middle = clamp(size[1] / 2, by - NEAR, by + NEAR);
+	const placed = (at: V) => round(sub(at, [0, middle, 0]));
+	const turned = ({ palm, into }: Grip): Grip => ({
+		palm: placed(palm),
+		into: round(into),
+	});
+	const own: Held = {
+		thing,
+		placed,
+		// (Turned round, what was its right is on the left.)
+		grips: {
+			left: turned(grips.both.right),
+			right: turned(grips.both.left),
+		},
+		middle,
+	};
+	const lid = joints.find(({ name }) => name === "lid");
+	const { inside } = spots;
+	if (!lid?.turns || !inside) return own;
+	const { at, turns } = lid;
+	const edge = edgeOf(thing, lid.name);
+	const hand = (from: V, much: number): Grip => {
+		const turn = (it: V) => about(turns.about, turns.most * followed(much), it);
+		return turned({
+			palm: add(at, turn(sub(from, at))),
+			// (Against its edge and a little toward each other: so no wrist has to turn far.)
+			into: turn([from[0] < 0 ? 0.8 : -0.8, 0, -0.6]),
+		});
+	};
+	return {
+		...own,
+		opens: {
+			joint: { ...lid, turns },
+			grips: (much) => ({
+				left: hand(edge.right, much),
+				right: hand(edge.left, much),
+			}),
+			inside: placed(inside.at),
+			room: [inside.wide, inside.high ?? Infinity, inside.deep],
+		},
+	};
+}
+
+/** The same thing for a stage: told of otherwise, or no larger than people there can hold. */
+export function onStage(
+	make: Making,
+	{ means = make.means, most = {} }: { means?: string; most?: Most },
+): Making {
+	const values = Object.fromEntries(
+		Object.entries(make.values).map(([name, own]) => {
+			const end = most[name];
+			return [
+				name,
+				end === undefined || "of" in own ? own : { ...own, most: end },
+			];
+		}),
+	);
+	return Object.assign((asked?: Asked, seed?: number) => make(asked, seed), {
+		means,
+		values,
+	});
+}
+
+/** The same of whatever is asked for: of what cannot be had, the nearest that can. */
+export function heldOf(make: Making, asked: Asked = {}): Held {
+	const own = held(make(mended(make.values, asked)));
+	if (!own) throw new RangeError(`nobody can hold this: ${make.means}`);
+	return own;
+}
+
+/** How much of a thing is under water when it floats: wood, or a vessel with air in it. */
+const UNDER = 0.55;
+export const floatsOf = ({ middle, thing: { size } }: Held) =>
+	middle - UNDER * size[1];

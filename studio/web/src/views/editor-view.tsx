@@ -14,6 +14,7 @@ import {
 } from "../domains/editor/context";
 import { useFocusFollows, useFocusNext } from "../domains/editor/focus";
 import { Scenes } from "../domains/editor/scenes";
+import { Call } from "../domains/stage/call";
 import { Stage } from "../domains/stage/stage";
 import { Transport } from "../domains/stage/transport";
 
@@ -71,6 +72,7 @@ function Desk() {
 			<section className="middle" aria-label="試写">
 				<Stage />
 				<Transport />
+				<Call />
 			</section>
 			<section className="side" aria-label="脚本">
 				<Tabs

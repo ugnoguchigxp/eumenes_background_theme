@@ -3,6 +3,7 @@
  * ./making.ts, and nowhere else but in tests. This one is for both sides.
  */
 import peach from "../../scripts/play/momotaro-river.json" with { type: "json" };
+import tale from "../../scripts/play/momotaro.json" with { type: "json" };
 import { registered } from "../../scripts/play/registered";
 import { form, recorded, type Work } from "../../src/play";
 
@@ -13,7 +14,11 @@ export {
 	emptyWork,
 	form,
 	lulls,
+	moods,
+	orderForm,
 	partsOf,
+	playedAt,
+	playedForm,
 	recorded,
 	sceneFrom,
 	tableAt,
@@ -23,12 +28,16 @@ export {
 	type Event,
 	type Fault,
 	type Judgement,
+	type Order,
+	type Played,
 	type Timetable,
 	type Work,
 } from "../../src/play";
 export { registered };
+export { heard } from "../../scripts/play/heard";
 export {
 	deeds,
+	faces,
 	nameOf,
 	namesIn,
 	paces,
@@ -45,5 +54,8 @@ export { choices, type Choice } from "../../scripts/write/people";
 export const happens = ({ scenes }: Work) =>
 	scenes.some(({ beats }) => beats.length > 0);
 
-/** A work to begin from, which can be played. */
-export const sample = recorded(form.parse(peach), registered);
+/** Works to begin from, which can be played: a short one, and one with all that can be done in it. */
+export const samples = [peach, tale].map((it) =>
+	recorded(form.parse(it), registered),
+);
+export const sample = samples[0]!;

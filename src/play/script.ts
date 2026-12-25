@@ -20,11 +20,20 @@ const shallow = (it: unknown, levels: number): boolean =>
 	it === null ||
 	(levels > 0 && Object.values(it).every((one) => shallow(one, levels - 1)));
 
+/** What a face says. */
+export const moods = [
+	"calm",
+	"glad",
+	"laughing",
+	"surprised",
+	"angry",
+	"troubled",
+] as const;
 const pace = z
 	.enum(["slow", "usual", "fast"])
 	.optional()
 	.describe("usual if it is not said");
-/** The nine things that can happen, each under an `id` of the form given. */
+/** The twelve things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
 		z.strictObject({ id, do: z.literal("narrate"), text }),
@@ -33,6 +42,20 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 		z.strictObject({ id, do: z.literal("look"), who: name, at: name }),
 		z.strictObject({ id, do: z.literal("pickUp"), who: name, what: name }),
 		z.strictObject({ id, do: z.literal("putDown"), who: name, what: name }),
+		z.strictObject({
+			id,
+			do: z.literal("give"),
+			who: name,
+			what: name,
+			to: name,
+		}),
+		z.strictObject({ id, do: z.literal("open"), who: name, what: name }),
+		z.strictObject({
+			id,
+			do: z.literal("feel"),
+			who: name,
+			mood: z.enum(moods),
+		}),
 		z.strictObject({
 			id,
 			do: z.literal("drift"),
@@ -61,7 +84,7 @@ export function partsWith<I extends z.ZodType>(id: I) {
 			title: shown,
 			stage: name,
 			time: z.enum(["morning", "day", "evening", "night"]),
-			/** All as the scene before it leaves them, or each who is in it at a mark. */
+			/** All as the scene before it leaves them, or each who is in it at a mark, or in a thing that can be opened. */
 			begins: z.union([
 				z.literal("as-left"),
 				z.strictObject({ at: z.record(name, name) }),
@@ -108,6 +131,7 @@ export type SceneScript = Work["scenes"][number];
 export type Beat = SceneScript["beats"][number];
 export type Event = Beat["events"][number];
 export type Time = SceneScript["time"];
+export type Mood = (typeof moods)[number];
 
 /** A work in which there is nothing yet. */
 export const emptyWork = (title = ""): Work => ({

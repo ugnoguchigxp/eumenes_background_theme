@@ -163,7 +163,9 @@ describe("the page of one work", () => {
 		const { asked, opened } = api();
 		const user = userEvent.setup();
 		render(<App />);
-		await user.click(await screen.findByRole("button", { name: /見本/ }));
+		await user.click(
+			await screen.findByRole("button", { name: /見本「桃を拾う」/ }),
+		);
 		const title = await screen.findByLabelText("作品の題");
 		expect(asked.find(({ method }) => method === "POST")).toMatchObject({
 			path: "/api/works",

@@ -97,6 +97,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 			turning: mix(1.75, 1.25, old),
 			lifting: mix(4.1, 5.2, old),
 			grasp: 0.45,
+			handing: mix(3.7, 4.3, old),
 		},
 		eyes: nose.y + lift,
 	};

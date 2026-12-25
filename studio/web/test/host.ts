@@ -1,5 +1,12 @@
 /** A stage on which nothing is drawn: it keeps the times of the real one, and stands still until it is told. */
-import { registered, tableAt, timetables, type Judgement } from "@shared/play";
+import {
+	playedAt,
+	registered,
+	tableAt,
+	timetables,
+	type Judgement,
+	type Order,
+} from "@shared/play";
 import type { Host, Playing } from "../src/domains/stage/host";
 
 const body = {
@@ -8,6 +15,7 @@ const body = {
 	turning: 1.75,
 	lifting: 4,
 	grasp: 0.45,
+	handing: 2.4,
 };
 
 export function fakeHost() {
@@ -44,6 +52,9 @@ export function fakeHost() {
 	};
 	/** Every work that was shown, one after the other. */
 	const shown: Judgement[] = [];
+	/** What it was told by whoever watches, and when it was to wait; it can do none of it if `can` says so. */
+	const told: (Order["do"] | "hold" | "release")[] = [];
+	const can = { obey: true };
 	let closed = false;
 	const host: Host = {
 		mount(place) {
@@ -80,7 +91,16 @@ export function fakeHost() {
 		},
 		see: (shot) => set({ shot }),
 		hasten: (speed) => set({ speed }),
+		obey(order) {
+			told.push(order.do);
+			return can.obey;
+		},
+		hold() {
+			told.push("hold");
+			return { played: playedAt(tables, state.second), shot: "wide" };
+		},
+		release: () => void told.push("release"),
 		close: () => (closed = true),
 	};
-	return { host, set, shown, closed: () => closed };
+	return { host, set, shown, told, can, closed: () => closed };
 }

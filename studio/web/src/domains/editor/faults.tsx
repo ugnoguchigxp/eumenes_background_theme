@@ -9,8 +9,8 @@ export function Faults({ of, nameOf }: { of: string; nameOf: NameOf }) {
 	if (!faults.length) return null;
 	return (
 		<ul className="faults">
-			{faults.map((fault) => (
-				<li key={fault.why}>
+			{faults.map((fault, i) => (
+				<li key={`${i} ${fault.why}`}>
 					{wrong(fault, nameOf)}
 					{fault.fix && (
 						<button type="button" onClick={() => session.edit(fault.fix!)}>

@@ -297,7 +297,7 @@ describe("going back and forward", () => {
 		await vi.waitFor(() => expect(session.now().doing).toBe("going"));
 		expect(session.edit([wait])).toBeUndefined();
 		session.type("e6", { text: "あ" });
-		expect(await session.ask("直して")).toBe(false);
+		expect(await session.ask("直して")).toBeUndefined();
 		resolve();
 		await going;
 		expect(textOf(session.now(), "e6")).toBe("おや。");
@@ -318,7 +318,7 @@ describe("one thing at a time", () => {
 		const asked = session.ask("直して");
 		resolve();
 		await Promise.all(both);
-		expect(await asked).toBe(false);
+		expect(await asked).toBeUndefined();
 		expect(goTo).toHaveBeenCalledTimes(1);
 		expect(session.now().told).toBeUndefined();
 		expect(session.now().judged.work).toEqual(opened().work);
@@ -373,7 +373,8 @@ describe("having it written on", () => {
 	it("takes what was written, and says what it was", async () => {
 		const { session, asked } = begun();
 		session.edit([wait]);
-		expect(await session.ask("もっと驚かせて", ["e6"])).toBe(true);
+		const done = await session.ask("もっと驚かせて", { selected: ["e6"] });
+		expect(done).toEqual({});
 		expect(asked).toEqual(["間を足した", "もっと驚かせて e6"]);
 		expect(session.now()).toMatchObject({
 			doing: "nothing",
@@ -385,13 +386,23 @@ describe("having it written on", () => {
 		expect(textOf(session.now(), "e6")).toBe("まあ、大きな桃だこと。");
 	});
 
+	it("tells how far it has been watched, and what the show is to do", async () => {
+		const { session, asked, besides } = begun();
+		besides.order = { do: "again", of: "b4" };
+		const watched = { played: { scene: "river", beat: "b2" }, shot: "wide" };
+		expect(await session.ask("驚かせて", { watched })).toEqual({
+			order: { do: "again", of: "b4" },
+		});
+		expect(asked).toEqual(["驚かせて river b2"]);
+	});
+
 	it("can be given up", async () => {
 		const { session, gate: door } = begun();
 		door.until = gate().promise;
 		const asking = session.ask("直して");
 		await vi.waitFor(() => expect(session.now().doing).toBe("asking"));
 		session.giveUp();
-		expect(await asking).toBe(false);
+		expect(await asking).toBeUndefined();
 		expect(session.now()).toMatchObject({
 			doing: "nothing",
 			told: { text: "やめました。" },
@@ -407,8 +418,8 @@ describe("having it written on", () => {
 		const asking = session.ask("直して");
 		session.type("e11", { text: "うれしいねえ。" });
 		resolve();
-		expect(await asking).toBe(true);
-		expect(asked).toEqual(["間を足した", "せりふを直した", "直して "]);
+		expect(await asking).toEqual({});
+		expect(asked).toEqual(["間を足した", "せりふを直した", "直して"]);
 		expect(session.unsaved()).toBe(false);
 		expect(textOf(session.now(), "e11")).toBe("うれしいねえ。");
 	});
@@ -419,7 +430,7 @@ describe("having it written on", () => {
 		vi.spyOn(server, "ask").mockImplementationOnce(async () => {
 			throw new ApiStatusError(502, { message: "claude の命令が使えません。" });
 		});
-		expect(await session.ask("直して")).toBe(false);
+		expect(await session.ask("直して")).toBeUndefined();
 		expect(session.now()).toMatchObject({
 			cut: false,
 			told: { text: "claude の命令が使えません。", wrong: true },
@@ -429,7 +440,7 @@ describe("having it written on", () => {
 	it("tells when no answer comes", async () => {
 		const { session, gate: door } = begun();
 		door.until = Promise.reject(new TypeError("no connection"));
-		expect(await session.ask("直して")).toBe(false);
+		expect(await session.ask("直して")).toBeUndefined();
 		expect(session.now().told).toMatchObject({ wrong: true });
 	});
 });

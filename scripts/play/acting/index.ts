@@ -7,12 +7,14 @@ import type { PersonDrawn } from "../../../src/player";
 import { ready } from "../asked";
 import { acting } from "./act";
 import { builtOf } from "./built";
+import { facing, shapes, weights } from "./faces";
 import {
 	actor,
 	type Asked,
 	blinking,
 	type Dressed,
 	dresser,
+	maker,
 	type Model,
 	pictures,
 	settled,
@@ -41,12 +43,20 @@ export function createActors(model: Model) {
 	const { rig, dress, shut } = dresser(model);
 	const arts = pictures();
 	const lids = blinking(8);
+	const make = maker(model);
 	/** Whoever has been asked for of late: how somebody moves is wanted each time that a work changes. */
 	const known = new Map<string, ReturnType<typeof made>>();
 	function made(asked: Readonly<Record<string, unknown>>) {
 		const person = castOf(asked);
 		const dressed: Dressed = dress(person);
-		return { person, dressed, built: builtOf(rig, dressed) };
+		/** The faces that they can make: made when they are first drawn, and so not in the middle of a performance. */
+		let faces: Float32Array[] | undefined;
+		return {
+			person,
+			dressed,
+			built: builtOf(rig, dressed),
+			faces: () => (faces ??= shapes(make, person)),
+		};
 	}
 	function of(asked: Readonly<Record<string, unknown>>) {
 		const key = JSON.stringify(asked);
@@ -60,9 +70,10 @@ export function createActors(model: Model) {
 		body: (asked: Readonly<Record<string, unknown>>) => of(asked).built.body,
 		/** `asked` is what a work says of one of its cast. */
 		person(asked: Readonly<Record<string, unknown>>): PersonDrawn {
-			const { person, dressed, built } = of(asked);
+			const { person, dressed, built, faces } = of(asked);
 			const one = actor(model, rig, arts);
 			one.show(dressed, shut(person));
+			const face = facing(one, person, dressed.made.at, faces());
 			const act = acting(built);
 			const held = new Matrix4();
 			const { group } = one;
@@ -74,7 +85,10 @@ export function createActors(model: Model) {
 					const { stance, root, holds } = act(now, second, around);
 					root.decompose(group.position, group.quaternion, group.scale);
 					one.stand(stance);
-					one.blink(lids(second + (person.seed % 13) * 0.61));
+					face(
+						lids(second + (person.seed % 13) * 0.61),
+						weights(now, person.seed),
+					);
 					if (holds) held.copy(holds);
 				},
 				hands: (into) => into.copy(held),

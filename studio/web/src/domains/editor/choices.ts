@@ -13,6 +13,10 @@ type SceneScript = Work["scenes"][number];
 type Id = { id: string };
 const ids = (all: readonly Id[]) => all.map(({ id }) => id);
 
+/** The things of a work that can be opened, and may have another in them till then. */
+export const boxesIn = ({ props }: Work) =>
+	props.filter(({ prop }) => registered.props[prop]?.can.includes("open"));
+
 /** All names that may stand in a scene's events. */
 export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	const stage = Object.hasOwn(registered.stages, scene.stage)
@@ -24,6 +28,7 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 	return {
 		people: here(work.cast),
 		things: here(work.props),
+		boxes: here(boxesIn(work)),
 		marks: Object.keys(stage?.marks ?? {}),
 		streams: Object.keys(stage?.streams ?? {}),
 		shots: Object.keys(stage?.shots ?? {}),
@@ -52,7 +57,7 @@ export type Draft = Extract<Edit, { op: "addEvent" }>["event"];
 /** Everything that a deed could be about in the scene. Nothing, if somebody or something is lacking for it. */
 export function draftsOf(
 	deed: Event["do"],
-	{ people, things, marks, streams, shots }: ThereIs,
+	{ people, things, boxes, marks, streams, shots }: ThereIs,
 ): Draft[] {
 	const each = <T>(names: readonly string[], make: (name: string) => T[]) =>
 		names.flatMap(make);
@@ -72,6 +77,20 @@ export function draftsOf(
 			return each(things, (what) =>
 				people.map((who) => ({ do: deed, who, what })),
 			);
+		case "give":
+			return each(things, (what) =>
+				each(people, (who) =>
+					people.flatMap((to) =>
+						to === who ? [] : [{ do: deed, who, what, to }],
+					),
+				),
+			);
+		case "open":
+			return each(boxes, (what) =>
+				people.map((who) => ({ do: deed, who, what })),
+			);
+		case "feel":
+			return people.map((who) => ({ do: deed, who, mood: "glad" }));
 		case "drift":
 			return each(things, (what) =>
 				streams.map((along) => ({ do: deed, what, along })),

@@ -680,6 +680,109 @@ describe("asking for a change", () => {
 	});
 });
 
+describe("what is said while it is watched", () => {
+	const say = async (
+		user: Awaited<ReturnType<typeof opened>>["user"],
+		words: string,
+	) => {
+		await user.type(field("観ながら言う"), words);
+		await user.click(button("言う"));
+	};
+
+	it("is done at once if it is an order, and changes nothing of the work", async () => {
+		const { user, stage, asked } = await opened();
+		await say(user, "もう一度");
+		await say(user, "上から見せて");
+		expect(stage.told).toEqual(["again", "view"]);
+		expect(field("観ながら言う")).toHaveValue("");
+		stage.can.obey = false;
+		await say(user, "次の場面へ");
+		expect(screen.getByText(/それはできません/)).toBeVisible();
+		expect(asked).toEqual([]);
+	});
+
+	it("has what comes later written anew while the show waits, and goes on with what is asked besides", async () => {
+		const { user, stage, asked, now, besides } = await opened();
+		besides.order = { do: "leave" };
+		act(() => stage.host.again("e4"));
+		act(() => stage.host.to(stage.host.now().second + 0.1));
+		await say(user, "もっと驚かせて");
+		await waitFor(() =>
+			expect(stage.told).toEqual(["hold", "release", "leave"]),
+		);
+		expect(asked).toEqual(["もっと驚かせて river b2"]);
+		expect(JSON.stringify(now().work)).toContain("ひゃあ、桃！");
+		expect(screen.getByText(/驚きを強めました。/)).toBeVisible();
+		expect(field("観ながら言う")).toHaveValue("");
+	});
+
+	it("leaves the show as it was when it cannot be done, or is given up", async () => {
+		const { user, stage, now, gate } = await opened();
+		// (What would be changed has been seen.)
+		act(() => stage.host.to(stage.host.now().times.get("e6")!.to));
+		await say(user, "驚かせて");
+		expect(await screen.findByText(/入れられません。/)).toBeVisible();
+		expect(now().work).toEqual(sample);
+		expect(field("観ながら言う")).toHaveValue("驚かせて");
+		gate.until = new Promise(() => {});
+		await user.click(button("言う"));
+		await user.click(await screen.findByRole("button", { name: "やめる" }));
+		await waitFor(() =>
+			expect(stage.told).toEqual(["hold", "release", "hold", "release"]),
+		);
+		expect(field("観ながら言う")).toBeEnabled();
+	});
+});
+
+describe("two in the house", () => {
+	it("open what is on the table and hand over what was in it, by the cards alone", async () => {
+		const { user, now } = await opened(emptyWork());
+		for (const name of ["おばあさん", "おじいさん"]) {
+			await user.click(button("人を足す"));
+			await user.clear(field("名前"));
+			await user.type(field("名前"), name);
+		}
+		await user.click(button("大きな桃を足す"));
+		await user.click(button("赤ん坊を足す"));
+		await user.click(button("場面を足す"));
+		await user.selectOptions(field("舞台"), "昔の家");
+		await user.selectOptions(field("おばあさん"), "台の前");
+		await user.selectOptions(field("おじいさん"), "台の前の隣");
+		await user.selectOptions(field("大きな桃"), "台の前");
+		// (Nobody is in a thing, and no thing in itself.)
+		const inPeach = { name: "大きな桃の中" };
+		const options = (name: string) =>
+			within(field(name)).queryAllByRole("option", inPeach);
+		expect(options("おじいさん")).toEqual([]);
+		expect(options("大きな桃")).toEqual([]);
+		await user.selectOptions(field("赤ん坊"), "大きな桃の中");
+		expect(now().faults).toEqual([]);
+		await user.click(button("開ける"));
+		await user.click(button("拾う"));
+		await user.selectOptions(field("何を"), "赤ん坊");
+		await user.click(button("渡す"));
+		await user.click(button("表情"));
+		await user.selectOptions(field("だれが"), "おじいさん");
+		await user.selectOptions(field("表情"), "笑う");
+		expect(now().faults).toEqual([]);
+		const [scene] = now().work.scenes;
+		expect(
+			scene!.beats.flatMap(({ events }) =>
+				events.map(({ id: _, ...event }) => event),
+			),
+		).toMatchObject([
+			{ do: "open" },
+			{ do: "pickUp" },
+			{ do: "give" },
+			{ do: "feel", mood: "laughing" },
+		]);
+		// Begun with its own places, a scene that goes on has what was in the peach in it still.
+		await user.click(button("場面を足す"));
+		await user.click(field("前の場面の続きから始める"));
+		expect(now().work.scenes[1]!.begins).toMatchObject({ at: {} });
+	});
+});
+
 describe("the picture", () => {
 	it("is played, stopped, gone through and seen from elsewhere", async () => {
 		const { user, stage } = await opened();

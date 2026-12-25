@@ -194,7 +194,7 @@ export function player(
 type Shape = { at: Float32Array; of: Uint8Array; hold: Uint8Array };
 /** Some corners of all that somebody is and wears, those that `wanted` says, with the bones that hold them. */
 function corners(
-	{ dressed: { made, pieces } }: Player,
+	{ dressed: { made, pieces } }: Pick<Player, "dressed">,
 	bones: RegExp,
 	wanted: (x: number, y: number, z: number) => boolean,
 	{ clothes = false, every = 1 } = {},
@@ -227,7 +227,7 @@ function corners(
 	};
 }
 /** The underside of a shoe, or of a foot that wears none. */
-export function soleOf(one: Player, side: "left" | "right") {
+export function soleOf(one: Pick<Player, "dressed">, side: "left" | "right") {
 	const { lift } = one.dressed;
 	return corners(
 		one,
@@ -236,13 +236,16 @@ export function soleOf(one: Player, side: "left" | "right") {
 	);
 }
 /** Belly and breast with all that is worn on them, a corner here and there. */
-export const frontOf = (one: Player) =>
+export const frontOf = (one: Pick<Player, "dressed">) =>
 	corners(one, /hips|spine/, (x, _, z) => z > 0 && Math.abs(x) < 0.25, {
 		clothes: true,
 		every: 9,
 	});
 /** The four corners of the skin round the middle of a palm. */
-export function palmOf({ dressed: { made } }: Player, side: "left" | "right") {
+export function palmOf(
+	{ dressed: { made } }: Pick<Player, "dressed">,
+	side: "left" | "right",
+) {
 	const joint = (name: string) => {
 		const j = rig.names.indexOf(`${side}_hand${name}`) * 3;
 		return new Vector3().fromArray(made.joints, j);
@@ -276,7 +279,10 @@ export function palmOf({ dressed: { made } }: Player, side: "left" | "right") {
 	};
 }
 /** Where bones and corners are on the stage at a time. */
-export function placed({ built }: Player, { stance, root }: Acted) {
+export function placed(
+	{ built }: Pick<Player, "built">,
+	{ stance, root }: Acted,
+) {
 	const bones = moved(rig, built.joints, stance).map((it) =>
 		it.premultiply(root),
 	);

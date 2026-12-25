@@ -1,6 +1,12 @@
 /** Draws a work, and goes on drawing while React does what it will. */
 import { WebGLRenderer } from "three";
-import { lulls, namesIn, registered, type Judgement } from "@shared/play";
+import {
+	lulls,
+	namesIn,
+	playedAt,
+	registered,
+	type Judgement,
+} from "@shared/play";
 import {
 	createMakers,
 	createShow,
@@ -222,6 +228,20 @@ export function openHost(): Host {
 			changed = true;
 			set({ shot });
 		},
+		obey(order) {
+			if (!show?.obey(order, now())) return false;
+			changed = true;
+			set({ speed: show.clock.speed() });
+			return true;
+		},
+		hold() {
+			if (!show) return {};
+			const { clock } = show;
+			const played = playedAt(show.tables(), clock.at(now()));
+			clock.hold(now());
+			return { played, shot: last?.shot };
+		},
+		release: () => show?.clock.release(now()),
 		close() {
 			closed = true;
 			cancelAnimationFrame(frame);

@@ -17,6 +17,8 @@ export type Mark = {
 	spot: Spot;
 	/** What lies there floats. */
 	afloat?: boolean;
+	/** Metres from the ground up to where a thing lies there: on a table. */
+	high?: number;
 };
 
 /** What one may walk between two marks, either way; `by` is what it passes, from the first to the second. */
@@ -54,6 +56,8 @@ export type StagePlan = Version & {
 	means: string;
 	marks: Readonly<Record<string, Mark>>;
 	ways: readonly Way[];
+	/** Pairs of marks so near to each other that a thing can be handed over from one to the other. */
+	reach?: readonly (readonly [string, string])[];
 	streams: Readonly<Record<string, Stream>>;
 	/** Three that every stage has: all of it, those who act from near, and all of it from above, to see where they are. */
 	shots: Readonly<Record<"wide" | "medium" | "above", Shot>> &
@@ -68,8 +72,12 @@ export function unreached({ marks, ways }: StagePlan): string[] {
 	return ways.length ? Object.keys(marks).filter((it) => !joined.has(it)) : [];
 }
 
-/** What a work may have done to a thing. */
-export type Deed = "pickUp" | "putDown" | "drift";
+/** Whether what somebody at one mark has can be handed to somebody at the other. */
+export const near = ({ reach = [] }: StagePlan, a: string, b: string) =>
+	reach.some((pair) => pair.includes(a) && pair.includes(b) && a !== b);
+
+/** What a work may have done to a thing. What can be picked up can be given; in what can be opened, something may be. */
+export type Deed = "pickUp" | "putDown" | "drift" | "open";
 export type PropPlan = Version & { means: string; can: readonly Deed[] };
 
 /** All that there is to choose from. */
@@ -91,10 +99,12 @@ export type Body = {
 	quickening: number;
 	/** Radians a second. */
 	turning: number;
-	/** Seconds to pick a thing up, or to put it down. */
+	/** Seconds to pick a thing up, to put it down, or to open it. */
 	lifting: number;
 	/** At what part of picking it up the hands have it, 0 to 1; put down, they let go as long before the end. */
 	grasp: number;
+	/** Seconds to hand a thing to somebody whom they face, or to take it from them. */
+	handing: number;
 };
 
 /** What `name` stands for, if it is one of the names given: never what every object has, such as `constructor`. */

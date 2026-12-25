@@ -1,14 +1,10 @@
 /** Draws people acting on the river's bank, many moments side by side, for look.ts. */
 import * as THREE from "three";
 import { check, sceneAt, timetables } from "../../../src/play";
-import type { PersonDrawn, PropDrawn } from "../../../src/player";
-import { placing } from "../../../src/player/places";
-import {
-	BELOW,
-	fruit,
-	grips,
-	leaves,
-} from "../../../src/props/giant-peach/shape";
+import type { PersonDrawn } from "../../../src/player";
+import { setting } from "../../../src/player/scene";
+import { createBaby } from "../../../src/props/baby";
+import { createGiantPeach } from "../../../src/props/giant-peach";
 import { gridOf, standing } from "../../../src/stages/river-bank/land";
 import { readModel } from "./people";
 import { registered } from "../registered";
@@ -28,37 +24,13 @@ export type Sheet = {
 	/** Metres from the bottom of a picture to its top, and how high above their feet its middle is. */
 	size?: number;
 	middle?: number;
+	/** Somebody else who is there, the same one beside every one of the people. */
+	other?: Record<string, unknown>;
+	/** Where all are to begin with; else one at the washing place and the peach before them. */
+	begins?: Record<string, string>;
+	/** The camera looks at the head of one, or between the two, and not at where one stands. */
+	framing?: "face" | "both";
 };
-
-function peach(): PropDrawn {
-	const object = new THREE.Group();
-	for (const [i, { position, normal, index }] of [
-		fruit(),
-		...leaves(),
-	].entries()) {
-		const shape = new THREE.BufferGeometry();
-		shape.setAttribute("position", new THREE.BufferAttribute(position, 3));
-		shape.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-		shape.setIndex(new THREE.BufferAttribute(index, 1));
-		const mesh = new THREE.Mesh(
-			shape,
-			new THREE.MeshLambertMaterial({
-				color: i ? 0x7d9068 : 0xe0a69a,
-				side: THREE.DoubleSide,
-			}),
-		);
-		mesh.castShadow = true;
-		object.add(mesh);
-	}
-	object.matrixAutoUpdate = false;
-	return {
-		object,
-		grips: grips as PropDrawn["grips"],
-		lies: BELOW,
-		floats: 0.05,
-		dispose() {},
-	};
-}
 
 function ground(high: (x: number, z: number) => number) {
 	const shape = new THREE.PlaneGeometry(14, 12, 280, 240);
@@ -116,8 +88,6 @@ export async function draw(sheet: Sheet) {
 	});
 	sun.shadow.normalBias = 0.01;
 	all.add(sun, sun.target, ...ground(groundAt));
-	const thing = peach();
-	all.add(thing.object);
 	const camera = new THREE.PerspectiveCamera(16, width / height, 0.1, 60);
 	const far = size / 2 / Math.tan((camera.fov * Math.PI) / 360);
 	// (Nothing that stands between them and the camera.)
@@ -127,25 +97,40 @@ export async function draw(sheet: Sheet) {
 	let cell = 0;
 	let long = 0;
 	let made = 0;
+	const { other, framing, begins } = sheet;
 	for (const who of people) {
+		const cast = new Map<string, PersonDrawn>();
+		const things = new Map([
+			["peach", createGiantPeach()],
+			["baby", createBaby()],
+		]);
 		const begun = performance.now();
-		const one = actors.person(who);
+		cast.set("one", actors.person(who));
 		made += performance.now() - begun;
-		all.add(one.object);
+		if (other) cast.set("two", actors.person(other));
 		const judged = check(
 			{
 				format: 2,
 				title: "",
 				seed: 1,
-				cast: [{ id: "one", name: "", person: {} }],
-				props: [{ id: "peach", name: "", prop: "giant-peach" }],
+				cast: [...cast.keys()].map((id) => ({ id, name: "", person: {} })),
+				props: [
+					{ id: "peach", name: "", prop: "giant-peach" },
+					{ id: "baby", name: "", prop: "baby" },
+				],
 				scenes: [
 					{
 						id: "s1",
 						title: "",
 						stage: "river-bank",
 						time: "day",
-						begins: { at: { one: "washing-place", peach: "shallows" } },
+						begins: {
+							at: begins ?? {
+								one: "washing-place",
+								peach: "shallows",
+								baby: "peach",
+							},
+						},
 						beats: events.map((it, i) => ({
 							id: `b${i}`,
 							events: [{ id: `e${i}`, ...it }],
@@ -158,35 +143,38 @@ export async function draw(sheet: Sheet) {
 		if (!judged.work || judged.faults.length)
 			throw new Error(JSON.stringify(judged.faults));
 		const [table] = timetables(judged, registered, {
-			bodies: { one: one.body },
+			bodies: Object.fromEntries([...cast].map(([id, { body }]) => [id, body])),
 		});
 		if (!table) throw new Error("there is no scene");
-		const places = placing(
-			stage,
-			{ groundAt, waterAt: () => 0 },
-			new Map<string, PersonDrawn>([["one", one]]),
-			new Map([["peach", thing]]),
-		);
+		const there = setting({
+			table,
+			plan: stage,
+			stage: { groundAt, waterAt: () => 0 },
+			people: cast,
+			things,
+		});
+		all.add(...there.objects);
 		for (const [event, part] of moments) {
 			const { from, to } = table.events[event]!;
 			const second = Math.min(to - 1e-4, from + (to - from) * part);
-			const scene = sceneAt(table, second);
-			const { around, where } = places(scene, second);
-			const now = scene.people.get("one")!;
 			const start = performance.now();
-			one.stand(now, second, around);
+			there.set(second);
 			long += performance.now() - start;
-			const at = where.get("peach")!;
-			if (now.holds) one.hands(at);
-			thing.object.matrix.copy(at);
-			thing.object.matrixWorldNeedsUpdate = true;
+			const scene = sceneAt(table, second);
 			for (const angle of angles) {
-				const [x, z] = now.at;
-				const to = new THREE.Vector3(x, groundAt(x, z) + middle, z);
+				const now = scene.people.get("one")!;
+				let [x, z] = now.at;
+				let high = middle;
+				if (framing === "face") high = cast.get("one")!.eyes - 0.03;
+				if (framing === "both") {
+					const beside = scene.people.get("two")!;
+					[x, z] = [(x + beside.at[0]) / 2, (z + beside.at[1]) / 2];
+				}
+				const to = new THREE.Vector3(x, groundAt(x, z) + high, z);
 				const turn = now.yaw + (angle * Math.PI) / 180;
 				const eye = new THREE.Vector3(
 					Math.sin(turn) * far,
-					0.12 * far,
+					(framing === "face" ? 0 : 0.12) * far,
 					Math.cos(turn) * far,
 				).add(to);
 				camera.position.copy(eye);
@@ -203,8 +191,9 @@ export async function draw(sheet: Sheet) {
 				cell++;
 			}
 		}
-		all.remove(one.object);
-		one.dispose();
+		all.remove(...there.objects);
+		for (const one of cast.values()) one.dispose();
+		for (const thing of things.values()) thing.dispose();
 	}
 	const small = document.createElement("canvas");
 	small.width = width * columns;

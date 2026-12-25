@@ -10,7 +10,10 @@ const ONE = new Vector3(1, 1, 1);
 
 export type Places = {
 	around: Around;
-	/** Where the middle of each thing is; of what is in somebody's hands, about where, until they have been asked. */
+	/**
+	 * Where the middle of each thing is that there is to see; of what is in somebody's hands, about where, until they
+	 * have been asked.
+	 */
 	where: ReadonlyMap<string, Matrix4>;
 };
 
@@ -28,9 +31,23 @@ export function placing(
 	};
 
 	/** The one place where it is worked out how a thing lies: whoever picks it up finds it just where it was seen. */
-	function lying(name: string, { at: [x, z], yaw, afloat }: Lying, t: number) {
+	function lying(name: string, lie: Lying, t: number): Matrix4 {
+		if (lie.in !== undefined) {
+			const { in: box, ...own } = lie;
+			const { opens } = prop(box);
+			if (!opens) throw new RangeError(`nothing can be in ${box}`);
+			return lying(box, own, t).multiply(
+				new Matrix4().makeTranslation(...opens.inside),
+			);
+		}
 		const { lies, floats } = prop(name);
-		const ground = groundAt(x, z) + lies;
+		const {
+			at: [x, z],
+			yaw,
+			afloat,
+			high = 0,
+		} = lie;
+		const ground = groundAt(x, z) + high + lies;
 		if (!afloat)
 			return new Matrix4().compose(
 				new Vector3(x, ground, z),
@@ -65,10 +82,11 @@ export function placing(
 
 	return (scene: Scene, second: number): Places => {
 		const where = new Map(
-			[...scene.things].map(([id, now]) => {
-				if (now.by === undefined) return [id, lying(id, now, second)] as const;
+			[...scene.things].flatMap(([id, now]): [string, Matrix4][] => {
+				if (now.shut) return [];
+				if (now.by === undefined) return [[id, lying(id, now, second)]];
 				const holder = scene.people.get(now.by)!;
-				return [id, before(holder, people.get(now.by)!.eyes)] as const;
+				return [[id, before(holder, people.get(now.by)!.eyes)]];
 			}),
 		);
 		const around: Around = {
@@ -84,8 +102,8 @@ export function placing(
 				}
 				const thing = where.get(name);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);
-				const { spot, afloat } = known(marks, name, "mark");
-				const height = (afloat ? waterAt : groundAt)(...spot);
+				const { spot, afloat, high = 0 } = known(marks, name, "mark");
+				const height = (afloat ? waterAt : groundAt)(...spot) + high;
 				return new Vector3(spot[0], height, spot[1]);
 			},
 		};

@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { partsOf, read, type Fault } from "./check";
 import type { Registered } from "./registered";
+import { unchanged, type Played } from "./played";
 import { name, partsWith, type Beat, type Event, type Work } from "./script";
 import { recorded } from "./versions";
 import { said } from "./wrong";
@@ -94,12 +95,13 @@ const missing = (id: string, may?: string[]) =>
 
 /**
  * `work` with what `raw` says done to it, one after the other; it stays itself as it was. What it uses of what is
- * registered is recorded with it.
+ * registered is recorded with it. Of what has been `played` nothing may become otherwise.
  */
 export function edited(
 	work: Work,
 	raw: unknown,
 	registered: Registered,
+	played?: Played,
 ): Edited {
 	const { data, error } = edits.safeParse(raw);
 	if (!data)
@@ -122,6 +124,10 @@ export function edited(
 		scene.beats = scene.beats.filter(({ events }) => events.length);
 	const { work: whole, faults } = read(next);
 	if (!whole) return { faults };
+	if (played && !unchanged(work, whole, played, registered)) {
+		const { scene, beat = "" } = played;
+		return { faults: [{ step: 1, ...said("played", [scene, beat]) }] };
+	}
 	const left = new Set([...partsOf(whole)].map(({ it }) => it.id));
 	return {
 		work: recorded(whole, registered),
@@ -168,7 +174,7 @@ const ABOUT = ["who", "what", "to", "at"];
 const aboutOf = (event: Event) =>
 	ABOUT.flatMap((key) => (event as Record<string, unknown>)[key] ?? []);
 const namedIn = ({ begins, beats }: Work["scenes"][number]) => [
-	...(begins === "as-left" ? [] : Object.keys(begins.at)),
+	...(begins === "as-left" ? [] : Object.entries(begins.at).flat()),
 	...beats.flatMap(({ events }) => events.flatMap(aboutOf) as string[]),
 ];
 type Draft = { id?: string | undefined };
@@ -291,7 +297,10 @@ function apply(work: Work, one: Edit, named: Naming) {
 /** Nobody of that name does or begins anything any more. */
 function forget({ scenes }: Work, id: string) {
 	for (const { begins, beats } of scenes) {
-		if (begins !== "as-left") delete begins.at[id];
+		if (begins !== "as-left")
+			// (With a thing goes what was to be in it.)
+			for (const [who, where] of Object.entries(begins.at))
+				if (who === id || where === id) delete begins.at[who];
 		for (const beat of beats)
 			beat.events = beat.events.filter((event) => !aboutOf(event).includes(id));
 	}

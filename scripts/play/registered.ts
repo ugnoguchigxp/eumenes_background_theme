@@ -1,17 +1,24 @@
 /** All that a script may name. When one of the versions has to go up is said in docs/play.md; test/versions.test.ts looks. */
 import type { Registered } from "../../src/play";
+import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
 import { misasked } from "./asked";
 
 export const registered: Registered = {
-	stages: { "river-bank": riverBank },
+	stages: { "river-bank": riverBank, "old-house": oldHouse },
 	props: {
 		"giant-peach": {
 			version: 1,
-			means: "A peach so large that it takes both arms",
-			can: ["pickUp", "putDown", "drift"],
+			means:
+				"A peach so large that it takes both arms, and has room for a baby in it",
+			can: ["pickUp", "putDown", "drift", "open"],
+		},
+		baby: {
+			version: 1,
+			means: "A newborn, wrapped up, who sleeps",
+			can: ["pickUp", "putDown"],
 		},
 	},
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
-	people: { version: 1, misasked },
+	people: { version: 2, misasked },
 };

@@ -19,7 +19,10 @@ const stored = (page: Page) =>
 	page.evaluate(async () =>
 		(await fetch(`/api${location.pathname}/file`)).text(),
 	);
-async function open(page: Page, what: "見本" | "空の作品") {
+async function open(
+	page: Page,
+	what: "見本「桃を拾う」" | "見本「桃太郎のはじまり」" | "空の作品",
+) {
 	await page.goto("/");
 	await page.getByRole("button", { name: what }).click();
 	await expect(field(page, "作品の題")).toBeVisible();
@@ -66,7 +69,7 @@ test("a play of two scenes is made of nothing with the page alone, and plays to 
 test("words are changed: they alone, at once on the stage, and there when it is opened again", async ({
 	page,
 }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await ready(page);
 	await pictured(page, "editor");
 	const before = await stored(page);
@@ -119,7 +122,7 @@ test("words are changed: they alone, at once on the stage, and there when it is 
 test("the picture is played faster, and seen from elsewhere for as long as its scene lasts", async ({
 	page,
 }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await ready(page);
 	const clock = page.locator(".clock");
 	const second = async () => Number.parseFloat((await clock.textContent())!);
@@ -146,7 +149,7 @@ test("the picture is played faster, and seen from elsewhere for as long as its s
 });
 
 test("what is wrong is found from the list of it", async ({ page }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await page.locator("#card-e4").click();
 	await button(page, "消す").click();
 	await page.getByRole("tab", { name: /AI に頼む/ }).click();
@@ -162,7 +165,7 @@ test("what is wrong is found from the list of it", async ({ page }) => {
 test("a work made with other versions of its parts is not shown before somebody takes those that there are", async ({
 	page,
 }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await ready(page);
 	await saved(page);
 	const before = await stored(page);
@@ -197,7 +200,7 @@ test("a work made with other versions of its parts is not shown before somebody 
 test("cards are put in, changed, moved and taken out by the keyboard alone", async ({
 	page,
 }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	const at = () => page.evaluate(() => document.activeElement?.id ?? "");
 	/** Goes on with the key that people use, until it is there. */
 	async function go(id: string, key = "Tab") {
@@ -237,7 +240,7 @@ test("without a graphics card a work can still be written, and the page says why
 	await page.addInitScript(() => {
 		HTMLCanvasElement.prototype.getContext = () => null;
 	});
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await expect(page.getByText("舞台を描けませんでした。")).toBeVisible();
 	await field(page, "作品の題").fill("見えない作品");
 	await saved(page);
@@ -248,7 +251,7 @@ test("without a graphics card a work can still be written, and the page says why
 });
 
 test("the history and the list of works", async ({ page }) => {
-	await open(page, "見本");
+	await open(page, "見本「桃を拾う」");
 	await field(page, "作品の題").fill("桃と川");
 	await field(page, "作品の題").blur();
 	await saved(page);
@@ -265,4 +268,102 @@ test("the history and the list of works", async ({ page }) => {
 	await button(page, "「桃と川」を消す").click();
 	await page.getByRole("dialog").getByRole("button", { name: "消す" }).click();
 	await expect(all).toHaveCount(many - 1);
+});
+
+test("what is said while it plays is done at once, or the show waits for it and goes on with what is new", async ({
+	page,
+}) => {
+	test.setTimeout(120_000);
+	// (Whoever writes is played here: the edits come after a while, as they would, and are done by the real API.)
+	const asked: { watched: { played: { beat: string } }; revision: number }[] =
+		[];
+	const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+	await page.route("**/ask", async (route) => {
+		const body = route.request().postDataJSON() as (typeof asked)[number];
+		asked.push(body);
+		await answered;
+		const { played } = body.watched;
+		const done = await page.evaluate(
+			async ({ path, sent }) =>
+				(
+					await fetch(path, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify(sent),
+					})
+				).json(),
+			{
+				path: route.request().url().replace(/ask$/, "edits"),
+				sent: {
+					revision: body.revision,
+					played,
+					edits: [
+						{
+							op: "addBeat",
+							to: "river",
+							beat: {
+								events: [
+									{ do: "say", who: "grandmother", text: "あれは何かしら。" },
+								],
+							},
+							place: { after: played.beat },
+						},
+					],
+				},
+			},
+		);
+		await route.fulfill({
+			json: { ...done, says: "せりふを足しました。", without: [] },
+		});
+	});
+	await open(page, "見本「桃を拾う」");
+	await ready(page);
+	const clock = page.locator(".clock");
+	const second = async () => Number.parseFloat((await clock.textContent())!);
+	const said = page.locator(".picture p");
+	const call = field(page, "観ながら言う");
+	await button(page, "最初へ").click();
+	await button(page, "試写する").click();
+	await expect.poll(second).toBeGreaterThan(0.5);
+
+	// An order is done before anybody would notice that it takes time.
+	await call.fill("上から見せて");
+	const took = await page.evaluate(async () => {
+		const above = [...document.querySelectorAll(".shots button")].find(
+			({ textContent }) => textContent === "上から",
+		)!;
+		const from = performance.now();
+		document.querySelector<HTMLButtonElement>(".call [type=submit]")!.click();
+		while (above.getAttribute("aria-pressed") !== "true")
+			await new Promise(requestAnimationFrame);
+		return performance.now() - from;
+	});
+	measured("from-an-order-to-the-picture-ms", took);
+	expect(took).toBeLessThan(200);
+
+	await call.fill("何だろうって言わせて");
+	await button(page, "言う").click();
+	await expect(page.getByRole("timer")).toBeVisible();
+	await expect(button(page, "試写する")).toBeVisible({ timeout: 30_000 });
+	const waited = await second();
+	await pictured(page, "waiting");
+	await page.waitForTimeout(700);
+	expect(await second()).toBe(waited);
+	expect(asked[0]!.watched).toMatchObject({
+		played: { scene: "river", beat: "b1" },
+		shot: "above",
+	});
+	answer();
+	await expect(said).toHaveText(/あれは何かしら。/, { timeout: 10_000 });
+	expect(await second()).toBeGreaterThanOrEqual(waited);
+	expect(await second()).toBeLessThan(waited + 3);
+	await expect(page.locator(".told-bar")).toContainText("せりふを足しました。");
+	await expect(call).toHaveValue("");
+	// What has been seen is there as it was.
+	const { scenes } = JSON.parse(await stored(page)) as {
+		scenes: { beats: { id: string }[] }[];
+	};
+	expect(scenes[0]!.beats.map(({ id }) => id).slice(0, 1)).toEqual(["b1"]);
+	expect(scenes[0]!.beats).toHaveLength(5);
+	await button(page, "止める").click();
 });

@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* (Only what the pages are made of is read for its classes: the folder it is built from has old builds in it too.) */
+@import "tailwindcss" source("..");
 
 /* Dark greys of little colour, so that the picture is what is looked at. Only what is chosen has a strong one. */
 @theme {
@@ -251,7 +252,7 @@
 	}
 
 	.middle {
-		@apply row-start-3 grid min-h-0 grid-rows-[minmax(0,1fr)_auto];
+		@apply row-start-3 grid min-h-0 grid-rows-[minmax(0,1fr)_auto_auto];
 	}
 
 	.panel {
@@ -491,6 +492,23 @@
 
 	.transport input {
 		@apply min-w-24 grow;
+	}
+
+	.call {
+		@apply grid gap-1 border-t border-border bg-surface px-3 py-2;
+	}
+
+	.call .field {
+		@apply flex items-center gap-2;
+	}
+
+	.call label,
+	.call button {
+		@apply shrink-0 whitespace-nowrap;
+	}
+
+	.call input {
+		@apply min-w-0 grow;
 	}
 
 	.clock {

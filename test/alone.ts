@@ -2,12 +2,15 @@ import { join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { expect } from "bun:test";
 
-export const folder = join(import.meta.dirname, "../src/algorithms");
+const src = join(import.meta.dirname, "../src");
+export const folder = join(src, "algorithms");
 
-/** An algorithm's entry, read where there is no page, no worker, no console: what is not in the language is not there. */
+/** An algorithm's entry, or any other file of `src`, read where there is no page, no worker, no console: what is not in the language is not there. */
 export async function aloneOf<T>(name: string) {
 	const built = await Bun.build({
-		entrypoints: [join(folder, name, "index.ts")],
+		entrypoints: [
+			name.endsWith(".ts") ? join(src, name) : join(folder, name, "index.ts"),
+		],
 		format: "cjs",
 		minify: true,
 	});

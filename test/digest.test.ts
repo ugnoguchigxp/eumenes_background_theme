@@ -2,22 +2,10 @@ import { expect, test } from "bun:test";
 import { digest, edited, emptyWork, recorded, type Work } from "../src/play";
 import { registered as everything } from "../scripts/play/registered";
 import { choices, traits } from "../scripts/write/people";
-import { round, type Prompt } from "../scripts/write/round";
+import { round } from "../scripts/write/round";
+import { canned } from "./canned";
 import { peachWork, registered, twoScenes, type Raw } from "./play.fixture";
 
-/** A writer who has all its answers ready, and keeps what it was asked. */
-function canned(...answers: unknown[]) {
-	const prompts: Prompt[] = [];
-	const ask = async (prompt: Prompt) => {
-		prompts.push(prompt);
-		const answer = answers[prompts.length - 1];
-		if (answer === undefined) throw new Error("asked once too often");
-		return {
-			text: typeof answer === "string" ? answer : JSON.stringify(answer),
-		};
-	};
-	return { ask, prompts };
-}
 /** The edits that write a work from nothing. */
 const writes = ({ title, cast, props, scenes }: Raw) => [
 	{ op: "change", set: { title } },
@@ -64,8 +52,9 @@ test("the digest names all that is registered, with what it means, and nothing e
 test("the digest has no places in numbers, is short, and always the same", () => {
 	const text = digest(everything);
 	expect(text).not.toMatch(/\d/);
-	expect(new TextEncoder().encode(text).length).toBeLessThan(2048);
 	const { stages, props } = everything;
+	const many = 1 + Object.keys(stages).length;
+	expect(new TextEncoder().encode(text).length).toBeLessThan(1024 * many);
 	expect(digest(structuredClone({ stages, props }))).toBe(text);
 });
 

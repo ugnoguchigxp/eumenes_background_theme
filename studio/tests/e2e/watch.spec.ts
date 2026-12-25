@@ -44,7 +44,7 @@ test("the page of a work shows the same as the studio, needs no server, and runs
 }) => {
 	test.setTimeout(120_000);
 	await page.goto("/");
-	await page.getByRole("button", { name: "見本" }).click();
+	await page.getByRole("button", { name: "見本「桃を拾う」" }).click();
 	await expect(page.locator(".picture-place")).toHaveAttribute(
 		"data-state",
 		"ready",

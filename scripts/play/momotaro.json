@@ -1,0 +1,389 @@
+{
+	"format": 2,
+	"title": "桃太郎のはじまり",
+	"seed": 12,
+	"cast": [
+		{
+			"id": "grandmother",
+			"name": "おばあさん",
+			"person": {
+				"seed": 12,
+				"sex": -1,
+				"age": 72
+			}
+		},
+		{
+			"id": "grandfather",
+			"name": "おじいさん",
+			"person": {
+				"seed": 7,
+				"sex": 1,
+				"age": 74
+			}
+		}
+	],
+	"props": [
+		{
+			"id": "peach",
+			"name": "桃",
+			"prop": "giant-peach"
+		},
+		{
+			"id": "baby",
+			"name": "赤ん坊",
+			"prop": "baby"
+		}
+	],
+	"scenes": [
+		{
+			"id": "river",
+			"title": "川",
+			"stage": "river-bank",
+			"time": "morning",
+			"begins": {
+				"at": {
+					"grandmother": "washing-place",
+					"peach": "upstream"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "おばあさんが川で洗濯をしていると、大きな桃が流れてきました。"
+						},
+						{
+							"id": "e2",
+							"do": "drift",
+							"what": "peach",
+							"along": "river-flow"
+						},
+						{
+							"id": "e3",
+							"do": "look",
+							"who": "grandmother",
+							"at": "peach"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e4",
+							"do": "walk",
+							"who": "grandmother",
+							"to": "shallows"
+						},
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "grandmother",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e6",
+							"do": "pickUp",
+							"who": "grandmother",
+							"what": "peach"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "grandmother",
+							"text": "まあ、大きな桃だこと。おじいさんに見せましょう。"
+						},
+						{
+							"id": "e8",
+							"do": "feel",
+							"who": "grandmother",
+							"mood": "glad"
+						},
+						{
+							"id": "e9",
+							"do": "shot",
+							"shot": "medium"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bank",
+			"title": "土手",
+			"stage": "river-bank",
+			"time": "morning",
+			"begins": {
+				"at": {
+					"grandmother": "washing-place",
+					"grandfather": "bank-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e10",
+							"do": "narrate",
+							"text": "土手の上では、おじいさんが待っていました。"
+						},
+						{
+							"id": "e11",
+							"do": "walk",
+							"who": "grandmother",
+							"to": "bank"
+						},
+						{
+							"id": "e12",
+							"do": "look",
+							"who": "grandfather",
+							"at": "grandmother"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "grandfather",
+							"text": "これは重そうだ。わしが持とう。"
+						},
+						{
+							"id": "e38",
+							"do": "shot",
+							"shot": "bank-close"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e14",
+							"do": "give",
+							"who": "grandmother",
+							"what": "peach",
+							"to": "grandfather"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e15",
+							"do": "say",
+							"who": "grandmother",
+							"text": "落とさないでくださいね。"
+						},
+						{
+							"id": "e16",
+							"do": "look",
+							"who": "grandmother",
+							"at": "peach"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "house",
+			"title": "家",
+			"stage": "old-house",
+			"time": "evening",
+			"begins": {
+				"at": {
+					"grandmother": "beside",
+					"grandfather": "door",
+					"baby": "peach"
+				}
+			},
+			"beats": [
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "家に帰ると、二人はさっそく桃を台に置きました。"
+						},
+						{
+							"id": "e18",
+							"do": "walk",
+							"who": "grandfather",
+							"to": "table"
+						},
+						{
+							"id": "e19",
+							"do": "look",
+							"who": "grandmother",
+							"at": "peach"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e20",
+							"do": "putDown",
+							"who": "grandfather",
+							"what": "peach"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e21",
+							"do": "say",
+							"who": "grandmother",
+							"text": "どれ、割ってみましょう。"
+						},
+						{
+							"id": "e22",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e23",
+							"do": "look",
+							"who": "grandfather",
+							"at": "peach"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e24",
+							"do": "open",
+							"who": "grandfather",
+							"what": "peach"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e25",
+							"do": "feel",
+							"who": "grandfather",
+							"mood": "surprised"
+						},
+						{
+							"id": "e26",
+							"do": "feel",
+							"who": "grandmother",
+							"mood": "surprised"
+						},
+						{
+							"id": "e27",
+							"do": "look",
+							"who": "grandfather",
+							"at": "baby"
+						},
+						{
+							"id": "e28",
+							"do": "look",
+							"who": "grandmother",
+							"at": "baby"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "grandmother",
+							"text": "まあ、赤ん坊ですよ。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e30",
+							"do": "pickUp",
+							"who": "grandfather",
+							"what": "baby"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e31",
+							"do": "give",
+							"who": "grandfather",
+							"what": "baby",
+							"to": "grandmother"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e32",
+							"do": "say",
+							"who": "grandmother",
+							"text": "よしよし。いい子ですねえ。"
+						},
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "grandmother",
+							"mood": "glad"
+						},
+						{
+							"id": "e34",
+							"do": "feel",
+							"who": "grandfather",
+							"mood": "glad"
+						},
+						{
+							"id": "e35",
+							"do": "look",
+							"who": "grandfather",
+							"at": "baby"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "桃から生まれたので、桃太郎と名付けました。"
+						},
+						{
+							"id": "e37",
+							"do": "shot",
+							"shot": "wide"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -81,12 +81,13 @@ export function createWorksRoute(works: Works, writer: Writer) {
 			c.json(await sizesOf(playable(works.open(c.req.param("id"))))),
 		)
 		.post("/:id/edits", sent(someEdits), async (c) => {
-			const { revision, edits, says, key } = c.req.valid("json");
+			const { revision, edits, says, key, played } = c.req.valid("json");
 			return c.json(
 				await works.edit(c.req.param("id"), revision, edits, {
 					by: "person",
 					says,
 					key,
+					played,
 				}),
 			);
 		})

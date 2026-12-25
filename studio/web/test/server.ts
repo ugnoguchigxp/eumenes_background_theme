@@ -5,6 +5,8 @@ import {
 	registered,
 	sample,
 	type Edit,
+	type Order,
+	type Played,
 	type Work,
 } from "@shared/play";
 import type { OpenWork } from "@shared/schemas/works";
@@ -29,6 +31,8 @@ export function fakeServer(work: Work = sample) {
 	const asked: string[] = [];
 	/** Set, everything waits for it; to fail, it is rejected. */
 	const gate: { until?: Promise<void> } = {};
+	/** What the show is to do besides, when it is asked for a change. */
+	const besides: { order?: Order } = {};
 	const meets = (seen: number) => {
 		if (seen !== revision)
 			throw new ApiStatusError(409, {
@@ -36,8 +40,8 @@ export function fakeServer(work: Work = sample) {
 				now: opened(),
 			});
 	};
-	const does = (edits: readonly Edit[]) => {
-		const done = edited(versions[head - 1]!.work, edits, registered);
+	const does = (edits: readonly Edit[], played?: Played) => {
+		const done = edited(versions[head - 1]!.work, edits, registered, played);
 		if (!done.work)
 			throw new ApiStatusError(422, {
 				message: "入れられません。",
@@ -80,8 +84,9 @@ export function fakeServer(work: Work = sample) {
 			revision++;
 			return opened();
 		},
-		async ask({ revision: seen, request, selected }, signal) {
-			asked.push(`${request} ${selected ?? ""}`);
+		async ask({ revision: seen, request, selected, watched }, signal) {
+			const { scene, beat } = watched?.played ?? {};
+			asked.push([request, selected, scene, beat].filter(Boolean).join(" "));
 			await Promise.race([
 				gate.until,
 				new Promise((_, reject) =>
@@ -89,10 +94,16 @@ export function fakeServer(work: Work = sample) {
 				),
 			]);
 			meets(seen);
-			const answer = does([
-				{ op: "change", id: "e6", set: { text: "ひゃあ、桃！" } },
-			]);
-			return { ...answer, says: "驚きを強めました。", without: ["踊り"] };
+			const answer = does(
+				[{ op: "change", id: "e6", set: { text: "ひゃあ、桃！" } }],
+				watched?.played,
+			);
+			return {
+				...answer,
+				says: "驚きを強めました。",
+				without: ["踊り"],
+				...besides,
+			};
 		},
 	};
 	return {
@@ -100,6 +111,7 @@ export function fakeServer(work: Work = sample) {
 		opened,
 		asked,
 		gate,
+		besides,
 		/** Somebody else changes it. */
 		others: (edits: Edit[]) => does(edits),
 	};

@@ -94,6 +94,76 @@ const sheets: Record<string, Sheet> = {
 	},
 };
 
+/** The one opens the peach, takes the baby out and hands it to the other; then they give the peach's child back. */
+const child = [
+	{ do: "open", who, what: "peach" },
+	{ do: "pickUp", who, what: "baby" },
+	{ do: "give", who, what: "baby", to: "two" },
+	{ do: "say", who: "two", text: "なんて可愛い子でしょう。" },
+];
+const together: Partial<Sheet> = {
+	other: old,
+	begins: { one: "bank", two: "bank-beside", peach: "bank", baby: "peach" },
+	events: child,
+};
+const moods = ["glad", "laughing", "surprised", "angry", "troubled", "calm"];
+const faces = (person: Record<string, unknown>): Sheet => ({
+	people: [person, { seed: 16 }, { seed: 5, age: 6 }],
+	events: moods.map((mood) => ({ do: "feel", who, mood })),
+	moments: moods.map((_, i): Moment => [i, 0.99]),
+	angles: [12],
+	width: 380,
+	height: 380,
+	columns: 6,
+	size: 0.46,
+	framing: "face",
+});
+const two = (
+	event: number,
+	count: number,
+	angles: number[],
+	framing: Sheet["framing"] = "both",
+): Sheet => ({
+	...(together as Sheet),
+	people: [young],
+	moments: through(event, count),
+	angles,
+	width: 300,
+	height: 320,
+	columns: 6,
+	size: 2.1,
+	middle: 0.66,
+	framing,
+});
+Object.assign(sheets, {
+	open: two(0, 12, [70], undefined),
+	"open-front": two(0, 6, [0], undefined),
+	baby: { ...two(1, 6, [35], undefined), size: 1.4, middle: 0.45 },
+	give: two(2, 12, [90]),
+	"give-front": two(2, 6, [40]),
+	moods: faces(young),
+	"mood-change": {
+		...faces(young),
+		people: [young],
+		events: [
+			{ do: "feel", who, mood: "glad" },
+			{ do: "feel", who, mood: "surprised" },
+		],
+		moments: [...through(0, 6), ...through(1, 6)],
+		size: 1.0,
+	},
+	mouth: {
+		...faces(young),
+		people: [young, old],
+		events: [{ do: "say", who, text: "まあ、大きな桃だこと。" }],
+		moments: through(0, 12),
+		columns: 12,
+		width: 200,
+		height: 200,
+		size: 0.34,
+	},
+} satisfies Record<string, Sheet>);
+
 const names = process.argv.slice(2);
 for (const name of names)
 	if (!sheets[name])

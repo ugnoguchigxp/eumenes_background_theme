@@ -48,6 +48,15 @@ export type PropDrawn = {
 	/** How far its middle is above what it lies on, and above the water that it floats in. */
 	lies: number;
 	floats: number;
+	/** There if it can be opened. */
+	opens?: {
+		/** Has it stand open so far: at 0 it is shut and looks whole, at 1 as open as it gets. */
+		set(much: number): void;
+		/** Where the hands are that have opened it so far. */
+		grips(much: number): PropDrawn["grips"];
+		/** Where the middle of what is in it lies, from its own; that is turned as it is itself. */
+		inside: V;
+	};
 	dispose(): void;
 };
 

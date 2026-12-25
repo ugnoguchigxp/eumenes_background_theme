@@ -10,7 +10,7 @@ import {
 } from "@shared/play";
 import { Choose } from "../../components/ui/choose";
 import { before, Tool } from "./cards";
-import { best } from "./choices";
+import { best, boxesIn } from "./choices";
 import { useEditing, useEditor, usePlaying } from "./context";
 import { Faults } from "./faults";
 import { useFocusNext } from "./focus";
@@ -209,7 +209,12 @@ function Settings({
 							change({
 								begins: event.target.checked
 									? "as-left"
-									: { at: Object.fromEntries(opening?.at ?? []) },
+									: {
+											at: Object.fromEntries([
+												...(opening?.at ?? []),
+												...(opening?.within ?? []),
+											]),
+										},
 							})
 						}
 					/>
@@ -227,6 +232,12 @@ function Settings({
 							options={[
 								{ value: AWAY, label: "出ない" },
 								...marks.map((value) => ({ value, label: called(value) })),
+								...boxesIn(work)
+									.filter(({ id }) => "prop" in it && id !== it.id)
+									.map(({ id }) => ({
+										value: id,
+										label: `${nameOf(id)}の中`,
+									})),
 							]}
 							onChoose={(mark) => {
 								const { [it.id]: _, ...others } = at;

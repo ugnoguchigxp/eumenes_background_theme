@@ -255,6 +255,21 @@ describe("works", () => {
 		expect((await open(id)).work).toEqual(broken.work);
 	});
 
+	it("changes nothing that has been watched, if it is told how far that was", async () => {
+		const { id } = await made(sample);
+		const played = { scene: "river", beat: "b2" };
+		const without = (beat: string) =>
+			works[":id"].edits.$post({
+				...at(id),
+				json: { revision: 1, played, edits: [{ op: "remove", id: beat }] },
+			});
+		const seen = await without("b1");
+		expect(seen.status).toBe(422);
+		expect((await problemOf(seen)).faults).toMatchObject([{ kind: "played" }]);
+		expect((await open(id)).revision).toBe(1);
+		expect((await without("b7")).status).toBe(200);
+	});
+
 	it("says what is wrong with a request", async () => {
 		const { id, version } = await made(sample);
 		const other = await made();

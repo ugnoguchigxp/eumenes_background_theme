@@ -5,6 +5,7 @@
  */
 import type { Edit } from "./edit";
 import {
+	near,
 	own,
 	unreached,
 	type Deed,
@@ -15,6 +16,7 @@ import {
 	form,
 	type Beat,
 	type Event,
+	type Mood,
 	type SceneScript,
 	type Work,
 } from "./script";
@@ -39,7 +41,29 @@ export type Standing = {
 	holds: Map<string, string>;
 	/** What each has turned their eyes to. */
 	looks: Map<string, string>;
+	/** Of whoever does not have their own face on, what it says. */
+	moods: Map<string, Mood>;
+	/** Things that are the wrong way round for whoever has them or stands before them: they were handed over face to face. */
+	turned: Set<string>;
+	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
+	within: Map<string, string>;
+	/** Things that have been opened. */
+	opened: Set<string>;
 };
+/** What a thing lies in, if in anything: whoever takes it out may lay it back. */
+export function insideOf(
+	what: string,
+	{ at, holds, within }: Standing,
+): string | undefined {
+	const box = within.get(what);
+	const there = box !== undefined && at.get(box) === at.get(what);
+	return there && ![...holds.values()].includes(what) ? box : undefined;
+}
+/** The same, if that is still shut: nobody can see the thing then, or do anything with it. */
+export function shutIn(what: string, now: Standing): string | undefined {
+	const box = insideOf(what, now);
+	return box !== undefined && !now.opened.has(box) ? box : undefined;
+}
 export type Judged = {
 	/** The scene's. */
 	id: string;
@@ -215,7 +239,7 @@ function openingOf(
 	{ id, stage: name, begins }: SceneScript,
 	{ marks }: StagePlan,
 	last: { stage: string; end?: Standing } | undefined,
-	{ cast, things }: Known,
+	{ cast, things, lost, can }: Known,
 	faults: Fault[],
 ): Standing | undefined {
 	const fault = (step: 2 | 3, wrong: Said) =>
@@ -225,31 +249,68 @@ function openingOf(
 		if (last.stage !== name) return fault(3, said("elsewhere", []));
 		return last.end && copied(last.end);
 	}
+	// In the order of the work, whatever order they are written in.
+	const placed = [...cast, ...things].flatMap((it) => {
+		const where = own(begins.at, it);
+		return where === undefined ? [] : [[it, where] as const];
+	});
+	const at = new Map(placed.filter(([, where]) => own(marks, where)));
+	const now: Standing = { ...nothing(), at };
+	// Whoever comes from the scene before with something in their hands still has it, and what is in that.
+	const { end } = last ?? {};
+	const bring = (what: string, who: string) => {
+		at.set(what, at.get(who)!);
+		if (end!.turned.has(what)) now.turned.add(what);
+	};
+	for (const [who, what] of end?.holds ?? []) {
+		if (!at.has(who) || own(begins.at, what) !== undefined) continue;
+		now.holds.set(who, what);
+		bring(what, who);
+		for (const inner of end!.within.keys()) {
+			if (insideOf(inner, end!) !== what) continue;
+			if (own(begins.at, inner) !== undefined) continue;
+			now.within.set(inner, what);
+			bring(inner, who);
+		}
+	}
+
 	const named = faults.length;
-	for (const [who, mark] of Object.entries(begins.at)) {
-		const all = [...cast, ...things];
+	const all = [...cast, ...things];
+	for (const who of Object.keys(begins.at))
 		if (!all.includes(who))
 			fault(2, said("missing", ["person or thing", who], all));
-		if (!own(marks, mark))
-			fault(2, said("missing", ["mark", mark], Object.keys(marks)));
+	const boxes = things.filter(
+		(it) => at.has(it) && !lost.has(it) && can(it).includes("open"),
+	);
+	const taken = new Set(now.within.values());
+	for (const [who, where] of Object.entries(begins.at)) {
+		if (own(marks, where)) continue;
+		const may = boxes.filter((it) => it !== who && !taken.has(it));
+		if (!things.includes(where))
+			fault(
+				2,
+				said("missing", ["mark", where], [...Object.keys(marks), ...may]),
+			);
+		else if (!things.includes(who) || !may.includes(where))
+			fault(2, said("cannotHold", [where, who], may));
+		else {
+			taken.add(where);
+			now.within.set(who, where);
+			at.set(who, at.get(where)!);
+			if (now.turned.has(where)) now.turned.add(who);
+		}
 	}
-	if (faults.length > named) return;
-	// In the order of the work, whatever order they are written in.
-	const at = new Map(
-		[...cast, ...things].flatMap((it) => {
-			const mark = own(begins.at, it);
-			return mark === undefined ? [] : [[it, mark] as const];
-		}),
-	);
-	// Whoever comes from the scene before with something in their hands still has it.
-	const holds = new Map(
-		[...(last?.end?.holds ?? [])].filter(
-			([who, what]) => at.has(who) && !at.has(what),
-		),
-	);
-	for (const [who, what] of holds) at.set(what, at.get(who)!);
-	return { at, holds, looks: new Map() };
+	return faults.length > named ? undefined : now;
 }
+const nothing = (): Standing => ({
+	at: new Map(),
+	holds: new Map(),
+	looks: new Map(),
+	moods: new Map(),
+	turned: new Set(),
+	within: new Map(),
+	opened: new Set(),
+});
 
 /** Tells of all names that are none, and says in which beat the first of them is: how many beats there are, if none is. */
 function misnamed(
@@ -292,6 +353,7 @@ function misnamed(
 					[...named, ...about, ...people],
 					[...cast, ...things],
 				);
+			if (event.do === "give") one("person", event.to, people, cast);
 			if (event.do === "drift")
 				one("stream", event.along, Object.keys(streams));
 			if (event.do === "shot") one("shot", event.shot, Object.keys(shots));
@@ -333,10 +395,19 @@ function busyWith(event: Event): [part: Busy[0], name: string][] {
 			return [["eyes", event.who]];
 		case "pickUp":
 		case "putDown":
+		case "open":
 			return [
 				["body", event.who],
 				["thing", event.what],
 			];
+		case "give":
+			return [
+				["body", event.who],
+				["body", event.to],
+				["thing", event.what],
+			];
+		case "feel":
+			return [["face", event.who]];
 		case "drift":
 			return [["thing", event.what]];
 		case "shot":
@@ -359,18 +430,43 @@ export function done(
 	if (event.do === "walk")
 		now.at.set(event.who, goalOf(event.to, stage, before));
 	if (event.do === "look") now.looks.set(event.who, event.at);
-	if (event.do === "drift")
-		now.at.set(event.what, own(stage.streams, event.along)!.to);
+	if (event.do === "feel") {
+		if (event.mood === "calm") now.moods.delete(event.who);
+		else now.moods.set(event.who, event.mood);
+	}
+	if (event.do === "open") now.opened.add(event.what);
 	if (event.do === "pickUp") now.holds.set(event.who, event.what);
-	if (event.do === "putDown") {
+	if (event.do === "drift")
+		all(event.what, (it) =>
+			now.at.set(it, own(stage.streams, event.along)!.to),
+		);
+	if (event.do === "putDown")
+		all(event.what, (it) => now.at.set(it, before.at.get(event.who)!));
+	if (event.do === "give") {
+		now.holds.set(event.to, event.what);
+		all(event.what, (it) => {
+			if (!now.turned.delete(it)) now.turned.add(it);
+		});
+	}
+	if (event.do === "putDown" || event.do === "give")
 		now.holds.delete(event.who);
-		now.at.set(event.what, before.at.get(event.who)!);
+
+	/** Has it done to a thing, and to what is in that. */
+	function all(what: string, one: (it: string) => void) {
+		const inner = [...now.within.keys()].filter(
+			(it) => insideOf(it, now) === what,
+		);
+		for (const it of [what, ...inner]) one(it);
 	}
 }
-export const copied = ({ at, holds, looks }: Standing): Standing => ({
-	at: new Map(at),
-	holds: new Map(holds),
-	looks: new Map(looks),
+export const copied = (it: Standing): Standing => ({
+	at: new Map(it.at),
+	holds: new Map(it.holds),
+	looks: new Map(it.looks),
+	moods: new Map(it.moods),
+	turned: new Set(it.turned),
+	within: new Map(it.within),
+	opened: new Set(it.opened),
 });
 
 /** Has `beats` done in `now`, and says in which of them the first thing is that cannot be done. */
@@ -400,7 +496,7 @@ function undoable(
 			const wrong = wrongWith(event, stage, before, known);
 			if (wrong) {
 				const fix =
-					wrong.kind === "apart" &&
+					["apart", "outOfReach"].includes(wrong.kind) &&
 					goThere(event, scene, beats[k - 1], stage, before, known);
 				faults.push({ of: event.id, ...wrong, ...(fix && { fix }) });
 			}
@@ -424,7 +520,7 @@ function undoable(
 function wrongWith(
 	event: Event,
 	stage: StagePlan,
-	{ at, holds }: Standing,
+	now: Standing,
 	{ can }: Known,
 ): (Said & { step: 3 | 4 }) | undefined {
 	const three = (wrong: Said) => ({ step: 3 as const, ...wrong });
@@ -433,8 +529,18 @@ function wrongWith(
 		const holder = [...holds].find(([, held]) => held === what)?.[0];
 		return holder && three(said("held", [holder, what]));
 	};
-	if ("what" in event && !can(event.what).includes(event.do))
-		return three(said("cannot", [event.what, event.do], can(event.what)));
+	const { at, holds, opened } = now;
+	for (const it of aboutThings(event)) {
+		const box = shutIn(it, now);
+		if (box !== undefined) return three(said("shutIn", [it, box]));
+	}
+	if ("what" in event) {
+		// (Whatever can be picked up can be given.)
+		const { do: deed, what } = event;
+		if (!can(what).includes(deed === "give" ? "pickUp" : deed))
+			return three(said("cannot", [what, deed], can(what)));
+		if (opened.has(what)) return three(said("openAlready", [what]));
+	}
 	switch (event.do) {
 		case "narrate":
 		case "say":
@@ -443,13 +549,15 @@ function wrongWith(
 			const held = heldBy(event.to);
 			if (held) return held;
 			const from = at.get(event.who)!;
-			const to = goalOf(event.to, stage, { at, holds, looks: new Map() });
+			const to = goalOf(event.to, stage, now);
 			return routeOf(stage, from, to)
 				? undefined
 				: four(said("noWay", [from, to]));
 		}
 		case "look":
-			return event.at === event.who ? three(said("oneself", [])) : undefined;
+			return event.at === event.who
+				? three(said("oneself", ["look"]))
+				: undefined;
 		case "drift": {
 			const { from } = own(stage.streams, event.along)!;
 			const there = at.get(event.what)!;
@@ -460,12 +568,15 @@ function wrongWith(
 					: four(said("notThere", [event.what, there, from])))
 			);
 		}
-		case "pickUp": {
+		case "pickUp":
+		case "open": {
 			const { who, what } = event;
 			if (holds.has(who)) return three(said("held", [who, holds.get(who)!]));
 			const [here, there] = [at.get(who)!, at.get(what)!];
+			const floats = event.do === "open" && own(stage.marks, there)!.afloat;
 			return (
 				heldBy(what) ||
+				(floats && three(said("floating", [what, there]))) ||
 				(here === there
 					? undefined
 					: four(said("apart", [who, here, what, there])))
@@ -475,12 +586,29 @@ function wrongWith(
 			return holds.get(event.who) === event.what
 				? undefined
 				: three(said("notHeld", [event.who, event.what]));
+		case "give": {
+			const { who, what, to } = event;
+			if (who === to) return three(said("oneself", ["give"]));
+			if (holds.get(who) !== what) return three(said("notHeld", [who, what]));
+			if (holds.has(to)) return three(said("held", [to, holds.get(to)!]));
+			const [here, there] = [at.get(who)!, at.get(to)!];
+			return near(stage, here, there)
+				? undefined
+				: four(said("outOfReach", [who, here, to, there]));
+		}
 		default:
 			return undefined;
 	}
 }
 
-/** Whoever is to pick something up goes there first, where nothing is against it. */
+/** The names of things that an event is about; a mark or a person may be among them. */
+const aboutThings = (event: Event) => [
+	...("what" in event ? [event.what] : []),
+	...(event.do === "look" ? [event.at] : []),
+	...(event.do === "walk" ? [event.to] : []),
+];
+
+/** Whoever is to pick something up, to open it or to give it away goes there first, where nothing is against it. */
 function goThere(
 	event: Event,
 	{ id }: SceneScript,
@@ -489,10 +617,20 @@ function goThere(
 	{ at }: Standing,
 	{ cast }: Known,
 ): Edit[] | undefined {
-	if (event.do !== "pickUp") return;
-	const to = at.get(event.what)!;
-	if (cast.some((it) => at.get(it) === to)) return;
-	if (!routeOf(stage, at.get(event.who)!, to)) return;
+	if (event.do !== "pickUp" && event.do !== "open" && event.do !== "give")
+		return;
+	const goals =
+		event.do === "give"
+			? Object.keys(stage.marks).filter((it) =>
+					near(stage, it, at.get(event.to)!),
+				)
+			: [at.get(event.what)!];
+	const to = goals.find(
+		(goal) =>
+			!cast.some((it) => at.get(it) === goal) &&
+			routeOf(stage, at.get(event.who)!, goal),
+	);
+	if (to === undefined) return;
 	const walk = { do: "walk" as const, who: event.who, to };
 	const place = last ? { after: last.id } : ("first" as const);
 	return [{ op: "addBeat", to: id, beat: { events: [walk] }, place }];
@@ -538,11 +676,15 @@ function crowded(
 	faults: Fault[],
 	{ before, events }: { before?: Standing; events?: readonly Event[] } = {},
 ) {
-	const pairs = ({ at, holds }: Standing) => {
+	const pairs = (standing: Standing) => {
+		const { at, holds } = standing;
 		const held = new Set(holds.values());
 		return [cast, things].flatMap((all) =>
 			all
-				.filter((id) => at.has(id) && !held.has(id))
+				.filter(
+					(id) =>
+						at.has(id) && !held.has(id) && insideOf(id, standing) === undefined,
+				)
 				.flatMap((id, i, there) =>
 					there
 						.slice(0, i)

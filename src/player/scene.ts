@@ -35,6 +35,8 @@ export function setting({
 		set(second) {
 			const scene = sceneAt(table, second);
 			const { around, where } = placesAt(scene, second);
+			for (const [id, { opens }] of things)
+				opens?.set(scene.things.get(id)!.open ?? 0);
 			const held = [...scene.things].flatMap(([id, { by }]) =>
 				by === undefined ? [] : [[id, by] as const],
 			);
@@ -53,7 +55,10 @@ export function setting({
 			for (const id of looking) stand(id);
 			if (looking.length) hold();
 			for (const [id, { object }] of things) {
-				object.matrix.copy(where.get(id)!);
+				const at = where.get(id);
+				object.visible = at !== undefined;
+				if (!at) continue;
+				object.matrix.copy(at);
 				object.matrixWorldNeedsUpdate = true;
 			}
 			return scene;

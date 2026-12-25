@@ -1,5 +1,6 @@
 /** What the pages know of the stage, which is drawn beside React (./drawn/host.ts): it tells what it shows, and is told what to do. */
-import type { Judgement } from "@shared/play";
+import type { Judgement, Order } from "@shared/play";
+import type { Watched } from "@shared/schemas/works";
 
 export type Playing = {
 	/** "empty": there is no scene that can be shown. "lost": the graphics card has gone, and only a new page helps. */
@@ -40,5 +41,10 @@ export type Host = {
 	see(shot?: string): void;
 	/** From now on it is played so many times as fast. */
 	hasten(speed: number): void;
+	/** Does what whoever watches says; false if it cannot. */
+	obey(order: Order): boolean;
+	/** Says how far it has been played, and waits at the end of that beat until it is released, if it was playing. */
+	hold(): Watched;
+	release(): void;
 	close(): void;
 };

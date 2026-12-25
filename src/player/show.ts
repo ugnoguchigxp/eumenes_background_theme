@@ -7,6 +7,7 @@ import { PerspectiveCamera, Vector3, type WebGLRenderer } from "three";
 import {
 	tableAt,
 	timetables,
+	type Order,
 	type Body,
 	type Judgement,
 	type Registered,
@@ -18,6 +19,7 @@ import {
 import { known } from "../play/registered";
 import { createClock, type Clock } from "./clock";
 import type { MakeStage, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import { obeyed } from "./orders";
 import { setting, type Setting } from "./scene";
 import { createView, type View } from "./view";
 
@@ -49,6 +51,8 @@ export type Show = {
 	tables(): readonly Timetable[];
 	clock: Clock;
 	view: View;
+	/** Does what whoever watches says, and tells whether it could: there may be no next scene, or no such shot. */
+	obey(order: Order, now: number): boolean;
 	/** The picture's size on the page, and how many of its pixels go to one of the page's. */
 	resize(width: number, height: number, pixels: number): void;
 	/**
@@ -187,8 +191,11 @@ export function createShow({
 		while (own.ready < own.came && [...made.values()].includes(own)) {
 			const { came } = own;
 			stage.actors.clear();
-			for (const { object } of [...people.values(), ...things.values()])
+			for (const { object } of [...people.values(), ...things.values()]) {
+				// (Even what is still shut in another: it is not to be made when that is opened.)
+				object.visible = true;
 				stage.actors.add(object);
+			}
 			await stage.prepare();
 			own.ready = came;
 		}
@@ -214,6 +221,16 @@ export function createShow({
 		clock,
 		view,
 		tables: () => tables,
+		obey(order, now) {
+			const here = tableAt(tables, clock.at(now));
+			const plan = here && planOf(here);
+			return obeyed(
+				order,
+				{ clock, view, tables: () => tables },
+				{ last, plan },
+				now,
+			);
+		},
 		async put(judged, now) {
 			const bodies = Object.fromEntries(
 				judged.work.cast.map(({ id, person }) => [id, makers.body(person)]),

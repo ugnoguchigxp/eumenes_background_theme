@@ -13,6 +13,7 @@ import {
 	type Edit,
 	type Fault,
 	type Judgement,
+	type Played,
 	type Work,
 } from "../../../shared/play";
 import type { Maker, OpenWork } from "../../../shared/schemas/works";
@@ -246,13 +247,18 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 		},
 
 		/** Does all of `edits` or none. What the work then lacks to be played does not keep it from being stored. */
-		async edit(id: string, revision: number, edits: Edit[], as: Made) {
+		async edit(
+			id: string,
+			revision: number,
+			edits: Edit[],
+			{ played, ...as }: Made & { played?: Played | undefined },
+		) {
 			let made: string[] = [];
 			const now = await change(
 				id,
 				revision,
 				(db, row, madeAt) => {
-					const done = edited(opened(row).work, edits, registered);
+					const done = edited(opened(row).work, edits, registered, played);
 					if (!done.work)
 						throw new HttpError(422, "この直しはできません。", {
 							faults: done.faults,

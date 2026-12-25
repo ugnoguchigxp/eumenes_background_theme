@@ -1,6 +1,6 @@
 /** What the API and the pages tell each other of works. */
 import { z } from "zod";
-import { editForm, form, type Fault } from "../play";
+import { editForm, form, orderForm, playedForm, type Fault } from "../play";
 
 const id = z.string().regex(/^[a-z0-9]{1,40}$/);
 /** Who made a version: a person at the page, the page's writer, or a program that came by MCP. */
@@ -50,6 +50,8 @@ export const someEdits = z.strictObject({
 	says: says.optional(),
 	/** Another for each lot of edits, and the same when one is sent again: it is done once, whoever changed the work since. */
 	key: z.string().min(1).max(40).optional(),
+	/** How far it has been played: what of it has been seen stays as it is, or nothing is done. */
+	played: playedForm.optional(),
 });
 export const editedWork = openWork.extend({
 	/** The ids of all that was put in; none if it had been done before (see `key`). */
@@ -86,12 +88,22 @@ export const askFor = z.strictObject({
 	request: z.string().trim().min(1).max(1000),
 	/** Ids of parts: what "this" means in the request. */
 	selected: z.array(z.string().max(40)).max(40).optional(),
+	/** There if it is being watched: how far it has been played, and the shot it is seen in. */
+	watched: z
+		.strictObject({
+			played: playedForm.optional(),
+			shot: z.string().max(40).optional(),
+		})
+		.optional(),
 });
+export type Watched = NonNullable<z.infer<typeof askFor>["watched"]>;
 export const askedWork = editedWork.extend({
 	/** What was done, in a sentence. */
 	says,
 	/** What was asked for and is not to be had. */
 	without: z.array(z.string()),
+	/** What the show is to do. */
+	order: orderForm.optional(),
 });
 
 /** GET /api/works/:id/page/size: letters, in bytes, of the page that is exported. */

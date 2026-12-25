@@ -185,11 +185,15 @@ export function createMcp(works: Works, env: AppEnv) {
 				says: someEdits.shape.says.describe(
 					"what the edits do, in one short sentence for the history",
 				),
+				played: someEdits.shape.played.describe(
+					"give this if somebody is watching the work: the scene and the last beat of it that have begun. Edits that would change anything up to the end of that beat are refused, so that the work can be written on while it is played",
+				),
 			}),
-			async ({ id, revision, edits, says }) => {
+			async ({ id, revision, edits, says, played }) => {
 				const { made, ...open } = await works.edit(id, revision, edits, {
 					by: "mcp",
 					says,
+					played,
 				});
 				return { ...(await outcome(open)), made };
 			},

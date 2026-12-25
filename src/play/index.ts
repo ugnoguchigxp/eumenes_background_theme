@@ -6,9 +6,19 @@
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export { digest } from "./digest";
 export { edited, editForm, type Edit, type Edited } from "./edit";
+export { orderForm, type Order } from "./order";
+export { playedAt, playedForm, type Played } from "./played";
 export type { Body, Registered, StagePlan, Wrong } from "./registered";
 export { sceneAt, type PersonNow, type Scene } from "./scene";
-export { emptyWork, form, type Event, type Time, type Work } from "./script";
+export {
+	emptyWork,
+	form,
+	moods,
+	type Event,
+	type Mood,
+	type Time,
+	type Work,
+} from "./script";
 export {
 	lulls,
 	sceneFrom,

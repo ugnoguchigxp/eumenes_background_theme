@@ -26,8 +26,8 @@ export function Ask() {
 				: part && nameOf(part.it.id);
 	const asking = doing === "asking";
 	const send = async () => {
-		if (await session.ask(request.trim(), selected ? [selected] : undefined))
-			setRequest("");
+		const about = { ...(selected && { selected: [selected] }) };
+		if (await session.ask(request.trim(), about)) setRequest("");
 	};
 	return (
 		<form
@@ -55,12 +55,7 @@ export function Ask() {
 					: "カードや人を選んでから頼むと、「この」で指せます。"}
 			</p>
 			{asking ? (
-				<div className="tools">
-					<Elapsed />
-					<button type="button" onClick={session.giveUp}>
-						やめる
-					</button>
-				</div>
+				<Asking />
 			) : (
 				<div className="tools">
 					<button
@@ -87,11 +82,20 @@ export function Ask() {
 	);
 }
 
-function Elapsed() {
+/** That it is being written on, for how long, and the way out. */
+export function Asking() {
+	const { session } = useEditor();
 	const [seconds, setSeconds] = useState(0);
 	useEffect(() => {
 		const timer = setInterval(() => setSeconds((it) => it + 1), 1000);
 		return () => clearInterval(timer);
 	}, []);
-	return <span role="timer">書いています… {seconds}秒</span>;
+	return (
+		<div className="tools">
+			<span role="timer">書いています… {seconds}秒</span>
+			<button type="button" onClick={session.giveUp}>
+				やめる
+			</button>
+		</div>
+	);
 }

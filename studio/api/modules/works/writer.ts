@@ -1,4 +1,5 @@
 /** Has works written on by a model, as somebody at the page asks. */
+import type { z } from "zod";
 import { round, type Ask } from "../../../shared/making";
 import { registered } from "../../../shared/play";
 import { HttpError } from "../../app/http-error";
@@ -7,25 +8,22 @@ import {
 	errorLogFields,
 	writeStructuredLog,
 } from "../../app/structured-log";
+import type { askFor } from "../../../shared/schemas/works";
 import type { Works } from "./works";
 
-type Asked = {
-	revision: number;
-	request: string;
-	selected?: string[] | undefined;
-};
+type Asked = z.infer<typeof askFor>;
 
 /** One request at a time, whichever work it is for. What comes back is one version, or nothing. */
 export function createWriter(works: Works, ask: Ask, stopping: AbortSignal) {
 	let busy = false;
 	async function written(
-		{ request, selected = [] }: Asked,
+		{ request, selected = [], watched }: Asked,
 		work: ReturnType<Works["open"]>["work"],
 		signal: AbortSignal,
 	) {
 		try {
 			return await round(
-				{ text: request, work, selected },
+				{ text: request, work, selected, watched },
 				registered,
 				ask,
 				signal,
@@ -68,11 +66,16 @@ export function createWriter(works: Works, ask: Ask, stopping: AbortSignal) {
 					"AI の直しでは、作品がつながりませんでした。言い方を変えて頼んでください。",
 					{ faults: tries.at(-1)!.faults },
 				);
-			const { edits, says, without } = done;
+			const { edits, says, without, order } = done;
+			const played = asked.watched?.played;
 			const open = edits.length
-				? await works.edit(id, asked.revision, edits, { by: "ai", says })
+				? await works.edit(id, asked.revision, edits, {
+						by: "ai",
+						says,
+						played,
+					})
 				: { ...works.open(id), made: [] };
-			return { ...open, says, without };
+			return { ...open, says, without, ...(order && { order }) };
 		} finally {
 			busy = false;
 		}

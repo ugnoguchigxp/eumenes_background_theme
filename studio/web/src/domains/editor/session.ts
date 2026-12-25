@@ -11,14 +11,21 @@ import {
 	type Edit,
 	type Fault,
 	type Judgement,
+	type Order,
 	type Work,
 } from "@shared/play";
-import type { OpenWork } from "@shared/schemas/works";
+import type { OpenWork, Watched } from "@shared/schemas/works";
 import { ApiStatusError } from "../../api";
 import { saysOf } from "./says";
 
 type Edited = OpenWork & { made: string[] };
-type Asked = Edited & { says: string; without: string[] };
+type Asked = Edited & {
+	says: string;
+	without: string[];
+	order?: Order | undefined;
+};
+/** What a request is about: the parts that "this" means, or how far the work is being watched. */
+type About = { selected?: string[] | undefined; watched?: Watched | undefined };
 type GoTo = "before" | "after" | number;
 /** The server's ways to one work. Each fails with an `ApiStatusError` if the server has something against it. */
 export type Server = {
@@ -32,7 +39,7 @@ export type Server = {
 	}): Promise<Edited>;
 	goTo(asked: { revision: number; to: GoTo }): Promise<OpenWork>;
 	ask(
-		asked: { revision: number; request: string; selected?: string[] },
+		asked: { revision: number; request: string } & About,
 		signal: AbortSignal,
 	): Promise<Asked>;
 };
@@ -293,9 +300,12 @@ export function createSession(opened: OpenWork, server: Server) {
 					failed(error);
 				}
 			}),
-		/** Has the work written on. True if that was done. */
-		async ask(request: string, selected?: string[]) {
-			const done = await alone(async () => {
+		/** Has the work written on. Nothing comes back if that was not done, and else what the show is to do, if anything. */
+		async ask(
+			request: string,
+			about: About = {},
+		): Promise<{ order?: Order | undefined } | undefined> {
+			return alone(async () => {
 				const { signal } = (asking = new AbortController());
 				set({ doing: "asking", told: undefined });
 				try {
@@ -304,25 +314,22 @@ export function createSession(opened: OpenWork, server: Server) {
 						made: _,
 						says,
 						without,
+						order,
 						...saved
-					} = await server.ask(
-						{ revision, request, ...(selected && { selected }) },
-						signal,
-					);
+					} = await server.ask({ revision, request, ...about }, signal);
 					taken(saved, { text: says, wrong: false, without });
-					return true;
+					return { order };
 				} catch (error) {
 					if (signal.aborted) tell("やめました。", false);
 					else {
 						failed(error);
 						if (state.cut) tell("返事を受け取れませんでした。");
 					}
-					return false;
+					return undefined;
 				} finally {
 					asking = undefined;
 				}
 			});
-			return done ?? false;
 		},
 		giveUp: () => asking?.abort(),
 		/** To be called every few seconds: sends what could not be sent, and looks whether somebody else was at work. */

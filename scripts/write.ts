@@ -1,7 +1,7 @@
 /**
  * Has a work for the stage (../src/play) written or changed by an LLM, and says whether it can be played.
  *   bun scripts/write.ts "<what is asked for>" [--work=<a work to change>] [--model=<name>]
- *   bun scripts/write.ts measure [--model=<name>]
+ *   bun scripts/write.ts measure [--only=<name>,<name>] [--model=<name>]
  * The first prints a work that passes the check, or what is wrong with it. The second has all of ./write/requests.ts
  * written and puts how that went into verification-reports/play (not kept by git).
  */
@@ -18,7 +18,7 @@ const said = (name: string) => {
 	const flag = `--${name}=`;
 	return args.find((arg) => arg.startsWith(flag))?.slice(flag.length);
 };
-const unknown = args.find((arg) => /^--(?!(model|work)=)/.test(arg));
+const unknown = args.find((arg) => /^--(?!(model|only|work)=)/.test(arg));
 if (unknown) throw new Error(`no such option: ${unknown}`);
 const model = said("model") ?? "claude-opus-5-6";
 const [request, ...more] = args.filter((arg) => !arg.startsWith("--"));
@@ -27,7 +27,7 @@ if (!request?.trim() || more.length)
 const ask = claude(model);
 
 if (request === "measure") {
-	const measured = await measure(registered, ask);
+	const measured = await measure(registered, ask, said("only")?.split(","));
 	const out = join(import.meta.dir, "../verification-reports/play");
 	mkdirSync(out, { recursive: true });
 	await Bun.write(

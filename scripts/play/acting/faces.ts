@@ -1,0 +1,170 @@
+/**
+ * What a face says, and how a mouth goes while somebody speaks. The makers of people shape a face for a mood; here each
+ * is made once for somebody, and the difference to their own face is laid over it as far as the scene says, with what is
+ * painted on it going the same way.
+ */
+import { BufferAttribute, type Mesh, type Object3D } from "three";
+import { gently } from "../../../src/algorithms/vector";
+import type { PersonNow } from "../../../src/play";
+import type { actor, Person, maker } from "./people";
+
+/** The moods beside calm, which is somebody's own, as the makers of faces count them. */
+const moods = ["glad", "laughing", "surprised", "angry", "troubled"] as const;
+const made: Record<(typeof moods)[number], Person["mood"]> = {
+	glad: { smile: 0.75 },
+	// (Laughing all out, the eyes are shut and their lines gone: from afar there is nobody there.)
+	laughing: { laugh: 0.66, squint: 0.3 },
+	surprised: { browsUp: 1, laugh: 0.46, pout: 0.9 },
+	angry: { browsDown: 1, squint: 0.4 },
+	troubled: { browsDown: -1.3, pout: 1, squint: 0.3 },
+};
+/** A mouth a little open and one drawn together: speaking goes between them, and to neither word. */
+const mouths: Person["mood"][] = [{ laugh: 0.42 }, { pout: 0.45 }];
+
+/** How much of each mood a face has, and after them of each of the two mouths. */
+export function weights(
+	{ feels, says }: Pick<PersonNow, "feels" | "says">,
+	seed: number,
+): number[] {
+	const out = moods.map(() => 0);
+	if (feels) {
+		const how = gently(feels.how);
+		const before = moods.indexOf(feels.before as (typeof moods)[number]);
+		const mood = moods.indexOf(feels.mood as (typeof moods)[number]);
+		if (before >= 0) out[before]! += 1 - how;
+		if (mood >= 0) out[mood]! += how;
+	}
+	if (!says) return [...out, 0, 0];
+	const { since: t, long } = says;
+	const talks = gently(t / 0.1) * (1 - gently((t - (long - 0.2)) / 0.18)) || 0;
+	const own = (seed % 19) * 0.73;
+	// About as many openings as syllables, none quite like the one before.
+	const open =
+		0.5 -
+		0.5 *
+			Math.cos(
+				2 * Math.PI * 4.1 * t + 1.3 * Math.sin(2 * Math.PI * 1.3 * t + own),
+			);
+	const wide = 0.7 + 0.3 * Math.sin(2 * Math.PI * 0.9 * t + 2 * own);
+	const round = 0.5 + 0.3 * Math.sin(2 * Math.PI * 1.9 * t + own);
+	return [...out, talks * open * wide, talks * (1 - open) * round];
+}
+
+/**
+ * How far every corner of a face goes from their own for each of the moods and the two mouths: the moods from their
+ * own face, the mouths from one that says nothing, so that a mouth moves and nothing else does.
+ */
+export function shapes(make: ReturnType<typeof maker>, person: Person) {
+	const of = (mood: Person["mood"]) => make({ ...person, mood }).at;
+	const own = of(person.mood);
+	const still = of({});
+	const from = (at: Float32Array, base: Float32Array) =>
+		at.map((it, i) => it - base[i]!);
+	return [
+		...moods.map((name) => from(of(made[name]), own)),
+		...mouths.map((mouth) => from(of(mouth), still)),
+	];
+}
+
+type Actor = ReturnType<typeof actor>;
+type Numbers = { toArray(): number[]; fromArray(all: number[]): unknown };
+/** All numbers of what the painting goes by, uniform by uniform. */
+function read(uniforms: Record<string, { value: unknown }>) {
+	const out = new Map<string, number[]>();
+	for (const [name, { value }] of Object.entries(uniforms)) {
+		if (typeof value === "number") out.set(name, [value]);
+		else if (Array.isArray(value))
+			out.set(
+				name,
+				value.flatMap((it: Numbers) => it.toArray()),
+			);
+		else if (value && "toArray" in (value as object))
+			out.set(name, (value as Numbers).toArray());
+	}
+	return out;
+}
+function write(uniform: { value: unknown }, numbers: number[]) {
+	const { value } = uniform;
+	if (typeof value === "number") uniform.value = numbers[0];
+	else if (Array.isArray(value)) {
+		const each = numbers.length / value.length;
+		for (const [i, it] of (value as Numbers[]).entries())
+			it.fromArray(numbers.slice(i * each, (i + 1) * each));
+	} else (value as Numbers).fromArray(numbers);
+}
+
+/**
+ * The lines of the face, as the makers paint them for each mood, and in between. `at` are the corners that their own
+ * face has: what is painted sticks to the skin, and goes where that goes.
+ */
+function painting(one: Actor, person: Person, at: Float32Array) {
+	const { uniforms } = one.paints.flat.skin;
+	const worn = (mood: Person["mood"]) => {
+		one.paints.wear({ ...person, mood }, at);
+		return read(uniforms);
+	};
+	const faces = moods.map((name) => worn(made[name]));
+	const still = worn({});
+	const talk = mouths.map(worn);
+	// (Last their own, so that it is painted so until something else is said.)
+	const own = worn(person.mood);
+	const changing = [...own.keys()].filter((key) =>
+		[...faces, ...talk, still].some((it) =>
+			it.get(key)!.some((n, i) => n !== own.get(key)![i]),
+		),
+	);
+	return (much: readonly number[]) => {
+		for (const key of changing) {
+			const base = own.get(key)!;
+			const out = [...base];
+			for (const [i, face] of faces.entries())
+				if (much[i])
+					for (const [k, n] of face.get(key)!.entries())
+						out[k]! += much[i]! * (n - base[k]!);
+			// Where speaking changes a line at all, it goes over to the mouth that is said.
+			for (const [i, mouth] of talk.entries()) {
+				const part = much[moods.length + i]!;
+				const to = mouth.get(key)!;
+				if (!part || to.every((n, k) => n === still.get(key)![k])) continue;
+				for (const [k, n] of to.entries()) out[k]! += part * (n - out[k]!);
+			}
+			write(uniforms[key]!, out);
+		}
+	};
+}
+
+/**
+ * Has somebody who is shown make faces: what `shapes` made of them is laid over theirs. Says what sets the face, with
+ * the eyes so far shut, at every picture.
+ */
+export function facing(
+	one: Actor,
+	person: Person,
+	at: Float32Array,
+	differ: readonly Float32Array[],
+) {
+	const meshes: Mesh[] = [];
+	one.group.traverse((it: Object3D) => {
+		const { geometry } = it as Mesh;
+		if (geometry?.morphAttributes.position) meshes.push(it as Mesh);
+	});
+	const added = differ.map((it) => new BufferAttribute(it, 3));
+	const shared = new Set(meshes.map(({ geometry }) => geometry));
+	for (const geometry of shared) {
+		geometry.morphAttributes.position!.push(...added);
+		// (What is kept of its shapes on the graphics card is made anew.)
+		geometry.dispose();
+	}
+	// The eyes' own balls do not shut.
+	const lidded = new Set(
+		meshes.filter(({ material }) => material !== one.paints.eye),
+	);
+	const paint = painting(one, person, at);
+	return (blink: number, much: readonly number[]) => {
+		one.blink(blink);
+		const shut = blink * (1 - 0.6 * (much[moods.indexOf("laughing")] ?? 0));
+		for (const mesh of meshes)
+			mesh.morphTargetInfluences = [lidded.has(mesh) ? shut : 0, ...much];
+		paint(much);
+	};
+}

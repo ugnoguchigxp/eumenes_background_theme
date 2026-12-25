@@ -1,6 +1,8 @@
-/** The giant peach that comes down the river: it floats, and takes both arms to lift. */
+/** The giant peach that comes down the river: it floats, takes both arms to lift, and can be pulled apart. */
+import { type BufferAttribute, Group, type Mesh, Vector3 } from "three";
 import type { PropDrawn } from "../../player/drawn";
 import { celled } from "../cel";
+import { cut, half, INSIDE, leafOf, pulled, rolled, type Side } from "./halves";
 import { BELOW, fruit, grips, leaves } from "./shape";
 
 /** Metres that its middle floats above the water: more than half of it is under. */
@@ -19,11 +21,76 @@ const green = {
 	shade: [0.5, 0.52, 0.5],
 	thin: true,
 } as const;
+const pith = {
+	from: rgb(240, 224, 190),
+	to: rgb(205, 122, 112),
+	shade: [0.74, 0.62, 0.6],
+	thin: true,
+} as const;
+
+/** One half with its cut face and its leaf; the leaf is pressed flat where the half would roll it into the ground. */
+function halved(side: Side) {
+	const { object, dispose } = celled([
+		[half(side), flesh],
+		[cut(side), pith],
+		[leafOf(side), green],
+	]);
+	// (The leaf is the last of it.)
+	const leaf = (object.children.at(-1) as Mesh).geometry;
+	const places = leaf.getAttribute("position") as BufferAttribute;
+	const own = Float32Array.from(places.array);
+	const at = new Vector3();
+	const set = (much: number) => {
+		const { x, y, turn } = rolled(side, much);
+		object.matrix.makeRotationZ(turn).setPosition(x, y, 0);
+		object.matrixWorldNeedsUpdate = true;
+		const back = object.matrix.clone().invert();
+		for (let i = 0; i < places.count; i++) {
+			at.fromArray(own, i * 3).applyMatrix4(object.matrix);
+			at.y = Math.max(at.y, 0.002 - BELOW);
+			at.applyMatrix4(back).toArray(places.array, i * 3);
+		}
+		places.needsUpdate = true;
+	};
+	return { object, set, dispose };
+}
 
 export function createGiantPeach(): PropDrawn {
-	const { object, dispose } = celled([
+	const whole = celled([
 		[fruit(), flesh],
 		...leaves().map((leaf) => [leaf, green] as const),
 	]);
-	return { object, grips, lies: BELOW, floats: FLOATS, dispose };
+	const halves = ([1, -1] as const).map(halved);
+	const object = new Group();
+	object.matrixAutoUpdate = false;
+	object.add(whole.object, ...halves.map((it) => it.object));
+	let open = -1;
+	const set = (much: number) => {
+		if (much === open) return;
+		open = much;
+		// Shut it is drawn whole, as if it had never been cut.
+		whole.object.visible = much <= 0;
+		for (const one of halves) {
+			one.object.visible = much > 0;
+			if (much > 0) one.set(much);
+		}
+	};
+	set(0);
+	return {
+		object,
+		grips,
+		lies: BELOW,
+		floats: FLOATS,
+		opens: {
+			set,
+			grips: (much) => ({
+				left: pulled(1, much),
+				right: pulled(-1, much),
+			}),
+			inside: INSIDE,
+		},
+		dispose() {
+			for (const one of [whole, ...halves]) one.dispose();
+		},
+	};
 }

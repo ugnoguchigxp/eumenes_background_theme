@@ -25,6 +25,18 @@ export function eased(x: number, a = 0, b = 1) {
 	const t = clamp((x - a) / (b - a));
 	return t * t * t * (t * (6 * t - 15) + 10);
 }
+/**
+ * From 0 at `a` to 1 at `b`, up to speed in the first `ramp` of the way and down from it in the last: what goes a long
+ * way so is nowhere as quick as what goes `eased`.
+ */
+export function span(how: number, a: number, b: number, ramp = 0.25) {
+	const t = clamp((how - a) / (b - a));
+	const off = Math.min(t, 1 - t);
+	if (off >= ramp) return (t - ramp / 2) / (1 - ramp);
+	const near = (off * off) / (2 * ramp * (1 - ramp));
+	return t < ramp ? near : 1 - near;
+}
+
 /** The greater of two, without a corner where they change places: at the most `soft / 2` more. */
 export const most = (a: number, b: number, soft: number) =>
 	(a + b + Math.hypot(a - b, soft)) / 2;

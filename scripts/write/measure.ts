@@ -11,8 +11,9 @@ import {
 } from "../../src/play";
 import { bodiesOf } from "../play/acting";
 import { readModel } from "../play/acting/people";
+import { asides, type Aside } from "./asides";
 import { requests, type Request } from "./requests";
-import { round, type Ask, type Round } from "./round";
+import { round, type Ask, type Round, type Written } from "./round";
 
 /** How many are written at once. */
 const ATONCE = 4;
@@ -20,12 +21,17 @@ const model = join(import.meta.dir, "../people/people.bin");
 const bodyOf = bodiesOf(readModel(await Bun.file(model).bytes()));
 
 type Result = Request &
+	Partial<Pick<Aside, "right" | "watched">> &
 	Partial<Round> & {
 		passed: "at once" | "after one correction" | "not";
 		/** Whoever writes gave no answer. */
 		failed?: string;
 		/** The ids of what is another than before, or gone, or new, though it should not be. */
 		strayed?: string[];
+		/** What had to be done in it, and is not. */
+		missed?: string[];
+		/** Asked while it was watched, the answer is of the kind that is right (./asides.ts), and about the right thing. */
+		fits?: boolean;
 		/** Seconds that the work takes, and where in it nobody does or says anything for over five. */
 		plays?: number;
 		lulls?: { from: number; to: number }[];
@@ -33,9 +39,17 @@ type Result = Request &
 		unspoken?: number;
 	};
 
-export async function measure(registered: Registered, ask: Ask) {
+/** Of all that is asked for, or of what is called by one of the names. */
+export async function measure(
+	registered: Registered,
+	ask: Ask,
+	only?: readonly string[],
+) {
 	const results: Result[] = [];
-	const left = [...requests.entries()];
+	const all = [...requests, ...asides].filter(
+		({ name }) => !only || only.includes(name),
+	);
+	const left = [...all.entries()];
 	const work = async () => {
 		for (let next = left.shift(); next; next = left.shift()) {
 			const [i, request] = next;
@@ -44,18 +58,27 @@ export async function measure(registered: Registered, ask: Ask) {
 		}
 	};
 	await Promise.all(Array.from({ length: ATONCE }, work));
-	return { ...summed(results), results };
+	return {
+		...summed(results.filter(({ right }) => !right)),
+		watched: summed(results.filter(({ right }) => right)),
+		results,
+	};
 }
 
 async function resultOf(
-	request: Request,
+	request: Request | Aside,
 	registered: Registered,
 	ask: Ask,
 ): Promise<Result> {
 	try {
 		const { text, work = emptyWork(), selected } = request;
 		const done = await round(
-			{ text, work, ...(selected && { selected }) },
+			{
+				text,
+				work,
+				...(selected && { selected }),
+				...("watched" in request && { watched: request.watched }),
+			},
 			registered,
 			ask,
 		);
@@ -65,7 +88,10 @@ async function resultOf(
 			...request,
 			...done,
 			passed: tries.length > 1 ? "after one correction" : "at once",
-			strayed: strayedIn(request, written.work),
+			...("right" in request
+				? { fits: fits(request, work, written) }
+				: { strayed: strayedIn(request, written.work) }),
+			missed: missedIn(request, written.work),
 			...played(written.work, registered),
 		};
 	} catch (error) {
@@ -96,6 +122,35 @@ function strayedIn({ work, changes = [], adds }: Request, after: Work) {
 		),
 		...(adds ? [] : [...now.keys()].filter((id) => !before.has(id))),
 	];
+}
+
+const missedIn = ({ needs = [] }: Request, work: Work) => {
+	const done = new Set(
+		[...partsOf(work)].flatMap((part) =>
+			part.kind === "event" ? [part.it.do] : [],
+		),
+	);
+	return needs.filter((it) => !done.has(it));
+};
+function fits(
+	{ right }: Aside,
+	before: Work,
+	{ edits, order, work, says }: Written,
+) {
+	if (right.be === "answer") return !edits.length && !order && says !== "";
+	if (right.be === "order")
+		return (
+			!edits.length &&
+			order?.do === right.do &&
+			(!right.of || (order.do === "again" && right.of.includes(order.of ?? "")))
+		);
+	const had = said(before);
+	const now = said(work);
+	const another = [
+		...[...now].filter(([id, it]) => had.get(id) !== it),
+		...[...had].filter(([id]) => !now.has(id)),
+	].map(([, it]) => it);
+	return right.about.some((one) => another.some((it) => it.includes(one)));
 }
 
 function played(work: Work, registered: Registered) {
@@ -147,6 +202,10 @@ function summed(results: readonly Result[]) {
 			({ kind, written }) =>
 				kind !== "plain" && written && !written.without.length,
 		).length,
+		/** Works in which something is not done that had to be. */
+		missed: results.filter(({ missed }) => missed?.length).length,
+		/** Of what was asked while the work was watched: answers of the right kind, about the right thing. */
+		fits: results.filter(({ fits }) => fits).length,
 		withLulls: results.filter(({ lulls }) => lulls?.length).length,
 		unspokenMost: Math.max(...results.map(({ unspoken = 0 }) => unspoken)),
 		secondsMiddling: seconds[Math.floor(seconds.length / 2)]!,
@@ -174,6 +233,11 @@ export function report({ results, ...sums }: Measured, model: string): string {
 		row(["1回の返事の中で形を出し直した", sums.calledAgain]),
 		row(["頼んでいない所が変わった", sums.strayed]),
 		row(["無い物を頼まれて、無いと言わなかった", sums.untold]),
+		row(["頼んだ動作が入っていない", sums.missed]),
+		row([
+			"上演中の頼みで、正しい種類の答え（1回目で通った、直し1回で通った）",
+			`${sums.watched.fits} / ${sums.watched.asked}（${sums.watched.atOnce}、${sums.watched.afterOneCorrection}）`,
+		]),
 		row(["誰も話さず動かない5秒がある", sums.withLulls]),
 		row(["せりふも語りも無い、最長の秒", sums.unspokenMost.toFixed(1)]),
 		row([
@@ -190,19 +254,34 @@ export function report({ results, ...sums }: Measured, model: string): string {
 			"結果",
 			"作品の秒",
 			"せりふの無い最長の秒",
-			"頼んでいないのに変わった所",
+			"頼んでいないのに変わった所、足りない動作、合わない答え",
 			"無しで済ませた物",
 			"指摘",
 		]),
 		row(["---", "---", "---", "---", "---", "---", "---"]),
 		...results.map(
-			({ name, passed, plays, unspoken, strayed, written, tries, failed }) =>
+			({
+				name,
+				passed,
+				plays,
+				unspoken,
+				strayed = [],
+				missed = [],
+				fits,
+				written,
+				tries,
+				failed,
+			}) =>
 				row([
 					name,
 					passed,
 					plays?.toFixed(0) ?? "",
 					unspoken?.toFixed(1) ?? "",
-					strayed?.join("、") ?? "",
+					[
+						...strayed,
+						...missed.map((it) => `${it} なし`),
+						...(fits === false ? [`合わない：${written?.says}`] : []),
+					].join("、"),
 					written?.without.join("、") ?? "",
 					[
 						...(tries ?? []).flatMap(({ faults }) =>

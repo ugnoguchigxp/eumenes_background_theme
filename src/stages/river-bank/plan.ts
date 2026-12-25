@@ -11,6 +11,11 @@ export const riverBank: StagePlan = {
 			at: [3.4, -6.2],
 			spot: [3.4, -5.6],
 		},
+		"bank-beside": {
+			means: "The top of the bank too, within reach of whoever is at `bank`",
+			at: [2.45, -6.2],
+			spot: [2.45, -5.6],
+		},
 		"washing-place": {
 			means: "A flat stone at the water's edge, where washing is done",
 			at: [1.4, -0.7],
@@ -38,7 +43,16 @@ export const riverBank: StagePlan = {
 			],
 		},
 		{ between: ["washing-place", "shallows"], by: [[0, -0.75]] },
+		{ between: ["bank", "bank-beside"] },
+		{
+			between: ["bank-beside", "washing-place"],
+			by: [
+				[2.6, -3.7],
+				[2, -1.9],
+			],
+		},
 	],
+	reach: [["bank", "bank-beside"]],
 	streams: {
 		"river-flow": {
 			means: "The current, from upstream to the shallows",
@@ -69,6 +83,12 @@ export const riverBank: StagePlan = {
 			eye: [1.2, 9.8, 7.4],
 			to: [-1, 0, -2.7],
 			fov: 36,
+		},
+		"bank-close": {
+			means: "Close to those who are at the top of the bank",
+			eye: [1.9, 3.1, -0.6],
+			to: [2.9, 2.6, -6],
+			fov: 28,
 		},
 	},
 	opening: "wide",

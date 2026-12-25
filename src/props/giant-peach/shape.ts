@@ -3,7 +3,16 @@
  * that come out from under it. Metres from its middle; +z is its front, which is turned away from whoever holds it.
  */
 import type { Mesh } from "../../algorithms/mesh";
-import { add, cross, scale, sub, unit, type V } from "../../algorithms/vector";
+import {
+	add,
+	cross,
+	scale,
+	smooth,
+	sub,
+	unit,
+	type V,
+} from "../../algorithms/vector";
+import { sheet } from "../sheet";
 
 /** Metres across, and how much lower it is than it is wide, but for the tip. */
 export const ACROSS = 0.35;
@@ -45,38 +54,22 @@ export const BELOW = Math.max(
 	...Array.from({ length: 200 }, (_, i) => -skin((i * Math.PI) / 199, 1)[1]),
 );
 
-/** Rows of places as one sheet; the corners go round as seen from the side that faces out. */
-function sheet(rows: { at: V; out: V; much: number }[][]): Mesh {
-	const wide = rows[0]!.length;
-	const all = rows.flat();
-	const index: number[] = [];
-	for (let i = 0; i + 1 < rows.length; i++)
-		for (let j = 0; j + 1 < wide; j++) {
-			const [a, b] = [i * wide + j, (i + 1) * wide + j];
-			index.push(a, b, a + 1, a + 1, b, b + 1);
-		}
-	return {
-		position: new Float32Array(all.flatMap(({ at }) => at)),
-		normal: new Float32Array(all.flatMap(({ out }) => out)),
-		index: new Uint32Array(index),
-		extra: {
-			much: { size: 1, data: new Float32Array(all.map(({ much }) => much)) },
-		},
-	};
-}
-
-const smooth = (a: number, b: number, x: number) => {
-	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-	return t * t * (3 - 2 * t);
-};
-/** The fruit. `much` is how red it is, 0 to 1: about the tip and on one cheek. */
-export function fruit(rows = 44, around = 72): Mesh {
+/** How far down from the tip a row of the fruit lies: the rows are closer about the tip, where it bends the most. */
+export const downOf = (row: number, rows: number) =>
+	Math.PI * (row / rows) ** 1.25;
+/**
+ * The fruit. `much` is how red it is, 0 to 1: about the tip and on one cheek. With `from` it is only the half that
+ * begins so far round.
+ */
+export function fruit(rows = 44, around = 72, from?: number): Mesh {
 	return sheet(
 		Array.from({ length: rows + 1 }, (_, i) => {
-			// (Closer rows about the tip, where it bends the most.)
-			const down = Math.PI * (i / rows) ** 1.25;
+			const down = downOf(i, rows);
 			return Array.from({ length: around + 1 }, (_, j) => {
-				const round = (j / around) * 2 * Math.PI;
+				const round =
+					from === undefined
+						? (j / around) * 2 * Math.PI
+						: from + (j / around) * Math.PI;
 				const cheek = 0.5 + 0.5 * Math.cos(round - FURROW - 0.8);
 				return {
 					at: skin(down, round),

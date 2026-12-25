@@ -1,5 +1,5 @@
 /** What the pages call things and say of them, in Japanese. */
-import type { Event, Fault, Kind, Work } from "../../src/play";
+import type { Event, Fault, Kind, Mood, Work } from "../../src/play";
 
 /** By the names in ./registered.ts. */
 const names: Record<string, string> = {
@@ -13,6 +13,15 @@ const names: Record<string, string> = {
 	medium: "寄り",
 	above: "上から",
 	"giant-peach": "大きな桃",
+	"bank-close": "土手の上に寄る",
+	"bank-beside": "土手の上の隣",
+	"old-house": "昔の家",
+	door: "戸口",
+	table: "台の前",
+	beside: "台の前の隣",
+	stove: "かまどの前",
+	step: "上がりかまち",
+	baby: "赤ん坊",
 };
 export const times = {
 	morning: "朝",
@@ -34,10 +43,22 @@ export const deeds = {
 	look: "見る",
 	pickUp: "拾う",
 	putDown: "置く",
+	give: "渡す",
+	open: "開ける",
+	feel: "表情",
 	drift: "流れる",
 	shot: "見る場所",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
+
+export const faces = {
+	calm: "いつもの顔",
+	glad: "うれしい",
+	laughing: "笑う",
+	surprised: "驚く",
+	angry: "怒る",
+	troubled: "困る",
+} satisfies Record<Mood, string>;
 
 export type NameOf = (name: string) => string;
 /** What a stage, a mark, a shot and all else that is registered is called; what has no such name goes by its own. */
@@ -68,6 +89,12 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}が${nameOf(event.what)}を拾う`;
 		case "putDown":
 			return `${nameOf(event.who)}が${nameOf(event.what)}を置く`;
+		case "give":
+			return `${nameOf(event.who)}が${nameOf(event.what)}を${nameOf(event.to)}に渡す`;
+		case "open":
+			return `${nameOf(event.who)}が${nameOf(event.what)}を開ける`;
+		case "feel":
+			return `${nameOf(event.who)}の表情を「${faces[event.mood]}」にする`;
 		case "drift":
 			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
 		case "shot":
@@ -113,12 +140,25 @@ const sentences: Record<Kind, Telling> = {
 			? "同じグループで、2つの声が重なっています"
 			: part === "picture"
 				? "同じグループで、見る場所を2回変えています"
-				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
+				: part === "face"
+					? `同じグループで、${of(name)}の表情を2回変えています`
+					: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
 	cannot: (of, what, deed) =>
 		`${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
 	notHeld: (of, who, what) => `${of(who)}は${of(what)}を持っていません`,
-	oneself: () => "自分を見ることはできません",
+	oneself: (_, deed) =>
+		deed === "look" ? "自分を見ることはできません" : "自分には渡せません",
+	shutIn: (of, what, box) =>
+		`${of(what)}は、まだ閉じている${of(box)}の中にあります`,
+	openAlready: (of, what) => `${of(what)}はもう開いているので、動かせません`,
+	floating: (of, what, at) =>
+		`${of(what)}は${of(at)}に浮いているので、開けられません`,
+	cannotHold: (of, what, inner) =>
+		`${of(inner)}を${of(what)}の中に入れておくことはできません`,
+	outOfReach: (of, who, at, to, there) =>
+		`${of(at)}にいる${of(who)}は、${of(there)}にいる${of(to)}に手が届きません`,
+	played: () => "もう演じた所は変えられません。直せるのは、この先だけです",
 	noWay: (of, from, to) => `${of(from)}から${of(to)}へ行く道がありません`,
 	notThere: (of, what, at, not) =>
 		`${of(what)}は${of(at)}にあり、${of(not)}にはありません`,
