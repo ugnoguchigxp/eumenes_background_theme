@@ -1,0 +1,510 @@
+import { expect, test } from "bun:test";
+import { Group, Matrix4, Object3D, Vector3, type WebGLRenderer } from "three";
+import {
+	check,
+	sceneAt,
+	timetables,
+	type Judgement,
+	type Timetable,
+} from "../src/play";
+import {
+	createShow,
+	createSubtitles,
+	type Around,
+	type PersonDrawn,
+	type PropDrawn,
+	type Seen,
+	type StageDrawn,
+} from "../src/player";
+import { createClock } from "../src/player/clock";
+import { createView } from "../src/player/view";
+import {
+	beat,
+	bodies,
+	body,
+	peachWork,
+	registered,
+	twoScenes,
+} from "./play.fixture";
+
+const bank = registered.stages["river-bank"]!;
+const judged = (raw: unknown): Judgement => {
+	const all = check(raw, registered);
+	if (!all.work) throw new Error(all.faults[0]!.why);
+	return all;
+};
+const tablesOf = (raw: unknown) =>
+	timetables(judged(raw), registered, {
+		bodies: { ...bodies, grandfather: body },
+	});
+const tables = tablesOf(peachWork());
+const { to: end } = tables[0]!;
+const whenIn = (tables: readonly Timetable[], id: string) =>
+	tables.flatMap(({ events }) => events).find((event) => event.id === id)!;
+const when = (id: string) => whenIn(tables, id);
+
+test("the clock goes on, stops, and stays at the end", () => {
+	const clock = createClock(tables);
+	expect(clock.seconds()).toBe(end);
+	expect([clock.at(100), clock.playing(100)]).toEqual([0, false]);
+	const { from, to } = when("e4");
+	clock.to(from, 100);
+	expect(clock.at(150)).toBe(from);
+	clock.play(200);
+	// To be asked, or told to play again, changes nothing; nor does a time before it was set going.
+	expect(clock.at(201)).toBe(from + 1);
+	clock.play(201.5);
+	expect(clock.at(202)).toBe(from + 2);
+	expect(clock.at(199)).toBe(from);
+	clock.stop(201);
+	expect([clock.at(900), clock.playing(900)]).toEqual([from + 1, false]);
+	// Nobody was speaking: on from the same place.
+	clock.play(1000);
+	expect(clock.at(1000)).toBe(from + 1);
+	expect(from + 1).toBeLessThan(to);
+	expect(clock.at(1e6)).toBe(end);
+	expect(clock.playing(1e6)).toBe(false);
+	clock.play(1e6);
+	expect(clock.at(2e6)).toBe(end);
+	clock.to(-3, 2e6);
+	expect([clock.at(3e6), clock.playing(3e6)]).toEqual([0, false]);
+	expect(() => clock.to(Number.NaN, 0)).toThrow(RangeError);
+	expect(createClock([]).seconds()).toBe(0);
+});
+
+test("stopped in the middle of words, it resumes at the beginning of their beat", () => {
+	const clock = createClock(tables);
+	const { from, to } = when("e6");
+	for (const [stopped, resumed] of [
+		[from + 1, from],
+		[to - 0.01, from],
+		[from, from],
+		// The words of the first beat are over, though the peach still drifts.
+		[when("e1").to, when("e1").to],
+		[1, 0],
+	] as const) {
+		clock.to(stopped, 10);
+		clock.play(10);
+		clock.stop(10);
+		clock.play(20);
+		expect(clock.at(20)).toBeCloseTo(resumed, 9);
+		clock.stop(20);
+	}
+	expect(when("e7").from).toBe(from);
+});
+
+test("a second gone to while it plays is played on from; an event once more, from its beginning", () => {
+	const clock = createClock(tables);
+	clock.play(0);
+	clock.to(1, 5);
+	expect(clock.at(5.5)).toBe(1.5);
+	clock.again("e5", 6);
+	expect(clock.at(6)).toBe(when("e5").from);
+	expect(clock.playing(6)).toBe(true);
+	clock.stop(7);
+	clock.again("e4", 8);
+	expect([clock.at(9), clock.playing(9)]).toEqual([when("e4").from, false]);
+	expect(() => clock.again("e99", 9)).toThrow("no such event: e99");
+	// From the end it goes back, but stands there until it is set going.
+	clock.play(9);
+	clock.again("e1", 1e6);
+	expect([clock.at(2e6), clock.playing(2e6)]).toEqual([0, false]);
+});
+
+test("when the work changes, the clock stays with the event it was at", () => {
+	const clock = createClock(tables);
+	clock.to(when("e5").from + 0.5, 0);
+	const longer = peachWork();
+	longer.scenes[0]!.beats.unshift(
+		beat("b0", { id: "e0", do: "wait", long: "long" }),
+	);
+	const later = tablesOf(longer);
+	expect(whenIn(later, "e5").from).toBeCloseTo(when("e5").from + 2.5, 9);
+	clock.change(later, 0);
+	expect(clock.at(9)).toBeCloseTo(whenIn(later, "e5").from + 0.5, 9);
+	expect(clock.playing(9)).toBe(false);
+	// What is no longer there leaves it at the second it was at, or at the last there is.
+	const shorter = peachWork();
+	shorter.scenes[0]!.beats.splice(1);
+	clock.change(tablesOf(shorter), 0);
+	expect(clock.at(9)).toBe(tablesOf(shorter)[0]!.to);
+	clock.change([], 0);
+	expect(clock.at(9)).toBe(0);
+});
+
+test("the viewer's view goes before the work's until they give it back", () => {
+	const view = createView();
+	const { eye, to, fov } = bank.shots.medium;
+	expect(view.shotOf({ shot: "wide" }, bank)).toBe("wide");
+	view.choose("medium");
+	for (const shot of ["wide", "medium", "wide"]) {
+		expect(view.shotOf({ shot }, bank)).toBe("medium");
+		expect(view.seen({ shot }, bank)).toEqual({ eye, to, fov });
+	}
+	view.giveBack();
+	expect([view.chosen(), view.shotOf({ shot: "wide" }, bank)]).toEqual([
+		undefined,
+		"wide",
+	]);
+	// A stage without a shot of the name is seen as the work has it.
+	view.choose("constructor");
+	expect(view.shotOf({ shot: "wide" }, bank)).toBe("wide");
+	expect(() => view.seen({ shot: "none" }, bank)).toThrow("no such shot");
+});
+
+test("subtitles show who says what, and nothing while nobody does", () => {
+	const { element, show } = createSubtitles((who) => who.toUpperCase());
+	const parts = () =>
+		[...element.children].map((it) =>
+			(it as HTMLElement).hidden ? null : it.textContent,
+		);
+	expect(element.hidden).toBe(true);
+	show({ who: "ann", text: "<b>Look</b>" });
+	expect([element.hidden, ...parts()]).toEqual([false, "ANN", "<b>Look</b>"]);
+	show({ text: "Then" });
+	expect(parts()).toEqual([null, "Then"]);
+	show(undefined);
+	expect(element.hidden).toBe(true);
+});
+
+type Asked = Readonly<Record<string, unknown>>;
+/** Stages, people and things that only write down what they are told. */
+function theatre(saying?: (text: string) => number) {
+	const drawn: { from: Seen; second: number; time: string }[] = [];
+	const stood: {
+		who: Asked;
+		now: Parameters<PersonDrawn["stand"]>[0];
+		second: number;
+		around: Around;
+	}[] = [];
+	const seen: Vector3[] = [];
+	const log: string[] = [];
+	const stages: StageDrawn[] = [];
+	const wait: { until?: Promise<void> } = {};
+	/** What was on a stage each time that it was drawn. */
+	const on: Object3D[][] = [];
+	const renderer = {
+		domElement: document.createElement("canvas"),
+	} as unknown as WebGLRenderer;
+	const grip = { palm: [0, 0, 0], into: [0, 0, 1] } as const;
+	const show = createShow({
+		renderer,
+		registered,
+		...(saying && { saying }),
+		lost: () => log.push("lost"),
+		makers: {
+			stages: {
+				"river-bank": (_, { seed }) => {
+					log.push(`stage ${seed}`);
+					const actors = new Group();
+					const stage: StageDrawn = {
+						actors,
+						groundAt: (x, z) => x / 10 + z,
+						waterAt: () => 2,
+						async prepare() {
+							log.push(`prepare ${actors.children.length}`);
+							await wait.until;
+						},
+						resize: (...size) => void log.push(`size ${size.join()}`),
+						draw(from, second, time) {
+							drawn.push({ from, second, time });
+							on.push([...actors.children]);
+						},
+						dispose: () => void log.push(`stage ${seed} goes`),
+					};
+					stages.push(stage);
+					return stage;
+				},
+			},
+			props: {
+				"giant-peach": (): PropDrawn => {
+					log.push("peach");
+					const object = new Object3D();
+					object.name = "peach";
+					object.matrixAutoUpdate = false;
+					return {
+						object,
+						grips: { left: grip, right: grip },
+						lies: 0.2,
+						floats: 0.1,
+						dispose: () => void log.push("peach goes"),
+					};
+				},
+			},
+			body: () => body,
+			person(who): PersonDrawn {
+				const { age = "somebody" } = who;
+				log.push(`person ${String(age)}`);
+				const hands = new Matrix4();
+				const object = new Object3D();
+				object.name = String(age);
+				return {
+					object,
+					body,
+					eyes: 1.4,
+					stand(now, second, around) {
+						stood.push({ who, now, second, around });
+						if (now.looks) seen.push(around.seen(now.looks.at));
+						hands.makeTranslation(now.at[0], 1, now.at[1]);
+					},
+					hands: (into) => into.copy(hands),
+					dispose: () => void log.push(`person ${String(age)} goes`),
+				};
+			},
+		},
+	});
+	return { show, drawn, stood, seen, log, stages, on, renderer, wait };
+}
+async function playing(raw: unknown = peachWork()) {
+	const all = theatre();
+	await all.show.put(judged(raw), 0);
+	all.stood.length = 0;
+	return all;
+}
+const names = (objects: readonly Object3D[]) => objects.map(({ name }) => name);
+/** Where the middle of the peach is on the stage. */
+const peachOn = (stage: StageDrawn) =>
+	stage.actors.children.find(({ name }) => name === "peach")!.matrix;
+
+test("a scene is handed to those who draw it, and the picture taken from the view", async () => {
+	const { show, stood, drawn, on, log } = await playing();
+	expect(log).toEqual(["stage 12", "person 72", "peach", "prepare 2"]);
+	expect(show.tables()).toEqual(tables);
+	const { scene, shot, table } = show.draw(3)!;
+	expect(scene).toEqual(sceneAt(tables[0]!, 3));
+	expect([shot, table.scene]).toEqual(["wide", "river"]);
+	expect(stood[0]).toMatchObject({
+		now: scene.people.get("grandmother")!,
+		second: 3,
+	});
+	expect(names(on[0]!)).toEqual(["72", "peach"]);
+	const { wide, medium } = bank.shots;
+	expect(drawn[0]).toMatchObject({
+		from: { eye: wide.eye },
+		second: 3,
+		time: "morning",
+	});
+	show.view.choose("medium");
+	expect(show.draw(3)!.shot).toBe("medium");
+	expect(drawn[1]).toMatchObject({ from: { eye: medium.eye }, second: 3 });
+	expect(() => show.draw(Number.NaN)).toThrow(RangeError);
+	show.dispose();
+	expect(log.slice(4)).toEqual([
+		"person 72 goes",
+		"peach goes",
+		"stage 12 goes",
+	]);
+});
+
+test("each scene has its own light and its own people on the one stage", async () => {
+	const work = twoScenes();
+	work.cast.push({
+		id: "grandfather",
+		name: "おじいさん",
+		person: { age: 80 },
+	});
+	const [, home] = work.scenes;
+	home!.time = "evening";
+	home!.begins = { at: { grandfather: "bank" } };
+	home!.beats = [
+		beat("b5", {
+			id: "e8",
+			do: "walk",
+			who: "grandfather",
+			to: "washing-place",
+		}),
+	];
+	const { show, drawn, on, log, stages } = await playing(work);
+	expect(stages).toHaveLength(1);
+	expect(log.filter((it) => it.startsWith("prepare"))).toEqual(["prepare 3"]);
+	const [river, second] = show.tables();
+	for (const t of [1, second!.from + 0.5, river!.to - 0.1, second!.to])
+		show.draw(t);
+	expect(on.map(names)).toEqual([
+		["72", "peach"],
+		["80"],
+		["72", "peach"],
+		["80"],
+	]);
+	expect(drawn.map(({ time }) => time)).toEqual([
+		"morning",
+		"evening",
+		"morning",
+		"evening",
+	]);
+});
+
+test("when the work changes, only what is new is made and only what is gone goes", async () => {
+	const { show, log } = await playing(twoScenes());
+	log.length = 0;
+	const put = async (change: (work: ReturnType<typeof twoScenes>) => void) => {
+		const work = twoScenes();
+		change(work);
+		await show.put(judged(work), 0);
+		return log.splice(0);
+	};
+	expect(
+		await put(({ scenes }) => (scenes[0]!.beats[3]!.events[0]!.text = "おや")),
+	).toEqual([]);
+	expect(await put(({ scenes }) => (scenes[1]!.time = "night"))).toEqual([]);
+	expect(await put(({ cast }) => (cast[0]!.person.age = 50))).toEqual([
+		"person 72 goes",
+		"person 50",
+		"prepare 2",
+	]);
+	expect(await put((work) => (work.seed = 3))).toEqual([
+		"person 50 goes",
+		"peach goes",
+		"stage 12 goes",
+		"stage 3",
+		"person 72",
+		"peach",
+		"prepare 2",
+	]);
+	expect(await put((work) => (work.scenes = []))).toEqual([
+		"person 72 goes",
+		"peach goes",
+		"stage 3 goes",
+	]);
+	expect(show.draw(0)).toBeUndefined();
+	expect(show.marks()).toEqual([]);
+});
+
+test("nothing is drawn before it is ready, and a work that has been replaced is not finished", async () => {
+	const { show, log, wait, drawn } = theatre();
+	let open = () => {};
+	wait.until = new Promise((then) => (open = then));
+	const first = show.put(judged(peachWork()), 0);
+	expect(show.draw(0)).toBeUndefined();
+	const two = twoScenes();
+	two.cast[0]!.person.age = 50;
+	const second = show.put(judged(two), 0);
+	expect(show.draw(0)).toBeUndefined();
+	open();
+	await Promise.all([first, second]);
+	// One stage, never got ready twice at once: once more for whoever came meanwhile.
+	expect(log).toEqual([
+		"stage 12",
+		"person 72",
+		"peach",
+		"prepare 2",
+		"person 72 goes",
+		"person 50",
+		"prepare 2",
+	]);
+	expect(show.draw(0)!.table.scene).toBe("river");
+	expect(drawn).toHaveLength(1);
+	expect(show.tables()).toHaveLength(2);
+});
+
+test("the marks are told of where they are on the picture", async () => {
+	const { show, log } = await playing();
+	show.resize(1600, 900, 1);
+	expect(log.at(-1)).toBe("size 1600,900,1");
+	expect(show.marks()).toEqual([]);
+	show.draw(0);
+	const marks = new Map(show.marks().map(({ mark, x, y }) => [mark, { x, y }]));
+	for (const { x, y } of marks.values()) {
+		expect(x).toBeWithin(0, 1);
+		expect(y).toBeWithin(0, 1);
+	}
+	// What lies on the side of +x is on the right, seen from +z.
+	expect(marks.get("washing-place")!.x).toBeGreaterThan(
+		marks.get("shallows")!.x,
+	);
+	show.view.choose("above");
+	show.draw(0);
+	expect(show.marks().map(({ mark }) => mark)).toContain("upstream");
+});
+
+test("once the graphics card is lost it tells of it, and draws no more", async () => {
+	const { show, log, renderer } = await playing();
+	renderer.domElement.dispatchEvent(new Event("webglcontextlost"));
+	expect(log.at(-1)).toBe("lost");
+	expect(show.draw(1)).toBeUndefined();
+});
+
+test("a thing lies on the ground or in the water, and those who are to pick it up are told the same place", async () => {
+	const { show, stood, stages } = await playing();
+	const [stage] = stages;
+	const { at, from } = { at: bank.marks.shallows!.spot, from: when("e5").from };
+	const heights = new Set<number>();
+	for (let t = from; t < from + body.lifting * body.grasp; t += 0.1) {
+		stood.length = 0;
+		show.draw(t);
+		const { now, around } = stood.at(-1)!;
+		expect(around.lying("peach", now.lift!.lies)).toEqual(peachOn(stage!));
+		const place = new Vector3().setFromMatrixPosition(peachOn(stage!));
+		expect([place.x, place.z]).toEqual([...at]);
+		expect(place.y).toBeCloseTo(2.1, 1);
+		heights.add(place.y);
+	}
+	// It bobs, but by the second alone.
+	expect(heights.size).toBeGreaterThan(5);
+	const { around } = stood[0]!;
+	const y = (lies: Parameters<Around["lying"]>[1]) =>
+		new Vector3().setFromMatrixPosition(around.lying("peach", lies)).y;
+	expect(y({ at: [1, 3], yaw: 0, afloat: false })).toBeCloseTo(3.3, 9);
+	// Where the water is not deep enough it lies on the bottom.
+	expect(y({ at: [1, 3], yaw: 0, afloat: true })).toBeCloseTo(3.3, 9);
+	expect(() =>
+		around.lying("plum", { at: [0, 0], yaw: 0, afloat: false }),
+	).toThrow("no such thing: plum");
+});
+
+test("a thing that is held is where the hands are, and whoever looks at it looks there", async () => {
+	const { show, seen, stages } = await playing();
+	const { people } = show.draw(end)!.scene;
+	const [x, z] = people.get("grandmother")!.at;
+	expect(new Vector3().setFromMatrixPosition(peachOn(stages[0]!))).toEqual(
+		new Vector3(x, 1, z),
+	);
+	expect(seen.at(-1)).toEqual(new Vector3(x, 1, z));
+});
+
+test("people are looked at in the eyes, and marks where things lie", async () => {
+	const { show, stood } = await playing();
+	show.draw(0);
+	const { now, around } = stood[0]!;
+	const [x, z] = now.at;
+	expect(around.seen("grandmother").y).toBeCloseTo(x / 10 + z + 1.4, 9);
+	expect(around.seen("bank").toArray()).toEqual([8, 5.8, 5]);
+	expect(around.seen("shallows").toArray()).toEqual([-2, 2, 0.4]);
+	expect(() => around.seen("moon")).toThrow("no such mark: moon");
+});
+
+test("playing goes on when the work gets shorter, and what has not begun begins with what is new", () => {
+	const later = peachWork();
+	later.scenes[0]!.beats.push(
+		beat("b8", { id: "e8", do: "wait", long: "long" }),
+	);
+	const long = createClock(tablesOf(later));
+	long.to(whenIn(tablesOf(later), "e8").from + 0.5, 0);
+	long.play(0);
+	const quick = peachWork();
+	quick.scenes[0]!.beats = [beat("b8", { id: "e8", do: "wait", long: "long" })];
+	long.change(tablesOf(quick), 0);
+	expect([long.at(0), long.playing(0)]).toEqual([expect.closeTo(0.5, 9), true]);
+
+	const waiting = createClock(tables);
+	const told = peachWork();
+	told.scenes[0]!.beats.unshift(
+		beat("b0", { id: "e0", do: "wait", long: "long" }),
+	);
+	waiting.change(tablesOf(told), 0);
+	expect([waiting.at(9), waiting.playing(9)]).toEqual([0, false]);
+});
+
+test("a work whose words cannot be timed leaves the one before as it was", async () => {
+	let long = 2;
+	const { show } = theatre(() => long);
+	await show.put(judged(peachWork()), 0);
+	const [before, seen] = [show.tables(), show.draw(1)!];
+	long = Number.NaN;
+	const other = peachWork();
+	other.seed = 13;
+	expect(show.put(judged(other), 0)).rejects.toThrow();
+	expect(show.tables()).toBe(before);
+	expect(show.draw(1)).toEqual(seen);
+	show.dispose();
+});

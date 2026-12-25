@@ -1,6 +1,12 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"ignoreExportsUsedInFile": true,
-	"entry": ["browser/*-page.ts", "scripts/*.ts"],
-	"project": ["src/**"]
+	"entry": [
+		"browser/*-page.ts",
+		"scripts/*.ts",
+		"scripts/play/{shore,*page}.ts",
+		"scripts/play/acting/look*.ts",
+		"studio/shared/{play,stage,making}.ts"
+	],
+	"project": ["src/**", "scripts/play/**", "scripts/write/**"]
 }

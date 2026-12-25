@@ -1,0 +1,285 @@
+/** What acting has to know of somebody once they are dressed: how long, how thick, how fast, and how they stand. */
+import { Matrix4, Vector3 } from "three";
+import type { Body } from "../../../src/play";
+import {
+	bent,
+	type Dressed,
+	idle,
+	type Motion,
+	moved,
+	type Rig,
+	type Side,
+	type Stance,
+	walk,
+} from "./people";
+import { Bones, both, clamp, mix } from "./turns";
+
+export type Foot = {
+	/** From the sole up to the ankle. */
+	high: number;
+	/** From the ankle: where the heel rolls on the ground, the joint of the toes, and how far the toes and the heel go. */
+	heel: Vector3;
+	ball: Vector3;
+	tip: number;
+	back: number;
+	/** The sole's own corners: those that go with the foot from the ankle, those that go with the toes from their joint. */
+	sole: { foot: Vector3[]; toes: Vector3[] };
+	/** Where it is when they stand: the ankle beside and before the middle of the body, and degrees outward. */
+	stands: { x: number; z: number; out: number };
+	/** How far to the side the leg hangs. */
+	hip: number;
+};
+export type Hand = {
+	/** From the wrist to the middle of the palm's skin, the way of the fingers, and the way that the palm looks. */
+	palm: Vector3;
+	fingers: Vector3;
+	faces: Vector3;
+	/** Across the hand: the fingers bend about it. */
+	across: Vector3;
+};
+export type Built = {
+	rig: Rig;
+	joints: Float32Array;
+	sight: readonly [Vector3, Vector3];
+	seed: number;
+	/** 0 until they are fifty-five, 1 when they are eighty. */
+	old: number;
+	/** How high the soles raise them. */
+	lift: number;
+	idle: Motion;
+	walk: Motion;
+	feet: Record<Side, Foot>;
+	hands: Record<Side, Hand>;
+	/** The leg from the hip to the ankle, the arm from the shoulder to the wrist. */
+	leg: number;
+	arm: number;
+	/** The front of the belly, the breast and the thighs, clothes and all, as a few hundred corners. */
+	front: Held;
+	/** Half as wide as they are at each height, every few centimetres from the ground, as they stand. */
+	wide: readonly number[];
+	body: Body;
+	eyes: number;
+};
+/** Corners, and the bones that hold them. */
+type Held = { at: Float32Array; of: Uint8Array; hold: Uint8Array };
+
+export function builtOf(rig: Rig, dressed: Dressed): Built {
+	const { made, person, fit, lift, pieces } = dressed;
+	const { joints, sight } = made;
+	const who = { rig, joints, sight, age: person.age };
+	const old = clamp((person.age - 55) / 25);
+	const own = { idle: idle(who, fit), walk: walk(who, fit) };
+	const stands = new Bones({ rig, joints }, own.idle.at(0));
+	const worn: Held[] = [made, ...pieces];
+	const between = (a: string, b: string) =>
+		stands.rest(a).distanceTo(stands.rest(b));
+	const nose = stands
+		.at("left_eye")
+		.add(stands.at("right_eye"))
+		.multiplyScalar(0.5);
+	return {
+		rig,
+		joints,
+		sight,
+		seed: person.seed,
+		old,
+		lift,
+		...own,
+		feet: both((side) => footOf(stands, worn, lift, side)),
+		hands: both((side, g) => handOf(stands, made, side, g)),
+		leg: between("left_leg", "left_knee") + between("left_knee", "left_foot"),
+		arm: between("left_arm", "left_elbow") + between("left_elbow", "left_hand"),
+		front: frontOf(rig, stands, worn),
+		wide: wideOf(rig, joints, own.idle.at(0), worn),
+		body: {
+			speed: own.walk.speed,
+			quickening: mix(1.2, 0.85, old),
+			turning: mix(1.75, 1.25, old),
+			lifting: mix(4.1, 5.2, old),
+			grasp: 0.45,
+		},
+		eyes: nose.y + lift,
+	};
+}
+
+/** How much of a corner goes with some bones, 0 to 1. */
+function share({ of, hold }: Held, v: number, bones: ReadonlySet<number>) {
+	let sum = 0;
+	for (let k = 0; k < 4; k++)
+		if (bones.has(of[v * 4 + k]!)) sum += hold[v * 4 + k]!;
+	return sum / 255;
+}
+
+function footOf(
+	stands: Bones,
+	worn: readonly Held[],
+	lift: number,
+	side: Side,
+): Foot {
+	const [ankle, ball, toes] = [
+		stands.rest(`${side}_foot`),
+		stands.rest(`${side}_toe_base`),
+		stands.index(`${side}_toe_base`),
+	];
+	const both = new Set([stands.index(`${side}_foot`), toes]);
+	// The lowest corner in each square centimetre or so: the sole, whatever shoe it is of.
+	const low = new Map<string, { at: Vector3; toes: boolean }>();
+	for (const piece of worn)
+		for (let v = 0; v < piece.at.length / 3; v++) {
+			const y = piece.at[v * 3 + 1]!;
+			if (y > 0.03 - lift || share(piece, v, both) < 0.98) continue;
+			const at = new Vector3().fromArray(piece.at, v * 3);
+			const key = `${Math.round(at.x / 0.025)} ${Math.round(at.z / 0.02)}`;
+			if ((low.get(key)?.at.y ?? 1) > y)
+				low.set(key, {
+					at,
+					toes: share(piece, v, new Set([toes])) > 0.5,
+				});
+		}
+	const sole = [...low.values()].filter(({ at }) => at.y < 0.022 - lift);
+	const far = sole.map(({ at }) => at.z - ankle.z);
+	const [back, tip] = [Math.min(...far), Math.max(...far)];
+	const at = stands.at(`${side}_foot`);
+	const ahead = new Vector3(0, 0, 1).applyQuaternion(
+		stands.turn(`${side}_foot`),
+	);
+	return {
+		high: ankle.y + lift,
+		heel: heelOf(sole.map(({ at }) => at.clone().sub(ankle))),
+		ball: ball.clone().sub(ankle),
+		tip,
+		back,
+		sole: {
+			foot: sole.filter((it) => !it.toes).map((it) => it.at.clone().sub(ankle)),
+			toes: sole.filter((it) => it.toes).map((it) => it.at.clone().sub(ball)),
+		},
+		stands: {
+			x: at.x,
+			z: at.z,
+			out: (Math.atan2(ahead.x, ahead.z) * 180) / Math.PI,
+		},
+		hip: Math.abs(stands.rest(`${side}_leg`).x),
+	};
+}
+
+/** The corner of a sole that comes down first when the toes are up. */
+function heelOf(sole: readonly Vector3[]) {
+	const low = ({ y, z }: Vector3) => y * 0.96 + z * 0.29;
+	const { y, z } = sole.reduce((a, b) => (low(b) < low(a) ? b : a));
+	return new Vector3(0, y, z);
+}
+
+function handOf(
+	stands: Bones,
+	made: Held & { normal: Float32Array },
+	side: Side,
+	g: 1 | -1,
+): Hand {
+	const rest = (name: string) => stands.rest(`${side}_hand${name}`);
+	const wrist = rest("");
+	const middle = rest("_middle_1");
+	const fingers = middle.clone().sub(wrist).normalize();
+	const faces = new Vector3()
+		.crossVectors(rest("_index_1").sub(rest("_pinky_1")), fingers)
+		.normalize()
+		.multiplyScalar(-g);
+	// From between the bones out to the skin of the palm.
+	const heart = wrist.clone().lerp(middle, 0.68);
+	const own = new Set(
+		stands.names.flatMap((name, j) =>
+			name.startsWith(`${side}_hand`) ? [j] : [],
+		),
+	);
+	const skin: number[] = [];
+	for (let v = 0; v < made.at.length / 3; v++) {
+		if (share(made, v, own) < 0.6) continue;
+		if (new Vector3().fromArray(made.normal, v * 3).dot(faces) < 0.7) continue;
+		const off = new Vector3().fromArray(made.at, v * 3).sub(heart);
+		const out = off.dot(faces);
+		if (off.addScaledVector(faces, -out).length() < 0.014) skin.push(out);
+	}
+	// (Skin gives: the thing lies a little deeper than the ball of the thumb is high.)
+	const thick = skin.length
+		? skin.reduce((sum, out) => sum + out, 0) / skin.length + 0.002
+		: 0.014;
+	return {
+		palm: heart.addScaledVector(faces, thick).sub(wrist),
+		fingers,
+		faces,
+		across: new Vector3().crossVectors(fingers, faces).normalize(),
+	};
+}
+
+/** The corners that stand out the furthest to the front, one in every few centimetres. */
+function frontOf(rig: Rig, stands: Bones, worn: readonly Held[]) {
+	const cell = 0.022;
+	const trunk = new Set(
+		rig.names.flatMap((name, j) => (/hips|spine|_leg/.test(name) ? [j] : [])),
+	);
+	const low = new Set(
+		rig.names.flatMap((name, j) => (/hips|spine_1|_leg/.test(name) ? [j] : [])),
+	);
+	const [knee, neck] = [stands.rest("left_knee").y, stands.rest("neck").y];
+	const best = new Map<string, { piece: Held; v: number; z: number }>();
+	for (const piece of worn) {
+		// (Hair, what hangs from the neck and the hem of a skirt give way to what is carried.)
+		let clothes = false;
+		for (let v = 0; v < piece.at.length / 3 && !clothes; v++)
+			clothes = share(piece, v, low) > 0.5;
+		if (!clothes) continue;
+		for (let v = 0; v < piece.at.length / 3; v++) {
+			const [x, y, z] = [0, 1, 2].map((k) => piece.at[v * 3 + k]!) as [
+				number,
+				number,
+				number,
+			];
+			if (y < knee || y > neck - 0.05 || Math.abs(x) > 0.24 || z < 0) continue;
+			if (share(piece, v, trunk) < 0.97) continue;
+			const key = `${Math.round(x / cell)} ${Math.round(y / cell)}`;
+			if ((best.get(key)?.z ?? -1) < z) best.set(key, { piece, v, z });
+		}
+	}
+	const all = [...best.values()];
+	const picked = <T extends Float32Array | Uint8Array>(
+		of: (piece: Held) => T,
+		size: number,
+	) =>
+		all.flatMap(({ piece, v }) => [
+			...of(piece).subarray(v * size, v * size + size),
+		]);
+	return {
+		at: Float32Array.from(picked((it) => it.at, 3)),
+		of: Uint8Array.from(picked((it) => it.of, 4)),
+		hold: Uint8Array.from(picked((it) => it.hold, 4)),
+	};
+}
+
+/** Metres from one height of `Built.wide` to the next. */
+export const LAYER = 0.03;
+function wideOf(
+	rig: Rig,
+	joints: Float32Array,
+	stance: Stance,
+	worn: readonly Held[],
+) {
+	const trunk = new Set(
+		rig.names.flatMap((name, j) => (/hips|spine/.test(name) ? [j] : [])),
+	);
+	const bones = moved(rig, joints, stance);
+	const out: number[] = [];
+	for (const piece of worn) {
+		const at = bent(piece.at, piece, bones);
+		for (let v = 0; v < at.length / 3; v++) {
+			const [x, y, z] = [at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!];
+			if (y < 0 || Math.abs(z) > 0.13 || share(piece, v, trunk) < 0.97)
+				continue;
+			const layer = Math.floor(y / LAYER);
+			out[layer] = Math.max(out[layer] ?? 0, Math.abs(x));
+		}
+	}
+	return Array.from(out, (it) => it ?? 0);
+}
+
+/** Where on the stage the person's own frame is. */
+export const rootAt = (at: Vector3, yaw: number) =>
+	new Matrix4().makeRotationY(yaw).setPosition(at);

@@ -1,0 +1,309 @@
+/**
+ * Plays a work on the screen, scene after scene. It holds the clock and the view, and has the stages, the people and
+ * the things made that it needs: each once, and kept while the work changes under it. Whoever calls runs the loop and
+ * tells the time.
+ */
+import { PerspectiveCamera, Vector3, type WebGLRenderer } from "three";
+import {
+	tableAt,
+	timetables,
+	type Body,
+	type Judgement,
+	type Registered,
+	type Scene,
+	type Timetable,
+	type Timing,
+	type Work,
+} from "../play";
+import { known } from "../play/registered";
+import { createClock, type Clock } from "./clock";
+import type { MakeStage, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
+import { setting, type Setting } from "./scene";
+import { createView, type View } from "./view";
+
+type Asked = Readonly<Record<string, unknown>>;
+/** Who makes what is seen, by the names that are registered. */
+export type Makers = {
+	stages: Readonly<Record<string, MakeStage>>;
+	props: Readonly<Record<string, () => PropDrawn>>;
+	person(asked: Asked): PersonDrawn;
+	/** How somebody moves, without anybody being drawn. */
+	body(asked: Asked): Body;
+};
+/** Where a mark is on the picture: 0 to 1 from its left and from its top. */
+export type Marked = { mark: string; x: number; y: number };
+export type Shown = {
+	second: number;
+	table: Timetable;
+	scene: Scene;
+	/** The shot it is seen in. */
+	shot: string;
+};
+export type Show = {
+	/**
+	 * From now on this work is played: what of it is new gets made. It is over when all of it can be drawn, or another
+	 * work has come meanwhile.
+	 */
+	put(judged: Judgement, now: number): Promise<void>;
+	/** The scenes that can be shown, one after the other. */
+	tables(): readonly Timetable[];
+	clock: Clock;
+	view: View;
+	/** The picture's size on the page, and how many of its pixels go to one of the page's. */
+	resize(width: number, height: number, pixels: number): void;
+	/**
+	 * Draws the work as it is at that second of it (`clock.at`), and says what it is. Nothing is drawn while there is
+	 * nothing to be seen, or it is still being made.
+	 */
+	draw(second: number): Shown | undefined;
+	/** The marks that are to be seen in what was drawn last. */
+	marks(): Marked[];
+	dispose(): void;
+};
+
+/** A stage with all who come onto it. They are lit by it, so that nobody can go from one to another. */
+type Made = {
+	stage: StageDrawn;
+	people: Map<string, PersonDrawn>;
+	things: Map<string, PropDrawn>;
+	/** How often somebody new came onto it, and up to which of them all has been got ready to be drawn. */
+	came: number;
+	ready: number;
+	/** Goes on while something is still being got ready. */
+	busy?: Promise<void>;
+};
+/** Gives the page its turn. */
+const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
+
+export function createShow({
+	renderer,
+	registered,
+	makers,
+	saying,
+	lost,
+}: {
+	renderer: WebGLRenderer;
+	registered: Registered;
+	makers: Makers;
+	/** Seconds that a text takes, if there is a voice that tells. */
+	saying?: Timing["saying"];
+	/** Told when the graphics card has gone: nothing is drawn from then on, and another show has to be made. */
+	lost?: () => void;
+}): Show {
+	let tables: Timetable[] = [];
+	let work: Work | undefined;
+	const clock = createClock(tables);
+	const view = createView();
+	const made = new Map<string, Made>();
+	let settings = new Map<Timetable, Setting>();
+	let size: Parameters<StageDrawn["resize"]> | undefined;
+	let last: Shown | undefined;
+	/** Counts the works that have been put: one that is no longer the last need not be finished. */
+	let turn = 0;
+	let gone = false;
+	const planOf = ({ stage }: Timetable) =>
+		known(registered.stages, stage, "stage");
+	const loses = () => {
+		gone = true;
+		lost?.();
+	};
+	renderer.domElement.addEventListener("webglcontextlost", loses);
+
+	/** What somebody or something is kept by, on their stage: whoever is asked for otherwise is another. */
+	const keyOf = (id: string) => {
+		const { cast, props } = work!;
+		const it =
+			cast.find((one) => one.id === id)?.person ??
+			props.find((one) => one.id === id)!.prop;
+		return `${id} ${JSON.stringify(it)}`;
+	};
+	const stageOf = ({ stage }: Timetable) => `${stage} ${work!.seed}`;
+
+	/** Has everything made that the tables need, and nothing else kept. */
+	function gather() {
+		const wanted = new Map<string, Timetable[]>();
+		for (const table of tables) {
+			const key = stageOf(table);
+			wanted.set(key, [...(wanted.get(key) ?? []), table]);
+		}
+		for (const [key, { stage, people, things }] of made) {
+			const here = wanted.get(key) ?? [];
+			const keys = new Set(
+				here.flatMap((it) =>
+					[...it.people.keys(), ...it.things.keys()].map(keyOf),
+				),
+			);
+			for (const all of [people, things])
+				for (const [one, drawn] of all) {
+					if (keys.has(one)) continue;
+					drawn.object.removeFromParent();
+					drawn.dispose();
+					all.delete(one);
+				}
+			if (here.length) continue;
+			stage.dispose();
+			made.delete(key);
+		}
+		for (const [key, here] of wanted) {
+			let own = made.get(key);
+			if (!own) {
+				const make = known(makers.stages, here[0]!.stage, "maker of a stage");
+				const stage = make(renderer, { seed: work!.seed });
+				if (size) stage.resize(...size);
+				own = {
+					stage,
+					people: new Map(),
+					things: new Map(),
+					came: 1,
+					ready: 0,
+				};
+				made.set(key, own);
+			}
+			const { people, things } = own;
+			for (const table of here) {
+				for (const id of table.people.keys()) {
+					const { person } = work!.cast.find((one) => one.id === id)!;
+					if (people.has(keyOf(id))) continue;
+					people.set(keyOf(id), makers.person(person));
+					own.came++;
+				}
+				for (const id of table.things.keys()) {
+					const { prop } = work!.props.find((one) => one.id === id)!;
+					if (things.has(keyOf(id))) continue;
+					things.set(keyOf(id), known(makers.props, prop, "maker of a prop")());
+					own.came++;
+				}
+			}
+		}
+	}
+	/** Gets ready whoever is on a stage, one lot after another: a stage is never at it twice at once. */
+	function prepared(own: Made): Promise<void> {
+		if (own.ready === own.came) return Promise.resolve();
+		own.busy ??= preparing(own).finally(() => (own.busy = undefined));
+		return own.busy;
+	}
+	async function preparing(own: Made) {
+		const { stage, people, things } = own;
+		while (own.ready < own.came && [...made.values()].includes(own)) {
+			const { came } = own;
+			stage.actors.clear();
+			for (const { object } of [...people.values(), ...things.values()])
+				stage.actors.add(object);
+			await stage.prepare();
+			own.ready = came;
+		}
+	}
+	function settingOf(table: Timetable): Setting {
+		const old = settings.get(table);
+		if (old) return old;
+		const { stage, people, things } = made.get(stageOf(table))!;
+		const of = <T>(ids: Iterable<string>, all: Map<string, T>) =>
+			new Map([...ids].map((id) => [id, all.get(keyOf(id))!]));
+		const own = setting({
+			table,
+			plan: planOf(table),
+			stage,
+			people: of(table.people.keys(), people),
+			things: of(table.things.keys(), things),
+		});
+		settings.set(table, own);
+		return own;
+	}
+
+	return {
+		clock,
+		view,
+		tables: () => tables,
+		async put(judged, now) {
+			const bodies = Object.fromEntries(
+				judged.work.cast.map(({ id, person }) => [id, makers.body(person)]),
+			);
+			// (If this fails, all stays as it was.)
+			const next = timetables(judged, registered, {
+				bodies,
+				...(saying && { saying }),
+			});
+			const mine = ++turn;
+			[work, tables] = [judged.work, next];
+			settings = new Map();
+			last = undefined;
+			clock.change(tables, now);
+			gather();
+			// The scene that is to be seen now comes first.
+			const first = tableAt(tables, clock.at(now));
+			const order = [...(first ? [first] : []), ...tables].map(stageOf);
+			for (const key of new Set(order)) {
+				await prepared(made.get(key)!);
+				if (mine !== turn) return;
+			}
+			// Whoever plans ahead (a whole walk) does, before it is asked for.
+			for (const table of tables)
+				for (const { moves } of table.people.values())
+					for (const { from } of moves) {
+						settingOf(table).set(from);
+						await pause();
+						if (mine !== turn) return;
+					}
+		},
+		resize(...now) {
+			size = now;
+			for (const { stage } of made.values()) stage.resize(...now);
+		},
+		draw(second) {
+			if (Number.isNaN(second)) throw new RangeError("the time is no number");
+			const table = tableAt(tables, second);
+			const own = table && made.get(stageOf(table));
+			if (gone || !table || !own || own.ready < own.came) return;
+			const { objects, set } = settingOf(table);
+			const { stage } = own;
+			if (
+				stage.actors.children.length !== objects.length ||
+				objects.some(({ parent }) => parent !== stage.actors)
+			) {
+				stage.actors.clear();
+				for (const object of objects) stage.actors.add(object);
+			}
+			const scene = set(second);
+			const plan = planOf(table);
+			stage.draw(view.seen(scene, plan), second, scene.time);
+			last = { second, table, scene, shot: view.shotOf(scene, plan) };
+			return last;
+		},
+		marks() {
+			if (!last || !size) return [];
+			const plan = planOf(last.table);
+			const { stage } = made.get(stageOf(last.table))!;
+			const { eye, to, fov } = view.seen(last.scene, plan);
+			const camera = new PerspectiveCamera(fov, size[0] / size[1]);
+			camera.position.set(...eye);
+			camera.lookAt(...to);
+			camera.updateMatrixWorld();
+			return Object.entries(plan.marks).flatMap(
+				([
+					mark,
+					{
+						at: [x, z],
+					},
+				]) => {
+					const at = new Vector3(x, stage.groundAt(x, z), z).project(camera);
+					return Math.max(Math.abs(at.x), Math.abs(at.y), Math.abs(at.z)) < 1
+						? [{ mark, x: (at.x + 1) / 2, y: (1 - at.y) / 2 }]
+						: [];
+				},
+			);
+		},
+		dispose() {
+			turn++;
+			gone = true;
+			renderer.domElement.removeEventListener("webglcontextlost", loses);
+			for (const { stage, people, things } of made.values()) {
+				for (const one of [...people.values(), ...things.values()]) {
+					one.object.removeFromParent();
+					one.dispose();
+				}
+				stage.dispose();
+			}
+			made.clear();
+		},
+	};
+}

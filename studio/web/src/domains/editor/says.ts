@@ -1,0 +1,36 @@
+import { deeds, partsOf, type Edit, type Work } from "@shared/play";
+
+/** What was done to `work`, in a few words for the list of its versions. */
+export function saysOf([one]: readonly Edit[], work: Work): string {
+	const partOf = (id: string) =>
+		[...partsOf(work)].find(({ it }) => it.id === id);
+	const nameOf = (id: string) => {
+		const part = partOf(id);
+		if (!part) return "カード";
+		if (part.kind === "event") return deeds[part.it.do];
+		if (part.kind === "beat")
+			return part.it.events.map((event) => deeds[event.do]).join("と");
+		if (part.kind === "scene") return `場面「${part.it.title}」`;
+		return `「${part.it.name}」`;
+	};
+	switch (one!.op) {
+		case "addCast":
+			return "人を足した";
+		case "addProp":
+			return "小道具を足した";
+		case "addScene":
+			return "場面を足した";
+		case "addBeat":
+			return `${one!.beat.events.map((event) => deeds[event.do]).join("と")}を足した`;
+		case "addEvent":
+			return `${deeds[one!.event.do]}を足した`;
+		case "change":
+			return one!.id === undefined
+				? "題を直した"
+				: `${nameOf(one!.id)}を直した`;
+		case "move":
+			return `${nameOf(one!.id)}を並べ替えた`;
+		case "remove":
+			return `${nameOf(one!.id)}を消した`;
+	}
+}

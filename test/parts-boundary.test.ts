@@ -8,6 +8,10 @@ import manifest from "../package.json";
  * know nothing of the themes, a theme knows nothing of the others, and what works a shape out needs
  * neither three.js nor a page. The algorithms lie under them all, and know of nothing but one another
  * (docs/algorithms.md). The whole package knows nothing of what is drawn before it.
+ *
+ * Beside the themes there is what plays a work (docs/play.md): `play` works it out in numbers and words, and the
+ * layers after it draw it. No theme reads them, and they read no theme. The studio in which works are made
+ * (studio/README.md) reads all of these, and none of them reads it.
  */
 const root = resolve(import.meta.dirname, "..");
 const src = join(root, "src");
@@ -125,6 +129,18 @@ const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
 const home = (path: string) => path.split("/").slice(0, 2).join("/");
 const isPart = (path: string) => path.startsWith("parts/");
 const isAlgorithm = (path: string) => path.startsWith("algorithms/");
+/** What each layer that plays a script may read besides itself. */
+const playing: Record<string, RegExp> = {
+	play: /^(algorithms\/|zod$)/,
+	player: /^((play|parts)(\/|$)|three(\/|$))/,
+	// (Of `play` and `player` only types: see below.)
+	props: /^((play|player|parts|algorithms)(\/|$)|three(\/|$))/,
+	stages: /^((play|player|parts|algorithms)(\/|$)|three(\/|$))/,
+};
+const layerOf = (path: string) => path.split("/")[0]!;
+const plays = (path: string) => layerOf(path) in playing;
+/** A stage or a thing on it: they know nothing of one another. */
+const drawn = (path: string) => ["stages", "props"].includes(layerOf(path));
 /** What a file imports or fetches: other files as paths from src, packages by name. */
 function imports(path: string) {
 	const source = readFileSync(join(src, path), "utf8");
@@ -139,18 +155,43 @@ function imports(path: string) {
 }
 const isThree = (name: string) => /^three(\/|$)/.test(name);
 
-test("there are algorithms, parts and themes, and what a test may ask for", () => {
+test("there are algorithms, parts and themes, what plays a script, and what a test may ask for", () => {
 	expect(readdirSync(src).sort()).toEqual([
 		"algorithms",
 		"parts",
+		...Object.keys(playing),
 		"testing.ts",
 		"themes",
 	]);
 });
 
+test("each layer that plays a script reads only what it may, and what is drawn no more of the others than their types", () => {
+	const found = files.filter(plays).flatMap((path) =>
+		imports(path)
+			.filter((to) =>
+				layerOf(to) === layerOf(path)
+					? drawn(path) &&
+						// (What lies right in the layer is for all of them.)
+						to.split("/").length > 2 &&
+						home(to) !== home(path)
+					: !playing[layerOf(path)]!.test(to),
+			)
+			.map((to) => `${path} -> ${to}`),
+	);
+	expect(found).toEqual([]);
+	const values = files
+		.filter(drawn)
+		.filter((path) =>
+			/\bimport\s+(?!type\b)[^;]*?from\s*"(\.\.\/)+(play|player)["/]/.test(
+				readFileSync(join(src, path), "utf8"),
+			),
+		);
+	expect(values).toEqual([]);
+});
+
 test("an algorithm reads only algorithms, a part those and parts, a theme only itself and both, and nothing but three.js from outside", () => {
 	const found = files
-		.filter((path) => path !== "testing.ts")
+		.filter((path) => path !== "testing.ts" && !plays(path))
 		.flatMap((path) =>
 			imports(path)
 				.filter(
@@ -167,7 +208,7 @@ test("an algorithm reads only algorithms, a part those and parts, a theme only i
 	expect(files.filter((path) => imports(path).includes("testing"))).toEqual([]);
 });
 
-test("its tests and its own pages stay within the package, and name every package they need", () => {
+test("its tests and its own pages stay within the package and out of the studio, and name every package they need", () => {
 	const named = Object.keys(manifest.devDependencies);
 	const found = ["test", "browser", "scripts"].flatMap((folder) =>
 		readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })
@@ -181,10 +222,9 @@ test("its tests and its own pages stay within the package, and name every packag
 					.map(([, to]) => to!)
 					.filter((to) =>
 						to.startsWith(".")
-							? relative(
-									root,
-									resolve(root, folder, dirname(path), to),
-								).startsWith("..")
+							? /^(\.\.|studio)(\/|$)/.test(
+									relative(root, resolve(root, folder, dirname(path), to)),
+								)
 							: !/^(node|bun):/.test(to) &&
 								!named.some((name) => to === name || to.startsWith(`${name}/`)),
 					)
@@ -242,10 +282,11 @@ test("only the parts' drawing files need three.js", () => {
 	expect(found.sort()).toEqual(drawing.map((path) => `parts/${path}`));
 });
 
-test("what the algorithms and the parts work out does not hang on chance or on the hour", () => {
+test("what the algorithms, the parts and a script's playing work out does not hang on chance or on the hour", () => {
 	const found = files.filter(
 		(path) =>
 			(isAlgorithm(path) ||
+				plays(path) ||
 				(isPart(path) && !drawing.includes(path.slice("parts/".length)))) &&
 			/Math\.random|Date\.now|performance\.now/.test(
 				readFileSync(join(src, path), "utf8"),

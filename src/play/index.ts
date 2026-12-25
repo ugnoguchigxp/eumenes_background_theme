@@ -1,0 +1,21 @@
+/**
+ * Plays a work in numbers: `check` says how much of it can be played, `timetables` when all of that happens, and
+ * `sceneAt` what there is to see at a time. `edited` changes a work. Nothing is drawn here, and nothing remembered from
+ * one time to the next.
+ */
+export { check, partsOf, read, type Fault, type Judgement } from "./check";
+export { digest } from "./digest";
+export { edited, editForm, type Edit, type Edited } from "./edit";
+export type { Body, Registered, StagePlan, Wrong } from "./registered";
+export { sceneAt, type PersonNow, type Scene } from "./scene";
+export { emptyWork, form, type Event, type Time, type Work } from "./script";
+export {
+	lulls,
+	tableAt,
+	timetables,
+	type Lying,
+	type Timetable,
+	type Timing,
+} from "./timetable";
+export { stepAt, type Step } from "./ways";
+export type { Kind } from "./wrong";

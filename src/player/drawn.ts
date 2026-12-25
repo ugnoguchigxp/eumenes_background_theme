@@ -1,0 +1,77 @@
+/**
+ * What a scene is drawn with: the player says what there is to see (../play), and these draw it. Nothing here
+ * remembers the picture before: each is told all that it needs for this one. Metres; y is up; people and things stand
+ * and lie by the stage's own x and z.
+ */
+import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
+import type { Body, Lying, PersonNow, Time } from "../play";
+
+type V = readonly [number, number, number];
+/** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
+export type Seen = { eye: V; to: V; fov: number };
+
+/**
+ * Ground, water, plants, sky, and the light on all of it. Part of it is drawn once and kept on the graphics card: when
+ * the renderer loses its context, the stage is lost with it, and another has to be made.
+ */
+export type StageDrawn = {
+	/** The player puts the people and the things in here; how they are lit, and throw their shadows, the stage sees to. */
+	actors: Group;
+	/** How high the ground is that one stands on, under water too. */
+	groundAt(x: number, z: number): number;
+	/** How high the water stands where something floats. */
+	waterAt(x: number, z: number): number;
+	/** Makes all that its shots show, bit by bit: the page goes on meanwhile. Draws nothing on the screen. */
+	prepare(): Promise<void>;
+	/** The picture's size on the page, and how many of its pixels go to one of the page's. */
+	resize(width: number, height: number, pixels: number): void;
+	/**
+	 * Draws the whole picture, actors and all. What moves by itself (water, leaves) hangs on `second` alone, and the
+	 * light on `time`: one stage does for all the scenes that are played on it.
+	 */
+	draw(from: Seen, second: number, time: Time): void;
+	dispose(): void;
+};
+export type MakeStage = (
+	renderer: WebGLRenderer,
+	/** What the stage leaves open is drawn from it: another seed, other trees. */
+	asked: { seed: number },
+) => StageDrawn;
+
+/** A hand on a thing: where the palm lies, and which way the thing is from it; both from the thing's middle and as it is turned. */
+export type Grip = { palm: V; into: V };
+export type PropDrawn = {
+	/** Its middle is where the object is; the player sets the object's matrix, `matrixAutoUpdate` being off. */
+	object: Object3D;
+	/** The left hand's is on the side of +x: that is the left of whoever is turned as the thing is. */
+	grips: { left: Grip; right: Grip };
+	/** How far its middle is above what it lies on, and above the water that it floats in. */
+	lies: number;
+	floats: number;
+	dispose(): void;
+};
+
+/** What somebody has to know of what is round them. */
+export type Around = {
+	groundAt(x: number, z: number): number;
+	/** The place to look at when they look at somebody, a thing or a mark. */
+	seen(name: string): Vector3;
+	prop(name: string): PropDrawn;
+	/** Where the middle of a thing is that lies so, and how it is turned. */
+	lying(name: string, lies: Lying): Matrix4;
+};
+export type PersonDrawn = {
+	object: Object3D;
+	/** How they move, as built as they are: the timetable is made with it. */
+	body: Body;
+	/** Metres from the ground to their eyes when they stand. */
+	eyes: number;
+	/**
+	 * Has them stand, walk, lift and look as the scene has it at `second`. It may be called more than once for one
+	 * picture: whatever they look at, their hands are where they were.
+	 */
+	stand(now: PersonNow, second: number, around: Around): void;
+	/** Once they stand so: where on the stage the middle of what they hold is, and how it is turned. */
+	hands(into: Matrix4): Matrix4;
+	dispose(): void;
+};

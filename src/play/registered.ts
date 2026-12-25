@@ -1,0 +1,107 @@
+/**
+ * What a script may name, as those who draw it have registered it: names, places and what may be done, in numbers
+ * and words alone. Metres; x and z lie on the ground, and how high that is there the stage knows. A yaw is in
+ * radians about the way up, and 0 looks along +z.
+ */
+
+/** A place on the ground. */
+export type Spot = readonly [x: number, z: number];
+
+/** Where one may stand, and what may lie before one there. */
+export type Mark = {
+	/** What the place is for, in one sentence: whoever writes a script chooses by it. */
+	means: string;
+	/** Where one stands. */
+	at: Spot;
+	/** Where a thing lies there; who stands there faces it. */
+	spot: Spot;
+	/** What lies there floats. */
+	afloat?: boolean;
+};
+
+/** What one may walk between two marks, either way; `by` is what it passes, from the first to the second. */
+export type Way = {
+	between: readonly [string, string];
+	by?: readonly Spot[];
+};
+
+/** What carries a thing from the spot of one mark to that of another. */
+export type Stream = {
+	means: string;
+	from: string;
+	to: string;
+	by?: readonly Spot[];
+	/** Metres a second. */
+	speed: number;
+};
+
+/** Where the stage may be looked at from. */
+export type Shot = {
+	means: string;
+	eye: readonly [x: number, y: number, z: number];
+	to: readonly [x: number, y: number, z: number];
+	/** Degrees from the bottom of the picture to its top. */
+	fov: number;
+};
+
+export type StagePlan = {
+	means: string;
+	marks: Readonly<Record<string, Mark>>;
+	ways: readonly Way[];
+	streams: Readonly<Record<string, Stream>>;
+	/** Three that every stage has: all of it, those who act from near, and all of it from above, to see where they are. */
+	shots: Readonly<Record<"wide" | "medium" | "above", Shot>> &
+		Readonly<Record<string, Shot>>;
+	/** The shot that a scene opens with. */
+	opening: string;
+};
+
+/** The marks that no way leads to, where there are ways: things may be there, and nobody stands. */
+export function unreached({ marks, ways }: StagePlan): string[] {
+	const joined = new Set(ways.flatMap(({ between }) => between));
+	return ways.length ? Object.keys(marks).filter((it) => !joined.has(it)) : [];
+}
+
+/** What a work may have done to a thing. */
+export type Deed = "pickUp" | "putDown" | "drift";
+export type PropPlan = { means: string; can: readonly Deed[] };
+
+/** All that there is to choose from. */
+export type Registered = {
+	stages: Readonly<Record<string, StagePlan>>;
+	props: Readonly<Record<string, PropPlan>>;
+	/** What is wrong with what a script asks of a person, as those who make people know it; if any of them look. */
+	people?: (asked: Readonly<Record<string, unknown>>) => Wrong[];
+};
+/** Why something will not do, and what would. */
+export type Wrong = { why: string; may?: string[] };
+
+/** How somebody moves: it follows from how they are built. */
+export type Body = {
+	/** Metres a second at a walk, and how fast that is reached, in metres a second each second. */
+	speed: number;
+	quickening: number;
+	/** Radians a second. */
+	turning: number;
+	/** Seconds to pick a thing up, or to put it down. */
+	lifting: number;
+	/** At what part of picking it up the hands have it, 0 to 1; put down, they let go as long before the end. */
+	grasp: number;
+};
+
+/** What `name` stands for, if it is one of the names given: never what every object has, such as `constructor`. */
+export const own = <T>(
+	names: Readonly<Record<string, T>>,
+	name: string,
+): T | undefined => (Object.hasOwn(names, name) ? names[name] : undefined);
+
+/** The same where a script that has been checked names it. */
+export function known<T>(
+	names: Readonly<Record<string, T>>,
+	name: string,
+	what: string,
+): T {
+	const found = own(names, name);
+	if (found === undefined) throw new RangeError(`no such ${what}: ${name}`);
+	return found;
+}

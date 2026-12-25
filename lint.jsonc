@@ -13,5 +13,7 @@
 		"verification-reports/**",
 		"test-results/**",
 		"playwright-report/**",
+		// It has checks of its own.
+		"studio/**",
 	],
 }

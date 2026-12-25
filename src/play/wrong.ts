@@ -1,0 +1,76 @@
+/** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
+
+type Part = "voice" | "body" | "eyes" | "thing" | "picture";
+type Missing =
+	| "stage"
+	| "mark"
+	| "prop"
+	| "person"
+	| "thing"
+	| "person or thing"
+	| "mark or thing"
+	| "mark, thing or person"
+	| "stream"
+	| "shot"
+	| "part of the work";
+
+/** Told to whoever writes: a program as a rule. */
+const sentences = {
+	form: (where: string, what: string) => `${where}: ${what}`,
+	fixed: (what: string) =>
+		`${what} cannot be changed: put in another, or move or remove it`,
+	into: (what: string, where: string) =>
+		`${what} cannot go into ${where}: a beat goes into a scene, an event into a beat or a scene`,
+	twice: (name: string) => `two are called ${name}`,
+	likeAMark: (name: string) => `a mark of the stage is called ${name} too`,
+	person: (who: string, what: string) => `the person of ${who}: ${what}`,
+	missing: (what: Missing, name: string) => `no such ${what}: ${name}`,
+	away: (name: string) => `${name} is not in this scene`,
+	nothingBefore: () =>
+		'nothing comes before the first scene: it begins with "at"',
+	elsewhere: () =>
+		'the scene before it is on another stage: it begins with "at"',
+	unwritten: () => "the words are not written yet",
+	busy: (part: Part, name: string, with_: string) =>
+		`${{ voice: "the voice", picture: "the picture", thing: name, body: `the body of ${name}`, eyes: `the eyes of ${name}` }[part]} is busy with ${with_} at once`,
+	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
+	held: (who: string, what: string) => `${who} is holding ${what}`,
+	notHeld: (who: string, what: string) => `${who} is not holding ${what}`,
+	oneself: () => "nobody looks at themselves",
+	noWay: (from: string, to: string) => `there is no way from ${from} to ${to}`,
+	notThere: (what: string, at: string, not: string) =>
+		`${what} is at ${at}, not at ${not}`,
+	apart: (who: string, at: string, what: string, there: string) =>
+		`${who} is at ${at}, and ${what} at ${there}`,
+	noPlace: (who: string, at: string) => `${who} cannot be at ${at}`,
+	inTheWay: (who: string, at: string, walker: string) =>
+		`${who} stands at ${at}, which ${walker} has to walk past`,
+	towards: (one: string, other: string) =>
+		`${one} and ${other} walk towards each other on one way`,
+	crowded: (one: string, other: string, at: string) =>
+		`${one} and ${other} are both at ${at}, which has room for one`,
+};
+type Sentences = typeof sentences;
+export type Kind = keyof Sentences;
+
+export type Said = {
+	kind: Kind;
+	names: string[];
+	/** The two together, in a sentence. */
+	why: string;
+	/** What would do instead. */
+	may?: string[];
+};
+export function said<K extends Kind>(
+	kind: K,
+	names: Parameters<Sentences[K]>,
+	may?: readonly string[],
+): Said {
+	const sentence = sentences[kind] as (...names: string[]) => string;
+	return {
+		kind,
+		names,
+		why: sentence(...names),
+		...(may && { may: [...may] }),
+	};
+}

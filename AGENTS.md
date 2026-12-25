@@ -11,9 +11,11 @@
 
 ## 境界
 
-- 部品はテーマを知らない。テーマは他のテーマを知らない。外から読むのは three.js だけ。
+- 部品はテーマを知らない。テーマは他のテーマを知らない。外から読むのは three.js だけ。`src/play/` は Zod も読んでよい。
+- 台本を演じる層（`src/play/`・`src/player/`・`src/stages/`・`src/props/`）は、テーマを読まない。テーマも、この層を読まない。どの層が何を読んでよいかは[説明書の「層」](docs/play.md#層)の表のとおりで、`test/parts-boundary.test.ts` が確かめる。
 - `src/algorithms/` は形を作る計算だけの層。部品もテーマも three.js も知らない。入口は `作る(値, 種)` の形にそろえる（[約束](docs/algorithms.md)）。
 - 会話、感情、声、設定、API、React、人物の GLB を持ち込まない。それらは Eumenes にある。
+- 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。Eumenes には入れず、MCP で使ってもらう（利用者の決定、2026-12-25）。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
 - 音を出さない。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。
 - テーマ「モンサンミッシェル」（`src/themes/mont`）は Eumenes に入れない（利用者の決定、2026-12-25）。`package.json` の `files` で除いてあり、Eumenes の `api/application/vendor.test.ts` も確かめる。Eumenes のメニューや設定にも足さない。

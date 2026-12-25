@@ -1,0 +1,301 @@
+{
+	"faults": {
+		"says not who": [
+			{
+				"step": 1,
+				"why": "events.3.who: Invalid input: expected string, received undefined"
+			}
+		],
+		"an act there is not": [
+			{
+				"step": 1,
+				"why": "events.3.do: Invalid discriminator value. Expected 'narrate' | 'say' | 'walk' | 'look' | 'pickUp' | 'putDown' | 'drift' | 'shot' | 'wait'"
+			}
+		],
+		"seconds of its own": [
+			{
+				"step": 1,
+				"why": "events.3: Unrecognized key: \"seconds\""
+			}
+		],
+		"a prop there is not": [
+			{
+				"step": 2,
+				"why": "no such prop: plum",
+				"may": ["giant-peach", "stone"]
+			}
+		],
+		"a mark there is not": [
+			{
+				"step": 2,
+				"event": "e4",
+				"why": "no such mark or thing: bridge",
+				"may": ["bank", "washing-place", "shallows", "upstream", "peach"]
+			}
+		],
+		"what every object has": [
+			{
+				"step": 2,
+				"why": "no such mark: constructor",
+				"may": ["bank", "washing-place", "shallows", "upstream"]
+			}
+		],
+		"puts down what she has not": [
+			{
+				"step": 3,
+				"event": "e5",
+				"why": "grandmother is not holding peach"
+			}
+		],
+		"picks up with full hands": [
+			{
+				"step": 3,
+				"event": "e8",
+				"why": "grandmother is holding peach"
+			}
+		],
+		"two walks at once": [
+			{
+				"step": 3,
+				"event": "e9",
+				"why": "the body of grandmother is busy with e4 at once"
+			}
+		],
+		"out of reach": [
+			{
+				"step": 4,
+				"event": "e5",
+				"why": "grandmother is at washing-place, and peach at shallows"
+			}
+		],
+		"no way there": [
+			{
+				"step": 4,
+				"event": "e4",
+				"why": "there is no way from washing-place to upstream"
+			}
+		],
+		"drifts from elsewhere": [
+			{
+				"step": 4,
+				"event": "e2",
+				"why": "peach is at bank, not at upstream"
+			}
+		]
+	},
+	"events": [
+		{
+			"id": "e1",
+			"from": 0,
+			"to": 2.84
+		},
+		{
+			"id": "e2",
+			"from": 0,
+			"to": 5.940825
+		},
+		{
+			"id": "e3",
+			"from": 0,
+			"to": 0.6
+		},
+		{
+			"id": "e4",
+			"from": 5.940825,
+			"to": 12.087789
+		},
+		{
+			"id": "e5",
+			"from": 12.087789,
+			"to": 14.487789
+		},
+		{
+			"id": "e6",
+			"from": 14.487789,
+			"to": 16.627789
+		},
+		{
+			"id": "e7",
+			"from": 14.487789,
+			"to": 14.487789
+		}
+	],
+	"seconds": 16.627789,
+	"scenes": [
+		{
+			"t": 0,
+			"her": {
+				"at": [2, 1],
+				"yaw": 3.141593,
+				"looks": {
+					"at": "peach",
+					"how": 0
+				}
+			},
+			"peach": {
+				"at": [-5, -0.6],
+				"yaw": 2.774419,
+				"afloat": true
+			},
+			"words": {
+				"text": "川から大きな桃が流れてきました。"
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 2,
+			"her": {
+				"at": [2, 1],
+				"yaw": 3.141593,
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-3.902142, -0.531384],
+				"yaw": 2.898029,
+				"afloat": true
+			},
+			"words": {
+				"text": "川から大きな桃が流れてきました。"
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 5.5,
+			"her": {
+				"at": [2, 1],
+				"yaw": 3.141593,
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-2.203947, 0.268891],
+				"yaw": 3.114347,
+				"afloat": true
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 8,
+			"her": {
+				"at": [0.962389, 1.051881],
+				"yaw": 4.762347,
+				"walk": {
+					"gone": 1.038907,
+					"pace": 0.95
+				},
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-2, 0.4],
+				"yaw": 3.141593,
+				"afloat": true
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 9.3,
+			"her": {
+				"at": [-0.27107, 1.113553],
+				"yaw": 4.762347,
+				"walk": {
+					"gone": 2.273907,
+					"pace": 0.95
+				},
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-2, 0.4],
+				"yaw": 3.141593,
+				"afloat": true
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 11,
+			"her": {
+				"at": [-1.855319, 1.192766],
+				"yaw": 4.762347,
+				"walk": {
+					"gone": 3.860135,
+					"pace": 0.65923
+				},
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-2, 0.4],
+				"yaw": 3.141593,
+				"afloat": true
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 12.5,
+			"her": {
+				"at": [-2, 1.2],
+				"yaw": 3.141593,
+				"lift": {
+					"act": "pickUp",
+					"what": "peach",
+					"how": 0.171755,
+					"grasp": 0.55,
+					"lies": {
+						"at": [-2, 0.4],
+						"yaw": 3.141593,
+						"afloat": true
+					}
+				},
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"at": [-2, 0.4],
+				"yaw": 3.141593,
+				"afloat": true
+			},
+			"shot": "wide"
+		},
+		{
+			"t": 14,
+			"her": {
+				"at": [-2, 1.2],
+				"yaw": 3.141593,
+				"holds": "peach",
+				"lift": {
+					"act": "pickUp",
+					"what": "peach",
+					"how": 0.796755,
+					"grasp": 0.55,
+					"lies": {
+						"at": [-2, 0.4],
+						"yaw": 3.141593,
+						"afloat": true
+					}
+				},
+				"looks": {
+					"at": "peach",
+					"how": 1
+				}
+			},
+			"peach": {
+				"by": "grandmother"
+			},
+			"shot": "wide"
+		}
+	]
+}

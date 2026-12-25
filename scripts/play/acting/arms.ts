@@ -1,0 +1,171 @@
+/** Arms whose palms come to lie on a thing. */
+import { Quaternion, Vector3 } from "three";
+import type { Built } from "./built";
+import type { Side } from "./people";
+import {
+	all,
+	type Bones,
+	clamp,
+	eased,
+	frame,
+	inverse,
+	within,
+	X,
+} from "./turns";
+
+/** Where a palm is to be, and which way it looks. */
+export type Touch = { palm: Vector3; into: Vector3 };
+type How = {
+	/** Degrees that the elbow stands off to the side; 0 is straight back. */
+	aside: number;
+	/** How far they are bent about the thing, 0 to 1. */
+	curl: number;
+	/** Which way the fingers point while the arm is bent. */
+	along: Vector3;
+};
+
+/** How far an arm stretches, of its whole length. */
+const STRETCH = 0.985;
+
+/** The turns that bring one palm there. `far`: how far the arm is stretched for it, as a part of its length. */
+export function arm(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	{ palm, into }: Touch,
+	{ aside, curl, along }: How,
+) {
+	const g = side === "left" ? 1 : -1;
+	const hand = built.hands[side];
+	const [a, b, c] = ["arm", "elbow", "hand"].map((name) =>
+		bones.rest(`${side}_${name}`),
+	) as [Vector3, Vector3, Vector3];
+	const [upper, fore] = [a.distanceTo(b), b.distanceTo(c)];
+	const down = b.clone().sub(a).normalize();
+	const lower = c.clone().sub(b).normalize();
+	const hang = new Quaternion().setFromUnitVectors(down, new Vector3(0, -1, 0));
+	const from = bones.at(`${side}_arm`);
+	const way = new Vector3(
+		g * Math.sin((aside * Math.PI) / 180),
+		-0.25,
+		-Math.cos((aside * Math.PI) / 180),
+	);
+
+	/** From a place for the wrist to the elbow. */
+	const bent = (wrist: Vector3) => {
+		const line = wrist.clone().sub(from);
+		const whole = line.length();
+		const far = clamp(
+			within(whole, (upper + fore) * STRETCH, 0.96),
+			Math.abs(upper - fore) + 0.03,
+			upper + fore,
+		);
+		line.normalize();
+		const cos = clamp(
+			(upper ** 2 + far ** 2 - fore ** 2) / (2 * upper * far),
+			-1,
+			1,
+		);
+		const out = way.clone().addScaledVector(line, -way.dot(line)).normalize();
+		const elbow = line
+			.clone()
+			.multiplyScalar(cos * upper)
+			.addScaledVector(out, Math.sqrt(1 - cos ** 2) * upper);
+		return { far, whole, out, elbow };
+	};
+	/** The hand turned so that its palm looks into the thing, and its fingers go about that way. */
+	const turned = (fingers: Vector3) => {
+		const f = fingers.clone().addScaledVector(into, -fingers.dot(into));
+		f.normalize();
+		const side_ = new Vector3().crossVectors(f, into);
+		return frame(f, into, side_).multiply(
+			inverse(
+				frame(
+					hand.fingers,
+					hand.faces,
+					new Vector3().crossVectors(hand.fingers, hand.faces),
+				),
+			),
+		);
+	};
+	// The straighter the arm, the more the fingers go on where it goes.
+	const line = palm.clone().sub(from);
+	const straight = eased(line.length() / (upper + fore), 0.55, 1.05);
+	const turn = turned(along.clone().lerp(line.normalize(), straight));
+	const wrist = palm.clone().sub(hand.palm.clone().applyQuaternion(turn));
+	const { far, whole, out, elbow } = bent(wrist);
+
+	const y = elbow.clone().normalize().negate();
+	const x = new Vector3().crossVectors(y, out.clone().negate()).normalize();
+	const aim = frame(x, y, new Vector3().crossVectors(x, y)).multiply(hang);
+	const over = Math.acos(
+		clamp((upper ** 2 + fore ** 2 - far ** 2) / (2 * upper * fore), -1, 1),
+	);
+	const hinge = X.clone().applyQuaternion(inverse(hang));
+	const elbowTurn = all(
+		new Quaternion().setFromAxisAngle(hinge, over - Math.PI),
+		new Quaternion().setFromUnitVectors(lower, down),
+	);
+	const wristTurn = inverse(aim.clone().multiply(elbowTurn)).multiply(turn);
+	// The forearm takes half of what the hand is turned about it.
+	const spin =
+		2 *
+		Math.atan2(
+			new Vector3(wristTurn.x, wristTurn.y, wristTurn.z).dot(lower),
+			wristTurn.w,
+		);
+	const round = Math.atan2(Math.sin(spin), Math.cos(spin));
+	const turns = new Map<string, Quaternion>([
+		[`${side}_arm`, inverse(bones.turn(`${side}_shoulder`)).multiply(aim)],
+		[`${side}_elbow`, elbowTurn],
+		[
+			`${side}_forearm_twist`,
+			new Quaternion().setFromAxisAngle(lower, round / 2),
+		],
+		[`${side}_hand`, wristTurn],
+		...fingers(built, side, curl),
+	]);
+	return {
+		turns,
+		far: whole / (upper + fore),
+		elbow: elbow.add(from),
+	};
+}
+
+/** Fingers a little apart, laid round something wide. */
+function fingers(built: Built, side: Side, curl: number) {
+	const { across, faces } = built.hands[side];
+	const out: [string, Quaternion][] = [];
+	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())
+		for (const [k, much] of [10, 24, 16].entries())
+			out.push([
+				`${side}_hand_${finger}_${k + 1}`,
+				all(
+					new Quaternion().setFromAxisAngle(
+						faces,
+						k ? 0 : (side === "left" ? 1 : -1) * (f - 1.4) * -0.05,
+					),
+					new Quaternion().setFromAxisAngle(
+						across,
+						(much * curl * Math.PI) / 180,
+					),
+				),
+			]);
+	for (const [k, much] of [4, 10, 12].entries())
+		out.push([
+			`${side}_hand_thumb_${k + 1}`,
+			new Quaternion().setFromAxisAngle(across, (much * curl * Math.PI) / 180),
+		]);
+	return out;
+}
+
+/** Lays turns over those that the bones have: at 1 they are as said, at 0 as they were. */
+export function laid(
+	bones: Bones,
+	turns: ReadonlyMap<string, Quaternion>,
+	much: number,
+) {
+	if (much <= 0) return;
+	for (const [name, turn] of turns)
+		bones.turns.set(name, bones.own(name).slerp(turn, much));
+}

@@ -1,0 +1,638 @@
+/** @jest-environment jsdom */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
+import {
+	act,
+	createEvent,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "bun:test";
+import { emptyWork, sample, type Work } from "@shared/play";
+import { fakeHost } from "../../test/host";
+import { fakeServer } from "../../test/server";
+import { openEditor, useEditor, type Editor } from "../domains/editor/context";
+import { createSession } from "../domains/editor/session";
+import { EditorView } from "./editor-view";
+
+let editor: Editor | undefined;
+afterEach(() => {
+	editor?.close();
+	editor = undefined;
+	vi.unstubAllGlobals();
+});
+
+async function opened(work: Work = sample) {
+	const server = fakeServer(work);
+	const stage = fakeHost();
+	const session = createSession(server.opened(), server.server);
+	const own = openEditor(session, stage.host);
+	editor = own;
+	const router = createRouter({
+		routeTree: createRootRoute({
+			component: () => <EditorView editor={own} />,
+		}),
+		history: createMemoryHistory({ initialEntries: ["/works/w1"] }),
+	});
+	render(
+		<QueryClientProvider
+			client={
+				new QueryClient({ defaultOptions: { queries: { retry: false } } })
+			}
+		>
+			<RouterProvider router={router as never} />
+		</QueryClientProvider>,
+	);
+	await screen.findByRole("button", { name: "場面を足す" });
+	const now = () => session.now().judged;
+	return {
+		...server,
+		stage,
+		session,
+		now,
+		user: userEvent.setup(),
+		beats: (scene = 0) =>
+			now().work.scenes[scene]!.beats.map(({ events }) =>
+				events.map(({ id }) => id).join(" "),
+			),
+		saved: () => waitFor(() => expect(session.unsaved()).toBe(false)),
+	};
+}
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const card = (id: string) => document.getElementById(`card-${id}`)!;
+const field = (name: string) => screen.getByLabelText(name);
+
+describe("making a work with the page alone", () => {
+	it("goes from nothing to two scenes that can be played", async () => {
+		const { user, now, saved, opened: kept } = await opened(emptyWork());
+		expect(screen.getByText(/まだ見せられる場面がありません/)).toBeVisible();
+		expect(screen.getByText("まだ何も起きない作品です。")).toBeVisible();
+		await user.type(field("作品の題"), "桃の話");
+		await user.click(button("人を足す"));
+		await user.clear(field("名前"));
+		await user.type(field("名前"), "おばあさん");
+		await user.selectOptions(field("性別"), "女性");
+		await user.click(button("大きな桃を足す"));
+		await user.click(button("場面を足す"));
+		await user.selectOptions(field("おばあさん"), "洗い場");
+		await user.selectOptions(field("大きな桃"), "川上");
+		await user.selectOptions(field("時刻"), "夕方");
+		await user.click(button("流れる"));
+		await user.click(button("語り"));
+		await user.type(field("文"), "桃が流れてきました。");
+		await user.click(field("選んだカードと同時に始める"));
+		await user.click(button("見る"));
+		await user.click(field("選んだカードと同時に始める"));
+		await user.click(button("歩く"));
+		await user.selectOptions(field("どこへ"), "浅瀬");
+		await user.selectOptions(field("速さ"), "ゆっくり");
+		await user.click(button("拾う"));
+		await user.click(button("場面を足す"));
+		await user.click(button("せりふ"));
+		await user.type(field("文"), "重いねえ。");
+		await user.click(button("間"));
+		await user.click(button("見る場所"));
+		await saved();
+
+		const { work, faults } = now();
+		expect(faults).toEqual([]);
+		expect(kept().work).toEqual(work);
+		expect(work).toMatchObject({
+			title: "桃の話",
+			cast: [{ name: "おばあさん", person: { seed: 1, sex: -1 } }],
+			props: [{ prop: "giant-peach" }],
+			scenes: [
+				{
+					time: "evening",
+					begins: { at: { p1: "washing-place", t1: "upstream" } },
+				},
+				{ begins: "as-left", time: "evening" },
+			],
+		});
+		const did = work.scenes.map(({ beats }) =>
+			beats.map(({ events }) => events.map((it) => it.do).join("+")),
+		);
+		expect(did).toEqual([
+			["drift", "narrate+look", "walk", "pickUp"],
+			["say", "wait", "shot"],
+		]);
+		expect(screen.getByRole("link", { name: "見る" })).toHaveAttribute(
+			"href",
+			"/works/w1/play",
+		);
+	});
+
+	it("puts in nothing that somebody is lacking for", async () => {
+		const { user } = await opened(emptyWork());
+		await user.click(button("場面を足す"));
+		for (const name of ["せりふ", "歩く", "見る", "拾う", "置く", "流れる"])
+			expect(button(name)).toBeDisabled();
+		for (const name of ["語り", "見る場所", "間"])
+			expect(button(name)).toBeEnabled();
+		expect(screen.getByText(/人と小道具を足すと/)).toBeVisible();
+	});
+});
+
+describe("the cards", () => {
+	it("change nothing but the words that are written", async () => {
+		const { user, now, saved, asked, stage } = await opened();
+		await user.click(card("e6"));
+		await user.clear(field("文"));
+		await user.type(field("文"), "おや。");
+		await user.tab();
+		await saved();
+		const should = JSON.stringify(sample).replace(
+			"まあ、大きな桃だこと。",
+			"おや。",
+		);
+		expect(JSON.stringify(now().work)).toBe(should);
+		expect(asked).toEqual(["せりふを直した"]);
+		// The stage has shown every letter of it.
+		expect(stage.shown.length).toBeGreaterThan(3);
+		expect(stage.shown.at(-1)).toBe(now());
+	});
+
+	it("can be put in, changed, moved and taken out with the keyboard alone", async () => {
+		const { user, beats, now } = await opened();
+		const press = async (id: string) => {
+			document.getElementById(id)!.focus();
+			await user.keyboard("{Enter}");
+		};
+		await press("card-e4");
+		expect(card("e4")).toHaveAttribute("aria-expanded", "true");
+		await press("add-wait");
+		expect(card("e12")).toHaveFocus();
+		expect(beats()).toEqual(["e1 e2 e3", "e4", "e12", "e5", "e6 e7"]);
+		await press("up-e12");
+		expect(document.getElementById("up-e12")).toHaveFocus();
+		await user.keyboard("{Enter}");
+		expect(beats()[0]).toBe("e12");
+		await press("down-e12");
+		expect(document.getElementById("down-e12")).toHaveFocus();
+		expect(beats()[1]).toBe("e12");
+		await press("with-e12");
+		expect(card("e12")).toHaveFocus();
+		expect(beats()[0]).toBe("e1 e2 e3 e12");
+		await press("apart-e12");
+		expect(beats().slice(0, 2)).toEqual(["e1 e2 e3", "e12"]);
+		await press("remove-e12");
+		expect(card("e4")).toHaveFocus();
+		expect(beats()).toEqual(["e1 e2 e3", "e4", "e5", "e6 e7"]);
+		await press("card-e7");
+		await press("remove-e7");
+		expect(card("e6")).toHaveFocus();
+		expect(now().faults).toEqual([]);
+	});
+
+	it("are dragged to another place", async () => {
+		const { beats } = await opened();
+		const grips = screen.getAllByTitle("つまんで並べ替える");
+		const items = grips.map((grip) => grip.closest("li")!);
+		for (const [i, item] of items.entries())
+			vi.spyOn(item, "getBoundingClientRect").mockReturnValue(
+				new DOMRect(0, i * 100, 300, 100),
+			);
+		const dataTransfer = { setData() {} };
+		// (jsdom knows of no place where something is dragged.)
+		const over = (item: Element, clientY: number) => {
+			const event = createEvent.dragOver(item);
+			Object.defineProperty(event, "clientY", { value: clientY });
+			fireEvent(item, event);
+		};
+		// Nothing is being dragged yet.
+		over(items[1]!, 110);
+		fireEvent.dragStart(grips[3]!, { dataTransfer });
+		over(items[1]!, 110);
+		expect(items[1]).toHaveAttribute("data-over", "before");
+		fireEvent.drop(items[1]!);
+		expect(beats()).toEqual(["e1 e2 e3", "e6 e7", "e4", "e5"]);
+		fireEvent.dragStart(grips[0]!, { dataTransfer });
+		over(items[0]!, 90);
+		fireEvent.drop(items[0]!);
+		fireEvent.dragStart(grips[0]!, { dataTransfer });
+		fireEvent.dragEnd(grips[0]!);
+		expect(beats()[0]).toBe("e1 e2 e3");
+	});
+
+	it("show a name that is not to be had as what it is", async () => {
+		const work = structuredClone(sample);
+		Object.assign(work.scenes[0]!.beats[1]!.events[0]!, { to: "castle" });
+		const { user, now } = await opened(work);
+		await user.click(card("e4"));
+		expect(field("どこへ")).toHaveDisplayValue("castle（ここには無い）");
+		await user.selectOptions(field("どこへ"), "浅瀬");
+		expect(now().work).toEqual(sample);
+	});
+
+	it("say what is wrong with them, and how it is put right", async () => {
+		const { user, now, beats } = await opened();
+		await user.click(card("e4"));
+		await user.click(button("消す"));
+		const wrong = screen.getByText(/おばあさんは洗い場に、桃は浅瀬にあります/);
+		expect(wrong.closest(".card")).toContainElement(card("e5"));
+		expect(screen.getByText("間違い 1")).toBeVisible();
+		expect(screen.getByText(/間違いが1つあります/)).toBeVisible();
+		expect(screen.queryByRole("link", { name: "見る" })).toBeNull();
+		await user.click(button("「歩く」を足して直す"));
+		expect(now().faults).toEqual([]);
+		expect(beats()).toHaveLength(4);
+	});
+
+	it("are sent to a mark that is chosen on the picture", async () => {
+		const { user, now } = await opened();
+		expect(screen.queryByRole("button", { name: "土手の上" })).toBeNull();
+		await user.click(card("e4"));
+		await user.click(button("土手の上"));
+		expect(now().work.scenes[0]!.beats[1]!.events[0]).toMatchObject({
+			to: "bank",
+		});
+		expect(button("土手の上")).toHaveAttribute("aria-pressed", "true");
+		await user.click(card("e3"));
+		await user.click(button("土手の上"));
+		expect(now().work.scenes[0]!.beats[0]!.events[2]).toMatchObject({
+			at: "bank",
+		});
+		// A second press closes the card.
+		await user.click(card("e3"));
+		expect(screen.queryByRole("button", { name: "土手の上" })).toBeNull();
+	});
+});
+
+describe("scenes and cast", () => {
+	it("are moved, begun anew and taken out", async () => {
+		const { user, now, stage } = await opened();
+		await user.click(button(/2\. 土手へ運ぶ/));
+		expect(stage.host.now().scene).toBe("home");
+		await user.click(field("前の場面の続きから始める"));
+		expect(now().work.scenes[1]!.begins).toEqual({
+			at: { grandmother: "shallows", peach: "shallows" },
+		});
+		await user.selectOptions(field("おばあさん"), "出ない");
+		expect(now().work.scenes[1]!.begins).toEqual({ at: { peach: "shallows" } });
+		await user.click(field("前の場面の続きから始める"));
+		await user.clear(field("場面の題"));
+		await user.click(button("前へ"));
+		expect(now().work.scenes.map(({ id }) => id)).toEqual(["home", "river"]);
+		await user.click(button("後へ"));
+		await user.selectOptions(field("舞台"), "川辺");
+		await user.click(button("場面を消す"));
+		expect(now().work.scenes.map(({ id }) => id)).toEqual(["river"]);
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		await user.click(button("場面を消す"));
+		expect(screen.getByText(/ここに脚本を書けます/)).toBeVisible();
+	});
+
+	it("shows the cards of the scene that is played", async () => {
+		const { stage } = await opened();
+		act(() => {
+			stage.host.play();
+			stage.host.to(stage.host.now().times.get("e9")!.from + 0.5);
+		});
+		expect(card("e9").closest("li")).toHaveAttribute("data-now", "true");
+		act(() => {
+			stage.host.stop();
+			stage.host.to(0);
+		});
+		expect(card("e9")).toBeVisible();
+	});
+
+	it("has people as they are asked for, or left to whoever makes them", async () => {
+		const { user, now, session, saved } = await opened();
+		const person = () => now().work.cast[0]!.person;
+		await user.click(button(/^おばあさん 人/));
+		await user.selectOptions(field("髪の色"), "白");
+		expect(person()).toMatchObject({ look: { hair: "white" } });
+		await user.selectOptions(field("髪の色"), "おまかせ");
+		expect(person()).not.toHaveProperty("look");
+		await user.click(field("年齢"));
+		expect(person()).not.toHaveProperty("age");
+		await user.click(field("年齢"));
+		await saved();
+		// However far it is moved, that is one change, made when it is let go.
+		const { revision } = session.now().saved;
+		for (const value of ["40", "35", "30"])
+			fireEvent.change(field("年齢の値"), { target: { value } });
+		expect(screen.getByText("30")).toBeVisible();
+		expect(person()).not.toMatchObject({ age: 30 });
+		fireEvent.pointerUp(field("年齢の値"));
+		fireEvent.blur(field("年齢の値"));
+		expect(person()).toMatchObject({ age: 30 });
+		await saved();
+		expect(session.now().saved.revision).toBe(revision + 1);
+		await user.click(button("おまかせの所を変える"));
+		expect(person()).toMatchObject({ seed: 13 });
+	});
+
+	it("takes somebody out with all that they do", async () => {
+		const { user, now } = await opened();
+		await user.click(button(/^おばあさん 人/));
+		await user.click(button("消す"));
+		expect(now().work.cast).toEqual([]);
+		expect(now().faults).toEqual([]);
+		await user.click(button(/^桃 大きな桃/));
+		await user.selectOptions(field("種類"), "大きな桃");
+		expect(field("名前")).toHaveValue("桃");
+		// Somebody new comes into the scene that is open, where there is room.
+		await user.click(button("人を足す"));
+		expect(now().work.scenes[0]!.begins).toMatchObject({
+			at: { p1: expect.any(String) },
+		});
+		expect(now().faults).toEqual([]);
+	});
+
+	it("says what is wrong with a person", async () => {
+		const work = structuredClone(sample);
+		work.cast[0]!.person = { seed: 1, age: 6 };
+		const { user } = await opened(work);
+		await user.click(button(/^おばあさん 人/));
+		expect(screen.getByText(/使えない物があります/)).toBeVisible();
+	});
+});
+
+describe("above the work", () => {
+	it("goes back and forward, and to any version", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () =>
+				Response.json({
+					head: 3,
+					versions: [
+						{
+							id: 2,
+							parent: 1,
+							by: "ai",
+							says: "驚かせた",
+							madeAt: "2026-12-25T03:00:00.000Z",
+						},
+						{
+							id: 3,
+							parent: 1,
+							by: "person",
+							says: "",
+							madeAt: "2026-12-25T03:00:00.000Z",
+						},
+					],
+				}),
+			),
+		);
+		const { user, now, session, saved } = await opened();
+		expect(button("取り消す")).toBeDisabled();
+		await user.click(card("e6"));
+		await user.click(button("消す"));
+		await saved();
+		await user.click(button("取り消す"));
+		await waitFor(() => expect(now().work).toEqual(sample));
+		await user.click(button("やり直す"));
+		await waitFor(() => expect(now().work).not.toEqual(sample));
+		await user.click(button("履歴"));
+		const list = await screen.findByRole("dialog", { name: "履歴" });
+		expect(await within(list).findByText("今の版")).toBeVisible();
+		expect(within(list).getByText("はじまり")).toBeVisible();
+		const goTo = vi.spyOn(session, "goTo").mockResolvedValue();
+		await user.click(
+			within(list).getByRole("button", { name: "この版にする" }),
+		);
+		expect(goTo).toHaveBeenCalledWith(2);
+		await user.click(within(list).getByRole("button", { name: "閉じる" }));
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it("tells when the history cannot be read", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response(null, { status: 500 })),
+		);
+		const { user } = await opened();
+		await user.click(button("履歴"));
+		expect(await screen.findByText(/履歴を読めませんでした/)).toBeVisible();
+	});
+
+	it("tells how large the page is before it is exported", async () => {
+		const answers = [
+			Response.json({ work: 1_640, rest: 3_912_000 }),
+			new Response(null, { status: 500 }),
+		];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => answers.shift()!),
+		);
+		const { user, saved } = await opened();
+		await user.click(button("HTML に書き出す"));
+		expect(await screen.findByText("1.6 KB")).toBeVisible();
+		expect(screen.getByText("3.9 MB")).toBeVisible();
+		const save = screen.getByRole("link", { name: "保存する" });
+		expect(save).toHaveAttribute("href", "/api/works/w1/page");
+		save.addEventListener("click", (event) => event.preventDefault());
+		await user.click(save);
+		expect(screen.queryByRole("dialog")).toBeNull();
+		await user.type(field("作品の題"), "。");
+		await user.tab();
+		await saved();
+		await user.click(button("HTML に書き出す"));
+		expect(await screen.findByText("書き出せませんでした。")).toBeVisible();
+	});
+
+	it("tells whether the work is saved", async () => {
+		const { user, gate } = await opened();
+		expect(screen.getByText("保存しました")).toBeVisible();
+		gate.until = Promise.reject(new TypeError("no connection"));
+		gate.until.catch(() => {});
+		await user.type(field("作品の題"), "！");
+		await user.tab();
+		expect(await screen.findByText("サーバーにつながりません")).toBeVisible();
+		const leaving = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(leaving);
+		expect(leaving.defaultPrevented).toBe(true);
+		gate.until = undefined;
+		// It is looked after as soon as somebody comes back to the page.
+		document.dispatchEvent(new Event("visibilitychange"));
+		expect(await screen.findByText("保存しました")).toBeVisible();
+	});
+});
+
+describe("somebody else at the same work", () => {
+	it("does not get what is written here into a card of theirs", async () => {
+		const { user, others, gate, saved, opened: kept } = await opened();
+		const door = Promise.withResolvers<void>();
+		gate.until = door.promise;
+		await user.click(button("語り"));
+		await user.type(field("文"), "ここ");
+		others([
+			{
+				op: "addBeat",
+				to: "river",
+				beat: { events: [{ do: "narrate", text: "よそ" }] },
+			},
+		]);
+		door.resolve();
+		await waitFor(() => expect(card("e13")).toHaveTextContent("ここ"));
+		expect(field("文")).toHaveFocus();
+		await user.type(field("文"), "だけ");
+		await user.tab();
+		await saved();
+		const texts = Object.fromEntries(
+			kept().work.scenes[0]!.beats.flatMap(({ events }) =>
+				events.map((it) => [it.id, "text" in it && it.text]),
+			),
+		);
+		expect(texts).toMatchObject({ e12: "よそ", e13: "ここだけ" });
+	});
+});
+
+describe("the state of saving", () => {
+	it("is told as it is while something is being written", async () => {
+		const { user } = await opened();
+		const state = () => document.querySelector(".state")!.textContent;
+		expect(state()).toBe("保存しました");
+		await user.type(field("作品の題"), "！");
+		expect(state()).toBe("保存しています");
+		// (Taken back by hand, nothing is left to be saved.)
+		await user.type(field("作品の題"), "{Backspace}");
+		await user.tab();
+		expect(state()).toBe("保存しました");
+	});
+});
+
+describe("new people", () => {
+	it("are nobody who is there already", async () => {
+		const { user, now } = await opened(emptyWork());
+		for (let i = 0; i < 2; i++) await user.click(button("人を足す"));
+		await user.click(screen.getByRole("button", { name: /^人1/ }));
+		await user.click(button("消す"));
+		await user.click(button("人を足す"));
+		expect(now().work.cast.map(({ name, person }) => [name, person])).toEqual([
+			["人2", { seed: 2 }],
+			["人3", { seed: 3 }],
+		]);
+	});
+});
+
+describe("going elsewhere", () => {
+	it("is asked about while something could not be saved", async () => {
+		const { user, gate, session } = await opened();
+		gate.until = Promise.reject(new TypeError("no connection"));
+		gate.until.catch(() => {});
+		await user.type(field("作品の題"), "！");
+		await user.click(screen.getByRole("link", { name: "作品一覧" }));
+		const dialog = await screen.findByRole("dialog", {
+			name: "まだ保存できていません",
+		});
+		await user.click(
+			within(dialog).getAllByRole("button", { name: "ここに残る" }).at(-1)!,
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(field("作品の題")).toHaveValue("桃を拾う！");
+		await user.click(screen.getByRole("link", { name: "作品一覧" }));
+		await user.click(
+			await screen.findByRole("button", { name: "保存せずに移る" }),
+		);
+		expect(session.unsaved()).toBe(true);
+	});
+});
+
+describe("asking for a change", () => {
+	it("shows what was changed, and takes it back", async () => {
+		const { user, now, asked } = await opened();
+		await user.click(card("e6"));
+		await user.click(screen.getByRole("tab", { name: /AI に頼む/ }));
+		expect(screen.getByText(/「せりふ」のカード/)).toBeVisible();
+		await user.click(button("このセリフをもっと驚いた感じに。"));
+		await user.click(button("頼む"));
+		expect(await screen.findByText(/驚きを強めました。/)).toHaveTextContent(
+			"用意が無くてできなかった物：踊り",
+		);
+		expect(asked).toEqual(["このセリフをもっと驚いた感じに。 e6"]);
+		expect(field("どう直しますか")).toHaveValue("");
+		expect(card("e6").closest("li")).toHaveAttribute("data-changed", "true");
+		const told = screen.getByText(/驚きを強めました。/).closest("div")!;
+		await user.click(within(told).getByRole("button", { name: "取り消す" }));
+		await waitFor(() => expect(now().work).toEqual(sample));
+	});
+
+	it("waits, with nothing to be touched meanwhile, and can be given up", async () => {
+		const { user, gate } = await opened();
+		gate.until = new Promise(() => {});
+		await user.click(screen.getByRole("tab", { name: /AI に頼む/ }));
+		expect(button("頼む")).toBeDisabled();
+		await user.type(field("どう直しますか"), "短くして");
+		await user.click(button("頼む"));
+		expect(await screen.findByRole("timer")).toHaveTextContent("0秒");
+		await waitFor(
+			() => expect(screen.getByRole("timer")).toHaveTextContent("1秒"),
+			{ timeout: 2000 },
+		);
+		expect(document.querySelector(".side")).toHaveAttribute("inert");
+		expect(screen.getByText("AI が書いています")).toBeVisible();
+		await user.click(button("やめる"));
+		expect(await screen.findByText("やめました。")).toBeVisible();
+		expect(field("どう直しますか")).toHaveValue("短くして");
+		await user.click(button("閉じる"));
+		expect(screen.queryByText("やめました。")).toBeNull();
+	});
+
+	it("knows what is selected", async () => {
+		const { user } = await opened();
+		await user.click(screen.getByRole("tab", { name: /AI に頼む/ }));
+		expect(screen.getByText(/カードや人を選んでから/)).toBeVisible();
+		await user.click(button(/^桃 大きな桃/));
+		expect(screen.getByText(/選んでいる桃のこと/)).toBeVisible();
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		expect(
+			screen.getByText(/選んでいる場面「川へ流れてきた桃」/),
+		).toBeVisible();
+	});
+});
+
+describe("the picture", () => {
+	it("is played, stopped, gone through and seen from elsewhere", async () => {
+		const { user, stage } = await opened();
+		await user.click(button("試写する"));
+		expect(stage.host.now().playing).toBe(true);
+		await user.click(button("止める"));
+		fireEvent.change(field("時刻（秒）"), { target: { value: "1000" } });
+		expect(button("最初から")).toBeVisible();
+		await user.click(button("最初へ"));
+		expect(stage.host.now().second).toBe(0);
+		await user.click(button("上から"));
+		expect(button("上から")).toHaveAttribute("aria-pressed", "true");
+		await user.click(button("作品どおり"));
+		expect(stage.host.now().shot).toBeUndefined();
+		act(() => stage.set({ lulls: [{ from: 3, to: 10 }] }));
+		await user.click(button(/3\.0秒から7\.0\s*秒/));
+		expect(stage.host.now().second).toBe(3);
+	});
+
+	it("tells when it cannot be drawn", async () => {
+		const { stage, user } = await opened();
+		for (const [state, says] of [
+			["making", /舞台を用意しています/],
+			["lost", /絵を描く装置が使えなくなりました/],
+			["failed", /舞台を描けませんでした/],
+		] as const) {
+			act(() => stage.set({ state }));
+			expect(screen.getByText(says)).toBeVisible();
+		}
+		// (There is nowhere to go to in jsdom, which says so.)
+		const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+		await user.click(button("開き直す"));
+		quiet.mockRestore();
+		editor!.close();
+		expect(stage.closed()).toBe(true);
+	});
+});
+
+it("needs an editor around it", () => {
+	const Lost = () => <p>{String(useEditor())}</p>;
+	const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+	expect(() => render(<Lost />)).toThrow("There is no editor around this");
+	quiet.mockRestore();
+});

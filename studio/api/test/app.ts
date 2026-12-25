@@ -1,0 +1,43 @@
+/** The whole app for a test, with a database of its own; no port is opened. */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Ask } from "../../shared/making";
+import { readAppEnv } from "../app/env";
+import { createApp } from "../app/hono";
+import { createSqliteDbRuntime } from "../db";
+import { runSqliteMigrations } from "../db/migrate-sqlite";
+
+export const site = "http://localhost:5173";
+
+/** `ask` stands for the model: without it nobody writes. */
+export async function openApp(
+	more: Record<string, string> = {},
+	ask: Ask = async () => {
+		throw new Error("nobody is asked in this test");
+	},
+) {
+	const folder = mkdtempSync(join(tmpdir(), "studio-api-"));
+	const databaseUrl = join(folder, "studio.sqlite");
+	const env = readAppEnv({
+		NODE_ENV: "test",
+		DATABASE_URL: databaseUrl,
+		...more,
+	});
+	await runSqliteMigrations(env);
+	const dbRuntime = createSqliteDbRuntime(env);
+	const stopping = new AbortController();
+	const app = createApp({ env, dbRuntime, ask, stopping });
+	return {
+		folder,
+		databaseUrl,
+		dbRuntime,
+		stopping,
+		request: async (path: string, init?: RequestInit) =>
+			app.request(new URL(path, site).href, init),
+		close: async () => {
+			await dbRuntime.close();
+			rmSync(folder, { recursive: true, force: true });
+		},
+	};
+}

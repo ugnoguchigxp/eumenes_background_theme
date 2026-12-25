@@ -1,0 +1,111 @@
+/**
+ * The form of a work: who and what there is, and scene after scene, who does what to what. No places in numbers, no
+ * seconds, no code: those are for whoever plays it to find. A program that writes is given a schema made of the same
+ * form (./edit.ts).
+ */
+import { z } from "zod";
+
+/** What people, things, places, scenes and events are called by. */
+export const name = z
+	.string()
+	.regex(/^[a-z][a-zA-Z0-9-]{0,39}$/, "a name: a small letter, then letters");
+/** Empty until somebody has written something. */
+const text = z.string().max(120);
+/** What people read of a work, a scene, a person or a thing. */
+const shown = z.string().max(60);
+
+/** Whether no more than so many things lie in each other. */
+const shallow = (it: unknown, levels: number): boolean =>
+	typeof it !== "object" ||
+	it === null ||
+	(levels > 0 && Object.values(it).every((one) => shallow(one, levels - 1)));
+
+const pace = z
+	.enum(["slow", "usual", "fast"])
+	.optional()
+	.describe("usual if it is not said");
+/** The nine things that can happen, each under an `id` of the form given. */
+const eventWith = <I extends z.ZodType>(id: I) =>
+	z.discriminatedUnion("do", [
+		z.strictObject({ id, do: z.literal("narrate"), text }),
+		z.strictObject({ id, do: z.literal("say"), who: name, text }),
+		z.strictObject({ id, do: z.literal("walk"), who: name, to: name, pace }),
+		z.strictObject({ id, do: z.literal("look"), who: name, at: name }),
+		z.strictObject({ id, do: z.literal("pickUp"), who: name, what: name }),
+		z.strictObject({ id, do: z.literal("putDown"), who: name, what: name }),
+		z.strictObject({
+			id,
+			do: z.literal("drift"),
+			what: name,
+			along: name,
+			pace,
+		}),
+		z.strictObject({ id, do: z.literal("shot"), shot: name }),
+		z.strictObject({
+			id,
+			do: z.literal("wait"),
+			long: z.enum(["short", "usual", "long"]),
+		}),
+	]);
+
+/** All parts of a work, each called by an `id` of the form given: what is only being put in may leave it out. */
+export function partsWith<I extends z.ZodType>(id: I) {
+	const event = eventWith(id);
+	/** What begins together. The next one waits until all of it is over. */
+	const beat = z.strictObject({ id, events: z.array(event).min(1).max(12) });
+	return {
+		event,
+		beat,
+		scene: z.strictObject({
+			id,
+			title: shown,
+			stage: name,
+			time: z.enum(["morning", "day", "evening", "night"]),
+			/** All as the scene before it leaves them, or each who is in it at a mark. */
+			begins: z.union([
+				z.literal("as-left"),
+				z.strictObject({ at: z.record(name, name) }),
+			]),
+			beats: z.array(beat).max(80),
+		}),
+		person: z.strictObject({
+			id,
+			name: shown,
+			/** What is asked of whoever makes the people; they know what may be asked. */
+			person: z
+				.record(z.string(), z.unknown())
+				.refine(
+					(it) => shallow(it, 4) && JSON.stringify(it).length <= 4000,
+					"too much is asked of one person",
+				),
+		}),
+		thing: z.strictObject({ id, name: shown, prop: name }),
+	};
+}
+
+const parts = partsWith(name);
+export const form = z.strictObject({
+	format: z.literal(2),
+	title: shown,
+	/** What the work leaves open is drawn from this: with another, other trees grow on the same stage. */
+	seed: z.int().min(0),
+	cast: z.array(parts.person).max(12),
+	props: z.array(parts.thing).max(24),
+	scenes: z.array(parts.scene).max(20),
+});
+
+export type Work = z.infer<typeof form>;
+export type SceneScript = Work["scenes"][number];
+export type Beat = SceneScript["beats"][number];
+export type Event = Beat["events"][number];
+export type Time = SceneScript["time"];
+
+/** A work in which there is nothing yet. */
+export const emptyWork = (title = ""): Work => ({
+	format: 2,
+	title,
+	seed: 1,
+	cast: [],
+	props: [],
+	scenes: [],
+});

@@ -1,0 +1,416 @@
+/** Bending down to a thing with both hands, and coming up with it or without it. */
+import { Matrix4, Quaternion, Vector3 } from "three";
+import type { PersonNow } from "../../../src/play";
+import type { PropDrawn } from "../../../src/player";
+import { arm, type Touch } from "./arms";
+import { type Built, LAYER } from "./built";
+import { stood } from "./legs";
+import { bent, moved, type Side, sides } from "./people";
+import { falling, footAt, type FootNow, printed, raisedHeel } from "./steps";
+import {
+	about,
+	Bones,
+	both,
+	clamp,
+	eased,
+	inverse,
+	mix,
+	within,
+	X,
+	Y,
+} from "./turns";
+
+type Lift = NonNullable<PersonNow["lift"]>;
+type Grips = PropDrawn["grips"];
+
+/** How far each part of them is with it. The parts do not go together: that is what tells a person from a hinge. */
+export type Doing = {
+	/** 0 to 1 while they go down, 1 to 2 while they come up. */
+	when: number;
+	/** How far knees and back are bent, of what it takes. */
+	knees: number;
+	back: number;
+	/** How much the hands go for the thing, and metres that they are still off its sides. */
+	reach: number;
+	off: number;
+	/** How far their hands are taken: 1 well before they are at the thing, and until well after they have left it. */
+	busy: number;
+	/** How far the thing has come from where it lies to where it is carried. */
+	up: number;
+	/** How much they look at it. */
+	looks: number;
+};
+
+export function doing({ act, how, grasp }: Lift): Doing {
+	const down = clamp(how / grasp);
+	const up = clamp((how - grasp) / (1 - grasp));
+	if (act === "pickUp")
+		return how < grasp
+			? {
+					when: down,
+					knees: eased(down, 0.16, 0.95),
+					back: eased(down, 0.06, 0.9),
+					reach: eased(down, 0.12, 0.8),
+					busy: eased(down, 0, 0.4),
+					off: 0.13 * (1 - eased(down, 0.4, 0.97)),
+					up: 0,
+					looks: eased(down, 0, 0.22),
+				}
+			: {
+					when: 1 + up,
+					// The weight is taken up first; the legs push, and the back comes up after them.
+					knees: 1 - eased(up, 0.05, 0.72),
+					back: 1 - eased(up, 0.1, 0.92),
+					reach: 1,
+					busy: 1,
+					off: 0,
+					up: eased(up, 0.04, 0.9),
+					looks: 1 - eased(up, 0.6, 1),
+				};
+	return how < grasp
+		? {
+				when: down,
+				knees: eased(down, 0.1, 0.97),
+				back: eased(down, 0.04, 0.95),
+				reach: 1,
+				busy: 1,
+				off: 0,
+				up: 1 - eased(down, 0.06, 0.96),
+				looks: eased(down, 0, 0.2),
+			}
+		: {
+				when: 1 + up,
+				// Empty hands leave it first, and the back goes before the knees: there is nothing to carry.
+				knees: 1 - eased(up, 0.1, 0.93),
+				back: 1 - eased(up, 0.05, 0.99),
+				reach: 1 - eased(up, 0.08, 0.72),
+				busy: 1 - eased(up, 0.4, 1),
+				off: 0.15 * eased(up, 0.02, 0.5),
+				up: 0,
+				looks: 1 - eased(up, 0.35, 0.8),
+			};
+}
+
+export type Bent = { deep: number; pitch: number; open: number };
+/** Bends them, and keeps their weight over their feet, the middle of which is `ahead` of where it is when they stand. */
+export function crouched(
+	bones: Bones,
+	{ old, leg }: Built,
+	{ knees, back }: Pick<Doing, "knees" | "back">,
+	much: number,
+	ahead: number,
+): Bent {
+	const head = () => bones.at("neck").z - bones.at("hips").z;
+	const before = head();
+	// A back goes only so far: what is lower than that takes the knees.
+	const far =
+		back *
+		(within(much * mix(66, 80, old), 97, 0.7) + 26 * eased(much, 1.9, 3));
+	const pitch = far * 0.58;
+	bones.add("hips", about(X, pitch));
+	for (const [name, part] of [
+		["spine_1", 0.36],
+		["spine_2", 0.36],
+		["spine_3", 0.28],
+	] as const)
+		bones.add(name, about(X, far * 0.42 * part));
+	// The shoulders go after the arms: it is a good hand's breadth more.
+	const reach = 24 * back * eased(much, 0.7, 1.7);
+	for (const { side, g } of sides) {
+		const name = `${side}_shoulder`;
+		bones.turns.set(name, about(Y, -g * reach).multiply(bones.own(name)));
+	}
+	bones.hips.y -= knees * within(much * leg * mix(0.52, 0.44, old), 0.69 * leg);
+	// (Who has to reach far down lets more of their weight go forward.)
+	const weight = mix(0.52, 0.16, eased(much, 0.8, 2.4));
+	bones.hips.z += ahead - weight * (head() - before);
+	return { deep: clamp(knees * much), pitch, open: 14 * knees * much };
+}
+
+export type Lifting = {
+	/** What it takes to get there, if the middle of the thing is so high. */
+	much(high: number): number;
+	feet(doing: Doing): Record<Side, FootNow>;
+	/** How far before where they stand their feet are, in the middle. */
+	ahead(when: number): number;
+};
+
+/** All that is the same for the whole of one lift. The thing lies `far` before them; places are in their own frame. */
+export function lifting(
+	built: Built,
+	far: number,
+	turned: Quaternion,
+	grips: Grips,
+	groundAt: (x: number, z: number) => number,
+): Lifting {
+	const thick = Math.hypot(...grips.left.palm);
+	const front: Side =
+		Math.abs(built.feet.left.stands.z - built.feet.right.stands.z) > 0.01
+			? built.feet.left.stands.z > built.feet.right.stands.z
+				? "left"
+				: "right"
+			: built.seed % 2
+				? "left"
+				: "right";
+	const { stands, tip } = built.feet[front];
+	// As near as the toes may come to it.
+	const step = clamp(far - thick - 0.02 - tip - stands.z, 0, 0.36);
+	const print = (side: Side, on: number, out: number) => {
+		const { stands } = built.feet[side];
+		const g = side === "left" ? 1 : -1;
+		const own = {
+			x: stands.x + g * out,
+			z: stands.z + on,
+			out: stands.out + g * out * 160,
+		};
+		return printed(built.feet[side], [0, 0], 0, own, groundAt);
+	};
+	const falls = both((side) => {
+		const stand = print(side, 0, 0);
+		const first = { print: stand, lands: -0.3 };
+		const goes =
+			side === front && step > 0.03
+				? [
+						{ ...first, lifts: 0.08 },
+						{ print: print(side, step, 0.03), lands: 0.5, lifts: 1.48 },
+						{ print: stand, lands: 1.92, lifts: 9 },
+					]
+				: [{ ...first, lifts: 9 }];
+		return falling(
+			built.feet[side],
+			goes,
+			built.walk.speed * built.walk.seconds,
+			groundAt,
+		);
+	});
+	const ahead = (when: number) =>
+		(step / 2) * eased(when, 0.05, 0.6) * (1 - eased(when, 1.35, 1.9));
+	const feet = ({ when, knees }: Doing) =>
+		both((side) => {
+			const foot = built.feet[side];
+			const now = footAt(falls[side], foot, when);
+			if (side === front || step <= 0.03) return now;
+			// The heel of the foot behind comes off the ground.
+			const tip = 26 * knees * clamp(step / 0.2);
+			return raisedHeel(falls[side][0]!.print, foot, tip);
+		});
+
+	const known = new Map<number, number>();
+	/** The least that they have to bend for both hands to get there without their arms being quite straight. */
+	const solved = (high: number) => {
+		const at = { knees: 1, back: 1, when: 1 } as Doing;
+		const place = new Matrix4().compose(
+			new Vector3(0, high, far),
+			turned,
+			new Vector3(1, 1, 1),
+		);
+		const down = feet(at);
+		const stretched = (much: number) => {
+			const bones = new Bones(built, built.idle.at(0));
+			stood(bones, built, down, crouched(bones, built, at, much, ahead(1)));
+			return Math.max(
+				...sides.map(
+					({ side }) =>
+						arm(bones, built, side, touched(grips[side], place), REACHING).far,
+				),
+			);
+		};
+		let [low, most] = [0.1, 3];
+		for (let i = 0; i < 10; i++) {
+			const middle = (low + most) / 2;
+			if (stretched(middle) > 0.925) low = middle;
+			else most = middle;
+		}
+		return most;
+	};
+	const cell = 0.03;
+	const at = (i: number) => {
+		const old = known.get(i) ?? solved(i * cell);
+		known.set(i, old);
+		return old;
+	};
+	return {
+		much(high) {
+			const i = Math.floor(high / cell);
+			return mix(at(i), at(i + 1), high / cell - i);
+		},
+		feet,
+		ahead,
+	};
+}
+
+/** A grip where the thing is, a little off it if need be. */
+export function touched(
+	{ palm, into }: Grips["left"],
+	thing: Matrix4,
+	off = 0,
+): Touch {
+	const way = new Vector3(...into).transformDirection(thing);
+	return {
+		palm: new Vector3(...palm).applyMatrix4(thing).addScaledVector(way, -off),
+		into: way,
+	};
+}
+
+/** How arms go down to a thing. */
+export const REACHING = {
+	aside: 48,
+	curl: 1,
+	along: new Vector3(0, -0.55, 0.85).normalize(),
+};
+
+/** How far before them a ball has to be so as not to go into their belly, their breast or their knees. */
+export function pushed(
+	bones: Bones,
+	{ rig, joints, front }: Built,
+	middle: Vector3,
+	thick: number,
+) {
+	const at = bent(front.at, front, moved(rig, joints, bones.stance()));
+	const wide = thick + 0.009;
+	let most = 0;
+	for (let i = 0; i < at.length; i += 3) {
+		const [x, y, z] = [
+			at[i]! - middle.x,
+			at[i + 1]! - middle.y,
+			at[i + 2]! - middle.z,
+		];
+		// (Rounder than a ball is at its rim: or it would shoot away as something comes past that.)
+		const deep = 1 - (x * x + y * y) / (1.35 * wide) ** 2;
+		if (deep <= 0) continue;
+		// (What is before its middle is not in the way of going forward.)
+		most = Math.max(most, (z + wide * deep) * (1 - eased(z, -0.04, 0.02)));
+	}
+	return most;
+}
+
+/** How one thing is carried by one person: where its middle is when they stand, and where their elbows go. */
+export type Carrying = {
+	middle: Vector3;
+	/** The same as the breast and as the hips have it. */
+	chest: Vector3;
+	hips: Vector3;
+	level: Quaternion;
+	thick: number;
+	aside: number;
+};
+/** Who carries something leans back a little against its weight. */
+export function leaning(bones: Bones, much: number) {
+	bones.add("hips", about(X, -2 * much));
+	bones.add("spine_1", about(X, -2.5 * much));
+	bones.add("spine_2", about(X, -2.5 * much));
+	bones.hips.z -= 0.012 * much;
+}
+export function carrying(built: Built, grips: Grips): Carrying {
+	const bones = new Bones(built, built.idle.at(0));
+	leaning(bones, 1);
+	const thick = Math.hypot(...grips.left.palm);
+	const elbow = bones
+		.at("left_arm")
+		.addScaledVector(
+			new Vector3(0, -1, 0),
+			bones.rest("left_arm").distanceTo(bones.rest("left_elbow")),
+		);
+	// A little below the elbows, or where the belly leaves the most room and short arms still get round it.
+	let middle = new Vector3();
+	let least = Infinity;
+	for (let up = -0.12; up <= 0.16; up += 0.02) {
+		const at = new Vector3(0, elbow.y + up, 0.12);
+		at.z += pushed(bones, built, at, thick) + 0.012;
+		const { far } = arm(
+			bones,
+			built,
+			"left",
+			touched(grips.left, new Matrix4().setPosition(at)),
+			HOLDING,
+		);
+		const cost = at.z + 1.2 * Math.abs(up + 0.05) + 2 * Math.max(0, far - 0.8);
+		if (cost < least) [least, middle] = [cost, at];
+	}
+	const place = new Matrix4().setPosition(middle);
+	let aside = 24;
+	for (; aside < 80; aside += 4) {
+		const { elbow } = arm(bones, built, "left", touched(grips.left, place), {
+			...HOLDING,
+			aside,
+		});
+		const layer = Math.floor(elbow.y / LAYER);
+		const wide = Math.max(
+			...[-1, 0, 1, 2].map((k) => built.wide[layer + k] ?? 0),
+		);
+		if (elbow.x > wide + 0.05) break;
+	}
+	return {
+		middle,
+		chest: ownPlace(bones, "spine_3", middle),
+		hips: ownPlace(bones, "hips", middle),
+		level: bones.turn("spine_3"),
+		thick,
+		aside,
+	};
+}
+/** Where a place is in the frame of a bone. */
+const ownPlace = (bones: Bones, name: string, at: Vector3) =>
+	at
+		.clone()
+		.sub(bones.at(name))
+		.applyQuaternion(inverse(bones.turn(name)));
+
+export const HOLDING = {
+	aside: 40,
+	curl: 1,
+	along: new Vector3(0, -0.12, 1).normalize(),
+};
+
+/**
+ * Where what they carry is now: it goes with the breast and with the hips, and never into them. While it comes up
+ * (`up` less than 1) it goes to where it will be when they are upright, not to where a bent breast would have it.
+ */
+export function carried(
+	bones: Bones,
+	built: Built,
+	{ middle: upright, chest, hips, level }: Carrying,
+	up: number,
+) {
+	const at = (name: string, own: Vector3) =>
+		own.clone().applyQuaternion(bones.turn(name)).add(bones.at(name));
+	const own = eased(up, 0.55, 1);
+	const middle = upright
+		.clone()
+		.lerp(at("spine_3", chest).lerp(at("hips", hips), 0.45), own);
+	const turn = new Quaternion().slerp(
+		bones.turn("spine_3").multiply(inverse(level)),
+		0.4 * own,
+	);
+	return { middle, turn };
+}
+
+/** The thing no further from the shoulders than the hands can have it. */
+export function held(
+	bones: Bones,
+	built: Built,
+	grips: Grips,
+	thick: number,
+	middle: Vector3,
+	turn: Quaternion,
+	manner: typeof HOLDING,
+	/** How much it has to be clear of the body: not yet when it is only just off the ground between their knees. */
+	clear: number,
+) {
+	const one = new Vector3(1, 1, 1);
+	for (let round = 0; round < 5; round++) {
+		const place = new Matrix4().compose(middle, turn, one);
+		for (const { side } of sides) {
+			const to = touched(grips[side], place);
+			const { far } = arm(bones, built, side, to, manner);
+			if (far <= 0.93) continue;
+			const from = bones.at(`${side}_arm`);
+			const back = from
+				.sub(new Vector3(...grips[side].palm).applyMatrix4(place))
+				.normalize();
+			middle.addScaledVector(back, (far - 0.93) * built.arm * 0.9);
+		}
+		middle.z += clear * pushed(bones, built, middle, thick);
+	}
+	return new Matrix4().compose(middle, turn, one);
+}

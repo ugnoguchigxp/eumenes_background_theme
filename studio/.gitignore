@@ -1,0 +1,18 @@
+/node_modules
+/data
+/dist
+/dist-web
+/coverage
+/test-results
+
+# The repository leaves out all of them.
+!.env.example
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+# Copies of the database may have any ending.
+**/backups/

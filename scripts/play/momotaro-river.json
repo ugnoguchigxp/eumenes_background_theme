@@ -1,0 +1,114 @@
+{
+	"format": 2,
+	"title": "桃を拾う",
+	"seed": 12,
+	"cast": [
+		{
+			"id": "grandmother",
+			"name": "おばあさん",
+			"person": { "seed": 12, "sex": -1, "age": 72 }
+		}
+	],
+	"props": [{ "id": "peach", "name": "桃", "prop": "giant-peach" }],
+	"scenes": [
+		{
+			"id": "river",
+			"title": "川へ流れてきた桃",
+			"stage": "river-bank",
+			"time": "morning",
+			"begins": {
+				"at": { "grandmother": "washing-place", "peach": "upstream" }
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "川から、大きな桃が流れてきました。"
+						},
+						{
+							"id": "e2",
+							"do": "drift",
+							"what": "peach",
+							"along": "river-flow"
+						},
+						{ "id": "e3", "do": "look", "who": "grandmother", "at": "peach" }
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{ "id": "e4", "do": "walk", "who": "grandmother", "to": "shallows" }
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "pickUp",
+							"who": "grandmother",
+							"what": "peach"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "grandmother",
+							"text": "まあ、大きな桃だこと。"
+						},
+						{ "id": "e7", "do": "shot", "shot": "medium" }
+					]
+				}
+			]
+		},
+		{
+			"id": "home",
+			"title": "土手へ運ぶ",
+			"stage": "river-bank",
+			"time": "morning",
+			"begins": "as-left",
+			"beats": [
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "おばあさんは桃を抱えて、土手を上っていきました。"
+						},
+						{ "id": "e9", "do": "walk", "who": "grandmother", "to": "bank" }
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "putDown",
+							"who": "grandmother",
+							"what": "peach"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "grandmother",
+							"text": "おじいさんと、いっしょに食べましょう。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

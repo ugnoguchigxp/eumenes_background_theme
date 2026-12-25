@@ -1,0 +1,134 @@
+/** What the pages call things and say of them, in Japanese. */
+import type { Event, Fault, Kind, Work } from "../../src/play";
+
+/** By the names in ./registered.ts. */
+const names: Record<string, string> = {
+	"river-bank": "川辺",
+	bank: "土手の上",
+	"washing-place": "洗い場",
+	shallows: "浅瀬",
+	upstream: "川上",
+	"river-flow": "川の流れ",
+	wide: "全体",
+	medium: "寄り",
+	above: "上から",
+	"giant-peach": "大きな桃",
+};
+export const times = {
+	morning: "朝",
+	day: "昼",
+	evening: "夕方",
+	night: "夜",
+};
+export const pauses = { short: "短い", usual: "ふつう", long: "長い" };
+export const paces = { slow: "ゆっくり", usual: "ふつう", fast: "はやく" };
+export const deeds = {
+	narrate: "語り",
+	say: "せりふ",
+	walk: "歩く",
+	look: "見る",
+	pickUp: "拾う",
+	putDown: "置く",
+	drift: "流れる",
+	shot: "見る場所",
+	wait: "間",
+} satisfies Record<Event["do"], string>;
+
+export type NameOf = (name: string) => string;
+/** What a stage, a mark, a shot and all else that is registered is called; what has no such name goes by its own. */
+export const nameOf: NameOf = (name) =>
+	Object.hasOwn(names, name) ? names[name]! : name;
+/** The same with whoever and whatever is in a work. */
+export function namesIn({ cast, props }: Pick<Work, "cast" | "props">): NameOf {
+	const own = new Map([...cast, ...props].map(({ id, name }) => [id, name]));
+	return (name) => own.get(name) || nameOf(name);
+}
+
+/** One event, as a list of them tells it. */
+export function told(event: Event, nameOf: NameOf): string {
+	const how =
+		"pace" in event && event.pace && event.pace !== "usual"
+			? `${paces[event.pace]}`
+			: "";
+	switch (event.do) {
+		case "narrate":
+			return `語り「${event.text}」`;
+		case "say":
+			return `${nameOf(event.who)}「${event.text}」`;
+		case "walk":
+			return `${nameOf(event.who)}が${nameOf(event.to)}へ${how}歩く`;
+		case "look":
+			return `${nameOf(event.who)}が${nameOf(event.at)}を見る`;
+		case "pickUp":
+			return `${nameOf(event.who)}が${nameOf(event.what)}を拾う`;
+		case "putDown":
+			return `${nameOf(event.who)}が${nameOf(event.what)}を置く`;
+		case "drift":
+			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
+		case "shot":
+			return `見る場所を「${nameOf(event.shot)}」にする`;
+		case "wait":
+			return `${event.long === "usual" ? "" : pauses[event.long]}間を置く`;
+	}
+}
+
+const parts: Record<string, string> = {
+	stage: "舞台",
+	mark: "立ち位置",
+	prop: "小道具の種類",
+	person: "人",
+	thing: "物",
+	"person or thing": "人や物",
+	"mark or thing": "行き先",
+	"mark, thing or person": "見る相手",
+	stream: "流れ",
+	shot: "見る場所",
+	"part of the work": "部分",
+};
+type Telling = (nameOf: NameOf, ...names: string[]) => string;
+const sentences: Record<Kind, Telling> = {
+	form: (_, where, what) => `形が合いません（${where}：${what}）`,
+	fixed: (_, what) => `「${what}」は、この方法では変えられません`,
+	into: (of, what, where) =>
+		`「${of(what)}」は、「${of(where)}」の中へは移せません`,
+	twice: (_, name) => `「${name}」という番号が2つあります`,
+	likeAMark: (_, name) => `番号「${name}」が、舞台の立ち位置の名前と同じです`,
+	person: (of, who, what) =>
+		`${of(who)}の特徴に、使えない物があります（${what}）`,
+	missing: (of, what, name) =>
+		`${parts[what] ?? what}「${of(name)}」は、ここにはありません`,
+	away: (of, name) => `${of(name)}は、この場面に出ていません`,
+	nothingBefore: () => "最初の場面なので、始まりの立ち位置を決めてください",
+	elsewhere: () => "前の場面と舞台が違うので、始まりの立ち位置を決めてください",
+	unwritten: () => "文がまだ書かれていません",
+	busy: (of, part, name) =>
+		part === "voice"
+			? "同じグループで、2つの声が重なっています"
+			: part === "picture"
+				? "同じグループで、見る場所を2回変えています"
+				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
+	cannot: (of, what, deed) =>
+		`${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
+	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
+	notHeld: (of, who, what) => `${of(who)}は${of(what)}を持っていません`,
+	oneself: () => "自分を見ることはできません",
+	noWay: (of, from, to) => `${of(from)}から${of(to)}へ行く道がありません`,
+	notThere: (of, what, at, not) =>
+		`${of(what)}は${of(at)}にあり、${of(not)}にはありません`,
+	apart: (of, who, at, what, there) =>
+		`${of(who)}は${of(at)}に、${of(what)}は${of(there)}にあります`,
+	noPlace: (of, who, at) => `${of(who)}は${of(at)}に立てません`,
+	inTheWay: (of, who, at, walker) =>
+		`${of(at)}に立つ${of(who)}が、${of(walker)}の通り道をふさいでいます`,
+	towards: (of, one, other) =>
+		`${of(one)}と${of(other)}が、同じ道を向かい合って歩いています`,
+	crowded: (of, one, other, at) =>
+		`${of(one)}と${of(other)}が、どちらも${of(at)}にいます`,
+};
+/** What is wrong, to be read beside what it is about. */
+export const wrong = ({ kind, names, may }: Fault, nameOf: NameOf) =>
+	`${sentences[kind](nameOf, ...names)}。${
+		may?.length && kind !== "cannot"
+			? `使えるのは、${may.map(nameOf).join("、")}です。`
+			: ""
+	}`;

@@ -1,0 +1,547 @@
+@import "tailwindcss";
+
+/* Dark greys of little colour, so that the picture is what is looked at. Only what is chosen has a strong one. */
+@theme {
+	--color-page: #17191c;
+	--color-surface: #1f2226;
+	--color-raised: #2a2e33;
+	--color-border: #3a3f46;
+	--color-ink: #e4e1da;
+	--color-muted: #a3a8af;
+	--color-chosen: #e0b872;
+	--color-wrong: #e39a86;
+	--color-narrate: #7fa3a6;
+	--color-say: #c39a8c;
+	--color-act: #9aa97f;
+	--color-picture: #8f9bb8;
+}
+
+@layer base {
+	:root {
+		color-scheme: dark;
+		font-family: system-ui, sans-serif;
+		@apply bg-page text-ink;
+	}
+
+	body {
+		@apply m-0 min-h-screen text-sm;
+	}
+
+	h1 {
+		@apply text-xl font-bold;
+	}
+
+	h2 {
+		@apply text-sm font-bold;
+	}
+
+	button,
+	a {
+		@apply cursor-pointer;
+	}
+
+	button:disabled {
+		@apply cursor-default opacity-45;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-chosen);
+		outline-offset: 1px;
+	}
+
+	input:not([type]),
+	select,
+	textarea {
+		@apply w-full rounded border border-border bg-page px-2 py-1 text-ink;
+	}
+
+	textarea {
+		@apply resize-y;
+	}
+
+	input[type="range"],
+	input[type="checkbox"] {
+		accent-color: var(--color-chosen);
+	}
+}
+
+@layer components {
+	.icon {
+		@apply size-[1.1em] shrink-0;
+	}
+
+	.icon-button {
+		@apply inline-flex size-8 shrink-0 items-center justify-center rounded border border-border bg-raised;
+	}
+
+	.tool,
+	.tools button,
+	.small,
+	.told-bar button,
+	.faults button,
+	.versions button,
+	.instead button,
+	.modal-panel footer button {
+		@apply inline-flex items-center gap-1.5 rounded border border-border bg-raised px-2.5 py-1 whitespace-nowrap text-ink no-underline;
+	}
+
+	.tool:hover:enabled,
+	.tools button:hover:enabled,
+	a.tool:hover,
+	.icon-button:hover:enabled {
+		@apply border-muted;
+	}
+
+	.primary,
+	.tools .primary {
+		@apply border-chosen bg-chosen font-bold text-page;
+	}
+
+	.modal-panel footer .danger {
+		@apply border-wrong text-wrong;
+	}
+
+	.tools {
+		@apply flex flex-wrap items-center gap-1.5;
+	}
+
+	.hint {
+		@apply text-xs leading-relaxed text-muted;
+	}
+
+	.check {
+		@apply flex items-center gap-2 text-xs;
+	}
+
+	.field {
+		@apply grid gap-1 text-xs;
+	}
+
+	.field label {
+		@apply text-muted;
+	}
+
+	.field input,
+	.field select,
+	.field textarea {
+		@apply text-sm;
+	}
+
+	.field.range {
+		@apply grid-cols-[1fr_auto] items-center;
+	}
+
+	.field.range label {
+		@apply flex items-center gap-2;
+	}
+
+	.field.range input[type="range"] {
+		@apply col-span-2 row-start-2 w-full;
+	}
+
+	.faults {
+		@apply m-0 list-none rounded border border-wrong/50 p-2 text-xs leading-relaxed text-wrong;
+	}
+
+	.faults li + li {
+		@apply mt-1;
+	}
+
+	.faults button {
+		@apply mt-1;
+	}
+
+	.sizes {
+		@apply m-0 mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs;
+	}
+
+	.sizes dd {
+		@apply m-0 text-right tabular-nums;
+	}
+
+	/* The works. */
+	.works {
+		@apply mx-auto grid max-w-4xl gap-4 p-6;
+	}
+
+	.work-cards {
+		@apply m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3 p-0;
+	}
+
+	.work-cards li {
+		@apply flex items-start gap-2 rounded border border-border bg-surface p-3;
+	}
+
+	.work-cards a {
+		@apply grid min-w-0 grow gap-1 text-ink no-underline;
+	}
+
+	.work-cards strong {
+		@apply truncate;
+	}
+
+	.work-cards small {
+		@apply text-muted;
+	}
+
+	small em {
+		@apply ml-2 text-wrong not-italic;
+	}
+
+	/* The editor: scenes and cast, the picture, the script. */
+	.editor {
+		@apply grid h-dvh min-w-[68rem] grid-cols-[17rem_minmax(0,1fr)_23rem] grid-rows-[auto_auto_minmax(0,1fr)];
+	}
+
+	.bar {
+		@apply col-span-3 flex items-center gap-2 border-b border-border bg-surface px-3 py-2;
+	}
+
+	.bar .back {
+		@apply flex items-center gap-1 whitespace-nowrap text-muted no-underline;
+	}
+
+	.bar .title {
+		@apply max-w-sm grow font-bold;
+	}
+
+	.bar .state {
+		@apply mr-auto text-xs whitespace-nowrap text-muted;
+	}
+
+	.bar .state[data-cut="true"] {
+		@apply text-wrong;
+	}
+
+	.bar .unready {
+		@apply max-w-56 text-xs text-muted;
+	}
+
+	.told-bar {
+		@apply col-span-3 flex items-center gap-3 border-b border-border bg-raised px-3 py-2;
+	}
+
+	.told-bar[data-wrong="true"] {
+		@apply text-wrong;
+	}
+
+	.told-bar p {
+		@apply m-0 grow;
+	}
+
+	.side {
+		@apply row-start-3 min-h-0 overflow-y-auto border-border bg-surface;
+	}
+
+	.side:first-of-type {
+		@apply border-r;
+	}
+
+	section.side {
+		@apply border-l;
+	}
+
+	.side[inert],
+	[inert] {
+		@apply opacity-60;
+	}
+
+	.middle {
+		@apply row-start-3 grid min-h-0 grid-rows-[minmax(0,1fr)_auto];
+	}
+
+	.panel {
+		@apply grid gap-2 border-b border-border p-3;
+	}
+
+	.panel header {
+		@apply flex items-center justify-between gap-2;
+	}
+
+	.panel h2 {
+		@apply m-0;
+	}
+
+	.rows,
+	.beats,
+	.events,
+	.versions,
+	.examples {
+		@apply m-0 grid list-none gap-1.5 p-0;
+	}
+
+	.row {
+		@apply rounded border border-border bg-raised;
+	}
+
+	.row-head {
+		@apply flex w-full items-baseline justify-between gap-2 px-2.5 py-1.5 text-left;
+	}
+
+	.row-head span {
+		@apply min-w-0 truncate;
+	}
+
+	.row-head small {
+		@apply shrink-0 text-xs text-muted;
+	}
+
+	.settings,
+	.fields {
+		@apply grid gap-2 border-t border-border p-2.5;
+	}
+
+	.places {
+		@apply m-0 grid gap-2 rounded border border-border p-2;
+	}
+
+	.places legend,
+	.adding legend {
+		@apply px-1 text-xs text-muted;
+	}
+
+	[data-open="true"] {
+		border-color: var(--color-chosen);
+	}
+
+	[data-now="true"] {
+		box-shadow: inset 3px 0 0 var(--color-chosen);
+	}
+
+	[data-changed="true"] {
+		outline: 1px dashed var(--color-chosen);
+		outline-offset: 1px;
+	}
+
+	/* The script. */
+	.tabs-list {
+		@apply sticky top-0 z-10 flex border-b border-border bg-surface;
+	}
+
+	.tabs-list button {
+		@apply grow px-3 py-2 text-muted;
+	}
+
+	.tabs-list button.active {
+		@apply font-bold text-ink;
+		box-shadow: inset 0 -2px 0 var(--color-chosen);
+	}
+
+	.script,
+	.ask {
+		@apply grid gap-3 p-3;
+	}
+
+	.beat {
+		@apply relative grid grid-cols-[1.1rem_minmax(0,1fr)] rounded;
+	}
+
+	.beat[data-together="true"] {
+		@apply bg-raised/60 p-1 pl-0;
+	}
+
+	.beat[data-over="before"] {
+		box-shadow: 0 -3px 0 var(--color-chosen);
+	}
+
+	.beat[data-over="after"] {
+		box-shadow: 0 3px 0 var(--color-chosen);
+	}
+
+	.grip {
+		@apply flex cursor-grab items-center text-muted;
+	}
+
+	.card {
+		@apply rounded border border-border bg-raised;
+	}
+
+	.card-head {
+		@apply grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2 px-2 py-1.5 text-left;
+	}
+
+	.tag {
+		@apply rounded-sm px-1.5 text-xs text-page;
+		background: var(--kind);
+	}
+
+	.told {
+		@apply leading-snug wrap-anywhere;
+	}
+
+	.second {
+		@apply text-xs text-muted tabular-nums;
+	}
+
+	.card .faults,
+	.card > .tools {
+		@apply mx-2 mb-2;
+	}
+
+	[data-kind="narrate"] {
+		--kind: var(--color-narrate);
+	}
+
+	[data-kind="say"] {
+		--kind: var(--color-say);
+	}
+
+	[data-kind="act"] {
+		--kind: var(--color-act);
+	}
+
+	[data-kind="picture"] {
+		--kind: var(--color-picture);
+	}
+
+	.adding {
+		@apply m-0 grid gap-2 rounded border border-border p-2;
+	}
+
+	.deeds {
+		@apply grid grid-cols-3 gap-1.5;
+	}
+
+	.deeds button {
+		@apply rounded border border-border bg-raised px-1 py-1;
+		border-left: 3px solid var(--kind);
+	}
+
+	.examples button {
+		@apply w-full rounded border border-border px-2 py-1.5 text-left text-xs text-muted;
+	}
+
+	.versions li {
+		@apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded border border-border p-2;
+	}
+
+	.versions small {
+		@apply col-start-1 text-muted;
+	}
+
+	.versions button,
+	.versions strong {
+		@apply col-start-2 row-span-2 row-start-1 text-xs;
+	}
+
+	/* The picture, as large as it can be at 16 to 9. */
+	.room {
+		@apply flex min-h-0 items-center justify-center p-3;
+		container-type: size;
+	}
+
+	.picture-place {
+		@apply relative overflow-hidden rounded bg-black;
+		aspect-ratio: 16 / 9;
+		width: min(100cqw, calc(100cqh * 16 / 9));
+	}
+
+	.picture {
+		@apply absolute inset-0;
+	}
+
+	.picture canvas {
+		@apply block size-full;
+	}
+
+	.picture-place:not([data-state="ready"]) .picture {
+		visibility: hidden;
+	}
+
+	.picture p {
+		@apply pointer-events-none absolute inset-x-[6%] bottom-[5%] m-auto w-fit max-w-[88%] rounded bg-page/80 px-3 py-1 text-base text-balance wrap-anywhere;
+	}
+
+	.picture p[hidden] {
+		display: none;
+	}
+
+	.picture .who {
+		@apply mr-3 text-chosen;
+	}
+
+	.instead {
+		@apply absolute inset-0 grid place-content-center gap-3 p-6 text-center text-muted;
+	}
+
+	.mark {
+		@apply absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink bg-page/75 px-2 py-0.5 text-xs whitespace-nowrap;
+	}
+
+	.mark[aria-pressed="true"] {
+		@apply border-chosen bg-chosen font-bold text-page;
+	}
+
+	.transport {
+		@apply flex flex-wrap items-center gap-2 border-t border-border bg-surface px-3 py-2;
+	}
+
+	.transport .play {
+		@apply inline-flex w-28 items-center justify-center gap-1.5 rounded border px-2 py-1;
+	}
+
+	.transport input {
+		@apply min-w-24 grow;
+	}
+
+	.clock {
+		@apply text-xs tabular-nums;
+	}
+
+	.shots {
+		@apply flex;
+	}
+
+	.shots button {
+		@apply border border-border bg-raised px-2 py-1 text-xs;
+	}
+
+	.shots button:first-child {
+		@apply rounded-l;
+	}
+
+	.shots button:last-child {
+		@apply rounded-r;
+	}
+
+	.shots [aria-pressed="true"] {
+		@apply border-chosen text-chosen;
+	}
+
+	.lulls {
+		@apply m-0 basis-full text-xs;
+	}
+
+	.lulls button {
+		@apply mr-3 text-muted underline;
+	}
+
+	/* What opens over the page. */
+	.modal-panel,
+	.drawer-panel {
+		@apply overflow-y-auto border border-border bg-surface p-4 text-ink;
+	}
+
+	.modal-panel {
+		@apply m-auto max-h-[calc(100%-3rem)] w-[min(calc(100%-3rem),26rem)] rounded;
+	}
+
+	.drawer-panel {
+		@apply my-0 mr-0 ml-auto h-dvh max-h-none w-[min(100%,24rem)] max-w-full;
+	}
+
+	.modal-panel::backdrop,
+	.drawer-panel::backdrop {
+		background: #0009;
+	}
+
+	.modal-panel header,
+	.drawer-panel header {
+		@apply mb-3 flex items-center justify-between gap-3 font-bold;
+	}
+
+	.modal-panel footer,
+	.drawer-panel footer {
+		@apply mt-4 flex justify-end gap-2;
+	}
+}
