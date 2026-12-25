@@ -50,7 +50,7 @@
 - `src/things/` は名前のある物を作る層。読むのは `src/algorithms/` と、日用品の材料の名前の型だけ。1点は、ファイル1つと `exports` の1行で足す（[足し方](docs/things.md)）。
 - 会話、感情、声、設定、API、React、会話の人物の GLB を持ち込まない。それらは Eumenes にある。`scripts/people/` で作るモブの人物はよい。
 - 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。Eumenes には入れず、MCP で使ってもらう（利用者の決定、2026-12-25）。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
-- 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。
+- 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。git に置く音は、見本の桃太郎の分（`scripts/sound/samples/momotaro/`）だけ（利用者の決定、2026-12-25）。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。
 - テーマ「モンサンミッシェル」（`src/themes/mont`）は Eumenes に入れない（利用者の決定、2026-12-25）。`package.json` の `files` で除いてあり、Eumenes の `api/application/vendor.test.ts` も確かめる。Eumenes のメニューや設定にも足さない。
 - 版は、区切りで Eumenes に入れるときに最後の桁だけ上げる。
@@ -66,7 +66,7 @@
 
 ## 道具とファイル
 
-- モデル作りに Blender などの道具を使ってよい。git に残すのは、最終の `.blend`、画面で使う GLB と WebP、作るスクリプト、人の作り手が使う縮小した人体データ（`scripts/people/people.bin`）とそのライセンスの写しだけ。
+- モデル作りに Blender などの道具を使ってよい。git に残すのは、最終の `.blend`、画面で使う GLB と WebP、作るスクリプト、人の作り手が使う縮小した人体データ（`scripts/people/people.bin`）とそのライセンスの写し、見本の音だけ。
   - 最終の `.blend` は `scripts/<作り元>/` の直下に、1つのモデルにつき1つ置く。
   - ほかのリポジトリへ渡す GLB は `models/<作り元>/` に置く（いまは Kakudo の物流の画面に渡す `models/logistics/` だけ）。Eumenes には配らず、テーマも部品も読まない。
   - 途中の物（作業中や版違いの `.blend`、`.blend1`、圧縮前の GLB、焼き込みの絵、確認の写真）は載せず、`verification-reports/` に出す。

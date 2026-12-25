@@ -53,3 +53,13 @@ fetched on 2026-12-25 and changed by scripts/mont/make.ts (simplified, joined, a
   died in 1904; the work is in the public domain.
 
 IGN has not checked or endorsed what is made of it here.
+
+
+The sounds of the peach's play (scripts/sound/samples/momotaro/*.opus) were made by machines on 2026-12-25, and are
+kept as a sample:
+
+- music-*, river-*, birds-*, hearth-*, splash-*, puts-*, opens-*, baby-*, step-*: made with Stable Audio 3 by Stability
+  AI. Under the Stability AI Community License (https://stability.ai/community-license-agreement) whoever makes such
+  sounds owns them. They must not be used to create or improve a foundational generative AI model.
+- voice-*: made with a model built on Irodori-TTS by Aratako (https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small-MF,
+  MIT License). Nobody has spoken these lines.

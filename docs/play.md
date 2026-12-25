@@ -5,7 +5,7 @@ LLM や人が書いた作品（JSON）を、登録済みの舞台・人・小道
 ```sh
 bun scripts/play.ts                        # verification-reports/play/play.html に出す。サーバー無しで開ける
 bun scripts/play.ts 作品.json 出力.html     # 別の作品。直す所があれば、画面に一覧を出す
-bun scripts/play.ts scripts/play/momotaro.json 出力.html   # 川、土手、家の3場面
+bun scripts/play.ts scripts/play/momotaro.json 出力.html   # 川、土手、家の3場面。音も付く
 bun scripts/write.ts "おじいさんが桃を拾う"   # LLM（claude 命令）に作品を書かせ、検査を通す
 bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直させる
 ```
@@ -170,6 +170,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 - 音に秒は書きません。`timingOf(音)` が、声の長さ（`saying`）と冒頭の間（`prelude`、3秒）を時刻表に渡し、`cuesOf(時刻表, 音, 足音)` が、何がいつ鳴るかを出します。声は言葉の始まりに、出来事の音は手が届いた時か開き始め（ひとりでに開く物も）に、足音は足が着いた時に鳴ります。
 - 冒頭の3秒は、環境音と BGM だけです。声だけが待ち、桃の流れや歩きは0秒から始まります。
 - `createSound` は作品の時計に従います。止めると消え、別の秒へ移ると、その秒の途中から鳴ります。台詞の頭へ移ったときは、頭が欠けないように、機器の遅れの分だけ遅らせて全部鳴らします。速さを変えると、音の高さも変わります。
+- 桃太郎の音は、見本として `scripts/sound/samples/momotaro/` にあります。`bun scripts/play.ts` は、作品のファイル名と同じ名前の見本があれば、音も付けます。LARM も ffmpeg も要りません。直した音は `bun scripts/sound/sample.ts momotaro` で見本に写します。
 - 音の付いた画面は、「再生」を押すまで始まりません。ブラウザーが、押される前の音を許さないためです。声、効果音、BGM は、画面で切り替えられます。
 
 ## 描く

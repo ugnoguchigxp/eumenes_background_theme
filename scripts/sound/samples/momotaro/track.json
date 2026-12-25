@@ -1,0 +1,177 @@
+{
+	"scenes": {
+		"river": {
+			"around": ["river-1", "birds-1"],
+			"music": ["music-river-1"]
+		},
+		"bank": {
+			"around": ["river-1", "birds-1"],
+			"music": ["music-river-1"]
+		},
+		"house": {
+			"around": ["hearth-1"],
+			"music": ["music-house-1"]
+		}
+	},
+	"deeds": [
+		{
+			"event": "e6",
+			"clip": "splash-1"
+		},
+		{
+			"event": "e20",
+			"clip": "puts-1"
+		},
+		{
+			"event": "e24",
+			"clip": "opens-1"
+		},
+		{
+			"event": "e24",
+			"clip": "baby-1",
+			"after": 1.5
+		}
+	],
+	"steps": {
+		"river-bank": ["step-stones-1", "step-stones-2", "step-stones-3"],
+		"old-house": ["step-earth-1", "step-earth-2", "step-earth-3"]
+	},
+	"wet": ["step-water-1", "step-water-2", "step-water-3"],
+	"voices": [
+		{
+			"text": "おばあさんが川で洗濯をしていると、大きな桃が流れてきました。",
+			"clip": "voice-16jweyr"
+		},
+		{
+			"who": "grandmother",
+			"text": "まあ、大きな桃だこと。おじいさんに見せましょう。",
+			"clip": "voice-2g48yf"
+		},
+		{
+			"text": "土手の上では、おじいさんが待っていました。",
+			"clip": "voice-4jr42j"
+		},
+		{
+			"who": "grandfather",
+			"text": "これは重そうだ。わしが持とう。",
+			"clip": "voice-ofxaga"
+		},
+		{
+			"who": "grandmother",
+			"text": "落とさないでくださいね。",
+			"clip": "voice-15ak04m"
+		},
+		{
+			"text": "家に帰ると、二人はさっそく桃を台に置きました。",
+			"clip": "voice-1x77uhr"
+		},
+		{
+			"who": "grandmother",
+			"text": "どれ、割ってみましょう。",
+			"clip": "voice-143qaty"
+		},
+		{
+			"who": "grandmother",
+			"text": "まあ、赤ん坊ですよ。",
+			"clip": "voice-1fvvonv"
+		},
+		{
+			"who": "grandmother",
+			"text": "よしよし。いい子ですねえ。",
+			"clip": "voice-1xgghzg"
+		},
+		{
+			"text": "桃から生まれたので、桃太郎と名付けました。",
+			"clip": "voice-13zcakp"
+		}
+	],
+	"clips": {
+		"river-1": {
+			"seconds": 26.0065,
+			"loops": true
+		},
+		"birds-1": {
+			"seconds": 26.0065,
+			"loops": true
+		},
+		"splash-1": {
+			"seconds": 2.8065
+		},
+		"hearth-1": {
+			"seconds": 26.0065,
+			"loops": true
+		},
+		"puts-1": {
+			"seconds": 0.8065
+		},
+		"opens-1": {
+			"seconds": 1.8065
+		},
+		"baby-1": {
+			"seconds": 5.2065
+		},
+		"step-stones-1": {
+			"seconds": 0.3465
+		},
+		"step-stones-2": {
+			"seconds": 0.3465
+		},
+		"step-stones-3": {
+			"seconds": 0.3465
+		},
+		"step-water-1": {
+			"seconds": 0.3465
+		},
+		"step-water-2": {
+			"seconds": 0.3465
+		},
+		"step-water-3": {
+			"seconds": 0.3465
+		},
+		"step-earth-1": {
+			"seconds": 0.3465
+		},
+		"step-earth-2": {
+			"seconds": 0.3465
+		},
+		"step-earth-3": {
+			"seconds": 0.3465
+		},
+		"music-river-1": {
+			"seconds": 30.0065
+		},
+		"music-house-1": {
+			"seconds": 40.0065
+		},
+		"voice-16jweyr": {
+			"seconds": 4.0955
+		},
+		"voice-2g48yf": {
+			"seconds": 3.4865
+		},
+		"voice-4jr42j": {
+			"seconds": 2.5165
+		},
+		"voice-ofxaga": {
+			"seconds": 2.694792
+		},
+		"voice-15ak04m": {
+			"seconds": 1.3465
+		},
+		"voice-1x77uhr": {
+			"seconds": 3.303125
+		},
+		"voice-143qaty": {
+			"seconds": 1.712
+		},
+		"voice-1fvvonv": {
+			"seconds": 1.7455
+		},
+		"voice-1xgghzg": {
+			"seconds": 2.1565
+		},
+		"voice-13zcakp": {
+			"seconds": 2.8065
+		}
+	}
+}
