@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>値から作る馬</title>
+		<style>
+			/*style*/
+			canvas {
+				touch-action: none;
+				cursor: grab;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section>
+				<h1>値から作る馬</h1>
+				<div id="names" class="row" role="group" aria-label="見本"></div>
+				<div id="picture" class="seen">
+					<canvas id="canvas" aria-label="馬。引くとまわりから見える"></canvas>
+				</div>
+				<div id="deeds" class="row" role="group" aria-label="動き"></div>
+				<div class="row">
+					<button id="any" type="button">おまかせで1頭</button>
+					<label
+						>番号
+						<input
+							id="seed"
+							type="number"
+							min="0"
+							max="9999"
+							step="1"
+							value="7"
+					/></label>
+				</div>
+				<p class="quiet" id="told" aria-live="polite"></p>
+				<h2>台本に書く形</h2>
+				<pre id="code"></pre>
+			</section>
+			<aside>
+				<p class="quiet">
+					絵を引くと、まわりから見えます。ホイールか2本の指で近づきます。色の付いた名前は、ふつうから変えた値です。
+				</p>
+				<div id="values"></div>
+				<div class="row">
+					<button id="back" type="button">見本に戻す</button>
+				</div>
+			</aside>
+		</main>
+		<script type="module">
+			/*code*/
+		</script>
+	</body>
+</html>

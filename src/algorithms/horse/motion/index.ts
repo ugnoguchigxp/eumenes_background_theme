@@ -32,7 +32,7 @@ export {
 	paced,
 	type Way,
 } from "./gait";
-export { type Path, pathOf, type Post, turnsIn, wayOn } from "./path";
+export { type Path, pathOf, pathsOf, type Post, turnsIn, wayOn } from "./path";
 export {
 	type Built,
 	muzzleOf,
@@ -47,6 +47,8 @@ export type HorseNow = {
 	seed: number;
 	acts: readonly HorseAct[];
 	going?: Going;
+	/** How free all its feet are to be shifted, 0 to 1; if it is not said, not at all while it goes. */
+	rests?: number;
 	/** Where it looks as long as it does nothing else, from the middle between its feet. */
 	eyes?: V;
 };
@@ -101,9 +103,13 @@ function idles(
 	}
 }
 
+/** How much of it a horse gives to what it is at from one second to another: it stands on all four before, and for a little after. */
+export const givenTo = (from: number, to: number, second: number) =>
+	smooth(from - 1.2, from, second) * smooth(to + 0.8, to, second);
+
 export function stanceAt(
 	built: Built,
-	{ second, seed, acts, going: goes, eyes }: HorseNow,
+	{ second, seed, acts, going: goes, eyes, rests = goes ? 0 : 1 }: HorseNow,
 ): Stance {
 	const { skeleton, measures } = built;
 	const H = measures.high;
@@ -111,20 +117,10 @@ export function stanceAt(
 	/** How much all four of its feet are its own to stand on: those that are asked for something are not shifted. */
 	const busy = Math.max(
 		0,
-		...acts.map(
-			({ from, lasts }) =>
-				smooth(from - 1.2, from, second) *
-				smooth(from + lasts + 0.8, from + lasts, second),
-		),
+		...acts.map(({ from, lasts }) => givenTo(from, from + lasts, second)),
 	);
 	const walks = goes && goes.gone > 0 && goes.gone < goes.total;
-	idles(
-		now,
-		second,
-		seed,
-		H,
-		walks || (goes && goes.gone < goes.total && goes.total > 0) ? 0 : 1 - busy,
-	);
+	idles(now, second, seed, H, Math.min(rests, 1 - busy));
 	if (walks) {
 		const stands = Object.fromEntries(
 			feet.map((name) => {

@@ -233,3 +233,40 @@ export function hiddenFrom(
 	}
 	return found.filter(({ from, to }) => to - from >= least - 0.01);
 }
+
+/** What is lower than so many metres, or higher over the ground, one can go over or under. */
+const [LOW, OVER] = [0.35, 1.2];
+/** Somebody who goes right through what stands there: `at` seconds after the scene began. */
+export type Crossed = { who: string; by: string; at: number };
+/** Whoever walks through a thing. (Ways go round what belongs to the stage and round people; what a work has set down is not asked for.) */
+export function crossedIn(
+	table: Timetable,
+	work: Judgement["work"],
+	registered: Registered,
+	{ groundAt }: Pick<Acting, "groundAt">,
+): Crossed[] {
+	const { like, values } = madeOf(work, table.stage);
+	const ground = (x: number, z: number) => groundAt(like, x, z, values);
+	const found = new Map<string, Crossed>();
+	for (const [who, { moves }] of table.people)
+		for (const move of moves) {
+			if (move.act !== "walk") continue;
+			for (let t = move.from; t < move.to; t += STEP / 2) {
+				const scene = sceneAt(table, t);
+				const { at } = scene.people.get(who)!;
+				for (const it of solidsIn(scene, work, registered, ground)) {
+					const off = it.foot - ground(...it.at);
+					if (off > OVER || off + it.size[1] < LOW) continue;
+					const [x, z] = [at[0] - it.at[0], at[1] - it.at[1]];
+					const [cos, sin] = [Math.cos(it.yaw), Math.sin(it.yaw)];
+					const [aside, ahead] = [x * cos - z * sin, x * sin + z * cos];
+					if (Math.abs(aside) > (it.size[0] * FULL) / 2) continue;
+					if (Math.abs(ahead) > (it.size[2] * FULL) / 2) continue;
+					const key = `${who} ${it.what}`;
+					if (!found.has(key))
+						found.set(key, { who, by: it.what, at: t - table.from });
+				}
+			}
+		}
+	return [...found.values()];
+}

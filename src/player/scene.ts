@@ -55,7 +55,7 @@ export type Setting = {
 };
 const place = new Vector3();
 /** It is on its way down a little before there is more in the cup, and until a little after. */
-const runs = (part: number) =>
+const flows = (part: number) =>
 	part > TURNS.pour[0] - 0.02 && part < TURNS.pour[1] + 0.01;
 
 export function setting({
@@ -68,11 +68,14 @@ export function setting({
 }: Playing): Setting {
 	const placesAt = placing(plan, stage, people, things);
 	const cast = [...people.keys()];
+	/** Seconds that a thing has run for, or less than 0 as long as it does not. */
+	const ranFor = (id: string, second: number) =>
+		second - (table.opens.get(id)?.from ?? Infinity);
 	/** Has what is being poured run into the other thing, and nothing out of all else that one can pour from. */
 	function pouring(scene: Scene, where: ReadonlyMap<string, Matrix4>) {
 		const running = new Map(
 			[...scene.people.values()].flatMap(({ use }) =>
-				use?.how === "pour" && runs(use.since / use.long)
+				use?.how === "pour" && flows(use.since / use.long)
 					? [[use.what, use.on!] as const]
 					: [],
 			),
@@ -109,7 +112,7 @@ export function setting({
 			steers?.set(steered?.near ?? 0, steered?.turned ?? 0);
 			draws?.set(much, drawn);
 			rolls?.(...rolled, second);
-			goes?.(second - (table.opens.get(id)?.from ?? Infinity));
+			goes?.(ranFor(id, second));
 			opens?.set(open, "flat" in it);
 			turns?.(much);
 		}
@@ -222,21 +225,25 @@ export function setting({
 		],
 		air: [
 			...drawn.map(({ object }) => object),
-			...[...things.values()].flatMap(({ charged }) =>
-				charged ? [charged.round] : [],
+			...[...things.values()].flatMap(({ charged, sparks }) =>
+				[charged, sparks].flatMap((it) => (it ? [it.round] : [])),
 			),
 			rig.object,
 		],
 		set(second) {
 			for (const [{ from }, own] of spells) own.set(second - from);
 			const { scene } = stood(second);
-			for (const [id, { charged, object }] of things) {
+			for (const [id, { charged, sparks, object }] of things) {
+				const there = (round: Object3D, seen: boolean) => {
+					round.visible = object.visible && seen;
+					round.matrix.copy(object.matrix);
+					round.matrixWorldNeedsUpdate = true;
+				};
+				if (sparks) there(sparks.round, ranFor(id, second) > 0);
 				if (!charged) continue;
 				const much = chargedAt(charges.get(id), second);
 				charged.set(second, much);
-				charged.round.visible = object.visible && much > 0;
-				charged.round.matrix.copy(object.matrix);
-				charged.round.matrixWorldNeedsUpdate = true;
+				there(charged.round, much > 0);
 			}
 			return scene;
 		},
@@ -249,6 +256,13 @@ export function setting({
 				const [r, g, b] = charged.gives;
 				const colour = [r * much, g * much, b * much] as const;
 				return [{ at: [x, y, z] as const, colour, dark: 0 }];
+			}),
+			...[...things].flatMap(([id, { sparks, object }]) => {
+				const seconds = ranFor(id, second);
+				if (!sparks || seconds <= 0 || !object.visible) return [];
+				const light = sparks.light(seconds);
+				const { x, y, z } = place.set(...light.at).applyMatrix4(object.matrix);
+				return [{ ...light, at: [x, y, z] as const }];
 			}),
 		],
 		lighting: (scene, seen, aspect, second) =>

@@ -103,13 +103,13 @@ test("the same is asked, the same is built; another number paints another coat, 
 
 test("every coat, mane and tack can be had, and what is no such thing is refused", () => {
 	for (const coat of coats) {
-		const { data } = createHorse({ coat }, 1, { fine: 0.6 }).skin.extra
+		const { data } = createHorse({ coat }, 1, { fine: 0.85 }).skin.extra
 			.painted!;
 		expect(data.every((it) => it >= 0 && it <= 1)).toBe(true);
 	}
-	for (const mane of manes) createHorse({ mane }, 1, { fine: 0.6 });
+	for (const mane of manes) createHorse({ mane }, 1, { fine: 0.85 });
 	for (const tack of tacks) {
-		const { leather } = createHorse({ tack }, 1, { fine: 0.6 });
+		const { leather } = createHorse({ tack }, 1, { fine: 0.85 });
 		expect(leather !== undefined).toBe(tack !== "none");
 	}
 	expect(() => createHorse({ age: 40 }, 1)).toThrow(RangeError);
@@ -133,7 +133,7 @@ test("as it goes, no foot slides while it is down, none is under the ground, and
 		let slid = 0;
 		for (const foot of feet) {
 			let before: V | undefined;
-			for (let t = 0; t <= seconds; t += 1 / 60) {
+			for (let t = 0; t <= seconds + 0.1; t += 1 / 60) {
 				const [x, y, z] = toe(at(t), foot);
 				const now: V = [x, y, z + gone(t)];
 				expect(y).toBeGreaterThan(-0.012);
@@ -230,4 +230,8 @@ test("its way from one place to another begins and ends as it is to stand, and n
 	expect(() =>
 		pathOf({ x: 0, z: 0, yaw: 0 }, { x: 1, z: 1, yaw: 0 }, 0),
 	).toThrow(RangeError);
+	// (Where it is already it does not go, and treads on nothing.)
+	const here = pathOf({ x: 1, z: 2, yaw: 3 }, { x: 1, z: 2, yaw: 3 }, radius);
+	expect(paced("walk", here.total, high).seconds).toBe(0);
+	expect(landings({ gait: "walk", total: here.total }, high)).toEqual([]);
 });

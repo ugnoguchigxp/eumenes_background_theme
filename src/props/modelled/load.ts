@@ -70,6 +70,7 @@ const files = {
 	neck: new URL("./assets/neck.glb?no-inline", import.meta.url),
 	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
 	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
+	housefly: new URL("./assets/housefly.glb?no-inline", import.meta.url),
 	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),
 	"bay-apart": new URL("./assets/bay-apart.glb?no-inline", import.meta.url),
 	"bay-meets": new URL("./assets/bay-meets.glb?no-inline", import.meta.url),
@@ -100,48 +101,25 @@ const files = {
 		import.meta.url,
 	),
 	goatcart: new URL("./assets/goatcart.glb?no-inline", import.meta.url),
-	"launchscreen-stands": new URL(
-		"./assets/launchscreen-stands.glb?no-inline",
+	"launchscreen-day": new URL(
+		"./assets/launchscreen-day.glb?no-inline",
 		import.meta.url,
 	),
-	"launchscreen-burns": new URL(
-		"./assets/launchscreen-burns.glb?no-inline",
+	"launchscreen-space": new URL(
+		"./assets/launchscreen-space.glb?no-inline",
 		import.meta.url,
 	),
-	"launchscreen-rolls": new URL(
-		"./assets/launchscreen-rolls.glb?no-inline",
+	rocketpad: new URL("./assets/rocketpad.glb?no-inline", import.meta.url),
+	rocketbody: new URL("./assets/rocketbody.glb?no-inline", import.meta.url),
+	tankcap: new URL("./assets/tankcap.glb?no-inline", import.meta.url),
+	wreck: new URL("./assets/wreck.glb?no-inline", import.meta.url),
+	slosh: new URL("./assets/slosh.glb?no-inline", import.meta.url),
+	"fuelpipe-cracked": new URL(
+		"./assets/fuelpipe-cracked.glb?no-inline",
 		import.meta.url,
 	),
-	"launchscreen-bumps": new URL(
-		"./assets/launchscreen-bumps.glb?no-inline",
-		import.meta.url,
-	),
-	"launchscreen-rises": new URL(
-		"./assets/launchscreen-rises.glb?no-inline",
-		import.meta.url,
-	),
-	"launchscreen-coasts": new URL(
-		"./assets/launchscreen-coasts.glb?no-inline",
-		import.meta.url,
-	),
-	"launchscreen-parts": new URL(
-		"./assets/launchscreen-parts.glb?no-inline",
-		import.meta.url,
-	),
-	"launchscreen-orbits": new URL(
-		"./assets/launchscreen-orbits.glb?no-inline",
-		import.meta.url,
-	),
-	"rocketbody-whole": new URL(
-		"./assets/rocketbody-whole.glb?no-inline",
-		import.meta.url,
-	),
-	"rocketbody-dented": new URL(
-		"./assets/rocketbody-dented.glb?no-inline",
-		import.meta.url,
-	),
-	"rocketbody-entered": new URL(
-		"./assets/rocketbody-entered.glb?no-inline",
+	"fuelpipe-sound": new URL(
+		"./assets/fuelpipe-sound.glb?no-inline",
 		import.meta.url,
 	),
 	dynamo: new URL("./assets/dynamo.glb?no-inline", import.meta.url),
@@ -161,14 +139,8 @@ const files = {
 		"./assets/fieldmotor-small.glb?no-inline",
 		import.meta.url,
 	),
-	sandsketch: new URL(
-		"./assets/sandsketch.glb?no-inline",
-		import.meta.url,
-	),
-	motorsketch: new URL(
-		"./assets/motorsketch.glb?no-inline",
-		import.meta.url,
-	),
+	sandsketch: new URL("./assets/sandsketch.glb?no-inline", import.meta.url),
+	motorsketch: new URL("./assets/motorsketch.glb?no-inline", import.meta.url),
 	rocketapart: new URL("./assets/rocketapart.glb?no-inline", import.meta.url),
 	fluff: new URL("./assets/fluff.glb?no-inline", import.meta.url),
 	"fluffbot-misses": new URL(

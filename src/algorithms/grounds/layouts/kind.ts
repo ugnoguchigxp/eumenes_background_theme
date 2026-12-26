@@ -116,6 +116,8 @@ export type Layout = {
 	within?: readonly Spot[];
 	/** Nothing stands within these corners but what is put there, and there are houses or land to be seen on all sides from there. */
 	roam?: readonly Spot[];
+	/** What goes on four feet keeps its middle line within these corners: clear of the walls, and through no door but in its middle. */
+	treads?: readonly Spot[];
 	/** A stable of boards: two corners of it, how high its eaves are, and from where to where along x its door is, at the front. */
 	stable?: { from: Spot; to: Spot; high: number; door: Spot };
 	/** A tent over all of it: how far its canvas is to either side, at the back and at the front, how high at the walls and at the ridge, and its opening at the back. */

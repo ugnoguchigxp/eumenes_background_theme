@@ -21,7 +21,7 @@ const [PIECES, TRIED] = [22, 14];
 const FREE = 4;
 
 /** Light that comes on top of what is behind it. */
-const over = {
+export const over = {
 	blending: CustomBlending,
 	blendSrc: OneFactor,
 	blendDst: OneMinusSrcAlphaFactor,
@@ -115,24 +115,19 @@ function cornersOf(object: Object3D) {
 }
 
 /**
- * Lightning that plays about a thing, from one place of it to another and out into the air, in the light of it. To be
- * drawn after the thing, where that stands; it is told from the seconds alone. `chance`: numbers from 0 to 1 that it is
- * drawn from.
+ * One arc: from where to where it leaps, how far out of the straight line between them it bends in its middle, and a
+ * number of its own, 0 to 1, by which it moves otherwise than the others.
  */
-export function createArcs(
-	thing: Object3D,
-	{ many = 16, chance }: { many?: number; chance: () => number },
-) {
-	const corners = cornersOf(thing);
-	const middle = new Vector3();
-	for (const corner of corners) middle.add(corner);
-	middle.divideScalar(Math.max(1, corners.length));
-	const size = Math.max(
-		1e-3,
-		...corners.map((corner) => corner.distanceTo(middle)),
-	);
-	const any = () => corners[Math.floor(chance() * corners.length)] ?? middle;
+export type Arc = { from: Vector3; to: Vector3; out: Vector3; own: number };
 
+/**
+ * Arcs that are given one by one, and the light of them in the air about their `middle`. `size`: by how many metres they
+ * are thrown about, and how thick they are for it; it is that of a thing that they play all about.
+ */
+export function drawnArcs(
+	arcs: readonly Arc[],
+	{ middle, size }: { middle: Vector3; size: number },
+) {
 	const [position, aTo, aOut, aWhere, index] = [[], [], [], [], []] as [
 		number[],
 		number[],
@@ -140,30 +135,7 @@ export function createArcs(
 		number[],
 		number[],
 	];
-	for (let i = 0; i < many; i++) {
-		const from = any(),
-			own = chance();
-		const out = from
-			.clone()
-			.sub(middle)
-			.add(
-				new Vector3(
-					chance() - 0.5,
-					chance() - 0.5,
-					chance() - 0.5,
-				).multiplyScalar(size * 0.6),
-			)
-			.normalize();
-		const wanted = size * (0.5 + 0.9 * chance());
-		const to =
-			i % FREE === 0
-				? from.clone().addScaledVector(out, 0.75 * size)
-				: Array.from({ length: TRIED }, any).toSorted(
-						(a, b) =>
-							Math.abs(a.distanceTo(from) - wanted) -
-							Math.abs(b.distanceTo(from) - wanted),
-					)[0]!;
-		out.multiplyScalar(size * (0.16 + 0.24 * chance()));
+	for (const { from, to, out, own } of arcs) {
 		const first = position.length / 3;
 		for (let k = 0; k <= PIECES; k++)
 			for (const side of [-1, 1]) {
@@ -189,7 +161,7 @@ export function createArcs(
 		uAmount: { value: 0 },
 		uSize: { value: size },
 	};
-	const arcs = new Mesh(
+	const lines = new Mesh(
 		geometry,
 		new ShaderMaterial({
 			...over,
@@ -208,8 +180,8 @@ export function createArcs(
 		}),
 	);
 	halo.position.copy(middle);
-	const object = new Group().add(halo, arcs);
-	for (const it of [halo, arcs]) it.frustumCulled = false;
+	const object = new Group().add(halo, lines);
+	for (const it of [halo, lines]) it.frustumCulled = false;
 	return {
 		object,
 		set(seconds: number, amount: number) {
@@ -217,10 +189,57 @@ export function createArcs(
 			uniforms.uAmount.value = amount;
 		},
 		dispose() {
-			for (const { geometry, material } of [halo, arcs]) {
+			for (const { geometry, material } of [halo, lines]) {
 				geometry.dispose();
 				material.dispose();
 			}
 		},
 	};
+}
+
+/**
+ * Lightning that plays about a thing, from one place of it to another and out into the air, in the light of it. To be
+ * drawn after the thing, where that stands; it is told from the seconds alone. `chance`: numbers from 0 to 1 that it is
+ * drawn from.
+ */
+export function createArcs(
+	thing: Object3D,
+	{ many = 16, chance }: { many?: number; chance: () => number },
+) {
+	const corners = cornersOf(thing);
+	const middle = new Vector3();
+	for (const corner of corners) middle.add(corner);
+	middle.divideScalar(Math.max(1, corners.length));
+	const size = Math.max(
+		1e-3,
+		...corners.map((corner) => corner.distanceTo(middle)),
+	);
+	const any = () => corners[Math.floor(chance() * corners.length)] ?? middle;
+	const arcs = Array.from({ length: many }, (_, i): Arc => {
+		const from = any(),
+			own = chance();
+		const out = from
+			.clone()
+			.sub(middle)
+			.add(
+				new Vector3(
+					chance() - 0.5,
+					chance() - 0.5,
+					chance() - 0.5,
+				).multiplyScalar(size * 0.6),
+			)
+			.normalize();
+		const wanted = size * (0.5 + 0.9 * chance());
+		const to =
+			i % FREE === 0
+				? from.clone().addScaledVector(out, 0.75 * size)
+				: Array.from({ length: TRIED }, any).toSorted(
+						(a, b) =>
+							Math.abs(a.distanceTo(from) - wanted) -
+							Math.abs(b.distanceTo(from) - wanted),
+					)[0]!;
+		out.multiplyScalar(size * (0.16 + 0.24 * chance()));
+		return { from, to, out, own };
+	});
+	return drawnArcs(arcs, { middle, size });
 }

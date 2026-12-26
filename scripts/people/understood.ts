@@ -100,6 +100,7 @@ export function understood(raw: unknown): Asked {
 	};
 	return set({
 		seed: whole(all.seed),
+		portrait: all.portrait === true ? true : undefined,
 		bodySeed: whole(all.bodySeed),
 		costume: one(all.costume, named(costumes)),
 		sex: number(all.sex, -1, 1),

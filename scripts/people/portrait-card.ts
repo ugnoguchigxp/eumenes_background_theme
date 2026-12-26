@@ -28,6 +28,7 @@ export const scales = {
 	arch: 0.031,
 	noseLength: 0.022,
 	noseWidth: 0.021,
+	noseBridge: 0.018,
 	projection: 0.023,
 	noseTip: 0.018,
 	noseToMouth: 0.023,
@@ -84,6 +85,8 @@ const hair = z
 		"Parting, front lift and sweep require a short, straight side part with hair at the front.",
 	);
 const finish = z.strictObject({
+	relief: level.optional(),
+	smileWidth: level.optional(),
 	skin: level.optional(),
 	warmth: level.optional(),
 	eyeShadow: level.optional(),
@@ -104,6 +107,7 @@ const finish = z.strictObject({
 			"stubble",
 			"moustache",
 			"goatee",
+			"circle",
 			"trimmed",
 			"full",
 		])
@@ -112,11 +116,22 @@ const finish = z.strictObject({
 	squint: level.optional(),
 	pout: level.optional(),
 });
+// Directions are as seen in a frontal picture, with the head held level.
+const side = z.enum(["left", "slightLeft", "even", "slightRight", "right"]);
+export const balanceOf = (v: z.infer<typeof side>) =>
+	(side.options.indexOf(v) - 2) / 2;
 export const portraitCard = z.strictObject({
 	age: z.number().int().min(18).max(85),
 	sex: z.enum(["woman", "man", "neutral"]),
 	traits: z.partialRecord(axis, reading),
 	hair: hair.optional(),
 	finish: finish.optional(),
+	balance: z
+		.strictObject({
+			widerEye: side.optional(),
+			higherBrow: side.optional(),
+			higherCorner: side.optional(),
+		})
+		.optional(),
 });
 export type PortraitCard = z.infer<typeof portraitCard>;

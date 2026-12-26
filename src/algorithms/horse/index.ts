@@ -23,9 +23,10 @@ import { type HorseAsked, horseValues } from "./values";
 export { horseValues, breeds, coats, manes, stars, tacks } from "./values";
 export type { HorseAsked } from "./values";
 export type { Skinned } from "./skin";
-export { bones, spotOf, type Bone, type Skeleton } from "./skeleton";
+export { spotOf, type Bone, type Skeleton } from "./skeleton";
 export type { Measures } from "./build";
 export type { Rgb } from "./coat";
+export * as motion from "./motion";
 
 /**
  * One mesh of it. The skin has `painted` (three numbers a corner, a colour as a page writes it) and `edges` (two: metres

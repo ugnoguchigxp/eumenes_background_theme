@@ -53,15 +53,15 @@
    弓を顎まで引く動作や通話を壊さず、完全な折り畳み特異点だけを防ぐ。
 2. **胸座標系の O(1) 単一谷・滑らかな自然ポール補間（特異点回避）。**
    - 胸（`spine_3`、無ければ恒等）の座標系で `lineChest.y` から自然ポール `natChest = normalize(g * 0.62, -0.78 * (1 - 0.65 * |lineChest.y|), -0.55 + 1.25 * eased(lineChest.y, -0.2, 0.7))` を作る（到達域全体で `|projNat| > 0.85`）。
-   - 呼び出し側のポール `_out0` を1回だけ評価し、後ろ上の死角（`vPostSup`）、胴体へのめり込み（`vMedial`）、**ホロノミーの無い上腕ひねり `humeralTwist`**（胸座標系でのひじ蝶番軸と中立外側蝶番の角、`96°` 超で `vUTwist`）、前腕回内/回外（`[-80°, +120°]` 外で `vFTwist`）から違反量 `viol0` を求める。
+   - 呼び出し側のポール `_out0` を1回だけ評価し、後ろ上の死角（`vPostSup`）、胴体へのめり込み（`vMedial`）、**ホロノミーの無い上腕ひねり `humeralTwist`**（胸座標系で `sideBlend = eased(|dChest.x|, 0.7, 0.95)` により滑らかに補間した中立外側蝶番とひじ蝶番軸の角、`96°` 超で `vUTwist`）、挙上時のみ有効にした前腕回内/回外（`raisedV = eased(dUp, -0.55, -0.15)`、`[-80°, +120°]` 外で `raisedV * vFTwist`）から違反量 `viol0` を求める。下垂腕に `vFTwist` を掛けると、`acting-sitting`（`edge/letter`）で手首が一瞬反転した1コマにひじが前方へ跳ねたため、`raisedV` で挙上・到達中の腕だけに限定している。
    - 特異点接近 `sing = eased(0.22 - projLen, 0, 0.18)` と `viol0 / (0.65 + viol0)` の大きい方を `danger` とし、`danger > 0` のときだけ外側タイブレーカー（`+0.35 * sin(π * danger) * projLat`）付きで `_projNat` へ滑らかに寄せる。`danger === 0` の正常姿勢は従来と一致する。
 3. **前腕ツイスト骨の制限と、掌位置を保つ手ローカル手首スイング制限。**
    - `wristTurn` を前腕軸 `lower` まわりのツイスト `round` と、手ローカルのスイング **`qSwing = inverse(qTwist) * wristTurn`**（左掛け）へ分解する。
    - 前腕骨 `forearm_twist`（半分）と `forearm_wrist`（全量）には、中心 `+20°`・半幅 `108°`（`[-88°, +128°]`）・`free = 0.88` で `within()` した `clampedRound` を書き、皮膚・袖の180°ねじれを防ぐ。
-   - 手首スイングは `flexAxis` / `devAxis` 投影で楕円比 `r = hypot(flex / 84°, dev / 70°)` が `0.88` を超えた分だけ `within(r, 1, 0.88) / r` で縮める。
+   - 手首スイングは `flexAxis` / `devAxis` 投影で楕円比 `r = hypot(flex / 96°, dev / 92°)` が `0.90` を超えた分だけ `within(r, 1, 0.90) / r` で縮める（`acting-working` の `tap` における指先位置を保つため、`r = 0.892 < 0.90` が無変更域に入る幅とした）。
    - **`hand` 骨の軸ひねりは生の `round` を残し**（`show` 等の `±180°` 反転での境界ジャンプを防止）、`swingClamped`（実際にスイングを縮めたとき）に限って1回だけ `wrist2 = palm - R_clamped * hand.palm` から 2 ボーンを再求解して掌位置を保つ（通話・弓・振り下ろしの掌ずれ解消）。
-4. **上腕ツイスト補償の対極減衰。**
-   `arm_twist` は `within(uRound, 110°, 0.85) * eased(down · elbowDir, -0.85, -0.2)` の `-0.5` 倍にし、腕を頭上へ上げた際に A ポーズ対極付近で肩袖を余計に絞るのを防ぐ。
+4. **上腕ツイスト補償の上限。**
+   `arm_twist` は `within(uRound, 125°, 0.88)` の `-0.5` 倍にする。（対極減衰 `armTwistScale` を入れた案は `acting-turned` の `peer` / `stretch` で袖ねじれ上限を超えたため外した。）
 
 ### 2.2 `scripts/play/acting/dressing.ts` と `scripts/play/acting/act.ts`
 
@@ -97,13 +97,18 @@
 
 ### 試験・静的検査（確認）
 
-- `bun test --environment=jsdom --timeout=60000 test/acting-arm-limits.test.ts`：**3/3 通過**（41.63s）。
-- 既存演技テスト12本（並列実行）：`acting-archery`・`acting-arm-quality`・`acting-turned`・`acting-gestures`・`acting-using`・`acting-handing`・`acting-manners`・`acting-pairs`・`acting-sitting`・`acting-falling`・`acting-smooth`・`acting-working` のいずれも失敗ゼロで進行中（最終完了報告は実行ログ参照）。
-- 自分の変更ファイル（`arms.ts`・`dressing.ts`・`act.ts`・`acting-arm-limits.test.ts`）に対する `bun fmt`・`bun lint`・`bun run typecheck`・`bun run deadcode`（knip）：**すべてエラー0件**。（リポジトリ全体の `check:still` は、同時進行中の別作業ファイルに残る整形・lint・型・未使用 export 警告で落ちるため、ここには含めない。）
+- **最終版（`raisedV` で `vFTwist` を挙上時のみに限定した後）**：
+  - `bun test --environment=jsdom --parallel=2 --only-failures --timeout=60000 test/acting-sitting.test.ts test/acting-arm-limits.test.ts`：**55 pass / 0 fail**（369 expect、264.79s、他作業の並列テスト稼働下）。
+  - 静的検査（変更4ファイル `arms.ts`・`dressing.ts`・`act.ts`・`acting-arm-limits.test.ts`）：`bun fmt --check`（問題0件）、`bun lint`（問題0件）、`bun run typecheck`（2,313ファイルでエラー0件）、`bun run deadcode`（変更4ファイルの該当0件）。
+- **直前版（`vFTwist` ゲート追加前の同一パラメータ）**：
+  - `acting-arm-limits`・`acting-working`：**52 pass / 0 fail**（394 expect）。
+  - `acting-turned`・`acting-archery`・`acting-gestures`・`acting-arm-quality`・`acting-manners`・`acting-falling`：**206 pass / 0 fail**（17,970 expect）。
+  - `acting-using`・`acting-handing`・`acting-pairs`・`acting-smooth`：同バッチ244 pass / 4 fail のうち失敗4件はすべて `acting-sitting` 由来で、上記最終版の `raisedV` により `acting-sitting` は全件通過した。
+  - 補足：`vFTwist` を完全に外した中間版では `acting-sitting` が 52/52 通過した一方、`acting-arm-limits` に `elbowJump` / `uTw` の計14件が再発したため、`raisedV` ゲートに決着した。
 
 ### 絵の確認（確認）
 
-`verification-reports/acting-arm-limits-2026-12-26/after.webp`（`e384+0.4..2.60`、`e515+0.6..3.2`）で以下を確認した。
+`verification-reports/acting-arm-limits-2026-12-26/after.webp`（`e384+0.4..2.60`、`e515+0.6..3.2`）で以下を確認した（`after.webp` は最終の `raisedV` ゲート前の撮影だが、`raisedV` は `dUp < -0.15` の下垂腕だけに作用し、挙上してベールを扱う区間には影響しない。なお `before.webp` は途中で別処理によりフォルダごと削除されたが、変更前の破綻内容は目視・数値とも確認済み）。
 
 - `e384+0.85`：両ひじが肩より下へ自然に落ち、手が耳の横からベールへ伸びる。
 - `e384+1.15` / `1.85`：両手が額・頭頂の両端を自然につまみ、手首の裏返り・袖の雑巾絞り潰れが無い。

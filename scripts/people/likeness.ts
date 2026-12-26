@@ -68,11 +68,9 @@ const TALE_SOURCE: Record<string, [file: string, castId: string]> = {
 	"jobs:1983": ["sugar-water.json", "jobs"],
 	"huang:1993": ["coffee-refills.json", "huang"],
 	"huang:2023": ["coffee-refills.json", "huang-later"],
-	"einstein:1922": ["instead-of-a-tip.json", "einstein"],
 	"hassabis:1996": ["game-boy-and-proteins.json", "student"],
 	"hassabis:2020": ["game-boy-and-proteins.json", "demis"],
 	"sergey:1998": ["check-for-no-company.json", "sergey"],
-	"sergey:2019": ["no-more-cafes.json", "sergey"],
 	"larry:1998": ["check-for-no-company.json", "larry"],
 };
 

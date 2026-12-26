@@ -64,7 +64,7 @@ export function skinOf(
 	const H = m.high;
 	const { head } = skeleton;
 	const chin = head.at[1] - 0.98 * head.long;
-	const [close, usual] = [0.0088 * H, 0.0155 * H].map((it) => it / fine) as [
+	const [close, usual] = [0.0126 * H, 0.0221 * H].map((it) => it / fine) as [
 		number,
 		number,
 	];

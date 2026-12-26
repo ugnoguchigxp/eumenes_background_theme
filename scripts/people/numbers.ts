@@ -140,6 +140,7 @@ export function faceOf(model: Model, p: Person) {
 		for (let k = 0; k <= i; k++)
 			now[i]! += model.within[i * 100 + k]! * own[k]! * variety * 0.92;
 	const old = Math.max(0, (p.age - 30) / 50);
+	const mature = Math.min(1, old) * p.look.relief;
 	/** Old eyes are drawn smaller. */
 	const young = 1 - 0.2 * Math.min(1, old);
 	/** And those of grown men are lower. */
@@ -161,9 +162,9 @@ export function faceOf(model: Model, p: Person) {
 		jawLong: -0.2 * looks,
 		chinWide: man * 0.5 - woman * 0.15,
 		chinOut: man * 0.3 * looks,
-		cheekboneFront: 0.3 * looks,
+		cheekboneFront: 0.3 * looks + 0.26 * mature,
 		cheekFull: -p.sex * 0.1,
-		browOut: man * 0.5 - woman * 0.5,
+		browOut: man * 0.5 - woman * 0.5 + 0.32 * mature,
 		foreheadRound: -p.sex * 0.15,
 		eyeSize:
 			woman * 0.36 +
@@ -190,7 +191,7 @@ export function faceOf(model: Model, p: Person) {
 		mouthSize: p.sex * 0.08 - drawn * (0.3 + 0.25 * woman) * anime,
 		lipUpperFull: woman * 0.25 - man * 0.12 - drawn * 0.45 * anime,
 		lipLowerFull: woman * 0.2 - man * 0.1 - drawn * 0.35 * anime,
-		sag: old * 0.85 * (1 - 0.6 * looks),
+		sag: old * 0.85 * (1 - 0.6 * looks) + 0.64 * mature * mature,
 		mouthCorner: 0.22 + 0.4 * drawn * anime,
 		// Drawn ears are large and stand off a little: they show beside most hair.
 		earSize: 0.3 * drawn * anime,

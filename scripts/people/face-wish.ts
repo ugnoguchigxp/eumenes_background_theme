@@ -73,6 +73,7 @@ export function wished(p: Person, own: Own): Sizes {
 	const [[from], , [to]] = brow.line;
 	const grey = clamp((p.age - 60) / 15);
 	return {
+		...(p.portrait && { portrait: true }),
 		eyeAt:
 			0.505 -
 			0.015 * side -
@@ -106,7 +107,7 @@ export function wished(p: Person, own: Own): Sizes {
 			0.34 +
 			0.055 * side +
 			0.02 * old +
-			0.02 * (p.mood.smile ?? 0) -
+			(p.portrait || p.look.smileWidth ? 0 : 0.02 * (p.mood.smile ?? 0)) -
 			0.01 * woman +
 			more("mouthHalf", true),
 		chinAt: own.chinAt + more("chinAt"),

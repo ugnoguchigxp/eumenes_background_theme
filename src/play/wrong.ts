@@ -70,6 +70,10 @@ const sentences = {
 		what
 			? `to ${how}, it has to be said in "${what}" ${what === "to" ? "which mark it goes to" : "whom or what it is done to"}`
 			: `"asks" says who has asked for what it strikes the ground for, and "sign" how much is seen of that: only "tap" has these`,
+	noFood: (who: string) =>
+		`${who} has nothing in their hands that can be eaten, as a carrot, an apple or bread`,
+	inItsWay: (who: string, what: string, to: string) =>
+		`${who} stands in the way of ${what} to ${to}: have them walk off in a beat before, or in the same`,
 	byItself: (what: string) =>
 		`nobody opens ${what} with their hands: it comes open without "who"`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,

@@ -21,6 +21,7 @@ import type {
 import { models } from "../../src/props/modelled/plans";
 import { stationStages } from "../../src/stages/station/plan";
 import { cockpitWords, words as ofCockpits } from "../rooms/cockpit-words";
+import { horseWordOf, horseWords } from "../horses/words";
 import { roomWords, wordFor, words as ofRooms } from "../rooms/words";
 import { sounds, voices } from "../sound/shelf";
 import { stationWordOf, stationWords } from "../stations/words";
@@ -577,6 +578,7 @@ export const faces = {
 /** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
 const values: Record<string, string> = {
 	// (What else has one of its names goes by it: whoever knows that it is a room asks `inRoom`.)
+	...horseWords,
 	...stationWords,
 	...roomWords,
 	...spellWords,
@@ -623,6 +625,7 @@ const values: Record<string, string> = {
 	handle: "弦",
 	shows: "描かれた人",
 	does: "していること",
+	nut: "ナット",
 	livery: "機体の塗り分け",
 	paintline: "塗りの境目",
 	climb: "尾へ向かう上がり",
@@ -807,16 +810,18 @@ const words: Record<string, string> = {
 	set: "合わせてある",
 	away: "よけてある",
 	misses: "自分の腕に掛けている",
-	stands: "発射を待つ",
-	burns: "燃えて落ちる",
-	rolls: "ぐるぐる揺れる",
-	bumps: "追突する",
-	rises: "上がっていく",
-	coasts: "エンジンが止まった",
-	parts: "切り離す",
-	orbits: "軌道に乗った",
-	dented: "へこんでいる",
-	entered: "人が入っている",
+	falls: "エンジンが止まって落ちる",
+	swings: "大きく揺れて回る",
+	"goes-dark": "映像が切れる",
+	strikes: "追突する",
+	parts: "五秒待って切り離す",
+	circles: "地球を回る",
+	pressed: "空気に押されてへこむ",
+	pops: "元の形に戻る",
+	cracked: "ひびの入ったナット",
+	sound: "新しいナット",
+	swells: "揺れが大きくなる",
+	steady: "静かなまま",
 	places: "正しく貼っている",
 	rests: "休んでいる",
 	meets: "一点で合う",
@@ -1164,16 +1169,23 @@ const inStation = {
 	wordOf: (value: string, word: string) =>
 		stationWordOf(value, word) ?? wordOf(word),
 };
+/** The same for the values of a horse. */
+const ofHorse = {
+	valueOf: from(horseWords),
+	wordOf: horseWordOf,
+};
 const plain = { valueOf, wordOf: (_: string, word: string) => wordOf(word) };
-/** What the values of a stage are called that is like one of the registered ones. */
+/** What the values are called of a stage that is like one of the registered ones, or of a thing. */
 export const calledIn = (like: string): typeof plain =>
 	like === "room"
 		? inRoom
 		: like === "cockpit"
 			? inCockpit
-			: (stationStages as readonly string[]).includes(like)
-				? inStation
-				: plain;
+			: like === "horse"
+				? ofHorse
+				: (stationStages as readonly string[]).includes(like)
+					? inStation
+					: plain;
 /** (Some of their names stand for something else elsewhere: these are for spells alone.) */
 export const spellOf: NameOf = (name) =>
 	Object.hasOwn(spells, name)
@@ -1461,6 +1473,10 @@ const sentences: Record<Kind, Telling> = {
 		what
 			? `「${creatureActs[how as Act]}」には、${what === "to" ? "行き先の立ち位置" : "だれに、何に"}が要ります。ほかの動きには付けられません`
 			: "「だれが聞いたか」と「どれだけ見えるか」は、「前足で地面をたたく」だけに付けられます",
+	noFood: (of, who) =>
+		`${of(who)}は、食べられる物（にんじん、りんご、パン）を持っていません`,
+	inItsWay: (of, who, what, to) =>
+		`${of(what)}が${of(to)}へ行く道に、${of(who)}が立っています。前のグループか同じグループで、${of(who)}を先に動かしてください`,
 	byItself: (of, what) =>
 		`${of(what)}は手では開きません。「だれが」を無しにすると、ひとりでに開きます`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,

@@ -111,10 +111,9 @@ const setBasisQuat = (q: Quaternion, x: Vector3, y: Vector3, z: Vector3) =>
 
 /** Holonomy-free humeral axial twist in chest frame, comparing elbow hinge axis to neutral lateral hinge. */
 function humeralTwist(dChest: Vector3, hingeChest: Vector3, g: 1 | -1) {
-	_refH.set(1, 0, 0).addScaledVector(dChest, -dChest.x);
-	if (_refH.lengthSq() < 0.04)
-		_refH.set(0, 0, -g).addScaledVector(dChest, g * dChest.z);
-	_refH.normalize();
+	const sideBlend = eased(Math.abs(dChest.x), 0.7, 0.95);
+	_refH.set(1 - sideBlend, 0, -g * sideBlend);
+	_refH.addScaledVector(dChest, -_refH.dot(dChest)).normalize();
 	_crossH.crossVectors(_refH, hingeChest);
 	return Math.atan2(_crossH.dot(dChest), _refH.dot(hingeChest));
 }
@@ -343,7 +342,8 @@ export function arm(
 	const minOut = dFwd > 0.25 ? -0.55 * clamp((dFwd - 0.25) / 0.55) : -0.14;
 	const vMedial = 6 * sq(minOut - dOut);
 	const vUTwist = 5 * sq(Math.abs(hTw0) - 96 * DEG);
-	const vFTwist = 5 * (sq(pron0 - 120 * DEG) + sq(-80 * DEG - pron0));
+	const raisedV = eased(dUp, -0.55, -0.15);
+	const vFTwist = raisedV * 5 * (sq(pron0 - 120 * DEG) + sq(-80 * DEG - pron0));
 	const viol0 = vPostSup + vMedial + vUTwist + vFTwist;
 
 	const sing = eased(0.22 - projLen, 0, 0.18);

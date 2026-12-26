@@ -74,6 +74,32 @@ test("whoever is startled in its beat is startled as it opens, and what is in it
 	}
 });
 
+test("what has come open goes on as it did in a scene that goes on from there", () => {
+	const work = house([opens]);
+	const [first] = work.scenes as unknown as [Loose];
+	const [before, after] = timetables(
+		check(
+			{
+				...work,
+				scenes: [
+					first,
+					{
+						...first,
+						id: "s2",
+						begins: "as-left",
+						beats: [beat("d0", { id: "y1", do: "wait", long: "long" })],
+					},
+				],
+			},
+			registered,
+		) as Judgement,
+		registered,
+		{ bodies },
+	);
+	expect(after!.opens.get("peach")).toEqual(before!.opens.get("peach")!);
+	expect(sceneAt(after!, after!.from).things.get("peach")!.open).toBe(1);
+});
+
 test("seen by the rule, the picture goes to it and to whoever stands before it", () => {
 	const work = house(
 		[{ id: "x0", do: "wait", long: "long" }],

@@ -171,8 +171,8 @@ test("both flip phone clips turn only the screen on the same axle as on stage", 
 
 test.each(all)(
 	"$file: it is as large as is said, stands on its foot, and hands are on it",
-	async ({ file, model }) => {
-		const { size, grip, opens } = model;
+	async ({ file, model, word = "" }) => {
+		const { size, grip, opens, runs } = model;
 		const own = await trianglesOf(file);
 		const faces = own.map(({ face }) => face);
 		const corners = faces.flatMap(({ a, b, c }) => [a, b, c]);
@@ -189,6 +189,15 @@ test.each(all)(
 			expect(high - low).toBeWithin(size[k]! * 0.85, size[k]! + 0.004);
 		}
 		expect(range("y")[0]).toBeCloseTo(0, 2);
+		// (Sparks fly from where copper lies on the ring.)
+		for (const brush of runs?.[word]?.grinds?.brushes ?? [])
+			for (const lid of [true, false])
+				expect(
+					nearest(
+						own.filter((it) => it.lid === lid).map(({ face }) => face),
+						brush,
+					),
+				).toBeLessThan(0.012);
 		if (grip) {
 			for (const side of [1, -1]) {
 				const [x, y, z] = grip.palm;

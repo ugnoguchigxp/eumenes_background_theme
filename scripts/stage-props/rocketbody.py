@@ -1,7 +1,8 @@
-"""The lower stage of a small rocket that lies on its cradle, for the hold of an aeroplane or for an island: as it
-should be (`whole`), pressed in by the air round it like an empty can (`dented`), the same with somebody's legs out of
-its open end (`entered`); and the same stage taken apart under two palms (`apart`). It lies behind its mark, not before it: so it
-stands clear of the wall when it is put before one, and looks the same from both sides."""
+"""The lower stage of a small rocket that lies on its cradle, for the hold of an aeroplane: its skin as it should be
+(`skin-0`), and pressed in deeper and deeper by the air round it like an empty can (`skin-1` to `skin-3`), and somebody's
+legs out of its open end (`legs`), of which src/props/modelled/launches.ts shows what is to be seen; the cap of a pipe
+that whoever has crept in there has before them (`cap`); and the same stage taken apart under two palms (`apart`). It lies behind
+its mark, not before it: so it stands clear of the wall when it is put before one, and looks the same from both sides."""
 import math
 
 from mathutils import Matrix, Vector
@@ -124,23 +125,51 @@ def kept(still, name):
     kit.told(name, objects, name)
 
 
-def built(what):
+def built():
     started()
-    still = Part("still")
+    still, legged = Part("still"), Part("legs")
+    skins = [Part(f"skin-{i}") for i in range(4)]
     cradle(still, (-1.55, 1.30))
-    if what == "whole":
-        shell(still, -END + 0.02, END - 0.62, AXIS, rows=3)
-    else:
-        shell(still, -END + 0.02, -1.62, AXIS, rows=2)
-        shell(still, -1.62, 1.18, AXIS, dents=0.27, n=40, rows=21)
-        shell(still, 1.18, END - 0.62, AXIS, rows=2)
-    hoops(still, (-END + 0.06, 1.24, END - 0.62) if what != "whole" else (-END + 0.06, -0.60, 1.24, END - 0.62))
+    shell(still, -END + 0.02, -1.62, AXIS, rows=2)
+    shell(still, 1.18, END - 0.62, AXIS, rows=2)
+    shell(skins[0], -1.62, 1.18, AXIS, rows=2)
+    for skin, deep in zip(skins[1:], (0.16, 0.30, 0.46)):
+        shell(skin, -1.62, 1.18, AXIS, dents=deep, n=40, rows=21)
+    hoops(still, (-END + 0.06, 1.24, END - 0.62))
     still.add(*lathe([(R, -END + 0.02), (0.30, -END - 0.02), (0.02, -END - 0.02)], 30, False, False), "enamel-shade", AXIS)
     engine(still, Matrix.Translation((-END - 0.06, BACK, MID)) @ Matrix.Rotation(math.pi / 2, 4, "Y") @ Matrix.Scale(0.8, 4))
     open_end(still)
-    if what == "entered":
-        legs(still)
-    kept(still, f"rocketbody-{what}")
+    legs(legged)
+    objects = [it.built(38) for it in (still, *skins, legged)]
+    kit.opened(objects, far=0.22, least=0.70)
+    kit.told("rocketbody", objects, "rocketbody")
+
+
+class cap:
+    """What is on the end of its tank in there: the pipe by which air gets in, shut by a cap with nuts round it. It is as
+    low as whoever has crept in has it before them, and looks the same from both sides."""
+
+    @staticmethod
+    def built():
+        started()
+        still = Part("still")
+        still.add(*block((1.05, 0.46, 0.05), (0, 0, 0.025), 0.012), "enamel-shade")
+        for x in (-0.46, -0.23, 0.23, 0.46):
+            for y in (-0.18, 0.18):
+                still.add(*lathe([(0.020, 0.045), (0.020, 0.075)], 6, False, True), "steel", Matrix.Translation((x, y, 0)))
+        still.add(*tube(curve([Vector((-0.44, 0, 0.05)), Vector((-0.44, 0, 0.30)), Vector((-0.26, 0, 0.42)), Vector((-0.10, 0, 0.42))], 4), 0.050, 10), "steel")
+        still.add(*tube(curve([Vector((0.40, 0.10, 0.05)), Vector((0.38, 0.10, 0.26)), Vector((0.24, 0.04, 0.34)), Vector((0.22, 0, 0.05))], 4), 0.022, 7), "copper")
+        still.add(*tube(curve([Vector((0.46, -0.10, 0.05)), Vector((0.44, -0.10, 0.36)), Vector((0.30, -0.06, 0.20)), Vector((0.30, -0.08, 0.05))], 4), 0.018, 7), "copper")
+        still.add(*tube([(0.0, 0, 0.05), (0.0, 0, 0.36)], 0.030, 8), "iron")
+        shut = Matrix.Translation((0, 0, 0.42)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+        still.add(*lathe([(0.115, -0.105), (0.115, -0.060)], 18, True, True), "steel", shut)
+        still.add(*lathe([(0.115, -0.050), (0.115, -0.010), (0.060, 0.020), (0.060, 0.050)], 18, True, True), "enamel-rust", shut)
+        for k in range(6):
+            t = 2 * math.pi * k / 6 + 0.3
+            still.add(*lathe([(0.020, -0.125), (0.020, 0.012)], 6, True, True), "iron", shut @ Matrix.Translation((0.086 * math.cos(t), 0.086 * math.sin(t), 0)))
+        objects = [still.built(38)]
+        kit.opened(objects, far=0.12, least=0.66)
+        kit.told("tankcap", objects, "tankcap")
 
 
 class apart:

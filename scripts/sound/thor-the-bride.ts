@@ -34,7 +34,7 @@ const sounds = {
 	storm: around(
 		"ハンマーが消える夜の、ひどい雪",
 		"A strong blizzard wind howling around wooden houses at night",
-		-30,
+		-32.5,
 	),
 	mountain: around(
 		"巨人の国の、雪の山道",
@@ -111,7 +111,6 @@ const sounds = {
 		1.2,
 		-18,
 	),
-	"fall-stone": fallOn.stone,
 	cloth: once(
 		"ベールを上げ下げする",
 		"A light silk cloth swishing softly once",
@@ -306,7 +305,6 @@ export const thorTheBride: Score = {
 			{ event: "found pickUp", clip: "lift-1", after: 0.9 },
 			{ event: "welcome feel sister", clip: "eat-1" },
 			{ event: "eaten wait", clip: "eyes-2" },
-			{ event: "eaten startle", clip: "fall-stone-1", after: 0.35 },
 			{ event: "bringing wait", clip: "laugh-3" },
 			{ event: "bringing use lift", clip: "cloth-1", after: 1.1 },
 			{ event: "「その、太い声", clip: "gasp-2" },

@@ -1,5 +1,6 @@
 /** More pictures for ./look.ts: moods that stay, whoever sits or walks meanwhile, whoever writes or mends, sleep, and fights. */
-import { RAISED, STROKE, STROKES } from "../../../src/play/digging";
+import { STROKE, STROKES } from "../../../src/algorithms/strokes";
+import { RAISED } from "../../../src/play/digging";
 import { USES } from "../../../src/play/uses";
 import type { Moment, Sheet } from "./look-page";
 

@@ -283,9 +283,15 @@ export function lidder(model: Model) {
 			((sizes.eyeTall / sizes.eyeWide) *
 				(1 + 0.12 * browsUp - 0.16 * browsDown - 0.3 * squint)) /
 			(Math.max(...kind.up) * share[0] + Math.max(...kind.low) * share[1]);
-		const upper = open * share[0];
+		// Heavier upper lids rest lower. A smile raises the lower edge independently
+		// of the mouth opening. Both edges still meet on the same line at a blink.
+		const relief = p.look.relief;
+		const upper = open * share[0] * (1 - 0.23 * old * relief);
 		const lower =
-			open * share[1] * (1 - 0.1 * smile - (0.45 - 0.15 * old) * laugh);
+			open *
+			share[1] *
+			(1 - 0.1 * smile - (0.45 - 0.15 * old) * laugh) *
+			(1 - 0.48 * relief * Math.max(smile, laugh));
 		const tilt = (kind.tilt ?? 0.07) + 0.07 * dial("eyeTilt") - 0.015 * old;
 		for (const [side, g] of [1, -1].entries()) {
 			const box = [9, -9, 9, -9, 9, -9];
@@ -312,6 +318,8 @@ export function lidder(model: Model) {
 			const to = cx + wide * (0.5 + 0.06 * dial("eyeOuter"));
 			const long = to - from;
 			const shut = clamp((side ? mood.blinkRight : mood.blinkLeft) ?? 0);
+			// Keep the line of closure independent of the resting aperture.
+			const aperture = 1 + 0.22 * g * p.look.lidBalance;
 			const wanted = Array.from({ length: places + 1 }, (_, i) => {
 				const s = i / places;
 				const outer = smooth((s - 0.35) / 0.5);
@@ -329,8 +337,8 @@ export function lidder(model: Model) {
 				const closed = Math.max(shut, merry);
 				return {
 					x: from + long * s,
-					up: line + long * (up + (met - up) * closed),
-					low: line + long * (low + (met - low) * closed),
+					up: line + long * (up * aperture + (met - up * aperture) * closed),
+					low: line + long * (low * aperture + (met - low * aperture) * closed),
 				};
 			});
 			const rim = rims[side]!;

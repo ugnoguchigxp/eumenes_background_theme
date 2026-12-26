@@ -6,7 +6,6 @@
  * goes along with whoever walks. Nothing hangs on the picture before.
  */
 import { MathUtils } from "three";
-import type { V } from "../algorithms/vector";
 import { eyesAt, hasRoom, headOf, type Scene, type StagePlan } from "../play";
 import type { Aimed, Frame, Size } from "../play/film";
 import { own, type Spot } from "../play/registered";
@@ -14,6 +13,7 @@ import { apart } from "../play/ways";
 import type { Seen } from "./drawn";
 import { type Heights, inWay, largeness, WIDE } from "./near";
 
+type V = Seen["eye"];
 type Stage = Pick<
 	StagePlan,
 	"shots" | "opening" | "around" | "within" | "roam"
@@ -100,7 +100,7 @@ type Body = { points: Point[]; face: V; times: number };
 
 /** All of somebody or of something that is to be in a picture. */
 function bodyOf(
-	{ id, way, sits, down, thing, rides }: Aimed,
+	{ id, way, sits, gets, down, thing, rides }: Aimed,
 	size: Size,
 	{ eyes, groundAt }: Heights,
 	now?: Spot,
@@ -144,27 +144,25 @@ function bodyOf(
 						wide: 0.45 * times,
 					})),
 				),
-				...(down.stands
-					? [
-							{
-								at: [last[0], ground + tall + over * times, last[1]] as V,
-								wide: WIDTH * times,
-							},
-						]
-					: []),
+				...(down.stands ? [down.stands] : []).map(([x, z]) => ({
+					at: [x, groundAt(x, z) + tall + over * times, z] as V,
+					wide: WIDTH * times,
+				})),
 			],
 			face: head,
 			times,
 		};
 	}
-	const highs = on.map((it) => groundAt(...it) + eyesAt(eyes(id), sits));
-	const points = on.flatMap(([x, z], i) => {
-		const eye = highs[i]!;
-		const foot = groundAt(x, z) - 0.06;
+	const eye = eyesAt(eyes(id), sits);
+	// (Of whoever sits down or gets up, both are seen.)
+	const was = gets ? eyesAt(eyes(id), gets.from) : eye;
+	const points = on.flatMap(([x, z]) => {
+		const foot = groundAt(x, z);
 		// (Of whoever walks through a picture that stays, all is seen to where the size has it.)
-		return [eye + over * times, Math.max(foot, eye - under * times)].map(
-			(y) => ({ at: [x, y, z] as V, wide: WIDTH * times }),
-		);
+		return [
+			Math.max(eye, was) + over * times,
+			Math.max(-0.06, Math.min(eye, was) - under * times),
+		].map((y) => ({ at: [x, foot + y, z] as V, wide: WIDTH * times }));
 	});
 	if (rides && way.length > 1 && size !== "close" && size !== "chest") {
 		const [first, end] = [way[0]!, way.at(-1)!];
@@ -177,7 +175,7 @@ function bodyOf(
 					wide: DRAWN.wide,
 				});
 	}
-	return { points, face: [last[0], highs.at(-1)!, last[1]], times };
+	return { points, face: [last[0], ground + eye, last[1]], times };
 }
 
 type Lens = { angle: number; far: number };
@@ -289,7 +287,17 @@ function before(eye: Spot, { shots, opening }: Stage) {
 }
 
 /** Seconds in which it comes to stand still again; how often in a second it goes to and fro; and of half the picture how far. */
+type Place = Lens & { shape: Shape };
 const TREMBLES = { long: 0.7, aside: 6.7, up: 8.9, far: 0.045 };
+/** Where the lens was found to be for each picture: it is looked for as it is cut to, and not again while nothing else is to be in it. */
+const found = new WeakMap<Frame, { key: string; lens: Place }>();
+function kept(frame: Frame, key: string, find: () => Place): Place {
+	const known = found.get(frame);
+	if (known?.key === key) return known.lens;
+	const lens = find();
+	found.set(frame, { key, lens });
+	return lens;
+}
 /** The picture at a moment since it was cut to. */
 export function framing(asked: Asked): Seen {
 	const seen = still(asked);
@@ -378,48 +386,55 @@ function still(asked: Asked): Seen {
 	const turns =
 		moves === "round" ? [-0.5, 0, 0.5].map((it) => it * MOVES.sweep) : [0];
 	const places = goes ? both[0]!.way : [ends.at(-1)!];
-	let best: (Lens & { cost: number; shape: Shape }) | undefined;
-	// (With one's back to a wall there is nothing to be seen from behind: then from any side.)
-	for (const most of [way.most, 180]) {
-		if (best && best.cost < NOWHERE) break;
-		for (const [k, part] of NEARER.entries()) {
-			// (Nothing that is nearer can be better than that.)
-			if (best && best.cost <= 0.35 * k) break;
-			for (const one of [side, -side])
-				for (let off = -most; off <= most; off += STEP) {
-					const angle = line + one * (way.at + off) * DEGREES;
-					const shape = shapeAt(angle);
-					const far = fits(shape, angle).far(SIZES[size].fov) * part;
-					// (Not all of it is in the picture, if there is no other place at all.)
-					const nowhere = best !== undefined && best.cost >= NOWHERE;
-					if (part < 1 && !nowhere && fits(shape, angle).fov(far) > WIDEST)
-						continue;
-					let bad = 0;
-					for (const place of places)
-						for (const turn of turns) {
-							const base = goes
-								? ([
-										shape.to[0] + place[0] - ends[0]![0],
-										shape.to[2] + place[1] - ends[0]![1],
-									] as const)
-								: ([shape.to[0], shape.to[2]] as const);
-							const eye = from(base, angle + turn * DEGREES, far * wide);
-							const by = goes
-								? { ...free, seen: [place], faces: [place] }
-								: free;
-							bad += worthOf(eye, by) ?? 2 * NOWHERE;
-						}
-					// (On the other side whoever looked to the left looks to the right: that is worse than any other way.)
-					const cost =
-						bad / (places.length * turns.length) +
-						Math.abs(off) / 60 +
-						0.35 * k +
-						(one === side ? 0 : 1.1);
-					if (!best || cost < best.cost) best = { angle, far, cost, shape };
-				}
+	const find = () => {
+		let best: (Lens & { cost: number; shape: Shape }) | undefined;
+		// (With one's back to a wall there is nothing to be seen from behind: then from any side.)
+		for (const most of [way.most, 180]) {
+			if (best && best.cost < NOWHERE) break;
+			for (const [k, part] of NEARER.entries()) {
+				// (Nothing that is nearer can be better than that.)
+				if (best && best.cost <= 0.35 * k) break;
+				for (const one of [side, -side])
+					for (let off = -most; off <= most; off += STEP) {
+						const angle = line + one * (way.at + off) * DEGREES;
+						const shape = shapeAt(angle);
+						const far = fits(shape, angle).far(SIZES[size].fov) * part;
+						// (Not all of it is in the picture, if there is no other place at all.)
+						const nowhere = best !== undefined && best.cost >= NOWHERE;
+						if (part < 1 && !nowhere && fits(shape, angle).fov(far) > WIDEST)
+							continue;
+						let bad = 0;
+						for (const place of places)
+							for (const turn of turns) {
+								const base = goes
+									? ([
+											shape.to[0] + place[0] - ends[0]![0],
+											shape.to[2] + place[1] - ends[0]![1],
+										] as const)
+									: ([shape.to[0], shape.to[2]] as const);
+								const eye = from(base, angle + turn * DEGREES, far * wide);
+								const by = goes
+									? { ...free, seen: [place], faces: [place] }
+									: free;
+								bad += worthOf(eye, by) ?? 2 * NOWHERE;
+							}
+						// (On the other side whoever looked to the left looks to the right: that is worse than any other way.)
+						const cost =
+							bad / (places.length * turns.length) +
+							Math.abs(off) / 60 +
+							0.35 * k +
+							(one === side ? 0 : 1.1);
+						if (!best || cost < best.cost) best = { angle, far, cost, shape };
+					}
+			}
 		}
-	}
-	const { angle, far, shape } = best!;
+		return best!;
+	};
+	const { angle, far, shape } = kept(
+		frame,
+		JSON.stringify([aspect, all, free.bodies, others, high]),
+		find,
+	);
 	const much = MathUtils.smoothstep(since, 0, MOVES.long);
 	const fov = Math.min(WIDEST, fits(shape, angle).fov(far));
 	const near =
@@ -447,6 +462,8 @@ function still(asked: Asked): Seen {
 	);
 	return { eye: [x, y, z], to, fov };
 }
+/** Metres up or down within a step or two of somebody that are no stair. */
+const DROP = 0.5;
 /** How far those who walk are now from where they get to. */
 function gone(
 	both: readonly Aimed[],
@@ -459,12 +476,20 @@ function gone(
 		if (!now) return [];
 		const { at } = headOf(now, eyes(id));
 		const end = ends[i]!;
-		// (The ground is evened out: it does not go up a stair step by step.)
-		const level = ([x, z]: Spot) =>
-			[-0.6, 0, 0.6].reduce(
-				(sum, it) => sum + groundAt(x + it, z) + groundAt(x, z + it),
-				0,
-			) / 6;
+		// (The ground is evened out: it does not go up a stair step by step. What is under the edge of a bridge is none of it.)
+		const level = ([x, z]: Spot) => {
+			const own = groundAt(x, z);
+			const round = [-0.6, 0, 0.6].flatMap((it) => [
+				groundAt(x + it, z),
+				groundAt(x, z + it),
+			]);
+			return (
+				round.reduce(
+					(sum, it) => sum + (Math.abs(it - own) > DROP ? own : it),
+					0,
+				) / round.length
+			);
+		};
 		return [[at[0] - end[0], level(at) - level(end), at[1] - end[1]] as V];
 	});
 	const mean = (i: 0 | 1 | 2) =>

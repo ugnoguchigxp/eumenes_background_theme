@@ -1,8 +1,8 @@
 # 値から作る屋外の広場と水辺
 
-広場、通り、階段、岸壁、公園、橋の架かる川、池のほとりを、値から作ります。家並み、遠くの景色、木の並べ方、街灯、段の高さ、川の幅、橋の種類、つないである舟などを選べます。時刻と天気は、ほかの舞台と同じく場面が決めます。雪の場面では雪が積もり、雨の場面では地面が濡れて、灯りと人が映ります。
+広場、通り、階段、岸壁、公園、橋の架かる川、池のほとり、集合住宅の中庭、布のテントの中を、値から作ります。家並み、遠くの景色、木の並べ方、街灯、段の高さ、川の幅、橋の種類、つないである舟などを選べます。時刻と天気は、ほかの舞台と同じく場面が決めます。雪の場面では雪が積もり、雨の場面では地面が濡れて、灯りと人が映ります。
 
-シアターでは17種の舞台として使えます。作品の側で値を替えると、その作品だけの広場になります。
+シアターでは19種の舞台として使えます。作品の側で値を替えると、その作品だけの広場になります。
 
 ```json
 "stages": {
@@ -19,7 +19,7 @@
 ## 試す
 
 ```sh
-bun scripts/ground.ts                                         # 17種と、値の一覧
+bun scripts/ground.ts                                         # 19種と、値の一覧
 bun scripts/ground.ts page                                    # つまみで試す HTML を1つ作る。サーバー無しで開ける
 bun scripts/ground.ts stone-town log-yard                     # 種類ごとに、朝・昼・夕方・夜・雨・雪の絵
 bun scripts/ground.ts stone-town --town=adobe --time=evening  # 値を選んだ1枚
@@ -44,6 +44,8 @@ bun scripts/ground.ts stone-bridge --bridge=japanese --paint=black   # 橋を替
 | `park` 公園 | 草の中の道と、小さな広場 | `on-the-path`・`further`・`bench`（隣も）、`on-the-path-left`・`on-the-path-right` | `at-the-left`・`at-the-right`・`further-back`・`at-the-bench` |
 | `river` 川と橋 | 川が手前から奥へ流れ、橋が左右に渡る。見る人は川の上から橋を見る | `mid-bridge`・`left-bank`・`right-bank`・`up-the-river`・`bench`（隣も）。舟だけの場所が4つ | `at-the-left`・`at-the-right`・`up-the-river`・`at-the-bench`・`low-over-the-water` |
 | `pond` 池のほとり | 手前が岸の小道、その奥が池。右に桟橋が出て、奥のくびれに橋が架かる | `bank`・`by-the-water`・`jetty`・`bench`（隣も）、`bank-left`・`bank-right` | `at-the-left`・`at-the-right`・`at-the-water`・`on-the-jetty`・`at-the-bench` |
+| `court` 中庭 | 四方を高い家に囲まれた中庭。真ん中に[馬](play.md#馬)、奥の隅に馬小屋 | `ring`（馬の場所）、`by-the-horse`（馬の右肩。隣も）、`facing-the-horse`・`before-the-horse`、`easel`（馬に見せる札の場所）と `behind-the-easel`（隣も）、`left`・`right`（隣も）、`gate`・`stable-door`、馬だけの `stable`・`into-the-stable` | `the-hat`・`the-brim`・`the-card`（地面の近くから、足と帽子と札）、`from-the-left`・`from-the-right`・`from-the-back`・`from-the-gate`・`at-the-stable` |
+| `tent` テント | 中庭に張った大きな布のテントの中。右奥が開く | `court` の、馬のまわりの立ち位置と、`left`・`gate`、馬だけの `far-side` | `court` の、馬のまわりの見る場所 |
 
 `square`・`quay`・`park`・`river`・`pond` には座れるベンチが1つあり、座る所は `bench-seat` と `bench-seat-beside` です。
 
@@ -66,6 +68,8 @@ bun scripts/ground.ts stone-bridge --bridge=japanese --paint=black   # 橋を替
 | `dutch-canal` オランダの運河 | `river` | 煉瓦の家、白い木の跳ね橋、帆の舟 |
 | `lily-pond` 睡蓮の池 | `pond` | 睡蓮、葦、緑の反り橋、かえで |
 | `forest-pond` 森の池 | `pond` | 岩の岸、杉の森、手漕ぎの舟。橋は無い |
+| `apartment-court` 集合住宅の中庭 | `court` | 煉瓦の高い家、丸石、馬小屋 |
+| `canvas-tent` 布のテント | `tent` | 帆布の壁と屋根、綱と杭 |
 
 ## 値
 
@@ -74,7 +78,7 @@ bun scripts/ground.ts stone-bridge --bridge=japanese --paint=black   # 橋を替
 | 分け | 値 |
 | --- | --- |
 | 家 | `town`（なし・石・木組み・丸太・土・町家・煉瓦・板張り・いまの商店・事務所の塔）、`houses`（建てる側）、`floors` 1〜12（階数の最大。家の種類ごとの上限は超えない）、`gaps` 0〜1（家と家のあき）、`shops` 0〜1（1階が店の割合。丸太と土の家には無い） |
-| 遠く | `beyond`（なし・丘・山・海・湖・森・畑・街）、`sunset`（夕方の日が沈む側。見る側の後ろ `behind`・正面の空 `ahead`。`ahead` にすると、奥の空が焼け、人は後ろから照らされる。昼と夜には効かない） |
+| 遠く | `beyond`（なし・丘・山・海・湖・森・畑・街）、`sunset`（夕方の日が沈む側。見る側の後ろ `behind`・正面の空 `ahead`。`ahead` にすると、奥の空の少し右に、低い太陽と照り返しが見え、人は後ろから照らされる。曇りや雨では薄れ、昼と夜には効かない） |
 | 地面 | `floor`（丸石・石板・タイル・アスファルト・土・砂利・草・砂）、`steps` 0〜0.48 m（奥の高さ。`square` だけ） |
 | 天気の跡 | `puddles` 0〜1（雨の日の水たまりの多さ）、`snow` 0〜0.35 m（雪の日に積もる厚さ） |
 | 縁 | `border`（家の無い側の縁。なし・塀・柵・生け垣・石の手すり） |
@@ -147,7 +151,7 @@ bun scripts/ground.ts stone-bridge --bridge=japanese --paint=black   # 橋を替
 | `src/things/` の `bench`・`bin`・`boat`・`bollard`・`clock`・`fence`・`fountain`・`lamppost`・`lever`・`monument`・`planter`・`stall`・`well` | 広場に置く物。1つずつでも[使える](things.md) | `algorithms`、材料の名前の型 |
 | `src/parts/grounds/` | 地面の模様、家の塗り、街灯の光、積もった雪、濡れた地面の映り込みと水はね | `parts`、`algorithms`、three.js |
 | `src/stages/open.ts` と `open-*.ts` | 屋外の舞台に共通の描き方。空、日と影、天気、遠くの山、映り込みのある水面（`open-water.ts`・`mirror.ts`）、木。[川辺](play.md#川辺river-bank)も使う | `parts`、`algorithms`、three.js |
-| `src/stages/grounds/` | 17種の表（`presets.ts`）と、計画から舞台にする所 | 上の全部 |
+| `src/stages/grounds/` | 19種の表（`presets.ts`）と、計画から舞台にする所 | 上の全部 |
 
 計画（`planned(型, 値, 番号)` が返す物）は、ただの JSON です。家、木、街灯、置いた物の場所と向きが並びます。
 

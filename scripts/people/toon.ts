@@ -18,6 +18,8 @@ const lit = /* glsl */ `
 	vec3 base = max(diffuseColor.rgb, vec3(1e-3));
 	float l = dot(reflectedLight.directDiffuse / base, vec3(.33333));
 	float shade = 1. - smoothstep(shadeAt - .02, shadeAt + .02, l);
+	// A portrait keeps the dark cel edge, with a softer half-tone on turning planes.
+	shade += (1. - shade) * shadeRelief * .74 * (1. - smoothstep(.08, .94, l));
 	vec3 tone = mix(shadeTone, shadePale, smoothstep(PALE, dot(base, vec3(.3, .6, .1))));
 	outgoingLight = base * mix(vec3(1.), tone, shade * shadeMuch);
 	// (Whoever asks how much light falls here is not to take a shade that is painted for the colour of what is lit.)
@@ -75,7 +77,7 @@ export function celled(
 		shader.fragmentShader = shader.fragmentShader
 			.replace(
 				"#include <common>",
-				`#include <common>\nuniform float shadeAt; uniform vec3 shadeTone; uniform vec3 shadePale; float shadeMuch = 1.; vec3 shadeDrawn = vec3(1.); bool castOn = true;\n${more.fragment?.[0] ?? ""}`,
+				`#include <common>\nuniform float shadeAt; uniform vec3 shadeTone; uniform vec3 shadePale; float shadeMuch = 1.; float shadeRelief = 0.; vec3 shadeDrawn = vec3(1.); bool castOn = true;\n${more.fragment?.[0] ?? ""}`,
 			)
 			.replace(
 				"#include <map_fragment>",

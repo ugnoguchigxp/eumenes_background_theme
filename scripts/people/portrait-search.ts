@@ -2,6 +2,7 @@
 import { type Person, settled } from "./asked";
 import { brows, kinds, type Feature } from "./choices";
 import { broken } from "./face-rules";
+import { mouthOf } from "./face-lines";
 import { fitFace, solveLinear } from "./fit";
 import { plainHair } from "./hair";
 import type { Model } from "./model";
@@ -9,6 +10,7 @@ import { plainWear } from "./outfit";
 import { maker } from "./person";
 import {
 	type Axis,
+	balanceOf,
 	type PortraitCard,
 	portraitCard,
 	scales,
@@ -77,8 +79,10 @@ const groups: Part[] = [
 			eyeSize: 0.55,
 			eyeTilt: 0.55,
 			eyeUpper: 0.52,
+			eyeLower: 0.52,
 			eyeWidth: 1,
 			eyeApart: 0.46,
+			eyeSpacing: 0.72,
 			eyeHood: 0.5,
 			eyeOut: 0.5,
 		},
@@ -86,16 +90,17 @@ const groups: Part[] = [
 	{
 		part: "brow",
 		axes: ["browGap", "browWeight", "browSlope", "arch"],
-		controls: { browUp: 3, browThick: 0.42, browTilt: 7 },
+		controls: { browUp: 3, browThick: 0.42, browTilt: 7, browArch: 0.6 },
 	},
 	{
 		part: "nose",
-		axes: ["noseLength", "noseWidth", "projection", "noseTip"],
+		axes: ["noseLength", "noseWidth", "noseBridge", "projection", "noseTip"],
 		controls: {
 			noseSize: 0.4,
 			noseTipHeight: 0.55,
 			noseTipOut: 0.58,
 			noseBridge: 1,
+			noseRoot: 0.55,
 			nostrils: 0.35,
 		},
 	},
@@ -134,6 +139,7 @@ const markers: Partial<Record<Axis, string>> = {
 	browGap: "browHeight",
 	noseLength: "noseLength",
 	noseWidth: "noseWidth",
+	noseBridge: "noseBridge",
 	projection: "noseForward",
 	noseTip: "noseUpturn",
 	mouthWidth: "mouthWidth",
@@ -176,6 +182,7 @@ function start(model: Model, card: PortraitCard, previous?: Person) {
 	const h = card.hair;
 	const p = settled({
 		...asked,
+		portrait: true,
 		age: card.age,
 		drawn: 0.8,
 		looks: 0.5,
@@ -205,6 +212,8 @@ function start(model: Model, card: PortraitCard, previous?: Person) {
 			frameColour: "#322e31",
 		},
 		look: {
+			smileWidth: strength(f.smileWidth ?? "normal"),
+			relief: f.relief ? strength(f.relief) : 1,
 			skin: [0.08, 0.17, 0.32, 0.52, 0.74][step(f.skin) + 2]!,
 			warmth: step(f.warmth) * 0.28,
 			hair: h?.colour ?? "darkBrown",
@@ -240,6 +249,8 @@ function start(model: Model, card: PortraitCard, previous?: Person) {
 	// Hair colour, scalp coverage and makeup may be edited without redrawing the facial structure.
 	const look = { ...previous.look };
 	const inks = {
+		smileWidth: "smileWidth",
+		relief: "relief",
 		skin: "skin",
 		warmth: "warmth",
 		eyeShadow: "shadow",
@@ -313,16 +324,19 @@ function move(p: Person, controls: Control[], amounts: number[]) {
 		// Stay away from combinations of extremes where the geometry can fold.
 		const limit =
 			field === "look"
-				? name === "browUp"
-					? 5
-					: name === "browTilt"
-						? 13
-						: 0.85
+				? name === "smileWidth"
+					? 1
+					: name === "browUp"
+						? 5
+						: name === "browTilt"
+							? 13
+							: 0.85
 				: field === "face" && amount < 1
 					? 1.06
 					: 2.2;
+		const low = name === "smileWidth" ? 0 : -limit;
 		part[name] =
-			0 + Math.round(10000 * Math.min(limit, Math.max(-limit, x))) / 10000;
+			0 + Math.round(10000 * Math.min(limit, Math.max(low, x))) / 10000;
 	}
 	return q;
 }
@@ -350,13 +364,31 @@ const expressions = {
 	grin: { smile: 0.6, laugh: 0.46, squint: 0.17 },
 	stern: { browsDown: 0.52, squint: 0.18, pout: 0.35 },
 };
+/** Signed differences come from the observation, never from a seed or a name.
+ * Apply them after fitting the average face, without rerunning the search. */
+export function withBalance(p: Person, balance: PortraitCard["balance"]) {
+	if (!balance) return p;
+	const look = { ...p.look };
+	if (balance.widerEye) look.lidBalance = balanceOf(balance.widerEye);
+	if (balance.higherBrow) look.browBalance = balanceOf(balance.higherBrow);
+	if (balance.higherCorner)
+		look.cornerBalance = balanceOf(balance.higherCorner);
+	return { ...p, look };
+}
+
 export function portraitSearch(model: Model) {
 	const make = maker(model);
 	const read = portraitMeasures(model);
 	const hair = hairSearch(model);
-	function evaluate(p: Person) {
+	function evaluate(p: Person, smile?: Person["mood"]) {
 		const made = make(p);
 		const vector = read(p, made);
+		// Only the mouth width was observed in a smile. Reuse the resting
+		// geometry so the smile does not contaminate the other measurements.
+		if (smile)
+			vector.mouthWidth =
+				mouthOf({ ...p, mood: smile }, made.drawing).wide /
+				(1000 * made.drawing.half);
 		const valid =
 			broken(made.drawing.sizes).length === 0 &&
 			Object.values(vector).every(Number.isFinite) &&
@@ -366,9 +398,29 @@ export function portraitSearch(model: Model) {
 	return (input: PortraitCard, previous?: Person) => {
 		const card = portraitCard.parse(input);
 		const initial = start(model, card, previous);
-		const reference = evaluate(initial);
+		const { expression, squint, pout } = card.finish ?? {};
+		const mood: Person["mood"] = {
+			...(expression ? expressions[expression] : previous?.mood),
+		};
+		if (squint) mood.squint = strength(squint) * (mood.laugh ? 0.34 : 0.68);
+		if (pout) mood.pout = strength(pout);
+		const smiling =
+			initial.portrait &&
+			!!(mood.smile || mood.laugh) &&
+			!!card.traits.mouthWidth;
+		const sample = (p: Person) => evaluate(p, smiling ? mood : undefined);
+		const reference = sample(initial);
 		if (!reference.valid) throw new Error("Invalid starting shape");
-		const goal = targets(card, reference.vector);
+		const goal = targets(
+			card,
+			smiling ? evaluate(initial).vector : reference.vector,
+		);
+		const controlsOf = (g: Part) => {
+			const controls = dials(g);
+			if (smiling && g.part === "mouth" && !card.finish?.smileWidth)
+				controls.push({ field: "look", name: "smileWidth", amount: 0.32 });
+			return controls;
+		};
 		const active = groups.filter((g) =>
 			g.axes.some((a) => card.traits[a] !== undefined),
 		);
@@ -390,7 +442,7 @@ export function portraitSearch(model: Model) {
 		) {
 			const first = error(base.vector, keys);
 			const columns = controls.map((control) => {
-				const test = evaluate(move(base.p, [control], [0.28]));
+				const test = sample(move(base.p, [control], [0.28]));
 				return error(test.vector, keys).map((n, i) =>
 					test.valid ? (n - first[i]!) / 0.28 : 0,
 				);
@@ -420,16 +472,16 @@ export function portraitSearch(model: Model) {
 		const searched: Record<string, number> = {};
 		for (const group of active) {
 			const keys = group.axes.filter((a) => card.traits[a] !== undefined);
-			const fit = projector(current, keys, dials(group));
+			const fit = projector(current, keys, controlsOf(group));
 			const ranked = options(group, current.p)
-				.map(evaluate)
+				.map(sample)
 				.filter((r) => r.valid)
 				.map(fit)
 				.sort((a, b) => a.cost - b.cost);
 			searched[group.part] = ranked.length;
 			let best = score(error(current.vector, keys));
 			for (const candidate of ranked.slice(0, 3)) {
-				const trial = evaluate(candidate.person);
+				const trial = sample(candidate.person);
 				const cost = score(error(trial.vector, keys)) + candidate.penalty;
 				if (trial.valid && cost < best) {
 					current = trial;
@@ -439,8 +491,8 @@ export function portraitSearch(model: Model) {
 		}
 		const cost = (v: Vector) => score(error(v, axes));
 		if (axes.length) {
-			const correct = projector(current, axes, active.flatMap(dials));
-			const trial = evaluate(correct(current).person);
+			const correct = projector(current, axes, active.flatMap(controlsOf));
+			const trial = sample(correct(current).person);
 			if (trial.valid && cost(trial.vector) < cost(current.vector))
 				current = trial;
 			if (cost(reference.vector) < cost(current.vector)) current = reference;
@@ -448,22 +500,26 @@ export function portraitSearch(model: Model) {
 		const hairFit = card.hair
 			? hair(current.p, make(current.p), card.hair)
 			: undefined;
-		const { expression, squint, pout } = card.finish ?? {};
-		const mood: Person["mood"] = {
-			...(expression ? expressions[expression] : previous?.mood),
-		};
-		// Laughter already raises the lower lid.
-		if (squint) mood.squint = strength(squint) * (mood.laugh ? 0.34 : 0.68);
-		if (pout) mood.pout = strength(pout);
-		const p = settled(
-			understood({ ...current.p, hair: hairFit?.hair ?? current.p.hair, mood }),
+		const p = withBalance(
+			settled(
+				understood({
+					...current.p,
+					hair: hairFit?.hair ?? current.p.hair,
+					mood,
+				}),
+			),
+			card.balance,
 		);
-		if (!evaluate(p).valid)
-			throw new Error("Invalid portrait after expression");
+		const posed = evaluate(p);
+		if (!posed.valid) throw new Error("Invalid portrait after expression");
 		const final = evaluate({ ...p, mood: {} });
 		if (!final.valid) throw new Error("Invalid neutral portrait");
+		const neutralWidth = final.vector.mouthWidth;
+		if (smiling) final.vector.mouthWidth = posed.vector.mouthWidth;
 		const errors = axes.map((axis) => ({
 			axis,
+			...(smiling &&
+				axis === "mouthWidth" && { basis: "smile", neutral: neutralWidth }),
 			initial: reference.vector[axis],
 			target: goal[axis],
 			measured: final.vector[axis],

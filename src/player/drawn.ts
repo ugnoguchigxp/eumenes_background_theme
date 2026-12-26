@@ -177,6 +177,11 @@ export type PropDrawn = {
 	lives?: { set(now: LifeNow): void; head(): V };
 	/** There if it runs by itself once it has come open: has it be as it is so many seconds after that, or before it if less than 0. */
 	runs?(seconds: number): void;
+	/**
+	 * There if it throws sparks as it runs: `round` is what is in the air about it then, to be where the thing is, and
+	 * `light` what that throws on what is near it after so many seconds, from its own middle.
+	 */
+	sparks?: { round: Object3D; light(seconds: number): Shine };
 	/** There if people go along in it: has what moves of it be as it is when it has gone so many metres. What draws it breathes by the `second`. */
 	rolls?(gone: number, left: number, second?: number): void;
 	/**

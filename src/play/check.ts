@@ -5,6 +5,7 @@
  */
 import { mended, misfits, type WordedValues } from "../algorithms/values";
 import { amid } from "./amid";
+import { creaturesOf } from "./creatures";
 import { becomes, crowded, inMetres } from "./crowding";
 import { busyWith } from "./deeds";
 import { withOwn } from "./own-stages";
@@ -38,7 +39,7 @@ import {
 	type SceneScript,
 	type Work,
 } from "./script";
-import { copied, done, goalOf, insideOf, type Standing } from "./standing";
+import { copied, done, goalOf, type Standing } from "./standing";
 import { sittable } from "./seats";
 import { RENEW, usedIn } from "./versions";
 import { openingOf } from "./openings";
@@ -273,6 +274,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		}
 	const kinds = new Map(things.map(({ id, prop }) => [id, prop]));
 	const asked = new Map(things.map(({ id, values = {} }) => [id, values]));
+	const lives = creaturesOf(work, props);
 	return {
 		stages,
 		spells,
@@ -282,7 +284,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		),
 		things: things.map(({ id }) => id),
 		can: (what) => own(props, kinds.get(what)!)!.can,
-		lives: (what) => own(props, kinds.get(what)!)?.lives !== undefined,
+		lives: (what) => lives.get(what),
 		alike: things.flatMap(({ id, prop }) =>
 			own(props, prop)?.alike ? [id] : [],
 		),
@@ -592,7 +594,7 @@ function undoable(
 			const wrong =
 				wrongWith(event, stage, before, known) ??
 				misshot(event, scene) ??
-				amid(event, events, stage, before) ??
+				amid(event, events, stage, before, known.lives) ??
 				adrift(event, events, stage, before, known) ??
 				unridden(event, scene.beats, before, stage) ??
 				meanwhile(event, events, stage, before, known);

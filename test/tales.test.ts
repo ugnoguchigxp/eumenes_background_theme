@@ -1,5 +1,5 @@
 /**
- * The twenty-seven tales in scripts/play/tales: each is told in about three minutes or in what its story takes, can be
+ * The twenty-four tales in scripts/play/tales: each is told in about three minutes or in what its story takes, can be
  * played as it stands, and leaves nobody who watches waiting long for a word.
  */
 import { expect, test } from "bun:test";
@@ -33,16 +33,12 @@ const real = [
 	"hairy-patients",
 	"helen-answers",
 	"hung-up-on-the-pope",
-	"instead-of-a-tip",
-	"no-more-cafes",
 	"pretending-to-be-human",
-	"space-plumber",
 	"sugar-water",
 	"ten-minute-meeting",
 	"tesla-at-sunset",
 	"the-cold-stove",
 	"the-fluff-robot",
-	"three-baskets-of-pasta",
 	"who-remembers-the-speed",
 ];
 /** Seconds that one of them may take. */
@@ -59,8 +55,8 @@ const longer: Readonly<Record<string, readonly [number, number]>> = {
 	"thor-the-bride.json": [480, 660],
 };
 
-test("there are twenty-eight of them, those of real people among them", () => {
-	expect(files).toHaveLength(28);
+test("there are twenty-four of them, those of real people among them", () => {
+	expect(files).toHaveLength(24);
 	expect(files).toEqual(expect.arrayContaining(real.map((it) => `${it}.json`)));
 });
 

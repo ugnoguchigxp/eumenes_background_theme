@@ -4,85 +4,6 @@
 	"seed": 501,
 	"cast": [
 		{
-			"id": "ann",
-			"name": "アン",
-			"person": {
-				"seed": 5010,
-				"sex": -1,
-				"age": 31,
-				"hair": {
-					"kind": "ponytail",
-					"hat": "none"
-				},
-				"look": {
-					"hair": "darkBrown",
-					"beard": "none"
-				},
-				"wear": {
-					"top": "tee",
-					"over": "trackJacket",
-					"bottom": "slim",
-					"shoes": "sneakers",
-					"pattern": "plain",
-					"overPattern": "plain",
-					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "round",
-					"watch": "none",
-					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#ece9e1",
-					"overColour": "#394367",
-					"bottomColour": "#55719d",
-					"shoeColour": "#ece9e1"
-				},
-				"blend": "latin"
-			},
-			"voice": {
-				"name": "young-woman-dry"
-			}
-		},
-		{
-			"id": "ben",
-			"name": "ベン",
-			"person": {
-				"seed": 5011,
-				"sex": 1,
-				"age": 38,
-				"hair": {
-					"kind": "buzz",
-					"hat": "none"
-				},
-				"wear": {
-					"top": "tee",
-					"over": "none",
-					"bottom": "slim",
-					"shoes": "sneakers",
-					"pattern": "plain",
-					"overPattern": "plain",
-					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"topColour": "#7c805b",
-					"overColour": "#7c805b",
-					"bottomColour": "#42424a",
-					"shoeColour": "#42424a"
-				},
-				"blend": "westAfrican",
-				"look": {
-					"beard": "moustache"
-				}
-			},
-			"voice": {
-				"name": "man-rough"
-			}
-		},
-		{
 			"id": "musk",
 			"name": "イーロン・マスク",
 			"person": {
@@ -131,7 +52,7 @@
 				"mood": {
 					"browsDown": 0.2,
 					"squint": 0.24,
-					"pout": 0.12
+					"pout": 0.3
 				},
 				"pose": "open",
 				"hair": {
@@ -180,8 +101,98 @@
 			}
 		},
 		{
+			"id": "buzza",
+			"name": "ティム・ブザ",
+			"person": {
+				"seed": 5016,
+				"sex": 1,
+				"age": 42,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "darkBrown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "tee",
+					"over": "none",
+					"bottom": "sweatpants",
+					"shoes": "sneakers",
+					"topColour": "#8d97a5",
+					"overColour": "#8d97a5",
+					"bottomColour": "#4a4e58",
+					"shoeColour": "#d8d4c8"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
+				}
+			},
+			"voice": {
+				"name": "young-man-serious"
+			}
+		},
+		{
+			"id": "chinnery",
+			"name": "アン・チナリー",
+			"person": {
+				"seed": 5021,
+				"sex": -1,
+				"age": 38,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "shoulder",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "darkBrown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "shirt",
+					"topColour": "#8fa0a8",
+					"over": "none",
+					"overColour": "#8fa0a8",
+					"bottom": "slim",
+					"bottomColour": "#4d586c",
+					"shoes": "sneakers",
+					"shoeColour": "#d8d4c8"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
+				}
+			},
+			"voice": {
+				"name": "woman-firm"
+			}
+		},
+		{
 			"id": "dunn",
-			"name": "若い技術者ダン",
+			"name": "ザック・ダン",
 			"person": {
 				"seed": 5013,
 				"sex": 1,
@@ -208,6 +219,11 @@
 					"over": "none",
 					"bottom": "straight",
 					"shoes": "sneakers"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
 				}
 			},
 			"voice": {
@@ -216,7 +232,7 @@
 		},
 		{
 			"id": "sheehan",
-			"name": "技術者シーハン",
+			"name": "シーハン",
 			"person": {
 				"seed": 5014,
 				"sex": 1,
@@ -243,6 +259,11 @@
 					"over": "workJacket",
 					"bottom": "chinos",
 					"shoes": "sneakers"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
 				}
 			},
 			"voice": {
@@ -286,6 +307,11 @@
 					"overColour": "#6f7358",
 					"bottomColour": "#5d6150",
 					"shoeColour": "#42424a"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
 				}
 			},
 			"voice": {
@@ -293,15 +319,15 @@
 			}
 		},
 		{
-			"id": "chief",
-			"name": "打ち上げの責任者",
+			"id": "junior",
+			"name": "若い社員",
 			"person": {
-				"seed": 5016,
-				"sex": 1,
-				"age": 42,
-				"blend": "northEuropean",
+				"seed": 5031,
+				"sex": -1,
+				"age": 26,
+				"blend": "latin",
 				"hair": {
-					"kind": "short",
+					"kind": "ponytail",
 					"hat": "none"
 				},
 				"look": {
@@ -319,69 +345,259 @@
 					"belt": "none",
 					"tights": "none",
 					"top": "tee",
+					"topColour": "#b98d5f",
 					"over": "none",
-					"bottom": "sweatpants",
+					"overColour": "#b98d5f",
+					"bottom": "slim",
+					"bottomColour": "#55719d",
 					"shoes": "sneakers",
-					"topColour": "#8d97a5",
-					"overColour": "#8d97a5",
-					"bottomColour": "#4a4e58",
-					"shoeColour": "#d8d4c8"
+					"shoeColour": "#ece9e1"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
 				}
 			},
 			"voice": {
-				"name": "young-man-serious"
+				"name": "young-woman-bright"
+			}
+		},
+		{
+			"id": "welder",
+			"name": "工場の社員",
+			"person": {
+				"seed": 5032,
+				"sex": 1,
+				"age": 41,
+				"blend": "westAfrican",
+				"hair": {
+					"kind": "buzz",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "none"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "tee",
+					"topColour": "#6d7a62",
+					"over": "none",
+					"overColour": "#6d7a62",
+					"bottom": "cargo",
+					"bottomColour": "#42424a",
+					"shoes": "workBoots",
+					"shoeColour": "#5b4a3c"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
+				}
+			},
+			"voice": {
+				"name": "man-rough"
+			}
+		},
+		{
+			"id": "analyst",
+			"name": "技術者の社員",
+			"person": {
+				"seed": 5033,
+				"sex": -1,
+				"age": 33,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "bob",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "none"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "shirt",
+					"topColour": "#c9c3b4",
+					"over": "none",
+					"overColour": "#c9c3b4",
+					"bottom": "slim",
+					"bottomColour": "#4a4e58",
+					"shoes": "sneakers",
+					"shoeColour": "#42424a"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
+				}
+			},
+			"voice": {
+				"name": "young-woman-dry"
+			}
+		},
+		{
+			"id": "veteran",
+			"name": "ひげの社員",
+			"person": {
+				"seed": 5034,
+				"sex": 1,
+				"age": 36,
+				"blend": "southAsian",
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "stubble",
+					"hair": "darkBrown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "tee",
+					"topColour": "#7a5a5e",
+					"over": "workJacket",
+					"overColour": "#59616b",
+					"bottom": "straight",
+					"bottomColour": "#4d586c",
+					"shoes": "sneakers",
+					"shoeColour": "#ece2c9"
+				},
+				"mood": {
+					"smile": 0,
+					"pout": 0.16,
+					"browsDown": 0.12
+				}
+			},
+			"voice": {
+				"name": "man-soft"
 			}
 		}
 	],
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"props": [
 		{
-			"id": "speech",
-			"name": "お祝いのあいさつの紙",
-			"prop": "letter",
+			"id": "pad-one",
+			"name": "一号機",
+			"prop": "rocketpad"
+		},
+		{
+			"id": "pad-four",
+			"name": "四号機",
+			"prop": "rocketpad"
+		},
+		{
+			"id": "screen-one",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
 			"values": {
-				"says": "lines"
+				"does": "falls"
 			}
 		},
 		{
-			"id": "cup",
-			"name": "コーヒーのカップ",
-			"prop": "mug",
+			"id": "screen-two",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
 			"values": {
-				"drink": "coffee",
-				"stuff": "enamel"
+				"does": "swings"
 			}
 		},
 		{
-			"id": "tool",
-			"name": "レンチ",
-			"prop": "wrench"
-		},
-		{
-			"id": "phone",
-			"name": "電話",
-			"prop": "phone",
+			"id": "screen-three",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
 			"values": {
-				"like": "handset"
+				"does": "goes-dark"
 			}
 		},
 		{
-			"id": "carton",
-			"name": "紙パック",
-			"prop": "milk"
+			"id": "screen-why",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
+			"values": {
+				"does": "strikes"
+			}
+		},
+		{
+			"id": "screen-four",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
+			"values": {
+				"does": "parts"
+			}
+		},
+		{
+			"id": "screen-orbit",
+			"name": "管制室の大画面",
+			"prop": "launchscreen",
+			"values": {
+				"does": "circles"
+			}
+		},
+		{
+			"id": "wreck",
+			"name": "ロケットの残骸",
+			"prop": "wreck"
+		},
+		{
+			"id": "pipe-old",
+			"name": "さびたナットの管",
+			"prop": "fuelpipe",
+			"values": {
+				"nut": "cracked"
+			}
+		},
+		{
+			"id": "pipe-new",
+			"name": "新しいナットの管",
+			"prop": "fuelpipe",
+			"values": {
+				"nut": "sound"
+			}
 		},
 		{
 			"id": "board-one",
-			"name": "落ちた理由の板",
+			"name": "わけを書いた板",
 			"prop": "board",
 			"values": {
 				"kind": "white",
-				"words": "__落ちた理由__\n一、ナット",
-				"letters": 0.13,
+				"words": "__落ちたわけ__\n一、ナット",
+				"letters": 0.17,
+				"wide": 2,
+				"face": 1,
+				"stands": "wheels"
+			}
+		},
+		{
+			"id": "board-risks",
+			"name": "心配ごとの板",
+			"prop": "board",
+			"values": {
+				"kind": "white",
+				"words": "__心配ごと__\n一、……\n十、……\n[[十一、燃料の揺れ]]",
+				"letters": 0.17,
 				"wide": 2,
 				"face": 1,
 				"stands": "wheels"
@@ -389,117 +605,117 @@
 		},
 		{
 			"id": "board-three",
-			"name": "落ちた理由の板",
+			"name": "わけを書いた板",
 			"prop": "board",
 			"values": {
 				"kind": "white",
-				"words": "__落ちた理由__\n一、ナット\n二、揺れ\n三、？",
-				"letters": 0.13,
+				"words": "__落ちたわけ__\n一、ナット\n二、揺れ\n三、待つ時間",
+				"letters": 0.17,
 				"wide": 2,
 				"face": 1,
 				"stands": "wheels"
 			}
 		},
 		{
-			"id": "board-four",
-			"name": "落ちた理由の板",
+			"id": "board-all",
+			"name": "わけを書いた板",
 			"prop": "board",
 			"values": {
 				"kind": "white",
-				"words": "__落ちた理由__\n一、ナット\n二、揺れ\n三、待つ時間\n四、",
-				"letters": 0.13,
+				"words": "__落ちたわけ__\n一、ナット\n二、揺れ\n三、待つ時間",
+				"letters": 0.17,
 				"wide": 2,
 				"face": 1,
 				"stands": "wheels"
 			}
 		},
 		{
-			"id": "stands",
-			"name": "大画面",
-			"prop": "launchscreen",
+			"id": "tank-swells",
+			"name": "燃料のタンク",
+			"prop": "slosh",
 			"values": {
-				"does": "stands"
+				"does": "swells"
 			}
 		},
 		{
-			"id": "burns",
-			"name": "大画面",
-			"prop": "launchscreen",
+			"id": "tank-steady",
+			"name": "板を入れたタンク",
+			"prop": "slosh",
 			"values": {
-				"does": "burns"
+				"does": "steady"
 			}
 		},
 		{
-			"id": "rolls",
-			"name": "大画面",
-			"prop": "launchscreen",
+			"id": "soup",
+			"name": "スープの器",
+			"prop": "mug",
 			"values": {
-				"does": "rolls"
+				"high": 0.075,
+				"wide": 0.11,
+				"ear": "none",
+				"drink": "tea",
+				"stuff": "stoneware"
 			}
 		},
 		{
-			"id": "bumps",
-			"name": "大画面",
-			"prop": "launchscreen",
-			"values": {
-				"does": "bumps"
-			}
-		},
-		{
-			"id": "rises",
-			"name": "大画面",
-			"prop": "launchscreen",
-			"values": {
-				"does": "rises"
-			}
-		},
-		{
-			"id": "coasts",
-			"name": "大画面",
-			"prop": "launchscreen",
-			"values": {
-				"does": "coasts"
-			}
-		},
-		{
-			"id": "parts",
-			"name": "大画面",
-			"prop": "launchscreen",
-			"values": {
-				"does": "parts"
-			}
-		},
-		{
-			"id": "orbits",
-			"name": "大画面",
-			"prop": "launchscreen",
-			"values": {
-				"does": "orbits"
-			}
-		},
-		{
-			"id": "whole",
-			"name": "ロケットの胴体",
+			"id": "body-pressed",
+			"name": "四号機の胴体",
 			"prop": "rocketbody",
 			"values": {
-				"does": "whole"
+				"does": "pressed"
 			}
 		},
 		{
-			"id": "dented",
-			"name": "ロケットの胴体",
+			"id": "body-legs",
+			"name": "四号機の胴体",
 			"prop": "rocketbody",
 			"values": {
-				"does": "dented"
+				"does": "pops"
 			}
 		},
 		{
-			"id": "entered",
-			"name": "ロケットの胴体",
+			"id": "body-pops",
+			"name": "四号機の胴体",
 			"prop": "rocketbody",
 			"values": {
-				"does": "entered"
+				"does": "pops"
 			}
+		},
+		{
+			"id": "cap",
+			"name": "空気の管のふた",
+			"prop": "tankcap"
+		},
+		{
+			"id": "wrench",
+			"name": "スパナ",
+			"prop": "wrench",
+			"values": {
+				"long": 0.29
+			}
+		},
+		{
+			"id": "phone-musk",
+			"name": "電話",
+			"prop": "phone"
+		},
+		{
+			"id": "phone-buzza",
+			"name": "電話",
+			"prop": "phone"
+		},
+		{
+			"id": "phone-home",
+			"name": "電話",
+			"prop": "phone",
+			"values": {
+				"like": "handset"
+			}
+		},
+		{
+			"id": "phone-chinnery",
+			"name": "電話",
+			"prop": "phone"
 		},
 		{
 			"id": "apart",
@@ -508,13 +724,33 @@
 		}
 	],
 	"stages": {
+		"island": {
+			"name": "南の島",
+			"like": "seaside-town",
+			"values": {
+				"town": "none",
+				"floor": "sand",
+				"border": "none",
+				"trees": "none",
+				"lamps": "none",
+				"benches": 0,
+				"planters": 0,
+				"bins": 0,
+				"bollards": 0,
+				"tables": 0,
+				"puddles": 0,
+				"snow": 0,
+				"beyond": "sea"
+			}
+		},
 		"control": {
 			"name": "管制室",
 			"like": "room",
 			"values": {
 				"wide": 10,
 				"deep": 7,
-				"windows": 0,
+				"high": 3.4,
+				"windows": 1,
 				"wallStuff": "slate-wall",
 				"floorStuff": "carpet-floor",
 				"lamps": 5,
@@ -525,31 +761,7 @@
 				"trimStuff": "black-steel",
 				"windowStuff": "black-steel",
 				"doorStuff": "black-steel",
-				"crown": "no",
-				"high": 3.4
-			}
-		},
-		"office": {
-			"name": "本社",
-			"like": "room",
-			"values": {
-				"wide": 10,
-				"deep": 7,
-				"windows": 1,
-				"wallStuff": "white-wall",
-				"floorStuff": "carpet-floor",
-				"lamps": 5,
-				"lamp": "tube",
-				"door": "double",
-				"doorWide": 1.4,
-				"sun": "none",
-				"trimStuff": "oak",
-				"windowStuff": "black-steel",
-				"doorStuff": "black-steel",
-				"crown": "no",
-				"high": 3.4,
-				"dado": "blue-wall",
-				"dadoHigh": 1.1
+				"crown": "no"
 			}
 		},
 		"shop": {
@@ -571,6 +783,40 @@
 				"sun": "none",
 				"doorStuff": "paint-blue",
 				"trimStuff": "grey-body"
+			}
+		},
+		"plant": {
+			"name": "ロケットの工場",
+			"like": "room",
+			"values": {
+				"style": "warehouse",
+				"wide": 12,
+				"deep": 10,
+				"high": 5,
+				"windows": 1,
+				"gates": 1,
+				"lamps": 6,
+				"lamp": "highbay",
+				"wallStuff": "white-wall",
+				"floorStuff": "painted-floor",
+				"sun": "none"
+			}
+		},
+		"plant-night": {
+			"name": "夜の工場",
+			"like": "room",
+			"values": {
+				"style": "warehouse",
+				"wide": 12,
+				"deep": 10,
+				"high": 5,
+				"windows": 1,
+				"gates": 1,
+				"lamps": 2,
+				"lamp": "highbay",
+				"wallStuff": "slate-wall",
+				"floorStuff": "painted-floor",
+				"sun": "none"
 			}
 		},
 		"cargo": {
@@ -603,27 +849,24 @@
 				"farView": "sky"
 			}
 		},
-		"island": {
-			"name": "南の島",
-			"like": "seaside-town",
+		"inside": {
+			"name": "ロケットの中",
+			"like": "room",
 			"values": {
-				"town": "none",
-				"floor": "sand",
-				"border": "none",
-				"trees": "none",
-				"lamps": "none",
-				"benches": 0,
-				"planters": 0,
-				"bins": 0,
-				"bollards": 0,
-				"tables": 0,
-				"puddles": 0,
-				"snow": 0,
-				"beyond": "sea"
+				"shape": "round",
+				"wide": 4.6,
+				"deep": 4.6,
+				"high": 2.4,
+				"windows": 0,
+				"doors": 0,
+				"lamps": 0,
+				"wallStuff": "ribbed-wall",
+				"floorStuff": "painted-floor",
+				"sun": "none"
 			}
 		},
 		"home": {
-			"name": "責任者の家",
+			"name": "ブザの家",
 			"like": "room",
 			"values": {
 				"wide": 5,
@@ -638,20 +881,22 @@
 			}
 		}
 	},
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"scenes": [
 		{
-			"id": "first-up",
-			"title": "あいさつの紙",
-			"stage": "control",
+			"id": "first-pad",
+			"title": "白いロケット",
+			"stage": "island",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"stands": "floor-middle-beside",
-					"speech": "ben"
+					"pad-one": "back"
 				}
 			},
 			"beats": [
@@ -661,18 +906,14 @@
 						{
 							"id": "e1",
 							"do": "shot",
-							"shot": "wide"
+							"on": "pad-one",
+							"size": "chest",
+							"height": "low"
 						},
 						{
 							"id": "e2",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e3",
 							"do": "narrate",
-							"text": "さあ、初めての、打ち上げです。画面に映っているのは、マーシャル諸島の、小さな島。人工衛星を積んだロケットが、発射を待っています。"
+							"text": "本当にあった話です。二〇〇六年、三月。太平洋の、小さな島。"
 						}
 					]
 				},
@@ -680,22 +921,16 @@
 					"id": "b2",
 					"events": [
 						{
-							"id": "e4",
+							"id": "e3",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "pad-one",
+							"size": "whole",
+							"height": "low"
 						},
 						{
-							"id": "e5",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "show"
-						},
-						{
-							"id": "e6",
-							"do": "say",
-							"who": "ben",
-							"text": "ええ、本日は、打ち上げ成功、まことに、おめでとうございます！"
+							"id": "e4",
+							"do": "narrate",
+							"text": "白いロケットの名前は、ファルコン・ワン。作ったのは、できて四年の会社、スペースXです。"
 						}
 					]
 				},
@@ -703,82 +938,27 @@
 					"id": "b3",
 					"events": [
 						{
+							"id": "e5",
+							"do": "shot",
+							"on": "pad-one",
+							"size": "far",
+							"height": "low",
+							"how": "pull-out"
+						},
+						{
+							"id": "e6",
+							"do": "comeOpen",
+							"what": "pad-one"
+						},
+						{
 							"id": "e7",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"do": "wait",
+							"long": "short"
 						},
 						{
 							"id": "e8",
-							"do": "say",
-							"who": "ann",
-							"text": "……まだ、飛んでないよ。"
-						}
-					]
-				},
-				{
-					"id": "b4",
-					"events": [
-						{
-							"id": "e9",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e10",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e11",
-							"do": "say",
-							"who": "ben",
-							"text": "練習だよ。地球のまわりを、回りはじめたら、成功。そうしたら、ぼくが、お祝いの、あいさつを読むんだ。"
-						}
-					]
-				},
-				{
-					"id": "b5",
-					"events": [
-						{
-							"id": "e12",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e13",
 							"do": "narrate",
-							"text": "二〇〇六年、三月。まだ若い会社、スペースXの、打ち上げを見守る部屋です。ロケットの近くの、別の島に、あります。ここで働く、ベンとアンは、このお芝居のために作った、二人です。"
-						}
-					]
-				},
-				{
-					"id": "b6",
-					"events": [
-						{
-							"id": "e14",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e15",
-							"do": "look",
-							"who": "ann",
-							"at": "stands"
-						},
-						{
-							"id": "e16",
-							"do": "look",
-							"who": "ben",
-							"at": "stands"
-						},
-						{
-							"id": "e17",
-							"do": "say",
-							"who": "ann",
-							"text": "始まるよ。三、二、一。"
+							"text": "これが、初めての、打ち上げでした。"
 						}
 					]
 				}
@@ -790,52 +970,92 @@
 			"stage": "control",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"burns": "floor-middle-beside",
-					"speech": "ben"
+					"screen-one": "by-the-window",
+					"musk": "floor-middle",
+					"buzza": "floor-middle-beside",
+					"junior": "behind-table",
+					"welder": "behind-table-beside"
+				},
+				"faces": {
+					"musk": "screen-one",
+					"buzza": "screen-one",
+					"junior": "screen-one",
+					"welder": "screen-one"
 				}
 			},
 			"beats": [
 				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e9",
+							"do": "shot",
+							"on": "screen-one",
+							"size": "knees"
+						},
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "musk",
+							"mood": "troubled"
+						},
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "四十キロはなれた島の、管制室。打ち上げを、見守る部屋です。めざすのは、空の上。地球を、ぐるぐる回る道です。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e12",
+							"do": "shot",
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
+						},
+						{
+							"id": "e13",
+							"do": "narrate",
+							"text": "会社をつくった、イーロン・マスク。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e14",
+							"do": "shot",
+							"on": "buzza",
+							"size": "chest"
+						},
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "打ち上げの責任者、ティム・ブザ。"
+						}
+					]
+				},
+				{
 					"id": "b7",
 					"events": [
 						{
-							"id": "e18",
+							"id": "e16",
 							"do": "shot",
-							"shot": "medium"
+							"on": "junior",
+							"size": "knees",
+							"with": "welder"
 						},
 						{
-							"id": "e19",
-							"do": "startle",
-							"who": "ann",
-							"how": "back"
-						},
-						{
-							"id": "e20",
-							"do": "startle",
-							"who": "ben",
-							"how": "back"
-						},
-						{
-							"id": "e21",
-							"do": "feel",
-							"who": "ann",
-							"mood": "surprised"
-						},
-						{
-							"id": "e22",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e23",
-							"do": "wait",
-							"long": "usual"
+							"id": "e17",
+							"do": "narrate",
+							"text": "会社が、一から作った、液体の燃料で飛ぶロケット。それが、地球を回る道へ、届いたことは、まだ、一度もありません。"
 						}
 					]
 				},
@@ -843,14 +1063,21 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e24",
+							"id": "e18",
 							"do": "shot",
-							"shot": "medium"
+							"on": "screen-one",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
-							"id": "e25",
+							"id": "e19",
+							"do": "comeOpen",
+							"what": "screen-one"
+						},
+						{
+							"id": "e20",
 							"do": "narrate",
-							"text": "エンジンが、火事になりました。動いていたのは、三十四秒。ロケットは、島のすぐそばの、浅い海に、落ちてしまいました。"
+							"text": "打ち上げから、三十四秒。エンジンが、止まりました。"
 						}
 					]
 				},
@@ -858,31 +1085,33 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "l1",
-							"do": "light",
-							"how": "gloom"
-						},
-						{
-							"id": "e26",
+							"id": "e21",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "musk",
+							"size": "close"
 						},
 						{
-							"id": "e27",
-							"do": "look",
-							"who": "ben",
-							"at": "speech"
-						},
-						{
-							"id": "e28",
+							"id": "e22",
 							"do": "feel",
-							"who": "ben",
+							"who": "junior",
 							"mood": "sad"
 						},
 						{
-							"id": "e29",
+							"id": "e23",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
+						},
+						{
+							"id": "e24",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
+						},
+						{
+							"id": "e25",
 							"do": "wait",
-							"long": "short"
+							"long": "usual"
 						}
 					]
 				},
@@ -890,17 +1119,15 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e30",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "put-away"
+							"id": "e26",
+							"do": "shot",
+							"on": "screen-one",
+							"size": "knees"
 						},
 						{
-							"id": "e31",
-							"do": "say",
-							"who": "ben",
-							"text": "……あいさつは、また、今度。"
+							"id": "e27",
+							"do": "narrate",
+							"text": "島のすぐそばの、浅い海へ、落ちました。"
 						}
 					]
 				},
@@ -908,14 +1135,21 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "l2",
-							"do": "light",
-							"how": "off"
+							"id": "e28",
+							"do": "shot",
+							"on": "junior",
+							"size": "chest"
 						},
 						{
-							"id": "e32",
-							"do": "narrate",
-							"text": "積んでいた人工衛星は、宇宙へ行かずに、島へ、戻ってきました。小屋の屋根を、突き破って。"
+							"id": "e29",
+							"do": "gesture",
+							"who": "junior",
+							"how": "despair"
+						},
+						{
+							"id": "e30",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -923,31 +1157,74 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e33",
-							"do": "feel",
-							"who": "ann",
-							"mood": "surprised"
+							"id": "e31",
+							"do": "shot",
+							"on": "musk",
+							"size": "whole",
+							"from": "back"
 						},
 						{
-							"id": "e34",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e35",
-							"do": "wait",
-							"long": "short"
+							"id": "e32",
+							"do": "narrate",
+							"text": "四年かけた、最初の一機は、一分も、飛べませんでした。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "reef",
+			"title": "散らばった夢",
+			"stage": "island",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"wreck": "back",
+					"musk": "bench-beside",
+					"buzza": "bench",
+					"welder": "left"
 				},
+				"faces": {
+					"musk": "centre",
+					"buzza": "centre",
+					"welder": "wreck"
+				}
+			},
+			"beats": [
 				{
 					"id": "b13",
 					"events": [
 						{
+							"id": "e33",
+							"do": "shot",
+							"on": "wreck",
+							"size": "knees",
+							"height": "low"
+						},
+						{
+							"id": "e34",
+							"do": "feel",
+							"who": "musk",
+							"mood": "troubled"
+						},
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
+						},
+						{
 							"id": "e36",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
+						},
+						{
+							"id": "e37",
 							"do": "narrate",
-							"text": "だれも、いない小屋です。"
+							"text": "三十分後。ヘリコプターで、発射の島へ、渡ります。"
 						}
 					]
 				},
@@ -955,14 +1232,30 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e37",
+							"id": "e38",
 							"do": "shot",
-							"shot": "wide"
+							"on": "musk",
+							"size": "knees",
+							"how": "follow",
+							"with": "buzza"
 						},
 						{
-							"id": "e38",
+							"id": "e39",
+							"do": "walk",
+							"who": "buzza",
+							"to": "centre"
+						},
+						{
+							"id": "e40",
+							"do": "walk",
+							"who": "musk",
+							"to": "centre-beside",
+							"beside": "buzza"
+						},
+						{
+							"id": "e41",
 							"do": "narrate",
-							"text": "その夜、社長の、イーロン・マスクさんは、言いました。もう一機作って、もう一度やる、と。"
+							"text": "焼けたエンジン。裂けた、白い板。みんなで、かけらを、集めました。"
 						}
 					]
 				},
@@ -970,27 +1263,33 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e39",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e40",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e41",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
 							"id": "e42",
-							"do": "say",
-							"who": "ben",
-							"text": "それなら、あいさつも、もっと、長くしておく！"
+							"do": "shot",
+							"on": "buzza",
+							"size": "chest"
+						},
+						{
+							"id": "e43",
+							"do": "look",
+							"who": "buzza",
+							"at": "wreck"
+						},
+						{
+							"id": "e44",
+							"do": "look",
+							"who": "musk",
+							"at": "wreck"
+						},
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "sad"
+						},
+						{
+							"id": "e46",
+							"do": "narrate",
+							"text": "名前のある人の言葉は、残っている記録から、短くしたものです。ブザは、のちに、こう話しています。"
 						}
 					]
 				},
@@ -998,54 +1297,33 @@
 					"id": "b16",
 					"events": [
 						{
-							"id": "e43",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e47",
+							"do": "shot",
+							"on": "buzza",
+							"size": "whole",
+							"from": "back"
 						},
 						{
-							"id": "e44",
-							"do": "gesture",
-							"who": "ann",
-							"how": "face-palm"
-						},
-						{
-							"id": "e45",
+							"id": "e48",
 							"do": "say",
-							"who": "ann",
-							"text": "まず、落ちた理由。"
+							"who": "buzza",
+							"text": "わたしたちの夢が、そこらじゅうに、散らばっていた。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "nut",
-			"title": "一つ目の理由",
-			"stage": "shop",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ann": "floor-middle",
-					"ben": "floor-middle-beside",
-					"board-one": "behind-table"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b17",
 					"events": [
 						{
-							"id": "e46",
+							"id": "e49",
 							"do": "shot",
-							"shot": "wide"
+							"on": "musk",
+							"size": "chest"
 						},
 						{
-							"id": "e47",
+							"id": "e50",
 							"do": "narrate",
-							"text": "こわれた部品を集めて、調べて。理由が発表されたのは、四か月後です。"
+							"text": "その日、マスクは、こう書きました。"
 						}
 					]
 				},
@@ -1053,50 +1331,74 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "l4",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e48",
-							"do": "feel",
-							"who": "ann",
-							"mood": "calm"
-						},
-						{
-							"id": "e49",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e50",
-							"do": "say",
-							"who": "ann",
-							"text": "燃料のパイプを留める、小さなナットが、海の塩で、さびて、ひびが入ったみたい。もれた燃料に、火がついたの。"
-						}
-					]
-				},
-				{
-					"id": "b19",
-					"events": [
-						{
 							"id": "e51",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
+							"do": "shot",
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
 							"id": "e52",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"do": "feel",
+							"who": "musk",
+							"mood": "calm"
 						},
 						{
 							"id": "e53",
 							"do": "say",
-							"who": "ben",
-							"text": "そんな、小さな物で？　安物だったのか。"
+							"who": "musk",
+							"text": "わたしたちは、ずっと、続けていく。何があっても、必ず、成功させる。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "nut",
+			"title": "一つ目のわけ",
+			"stage": "shop",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"pipe-old": "table-middle",
+					"board-one": "floor-middle",
+					"analyst": "behind-table",
+					"junior": "behind-table-beside",
+					"pipe-new": "behind-table-beside"
+				},
+				"faces": {
+					"analyst": "pipe-old",
+					"junior": "pipe-old"
+				}
+			},
+			"beats": [
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e54",
+							"do": "shot",
+							"on": "pipe-old",
+							"size": "chest"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "analyst",
+							"mood": "troubled"
+						},
+						{
+							"id": "e56",
+							"do": "feel",
+							"who": "junior",
+							"mood": "troubled"
+						},
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "なぜ、エンジンは、止まったのか。四か月後、わけが、発表されました。"
 						}
 					]
 				},
@@ -1104,22 +1406,24 @@
 					"id": "b20",
 					"events": [
 						{
-							"id": "e54",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e58",
+							"do": "shot",
+							"on": "analyst",
+							"size": "knees",
+							"with": "junior"
 						},
 						{
-							"id": "e55",
+							"id": "e59",
 							"do": "gesture",
-							"who": "ann",
-							"how": "refuse"
+							"who": "analyst",
+							"how": "point",
+							"to": "pipe-old"
 						},
 						{
-							"id": "e56",
+							"id": "e60",
 							"do": "say",
-							"who": "ann",
-							"text": "それが、高いほう。軽くて、高い、アルミのナット。"
+							"who": "analyst",
+							"text": "ここだ。ひびが、入ってる。"
 						}
 					]
 				},
@@ -1127,15 +1431,16 @@
 					"id": "b21",
 					"events": [
 						{
-							"id": "e57",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"id": "e61",
+							"do": "shot",
+							"on": "pipe-old",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e58",
-							"do": "wait",
-							"long": "usual"
+							"id": "e62",
+							"do": "narrate",
+							"text": "燃料の管をつなぐ、小さなナット。島の、しおからい空気で、さびて、ひびが、入っていました。"
 						}
 					]
 				},
@@ -1143,22 +1448,22 @@
 					"id": "b22",
 					"events": [
 						{
-							"id": "e59",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"id": "e63",
+							"do": "shot",
+							"on": "junior",
+							"size": "chest"
 						},
 						{
-							"id": "e60",
-							"do": "gesture",
-							"who": "ben",
-							"how": "shrug"
+							"id": "e64",
+							"do": "feel",
+							"who": "junior",
+							"mood": "surprised"
 						},
 						{
-							"id": "e61",
+							"id": "e65",
 							"do": "say",
-							"who": "ben",
-							"text": "……安いほうに、しよう。"
+							"who": "junior",
+							"text": "こんなに、小さな、ナットが。"
 						}
 					]
 				},
@@ -1166,22 +1471,21 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e62",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e66",
+							"do": "shot",
+							"on": "analyst",
+							"size": "knees"
 						},
 						{
-							"id": "e63",
-							"do": "gesture",
-							"who": "ann",
-							"how": "thumbs-up"
+							"id": "e67",
+							"do": "pickUp",
+							"who": "analyst",
+							"what": "pipe-old"
 						},
 						{
-							"id": "e64",
-							"do": "say",
-							"who": "ann",
-							"text": "そうした。"
+							"id": "e68",
+							"do": "narrate",
+							"text": "そこから、燃料がもれて、火がついたのです。"
 						}
 					]
 				},
@@ -1189,14 +1493,31 @@
 					"id": "b24",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e69",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "pipe-new",
+							"size": "close"
 						},
 						{
-							"id": "e66",
+							"id": "e70",
 							"do": "narrate",
-							"text": "一つ目の理由、ナット。ほんとうに、値段は安くて、さびにくいナットに、替えました。"
+							"text": "アルミのナットを、さびにくい、ステンレスに替えます。値段は、そのほうが、安かったのです。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e71",
+							"do": "shot",
+							"on": "board-one",
+							"size": "knees"
+						},
+						{
+							"id": "e72",
+							"do": "narrate",
+							"text": "わけを、一つ見つけて、一つ直す。そして、次の一機を、作ります。"
 						}
 					]
 				}
@@ -1204,57 +1525,40 @@
 		},
 		{
 			"id": "second",
-			"title": "スープの器",
-			"stage": "office",
+			"title": "二号機",
+			"stage": "control",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"rolls": "floor-middle-beside",
-					"speech": "ben",
-					"cup": "table-middle"
+					"screen-two": "by-the-window",
+					"analyst": "floor-middle",
+					"veteran": "floor-middle-beside",
+					"junior": "behind-table",
+					"welder": "behind-table-beside"
+				},
+				"faces": {
+					"analyst": "screen-two",
+					"veteran": "screen-two",
+					"junior": "screen-two",
+					"welder": "screen-two"
 				}
 			},
 			"beats": [
 				{
-					"id": "b25",
-					"events": [
-						{
-							"id": "e67",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e68",
-							"do": "narrate",
-							"text": "一年後。今度は、アメリカの本社で、見守ります。二号機は、火事も起こさず、宇宙まで、上がっていきました。"
-						}
-					]
-				},
-				{
 					"id": "b26",
 					"events": [
 						{
-							"id": "e69",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
+							"id": "e73",
+							"do": "shot",
+							"on": "screen-two",
+							"size": "knees"
 						},
 						{
-							"id": "e70",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "show"
-						},
-						{
-							"id": "e71",
-							"do": "say",
-							"who": "ben",
-							"text": "本日は、打ち上げ成功、まことに、おめでとう……"
+							"id": "e74",
+							"do": "narrate",
+							"text": "一年後の、二〇〇七年、三月。二号機は、空を抜けて、宇宙まで、届きました。"
 						}
 					]
 				},
@@ -1262,27 +1566,35 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "l5",
-							"do": "light",
-							"how": "off"
+							"id": "e75",
+							"do": "shot",
+							"on": "junior",
+							"size": "knees",
+							"with": "welder"
 						},
 						{
-							"id": "e72",
-							"do": "look",
-							"who": "ann",
-							"at": "rolls"
-						},
-						{
-							"id": "e73",
+							"id": "e76",
 							"do": "feel",
-							"who": "ann",
-							"mood": "troubled"
+							"who": "junior",
+							"mood": "glad"
 						},
 						{
-							"id": "e74",
+							"id": "e77",
+							"do": "feel",
+							"who": "welder",
+							"mood": "glad"
+						},
+						{
+							"id": "e78",
+							"do": "gesture",
+							"who": "junior",
+							"how": "fist-pump"
+						},
+						{
+							"id": "e79",
 							"do": "say",
-							"who": "ann",
-							"text": "ねえ。……回ってない？"
+							"who": "junior",
+							"text": "宇宙だ！"
 						}
 					]
 				},
@@ -1290,32 +1602,15 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e75",
+							"id": "e80",
 							"do": "shot",
-							"shot": "medium"
+							"on": "analyst",
+							"size": "chest"
 						},
 						{
-							"id": "e76",
-							"do": "look",
-							"who": "ben",
-							"at": "rolls"
-						},
-						{
-							"id": "e77",
-							"do": "startle",
-							"who": "ben",
-							"how": "back"
-						},
-						{
-							"id": "e78",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e79",
-							"do": "wait",
-							"long": "usual"
+							"id": "e81",
+							"do": "narrate",
+							"text": "でも、宇宙に届くだけでは、また、落ちてきます。回り続けるには、もっと、速さが、要るのです。"
 						}
 					]
 				},
@@ -1323,14 +1618,20 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e80",
+							"id": "e82",
 							"do": "shot",
-							"shot": "medium"
+							"on": "screen-two",
+							"size": "chest"
 						},
 						{
-							"id": "e81",
+							"id": "e83",
+							"do": "comeOpen",
+							"what": "screen-two"
+						},
+						{
+							"id": "e84",
 							"do": "narrate",
-							"text": "ロケットは、ぐるぐると回りはじめ、とちゅうで、エンジンが、止まりました。地球のまわりを、回る所までは、行けませんでした。"
+							"text": "ところが。……ロケットが、揺れています。右へ、左へ。だんだん、大きく。"
 						}
 					]
 				},
@@ -1338,34 +1639,39 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "l6",
-							"do": "light",
-							"how": "gloom",
-							"on": "ben"
-						},
-						{
-							"id": "e82",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e83",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "put-away"
-						},
-						{
-							"id": "e84",
-							"do": "feel",
-							"who": "ben",
-							"mood": "sad"
-						},
-						{
 							"id": "e85",
-							"do": "say",
-							"who": "ben",
-							"text": "……また、今度。"
+							"do": "shot",
+							"on": "junior",
+							"size": "close"
+						},
+						{
+							"id": "e86",
+							"do": "feel",
+							"who": "junior",
+							"mood": "surprised"
+						},
+						{
+							"id": "e87",
+							"do": "feel",
+							"who": "analyst",
+							"mood": "troubled"
+						},
+						{
+							"id": "e88",
+							"do": "feel",
+							"who": "veteran",
+							"mood": "troubled"
+						},
+						{
+							"id": "e89",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
+						},
+						{
+							"id": "e90",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -1373,37 +1679,15 @@
 					"id": "b31",
 					"events": [
 						{
-							"id": "l7",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e86",
+							"id": "e91",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "screen-two",
+							"size": "knees"
 						},
 						{
-							"id": "e87",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e88",
-							"do": "feel",
-							"who": "ann",
-							"mood": "calm"
-						},
-						{
-							"id": "e89",
-							"do": "feel",
-							"who": "ben",
-							"mood": "calm"
-						},
-						{
-							"id": "e90",
+							"id": "e92",
 							"do": "narrate",
-							"text": "あとで分かった理由を、マスクさんは、スープに、たとえました。"
+							"text": "ぐるぐる回って、エンジンが、止まりました。"
 						}
 					]
 				},
@@ -1411,39 +1695,57 @@
 					"id": "b32",
 					"events": [
 						{
-							"id": "e91",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e93",
+							"do": "shot",
+							"on": "veteran",
+							"size": "whole",
+							"from": "back"
 						},
 						{
-							"id": "e92",
-							"do": "say",
-							"who": "ann",
-							"text": "スープの器を持って、少しずつ、右、左、右、左。やってみて。"
+							"id": "e94",
+							"do": "narrate",
+							"text": "地球を回る道には、届きません。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "sway",
+			"title": "スープの器",
+			"stage": "plant",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"tank-swells": "floor-middle-beside",
+					"welder": "behind-table-beside",
+					"soup": "table-middle",
+					"analyst": "behind-table"
 				},
+				"faces": {
+					"welder": "soup",
+					"analyst": "soup"
+				},
+				"are": {
+					"soup": "full"
+				}
+			},
+			"beats": [
 				{
 					"id": "b33",
 					"events": [
 						{
-							"id": "e93",
-							"do": "pickUp",
-							"who": "ben",
-							"what": "cup"
-						},
-						{
-							"id": "e94",
-							"do": "look",
-							"who": "ben",
-							"at": "cup"
-						},
-						{
 							"id": "e95",
-							"do": "say",
-							"who": "ben",
-							"text": "スープは無いから、冷めたコーヒーで。"
+							"do": "shot",
+							"on": "soup",
+							"size": "close"
+						},
+						{
+							"id": "e96",
+							"do": "narrate",
+							"text": "なぜ、揺れたのか。マスクは、スープの器に、たとえました。"
 						}
 					]
 				},
@@ -1451,22 +1753,21 @@
 					"id": "b34",
 					"events": [
 						{
-							"id": "e96",
-							"do": "look",
-							"who": "ben",
-							"at": "cup"
-						},
-						{
 							"id": "e97",
-							"do": "startle",
-							"who": "ben",
-							"how": "totter"
+							"do": "shot",
+							"on": "welder",
+							"size": "knees"
 						},
 						{
 							"id": "e98",
-							"do": "say",
-							"who": "ben",
-							"text": "右、左、右、左……。あっ、あっ、止まらない。……こぼれた。"
+							"do": "pickUp",
+							"who": "welder",
+							"what": "soup"
+						},
+						{
+							"id": "e99",
+							"do": "narrate",
+							"text": "スープを持って、歩くと、ちゃぷん、と揺れる。"
 						}
 					]
 				},
@@ -1474,28 +1775,28 @@
 					"id": "b35",
 					"events": [
 						{
-							"id": "e99",
-							"do": "startle",
-							"who": "ann",
-							"how": "flinch"
-						},
-						{
 							"id": "e100",
-							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
+							"do": "shot",
+							"on": "welder",
+							"size": "knees",
+							"how": "follow"
 						},
 						{
 							"id": "e101",
 							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"who": "analyst",
+							"at": "tank-swells"
 						},
 						{
 							"id": "e102",
-							"do": "say",
-							"who": "ann",
-							"text": "そう、それ！　ロケットの中の、液体も、揺れて、揺れて、ロケットごと、ぐるぐる、回りだしたの。"
+							"do": "walk",
+							"who": "welder",
+							"to": "floor-middle"
+						},
+						{
+							"id": "e103",
+							"do": "narrate",
+							"text": "あわてて、止めようとすると、もっと、揺れる。それが、宇宙で、起きたのです。"
 						}
 					]
 				},
@@ -1503,16 +1804,26 @@
 					"id": "b36",
 					"events": [
 						{
-							"id": "e103",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"id": "e104",
+							"do": "shot",
+							"on": "tank-swells",
+							"size": "knees"
 						},
 						{
-							"id": "e104",
-							"do": "say",
-							"who": "ben",
-							"text": "だれも、気づかなかったのか。"
+							"id": "e105",
+							"do": "comeOpen",
+							"what": "tank-swells"
+						},
+						{
+							"id": "e106",
+							"do": "look",
+							"who": "welder",
+							"at": "tank-swells"
+						},
+						{
+							"id": "e107",
+							"do": "narrate",
+							"text": "残った燃料が、右へ、左へ。ロケットが、それに、つられて、揺れます。"
 						}
 					]
 				},
@@ -1520,9 +1831,21 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e105",
+							"id": "e108",
+							"do": "shot",
+							"on": "tank-swells",
+							"size": "chest"
+						},
+						{
+							"id": "e109",
+							"do": "feel",
+							"who": "welder",
+							"mood": "surprised"
+						},
+						{
+							"id": "e110",
 							"do": "narrate",
-							"text": "気づいては、いました。心配ごとを、危ない順に、書きならべた紙の、十一番目に。"
+							"text": "揺れが、大きくなって、しまいには、燃料が、エンジンへの出口から、それてしまいました。"
 						}
 					]
 				},
@@ -1530,71 +1853,82 @@
 					"id": "b38",
 					"events": [
 						{
-							"id": "e106",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e111",
+							"do": "shot",
+							"on": "welder",
+							"size": "chest"
 						},
 						{
-							"id": "e107",
-							"do": "gesture",
-							"who": "ann",
-							"how": "shy"
+							"id": "e112",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
 						},
 						{
-							"id": "e108",
-							"do": "say",
-							"who": "ann",
-							"text": "……これからは、十一番目まで、大事にしよう。"
-						}
-					]
-				},
-				{
-					"id": "b39",
-					"events": [
-						{
-							"id": "e109",
-							"do": "putDown",
-							"who": "ben",
-							"what": "cup"
-						},
-						{
-							"id": "e110",
-							"do": "narrate",
-							"text": "二つ目の理由、揺れ。中に、揺れ止めの板を、入れました。"
+							"id": "e113",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "third-up",
-			"title": "三度目の正直",
-			"stage": "office",
+			"id": "eleventh",
+			"title": "十一番目の心配",
+			"stage": "plant",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"stands": "floor-middle-beside",
-					"speech": "ben"
+					"tank-steady": "floor-middle-beside",
+					"board-risks": "behind-table",
+					"musk": "by-the-window",
+					"analyst": "inside-door"
+				},
+				"faces": {
+					"musk": "board-risks",
+					"analyst": "board-risks"
 				}
 			},
 			"beats": [
 				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e114",
+							"do": "shot",
+							"on": "board-risks",
+							"size": "knees"
+						},
+						{
+							"id": "e115",
+							"do": "feel",
+							"who": "musk",
+							"mood": "troubled"
+						},
+						{
+							"id": "e116",
+							"do": "narrate",
+							"text": "実は、だれも、気づかなかったのでは、ありません。燃料の揺れは、心配ごとの、十一番目に、書いてありました。"
+						}
+					]
+				},
+				{
 					"id": "b40",
 					"events": [
 						{
-							"id": "e111",
+							"id": "e117",
 							"do": "shot",
-							"shot": "wide"
+							"on": "board-risks",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
-							"id": "e112",
+							"id": "e118",
 							"do": "narrate",
-							"text": "二〇〇八年、八月。会社ができて、六年。三号機には、人工衛星が、三つ、積んであります。"
+							"text": "打ち上げの前に、くわしく調べたのは、十番目まで。"
 						}
 					]
 				},
@@ -1602,27 +1936,28 @@
 					"id": "b41",
 					"events": [
 						{
-							"id": "e113",
+							"id": "e119",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e114",
+							"id": "e120",
 							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
+							"who": "musk",
+							"mood": "calm"
 						},
 						{
-							"id": "e115",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"id": "e121",
+							"do": "narrate",
+							"text": "マスクは、のちに、こう話しています。"
 						},
 						{
-							"id": "e116",
+							"id": "e122",
 							"do": "say",
-							"who": "ben",
-							"text": "ナットは、替えた。揺れも、止めた。それに、三度目の正直って、言うだろう！"
+							"who": "musk",
+							"text": "今は、十一番目まで、聞くことにしている。"
 						}
 					]
 				},
@@ -1630,34 +1965,61 @@
 					"id": "b42",
 					"events": [
 						{
-							"id": "e117",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e123",
+							"do": "shot",
+							"on": "tank-steady",
+							"size": "knees"
 						},
 						{
-							"id": "e118",
-							"do": "say",
-							"who": "ann",
-							"text": "ことわざで、ロケットは、飛ばないよ。"
+							"id": "e124",
+							"do": "comeOpen",
+							"what": "tank-steady"
+						},
+						{
+							"id": "e125",
+							"do": "narrate",
+							"text": "次のタンクには、揺れを止める、板を、入れました。これで、二つ目も、直しました。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "third",
+			"title": "三号機",
+			"stage": "plant-night",
+			"time": "night",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"screen-three": "by-the-window",
+					"junior": "behind-table-beside",
+					"veteran": "behind-table",
+					"analyst": "floor-middle",
+					"welder": "floor-middle-beside"
 				},
+				"faces": {
+					"junior": "screen-three",
+					"veteran": "screen-three",
+					"analyst": "screen-three",
+					"welder": "screen-three"
+				}
+			},
+			"beats": [
 				{
 					"id": "b43",
 					"events": [
 						{
-							"id": "e119",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "show"
+							"id": "e126",
+							"do": "shot",
+							"on": "screen-three",
+							"size": "knees"
 						},
 						{
-							"id": "e120",
-							"do": "say",
-							"who": "ben",
-							"text": "今日こそ、読む。"
+							"id": "e127",
+							"do": "narrate",
+							"text": "二〇〇八年、八月。三号機が、上がりました。ここは、アメリカの、本社の工場。夜です。社員たちが、見守っています。"
 						}
 					]
 				},
@@ -1665,32 +2027,28 @@
 					"id": "b44",
 					"events": [
 						{
-							"id": "l8",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e121",
+							"id": "e128",
 							"do": "shot",
-							"shot": "medium"
+							"on": "junior",
+							"size": "knees",
+							"with": "veteran"
 						},
 						{
-							"id": "e122",
-							"do": "look",
-							"who": "ann",
-							"at": "stands"
+							"id": "e129",
+							"do": "feel",
+							"who": "junior",
+							"mood": "glad"
 						},
 						{
-							"id": "e123",
-							"do": "look",
-							"who": "ben",
-							"at": "stands"
+							"id": "e130",
+							"do": "feel",
+							"who": "veteran",
+							"mood": "glad"
 						},
 						{
-							"id": "e124",
-							"do": "say",
-							"who": "ann",
-							"text": "ロケットは、二段重ね。空の上で、下の一段目を、切り離して、上の二段目だけが、もっと先へ行く。そこが、いちばん、こわい所。"
+							"id": "e131",
+							"do": "narrate",
+							"text": "三度目の正直、という、ことわざが、あります。今度こそ。"
 						}
 					]
 				},
@@ -1698,72 +2056,32 @@
 					"id": "b45",
 					"events": [
 						{
-							"id": "e125",
+							"id": "e132",
 							"do": "shot",
-							"shot": "medium"
+							"on": "analyst",
+							"size": "knees",
+							"with": "welder"
 						},
 						{
-							"id": "e126",
-							"do": "say",
-							"who": "ben",
-							"text": "三、二、一！"
+							"id": "e133",
+							"do": "narrate",
+							"text": "マスクは、工場の裏の、車の中の、指令室です。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "third-fall",
-			"title": "静かな部屋",
-			"stage": "office",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"bumps": "floor-middle-beside",
-					"speech": "ben"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b46",
 					"events": [
 						{
-							"id": "e127",
+							"id": "e134",
 							"do": "shot",
-							"shot": "medium"
+							"on": "screen-three",
+							"size": "chest"
 						},
 						{
-							"id": "e128",
-							"do": "startle",
-							"who": "ann",
-							"how": "flinch"
-						},
-						{
-							"id": "e129",
-							"do": "startle",
-							"who": "ben",
-							"how": "flinch"
-						},
-						{
-							"id": "e130",
-							"do": "feel",
-							"who": "ann",
-							"mood": "surprised"
-						},
-						{
-							"id": "e131",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e132",
-							"do": "wait",
-							"long": "usual"
+							"id": "e135",
+							"do": "narrate",
+							"text": "ロケットは、二段重ね。燃料を使い切った、下の段を、切り離して、上の段だけで、宇宙へ行きます。"
 						}
 					]
 				},
@@ -1771,14 +2089,15 @@
 					"id": "b47",
 					"events": [
 						{
-							"id": "e133",
+							"id": "e136",
 							"do": "shot",
-							"shot": "medium"
+							"on": "veteran",
+							"size": "chest"
 						},
 						{
-							"id": "e134",
+							"id": "e137",
 							"do": "narrate",
-							"text": "一段目は、みごとに、飛びました。ところが、切り離したあと、後ろから追いついて、二段目に、ぶつかったのです。"
+							"text": "高く、高く、上がりました。まもなく、その、切り離しです。"
 						}
 					]
 				},
@@ -1786,37 +2105,20 @@
 					"id": "b48",
 					"events": [
 						{
-							"id": "l3",
-							"do": "light",
-							"how": "gloom"
-						},
-						{
-							"id": "e135",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e136",
-							"do": "feel",
-							"who": "ann",
-							"mood": "sad"
-						},
-						{
-							"id": "e137",
-							"do": "feel",
-							"who": "ben",
-							"mood": "sad"
-						},
-						{
 							"id": "e138",
-							"do": "gesture",
-							"who": "ann",
-							"how": "despair"
+							"do": "shot",
+							"on": "screen-three",
+							"size": "chest"
 						},
 						{
 							"id": "e139",
-							"do": "narrate",
-							"text": "預かっていた人工衛星も、すべて、失われました。"
+							"do": "comeOpen",
+							"what": "screen-three"
+						},
+						{
+							"id": "e140",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -1824,27 +2126,16 @@
 					"id": "b49",
 					"events": [
 						{
-							"id": "e140",
-							"do": "look",
-							"who": "ben",
-							"at": "speech"
+							"id": "e141",
+							"do": "shot",
+							"on": "junior",
+							"size": "close"
 						},
 						{
-							"id": "e141",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b50",
-					"events": [
-						{
 							"id": "e142",
-							"do": "use",
-							"who": "ben",
-							"what": "speech",
-							"how": "put-away"
+							"do": "feel",
+							"who": "junior",
+							"mood": "surprised"
 						},
 						{
 							"id": "e143",
@@ -1854,34 +2145,112 @@
 					]
 				},
 				{
-					"id": "b51",
+					"id": "b50",
 					"events": [
 						{
 							"id": "e144",
 							"do": "shot",
-							"shot": "wide"
+							"on": "welder",
+							"size": "chest"
 						},
 						{
 							"id": "e145",
+							"do": "feel",
+							"who": "veteran",
+							"mood": "troubled"
+						},
+						{
+							"id": "e146",
+							"do": "feel",
+							"who": "analyst",
+							"mood": "troubled"
+						},
+						{
+							"id": "e147",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
+						},
+						{
+							"id": "e148",
 							"do": "narrate",
-							"text": "ベンは、もう、また今度、とも、言いませんでした。"
+							"text": "映像が、切れました。だれも、何も、言いません。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e149",
+							"do": "shot",
+							"on": "analyst",
+							"size": "whole",
+							"with": "welder",
+							"from": "back"
+						},
+						{
+							"id": "e150",
+							"do": "look",
+							"who": "analyst",
+							"at": "inside-door"
+						},
+						{
+							"id": "e151",
+							"do": "look",
+							"who": "welder",
+							"at": "inside-door"
+						},
+						{
+							"id": "e152",
+							"do": "look",
+							"who": "junior",
+							"at": "inside-door"
+						},
+						{
+							"id": "e153",
+							"do": "look",
+							"who": "veteran",
+							"at": "inside-door"
+						},
+						{
+							"id": "e154",
+							"do": "feel",
+							"who": "junior",
+							"mood": "troubled"
+						},
+						{
+							"id": "e155",
+							"do": "narrate",
+							"text": "みんな、扉を、見つめます。"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "never",
-			"title": "その日のうちに",
-			"stage": "office",
-			"time": "evening",
+			"id": "door",
+			"title": "決して",
+			"stage": "plant-night",
+			"time": "night",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
+					"screen-three": "by-the-window",
+					"musk": "inside-door",
+					"junior": "behind-table-beside",
+					"veteran": "behind-table",
+					"welder": "floor-middle-beside"
+				},
+				"faces": {
 					"musk": "floor-middle",
-					"ann": "behind-table-beside",
-					"ben": "behind-table"
+					"junior": "musk",
+					"veteran": "musk",
+					"welder": "musk"
+				},
+				"are": {
+					"screen-three": "open"
 				}
 			},
 			"beats": [
@@ -1889,43 +2258,46 @@
 					"id": "b52",
 					"events": [
 						{
-							"id": "l9",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e146",
+							"id": "e156",
 							"do": "shot",
-							"shot": "wide"
+							"on": "musk",
+							"size": "whole",
+							"how": "follow"
 						},
 						{
-							"id": "e147",
+							"id": "e157",
 							"do": "feel",
-							"who": "ann",
-							"mood": "sad"
+							"who": "musk",
+							"mood": "troubled"
 						},
 						{
-							"id": "e148",
+							"id": "e158",
 							"do": "feel",
-							"who": "ben",
-							"mood": "sad"
+							"who": "junior",
+							"mood": "troubled"
 						},
 						{
-							"id": "e149",
-							"do": "look",
-							"who": "ann",
-							"at": "musk"
+							"id": "e159",
+							"do": "feel",
+							"who": "veteran",
+							"mood": "troubled"
 						},
 						{
-							"id": "e150",
-							"do": "look",
-							"who": "ben",
-							"at": "musk"
+							"id": "e160",
+							"do": "feel",
+							"who": "welder",
+							"mood": "troubled"
 						},
 						{
-							"id": "e151",
+							"id": "e161",
+							"do": "walk",
+							"who": "musk",
+							"to": "floor-middle"
+						},
+						{
+							"id": "e162",
 							"do": "narrate",
-							"text": "その日のうちに、マスクさんは、本社の社員たちの前に、立ちました。"
+							"text": "三号機も、失敗でした。もう、二十時間より長く、起きていたマスクは、待っていた記者の前を、通りすぎて、まず、社員の前に、立ちます。"
 						}
 					]
 				},
@@ -1933,14 +2305,33 @@
 					"id": "b53",
 					"events": [
 						{
-							"id": "e152",
+							"id": "e163",
 							"do": "shot",
-							"shot": "medium"
+							"on": "junior",
+							"size": "chest"
 						},
 						{
-							"id": "e153",
-							"do": "narrate",
-							"text": "ここから先、本人の言葉は、残っている記録から短くしました。やり取りは、作った物です。"
+							"id": "e164",
+							"do": "look",
+							"who": "junior",
+							"at": "musk"
+						},
+						{
+							"id": "e165",
+							"do": "look",
+							"who": "veteran",
+							"at": "musk"
+						},
+						{
+							"id": "e166",
+							"do": "look",
+							"who": "welder",
+							"at": "musk"
+						},
+						{
+							"id": "e167",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -1948,22 +2339,22 @@
 					"id": "b54",
 					"events": [
 						{
-							"id": "e154",
-							"do": "feel",
-							"who": "musk",
-							"mood": "calm"
+							"id": "e168",
+							"do": "shot",
+							"on": "musk",
+							"size": "chest"
 						},
 						{
-							"id": "e155",
+							"id": "e169",
 							"do": "look",
 							"who": "musk",
-							"at": "ann"
+							"at": "junior"
 						},
 						{
-							"id": "e156",
+							"id": "e170",
 							"do": "say",
 							"who": "musk",
-							"text": "四号機は、もう、ほとんど出来ている。"
+							"text": "むずかしいことは、分かっていた。"
 						}
 					]
 				},
@@ -1971,32 +2362,17 @@
 					"id": "b55",
 					"events": [
 						{
-							"id": "e157",
+							"id": "e171",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "musk",
+							"size": "knees",
+							"from": "back"
 						},
 						{
-							"id": "e158",
-							"do": "look",
-							"who": "ben",
-							"at": "musk"
-						},
-						{
-							"id": "e159",
-							"do": "look",
-							"who": "ann",
-							"at": "musk"
-						},
-						{
-							"id": "e160",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e161",
-							"do": "wait",
-							"long": "short"
+							"id": "e172",
+							"do": "say",
+							"who": "musk",
+							"text": "立ち上がろう。やることは、たくさんある。"
 						}
 					]
 				},
@@ -2004,27 +2380,23 @@
 					"id": "b56",
 					"events": [
 						{
-							"id": "e162",
+							"id": "e173",
 							"do": "shot",
-							"shot": "medium"
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e163",
-							"do": "look",
+							"id": "e174",
+							"do": "feel",
 							"who": "musk",
-							"at": "ben"
+							"mood": "angry"
 						},
 						{
-							"id": "e164",
-							"do": "gesture",
-							"who": "musk",
-							"how": "clench"
-						},
-						{
-							"id": "e165",
+							"id": "e175",
 							"do": "say",
 							"who": "musk",
-							"text": "私は、決して、あきらめない。絶対に、だ。"
+							"text": "わたしは、決して、あきらめない。決して、だ。"
 						}
 					]
 				},
@@ -2032,14 +2404,21 @@
 					"id": "b57",
 					"events": [
 						{
-							"id": "e166",
+							"id": "e176",
 							"do": "shot",
-							"shot": "wide"
+							"on": "junior",
+							"size": "close"
 						},
 						{
-							"id": "e167",
+							"id": "e177",
+							"do": "feel",
+							"who": "junior",
+							"mood": "relieved"
+						},
+						{
+							"id": "e178",
 							"do": "wait",
-							"long": "short"
+							"long": "usual"
 						}
 					]
 				},
@@ -2047,27 +2426,22 @@
 					"id": "b58",
 					"events": [
 						{
-							"id": "e168",
+							"id": "e179",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "veteran",
+							"size": "knees",
+							"with": "junior"
 						},
 						{
-							"id": "e169",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e170",
+							"id": "e180",
 							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
+							"who": "veteran",
+							"mood": "calm"
 						},
 						{
-							"id": "e171",
-							"do": "say",
-							"who": "ben",
-							"text": "……お金は、まだ、あるのかな。"
+							"id": "e181",
+							"do": "narrate",
+							"text": "そこにいた社員は、書いています。もうだめだ、という気持ちが、やってやる、に変わった、と。"
 						}
 					]
 				},
@@ -2075,38 +2449,44 @@
 					"id": "b59",
 					"events": [
 						{
-							"id": "e172",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e182",
+							"do": "shot",
+							"on": "musk",
+							"size": "whole",
+							"height": "low"
 						},
 						{
-							"id": "e173",
-							"do": "gesture",
-							"who": "ann",
-							"how": "shrug"
+							"id": "e183",
+							"do": "feel",
+							"who": "musk",
+							"mood": "calm"
 						},
 						{
-							"id": "e174",
+							"id": "e184",
 							"do": "narrate",
-							"text": "四号機を飛ばすお金は、ありました。でも、それが、このロケットに使える、最後のお金だった、と、マスクさんは、のちに、話しています。"
+							"text": "四号機を飛ばすお金は、ありました。でも、それが、最後のお金だった、と、マスクは、のちに話しています。"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "timing",
-			"title": "三つ目の理由",
-			"stage": "shop",
-			"time": "day",
+			"id": "eight-weeks",
+			"title": "八週間",
+			"stage": "control",
+			"time": "night",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ann": "floor-middle",
-					"ben": "floor-middle-beside",
-					"board-three": "behind-table"
+					"musk": "behind-table-beside",
+					"phone-musk": "musk",
+					"buzza": "floor-middle-beside",
+					"phone-buzza": "buzza"
+				},
+				"faces": {
+					"musk": "inside-door",
+					"buzza": "by-the-window"
 				}
 			},
 			"beats": [
@@ -2114,20 +2494,28 @@
 					"id": "b60",
 					"events": [
 						{
-							"id": "e175",
+							"id": "e185",
 							"do": "shot",
-							"shot": "medium"
+							"on": "buzza",
+							"size": "knees"
 						},
 						{
-							"id": "e176",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"id": "e186",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
 						},
 						{
-							"id": "e177",
+							"id": "e187",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-buzza",
+							"how": "call"
+						},
+						{
+							"id": "e188",
 							"do": "narrate",
-							"text": "三つ目の理由は、四日で、見つかりました。"
+							"text": "打ち上げの責任者、ブザに、マスクから、電話が、かかってきました。"
 						}
 					]
 				},
@@ -2135,21 +2523,31 @@
 					"id": "b61",
 					"events": [
 						{
-							"id": "l10",
-							"do": "light",
-							"how": "off"
+							"id": "e189",
+							"do": "shot",
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e178",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"id": "e190",
+							"do": "use",
+							"who": "musk",
+							"what": "phone-musk",
+							"how": "call"
 						},
 						{
-							"id": "e179",
+							"id": "e191",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-buzza",
+							"how": "call"
+						},
+						{
+							"id": "e192",
 							"do": "say",
-							"who": "ann",
-							"text": "私が、二段目。あなたは、一段目。役目が終わったら、私を前へ押して、お別れ。"
+							"who": "musk",
+							"text": "八週間だ。八週間で、次のロケットを、打ち上げてほしい。"
 						}
 					]
 				},
@@ -2157,23 +2555,28 @@
 					"id": "b62",
 					"events": [
 						{
-							"id": "e180",
+							"id": "e193",
+							"do": "shot",
+							"on": "buzza",
+							"size": "chest"
+						},
+						{
+							"id": "e194",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-buzza",
+							"how": "call"
+						},
+						{
+							"id": "e195",
 							"do": "feel",
-							"who": "ben",
-							"mood": "calm"
+							"who": "buzza",
+							"mood": "surprised"
 						},
 						{
-							"id": "e181",
-							"do": "gesture",
-							"who": "ben",
-							"how": "wave",
-							"to": "ann"
-						},
-						{
-							"id": "e182",
-							"do": "say",
-							"who": "ben",
-							"text": "分かった。さようなら。"
+							"id": "e196",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -2181,32 +2584,68 @@
 					"id": "b63",
 					"events": [
 						{
-							"id": "e183",
-							"do": "walk",
-							"who": "ann",
-							"to": "inside-door"
+							"id": "e197",
+							"do": "shot",
+							"on": "buzza",
+							"size": "whole",
+							"how": "pull-out"
 						},
 						{
-							"id": "e184",
+							"id": "e198",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-buzza",
+							"how": "call"
+						},
+						{
+							"id": "e199",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
+						},
+						{
+							"id": "e200",
 							"do": "narrate",
-							"text": "役目を終えた一段目とは、ここで、お別れの、はずでした。"
+							"text": "二号機から、三号機までは、一年と、四か月。それを、たった、八週間で。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "why-three",
+			"title": "三つ目のわけ",
+			"stage": "plant",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"screen-why": "by-the-window",
+					"analyst": "behind-table-beside",
+					"veteran": "behind-table",
+					"board-three": "floor-middle"
 				},
+				"faces": {
+					"analyst": "screen-why",
+					"veteran": "screen-why"
+				}
+			},
+			"beats": [
 				{
 					"id": "b64",
 					"events": [
 						{
-							"id": "e185",
-							"do": "walk",
-							"who": "ben",
-							"to": "floor-middle",
-							"pace": "fast"
+							"id": "e201",
+							"do": "shot",
+							"on": "analyst",
+							"size": "knees",
+							"with": "veteran"
 						},
 						{
-							"id": "e186",
+							"id": "e202",
 							"do": "narrate",
-							"text": "ところが、一段目には、前へ押す力が、少しだけ、残っていました。"
+							"text": "数日後。三号機の、わけが、分かりました。"
 						}
 					]
 				},
@@ -2214,33 +2653,20 @@
 					"id": "b65",
 					"events": [
 						{
-							"id": "e187",
+							"id": "e203",
 							"do": "shot",
-							"shot": "at-the-door"
+							"on": "screen-why",
+							"size": "knees"
 						},
 						{
-							"id": "e188",
-							"do": "startle",
-							"who": "ann",
-							"how": "flinch"
+							"id": "e204",
+							"do": "comeOpen",
+							"what": "screen-why"
 						},
 						{
-							"id": "e189",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e190",
-							"do": "feel",
-							"who": "ann",
-							"mood": "angry"
-						},
-						{
-							"id": "e191",
-							"do": "say",
-							"who": "ann",
-							"text": "お別れしたのに、なぜ、ついて来るの！"
+							"id": "e205",
+							"do": "narrate",
+							"text": "下の段の、エンジンが止まって、一秒半で、切り離す。"
 						}
 					]
 				},
@@ -2248,22 +2674,16 @@
 					"id": "b66",
 					"events": [
 						{
-							"id": "e192",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
+							"id": "e206",
+							"do": "shot",
+							"on": "screen-why",
+							"size": "chest",
+							"shakes": true
 						},
 						{
-							"id": "e193",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e194",
-							"do": "say",
-							"who": "ben",
-							"text": "……自分で、自分に、後ろから、ぶつかったのか。"
+							"id": "e207",
+							"do": "narrate",
+							"text": "ところが、エンジンには、まだ、押す力が、残っていました。離れたはずの、下の段が、上の段に、追いついて、ぶつかったのです。"
 						}
 					]
 				},
@@ -2271,28 +2691,33 @@
 					"id": "b67",
 					"events": [
 						{
-							"id": "e195",
+							"id": "e208",
+							"do": "shot",
+							"on": "analyst",
+							"size": "chest"
+						},
+						{
+							"id": "e209",
 							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"who": "analyst",
+							"at": "veteran"
 						},
 						{
-							"id": "e196",
-							"do": "feel",
-							"who": "ann",
-							"mood": "calm"
+							"id": "e210",
+							"do": "look",
+							"who": "veteran",
+							"at": "analyst"
 						},
 						{
-							"id": "e197",
+							"id": "e211",
 							"do": "gesture",
-							"who": "ann",
-							"how": "shrug"
+							"who": "analyst",
+							"how": "count"
 						},
 						{
-							"id": "e198",
-							"do": "say",
-							"who": "ann",
-							"text": "一段目を止めてから、切り離すまで、一秒半しか、待たなかったの。それを、五秒にする。押す力が、すっかり、消えるまで。"
+							"id": "e212",
+							"do": "narrate",
+							"text": "それなら、一秒半ではなく、五秒、待てばいい。"
 						}
 					]
 				},
@@ -2300,37 +2725,15 @@
 					"id": "b68",
 					"events": [
 						{
-							"id": "e199",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e200",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e201",
-							"do": "say",
-							"who": "ben",
-							"text": "それだけ？"
-						}
-					]
-				},
-				{
-					"id": "b69",
-					"events": [
-						{
-							"id": "e202",
+							"id": "e213",
 							"do": "shot",
-							"shot": "wide"
+							"on": "board-three",
+							"size": "knees"
 						},
 						{
-							"id": "e203",
+							"id": "e214",
 							"do": "narrate",
-							"text": "三つ目の理由、待つ時間。変えたのは、数字を、一つだけだった、と、技術者の一人は、話しています。"
+							"text": "担当の技術者は、話しています。変えたのは、数字を、一つだけ、と。"
 						}
 					]
 				}
@@ -2338,33 +2741,70 @@
 		},
 		{
 			"id": "aboard",
-			"title": "空飛ぶ荷物",
+			"title": "空の上で",
 			"stage": "cargo",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"whole": "by-the-window",
+					"body-pressed": "by-the-window",
 					"dunn": "floor-middle",
-					"sheehan": "floor-middle-beside",
-					"ann": "behind-table",
-					"crew": "behind-table-beside"
+					"sheehan": "inside-door",
+					"chinnery": "behind-table",
+					"crew": "behind-table-beside",
+					"wrench": "crew"
+				},
+				"faces": {
+					"dunn": "sheehan",
+					"sheehan": "dunn",
+					"chinnery": "crew",
+					"crew": "chinnery"
 				}
 			},
 			"beats": [
 				{
+					"id": "b69",
+					"events": [
+						{
+							"id": "e215",
+							"do": "shot",
+							"on": "body-pressed",
+							"size": "far"
+						},
+						{
+							"id": "e216",
+							"do": "narrate",
+							"text": "三号機から、一か月。四号機は、荷物を運ぶ、大きな飛行機の、中にいました。船では、八週間に、間に合わないのです。"
+						}
+					]
+				},
+				{
 					"id": "b70",
 					"events": [
 						{
-							"id": "e204",
+							"id": "e217",
 							"do": "shot",
-							"shot": "wide"
+							"on": "dunn",
+							"size": "knees",
+							"with": "sheehan"
 						},
 						{
-							"id": "e205",
+							"id": "e218",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "glad"
+						},
+						{
+							"id": "e219",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "laughing"
+						},
+						{
+							"id": "e220",
 							"do": "narrate",
-							"text": "三回目の失敗から、一か月。四号機は、荷物を運ぶ、軍の、大きな飛行機に、乗りました。行き先は、打ち上げの島の、近くの島です。"
+							"text": "若い技術者の、ザック・ダン。仲間の、シーハン。ここからは、ダンが話した、思い出です。"
 						}
 					]
 				},
@@ -2372,26 +2812,21 @@
 					"id": "b71",
 					"events": [
 						{
-							"id": "e206",
+							"id": "e221",
 							"do": "shot",
-							"shot": "medium"
+							"on": "chinnery",
+							"size": "chest"
 						},
 						{
-							"id": "e207",
+							"id": "e222",
 							"do": "feel",
-							"who": "dunn",
+							"who": "chinnery",
 							"mood": "glad"
 						},
 						{
-							"id": "e208",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "glad"
-						},
-						{
-							"id": "e209",
+							"id": "e223",
 							"do": "narrate",
-							"text": "乗っているのは、三十人ほどの、仲間たち。若い技術者の、ダンさんと、シーハンさんも、います。お芝居なので、アンも、乗せてもらいました。ベンは、本社で、留守番です。"
+							"text": "アン・チナリー。みんなで、三十人ほどが、乗っています。"
 						}
 					]
 				},
@@ -2399,20 +2834,15 @@
 					"id": "b72",
 					"events": [
 						{
-							"id": "e210",
+							"id": "e224",
 							"do": "shot",
-							"shot": "medium"
+							"on": "body-pressed",
+							"size": "knees"
 						},
 						{
-							"id": "e211",
-							"do": "look",
-							"who": "dunn",
-							"at": "whole"
-						},
-						{
-							"id": "e212",
+							"id": "e225",
 							"do": "narrate",
-							"text": "とちゅうの、ハワイへ、下りはじめた、そのとき。"
+							"text": "だれかが、ギターを、弾いていました。飛行機は、途中のハワイへ、下りはじめます。"
 						}
 					]
 				},
@@ -2420,108 +2850,97 @@
 					"id": "b73",
 					"events": [
 						{
-							"id": "e213",
+							"id": "e226",
 							"do": "shot",
-							"shot": "wide"
+							"on": "body-pressed",
+							"size": "chest",
+							"shakes": true
 						},
 						{
-							"id": "e214",
+							"id": "e227",
+							"do": "comeOpen",
+							"what": "body-pressed"
+						},
+						{
+							"id": "e228",
 							"do": "startle",
 							"who": "dunn",
 							"how": "back"
 						},
 						{
-							"id": "e215",
+							"id": "e229",
 							"do": "startle",
 							"who": "sheehan",
 							"how": "back"
 						},
 						{
-							"id": "e216",
-							"do": "startle",
-							"who": "ann",
-							"how": "flinch"
-						},
-						{
-							"id": "e217",
+							"id": "e230",
 							"do": "startle",
 							"who": "crew",
 							"how": "flinch"
 						},
 						{
-							"id": "e218",
+							"id": "e231",
+							"do": "startle",
+							"who": "chinnery",
+							"how": "flinch"
+						},
+						{
+							"id": "e232",
 							"do": "feel",
 							"who": "dunn",
 							"mood": "surprised"
 						},
 						{
-							"id": "e219",
+							"id": "e233",
 							"do": "feel",
 							"who": "sheehan",
 							"mood": "surprised"
 						},
 						{
-							"id": "e220",
-							"do": "wait",
-							"long": "usual"
+							"id": "e234",
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "surprised"
+						},
+						{
+							"id": "e235",
+							"do": "feel",
+							"who": "crew",
+							"mood": "surprised"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "dent",
-			"title": "紙パック",
-			"stage": "cargo",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"dented": "by-the-window",
-					"dunn": "floor-middle",
-					"sheehan": "floor-middle-beside",
-					"ann": "behind-table",
-					"carton": "ann",
-					"crew": "behind-table-beside",
-					"tool": "table-middle"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b74",
 					"events": [
 						{
-							"id": "e221",
+							"id": "e236",
 							"do": "shot",
-							"shot": "wide"
+							"on": "body-pressed",
+							"size": "knees",
+							"height": "low"
 						},
 						{
-							"id": "e222",
-							"do": "feel",
-							"who": "dunn",
-							"mood": "surprised"
-						},
-						{
-							"id": "e223",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "surprised"
-						},
-						{
-							"id": "e224",
+							"id": "e237",
 							"do": "look",
 							"who": "dunn",
-							"at": "dented"
+							"at": "body-pressed"
 						},
 						{
-							"id": "e225",
+							"id": "e238",
 							"do": "look",
 							"who": "sheehan",
-							"at": "dented"
+							"at": "body-pressed"
 						},
 						{
-							"id": "e226",
+							"id": "e239",
+							"do": "look",
+							"who": "crew",
+							"at": "body-pressed"
+						},
+						{
+							"id": "e240",
 							"do": "narrate",
 							"text": "ロケットが、空きかんのように、へこんでいきます。"
 						}
@@ -2531,32 +2950,22 @@
 					"id": "b75",
 					"events": [
 						{
-							"id": "l11",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e227",
+							"id": "e241",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "chinnery",
+							"size": "chest"
 						},
 						{
-							"id": "e228",
-							"do": "feel",
-							"who": "crew",
-							"mood": "surprised"
+							"id": "e242",
+							"do": "gesture",
+							"who": "chinnery",
+							"how": "call-out"
 						},
 						{
-							"id": "e229",
-							"do": "look",
-							"who": "crew",
-							"at": "dunn"
-						},
-						{
-							"id": "e230",
+							"id": "e243",
 							"do": "say",
-							"who": "crew",
-							"text": "爆発するのか！　中身は、ガソリンか！　後ろから、捨てるか！"
+							"who": "chinnery",
+							"text": "みんな、前へ！"
 						}
 					]
 				},
@@ -2564,39 +2973,24 @@
 					"id": "b76",
 					"events": [
 						{
-							"id": "e231",
+							"id": "e244",
 							"do": "shot",
-							"shot": "medium"
+							"on": "crew",
+							"size": "knees",
+							"how": "follow"
 						},
 						{
-							"id": "e232",
-							"do": "look",
-							"who": "dunn",
-							"at": "crew"
+							"id": "e245",
+							"do": "walk",
+							"who": "crew",
+							"to": "floor-middle-beside",
+							"pace": "fast"
 						},
 						{
-							"id": "e233",
-							"do": "look",
-							"who": "sheehan",
-							"at": "crew"
-						},
-						{
-							"id": "e234",
-							"do": "gesture",
-							"who": "dunn",
-							"how": "refuse"
-						},
-						{
-							"id": "e235",
-							"do": "gesture",
-							"who": "sheehan",
-							"how": "refuse"
-						},
-						{
-							"id": "e236",
+							"id": "e246",
 							"do": "say",
-							"who": "dunn",
-							"text": "捨てないで！"
+							"who": "crew",
+							"text": "爆発するのか？　中身は、ガソリンか？　後ろから、捨てるか？"
 						}
 					]
 				},
@@ -2604,16 +2998,31 @@
 					"id": "b77",
 					"events": [
 						{
-							"id": "e237",
+							"id": "e247",
+							"do": "shot",
+							"on": "dunn",
+							"size": "chest",
+							"how": "over-shoulder",
+							"with": "crew"
+						},
+						{
+							"id": "e248",
 							"do": "look",
-							"who": "sheehan",
+							"who": "dunn",
 							"at": "crew"
 						},
 						{
-							"id": "e238",
+							"id": "e249",
+							"do": "gesture",
+							"who": "dunn",
+							"how": "refuse",
+							"to": "crew"
+						},
+						{
+							"id": "e250",
 							"do": "say",
-							"who": "sheehan",
-							"text": "捨てないでください！"
+							"who": "dunn",
+							"text": "だめです。飛行機の後ろから、捨てないで！"
 						}
 					]
 				},
@@ -2621,30 +3030,15 @@
 					"id": "b78",
 					"events": [
 						{
-							"id": "e239",
+							"id": "e251",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "body-pressed",
+							"size": "whole"
 						},
 						{
-							"id": "e240",
-							"do": "look",
-							"who": "ann",
-							"at": "crew"
-						},
-						{
-							"id": "e241",
-							"do": "look",
-							"who": "crew",
-							"at": "ann"
-						},
-						{
-							"id": "e242",
-							"do": "say",
-							"who": "ann",
-							"text": "燃料は、入っていません。足りないのは、中の空気です。飛行機が下りると、まわりの空気が、ロケットを、ぎゅっと、押すんです。",
-							"voice": {
-								"read": "燃料は、入っていません。足りないのは、中の空気です。飛行機がおりると、まわりの空気が、ロケットを、ぎゅっと、押すんです。"
-							}
+							"id": "e252",
+							"do": "narrate",
+							"text": "燃料は、入っていません。足りないのは、中の空気です。"
 						}
 					]
 				},
@@ -2652,26 +3046,16 @@
 					"id": "b79",
 					"events": [
 						{
-							"id": "e243",
+							"id": "e253",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "dunn",
+							"size": "whole",
+							"from": "back"
 						},
 						{
-							"id": "e244",
-							"do": "look",
-							"who": "ann",
-							"at": "carton"
-						},
-						{
-							"id": "e245",
-							"do": "look",
-							"who": "crew",
-							"at": "carton"
-						},
-						{
-							"id": "e246",
+							"id": "e254",
 							"do": "narrate",
-							"text": "飲み終えた紙パックを、ストローで吸うと、ぺこんと、へこむのと、同じです。中へ空気を入れる、通り道が、細すぎたのです。"
+							"text": "下りると、まわりの空気は、濃くなる。でも、ロケットに、空気が入る道は、ストローのように、細い。それで、外から、押しつぶされているのです。"
 						}
 					]
 				},
@@ -2679,29 +3063,23 @@
 					"id": "b80",
 					"events": [
 						{
-							"id": "e247",
+							"id": "e255",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "crew",
+							"size": "chest"
 						},
 						{
-							"id": "e248",
-							"do": "feel",
-							"who": "crew",
-							"mood": "troubled"
-						},
-						{
-							"id": "e249",
+							"id": "e256",
 							"do": "look",
 							"who": "crew",
 							"at": "dunn"
 						},
 						{
-							"id": "e250",
-							"do": "say",
-							"who": "crew",
-							"text": "機長が、一周だけ、遠回りしてくれる。使えるのは、十分くらいだ。そのあとは、何があっても、着陸する。",
+							"id": "e257",
+							"do": "narrate",
+							"text": "機長の答えは、こうでした。上空を、一周だけする。十分ほどしたら、何があっても、着陸する。",
 							"voice": {
-								"read": "機長が、一周だけ、遠回りしてくれる。使えるのは、じゅっぷんくらいだ。そのあとは、何があっても、着陸する。"
+								"read": "機長の答えは、こうでした。上空を、いっしゅうだけする。じゅっぷんほどしたら、何があっても、着陸する。"
 							}
 						}
 					]
@@ -2710,18 +3088,13 @@
 					"id": "b81",
 					"events": [
 						{
-							"id": "e251",
+							"id": "e258",
 							"do": "shot",
-							"shot": "medium"
+							"on": "dunn",
+							"size": "chest"
 						},
 						{
-							"id": "e252",
-							"do": "look",
-							"who": "dunn",
-							"at": "crew"
-						},
-						{
-							"id": "e253",
+							"id": "e259",
 							"do": "say",
 							"who": "dunn",
 							"text": "工具は、ありますよね。"
@@ -2732,27 +3105,23 @@
 					"id": "b82",
 					"events": [
 						{
-							"id": "e254",
+							"id": "e260",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "dunn",
+							"size": "knees",
+							"with": "crew"
 						},
 						{
-							"id": "e255",
-							"do": "look",
+							"id": "e261",
+							"do": "give",
 							"who": "crew",
-							"at": "dunn"
+							"what": "wrench",
+							"to": "dunn"
 						},
 						{
-							"id": "e256",
-							"do": "gesture",
-							"who": "crew",
-							"how": "point",
-							"to": "tool"
-						},
-						{
-							"id": "e257",
-							"do": "wait",
-							"long": "short"
+							"id": "e262",
+							"do": "narrate",
+							"text": "あったのは、金づちと、ねじ回しと、スパナ。"
 						}
 					]
 				},
@@ -2760,14 +3129,30 @@
 					"id": "b83",
 					"events": [
 						{
-							"id": "e258",
+							"id": "e263",
 							"do": "shot",
-							"shot": "tabletop"
+							"on": "dunn",
+							"size": "chest",
+							"how": "over-shoulder",
+							"with": "sheehan"
 						},
 						{
-							"id": "e259",
-							"do": "narrate",
-							"text": "かなづちと、ねじ回しと、このレンチだけ。おもちゃみたいな工具だった、と、ダンさんは、話しています。"
+							"id": "e264",
+							"do": "look",
+							"who": "dunn",
+							"at": "sheehan"
+						},
+						{
+							"id": "e265",
+							"do": "look",
+							"who": "sheehan",
+							"at": "dunn"
+						},
+						{
+							"id": "e266",
+							"do": "say",
+							"who": "dunn",
+							"text": "これが、はじけそうになったら、ぼくを、引っぱり出してくれ。"
 						}
 					]
 				},
@@ -2775,66 +3160,21 @@
 					"id": "b84",
 					"events": [
 						{
-							"id": "e260",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e261",
-							"do": "feel",
-							"who": "dunn",
-							"mood": "troubled"
-						},
-						{
-							"id": "e262",
-							"do": "look",
-							"who": "dunn",
-							"at": "sheehan"
-						},
-						{
-							"id": "e263",
-							"do": "look",
-							"who": "sheehan",
-							"at": "dunn"
-						},
-						{
-							"id": "e264",
-							"do": "say",
-							"who": "dunn",
-							"text": "中に入って、空気の入り口を、開けてくる。危なくなったら、引っぱり出してくれ。"
-						}
-					]
-				},
-				{
-					"id": "b85",
-					"events": [
-						{
-							"id": "e265",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e266",
-							"do": "putDown",
-							"who": "ann",
-							"what": "carton"
-						},
-						{
 							"id": "e267",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "surprised"
+							"do": "shot",
+							"on": "sheehan",
+							"size": "chest"
 						},
 						{
 							"id": "e268",
-							"do": "look",
+							"do": "feel",
 							"who": "sheehan",
-							"at": "dunn"
+							"mood": "troubled"
 						},
 						{
 							"id": "e269",
 							"do": "wait",
-							"long": "short"
+							"long": "usual"
 						}
 					]
 				}
@@ -2842,50 +3182,71 @@
 		},
 		{
 			"id": "inside",
-			"title": "足だけのダン",
-			"stage": "cargo",
-			"time": "day",
+			"title": "まっ暗な中",
+			"stage": "inside",
+			"time": "night",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"entered": "by-the-window",
-					"dunn": "by-the-window",
-					"sheehan": "inside-door",
-					"ann": "floor-middle-beside",
-					"crew": "behind-table"
+					"cap": "floor-middle",
+					"dunn": "floor-middle",
+					"wrench": "dunn"
+				},
+				"faces": {
+					"dunn": "cap"
 				}
 			},
 			"beats": [
 				{
-					"id": "b86",
+					"id": "b85",
 					"events": [
 						{
-							"id": "l12",
+							"id": "e270",
 							"do": "light",
 							"how": "gloom"
 						},
 						{
-							"id": "e270",
-							"do": "shot",
-							"shot": "at-the-door"
-						},
-						{
 							"id": "e271",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "troubled"
+							"do": "shot",
+							"on": "dunn",
+							"size": "chest"
 						},
 						{
 							"id": "e272",
-							"do": "look",
-							"who": "sheehan",
-							"at": "entered"
+							"do": "feel",
+							"who": "dunn",
+							"mood": "troubled"
 						},
 						{
 							"id": "e273",
-							"do": "wait",
-							"long": "short"
+							"do": "narrate",
+							"text": "ダンは、ロケットの中へ、もぐりこみました。まっ暗で、せまい。めきめきと、音がします。"
+						}
+					]
+				},
+				{
+					"id": "b86",
+					"events": [
+						{
+							"id": "e274",
+							"do": "shot",
+							"on": "cap",
+							"size": "knees",
+							"with": "dunn"
+						},
+						{
+							"id": "e275",
+							"do": "use",
+							"who": "dunn",
+							"what": "wrench",
+							"how": "mend",
+							"on": "cap"
+						},
+						{
+							"id": "e276",
+							"do": "narrate",
+							"text": "空気の道を、ふさいでいる、ふた。そのナットを、一つずつ、ゆるめます。"
 						}
 					]
 				},
@@ -2893,47 +3254,74 @@
 					"id": "b87",
 					"events": [
 						{
-							"id": "e274",
+							"id": "e277",
 							"do": "shot",
-							"shot": "at-the-door"
+							"on": "dunn",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
-							"id": "e275",
-							"do": "gesture",
-							"who": "sheehan",
-							"how": "kneel"
+							"id": "e278",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "relieved"
 						},
 						{
-							"id": "e276",
+							"id": "e279",
 							"do": "narrate",
-							"text": "外に出ているのは、もう、ダンさんの、足だけです。シーハンさんは、足首を、つかむ係です。"
+							"text": "しゅう、と、空気が、入りはじめました。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "legs",
+			"title": "早とちり",
+			"stage": "cargo",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"body-legs": "by-the-window",
+					"sheehan": "inside-door",
+					"chinnery": "floor-middle",
+					"crew": "behind-table-beside"
 				},
+				"faces": {
+					"sheehan": "chinnery",
+					"chinnery": "sheehan",
+					"crew": "body-legs"
+				}
+			},
+			"beats": [
 				{
 					"id": "b88",
 					"events": [
 						{
-							"id": "e277",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e278",
-							"do": "look",
-							"who": "ann",
-							"at": "entered"
-						},
-						{
-							"id": "e279",
-							"do": "gesture",
-							"who": "ann",
-							"how": "pray"
-						},
-						{
 							"id": "e280",
+							"do": "shot",
+							"on": "sheehan",
+							"size": "knees",
+							"with": "chinnery"
+						},
+						{
+							"id": "e281",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "troubled"
+						},
+						{
+							"id": "e282",
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "troubled"
+						},
+						{
+							"id": "e283",
 							"do": "narrate",
-							"text": "中は、まっ暗です。頭につけた明かりで、空気の入り口を、さがして、開けると……。"
+							"text": "外に見えるのは、足だけです。その足が、ばたばた、と動きました。うまくいった、という、合図です。"
 						}
 					]
 				},
@@ -2941,26 +3329,27 @@
 					"id": "b89",
 					"events": [
 						{
-							"id": "e281",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e282",
-							"do": "look",
-							"who": "crew",
-							"at": "entered"
-						},
-						{
-							"id": "e283",
-							"do": "look",
-							"who": "ann",
-							"at": "entered"
-						},
-						{
 							"id": "e284",
-							"do": "wait",
-							"long": "long"
+							"do": "shot",
+							"on": "chinnery",
+							"size": "chest"
+						},
+						{
+							"id": "e285",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "surprised"
+						},
+						{
+							"id": "e286",
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "surprised"
+						},
+						{
+							"id": "e287",
+							"do": "narrate",
+							"text": "でも、仲間は、助けて、の合図だと、思いました。"
 						}
 					]
 				},
@@ -2968,47 +3357,74 @@
 					"id": "b90",
 					"events": [
 						{
-							"id": "e285",
-							"do": "shot",
-							"shot": "at-the-door"
-						},
-						{
-							"id": "e286",
-							"do": "say",
-							"who": "dunn",
-							"text": "もう、出られるぞ！"
-						}
-					]
-				},
-				{
-					"id": "b91",
-					"events": [
-						{
-							"id": "l13",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e287",
-							"do": "shot",
-							"shot": "at-the-door"
-						},
-						{
 							"id": "e288",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "surprised"
+							"do": "shot",
+							"on": "sheehan",
+							"size": "chest"
 						},
 						{
 							"id": "e289",
-							"do": "startle",
-							"who": "sheehan",
-							"how": "flinch"
+							"do": "comeOpen",
+							"what": "body-legs"
 						},
 						{
 							"id": "e290",
 							"do": "narrate",
-							"text": "出られる、と言っただけでした。ところが、仲間には、助けてくれ、と聞こえたのです。"
+							"text": "あわてて、ダンの足を、引っぱります。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "pops",
+			"title": "どん、どん、どん",
+			"stage": "cargo",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"body-pops": "by-the-window",
+					"dunn": "floor-middle",
+					"sheehan": "inside-door",
+					"chinnery": "floor-middle-beside",
+					"crew": "behind-table-beside"
+				},
+				"faces": {
+					"dunn": "sheehan",
+					"sheehan": "dunn",
+					"chinnery": "dunn",
+					"crew": "body-pops"
+				}
+			},
+			"beats": [
+				{
+					"id": "b91",
+					"events": [
+						{
+							"id": "e291",
+							"do": "shot",
+							"on": "dunn",
+							"size": "knees",
+							"with": "sheehan"
+						},
+						{
+							"id": "e292",
+							"do": "startle",
+							"who": "dunn",
+							"how": "down"
+						},
+						{
+							"id": "e293",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "surprised"
+						},
+						{
+							"id": "e294",
+							"do": "narrate",
+							"text": "引きずり出された、そのとき。"
 						}
 					]
 				},
@@ -3016,26 +3432,40 @@
 					"id": "b92",
 					"events": [
 						{
-							"id": "e291",
+							"id": "e295",
 							"do": "shot",
-							"shot": "at-the-door"
+							"on": "body-pops",
+							"size": "knees",
+							"shakes": true,
+							"height": "low"
 						},
 						{
-							"id": "e292",
-							"do": "feel",
+							"id": "e296",
+							"do": "comeOpen",
+							"what": "body-pops"
+						},
+						{
+							"id": "e297",
+							"do": "startle",
+							"who": "chinnery",
+							"how": "flinch"
+						},
+						{
+							"id": "e298",
+							"do": "startle",
 							"who": "sheehan",
-							"mood": "troubled"
+							"how": "flinch"
 						},
 						{
-							"id": "e293",
-							"do": "gesture",
-							"who": "sheehan",
-							"how": "kneel"
+							"id": "e299",
+							"do": "startle",
+							"who": "crew",
+							"how": "flinch"
 						},
 						{
-							"id": "e294",
-							"do": "narrate",
-							"text": "力いっぱい、引っぱりました。"
+							"id": "e300",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				},
@@ -3043,26 +3473,21 @@
 					"id": "b93",
 					"events": [
 						{
-							"id": "e295",
+							"id": "e301",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "body-pops",
+							"size": "whole"
 						},
 						{
-							"id": "e296",
+							"id": "e302",
 							"do": "look",
-							"who": "crew",
-							"at": "entered"
+							"who": "chinnery",
+							"at": "crew"
 						},
 						{
-							"id": "e297",
-							"do": "feel",
-							"who": "crew",
-							"mood": "surprised"
-						},
-						{
-							"id": "e298",
+							"id": "e303",
 							"do": "narrate",
-							"text": "ダンさんは、ずるずると、引きずり出されました。"
+							"text": "ロケットは、自分で、元のまるい形に、戻りました。"
 						}
 					]
 				},
@@ -3070,122 +3495,116 @@
 					"id": "b94",
 					"events": [
 						{
-							"id": "e299",
+							"id": "e304",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "dunn",
+							"size": "chest"
 						},
 						{
-							"id": "e300",
-							"do": "look",
-							"who": "crew",
-							"at": "entered"
+							"id": "e305",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "relieved"
 						},
 						{
-							"id": "e301",
-							"do": "startle",
-							"who": "crew",
-							"how": "flinch"
+							"id": "e306",
+							"do": "feel",
+							"who": "sheehan",
+							"mood": "relieved"
 						},
 						{
-							"id": "e302",
+							"id": "e307",
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "relieved"
+						},
+						{
+							"id": "e308",
+							"do": "gesture",
+							"who": "dunn",
+							"how": "relief"
+						},
+						{
+							"id": "e309",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b95",
+					"events": [
+						{
+							"id": "e310",
+							"do": "shot",
+							"on": "chinnery",
+							"size": "chest",
+							"how": "push-in"
+						},
+						{
+							"id": "e311",
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "troubled"
+						},
+						{
+							"id": "e312",
 							"do": "narrate",
-							"text": "そのとき。ごん。ごん。"
+							"text": "でも、その晩、中をのぞくと、板は裂け、管は、折れていました。",
+							"voice": {
+								"read": "でも、そのばん、中をのぞくと、板はさけ、くだは、折れていました。"
+							}
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "round",
-			"title": "ごん、ごん、ごん",
-			"stage": "cargo",
-			"time": "day",
+			"id": "three-am",
+			"title": "午前三時",
+			"stage": "home",
+			"time": "night",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"whole": "by-the-window",
-					"dunn": "floor-middle",
-					"sheehan": "floor-middle-beside",
-					"ann": "behind-table",
-					"crew": "behind-table-beside"
+					"buzza": "behind-table",
+					"phone-home": "buzza",
+					"chinnery": "inside-door",
+					"phone-chinnery": "chinnery"
+				},
+				"faces": {
+					"buzza": "behind-table-beside",
+					"chinnery": "floor-middle"
 				}
 			},
 			"beats": [
 				{
-					"id": "b95",
-					"events": [
-						{
-							"id": "e303",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e304",
-							"do": "startle",
-							"who": "dunn",
-							"how": "prone"
-						},
-						{
-							"id": "e305",
-							"do": "startle",
-							"who": "sheehan",
-							"how": "back"
-						},
-						{
-							"id": "e306",
-							"do": "startle",
-							"who": "ann",
-							"how": "back"
-						},
-						{
-							"id": "e307",
-							"do": "startle",
-							"who": "crew",
-							"how": "back"
-						},
-						{
-							"id": "e308",
-							"do": "narrate",
-							"text": "ごん！"
-						}
-					]
-				},
-				{
 					"id": "b96",
 					"events": [
 						{
-							"id": "e309",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e310",
-							"do": "look",
-							"who": "sheehan",
-							"at": "whole"
-						},
-						{
-							"id": "e311",
-							"do": "look",
-							"who": "ann",
-							"at": "whole"
-						},
-						{
-							"id": "e312",
-							"do": "look",
-							"who": "crew",
-							"at": "whole"
-						},
-						{
 							"id": "e313",
-							"do": "stand",
-							"who": "dunn"
+							"do": "light",
+							"how": "gloom"
 						},
 						{
 							"id": "e314",
+							"do": "shot",
+							"on": "buzza",
+							"size": "whole",
+							"from": "side"
+						},
+						{
+							"id": "e315",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
+						},
+						{
+							"id": "e316",
 							"do": "narrate",
-							"text": "ロケットは、自分で、元の形に、ふくらみました。"
+							"text": "カリフォルニアの、ブザの家。午前三時に、電話が、鳴りました。"
 						}
 					]
 				},
@@ -3193,50 +3612,35 @@
 					"id": "b97",
 					"events": [
 						{
-							"id": "l14",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e315",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e316",
-							"do": "feel",
-							"who": "dunn",
-							"mood": "glad"
-						},
-						{
 							"id": "e317",
-							"do": "feel",
-							"who": "sheehan",
-							"mood": "glad"
+							"do": "shot",
+							"on": "chinnery",
+							"size": "chest"
 						},
 						{
 							"id": "e318",
-							"do": "gesture",
-							"who": "ann",
-							"how": "cheer"
+							"do": "use",
+							"who": "chinnery",
+							"what": "phone-chinnery",
+							"how": "call"
 						},
 						{
 							"id": "e319",
-							"do": "gesture",
-							"who": "dunn",
-							"how": "cheer"
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
 						},
 						{
 							"id": "e320",
-							"do": "gesture",
-							"who": "sheehan",
-							"how": "clap"
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "troubled"
 						},
 						{
 							"id": "e321",
-							"do": "say",
-							"who": "ann",
-							"text": "戻った！"
+							"do": "narrate",
+							"text": "ハワイにいる、アン・チナリーからです。"
 						}
 					]
 				},
@@ -3246,71 +3650,66 @@
 						{
 							"id": "e322",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "buzza",
+							"size": "chest"
 						},
 						{
 							"id": "e323",
-							"do": "feel",
-							"who": "crew",
-							"mood": "troubled"
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
 						},
 						{
 							"id": "e324",
-							"do": "feel",
-							"who": "ann",
-							"mood": "troubled"
+							"do": "use",
+							"who": "chinnery",
+							"what": "phone-chinnery",
+							"how": "call"
 						},
 						{
 							"id": "e325",
-							"do": "look",
-							"who": "ann",
-							"at": "crew"
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
 						},
 						{
 							"id": "e326",
-							"do": "look",
-							"who": "crew",
-							"at": "ann"
-						},
-						{
-							"id": "e327",
 							"do": "say",
-							"who": "ann",
-							"text": "……いつもは、もっと、おとなしい荷物なんです。"
+							"who": "buzza",
+							"text": "けが人は、いるのか。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "call",
-			"title": "夜中の電話",
-			"stage": "home",
-			"time": "night",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"chief": "floor-middle",
-					"phone": "chief"
 				},
-				"are": {
-					"light": "off"
-				}
-			},
-			"beats": [
 				{
 					"id": "b99",
 					"events": [
 						{
-							"id": "e328",
+							"id": "e327",
 							"do": "shot",
-							"shot": "wide"
+							"on": "chinnery",
+							"size": "chest",
+							"from": "side"
+						},
+						{
+							"id": "e328",
+							"do": "use",
+							"who": "chinnery",
+							"what": "phone-chinnery",
+							"how": "call"
 						},
 						{
 							"id": "e329",
-							"do": "narrate",
-							"text": "とはいえ、中の部品は、壊れていました。夜中の三時、カリフォルニアに残った、打ち上げの責任者に、電話が、かかってきます。"
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
+						},
+						{
+							"id": "e330",
+							"do": "say",
+							"who": "chinnery",
+							"text": "いいえ。……ロケットが、こわれました。"
 						}
 					]
 				},
@@ -3318,31 +3717,37 @@
 					"id": "b100",
 					"events": [
 						{
-							"id": "e330",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
 							"id": "e331",
-							"do": "use",
-							"who": "chief",
-							"what": "phone",
-							"how": "call"
+							"do": "shot",
+							"on": "buzza",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
 							"id": "e332",
-							"do": "feel",
-							"who": "chief",
-							"mood": "surprised"
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
 						},
 						{
 							"id": "e333",
+							"do": "use",
+							"who": "chinnery",
+							"what": "phone-chinnery",
+							"how": "call"
+						},
+						{
+							"id": "e334",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "surprised"
+						},
+						{
+							"id": "e335",
 							"do": "say",
-							"who": "chief",
-							"text": "けが人は、いるのか。",
-							"voice": {
-								"read": "けがにんは、いるのか。"
-							}
+							"who": "buzza",
+							"text": "……どうやって？"
 						}
 					]
 				},
@@ -3350,21 +3755,30 @@
 					"id": "b101",
 					"events": [
 						{
-							"id": "e334",
+							"id": "e336",
 							"do": "shot",
-							"shot": "medium"
+							"on": "chinnery",
+							"size": "chest"
 						},
 						{
-							"id": "e335",
+							"id": "e337",
 							"do": "use",
-							"who": "chief",
-							"what": "phone",
+							"who": "chinnery",
+							"what": "phone-chinnery",
 							"how": "call"
 						},
 						{
-							"id": "e336",
-							"do": "narrate",
-							"text": "いません。でも、ロケットが、壊れました。と、電話の声。"
+							"id": "e338",
+							"do": "use",
+							"who": "buzza",
+							"what": "phone-home",
+							"how": "call"
+						},
+						{
+							"id": "e339",
+							"do": "say",
+							"who": "chinnery",
+							"text": "ティム。わたしたちは、どうすれば、いいですか。"
 						}
 					]
 				},
@@ -3372,28 +3786,37 @@
 					"id": "b102",
 					"events": [
 						{
-							"id": "e337",
+							"id": "e340",
 							"do": "shot",
-							"shot": "medium"
+							"on": "buzza",
+							"size": "chest",
+							"from": "side"
 						},
 						{
-							"id": "e338",
+							"id": "e341",
 							"do": "use",
-							"who": "chief",
-							"what": "phone",
+							"who": "buzza",
+							"what": "phone-home",
 							"how": "call"
 						},
 						{
-							"id": "e339",
-							"do": "feel",
-							"who": "chief",
-							"mood": "surprised"
+							"id": "e342",
+							"do": "use",
+							"who": "chinnery",
+							"what": "phone-chinnery",
+							"how": "call"
 						},
 						{
-							"id": "e340",
+							"id": "e343",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "calm"
+						},
+						{
+							"id": "e344",
 							"do": "say",
-							"who": "chief",
-							"text": "……どうやって？"
+							"who": "buzza",
+							"text": "そのまま、進んでくれ。ほかに、できることは、ない。"
 						}
 					]
 				},
@@ -3401,82 +3824,87 @@
 					"id": "b103",
 					"events": [
 						{
-							"id": "l15",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e341",
-							"do": "feel",
-							"who": "chief",
-							"mood": "troubled"
-						},
-						{
-							"id": "e342",
-							"do": "wait",
-							"long": "short"
-						}
-					]
-				},
-				{
-					"id": "b104",
-					"events": [
-						{
-							"id": "e343",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e344",
-							"do": "use",
-							"who": "chief",
-							"what": "phone",
-							"how": "call"
-						},
-						{
 							"id": "e345",
-							"do": "feel",
-							"who": "chief",
-							"mood": "calm"
+							"do": "shot",
+							"on": "chinnery",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
 							"id": "e346",
-							"do": "say",
-							"who": "chief",
-							"text": "……そのまま、進んでくれ。ほかに壊れた所は、言わなくていい。とにかく、島まで、運んでくれ。"
+							"do": "feel",
+							"who": "chinnery",
+							"mood": "calm"
+						},
+						{
+							"id": "e347",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "island-work",
-			"title": "ばらばら",
+			"id": "strip",
+			"title": "五週間を、二週間で",
 			"stage": "island",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
 					"apart": "back",
-					"dunn": "left",
-					"sheehan": "centre",
-					"ann": "right"
+					"dunn": "centre",
+					"wrench": "dunn",
+					"sheehan": "right",
+					"veteran": "left",
+					"junior": "centre-beside"
+				},
+				"faces": {
+					"dunn": "apart",
+					"junior": "apart",
+					"sheehan": "dunn",
+					"veteran": "apart"
 				}
 			},
 			"beats": [
 				{
+					"id": "b104",
+					"events": [
+						{
+							"id": "e348",
+							"do": "shot",
+							"on": "apart",
+							"size": "knees"
+						},
+						{
+							"id": "e349",
+							"do": "narrate",
+							"text": "四号機は、発射の島へ、着きました。直すには、ふつうなら、五週間。使えるのは、二週間ほどです。"
+						}
+					]
+				},
+				{
 					"id": "b105",
 					"events": [
 						{
-							"id": "e347",
+							"id": "e350",
 							"do": "shot",
-							"shot": "wide"
+							"on": "sheehan",
+							"size": "knees",
+							"how": "follow"
 						},
 						{
-							"id": "e348",
+							"id": "e351",
+							"do": "walk",
+							"who": "sheehan",
+							"to": "bench"
+						},
+						{
+							"id": "e352",
 							"do": "narrate",
-							"text": "島に着いたロケットは、いったん、ばらばらにされました。直すには、五週間とも、三か月とも、言われました。"
+							"text": "全部、外してしまえ。古い車を、ばらすみたいに。そう言った人がいた、と、ブザは、話しています。"
 						}
 					]
 				},
@@ -3484,26 +3912,24 @@
 					"id": "b106",
 					"events": [
 						{
-							"id": "e349",
+							"id": "e353",
 							"do": "shot",
-							"shot": "medium"
+							"on": "dunn",
+							"size": "knees",
+							"with": "junior"
 						},
 						{
-							"id": "e350",
-							"do": "look",
-							"who": "sheehan",
-							"at": "apart"
+							"id": "e354",
+							"do": "use",
+							"who": "dunn",
+							"what": "wrench",
+							"how": "mend",
+							"on": "apart"
 						},
 						{
-							"id": "e351",
-							"do": "gesture",
-							"who": "sheehan",
-							"how": "think"
-						},
-						{
-							"id": "e352",
-							"do": "wait",
-							"long": "short"
+							"id": "e355",
+							"do": "narrate",
+							"text": "一つの仕事に、必ず、二人。一人が直し、一人が、声に出して、確かめます。"
 						}
 					]
 				},
@@ -3511,68 +3937,45 @@
 					"id": "b107",
 					"events": [
 						{
-							"id": "e353",
-							"do": "shot",
-							"shot": "at-the-right"
-						},
-						{
-							"id": "e354",
-							"do": "look",
-							"who": "ann",
-							"at": "apart"
-						},
-						{
-							"id": "e355",
-							"do": "feel",
-							"who": "ann",
-							"mood": "calm"
-						},
-						{
 							"id": "e356",
-							"do": "gesture",
-							"who": "ann",
-							"how": "stretch"
+							"do": "shot",
+							"on": "junior",
+							"size": "chest"
 						},
 						{
 							"id": "e357",
+							"do": "gesture",
+							"who": "junior",
+							"how": "thumbs-up"
+						},
+						{
+							"id": "e358",
 							"do": "say",
-							"who": "ann",
-							"text": "……それなら、急ごう。",
-							"voice": {
-								"read": "……それなら、いそごう。"
-							}
+							"who": "junior",
+							"text": "よし！"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "fourth-up",
-			"title": "ジェットコースター",
-			"stage": "office",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"stands": "floor-middle-beside"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b108",
 					"events": [
 						{
-							"id": "e358",
+							"id": "e359",
 							"do": "shot",
-							"shot": "medium"
+							"on": "veteran",
+							"size": "chest"
 						},
 						{
-							"id": "e359",
-							"do": "narrate",
-							"text": "島に着いて、十六日後。ロケットは、もう、発射台に立って、エンジンも、試し終えていました。"
+							"id": "e360",
+							"do": "look",
+							"who": "veteran",
+							"at": "sheehan"
+						},
+						{
+							"id": "e361",
+							"do": "say",
+							"who": "veteran",
+							"text": "よし！"
 						}
 					]
 				},
@@ -3580,14 +3983,30 @@
 					"id": "b109",
 					"events": [
 						{
-							"id": "e360",
+							"id": "e362",
 							"do": "shot",
-							"shot": "wide"
+							"on": "dunn",
+							"size": "chest",
+							"how": "over-shoulder",
+							"with": "junior"
 						},
 						{
-							"id": "e361",
-							"do": "narrate",
-							"text": "そして、二〇〇八年、九月二十八日。四回目の、打ち上げの日です。アンも、本社に、戻ってきました。"
+							"id": "e363",
+							"do": "look",
+							"who": "dunn",
+							"at": "junior"
+						},
+						{
+							"id": "e364",
+							"do": "look",
+							"who": "junior",
+							"at": "dunn"
+						},
+						{
+							"id": "e365",
+							"do": "say",
+							"who": "dunn",
+							"text": "次！"
 						}
 					]
 				},
@@ -3595,54 +4014,48 @@
 					"id": "b110",
 					"events": [
 						{
-							"id": "e362",
+							"id": "e366",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "apart",
+							"size": "whole",
+							"height": "low"
 						},
 						{
-							"id": "e363",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e364",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e365",
+							"id": "e367",
 							"do": "narrate",
-							"text": "この日、マスクさんは、気持ちを落ち着けようと、家族と、遊園地へ行きました。乗ったのは、宇宙の、ジェットコースターです。"
+							"text": "朝も、夜も。そして、二週間で、直りました。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "fourth-pad",
+			"title": "四号機",
+			"stage": "island",
+			"time": "day",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"pad-four": "back"
+				}
+			},
+			"beats": [
 				{
 					"id": "b111",
 					"events": [
 						{
-							"id": "e366",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e367",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
 							"id": "e368",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
+							"do": "shot",
+							"on": "pad-four",
+							"size": "chest",
+							"height": "low"
 						},
 						{
 							"id": "e369",
-							"do": "say",
-							"who": "ann",
-							"text": "……それ、落ち着く？"
+							"do": "narrate",
+							"text": "二〇〇八年、九月、二十八日。あの電話から、五十六日。ちょうど、八週間です。"
 						}
 					]
 				},
@@ -3652,19 +4065,14 @@
 						{
 							"id": "e370",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "pad-four",
+							"size": "whole",
+							"height": "low"
 						},
 						{
 							"id": "e371",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e372",
-							"do": "say",
-							"who": "ann",
-							"text": "ベン。今日は、あの紙、出さないの？"
+							"do": "narrate",
+							"text": "最後のお金で作った、四号機です。"
 						}
 					]
 				},
@@ -3672,181 +4080,22 @@
 					"id": "b113",
 					"events": [
 						{
-							"id": "l16",
-							"do": "light",
-							"how": "off"
+							"id": "e372",
+							"do": "shot",
+							"on": "pad-four",
+							"size": "far",
+							"height": "low",
+							"how": "pull-out"
 						},
 						{
 							"id": "e373",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
+							"do": "comeOpen",
+							"what": "pad-four"
 						},
 						{
 							"id": "e374",
-							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
-						},
-						{
-							"id": "e375",
-							"do": "gesture",
-							"who": "ben",
-							"how": "hush"
-						},
-						{
-							"id": "e376",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b114",
-					"events": [
-						{
-							"id": "e377",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e378",
-							"do": "look",
-							"who": "ann",
-							"at": "stands"
-						},
-						{
-							"id": "e379",
-							"do": "look",
-							"who": "ben",
-							"at": "stands"
-						},
-						{
-							"id": "e380",
-							"do": "feel",
-							"who": "ann",
-							"mood": "troubled"
-						},
-						{
-							"id": "e381",
-							"do": "narrate",
-							"text": "マスクさんも、本社の指令室に戻って、見守ります。三、二、一。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "lift",
-			"title": "行け",
-			"stage": "office",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"rises": "floor-middle-beside"
-				}
-			},
-			"beats": [
-				{
-					"id": "b115",
-					"events": [
-						{
-							"id": "e382",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e383",
 							"do": "wait",
 							"long": "long"
-						}
-					]
-				},
-				{
-					"id": "b116",
-					"events": [
-						{
-							"id": "e384",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e385",
-							"do": "look",
-							"who": "ann",
-							"at": "rises"
-						},
-						{
-							"id": "e386",
-							"do": "look",
-							"who": "ben",
-							"at": "rises"
-						},
-						{
-							"id": "e387",
-							"do": "narrate",
-							"text": "火事は、起きません。ロケットは、ぐんぐん、上がっていきます。"
-						}
-					]
-				},
-				{
-					"id": "b117",
-					"events": [
-						{
-							"id": "l17",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e388",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e389",
-							"do": "look",
-							"who": "ann",
-							"at": "rises"
-						},
-						{
-							"id": "e390",
-							"do": "look",
-							"who": "ben",
-							"at": "rises"
-						},
-						{
-							"id": "e391",
-							"do": "feel",
-							"who": "ann",
-							"mood": "troubled"
-						},
-						{
-							"id": "e392",
-							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
-						},
-						{
-							"id": "e393",
-							"do": "gesture",
-							"who": "ann",
-							"how": "pray"
-						},
-						{
-							"id": "e394",
-							"do": "gesture",
-							"who": "ben",
-							"how": "clench"
-						},
-						{
-							"id": "e395",
-							"do": "say",
-							"who": "ben",
-							"text": "行け……。行け……！"
 						}
 					]
 				}
@@ -3855,30 +4104,126 @@
 		{
 			"id": "five",
 			"title": "五秒",
-			"stage": "office",
+			"stage": "control",
 			"time": "day",
 			"weather": "clear",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"coasts": "floor-middle-beside"
+					"screen-four": "by-the-window",
+					"dunn": "floor-middle",
+					"buzza": "floor-middle-beside",
+					"veteran": "behind-table",
+					"welder": "behind-table-beside"
+				},
+				"faces": {
+					"dunn": "screen-four",
+					"buzza": "screen-four",
+					"veteran": "screen-four",
+					"welder": "screen-four"
 				}
 			},
 			"beats": [
 				{
+					"id": "b114",
+					"events": [
+						{
+							"id": "e375",
+							"do": "shot",
+							"on": "screen-four",
+							"size": "knees"
+						},
+						{
+							"id": "e376",
+							"do": "narrate",
+							"text": "二分三十七秒。三号機が、ぶつかった、あの時が、来ます。"
+						}
+					]
+				},
+				{
+					"id": "b115",
+					"events": [
+						{
+							"id": "e377",
+							"do": "shot",
+							"on": "dunn",
+							"size": "chest"
+						},
+						{
+							"id": "e378",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "troubled"
+						},
+						{
+							"id": "e379",
+							"do": "narrate",
+							"text": "下のエンジンを止めて、五秒、待つ。"
+						}
+					]
+				},
+				{
+					"id": "b116",
+					"events": [
+						{
+							"id": "e380",
+							"do": "light",
+							"how": "gloom"
+						},
+						{
+							"id": "e381",
+							"do": "shot",
+							"on": "screen-four",
+							"size": "chest"
+						},
+						{
+							"id": "e382",
+							"do": "comeOpen",
+							"what": "screen-four"
+						},
+						{
+							"id": "e383",
+							"do": "narrate",
+							"text": "止まった。"
+						}
+					]
+				},
+				{
+					"id": "b117",
+					"events": [
+						{
+							"id": "e384",
+							"do": "shot",
+							"on": "buzza",
+							"size": "chest"
+						},
+						{
+							"id": "e385",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "troubled"
+						},
+						{
+							"id": "e386",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
 					"id": "b118",
 					"events": [
 						{
-							"id": "e396",
+							"id": "e387",
 							"do": "shot",
-							"shot": "medium"
+							"on": "dunn",
+							"size": "chest",
+							"how": "push-in"
 						},
 						{
-							"id": "e397",
-							"do": "narrate",
-							"text": "一段目のエンジンが、止まりました。ここです。三号機は、ここで、ぶつかりました。"
+							"id": "e388",
+							"do": "wait",
+							"long": "short"
 						}
 					]
 				},
@@ -3886,43 +4231,15 @@
 					"id": "b119",
 					"events": [
 						{
-							"id": "l18",
-							"do": "light",
-							"how": "gloom"
-						},
-						{
-							"id": "e398",
+							"id": "e389",
 							"do": "shot",
-							"shot": "wide"
+							"on": "screen-four",
+							"size": "chest"
 						},
 						{
-							"id": "e399",
-							"do": "feel",
-							"who": "ann",
-							"mood": "troubled"
-						},
-						{
-							"id": "e400",
-							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
-						},
-						{
-							"id": "e401",
-							"do": "look",
-							"who": "ann",
-							"at": "coasts"
-						},
-						{
-							"id": "e402",
-							"do": "look",
-							"who": "ben",
-							"at": "coasts"
-						},
-						{
-							"id": "e403",
-							"do": "narrate",
-							"text": "今度は、五秒、待ちます。"
+							"id": "e390",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -3930,21 +4247,15 @@
 					"id": "b120",
 					"events": [
 						{
-							"id": "e404",
+							"id": "e391",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "screen-four",
+							"size": "knees"
 						},
 						{
-							"id": "e405",
-							"do": "gesture",
-							"who": "ann",
-							"how": "count"
-						},
-						{
-							"id": "e406",
-							"do": "say",
-							"who": "ann",
-							"text": "一。"
+							"id": "e392",
+							"do": "narrate",
+							"text": "離れた！　ぶつかりません。"
 						}
 					]
 				},
@@ -3952,15 +4263,20 @@
 					"id": "b121",
 					"events": [
 						{
-							"id": "e407",
-							"do": "shot",
-							"shot": "medium"
+							"id": "e393",
+							"do": "light",
+							"how": "off"
 						},
 						{
-							"id": "e408",
-							"do": "say",
-							"who": "ben",
-							"text": "二。"
+							"id": "e394",
+							"do": "shot",
+							"on": "screen-four",
+							"size": "chest"
+						},
+						{
+							"id": "e395",
+							"do": "narrate",
+							"text": "上の段に、火が、つきました。"
 						}
 					]
 				},
@@ -3968,37 +4284,104 @@
 					"id": "b122",
 					"events": [
 						{
-							"id": "e409",
+							"id": "e396",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "dunn",
+							"size": "knees",
+							"with": "buzza"
 						},
 						{
-							"id": "e410",
+							"id": "e397",
+							"do": "feel",
+							"who": "dunn",
+							"mood": "glad"
+						},
+						{
+							"id": "e398",
+							"do": "feel",
+							"who": "buzza",
+							"mood": "relieved"
+						},
+						{
+							"id": "e399",
+							"do": "feel",
+							"who": "veteran",
+							"mood": "glad"
+						},
+						{
+							"id": "e400",
+							"do": "feel",
+							"who": "welder",
+							"mood": "glad"
+						},
+						{
+							"id": "e401",
 							"do": "gesture",
-							"who": "ben",
-							"how": "clench"
+							"who": "dunn",
+							"how": "cheer"
 						},
 						{
-							"id": "e411",
+							"id": "e402",
+							"do": "gesture",
+							"who": "veteran",
+							"how": "cheer"
+						},
+						{
+							"id": "e403",
+							"do": "gesture",
+							"who": "welder",
+							"how": "fist-pump"
+						},
+						{
+							"id": "e404",
 							"do": "say",
-							"who": "ann",
-							"text": "三。"
+							"who": "welder",
+							"text": "行け！"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "orbit",
+			"title": "四度目",
+			"stage": "plant",
+			"time": "evening",
+			"weather": "clear",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"screen-orbit": "by-the-window",
+					"junior": "behind-table-beside",
+					"analyst": "behind-table",
+					"musk": "inside-door",
+					"board-all": "floor-middle-beside"
 				},
+				"faces": {
+					"junior": "screen-orbit",
+					"analyst": "screen-orbit",
+					"musk": "floor-middle"
+				}
+			},
+			"beats": [
 				{
 					"id": "b123",
 					"events": [
 						{
-							"id": "e412",
+							"id": "e405",
 							"do": "shot",
-							"shot": "wide"
+							"on": "screen-orbit",
+							"size": "knees"
 						},
 						{
-							"id": "e413",
-							"do": "say",
-							"who": "ben",
-							"text": "四。"
+							"id": "e406",
+							"do": "comeOpen",
+							"what": "screen-orbit"
+						},
+						{
+							"id": "e407",
+							"do": "narrate",
+							"text": "打ち上げから、九分半。ファルコン・ワンは、地球を回る道に、乗りました。"
 						}
 					]
 				},
@@ -4006,53 +4389,76 @@
 					"id": "b124",
 					"events": [
 						{
-							"id": "e414",
+							"id": "e408",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "junior",
+							"size": "knees",
+							"with": "analyst"
 						},
 						{
-							"id": "e415",
-							"do": "gesture",
-							"who": "ann",
-							"how": "pray"
+							"id": "e409",
+							"do": "feel",
+							"who": "junior",
+							"mood": "glad"
 						},
 						{
-							"id": "e416",
-							"do": "say",
-							"who": "ann",
-							"text": "……五。"
+							"id": "e410",
+							"do": "feel",
+							"who": "analyst",
+							"mood": "laughing"
+						},
+						{
+							"id": "e411",
+							"do": "together",
+							"who": "junior",
+							"with": "analyst",
+							"how": "hug"
+						},
+						{
+							"id": "e412",
+							"do": "narrate",
+							"text": "国ではなく、会社が、一から作ったロケット。液体の燃料で飛ぶ物では、世界で初めてです。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "goodbye",
-			"title": "お別れ",
-			"stage": "office",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"parts": "floor-middle-beside"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b125",
 					"events": [
 						{
-							"id": "e417",
+							"id": "e413",
 							"do": "shot",
-							"shot": "medium"
+							"on": "musk",
+							"size": "knees",
+							"how": "follow"
+						},
+						{
+							"id": "e414",
+							"do": "look",
+							"who": "junior",
+							"at": "musk"
+						},
+						{
+							"id": "e415",
+							"do": "look",
+							"who": "analyst",
+							"at": "musk"
+						},
+						{
+							"id": "e416",
+							"do": "feel",
+							"who": "musk",
+							"mood": "relieved"
+						},
+						{
+							"id": "e417",
+							"do": "walk",
+							"who": "musk",
+							"to": "floor-middle"
 						},
 						{
 							"id": "e418",
-							"do": "wait",
-							"long": "long"
+							"do": "narrate",
+							"text": "マスクは、うれしい、というより、ほっとした、と話しています。そして、社員たちに、言いました。"
 						}
 					]
 				},
@@ -4062,25 +4468,20 @@
 						{
 							"id": "e419",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "musk",
+							"size": "chest"
 						},
 						{
 							"id": "e420",
-							"do": "feel",
-							"who": "ann",
-							"mood": "surprised"
+							"do": "look",
+							"who": "musk",
+							"at": "junior"
 						},
 						{
 							"id": "e421",
-							"do": "look",
-							"who": "ann",
-							"at": "parts"
-						},
-						{
-							"id": "e422",
 							"do": "say",
-							"who": "ann",
-							"text": "……ついて、来ない。"
+							"who": "musk",
+							"text": "できっこないと、たくさんの人が、思っていた。"
 						}
 					]
 				},
@@ -4088,54 +4489,47 @@
 					"id": "b127",
 					"events": [
 						{
-							"id": "e423",
+							"id": "e422",
 							"do": "shot",
-							"shot": "wide"
+							"on": "musk",
+							"size": "close",
+							"how": "push-in"
+						},
+						{
+							"id": "e423",
+							"do": "feel",
+							"who": "musk",
+							"mood": "glad"
 						},
 						{
 							"id": "e424",
-							"do": "feel",
-							"who": "ben",
-							"mood": "surprised"
-						},
-						{
-							"id": "e425",
-							"do": "look",
-							"who": "ben",
-							"at": "parts"
-						},
-						{
-							"id": "e426",
-							"do": "narrate",
-							"text": "二段目だけが、先へ、先へと、飛んでいきます。でも、まだ、だれも、喜びません。"
+							"do": "say",
+							"who": "musk",
+							"text": "でも、ことわざにも、あるだろう。四度目の、正直だ。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "made-it",
-			"title": "九分半",
-			"stage": "office",
-			"time": "day",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ben": "behind-table",
-					"ann": "behind-table-beside",
-					"orbits": "floor-middle-beside",
-					"musk": "inside-door"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b128",
 					"events": [
 						{
-							"id": "e427",
+							"id": "e425",
 							"do": "shot",
-							"shot": "medium"
+							"on": "junior",
+							"size": "knees",
+							"with": "analyst"
+						},
+						{
+							"id": "e426",
+							"do": "feel",
+							"who": "junior",
+							"mood": "laughing"
+						},
+						{
+							"id": "e427",
+							"do": "feel",
+							"who": "analyst",
+							"mood": "laughing"
 						},
 						{
 							"id": "e428",
@@ -4150,12 +4544,21 @@
 						{
 							"id": "e429",
 							"do": "shot",
-							"shot": "medium"
+							"on": "musk",
+							"size": "knees",
+							"how": "follow"
 						},
 						{
 							"id": "e430",
-							"do": "narrate",
-							"text": "打ち上げから、九分半。ロケットは、地球のまわりを回る道に、乗りました！"
+							"do": "walk",
+							"who": "musk",
+							"to": "inside-door"
+						},
+						{
+							"id": "e431",
+							"do": "say",
+							"who": "musk",
+							"text": "みんな、おめでとう。これは、みんなの、がんばりが、できたことだ。"
 						}
 					]
 				},
@@ -4163,44 +4566,15 @@
 					"id": "b130",
 					"events": [
 						{
-							"id": "l19",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e431",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
 							"id": "e432",
-							"do": "feel",
-							"who": "ann",
-							"mood": "glad"
+							"do": "shot",
+							"on": "board-all",
+							"size": "knees"
 						},
 						{
 							"id": "e433",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e434",
-							"do": "gesture",
-							"who": "ann",
-							"how": "cheer"
-						},
-						{
-							"id": "e435",
-							"do": "gesture",
-							"who": "ben",
-							"how": "cheer"
-						},
-						{
-							"id": "e436",
-							"do": "say",
-							"who": "ben",
-							"text": "飛んだ！　飛んだぞ！"
+							"do": "narrate",
+							"text": "失敗のたびに、わけを一つ見つけて、一つ直した人たちが、四度目に、届きました。"
 						}
 					]
 				},
@@ -4208,568 +4582,15 @@
 					"id": "b131",
 					"events": [
 						{
-							"id": "e437",
+							"id": "e434",
 							"do": "shot",
-							"shot": "at-the-table"
+							"on": "screen-orbit",
+							"size": "chest"
 						},
 						{
-							"id": "e438",
-							"do": "together",
-							"who": "ben",
-							"with": "ann",
-							"how": "hug"
-						},
-						{
-							"id": "e439",
+							"id": "e435",
 							"do": "narrate",
-							"text": "島で見守っていた、ダンさんたちも、飛び上がって、抱き合って、叫んだそうです。"
-						}
-					]
-				},
-				{
-					"id": "b132",
-					"events": [
-						{
-							"id": "e440",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e441",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e442",
-							"do": "gesture",
-							"who": "ben",
-							"how": "weep"
-						},
-						{
-							"id": "e443",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e444",
-							"do": "say",
-							"who": "ben",
-							"text": "……やっと、届いた。"
-						}
-					]
-				},
-				{
-					"id": "b133",
-					"events": [
-						{
-							"id": "e445",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e446",
-							"do": "feel",
-							"who": "musk",
-							"mood": "glad"
-						},
-						{
-							"id": "e447",
-							"do": "look",
-							"who": "musk",
-							"at": "ann"
-						},
-						{
-							"id": "e448",
-							"do": "look",
-							"who": "ann",
-							"at": "musk"
-						},
-						{
-							"id": "e449",
-							"do": "look",
-							"who": "ben",
-							"at": "musk"
-						},
-						{
-							"id": "e450",
-							"do": "narrate",
-							"text": "指令室で見ていた、マスクさんも、社員たちの所へ、やって来ました。"
-						}
-					]
-				},
-				{
-					"id": "b134",
-					"events": [
-						{
-							"id": "e451",
-							"do": "shot",
-							"shot": "at-the-door"
-						},
-						{
-							"id": "e452",
-							"do": "look",
-							"who": "musk",
-							"at": "floor-middle"
-						},
-						{
-							"id": "e453",
-							"do": "say",
-							"who": "musk",
-							"text": "できないと思っていた人は、大勢いた。でも、ことわざに、あるだろう。四度目の正直だ。",
-							"voice": {
-								"read": "できないと思っていた人は、大勢いた。でも、ことわざに、あるだろう。よんどめの正直だ。"
-							}
-						}
-					]
-				},
-				{
-					"id": "b135",
-					"events": [
-						{
-							"id": "e454",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e455",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e456",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e457",
-							"do": "say",
-							"who": "ben",
-							"text": "……ことわざは、三度目だよな。"
-						}
-					]
-				},
-				{
-					"id": "b136",
-					"events": [
-						{
-							"id": "e458",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e459",
-							"do": "gesture",
-							"who": "ann",
-							"how": "shrug"
-						},
-						{
-							"id": "e460",
-							"do": "say",
-							"who": "ann",
-							"text": "三度目は、もう、使ったでしょう。"
-						}
-					]
-				},
-				{
-					"id": "b137",
-					"events": [
-						{
-							"id": "e461",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e462",
-							"do": "narrate",
-							"text": "国ではなく、会社が開発した、液体の燃料のロケットが、地球のまわりを回るのは、世界で初めてでした。"
-						}
-					]
-				},
-				{
-					"id": "b138",
-					"events": [
-						{
-							"id": "e463",
-							"do": "shot",
-							"shot": "at-the-door"
-						},
-						{
-							"id": "e464",
-							"do": "look",
-							"who": "musk",
-							"at": "floor-middle"
-						},
-						{
-							"id": "e465",
-							"do": "gesture",
-							"who": "musk",
-							"how": "clap"
-						},
-						{
-							"id": "e466",
-							"do": "say",
-							"who": "musk",
-							"text": "みんな、おめでとう。これは、みんなの、がんばりのおかげだ。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "last",
-			"title": "四つ目の理由",
-			"stage": "shop",
-			"time": "evening",
-			"weather": "clear",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"ann": "floor-middle-beside",
-					"ben": "floor-middle",
-					"board-four": "behind-table"
-				}
-			},
-			"beats": [
-				{
-					"id": "b139",
-					"events": [
-						{
-							"id": "e467",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e468",
-							"do": "feel",
-							"who": "ann",
-							"mood": "glad"
-						},
-						{
-							"id": "e469",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e470",
-							"do": "say",
-							"who": "ann",
-							"text": "ねえ、ベン。お祝いの、あいさつは？"
-						}
-					]
-				},
-				{
-					"id": "b140",
-					"events": [
-						{
-							"id": "l20",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e471",
-							"do": "feel",
-							"who": "ben",
-							"mood": "troubled"
-						},
-						{
-							"id": "e472",
-							"do": "gesture",
-							"who": "ben",
-							"how": "search"
-						},
-						{
-							"id": "e473",
-							"do": "say",
-							"who": "ben",
-							"text": "ええと……。"
-						}
-					]
-				},
-				{
-					"id": "b141",
-					"events": [
-						{
-							"id": "e474",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e475",
-							"do": "gesture",
-							"who": "ben",
-							"how": "shy"
-						},
-						{
-							"id": "e476",
-							"do": "say",
-							"who": "ben",
-							"text": "……家に、置いてきた。持ってくると、落ちるから。"
-						}
-					]
-				},
-				{
-					"id": "b142",
-					"events": [
-						{
-							"id": "e477",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e478",
-							"do": "gesture",
-							"who": "ann",
-							"how": "face-palm"
-						},
-						{
-							"id": "e479",
-							"do": "say",
-							"who": "ann",
-							"text": "あいさつのせいじゃ、ないってば。"
-						}
-					]
-				},
-				{
-					"id": "b143",
-					"events": [
-						{
-							"id": "e480",
-							"do": "shot",
-							"shot": "at-the-table"
-						},
-						{
-							"id": "e481",
-							"do": "look",
-							"who": "ann",
-							"at": "board-four"
-						},
-						{
-							"id": "e482",
-							"do": "look",
-							"who": "ben",
-							"at": "board-four"
-						},
-						{
-							"id": "e483",
-							"do": "narrate",
-							"text": "落ちた理由は、ナット。揺れ。待つ時間。一つずつ、見つけて、一つずつ、直しました。"
-						}
-					]
-				},
-				{
-					"id": "b144",
-					"events": [
-						{
-							"id": "e484",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e485",
-							"do": "look",
-							"who": "ben",
-							"at": "board-four"
-						},
-						{
-							"id": "e486",
-							"do": "gesture",
-							"who": "ben",
-							"how": "point",
-							"to": "board-four"
-						},
-						{
-							"id": "e487",
-							"do": "say",
-							"who": "ben",
-							"text": "四つ目が、空いてるけど。"
-						}
-					]
-				},
-				{
-					"id": "b145",
-					"events": [
-						{
-							"id": "e488",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e489",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e490",
-							"do": "feel",
-							"who": "ann",
-							"mood": "glad"
-						},
-						{
-							"id": "e491",
-							"do": "say",
-							"who": "ann",
-							"text": "今日は、書くことが、無いの。"
-						}
-					]
-				},
-				{
-					"id": "b146",
-					"events": [
-						{
-							"id": "e492",
-							"do": "feel",
-							"who": "ben",
-							"mood": "glad"
-						},
-						{
-							"id": "e493",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e494",
-							"do": "say",
-							"who": "ben",
-							"text": "……じゃあ、紙なしで、あいさつするよ。"
-						}
-					]
-				},
-				{
-					"id": "b147",
-					"events": [
-						{
-							"id": "e495",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e496",
-							"do": "say",
-							"who": "ann",
-							"text": "長くなる？"
-						}
-					]
-				},
-				{
-					"id": "b148",
-					"events": [
-						{
-							"id": "e497",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e498",
-							"do": "gesture",
-							"who": "ben",
-							"how": "count"
-						},
-						{
-							"id": "e499",
-							"do": "say",
-							"who": "ben",
-							"text": "五秒で、終わる。"
-						}
-					]
-				},
-				{
-					"id": "b149",
-					"events": [
-						{
-							"id": "e500",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e501",
-							"do": "feel",
-							"who": "ann",
-							"mood": "laughing"
-						},
-						{
-							"id": "e502",
-							"do": "say",
-							"who": "ann",
-							"text": "それなら、待つ。"
-						}
-					]
-				},
-				{
-					"id": "b150",
-					"events": [
-						{
-							"id": "l21",
-							"do": "light",
-							"how": "spotlight",
-							"on": "ben"
-						},
-						{
-							"id": "e503",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e504",
-							"do": "look",
-							"who": "ben",
-							"at": "ann"
-						},
-						{
-							"id": "e505",
-							"do": "gesture",
-							"who": "ben",
-							"how": "bow"
-						},
-						{
-							"id": "e506",
-							"do": "say",
-							"who": "ben",
-							"text": "みんな、おめでとう！"
-						}
-					]
-				},
-				{
-					"id": "b151",
-					"events": [
-						{
-							"id": "l22",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e507",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e508",
-							"do": "look",
-							"who": "ann",
-							"at": "ben"
-						},
-						{
-							"id": "e509",
-							"do": "gesture",
-							"who": "ann",
-							"how": "clap"
-						},
-						{
-							"id": "e510",
-							"do": "narrate",
-							"text": "ベンとアンの、会話は、作り物、創作です。ほかの人の言葉は、当時の記録と、本人たちが、のちに話した思い出から、短くしました。"
+							"text": "出来事は、記録のとおりです。名前の出ない社員の言葉と、場面の細かい所は、創作です。マスクのほかの人の、姿も、想像です。"
 						}
 					]
 				}

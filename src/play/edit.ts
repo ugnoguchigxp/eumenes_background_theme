@@ -170,7 +170,17 @@ function namer(work: Work, edits: readonly Edit[], made: string[]): Naming {
 	};
 }
 /** Where an event names somebody or something. */
-const ABOUT = ["who", "what", "to", "at", "on", "into", "beside", "with"];
+const ABOUT = [
+	"who",
+	"what",
+	"to",
+	"at",
+	"on",
+	"into",
+	"beside",
+	"with",
+	"asks",
+];
 const aboutOf = (event: Event) =>
 	ABOUT.flatMap((key) => (event as Record<string, unknown>)[key] ?? []);
 const namedIn = ({ begins, beats }: Work["scenes"][number]) => [

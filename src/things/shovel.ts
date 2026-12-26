@@ -83,8 +83,8 @@ export const shovel = thing({
 		swept(
 			iron,
 			line([
-				[shoulder, 0.006, 0],
-				[tip, 0.006, 0],
+				[shoulder, 0.003, 0],
+				[tip, 0.003, 0],
 			]),
 			[0.006, broad],
 			{ rows: 13, sides: 10, even: 1 },
@@ -104,8 +104,8 @@ export const shovel = thing({
 			},
 			first,
 		);
-		/** Where the lower hand has it. */
-		const low = mix(end, neck, 0.62);
+		/** Where the lower hand has it: a little beyond the middle, as its blade is heavy. */
+		const low = 0.02;
 		const load = solid();
 		swept(
 			load,

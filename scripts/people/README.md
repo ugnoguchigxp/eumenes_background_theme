@@ -1,6 +1,6 @@
 # 人の作り手
 
-ゲームのキャラクリエイトのように、数値と型で1人を決めます。顔、体、髪、服、靴、小物、表情、姿勢、6つの動きまで作り、セル調（2階調の塗りと輪郭線）で描きます。絵やスキャンの素材は使わず、全部を計算で作ります。画面もサーバーも要らない関数が本体です。設計と採点の経緯は [`spec/avatar-character-creator-2026-12-24.md`](../../spec/avatar-character-creator-2026-12-24.md) にあります。
+ゲームのキャラクリエイトのように、数値と型で1人を決めます。顔、体、髪、服、靴、小物、表情、姿勢、6つの動きまで作り、セル調（2階調の塗りと輪郭線）で描きます。顔の立体感を強めると、顔には中間の色も付きます。絵やスキャンの素材は使わず、全部を計算で作ります。画面もサーバーも要らない関数が本体です。設計と採点の経緯は [`spec/avatar-character-creator-2026-12-24.md`](../../spec/avatar-character-creator-2026-12-24.md) にあります。
 
 | 命令 | すること | 出す所 |
 | --- | --- | --- |
@@ -34,10 +34,25 @@
 
 - [入力項目の一覧](portrait-card.ts)にある `age`（18〜85歳）、`sex`（`woman`、`man`、`neutral`）、`traits` を書く。分からない項目は省く。強さは `veryLow`、`low`、`normal`、`high`、`veryHigh` の5段階。例えば `tilt` は下がり目からつり目、`opening` は細い目から大きく開いた目、`jaw` はあごの幅、`shoulders` は肩幅。目印には `main`、判断しにくい所には `uncertain` を付けられる。
 - 髪の `texture` は巻き具合、`flow` は流れ、`volume` は頭頂の高さ、`sides` は横への広がり、`forehead` は額の露出。顔の `traits.forehead` は骨格上の額の高さ。眼鏡、ひげ、目元の影や表情は `finish` に書く。
-- `report.errors` の `steps` は無表情で指定から何段階ずれたか。負なら小さすぎる。体の寸法は自然対数で記録し、`Math.exp(measured - initial)` で元の体形との比が分かる。髪の外形は `report.hair` に分けた。色と表情は指定から直接決める。これらの数に人物の識別率という意味はない。
-- コードで使うときは `const find = portraitSearch(model)` とし、`find(card)` で1人を作る。`find(changes, previous.person)` は直前の人を基準に、指定した部位を再検索する。年代だけ変えるなら同じ性別と希望の年齢を指定し、`traits: {}` とする。髪形を指定し直すときはその髪全体の希望を書く。
+- 短い直毛の横分けは `"hair": {"parting":"9:1","frontLift":"high","sweep":"veryHigh"}` のように指定する。`parting` は正面から見た左と右の分量の目安。七三、八二、九一とその逆を選べる。`frontLift` で分け目の上の立ち上がり、`sweep` で反対のこめかみまで流す強さを変える。作成画面では「髪」で「七三」を選び、「分け目」で左右を、「七三・分け目の深さ」で端への寄せ方を調整する。
+- `traits.noseToMouth` は鼻の下から口の中央までの距離。`finish.browGrey` は眉の白髪、`finish.lowerLid` は下まぶたのふくらみの陰影。`finish.squint` と `finish.pout` は目を細める強さと口をすぼめる強さで、指定した表情に重ねて使える。
+- `traits.noseBridge` は左右の目頭から鼻筋までの奥行き。`projection` は鼻先の出。`arch` で眉山の高さを眉全体の傾きと別に探す。ひげの `circle` は口とあご、`trimmed` はあごの両側まで短く整えたひげ。
+- `finish.relief` は顔の立体感。新しく検索するときは `veryHigh` が既定で、`veryLow` で従来の塗りと加齢の強さに戻る。年齢による頬とまぶたの動き、笑うときの下まぶたや口の開きにも効く。作成画面の「全体」の「肌」に「顔の立体感」、眉の調整に「眉山の高さ」がある。従来の人物設定を開くと、どちらも0から始まる。
+- 新しく検索した人は `portrait: true` を保存する。目頭の間には鼻の付け根を収め、笑顔の口幅は頬の余白に合わせて広げる。以前の設定は従来の寸法で開く。`finish.expression` が `smile` か `grin` のとき、`traits.mouthWidth` は笑った顔の口幅。広がる量は自動で探し、`finish.smileWidth` で指定もできる。
+- `balance` に `widerEye`（開いている目）、`higherBrow`（高い眉）、`higherCorner`（高い口角）を指定する。画面に向かって `left`、`slightLeft`、`even`、`slightRight`、`right` の5段階。新しい人は未指定なら左右同じ。作成画面では「目」「眉とひげ」「鼻と口」に左右差のつまみがあり、正の値で画面右が開くか高くなる。
+- `bun scripts/people/portrait-balance.ts 正面写真.webp 観察カード.json` で、写真から左右差だけを自動で付けた観察カードを標準出力に書く。入力写真には正面を向いた1人を使う。Mac の Swift と Vision を使い、外部に送信しない。観察カードを省くと左右差だけを返す。写真の代わりに[特徴点の JSON](portrait-balance.ts) も読める。目と眉は左右2組の輪郭、唇は外周の点列。右が x の正、上が y の正で、単位は画素。
+- `report.errors` の `steps` は指定から何段階ずれたか。負なら小さすぎる。原則は無表情で測る。笑顔の口幅は `basis: "smile"` が付き、`measured` に笑顔での値、`neutral` に無表情の値が入る。体の寸法は自然対数で記録し、`Math.exp(measured - initial)` で元の体形との比が分かる。髪の外形は `report.hair` に分けた。色と表情は指定から直接決める。これらの数に人物の識別率という意味はない。
+- コードで使うときは `const find = portraitSearch(model)` とし、`find(card)` で1人を作る。`find(changes, previous.person)` は直前の人を基準に、指定した部位を再検索する。年代だけ変えるなら同じ性別と希望の年齢を指定し、`traits: {}` とする。髪形を指定し直すときはその髪全体の希望を書く。すでに「七三」で前髪がある場合は、分け目、立ち上がり、横に流す量の一つだけでも差し替えられる。
 
 再現試験は `bun test/people-feature.fixture.ts` で4人、`bun test/people-holdout.fixture.ts` で答え合わせの3人を作る。出力は上記の `custom/` と並ぶ `four/`、`holdout/`。下記の数値を指定した試験とは別に走る。[検証記録](../../spec/people-feature-search-2026-12-26.md)に各列の順と目視した結果がある。
+
+`bun test/people-revised.fixture.ts` で答え合わせ後に2人を見直した結果を `review/` に出す。正面の `changes.webp` と斜めの `angle.webp` は左から初回、髪とひげだけ変更、顔の特徴も修正。`parting.webp` は顔を固定して七三、八二、九一、一九とした比較。
+
+`bun test/people-actors.fixture.ts` で、トム・クルーズとシルベスター・スタローンの[観察カード](../../test/people-actors.fixture.ts)から各1案を検索し、同じ順で `actors/` に出す。過去の検索結果は読み込まない。
+
+同じ2人の2026年の写真を基にした[観察カード](../../test/people-recent.fixture.ts)は `bun test/people-recent.fixture.ts` で再検索する。出力は `verification-reports/people-face-depth-2026-12-26/recent/`。[顔の立体感と加齢の検証記録](../../spec/people-face-depth-2026-12-26.md)に従来の結果との違いを記した。
+
+`bun test/people-balance.fixture.ts 写真1.webp 写真2.webp` は同じ2枚の観察カードで各1回検索し、同じ人に写真から左右差を加えた結果も比べる。写真を両方省くとカードだけで検索する。出力は `verification-reports/people-face-balance-2026-12-26/`。[笑顔と左右差の検証記録](../../spec/people-face-balance-2026-12-26.md)に測り方と限界を記した。
 
 ## 顔と体形を比べる試験
 

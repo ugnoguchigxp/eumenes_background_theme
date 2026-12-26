@@ -28,7 +28,7 @@ export {
 	isDown,
 	sizes,
 } from "./script";
-export { bodyOf, type LifeNow, treadsOf } from "./creatures";
+export { type LifeNow, treadsOf } from "./creatures";
 export { type Gesture, knocksIn } from "./gestures";
 export type { Pairing } from "./pairs";
 export { digest } from "./digest";
@@ -41,7 +41,6 @@ export { madeOf, withOwn } from "./own-stages";
 export { playedAt, playedForm, type Played } from "./played";
 export type {
 	Body,
-	Creature,
 	Fixture,
 	Registered,
 	Spot,

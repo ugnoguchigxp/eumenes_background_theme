@@ -41,5 +41,17 @@
 	"eat-3": "[\"sound-effect\",\"A person chewing and crunching food loudly, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,3]",
 	"music-stolen-1": "[\"music\",\"instrumental, Nordic folk music, nyckelharpa, wooden flute and hand drum, clear melody, acoustic, film score of an old legend, no vocals, uneasy and searching, low plucked strings, medium tempo\",60,96,null,null,1]",
 	"music-cloak-1": "[\"music\",\"instrumental, Nordic folk music, nyckelharpa, wooden flute and hand drum, clear melody, acoustic, film score of an old legend, no vocals, hopeful and light, a flight over snowy mountains begins, flute, rising\",50,100,null,null,1]",
-	"music-wedding-1": "[\"music\",\"instrumental, Nordic folk music, nyckelharpa, wooden flute and hand drum, clear melody, acoustic, film score of an old legend, no vocals, a heavy giants' feast, low drums and bagpipe drone\",48,92,null,null,1]"
+	"music-wedding-1": "[\"music\",\"instrumental, Nordic folk music, nyckelharpa, wooden flute and hand drum, clear melody, acoustic, film score of an old legend, no vocals, a heavy giants' feast, low drums and bagpipe drone\",48,92,null,null,1]",
+	"step-wood-1": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"step-wood-2": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"step-wood-3": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"tread-1": "[\"sound-effect\",\"Two slow, very heavy footsteps of a giant, deep thuds that shake the ground, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,1]",
+	"tread-2": "[\"sound-effect\",\"Two slow, very heavy footsteps of a giant, deep thuds that shake the ground, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,2]",
+	"tread-3": "[\"sound-effect\",\"Two slow, very heavy footsteps of a giant, deep thuds that shake the ground, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,3]",
+	"dig-1": "[\"sound-effect\",\"A shovel stabbing into frozen ground, then earth being tossed onto a heap, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"dig-2": "[\"sound-effect\",\"A shovel stabbing into frozen ground, then earth being tossed onto a heap, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"dig-3": "[\"sound-effect\",\"A shovel stabbing into frozen ground, then earth being tossed onto a heap, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,3]",
+	"laugh-1": "[\"sound-effect\",\"A big man laughing deeply and heartily behind a thick wall, muffled, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,1]",
+	"laugh-2": "[\"sound-effect\",\"A big man laughing deeply and heartily behind a thick wall, muffled, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,2]",
+	"laugh-3": "[\"sound-effect\",\"A big man laughing deeply and heartily behind a thick wall, muffled, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,3]"
 }

@@ -7,7 +7,13 @@
 import type { Laid, Subject } from "./by-rule";
 import { type Camera, seated } from "./camera";
 import { struckAt } from "./casting";
-import type { Mark, Registered, Spot, StagePlan } from "./registered";
+import {
+	type Mark,
+	own,
+	type Registered,
+	type Spot,
+	type StagePlan,
+} from "./registered";
 import type {
 	angles,
 	Event,
@@ -29,6 +35,8 @@ export type Aimed = {
 	way: readonly Spot[];
 	/** Metres that they sit over the ground. */
 	sits?: number;
+	/** They sit down or get up from a seat in it: how high they sat before that, if they did. */
+	gets?: { from?: number };
 	/** They go along in something: that is to be seen with them, and what draws it. */
 	rides?: true;
 	/** They lie there, or sit on the ground: which way they were turned, and how far before where they stood their head is and how high, of the height of their eyes. */
@@ -36,8 +44,8 @@ export type Aimed = {
 		yaw: number;
 		far: number;
 		high: number;
-		/** They are still up for a part of it, or come to be up again. */
-		stands?: true;
+		/** They are still up for a part of it, or come to be up again: where that is. */
+		stands?: Spot;
 	};
 	/** It is a thing: how high it lies, or who has it, and how high up on them that is, of the height of their eyes. */
 	thing?: { high: number; tall?: number; by?: string; hand?: "left" | "right" };
@@ -63,10 +71,11 @@ const QUARTER = Math.PI / 2;
 const NEAR = 7;
 /** Radians that somebody turns their head for without their feet, and that they do while somebody else speaks. */
 const TURNS = { looks: 0.35, hears: 0.9 };
-/** Where the head is of whoever has fallen (../player/fallen.ts): of the height of their eyes. */
+/** Where the head is of whoever has fallen (../player/fallen.ts), from where they are then: of the height of their eyes. */
 const FALLEN = {
 	down: { far: -0.27, high: 0.48 },
 	flat: { far: -1, high: 0.13 },
+	asleep: { far: -0.57, high: 0.13 },
 	prone: { far: 1, high: 0.13 },
 };
 /** How high up on somebody a thing is that they hold, and one that they have on; and metres that it is to their right and before them. */
@@ -75,6 +84,8 @@ const OTHER = { ...HELD, aside: -HELD.aside };
 const WORN = { high: 0.86, aside: 0, ahead: 0.1 };
 /** Metres that one has to go for it to be more than a turn on the spot. */
 const GOES = 0.1;
+/** Metres that two may come nearer to each other, or apart, and still be seen from what goes along with them. */
+const ABREAST = 0.8;
 const between = (a: number, b: number) => Math.abs(nearest(a, b) - b);
 
 /** Which way somebody is turned as such a scene begins. */
@@ -151,7 +162,9 @@ export function filming(
 				const own = events.filter(
 					(it) =>
 						("who" in it && it.who === who) ||
-						("to" in it && it.to === who && it.do === "give"),
+						("to" in it && it.to === who && it.do === "give") ||
+						(it.do === "together" && it.with === who) ||
+						(it.do === "use" && it.on === who),
 				);
 				if (own.some((it) => !FREE.has(it.do))) continue;
 				if (own.some((it) => it.do === "gesture" && it.to !== undefined))
@@ -255,17 +268,20 @@ export function framed(
 	const { people } = table;
 	const one = aimed(on, beat, table, stage, tallOf);
 	if (!one) return undefined;
-	const talks = how === "over-shoulder";
-	const looks = lookedAt(on, beat, people);
-	const partner =
-		other ?? (talks ? spokenTo(on, looks, beat, people) : undefined);
-	const two =
-		partner === undefined || partner === on
-			? undefined
-			: aimed(partner, beat, table, stage, tallOf);
 	const way = one.way;
 	const here = way.at(-1)!;
 	const goes = way.length > 1;
+	// (Nobody who walks is seen over a shoulder, or is one to look past.)
+	const talks = how === "over-shoulder" && !goes;
+	const looks = lookedAt(on, beat, people);
+	const partner =
+		other ?? (talks ? spokenTo(on, looks, beat, people) : undefined);
+	const second =
+		partner === undefined || partner === on
+			? undefined
+			: aimed(partner, beat, table, stage, tallOf);
+	const stands = second?.way.length === 1;
+	const two = other === undefined && !stands ? undefined : second;
 	const there =
 		looks === undefined ? undefined : aimed(looks, beat, table, stage, tallOf);
 	const bearer = people.get(one.thing?.by ?? on);
@@ -288,8 +304,8 @@ export function framed(
 	const lefts =
 		one.thing?.by === undefined ? left >= 0 : one.thing.hand === "left";
 	const side = line + (lefts ? QUARTER : -QUARTER);
-	/** (It goes with whoever walks, if all do who are in it; else it stays, and has all of the way.) */
-	const along = goes && size !== "far" && (!two || two.way.length > 1);
+	/** (It goes with whoever walks, if all who are in it go the same way; else it stays, and has all of the way.) */
+	const along = goes && size !== "far" && (!two || abreast(way, two.way));
 	const moves =
 		how === "push-in"
 			? "in"
@@ -300,19 +316,19 @@ export function framed(
 					: along
 						? "with"
 						: undefined;
-	const past = talks && two;
+	const past = talks && stands && two;
 	const frame: Frame = {
 		of: past ? [two, one] : two ? [one, two] : [one],
 		size:
 			size ??
 			(how === "face" || how === "pull-out"
 				? "close"
-				: two && !talks
+				: two && !past
 					? "knees"
 					: how === "follow" || how === "low"
 						? "knees"
 						: "chest"),
-		from: talks && two ? "back" : (from ?? (two ? "side" : "front")),
+		from: past ? "back" : (from ?? (two ? "side" : "front")),
 		height: height ?? (how === "low" ? "low" : "eye"),
 		line: past ? line + Math.PI : line,
 		side,
@@ -338,6 +354,14 @@ export function framed(
 	return { of: { heads, low: [], by }, camera: { how: how ?? "face", frame } };
 }
 
+/** Whether two ways go to the same side and as far. */
+const abreast = (one: readonly Spot[], other: readonly Spot[]) => {
+	const [a, b] = [one, other].map((way) => {
+		const [first, last] = [way[0]!, way.at(-1)!];
+		return [last[0] - first[0], last[1] - first[1]] as const;
+	}) as [Spot, Spot];
+	return other.length > 1 && gap(a, b) < ABREAST;
+};
 /** Seconds from the beginning of a beat until a spell lands in it. */
 const struck = ({ from, to }: Laid, casts: Timetable["casts"]) => {
 	const [first] = casts
@@ -357,13 +381,77 @@ function spokenTo(
 	{ from, now }: Laid,
 	people: Timetable["people"],
 ) {
+	const track = people.get(who);
+	if (!track) return undefined;
 	if (looks !== undefined && looks !== who && people.has(looks)) return looks;
-	const { at } = stoodAt(people.get(who)!, from);
+	const { at } = stoodAt(track, from);
 	const [next] = [...people]
 		.filter(([it]) => it !== who && now.at.has(it))
 		.map(([it, track]) => ({ it, far: gap(stoodAt(track, from).at, at) }))
 		.toSorted((a, b) => a.far - b.far);
 	return next?.it;
+}
+/** Where somebody is all through a beat, and whether they sit or lie there. */
+function somebody(
+	id: string,
+	track: PersonTrack,
+	beat: Laid,
+	people: Timetable["people"],
+): Aimed {
+	const { from, to } = beat;
+	const { moves } = track;
+	const falls = moves.findLastIndex(
+		(it) => it.act === "startle" && it.from < to && own(FALLEN, it.how),
+	);
+	const up = moves.findLastIndex(({ act }) => act === "rise");
+	const fell = falls < 0 ? undefined : moves[falls]!;
+	/** They get up in this beat, or lie down to sleep: what they go for that is a part of it. */
+	const gets = up > falls && moves[up]!.from >= from - 0.01;
+	const lays =
+		up < falls &&
+		fell?.act === "startle" &&
+		fell.how === "asleep" &&
+		fell.from >= from;
+	const goes = moves.filter(
+		(it) => it.act === "walk" && it.from >= from - 0.01 && it.from < to,
+	);
+	const settles = (gets || lays) && goes.length < 2;
+	const last = moves.findLastIndex(({ act }) => act === "walk");
+	const lies =
+		fell?.act === "startle" && (settles || (up < falls && last < falls))
+			? fell
+			: undefined;
+	const lying = lies?.act === "startle" && own(FALLEN, lies.how);
+	const rises = lies && "rises" in lies ? lies.rises : Infinity;
+	const walk = settles ? undefined : wentIn(track, beat);
+	const there = stoodAt(track, lays ? to : from);
+	const steps = walk?.steps;
+	const way = steps
+		? [0, 0.25, 0.5, 0.75, 1].map((part) => {
+				const [a, b] = [steps[0]!.when, steps.at(-1)!.when];
+				return stepAt(steps, a + (b - a) * part).at;
+			})
+		: [there.at];
+	const [sat, sits] = [from, to].map((t) => seated(people, id, t).sits);
+	return {
+		id,
+		way,
+		...(sits !== undefined && { sits }),
+		...(sat !== sits && {
+			gets: { ...(sat !== undefined && { from: sat }) },
+		}),
+		...(walk?.rides !== undefined && { rides: true as const }),
+		...(lying &&
+			rises > from && {
+				down: {
+					yaw: there.yaw,
+					...lying,
+					...((gets || lies!.from >= from || rises < to) && {
+						stands: stoodAt(track, gets ? to : from).at,
+					}),
+				},
+			}),
+	};
 }
 /** Where someone or something is, all through a beat. */
 function aimed(
@@ -375,48 +463,10 @@ function aimed(
 ): Aimed | undefined {
 	const { from, before, now } = beat;
 	const track = people.get(id);
-	if (track) {
-		if (!before.at.has(id) && !now.at.has(id)) return undefined;
-		const walk = wentIn(track, beat);
-		const steps = walk?.steps;
-		const way = steps
-			? [0, 0.25, 0.5, 0.75, 1].map((part) => {
-					const [a, b] = [steps[0]!.when, steps.at(-1)!.when];
-					return stepAt(steps, a + (b - a) * part).at;
-				})
-			: [stoodAt(track, from).at];
-		const { sits } = seated(people, id, beat.to);
-		const fell = track.moves.findLast(
-			(it) =>
-				it.act === "startle" &&
-				it.from < beat.to &&
-				(it.how === "down" || it.how === "flat" || it.how === "prone"),
-		);
-		const up = track.moves.findLast(
-			(it) => it.act === "walk" || it.act === "rise",
-		);
-		const lies = fell && !(up && up.from > fell.from) ? fell : undefined;
-		const { how, rises } =
-			lies?.act === "startle" && "rises" in lies
-				? lies
-				: { how: lies?.act === "startle" && lies.how, rises: Infinity };
-		return {
-			id,
-			way,
-			...(sits !== undefined && { sits }),
-			...(walk?.rides !== undefined && { rides: true as const }),
-			...((how === "down" || how === "flat" || how === "prone") &&
-				rises > from && {
-					down: {
-						yaw: stoodAt(track, from).yaw,
-						...FALLEN[how],
-						...((lies!.from >= from || rises < beat.to) && {
-							stands: true as const,
-						}),
-					},
-				}),
-		};
-	}
+	if (track)
+		return before.at.has(id) || now.at.has(id)
+			? somebody(id, track, beat, people)
+			: undefined;
 	const stay = things.get(id)?.findLast((it) => it.from <= from + 0.01);
 	if (stay) {
 		if ("by" in stay && stay.by !== undefined)

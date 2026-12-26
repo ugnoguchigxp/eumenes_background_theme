@@ -3,12 +3,13 @@
  * that looks). It stands where a thing would lie, and turned as that is. Metres and seconds.
  */
 import {
+	givenTo,
 	type HorseAct,
 	type HorseNow,
 	landings,
 	paced,
 	type Path,
-	pathOf,
+	pathsOf,
 	tapping,
 	turnsIn,
 	wayOn,
@@ -26,6 +27,7 @@ import { own } from "./registered";
 import type { Event, Sign, Work } from "./script";
 import { copied, done, type Standing, whereOf } from "./standing";
 import type { Span, Timetable } from "./timetable";
+import { isIn } from "./within";
 
 export type Acts = Extract<Event, { do: "act" }>;
 type Goes = "walk" | "trot" | "canter";
@@ -83,6 +85,13 @@ const LASTS: Partial<Record<Acts["how"], number>> = {
 	rear: 2.8,
 };
 const TAKEN = 0.95;
+/** Seconds that it nods or shakes its head for each time, and besides. */
+const EACH = 0.6;
+const lastsFor = (how: Acts["how"], times = 2) =>
+	Math.max(
+		LASTS[how]!,
+		how === "nod" || how === "shake" ? EACH * times + 0.4 : 0,
+	);
 /** Metres before somebody at which it has its nose when it does something to them. */
 const BEFORE = { nip: 0.3, nuzzle: 0.18, eat: 0.6 };
 
@@ -136,6 +145,52 @@ export function bodyOf(
 	];
 }
 
+/** Metres along its way from one place at which it is looked for to the next, and to its chest and to its hocks from its middle. */
+const [LOOKED, REACH] = [0.2, 0.75];
+/**
+ * The way on which it gets from where it stands before to where it stands after: the shortest on which it goes through no
+ * wall, if there is one.
+ */
+export function wayThere(
+	{ high }: Creature,
+	what: string,
+	stage: StagePlan,
+	[before, after]: readonly [Standing, Standing],
+): Path | undefined {
+	const [from, to] = [before, after].map((it) => {
+		const { at, yaw } = lying(stage, what, it);
+		return { x: at[0], z: at[1], yaw };
+	});
+	const { treads } = stage;
+	return pathsOf(from!, to!, turnsIn(high)).find(
+		(path) =>
+			!treads ||
+			alongIt(path).every(({ x, z, yaw }) =>
+				[-REACH, 0, REACH].every((k) =>
+					isIn(treads, [x + k * Math.sin(yaw), z + k * Math.cos(yaw)]),
+				),
+			),
+	);
+}
+/** Where it is on such a way, one place after the other. */
+export const alongIt = (path: Path) => {
+	const many = Math.max(1, Math.ceil(path.total / LOOKED));
+	return Array.from({ length: many + 1 }, (_, i) =>
+		wayOn(path)((path.total * i) / many),
+	);
+};
+
+/** What it does in a scene to begin with: nothing, or what it was at when the one before was over. */
+export function livesOn(is: Creature, seed: number, last?: Life): Life {
+	const act = last?.acts.at(-1);
+	return {
+		is,
+		seed,
+		acts: act?.lasts === FOREVER ? [{ ...act }] : [],
+		goes: [],
+	};
+}
+
 /** Puts what is alive into the table of a scene, and says how long each thing takes that it does. */
 export function creatures(
 	table: Timetable,
@@ -167,9 +222,9 @@ export function creatures(
 			});
 			return ends;
 		}
-		const stays = STAYS[how];
-		const lasts = stays ? FOREVER : LASTS[how]!;
 		const { at, times } = event;
+		const stays = STAYS[how];
+		const lasts = stays ? FOREVER : lastsFor(how, times);
 		const of =
 			how === "eat" && at !== undefined ? before.holds.get(at) : undefined;
 		life.acts.push({
@@ -202,14 +257,8 @@ export function creatures(
 		const { what, pace = "usual" } = event;
 		const after = copied(before);
 		done(event, stage, before, after);
-		const [a, b] = [before, after].map((it) => lying(stage, what, it));
 		const { high } = life.is;
-		const post = ({ at: [x, z], yaw }: NonNullable<typeof a>) => ({
-			x,
-			z,
-			yaw,
-		});
-		const path = pathOf(post(a!), post(b!), turnsIn(high));
+		const path = wayThere(life.is, what, stage, [before, after])!;
 		const { seconds } = paced(gait, path.total, high, PACES[pace]);
 		const gone = {
 			from,
@@ -220,7 +269,13 @@ export function creatures(
 			high,
 		};
 		life.goes.push(gone);
-		table.things.get(what)!.push({ from, gone }, { from: gone.to, ...b! });
+		table.things.get(what)!.push(
+			{ from, gone },
+			{
+				from: gone.to,
+				...lying(stage, what, after),
+			},
+		);
 		return gone.to;
 	}
 	/** Where that is, from its own middle, which it does something to. */
@@ -258,6 +313,7 @@ export function lifeAt({ seed, acts, goes }: Life, t: number): LifeNow {
 	return {
 		second: t,
 		seed,
+		rests: 1 - Math.max(0, ...goes.map(({ from, to }) => givenTo(from, to, t))),
 		acts: acts.filter(
 			({ from, lasts }) => from - 2 < t && t < from + lasts + 2,
 		),

@@ -18,6 +18,7 @@
 		"./algorithms/dune": "./src/algorithms/dune/index.ts",
 		"./algorithms/floors": "./src/algorithms/floors/index.ts",
 		"./algorithms/grounds": "./src/algorithms/grounds/index.ts",
+		"./algorithms/horse": "./src/algorithms/horse/index.ts",
 		"./algorithms/house": "./src/algorithms/house/index.ts",
 		"./algorithms/manhattan": "./src/algorithms/manhattan/index.ts",
 		"./algorithms/mountain": "./src/algorithms/mountain/index.ts",

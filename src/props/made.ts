@@ -296,6 +296,7 @@ export function onStage(
 		away,
 		hand,
 		wears,
+		within,
 	}: {
 		means?: string;
 		least?: Ends;
@@ -307,6 +308,7 @@ export function onStage(
 		away?: true;
 		hand?: Staged["hand"];
 		wears?: Worn;
+		within?: StuffName;
 	} = {},
 ): Staged {
 	/** What is usual here, but not elsewhere. */
@@ -358,6 +360,7 @@ export function onStage(
 			...(away && { away }),
 			...(hand && { hand }),
 			...(wears && { wears }),
+			...(within && { within }),
 		},
 	);
 }

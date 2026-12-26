@@ -5,20 +5,22 @@
  * digs and +z away from them.
  */
 import { randomOf } from "../../algorithms/random";
+import { STROKE, STROKES, strokesTo } from "../../algorithms/strokes";
 import { clamp, gently, mix, type V } from "../../algorithms/vector";
-import { STROKE, STROKES, strokesTo } from "../../play/digging";
 
-/** How many corners there are round it, and at what parts of the way out: on its floor, up its wall, over the edge and down. */
+/** How many corners there are round it, and at what parts of the way out: on its floor, up its wall, over the edge and down, and out to where it is the ground again. */
 const ROUND = 30;
-const OUT = [0, 0.3, 0.48, 0.55, 0.62, 0.7, 0.79, 0.9, 1] as const;
+const OUT = [
+	0, 0.3, 0.48, 0.55, 0.62, 0.7, 0.79, 0.9, 1.02, 1.16, 1.32,
+] as const;
 /** The same of the heap, which has as many in fewer rings. */
-const HEAPED = [0, 0.35, 0.7, 1] as const;
+const HEAPED = [0, 0.17, 0.34, 0.5, 0.66, 0.82, 1] as const;
 const LUMPS = 30;
 /** Metres that the outermost of it is under the ground: that is not quite even. */
 const UNDER = 0.05;
 const FLOOR = 0.012;
 /** Where the heap is, how far it goes each way, and how high it is in the end. */
-const HEAP = { at: [0.82, 0.1], far: [0.27, 0.23], high: 0.17 } as const;
+const HEAP = { at: [0.93, 0.1], far: [0.29, 0.26], high: 0.17 } as const;
 /** Where earth leaves the blade, how fast, and metres a second that it gets faster downwards each second. */
 export const FLUNG = { at: [0.77, 0.66, 0.07], way: [0.15, 1.3, 0.1] } as const;
 const FALLS = 9.8;
@@ -75,12 +77,12 @@ export function dugAt(seconds: number, open: number): Dug {
 }
 
 export type Ground = "earth" | "snow";
+/** Where each corner is, and its colour, with how much of what is under it one does not see. */
 type Shape = { position: Float32Array; colour: Float32Array };
 const corners = 1 + (OUT.length - 1) * ROUND;
 const heaped = 1 + (HEAPED.length - 1) * ROUND;
 /** So many corners a lump has: one above, one below and four round. */
 const LUMP = 6;
-const COUNT = corners + heaped + LUMPS * LUMP;
 
 /** Which corners make a face, however it is. */
 export function facesOf() {
@@ -113,7 +115,14 @@ export function facesOf() {
 export function shaping(ground: Ground, seed = 0) {
 	const chance = randomOf(seed);
 	const snowy = ground === "snow";
-	const uneven = Array.from({ length: COUNT }, () => chance() * 2 - 1);
+	const [one, other] = [chance() * 6, chance() * 6];
+	/** How uneven it is somewhere, -1 to 1: in lumps that are wider than the corners are apart, or each would be an edge. */
+	const uneven = (turn: number, out: number) =>
+		// (In the very middle all ways are one, and it would be a spike.)
+		Math.min(1, 2.5 * out) *
+		(0.55 * Math.sin(2 * turn + 3 * out + one) +
+			0.3 * Math.sin(3 * turn - 5 * out + other) +
+			0.15 * Math.sin(5 * turn + 7 * out));
 	/** Of each lump: which way it goes off from the others, how large it is, and whether it is snow. */
 	const lumps = Array.from({ length: LUMPS }, (_, i) => ({
 		off: [chance() * 2 - 1, chance() * 2 - 1, chance() * 2 - 1] as V,
@@ -122,19 +131,23 @@ export function shaping(ground: Ground, seed = 0) {
 		snow: snowy && i % 3 === 0,
 	}));
 	return ({ much, heaves, stroke, since }: Dug, shape: Shape) => {
-		const set = (i: number, at: V, [r, g, b]: Rgb) => {
+		// (Under snow nothing is to be seen of it until the ground heaves: it is not there before.)
+		const hidden = snowy
+			? 0.07 * (1 - clamp(Math.max(much * 12, heaves * 8), 0, 1))
+			: 0;
+		const set = (i: number, at: V, [r, g, b]: Rgb, covers = 1) => {
 			shape.position.set(at, i * 3);
-			shape.colour.set([r, g, b], i * 3);
+			shape.colour.set([r, g, b, covers], i * 4);
 		};
 		for (let i = 0; i < corners; i++) {
 			const ring = i ? 1 + Math.floor((i - 1) / ROUND) : 0;
 			const turn = i ? (((i - 1) % ROUND) / ROUND) * 2 * Math.PI : 0;
 			const out = OUT[ring]!;
-			const by = uneven[i]!;
+			const by = uneven(turn, out);
 			const [c, s] = [Math.cos(turn), Math.sin(turn)];
 			// (Its edge is ragged, and nearer on the side of whoever digs: there are their feet.)
 			const ragged =
-				1 + 0.07 * Math.sin(3 * turn + 1) + 0.05 * Math.sin(7 * turn);
+				1 + 0.07 * Math.sin(3 * turn + 1) + 0.03 * Math.sin(5 * turn);
 			const far = (out > 0.6 ? ragged : 1) * mix(0.72, 1, much);
 			const x = 0.5 * c * out * far;
 			const z = (s < 0 ? 0.35 : 0.42) * s * out * far;
@@ -145,16 +158,19 @@ export function shaping(ground: Ground, seed = 0) {
 				0.045 * Math.max(0, -c) +
 				0.03 * s;
 			const wall = gently(clamp((out - 0.46) / 0.24, 0, 1));
-			const outside = gently(clamp((out - 0.7) / 0.3, 0, 1));
-			// (Snow has nothing to show of it: it lies as even there as all round.)
+			// (It runs out into the ground, further on one side than on another, and goes under that at the last.)
+			const ends = 1.12 + 0.12 * by;
+			const outside = 1 - clamp((ends - out) / (ends - 0.7), 0, 1) ** 1.7;
 			const patch =
-				(snowy ? 0.02 : 0.034) * (1 - out ** 2) +
-				(snowy ? 0.002 : 0.012) * by * (1 - out);
+				(snowy ? 0.02 : 0.034) * Math.max(0, 1 - out ** 2) +
+				(snowy ? 0.002 : 0.012) * by * Math.max(0, 1 - out);
 			const thrown = mix(FLOOR, high * (1 + 0.24 * by), wall);
 			const hump =
 				0.19 * heaves * Math.exp(-((x / 0.24) ** 2 + (z / 0.17) ** 2));
 			const y =
-				mix(mix(patch, thrown, much ** 0.7), -UNDER, outside) +
+				mix(mix(patch, thrown, much ** 0.7), 0, outside) -
+				UNDER * clamp((out - 1.02) / 0.3, 0, 1) ** 1.5 -
+				hidden +
 				hump * (1 + 0.3 * by);
 			const within = mixed(colours.deep, colours.wall, wall);
 			const open = mixed(
@@ -169,18 +185,21 @@ export function shaping(ground: Ground, seed = 0) {
 				0.5 + 0.3 * Math.sin(3 * turn) + 0.2 * Math.sin(5 * turn + 2);
 			const left = gently(clamp((out - 0.66 - 0.16 * wave) / 0.14, 0, 1));
 			const lies = snowy ? mix(1, left, clamp(much * 5, 0, 1)) : 0;
-			set(i, [x, y, z], mixed(own, colours.snow, lies));
+			// (What it lies on shows through the more, the further out: it has no edge anywhere.)
+			const thins = 1 - gently(clamp((out - 0.72) / (0.36 + 0.06 * by), 0, 1));
+			set(i, [x, y, z], mixed(own, colours.snow, lies), thins);
 		}
 		for (let i = 0; i < heaped; i++) {
 			const ring = i ? 1 + Math.floor((i - 1) / ROUND) : 0;
 			const turn = i ? (((i - 1) % ROUND) / ROUND) * 2 * Math.PI : 0;
 			const out = HEAPED[ring]!;
-			const by = uneven[corners + i]!;
+			const by = uneven(turn + 2, out);
 			const grown = much ** 0.6;
-			const far = out * grown * (1 + 0.1 * Math.sin(5 * turn + 2));
+			const far = out * grown * (1 + 0.05 * Math.sin(2 * turn + 2));
+			// (Round on top, and hollow towards its foot, as what has been thrown there runs down.)
 			const y =
-				mix(HEAP.high * much ** 0.8 * (1 + 0.18 * by), -UNDER, out ** 1.3) -
-				(much > 0 ? 0 : UNDER);
+				HEAP.high * much ** 0.8 * (1 - out ** 2) ** 1.6 * (1 + 0.16 * by) -
+				UNDER * (much > 0 ? out ** 6 : 1);
 			const own = mixed(colours.wall, colours.loose, 0.5 + 0.5 * by);
 			// (Some of what they fling is snow, and that lies round the foot of it.)
 			const pale = snowy
@@ -194,6 +213,7 @@ export function shaping(ground: Ground, seed = 0) {
 					HEAP.at[1] + HEAP.far[1] * far * Math.sin(turn),
 				],
 				mixed(own, colours.snow, pale),
+				1 - gently(clamp((out - 0.6) / 0.36, 0, 1)),
 			);
 		}
 		for (const [i, { off, size, late, snow }] of lumps.entries()) {

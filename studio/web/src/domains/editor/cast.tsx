@@ -1,6 +1,7 @@
 /** Whoever and whatever there is in the work, with what is asked of the one that is open. */
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import {
+	calledIn,
 	choices,
 	nameOf as called,
 	namesIn,
@@ -90,6 +91,7 @@ export function Cast({ scene }: { scene: Work["scenes"][number] | undefined }) {
 									: undefined
 							}
 							values={it.values}
+							called={calledIn(it.prop)}
 							onAsk={(values) =>
 								session.edit([
 									{ op: "change", id: it.id, set: { values: values ?? null } },

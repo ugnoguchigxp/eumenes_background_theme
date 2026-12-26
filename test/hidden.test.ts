@@ -1,6 +1,6 @@
 /** Who is behind somebody else in a picture: told to whoever writes a work, as nobody would see it before it is drawn. */
 import { expect, test } from "bun:test";
-import { hiddenFrom, hiddenIn } from "../scripts/judge/hidden";
+import { hiddenFrom, crossedIn, hiddenIn } from "../scripts/judge/hidden";
 import { registered } from "../scripts/play/registered";
 import { check, type Registered, type Spot, timetables } from "../src/play";
 import { beat, body, type Loose } from "./play.fixture";
@@ -89,4 +89,44 @@ test("in a scene it is told of whoever speaks or walks, and only if it lasts", (
 	expect(scene(say("mum", text))).toEqual([["mum", "son", "says"]]);
 	expect(scene(say("son", text))).toEqual([]);
 	expect(scene(say("mum", "うん。"))).toEqual([]);
+});
+
+test("it is told of whoever walks right through what stands there, not of who goes past it or over it", () => {
+	const crossed = (prop: string, mark: string) => {
+		const judged = check(
+			{
+				format: 2,
+				title: "通り抜ける",
+				seed: 1,
+				cast: [{ id: "mum", name: "mum", person: {} }],
+				props: [{ id: "it", name: "it", prop }],
+				scenes: [
+					{
+						id: "s",
+						title: "場面",
+						stage: "room",
+						time: "day",
+						begins: { at: { mum: "inside-door", it: mark } },
+						beats: [
+							beat("b", {
+								id: "e",
+								do: "walk",
+								who: "mum",
+								to: "floor-middle-beside",
+							}),
+						],
+					},
+				],
+			},
+			registered,
+		);
+		if (!judged.work) throw new Error(judged.faults[0]?.why);
+		const [table] = timetables(judged, registered, { bodies: { mum: body } });
+		return crossedIn(table!, judged.work, registered, {
+			groundAt: () => 0,
+		}).map(({ who, by }) => [who, by]);
+	};
+	expect(crossed("dynamo", "floor-middle")).toEqual([["mum", "it"]]);
+	expect(crossed("dynamo", "behind-table")).toEqual([]);
+	expect(crossed("sandsketch", "floor-middle")).toEqual([]);
 });

@@ -348,13 +348,43 @@ describe("scenes and cast", () => {
 		const seen = () => now().work.scenes.map((scene) => scene.seen);
 		await user.click(button("場面を足す"));
 		expect(seen()).toEqual([undefined, "by-rule", undefined]);
-		const name = "見る場所と聞き手の動きを自動で決める";
-		expect(field(name)).toBeChecked();
-		await user.click(field(name));
+		const name = "見せ方";
+		expect(field(name)).toHaveDisplayValue("自動で決める（舞台の前から）");
+		await user.selectOptions(field(name), "見る場所を自分で決める");
 		expect(seen()).toEqual([undefined, undefined, undefined]);
 		await user.click(button(/1\. 川へ流れてきた桃/));
-		await user.click(field(name));
+		await user.selectOptions(field(name), "自動で決める（舞台の前から）");
 		expect(seen()).toEqual(["by-rule", undefined, undefined]);
+		expect(now().faults).toEqual([]);
+	});
+
+	it("are told as a film is, with whom each is turned to and a picture of anything", async () => {
+		const { user, now } = await opened();
+		const scene = () => now().work.scenes[0]!;
+		const last = () => scene().beats[2]!.events[0]!;
+		const film = "映画のように撮る";
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		await user.selectOptions(field("見せ方"), film);
+		await user.selectOptions(field("おばあさんの向き"), "桃");
+		expect(scene().begins).toMatchObject({ faces: { grandmother: "peach" } });
+		await user.click(card("e4"));
+		await user.click(button("見る場所"));
+		await user.selectOptions(field("だれを・何を"), "おばあさん");
+		await user.selectOptions(field("いっしょに写す相手"), "桃");
+		await user.selectOptions(field("高さ"), "見上げて");
+		await user.click(field("画面を揺らす"));
+		expect(last()).toMatchObject({
+			...{ do: "shot", on: "grandmother", with: "peach" },
+			...{ height: "low", shakes: true },
+		});
+		expect(now().faults).toEqual([]);
+		// It can be told the other way again, and nothing is left that belongs to a film alone.
+		await user.click(button(/1\. 川へ流れてきた桃/));
+		await user.selectOptions(field("見せ方"), "自動で決める（舞台の前から）");
+		expect(scene().begins).not.toHaveProperty("faces");
+		expect(last()).toEqual({
+			...{ id: last().id, do: "shot", on: "grandmother", how: "push-in" },
+		});
 		expect(now().faults).toEqual([]);
 	});
 

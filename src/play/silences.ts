@@ -55,6 +55,7 @@ export function lulls(tables: readonly Timetable[], longest = 5): Span[] {
 		.flatMap((table) => [
 			...table.words,
 			...answers(table),
+			...[...table.lives.values()].flatMap(({ goes }) => goes),
 			...[...table.people.values()].flatMap(({ moves }) => moves),
 		])
 		.map(({ from, to }) => ({ from, to }))

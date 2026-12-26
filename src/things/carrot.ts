@@ -5,6 +5,8 @@ import { thing } from "./kit/thing";
 
 /** Where it is held, from its broad end: the rest of it is before the hand. */
 const HELD = 0.035;
+/** Bites in which it is gone, as all that is eaten here. */
+const BITES = 8;
 
 export const carrot = thing({
 	means:
@@ -80,7 +82,26 @@ export const carrot = thing({
 				);
 			}
 		}
-		const held = long / 2 - Math.min(HELD, long * 0.25);
+		// (Whatever of it hangs lowest lies on the ground, and carries the rest.)
+		const all = [root, stalks, leaves];
+		const lowest = all.reduce(
+			(least, { position }) =>
+				position.reduce(
+					(y, at, i) => (i % 3 === 1 ? Math.min(y, at) : y),
+					least,
+				),
+			Infinity,
+		);
+		for (const { position } of all)
+			for (let i = 1; i < position.length; i += 3) position[i]! -= lowest;
+		const there = 1 - Math.min(HELD / long, 0.25);
+		const [held, up, aside] = on(there);
+		// One bites it off from its thin end on, as far as to the hand.
+		const each = (there - 0.045 / long - 0.03) / (BITES - 1);
+		const bites = Array.from({ length: BITES }, (_, i): V => {
+			const [x, y, z] = on(0.03 + each * i);
+			return [x, y - lowest, z];
+		});
 		return {
 			parts: partsOf([
 				["root", "carrot", root],
@@ -89,13 +110,20 @@ export const carrot = thing({
 			]),
 			grips: {
 				one: {
-					palm: [held, thick * 0.95, 0],
+					palm: [held, up + wide(there) / 2 - lowest, aside],
 					into: [0, -1, 0],
 					along: [-1, 0, 0],
-					about: thick,
+					about: wide(there),
 				},
 			},
-			uses: { show: { at: [-long * 0.42, r * 0.6, 0] } },
+			uses: {
+				show: { at: [-long * 0.42, r * 0.6 - lowest, 0] },
+				eat: {
+					at: bites[0]!,
+					round: Math.hypot(r, (each * long) / 2) + 0.004,
+					bites,
+				},
+			},
 		};
 	},
 });

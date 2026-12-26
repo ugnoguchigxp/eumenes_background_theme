@@ -4,14 +4,9 @@
  * shovel goes is said of its blade; whoever digs goes after that with their whole body, and the hand on the bar with them.
  */
 import { CatmullRomCurve3, Matrix4, Quaternion, Vector3 } from "three";
+import { STROKE, STROKES } from "../../../src/algorithms/strokes";
 import type { PersonNow } from "../../../src/play";
-import {
-	LOWERED,
-	RAISED,
-	STROKE,
-	STROKES,
-	strokeAt,
-} from "../../../src/play/digging";
+import { LOWERED, RAISED, strokeAt } from "../../../src/play/digging";
 import type { Grip, Hold, Used } from "../../../src/player";
 import type { Built } from "./built";
 import { setApart } from "./footwork";
@@ -474,9 +469,7 @@ export function digging(
 				.lerp(down, much)
 				.normalize();
 			const ahead = new Vector3(0, 0.25, 1).applyQuaternion(back);
-			const fingers = new Vector3(0, 0, 1)
-				.lerp(ahead, much)
-				.addScaledVector(upper, 0);
+			const fingers = new Vector3(0, 0, 1).lerp(ahead, much);
 			// The shaft rolls in the lower hand a quarter round, until its palm is beside it.
 			const rolled = about(along, ROLLS * much * (low === "left" ? -1 : 1));
 			const into = new Vector3(...grips[low]!.into).applyQuaternion(rolled);

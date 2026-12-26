@@ -966,7 +966,11 @@ water.dispose(); // 材質を元に戻す
 
 `createArcs(物, { many, chance })`（`parts/elements/arcs.ts`）は、物の角から角へ、また空中へ跳ぶ放電と、まわりの明かりを作ります。返る `object` を物と同じ場所に置き、毎コマ `set(秒, 強さ)` を呼びます。絵は秒と強さだけで決まります。`chance` には 0〜1 の乱数を渡します。物の形は、作るときに1度だけ読みます。
 
-シアターでは、雷の魔法を使う場面の槌に、`createElement("thunder")` と合わせて自動で掛かります（[魔法](play.md#魔法)）。
+跳ぶ場所を自分で決めるときは、同じファイルの `drawnArcs(放電の並び, { middle, size })` を使います。1本は、始まり `from`・終わり `to`・真ん中のふくらみ `out`・動きをずらす数 `own`（0〜1）です。`size` は揺れる幅と線の太さを決めます。
+
+金属がこすれて飛ぶ火の粉は、`createSparks({ from, way, down, fast, many, chance })`（`parts/elements/sparks.ts`）が作ります。`from` から `way` の向きへ飛び、高さ `down` の平らな所で1度跳ねます。白から赤へ冷めて消えます。使い方は `createArcs` と同じで、`set(秒, 強さ)` だけで絵が決まります。
+
+シアターでは、雷の魔法を使う場面の槌に、`createElement("thunder")` と合わせて自動で掛かります（[魔法](play.md#魔法)）。小道具のモーター `dynamo` は、銅のこすれる所に `drawnArcs` と `createSparks` を使います。
 
 ### 自分のシェーダーで使う
 

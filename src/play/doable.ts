@@ -12,6 +12,7 @@ import { blowOf } from "./blows";
 import { bearerOf, between } from "./casting";
 import { archery } from "./archery";
 import { isBasin } from "./chores";
+import { wayThere } from "./creatures";
 import { suits } from "./digging";
 import type { Edit } from "./edit";
 import { fallsTo, staggersTo } from "./falling";
@@ -22,6 +23,7 @@ import {
 	near,
 	own,
 	placeOf,
+	type Creature,
 	type Deed,
 	type PropPlan,
 	type Registered,
@@ -39,6 +41,8 @@ import {
 	type SceneScript,
 } from "./script";
 import {
+	copied,
+	done,
 	goalOf,
 	goneWith,
 	restOf,
@@ -61,8 +65,8 @@ export type Known = {
 	seenInto: readonly string[];
 	/** Things that stand behind whoever is at the same mark. */
 	backs: readonly string[];
-	/** Whether a thing is alive. */
-	lives(what: string): boolean;
+	/** How a thing is built that is alive; nothing, if it is not. */
+	lives(what: string): Creature | undefined;
 	/** What a thing of the work, or of the stage, is. */
 	plan(what: string, stage: StagePlan): PropPlan;
 	spells: NonNullable<Registered["spells"]>;
@@ -102,6 +106,7 @@ const doers = (event: Event, { people, wears }: Standing) =>
 		"who" in event && event.do !== "say" ? event.who : undefined,
 		event.do === "give" ? event.to : undefined,
 		event.do === "together" ? event.with : undefined,
+		event.do === "act" ? event.asks : undefined,
 		...(event.do === "use" ? [event.on, wearerOf(event, wears)] : []),
 	].filter((it) => it !== undefined && people.has(it)) as string[];
 /**
@@ -304,7 +309,7 @@ export function wrongWith(
 				? undefined
 				: three(said("stands", [event.who]));
 		case "act":
-			return unasked(event, now, known);
+			return unasked(event, stage, now, known);
 		case "look":
 			return event.at === event.who
 				? three(said("oneself", ["look"]))
@@ -505,11 +510,13 @@ function unseated(
 /** What keeps something from doing by itself what only what is alive does. */
 function unasked(
 	event: Extract<Event, { do: "act" }>,
-	{ holds }: Standing,
-	{ lives }: Known,
+	stage: StagePlan,
+	now: Standing,
+	{ lives, plan }: Known,
 ): Wrong | undefined {
 	const { what, how, at, to, asks, sign } = event;
-	if (!lives(what)) return three(said("notAlive", [what]));
+	const is = lives(what);
+	if (!is) return three(said("notAlive", [what]));
 	const goes = how === "walk" || how === "trot" || how === "canter";
 	if (goes !== (to !== undefined)) return three(said("actSays", [how, "to"]));
 	const needs = how === "nip" || how === "nuzzle" || how === "look";
@@ -517,9 +524,18 @@ function unasked(
 		return three(said("actSays", [how, "at"]));
 	if (how !== "tap" && (asks !== undefined || sign !== undefined))
 		return three(said("actSays", [how, ""]));
-	return how === "eat" && at !== undefined && !holds.has(at)
-		? three(said("notHeld", [at, "anything to eat"]))
-		: undefined;
+	if (how === "eat" && at !== undefined) {
+		const food = now.holds.get(at);
+		return food !== undefined && plan(food, stage).uses?.includes("eat")
+			? undefined
+			: three(said("noFood", [at]));
+	}
+	if (to === undefined) return undefined;
+	const after = copied(now);
+	done(event, stage, now, after);
+	return wayThere(is, what, stage, [now, after])
+		? undefined
+		: four(said("noWay", [now.at.get(what)!, to]));
 }
 
 /** What keeps somebody from doing something with their hands alone. */

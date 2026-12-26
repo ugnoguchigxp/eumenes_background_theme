@@ -23,6 +23,7 @@ import {
 	marksOf,
 	placesIn,
 	putAt,
+	seenAs,
 	statesIn,
 	statesNow,
 } from "./choices";
@@ -35,6 +36,7 @@ type SceneScript = Work["scenes"][number];
 const AWAY = "";
 const SAME = "";
 const AS_WRITTEN = "";
+const waysToSee = ["by-rule", "as-film"] as const;
 
 export function Scenes({
 	open,
@@ -287,15 +289,15 @@ function Settings({
 					{ value: "by-rule", label: "自動で決める（舞台の前から）" },
 					{ value: "as-film", label: "映画のように撮る" },
 				]}
-				onChoose={(value) => {
-					// (Only in a film is it said to whom somebody is turned.)
-					const { faces: _, ...rest } =
-						begins === "as-left" ? { faces: undefined } : begins;
-					change({
-						seen: value === AS_WRITTEN ? null : value,
-						...(at && value !== "as-film" && { begins: rest }),
-					});
-				}}
+				onChoose={(value) =>
+					session.edit(
+						seenAs(
+							work,
+							scene,
+							waysToSee.find((it) => it === value),
+						),
+					)
+				}
 			/>
 			{i > 0 && (
 				<label className="check">
@@ -377,9 +379,13 @@ function Settings({
 								value={faces?.[who] ?? SAME}
 								options={[
 									{ value: SAME, label: "いちばん近い人" },
-									...[...Object.keys(at), ...marksOf(work, stage)]
+									...Object.keys(at)
 										.filter((it) => it !== who)
-										.map((value) => ({ value, label: called(value) })),
+										.map((value) => ({ value, label: nameOf(value) })),
+									...marksOf(work, stage).map((value) => ({
+										value,
+										label: called(value),
+									})),
 								]}
 								onChoose={(to) => {
 									const { [who]: _, ...others } = faces ?? {};

@@ -157,6 +157,40 @@ test("somebody goes alone, or with all that they do and where they begin", () =>
 	expect(named.scenes).toEqual(work.scenes.slice(0, 1));
 });
 
+test("whoever is gone is asked for no answer either", () => {
+	const horse = { id: "horse", name: "馬", prop: "horse" };
+	const asked = {
+		...work,
+		props: [...work.props, horse],
+		scenes: work.scenes.slice(0, 1).map((scene) => ({
+			...scene,
+			beats: [
+				...scene.beats,
+				{
+					id: "b-horse",
+					events: [
+						{
+							id: "taps",
+							do: "act",
+							what: "horse",
+							how: "tap",
+							asks: "grandmother",
+							times: 2,
+						},
+					],
+				},
+			],
+		})),
+	} as unknown as typeof work;
+	const { work: gone } = edited(
+		asked,
+		[{ op: "remove", id: "grandmother", deeds: true }],
+		registered,
+	) as { work: typeof work };
+	expect(JSON.stringify(gone)).toContain("horse");
+	expect(JSON.stringify(gone)).not.toContain("grandmother");
+});
+
 test("a field is taken out with null, and names that are none are kept to be told of", () => {
 	const { work: slow } = done([
 		{ op: "change", id: "e4", set: { pace: "slow" } },

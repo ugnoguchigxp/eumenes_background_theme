@@ -1,6 +1,6 @@
 # 作品を演じる仕組み
 
-LLM や人が書いた作品（JSON）を、登録済みの舞台・人・小道具が three.js の画面で演じます。いま用意があるのは、7つの舞台（川辺、昔の家、いまの台所、庭の池、お寺の縁側、石畳の広場、山の滝つぼ）、値を選べる[部屋](rooms.md)・[飛行機の操縦室](#飛行機の操縦室cockpit)・[駅の3つの舞台](stations.md#シアターの舞台)（ホーム、改札と待合室、駅前）・[17種の屋外の広場と水辺](grounds.md)、作り手が作る人、開く大きな桃、赤ん坊、大きさや材料を選べる27点（箱、腰掛け、椅子、長椅子、ソファ、ベッド、机、黒板とホワイトボード、便器、やかん、たらい、洗濯物、かご、紙、ロゴ、刀、抜いた剣、腰の剣、棒、樽、槌、カップ、包丁、電話、皿、拳銃、盾）、家の日用品7点（パン、りんご、牛乳、コーヒーの缶、スプーン、まな板、ふきん）です。作品を画面で作るのは[制作画面](../studio/README.md)です。計画とこれからの段は[実装計画](../spec/generative-3d-2026-12-25/plan.md)と[制作画面の計画](../spec/theater-studio-plan-2026-12-25.md)にあります。
+LLM や人が書いた作品（JSON）を、登録済みの舞台・人・小道具が three.js の画面で演じます。いま用意があるのは、7つの舞台（川辺、昔の家、いまの台所、庭の池、お寺の縁側、石畳の広場、山の滝つぼ）、値を選べる[部屋](rooms.md)・[飛行機の操縦室](#飛行機の操縦室cockpit)・[駅の3つの舞台](stations.md#シアターの舞台)（ホーム、改札と待合室、駅前）・[19種の屋外の広場と水辺](grounds.md)、作り手が作る人、開く大きな桃、赤ん坊、大きさや材料を選べる27点（箱、腰掛け、椅子、長椅子、ソファ、ベッド、机、黒板とホワイトボード、便器、やかん、たらい、洗濯物、かご、紙、ロゴ、刀、抜いた剣、腰の剣、棒、樽、槌、カップ、包丁、電話、皿、拳銃、盾）、[馬](#馬)、家の日用品7点（パン、りんご、牛乳、コーヒーの缶、スプーン、まな板、ふきん）です。作品を画面で作るのは[制作画面](../studio/README.md)です。計画とこれからの段は[実装計画](../spec/generative-3d-2026-12-25/plan.md)と[制作画面の計画](../spec/theater-studio-plan-2026-12-25.md)にあります。
 
 ```sh
 bun scripts/play.ts                        # verification-reports/play/play.html に出す。サーバー無しで開ける
@@ -72,6 +72,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `together` | 相手（`with`）と[2人で](#2人で)する。`how` は `hold-hands`・`shake-hands`・`hand-spelling`・`hug`・`dance`・`grapple` |
 | `feel` | 表情（`mood`）を変える。`calm`（元の顔）・`glad`・`laughing`・`surprised`・`angry`・`troubled`・`sad`（悲しい）・`relieved`（ほっとした）・`smirk`（口の片端だけを上げて冷たく笑う）・`smitten`（見とれる。恋に落ちた本人にはエフェクトを出さず、見ている相手が映るときだけ神々しい光で照らす）・`blazing`（目が燃える怒り。神や怪物に使う）。次に変えるまで続き、`surprised` のほかは体の姿勢にも残る |
 | `cast` | 魔法を放つ、手の上に出す、空から降らせる（[魔法](#魔法)） |
+| `act` | 馬（`what`）が、自分で動く（[馬](#馬)） |
 | `drift` | 物が流れに乗る。橋より高い舟は、[橋を開けて](grounds.md#橋と舟)から流す |
 | `shot` | 見る場所（`shot`）を替える。`how` を書くと、付いていく・肩越し・顔・ゆっくり寄る（[撮り方](#撮り方)） |
 | `light` | 演出照明を上書き・打ち消しする（`how`: `spotlight`・`shock`・`gloom`・`radiant`・`off`・`auto`、任意の `on`）。`seen: "by-rule"` の場面では[自動で付く](#書いていない所の補い)ため、合わない所や狙った演出のときだけ書く（`off`・`auto` では `on` を書かない）。`on` に書いた相手が絵にいないカットでは、自然光に戻る。`on` の無い `gloom` は、場面全体を次の `light` まで暗くする |
@@ -87,6 +88,8 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `over-shoulder` | 話し相手の肩越しに見る。相手は、その人が見ている人、前に話した人、近い人の順に選ぶ。0.7〜3.5 m に立っている人だけ |
 | `face` | 顔だけに寄る。歩いていれば付いていく |
 | `push-in` | 8秒かけてゆっくり寄っていく |
+| `low` | 地面の近くから見上げる。馬の足や、大きな人に |
+| `round` | ゆっくり回りこむ。まわりが空いている舞台だけ |
 
 - `on` に、だれを撮るかを書きます。`push-in` だけは、`shot` を書けば省けます（その見る場所の全体へ寄ります）。
 - `shot` は省けます。書くと、その見る場所の側から撮ります。
@@ -299,6 +302,29 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 - **歩きながら。** 歩く人は、同じ組で身ぶりができます。できるのは、[身ぶり](#身ぶり)の表に「歩」とある物だけです。`run` と `crouch` のときはできません。
 - **すれ違い。** 同じ組で向かい合って歩く2人は、それぞれ左へ寄ってすれ違います。道が交わるだけのときや、寄ると別の人に近づくとき、3人以上が同時に歩くときは、だれかが出るのを遅らせます。どちらにするかと待つ秒は `src/play/passing.ts` が決めます。道の狭い舞台（`kitchen`・`old-house`・部屋・`cockpit`・`station-hall`。計画に `narrow: true`）では、2人が向かい合って歩くのと、3人以上が輪になって場所を入れ替わるのを、検査が止めます。
 
+### 馬
+
+小道具 `horse` は、自分で動きます。品種・年・毛色・馬具などは `values` で選びます（[値から作る馬](horses.md)）。
+
+```json
+{ "id": "e1", "do": "act", "what": "hans", "how": "tap", "times": 12, "asks": "osten", "sign": "slight" }
+{ "id": "e2", "do": "act", "what": "hans", "how": "eat", "at": "osten" }
+{ "id": "e3", "do": "act", "what": "hans", "how": "walk", "to": "stable" }
+```
+
+| 書く所 | 中身 |
+| --- | --- |
+| `how` | [動き](horses.md#動き)の名前。`walk`・`trot`・`canter` には `to`、`look`・`nuzzle`・`nip` には `at` が要る |
+| `times` | たたく、かく、うなずく、首を振る回数（1〜40） |
+| `at` | 見る相手、食べさせる人、かみつく相手。`eat` の相手は、食べられる物（`carrot`・`apple`・`bread`）を持っていること。手元まで食べて、端が残る |
+| `asks`・`sign` | `tap` だけ。問いを出した人と、その人が無意識に見せる合図。足を見て少しかがみ、最後の1回で頭が上がる。`slight` は見て分からないほど、`plain` は見て分かるほど、`stoop` は深くかがんだまま上げない |
+
+- 秒は書きません。たたく回数から長さが決まり、終わると次の組が始まります。蹄（ひづめ）の音は、足が着いた時に鳴ります。だれも話さない時間を数えるとき、たたいている間は、答えている時間とみなします。
+- `look`・`graze`・`droop` は、次に何かをするまで続きます。`"begins": "as-left"` の場面にも続きます。
+- 歩く道は、立っている向きから、着いた時の向きまで、馬が曲がれる広さの弧と直線でつなぎます。壁や幕を抜ける道しか無い組（厩（うまや）の中で向きを変える、テントの中から出口へ下がるなど）と、立っている人にぶつかる道は、検査が断ります。
+- 立つ所は、[中庭とテント](grounds.md#型と景色)の `ring` のように、広く空いた立ち位置です。人の道は、馬を避けて引いてあります。
+- 話す人の顔が馬の胴や首の陰になると、撮り方の検査（`judge.ts camera`）が指摘します。
+
 ### 身に着ける物
 
 首飾り `necklace`、ベール `veil`、くし `comb` は、手に持つだけでなく、身に着けられます。1つの物が、手にある形と着けた形の2つを持ちます。腰の剣 `scabbard` は、場面の初めから左の腰に差しているだけの物で、手には取れません。
@@ -393,6 +419,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `cheek` | 手を頬に添える | 1 | 声が終わるまで |
 | `whisper` | 口の横に手を立てて、ひそひそ話す | 1 | 声が終わるまで。歩 |
 | `call-out` | 口に手を添えて、遠くの人を呼ぶ | 1 | 声が終わるまで。歩 |
+| `rap` | 机を拳でたたく。`times` に回数（1〜20）を書ける。机に向かって座っている人だけ | 1 | 声が終わるまで。`times` を書けば、その回数 |
 | `brood` | 考える人。ひざにひじをつき、手にあごを乗せる。椅子や縁に座っている人だけ | 1 | 声が終わるまで |
 | `laugh` | 腹を抱えて笑う | 1 | 声が終わるまで |
 | `weep` | 泣いて、目をぬぐう | 1 | 声が終わるまで。歩 |
@@ -549,6 +576,9 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `pen` ペン | ペン、鉛筆、筆、羽根ペン、砂に書く棒きれ。書く（`write`） | 片手で握る |
 | `wrench` スパナ | 口の開いた形、輪の形。直す（`mend`） | 片手で柄を握る |
 | `shovel` シャベル | 木の柄と、古い鉄の刃。掘る（`dig`） | 両手で、柄と端の横木を |
+| `carrot` にんじん | 葉の付いたにんじん。[馬](#馬)に食べさせる | 片手で、太い端を |
+| `skittles` 木のピン | 数えて見せる物。`many`（1〜9本） | 動かせない |
+| `photo` 写真の画面 | 馬か車の写真と、下の帯に、写っているとされる名前。`says` に書く | 動かせない |
 
 ```json
 { "id": "box", "name": "つづら", "prop": "chest", "values": { "wide": 0.4, "stuff": "lacquer" } }
@@ -653,9 +683,11 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 
 ## Blender で作る小道具
 
-`src/props/modelled/` は、`scripts/stage-props/` の Blender のスクリプトで作った GLB を小道具にします。いまあるのは、台に載った飾り箱 `casket`（`stuff`: `gold`・`silver`・`lead`）、巻いた手紙の刺さったどくろ `skull`、絵姿 `portrait`（`shows`: `lady`・`fool`）、法廷の天秤の台 `scales`、鎖の外れた自転車 `bicycle`（ガスマスクが掛かっている）、カップを鎖でつないだ暖房器 `radiator`、文字だけをやり取りする機械 `teleprinter`、ふたの下に物を隠せる解答台 `podium`（`sign`: `ring`・`wedge`）、両手で持つぜんまいの鍵 `winding-key`、牛の丸焼き・鮭8匹・酒樽3つが載ったごちそうの食卓 `feast`（`left`: 手つかずの `all`・骨だけの `bones`）、金の首飾り `necklace`、門をくぐって酒樽に顔を入れた大蛇の首 `serpent`（`does`: 飲んでいる `drinks`・寝ている `sleeps`・斬られた後の `slain`。背は人の胸ほど）、門の無い寝首で、斬ると頭が転がり落ちる `neck`、斬ると先が落ち、中に入っていた剣の柄が切り口から突き出る大蛇の尾 `tail`、くし `comb`、川を流れてくる箸 `chopsticks`、両手で持つ手押しの警笛 `hand-horn`、目盛りの縁を滑る目印の付いた飛行機の速度計 `airspeed`（`marks`: 着陸の速さに合わせた `set`・よけてある `away`）、両手で持つ電卓 `calculator`、電池にふわふわのマットを貼るロボット `fluffbot`（`does`: 自分の腕に掛けている `misses`・正しく貼っている `places`・休んでいる `rests`。動かせず、隣の立ち位置まで場所を取る）、そのマット `fluff`、港の模型の台 `bay`（`lines`: 三本の線が船の上で合う `meets`・ばらばらの `apart`）、着陸する4発の大型旅客機 `jetliner`（`does`: 飛んでいる `flies`・降りた `lands`。機体の長さは約5 m。[塗りを値で選べる](#旅客機の塗り)）、診察台に乗った毛だらけの犬 `sheepdog`、まきストーブと猫 `stovecat`（`does`: 上に座る `sits`・跳び上がる `leaps`・腰掛けに逃げて背を向ける `shuns`・冷めた上で寝る `rests`）、二頭のヤギが引く車 `goatcart`（その立ち位置の人と隣の人が、並んで乗る。歩くと、[乗ったまま走る](#歩き方)）、打ち上げを映す大画面 `launchscreen`（`does`: 発射を待つ `stands`・燃えて落ちる `burns`・ぐるぐる揺れる `rolls`・追突する `bumps`・上がっていく `rises`・一段目のエンジンが止まった `coasts`・切り離す `parts`・軌道に乗った `orbits`。床に立ち、幅は約3 m。`floor-middle-beside` に置くと、`floor-middle` の人も隠れる）、横に寝かせたロケットの胴体 `rocketbody`（`does`: 無傷の `whole`・へこんだ `dented`・人の足だけが出ている `entered`。部屋の `by-the-window` に置く。長さは約6 m）、浜辺でばらしたロケット `rocketapart`（屋外の `back` に置く。幅は約8 m）、台に載った昔のモーター `dynamo`（銅のこすれる所から火花が出る）、磁石の力が順番に回るモーター `fieldmotor`（`looks`: 頭の中で光る `dream`・その逆回り `back`・同じ形の鉄の `steel`・台に載った小さな `small`）、画架に立てたその図 `motorsketch`、砂に描いたその図 `sandsketch`（地面に置く）です。
+`src/props/modelled/` は、`scripts/stage-props/` の Blender のスクリプトで作った GLB を小道具にします。いまあるのは、台に載った飾り箱 `casket`（`stuff`: `gold`・`silver`・`lead`）、巻いた手紙の刺さったどくろ `skull`、絵姿 `portrait`（`shows`: `lady`・`fool`）、法廷の天秤の台 `scales`、鎖の外れた自転車 `bicycle`（ガスマスクが掛かっている）、カップを鎖でつないだ暖房器 `radiator`、文字だけをやり取りする機械 `teleprinter`、ふたの下に物を隠せる解答台 `podium`（`sign`: `ring`・`wedge`）、両手で持つぜんまいの鍵 `winding-key`、牛の丸焼き・鮭8匹・酒樽3つが載ったごちそうの食卓 `feast`（`left`: 手つかずの `all`・骨だけの `bones`）、金の首飾り `necklace`、門をくぐって酒樽に顔を入れた大蛇の首 `serpent`（`does`: 飲んでいる `drinks`・寝ている `sleeps`・斬られた後の `slain`。背は人の胸ほど）、門の無い寝首で、斬ると頭が転がり落ちる `neck`、斬ると先が落ち、中に入っていた剣の柄が切り口から突き出る大蛇の尾 `tail`、くし `comb`、川を流れてくる箸 `chopsticks`、両手で持つ手押しの警笛 `hand-horn`、目盛りの縁を滑る目印の付いた飛行機の速度計 `airspeed`（`marks`: 着陸の速さに合わせた `set`・よけてある `away`）、両手で持つ電卓 `calculator`、電池にふわふわのマットを貼るロボット `fluffbot`（`does`: 自分の腕に掛けている `misses`・正しく貼っている `places`・休んでいる `rests`。動かせず、隣の立ち位置まで場所を取る）、そのマット `fluff`、港の模型の台 `bay`（`lines`: 三本の線が船の上で合う `meets`・ばらばらの `apart`）、着陸する4発の大型旅客機 `jetliner`（`does`: 飛んでいる `flies`・降りた `lands`。機体の長さは約5 m。[塗りを値で選べる](#旅客機の塗り)）、診察台に乗った毛だらけの犬 `sheepdog`、まきストーブと猫 `stovecat`（`does`: 上に座る `sits`・跳び上がる `leaps`・腰掛けに逃げて背を向ける `shuns`・冷めた上で寝る `rests`）、二頭のヤギが引く車 `goatcart`（その立ち位置の人と隣の人が、並んで乗る。歩くと、[乗ったまま走る](#歩き方)）、打ち上げを映す大画面 `launchscreen`（`does`: 発射を待つ `stands`・燃えて落ちる `burns`・ぐるぐる揺れる `rolls`・追突する `bumps`・上がっていく `rises`・一段目のエンジンが止まった `coasts`・切り離す `parts`・軌道に乗った `orbits`。床に立ち、幅は約3 m。`floor-middle-beside` に置くと、`floor-middle` の人も隠れる）、横に寝かせたロケットの胴体 `rocketbody`（`does`: 無傷の `whole`・へこんだ `dented`・人の足だけが出ている `entered`。部屋の `by-the-window` に置く。長さは約6 m）、浜辺でばらしたロケット `rocketapart`（屋外の `back` に置く。幅は約8 m）、台に載った昔のモーター `dynamo`（銅のこすれる所に小さな稲妻がまとわりつき、火の粉が飛ぶ）、磁石の力が順番に回るモーター `fieldmotor`（`looks`: 頭の中で光る `dream`・その逆回り `back`・同じ形の鉄の `steel`・台に載った小さな `small`）、画架に立てたその図 `motorsketch`、砂に描いたその図 `sandsketch`（地面に置く）、机に止まったハエ `housefly`（`close` で写す）です。
 
-`dynamo` と `fieldmotor` は、`comeOpen`（`who` は書かない）で回り出し、その場面が終わるまで回ります。`dream` と `back` は、上・右・下・左（`back` は逆）の順に光り、矢印がそれを追いかけます。火花と光は、点滅で気分が悪くならないよう、1秒に3回までしか変わりません。回り方は登録の `runs`（`src/props/modelled/plans.ts`）に、計算は `src/props/modelled/running.ts` にあります。
+`dynamo` と `fieldmotor` は、`comeOpen`（`who` は書かない）で回り出し、その場面が終わるまで回ります。次の場面が `as-left` なら、そのまま回り続けます。`dream` と `back` は、上・右・下・左（`back` は逆）の順に光り、矢印がそれを追いかけます。この光は、点滅で気分が悪くならないよう、1秒に3回までしか変わりません。回り方は登録の `runs`（`src/props/modelled/plans.ts`）に、計算は `src/props/modelled/running.ts` にあります。
+
+`dynamo` の火花はモデルに入れず、登録の `grinds`（銅の当たる場所と、火の粉が落ちる高さ）から `src/props/modelled/grinding.ts` が描きます。稲妻は、雷の魔法で槌がまとう放電と同じシェーダーです。ゆっくり現れて消え、全体が一度に点滅することはありません。火の粉は回る向きに飛び、台で1度跳ねます。近くの人と機械にも、弱い光が落ちます。
 
 電話の小道具は7点です。Web 用の GLB は、画面や文字の WebP と開閉の動きを含めて1点 10,000 バイト以内です。ガラケーは上下の2メッシュ、ほかは1メッシュです。寸法はコードやアンテナを含む幅・高さ・奥行きの順です。
 
@@ -766,9 +798,9 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 
 形の作り方は[値から作る乗り物の室内](cabins.md#操縦室)にあります。絵を撮る試験は `browser/stages.spec.ts`、形と道を確かめるのは `test/cockpit.test.ts` です。
 
-### 値から作る屋外の広場と水辺（`stone-town` など17種）
+### 値から作る屋外の広場と水辺（`stone-town` など19種）
 
-ふだんの屋外の舞台です。型（広場・通り・階段・岸壁・公園・川と橋・池のほとり）が立ち位置と道と見る場所を決め、家並み、遠くの景色、木、街灯、置く物、段の高さ、水の幅、橋と舟の種類は値で選べます。登録してあるのは `stone-town`・`mud-village`・`log-yard`・`seaside-town`・`festival-square`・`shopping-street`・`front-steps`・`stone-quay`・`city-park`・`farmland`・`stone-bridge`・`edo-canal`・`water-town`・`bascule-bridge`・`dutch-canal`・`lily-pond`・`forest-pond` です。値の一覧と置き方の決まりは[値から作る屋外の広場と水辺](grounds.md)にあります。
+ふだんの屋外の舞台です。型（広場・通り・階段・岸壁・公園・川と橋・池のほとり・中庭・テント）が立ち位置と道と見る場所を決め、家並み、遠くの景色、木、街灯、置く物、段の高さ、水の幅、橋と舟の種類は値で選べます。登録してあるのは `stone-town`・`mud-village`・`log-yard`・`seaside-town`・`festival-square`・`shopping-street`・`front-steps`・`stone-quay`・`city-park`・`farmland`・`stone-bridge`・`edo-canal`・`water-town`・`bascule-bridge`・`dutch-canal`・`lily-pond`・`forest-pond`・`apartment-court`・`canvas-tent` です。値の一覧と置き方の決まりは[値から作る屋外の広場と水辺](grounds.md)にあります。
 
 絵を撮る試験は `browser/stages.spec.ts`、置き方を確かめるのは `test/grounds.test.ts` です。
 

@@ -8,10 +8,15 @@ import { portraitSearch } from "./portrait-search";
 import { openStudio } from "./studio";
 import { stackProgress } from "./likeness-sheet";
 
-export async function comparePortraits(cards: PortraitCard[], folder: string) {
+export async function comparePortraits(
+	cards: PortraitCard[],
+	folder: string,
+	report = "people-feature-search-2026-12-26",
+) {
 	const dir = join(
 		import.meta.dir,
-		"../../verification-reports/people-feature-search-2026-12-26",
+		"../../verification-reports",
+		report,
 		folder,
 	);
 	const model = readModel(
@@ -63,6 +68,7 @@ export async function comparePortraits(cards: PortraitCard[], folder: string) {
 	} finally {
 		await studio.close();
 	}
+	return people;
 }
 if (import.meta.main) {
 	const args = process.argv.slice(2);

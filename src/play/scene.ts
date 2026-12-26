@@ -231,7 +231,8 @@ const stoodAt = (table: Timetable, t: number): Then => ({
 		return { who, at: step.at, yaw: step.yaw };
 	}),
 	creatures: [...table.lives].flatMap(([what, { is }]) => {
-		const now = thingAt(table.things.get(what)!, t);
+		// (Whatever somebody is to be made into may not be there yet.)
+		const now = thingAt(table.things.get(what) ?? [], t);
 		return now.at ? [{ what, is, at: now.at, yaw: now.yaw }] : [];
 	}),
 });

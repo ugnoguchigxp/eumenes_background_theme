@@ -255,6 +255,7 @@ export const made: Readonly<Record<string, Made>> = {
 		make: onStage(carrot, {
 			hand: "one",
 			means: "A carrot with its green on it, held in one hand by its thick end",
+			within: "carrot",
 		}),
 	},
 	skittles: {

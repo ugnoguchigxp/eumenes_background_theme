@@ -54,6 +54,7 @@ export const groundPlans = plansByName(
 			streams = {},
 			within,
 			roam,
+			treads,
 		}: Layout = layout;
 		return {
 			version: 2,
@@ -67,6 +68,7 @@ export const groundPlans = plansByName(
 			opening: "wide",
 			...(within && { within: { walls: within, stands: [] } }),
 			...(roam && { roam: { walls: roam, stands: [] } }),
+			...(treads && { treads }),
 		};
 	},
 );

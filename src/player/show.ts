@@ -229,11 +229,12 @@ async function preparing(
 			stage.actors.add(solid);
 			stage.air.add(object);
 		}
-		for (const { charged } of things.values()) {
-			if (!charged) continue;
-			charged.round.visible = true;
-			stage.air.add(charged.round);
-		}
+		for (const { charged, sparks } of things.values())
+			for (const it of [charged, sparks]) {
+				if (!it) continue;
+				it.round.visible = true;
+				stage.air.add(it.round);
+			}
 		await stage.prepare(report, [...own.hours.values()]);
 		own.ready = came;
 	}

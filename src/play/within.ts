@@ -7,7 +7,8 @@ const FREE = 0.3;
 /** Metres that something is at the least beside what one sees past it. */
 const PAST = 0.12;
 
-const isIn = (walls: readonly Spot[], [x, z]: Spot) =>
+/** Whether a place is within such corners. */
+export const isIn = (walls: readonly Spot[], [x, z]: Spot) =>
 	walls.reduce((is, [ax, az], i) => {
 		const [bx, bz] = walls[(i + 1) % walls.length]!;
 		const crosses =

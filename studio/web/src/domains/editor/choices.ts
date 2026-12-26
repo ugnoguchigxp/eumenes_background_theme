@@ -155,6 +155,24 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 		basins: those(isBasin),
 		/** What is alive and no person, and does things by itself. */
 		beasts: those(({ lives }) => lives !== undefined),
+		/** Whoever has something to eat in their hands at any time in the scene. */
+		feeders: here(work.cast).filter((who) => {
+			const foods = those(({ uses }) => uses?.includes("eat"));
+			const has = [
+				opening?.holds.get(who),
+				...scene.beats.flatMap(({ events }) =>
+					events.map((it) =>
+						(it.do === "pickUp" && it.who === who) ||
+						(it.do === "give" && it.to === who)
+							? it.what
+							: undefined,
+					),
+				),
+			];
+			return foods.some((it) => has.includes(it));
+		}),
+		/** Where all are as it begins. */
+		begins: opening?.at,
 		places: Object.keys(stage?.places ?? {}),
 		seats: [
 			...Object.keys(stage?.seats ?? {}),
@@ -436,4 +454,44 @@ export function placing(
 		put,
 	);
 	return mark === undefined ? [add] : put(mark);
+}
+
+/** A scene is to be seen another way, and so is what is asked of its pictures: what is asked for in a film alone is no more asked for in any other scene, and the other way round. */
+export function seenAs(
+	{ cast, props }: Pick<Work, "cast" | "props">,
+	{ id, begins, beats }: SceneScript,
+	seen: SceneScript["seen"],
+): Edit[] {
+	const film = seen === "as-film";
+	const alive = props.filter(
+		({ prop }) => registered.props[prop]?.lives !== undefined,
+	);
+	const taken = ids([...cast, ...alive]);
+	const asked = beats.flatMap(({ events }): Edit[] =>
+		events.flatMap((event): Edit[] => {
+			if (event.do !== "shot") return [];
+			const { shot, how, on } = event;
+			const change = (set: Record<string, string | null>): Edit[] => [
+				{ op: "change", id: event.id, set },
+			];
+			if (film && on !== undefined) return shot ? change({ shot: null }) : [];
+			if (film) return how ? change({ how: null }) : [];
+			if (on === undefined) return [];
+			// (Of a thing or of a place there is no such picture then: only of whoever is alive.)
+			if (!taken.includes(on)) return [{ op: "remove", id: event.id }];
+			const only = ["with", "size", "from", "height", "shakes"] as const;
+			const none = only.filter((it) => event[it] !== undefined);
+			const as = how === undefined || how === "pull-out" ? "push-in" : how;
+			return none.length || as !== how
+				? change({
+						...Object.fromEntries(none.map((it) => [it, null])),
+						how: as,
+					})
+				: [];
+		}),
+	);
+	const { faces, ...others } = begins === "as-left" ? {} : begins;
+	const turned = !film && faces !== undefined;
+	const set = { seen: seen ?? null, ...(turned && { begins: others }) };
+	return [{ op: "change", id, set }, ...asked];
 }

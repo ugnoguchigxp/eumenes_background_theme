@@ -36,6 +36,13 @@ export interface Look {
 	browUp: number;
 	browThick: number;
 	browTilt: number;
+	browArch: number;
+	/** Positive opens or raises the feature on the viewer's right. */
+	lidBalance: number;
+	browBalance: number;
+	cornerBalance: number;
+	/** Horizontal travel of the corners when smiling. */
+	smileWidth: number;
 	browApart: number;
 	browDark: number;
 	browGrey: number;
@@ -50,6 +57,8 @@ export interface Look {
 	fold: number;
 	freckles: number;
 	blush: number;
+	/** Model the planes of the face and the changes of relief with age. Zero keeps the flat cel. */
+	relief: number;
 	/** Wrinkles requested explicitly regardless of age, 0 to 1 each. */
 	nasolabial: number;
 	eyeBags: number;
@@ -62,6 +71,8 @@ export interface Look {
 }
 export interface Person {
 	seed: number;
+	/** Omitted in saved faces using the original spacing and mouth rules. */
+	portrait?: true;
 	/** Whose body it is, when not the seed's own. */
 	bodySeed?: number;
 	/** One of `costumes`: what is not asked for in so many words is taken from there. */
@@ -209,6 +220,7 @@ export function settled(wish: Asked): Person {
 	const hatLike = role.hatLike && likeOf(role.hatLike, worn);
 	return {
 		seed,
+		...(asked.portrait && { portrait: true }),
 		...(asked.bodySeed === undefined ? {} : { bodySeed: asked.bodySeed }),
 		...(asked.costume === undefined ? {} : { costume: asked.costume }),
 		sex,
@@ -301,6 +313,7 @@ export function short(person: Person): Asked {
 		JSON.stringify(a) === JSON.stringify(b);
 	const { seed, costume } = person;
 	const out: Record<string, unknown> = { seed, ...(costume && { costume }) };
+	if (person.portrait) out.portrait = true;
 	const own = settled(out as Asked);
 	for (const name of ["bodySeed", "sex", "age", "origin"] as const)
 		if (!same(person[name], own[name])) out[name] = person[name];

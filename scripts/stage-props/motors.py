@@ -1,6 +1,7 @@
-"""What Tesla's motor came out of and came to: the machine of his class, whose brushes throw sparks; the motor that he saw
-in the park, whose four coils pull one after the other and have the iron run after them; and its lines, as he drew them.
-The parts `lit-0` to `lit-3` are its coils as they pull, from the top on with the clock; `spark-0` on are sparks."""
+"""What Tesla's motor came out of and came to: the machine of his class, whose brushes grind on its ring (the sparks are
+drawn by src/props/modelled/grinding.ts, which goes by where they lie on it); the motor that he saw in the park, whose
+four coils pull one after the other and have the iron run after them; and its lines, as he drew them. The parts `lit-0`
+to `lit-3` are its coils as they pull, from the top on with the clock."""
 import math
 
 from mathutils import Matrix
@@ -39,20 +40,6 @@ def ringed(outer, inner, deep, n, at):
             l = (k + 1) % 4
             faces.append((4 * i + k, 4 * j + k, 4 * j + l, 4 * i + l))
     return places, faces
-
-
-def star(r, at, points=4, thin=0.28):
-    """A spark, flat towards those who watch."""
-    rim = []
-    for i in range(2 * points):
-        a = math.pi * i / points
-        reach = r if i % 2 == 0 else r * thin
-        rim.append((at[0] + reach * math.sin(a), at[1], at[2] + reach * math.cos(a)))
-    front = (at[0], at[1] - r * 0.25, at[2])
-    back = (at[0], at[1] + r * 0.25, at[2])
-    n = len(rim)
-    faces = [(n, i, (i + 1) % n) for i in range(n)] + [(n + 1, (i + 1) % n, i) for i in range(n)]
-    return rim + [front, back], faces
 
 
 # --- the motor that he saw ---
@@ -101,7 +88,7 @@ def motor(of):
     field(still, lid, parts, looks, at, by, looks == "dream")
     foot = STUFFS_OF[looks]["foot"]
     if small:
-        bench(still, 1.10, 0.52, 0.80, "pine")
+        bench(still, 1.10, 0.42, 0.80, "pine")
         still.add(*block((0.52, 0.20, 0.035), (0, 0, 0.8175), 0.006), "walnut")
         still.add(*block((0.20, 0.10, 0.04), (0, 0, 0.850), 0.006), foot)
         # Two wires to it from a jar at either side.
@@ -140,7 +127,6 @@ def bench(still, wide, deep, high, of):
 def dynamo():
     kit.fresh()
     still, lid = Part("still"), Part("lid")
-    sparks = [Part(f"spark-{k}") for k in range(3)]
     high = 0.76
     bench(still, 1.06, 0.56, high, "walnut")
     middle = high + 0.21
@@ -182,10 +168,7 @@ def dynamo():
         brush = [(x * 0.118, -0.150, middle + 0.02), (x * 0.085, -0.142, middle + 0.022), (x * 0.052, -0.138, middle + 0.012)]
         still.add(*tube(brush, [0.013, 0.013, 0.010], 6), "copper")
         still.add(*ball(0.020, (x * 0.115, -0.175, high + 0.222), n=8, m=5), "brass")
-    for k, spots in enumerate((((-0.060, 0.020, 0.075), (0.068, -0.004, 0.045)), ((0.060, 0.022, 0.080), (-0.085, 0.045, 0.036)), ((-0.056, -0.006, 0.060), (0.064, 0.040, 0.066)))):
-        for x, z, r in spots:
-            sparks[k].add(*star(r, (x, -0.185, middle + z), 5), "glow-lit")
-    objects = [still.built(40), lid.built(40), *(it.built(40) for it in sparks)]
+    objects = [still.built(40), lid.built(40)]
     kit.opened(objects, far=0.08, least=0.6)
     kit.told("dynamo", objects, "dynamo")
 
@@ -216,9 +199,11 @@ def sketch(of):
     kit.fresh()
     still = Part("still")
     if of == "sandsketch":
+        # (Clear of the feet of whoever has drawn it.)
+        ahead = Matrix.Translation((0, -0.22, 0))
         places, faces = lathe([(0.74, 0.0), (0.70, 0.010), (0.55, 0.013)], 28, False)
-        still.add(places, faces, "sand")
-        lines(still, "sand-deep", Matrix.Translation((0, 0, 0.014)) @ Matrix.Scale(1.18, 4), 0.012)
+        still.add(places, faces, "sand", ahead)
+        lines(still, "sand-deep", ahead @ Matrix.Translation((0, 0, 0.014)) @ Matrix.Scale(1.18, 4), 0.012)
     else:
         lean = Matrix.Translation((0, 0.06, 1.12)) @ Matrix.Rotation(math.pi / 2 - 0.10, 4, "X")
         still.add(*block((1.22, 1.22, 0.022), (0, 0, 0), 0.004), "walnut", lean)

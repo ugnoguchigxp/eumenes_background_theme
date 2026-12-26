@@ -237,6 +237,24 @@ test("it goes along with whoever walks, and stays if it is from afar", () => {
 	expect(stays.face).toBeGreaterThan(0.2);
 });
 
+test("it stays as high beside whoever walks by the edge of a bridge, whatever is under that", () => {
+	const walk = { id: "w", do: "walk", who: ann, to: "right-bank-beside" };
+	const begins = { at: { [ann]: "mid-bridge" } };
+	for (const size of ["chest", "knees", "whole"]) {
+		const taken = shot("e", ann, { size, how: "follow" });
+		const raw = film("stone-bridge", begins, [beat("b", taken, walk)]);
+		const { table, at } = cuts(raw);
+		for (let t = 0.1; t < table.to; t += 0.1) {
+			const { scene, seen } = at(t);
+			const { x, y } = placed(seen, faceOf(scene, ann!, "stone-bridge"));
+			const told = `${size} ${t.toFixed(1)}`;
+			expect(Math.abs(x), told).toBeLessThan(1);
+			// (There is room over the eyes for the rest of the head.)
+			expect(y, told).toBeLessThan(0.9);
+		}
+	}
+});
+
 test("a picture that shakes is still until the spell lands, trembles, and comes to rest", () => {
 	const beats = [
 		beat(

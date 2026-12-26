@@ -27,7 +27,7 @@ export const asks = {
 } as const satisfies Values;
 
 export const veil: PropPlan = {
-	version: 1,
+	version: 2,
 	means:
 		"A veil of thin cloth that hides a face: folded as long as it lies on both hands or on something, and over the head and before the face of whoever has it on; there it can be lifted off the face, and lowered again. Nobody can have one on over a hat",
 	can: ["pickUp", "putDown"],

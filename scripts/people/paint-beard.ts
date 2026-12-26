@@ -61,6 +61,21 @@ vec3 bearded(vec3 c, vec3 p, vec2 m, float jawed_) {
 	lay = max(lay, whole * beardB.x * step(ax, 40.) * stroke(q, vec2(24., 1541.), vec2(35., 1535.), vec2(35., 1519.), .9));
 	// White hair is grey on the cheeks yet.
 	vec3 own_ = beardTone * (1. - .46 * smoothstep(.3, .5, dark_) * smoothstep(14., 46., ax) * smoothstep(1484., 1516., p.y));
+	if (shortBeard.x > 0.) {
+		// The chin catches more silver than the sides. Let some skin show
+		// through a close cut and follow the actual upper lip when it moves.
+		float grain = barbs(ax * .61, of);
+		float chin_ = smoothstep(0.,16.,-part);
+		float white = shortBeard.y * (.36 + .96 * chin_) * (.8 + .3 * grain);
+		own_ = mix(own_,vec3(.68,.65,.61),shortBeard.x * clamp(white,0.,1.));
+		float width_ = along_ + .07 * grain;
+		float whisker = smoothstep(1.1,.83,width_) * smoothstep(.5,2.,part-.72*lipped.y)
+			* smoothstep(11.,8.,part + 2.*width_ - 1.6*grain);
+		float cropped = smoothstep(8.,14.,-part+2.*grain) * smoothstep(1.25,.76,width_)
+			* smoothstep(-4.,1.,jawed_) * smoothstep(60.,92.,p.z);
+		float side_ = smoothstep(.64,1.22,width_) * (.18 + .26 * grain);
+		beard = mix(beard,max(max(cropped,whisker*smoothstep(60.,92.,p.z)),beard*side_),shortBeard.x);
+	}
 	vec3 grown = mix(own_, dark_ < .035 ? own_ * 2.1 + .012 : own_ * .58, .8 * lay * (1. - beardB.z));
 	// Shaven it is a tint of the skin that fades away upward and to the ears.
 	float faded = smoothstep(0., 14., 1545. + .050 * max(0., ax - 47.) * max(0., ax - 47.) - p.y) * smoothstep(52., 82., p.z) * smoothstep(74., 58., ax);

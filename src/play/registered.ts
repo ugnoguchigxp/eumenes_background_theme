@@ -146,6 +146,8 @@ export type StagePlan = Version & {
 	within?: Within;
 	/** Where on it a lens may be, and look any way, in a scene that is told as a film is (./film.ts): it is drawn on all sides from there. Under a roof with how high that may be, in metres. */
 	roam?: Within & { high?: number };
+	/** What is alive and no person goes only where its middle line stays within these corners; without, wherever it likes. */
+	treads?: readonly Spot[];
 	/**
 	 * What may be asked of it, if there is anything to choose, and its plan as it is asked for: a work makes stages of its own
 	 * of it (./own-stages.ts). Its marks, places and shots are called the same whatever is asked.

@@ -363,7 +363,7 @@ const AT = ["look", "eat", "nuzzle", "nip", "strain"];
 const OFTEN = ["tap", "paw", "nod", "shake"];
 function Acting({
 	event: { id, what, how, at, to, times, asks, sign },
-	there: { beasts, people, things, marks },
+	there: { beasts, people, things, marks, feeders, begins },
 	nameOf,
 }: {
 	event: Extract<Event, { do: "act" }>;
@@ -371,6 +371,16 @@ function Acting({
 	nameOf: NameOf;
 }) {
 	const { session } = useEditor();
+	/** To whom or to what it can do that: it is fed only by whoever has something to eat, and does nothing to itself. */
+	const suited = (who: string, does: string) =>
+		does === "eat"
+			? feeders
+			: [...people, ...things].filter((it) => it !== who);
+	const kept = (who: string, does: string) => {
+		if (!AT.includes(does)) return null;
+		const of = suited(who, does);
+		return at !== undefined && of.includes(at) ? at : (of[0] ?? null);
+	};
 	const change = (set: Record<string, string | number | null>) =>
 		session.edit([{ op: "change", id, set }]);
 	const named = (all: readonly string[]) =>
@@ -382,7 +392,7 @@ function Acting({
 				label="だれが"
 				value={what}
 				options={named(beasts)}
-				onChoose={(next) => change({ what: next })}
+				onChoose={(next) => change({ what: next, at: kept(next, how) })}
 			/>
 			<Choose
 				label="どうする"
@@ -391,8 +401,10 @@ function Acting({
 				onChoose={(next) =>
 					change({
 						how: next,
-						to: GOES.includes(next) ? (to ?? marks[0]!) : null,
-						at: AT.includes(next) ? (at ?? people[0] ?? null) : null,
+						to: GOES.includes(next)
+							? (to ?? marks.find((it) => it !== begins?.get(what))!)
+							: null,
+						at: kept(what, next),
 						times: OFTEN.includes(next) ? (times ?? null) : null,
 						...(next !== "tap" && { asks: null, sign: null }),
 					})
@@ -410,7 +422,7 @@ function Acting({
 				<Choose
 					label="だれに・何に"
 					value={at ?? ""}
-					options={[nobody, ...named([...people, ...things])]}
+					options={[nobody, ...named(suited(what, how))]}
 					onChoose={(next) => change({ at: next || null })}
 				/>
 			)}

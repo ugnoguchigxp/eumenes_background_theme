@@ -10,6 +10,20 @@ import type { V } from "../../algorithms/vector";
 import type { PropPlan, Worn } from "../../play/registered";
 import type { Bulk } from "../../player/drawn";
 import type { Rolls } from "./rolling";
+import {
+	circles,
+	falls,
+	goesDark,
+	pad,
+	parts,
+	popsOut,
+	pressedIn,
+	steady,
+	strikes,
+	swells,
+	swings,
+} from "./launches";
+import type { Plays } from "./playing";
 import type { Runs } from "./running";
 import { livery } from "./livery";
 
@@ -18,6 +32,8 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	label: string;
 	/** A file for each word that may stand there, called by the model's own name and that word; without it there is one. */
 	of?: Choice & { name: string };
+	/** The file for each word, if some of them share one and differ in how its parts go. */
+	files?: Readonly<Record<string, string>>;
 	/** Its file is plain, and it is painted as is asked for by these: ./livery.ts. */
 	paints?: Values;
 	/** Of the largest of them, shut. */
@@ -47,6 +63,10 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	rolls?: Rolls;
 	/** How it runs once it has come open by itself, by the word of `of`, or by none if there is but one file. */
 	runs?: Readonly<Record<string, Runs>>;
+	/** How its parts go once it has come open by itself, by the same. */
+	plays?: Readonly<Record<string, Plays>>;
+	/** All of it is among those parts, and it looks at whoever stands at its mark: one that is put before a wall looks into the room. */
+	looksBack?: true;
 	/** What of it keeps the light from the ground, as it lies in its file, if that is not one roll. */
 	bulks?: readonly Bulk[];
 	/** It has its own foot under it, and stands as high as on a table. */
@@ -370,56 +390,137 @@ export const models = {
 		},
 	},
 	launchscreen: {
-		version: 1,
+		version: 2,
 		label: "打ち上げを映す大画面",
 		means:
-			"The large screen of a control room, on which those who built a small rocket see it on its island, see what goes wrong with it, or see it fly as it should; it stands on the floor, nobody can carry it, nor stand where it is",
-		can: [],
+			"The large screen of a control room, on which those who built a small rocket see it fly; what it shows happens once it has come open, and till then the rocket climbs; it stands on the floor before a wall, by-the-window, and looks into the room; nobody can carry it, nor stand where it is",
+		can: ["comeOpen"],
 		of: {
 			name: "does",
 			means:
-				"what is seen on it: the rocket before it is lit, its engine on fire as it comes down again, its upper stage that swings about, its lower stage that runs into the upper one, how it rises, how it goes on with its lower engine out, how its stages part as they should, or its upper stage in orbit",
-			usual: "stands",
-			of: [
-				"stands",
-				"burns",
-				"rolls",
-				"bumps",
-				"rises",
-				"coasts",
-				"parts",
-				"orbits",
-			],
+				"what is seen on it once it comes open: its engine stops and it falls beside its island (falls), its upper stage swings about more and more (swings), the picture goes black (goes-dark), its engine stops and the lower stage runs into the upper one (strikes), its engine stops and after five seconds the stages part as they should (parts), its upper stage goes round the Earth (circles)",
+			usual: "falls",
+			of: ["falls", "swings", "goes-dark", "strikes", "parts", "circles"],
+		},
+		files: {
+			falls: "launchscreen-day",
+			swings: "launchscreen-space",
+			"goes-dark": "launchscreen-space",
+			strikes: "launchscreen-space",
+			parts: "launchscreen-space",
+			circles: "launchscreen-space",
 		},
 		size: [3.27, 2.34, 0.74],
+		looksBack: true,
+		plays: {
+			falls,
+			swings,
+			"goes-dark": goesDark,
+			strikes,
+			parts,
+			circles,
+		},
+	},
+	rocketpad: {
+		version: 1,
+		label: "発射台のロケット",
+		means:
+			"A small white rocket on its stand on an island, as high as a house, with the tower that held it: once it has come open its engine burns, smoke rolls out, and it goes up out of the picture; for a stage out of doors, further back; nobody can carry it, nor stand where it is",
+		can: ["comeOpen"],
+		size: [5, 9.65, 4.4],
+		plays: { "": pad },
 	},
 	rocketbody: {
-		version: 1,
+		version: 2,
 		label: "ロケットの胴体",
 		means:
 			"The lower stage of a small rocket, longer than a car, that lies on its cradle, for the hold of an aeroplane: it lies a step behind its mark, so that at by-the-window it stands clear of the wall; nobody can carry it",
-		can: [],
+		can: ["comeOpen"],
 		of: {
 			name: "does",
 			means:
-				"whether it is as it should be, has been pressed in by the air like an empty can, or has somebody's legs out of its open end too",
-			usual: "whole",
-			of: ["whole", "dented", "entered"],
+				"what becomes of it once it comes open: it is pressed in by the air in three blows like an empty can (pressed); or it is so already, and pops out again in three (pops), with somebody's legs out of its open end until five seconds before that",
+			usual: "pressed",
+			of: ["pressed", "pops"],
 		},
+		files: { pressed: "rocketbody", pops: "rocketbody" },
 		size: [6.2, 1.98, 1.76],
+		plays: { pressed: pressedIn, pops: popsOut },
+	},
+	tankcap: {
+		version: 1,
+		label: "空気の管のふた",
+		means:
+			"What is on the end of a rocket's tank, inside it: the pipe by which air gets in, shut by a cap with nuts round it, as low as the knees of whoever stands there; with a wrench one can mend it, that is turn its nuts; nobody can carry it",
+		can: [],
+		size: [1.05, 0.54, 0.46],
+	},
+	fuelpipe: {
+		version: 1,
+		label: "燃料の管",
+		means:
+			"Two ends of a thin pipe that a nut holds together, for a table and to be seen from near",
+		can: ["pickUp", "putDown"],
+		of: {
+			name: "nut",
+			means:
+				"whether its nut is of aluminium that the sea has eaten and has cracked, or a new one of steel",
+			usual: "cracked",
+			of: ["cracked", "sound"],
+		},
+		size: [0.36, 0.106, 0.1],
+		grip: { palm: [0.18, 0.055, 0], into: [-1, 0, 0] },
+	},
+	slosh: {
+		version: 1,
+		label: "中の見えるタンク",
+		means:
+			"A tank cut open, that hangs on a stand as high as a table: once it has come open what is in it swings from side to side; nobody can carry it",
+		can: ["comeOpen"],
+		of: {
+			name: "does",
+			means:
+				"whether what is in it swings more and more and has all of it swing (swells), or plates in it keep it steady (steady)",
+			usual: "swells",
+			of: ["swells", "steady"],
+		},
+		files: { swells: "slosh", steady: "slosh" },
+		size: [1.05, 2.08, 0.56],
+		raised: true,
+		plays: { swells, steady },
+	},
+	wreck: {
+		version: 1,
+		label: "ロケットの残骸",
+		means:
+			"What was left of a small rocket that came down: its engine, torn pieces of its skin and half of a ring, on the ground; nobody can carry it, nor stand where it is",
+		can: [],
+		size: [5.5, 1.66, 2.94],
 	},
 	dynamo: {
-		version: 1,
+		version: 2,
 		label: "火花の出るモーター",
 		means:
 			"An early electric motor on a bench, with brushes that grind on its ring; once it has come open it runs and throws sparks",
 		can: ["comeOpen"],
 		size: [1.06, 1.45, 0.56],
 		raised: true,
-		runs: { "": { at: [0, 0.97, 0], turns: 0.9, sparks: 3 } },
+		runs: {
+			"": {
+				at: [0, 0.97, 0],
+				turns: 0.9,
+				grinds: {
+					brushes: [
+						[-0.052, 0.982, 0.138],
+						[0.052, 0.982, 0.138],
+					],
+					down: 0.765,
+				},
+			},
+		},
 	},
 	fieldmotor: {
-		version: 1,
+		version: 2,
 		label: "磁石の力が回るモーター",
 		means:
 			"A motor whose four coils pull in turn, so that the iron in their middle runs after them and nothing touches it; it runs once it has come open",
@@ -431,7 +532,7 @@ export const models = {
 			usual: "steel",
 			of: ["dream", "back", "steel", "small"],
 		},
-		size: [1.21, 1.385, 0.56],
+		size: [1.2, 1.38, 0.42],
 		runs: {
 			dream: {
 				at: [0, 0.78, 0],
@@ -456,12 +557,12 @@ export const models = {
 		size: [1.22, 1.82, 0.63],
 	},
 	sandsketch: {
-		version: 1,
+		version: 2,
 		label: "砂に描いた図",
 		means:
 			"The same lines, drawn on the ground with a stick, as large as a table",
 		can: [],
-		size: [1.48, 0.04, 1.48],
+		size: [1.48, 0.031, 1.48],
 	},
 	rocketapart: {
 		version: 1,
@@ -543,6 +644,13 @@ export const models = {
 			room: [0.92, 0.15, 0.18],
 		},
 	},
+	housefly: {
+		version: 1,
+		label: "ハエ",
+		means: "A housefly that sits on a table; nobody can take it",
+		can: [],
+		size: [0.012, 0.007, 0.015],
+	},
 	comb: {
 		version: 1,
 		label: "くし",
@@ -570,10 +678,10 @@ export function fileOf(
 	name: ModelName,
 	asked: Readonly<Record<string, unknown>> = {},
 ) {
-	const { of }: Model = models[name];
+	const { of, files }: Model = models[name];
 	if (!of) return name;
 	const word = mended({ [of.name]: of }, asked)[of.name] ?? of.usual;
-	return `${name}-${word}`;
+	return files?.[String(word)] ?? `${name}-${word}`;
 }
 
 /** The same as whoever writes a script and whoever checks it have to know them. */

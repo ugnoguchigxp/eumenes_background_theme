@@ -16,7 +16,7 @@ import {
 import type { Frame, Size } from "../../src/play/film";
 import { filmed } from "../../src/player/camera";
 import { filmings, namesIn } from "../play/japanese";
-import { type Hidden, hiddenFrom } from "./hidden";
+import { type Crossed, crossedIn, type Hidden, hiddenFrom } from "./hidden";
 import type { Acting } from "./rules";
 
 /** Metres of a walk that is worth going along with. */
@@ -102,6 +102,8 @@ type Taken = {
 		others?: readonly string[];
 	}[];
 	hidden: Hidden[];
+	/** Who goes right through something. */
+	crossed: Crossed[];
 	/** Where nobody is heard for too long, by the seconds from its beginning: into the next scene, if that begins so. */
 	mute: { from: number; long: number }[];
 };
@@ -154,6 +156,7 @@ export function takenIn(
 			cuts,
 			missed,
 			hidden,
+			crossed: crossedIn(table, work, all, acting),
 			mute: mute
 				.filter(({ from }) => from >= table.from && from < table.to)
 				.map((it) => ({ from: it.from - table.from, long: it.to - it.from })),
@@ -218,39 +221,47 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 			camera && camera.how !== how ? `。${filmings[camera.how]}所が無い` : "";
 		return `${(to - at).toFixed(0)}秒 ${taken}${whos.length ? `（${whos.join("・")}${lost}）` : ""}`;
 	};
-	const scenes = all.map(({ scene, long, cuts, missed, hidden, mute }, i) => {
-		const { title, stage } = work.scenes.find(({ id }) => id === scene)!;
-		const same = cuts.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
-		const still = cuts.filter((it) => !goes(it));
-		const worst = still.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
-		const warned = [
-			...missed.map(
-				({ who, metres, why, others }) =>
-					`${nameOf(who)}が ${metres.toFixed(0)} m 歩くのに、付いていかない：${why}${others ? `（${others.map(nameOf).join("・")}）` : ""}`,
-			),
-			...hidden.map(
-				({ who, by, from, to, does, words }) =>
-					`${does === "says" ? "話す" : "歩く"}${nameOf(who)}が、${nameOf(by)}の後ろに ${(to - from).toFixed(1)}秒隠れる（場面の ${from.toFixed(0)}秒から${words ? `、「${words.slice(0, 14)}…」のころ` : ""}）`,
-			),
-			...mute.map(
-				({ from, long }) =>
-					`だれも話さない所が ${long.toFixed(1)}秒続く（場面の ${from.toFixed(0)}秒から。題材の試験は 5秒まで）`,
-			),
-			...(long > LONG && !cuts.some(({ how }) => how)
-				? ["付いていく・肩越し・顔・寄るが、1つも無い"]
-				: []),
-			...(worst && worst.to - worst.from > SAME
-				? [
-						`動かない同じ絵が ${(worst.to - worst.from).toFixed(0)}秒続く：${said(worst)}。顔だけの組か、動きを挟む`,
-					]
-				: []),
-		];
-		return [
-			`\n${i + 1}. ${title}（${nameOf(stage)}、${long.toFixed(0)}秒、いちばん長い絵 ${same ? (same.to - same.from).toFixed(0) : 0}秒）`,
-			`   ${cuts.map(said).join(" → ")}`,
-			...warned.map((it) => `   直す所：${it}`),
-		].join("\n");
-	});
+	const scenes = all.map(
+		({ scene, long, cuts, missed, hidden, crossed, mute }, i) => {
+			const { title, stage } = work.scenes.find(({ id }) => id === scene)!;
+			const same = cuts.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
+			const still = cuts.filter((it) => !goes(it));
+			const worst = still.toSorted(
+				(a, b) => b.to - b.from - (a.to - a.from),
+			)[0];
+			const warned = [
+				...missed.map(
+					({ who, metres, why, others }) =>
+						`${nameOf(who)}が ${metres.toFixed(0)} m 歩くのに、付いていかない：${why}${others ? `（${others.map(nameOf).join("・")}）` : ""}`,
+				),
+				...hidden.map(
+					({ who, by, from, to, does, words }) =>
+						`${does === "says" ? "話す" : "歩く"}${nameOf(who)}が、${nameOf(by)}の後ろに ${(to - from).toFixed(1)}秒隠れる（場面の ${from.toFixed(0)}秒から${words ? `、「${words.slice(0, 14)}…」のころ` : ""}）`,
+				),
+				...crossed.map(
+					({ who, by, at }) =>
+						`歩く${nameOf(who)}が、${nameOf(by)}を通り抜ける（場面の ${at.toFixed(0)}秒）。物か人の立ち位置を替える`,
+				),
+				...mute.map(
+					({ from, long }) =>
+						`だれも話さない所が ${long.toFixed(1)}秒続く（場面の ${from.toFixed(0)}秒から。題材の試験は 5秒まで）`,
+				),
+				...(long > LONG && !cuts.some(({ how }) => how)
+					? ["付いていく・肩越し・顔・寄るが、1つも無い"]
+					: []),
+				...(worst && worst.to - worst.from > SAME
+					? [
+							`動かない同じ絵が ${(worst.to - worst.from).toFixed(0)}秒続く：${said(worst)}。顔だけの組か、動きを挟む`,
+						]
+					: []),
+			];
+			return [
+				`\n${i + 1}. ${title}（${nameOf(stage)}、${long.toFixed(0)}秒、いちばん長い絵 ${same ? (same.to - same.from).toFixed(0) : 0}秒）`,
+				`   ${cuts.map(said).join(" → ")}`,
+				...warned.map((it) => `   直す所：${it}`),
+			].join("\n");
+		},
+	);
 	const cuts = all.flatMap((it) => it.cuts);
 	const counted = Object.entries(filmings).map(([how, name]) => {
 		const own = cuts.filter((it) => kindOf(it) === how);

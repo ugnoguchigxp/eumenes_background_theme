@@ -28,9 +28,10 @@ const middle = ({ x, z, yaw }: Post, turn: 1 | -1, r: number) =>
 /** Metres that a horse as high as that needs from the middle of a turn to its own. */
 export const turnsIn = (high: number) => 0.85 * high;
 
-export function pathOf(from: Post, to: Post, radius: number): Path {
+/** Every way of that kind, the shortest first. */
+export function pathsOf(from: Post, to: Post, radius: number): Path[] {
 	if (!(radius > 0)) throw new RangeError("a way has to turn in some room");
-	let best: Path | undefined;
+	const all: Path[] = [];
 	for (const a of [1, -1] as const)
 		for (const b of [1, -1] as const) {
 			const [ax, az] = middle(from, a, radius);
@@ -49,21 +50,21 @@ export function pathOf(from: Post, to: Post, radius: number): Path {
 			);
 			const first = round(a * (heading - from.yaw)) * radius;
 			const last = round(b * (to.yaw - heading)) * radius;
-			const total = first + straight + last;
-			if (best && best.total <= total) continue;
-			best = {
+			all.push({
 				from,
 				radius,
-				total,
+				total: first + straight + last,
 				pieces: [
 					{ turn: a, long: first },
 					{ turn: 0, long: straight },
 					{ turn: b, long: last },
 				],
-			};
+			});
 		}
-	return best!;
+	return all.toSorted((a, b) => a.total - b.total);
 }
+export const pathOf = (from: Post, to: Post, radius: number): Path =>
+	pathsOf(from, to, radius)[0]!;
 
 /** Where it is on such a way after so many metres of it; before its beginning and after its end it goes straight on. */
 export const wayOn =

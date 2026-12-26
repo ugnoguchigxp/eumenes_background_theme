@@ -69,23 +69,20 @@
 | ゲーム少年と、五十年の難問（デミス・ハサビス） | 学生のハサビス `man-soft`、生物学の友人 `young-man-bright`、デミス・ハサビス `man-soft`、開発の仲間 `man-rough`、友人、三十年後 `young-man-bright` |
 | 舞台の上の一問一答（ヘレン・ケラー、1920年） | ヘレン・ケラー `young-woman-dry`、お客 `young-man-bright` |
 | 窓口まで来てください（教皇レオ十四世と銀行） | レオ十四世 `older-man-kind`、電話の係 `woman-firm`、仲間の神父 `older-man-sharp`、銀行の頭取 `man-commanding` |
-| チップの代わりに（アインシュタイン、1922年） | アインシュタイン `man-calm`、配達の人 `young-man-bright`、競売の人 `woman-lively`、買い手 `man-commanding` |
-| 引退に失敗した人（セルゲイ・ブリン） | セルゲイ・ブリン `man-calm`、カフェの人 `young-woman-dry`、若い社員 `young-man-bright` |
 | 天には、もう無い（タルムード） | エリエゼル `older-man-sharp`、ヨシュア `man-commanding`、ほかの賢者 `man-soft` |
 | 怒らない先生と、片足の男（タルムード） | せっかちな男 `young-man-bright`、シャンマイ `older-man-sharp`、ヒレル `older-man-kind`、賭けをした男 `man-rough` |
 | 五日間の恋（ロミオとジュリエット） | ジュリエット `young-woman-bright`、ロミオ `young-man-bright`、友人ベンヴォーリオ `man-rough`、ロレンス神父 `older-man-kind` |
-| 宇宙の配管工（アルテミス2、2026年4月） | クリスティーナ・コック `woman-low`、乗組員 `man-rough`、管制室 `young-woman-dry` |
 | 一生、砂糖水を売るのか（スティーブ・ジョブズ、1983年） | スティーブ・ジョブズ `young-man-serious`、ジョン・スカリー `man-calm`、ペプシの部下 `young-woman-dry`、老いたスカリー `man-calm` |
 | 十分で終わる会議（マーク・ザッカーバーグ、2006年） | マーク・ザッカーバーグ `young-man-serious`、ピーター・ティール `man-calm`、ジム・ブライヤー `man-commanding`、書記 `young-woman-bright` |
 | 夕日と、回る磁石（ニコラ・テスラ） | ニコラ・テスラ `young-man-serious`、友人 `man-rough`、ペシュル教授 `man-commanding` |
 | 二十年の遅刻と、動かない寝台（オデュッセイア） | ペネロペ `woman-low`、オデュッセウス `man-commanding`、乳母 `older-woman-warm`、ぼろを着た老人（オデュッセウス） `man-commanding`、求婚者 `young-man-serious` |
-| 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、羽の衣のロキ `man-soft`、侍女（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
-| お礼は、パスタ三かご（ディカプリオ、2026年） | ニッキー・グレイザー `woman-lively`、配達の人 `young-woman-bright` |
+| 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、羽のマントのロキ `man-soft`、お手伝いの娘（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
 | 一人では、間に合わない（ハッチンスの、軍艦の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、班長 `man-rough`、記録係 `young-man-serious`、機関室の人 `man-calm`、エドウィン・ハッチンス `older-man-kind` |
 | 数字を覚えない、パイロット（ハッチンスの、操縦室の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、機長 `man-calm`、副操縦士 `woman-firm`、エドウィン・ハッチンス `older-man-kind` |
 | いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively`、お客さん `older-woman-sharp`、二人目のお客さん `older-man-sharp`、三人目のお客さん `man-soft` |
 | うまくいく方法だけでは、危ない（ジェームズ・マーチ） | 若い社員 `young-man-bright`、先輩 `woman-low`、ジェームズ・マーチ `older-man-sharp`、学生 `young-woman-dry`、もう一人の学生 `young-man-serious` |
 | 良くする前に、必要かを聞く（テスラの、電池の工場） | 若い社員 `young-man-bright`、先輩 `woman-low`、イーロン・マスク `man-calm`、作業の人 `young-man-serious`、電池の安全の係 `woman-firm`、音とゆれの係 `man-rough` |
+| 計算のできる馬（賢いハンス、1904年） | オステン `older-man-sharp`、プフングスト `young-man-serious`、シュトゥンプ教授 `man-calm`、グレーテ `woman-lively`、オットー `man-rough`、いまの技術者 `young-woman-dry` |
 
 次の2本だけは、配役が JSON ではなく、音の台帳（`scripts/sound/<作品>.ts` の `voices`）にあります。
 

@@ -2,7 +2,7 @@
 
 `src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
 
-いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・乗り物の室内・家・橋・舟・積もる雪・屋外の広場・手で書いた字・NYC のビル群・マンハッタン全島です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・乗り物の室内・家・橋・舟・積もる雪・屋外の広場・手で書いた字・NYC のビル群・マンハッタン全島・馬です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
 
 ## 約束
 
@@ -603,3 +603,7 @@ const loco = train({ ...trainKinds.steam, drivers: 4 }, 7); // 動輪の数だ�
 - **`extra.part`** は部位の番号です（`trainParts`：`body`・`glass`・`frame`・`accent`・`gear`）。色は使う側が決めます。
 - three.js では `src/parts/trains/three.ts` の `createSceneTrains(種類)` が、`build(種)` で1両、`formation(両数, 種)` で編成（両端が先頭車、蒸気は機関車と客車）を返します。材料は種類ごとに共有し、形は `disposeTrain` で返します。
 - Blender での試作は `bun scripts/trains/trial.ts` で OBJ に出し、`verification-reports/trains/` の絵で比べます。
+
+## 馬（`algorithms/horse`）
+
+品種・年齢・体つき・毛色・馬具の値から、骨の入った馬を1頭作ります。動き（歩く、駆ける、足で地面をたたく、食べるなど）も同じ入口の `motion` にあります。値、動き、足し方は[値から作る馬](horses.md)にあります。

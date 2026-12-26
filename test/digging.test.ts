@@ -1,17 +1,9 @@
 /** Digging: how long it takes, what can be dug and what is there afterwards, and the hole itself in numbers. */
 import { expect, test } from "bun:test";
 import { registered as everything } from "../scripts/play/registered";
+import { STROKE, STROKES, strokesTo } from "../src/algorithms/strokes";
 import { check, type Judgement, type Registered } from "../src/play";
-import {
-	digLong,
-	dug,
-	LOWERED,
-	RAISED,
-	STROKE,
-	STROKES,
-	strokeAt,
-	strokesTo,
-} from "../src/play/digging";
+import { digLong, dug, LOWERED, RAISED, strokeAt } from "../src/play/digging";
 import { lying } from "../src/play/beginning";
 import { nothing } from "../src/play/standing";
 import {
@@ -191,7 +183,7 @@ test.each(["earth", "snow"] as Ground[])(
 		const many = 1 + facesOf().reduce((most, i) => Math.max(most, i), 0);
 		const shape = {
 			position: new Float32Array(many * 3),
-			colour: new Float32Array(many * 3),
+			colour: new Float32Array(many * 4),
 		};
 		const shaped = shaping(ground);
 		const long = 2 * STROKE + STROKES.lands;

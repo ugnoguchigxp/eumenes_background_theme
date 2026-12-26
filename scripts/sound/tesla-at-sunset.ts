@@ -1,6 +1,6 @@
 /** How a magnet turns that nobody sees (../play/tales/tesla-at-sunset.json) is heard. */
 import tale from "../play/tales/tesla-at-sunset.json" with { type: "json" };
-import { door, evening, hall, tick } from "./common";
+import { evening, hall, tick } from "./common";
 import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
@@ -24,7 +24,6 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		),
 		still: around("夜の部屋", "A silent bedroom at night, faint wind", -40),
 		tick,
-		door,
 		sparks: once("火花", "Electric sparks crackling and buzzing", 2, -23, {
 			above: 200,
 		}),
@@ -67,7 +66,7 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		"music-class": music(
 			"BGM（火花の出る機械）",
 			`${salon}, light and curious, a clever idea, then held back and a little sad`,
-			72,
+			82,
 			100,
 		),
 		"music-search": music(
@@ -79,7 +78,7 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		"music-park": music(
 			"BGM（夕日の公園）",
 			`${salon}, slow walk at sunset, poetic, warm and full of longing`,
-			84,
+			92,
 			76,
 		),
 		"music-turning": music(
@@ -91,7 +90,7 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		"music-proof": music(
 			"BGM（見たとおり）",
 			`${salon}, brisk and hopeful, proud and warm`,
-			60,
+			64,
 			116,
 		),
 	},
@@ -107,17 +106,17 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 		strasbourg: { around: ["hall-1"], music: ["music-proof-1"] },
 		lab: { around: ["hall-1"], music: ["music-proof-1"] },
 		society: { around: ["hall-1"], music: ["music-proof-1"] },
+		again: { around: ["hall-1"], music: ["music-park-1"] },
 		end: { around: ["evening-1"], music: ["music-park-1"] },
 	},
 	deeds: [
 		["「ばちばち", "sparks-1"],
 		["「回る所へ、電気", "sparks-2"],
-		["class walk professor", "door-1", 4.7],
 		["「耳が、", "tick-1", 3.4],
 		["「ハエが一匹", "fly-1", 0.2],
-		["sick startle tesla", "thud-1"],
+		["sick startle tesla-ill", "thud-1"],
 		["walk feel tesla surprised", "crack-1"],
-		["「大きな輪を", "drawing-1", 2.2],
+		["「テスラは、砂の上に", "drawing-1", 2.2],
 		["「まわりの四つは", "motor-1"],
 		["「電気を流す順番", "motor-2"],
 		["「回りました", "motor-1"],

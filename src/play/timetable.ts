@@ -13,6 +13,7 @@ import {
 	creaturesOf,
 	type Gone,
 	type Life,
+	livesOn,
 	onStage,
 } from "./creatures";
 import { choreLies, choreLong, chores } from "./chores";
@@ -28,7 +29,8 @@ import {
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
 import { type Camera, showing } from "./camera";
-import { type LightCue, SHOCK_LONG } from "./lighting";
+import type { LightCue } from "./lighting";
+import { litBy } from "./lit";
 import type { Struck } from "./blows";
 import { striking } from "./striking";
 import { setsOf } from "./gaps";
@@ -270,9 +272,22 @@ export function timetables(
 			from: tables.at(-1)?.to ?? 0,
 			last: scene.begins === "as-left" ? last : undefined,
 		});
+		// (Whatever somebody is made into in it lives from then on.)
+		const comes = new Set(
+			scene.beats.flatMap(({ events }) =>
+				events.map((it) => (it.do === "cast" ? it.into : undefined)),
+			),
+		);
 		for (const [n, [id, is]] of [...lives].entries())
-			if (table.things.has(id))
-				table.lives.set(id, { is, seed: work.seed + n, acts: [], goes: [] });
+			if (table.things.has(id) || comes.has(id))
+				table.lives.set(
+					id,
+					livesOn(
+						is,
+						work.seed + n,
+						scene.begins === "as-left" ? last?.lives.get(id) : undefined,
+					),
+				);
 		const tallOf = tallIn(work, props);
 		const by = { ...timing, prelude, spells, perchOf, slowed, tallOf };
 		lay(table, scene, { opening, plays }, stage, by, work.seed);
@@ -463,17 +478,9 @@ function lay(
 			case "shot":
 				// (Laid down once it is known where all of the beat walk.)
 				return 0;
-			case "light": {
-				if (rule && !film) return 0;
-				const { how, on } = event;
-				const of = on === undefined ? {} : { on };
-				table.lights.push(
-					how === "shock"
-						? { from, until: from + SHOCK_LONG, how, ...of }
-						: { from, how: how === "auto" ? "off" : how, ...of },
-				);
+			case "light":
+				if (!rule || film) table.lights.push(litBy(event, from));
 				return 0;
-			}
 			case "look":
 				table.people
 					.get(event.who)!

@@ -68,7 +68,18 @@ const bodyOf = ({
 ];
 const shapeOf = (person: Person) => {
 	const { looks, kinds, face, mood } = person;
-	return [bodyOf(person), padded(person), looks, kinds, face, mood];
+	return [
+		bodyOf(person),
+		padded(person),
+		looks,
+		kinds,
+		face,
+		mood,
+		person.look.relief,
+		person.portrait,
+		person.look.lidBalance,
+		person.look.smileWidth,
+	];
 };
 /** Brow and eye share the room there is: ./face-rules.ts. Too little of it moves for clothes to be made anew. */
 const faceOf = (person: Person) => {

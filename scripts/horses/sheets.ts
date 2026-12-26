@@ -1,5 +1,11 @@
 /** Which horses are looked at together, and from where. */
-import { breeds, coats, type HorseAsked, stars, tacks } from "../../src/algorithms/horse";
+import {
+	breeds,
+	coats,
+	type HorseAsked,
+	stars,
+	tacks,
+} from "../../src/algorithms/horse";
 import {
 	type GaitName,
 	type HorseAct,
@@ -18,7 +24,12 @@ const side: View = { turn: Math.PI / 2 };
 const before: View = { turn: 0.75 };
 const HEAD = [0, 1.06, 0.84] as const;
 const from = (...views: readonly View[]) => views;
-const HANS: Asked = { breed: "trotter", coat: "black", star: "star", tack: "halter" };
+const HANS: Asked = {
+	breed: "trotter",
+	coat: "black",
+	star: "star",
+	tack: "halter",
+};
 /** One act at some of its seconds. */
 const acting = (
 	asked: Asked,
@@ -57,7 +68,12 @@ const acts: Record<string, (asked: Asked) => Sheet> = {
 	trot: walking("trot"),
 	canter: walking("canter"),
 	tap: (asked) =>
-		acting(asked, { how: "tap", ...tapping(3) }, [0, 0.25, 0.45, 0.6, 0.85, 1.1, 1.3, 1.38, 2.5, 2.7], front),
+		acting(
+			asked,
+			{ how: "tap", ...tapping(3) },
+			[0, 0.25, 0.45, 0.6, 0.85, 1.1, 1.3, 1.38, 2.5, 2.7],
+			front,
+		),
 	deeds: (asked) => ({
 		...acting(asked, { how: "nod", lasts: 1 }, [], front),
 		across: 5,

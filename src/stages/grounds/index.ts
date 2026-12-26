@@ -27,6 +27,7 @@ import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
 import { createMirrorWater } from "../open-water";
 import { floorFor } from "./floors";
+import { createLowSun } from "./low-sun";
 import { growing, sortsOf } from "../open-growing";
 import { beyondGlsl } from "../open-beyond";
 import { createLying, overhead } from "../open-lying";
@@ -195,6 +196,11 @@ export const createGround =
 					mesh.renderOrder = k + 1;
 				}
 				scene.add(...drawn);
+				const lowSun =
+					plan.scenery.sunset === "ahead"
+						? createLowSun(shared.uSunDir!)
+						: undefined;
+				if (lowSun) scene.add(lowSun.mesh);
 				const mirror =
 					land.by &&
 					createMirrorWater(
@@ -251,6 +257,7 @@ export const createGround =
 						const on = lampsIn(day);
 						lamps.uLampColour.value.set(...LAMPLIGHT).multiplyScalar(on);
 						lying.set(day);
+						lowSun?.light(day);
 					},
 					water({ eye, camera, second, day, standing }) {
 						water?.update([0, 0], [...eye], second, day, {
@@ -280,6 +287,7 @@ export const createGround =
 						water?.dispose();
 						mirror?.dispose();
 						lying.dispose();
+						lowSun?.dispose();
 						face?.dispose();
 					},
 				};

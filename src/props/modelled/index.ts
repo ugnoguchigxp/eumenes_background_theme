@@ -13,9 +13,11 @@ import { about, add, sub, type V } from "../../algorithms/vector";
 import type { Bulk, Grip, Grips, PropDrawn } from "../../player/drawn";
 import { celledPieces } from "../cel";
 import { followed } from "../made";
+import { grinding } from "./grinding";
 import { liveryOf, type Picture } from "./livery";
 import { fetched, type FileName, type Piece } from "./load";
 import { isRolling, rolling, type Rolling } from "./rolling";
+import { playing } from "./playing";
 import { isRunning, running } from "./running";
 import { fileOf, type Model, type ModelName, models } from "./plans";
 
@@ -122,6 +124,11 @@ export const drawnModel =
 		const runs = model.runs?.[word];
 		const run = runs && running(runs, lid, middle);
 		if (run) object.add(run.object);
+		const plays = model.plays?.[word];
+		const play = plays && playing(plays, middle);
+		if (play) object.add(play.object);
+		if (play && model.looksBack) play.object.rotation.y = Math.PI;
+		const grinds = runs?.grinds && grinding(runs, runs.grinds, middle);
 		const loads = fetched(fileOf(name, asked) as FileName).then((plain) => {
 			const pieces = model.paints ? paintedBy(plain, asked) : plain;
 			for (const { geometry } of pieces)
@@ -132,7 +139,9 @@ export const drawnModel =
 				to.add(drawn.object);
 			};
 			const goes = (it: Piece) =>
-				(!!parts && isRolling(it.part)) || (!!run && isRunning(it.part));
+				(!!parts && isRolling(it.part)) ||
+				(!!run && isRunning(it.part)) ||
+				!!play?.groups.has(it.part);
 			for (const moves of [false, true])
 				put(
 					pieces.filter((it) => it.lid === moves && !goes(it)),
@@ -145,6 +154,11 @@ export const drawnModel =
 				);
 			for (const it of pieces)
 				if (run && isRunning(it.part)) put([it], run.groupOf(it.part));
+			for (const [name, group] of play?.groups ?? [])
+				put(
+					pieces.filter((it) => it.part === name),
+					group,
+				);
 			if (gone) for (const each of all) each.dispose();
 		});
 		const ready = parts
@@ -165,12 +179,20 @@ export const drawnModel =
 			floats: 0,
 			bulks: () => bulks,
 			...(parts && { rolls: parts.set }),
-			...(run && { runs: run.set }),
+			...(run && {
+				runs(seconds) {
+					run.set(seconds);
+					grinds?.set(seconds);
+				},
+			}),
+			...(grinds && { sparks: grinds }),
+			...(play && { runs: play.set }),
 			...(model.raised && { raised: true }),
 			...(model.wears && { wears: { on: model.wears } }),
 			dispose() {
 				gone = true;
 				parts?.dispose();
+				grinds?.dispose();
 				for (const each of all) each.dispose();
 			},
 		};

@@ -202,7 +202,14 @@ export function mouthOf(p: Person, { half, sizes }: Drawing) {
 	const kind = mouths[p.kinds.mouth] ?? {};
 	const asked = (name: string) => (p.face as Record<string, number>)[name] ?? 0;
 	const unit = half * 1000;
-	const wide = sizes.mouthHalf * unit;
+	// The resting width is part of the skull fit. A smile travels across
+	// the cheek without pushing the pupils or the nose out of the way.
+	const room = Math.max(
+		0,
+		Math.min(0.64, 0.72 * sizes.jawHalf) - sizes.mouthHalf,
+	);
+	const travel = 0.24 * p.look.smileWidth * Math.max(smile, laugh);
+	const wide = (sizes.mouthHalf + Math.min(room, travel)) * unit;
 	const open = laugh > 0.3 ? laugh : 0;
 	/** Who laughs has them up already. */
 	const rise =
@@ -211,13 +218,14 @@ export function mouthOf(p: Person, { half, sizes }: Drawing) {
 			0.25 * laugh -
 			0.3 * pout -
 			0.22 * browsDown +
-			((kind.rise ?? 0) + 0.14 * asked("mouthCorner")) *
+			((kind.rise ?? 0) + (p.portrait ? 0.35 : 0.14) * asked("mouthCorner")) *
 				(1 - Math.min(1, laugh * 1.6))) *
 		0.1;
 	return {
 		wide,
-		rise: rise * unit,
-		gape: open * 0.19 * unit,
+		rise: rise * unit * (1 - 0.32 * p.look.relief * Math.min(1, 2 * open)),
+		// More of the teeth can show without driving the lids into a full laugh.
+		gape: open * (0.19 + 0.075 * p.look.relief * (1 - open)) * unit,
 		at: -sizes.mouthAt * unit,
 		bow: open ? 0 : (kind.bow ?? 0.03) * 0.1 * unit,
 		upper: ((kind.upper ?? 0.5) + 0.2 * asked("lipUpperFull")) * 0.1 * unit,
@@ -290,13 +298,15 @@ function folds(p: Person): Line[] {
 	const { smile = 0, laugh = 0 } = p.mood;
 	const glad = Math.max(smile * 0.55, laugh) * from(34, 20);
 	const soft = 1 - 0.35 * woman;
+	const relief = p.look.relief;
+	const lift = relief * glad;
 	return [
 		// From the wing of the nose round the corner of the mouth.
 		line(
 			[
-				["nose", 1.42, 0.55],
-				["mouth", 1.14, 1.35],
-				["mouth", 1.38, -0.1],
+				["nose", 1.42 - 0.43 * relief, 0.55],
+				["mouth", 1.14 + 0.12 * lift, 1.35 + 0.75 * lift],
+				["mouth", 1.38 - 0.26 * relief, -0.1 - 0.98 * relief],
 			],
 			[0.5, 1.25, 0.3],
 			0.4,
@@ -399,7 +409,11 @@ const lay = (out: Vector4[], lines: Line[], { half, sizes }: Drawing) => {
 };
 /** Three rows of four numbers to a line: where it begins and is pulled; where it ends, its tone, its side; its halves. */
 export function inked(out: Vector4[], p: Person, drawing: Drawing) {
-	lay(out, [...nose(p), ...mouth(p, drawing), ...folds(p)], drawing);
+	const lines = [...nose(p), ...mouth(p, drawing), ...folds(p)];
+	if (!p.look.smileWidth) return lay(out, lines, drawing);
+	// Keep the seam, corners and cheek folds on the painted lip.
+	const mouthHalf = mouthOf(p, drawing).wide / (drawing.half * 1000);
+	lay(out, lines, { ...drawing, sizes: { ...drawing.sizes, mouthHalf } });
 }
 
 /** How the thickness of a brow goes, from the nose outward, its thickest being 1: full at first, then to a point. */
@@ -440,6 +454,7 @@ export function browed(
 			(s.browUp +
 				0.055 * (1 - 0.2 * man) -
 				below +
+				0.075 * p.look.browArch * (4 * t * (1 - t) - 0.5) +
 				(t - 0.5) * wide * turn +
 				0.075 * browsUp -
 				browsDown * (0.075 - 0.06 * t)) *

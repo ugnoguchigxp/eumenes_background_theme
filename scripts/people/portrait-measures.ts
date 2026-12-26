@@ -47,6 +47,7 @@ export function portraitMeasures(model: Model) {
 			arch: (brow[4]!.y - (brow[0]!.y + brow[8]!.y) / 2) / mm,
 			noseLength: (s.noseAt / 2 + z.noseLength! / width) / 2,
 			noseWidth: (s.noseHalf + z.noseWidth! / width) / 2,
+			noseBridge: z.noseBridge! / width,
 			projection: z.noseForward! / width,
 			noseTip: z.noseUpturn! / width,
 			noseToMouth: (s.mouthAt - s.noseAt) / 2,

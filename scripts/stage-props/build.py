@@ -17,6 +17,7 @@ import flip_phone
 import fluff
 import goatcart
 import hand_horn
+import housefly
 import jetliner
 import landlines
 import launchscreen
@@ -28,7 +29,9 @@ import phones
 import podium
 import portrait
 import radiator
+import rocketbits
 import rocketbody
+import rocketpad
 import scales
 import serpent
 import sheepdog
@@ -39,7 +42,7 @@ import winding_key
 
 work, *names = sys.argv[sys.argv.index("--") + 1 :]
 # What makes each of them; one of which there are several is told which.
-alone = {"bicycle": bicycle, "calculator": calculator, "chopsticks": chopsticks, "comb": comb, "goatcart": goatcart, "hand-horn": hand_horn, "necklace": necklace, "radiator": radiator, "rocketapart": rocketbody.apart, "scales": scales, "sheepdog": sheepdog, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
+alone = {"bicycle": bicycle, "calculator": calculator, "chopsticks": chopsticks, "comb": comb, "goatcart": goatcart, "hand-horn": hand_horn, "housefly": housefly, "necklace": necklace, "radiator": radiator, "rocketapart": rocketbody.apart, "rocketbody": rocketbody, "rocketpad": rocketpad, "tankcap": rocketbody.cap, "scales": scales, "sheepdog": sheepdog, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
 telephones = {
     "smartphone": (mobiles.smartphone, phone_web.smartphone),
     "flip-phone": (flip_phone.detailed, flip_phone.web),
@@ -75,8 +78,8 @@ for name in names:
         motors.motor(of)
     elif name in ("motorsketch", "sandsketch"):
         motors.sketch(name)
-    elif what == "rocketbody":
-        rocketbody.built(of)
+    elif what in ("fuelpipe", "slosh", "wreck"):
+        rocketbits.built(name)
     elif what == "jetliner":
         jetliner.built(of)
     elif what == "stovecat":

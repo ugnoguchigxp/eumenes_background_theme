@@ -213,7 +213,7 @@ export const drawnBy =
 			if (laid) put(laidOut({ ...part, laid }, { middle, away: !!make.away }));
 		const others = thing.parts.filter(({ laid }) => !laid);
 		if (!shapes && others.length)
-			put(
+			({ bite } = put(
 				drawn(
 					others.filter(
 						(part) =>
@@ -222,8 +222,9 @@ export const drawnBy =
 					),
 					held,
 					make.grained,
+					make.within,
 				),
-			);
+			));
 		const lids = moving.map(({ parts, ...rest }) => ({
 			...rest,
 			lid: put(drawn(parts, held, make.grained)).object,

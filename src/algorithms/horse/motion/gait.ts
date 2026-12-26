@@ -94,8 +94,11 @@ function phaseAt(gone: number, many: number): number {
 	if (gone > all - RAMP) return many - back(all - gone);
 	return gone - RAMP + 1;
 }
+/** Metres that are no way: it is there already, and lifts no foot for them. */
+const NOTHING = 0.01;
 /** How long it takes to go so far at its own pace, or at so many parts of that; and how far it is at each second of it. */
 export function paced(gait: GaitName, total: number, high: number, pace = 1) {
+	if (total < NOTHING) return { seconds: 0, gone: () => total };
 	const { many, long } = stridesOf(gait, total, high);
 	const own = gaits[gait];
 	// (Small horses take more strides: these are slower the longer their legs are.)
@@ -141,6 +144,8 @@ export function going(
 	const here = way(at);
 	const [c, s] = [Math.cos(here.yaw), Math.sin(here.yaw)];
 	const feet = {} as Record<FootName, Foot>;
+	/** (It stood flat before the first: no heel is up at once.) */
+	const heel = 0.45 * gently((phase - first) / 0.14);
 	for (const name of ["LF", "RF", "LH", "RH"] as const) {
 		const stand = stands[name];
 		// The foot is down round the middle of each time that it bears: there it stands right under where it belongs. What
@@ -151,6 +156,8 @@ export function going(
 		const middle = (k: number) => {
 			const lands = k + own.at[name];
 			if (lands - (1 - own.down) < first - 1e-6) return 0;
+			// (On its last step it comes down where it is to stand.)
+			if (lands + own.down > last - 1e-6) return total;
 			// (A fore foot comes down further ahead, and leaves sooner.)
 			const middle = lands + own.down / 2 + (name[1] === "F" ? 0.045 : 0);
 			return goneBy(middle - first, many) * long;
@@ -172,7 +179,7 @@ export function going(
 		if (t < own.down || step < 1e-6) {
 			// (Its heel comes up before the toe leaves.)
 			const on = clamp((t - own.down * (1 - PUSH)) / (own.down * PUSH));
-			feet[name] = { at: from, pitch: 0.45 * much * on ** 2 };
+			feet[name] = { at: from, pitch: heel * much * on ** 2 };
 			continue;
 		}
 		// (All four stand after the last stride.)
@@ -187,7 +194,7 @@ export function going(
 				up * much,
 				from[2] + (to[2] - from[2]) * on,
 			],
-			pitch: Math.max(pitch, 0.45 * (1 - air * 4)) * much,
+			pitch: Math.max(pitch, heel * (1 - air * 4)) * much,
 		};
 	}
 	const calm = gently(phase - first) * gently(last - phase);
@@ -213,6 +220,7 @@ export function landings(
 	{ gait, total }: Pick<Going, "gait" | "total">,
 	high: number,
 ) {
+	if (total < NOTHING) return [];
 	const own: Gait = gaits[gait];
 	const { many, long } = stridesOf(gait, total, high);
 	const first = ((own.at.RH + own.down) % 1) + 1;

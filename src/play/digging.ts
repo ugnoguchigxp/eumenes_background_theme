@@ -1,31 +1,15 @@
 /** Digging: stroke by stroke of a shovel a hole comes open, and with the last one what is buried in it is there to be seen. */
+import { STROKE, STROKES } from "../algorithms/strokes";
 import type { PropPlan } from "./registered";
 import type { Event, Use } from "./script";
 import { shutIn, type Standing } from "./standing";
 import type { Lying, Timetable } from "./timetable";
 
-/** Seconds of one stroke; and those in which the shovel is raised before the first, and lowered after the last. */
-export const STROKE = 2.7;
+/** Seconds in which the shovel is raised before the first stroke, and lowered after the last. */
 export const RAISED = 1;
 export const LOWERED = 1.1;
 /** So many strokes there are at the least. */
 const LEAST = 2;
-/**
- * Seconds within a stroke: when its blade strikes the ground, when a foot is on it, when it has been trodden down, from
- * when to when its handle is borne down, so that the ground heaves, when the blade is up with what is on it, when that is
- * flung off, and when all of it has come down again.
- */
-export const STROKES = {
-	strikes: 0.42,
-	treads: 0.8,
-	sunk: 1.04,
-	bears: 1.14,
-	heaved: 1.54,
-	up: 1.86,
-	flings: 2.14,
-	lands: 2.64,
-} as const;
-
 /** Seconds that somebody digs who is to do so for that long at the least: in whole strokes. */
 export const digLong = (least: number) =>
 	RAISED +
@@ -43,10 +27,6 @@ export function strokeAt(since: number, long: number) {
 	);
 	return { stroke, at: Math.min(STROKE, Math.max(0, t - stroke * STROKE)) };
 }
-/** How many strokes a hole comes open in that is so for `long` seconds, from the first of them until all has come down. */
-export const strokesTo = (long: number) =>
-	Math.round((long - STROKES.lands) / STROKE) + 1;
-
 /** Whether it is a hole to be dug out, and not what one digs with. */
 export const isPit = ({ can, uses }: Pick<PropPlan, "can" | "uses">) =>
 	can.includes("comeOpen") && !!uses?.includes("dig");

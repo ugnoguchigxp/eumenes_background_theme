@@ -35,9 +35,9 @@
 	"lose-1": "[\"music\",\"Three slow descending comic notes on a bassoon, sad failure, clumsy, very short musical sting, 1920s light theatre orchestra, dry, no vocals\",4,null,null,null,1]",
 	"lose-2": "[\"music\",\"Three slow descending comic notes on a bassoon, sad failure, clumsy, very short musical sting, 1920s light theatre orchestra, dry, no vocals\",4,null,null,null,2]",
 	"music-lecture-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, eager and stubborn, always one step further, comic\",66,112,null,null,1]",
-	"music-park-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, slow walk at sunset, poetic, then turning round and round with joy\",90,88,null,null,1]",
+	"music-park-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, slow walk at sunset, poetic, warm and full of longing\",92,76,null,null,1]",
 	"music-joke-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, brisk factory work, hurried and proud\",42,132,null,null,1]",
-	"music-proof-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, bright waltz turning smoothly, proud and warm\",44,120,null,null,1]",
+	"music-proof-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, brisk and hopeful, proud and warm\",64,116,null,null,1]",
 	"step-gravel-1": "[\"sound-effect\",\"One single soft footstep on a fine gravel path, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-gravel-2": "[\"sound-effect\",\"One single soft footstep on a fine gravel path, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
 	"step-gravel-3": "[\"sound-effect\",\"One single soft footstep on a fine gravel path, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
@@ -64,7 +64,7 @@
 	"thud-1": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"thud-2": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
 	"thud-3": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
-	"music-class-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, light and curious, a clever idea, then held back and a little sad\",72,100,null,null,1]",
+	"music-class-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, light and curious, a clever idea, then held back and a little sad\",82,100,null,null,1]",
 	"music-search-1": "[\"music\",\"instrumental, solo cello and sparse low piano, lonely walk at night, searching and tense, slow, acoustic, no vocals\",78,66,null,null,1]",
 	"music-turning-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, bright waltz turning round and round with joy, growing and growing\",56,132,null,null,1]"
 }

@@ -383,6 +383,7 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 					"liner",
 					"shadow",
 					"lowerLid",
+					"lidBalance",
 				),
 				look,
 			),
@@ -393,7 +394,10 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 			kind("nose", "mouth", 0.6),
 			heading("口の形"),
 			kind("mouth", "mouth", 0.15),
-			...ranges(only("目元と口元", "lipColour"), look),
+			...ranges(
+				only("目元と口元", "lipColour", "smileWidth", "cornerBalance"),
+				look,
+			),
 			...fine("鼻", "口"),
 		],
 		brows: [

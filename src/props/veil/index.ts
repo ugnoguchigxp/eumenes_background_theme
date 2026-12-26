@@ -15,27 +15,29 @@ const rgb = (r: number, g: number, b: number): Rgb => [
 const colours: Readonly<
 	Record<(typeof asks.colour.of)[number], readonly [Rgb, Rgb]>
 > = {
-	white: [rgb(236, 233, 226), rgb(196, 178, 138)],
+	white: [rgb(236, 238, 240), rgb(178, 172, 158)],
 	cream: [rgb(228, 216, 192), rgb(176, 150, 108)],
 	grey: [rgb(176, 178, 184), rgb(132, 134, 142)],
 	red: [rgb(168, 92, 86), rgb(196, 170, 118)],
 };
-/** How much of what is behind it one does not see. */
-const COVERS = 0.72;
+/** How much of what is behind it one does not see: before a face it is one layer of thin cloth, and behind it hides the hair. */
+const COVERS = { fore: 0.62, back: 0.95 } as const;
+/** How far its folds go to the colour of its hem, and how many there are to a metre. */
+const PLEATS = { much: 0.6, often: 13 };
 /** Metres that its hem is wide. */
 const HEM = 0.014;
 const COLUMNS = 44;
 /** Metres of cloth from one row to the next. */
 const ROW = 0.017;
 
-/** Rows of corners from its hem before a face to the one behind, and where each is on the flat cloth. */
-function cloth(): Mesh {
+/** One half of it: rows of corners from its hem to on top of the head, and where each is on the flat cloth. */
+function cloth(half: keyof typeof COVERS): Mesh {
 	const [fore, back] = [Math.round(FORE / ROW), Math.round(BACK / ROW)];
 	const [wide, high, deep] = FOLDED;
-	const rows = [
-		...Array.from({ length: fore }, (_, i) => (FORE * (fore - i)) / fore),
-		...Array.from({ length: back + 1 }, (_, i) => (-BACK * i) / back),
-	];
+	const rows =
+		half === "fore"
+			? Array.from({ length: fore + 1 }, (_, i) => (FORE * (fore - i)) / fore)
+			: Array.from({ length: back + 1 }, (_, i) => (-BACK * i) / back);
 	const [position, sheet, much]: number[][] = [[], [], []];
 	/** There and back between its two edges, from the middle on, one layer over the other. */
 	const laid = (along: number) => {
@@ -50,7 +52,7 @@ function cloth(): Mesh {
 			const u = (i / COLUMNS - 0.5) * WIDE;
 			const { z, layer } = laid(Math.abs(s));
 			// (The cloth behind lies between that before: then either is as high.)
-			const up = (layer / layers) * (s < 0 ? 0.92 : 1);
+			const up = (layer / layers) * (half === "back" ? 0.92 : 1);
 			// It sags between two hands, and is not quite even.
 			const x = u / WIDE;
 			const sags = -0.018 * (1 - (2 * x) ** 2);
@@ -58,11 +60,12 @@ function cloth(): Mesh {
 			position!.push(
 				x * wide,
 				(up - 0.5) * high + sags + waves,
-				s < 0 ? -z : z,
+				half === "back" ? -z : z,
 			);
 			sheet!.push(u, s);
 			const edge = Math.min(FORE - s, s + BACK, WIDE / 2 - Math.abs(u));
-			much!.push(edge < HEM ? 1 : 0);
+			const pleat = Math.sin(Math.PI * PLEATS.often * u) ** 4;
+			much!.push(edge < HEM ? 1 : PLEATS.much * pleat);
 		}
 	const index: number[] = [];
 	const across = COLUMNS + 1;
@@ -89,12 +92,18 @@ export function createVeil(
 ): PropDrawn {
 	const { long, colour } = understood(asks, mended(asks, asked));
 	const [from, to] = colours[colour];
-	const { object, dispose } = celled([
-		[
-			cloth(),
-			{ from, to, shade: [0.74, 0.72, 0.8], thin: true, covers: COVERS },
-		],
-	]);
+	const { object, dispose } = celled(
+		(["back", "fore"] as const).map((half) => [
+			cloth(half),
+			{
+				from,
+				to,
+				shade: [0.74, 0.72, 0.8],
+				thin: true,
+				covers: COVERS[half],
+			},
+		]),
+	);
 	const [wide, high, deep] = FOLDED;
 	const round = deep / 2;
 	const x = wide / 2 - round;

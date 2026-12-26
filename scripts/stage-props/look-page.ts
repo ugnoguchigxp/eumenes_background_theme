@@ -32,6 +32,7 @@ async function draw(all: Look[]) {
 		const drawn = drawnModel(name)(asked);
 		await drawn.ready;
 		scene.add(drawn.object);
+		if (drawn.sparks) scene.add(drawn.sparks.round);
 		const far = new THREE.Box3()
 			.setFromObject(drawn.object)
 			.getSize(new THREE.Vector3())
@@ -61,6 +62,7 @@ async function draw(all: Look[]) {
 			renderer.render(scene, camera);
 		}
 		drawn.object.removeFromParent();
+		drawn.sparks?.round.removeFromParent();
 		drawn.dispose();
 	}
 	return renderer.domElement.toDataURL("image/webp", 0.85);

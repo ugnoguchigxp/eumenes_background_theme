@@ -3,6 +3,7 @@
  *   bun scripts/horses.ts                       what may be asked of a horse
  *   bun scripts/horses.ts look [<sheet>...]     sheets of pictures: one | head | breeds | coats | faces | tack | builds
  *   bun scripts/horses.ts look one --<value>=<number or word>...    one horse from all sides
+ *   bun scripts/horses.ts page                  one HTML to try them out by hand: it opens without a server
  * All go to verification-reports/horses (not kept by git).
  */
 import { mkdirSync } from "node:fs";
@@ -11,6 +12,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { horseValues } from "../src/algorithms/horse";
 import { choiceOf, misfits } from "../src/algorithms/values";
+import { horsePage } from "./horses/build";
 import type { Shown } from "./horses/page";
 import { sheets } from "./horses/sheets";
 import { turn } from "./workshop";
@@ -37,11 +39,20 @@ if (wrong)
 		`a horse has no ${wrong.name} ${wrong.given}: ${wrong.of?.join(", ") ?? wrong.range?.join(" to ") ?? "there is no such value"}`,
 	);
 mkdirSync(out, { recursive: true });
+if (what === "page") {
+	const file = join(out, "horses.html");
+	await Bun.write(file, await horsePage());
+	console.log(file);
+	process.exit();
+}
 const built = await Bun.build({
 	entrypoints: [join(import.meta.dir, "horses/page.ts")],
 	target: "browser",
 });
-const code = (await built.outputs[0]!.text()).replaceAll("</script", "<\\/script");
+const code = (await built.outputs[0]!.text()).replaceAll(
+	"</script",
+	"<\\/script",
+);
 const leave = await turn("browser", 2);
 const browser = await chromium.launch({
 	args: [
@@ -70,9 +81,14 @@ try {
 	for (const name of names.length ? names : Object.keys(sheets)) {
 		const sheet = sheets[name];
 		if (!sheet)
-			throw new Error(`no such sheet: ${name}; there are ${Object.keys(sheets).join(", ")}`);
+			throw new Error(
+				`no such sheet: ${name}; there are ${Object.keys(sheets).join(", ")}`,
+			);
 		const { wide, high, across, pictures } = sheet(asked);
-		await page.evaluate(([w, h]) => window.horseBench!.size(w, h), [wide, high] as const);
+		await page.evaluate(([w, h]) => window.horseBench!.size(w, h), [
+			wide,
+			high,
+		] as const);
 		const shots: Buffer[] = [];
 		for (const it of pictures) {
 			const url = await page.evaluate(
@@ -81,10 +97,7 @@ try {
 			);
 			shots.push(Buffer.from(url.split(",")[1]!, "base64"));
 		}
-		const file = join(
-			out,
-			`${[name, ...Object.values(asked)].join("-")}.webp`,
-		);
+		const file = join(out, `${[name, ...Object.values(asked)].join("-")}.webp`);
 		await sharp({
 			create: {
 				width: wide * across,
