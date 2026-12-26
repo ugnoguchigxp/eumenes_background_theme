@@ -350,7 +350,12 @@ function Lighting({
 	const { session } = useEditor();
 	const { id, how, on } = event;
 	const takesTarget = how !== "off" && how !== "auto";
-	const targets = [...there.people, ...there.things, ...there.built, ...there.marks];
+	const targets = [
+		...there.people,
+		...there.things,
+		...there.built,
+		...there.marks,
+	];
 	return (
 		<>
 			<Choose

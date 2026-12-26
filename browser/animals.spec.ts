@@ -3,17 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
-test.use({ launchOptions: { args: ["--mute-audio"] } });
+test.use({ launchOptions: { args: ["--mute-audio", "--use-angle=metal"] } });
 const glbPath = "verification-reports/animals/glb/shiba.glb";
 const creatorPath = "verification-reports/animals/creator.html";
 
-test("shiba.glb loads with plain GLTFLoader and creator.html opens cleanly", async ({
-	page,
-}) => {
-	test.skip(
-		!existsSync(glbPath) || !existsSync(creatorPath),
-		"Run scripts/animals.ts verify-glb & creator first",
-	);
+test("shiba.glb loads with plain GLTFLoader", async ({ page }) => {
+	test.skip(!existsSync(glbPath), "Run scripts/animals.ts verify-glb first");
 
 	const pageJs = execFileSync(
 		"bun",
@@ -64,14 +59,21 @@ test("shiba.glb loads with plain GLTFLoader and creator.html opens cleanly", asy
 		"graze",
 	]);
 	expect(info.walkSpeed).toBeGreaterThan(0);
+});
 
+test("creator.html shows a Shiba and switches to a resting cat", async ({
+	page,
+}) => {
+	test.skip(!existsSync(creatorPath), "Run scripts/animals.ts creator first");
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
-	// Creator HTML smoke check
+
 	const html = readFileSync(creatorPath, "utf8");
 	await page.setContent(html, { waitUntil: "domcontentloaded" });
 	await expect(page.locator("#hud")).toContainText("柴犬");
-	await page.getByRole("button", { name: "lie", exact: true }).click();
+	const lie = page.getByRole("button", { name: "lie", exact: true });
+	await lie.click();
+	await expect(lie).toHaveClass(/active/);
 	await page.getByRole("button", { name: "イエネコ", exact: true }).click();
 	await expect(page.locator("#hud")).toContainText("イエネコ");
 	await page.evaluate(

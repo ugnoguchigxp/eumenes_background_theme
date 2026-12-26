@@ -1,5 +1,6 @@
 /** What the pages call things and say of them, in Japanese. */
 import type {
+	CameraHow,
 	Event,
 	Fault,
 	Gesture,
@@ -295,6 +296,14 @@ export const deeds = {
 	light: "照明",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
+
+/** How a picture is taken that is not one of the stage's shots as it stands. */
+export const filmings: Record<CameraHow, string> = {
+	follow: "歩く人に付いていく",
+	"over-shoulder": "相手の肩越しに見る",
+	face: "顔に寄る",
+	"push-in": "ゆっくり寄っていく",
+};
 
 export const lightings: Record<LightHow, string> = {
 	spotlight: "スポットライト",
@@ -1082,10 +1091,11 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${own}${on}${spell}を${on ? "放つ" : "手の上に出す"}`;
 		}
 		case "shot":
-			return `見る場所を「${nameOf(event.shot)}」にする`;
+			return filmed(event, nameOf);
 		case "light": {
 			const how = lightings[event.how];
-			if (event.how === "off" || event.how === "auto") return `照明を${how}にする`;
+			if (event.how === "off" || event.how === "auto")
+				return `照明を${how}にする`;
 			return event.on === undefined
 				? `照明を「${how}」にする`
 				: `${nameOf(event.on)}に照明「${how}」を当てる`;
@@ -1093,6 +1103,16 @@ export function told(event: Event, nameOf: NameOf): string {
 		case "wait":
 			return `${event.long === "usual" ? "" : pauses[event.long]}間を置く`;
 	}
+}
+
+function filmed(
+	{ shot, how, on }: Extract<Event, { do: "shot" }>,
+	nameOf: NameOf,
+) {
+	const side = shot === undefined ? "" : `「${nameOf(shot)}」`;
+	if (how === undefined) return `見る場所を${side}にする`;
+	const of = on === undefined ? "" : `${nameOf(on)}を、`;
+	return `${side && `${side}の側から、`}${of}${filmings[how]}`;
 }
 
 function usedSo(
@@ -1304,6 +1324,10 @@ const sentences: Record<Kind, Telling> = {
 		what
 			? `「${doings[how as Use]}」の相手は、${parts[what]}にしてください`
 			: `「${doings[how as Use]}」に、相手は書きません`,
+	shotSays: () =>
+		"見る場所か、撮り方を選んでください。だれを撮るかは、撮り方を選んだときだけ書けます",
+	cameraOn: (_, how) =>
+		`「${filmings[how as CameraHow]}」には、だれを撮るかが要ります`,
 	lightOn: (_, how) =>
 		`照明を「${lightings[how as LightHow]}」にするときは、相手を書きません`,
 	shutIn: (of, what, box) =>

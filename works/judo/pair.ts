@@ -209,5 +209,5 @@ export function paired(whiteBuilt: Built, blueBuilt: Built, thrown: Throw) {
 			...(flies && { flies }),
 		},
 	);
-	return { tracks, shifts, put, at: put(shifts) };
+	return { tracks, at: put(shifts) };
 }

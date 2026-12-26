@@ -61,6 +61,12 @@ export type How = {
 	firm?: number;
 	/** How far down the elbow goes for each metre that it goes back or aside. */
 	low?: number;
+	/** Explicit shoulder forward protraction in degrees (positive moves the shoulder forward). */
+	protract?: number;
+	/** Optional chest rotation delta applied to the elbow pole direction. */
+	frame?: Quaternion;
+	/** Multiplier on finger splay (default 1; 0 keeps fingers close together). */
+	spread?: number;
 };
 
 /** How far an arm stretches, of its whole length. */
@@ -72,7 +78,16 @@ export function arm(
 	built: Pick<Built, "hands">,
 	side: Side,
 	{ palm, into, about, along: own }: Touch,
-	{ aside, curl, along, firm = 0, low = 0.25 }: How,
+	{
+		aside,
+		curl,
+		along,
+		firm = 0,
+		low = 0.25,
+		protract = 0,
+		frame: poleFrame,
+		spread = 1,
+	}: How,
 ) {
 	const g = side === "left" ? 1 : -1;
 	const hand = built.hands[side];
@@ -87,8 +102,8 @@ export function arm(
 	const reachDir = palm.clone().sub(baseFrom).normalize();
 	const raised = eased(reachDir.y, 0.3, 0.92);
 	const liftDeg = 10 * raised;
-	const protractDeg = 3 * raised * eased(reachDir.z, 0.2, 0.9);
-	const hasShoulder = liftDeg > 0.01 || protractDeg > 0.01;
+	const protractDeg = protract + 3 * raised * eased(reachDir.z, 0.2, 0.9);
+	const hasShoulder = Math.abs(liftDeg) > 0.01 || Math.abs(protractDeg) > 0.01;
 	const shoulderDelta = hasShoulder
 		? all(turnBy(Y, -g * protractDeg), turnBy(Z, g * liftDeg))
 		: undefined;
@@ -111,6 +126,7 @@ export function arm(
 		-low,
 		-Math.cos((aside * Math.PI) / 180),
 	);
+	if (poleFrame) way.applyQuaternion(poleFrame);
 
 	/** From a place for the wrist to the elbow. */
 	const bent = (wrist: Vector3) => {
@@ -186,9 +202,7 @@ export function arm(
 		);
 	const uRound = Math.atan2(Math.sin(uSpin), Math.cos(uSpin));
 	const turns = new Map<string, Quaternion>([
-		...(shoulderTurn
-			? ([[`${side}_shoulder`, shoulderTurn]] as [string, Quaternion][])
-			: []),
+		[`${side}_shoulder`, shoulderTurn ?? bones.own(`${side}_shoulder`).clone()],
 		[`${side}_arm`, armLocal],
 		[
 			`${side}_arm_twist`,
@@ -206,6 +220,7 @@ export function arm(
 			side,
 			about ? curl * closed(about) : curl,
 			about !== undefined,
+			spread,
 		),
 	]);
 	return {
@@ -232,6 +247,7 @@ export function fingers(
 	side: Side,
 	curl: number,
 	holds = false,
+	spread = 1,
 ) {
 	const { across, faces, fingers: along } = built.hands[side];
 	const g = side === "left" ? 1 : -1;
@@ -246,7 +262,7 @@ export function fingers(
 				all(
 					new Quaternion().setFromAxisAngle(
 						faces,
-						k ? 0 : g * (f - 1.4) * -0.05,
+						k ? 0 : g * (f - 1.4) * -0.05 * spread,
 					),
 					new Quaternion().setFromAxisAngle(across, angle * DEG),
 				),

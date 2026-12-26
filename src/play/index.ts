@@ -5,6 +5,7 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
+export { type Camera, type CameraHow, cameras } from "./camera";
 export { moodAt } from "./manners";
 export {
 	archery,
@@ -62,7 +63,7 @@ export {
 	type Weather,
 	type Work,
 } from "./script";
-export type { ActiveLight, LightCue, LightNow } from "./lighting";
+export type { LightNow } from "./lighting";
 export { insideOf } from "./standing";
 export {
 	timetables,

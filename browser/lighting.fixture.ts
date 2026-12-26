@@ -9,7 +9,10 @@ declare global {
 	interface Window {
 		lighting: {
 			open(stage: string, width: number, height: number): Promise<void>;
-			draw(sceneIndex: number, second: number): {
+			draw(
+				sceneIndex: number,
+				second: number,
+			): {
 				width: number;
 				height: number;
 				mean: number;
@@ -23,7 +26,10 @@ declare global {
 				bScene: number,
 				bSecond: number,
 			): number;
-			faceBrightness(sceneIndex: number, second: number): {
+			faceBrightness(
+				sceneIndex: number,
+				second: number,
+			): {
 				bright: number;
 				pixels: number;
 			};

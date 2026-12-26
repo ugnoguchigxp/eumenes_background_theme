@@ -5,7 +5,6 @@
 import { gently } from "../algorithms/vector";
 
 export type ActiveLight = "spotlight" | "shock" | "gloom" | "radiant";
-export type LightHow = ActiveLight | "off" | "auto";
 export type SustainedLight = Exclude<ActiveLight, "shock">;
 
 /** One lighting change placed on a timetable. A pulse has `until`; a sustained cue stays until the next one. */
@@ -73,8 +72,11 @@ export function lightAt(
 ): LightNow | undefined {
 	if (!cues.length) return undefined;
 
-	let sustained: { how: SustainedLight; on?: string; much: number; pov?: true } | undefined;
-	const ongoing = cues.filter((cue) => cue.until === undefined && cue.from <= t);
+	let sustained:
+		{ how: SustainedLight; on?: string; much: number; pov?: true } | undefined;
+	const ongoing = cues.filter(
+		(cue) => cue.until === undefined && cue.from <= t,
+	);
 	if (ongoing.length) {
 		const last = ongoing.at(-1)!;
 		const prev = ongoing.at(-2);
@@ -95,7 +97,10 @@ export function lightAt(
 		} else if (last.how !== "shock") {
 			const rise = FADE[last.how][0];
 			const sameAsPrev =
-				prev && prev.how === last.how && prev.on === last.on && !!prev.pov === !!last.pov;
+				prev &&
+				prev.how === last.how &&
+				prev.on === last.on &&
+				!!prev.pov === !!last.pov;
 			const much = sameAsPrev ? 1 : gently(elapsed / rise);
 			if (much > EPS) {
 				sustained = {

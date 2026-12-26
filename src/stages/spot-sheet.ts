@@ -105,7 +105,11 @@ export function createSpotSheet(
 			} = spot;
 			const top = tops.find(
 				({ high, left, right, back, front }) =>
-					cy >= high - 0.1 && cx > left && cx < right && cz > back && cz < front,
+					cy >= high - 0.1 &&
+					cx > left &&
+					cx < right &&
+					cz > back &&
+					cz < front,
 			);
 			const position = geometry.getAttribute("position") as BufferAttribute;
 			const aPool = geometry.getAttribute("aPool") as BufferAttribute;

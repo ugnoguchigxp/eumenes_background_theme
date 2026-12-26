@@ -251,6 +251,7 @@ test("established gestures, bearings, and startles stay clear of trunk, keep wri
 			times: number[];
 			maxWrist: number;
 			maxDeep: number;
+			around?: Record<string, unknown>;
 		}[] = [
 			...bearings.map((b) => ({
 				name: `bearing:${b}`,
@@ -259,9 +260,24 @@ test("established gestures, bearings, and startles stay clear of trunk, keep wri
 					manners: { arms: [{ how: b, much: 1 }], stand: [], head: [] },
 				}),
 				times: [1.0],
-				maxWrist: b === "folded" ? 115 : 72,
+				maxWrist: b === "folded" ? 60 : 72,
 				maxDeep: 0.015,
 			})),
+			{
+				name: "bearing:folded-turned",
+				now: () => ({
+					...baseNow,
+					looks: { at: "it", how: 1 },
+					manners: { arms: [{ how: "folded", much: 1 }], stand: [], head: [] },
+				}),
+				times: [1.0],
+				maxWrist: 60,
+				maxDeep: 0.015,
+				around: {
+					...around,
+					seen: () => new Vector3(-2, 1.5, 0.2),
+				},
+			},
 			...establishedGestures.map((how) => ({
 				name: `gesture:${how}`,
 				now: (t: number) => ({
@@ -286,7 +302,11 @@ test("established gestures, bearings, and startles stay clear of trunk, keep wri
 
 		for (const action of actions) {
 			for (const t of action.times) {
-				const out = act(action.now(t) as never, t, around as never);
+				const out = act(
+					action.now(t) as never,
+					t,
+					(action.around ?? around) as never,
+				);
 				const mats = moved(d.rig, dr.made.joints, out.stance);
 				const toTrunk = idleSpine
 					.clone()

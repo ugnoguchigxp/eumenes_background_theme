@@ -1,5 +1,7 @@
 /** The fighters of the films are heavy: they stand on what is under them, are brought off it before they are thrown, and fall as whatever is thrown does. */
 import { expect, test } from "bun:test";
+import { Line3, Vector3 } from "three";
+
 import type { Posed } from "../film/fighting/body";
 import {
 	footing,
@@ -32,19 +34,31 @@ const built = (one: Parameters<typeof settled>[0]) =>
 const every = (at: (second: number) => Posed, long: number) =>
 	Array.from({ length: Math.floor(long * RATE) }, (_, i) => at(i / RATE));
 
-/** For which part of the time the ground would have to push farther than 5 cm beside all that stands on it. */
+/** For which part of the time the ground would have to push farther than 5 cm beside all that stands on it, or bears nobody at all. */
 function beside(all: readonly (readonly Posed[])[]) {
 	const parts = all.map((frames) => sped(frames.map(masses), RATE));
 	const off = all[0]!.map((_, i) => {
 		const under = all.flatMap((frames) => footing(frames[i]!).all);
+		if (!under.length) return true;
 		const { load, turns } = pushed(parts.flatMap((one) => one[i]!));
-		if (load < 0.3 || !under.length) return false;
+		if (load < 0.3) return false;
 		return nearest([turns[0] / load, turns[1] / load], under).far > 0.05;
 	});
 	return off.filter(Boolean).length / off.length;
 }
 
-/** Which way the thrown one is brought off his balance: his weight is so many metres past his heels, or his toes, before he is thrown. */
+test("a weight that gets faster is pushed from behind, the more so the higher it is", () => {
+	const high = 0.9;
+	const faster = 2;
+	const frames = Array.from({ length: 61 }, (_, i) => [
+		{ much: 1, at: new Vector3(0.5 * faster * (i / RATE) ** 2, high, 0) },
+	]);
+	const { load, turns } = pushed(sped(frames, RATE)[30]!);
+	expect(load).toBeCloseTo(1, 3);
+	expect(turns[0]).toBeCloseTo(0.25 - (high * faster) / G, 2);
+});
+
+/** Which way the thrown one is brought off his balance: his weight is so many metres past his heels, or his toes, while he still stands. */
 const BROKEN = 0.05;
 const broken: [Throw, "ahead" | "behind"][] = [
 	[kouchi, "behind"],
@@ -59,7 +73,7 @@ test.each(broken)("$name: brought off his balance, then thrown", (one, way) => {
 	const blue = every((second) => at(second).blue, one.long);
 	const frame = (second: number) => Math.round(second * RATE);
 
-	const past = blue.slice(frame(0.1), frame(one.lifts + 0.2)).map((it) => {
+	const past = blue.slice(frame(0.1), frame(one.lifts)).map((it) => {
 		// (He looks the other way along the stage.)
 		const under = footing(it).all.map(([x]) => -x);
 		const weight = -middle(masses(it)).x;
@@ -90,4 +104,16 @@ test("whoever strikes, dodges or staggers does it over his own feet", () => {
 	expect(beside([frames])).toBeLessThan(0.15);
 	const until = every((second) => fight.at(second).bo, BLOWS.kick);
 	expect(beside([until])).toBeLessThan(0.15);
+
+	// The foot does go where the head is, wherever his weight has taken that.
+	const { ash: kicks, bo: kicked } = fight.at(BLOWS.kick);
+	const of = ({ bones, root }: Posed, name: string) =>
+		bones.at(name).applyMatrix4(root);
+	const head = kicked.bones
+		.carried("head", kicked.bones.rest("head").add(new Vector3(0, 0.09, 0.02)))
+		.applyMatrix4(kicked.root);
+	const foot = new Line3(of(kicks, "right_foot"), of(kicks, "right_toe_base"));
+	expect(
+		foot.closestPointToPoint(head, true, new Vector3()).distanceTo(head),
+	).toBeLessThan(0.18);
 });

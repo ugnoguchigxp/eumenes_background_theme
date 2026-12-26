@@ -16,8 +16,13 @@ import {
 	ShaderMaterial,
 	Vector3,
 } from "three";
-import type { CueLight, PostGrade, SpotPool, StageCue } from "../parts/stage-light";
-import type { LightNow, Scene } from "../play";
+import type {
+	CueLight,
+	PostGrade,
+	SpotPool,
+	StageCue,
+} from "../parts/stage-light";
+import type { LightNow } from "../play";
 import type { Seen } from "./drawn";
 
 const SPOT_COL = [0.97, 0.93, 0.84] as const;
@@ -165,7 +170,12 @@ export type LightingRig = {
 		seen: Seen,
 		aspect: number,
 		second: number,
-		locate: (id: string) => { foot: readonly [number, number, number]; head: readonly [number, number, number] } | undefined,
+		locate: (id: string) =>
+			| {
+					foot: readonly [number, number, number];
+					head: readonly [number, number, number];
+			  }
+			| undefined,
 	): StageCue | undefined;
 	dispose(): void;
 };
@@ -219,12 +229,7 @@ export function createLightingRig(indoor = false): LightingRig {
 		// Deterministic quasi-random distribution using golden angle.
 		const f = (i + 0.5) / MOTE_COUNT;
 		seeds.set(
-			[
-				i * 2.3999632,
-				(i * 0.6180339) % 1,
-				((i * 0.7548776) % 1),
-				f,
-			],
+			[i * 2.3999632, (i * 0.6180339) % 1, (i * 0.7548776) % 1, f],
 			i * 4,
 		);
 	}
@@ -273,7 +278,8 @@ export function createLightingRig(indoor = false): LightingRig {
 			const targetId = light.on ?? light.pulse?.on;
 			const found = targetId !== undefined ? locate(targetId) : undefined;
 			const defaultFoot = found?.foot ?? seen.to;
-			const defaultHead = found?.head ?? ([seen.to[0], seen.to[1] + 1.35, seen.to[2]] as const);
+			const defaultHead =
+				found?.head ?? ([seen.to[0], seen.to[1] + 1.35, seen.to[2]] as const);
 			vTarget.set(...defaultFoot);
 			vHead.set(...defaultHead);
 			vEye.set(...seen.eye);
@@ -365,11 +371,7 @@ export function createLightingRig(indoor = false): LightingRig {
 				// Backlight originates behind the subject toward the camera.
 				vDir.copy(vEye).sub(vHead).normalize();
 				cueLight = {
-					at: [
-						vHead.x - vDir.x * 2.4,
-						vHead.y + 0.9,
-						vHead.z - vDir.z * 2.4,
-					],
+					at: [vHead.x - vDir.x * 2.4, vHead.y + 0.9, vHead.z - vDir.z * 2.4],
 					dir: [vDir.x, -0.32, vDir.z],
 					colour: RADIANT_COL,
 					active: activeMuch,
@@ -415,7 +417,11 @@ export function createLightingRig(indoor = false): LightingRig {
 				const s = shock;
 				grade = {
 					active: clamp(Math.max(base.active, s), 0, 1),
-					exposure: clamp(base.exposure + (1.08 - base.exposure) * s, 0.4, 1.12),
+					exposure: clamp(
+						base.exposure + (1.08 - base.exposure) * s,
+						0.4,
+						1.12,
+					),
 					saturation: clamp(base.saturation * (1 - 0.06 * s), 0.4, 1.2),
 					contrast: clamp(base.contrast + 0.16 * s, 0.85, 1.22),
 					tint: [
@@ -423,16 +429,26 @@ export function createLightingRig(indoor = false): LightingRig {
 						base.tint[1] + (1.0 - base.tint[1]) * s * 0.5,
 						base.tint[2] + (1.03 - base.tint[2]) * s * 0.5,
 					],
-					vignette: [base.vignette[0], base.vignette[1], Math.max(base.vignette[2], 0.26 * s)],
+					vignette: [
+						base.vignette[0],
+						base.vignette[1],
+						Math.max(base.vignette[2], 0.26 * s),
+					],
 					...(base.bloom !== undefined && { bloom: base.bloom }),
-					...(base.bloomThreshold !== undefined && { bloomThreshold: base.bloomThreshold }),
+					...(base.bloomThreshold !== undefined && {
+						bloomThreshold: base.bloomThreshold,
+					}),
 				};
 				if (!cueLight) {
 					vDir.copy(vEye).sub(vHead).normalize();
 					cueLight = {
 						at: [sx + vDir.x * 2.0, sy + 1.4, sz + vDir.z * 2.0],
 						dir: [-vDir.x, -0.55, -vDir.z],
-						colour: [SHOCK_COL[0] * 0.36, SHOCK_COL[1] * 0.36, SHOCK_COL[2] * 0.36],
+						colour: [
+							SHOCK_COL[0] * 0.36,
+							SHOCK_COL[1] * 0.36,
+							SHOCK_COL[2] * 0.36,
+						],
 						active: s,
 						dim: 0.14,
 						rim: 0.42,

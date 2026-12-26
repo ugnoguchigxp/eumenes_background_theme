@@ -45,16 +45,24 @@ const ALONG = [0, 0.25, 0.5, 0.75];
 /** How many times as wide a picture may get for the head of somebody who only stands by. */
 const WIDER = 1.5;
 
-/** Nothing, if no shot of the stage has all of it. */
-export function near(
+/** How much of somebody a picture has, and through what lens: metres below the eyes, and degrees from its bottom to its top. */
+export type Frame = { below: number; fov: number };
+const USUAL: Frame = { below: BELOW, fov: FOV };
+export type Sides = {
+	shots: Readonly<Record<string, Seen>>;
+	marks: StagePlan["marks"];
+};
+/** A shot of the stage that has all of it, and the same brought near; `hidden`: somebody who stands by is before a face. */
+type Side = { shot: Seen; fitted: Seen; far: number; hidden: boolean };
+
+/** From where the stage's shots have all of it, the best of them first. */
+export function sidesOf(
 	{ heads, low, by = [] }: Subject,
-	{
-		shots,
-		marks,
-	}: { shots: Readonly<Record<string, Seen>>; marks: StagePlan["marks"] },
+	{ shots, marks }: Sides,
 	{ groundAt, eyes }: Heights,
 	aspect = WIDE,
-): Seen | undefined {
+	{ below, fov: lens } = USUAL,
+) {
 	const downTo = (below: number) => [
 		...heads.flatMap(({ who, at: [x, z], sits }) => {
 			const high = groundAt(x, z) + eyesAt(eyes(who), sits);
@@ -67,7 +75,7 @@ export function near(
 			return new Vector3(x, groundAt(x, z) + high, z);
 		}),
 	];
-	const points = downTo(BELOW);
+	const points = downTo(below);
 	const middle = new Vector3();
 	for (const it of points) middle.addScaledVector(it, 1 / points.length);
 	/** Which way they are turned at the marks where they are: they are seen from before rather than from the side. */
@@ -96,7 +104,7 @@ export function near(
 			? all.reduce((sum, it) => sum + it.dot(flat), 0) / all.length
 			: 1;
 	const { above: _, ...rest } = shots;
-	const all: { shot: Seen; fitted: Seen; far: number }[] = [];
+	const all: Omit<Side, "hidden">[] = [];
 	const others = by.map(({ who, at: [x, z], sits }) => {
 		const ground = groundAt(x, z);
 		return {
@@ -118,7 +126,7 @@ export function near(
 			);
 		});
 		if (!inside) continue;
-		const fitted = brought(shot, points, middle, aspect);
+		const fitted = brought(shot, points, middle, aspect, lens);
 		if (!fitted) continue;
 		const off = new Vector3(...shot.eye).sub(middle);
 		const flat = off.clone().setY(0).normalize();
@@ -147,7 +155,27 @@ export function near(
 			});
 		});
 	};
-	all.sort((a, b) => Number(hidden(a)) - Number(hidden(b)) || a.far - b.far);
+	const sides: Side[] = all
+		.map((it) => ({ ...it, hidden: hidden(it) }))
+		.toSorted(
+			(a, b) => Number(a.hidden) - Number(b.hidden) || a.far - b.far,
+		);
+	return { sides, others, middle, downTo };
+}
+
+/** Nothing, if no shot of the stage has all of it. */
+export function near(
+	subject: Subject,
+	stage: Sides,
+	heights: Heights,
+	aspect = WIDE,
+): Seen | undefined {
+	const {
+		sides: all,
+		others,
+		middle,
+		downTo,
+	} = sidesOf(subject, stage, heights, aspect);
 	const best = all[0]?.fitted;
 	if (!best) return undefined;
 	const wide = ({ eye, to, fov }: Seen) =>
@@ -209,6 +237,7 @@ function brought(
 	points: readonly Vector3[],
 	middle: Vector3,
 	aspect: number,
+	lens = FOV,
 ): Seen | undefined {
 	const eye = new Vector3(...from);
 	const { fore, right, up } = axes(eye, middle.toArray());
@@ -230,7 +259,7 @@ function brought(
 		return Math.max(NEAREST, ...each);
 	};
 	// (No further off than the shot itself, for something might be between: it takes in more instead.)
-	let angle = FOV;
+	let angle = lens;
 	const limit =
 		aspect === WIDE ? fov : (portraitAngle(fov, aspect) ?? MAX_PORTRAIT_FOV);
 	while (angle < limit && off(angle) > most) angle++;

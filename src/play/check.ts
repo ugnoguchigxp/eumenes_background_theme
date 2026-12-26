@@ -433,8 +433,7 @@ function misnamed(
 					: event.do === "gesture"
 						? event.to
 						: undefined;
-			const seen =
-				event.do === "cast" || event.do === "light" ? event.on : at;
+			const seen = event.do === "cast" || event.do === "light" ? event.on : at;
 			if (seen !== undefined)
 				one(
 					"mark, thing or person",
@@ -471,7 +470,11 @@ function misnamed(
 			if (event.do === "together") one("person", event.with, people, cast);
 			if (event.do === "drift")
 				one("stream", event.along, Object.keys(streams));
-			if (event.do === "shot") one("shot", event.shot, Object.keys(shots));
+			if (event.do === "shot") {
+				if (event.shot !== undefined)
+					one("shot", event.shot, Object.keys(shots));
+				if (event.on !== undefined) one("person", event.on, people, cast);
+			}
 		}
 	}
 	return first;

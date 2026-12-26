@@ -466,4 +466,81 @@ export const actings: Record<string, Sheet> = {
 		12,
 		sword,
 	),
+	folded: {
+		level: true,
+		people: [
+			{
+				seed: 4,
+				sex: -0.9,
+				age: 38,
+				wear: {
+					top: "turtleneck",
+					over: "blazer",
+					bottom: "straight",
+					slung: "none",
+				},
+			},
+			{
+				seed: 4,
+				sex: -0.8,
+				age: 28,
+				wear: {
+					top: "shirt",
+					over: "cardigan",
+					bottom: "longSkirt",
+					slung: "none",
+				},
+			},
+			{
+				seed: 3,
+				sex: 1,
+				age: 40,
+				wear: {
+					top: "shirt",
+					over: "blazer",
+					bottom: "straight",
+					slung: "none",
+				},
+			},
+			{
+				seed: 9,
+				sex: 1,
+				age: 46,
+				body: { weight: 1.8 },
+				wear: {
+					top: "shirt",
+					over: "blazer",
+					bottom: "straight",
+					slung: "none",
+				},
+			},
+			old,
+		],
+		begins: { one: "square" },
+		things: { mark: { prop: "mug", at: "square-beside" } },
+		events: [
+			{ do: "wait", long: "long" },
+			{ do: "look", who, at: "mark" },
+			{ do: "wait", long: "long" },
+			{ do: "wait", long: "long" },
+		],
+		bears: {
+			one: [
+				{ arms: "folded", weight: 0, from: 0, to: 1.5 },
+				{ arms: "clasped", weight: 0, from: 5.5, to: 7.0 },
+			],
+		},
+		moments: [
+			[0, 0.3],
+			[0, 0.95],
+			[2, 0.5],
+			[3, 0.95],
+		],
+		angles: [0, -40, 40],
+		width: 220,
+		height: 250,
+		columns: 12,
+		size: 1.05,
+		middle: 1.08,
+	},
 };

@@ -4,6 +4,7 @@
  * form (./edit.ts).
  */
 import { z } from "zod";
+import { cameras } from "./camera";
 import { gestures } from "./gestures";
 import { heardWith } from "./heard";
 import { pairings } from "./pairs";
@@ -266,7 +267,17 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			along: name,
 			pace,
 		}),
-		z.strictObject({ id, ...deed, do: z.literal("shot"), shot: name }),
+		z.strictObject({
+			id,
+			...deed,
+			do: z.literal("shot"),
+			/** One of the stage's. With `how` it says no more than from which side it is taken, and may be left out. */
+			shot: name.optional(),
+			/** It goes with whoever walks, looks over the shoulder of whom they speak to, sees nothing but their face, or comes slowly nearer. */
+			how: z.enum(cameras).optional(),
+			/** Whom it is taken of. */
+			on: name.optional(),
+		}),
 		z.strictObject({
 			id,
 			...deed,

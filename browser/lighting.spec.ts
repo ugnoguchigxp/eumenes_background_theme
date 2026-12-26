@@ -129,10 +129,10 @@ for (const stage of ["river-bank", "room", "stone-square"] as const) {
 			png: Buffer;
 		}[] = [];
 		for (const c of cases) {
-			const res = await page.evaluate(
-				([s, t]) => window.lighting.draw(s, t),
-				[c.scene, c.at] as const,
-			);
+			const res = await page.evaluate(([s, t]) => window.lighting.draw(s, t), [
+				c.scene,
+				c.at,
+			] as const);
 			results.push({
 				label: c.label,
 				mean: res.mean,

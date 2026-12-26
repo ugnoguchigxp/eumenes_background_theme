@@ -43,7 +43,12 @@ export type Setting = {
 	/** The light that is there for a moment. */
 	shines(second: number): Shine[];
 	/** Dramatic lighting state and air meshes updated for the current camera and second. */
-	lighting(scene: Scene, seen: Seen, aspect: number, second: number): StageCue | undefined;
+	lighting(
+		scene: Scene,
+		seen: Seen,
+		aspect: number,
+		second: number,
+	): StageCue | undefined;
 	/** Lets go of what was made for this scene alone. */
 	dispose(): void;
 };

@@ -58,6 +58,8 @@ export type Built = {
 	run: Motion;
 	feet: Record<Side, Foot>;
 	hands: Record<Side, Hand>;
+	/** Effective radii (with outer garment sleeves when worn) of upper arm and forearm. */
+	arms: Record<Side, { upper: number; fore: number }>;
 	/** The leg from the hip to the ankle, the arm from the shoulder to the wrist. */
 	leg: number;
 	arm: number;
@@ -134,6 +136,7 @@ export function builtOf(rig: Rig, dressed: Dressed): Built {
 		...own,
 		feet: both((side) => footOf(stands, worn, lift, side)),
 		hands,
+		arms: armRadiiOf(rig, stands, made, pieces),
 		leg: between("left_leg", "left_knee") + between("left_knee", "left_foot"),
 		arm,
 		reach,
@@ -379,6 +382,80 @@ function handOf(
 		faces,
 		across: new Vector3().crossVectors(fingers, faces).normalize(),
 	};
+}
+
+/** Measures effective upper-arm and forearm radii from outer sleeves (falling back to bare skin when sleeveless). */
+function armRadiiOf(
+	rig: Rig,
+	stands: Bones,
+	made: Held,
+	pieces: readonly Held[],
+): Record<Side, { upper: number; fore: number }> {
+	const quantile = (values: number[], p: number, fallback: number) => {
+		if (!values.length) return fallback;
+		values.sort((a, b) => a - b);
+		return values[Math.min(values.length - 1, Math.floor(values.length * p))]!;
+	};
+	return both((side) => {
+		const a = stands.rest(`${side}_arm`);
+		const b = stands.rest(`${side}_elbow`);
+		const c = stands.rest(`${side}_hand`);
+		const uVec = b.clone().sub(a);
+		const uLen = uVec.length();
+		const uDir = uVec.clone().divideScalar(uLen);
+		const fVec = c.clone().sub(b);
+		const fLen = fVec.length();
+		const fDir = fVec.clone().divideScalar(fLen);
+		const uSet = new Set(
+			[`${side}_arm`, `${side}_arm_twist`].map((n) => rig.names.indexOf(n)),
+		);
+		const fSet = new Set(
+			[
+				`${side}_elbow`,
+				`${side}_forearm_twist`,
+				`${side}_forearm_wrist`,
+			].map((n) => rig.names.indexOf(n)),
+		);
+		const scan = (sources: readonly Held[], uOut: number[], fOut: number[]) => {
+			const pt = new Vector3();
+			const off = new Vector3();
+			for (const p of sources) {
+				for (let v = 0; v < p.at.length / 3; v++) {
+					let uw = 0;
+					let fw = 0;
+					for (let k = 0; k < 4; k++) {
+						const j = p.of[v * 4 + k]!;
+						const w = p.hold[v * 4 + k]! / 255;
+						if (uSet.has(j)) uw += w;
+						if (fSet.has(j)) fw += w;
+					}
+					if (uw < 0.7 && fw < 0.7) continue;
+					pt.fromArray(p.at, v * 3);
+					if (uw >= 0.7) {
+						off.copy(pt).sub(a);
+						const s = off.dot(uDir);
+						if (s >= 0.25 * uLen && s <= 0.85 * uLen)
+							uOut.push(off.addScaledVector(uDir, -s).length());
+					}
+					if (fw >= 0.7) {
+						off.copy(pt).sub(b);
+						const s = off.dot(fDir);
+						if (s >= 0.15 * fLen && s <= 0.85 * fLen)
+							fOut.push(off.addScaledVector(fDir, -s).length());
+					}
+				}
+			}
+		};
+		const uR: number[] = [];
+		const fR: number[] = [];
+		scan(pieces, uR, fR);
+		if (uR.length < 20) scan([made], uR, []);
+		if (fR.length < 20) scan([made], [], fR);
+		return {
+			upper: clamp(quantile(uR, 0.75, 0.055), 0.038, 0.105),
+			fore: clamp(quantile(fR, 0.75, 0.042), 0.028, 0.085),
+		};
+	});
 }
 
 /** The corners that stand out the furthest to the front, one in every few centimetres. */

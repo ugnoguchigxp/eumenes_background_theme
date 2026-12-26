@@ -70,10 +70,11 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `gesture` | 手・頭・背中だけの[身ぶり](#身ぶり)（`how`）をする。`to` を書くと、先にそちらを向く |
 | `sit`、`stand` | 座る所か腰掛け（`on`）に[座る](#座る)、立つ。`stand` は、[倒れた人](#倒れる)が起きるときにも使う |
 | `together` | 相手（`with`）と[2人で](#2人で)する。`how` は `hold-hands`・`shake-hands`・`hand-spelling`・`hug`・`dance`・`grapple` |
-| `feel` | 表情（`mood`）を変える。`calm`（元の顔）・`glad`・`laughing`・`surprised`・`angry`・`troubled`・`sad`（悲しい）・`relieved`（ほっとした）・`smirk`（口の片端だけを上げて冷たく笑う）・`blazing`（目が燃える怒り。神や怪物に使う）。次に変えるまで続き、`surprised` のほかは体の姿勢にも残る |
+| `feel` | 表情（`mood`）を変える。`calm`（元の顔）・`glad`・`laughing`・`surprised`・`angry`・`troubled`・`sad`（悲しい）・`relieved`（ほっとした）・`smirk`（口の片端だけを上げて冷たく笑う）・`smitten`（見とれる。恋に落ちた本人にはエフェクトを出さず、見ている相手が映るときだけ神々しい光で照らす）・`blazing`（目が燃える怒り。神や怪物に使う）。次に変えるまで続き、`surprised` のほかは体の姿勢にも残る |
 | `cast` | 魔法を放つ、手の上に出す、空から降らせる（[魔法](#魔法)） |
 | `drift` | 物が流れに乗る。橋より高い舟は、[橋を開けて](grounds.md#橋と舟)から流す |
 | `shot` | 見る場所を替える |
+| `light` | 演出照明を上書き・打ち消しする（`how`: `spotlight`・`shock`・`gloom`・`radiant`・`off`・`auto`、任意の `on`）。`seen: "by-rule"` の場面では自動で付くため、合わない所や狙った演出のときだけ書く（`off`・`auto` では `on` を書かない） |
 | `wait` | 待つ（`short`・`usual`・`long`） |
 
 ### 作品の舞台

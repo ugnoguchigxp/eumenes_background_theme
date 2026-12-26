@@ -9,9 +9,9 @@ import {
 import { arm, laid } from "./arms";
 import type { Built } from "./built";
 import { bent, moved, type Side, sides } from "./people";
-import { palmAt, type Put, put, sideOf } from "./poses";
+import { palmAt, type Put, put, sideOf, ways } from "./poses";
 import { gesture, type Talk } from "./talking";
-import { deepIn, onTrunk } from "./trunk";
+import { deepIn, farAt, onTrunk } from "./trunk";
 import { about, all, Bones, both, clamp, eased, mix, X, Y, Z } from "./turns";
 
 type Turns = ReadonlyMap<string, Quaternion>;
@@ -29,8 +29,10 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 			into: [0, -0.05, -1],
 			along: [-0.75, -0.65, 0.1],
 			aside: 86,
-			curl: 0.45,
+			curl: 1.45,
 			low: 0.5,
+			protract: 6,
+			spread: 0,
 		},
 		right: {
 			high: 0.05,
@@ -39,8 +41,10 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 			into: [0, -0.05, -1],
 			along: [-0.75, -0.65, 0.1],
 			aside: 86,
-			curl: 0.4,
+			curl: 1.45,
 			low: 0.5,
+			protract: 6,
+			spread: 0,
 		},
 	},
 	hips: both((_, g) => ({
@@ -100,30 +104,54 @@ const places: Readonly<Record<Arms, Readonly<Record<Side, On>>>> = {
 	},
 };
 
-/** Where on somebody each hand lies, as their trunk has it. */
+/** Where on somebody each hand lies, as their trunk has it, with solved orientation and posture in its anchor bone's frame. */
 export type Borne = Readonly<Record<Arms, Spots>>;
-type Spots = Readonly<Record<Side, { bone: string; at: Vector3 }>>;
+type Spot = {
+	bone: string;
+	at: Vector3;
+	into: Vector3;
+	along: Vector3;
+	aside: number;
+	low: number;
+	protract: number;
+	curl: number;
+	spread: number;
+	baseTurnInv: Quaternion;
+};
+type Spots = Readonly<Record<Side, Spot>>;
 /** `off`: how much further from the trunk each hand is than it is said to be, and `up`, how much higher. */
 function spotsOf(
 	built: Unborne,
 	stands: Bones,
 	how: Arms,
 	off: Readonly<Record<Side | "up", number>>,
+	asideExtra = 0,
+	protractExtra = 0,
 ): Spots {
 	const [hips, neck] = [stands.at("hips").y, stands.at("neck").y];
-	return both((side) => {
-		const { high, round, off: own } = places[how][side];
+	return both((side, g) => {
+		const spec = places[how][side];
+		const { high, round, off: own } = spec;
 		const y = mix(hips, neck, high + off.up);
 		const { at } = onTrunk(built.trunk, y, round, own + off[side]);
 		const bone =
 			["spine_3", "spine_2", "spine_1"].find((it) => stands.at(it).y < y) ??
 			"hips";
+		const boneInv = stands.turn(bone).invert();
 		return {
 			bone,
 			at: at
 				.sub(stands.at(bone))
-				.applyQuaternion(stands.turn(bone).invert())
+				.applyQuaternion(boneInv)
 				.add(stands.rest(bone)),
+			into: ways(g, spec.into).applyQuaternion(boneInv),
+			along: ways(g, spec.along).applyQuaternion(boneInv),
+			aside: Math.min(120, (spec.aside ?? 40) + asideExtra),
+			low: spec.low ?? 0.25,
+			protract: Math.min(14, (spec.protract ?? 0) + protractExtra),
+			curl: spec.curl ?? 0.4,
+			spread: spec.spread ?? 1,
+			baseTurnInv: boneInv,
 		};
 	});
 }
@@ -131,20 +159,359 @@ function spotsOf(
 const bearing = (
 	bones: Bones,
 	built: Pick<Built, "hands">,
-	how: Arms,
+	_how: Arms,
 	spots: Spots,
 ) =>
 	sides.map(({ side }) => {
-		const { bone, at } = spots[side];
-		const palm = bones.carried(bone, at);
-		return palmAt(bones, built, side, palm, places[how][side]);
+		const spot = spots[side];
+		const boneTurn = bones.turn(spot.bone);
+		const palm = bones.carried(spot.bone, spot.at);
+		const into = spot.into.clone().applyQuaternion(boneTurn).normalize();
+		const along = spot.along.clone().applyQuaternion(boneTurn).normalize();
+		const frame = boneTurn.clone().multiply(spot.baseTurnInv);
+		return {
+			side,
+			...arm(
+				bones,
+				built,
+				side,
+				{ palm, into, along },
+				{
+					aside: spot.aside,
+					low: spot.low,
+					protract: spot.protract,
+					curl: spot.curl,
+					spread: spot.spread,
+					firm: 1,
+					along,
+					frame,
+				},
+			),
+		};
 	});
+
+/** Wrist swing angle (twist removed) in degrees, matching test/acting-arm-quality.test.ts. */
+function wristSwingDeg(bones: Bones, built: Unborne, side: Side): number {
+	const eIdx = built.rig.names.indexOf(`${side}_elbow`);
+	const hIdx = built.rig.names.indexOf(`${side}_hand`);
+	const axis = new Vector3()
+		.fromArray(built.joints, hIdx * 3)
+		.sub(new Vector3().fromArray(built.joints, eIdx * 3))
+		.normalize();
+	const q = bones.own(`${side}_hand`);
+	const spin = 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(axis), q.w);
+	const qTwist = new Quaternion().setFromAxisAngle(axis, spin);
+	const qSwing = q.clone().multiply(qTwist.invert());
+	return (2 * Math.acos(Math.min(1, Math.abs(qSwing.w))) * 180) / Math.PI;
+}
+
+/** Minimum distance between two 3D line segments [a0,a1] and [b0,b1]. */
+function segDist(
+	a0: Vector3,
+	a1: Vector3,
+	b0: Vector3,
+	b1: Vector3,
+): number {
+	const u = a1.clone().sub(a0);
+	const v = b1.clone().sub(b0);
+	const w = a0.clone().sub(b0);
+	const a = u.dot(u);
+	const b = u.dot(v);
+	const c = v.dot(v);
+	const d = u.dot(w);
+	const e = v.dot(w);
+	const D = a * c - b * b;
+	let sN: number;
+	let sD = D;
+	let tN: number;
+	let tD = D;
+	const EPS = 1e-8;
+	if (D < EPS) {
+		sN = 0;
+		sD = 1;
+		tN = e;
+		tD = c;
+	} else {
+		sN = b * e - c * d;
+		tN = a * e - b * d;
+		if (sN < 0) {
+			sN = 0;
+			tN = e;
+			tD = c;
+		} else if (sN > sD) {
+			sN = sD;
+			tN = e + b;
+			tD = c;
+		}
+	}
+	if (tN < 0) {
+		tN = 0;
+		if (-d < 0) sN = 0;
+		else if (-d > a) sN = sD;
+		else {
+			sN = -d;
+			sD = a;
+		}
+	} else if (tN > tD) {
+		tN = tD;
+		if (-d + b < 0) sN = 0;
+		else if (-d + b > a) sN = sD;
+		else {
+			sN = -d + b;
+			sD = a;
+		}
+	}
+	const sc = Math.abs(sN) < EPS ? 0 : sN / sD;
+	const tc = Math.abs(tN) < EPS ? 0 : tN / tD;
+	return w.addScaledVector(u, sc).addScaledVector(v, -tc).length();
+}
 
 /** Metres that a hand may go into what they wear: cloth gives. And how far an arm may stretch for it. */
 const GIVES = 0.01;
 const FAR = 0.985;
-const TRIES = 8;
+const TRIES = 10;
+const FOLDED_WRIST = 58;
 type Held = { at: Float32Array; of: Uint8Array; hold: Uint8Array };
+
+/** Upper-arm trunk-depth limit relative to the character's idle upper arm (k=7..10, avoiding the armpit/shoulder-pad zone). */
+function upperLimitOf(stands: Bones, trunk: Built["trunk"], side: Side) {
+	const s0 = stands.at(`${side}_arm`);
+	const e0 = stands.at(`${side}_elbow`);
+	let idleMax = 0;
+	for (let k = 7; k <= 10; k++)
+		idleMax = Math.max(idleMax, deepIn(trunk, s0.clone().lerp(e0, k / 10)));
+	return Math.max(GIVES, idleMax + GIVES);
+}
+
+/** Coupled 2-layer solver for folded arms anchored rigidly to `spine_2`. */
+function solveFolded(
+	built: Unborne,
+	stands: Bones,
+	hands: Readonly<Record<Side, Held>>,
+): { spots: Spots; ok: boolean } {
+	const { rig, joints, trunk, arms: rU } = built;
+	const [hipsY, neckY] = [stands.at("hips").y, stands.at("neck").y];
+	const anchor = "spine_2";
+	const boneAt = stands.at(anchor);
+	const boneRest = stands.rest(anchor);
+	const boneInv = stands.turn(anchor).invert();
+	const frontChestZ = (y: number) =>
+		trunk.middle +
+		Math.max(
+			farAt(trunk, y, 0),
+			farAt(trunk, y, 0.25),
+			farAt(trunk, y, -0.25),
+		);
+	const toSpot = (
+		palm: Vector3,
+		into: Vector3,
+		along: Vector3,
+		aside: number,
+		low: number,
+		protract: number,
+		curl: number,
+		spread: number,
+	): Spot => ({
+		bone: anchor,
+		at: palm.clone().sub(boneAt).applyQuaternion(boneInv).add(boneRest),
+		into: into.clone().applyQuaternion(boneInv).normalize(),
+		along: along.clone().applyQuaternion(boneInv).normalize(),
+		aside,
+		low,
+		protract,
+		curl,
+		spread,
+		baseTurnInv: boneInv.clone(),
+	});
+
+	let offL = 0;
+	let offR = 0;
+	let asideExtra = 0;
+	let protractExtra = 0;
+	const minSep = (rU.left.fore + rU.right.fore) * 0.5;
+	const stackDir = new Vector3(0, 0.88, 0.47).normalize();
+	const biasFront = new Vector3(0.52, 0.05, 0.85).normalize();
+	const nudgeUp = new Vector3(0, 0.08, 0);
+	const upperLimits = both((side) => upperLimitOf(stands, trunk, side));
+
+	let spots!: Spots;
+	for (let i = 0; ; i++) {
+		const yBase = mix(hipsY, neckY, 0.36);
+		const protract = clamp(10 + protractExtra, 0, 15);
+		const asideL = clamp(76 + asideExtra, 0, 108);
+		const asideR = clamp(86 + asideExtra, 0, 114);
+		const low = 0.82;
+
+		// Inner fixed-point coupling (3 iterations) from resting upper arms/elbows.
+		let lArm = stands.at("left_arm");
+		let lElbow = lArm.clone().add(new Vector3(0.06, -0.2, 0.08));
+		let rArm = stands.at("right_arm");
+		let rElbow = rArm.clone().add(new Vector3(-0.06, -0.2, 0.08));
+		const maxReach = (side: Side) =>
+			(stands.rest(`${side}_arm`).distanceTo(stands.rest(`${side}_elbow`)) +
+				stands.rest(`${side}_elbow`).distanceTo(stands.rest(`${side}_hand`))) *
+			0.93;
+
+		let lSpot!: Spot;
+		let rSpot!: Spot;
+		for (let iter = 0; iter < 3; iter++) {
+			const tmp = new Bones(built, stands.stance());
+
+			// Left arm (lower / tucked behind/under right upper arm).
+			const rUpperPt = rArm.clone().lerp(rElbow, 0.78);
+			const zChestL = frontChestZ(yBase);
+			const palmL = new Vector3(
+				Math.min(-0.02, rUpperPt.x + rU.right.upper * 0.18),
+				mix(yBase, rUpperPt.y - 0.02, 0.35),
+				Math.max(zChestL + rU.left.fore * 0.52, rUpperPt.z + 0.008) + offL,
+			);
+			const dL = palmL.clone().sub(lArm);
+			const mL = maxReach("left");
+			if (dL.length() > mL) palmL.copy(lArm).addScaledVector(dL.normalize(), mL);
+			const foreDirL = palmL.clone().sub(lElbow).normalize();
+			const alongL = foreDirL
+				.clone()
+				.add(new Vector3(0, 0.04, -0.28))
+				.normalize();
+			const intoL = new Vector3(0.2, -0.25, -0.95);
+			intoL.addScaledVector(alongL, -intoL.dot(alongL)).normalize();
+			const resL = arm(
+				tmp,
+				built,
+				"left",
+				{ palm: palmL, into: intoL, along: alongL },
+				{
+					aside: asideL,
+					low,
+					protract,
+					curl: 1.75,
+					spread: 0,
+					firm: 1,
+					along: alongL,
+				},
+			);
+			laid(tmp, resL.turns, 1);
+			lArm = tmp.at("left_arm");
+			lElbow = tmp.at("left_elbow");
+			lSpot = toSpot(palmL, intoL, alongL, asideL, low, protract, 1.75, 0);
+
+			// Right arm (upper / resting on front-medial face of left bicep, above left forearm).
+			const lUpperDir = lElbow.clone().sub(lArm).normalize();
+			const lUpperPt = lArm.clone().lerp(lElbow, 0.7);
+			const nOut = biasFront
+				.clone()
+				.addScaledVector(lUpperDir, -lUpperDir.dot(biasFront))
+				.normalize();
+			const zChestR = frontChestZ(yBase + 0.05);
+			const palmR = lUpperPt
+				.clone()
+				.addScaledVector(nOut, rU.left.upper * 0.48 + 0.004);
+			palmR.y = Math.max(palmR.y, palmL.y + Math.max(0.05, minSep * 0.7));
+			palmR.z = Math.max(palmR.z, zChestR + rU.right.fore * 0.48);
+			palmR.addScaledVector(stackDir, offR);
+			const dR = palmR.clone().sub(rArm);
+			const mR = maxReach("right");
+			if (dR.length() > mR) palmR.copy(rArm).addScaledVector(dR.normalize(), mR);
+			const intoR = nOut.clone().negate();
+			const foreDirR = palmR.clone().sub(rElbow).normalize();
+			const alongR = foreDirR
+				.clone()
+				.addScaledVector(intoR, -foreDirR.dot(intoR))
+				.add(nudgeUp);
+			alongR.addScaledVector(intoR, -alongR.dot(intoR)).normalize();
+			const resR = arm(
+				tmp,
+				built,
+				"right",
+				{ palm: palmR, into: intoR, along: alongR },
+				{
+					aside: asideR,
+					low,
+					protract,
+					curl: 1.55,
+					spread: 0,
+					firm: 1,
+					along: alongR,
+				},
+			);
+			laid(tmp, resR.turns, 1);
+			rArm = tmp.at("right_arm");
+			rElbow = tmp.at("right_elbow");
+			rSpot = toSpot(palmR, intoR, alongR, asideR, low, protract, 1.55, 0);
+		}
+		spots = { left: lSpot, right: rSpot };
+
+		// Evaluate final solved pose.
+		const bones = new Bones(built, stands.stance());
+		const solved = bearing(bones, built, "folded", spots);
+		for (const { turns } of solved) laid(bones, turns, 1);
+		const now = moved(rig, joints, bones.stance());
+
+		const deepHandFore = both((side) => {
+			const at = bent(hands[side].at, hands[side], now);
+			let most = -Infinity;
+			for (let k = 0; k < at.length; k += 3)
+				most = Math.max(most, deepIn(trunk, new Vector3().fromArray(at, k)));
+			const elbow = bones.at(`${side}_elbow`);
+			const hand = bones.at(`${side}_hand`);
+			for (let k = 2; k <= 10; k++)
+				most = Math.max(
+					most,
+					deepIn(trunk, elbow.clone().lerp(hand, k / 10)),
+				);
+			return most;
+		});
+		const deepUpper = both((side) => {
+			const shoulder = bones.at(`${side}_arm`);
+			const elbow = bones.at(`${side}_elbow`);
+			let most = -Infinity;
+			for (let k = 7; k <= 10; k++)
+				most = Math.max(
+					most,
+					deepIn(trunk, shoulder.clone().lerp(elbow, k / 10)),
+				);
+			return most;
+		});
+		const dFore = segDist(
+			bones.at("left_elbow"),
+			bones.at("left_hand"),
+			bones.at("right_elbow"),
+			bones.at("right_hand"),
+		);
+		const reached = solved.every(({ far }) => far < FAR);
+		const wristOk = sides.every(
+			({ side }) => wristSwingDeg(bones, built, side) <= FOLDED_WRIST,
+		);
+		const worstFore = Math.max(deepHandFore.left, deepHandFore.right);
+		const upperOk = sides.every(
+			({ side }) => deepUpper[side] <= upperLimits[side],
+		);
+		const ok =
+			worstFore <= GIVES &&
+			upperOk &&
+			dFore >= minSep * 0.82 &&
+			reached &&
+			wristOk;
+		if (ok || i === TRIES) return { spots, ok };
+
+		if (!upperOk) {
+			asideExtra = Math.min(28, asideExtra + 5);
+			protractExtra = Math.min(5, protractExtra + 1.5);
+		}
+		if (deepHandFore.left > GIVES) offL += deepHandFore.left - 0.6 * GIVES;
+		const foreGap = minSep - dFore;
+		if (deepHandFore.right > GIVES || foreGap > 0)
+			offR = Math.min(
+				0.06,
+				offR +
+					Math.max(
+						deepHandFore.right > GIVES ? deepHandFore.right - 0.6 * GIVES : 0,
+						foreGap > 0 ? foreGap : 0,
+					),
+			);
+	}
+}
+
 /**
  * Lays somebody's hands where they bear them, each as far off as it takes for no hand and no forearm to go into them, and
  * says in which ways that comes out well. `hands`: some corners of these.
@@ -158,8 +525,17 @@ export function bearingsOf(
 	const bears: Bearing[] = ["hanging"];
 	const laying = (how: Arms) => {
 		const off = { left: 0, right: 0, up: 0 };
+		let asideExtra = 0;
+		let protractExtra = 0;
 		for (let i = 0; ; i++) {
-			const spots = spotsOf(built, stands, how, off);
+			const spots = spotsOf(
+				built,
+				stands,
+				how,
+				off,
+				asideExtra,
+				protractExtra,
+			);
 			const bones = new Bones(built, stands.stance());
 			const arms = bearing(bones, built, how, spots);
 			for (const { turns } of arms) laid(bones, turns, 1);
@@ -178,13 +554,37 @@ export function bearingsOf(
 					);
 				return most;
 			});
+			const deepUpper =
+				how === "clasped"
+					? both((side) => {
+							const shoulder = bones.at(`${side}_arm`);
+							const elbow = bones.at(`${side}_elbow`);
+							let most = -Infinity;
+							for (let k = 7; k <= 10; k++)
+								most = Math.max(
+									most,
+									deepIn(trunk, shoulder.clone().lerp(elbow, k / 10)),
+								);
+							return most;
+						})
+					: { left: -Infinity, right: -Infinity };
+			const upperOk =
+				how !== "clasped" ||
+				sides.every(
+					({ side }) =>
+						deepUpper[side] <= upperLimitOf(stands, trunk, side),
+				);
 			const worst = Math.max(deep.left, deep.right);
 			const reached = arms.every(({ far }) => far < FAR);
-			if ((worst <= GIVES && reached) || i === TRIES) {
-				if (worst <= GIVES && reached) bears.push(how);
+			if ((worst <= GIVES && upperOk && reached) || i === TRIES) {
+				if (worst <= GIVES && upperOk && reached) bears.push(how);
 				return spots;
 			}
 			if (!reached) off.up += 0.05;
+			if (!upperOk) {
+				asideExtra = Math.min(28, asideExtra + 5);
+				protractExtra = Math.min(7, protractExtra + 2);
+			}
 			// (One lies on the other, but for those that are on either side.)
 			const more = both((side) => Math.max(0, deep[side] - 0.8 * GIVES));
 			off.left += more.left;
@@ -192,12 +592,17 @@ export function bearingsOf(
 				how === "hips" ? more.right : Math.max(more.left, more.right);
 		}
 	};
+	const clasped = laying("clasped");
+	const hips = laying("hips");
+	const folded = solveFolded(built, stands, hands);
+	if (folded.ok) bears.push("folded");
+	const behind = laying("behind");
 	return {
 		borne: {
-			clasped: laying("clasped"),
-			hips: laying("hips"),
-			folded: laying("folded"),
-			behind: laying("behind"),
+			clasped,
+			hips,
+			folded: folded.spots,
+			behind,
 		},
 		bears,
 	};
@@ -269,14 +674,23 @@ export function borneBy(
 	let sum = hang;
 	const laying = arms.map(({ how, much }) => {
 		sum += much;
-		const arms = how as Arms;
+		const kind = how as Arms;
 		return {
-			all: bearing(bones, built, arms, built.borne[arms]),
+			how: kind,
+			all: bearing(bones, built, kind, built.borne[kind]),
 			part: much / sum,
 		};
 	});
-	for (const { all, part } of laying)
-		for (const { turns } of all) laid(bones, turns, part);
+	for (const { how, all, part } of laying)
+		for (const { side, turns } of all) {
+			const weightPart =
+				how === "folded"
+					? side === "left"
+						? clamp(part / 0.9)
+						: clamp((part - 0.1) / 0.9)
+					: part;
+			laid(bones, turns, weightPart);
+		}
 	// On their way there the arms go round whoever they belong to, and not through them.
 	const round = [0, 0];
 	for (const { how, much } of arms)

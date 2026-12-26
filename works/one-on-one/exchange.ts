@@ -725,14 +725,14 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.step(
 		"left",
 		[w + 0.02, w + 0.2],
-		{ at: [-0.62, -0.18], yaw: 10, heel: 12 },
+		{ at: [-0.52, -0.1], yaw: 10, heel: 12 },
 		0.04,
 	);
 
 	// ---- Up from there, round on the left foot, and the right one goes to his head.
 	const k = BLOWS.kick;
 	ash.plain(k - 0.36, {
-		hips: [-0.7, -0.28, 0.12],
+		hips: [-0.6, -0.2, 0.12],
 		turn: [-30, 6, 0],
 		chest: [-8, 10, 0],
 		head: [0, 4, 0, 1],
@@ -743,18 +743,18 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.plain(
 		k - 0.34,
 		{
-			right: { at: [-0.88, -0.46], yaw: -30, heel: 46 },
-			left: { at: [-0.62, -0.18], yaw: 10, heel: 12 },
+			right: { at: [-0.78, -0.38], yaw: -30, heel: 46 },
+			left: { at: [-0.52, -0.1], yaw: 10, heel: 12 },
 		},
 		"stop",
 	);
 	ash.plain(k - 0.13, {
-		hips: [-0.66, -0.24, 0.03],
+		hips: [-0.56, -0.16, 0.03],
 		turn: [30, -4, -20],
 		chest: [-24, 8, 8],
-		left: { at: [-0.62, -0.18], yaw: 60, heel: 20 },
+		left: { at: [-0.52, -0.1], yaw: 60, heel: 20 },
 		right: {
-			at: [-0.62, -0.78],
+			at: [-0.52, -0.7],
 			up: 0.78,
 			yaw: 20,
 			heel: 50,
@@ -766,10 +766,10 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.plain(
 		k,
 		{
-			hips: [-0.63, -0.2, 0.01],
+			hips: [-0.53, -0.12, 0.01],
 			turn: [76, -8, -42],
 			chest: [-34, 10, 12],
-			left: { at: [-0.62, -0.18], yaw: 108, heel: 24 },
+			left: { at: [-0.52, -0.1], yaw: 108, heel: 24 },
 			leftHand: { ...lead, at: [-0.2, 0, 0.5] },
 			rightHand: {
 				at: [0.55, -0.45, -0.1],
@@ -787,7 +787,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		k,
 		{
 			right: {
-				at: [0.18, -0.12],
+				at: [0.27, 0.04],
 				up: 1.46,
 				loose: 1,
 				knee: [0.1, 0.2, 1],
@@ -797,7 +797,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	);
 	ash.plain(k + 0.08, {
 		right: {
-			at: [0.1, 0.34],
+			at: [0.2, 0.42],
 			up: 1.32,
 			loose: 1,
 			knee: [0.1, 0.2, 1],
@@ -806,12 +806,12 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	});
 	// (And back behind him, the way that it came.)
 	ash.plain(k + 0.32, {
-		hips: [-0.66, -0.12, 0.05],
+		hips: [-0.56, -0.04, 0.05],
 		turn: [44, 2, -14],
 		chest: [-10, 10, 4],
-		left: { at: [-0.62, -0.18], yaw: 60, heel: 10 },
+		left: { at: [-0.52, -0.1], yaw: 60, heel: 10 },
 		right: {
-			at: [-0.5, -0.06],
+			at: [-0.4, 0.02],
 			up: 0.56,
 			yaw: 40,
 			heel: 50,
@@ -826,7 +826,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			...body(over),
 			head: [0, 10, 0, 1],
 			right: { at: [-1.1, -0.2], yaw: -40, heel: 24 },
-			left: { at: [-0.62, -0.18], yaw: 14, heel: 10 },
+			left: { at: [-0.52, -0.1], yaw: 14, heel: 10 },
 			face: { angry: 0.9 },
 			bobs: 0,
 		},
@@ -1094,7 +1094,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		hits: [s, c, b, h, k],
 	});
 	put(shifts);
-	return { tracks, shifts, left, right, at };
+	return { tracks, left, right, at };
 }
 
 /** Of a stance, all but the feet: these go by steps of their own. */

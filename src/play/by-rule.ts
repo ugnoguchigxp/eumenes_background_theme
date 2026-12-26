@@ -11,6 +11,7 @@ import { COOL, type LightCue, sameLight, SHOCK_LONG } from "./lighting";
 import { type Standing, whereOf } from "./standing";
 import type { Mark, Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
+import { cameraFor, moves, others, seated, wayOf } from "./camera";
 import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
 import { isDown, isStart, type Event } from "./script";
@@ -32,7 +33,7 @@ export type Subject = {
 	/** Who else is there, and where when it is cut to: they need not be in it, but nobody's head is to be cut off. */
 	by?: Subject["heads"];
 };
-type Laid = {
+export type Laid = {
 	events: readonly Event[];
 	/** When each of them is. */
 	spans: readonly Span[];
@@ -61,8 +62,8 @@ const LATE = [0.3, 0.8] as const;
 /** How a nod goes: seconds that it takes, seconds that it comes after the words, and seconds from one to the next. */
 const NOD = { long: 0.75, late: [0.05, 0.35], apart: 3.5, often: 0.6 } as const;
 
-/** A picture that is made up: `all`, the shot that the scene opens with. */
-type Picture = Subject | "all";
+/** A picture that is made up: `all`, the shot that the scene opens with. `close`: of whom no more than the face is seen. */
+type Picture = (Subject & { close?: string }) | "all";
 const same = (a: Picture | undefined, b: Picture | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 const sameHead = (a: Subject["heads"][number], b: Subject["heads"][number]) =>
@@ -107,12 +108,6 @@ const nearest = (heads: Subject["heads"], to: Spot): Subject[] =>
 		.toSorted((a, b) => gap(a.at, to) - gap(b.at, to))
 		.slice(0, 1)
 		.map((it) => ({ heads: [it], low: [] }));
-/** Both ends of a walk, and its middle; a turn on the spot is no way. */
-function wayOf(steps: readonly { at: Spot }[]): Spot[] {
-	const [first, last] = [steps[0]!.at, steps.at(-1)!.at];
-	if (gap(first, last) < 0.1) return [first];
-	return [first, steps[Math.floor(steps.length / 2)]!.at, last];
-}
 /** The first moment from `t` on at which nothing changes hands, and no spell lands. */
 const stillFrom = ({ people, casts }: Timetable, t: number) =>
 	[
@@ -140,31 +135,6 @@ function lowOf(
 /** Of these, whoever is there and not a thing by now. */
 const hereOf = (people: Timetable["people"], { at }: Standing) =>
 	[...people.keys()].filter((who) => at.has(who));
-
-/** How high somebody sits who has sat down by then. */
-const seated = (people: Timetable["people"], who: string, t: number) => {
-	const last = people.get(who)!.sits?.at(-1);
-	return last && t >= last.down && t < (last.rises ?? Infinity)
-		? { sits: last.high, yaw: last.yaw }
-		: {};
-};
-/** Whoever is there and is not to be seen: where they are before the beat and after it. */
-const others = (
-	{ heads }: Subject,
-	{ before, now }: Laid,
-	people: Timetable["people"],
-	{ marks }: StagePlan,
-): Subject["heads"] =>
-	[...people.keys()]
-		.filter((who) => !heads.some((it) => it.who === who))
-		.flatMap((who) => {
-			const there = [before, now].flatMap(({ at }) => at.get(who) ?? []);
-			return [...new Set(there)].map((mark) => ({
-				who,
-				at: marks[mark]!.at,
-				...seated(people, who, Infinity),
-			}));
-		});
 
 /** Makes up one scene: to be told of each of its beats as soon as all of that is in the table. */
 export function ruling(
@@ -370,15 +340,20 @@ export function ruling(
 
 	function cut(to: Picture, t: number, beat: Laid) {
 		[picture, since, least] = [to, t, SHORTEST];
-		shots.push(
-			to === "all"
-				? { from: t, shot: stage.opening }
-				: {
-						from: t,
-						shot: "medium",
-						of: { ...to, by: others(to, beat, people, stage) },
-					},
-		);
+		if (to === "all") {
+			shots.push({ from: t, shot: stage.opening });
+			return;
+		}
+		const camera = cameraFor(to, t, beat, table, stage, last.speaker);
+		// (What lies about is not in a picture that goes with somebody, and nothing but the face in one that is so near.)
+		if (camera?.how === "follow") picture = { ...to, low: [] };
+		if (camera?.how === "face") picture = { ...to, close: to.heads[0]!.who };
+		shots.push({
+			from: t,
+			shot: "medium",
+			of: { ...to, by: others(to, beat, people, stage) },
+			...(camera && { camera }),
+		});
 	}
 	/** Has the picture change as it is wished, within one beat. */
 	function pictured(beat: Laid) {
@@ -423,8 +398,11 @@ export function ruling(
 					!next.low.length &&
 					until - t >= SHORTEST &&
 					together(next);
+				const { close } = picture;
+				const tight = close !== undefined && moves(close, moment, beat);
 				const enough =
-					same(picture, next) || (holds(picture, next) && near && !risen);
+					same(picture, next) ||
+					(holds(picture, next) && near && !risen && !tight);
 				if (enough && stood < LONGEST) continue;
 				// (What has been seen for long is seen from a little further off.)
 				if (same(picture, next)) {
@@ -503,7 +481,9 @@ function lighting(
 	const shockAtOf = ({ events, spans, from }: Laid) => {
 		const spring = events.find((it) => it.do === "comeOpen");
 		if (spring && spring.do === "comeOpen")
-			return opens.get(spring.what)?.from ?? spans[events.indexOf(spring)]!.from;
+			return (
+				opens.get(spring.what)?.from ?? spans[events.indexOf(spring)]!.from
+			);
 		const startleIndex = events.findIndex((it) => it.do === "startle");
 		if (startleIndex >= 0) return spans[startleIndex]!.from;
 		const feelIndex = events.findIndex(
@@ -531,10 +511,7 @@ function lighting(
 		];
 		return candidates.find(
 			(it) =>
-				it !== undefined &&
-				it !== who &&
-				now.people.has(it) &&
-				now.at.has(it),
+				it !== undefined && it !== who && now.people.has(it) && now.at.has(it),
 		);
 	};
 
@@ -571,7 +548,11 @@ function lighting(
 		if (comeOpen && comeOpen.do === "comeOpen") {
 			const at =
 				opens.get(comeOpen.what)?.from ?? spans[events.indexOf(comeOpen)]!.from;
-			addShock(at, startle && "who" in startle ? startle.who : comeOpen.what, 1);
+			addShock(
+				at,
+				startle && "who" in startle ? startle.who : comeOpen.what,
+				1,
+			);
 		} else if (startle && startle.do === "startle") {
 			const at = spans[events.indexOf(startle)]!.from;
 			addShock(at, startle.who, startle.how === "flinch" ? 0.55 : 1);
@@ -593,7 +574,9 @@ function lighting(
 		}
 
 		const says = events.flatMap((it, i) =>
-			it.do === "say" ? [{ who: it.who, long: spans[i]!.to - spans[i]!.from }] : [],
+			it.do === "say"
+				? [{ who: it.who, long: spans[i]!.to - spans[i]!.from }]
+				: [],
 		);
 		const speakers = new Set(says.map(({ who }) => who));
 		const speechLong = says.reduce((sum, { long }) => sum + long, 0);

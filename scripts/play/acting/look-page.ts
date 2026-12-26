@@ -1,7 +1,7 @@
 /** Draws people acting on the river's bank, many moments side by side, for look.ts. */
 import * as THREE from "three";
 import { check, sceneAt, timetables } from "../../../src/play";
-import type { Rests } from "../../../src/play/manners";
+import type { Bears, Rests } from "../../../src/play/manners";
 import type { PersonDrawn, PropDrawn } from "../../../src/player";
 import { setting } from "../../../src/player/scene";
 import { createBaby } from "../../../src/props/baby";
@@ -43,6 +43,8 @@ export type Sheet = {
 	>;
 	/** How those sit of themselves, by who they are: else it is made up. */
 	rests?: Record<string, Rests[]>;
+	/** How those bear their arms of themselves, by who they are: else it is made up. */
+	bears?: Record<string, Bears[]>;
 	/** They are on the stone square, whose ground is level and open to all sides, one of them at `square` if nothing else is said. */
 	level?: true;
 	/** The camera looks at the head of one, or between the two, and not at where one stands. */
@@ -195,6 +197,10 @@ export async function draw(sheet: Sheet) {
 		for (const [id, rests] of Object.entries(sheet.rests ?? {})) {
 			const track = table.people.get(id)!;
 			track.manners = { ...(track.manners ?? { bears: [], tells: [] }), rests };
+		}
+		for (const [id, bears] of Object.entries(sheet.bears ?? {})) {
+			const track = table.people.get(id)!;
+			track.manners = { ...(track.manners ?? { bears: [], tells: [] }), bears };
 		}
 		const there = setting({
 			table,

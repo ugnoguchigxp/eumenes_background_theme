@@ -1,12 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { registered } from "../scripts/play/registered";
-import {
-	check,
-	sceneAt,
-	timetables,
-	type Event,
-	type Work,
-} from "../src/play";
+import { check, sceneAt, timetables, type Event, type Work } from "../src/play";
 import { COOL, lightAt, SHOCK_LONG, type LightCue } from "../src/play/lighting";
 
 const body = {
@@ -49,6 +43,7 @@ function tableOf(work: Work) {
 	const checked = check(work, registered);
 	expect(checked.work).toBeDefined();
 	expect(checked.faults).toEqual([]);
+	if (!checked.work) throw new Error("invalid work");
 	const tables = timetables(checked, registered, {
 		bodies: { a: body, b: body },
 	});
@@ -182,9 +177,9 @@ describe("automatic lighting (seen: by-rule)", () => {
 		expect(table.lights.some((c) => c.how === "gloom" && c.on === "a")).toBe(
 			true,
 		);
-		expect(table.lights.some((c) => c.how === "spotlight" && c.on === "a")).toBe(
-			true,
-		);
+		expect(
+			table.lights.some((c) => c.how === "spotlight" && c.on === "a"),
+		).toBe(true);
 		const radiant = table.lights.find((c) => c.how === "radiant");
 		expect(radiant).toBeDefined();
 		expect(radiant?.on).toBe("b");

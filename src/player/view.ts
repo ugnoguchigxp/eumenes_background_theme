@@ -5,10 +5,13 @@
 import type { Scene, StagePlan, Subject } from "../play";
 import { known, own } from "../play/registered";
 import type { Seen } from "./drawn";
+import { filmed } from "./camera";
 import { near, portraitAngle, type Heights } from "./near";
 
 type Shots = Pick<StagePlan, "shots">;
 type Whole = Pick<StagePlan, "shots" | "marks" | "opening">;
+type Looked = Pick<Scene, "shot" | "of"> &
+	Partial<Pick<Scene, "camera" | "people" | "things">>;
 export type View = {
 	/** The shot the viewer has chosen, if they have. */
 	chosen(): string | undefined;
@@ -21,14 +24,10 @@ export type View = {
 	/** The name of the shot that a scene on this stage is seen in. */
 	shotOf(scene: Pick<Scene, "shot">, stage: Shots): string;
 	/** `heights`: of all who are in the scene; what is made up to be seen from near is so only with them. */
-	seen(
-		scene: Pick<Scene, "shot" | "of">,
-		stage: Whole,
-		heights?: Heights,
-	): Seen;
+	seen(scene: Looked, stage: Whole, heights?: Heights): Seen;
 	/** A portrait composition if the whole subject can be framed from the stage's cameras. */
 	portrait(
-		scene: Pick<Scene, "shot" | "of">,
+		scene: Looked,
 		stage: Whole,
 		heights: Heights,
 		aspect: number,
@@ -57,6 +56,9 @@ export function createView(): View {
 		shotOf,
 		seen(scene, stage, heights) {
 			let shot = shotOf(scene, stage);
+			const taken =
+				shot !== chosen && heights && filmed(scene, stage, heights);
+			if (taken) return taken;
 			if (scene.of && shot !== chosen) {
 				const close = heights && near(scene.of, stage, heights);
 				if (close) return close;
@@ -68,6 +70,9 @@ export function createView(): View {
 		},
 		portrait(scene, stage, heights, aspect, subjects) {
 			const shot = shotOf(scene, stage);
+			const taken =
+				shot !== chosen && filmed(scene, stage, heights, aspect);
+			if (taken) return taken;
 			if (scene.of && shot !== chosen)
 				return near(scene.of, stage, heights, aspect);
 			const authored = known(stage.shots, shot, "shot");

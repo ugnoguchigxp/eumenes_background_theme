@@ -2,6 +2,7 @@
 import { gently } from "../algorithms/vector";
 import { archery, bowAt, type BowNow } from "./archery";
 import type { Subject } from "./by-rule";
+import type { Camera } from "./camera";
 import { lightAt, type LightNow } from "./lighting";
 import { drawnNear } from "./driving";
 import type { Was } from "./falling";
@@ -187,6 +188,8 @@ export type Scene = {
 	shot: string;
 	/** What is to be seen there from near, if that is made up. */
 	of?: Subject;
+	/** How that is taken, if not from where a shot of the stage is, and seconds since it was cut to. */
+	camera?: Camera & { since: number };
 	/** The light it is seen in. */
 	hour: Hour;
 	/** Dramatic stage lighting active at this second, if any. */
@@ -198,7 +201,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 	if (Number.isNaN(second)) throw new RangeError("the time is no number");
 	const t = Math.min(table.to, Math.max(table.from, second));
 	const said = table.words.find(({ from, to }) => from <= t && t < to);
-	const { shot, of } = lastOf(table.shots, t)!;
+	const { shot, of, camera, from: cut } = lastOf(table.shots, t)!;
 	/** How the wheel is of what somebody sits on. */
 	const steered = new Map(
 		[...table.people.values()].flatMap((track) => {
@@ -253,6 +256,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		}),
 		shot,
 		...(of && { of }),
+		...(camera && { camera: { ...camera, since: t - cut } }),
 		hour: { time: table.time, weather: table.weather },
 		...(light && { light }),
 	};

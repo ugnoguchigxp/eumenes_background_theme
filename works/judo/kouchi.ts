@@ -25,7 +25,7 @@ export const kouchi: Throw = {
 	name: "小内刈",
 	breaks: "崩し　背負投と見せて、かかとに乗せる",
 	says: "小内刈　踏ん張ったかかとを、内側から刈る",
-	sets: 1.06,
+	sets: 1.24,
 	steps: [0.4, LATER + 0.64, LATER + LANDS + 0.06],
 	long: 3.5,
 	enters: 0.1,
@@ -69,8 +69,8 @@ export const kouchi: Throw = {
 		// ---- The other will not be drawn: he sits back, on his heels. That was what he wanted.
 		blue.plain(1.16, {
 			...feet(0, -5),
-			hips: [-0.53, -0.06, 0.12],
-			turn: [8, -13, 6],
+			hips: [-0.58, -0.05, 0.12],
+			turn: [8, -15, 5],
 			chest: [0, 2, 2],
 			head: [0, 8, 0, 0.7],
 			face: { angry: 0.5 },
@@ -85,8 +85,8 @@ export const kouchi: Throw = {
 function throws(white: Writer, blue: Writer) {
 	white.step("left", [0.36, 0.64], { at: [-0.36, 0.2], yaw: 46 }, 0.05);
 	white.plain(0.72, {
-		hips: [-0.36, 0.02, 0.12],
-		turn: [16, 8, 0],
+		hips: [-0.3, 0.02, 0.12],
+		turn: [14, 10, 0],
 		chest: [8, 10, 0],
 		head: [0, 6, 0, 0.6],
 	});
@@ -104,8 +104,8 @@ function throws(white: Writer, blue: Writer) {
 			yaw: 50,
 			knee: [0.7, 0, 1],
 		},
-		hips: [-0.23, 0.03, 0.16],
-		turn: [18, 14, -4],
+		hips: [-0.15, 0.03, 0.17],
+		turn: [14, 17, -4],
 		chest: [2, 12, -4],
 	});
 	white.plain(REAPS + 0.26, {
@@ -116,8 +116,8 @@ function throws(white: Writer, blue: Writer) {
 			yaw: 44,
 			knee: [0.8, 0, 1],
 		},
-		hips: [-0.08, 0.04, 0.17],
-		turn: [4, 26, -4],
+		hips: [-0.03, 0.04, 0.18],
+		turn: [4, 27, -4],
 		chest: [-6, 16, -4],
 		rightHand: lapel(),
 	});
@@ -144,8 +144,8 @@ function throws(white: Writer, blue: Writer) {
 	// ---- With no foot to stand on he goes down behind himself: seat, back, and the free arm with it.
 	const taken = near("right_foot", [-0.2, 0.03, -0.1]);
 	blue.plain(REAPS, {
-		hips: [-0.42, -0.1, 0.14],
-		turn: [12, -26, 12],
+		hips: [-0.51, -0.06, 0.15],
+		turn: [12, -29, 8],
 		chest: [0, 2, 3],
 		head: [0, 14, 0, 0.6],
 		right: { at: [0.03, -0.13], yaw: -10, heel: -8 },
@@ -159,8 +159,8 @@ function throws(white: Writer, blue: Writer) {
 	});
 	blue.plain(REAPS + 0.24, {
 		right: { at: taken, yaw: -14, heel: -20, loose: 0.6 },
-		hips: [-0.6, 0, 0.29],
-		turn: [8, -40, 6],
+		hips: [-0.66, 0, 0.3],
+		turn: [8, -42, 5],
 		chest: [0, 12, 0],
 		head: [0, 26, 0, 0.3],
 		leftHand: ready,

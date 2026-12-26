@@ -1,6 +1,7 @@
 /** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
 
-type Part = "body" | "hands" | "eyes" | "face" | "thing" | "picture" | "lighting";
+type Part =
+	"body" | "hands" | "eyes" | "face" | "thing" | "picture" | "lighting";
 type Missing =
 	| "stage"
 	| "mark"
@@ -135,6 +136,9 @@ const sentences = {
 		what
 			? `to ${how} with it, "on" has to be a ${what}`
 			: `to ${how}, nothing is said in "on"`,
+	shotSays: () =>
+		'a shot names one of the stage\'s in "shot", or says in "how" how it is taken, and only then of whom in "on"',
+	cameraOn: (how: string) => `for the shot "${how}", "on" says of whom it is`,
 	lightOn: (how: string) => `to light "${how}", nothing is said in "on"`,
 	shutIn: (what: string, in_: string) =>
 		`${what} is shut in ${in_}, which has to be opened first`,

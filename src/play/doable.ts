@@ -375,6 +375,17 @@ export function wrongWith(
 				? undefined
 				: four(said("outOfReach", [who, here, to, there]));
 		}
+		case "shot": {
+			const { shot, how, on } = event;
+			if (how === undefined)
+				return on !== undefined || shot === undefined
+					? three(said("shotSays", []))
+					: undefined;
+			// (What only comes nearer may do so to all that a shot of the stage has in it.)
+			return on === undefined && !(how === "push-in" && shot !== undefined)
+				? three(said("cameraOn", [how]))
+				: undefined;
+		}
 		case "light":
 			return (event.how === "off" || event.how === "auto") &&
 				event.on !== undefined

@@ -666,6 +666,10 @@ describe("what is asked of each kind of event", () => {
 				["どの流れに", "速さ"],
 			],
 			[{ do: "shot", shot: "medium" }, ["見る場所"]],
+			[
+				{ do: "light", how: "spotlight", on: grandmother },
+				["演出", "照らす相手"],
+			],
 			[{ do: "sit", who: grandmother, on: "step-edge" }, ["何に座る"]],
 			[
 				{ do: "together", who: grandmother, with: grandfather, how: "hug" },
@@ -678,7 +682,10 @@ describe("what is asked of each kind of event", () => {
 		] as const;
 		const [river, , house] = now().work.scenes;
 		for (const [event, labels] of kinds) {
-			const own = "along" in event || "shot" in event ? river! : house!;
+			const own =
+				"along" in event || "shot" in event || event.do === "light"
+					? river!
+					: house!;
 			await act(async () =>
 				session.edit([
 					{ op: "addBeat", to: own.id, beat: { events: [event] } },
@@ -695,6 +702,28 @@ describe("what is asked of each kind of event", () => {
 				expect(length, `${event.do} ${label}`).toBeGreaterThan(0);
 			}
 		}
+	});
+
+	it("edits lighting overrides and clears target for off/auto", async () => {
+		const { user, now } = await opened(samples[1]);
+		await user.click(document.getElementById("add-light")!);
+		const [river] = now().work.scenes;
+		const added = river!.beats.at(-1)!.events[0]!;
+		expect(added.do).toBe("light");
+		await user.selectOptions(field("照らす相手"), "");
+		expect(
+			(now().work.scenes[0]!.beats.at(-1)!.events[0] as { on?: string }).on,
+		).toBeUndefined();
+		await user.selectOptions(field("演出"), "off");
+		expect(
+			now().work.scenes[0]!.beats.at(-1)!.events[0] as {
+				how: string;
+				on?: string;
+			},
+		).toMatchObject({ how: "off" });
+		expect(screen.queryByLabelText("照らす相手")).toBeNull();
+		await user.selectOptions(field("演出"), "radiant");
+		expect(field("照らす相手")).toBeTruthy();
 	});
 
 	it("tells what a stage has in the place of what finds no room", async () => {

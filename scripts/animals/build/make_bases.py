@@ -59,12 +59,7 @@ def smoothstep(a, b, x):
 def v3(x, y, z):
     return np.array([float(x), float(y), float(z)], dtype=np.float64)
 
-def interp_profile(z_list, val_list, z):
-    return float(np.interp(z, z_list, val_list))
-
-# Convert from our target animal space (+X left, +Y up, +Z forward) to Blender (we store directly in animal space
-# inside mesh arrays because Blender's Subsurf is axis-agnostic; only camera/viewport needs Z-up).
-# Storing vertices directly in animal space (+X left, +Y up, +Z forward) guarantees ZERO handedness or axis bugs!
+# Subdivision is axis-independent, so keep all coordinates in animal space.
 
 # ---------------------------------------------------------------------------
 # Species parameter tables (all dimensions relative to shoulderHeight = 1.0 m)
@@ -543,7 +538,13 @@ def compute_skeleton(p):
     # The eyelids will be fitted to the subdivided cheeks below.
     eye_y = head_ctr[1] + p["eye_height"]
     eye_z = head_ctr[2] + p["skull_len"] * 0.48
-    eye_x_surface = min(p["skull_w"] * 0.72, p["eye_apart"])
+    if p["cloven"]:
+        # Lateral orbits travel around the cheek. Moving the ray origin
+        # only outwards hits the same surface once skull width is clamped.
+        eye_x_surface = p["skull_w"] * 0.72
+        eye_z -= 0.82 * (p["eye_apart"] - 0.070)
+    else:
+        eye_x_surface = min(p["skull_w"] * 0.72, p["eye_apart"])
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         ep = v3(sgn * eye_x_surface, eye_y, eye_z)
         set_b(f"eye_{side}", ep, ep + v3(0, 0, 0.04), (0, 1, 0))
@@ -681,21 +682,21 @@ def compute_skeleton(p):
 # ---------------------------------------------------------------------------
 # Pure-quad watertight control cage builder
 # ---------------------------------------------------------------------------
-def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
+def build_cage_mesh(p, head_j, tail_j, sc, base_topo=None):
     """
     Constructs a pure-quad symmetric watertight control cage mesh with:
       - 19 spine rings × 12 verts (tail base -> rump -> waist -> ribcage -> chest -> neck -> skull -> stop -> muzzle -> nose)
       - 4-quad tail extrusion (8-vert loop, 5 segments, 4-quad cap)
-      - 2 forelimbs & 2 hindlimbs extruded from 2×2 quad patches (8-vert loop, 5 segments, 4-quad cap)
+      - 2 forelimbs & 2 hindlimbs extruded from 2×2 quad patches (8-vert loop, 10 segments, 4-quad cap)
       - 2 integrated ears extruded from 2×1 quad patches (6-vert loop, 3 segments, 2-quad cap)
       - A pair of fitted corneas
-    Returns (verts, faces, uvs_per_loop, anat_verts, weight_info) all in animal space.
+    Keep topology and atlas corner ordering identical across each family.
     """
     bm = bmesh.new()
     # Create anat custom-data layers FIRST so we write directly onto BMVerts (never dict-key BMVerts across layer creation!)
     anat_layers = [bm.verts.layers.float.new(f"anat_{k}") for k in range(5)]
 
-    def add_v(pt, anat, bhint=None):
+    def add_v(pt, anat):
         bv = bm.verts.new((float(pt[0]), float(pt[1]), float(pt[2])))
         for k in range(5):
             bv[anat_layers[k]] = float(anat[k])
@@ -719,7 +720,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     ring_thetas = [0.0, math.pi*0.18, math.pi*0.36, math.pi*0.52, math.pi*0.69, math.pi*0.85,
                    math.pi, -math.pi*0.85, -math.pi*0.69, -math.pi*0.52, -math.pi*0.36, -math.pi*0.18]
 
-    def make_ring(center, w_x, h_top, h_bot, pitch=0.0, s_val=0.0, part_id=0, bhint=None,
+    def make_ring(center, w_x, h_top, h_bot, pitch=0.0, s_val=0.0, part_id=0,
                   square_top=0.0, square_bot=0.0, flat_bottom=0.0, dent_eye=0.0, cheek_bulge=0.0):
         """Creates a 12-vertex ring oriented perpendicular-ish to `pitch` (rot around +X)."""
         cp, sp = math.cos(pitch), math.sin(pitch)
@@ -753,7 +754,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             z = center[2] - y_local * sp
             side = 0.0 if j in (0, 6) else (1.0 if j < 6 else -1.0)
             # Store continuous abs(th) in [0, pi] so Subsurf NEVER wraps across the ventral seam (j=6->7)!
-            verts.append(add_v(v3(x, y, z), (s_val, abs(th), 0.0, float(part_id), side), bhint))
+            verts.append(add_v(v3(x, y, z), (s_val, abs(th), 0.0, float(part_id), side)))
         return verts
 
     pelvis = bh("pelvis")
@@ -778,12 +779,12 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     bot_belly_y = s1[1] - max(0.10 * sc, (p["hip_y"] - 0.12 - p["belly_y"]) * sc)
     top_hip_y = pelvis[1] + 0.155 * sc
 
-    def span_ring(z_val, y_top, y_bot, w_x, pitch=0.0, s_val=0.0, part_id=0, bhint=None,
+    def span_ring(z_val, y_top, y_bot, w_x, pitch=0.0, s_val=0.0, part_id=0,
                   square_top=0.0, square_bot=0.0, dent_eye=0.0):
         yc = (y_top + y_bot) * 0.5
         hh = max(0.02 * sc, (y_top - y_bot) * 0.5)
         return make_ring(v3(0, yc, z_val), w_x, hh, hh, pitch=pitch, s_val=s_val,
-                         part_id=part_id, bhint=bhint, square_top=square_top,
+                         part_id=part_id, square_top=square_top,
                          square_bot=square_bot, dent_eye=dent_eye)
 
     # Spine ring stations (16 rings = indices 0..15)
@@ -792,36 +793,36 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     rump_z = pelvis[2] - 0.16 * sc
     rump_top = top_hip_y - p["rump_drop"] * sc * 0.9
     rump_bot = pelvis[1] - 0.12 * sc
-    rings.append(span_ring(rump_z, rump_top, rump_bot, hw * 0.72, s_val=0.00, part_id=0, bhint=[(1, 1.0)]))
+    rings.append(span_ring(rump_z, rump_top, rump_bot, hw * 0.72, s_val=0.00, part_id=0))
 
     # i=1: rear hip / buttock peak (hindleg rear edge)
     rings.append(span_ring(pelvis[2] - 0.095 * sc, top_hip_y + 0.01 * sc, pelvis[1] - 0.16 * sc, hw * 1.04,
-                           s_val=0.08, part_id=0, bhint=[(1, 0.9), (2, 0.1)]))
+                           s_val=0.08, part_id=0))
 
     # i=2: mid hip (hindleg center)
     rings.append(span_ring(pelvis[2] + 0.11 * sc, top_hip_y, pelvis[1] - 0.15 * sc, hw * 0.98,
-                           s_val=0.16, part_id=0, bhint=[(1, 0.6), (2, 0.4)]))
+                           s_val=0.16, part_id=0))
 
     # i=3: front hip / flank transition (hindleg front edge)
     rings.append(span_ring(s1[2] + 0.03 * L_tor, (top_hip_y + s1[1] + 0.17 * sc) * 0.5,
                            bot_belly_y + 0.01 * sc, ww * 1.08,
-                           s_val=0.25, part_id=0, bhint=[(2, 0.7), (3, 0.3)]))
+                           s_val=0.25, part_id=0))
 
     # i=4: waist (deepest tuck for greyhound/wolf/cat)
     rings.append(span_ring(s2[2] - 0.02 * L_tor, s2[1] + 0.127 * sc, bot_belly_y + 0.02 * sc, ww,
-                           s_val=0.35, part_id=0, bhint=[(3, 0.8), (4, 0.2)]))
+                           s_val=0.35, part_id=0))
 
     # i=5: mid ribcage
     rings.append(span_ring(s3[2] - 0.04 * L_tor, s3[1] + 0.147 * sc, (bot_belly_y + bot_chest_y) * 0.5 - 0.02 * sc, rw,
-                           s_val=0.46, part_id=0, bhint=[(4, 0.7), (5, 0.3)]))
+                           s_val=0.46, part_id=0))
 
     # i=6: back of shoulder / foreleg rear edge
     rings.append(span_ring(s3[2] + 0.045 * L_tor, top_chest_y - 0.005 * sc, bot_chest_y, rw * 0.98,
-                           s_val=0.56, part_id=0, bhint=[(5, 0.85), (4, 0.15)]))
+                           s_val=0.56, part_id=0))
 
     # i=7: shoulder peak / foreleg center
     rings.append(span_ring(chest[2] - 0.035 * sc, top_chest_y + 0.005 * sc, bot_chest_y + 0.01 * sc, sw * 1.02,
-                           s_val=0.63, part_id=0, bhint=[(5, 1.0)]))
+                           s_val=0.63, part_id=0))
 
     # From sternum to occiput vary the dorsal and ventral landmarks
     # separately. The nape rises before the underside leaves the chest.
@@ -898,7 +899,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
 
     # Helper: close a 12-vert ring with pure 4x2 = 8 quads using 3 interior verts
     def cap_12_grid(ring, forward_normal=True, s_val=1.0, part_id=1, region_l="head_l", region_r="head_r",
-                    bulge=0.0, bhint=None):
+                    bulge=0.0):
         # Grid coords: u in {0..4}, v in {0..2}
         # Boundary mapping:
         # j=0:(2,2), 1:(3,2), 2:(4,2), 3:(4,1), 4:(4,0), 5:(3,0), 6:(2,0), 7:(1,0), 8:(0,0), 9:(0,1), 10:(0,2), 11:(1,2)
@@ -917,9 +918,9 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         c_mid = (mid_top + mid_bot) * 0.5 + Vector((0, 0, bulge))
         c_l = (c_mid * 0.45 + left_mid * 0.55) + Vector((0, 0, bulge * 0.7))
         c_r = (c_mid * 0.45 + right_mid * 0.55) + Vector((0, 0, bulge * 0.7))
-        g[(2, 1)] = add_v(c_mid, (s_val, 0.0, 0.0, float(part_id), 0.0), bhint)
-        g[(3, 1)] = add_v(c_l, (s_val, math.pi*0.5, 0.0, float(part_id), 1.0), bhint)
-        g[(1, 1)] = add_v(c_r, (s_val, math.pi*0.5, 0.0, float(part_id), -1.0), bhint)
+        g[(2, 1)] = add_v(c_mid, (s_val, 0.0, 0.0, float(part_id), 0.0))
+        g[(3, 1)] = add_v(c_l, (s_val, math.pi*0.5, 0.0, float(part_id), 1.0))
+        g[(1, 1)] = add_v(c_r, (s_val, math.pi*0.5, 0.0, float(part_id), -1.0))
         cap_faces = {}
         for u in range(4):
             for v in range(2):
@@ -930,11 +931,11 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
 
     # Cap nose tip (i=16, outward +Z)
     cap_12_grid(rings[-1], forward_normal=True, s_val=1.0, part_id=1,
-                region_l="head_l", region_r="head_r", bulge=0.014 * sc, bhint=[(8, 1.0)])
+                region_l="head_l", region_r="head_r", bulge=0.014 * sc)
 
     # Cap rear rump (i=0, outward -Z) & extrude 8-vert tail from the 4 center quads!
     rear_g, rear_cf = cap_12_grid(rings[0], forward_normal=False, s_val=0.0, part_id=0,
-                                  region_l="body_l", region_r="body_r", bulge=-0.032 * sc, bhint=[(1, 1.0)])
+                                  region_l="body_l", region_r="body_r", bulge=-0.032 * sc)
     # Center 4 quads: (1,0),(2,0),(2,1),(1,1) -> perimeter 8 verts:
     tail_loop = [
         rear_g[(2, 2)], rear_g[(3, 2)], rear_g[(3, 1)], rear_g[(3, 0)],
@@ -973,8 +974,8 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             kn = (k + 1) % 8
             add_f([a[k], a[kn], b[kn], b[k]], "tail")
     # Cap tail tip (8-vert loop -> 2x2 = 4 pure quads)
-    def cap_8_quads(loop_v, tip_pt, region, flip=False, anat=(0.0, 0.0, 1.0, 3.0, 0.0), bhint=None):
-        c_v = add_v(tip_pt, anat, bhint)
+    def cap_8_quads(loop_v, tip_pt, region, flip=False, anat=(0.0, 0.0, 1.0, 3.0, 0.0)):
+        c_v = add_v(tip_pt, anat)
         # 8 perimeter verts: 0(top),1(TL),2(L),3(BL),4(bot),5(BR),6(R),7(TR)
         pairs = [(0, 1, 2), (2, 3, 4), (4, 5, 6), (6, 7, 0)]
         for a, b, c in pairs:
@@ -984,12 +985,12 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     tip_d = (t_pts[5] - t_pts[4])
     tip_d /= max(np.linalg.norm(tip_d), 1e-8)
     cap_8_quads(tail_rings[-1], t_pts[5] + tip_d * (t_r1 * 0.8), "tail", flip=False,
-                anat=(0.0, 0.0, 1.0, 3.0, 0.0), bhint=[(BONE_INDEX["tail5"], 1.0)])
+                anat=(0.0, 0.0, 1.0, 3.0, 0.0))
 
     # -----------------------------------------------------------------------
     # Extrude 4 limbs from 2x2 quad patches (8-vert boundary loops)
     # -----------------------------------------------------------------------
-    def extract_2x2_loop(i0, j0, region_tag):
+    def extract_2x2_loop(i0, j0):
         """Removes 2x2 faces (i0..i0+1, j0..j0+1) and returns the ordered 8-vert boundary loop."""
         # Perimeter going CCW when looking from outside the body:
         # i0,j0 -> i0+1,j0 -> i0+2,j0 -> i0+2,j0+1 -> i0+2,j0+2 -> i0+1,j0+2 -> i0,j0+2 -> i0,j0+1
@@ -1083,7 +1084,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ("l", 1.0, 3, 4, "fore_l"),
         ("r", -1.0, 7, 5, "fore_r"),
     ):
-        lp = extract_2x2_loop(6, j0, reg)
+        lp = extract_2x2_loop(6, j0)
         pts = [bh(f"{bone}_{side}") for bone in ("upper_arm","forearm","metacarpus","front_foot")]
         radii = [(0.072,0.118),(0.050,0.071),(0.032,0.036),(0.026,0.031)] if cloven else [
             (0.093,0.143),(0.067,0.082),(0.048,0.051),(0.044,0.046)]
@@ -1094,7 +1095,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ("l", 1.0, 3, 6, "hind_l"),
         ("r", -1.0, 7, 7, "hind_r"),
     ):
-        lp = extract_2x2_loop(1, j0, reg)
+        lp = extract_2x2_loop(1, j0)
         thigh = bh(f"thigh_{side}")
         knee = bh(f"shin_{side}")
         pts = [thigh*0.35+knee*0.65-v3(0,0,0.067*sc),knee-v3(0,0,0.065*sc),
@@ -1147,8 +1148,6 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             if np.linalg.norm(w_axis) < 1e-4:
                 w_axis = v3(1, 0, 0)
             w_axis /= np.linalg.norm(w_axis)
-            t_axis = np.cross(w_axis, d)
-            t_axis /= max(np.linalg.norm(t_axis), 1e-8)
             # Slightly angle ear opening forward
             w_dir = (w_axis * 0.85 + v3(0, 0, -0.37 * sgn))
             w_dir /= max(np.linalg.norm(w_dir), 1e-8)
@@ -1163,24 +1162,23 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                 (0.0, th_now * 0.15),  # deeper inner concha hollow
                 (-w_now * 0.54, th_now * 0.58),
             ]
-            bi = BONE_INDEX[f"ear_{side}_{seg+1}"]
             r_v = []
             for k, (ow, ot) in enumerate(offsets):
                 pt = c + w_dir * ow + t_dir * ot
-                r_v.append(add_v(pt, (0.90, [0,0,0,0.3,1.0,0.3][k], frac, 2.0, sgn), [(bi, 1.0)]))
+                r_v.append(add_v(pt, (0.90, [0,0,0,0.3,1.0,0.3][k], frac, 2.0, sgn)))
             e_rings.append(r_v)
 
-        # Align ear base loop with first extruded ring
-        best_sh, best_d, best_rev = 0, 1e18, False
-        for rev in (False, True):
-            cand = list(reversed(e_rings[0])) if rev else e_rings[0]
-            for sh in range(6):
-                d = sum((cand[k].co - e_rings[1][(k + sh) % 6].co).length_squared for k in range(6))
-                if d < best_d:
-                    best_d, best_sh, best_rev = d, sh, rev
-        if base_topo is not None:
-            best_sh, best_rev = base_topo["ear_order"][side]
-        ear_order[side] = (best_sh, best_rev)
+        # Freeze the correspondence once, before evaluating any morphs.
+        if base_topo is None:
+            def cost(pair):
+                shift, reverse = pair
+                loop = list(reversed(ear_loop)) if reverse else ear_loop
+                return sum((loop[k].co - e_rings[1][(k+shift)%6].co).length_squared for k in range(6))
+            options = ((sh, rev) for rev in (False, True) for sh in range(6))
+            ear_order[side] = min(options, key=cost)
+        else:
+            ear_order[side] = base_topo["ear_order"][side]
+        best_sh, best_rev = ear_order[side]
         base_r = list(reversed(e_rings[0])) if best_rev else e_rings[0]
         e_rings[0] = [base_r[(k - best_sh) % 6] for k in range(6)]
 
@@ -1240,6 +1238,9 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         bnd = [e for e in bm.edges if e.is_boundary]
         loose = [v for v in bm.verts if not v.link_faces]
         print(f"  cage check: verts={len(bm.verts)}, faces={len(bm.faces)}, non_manifold={len(non_man)}, boundary={len(bnd)}, loose={len(loose)}", flush=True)
+
+        if non_man or bnd or loose or any(len(f.verts) != 4 for f in bm.faces):
+            raise ValueError("Expected a closed, all-quad animal cage")
 
     # Convert to Blender Mesh & apply Subdivision Surface Level 2
     mesh = bpy.data.meshes.new("cage")
@@ -1490,7 +1491,7 @@ def compute_weights(pos, anat, head_j, tail_j, eye_bones, skin_tris):
         if gc != ga:
             adj[gc].add(ga); adj[ga].add(gc)
 
-    # 5 passes of Laplacian smoothing (eliminates all cliffs at hip/shoulder/tail/ear/neck roots)
+    # Smooth the influences across the welded attachment loops.
     for _ in range(5):
         W_next = Wg.copy()
         for g in range(n_grp):
@@ -1525,7 +1526,7 @@ def build_family(family_name, base_name, base_p, species_map, dial_map):
     print(f"[make_bases] Building family: {family_name} (base={base_name})", flush=True)
     # Build base geometry & topology
     bh0, bt0, bu0, sc0 = compute_skeleton(base_p)
-    pos0, uv0, anat0, skin_tris, eye_tris, eye_bones, min_y0, base_topo = build_cage_mesh(base_p, bh0, bt0, bu0, sc0)
+    pos0, uv0, anat0, skin_tris, eye_tris, eye_bones, min_y0, base_topo = build_cage_mesh(base_p, bh0, bt0, sc0)
     bh0[:, 1] -= min_y0
     bt0[:, 1] -= min_y0
     of0, hold0 = compute_weights(pos0, anat0, bh0, bt0, eye_bones, skin_tris)
@@ -1568,7 +1569,7 @@ def build_family(family_name, base_name, base_p, species_map, dial_map):
             pos_s, bh_s, bt_s, bu_s = pos0, bh0, bt0, bu0
         else:
             bh_s, bt_s, bu_s, sc_s = compute_skeleton(sp)
-            pos_s, _, _, _, _, _, my, _ = build_cage_mesh(sp, bh_s, bt_s, bu_s, sc_s, base_topo)
+            pos_s, _, _, _, _, _, my, _ = build_cage_mesh(sp, bh_s, bt_s, sc_s, base_topo)
             bh_s[:, 1] -= my
             bt_s[:, 1] -= my
             assert len(pos_s) == n_corners, f"{s_name} vertex mismatch: {len(pos_s)} != {n_corners}"
@@ -1599,7 +1600,7 @@ def build_family(family_name, base_name, base_p, species_map, dial_map):
         dp = dict(base_p)
         dp.update(ov)
         bh_d, bt_d, bu_d, sc_d = compute_skeleton(dp)
-        pos_d, _, _, _, _, _, my, _ = build_cage_mesh(dp, bh_d, bt_d, bu_d, sc_d, base_topo)
+        pos_d, _, _, _, _, _, my, _ = build_cage_mesh(dp, bh_d, bt_d, sc_d, base_topo)
         bh_d[:, 1] -= my
         bt_d[:, 1] -= my
         assert len(pos_d) == n_corners, f"dial {d_name} vertex mismatch"

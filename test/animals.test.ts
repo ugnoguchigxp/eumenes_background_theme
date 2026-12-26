@@ -2,7 +2,11 @@ import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { inspectGeometry, makeAnimal } from "../scripts/animals/animal";
 import { settled } from "../scripts/animals/asked";
-import { COAT_PATTERNS, PUPIL_SHAPES } from "../scripts/animals/dials";
+import {
+	ALL_DIAL_BOUNDS,
+	COAT_PATTERNS,
+	PUPIL_SHAPES,
+} from "../scripts/animals/dials";
 import { agreeHeadDials } from "../scripts/animals/head-rules";
 import { readAnimalBank } from "../scripts/animals/model";
 import {
@@ -415,6 +419,38 @@ test.skipIf(!hasBin)(
 					);
 			}
 			expect(moved).toBeGreaterThan(0.001);
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"each family responds to all body and head dials, including lateral eye spacing",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["shiba", "deer"]) {
+			const base = { species, seed: 7, sex: 0 };
+			const opts = { includePieces: false };
+			const a = makeAnimal(bank, base, opts);
+			for (const [key, bound] of Object.entries(ALL_DIAL_BOUNDS)) {
+				const b = makeAnimal(
+					bank,
+					{ ...base, dials: { [key]: bound.max } },
+					opts,
+				);
+				let distance = 0;
+				for (let i = 0; i < a.at.length; i++) {
+					if (
+						(key === "eye_apart" || key === "eye_size") &&
+						a.anat[Math.floor(i / 3) * 5 + 3] !== 8
+					)
+						continue;
+					distance = Math.max(distance, Math.abs(a.at[i]! - b.at[i]!));
+				}
+				expect(distance, species + " " + key).toBeGreaterThan(
+					0.001 * a.shoulderHeight,
+				);
+				expect(inspectGeometry(b).degenerateTris).toBe(0);
+			}
 		}
 	},
 );

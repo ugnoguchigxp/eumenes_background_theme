@@ -252,7 +252,7 @@ function wornIn(
 	return all;
 }
 
-/** The same portrait framing lasts throughout its shot. */
+/** The same portrait framing lasts throughout its shot, but where that moves. */
 function portraitFrames(view: View) {
 	const portraits = new Map<
 		Timetable["shots"][number],
@@ -272,7 +272,7 @@ function portraitFrames(view: View) {
 			const cut =
 				table.shots.findLast(({ from }) => from <= second) ?? table.shots[0]!;
 			const found = portraits.get(cut);
-			if (found?.aspect === aspect) return found.seen;
+			if (found?.aspect === aspect && !scene.camera) return found.seen;
 			const seen = view.portrait(scene, plan, heights, aspect, (shot) =>
 				inShot(table, cut, shot, heights, new Set(props.map(({ id }) => id))),
 			);
@@ -649,7 +649,8 @@ export function createShow({
 			const table = tableAt(tables, second);
 			const own = table && made.get(stageOf(table));
 			if (gone || !table || !own || own.ready < own.came) return;
-			const { objects, air, set, standing, shines, lighting } = settingOf(table);
+			const { objects, air, set, standing, shines, lighting } =
+				settingOf(table);
 			const { stage } = own;
 			only(objects, stage.actors);
 			only(air, stage.air);
@@ -687,7 +688,10 @@ export function createShow({
 			}
 			const seenFrom = fitted ?? view.seen(scene, plan, heights);
 			const aspect = picture
-				? picture.width / (portrait && !fitted ? Math.round(picture.width / WIDE) : picture.height)
+				? picture.width /
+					(portrait && !fitted
+						? Math.round(picture.width / WIDE)
+						: picture.height)
 				: size
 					? size[0] / size[1]
 					: WIDE;
