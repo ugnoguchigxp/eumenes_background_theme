@@ -81,10 +81,11 @@
 | 二十年の遅刻と、動かない寝台（オデュッセイア） | ペネロペ `woman-low`、オデュッセウス `man-commanding`、乳母 `older-woman-warm`、ぼろを着た老人（オデュッセウス） `man-commanding`、求婚者 `young-man-serious` |
 | 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、侍女（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
 | お礼は、パスタ三かご（ディカプリオ、2026年） | ニッキー・グレイザー `woman-lively`、配達の人 `young-woman-bright` |
-| 大きな船の、小さな警笛（ハッチンスの、軍艦の調査） | 艦長 `man-commanding`、航海長 `man-calm`、班長 `man-rough`、操舵員 `young-man-serious`、記録係 `young-man-bright`、機関室の人 `man-soft`、エドウィン・ハッチンス `older-man-kind` |
-| 速さを覚えているのは、だれだ（ハッチンスの、操縦室の調査） | 名探偵 `man-commanding`、機長 `man-calm`、副操縦士 `woman-firm`、乗客 `young-man-bright`、エドウィン・ハッチンス `older-man-kind` |
-| 毛だらけの、患者さん（フォン・ヒッペルと3M、1996年） | リタ・ショア `woman-low`、ひげの助手 `man-soft`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively` |
-| 冷たいストーブ（ジェームズ・マーチ） | ジェームズ・マーチ `older-man-sharp`、優等生 `young-woman-dry`、まじめな学生 `young-man-serious`、のんびりした学生 `man-soft` |
+| 一人では、間に合わない（ハッチンスの、軍艦の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、班長 `man-rough`、記録係 `young-man-serious`、機関室の人 `man-calm`、エドウィン・ハッチンス `older-man-kind` |
+| 数字を覚えない、パイロット（ハッチンスの、操縦室の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、機長 `man-calm`、副操縦士 `woman-firm`、エドウィン・ハッチンス `older-man-kind` |
+| いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively` |
+| うまくいく方法だけでは、危ない（ジェームズ・マーチ） | 若い社員 `young-man-bright`、先輩 `woman-low`、ジェームズ・マーチ `older-man-sharp`、学生 `young-woman-dry`、もう一人の学生 `young-man-serious` |
+| 良くする前に、いるのかを聞く（テスラの、電池の工場） | 若い社員 `young-man-bright`、先輩 `woman-low`、イーロン・マスク `man-calm`、作業の人 `young-man-serious`、電池の安全の係 `woman-firm`、音とゆれの係 `man-rough` |
 
 次の2本だけは、配役が JSON ではなく、音の台帳（`scripts/sound/<作品>.ts` の `voices`）にあります。
 

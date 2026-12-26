@@ -31,26 +31,31 @@ export const registered: Registered = {
 		room,
 		...grounds,
 	},
-	props: {
-		"giant-peach": {
-			version: 2,
-			means:
-				"A peach so large that it takes both arms, and has room for a baby in it",
-			can: ["pickUp", "putDown", "drift", "open"],
-			slows: 0.7,
-			room: () => ({ size: [0.4, 0.36, 0.36], in: [0.31, 0.14, 0.15] }),
+	// Keep the getters in plans: spreading the values here would build every prop.
+	props: Object.defineProperties(
+		{
+			"giant-peach": {
+				version: 2,
+				means:
+					"A peach so large that it takes both arms, and has room for a baby in it",
+				can: ["pickUp", "putDown", "drift", "open"],
+				slows: 0.7,
+				room: () => ({ size: [0.4, 0.36, 0.36], in: [0.31, 0.14, 0.15] }),
+			},
+			baby: {
+				version: 2,
+				means: "A newborn, wrapped up, who sleeps",
+				can: ["pickUp", "putDown"],
+				slows: 0.85,
+				room: () => ({ size: [0.302, 0.131, 0.145] }),
+			},
+			veil,
 		},
-		baby: {
-			version: 2,
-			means: "A newborn, wrapped up, who sleeps",
-			can: ["pickUp", "putDown"],
-			slows: 0.85,
-			room: () => ({ size: [0.302, 0.131, 0.145] }),
+		{
+			...Object.getOwnPropertyDescriptors(plans),
+			...Object.getOwnPropertyDescriptors(modelPlans),
 		},
-		veil,
-		...plans,
-		...modelPlans,
-	},
+	),
 	spells: Object.fromEntries(
 		Object.entries(spells).map(([name, { version, make }]) => [
 			name,

@@ -60,24 +60,47 @@ function neighbours(
  */
 export async function buildWithNeighbours(
 	config: Bun.BuildConfig & { outdir: string },
+	workerEntries?: readonly string[],
+	inputs?: Set<string>,
 ) {
 	const { outdir, plugins = [] } = config;
-	const file = (path: string) =>
-		placed(outdir, path, readFileSync(path), extname(path));
+	const file = (path: string) => {
+		// The plugin copies this asset itself, so it is absent from Bun's metafile.
+		inputs?.add(path);
+		return placed(outdir, path, readFileSync(path), extname(path));
+	};
 	const build = async (
 		of: Bun.BuildConfig,
 		addressOf: (path: string) => string | Promise<string>,
-	) => Bun.build({ ...of, plugins: [...plugins, neighbours(addressOf)] });
+	) => {
+		const result = await Bun.build({
+			...of,
+			...(inputs && { metafile: true, absPaths: ["metafile"] as const }),
+			plugins: [...plugins, neighbours(addressOf)],
+		});
+		if (inputs)
+			for (const path of Object.keys(result.metafile!.inputs)) inputs.add(path);
+		return result;
+	};
 
-	// The workers come first, for their addresses hang on what is in them: a build that is thrown away finds them.
+	// A caller that knows the workers can skip the discovery build of the whole page.
+	const paths = new Set(workerEntries);
+	if (!workerEntries)
+		await build({ ...config, outdir: undefined }, (path) => {
+			if (script.test(path)) paths.add(path);
+			return "/";
+		});
 	const workers = new Map<string, string>();
-	await build({ ...config, outdir: undefined }, (path) => {
-		if (script.test(path)) workers.set(path, "");
-		return "/";
-	});
-	for (const path of workers.keys()) {
+	for (const path of paths) {
 		const { outputs } = await build(
-			{ ...config, entrypoints: [path], outdir: undefined, splitting: false },
+			{
+				...config,
+				entrypoints: [path],
+				outdir: undefined,
+				splitting: false,
+				// A worker is written as a single file under its content hash.
+				sourcemap: config.sourcemap === "linked" ? "inline" : config.sourcemap,
+			},
 			(beside) => {
 				if (script.test(beside))
 					throw new Error(`${path} starts a worker itself: ${beside}`);
@@ -86,9 +109,15 @@ export async function buildWithNeighbours(
 		);
 		const text = await outputs[0]!.text();
 		checked(path, text);
-		workers.set(path, await placed(outdir, path, text, ".js"));
+		workers.set(path, text);
 	}
-	const made = await build(config, (path) => workers.get(path) ?? file(path));
+	const made = await build(config, (path) => {
+		if (!script.test(path)) return file(path);
+		const worker = workers.get(path);
+		if (worker === undefined)
+			throw new Error(`Worker missing from the build list: ${path}`);
+		return placed(outdir, path, worker, ".js");
+	});
 	for (const output of made.outputs)
 		if (output.path.endsWith(".js")) checked(output.path, await output.text());
 	return made;

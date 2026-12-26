@@ -11,24 +11,52 @@ export type Face = {
 	thin: boolean;
 };
 export const PICTURED: Face["color"] = [2, 2, 2, 1];
-/** A place on a face, the way it looks, and the colour that is on top there. */
-type Sample = { at: V; look: V; color: Face["color"] };
+/** A place on a face, the way it looks, how much of its skin that stands for, and the colour that is on top there, and those of others under it: how high each is, and which. */
+type Layer = {
+	at: V;
+	look: V;
+	skin: number;
+	top: Found;
+	under: readonly Found[];
+};
+type Found = { high: number; color: Face["color"] };
 
 /** So many cells there are along the longest side, to find the faces about a place. */
 const CELLS = 24;
 /** Two colours closer to each other than this are the same: nobody sees which is on top. */
 const LIKE = 0.03;
-/** In metres: what is no further apart is at one place to begin with. */
-const APART = 1e-6;
-
 const isLike = (a: Face["color"], b: Face["color"]) =>
 	a.every((v, k) => Math.abs(v - b[k]!) < LIKE);
 
 type Known = Face & { look: V };
-/** The faces, by where they are. `near`: metres that are looked at above and below a place. */
-function found(faces: readonly Face[], long: number, near: number) {
+/** Where a face is looked at: in its middle and towards each of its corners. */
+const LOOKED = [
+	[1 / 3, 1 / 3, 1 / 3],
+	[0.6, 0.2, 0.2],
+	[0.2, 0.6, 0.2],
+	[0.2, 0.2, 0.6],
+] as const;
+const placesOn = ({ at: [a, b, c] }: Face) =>
+	LOOKED.map(
+		([p, q, r]) => a.map((v, k) => v * p + b[k]! * q + c[k]! * r) as never as V,
+	);
+/** The faces about these places. `near`: metres that are looked at above and below each. */
+function found(
+	faces: readonly Face[],
+	places: readonly V[],
+	long: number,
+	near: number,
+) {
 	const cell = long / CELLS;
-	const cells = new Map<string, Known[]>();
+	const nameOf = (at: V) => {
+		const [x, y, z] = at.map((v) => Math.floor(v / cell) + CELLS) as [
+			number,
+			number,
+			number,
+		];
+		return (x * 1000 + y) * 1000 + z;
+	};
+	const cells = new Map(places.map((at) => [nameOf(at), [] as Known[]]));
 	const all = faces.flatMap((face): Known[] => {
 		const [a, b, c] = face.at;
 		const look = cross(sub(b, a), sub(c, a));
@@ -48,22 +76,23 @@ function found(faces: readonly Face[], long: number, near: number) {
 		for (let x = from[0]!; x <= to[0]!; x++)
 			for (let y = from[1]!; y <= to[1]!; y++)
 				for (let z = from[2]!; z <= to[2]!; z++) {
+					const own = cells.get(
+						((x + CELLS) * 1000 + y + CELLS) * 1000 + z + CELLS,
+					);
+					if (!own) continue;
 					const middle: V = [
 						(x + 0.5) * cell,
 						(y + 0.5) * cell,
 						(z + 0.5) * cell,
 					];
-					if (Math.abs(dot(sub(middle, face.at[0]), face.look)) > cell + near)
-						continue;
-					const name = `${x} ${y} ${z}`;
-					const own = cells.get(name);
-					if (own) own.push(face);
-					else cells.set(name, [face]);
+					if (Math.abs(dot(sub(middle, face.at[0]), face.look)) <= cell + near)
+						own.push(face);
 				}
 	}
 	/** What is over and under a place and looks the same way: the highest first. */
 	const about = (at: V, look: V) =>
-		(cells.get(at.map((v) => Math.floor(v / cell)).join(" ")) ?? [])
+		cells
+			.get(nameOf(at))!
 			.flatMap((face) => {
 				const same = dot(face.look, look);
 				if ((face.thin ? Math.abs(same) : same) < 0.999) return [];
@@ -79,45 +108,55 @@ function found(faces: readonly Face[], long: number, near: number) {
 			.toSorted((a, b) => b.high - a.high);
 	return { all, about };
 }
-type Found = ReturnType<ReturnType<typeof found>["about"]>;
-/** By how much the highest is over the next one of another colour; that of `color` if it is said, and less than 0 if that is under it. */
-function over(all: Found, color = all[0]?.color) {
-	const own = color && all.find((it) => isLike(it.color, color));
-	const other = color && all.find((it) => !isLike(it.color, color));
-	return own && other ? own.high - other.high : undefined;
-}
-
-/** Where on a thing something lies over something else that is no further than `near` metres. */
+/** Where on a thing something lies over something else, from `least` to `near` metres. */
 export function layersOf(
 	faces: readonly Face[],
 	long: number,
-	near: number,
-): Sample[] {
-	const { all, about } = found(faces, long, near);
-	return all.flatMap(({ at: [a, b, c], look, thin }) => {
-		const at = a.map((v, k) => (v + b[k]! + c[k]!) / 3) as never as V;
-		const back = look.map((v) => -v) as never as V;
-		return (thin ? [look, back] : [look]).flatMap((look) => {
-			const there = about(at, look);
-			return (over(there) ?? 0) > APART
-				? [{ at, look, color: there[0]!.color }]
-				: [];
-		});
+	{ least, near }: { least: number; near: number },
+): Layer[] {
+	const { all, about } = found(faces, faces.flatMap(placesOn), long, near);
+	return all.flatMap((face) => {
+		const [a, b, c] = face.at;
+		const skin = length(cross(sub(b, a), sub(c, a))) / 2 / LOOKED.length;
+		const back = face.look.map((v) => -v) as never as V;
+		const looks = face.thin ? [face.look, back] : [face.look];
+		return placesOn(face).flatMap((at) =>
+			looks.flatMap((look) => {
+				const [top, ...rest] = about(at, look);
+				const under = rest.filter(
+					({ color, high }) =>
+						!isLike(color, top!.color) && top!.high - high >= least,
+				);
+				return top && under.length ? [{ at, look, skin, top, under }] : [];
+			}),
+		);
 	});
 }
 
-/** At how many of these places it is not over it any more, by so many metres at the least. */
+/** On how many square metres of these it is not over all the others any more, by `least` metres. */
 export function sunken(
-	layers: readonly Sample[],
+	layers: readonly Layer[],
 	faces: readonly Face[],
 	long: number,
-	near: number,
-	least: number,
+	{ least, near }: { least: number; near: number },
 ) {
 	if (!layers.length) return 0;
-	const { about } = found(faces, long, near);
-	return layers.filter(
-		// (At its edge there may be nothing left of one of the two.)
-		({ at, look, color }) => (over(about(at, look), color) ?? least) < least,
-	).length;
+	const places = layers.map(({ at }) => at);
+	const { about } = found(faces, places, long, near * 1.5);
+	return layers.reduce((sum, { at, look, skin, top, under }) => {
+		const there = about(at, look);
+		// (Each is the one that is closest to where it was. At its edge there may be nothing left of it.)
+		const nowOf = (was: Found) =>
+			there
+				.filter(({ color }) => isLike(color, was.color))
+				.toSorted(
+					(a, b) => Math.abs(a.high - was.high) - Math.abs(b.high - was.high),
+				)[0]?.high;
+		const high = nowOf(top) ?? Infinity;
+		const isOver = under.every((was) => {
+			const low = nowOf(was);
+			return low === undefined || high - low >= least;
+		});
+		return isOver ? sum : sum + skin;
+	}, 0);
 }

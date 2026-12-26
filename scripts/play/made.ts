@@ -644,7 +644,7 @@ const HIGHEST = 0.56;
 /** What it is good for on a stage, and how it may be: of what the thing says of itself, all that a script can say. */
 function known({ make, can }: Made): Partial<PropPlan> {
 	const held = heldOf(make);
-	const seat = make().spots?.seat && {
+	const seat = held.thing.spots?.seat && {
 		sits(asked: Readonly<Record<string, unknown>>) {
 			const { spots, seats, steers } = make(asked);
 			const [, high] = spots!.seat!.at;
@@ -655,7 +655,8 @@ function known({ make, can }: Made): Partial<PropPlan> {
 		},
 	};
 	const states = statesOf(held);
-	const top = !can.includes("pickUp") && !make().underfoot && bearingOf(make());
+	const top =
+		!can.includes("pickUp") && !held.thing.underfoot && bearingOf(held.thing);
 	const own = [
 		...((held.works && WORKED[states![1]]) || []),
 		...(held.steers ? (["drive"] as const) : []),
@@ -676,29 +677,33 @@ function known({ make, can }: Made): Partial<PropPlan> {
 	};
 }
 
-/** The same as whoever writes a script and whoever checks it have to know them. */
-export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
-	Object.entries(made).map(([name, one]) => {
-		const { version, can, alike, seenInto, backs, wiped, slows, make } = one;
-		return [
-			name,
-			{
-				version,
-				can,
-				...(alike && { alike }),
-				...(seenInto && { seenInto }),
-				...(backs && { backs }),
-				...(wiped && { wiped }),
-				...(slows && { slows }),
-				...known(one),
-				means: make.means,
-				values: make.values,
-				room: (asked) => roomOf(heldOf(make, asked)),
-				...(can.includes("drift") && {
-					rises: (asked: Readonly<Record<string, unknown>>) =>
-						risesOf(heldOf(make, asked)),
-				}),
-			},
-		];
-	}),
-);
+function planOf(one: Made): PropPlan {
+	const { version, can, alike, seenInto, backs, wiped, slows, make } = one;
+	return {
+		version,
+		can,
+		...(alike && { alike }),
+		...(seenInto && { seenInto }),
+		...(backs && { backs }),
+		...(wiped && { wiped }),
+		...(slows && { slows }),
+		...known(one),
+		means: make.means,
+		values: make.values,
+		room: (asked) => roomOf(heldOf(make, asked)),
+		...(can.includes("drift") && {
+			rises: (asked: Readonly<Record<string, unknown>>) =>
+				risesOf(heldOf(make, asked)),
+		}),
+	};
+}
+
+/** Listing the props should not build every mesh. Keep only the resulting plan. */
+export const plans: Readonly<Record<string, PropPlan>> = {};
+for (const [name, one] of Object.entries(made)) {
+	let plan: PropPlan | undefined;
+	Object.defineProperty(plans, name, {
+		enumerable: true,
+		get: () => (plan ??= planOf(one)),
+	});
+}

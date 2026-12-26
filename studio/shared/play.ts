@@ -1,11 +1,9 @@
 /**
- * What the studio knows of works, in numbers and words: read from outside its own folder here and in ./stage.ts and
- * ./making.ts, and nowhere else but in tests. This one is for both sides.
+ * What the studio knows of works, in numbers and words. Both sides read this.
  */
-import peach from "../../scripts/play/momotaro-river.json" with { type: "json" };
-import tale from "../../scripts/play/momotaro.json" with { type: "json" };
 import { registered } from "../../scripts/play/registered";
 import { form, recorded, type Work } from "../../src/play";
+import { originals } from "./play/samples";
 
 export {
 	check,
@@ -83,7 +81,7 @@ export const happens = ({ scenes }: Work) =>
 	scenes.some(({ beats }) => beats.length > 0);
 
 /** Works to begin from, which can be played: a short one, and one with all that can be done in it. */
-export const samples = [peach, tale].map((it) =>
+export const samples = originals.map((it) =>
 	recorded(form.parse(it), registered),
 );
 export const sample = samples[0]!;

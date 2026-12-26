@@ -1,16 +1,15 @@
 /** When somebody's feet come down on a way, where, and how they are turned: the same plan that they walk by, without anybody drawn. */
 import type { Mood, PersonNow, Step } from "../../../src/play";
-import { builtOf } from "./built";
 import { gaitOf } from "./gaits";
-import { castOf } from "./index";
-import { dresser, type Model, sides } from "./people";
+import { builtFor } from "./index";
+import { type Model, sides } from "./people";
 import { planned } from "./steps";
 import { Z } from "./turns";
 
-export function footfallsOf(model: Model) {
-	const { rig, dress } = dresser(model);
+export function footfallsOf(source: Model | ReturnType<typeof builtFor>) {
+	const of = typeof source === "function" ? source : builtFor(source);
 	return (asked: Readonly<Record<string, unknown>>) => {
-		const built = builtOf(rig, dress(castOf(asked)));
+		const built = of(asked);
 		return (
 			way: readonly Step[],
 			groundAt: (x: number, z: number) => number,

@@ -6,11 +6,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { faultsOfFile } from "../scripts/models/check";
 import { thingOf } from "../scripts/things/all";
 import { webFileOf } from "../scripts/things/web";
-import { floor } from "../src/things/floor";
 import type { Thing } from "../src/things/kit/thing";
 import { markNames } from "../src/things/kit/marks";
 import { logo } from "../src/things/logo";
-import { toldOfFile, toldOfThing } from "./web-file";
+import { changed } from "./web-file";
 
 /** So many bytes a mark may have on a web page, with a board too, as the user has it (2026-12-26). */
 const MOST = 5000;
@@ -92,30 +91,56 @@ test("on a foot as well a mark on a board is whole, and small if it has few curv
 	}
 });
 
-test.each(["chest", "drivingseat"] as const)(
-	"%s has its joints there, and what moves hangs on them",
-	async (name) => {
-		const made = (await thingOf(name))();
-		const { joints, ...file } = await toldOfFile(await webFileOf(name, made));
-		const own = toldOfThing(made);
-		expect(joints.map(({ name, turns }) => name + turns)).toEqual(
-			own.joints.map(({ name, turns }) => name + turns),
-		);
-		for (const [i, { at }] of joints.entries())
-			for (const [k, v] of at.entries())
-				expect(v).toBeCloseTo(own.joints[i]!.at[k]!, 2);
-		// (What hung on another joint would be somewhere else.)
-		for (const [k, v] of file.box.entries())
-			expect(v).toBeCloseTo(own.box[k]!, 2);
+test.each([
+	["chest", {}],
+	["drivingseat", {}],
+	["floor", { kind: "kilim" }],
+	["floor", { kind: "yoga-mat", lies: "end" }],
+	["logo", { mark: "instagram", board: "square" }],
+	// (Two parts of one stuff, each with colours of its own; and one whose colours lie flat.)
+	["monitor", { lights: "rainbow" }],
+	["quantum", { stands: "ceiling", lights: "rainbow" }],
+	// (Its two sides are cut into triangles in different ways.)
+	["boat", { kind: "sail", paint: "blue" }],
+	["window", { kind: "lattice", head: "round", stuff: "black-steel" }],
+] as const)(
+	"%s %o is in its small file as it is made, with its joints, its stuffs and its pictures",
+	async (name, asked) => {
+		const made = (await thingOf(name))(asked);
+		const bytes = await webFileOf(name, made);
+		expect(await faultsOfFile(bytes)).toEqual([]);
+		expect(await changed(made, bytes)).toEqual([]);
 	},
 );
 
-test("a carpet has its pattern there, and all of its fringe", async () => {
-	const made = floor({ kind: "kilim" });
-	const bytes = await webFileOf("floor", made);
-	expect(new TextDecoder().decode(bytes)).toContain("image/webp");
-	expect((await toldOfFile(bytes)).area / toldOfThing(made).area).toBeCloseTo(
-		1,
-		1,
-	);
+test("a file of another look is told from it", async () => {
+	const make = await thingOf("mug");
+	const bytes = await webFileOf("mug", make());
+	for (const other of [
+		{ stuff: "enamel" },
+		{ high: 0.1 },
+		{ ear: "none" },
+	] as const)
+		expect(
+			await changed(make(other), bytes),
+			JSON.stringify(other),
+		).not.toEqual([]);
+});
+
+/** How many steps there are along the longest side of a file. */
+function stepsOf(bytes: Uint8Array, long: number) {
+	const text = new TextDecoder().decode(bytes);
+	return long / Number(/"scale":\[([\d.e-]+),/.exec(text)![1]);
+}
+test("where one thing lies closely over another there are more steps, if they are needed", async () => {
+	const door = await thingOf("door");
+	const steps = async (asked: Record<string, unknown>) => {
+		const made = door(asked);
+		return stepsOf(await webFileOf("door", made), Math.max(...made.size));
+	};
+	expect(await steps({})).toBeWithin(1000, 1400);
+	// (Its grooves are 1.2 mm before it, and that is less than half a step.)
+	expect(
+		await steps({ kind: "plank", head: "round", wide: 1.73, high: 2.8 }),
+	).toBeGreaterThan(2000);
 });

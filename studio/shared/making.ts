@@ -4,7 +4,6 @@ export { bodiesOf } from "../../scripts/play/acting";
 export { readModel } from "../../scripts/play/acting/people";
 export { pageOf } from "../../scripts/play/build";
 export { turn } from "../../scripts/workshop";
-export { buildWithNeighbours } from "../../scripts/film/neighbours";
 export {
 	encodeMovie,
 	checkVideo,

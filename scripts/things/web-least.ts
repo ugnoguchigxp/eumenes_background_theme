@@ -116,17 +116,23 @@ function creases(
 			if (own) own.push([a, b, c]);
 			else edges.set(name, [[a, b, c]]);
 		}
+	/** How far the two ways across the four corners of two faces pass each other. */
+	const apart = ([a, b, c]: number[], [, , d]: number[]) => {
+		const [from, to, one, other] = [a, b, c, d].map((i) =>
+			cornerOf(position, i!),
+		) as [V, V, V, V];
+		const way = cross(sub(to, from), sub(other, one));
+		const long = length(way);
+		return long ? Math.abs(dot(sub(one, from), way)) / long : 0;
+	};
 	return new Set(
-		[...edges].flatMap(([name, [one, other, more]]) => {
-			if (!other || more) return [name];
-			const [a, b, c] = one!.map((i) => cornerOf(position, i)) as [V, V, V];
-			const d = cornerOf(position, other[2]!);
-			// (How far the two ways across the four corners pass each other.)
-			const way = cross(sub(b, a), sub(d, c));
-			const long = length(way);
-			const off = long ? Math.abs(dot(sub(c, a), way)) / long : 0;
-			return off > loose ? [name] : [];
-		}),
+		[...edges].flatMap(([name, own]) =>
+			own.every((one) =>
+				own.some((other) => other !== one && apart(one, other) <= loose),
+			)
+				? []
+				: [name],
+		),
 	);
 }
 

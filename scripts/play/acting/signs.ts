@@ -49,7 +49,7 @@ export function shrugged(
 			bones,
 			put(bones, built, side, {
 				at: [0.3 + 0.05 * up, -0.4 + 0.05 * up, 0.5],
-				into: [0.12, 1, -0.12],
+				into: [-0.25, 0.94, 0.22],
 				along: [0.72, 0.1, 0.68],
 				aside: 26,
 				curl: 0.35,

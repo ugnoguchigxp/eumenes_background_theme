@@ -23,6 +23,7 @@ import { tenMinuteMeeting } from "./ten-minute-meeting";
 import { teslaAtSunset } from "./tesla-at-sunset";
 import { theBedThatCannotMove } from "./the-bed-that-cannot-move";
 import { theColdStove } from "./the-cold-stove";
+import { theFluffRobot } from "./the-fluff-robot";
 import { thorTheBride } from "./thor-the-bride";
 import { threeBasketsOfPasta } from "./three-baskets-of-pasta";
 import { threeCaskets } from "./three-caskets";
@@ -52,6 +53,7 @@ export const scores: Readonly<Record<string, Score>> = {
 	"tesla-at-sunset": teslaAtSunset,
 	"the-bed-that-cannot-move": theBedThatCannotMove,
 	"the-cold-stove": theColdStove,
+	"the-fluff-robot": theFluffRobot,
 	"thor-the-bride": thorTheBride,
 	"three-baskets-of-pasta": threeBasketsOfPasta,
 	"three-caskets": threeCaskets,

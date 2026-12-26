@@ -44,6 +44,7 @@ import {
 	Z,
 } from "../../scripts/play/acting/turns";
 import type { Standing } from "../../src/player";
+import { ankled, clenched, fistOf, wristed } from "./joints";
 import { type Keyed, sampled } from "./tracks";
 
 export type V = readonly [number, number, number];
@@ -78,6 +79,8 @@ export type Hand = {
 	push?: number;
 	/** How much the fingers point on from the shoulder instead, 0 to 1: a wrist behind a blow is straight. */
 	thrust?: number;
+	/** How far it only hangs from the forearm, 0 to 1, wherever `into` and `along` are. */
+	limp?: number;
 };
 export type Face = {
 	angry?: number;
@@ -198,7 +201,7 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 			number,
 			number,
 		];
-		const [round, fore, over] = sampled(tracks.turn, second, (it) => it) as [
+		const [round, fore, lean] = sampled(tracks.turn, second, (it) => it) as [
 			number,
 			number,
 			number,
@@ -218,20 +221,23 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 		const back = root.clone().invert();
 		const bones = new Bones(built, idle);
 		const bob = bobs * Math.sin(2 * Math.PI * 1.75 * second);
-		const breath = Math.sin(2 * Math.PI * 0.55 * second);
+		/** The longer they fight, the more it heaves them; and whoever lies there most of all. */
+		const breath =
+			Math.sin(2 * Math.PI * 0.75 * second) *
+			(1 + 2 * eased(second, 1, 6) + 3 * eased(lies, 0.9, 1));
 		bones.hips
 			.set(0, high - drop + 0.014 * bob, 0.008 * bob)
 			.sub(bones.rest("hips"));
 		bones.turns.set(
 			"hips",
-			all(about(Y, round), about(X, fore), about(Z, over)),
+			all(about(Y, round), about(X, fore), about(Z, lean)),
 		);
 		for (const name of ["spine_1", "spine_2", "spine_3"])
 			bones.turns.set(
 				name,
 				all(
 					about(Y, twist / 3),
-					about(X, (bend + 1.1 * breath) / 3),
+					about(X, (bend + breath) / 3),
 					about(Z, side / 3),
 				),
 			);
@@ -258,64 +264,78 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 			const ball = onStage(x, l)
 				.applyMatrix4(back)
 				.setY(own.high - built.lift + own.ball.y + up);
-			const ankle = ball.sub(own.ball.clone().applyQuaternion(turn));
-			return { side, g, ankle, turn, heel, up, loose, knee: [kx, ky, kz] };
+			return { side, g, ball, turn, up, loose, knee: [kx, ky, kz] };
 		});
+		/** Where an ankle is whose foot is turned so on its ball. */
+		const over = (side: Side, ball: Vector3, turn: Quaternion) =>
+			ball.clone().sub(built.feet[side].ball.clone().applyQuaternion(turn));
 		function legged() {
-			for (const { side, g, ankle, turn, heel, up, loose, knee } of feet) {
+			for (const { side, g, ball, turn, up, loose, knee } of feet) {
 				const { a, b, c, thigh, shin } = legs[side];
 				const from = bones.at(`${side}_leg`);
-				const way = ankle.clone().sub(from);
-				const far = clamp(way.length(), (thigh + shin) * 0.26, thigh + shin);
-				way.normalize();
 				const hips = bones.turn("hips");
-				const toes = Z.clone().applyQuaternion(turn).setY(0);
 				const grounded = (1 - loose) * (1 - eased(up, 0.02, 0.2));
+				const toes = Z.clone().applyQuaternion(turn).setY(0);
+				// (The knee of a leg that stands is over its toes.)
 				const pole = new Vector3(g * knee[0]!, knee[1], knee[2])
 					.normalize()
 					.applyQuaternion(hips)
-					.addScaledVector(toes, 0.9 * grounded);
-				const across = new Vector3().crossVectors(pole, way).normalize();
-				const front = new Vector3().crossVectors(way, across).normalize();
-				const cos = clamp(
-					(thigh ** 2 + far ** 2 - shin ** 2) / (2 * thigh * far),
-					-1,
-					1,
-				);
-				const at = from
-					.clone()
-					.addScaledVector(way, cos * thigh)
-					.addScaledVector(front, Math.sqrt(1 - cos * cos) * thigh);
-				const end = from.clone().addScaledVector(way, far);
+					.addScaledVector(toes, 2.2 * grounded);
+				const rest = X.clone().applyQuaternion(about(Y, g * 6));
 				const basis = (down: Vector3, aside: Vector3) => {
 					const y = down.clone().negate().normalize();
 					const x = aside.clone().addScaledVector(y, -aside.dot(y)).normalize();
 					return frame(x, y, new Vector3().crossVectors(x, y));
 				};
-				const rest = X.clone().applyQuaternion(about(Y, g * 6));
-				bones.face(
-					`${side}_leg`,
-					basis(at.clone().sub(from), across).multiply(
-						inverse(basis(b.clone().sub(a), rest)),
-					),
-				);
-				const lower = basis(end.sub(at), across).multiply(
-					inverse(basis(c.clone().sub(b), rest)),
-				);
-				bones.face(`${side}_knee`, lower);
-				bones.face(
-					`${side}_foot`,
-					turn.clone().slerp(lower.clone().multiply(about(X, 38)), loose),
+				// The foot goes by its shin, and that by where the foot leaves the ankle: they settle in a few rounds.
+				let foot = turn;
+				for (let i = 0; i < 5; i++) {
+					const way = over(side, ball, foot).sub(from);
+					const far = clamp(way.length(), (thigh + shin) * 0.26, thigh + shin);
+					way.normalize();
+					const across = new Vector3().crossVectors(pole, way).normalize();
+					const front = new Vector3().crossVectors(way, across).normalize();
+					const cos = clamp(
+						(thigh ** 2 + far ** 2 - shin ** 2) / (2 * thigh * far),
+						-1,
+						1,
+					);
+					const at = way
+						.clone()
+						.multiplyScalar(cos * thigh)
+						.addScaledVector(front, Math.sqrt(1 - cos * cos) * thigh);
+					const end = way.clone().multiplyScalar(far);
+					bones.face(
+						`${side}_leg`,
+						basis(at, across).multiply(inverse(basis(b.clone().sub(a), rest))),
+					);
+					const lower = basis(end.sub(at), across).multiply(
+						inverse(basis(c.clone().sub(b), rest)),
+					);
+					bones.face(`${side}_knee`, lower);
+					foot = lower
+						.clone()
+						.multiply(
+							ankled(
+								c.clone().sub(b),
+								inverse(lower).multiply(turn).slerp(about(X, 38), loose),
+							),
+						);
+				}
+				bones.face(`${side}_foot`, foot);
+				const heel = Math.asin(
+					clamp(-Z.clone().applyQuaternion(foot).y, -1, 1),
 				);
 				bones.turns.set(
 					`${side}_toe_base`,
-					about(X, -clamp(heel, 0, 55) * grounded),
+					about(X, -clamp((heel * 180) / Math.PI, 0, 55) * grounded),
 				);
 			}
 		}
 		// The hips come down as far as the feet that stand are reached.
-		const short = feet.map(({ side, ankle, up, loose }) => {
+		const short = feet.map(({ side, ball, turn, up, loose }) => {
 			if (up > 0.06 || loose > 0.5) return -1;
+			const ankle = over(side, ball, turn);
 			const from = bones.at(`${side}_leg`);
 			const flat = Math.hypot(ankle.x - from.x, ankle.z - from.z);
 			return (
@@ -434,7 +454,16 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 		const numbers = sampled(
 			track,
 			second,
-			({ at, into, along, aside = 30, low = 1, curl = 3.4, thrust = 0 }) => {
+			({
+				at,
+				into,
+				along,
+				aside = 30,
+				low = 1,
+				curl = 3.4,
+				thrust = 0,
+				limp = 0,
+			}) => {
 				const palm =
 					typeof at === "function"
 						? at()
@@ -443,7 +472,16 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 								.applyQuaternion(un)
 								.sub(shoulder)
 						: new Vector3(g * at[0], at[1], at[2]).multiplyScalar(built.arm);
-				return [...palm.toArray(), ...into, ...along, aside, low, curl, thrust];
+				return [
+					...palm.toArray(),
+					...into,
+					...along,
+					aside,
+					low,
+					curl,
+					thrust,
+					limp,
+				];
 			},
 		);
 		const vector = (i: number) =>
@@ -460,27 +498,39 @@ export function bodied(built: Built, tracks: Tracks, way: Way) {
 		const along = vector(6)
 			.lerp(palm.clone().sub(shoulder).normalize(), clamp(numbers[12]!))
 			.normalize();
-		const { turns } = arm(
-			seen,
-			built,
-			side,
-			{ palm, into: vector(3), along },
-			{
-				aside: numbers[9]!,
-				low: numbers[10]!,
-				curl: numbers[11]!,
-				along,
+		const [aside, low, curl] = numbers.slice(9, 12) as [number, number, number];
+		const { fingers, faces, palm: heart } = built.hands[side];
+		const closed = fistOf(curl);
+		const touch = { palm, into: vector(3), along };
+		// The hand goes by its forearm, and that by where the hand leaves the wrist: they settle in a few rounds.
+		for (let i = 0; i < 6; i++) {
+			const { turns } = arm(seen, built, side, touch, {
+				aside,
+				low,
+				curl,
+				along: touch.along,
 				firm: 1,
-			},
-		);
-		for (const [name, turn] of turns) bones.turns.set(name, turn);
+			});
+			for (const [name, turn] of turns) bones.turns.set(name, turn);
+			const hand = seen
+				.turn(`${side}_elbow`)
+				.multiply(
+					wristed(
+						bones,
+						built,
+						side,
+						bones.own(`${side}_hand`),
+						closed,
+						clamp(numbers[13]!),
+					),
+				);
+			touch.into = faces.clone().applyQuaternion(hand);
+			touch.along = fingers.clone().applyQuaternion(hand);
+		}
+		clenched(bones, built, side, closed);
 		return seen
 			.at(`${side}_hand`)
-			.add(
-				built.hands[side].palm
-					.clone()
-					.applyQuaternion(seen.turn(`${side}_hand`)),
-			)
+			.add(heart.clone().applyQuaternion(seen.turn(`${side}_hand`)))
 			.distanceTo(palm);
 	}
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Play } from "lucide-react";
-import { listEpisodes } from "../domains/works/server";
+import { listEpisodes } from "../domains/works/menu";
 
 export const stageImage = new URL(
 	"../../assets/episode-stage.webp",

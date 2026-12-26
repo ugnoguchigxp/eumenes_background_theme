@@ -6,7 +6,7 @@ import {
 	type MannersNow,
 	type Telling,
 } from "../../../src/play/manners";
-import { laid } from "./arms";
+import { arm, laid } from "./arms";
 import type { Built } from "./built";
 import { bent, moved, type Side, sides } from "./people";
 import { palmAt, type Put, put, sideOf } from "./poses";
@@ -379,9 +379,9 @@ const hands: Partial<
 	],
 	deny: (_, since) => [
 		{
-			at: [0.02 + 0.16 * Math.sin(2 * Math.PI * 1.15 * since), -0.32, 0.64],
+			at: [0.02 + 0.16 * Math.sin(2 * Math.PI * 1.15 * since), -0.2, 0.64],
 			into: [-0.15, -0.2, 1],
-			along: [-0.15, 1, 0.25],
+			along: [-0.12, 0.88, 0.46],
 			curl: 0.2,
 			firm: 1,
 			...NEAR,
@@ -459,18 +459,31 @@ function offered(
 	const g = sideOf(side);
 	const from = bones.at(`${side}_arm`);
 	const way = at.clone().sub(from);
+	const dist = way.length();
 	const round = clamp(g * Math.atan2(way.x, way.z), -0.35, 1.5);
-	const up = clamp(way.y / Math.hypot(way.x, way.z), -0.45, 0.25);
-	const to = [Math.sin(round), up, Math.cos(round)] as const;
-	return put(bones, built, side, {
-		at: [0.84 * to[0], 0.84 * to[1] - 0.06, 0.84 * to[2]],
-		into: [-0.35 * to[2], 1, 0.35 * to[0]],
-		along: to,
-		curl: 0.2,
-		firm: 0.9,
-		aside: 22,
-		low: 0.6,
-	});
+	const up = clamp(Math.atan2(way.y, Math.hypot(way.x, way.z)), -0.45, 0.25);
+	const to = new Vector3(
+		g * Math.sin(round) * Math.cos(up),
+		Math.sin(up),
+		Math.cos(round) * Math.cos(up),
+	).normalize();
+	const reach = clamp((dist - 0.34) / built.arm, 0.66, 0.84);
+	const palm = from.clone().addScaledVector(to, reach * built.arm);
+	palm.y -= 0.06 * built.arm;
+	const sideAxis = new Vector3().crossVectors(Y, to).normalize();
+	const upPerp = new Vector3().crossVectors(to, sideAxis).normalize();
+	const into = upPerp
+		.clone()
+		.multiplyScalar(0.94)
+		.addScaledVector(sideAxis, -g * 0.34)
+		.normalize();
+	return arm(
+		bones,
+		built,
+		side,
+		{ palm, into, along: to },
+		{ curl: 0.2, firm: 0.9, aside: 22, low: 0.6, along: to },
+	).turns;
 }
 /** A hand at their chin. */
 function chinned(bones: Bones, built: Built, side: Side): Turns {
@@ -478,10 +491,10 @@ function chinned(bones: Bones, built: Built, side: Side): Turns {
 	const at = bones.carried("head", chin);
 	at.x += sideOf(side) * 0.012;
 	return palmAt(bones, built, side, at, {
-		into: [-0.25, 0.75, -0.65],
-		along: [-0.3, 0.75, 0.55],
-		aside: 125,
+		into: [-0.45, 0.35, -0.82],
+		along: [-0.32, 0.88, 0.35],
+		aside: 112,
 		curl: 0.75,
-		low: 0.85,
+		low: 0.95,
 	}).turns;
 }

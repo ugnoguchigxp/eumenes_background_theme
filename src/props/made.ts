@@ -369,11 +369,8 @@ export function heldOf(make: Staged, asked?: Asked): Held {
 	return own;
 }
 
-/** Metres up to which something on the floor is in nobody's way. */
-const FLAT = 0.06;
 /** Whether one walks on it as on the floor itself. */
-export const isUnderfoot = ({ thing: { underfoot, size } }: Held) =>
-	!!underfoot && size[1] < FLAT;
+export const isUnderfoot = ({ thing }: Held) => thing.underfoot === "flat";
 /** What a thing has to have round its middle to lie anywhere, however far it stands out to one side; and what there is in it. */
 export function roomOf(held: Held) {
 	const {
@@ -382,8 +379,11 @@ export function roomOf(held: Held) {
 		turned,
 		opens,
 	} = held;
-	// (What lies flat on the floor takes no room of anybody's.)
-	if (isUnderfoot(held)) return { size: [0, size[1], 0] as V };
+	// (What lies flat on the floor takes no room of anybody's: it is but so high where its middle is.)
+	if (isUnderfoot(held)) {
+		const { spots } = held.thing;
+		return { size: [0, spots?.top?.at[1] ?? size[1] / 2, 0] as V };
+	}
 	let [wide, deep] = [0, 0];
 	for (const { shape } of parts)
 		for (let i = 0; i < shape.position.length; i += 3) {

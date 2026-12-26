@@ -115,7 +115,7 @@ const [ROUND, SIDE, CLEAR] = [0.45, 0.6, 0.12] as const;
 export function rugIn(
 	{ rug = "none" }: Readonly<Record<string, unknown>>,
 	{ outline }: Planned,
-	{ table: { at, wide, deep }, seats }: Placed,
+	{ table: { at, wide, deep }, seats, low }: Placed,
 ) {
 	const kind = kindsOfRug.find((it) => it === rug);
 	if (!kind) return undefined;
@@ -146,7 +146,8 @@ export function rugIn(
 	const turned = half[0] > half[1];
 	const [a, b] = turned ? [half[1], half[0]] : half;
 	return {
-		made: floor({ kind, wide: 2 * a, long: 2 * b }),
+		// (Round cushions its pile is short: else they were gone in it.)
+		made: floor({ kind, wide: 2 * a, long: 2 * b, ...(low && { pile: 0.4 }) }),
 		middle,
 		turn: turned ? Math.PI / 2 : 0,
 	};

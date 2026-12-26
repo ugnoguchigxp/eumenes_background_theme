@@ -9,7 +9,8 @@ import {
 } from "../../algorithms/solid";
 import { clamp, mix, type V } from "../../algorithms/vector";
 import type { StuffName } from "../../parts/household/kinds";
-import { type Heap, patch, roundOf, toUp } from "./heap";
+import { heap, type Heap, patch, roundOf, sheet, toUp } from "./heap";
+import { pictured, type Shows } from "./pictures";
 import type { To } from "./soft";
 
 const INCH = 0.0254;
@@ -132,4 +133,98 @@ export function slab(
 		back: thick + bulge,
 		end: { middle, wide: pad[0] / 2 - less, high: pad[1] / 2 - less },
 	};
+}
+
+/** How round the corners of a tube's glass are, that is so high. */
+const roundsOff = (high: number) => 0.05 * high;
+/**
+ * The face of what has a tube in it, about the middle of the glass, from z = 0 on: `size`, and where its `middle` is, are
+ * those of the face. Its hole is a little larger than the glass, and its sides go down to that.
+ */
+export function framed(
+	into: Heap,
+	[wide, high]: Flat,
+	{
+		stuff,
+		other,
+		size,
+		middle,
+		face,
+		round = 0.014,
+		steps = 3,
+		bevel = 0.004,
+		flush = true,
+	}: {
+		stuff: StuffName;
+		other: StuffName;
+		size: Flat;
+		middle: Flat;
+		face: number;
+		round?: number;
+		steps?: number;
+		bevel?: number;
+		/** Whether what is behind it hides its back all round. */
+		flush?: boolean;
+	},
+) {
+	const [w, h, r] = [wide + 0.02, high + 0.02, roundsOff(high) + 0.01];
+	raised(
+		into.of(stuff),
+		[roundOf(middle, size, round, steps), roundOf([0, 0], [w, h], r, 3)],
+		[0, face],
+		{ bevel, flush },
+	);
+	into.moved(
+		() =>
+			boxed(
+				into.of(other),
+				cornered(w, h, r, 3),
+				[
+					[0, face - bevel - 0.0005, -0.8, 0.6],
+					[-0.012, -0.004, -0.8, 0.6],
+				],
+				{ open: "both" },
+			),
+		([a, b, c]) => [a, -c, b],
+	);
+}
+/** The glass of a tube with what it shows, about its middle: it stands out there, and goes on behind its frame. */
+export function glassOf(
+	into: Heap,
+	[wide, high]: Flat,
+	shows: Shows,
+	chance: () => number,
+	{
+		lift,
+		grey = false,
+		pieces: [across, along] = [5, 4],
+	}: {
+		lift: number;
+		grey?: boolean;
+		/** Of how many flat pieces it is, from side to side and up. */
+		pieces?: readonly [number, number];
+	},
+) {
+	const picture = heap();
+	const round = roundsOff(high);
+	sheet(
+		picture.of(shows === "nothing" ? "tube-glass" : "black-glass"),
+		[roundOf([0, 0], [wide + 0.009, high + 0.009], round, 3)],
+		0,
+	);
+	pictured(picture, shows, [wide, high], chance, {
+		lift,
+		old: true,
+		round,
+		grey,
+	});
+	const half = Math.hypot(wide, high) / 2;
+	const much = clamp(0.09 * half, 0.01, 0.018);
+	picture.cut([1, 0, 0], cutsOf(wide, across));
+	picture.cut([0, 1, 0], cutsOf(high, along));
+	into.take(picture, ([x, y, z]) => [
+		x,
+		y,
+		z - 0.003 + much * (1 - (x * x + y * y) / (half * half)),
+	]);
 }

@@ -2,7 +2,6 @@
 import { moodAt, type Work } from "../../src/play";
 import type { Feet, Makers, StageDrawn } from "../../src/player";
 import { footfallsOf } from "./acting/footfalls";
-import type { Model } from "./acting/people";
 
 /** The makers, with whoever makes a stage telling which they have made, by the names that the work has for them. `instead` makes another in its place. */
 export function watched(
@@ -31,10 +30,10 @@ export function watched(
 const WET = 0.01;
 /** How somebody walks takes a while to find out: it is kept for whoever has been asked for. */
 export function createFeet(
-	model: Model,
+	source: Parameters<typeof footfallsOf>[0],
 	stage: (name: string) => StageDrawn,
 ): (work: Pick<Work, "cast">) => Feet {
-	const footfalls = footfallsOf(model);
+	const footfalls = footfallsOf(source);
 	const known = new Map<string, ReturnType<typeof footfalls>>();
 	return ({ cast }) => {
 		const walks = new Map(

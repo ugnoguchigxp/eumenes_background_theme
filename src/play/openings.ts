@@ -164,5 +164,16 @@ export function openingOf(
 				return top ? [[it, top] as const] : [];
 			}),
 		),
+		rugs: new Map(
+			things.flatMap((it) => {
+				const [wide, high, deep] = known.room(it)?.size ?? [1, 0, 1];
+				return at.has(it) && !wide && !deep ? [[it, high] as const] : [];
+			}),
+		),
+		legged: here(
+			things.filter(
+				(it) => !lost.has(it) && (known.bears(it) || known.sits(it, stage)),
+			),
+		),
 	};
 }

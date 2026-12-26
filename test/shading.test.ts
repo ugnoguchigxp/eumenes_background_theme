@@ -145,10 +145,13 @@ test("things are as low as they lie", () => {
 	expect(lowest(baby.bulks(0))).toBeCloseTo(-baby.lies, 5);
 	for (const [name, { make }] of Object.entries(made)) {
 		const it = drawnBy(make)();
-		expect([name, lowest(it.bulks(0)) + it.lies]).toEqual([
-			name,
-			expect.closeTo(0, 4),
-		]);
+		// (What lies flat on the floor casts no shade of its own on it.)
+		if (name === "rug") expect(it.bulks(0)).toEqual([]);
+		else
+			expect([name, lowest(it.bulks(0)) + it.lies]).toEqual([
+				name,
+				expect.closeTo(0, 4),
+			]);
 		it.dispose();
 	}
 	peach.dispose();

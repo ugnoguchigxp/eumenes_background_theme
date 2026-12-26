@@ -209,8 +209,20 @@ export function openHost(): Host {
 	async function open(renderer: WebGLRenderer) {
 		const model = await modelOf();
 		if (closed) return;
-		const { makers, stage } = watched(createMakers(model));
-		feet = createFeet(model, stage);
+		const actors = createMakers(model);
+		const { makers, stage } = watched(actors);
+		feet = createFeet(actors.built, stage);
+		// The first show otherwise makes every face and costume in one long task.
+		// Between people the script can be edited, or the editor closed altogether.
+		const first = work;
+		for (const { id, person } of first?.work.cast ?? []) {
+			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			if (closed) return;
+			if (work !== first) break;
+			if (first?.scenes.some(({ opening }) => opening?.people.has(id)))
+				actors.prepareFace(person);
+			else actors.body(person);
+		}
 		show = createShow({
 			renderer,
 			registered,

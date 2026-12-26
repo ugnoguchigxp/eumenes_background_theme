@@ -14,7 +14,7 @@ import { shapeOf } from "../scripts/models/shape";
 import { thingNames, thingOf } from "../scripts/things/all";
 import { MOST } from "../scripts/things/web";
 import { readProp } from "../src/parts/models/read";
-import { toldOfFile, toldOfThing } from "./web-file";
+import { changed } from "./web-file";
 
 const root = join(import.meta.dir, "..");
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
@@ -40,12 +40,6 @@ const boundsOf = (document: Document) => {
 const farthest = (a: readonly number[], b: readonly number[]) =>
 	Math.max(0, ...a.map((it, i) => Math.abs(it - b[i]!)));
 
-/** So much of its skin may be less or more in a small file: what is thin is a step thinner there, or thicker. */
-const SKIN = 0.04;
-/** So far, as a share of its longest side, its box and the middle of its skin may be off. */
-const [BOX, MIDDLE] = [0.001, 0.002];
-/** So much its colour, how rough it is and how much of it is metal may differ on the average, from 0 to 1. */
-const STUFFS = 0.008;
 /** What has more in it than fits into as many bytes as a small thing may take, without a change to its look. */
 const MORE: Record<string, number> = {
 	computer: 16_500,
@@ -61,23 +55,8 @@ test("every thing is there as it is made now, and small", async () => {
 		const bytes = await bytesOf(`models/things/${name}.glb`);
 		expect(bytes.length, name).toBeLessThanOrEqual(MORE[name] ?? MOST);
 		expect(await faultsOfFile(bytes), name).toEqual([]);
-		const thing = (await thingOf(name))();
-		const [kept, now] = [await toldOfFile(bytes), toldOfThing(thing)];
-		const long = Math.max(...thing.size);
-		const joint = farthest(
-			kept.joints.flatMap(({ at }) => at),
-			now.joints.flatMap(({ at }) => at),
-		);
-		const named = ({ joints }: typeof now) =>
-			joints.map(({ name, turns }) => name + turns).join();
-		if (
-			named(kept) !== named(now) ||
-			Math.abs(kept.area / now.area - 1) > SKIN ||
-			Math.max(farthest(kept.box, now.box), joint) > long * BOX ||
-			farthest(kept.middle, now.middle) > long * MIDDLE ||
-			farthest(kept.made, now.made) > STUFFS
-		)
-			old.push(name);
+		const off = await changed((await thingOf(name))(), bytes);
+		if (off.length) old.push(`${name}: ${off.join(", ")}`);
 	}
 	// (Made anew in half a minute: bun scripts/things/keep.ts)
 	expect(old, "run: bun scripts/things/keep.ts").toEqual([]);

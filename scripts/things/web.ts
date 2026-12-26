@@ -13,15 +13,27 @@ import { fewOf } from "./web-again";
 import { fewer, ready as simpler } from "./web-fewer";
 import { grouped } from "./web-group";
 import { floorPicture } from "./floor-picture";
-import { type Least, leastOf, type Move } from "./web-least";
+import { type Face, layersOf, PICTURED, sunken } from "./web-layers";
+import { cornerOf, facesOf, type Least, leastOf, type Move } from "./web-least";
 import { packedForWeb, type Piece, ready, type Stuff } from "./web-pack";
 
 /** So many steps of a corner's place there are across the longest side: none is off by more than a fifth of a pixel, if that fills 512. */
 const ACROSS = 1200;
 /** So many times finer they are for what shines: on a screen one lies closely over the other. */
 const FINE = 8;
+/** So many times finer all of it is, if else something that lies closely over something else would not any more: no more than `FINE`. */
+const FINER = [1, 2, 4, FINE] as const;
+/** So many steps apart what is so close is, to begin with. */
+const CLOSE = 4;
+/** By so much of a step it has to be over it in the file. */
+const OVER = 0.1;
+/** So much of all that is over something else may be lost: where a cord lies across another nobody sees which is on top. */
+const LOST = 3e-4;
 /** So many texels across is the picture of colours that go over into one another. */
 const TEXELS = 32;
+
+/** So many metres high its picture is at the least. */
+const THIN = 0.001;
 
 /** The colours of a part that has others laid over its own, as a small picture of it from the front. */
 async function pictureOf(
@@ -32,8 +44,8 @@ async function pictureOf(
 	const [x, y] = [0, 1].map((k) => {
 		const all = shape.position.filter((_, i) => i % 3 === k);
 		const [from, to] = [Math.min(...all), Math.max(...all)];
-		// (One texel more all round: at its very edge a picture takes from the other side.)
-		const more = (to - from) / (TEXELS - 2);
+		// (One texel more all round: at its very edge a picture takes from the other side. And what lies flat is seen from its edge.)
+		const more = Math.max(to - from, THIN) / (TEXELS - 2);
 		return { from: from - more, to: to + more, long: to - from + 2 * more };
 	}) as [Span, Span];
 	const at = colourAt(stuff, washes, albedoOf);
@@ -70,20 +82,27 @@ const COARSER = [
 	[0.6, 60],
 	[0.5, 50],
 ] as const;
+/** (A picture takes long to pack, and is the same whatever becomes of the shape.) */
+const floorPictures = new WeakMap<Laid, ReturnType<typeof floorPicture>>();
+function pictureFor(laid: Laid) {
+	const own = floorPictures.get(laid) ?? floorPicture(laid);
+	floorPictures.set(laid, own);
+	return own;
+}
 /** What a floor is of: its colours in one picture, as ./file.ts has them, and light in its fluff. */
 async function floorOf(stuff: Part["stuff"], laid: Laid, metres: number) {
 	const { rough, metal, sheen, size } = laid.surface;
-	const picture = await floorPicture(laid);
+	const picture = await pictureFor(laid);
 	const own = { rough, metal: Boolean(metal), thin: false, lit: false };
 	const light = sheen && albedoOf(stuff).map((v) => (v + 1) * 0.5 * sheen);
 	const all = { ...own, ...(light && { sheen: light }) };
 	if (!picture) return { ...all, color: [...albedoOf(stuff), 1] };
 	const { folded } = picture;
-	let { bytes } = picture;
+	let bytes: Uint8Array = Buffer.from(picture.bytes);
 	const { width } = await sharp(bytes).metadata();
 	for (const [share, quality] of COARSER) {
 		if (folded || bytes.length <= MOST) break;
-		bytes = await sharp(picture.bytes)
+		bytes = await sharp(Buffer.from(picture.bytes))
 			.resize(Math.round(width * share))
 			.webp({ quality, effort: 6 })
 			.toBuffer();
@@ -150,22 +169,52 @@ export async function webFileOf(name: string, thing: Thing) {
 		a: Uint8Array<ArrayBuffer> | undefined,
 		b: Uint8Array<ArrayBuffer>,
 	) => (a && a.length <= b.length ? a : b);
-	let best: Uint8Array<ArrayBuffer> | undefined;
-	for (const off of OFF) {
-		const metres = off * Math.max(...thing.size);
-		const [first, ...others] = await Promise.all(
+	const long = Math.max(...thing.size);
+	const [near, step] = [(CLOSE * long) / ACROSS, long / ACROSS];
+	const layers = layersOf(await facesOfThing(thing), long, {
+		least: step / FINE,
+		near,
+	});
+	const layered = layers.reduce((sum, { skin }) => sum + skin, 0);
+	const lostIn = (it: Awaited<ReturnType<typeof piecesOf>>, finer: number) =>
+		sunken(layers, facesOfPieces(it), long, {
+			least: (step / finer) * OVER,
+			near,
+		});
+	let finer = 1;
+	let lost = Infinity;
+	if (layers.length)
+		for (const one of FINER) {
+			const made = await Promise.all(
+				told.map((parts) => piecesOf(name, thing, parts, one)),
+			);
+			const now = Math.max(...made.map((it) => lostIn(it, one)));
+			if (now < lost) [finer, lost] = [one, now];
+			if (now <= LOST * layered) break;
+		}
+	/** The least file there is with faces so far off; nothing, if that is far too large still and is not `asked` for, or what lies on something would sink into it. */
+	const leastAt = async (off: number, asked: boolean) => {
+		const metres = off * long;
+		const made = await Promise.all(
 			told.map((parts) =>
 				piecesOf(
 					name,
 					thing,
 					off ? parts.map((part) => fewerOf(part, metres)) : parts,
+					finer,
 				),
 			),
 		);
+		const allowed = Math.max(LOST * layered, lost);
+		const [first, ...others] =
+			off && layers.length
+				? made.filter((it) => lostIn(it, finer) <= allowed)
+				: made;
+		if (!first) return undefined;
 		// (Colours on corners take room as well: with few parts it is less if each stays by itself.)
 		const all = [
-			first!,
-			...[first!, ...others].map((it) => ({
+			first,
+			...[first, ...others].map((it) => ({
 				...it,
 				pieces: grouped(it.pieces),
 			})),
@@ -175,19 +224,24 @@ export async function webFileOf(name: string, thing: Thing) {
 				long: packedForWeb(it.whole, it.pieces, { draft: true }).length,
 			}))
 			.toSorted((a, b) => a.long - b.long);
-		if (off !== OFF.at(-1) && all[0]!.long > most * 1.15) continue;
+		if (!asked && all[0]!.long > most * 1.15) return undefined;
 		// (Which is the least shows only when all is done to each of those that are about as small.)
 		const near = all.filter(({ long }) => long < all[0]!.long * 1.04);
 		const least = (isLarger: boolean) =>
 			near
 				.map(({ whole, pieces }) => packedForWeb(whole, pieces, { isLarger }))
 				.toSorted((a, b) => a.length - b.length)[0]!;
-		best = shorter(best, least(false));
+		const own = least(false);
 		// (A mark is not put on a floor, and what is about it on a page is as large as it is asked for.)
-		if (!fits(best) && name in MOST_OF) best = shorter(best, least(true));
-		if (fits(best)) break;
+		return !fits(own) && name in MOST_OF ? shorter(own, least(true)) : own;
+	};
+	let best: Uint8Array<ArrayBuffer> | undefined;
+	for (const off of OFF) {
+		const now = await leastAt(off, off === OFF.at(-1));
+		if (now) best = shorter(best, now);
+		if (best && fits(best)) break;
 	}
-	return best!;
+	return best ?? (await leastAt(0, true))!;
 }
 
 const STAYS: Move = { grown: 1, by: [0, 0, 0] };
@@ -197,21 +251,71 @@ const onceOf = (part: Part): Least =>
 	part.laid
 		? { shape: part.shape, copies: [[1, 1, 1]], middle: [0, 0, 0] }
 		: leastOf(part);
+/** What shows a picture that is made of thin sheets, one over the other. */
+const isScreen = ({ stuff }: Part) =>
+	Boolean(stuffOf(stuff).lit) || stuff === "black-glass";
 /** (Where a corner is on a picture is where it is: that may lie on fewer of them as well.) */
 const fewerOf = (part: Own, off: number): Own => {
 	const { least } = part;
-	if (part.laid) return part;
+	if (part.laid || isScreen(part)) return part;
 	// (Where one that is cut in half ends, it has to stay.)
 	const shape = fewer(least.shape, off, least.copies.length > 1);
 	return { ...part, least: { ...least, shape } };
 };
 
+async function facesOfThing({ parts }: Thing) {
+	const all = parts.map(async ({ shape, stuff, washes, laid }) => {
+		const { hides = 1, thin = false } = stuffOf(stuff);
+		const hasPicture = washes || (laid && (await pictureFor(laid)));
+		const color = hasPicture ? PICTURED : [...albedoOf(stuff), hides];
+		return facesOf(shape.index).map((face): Face => ({
+			at: face.map((i) => cornerOf(shape.position, i)) as never as Face["at"],
+			color,
+			thin,
+		}));
+	});
+	return (await Promise.all(all)).flat();
+}
+/** What there is of a thing in a file, in metres, wherever it is there. */
+const facesOfPieces = ({
+	whole,
+	pieces,
+}: Awaited<ReturnType<typeof piecesOf>>) =>
+	pieces.flatMap(({ stuff, bodies, copies, on, fine = 1 }) =>
+		copies.flatMap(({ over, by }) => {
+			const from = on === undefined ? [0, 0, 0] : whole.hinges[on]!.at;
+			const color = stuff.picture ? PICTURED : stuff.color;
+			const turned = over[0] * over[1] * over[2] < 0;
+			return bodies.flatMap(({ position, index }) =>
+				facesOf(index).map((face): Face => {
+					const at = face.map((i) =>
+						over.map(
+							(v, k) =>
+								((Math.round(position[i * 3 + k]!) * v) / fine +
+									by[k]! +
+									from[k]! +
+									(k === 1 ? whole.up : 0)) *
+								whole.size,
+						),
+					);
+					return {
+						at: (turned ? at.toReversed() : at) as never as Face["at"],
+						color,
+						thin: stuff.thin,
+					};
+				}),
+			);
+		}),
+	);
+
+/** `finer`: so many times more steps there are to its longest side. */
 async function piecesOf(
 	name: string,
 	{ joints = [], size }: Thing,
 	all: readonly Own[],
+	finer = 1,
 ) {
-	const metres = +(Math.max(...size) / ACROSS).toPrecision(2);
+	const metres = +(Math.max(...size) / ACROSS / finer).toPrecision(2);
 	// (What is there above and below need not be moved, if its middle is that of all.)
 	const up = Math.round(
 		(all.find(({ least }) => least.copies.some((over) => over[1] < 0))?.least
@@ -235,9 +339,9 @@ async function piecesOf(
 		const { name, stuff, washes, laid, least } = part;
 		const { shape, copies, middle, moves = [STAYS] } = least;
 		const { rough, metal, thin, lit, hides = 1 } = stuffOf(stuff);
-		const fine = lit ? FINE : 1;
+		const fine = lit ? FINE / finer : 1;
 		// (One whose colours are in a picture is white itself.)
-		const called = laid ? `of ${name}` : washes ? `${stuff}-washed` : stuff;
+		const called = laid || washes ? `${stuff} of ${name}` : stuff;
 		const own: Stuff = stuffs.get(called) ?? {
 			name: stuff,
 			color: [...(washes ? [1, 1, 1] : albedoOf(stuff)), hides],
@@ -297,7 +401,7 @@ async function piecesOf(
 				}),
 			),
 			...(on >= 0 && { on }),
-			...(lit && { fine }),
+			...(fine > 1 && { fine }),
 		});
 	}
 	return { whole: { name, size: metres, up, hinges }, pieces };

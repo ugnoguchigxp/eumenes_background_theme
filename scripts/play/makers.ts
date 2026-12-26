@@ -21,7 +21,9 @@ import type { Model } from "./acting/people";
 import { made } from "./made";
 import { spells } from "./spells";
 
-export const createMakers = (model: Model): Makers => ({
+export const createMakers = (
+	model: Model,
+): Makers & ReturnType<typeof createActors> => ({
 	stages: {
 		"river-bank": createRiverBank,
 		"old-house": createOldHouse,

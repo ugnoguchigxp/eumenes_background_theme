@@ -1,15 +1,14 @@
-/** How the patients who are covered with hair, and those who learned from them (../play/tales/hairy-patients.json), are heard. */
+/** How they are heard who went to ask those who had it hardest (../play/tales/hairy-patients.json). */
 import tale from "../play/tales/hairy-patients.json" with { type: "json" };
-import { modern, office } from "./common";
+import { modern } from "./common";
 import { around, music, once } from "./kinds";
+import { band, inOffice } from "./lessons";
 import { taleScore } from "./tale";
 
-const trio =
-	"instrumental, light 1990s documentary comedy score, pizzicato strings, marimba, bassoon and acoustic guitar, clear melody, no vocals";
 export const hairyPatients = taleScore("hairy-patients", tale, {
 	walks: ["carpet-floor", "checked-floor", "oak-floor"],
 	sounds: {
-		office,
+		...inOffice.sounds,
 		clinic: around(
 			"病院の部屋",
 			"A quiet hospital room with a slow ceiling fan and birds outside",
@@ -32,56 +31,40 @@ export const hairyPatients = taleScore("hairy-patients", tale, {
 		dog: once("犬がほえる", "A friendly dog barking twice", 1.3, -21, {
 			above: 100,
 		}),
-		boing: once("ひげが伸びて戻る", "A cartoon spring boing", 1.1, -21, {
-			above: 100,
-		}),
-		gasp: modern.gasp,
-		lose: modern.lose,
 		glad: modern.glad,
-		end: modern.end,
 		"music-stuck": music(
-			"BGM（行き詰まり）",
-			`${trio}, stuck and a little weary, the same few notes going round in a circle`,
-			78,
-			96,
+			"BGM（行き詰まった仕事）",
+			`${band}, stuck and a little weary, the same few notes going round in a circle`,
+			64,
+			92,
 		),
 		"music-hospital": music(
-			"BGM（海の向こう）",
-			`${trio}, on a journey, hopeful, then thoughtful`,
-			58,
-			104,
-		),
-		"music-workshop": music(
-			"BGM（意外な先生）",
-			`${trio}, sly and teasing, a misunderstanding grows`,
-			58,
+			"BGM（布を買えない病院）",
+			`${band}, on a journey, hopeful, then thoughtful`,
+			56,
 			100,
 		),
-		"music-beard": music(
-			"BGM（本物のひげ）",
-			`${trio}, bright and cheerful, ideas falling into place`,
-			98,
-			116,
+		"music-workshop": music(
+			"BGM（別の世界の人）",
+			`${band}, curious and bright, ideas come from an unexpected side`,
+			44,
+			108,
 		),
 	},
 	scenes: {
-		stuck: { around: ["office-1"], music: ["music-stuck-1"] },
+		...inOffice.scenes,
+		stuck: { around: ["office-2"], music: ["music-stuck-1"] },
 		hospital: { around: ["clinic-1"], music: ["music-hospital-1"] },
-		workshop: { around: ["workshop-1"], music: ["music-workshop-1"] },
-		beard: { around: ["workshop-2"], music: ["music-beard-1"] },
+		animals: { around: ["workshop-1"], music: ["music-workshop-1"] },
+		film: { around: ["workshop-2"], music: ["music-workshop-1"] },
 	},
 	deeds: [
-		["「大丈夫です", "paper-1", 1.6],
-		["「記録には、こうあります", "lose-1", 5],
-		["「二人ずつ組んで", "plane-1", 0],
+		...inOffice.deeds,
+		["stuck use shor goal take-out", "paper-1", 1],
+		["「そこで、まず", "plane-1"],
 		["hospital use shor new-goal take-out", "paper-2", 1],
-		["「うちは、布の", "lose-2", 2],
-		["workshop startle helper flinch", "gasp-1", 0],
-		["「私は、獣医です", "dog-1", 1.7],
-		["「このひげも", "boing-1", 1.6],
-		["「本物です", "gasp-2", 0],
-		["「新製品の案が", "glad-1", 6],
-		["「もちろん、そんなことは", "lose-1", 4.4],
-		["「保険なら", "end-1", 1.7],
+		["「動物の", "dog-1", 1.6],
+		["「すると、新しい製品", "glad-1", 3.8],
+		["「その人は、もう", "end-1", 4.4],
 	],
 });

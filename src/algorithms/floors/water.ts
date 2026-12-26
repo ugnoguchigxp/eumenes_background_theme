@@ -49,8 +49,10 @@ export type Water = Grid & {
 	away?: Float32Array<ArrayBuffer>;
 };
 
-/** How high water stands over each cell before it runs off over the edge. */
-export function flooded({ nx, nz, height }: Grid) {
+/** Whether a cell is one into which water runs off, as it does over the edge: a pond. */
+type Drains = (cell: number) => boolean;
+/** How high water stands over each cell before it runs off. */
+export function flooded({ nx, nz, height }: Grid, drains?: Drains) {
 	const full = new Float32Array(height.length).fill(Infinity);
 	// (A heap of cells, the lowest first.)
 	const heap = new Int32Array(height.length);
@@ -84,9 +86,11 @@ export function flooded({ nx, nz, height }: Grid) {
 	};
 	for (let j = 0; j < nz; j++)
 		for (let i = 0; i < nx; i++) {
-			if (i && j && i < nx - 1 && j < nz - 1) continue;
-			full[j * nx + i] = height[j * nx + i]!;
-			push(j * nx + i);
+			const cell = j * nx + i;
+			const isIn = i && j && i < nx - 1 && j < nz - 1;
+			if (isIn && !drains?.(cell)) continue;
+			full[cell] = height[cell]!;
+			push(cell);
 		}
 	while (many) {
 		const cell = pop();
@@ -106,11 +110,11 @@ export function flooded({ nx, nz, height }: Grid) {
 /** So little water is none, in metres. */
 const NONE = 1e-5;
 /** The same ground with its hollows so full, 0 to 1. */
-export function waterOn(ground: Grid, much: number): Water {
+export function waterOn(ground: Grid, much: number, drains?: Drains): Water {
 	const { nx, nz, cell, height } = ground;
 	const over = new Float32Array(height.length).fill(-1);
 	if (much > 0) {
-		const full = flooded(ground);
+		const full = flooded(ground, drains);
 		const seen = new Uint8Array(height.length);
 		const hollow = new Int32Array(height.length);
 		for (let first = 0; first < height.length; first++) {
@@ -183,14 +187,16 @@ function farFrom(over: Float32Array, nx: number, nz: number, cell: number) {
 const ROUND = 6;
 /**
  * How deep water stands over each cell, or, less than 0, how far one is over it, if puddles cover that `share` of the ground, 0
- * to 1: level in each hollow, the deepest first; and of more than the hollows hold, what is low has some too.
+ * to 1: level in each hollow, the deepest first; and of more than the hollows hold, what is low has some too. What `drains`
+ * is no ground, and has none.
  */
 export function puddlesOver(
 	ground: Grid,
 	share: number,
+	drains?: Drains,
 ): Float32Array<ArrayBuffer> {
 	const { nx, nz, height } = ground;
-	const over = waterOn(ground, 1).over!;
+	const over = waterOn(ground, 1, drains).over!;
 	const mean = (list: Float32Array, k: number) => {
 		const i = k % nx;
 		const j = (k - i) / nx;
@@ -213,7 +219,8 @@ export function puddlesOver(
 	for (let k = 0; k < over.length; k++)
 		if (over[k] === -1)
 			over[k] = Math.min(-1e-3, mean(height, k) - height[k]!) - 1e-3;
-	const sorted = over.toSorted();
+	const sorted = (drains ? over.filter((_, k) => !drains(k)) : over).toSorted();
+	if (!sorted.length) return over;
 	const line =
 		sorted[
 			Math.min(
@@ -221,5 +228,5 @@ export function puddlesOver(
 				Math.floor((1 - clamp(share)) * sorted.length),
 			)
 		]!;
-	return over.map((v) => v - line);
+	return over.map((v, k) => (drains?.(k) ? -1 : v - line));
 }

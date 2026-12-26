@@ -9,29 +9,15 @@ import {
 	type Fault,
 } from "../play";
 import { episodeId } from "./episodes";
+import { id, when } from "./work-list";
+export { workList } from "./work-list";
 
-const id = z.string().regex(/^[a-z0-9]{1,40}$/);
 /** Who made a version: a person at the page, the page's writer, or a program that came by MCP. */
 const maker = z.enum(["person", "ai", "mcp"]);
 export type Maker = z.infer<typeof maker>;
 /** Words to a version: what it is about. */
 const says = z.string().max(200);
-/** Times are in ISO 8601, in UTC. */
-const when = z.string();
 
-/** GET /api/works */
-export const workList = z.object({
-	works: z.array(
-		z.object({
-			id,
-			title: z.string(),
-			scenes: z.number(),
-			/** How many things are wrong with it. */
-			faults: z.number(),
-			updatedAt: when,
-		}),
-	),
-});
 /** One work as it is now: GET /api/works/:id, and the answer to all that changes it. */
 export const openWork = z.object({
 	id,

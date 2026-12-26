@@ -33,7 +33,7 @@ import {
 } from "../../parts/grounds/lying";
 import { createMirror } from "../mirror";
 import { lighting, type Shared } from "../open-light";
-import { HALF, overheadOf } from "./overhead";
+import { HALF, overheadOf, type Walks } from "./overhead";
 import { puddleMap } from "./puddles";
 import { createTreads } from "./treads";
 
@@ -53,17 +53,19 @@ export function createLying(
 	shared: Shared,
 	{
 		plan,
+		walks,
 		land,
 		town,
 		leaves,
 	}: {
-		plan: GroundPlan;
+		plan: Pick<GroundPlan, "seed" | "scenery">;
+		walks: Walks;
 		land: Land;
 		town: BufferGeometry;
 		leaves: readonly Leaf[];
 	},
 ) {
-	const seen = overheadOf(plan, land, town);
+	const seen = overheadOf(walks, land, town);
 	const map = new DataTexture(
 		Uint16Array.from(seen.data, (v) => DataUtils.toHalfFloat(v)),
 		seen.cells,

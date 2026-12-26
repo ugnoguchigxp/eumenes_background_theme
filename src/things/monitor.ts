@@ -4,16 +4,15 @@ import {
 	cornered,
 	plate,
 	post,
-	raised,
 	rounds,
 	spun,
 } from "../algorithms/solid";
 import { clamp } from "../algorithms/vector";
 import type { StuffName } from "../parts/household/kinds";
 import { vents } from "./kit/fans";
-import { heap, patch, ringOf, roundOf, sheet, toUp } from "./kit/heap";
+import { heap, patch, ringOf, sheet, toUp } from "./kit/heap";
 import { pictured, shows } from "./kit/pictures";
-import { bend, cutsOf, screenOf, slab } from "./kit/screens";
+import { bend, framed, glassOf, screenOf, slab } from "./kit/screens";
 import { shineOf, shines, shone } from "./kit/shine";
 import { inOrder, leant, moved, type To } from "./kit/soft";
 import { alike, thing } from "./kit/thing";
@@ -223,35 +222,17 @@ export const monitor = thing({
 			];
 			const middle = (top + foot) / 2;
 			const [w, h] = [2 * x, top - foot];
-			const round = 0.05 * high;
 			const face = 0.016;
 			const front = 0.05 + 0.1 * high;
 			const long = 0.92 * Math.hypot(wide, high) + 0.03;
 			const out = head.of(stuff);
-			raised(
-				out,
-				[
-					roundOf([0, middle], [w, h], 0.014, 3),
-					roundOf([0, 0], [wide + 0.02, high + 0.02], round + 0.01, 3),
-				],
-				[0, face],
-				{ bevel: 0.004, flush: true },
-			);
-			// From the frame down to the glass.
-			const inner = cornered(wide + 0.02, high + 0.02, round + 0.01, 3);
-			head.moved(
-				() =>
-					boxed(
-						head.of(other),
-						inner,
-						[
-							[0, face - 0.0045, -0.8, 0.6],
-							[-0.012, -0.004, -0.8, 0.6],
-						],
-						{ open: "both" },
-					),
-				([a, b, c]) => [a, -c, b],
-			);
+			framed(head, [wide, high], {
+				stuff,
+				other,
+				size: [w, h],
+				middle: [0, middle],
+				face,
+			});
 			// The front half of its case is a box, and from there on it is ever slimmer.
 			const slim = Math.min(w, h) * 0.17;
 			head.moved(
@@ -329,31 +310,13 @@ export const monitor = thing({
 			);
 		}
 
-		const picture = heap();
 		if (isTube)
-			// (It goes on behind the frame.)
-			sheet(
-				picture.of(shows === "nothing" ? "tube-glass" : "black-glass"),
-				[roundOf([0, 0], [wide + 0.009, high + 0.009], 0.05 * high, 3)],
-				0,
-			);
-		pictured(picture, shows, [wide, high], chance, {
-			lift: LIFT * (isTube ? 1.6 : Math.max(1, wide / 0.6)),
-			old: kind !== "slim",
-			...(isTube && { round: 0.05 * high }),
-		});
-		if (isTube) {
-			// (A tube's glass stands out in the middle.)
-			const half = Math.hypot(wide, high) / 2;
-			const much = clamp(0.09 * half, 0.01, 0.018);
-			picture.cut([1, 0, 0], cutsOf(wide, 5));
-			picture.cut([0, 1, 0], cutsOf(high, 4));
-			head.take(picture, ([x, y, z]) => [
-				x,
-				y,
-				z - 0.003 + much * (1 - (x * x + y * y) / (half * half)),
-			]);
-		} else head.take(picture, (at) => at);
+			glassOf(head, [wide, high], shows, chance, { lift: LIFT * 1.6 });
+		else
+			pictured(head, shows, [wide, high], chance, {
+				lift: LIFT * Math.max(1, wide / 0.6),
+				old: kind !== "slim",
+			});
 		const bends = bend(head, wide + 2 * edge, curve, 0.002);
 
 		// Leant back, and as high over the desk as is asked.

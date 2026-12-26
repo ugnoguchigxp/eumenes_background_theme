@@ -61,8 +61,8 @@ export function pumped(
 				mix(0.16, -0.2, goes) + holds,
 				mix(0.5, 0.36, goes),
 			],
-			into: [-0.3, 0, -1],
-			along: [-0.1, 0.82, mix(0.25, 0.65, goes)],
+			into: [-0.42, 0.12, -0.9],
+			along: [-0.1, mix(0.82, 0.72, goes), mix(0.25, 0.68, goes)],
 			aside: 24,
 			curl: FIST,
 			low: 0.9,
@@ -92,12 +92,12 @@ export function thumbed(
 				low: 0.9,
 			}
 		: {
-				at: [0.04, -0.1 - 0.06 * says, 0.68],
-				into: [1, 0, 0.1],
-				along: [-0.2, -0.05, 1],
-				aside: 74,
+				at: [0.06, -0.18 - 0.05 * says, 0.64],
+				into: [0.98, -0.15, 0.08],
+				along: [-0.12, -0.15, 0.98],
+				aside: 58,
 				curl: FIST,
-				low: 0.1,
+				low: 0.4,
 			};
 	const turns = put(bones, built, side, pose);
 	for (const [name, turn] of thumbOut(bones, side)) turns.set(name, turn);

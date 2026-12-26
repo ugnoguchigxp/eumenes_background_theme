@@ -414,8 +414,13 @@ export function sloped(
 		board(
 			out,
 			f,
-			[-half - (left ? reach : 0), ridge - 0.09, -deep / 2 - size / 2],
-			[half + (right ? reach : 0), ridge + size * 0.35, -deep / 2 + size / 2],
+			// (It ends a little over the boards at the roof's ends, not in one plane with them.)
+			[-half - (left ? reach + 0.012 : 0), ridge - 0.09, -deep / 2 - size / 2],
+			[
+				half + (right ? reach + 0.012 : 0),
+				ridge + size * 0.35,
+				-deep / 2 + size / 2,
+			],
 			cap,
 		);
 	const chimney = style.has?.chimney;

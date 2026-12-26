@@ -1,24 +1,17 @@
-/** How the great detective is heard who looks for whoever remembers how fast an aeroplane is to land (../play/tales/who-remembers-the-speed.json). */
+/** How the pilots are heard who do not keep the most important number in their heads (../play/tales/who-remembers-the-speed.json). */
 import tale from "../play/tales/who-remembers-the-speed.json" with { type: "json" };
-import { fallOn, modern } from "./common";
-import { around, music, once, stings } from "./kinds";
+import { around, music, once } from "./kinds";
+import { band, inOffice } from "./lessons";
 import { taleScore } from "./tale";
 
-const sleuth =
-	"instrumental, sneaky detective jazz, walking upright bass, vibraphone, muted trumpet and finger snaps, clear melody, no vocals";
 export const whoRemembersTheSpeed = taleScore("who-remembers-the-speed", tale, {
 	walks: ["carpet-floor"],
 	sounds: {
+		...inOffice.sounds,
 		lounge: around(
-			"空港の待合室",
+			"操縦士の部屋",
 			"A quiet airport lounge with a soft air conditioner hum",
 			-38,
-		),
-		clue: stings("detective jazz, dry")(
-			"名探偵の決めぜりふ",
-			"One dramatic rising stab of muted trumpets and vibraphone, a detective points at somebody",
-			1.8,
-			-21,
 		),
 		pages: once(
 			"紙をめくる",
@@ -40,48 +33,37 @@ export const whoRemembersTheSpeed = taleScore("who-remembers-the-speed", tale, {
 			4.6,
 			-26,
 		),
-		carpet: fallOn.carpet,
-		gasp: modern.gasp,
-		lose: modern.lose,
-		glad: modern.glad,
-		end: modern.end,
-		"music-lounge": music(
-			"BGM（待合室）",
-			`${sleuth}, mysterious and playful, a detective whom nobody has asked for`,
-			80,
-			108,
+		"music-number": music(
+			"BGM（着陸の速さ）",
+			`${band}, an important task ahead, attentive and quiet`,
+			38,
+			96,
 		),
-		"music-clues": music(
-			"BGM（証拠）",
-			`${sleuth}, curious, clue after clue, one wrong guess after the other`,
-			58,
-			116,
-		),
-		"music-truth": music(
-			"BGM（真相）",
-			`${sleuth}, the case is solved, warm and clever, quietly proud`,
+		"music-prepare": music(
+			"BGM（三つの準備）",
+			`${band}, neat and orderly, one step after the other`,
+			40,
 			104,
-			100,
+		),
+		"music-landing": music(
+			"BGM（着陸）",
+			`${band}, high up in the air, calm and sure of itself`,
+			54,
+			92,
 		),
 	},
 	scenes: {
-		lounge: { around: ["lounge-1"], music: ["music-lounge-1"] },
-		clues: { around: ["lounge-2"], music: ["music-clues-1"] },
-		truth: { around: ["lounge-1"], music: ["music-truth-1"] },
+		...inOffice.scenes,
+		number: { around: ["lounge-1"], music: ["music-number-1"] },
+		prepare: { around: ["lounge-2"], music: ["music-prepare-1"] },
+		check: { around: ["lounge-2"], music: ["music-number-1"] },
+		landing: { around: ["lounge-1"], music: ["music-landing-1"] },
 	},
 	deeds: [
-		["「この名探偵が", "clue-1", 2.6],
-		["「覚えていません", "gasp-1", 1.4],
-		["lounge startle passenger down", "carpet-1", 0.35],
-		["「まだ、乗って", "lose-1", 1.4],
-		["「着陸の、三十分", "pages-1", 3.4],
-		["「犯人は、その冊子だ", "clue-2", 0],
-		["「でも、冊子は", "lose-2", 2.8],
-		["「これは、速度計", "slide-1", 6.4],
-		["「犯人は、速度計だ", "clue-1", 0],
-		["「着陸のときは", "landing-1", 0],
-		["「分かった！", "clue-2", 1],
-		["「紙を、家に", "lose-1", 1.8],
-		["「犯人は、あなただ", "end-1", 1.6],
+		...inOffice.deeds,
+		["「一つ目", "pages-1", 3.4],
+		["「この目印を", "slide-1", 2.6],
+		["「無事に", "landing-1"],
+		["「空いた頭は", "end-1", 4.6],
 	],
 });

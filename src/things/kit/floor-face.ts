@@ -71,6 +71,12 @@ export type FloorAsked = {
 	chance: () => number;
 };
 
+/** Its outline; ground that one sinks into has corners, whatever is asked for. */
+export const outlineFor = ({ kind, outline }: FloorAsked) => {
+	const own = floorKinds[kind];
+	return own.soft ? "square" : (outline ?? own.outline ?? "square");
+};
+
 /** What a kind is of, where another way of laying it is asked for: the narrower side of a piece stays. */
 function relaid(face: FloorFace, as: LaidAs): FloorFace["laid"] {
 	if (as === "whole") return undefined;
@@ -194,7 +200,7 @@ export function faceOf(
 	// (Ground that one sinks into has no pattern, and pieces of two colours are a pattern of their own.)
 	const pattern = kind.soft ? "plain" : wanted;
 	const byTurns = laid && (pattern === "checks" || laid.colours === "turns");
-	const outline = asked.outline ?? kind.outline ?? "square";
+	const outline = outlineFor(asked);
 	const corner =
 		outline === "rounded" ? (kind.corner ?? Math.min(...size) * 0.08) : 0;
 	const { unit = 1, joint = 1, turn = 0, shine = 0 } = asked;

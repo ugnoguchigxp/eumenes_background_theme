@@ -47,6 +47,10 @@ export type Standing = {
 	backs: ReadonlySet<string>;
 	/** Things that another one at the same mark lies on, as a table: how each is. */
 	bears: ReadonlyMap<string, Tabletop>;
+	/** Things that lie flat on the ground, as a rug, and are in the way of nothing: how high the top of each is. */
+	rugs: ReadonlyMap<string, number>;
+	/** Things with legs that go down through a rug: what is a table, or to sit on. */
+	legged: ReadonlySet<string>;
 	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
 	within: Map<string, string>;
 	/** Things that have been opened. */
@@ -89,21 +93,31 @@ export const nothing = (): Standing => ({
 	seenInto: new Set(),
 	backs: new Set(),
 	bears: new Map(),
+	rugs: new Map(),
+	legged: new Set(),
 	within: new Map(),
 	opened: new Set(),
 });
 
-/** A place as a thing finds it that comes to lie there: on a table, if one stands there; or behind whoever is there. */
+/** A place as a thing finds it that comes to lie there: on a table, if one stands there, or on a rug; or behind whoever is there. */
 export function restOf(
 	name: string,
 	what: string,
 	stage: StagePlan,
-	{ at, bears, backs }: Standing,
+	{ at, bears, backs, rugs, legged }: Standing,
 ): Laid | undefined {
 	if (backs.has(what)) return behind(stage, name);
 	const place = placeOf(stage, name);
-	const under = [...bears].find(([it]) => it !== what && at.get(it) === name);
-	if (!place || !under || bears.has(what)) return place;
+	const isThere = ([it]: readonly [string, unknown]) =>
+		it !== what && at.get(it) === name;
+	if (!place || bears.has(what) || rugs.has(what)) return place;
+	const under = [...bears].find(isThere);
+	if (!under) {
+		const [, high = 0] = [...rugs].find(isThere) ?? [];
+		return high && !legged.has(what)
+			? { ...place, high: (place.high ?? 0) + high }
+			: place;
+	}
 	const [, { high, closed }] = under;
 	return {
 		...place,
@@ -279,6 +293,8 @@ export const copied = (it: Standing): Standing => ({
 	seenInto: it.seenInto,
 	backs: it.backs,
 	bears: it.bears,
+	rugs: it.rugs,
+	legged: it.legged,
 	within: new Map(it.within),
 	opened: new Set(it.opened),
 });

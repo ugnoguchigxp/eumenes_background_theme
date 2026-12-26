@@ -376,6 +376,51 @@ async function prepareMotion(
 			}
 }
 
+/** The prints of those who walk over ground that keeps them; `feetOn` is where their feet come down in a scene, if its ground does. */
+function footprints(feetOn: (table: Timetable) => Feet | undefined) {
+	const known = new Map<Timetable, readonly Tread[]>();
+	/** All the steps that leave prints in a scene, the first first. */
+	function of(table: Timetable): readonly Tread[] {
+		const old = known.get(table);
+		if (old) return old;
+		const feet = feetOn(table);
+		const own = feet
+			? [...table.people]
+					.flatMap(([who, { moves }]) =>
+						moves.flatMap((move) =>
+							move.act === "walk" ? feet(table, who, move.steps) : [],
+						),
+					)
+					.filter(({ wet }) => !wet)
+					.toSorted((a, b) => a.second - b.second)
+			: [];
+		known.set(table, own);
+		return own;
+	}
+	return {
+		/** Works them out ahead, scene by scene, for as long as they are wanted. */
+		async prepare(tables: readonly Timetable[], current: () => boolean) {
+			for (const table of tables) {
+				if (!current()) return;
+				of(table);
+				await pause();
+			}
+		},
+		/** Has the ground show the prints of all who have gone over it by then. */
+		show(
+			table: Timetable,
+			{ treads: ground }: StageDrawn,
+			{ second: at, hour }: { second: number; hour: Hour },
+		) {
+			if (!ground) return;
+			const all = of(table);
+			const later = all.findIndex(({ second }) => second > at);
+			ground.set(all, later < 0 ? all.length : later, hour);
+		},
+		forget: () => known.clear(),
+	};
+}
+
 export function createShow({
 	renderer,
 	registered,
@@ -403,7 +448,10 @@ export function createShow({
 	const view = createView();
 	const made = new Map<string, Made>();
 	let settings = new Map<Timetable, Setting>();
-	let treads = new Map<Timetable, readonly Tread[]>();
+	const prints = footprints((table) => {
+		const { stage } = made.get(stageOf(table))!;
+		return stage.treads?.keeps(table) ? feet?.(work!) : undefined;
+	});
 	let size: Parameters<StageDrawn["resize"]> | undefined;
 	let captured:
 		{ stage: StageDrawn; width: number; height: number } | undefined;
@@ -437,11 +485,7 @@ export function createShow({
 
 	/** Has everything made that the tables need, and nothing else kept. */
 	function gather() {
-		const wanted = new Map<string, Timetable[]>();
-		for (const table of tables) {
-			const key = stageOf(table);
-			wanted.set(key, [...(wanted.get(key) ?? []), table]);
-		}
+		const wanted = Map.groupBy(tables, stageOf);
 		for (const [key, own] of made) {
 			const here = wanted.get(key) ?? [];
 			const keys = new Set(
@@ -531,43 +575,11 @@ export function createShow({
 		return own;
 	}
 
-	/** All the steps that leave prints in a scene, the first first; none, if its ground keeps none. */
-	function treadsOn(table: Timetable): readonly Tread[] {
-		const old = treads.get(table);
-		if (old) return old;
-		const { stage } = made.get(stageOf(table))!;
-		const keeps = feet && stage.treads?.keeps(table);
-		const of = keeps && feet(work!);
-		const own = of
-			? [...table.people]
-					.flatMap(([who, { moves }]) =>
-						moves.flatMap((move) =>
-							move.act === "walk" ? of(table, who, move.steps) : [],
-						),
-					)
-					.filter(({ wet }) => !wet)
-					.toSorted((a, b) => a.second - b.second)
-			: [];
-		treads.set(table, own);
-		return own;
-	}
-	/** Has the ground show the prints of all who have gone over it by then. */
-	function tread(
-		table: Timetable,
-		{ treads: ground }: StageDrawn,
-		{ second: at, hour }: { second: number; hour: Hour },
-	) {
-		if (!ground) return;
-		const all = treadsOn(table);
-		const later = all.findIndex(({ second }) => second > at);
-		ground.set(all, later < 0 ? all.length : later, hour);
-	}
-
 	/** Lets go of what was made for the scenes of the work that was put last. */
 	function forget() {
 		for (const own of settings.values()) own.dispose();
 		settings = new Map();
-		treads = new Map();
+		prints.forget();
 		portraits.clear();
 	}
 
@@ -625,11 +637,7 @@ export function createShow({
 			await prepareStages(stages, current, reportCurrent);
 			if (current())
 				await prepareMotion(tables, settingOf, current, reportCurrent);
-			for (const table of tables) {
-				if (!current()) return;
-				treadsOn(table);
-				await pause();
-			}
+			await prints.prepare(tables, current);
 		},
 		resize(...now) {
 			size = now;
@@ -677,7 +685,7 @@ export function createShow({
 				for (const { stage } of made.values()) stage.resize(...size);
 				captured = undefined;
 			}
-			tread(table, stage, { second, hour: scene.hour });
+			prints.show(table, stage, { second, hour: scene.hour });
 			stage.draw(
 				fitted ?? view.seen(scene, plan, heights),
 				second,

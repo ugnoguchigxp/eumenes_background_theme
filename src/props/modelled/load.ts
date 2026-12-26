@@ -71,6 +71,20 @@ const files = {
 	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
 	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
 	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),
+	calculator: new URL("./assets/calculator.glb?no-inline", import.meta.url),
+	fluff: new URL("./assets/fluff.glb?no-inline", import.meta.url),
+	"fluffbot-misses": new URL(
+		"./assets/fluffbot-misses.glb?no-inline",
+		import.meta.url,
+	),
+	"fluffbot-places": new URL(
+		"./assets/fluffbot-places.glb?no-inline",
+		import.meta.url,
+	),
+	"fluffbot-rests": new URL(
+		"./assets/fluffbot-rests.glb?no-inline",
+		import.meta.url,
+	),
 	"hand-horn": new URL("./assets/hand-horn.glb?no-inline", import.meta.url),
 	"airspeed-set": new URL(
 		"./assets/airspeed-set.glb?no-inline",

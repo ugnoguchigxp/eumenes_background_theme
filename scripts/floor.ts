@@ -14,6 +14,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { floorKinds } from "../src/things/kit/floors";
+import { floorPage } from "./floors/build";
 import type {} from "./floors/page";
 import { floor } from "../src/things/floor";
 import type { FloorValues, From } from "./floors/bench";
@@ -41,16 +42,7 @@ const { seed = 1, ...asked } = Object.fromEntries(
 ) as Record<string, number | string>;
 
 mkdirSync(out, { recursive: true });
-const built = await Bun.build({
-	entrypoints: [join(import.meta.dir, "floors/page.ts")],
-	target: "browser",
-	minify: true,
-});
-const code = await built.outputs[0]!.text();
-const page_ = await Bun.file(join(import.meta.dir, "floors/page.html")).text();
-const html = page_.replace("/*code*/", () =>
-	code.replaceAll("</script", "<\\/script"),
-);
+const html = await floorPage();
 if (first === "page") {
 	await Bun.write(join(out, "floors.html"), html);
 	console.log(join(out, "floors.html"));

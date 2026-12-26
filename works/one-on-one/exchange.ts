@@ -131,20 +131,20 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.step(
 		"right",
 		[j + 0.02, j + 0.2],
-		{ at: [-1.08, -0.16], yaw: -44, heel: 24 },
+		{ at: [-1.2, -0.16], yaw: -44, heel: 24 },
 		0.05,
 	);
 	ash.step(
 		"left",
 		[j + 0.1, j + 0.28],
-		{ at: [-0.62, 0.1], yaw: -12, heel: 4 },
+		{ at: [-0.74, 0.1], yaw: -12, heel: 4 },
 		0.05,
 	);
 
 	// ---- His straight from behind: on both arms, and it moves Ash back.
 	const s = BLOWS.straight;
 	bo.key(s - 0.2, {
-		hips: [-0.42, 0, 0.12],
+		hips: [-0.48, 0, 0.12],
 		turn: [-62, 6, 0],
 		chest: [-14, 12, 0],
 		rightHand: { ...rear, at: [-0.05, 0.02, 0.22], aside: 40, low: 1 },
@@ -152,14 +152,19 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	bo.key(
 		s,
 		{
-			hips: [-0.37, 0, 0.16],
-			turn: [14, 11, 0],
-			chest: [24, 10, 0],
+			hips: [-0.43, 0, 0.16],
+			turn: [-2, 11, 0],
+			chest: [8, 10, 0],
 			leftHand: { ...lead, at: [-0.3, 0.1, 0.48] },
 		},
 		"flow",
-		{ turn: -0.04, hips: -0.03 },
+		{ hips: -0.03 },
 	);
+	bo.key(s + 0.07, {
+		hips: [-0.38, 0, 0.17],
+		turn: [18, 12, 0],
+		chest: [24, 11, 0],
+	});
 	bo.key(
 		s,
 		{ rightHand: fist(onAsh(s, "arms", [KNUCKLES, 0, 0]), { push: 20 }) },
@@ -189,11 +194,11 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		rightHand: cover(0.56),
 		head: [0, 22, 0, 0.75],
 		chest: [4, 20, 0],
-		hips: [-0.84, 0, 0.17],
+		hips: [-0.96, 0, 0.17],
 		turn: [-14, 6, 0],
 	};
 	ash.key(s - 0.16, {
-		hips: [-0.86, 0, 0.12],
+		hips: [-0.98, 0, 0.12],
 		turn: [-30, 5, 0],
 		chest: [4, 12, 0],
 		head: [0, 10, 0, 1],
@@ -208,16 +213,16 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	});
 	ash.key(s + 0.12, { turn: [-20, -4, 0] });
 	ash.key(s + 0.3, {
-		hips: [-1.18, 0, 0.18],
+		hips: [-1.28, 0, 0.18],
 		chest: [4, 14, 0],
 		face: { angry: 1 },
 	});
 	// (His soles slide.)
-	ash.step("left", [s, s + 0.3], { at: [-0.9, 0.12], yaw: -10 }, 0);
+	ash.step("left", [s, s + 0.3], { at: [-1, 0.12], yaw: -10 }, 0);
 	ash.step(
 		"right",
 		[s, s + 0.26],
-		{ at: [-1.42, -0.17], yaw: -40, heel: 30 },
+		{ at: [-1.52, -0.17], yaw: -40, heel: 30 },
 		0,
 	);
 
@@ -239,7 +244,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.key(c - 0.32, {
 		leftHand: lead,
 		rightHand: rear,
-		hips: [-1.12, 0, 0.18],
+		hips: [-1.22, 0, 0.18],
 		turn: [-34, 8, 0],
 		chest: [6, 14, 0],
 		head: [0, 8, 0, 1],
@@ -261,7 +266,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		{ at: [-0.94, -0.16], yaw: -44, heel: 34 },
 		0.04,
 	);
-	ash.key(c + 0.22, { leftHand: { ...lead, at: [-0.24, 0.05, 0.6] } });
+	ash.key(c + 0.3, { leftHand: { ...lead, at: [-0.24, 0.05, 0.6] } });
 
 	bo.key(c, { ...body(guard(-0.4)) }, "burst", {
 		chest: 0.02,
@@ -297,10 +302,11 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	});
 	ash.key(
 		b,
-		{ hips: [-0.52, 0.12, 0.29], turn: [28, 14, -10], chest: [24, 10, -14] },
+		{ hips: [-0.45, 0.12, 0.29], turn: [16, 14, -10], chest: [16, 10, -14] },
 		"flow",
-		{ turn: -0.05, hips: -0.03, chest: -0.02 },
+		{ hips: -0.03 },
 	);
+	ash.key(b + 0.07, { turn: [34, 14, -10], chest: [28, 10, -14] });
 	const low = { into: [-0.6, -0.8, 0], aside: 30, low: 0.8 } as const;
 	ash.key(
 		b,
@@ -323,7 +329,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			turn: [-34, 0, 0],
 			chest: [6, 2, 0],
 			head: [-4, -12, 2, 0.4],
-			leftHand: { ...lead, at: [-0.05, -0.05, 0.66], curl: 2.4 },
+			leftHand: { ...lead, at: [0.22, 0.14, 0.56], curl: 2.4 },
 			rightHand: { ...rear, at: [-0.15, 0, 0.5], curl: 2.4 },
 			face: { hurt: 0.8, shut: 0.3 },
 		},
@@ -386,18 +392,18 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	);
 	ash.key(
 		h,
-		{ hips: [-0.4, 0.04, 0.17], turn: [-44, 6, 0], chest: [-30, 10, 0] },
+		{ hips: [-0.38, 0.04, 0.17], turn: [-28, 6, 0], chest: [-18, 10, 0] },
 		"flow",
-		{ turn: -0.05, chest: -0.02 },
 	);
+	ash.key(h + 0.06, { turn: [-50, 6, 1], chest: [-28, 10, 1] });
 	ash.key(h, { leftHand: hooked(onBo(h, "cheek", [-0.02, 0, -0.1])) }, "hit");
 	ash.key(h + 0.06, { leftHand: hooked(onBo(h, "cheek", [0.02, 0.01, 0.03])) });
-	ash.key(h + 0.16, {
+	ash.key(h + 0.2, {
 		hips: [-0.4, 0.02, 0.16],
 		turn: [-68, 6, 2],
 		chest: [-26, 10, 2],
 		leftHand: {
-			at: [-0.7, 0.06, 0.44],
+			at: [-0.62, -0.02, 0.72],
 			into: [-0.1, -0.5, -1],
 			along: [-1, 0.2, 0],
 			aside: 70,
@@ -433,6 +439,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 60,
 			low: 0.6,
 			curl: 0.7,
+			limp: 1,
 		},
 		leftHand: {
 			at: [0.75, -0.1, 0.1],
@@ -441,6 +448,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 60,
 			low: 0.6,
 			curl: 0.7,
+			limp: 1,
 		},
 		hips: [-0.94, 0.14, 0.14],
 	});
@@ -452,7 +460,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		0.08,
 	);
 	bo.plain(h + 0.58, {
-		hips: [-1.14, 0.18, 0.2],
+		hips: [-1.24, 0.12, 0.2],
 		turn: [44, 28, -8],
 		chest: [14, 32, -6],
 		head: [20, 10, -8, 0],
@@ -464,6 +472,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 50,
 			low: 0.6,
 			curl: 1,
+			limp: 1,
 		},
 		leftHand: {
 			at: [0.4, -0.7, 0.2],
@@ -472,6 +481,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 50,
 			low: 0.6,
 			curl: 1,
+			limp: 1,
 		},
 	});
 	bo.step(
@@ -480,9 +490,15 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		{ at: [-1.4, 0.26], yaw: 50, heel: 24 },
 		0.06,
 	);
+	bo.step(
+		"right",
+		[h + 0.86, h + 1.08],
+		{ at: [-0.92, -0.02], yaw: 34, heel: 6 },
+		0.06,
+	);
 	// He stays bent, a hand on his knee; the back of the other goes over his mouth.
 	bo.plain(h + 0.96, {
-		hips: [-1.18, 0.12, 0.23],
+		hips: [-1.32, 0.02, 0.23],
 		turn: [30, 32, 0],
 		chest: [6, 26, 0],
 		head: [0, 14, 0, 0.2],
@@ -506,6 +522,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		bobs: 0,
 	});
 	bo.plain(h + 1.22, {
+		hips: [-1.28, 0.04, 0.21],
 		leftHand: {
 			at: [-0.2, -0.05, 0.62],
 			into: [0.3, -0.3, 1],
@@ -531,19 +548,40 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		{ at: [-0.28, 0.1], yaw: -14, heel: 6 },
 		0.04,
 	);
-	ash.key(h + 1.3, { ...body(guard(-0.6)) });
+	// (He comes after him, a feint ahead of it; and back again, as he sees him gather himself.)
+	ash.step(
+		"left",
+		[h + 0.66, h + 0.8],
+		{ at: [-0.02, 0.1], yaw: -14, heel: 6 },
+		0.04,
+	);
 	ash.step(
 		"right",
-		[h + 1, h + 1.16],
+		[h + 0.74, h + 0.9],
+		{ at: [-0.5, -0.15], yaw: -46, heel: 24 },
+		0.04,
+	);
+	ash.key(h + 0.86, {
+		...body(guard(-0.3)),
+		hips: [-0.28, 0, 0.13],
+		turn: [-26, 7, 0],
+		chest: [10, 14, 0],
+		rightHand: { ...rear, at: [-0.3, 0.08, 0.6] },
+	});
+	ash.key(h + 1.04, { ...body(guard(-0.32)), turn: [-42, 5, 0] });
+	ash.step(
+		"right",
+		[h + 1.2, h + 1.36],
 		{ at: [-0.86, -0.15], yaw: -46, heel: 22 },
 		0.04,
 	);
 	ash.step(
 		"left",
-		[h + 1.1, h + 1.26],
+		[h + 1.28, h + 1.46],
 		{ at: [-0.38, 0.1], yaw: -14, heel: 6 },
 		0.04,
 	);
+	ash.key(h + 1.46, { ...body(guard(-0.6)) });
 
 	// ---- He comes running with all he has; Ash goes under it, and out on our side.
 	const w = BLOWS.swing;
@@ -697,7 +735,8 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			yaw: 20,
 			heel: 50,
 			roll: -50,
-			knee: [0.9, 0.2, 1],
+			loose: 0.8,
+			knee: [0.7, 0.2, 1],
 		},
 	});
 	ash.plain(
@@ -726,10 +765,8 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			right: {
 				at: [0.18, -0.12],
 				up: 1.46,
-				yaw: 8,
-				heel: 24,
-				roll: -84,
-				knee: [0.9, 0.2, 1],
+				loose: 1,
+				knee: [0.1, 0.2, 1],
 			},
 		},
 		"hit",
@@ -738,10 +775,8 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		right: {
 			at: [0.1, 0.34],
 			up: 1.32,
-			yaw: 34,
-			heel: 24,
-			roll: -84,
-			knee: [0.9, 0.2, 1],
+			loose: 1,
+			knee: [0.1, 0.2, 1],
 		},
 		turn: [98, -6, -34],
 	});
@@ -756,8 +791,8 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			up: 0.56,
 			yaw: 40,
 			heel: 50,
-			roll: -10,
-			knee: [0.4, 0.2, 1],
+			loose: 0.8,
+			knee: [0.2, 1, 0.5],
 		},
 	});
 	const over = guard(-0.86);
@@ -855,6 +890,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 60,
 			low: 0.4,
 			curl: 0.8,
+			limp: 1,
 		},
 		rightHand: {
 			at: [0.6, -0.6, 0.2],
@@ -863,6 +899,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 60,
 			low: 0.4,
 			curl: 0.8,
+			limp: 1,
 		},
 	});
 	bo.plain(k + 0.44, {
@@ -897,6 +934,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 				aside: 60,
 				low: 0.4,
 				curl: 0.8,
+				limp: 1,
 			},
 			rightHand: {
 				at: [-0.2, 0.6, 0.6],
@@ -905,6 +943,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 				aside: 0,
 				low: 1.8,
 				curl: 0.8,
+				limp: 1,
 			},
 		},
 		"hit",
@@ -930,6 +969,15 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	});
 	bo.plain(f + 0.1, { hips: [-0.8, -0.46, 0.76], head: [-10, -14, 6, 0] });
 	bo.plain(f + 0.26, {
+		leftHand: {
+			at: [0.72, 0.16, 0.4],
+			into: [0, 0, 1],
+			along: [1, 0.2, 0],
+			aside: 60,
+			low: 0.35,
+			curl: 0.8,
+			limp: 1,
+		},
 		rightHand: {
 			at: [-0.02, 0.7, 0.42],
 			into: [0.2, 0, 0.2],
@@ -937,6 +985,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			aside: 40,
 			low: 3,
 			curl: 0.8,
+			limp: 1,
 		},
 	});
 	// On to his back: one leg falls out, the other lies as it fell.
@@ -955,6 +1004,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 				aside: 60,
 				low: 0.3,
 				curl: 0.9,
+				limp: 1,
 			},
 			rightHand: {
 				at: [0.45, 0.72, -0.2],
@@ -963,6 +1013,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 				aside: 95,
 				low: 1.6,
 				curl: 0.8,
+				limp: 1,
 			},
 		},
 		"stop",
@@ -973,7 +1024,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		{
 			left: {
 				at: [-0.24, 0.1],
-				up: 0.09,
+				up: 0.035,
 				yaw: -20,
 				heel: -30,
 				loose: 1,
@@ -981,7 +1032,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 			},
 			right: {
 				at: [0.02, -0.3],
-				up: 0.17,
+				up: 0.08,
 				yaw: -20,
 				heel: -55,
 				loose: 1,
@@ -991,9 +1042,11 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		"stop",
 	);
 
-	const left = bodied(ashBuilt, ash.tracks(), 1);
-	const right = bodied(boBuilt, bo.tracks(), -1);
+	const tracks = { ash: ash.tracks(), bo: bo.tracks() };
+	const left = bodied(ashBuilt, tracks.ash, 1);
+	const right = bodied(boBuilt, tracks.bo, -1);
 	return {
+		tracks,
 		left,
 		right,
 		at(second: number) {

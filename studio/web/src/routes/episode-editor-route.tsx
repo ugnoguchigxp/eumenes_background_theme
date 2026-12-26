@@ -1,6 +1,5 @@
 import { createRoute, Link, redirect } from "@tanstack/react-router";
 import { ApiStatusError } from "../api";
-import { openEpisode } from "../domains/works/server";
 import { rootRoute } from "./root-route";
 
 export const episodeEditorRoute = createRoute({
@@ -8,6 +7,7 @@ export const episodeEditorRoute = createRoute({
 	path: "/episodes/$id/edit",
 	preload: false,
 	loader: async ({ params: { id }, abortController: { signal } }) => {
+		const { openEpisode } = await import("../domains/works/server");
 		const open = await openEpisode(id, signal);
 		signal.throwIfAborted();
 		throw redirect({

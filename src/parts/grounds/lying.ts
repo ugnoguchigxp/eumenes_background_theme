@@ -143,7 +143,7 @@ vec3 wetted(vec3 seen, vec3 at, vec3 n, vec3 view, float px, float film, float h
 	vec2 p = at.xz;
 	// (Level in each hollow: so its shore goes round what stands out there, and along the joints.)
 	float water = textureLod(uPuddled, groundUv(p), 0.0).r - high + 0.0016 * (noise2(p * 5.1) - 0.5) - 0.06 * (1.0 - holds);
-	float puddle = smoothstep(-0.0004, 0.0012 + 0.03 * px, water) * step(0.01, uPuddles);
+	float puddle = smoothstep(-0.0004, 0.0012 + 0.03 * px, water) * step(0.01, uPuddles) * step(0.001, holds);
 	// (The film lies as rough as the stone does: what one sees in it is drawn out and broken.)
 	float close = 1.0 - smoothstep(0.01, 0.05, px);
 	vec2 rough = (vec2(noise2(p * 37.0), noise2(p * 37.0 + 19.0)) - 0.5) * 0.13 * close;

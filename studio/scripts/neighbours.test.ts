@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterAll, describe, expect, it } from "bun:test";
 import { repositoryRoot } from "../shared/root";
-import { buildWithNeighbours } from "./neighbours";
+import { buildWithNeighbours } from "../shared/making/build";
 
 const people = join(repositoryRoot(), "scripts/people/people.bin");
 const temporary = mkdtempSync(
@@ -14,20 +14,29 @@ const up = relative(join(temporary, "page/source"), repositoryRoot());
 afterAll(() => rmSync(temporary, { recursive: true, force: true }));
 
 /** Builds a page of these files, and returns its script and where its assets lie. */
-async function built(files: Record<string, string>, development = false) {
+async function built(
+	files: Record<string, string>,
+	development = false,
+	workers?: string[],
+) {
 	const folder = mkdtempSync(join(temporary, "page-"));
 	const source = join(folder, "source");
 	for (const [name, text] of Object.entries(files))
 		await Bun.write(join(source, name), text);
 	const outdir = join(folder, "out");
-	const { outputs } = await buildWithNeighbours({
-		entrypoints: [join(source, "page.ts")],
-		outdir,
-		target: "browser",
-		development,
-		minify: !development,
-	});
-	return { script: await outputs[0]!.text(), outdir };
+	const inputs = new Set<string>();
+	const { outputs } = await buildWithNeighbours(
+		{
+			entrypoints: [join(source, "page.ts")],
+			outdir,
+			target: "browser",
+			development,
+			minify: !development,
+		},
+		workers?.map((name) => join(source, name)),
+		inputs,
+	);
+	return { script: await outputs[0]!.text(), outdir, inputs, source };
 }
 const addresses = (script: string) =>
 	[...script.matchAll(/new URL\("(\/assets\/[^"]+)"/g)].map(([, at]) => at!);
@@ -49,7 +58,7 @@ describe.each([false, true])("built with development: %p", (development) => {
 	});
 
 	it("builds a worker into one file, with what lies beside it", async () => {
-		const { script, outdir } = await built(
+		const { script, outdir, inputs, source } = await built(
 			{
 				"page.ts": `new Worker(new URL("./work.ts", import.meta.url), { type: "module" });`,
 				"work.ts": `import { said } from "./said"; const at: URL = new URL("./said.txt", import.meta.url); postMessage([said, at.href]);`,
@@ -57,7 +66,10 @@ describe.each([false, true])("built with development: %p", (development) => {
 				"said.txt": "beside the worker",
 			},
 			development,
+			development ? ["work.ts"] : undefined,
 		);
+		for (const name of ["page.ts", "work.ts", "said.ts", "said.txt"])
+			expect(inputs.has(join(source, name))).toBe(true);
 		const [address] = addresses(script);
 		expect(address).toMatch(/^\/assets\/work-\w+\.js$/);
 		const work = await Bun.file(join(outdir, address!)).text();
@@ -78,6 +90,17 @@ const failure = (files: Record<string, string>) =>
 	);
 
 describe("a build that would leave a file out", () => {
+	it("fails if the development list omits a worker", async () => {
+		const files = {
+			"page.ts": 'new Worker(new URL("./work.ts", import.meta.url));',
+			"work.ts": "postMessage(1);",
+		};
+		const error = await built(files, true, []).then(
+			() => "",
+			(e) => Bun.inspect(e),
+		);
+		expect(error).toMatch(/Worker missing from the build list: .*work\.ts/);
+	});
 	it.each([
 		[
 			"a name that is made up on the way",

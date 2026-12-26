@@ -77,6 +77,22 @@ export function corner(
 	out.look.push(stuffs.indexOf(stuff), seed, Math.round(255 * open));
 	return out.position.length / 3 - 1;
 }
+/** Adds all of what was built elsewhere, in a frame. */
+export function joined(out: Built, f: Frame, own: Built) {
+	const first = out.position.length / 3;
+	for (let i = 0; i < own.position.length; i += 3) {
+		const three = (of: readonly number[]): V => [
+			of[i]!,
+			of[i + 1]!,
+			of[i + 2]!,
+		];
+		out.position.push(...point(f, three(own.position)));
+		out.normal.push(...way(f, three(own.normal)));
+	}
+	for (const name of ["grain", "tint", "look"] as const)
+		for (const v of own[name]) out[name].push(v);
+	for (const i of own.index) out.index.push(first + i);
+}
 /** Four corners round a flat face, to the left as seen from before it. Its grain is counted along the first side from `from`. */
 export function quad(
 	out: Built,

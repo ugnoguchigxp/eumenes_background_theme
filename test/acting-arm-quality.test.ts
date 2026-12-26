@@ -10,8 +10,11 @@ import { bent, moved } from "../scripts/people/rig";
 import { understood } from "../scripts/people/understood";
 import { acting } from "../scripts/play/acting/act";
 import { builtOf } from "../scripts/play/acting/built";
+import { handFor } from "../scripts/play/acting/gestures";
 import { castOf } from "../scripts/play/acting/index";
 import { deepIn } from "../scripts/play/acting/trunk";
+import { Bones } from "../scripts/play/acting/turns";
+import { GESTURES, gestures } from "../src/play/gestures";
 import { model } from "./people.fixture";
 
 const d = dresser(model);
@@ -114,6 +117,9 @@ const establishedGestures = [
 	"peer",
 	"hush",
 	"kneel",
+	"search",
+	"stretch",
+	"one-foot",
 ] as const;
 
 const bearings = ["folded", "clasped", "hips", "behind"] as const;
@@ -347,4 +353,142 @@ test("castOf defaults wear.slung to none when omitted, while respecting explicit
 		wear: { top: "shirt", slung: "rucksack" },
 	});
 	expect(explicit.wear.slung).toBe("rucksack");
+});
+
+test("point aims accurately at near, far, high, low, and side targets without overextending", () => {
+	const person = settled(understood(archetypes[1].asked));
+	const dr = d.dress(person);
+	const built = builtOf(d.rig, dr);
+	const act = acting(built, () => {
+		throw new Error("no wear");
+	});
+	const deg = (rad: number) => (rad * 180) / Math.PI;
+	const targets: [string, Vector3, boolean][] = [
+		["close-eye", new Vector3(0, 1.6, 0.85), true],
+		["close-high", new Vector3(0, 1.85, 0.85), true],
+		["close-chest", new Vector3(0, 1.3, 0.85), true],
+		["far-mid", new Vector3(0.4, 1.3, 3.5), false],
+		["far-high", new Vector3(0.5, 2.8, 3.0), false],
+		["far-low", new Vector3(0.5, 0.3, 2.5), false],
+		["side-left", new Vector3(2.0, 1.5, 1.0), false],
+		["side-right", new Vector3(-2.0, 1.5, 1.0), false],
+	];
+	for (const [label, target, isClose] of targets) {
+		const t = GESTURES.point.long * 0.5;
+		const out = act(
+			{
+				...baseNow,
+				gesture: { how: "point", to: "it", since: t, long: GESTURES.point.long },
+			} as never,
+			4 + t,
+			{ ...around, seen: () => target } as never,
+		);
+		const side = handFor({ how: "point" }, undefined, built.seed, target);
+		const e = out.bones.at(`${side}_elbow`);
+		const h = out.bones.at(`${side}_hand`);
+		const foreDir = h.clone().sub(e).normalize();
+		const handDir = built.hands[side].fingers
+			.clone()
+			.applyQuaternion(out.bones.turn(`${side}_hand`))
+			.normalize();
+		const idxDir = out.bones
+			.at(`${side}_hand_index_3`)
+			.sub(out.bones.at(`${side}_hand_index_1`))
+			.normalize();
+		const wristBend = deg(
+			Math.acos(Math.min(1, Math.max(-1, foreDir.dot(handDir)))),
+		);
+		const aimErr = deg(
+			Math.acos(
+				Math.min(
+					1,
+					Math.max(-1, idxDir.dot(target.clone().sub(h).normalize())),
+				),
+			),
+		);
+		expect([label, wristBend < 35, wristBend]).toEqual([
+			label,
+			true,
+			wristBend,
+		]);
+		expect([label, aimErr < 8, aimErr]).toEqual([label, true, aimErr]);
+		if (isClose) {
+			const tipDist = out.bones.at(`${side}_hand_index_3`).distanceTo(target);
+			expect([label, tipDist > 0.28, tipDist]).toEqual([label, true, tipDist]);
+		}
+	}
+});
+
+test("gestures have no thumb snap across frames and fold the thumb inward on fists and counting", () => {
+	const person = settled(understood(archetypes[1].asked));
+	const dr = d.dress(person);
+	const built = builtOf(d.rig, dr);
+	const act = acting(built, () => {
+		throw new Error("no wear");
+	});
+	const deg = (rad: number) => (rad * 180) / Math.PI;
+	const frame = 1 / 60;
+	const target = new Vector3(0.2, 1.55, 1.5);
+	for (const how of gestures) {
+		if (GESTURES[how].seated) continue;
+		const long = GESTURES[how].long;
+		const prev: Partial<Record<"left" | "right", Quaternion>> = {};
+		for (let t = 0; t <= long; t += frame) {
+			const out = act(
+				{ ...baseNow, gesture: { how, to: "it", since: t, long } } as never,
+				4 + t,
+				{ ...around, seen: () => target } as never,
+			);
+			for (const side of ["left", "right"] as const) {
+				const th = out.stance.turns.get(`${side}_hand_thumb_2`) ?? new Quaternion();
+				if (prev[side]) {
+					const jump = deg(prev[side]!.angleTo(th));
+					expect([how, side, jump < 10, jump]).toEqual([how, side, true, jump]);
+				}
+				prev[side] = th.clone();
+			}
+		}
+	}
+
+	const stands = new Bones(built, built.idle.at(0));
+	const thumbInwardDist = (bones: Bones, side: "left" | "right") => {
+		const w = bones.at(`${side}_hand`);
+		const inv = bones.turn(`${side}_hand`).invert();
+		const restPinky = stands
+			.rest(`${side}_hand_pinky_1`)
+			.sub(stands.rest(`${side}_hand`));
+		const restIndex = stands
+			.rest(`${side}_hand_index_1`)
+			.sub(stands.rest(`${side}_hand`));
+		const toThumb = restIndex.clone().sub(restPinky).normalize();
+		return bones
+			.at(`${side}_hand_thumb_3`)
+			.sub(w)
+			.applyQuaternion(inv)
+			.dot(toThumb);
+	};
+	for (const [how, t] of [
+		["point", GESTURES.point.long * 0.5],
+		["clench", GESTURES.clench.long * 0.5],
+		["count", 1.55],
+	] as const) {
+		const long = how === "count" ? 5.0 : GESTURES[how].long;
+		const out = act(
+			{ ...baseNow, gesture: { how, to: "it", since: t, long } } as never,
+			4 + t,
+			{ ...around, seen: () => target } as never,
+		);
+		const side =
+			how === "point"
+				? handFor({ how: "point" }, undefined, built.seed, target)
+				: handFor({ how }, undefined, built.seed);
+		const restCoord = thumbInwardDist(stands, side);
+		const foldedCoord = thumbInwardDist(out.bones, side);
+		expect([how, foldedCoord < restCoord, foldedCoord, restCoord]).toEqual([
+			how,
+			true,
+			foldedCoord,
+			restCoord,
+		]);
+	}
 });

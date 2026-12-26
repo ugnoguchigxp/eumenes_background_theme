@@ -13,7 +13,13 @@ bun run dev
 
 起動したら [http://localhost:4413/](http://localhost:4413/) を開きます。以前の設定が残っているときは、`studio/.env` の `PORT` を `4413` に変更してください。
 
-直した物は、別の端末で `bun run apply` を打ち、画面を読み込み直すと入ります。保存しただけでは変わりません。起動に失敗したときは、前のビルドに戻ります。`bun run dev` と `bun run apply` は `studio/` の中でも使えます。
+初回は画面と API をビルドします。次回からは、ソースや素材、ビルド設定、依存関係のロックファイルと生成物に変更がなければ、前回起動できたビルドを再利用します。端末には `Reusing the previous Studio build.` と出ます。ポートやデータベースの設定は起動のたびに読みます。
+
+起動中に直した物は、別の端末で `bun run apply` を打ち、画面を読み込み直すと入ります。保存しただけでは変わりません。`apply` は毎回作り直し、新しいビルドで起動に失敗したときは前のビルドに戻ります。`bun run dev` と `bun run apply` は `studio/` の中でも使えます。
+
+開発用のキャッシュは `studio/dist/dev-cache/` に1世代分残ります。停止中にこのフォルダを削除すると、次回の起動で作り直します。保存した作品には影響しません。
+
+メニューを開くと、まず作品とエピソードの一覧を読み込みます。編集画面と試写用の3D描画は編集を始めたときに読み込みます。「舞台を用意しています…」の間も題や脚本を編集できます。開発用の画面のソースマップは JavaScript とは別のファイルです。
 
 初めての `bootstrap` が、`.env` に MCP の合言葉（`MCP_TOKEN`）を作ります。
 
@@ -108,7 +114,7 @@ Studio が動く環境に、`libx264` と AAC を使える `ffmpeg`、`ffprobe`�
 ## 決まり
 
 - 根の [AGENTS.md](../AGENTS.md) に従います。React、Hono、API、設定は `studio/` の中だけに置きます。
-- `studio/` の外を読む所は、`shared/` の [play.ts](shared/play.ts)（両側）、[stage.ts](shared/stage.ts)（画面だけ）、[making.ts](shared/making.ts)（サーバーだけ）の3つにまとめます。根の場所は [shared/root.ts](shared/root.ts) の `repositoryRoot()` に聞きます。
+- `studio/` の外を読む所は、`shared/` の [play.ts](shared/play.ts)（両側）、[stage.ts](shared/stage.ts)（画面だけ）、[making.ts](shared/making.ts)（サーバーだけ）にまとめます。初期読み込みを小さくするため、[見本の原本](shared/play/samples.ts)と[ビルド用の道具](shared/making/build.ts)はそれぞれ独立して読めます。根の場所は [shared/root.ts](shared/root.ts) の `repositoryRoot()` に聞きます。
 - three.js はここの `package.json` に書きません。2つあると舞台と画面で別の物になるので、根の `node_modules` の物を使います。試験の `sharp` も根の物です。
 - Zod は根と同じ版に固定します。上げるときは両方を一緒に上げます。
 - HTTP の受け答えは `api/routes/`、業務の判断は `api/modules/<名前>/`、API と画面が共有する形は `shared/schemas/` に置きます。道は `api/app/hono.ts` に登録します。
@@ -116,6 +122,6 @@ Studio が動く環境に、`libx264` と AAC を使える `ffmpeg`、`ffprobe`�
 - 答えに10秒より長くかかる道には、[api/middleware/patient.ts](api/middleware/patient.ts) を付けます。付けないと、Bun が通信を切ります。
 - 画面は、行き先を `web/src/routes/`、1枚の画面を `web/src/views/`、それぞれの部品を `web/src/domains/<名前>/` に置きます。
 - **3Dを描くファイルは `web/src/domains/stage/drawn/` に置きます。** ここだけはカバレッジの線（ファイルごとに行と関数の95%）から外れ、`tests/e2e/` で絵を見て確かめます。
-- ファイルや Worker の番地は `new URL("./file", import.meta.url)` と書きます。[scripts/neighbours.ts](scripts/neighbours.ts) がビルドのときに `/assets/` の番地へ替え、替えられない書き方があるとビルドを止めます。
+- ファイルや Worker の番地は `new URL("./file", import.meta.url)` と書きます。[ビルド処理](../scripts/film/neighbours.ts)が `/assets/` の番地へ替え、替えられない書き方があるとビルドを止めます。開発時は画面全体のビルドを1回で済ませるため、[Worker の一覧](../browser/files.js)を使います。Worker を追加したらこの一覧にも足します。
 - `tests/e2e/` は [tests/e2e/studio.ts](tests/e2e/studio.ts) の `test` を使います。画面の通信に、本物の API が答えます。画面に誤りが出ると試験は落ちます。
 - 表を変えたら、`drizzle/` の SQL と `drizzle/meta/` を一緒に残します。

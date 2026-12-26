@@ -1,33 +1,32 @@
 {
 	"format": 2,
-	"title": "速さを覚えているのは、だれだ",
+	"title": "数字を覚えない、パイロット",
 	"seed": 502,
 	"cast": [
 		{
-			"id": "detective",
-			"name": "名探偵",
+			"id": "junior",
+			"name": "若い社員",
 			"person": {
-				"seed": 7201,
+				"seed": 7601,
 				"sex": 1,
-				"age": 45,
-				"origin": {
-					"white": 1
-				},
+				"age": 25,
+				"blend": "eastAsian",
 				"hair": {
-					"hat": "flatCap",
-					"kind": "sidePart",
-					"hatColour": "#8a7458"
+					"kind": "short",
+					"hat": "none"
 				},
 				"look": {
 					"beard": "none",
-					"hair": "darkBrown"
+					"hair": "black"
+				},
+				"body": {
+					"weight": 0
 				},
 				"wear": {
 					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
 					"necklace": "none",
-					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
 					"belt": "none",
@@ -36,18 +35,66 @@
 					"waist": "none",
 					"shoulders": "none",
 					"slung": "none",
-					"top": "shirtVest",
-					"topColour": "#e7dfcc",
-					"over": "wrapCoat",
-					"overColour": "#8a7458",
-					"bottom": "straight",
-					"bottomColour": "#5b5044",
-					"shoes": "leather",
-					"shoeColour": "#4a3a2c"
+					"glasses": "none",
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "chinos",
+					"shoes": "sneakers",
+					"topColour": "#8fa9b5",
+					"overColour": "#8fa9b5",
+					"bottomColour": "#8b7a5c",
+					"shoeColour": "#42424a"
 				}
 			},
 			"voice": {
-				"name": "man-commanding"
+				"name": "young-man-bright"
+			}
+		},
+		{
+			"id": "senior",
+			"name": "先輩",
+			"person": {
+				"seed": 7602,
+				"sex": -1,
+				"age": 47,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "bob",
+					"hat": "none"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "black"
+				},
+				"body": {
+					"weight": 0
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"glasses": "round",
+					"top": "turtleneck",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "loafers",
+					"topColour": "#ece9e1",
+					"overColour": "#6d4f5c",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "woman-low"
 			}
 		},
 		{
@@ -145,55 +192,6 @@
 			}
 		},
 		{
-			"id": "passenger",
-			"name": "乗客",
-			"person": {
-				"seed": 7204,
-				"sex": 1,
-				"age": 29,
-				"origin": {
-					"asian": 1
-				},
-				"hair": {
-					"hat": "none",
-					"kind": "messy"
-				},
-				"look": {
-					"beard": "none",
-					"hair": "darkBrown"
-				},
-				"wear": {
-					"pattern": "plain",
-					"overPattern": "plain",
-					"bottomPattern": "plain",
-					"necklace": "none",
-					"glasses": "none",
-					"watch": "none",
-					"earrings": "none",
-					"belt": "none",
-					"tights": "none",
-					"gloves": "none",
-					"waist": "none",
-					"shoulders": "none",
-					"slung": "none",
-					"top": "tee",
-					"topColour": "#c9b26a",
-					"over": "cardigan",
-					"overColour": "#7a8f78",
-					"bottom": "chinos",
-					"bottomColour": "#a08d6c",
-					"shoes": "sneakers",
-					"shoeColour": "#d8d2c4"
-				},
-				"body": {
-					"weight": 0.6
-				}
-			},
-			"voice": {
-				"name": "young-man-bright"
-			}
-		},
-		{
 			"id": "hutchins",
 			"name": "エドウィン・ハッチンス",
 			"person": {
@@ -240,15 +238,10 @@
 			}
 		}
 	],
-	"sound": {
-		"told": {
-			"name": "young-woman-calm"
-		}
-	},
 	"props": [
 		{
 			"id": "cards",
-			"name": "速さの冊子",
+			"name": "速さのカード",
 			"prop": "letter",
 			"values": {
 				"says": "lines",
@@ -280,11 +273,67 @@
 			"values": {
 				"marks": "set"
 			}
+		},
+		{
+			"id": "steps",
+			"name": "三つの準備",
+			"prop": "board",
+			"values": {
+				"kind": "green",
+				"words": "　　一 [[カード]]\n　　二 [[目印]]\n　　三 [[二人で]]",
+				"letters": 0.17,
+				"hand": "neat"
+			}
+		},
+		{
+			"id": "change",
+			"name": "仕事が変わった",
+			"prop": "board",
+			"values": {
+				"kind": "green",
+				"words": "　　思い出す\n　　　↓\n　　[[見くらべる]]",
+				"letters": 0.16,
+				"hand": "neat"
+			}
+		},
+		{
+			"id": "point",
+			"name": "言いたいこと",
+			"prop": "board",
+			"values": {
+				"kind": "green",
+				"words": "　　[[覚えなくて\n　　いい]]やり方を\n　　作る",
+				"letters": 0.15,
+				"hand": "neat"
+			}
 		}
 	],
 	"stages": {
+		"office": {
+			"name": "会社",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 5.4,
+				"high": 2.8,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.7,
+				"windowHigh": 1.5,
+				"windowLow": 0.8,
+				"wallStuff": "cream-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "tube",
+				"door": "glazed",
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak",
+				"crown": "no"
+			}
+		},
 		"lounge": {
-			"name": "空港の待合室",
+			"name": "操縦士の部屋",
 			"like": "room",
 			"values": {
 				"wide": 8,
@@ -311,20 +360,22 @@
 			}
 		}
 	},
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
 	"scenes": [
 		{
-			"id": "lounge",
-			"title": "待合室",
-			"stage": "lounge",
-			"time": "day",
+			"id": "ask",
+			"title": "忘れてしまう",
+			"stage": "office",
+			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"detective": "floor-middle",
-					"passenger": "floor-middle-beside",
-					"pilot": "behind-table",
-					"copilot": "behind-table-beside",
-					"hutchins": "inside-door"
+					"senior": "floor-middle",
+					"junior": "behind-table"
 				}
 			},
 			"beats": [
@@ -334,7 +385,7 @@
 						{
 							"id": "e1",
 							"do": "narrate",
-							"text": "旅客機には、忘れると命に関わる数字があります。着陸するときの、速さです。"
+							"text": "大事な数字を、忘れてしまう。そんなとき、どうしますか。"
 						}
 					]
 				},
@@ -343,8 +394,15 @@
 					"events": [
 						{
 							"id": "e2",
-							"do": "narrate",
-							"text": "飛行機の重さで決まるので、毎回、違います。では、その数字を、だれが覚えているのでしょう。"
+							"do": "feel",
+							"who": "junior",
+							"mood": "troubled"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "junior",
+							"text": "お客さんに、古い値段を、教えてしまいました。次は、しっかり、覚えます。"
 						}
 					]
 				},
@@ -352,16 +410,16 @@
 					"id": "b3",
 					"events": [
 						{
-							"id": "e3",
-							"do": "say",
-							"who": "detective",
-							"text": "この名探偵が、突き止めましょう。"
+							"id": "e4",
+							"do": "look",
+							"who": "senior",
+							"at": "junior"
 						},
 						{
-							"id": "e4",
-							"do": "gesture",
-							"who": "detective",
-							"how": "pose"
+							"id": "e5",
+							"do": "say",
+							"who": "senior",
+							"text": "がんばって覚えるだけでは、また、忘れるかもしれない。"
 						}
 					]
 				},
@@ -369,15 +427,10 @@
 					"id": "b4",
 					"events": [
 						{
-							"id": "e5",
-							"do": "feel",
-							"who": "pilot",
-							"mood": "surprised"
-						},
-						{
 							"id": "e6",
-							"do": "narrate",
-							"text": "だれも、頼んでいません。"
+							"do": "say",
+							"who": "senior",
+							"text": "飛行機のパイロットは、忘れたら命に関わる数字を、覚えることだけには、頼らない。"
 						}
 					]
 				},
@@ -386,39 +439,41 @@
 					"events": [
 						{
 							"id": "e7",
-							"do": "say",
-							"who": "detective",
-							"text": "機長！あなたですね。"
+							"do": "feel",
+							"who": "junior",
+							"mood": "surprised"
 						},
 						{
 							"id": "e8",
-							"do": "gesture",
-							"who": "detective",
-							"how": "point",
-							"to": "pilot"
+							"do": "say",
+							"who": "junior",
+							"text": "えっ。じゃあ、どうするんですか。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "number",
+			"title": "着陸の速さ",
+			"stage": "lounge",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pilot": "floor-middle",
+					"copilot": "behind-table",
+					"hutchins": "inside-door"
+				}
+			},
+			"beats": [
 				{
 					"id": "b6",
 					"events": [
 						{
 							"id": "e9",
-							"do": "feel",
-							"who": "pilot",
-							"mood": "calm"
-						},
-						{
-							"id": "e10",
-							"do": "say",
-							"who": "pilot",
-							"text": "覚えていません。"
-						},
-						{
-							"id": "e11",
-							"do": "gesture",
-							"who": "pilot",
-							"how": "shake-head"
+							"do": "narrate",
+							"text": "飛行機が、地面に降りるときには、ちょうどいい速さがあります。遅すぎると、落ちてしまいます。"
 						}
 					]
 				},
@@ -426,16 +481,9 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e12",
-							"do": "feel",
-							"who": "passenger",
-							"mood": "surprised"
-						},
-						{
-							"id": "e13",
-							"do": "startle",
-							"who": "passenger",
-							"how": "back"
+							"id": "e10",
+							"do": "narrate",
+							"text": "しかも、その速さは、飛行機の重さで、毎回、変わります。"
 						}
 					]
 				},
@@ -443,17 +491,15 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e14",
-							"do": "say",
-							"who": "detective",
-							"text": "では、副操縦士のあなただ！"
+							"id": "e11",
+							"do": "look",
+							"who": "copilot",
+							"at": "pilot"
 						},
 						{
-							"id": "e15",
-							"do": "gesture",
-							"who": "detective",
-							"how": "point",
-							"to": "copilot"
+							"id": "e12",
+							"do": "narrate",
+							"text": "飛ばすのは、機長と、副操縦士の、二人です。"
 						}
 					]
 				},
@@ -461,16 +507,16 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e16",
-							"do": "say",
-							"who": "copilot",
-							"text": "私も、覚えていません。"
+							"id": "e13",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
 						},
 						{
-							"id": "e17",
-							"do": "gesture",
-							"who": "copilot",
-							"how": "shrug"
+							"id": "e14",
+							"do": "say",
+							"who": "pilot",
+							"text": "毎回、覚え直すのは、大変です。降りる前は、とても忙しいですから。"
 						}
 					]
 				},
@@ -478,26 +524,44 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e18",
-							"do": "startle",
-							"who": "passenger",
-							"how": "down"
+							"id": "e15",
+							"do": "feel",
+							"who": "hutchins",
+							"mood": "calm"
 						},
 						{
-							"id": "e19",
-							"do": "say",
-							"who": "passenger",
-							"text": "降ります！"
+							"id": "e16",
+							"do": "narrate",
+							"text": "それなのに、どうして、忘れないのか。研究者のエドウィン・ハッチンスは、それを、調べていました。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "prepare",
+			"title": "三つの準備",
+			"stage": "lounge",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pilot": "behind-table-beside",
+					"copilot": "behind-table",
+					"hutchins": "floor-middle",
+					"cards": "copilot",
+					"bare": "pilot",
+					"steps": "floor-middle-beside"
+				}
+			},
+			"beats": [
 				{
 					"id": "b11",
 					"events": [
 						{
-							"id": "e20",
+							"id": "e17",
 							"do": "narrate",
-							"text": "まだ、乗っていません。"
+							"text": "二人は、忙しくなる前に、準備をしていました。"
 						}
 					]
 				},
@@ -505,21 +569,15 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e21",
-							"do": "look",
-							"who": "pilot",
-							"at": "hutchins"
-						},
-						{
-							"id": "e22",
-							"do": "narrate",
-							"text": "ここで、研究者のエドウィン・ハッチンス。六年で、百回を超える便の操縦室に乗り、観察した人です。"
-						},
-						{
-							"id": "e23",
-							"do": "gesture",
+							"id": "e18",
+							"do": "feel",
 							"who": "hutchins",
-							"how": "bow"
+							"mood": "calm"
+						},
+						{
+							"id": "e19",
+							"do": "narrate",
+							"text": "カードで調べる。目印を合わせる。二人で確かめる。この三つです。"
 						}
 					]
 				},
@@ -527,10 +585,17 @@
 					"id": "b13",
 					"events": [
 						{
-							"id": "e24",
+							"id": "e20",
+							"do": "use",
+							"who": "copilot",
+							"what": "cards",
+							"how": "show"
+						},
+						{
+							"id": "e21",
 							"do": "say",
-							"who": "hutchins",
-							"text": "着陸の速さを合わせ忘れた乗員は、一度も、見たことがありません。"
+							"who": "copilot",
+							"text": "一つ目。降りる三十分ほど前に、カードを開きます。重さごとに、ちょうどいい速さが、書いてあります。"
 						}
 					]
 				},
@@ -538,16 +603,13 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e25",
-							"do": "feel",
-							"who": "detective",
-							"mood": "surprised"
-						},
-						{
-							"id": "e26",
+							"id": "e22",
 							"do": "say",
-							"who": "detective",
-							"text": "だれも覚えていない。なのに、だれも忘れない。"
+							"who": "copilot",
+							"text": "今日の重さなら、百三十二。",
+							"voice": {
+								"read": "今日の重さなら、ひゃく、さんじゅうに。"
+							}
 						}
 					]
 				},
@@ -555,68 +617,61 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e27",
-							"do": "gesture",
-							"who": "detective",
-							"how": "think"
+							"id": "e23",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
 						},
 						{
-							"id": "e28",
+							"id": "e24",
 							"do": "say",
-							"who": "detective",
-							"text": "これは、事件です。"
+							"who": "pilot",
+							"text": "二つ目。これは、速さが分かる、計器です。ふちに、動かせる、黒い目印が、付いています。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "pilot",
+							"text": "この目印を、百三十二の所へ、滑らせます。",
+							"voice": {
+								"read": "この目印を、ひゃくさんじゅうにの所へ、滑らせます。"
+							}
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "clues",
-			"title": "三つの証拠",
+			"id": "check",
+			"title": "二人で確かめる",
 			"stage": "lounge",
 			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"detective": "floor-middle",
-					"passenger": "floor-middle-beside",
-					"pilot": "behind-table",
-					"copilot": "behind-table-beside",
-					"hutchins": "inside-door",
-					"cards": "copilot",
-					"bare": "behind-table"
+					"pilot": "behind-table-beside",
+					"copilot": "behind-table",
+					"hutchins": "floor-middle",
+					"left": "pilot",
+					"right": "copilot",
+					"bare": "by-the-window",
+					"cards": "table-middle",
+					"steps": "floor-middle-beside"
 				}
 			},
 			"beats": [
 				{
-					"id": "b16",
-					"events": [
-						{
-							"id": "e29",
-							"do": "use",
-							"who": "copilot",
-							"what": "cards",
-							"how": "show"
-						},
-						{
-							"id": "e30",
-							"do": "say",
-							"who": "copilot",
-							"text": "着陸の、三十分ほど前。手の空いているうちに、この冊子で、今日の重さのページを開きます。"
-						}
-					]
-				},
-				{
 					"id": "b17",
 					"events": [
 						{
-							"id": "e31",
-							"do": "say",
-							"who": "copilot",
-							"text": "今日なら、百三十二。",
-							"voice": {
-								"read": "今日なら、ひゃく、さんじゅうに。"
-							}
+							"id": "e26",
+							"do": "narrate",
+							"text": "三つ目。二人で、確かめます。"
 						}
 					]
 				},
@@ -624,154 +679,13 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "e32",
-							"do": "feel",
-							"who": "detective",
-							"mood": "glad"
-						},
-						{
-							"id": "e33",
-							"do": "say",
-							"who": "detective",
-							"text": "犯人は、その冊子だ！速さを、全部、覚えている！"
-						},
-						{
-							"id": "e34",
-							"do": "gesture",
-							"who": "detective",
-							"how": "point",
-							"to": "copilot"
-						}
-					]
-				},
-				{
-					"id": "b19",
-					"events": [
-						{
-							"id": "e35",
-							"do": "narrate",
-							"text": "でも、冊子は、今日の重さを、知りません。"
-						},
-						{
-							"id": "e36",
-							"do": "gesture",
-							"who": "detective",
-							"how": "clench"
-						}
-					]
-				},
-				{
-					"id": "b20",
-					"events": [
-						{
-							"id": "e37",
+							"id": "e27",
 							"do": "look",
 							"who": "pilot",
-							"at": "bare"
+							"at": "copilot"
 						},
 						{
-							"id": "e38",
-							"do": "pickUp",
-							"who": "pilot",
-							"what": "bare"
-						}
-					]
-				},
-				{
-					"id": "b21",
-					"events": [
-						{
-							"id": "e39",
-							"do": "say",
-							"who": "pilot",
-							"text": "これは、速度計。縁に、黒い目印が、四つあります。これを、今日の速さの所へ、滑らせます。"
-						}
-					]
-				},
-				{
-					"id": "b22",
-					"events": [
-						{
-							"id": "e40",
-							"do": "say",
-							"who": "detective",
-							"text": "犯人は、速度計だ！"
-						},
-						{
-							"id": "e41",
-							"do": "gesture",
-							"who": "detective",
-							"how": "point",
-							"to": "pilot"
-						}
-					]
-				},
-				{
-					"id": "b23",
-					"events": [
-						{
-							"id": "e42",
-							"do": "narrate",
-							"text": "でも、速度計は、目印の意味を、知りません。"
-						}
-					]
-				},
-				{
-					"id": "b24",
-					"events": [
-						{
-							"id": "e43",
-							"do": "feel",
-							"who": "detective",
-							"mood": "troubled"
-						},
-						{
-							"id": "e44",
-							"do": "say",
-							"who": "detective",
-							"text": "では、いったい、だれが。"
-						},
-						{
-							"id": "e45",
-							"do": "gesture",
-							"who": "detective",
-							"how": "despair"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "truth",
-			"title": "真相",
-			"stage": "lounge",
-			"time": "evening",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"detective": "floor-middle",
-					"passenger": "floor-middle-beside",
-					"pilot": "behind-table",
-					"copilot": "behind-table-beside",
-					"hutchins": "inside-door",
-					"left": "pilot",
-					"right": "copilot",
-					"bare": "by-the-window",
-					"cards": "table-middle"
-				}
-			},
-			"beats": [
-				{
-					"id": "b25",
-					"events": [
-						{
-							"id": "e46",
-							"do": "look",
-							"who": "pilot",
-							"at": "detective"
-						},
-						{
-							"id": "e47",
+							"id": "e28",
 							"do": "say",
 							"who": "pilot",
 							"text": "左、合わせた。相手のも、確かめた。"
@@ -779,16 +693,16 @@
 					]
 				},
 				{
-					"id": "b26",
+					"id": "b19",
 					"events": [
 						{
-							"id": "e48",
+							"id": "e29",
 							"do": "look",
 							"who": "copilot",
-							"at": "detective"
+							"at": "pilot"
 						},
 						{
-							"id": "e49",
+							"id": "e30",
 							"do": "say",
 							"who": "copilot",
 							"text": "右、合わせた。相手のも、確かめた。"
@@ -796,13 +710,128 @@
 					]
 				},
 				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e31",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "landing",
+			"title": "着陸",
+			"stage": "lounge",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pilot": "floor-middle",
+					"copilot": "behind-table",
+					"hutchins": "inside-door",
+					"left": "pilot",
+					"right": "copilot"
+				}
+			},
+			"beats": [
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e32",
+							"do": "narrate",
+							"text": "準備は、終わり。さあ、いちばん忙しい、着陸です。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "pilot",
+							"text": "数字は、もう、思い出しません。針が、目印の所にあるかどうかを、見るだけです。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "copilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "copilot",
+							"text": "目印より、ほんの少し、速い。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "pilot",
+							"text": "よし。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e39",
+							"do": "narrate",
+							"text": "無事に、降りられました。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e40",
+							"do": "look",
+							"who": "hutchins",
+							"at": "pilot"
+						},
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "ハッチンスは、六年かけて、百回を超える飛行を、操縦室の中で、見せてもらいました。"
+						}
+					]
+				},
+				{
 					"id": "b27",
 					"events": [
 						{
-							"id": "e50",
+							"id": "e42",
 							"do": "say",
-							"who": "pilot",
-							"text": "着陸のときは、針が、目印に重なっているかを、見るだけです。"
+							"who": "hutchins",
+							"text": "この速さを合わせ忘れた人たちを、私は、一度も、見たことがありません。"
 						}
 					]
 				},
@@ -810,10 +839,9 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e51",
-							"do": "say",
-							"who": "copilot",
-							"text": "五百フィート。プラス四。"
+							"id": "e43",
+							"do": "narrate",
+							"text": "それでも、忘れて、事故になることが、まれには、あります。だから、頭の外に、残しておくのです。"
 						}
 					]
 				},
@@ -821,32 +849,43 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e52",
-							"do": "narrate",
-							"text": "目印より、四つ速い、という意味です。思い出す仕事が、見比べる仕事に、変わっています。"
+							"id": "e44",
+							"do": "say",
+							"who": "hutchins",
+							"text": "人の記憶は、消えることがあります。正しく合わせた目印は、ずっと、消えにくいのです。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "why",
+			"title": "何が変わったのか",
+			"stage": "office",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"senior": "floor-middle",
+					"junior": "behind-table",
+					"change": "floor-middle-beside"
+				}
+			},
+			"beats": [
 				{
 					"id": "b30",
 					"events": [
 						{
-							"id": "e53",
+							"id": "e45",
 							"do": "feel",
-							"who": "detective",
-							"mood": "surprised"
+							"who": "senior",
+							"mood": "calm"
 						},
 						{
-							"id": "e54",
+							"id": "e46",
 							"do": "say",
-							"who": "detective",
-							"text": "機長は、数字を、覚えていない。冊子は、重さを、知らない。目印は、意味を、知らない。"
-						},
-						{
-							"id": "e55",
-							"do": "gesture",
-							"who": "detective",
-							"how": "count"
+							"who": "senior",
+							"text": "パイロットの、物覚えが、良くなったわけじゃない。仕事のほうが、変わったんだ。"
 						}
 					]
 				},
@@ -854,22 +893,16 @@
 					"id": "b31",
 					"events": [
 						{
-							"id": "e56",
+							"id": "e47",
 							"do": "feel",
-							"who": "detective",
-							"mood": "glad"
+							"who": "senior",
+							"mood": "calm"
 						},
 						{
-							"id": "e57",
+							"id": "e48",
 							"do": "say",
-							"who": "detective",
-							"text": "分かった！犯人は、全員だ！"
-						},
-						{
-							"id": "e58",
-							"do": "gesture",
-							"who": "detective",
-							"how": "so-big"
+							"who": "senior",
+							"text": "思い出す仕事が、見くらべるだけの仕事に、なった。"
 						}
 					]
 				},
@@ -877,22 +910,22 @@
 					"id": "b32",
 					"events": [
 						{
-							"id": "e59",
+							"id": "e49",
+							"do": "look",
+							"who": "junior",
+							"at": "change"
+						},
+						{
+							"id": "e50",
 							"do": "feel",
-							"who": "pilot",
+							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e60",
-							"do": "feel",
-							"who": "copilot",
-							"mood": "surprised"
-						},
-						{
-							"id": "e61",
-							"do": "startle",
-							"who": "passenger",
-							"how": "back"
+							"id": "e51",
+							"do": "say",
+							"who": "junior",
+							"text": "だから、忙しいときでも、間違えない。"
 						}
 					]
 				},
@@ -900,9 +933,16 @@
 					"id": "b33",
 					"events": [
 						{
-							"id": "e62",
-							"do": "narrate",
-							"text": "犯人では、ありません。でも、全員、は合っています。"
+							"id": "e52",
+							"do": "look",
+							"who": "senior",
+							"at": "junior"
+						},
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "senior",
+							"text": "ただし、目印が間違っていたら、全員が、間違える。だから、二人で確かめる。"
 						}
 					]
 				},
@@ -910,16 +950,9 @@
 					"id": "b34",
 					"events": [
 						{
-							"id": "e63",
-							"do": "look",
-							"who": "hutchins",
-							"at": "pilot"
-						},
-						{
-							"id": "e64",
-							"do": "say",
-							"who": "hutchins",
-							"text": "操縦室は、自分の速さを、覚えています。ただし、その記憶は、おもに操縦士の記憶で、できているのではありません。"
+							"id": "e54",
+							"do": "wait",
+							"long": "short"
 						}
 					]
 				},
@@ -927,10 +960,10 @@
 					"id": "b35",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e55",
 							"do": "say",
-							"who": "hutchins",
-							"text": "正しく合わせた目印は、操縦士の記憶より、ずっと、忘れにくいのです。"
+							"who": "senior",
+							"text": "君なら、どうする。"
 						}
 					]
 				},
@@ -938,16 +971,16 @@
 					"id": "b36",
 					"events": [
 						{
-							"id": "e66",
-							"do": "feel",
-							"who": "passenger",
-							"mood": "relieved"
+							"id": "e56",
+							"do": "gesture",
+							"who": "junior",
+							"how": "think"
 						},
 						{
-							"id": "e67",
+							"id": "e57",
 							"do": "say",
-							"who": "passenger",
-							"text": "安心しました。乗ります！"
+							"who": "junior",
+							"text": "値段は、覚えません。毎朝、今日の値段の紙を、電話の横に、貼ります。"
 						}
 					]
 				},
@@ -955,26 +988,49 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e68",
-							"do": "say",
-							"who": "passenger",
-							"text": "私も、買い物は、紙に書くんです。これなら、絶対に、忘れません。"
+							"id": "e58",
+							"do": "feel",
+							"who": "junior",
+							"mood": "glad"
 						},
 						{
-							"id": "e69",
-							"do": "gesture",
-							"who": "passenger",
-							"how": "search"
+							"id": "e59",
+							"do": "say",
+							"who": "junior",
+							"text": "貼る前に、隣の人にも、見てもらいます！"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "lesson",
+			"title": "言いたいこと",
+			"stage": "office",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"senior": "floor-middle",
+					"junior": "behind-table",
+					"point": "floor-middle-beside"
+				}
+			},
+			"beats": [
 				{
 					"id": "b38",
 					"events": [
 						{
-							"id": "e70",
-							"do": "wait",
-							"long": "usual"
+							"id": "e60",
+							"do": "feel",
+							"who": "senior",
+							"mood": "calm"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "senior",
+							"text": "今日の話を、ひとことで言うと、こうだ。"
 						}
 					]
 				},
@@ -982,16 +1038,15 @@
 					"id": "b39",
 					"events": [
 						{
-							"id": "e71",
+							"id": "e62",
 							"do": "feel",
-							"who": "passenger",
-							"mood": "surprised"
+							"who": "senior",
+							"mood": "glad"
 						},
 						{
-							"id": "e72",
-							"do": "say",
-							"who": "passenger",
-							"text": "紙を、家に、忘れました。"
+							"id": "e63",
+							"do": "narrate",
+							"text": "忘れないように、がんばる前に。覚えなくていい、やり方を作る。"
 						}
 					]
 				},
@@ -999,17 +1054,15 @@
 					"id": "b40",
 					"events": [
 						{
-							"id": "e73",
-							"do": "say",
-							"who": "detective",
-							"text": "犯人は、あなただ。"
+							"id": "e64",
+							"do": "look",
+							"who": "junior",
+							"at": "point"
 						},
 						{
-							"id": "e74",
-							"do": "gesture",
-							"who": "detective",
-							"how": "point",
-							"to": "passenger"
+							"id": "e65",
+							"do": "narrate",
+							"text": "空いた頭は、もっと大事なことを、考えるために使えます。"
 						}
 					]
 				},
@@ -1017,11 +1070,11 @@
 					"id": "b41",
 					"events": [
 						{
-							"id": "e75",
+							"id": "e66",
 							"do": "narrate",
-							"text": "これは、一九九五年の論文が描いた、エムディー八十という旅客機の話です。ハッチンスの言葉は、論文から訳しました。",
+							"text": "ハッチンスが、一九九五年に発表した論文から、作りました。そのころの、飛行機の話です。",
 							"voice": {
-								"read": "これは、せんきゅうひゃくきゅうじゅうごねんの論文が描いた、エムディーはちじゅうという旅客機の話です。ハッチンスの言葉は、論文から訳しました。"
+								"read": "ハッチンスが、せんきゅうひゃくきゅうじゅうごねんに発表した論文から、作りました。そのころの、飛行機の話です。"
 							}
 						}
 					]
@@ -1030,9 +1083,9 @@
 					"id": "b42",
 					"events": [
 						{
-							"id": "e76",
+							"id": "e67",
 							"do": "narrate",
-							"text": "名探偵と乗客、それから、機長たちの受け答えは、創作です。"
+							"text": "パイロットの受け答えの一部と、会社の二人の話は、創作です。"
 						}
 					]
 				}

@@ -255,20 +255,24 @@ export function stretched(
 	// (Up before them, and not the shorter way: that is now one and now the other for an arm that is turned right over.)
 	const up = eased(much, 0.1, 1);
 	for (const { side, g } of sides) {
-		bones.add(`${side}_shoulder`, about(Z, g * 44 * much));
+		bones.add(`${side}_shoulder`, about(Z, g * 34 * much));
 		laid(
 			bones,
 			put(bones, built, side, {
 				at: [
-					mix(0, -x + 0.2, up) + shakes,
-					mix(-0.2, 1.02, up) + 0.1 * pulls,
-					mix(0.62, 0.02, up) - 0.06 * pulls,
+					mix(0, -x + 0.24, up) + shakes,
+					mix(-0.2, 0.94, up) + 0.08 * pulls,
+					mix(0.62, 0.02, up) - 0.05 * pulls,
 				],
-				into: [-0.5, mix(-0.2, 0.75, up), mix(0.6, 0.1, up)],
-				along: [-0.8, 0.5, 0.05 * g],
+				into: [mix(-0.4, -0.15, up), mix(-0.2, 0.88, up), mix(0.6, 0.45, up)],
+				along: [
+					mix(-0.7, -0.82, up),
+					mix(0.4, 0.22, up),
+					mix(0.1, -0.52, up) + 0.04 * g,
+				],
 				aside: mix(70, 96, up),
-				curl: 0.9,
-				low: mix(0.9, 0.5, up),
+				curl: 0.75,
+				low: mix(0.9, 0.45, up),
 			}),
 			eased(much, 0, 0.5),
 		);

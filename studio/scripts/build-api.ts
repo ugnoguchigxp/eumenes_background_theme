@@ -9,6 +9,8 @@ export function buildApi(outdir: string, entry = server) {
 		outdir,
 		target: "bun",
 		packages: "external",
+		metafile: true,
+		absPaths: ["metafile"],
 		sourcemap: "inline",
 	});
 }

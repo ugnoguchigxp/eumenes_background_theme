@@ -1,9 +1,7 @@
 import type { Subprocess } from "bun";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { buildApi } from "./build-api";
-import { buildWeb } from "./build-web";
+import { launchDevBuild } from "./dev-cache";
 import { openDevControl, requestDevApply } from "./dev-control";
 
 const root = resolve(import.meta.dir, "..");
@@ -29,10 +27,6 @@ async function develop(args: string[]) {
 		HOST: values.host ?? process.env.HOST,
 		PORT: values.port ?? process.env.PORT,
 	};
-	const workspace = join(root, "dist");
-	await mkdir(workspace, { recursive: true });
-	const directory = await mkdtemp(join(workspace, "dev-"));
-
 	let child: Subprocess | undefined;
 	let currentBuild: string | undefined;
 	let applying: Promise<Response> | undefined;
@@ -84,48 +78,53 @@ async function develop(args: string[]) {
 		}
 	}
 
-	async function replace() {
-		const build = await mkdtemp(join(directory, "build-"));
+	async function activate(build: string) {
+		lifetime.signal.throwIfAborted();
+		const previousBuild = currentBuild;
+		if (child) await stop(child);
+		child = undefined;
 		try {
-			await buildWeb(join(build, "web"), true);
-			await buildApi(build);
-			lifetime.signal.throwIfAborted();
-			const previousBuild = currentBuild;
-			if (child) await stop(child);
-			child = undefined;
+			child = await startBuild(build);
+		} catch (startupError) {
+			if (!previousBuild || lifetime.signal.aborted) throw startupError;
+			const startupMessage =
+				startupError instanceof Error
+					? startupError.message
+					: String(startupError);
 			try {
-				child = await startBuild(build);
-			} catch (startupError) {
-				if (!previousBuild || lifetime.signal.aborted) throw startupError;
-				const startupMessage =
-					startupError instanceof Error
-						? startupError.message
-						: String(startupError);
-				try {
-					child = await startBuild(previousBuild);
-				} catch (restoreError) {
-					const restoreMessage =
-						restoreError instanceof Error
-							? restoreError.message
-							: String(restoreError);
-					throw new AggregateError(
-						[startupError, restoreError],
-						`${startupMessage}\nCould not restore the previous build. ${restoreMessage}`,
-						{ cause: restoreError },
-					);
-				}
-				throw new Error(`${startupMessage}\nRestored the previous build.`, {
-					cause: startupError,
-				});
+				child = await startBuild(previousBuild);
+			} catch (restoreError) {
+				const restoreMessage =
+					restoreError instanceof Error
+						? restoreError.message
+						: String(restoreError);
+				throw new AggregateError(
+					[startupError, restoreError],
+					`${startupMessage}\nCould not restore the previous build. ${restoreMessage}`,
+					{ cause: restoreError },
+				);
 			}
-			currentBuild = build;
-			if (previousBuild)
-				await rm(previousBuild, { recursive: true, force: true });
-		} catch (error) {
-			if (currentBuild !== build)
-				await rm(build, { recursive: true, force: true });
-			throw error;
+			throw new Error(`${startupMessage}\nRestored the previous build.`, {
+				cause: startupError,
+			});
 		}
+	}
+
+	async function replace() {
+		currentBuild = await launchDevBuild(
+			root,
+			!currentBuild,
+			async (build, inputs) => {
+				const [{ buildWeb }, { buildApi }] = await Promise.all([
+					import("./build-web"),
+					import("./build-api"),
+				]);
+				await buildWeb(join(build, "web"), true, inputs);
+				const api = await buildApi(build);
+				for (const path of Object.keys(api.metafile!.inputs)) inputs.add(path);
+			},
+			activate,
+		);
 	}
 
 	let closeControl: (() => Promise<void>) | undefined;
@@ -170,7 +169,6 @@ async function develop(args: string[]) {
 			if (child) await stop(child);
 		} finally {
 			await closeControl?.();
-			await rm(directory, { recursive: true, force: true });
 			process.off("SIGINT", cancel);
 			process.off("SIGTERM", cancel);
 		}

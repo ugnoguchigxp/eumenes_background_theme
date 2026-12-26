@@ -49,11 +49,17 @@ export function castOf(asked: Readonly<Record<string, unknown>>) {
 		: { ...person, pose: ready[person.seed % ready.length]! };
 }
 
-/** How each moves of whom a script asks for, without anybody drawn. */
-export function bodiesOf(model: Model) {
+/** The measurements of a person without drawing them. */
+export function builtFor(model: Model) {
 	const { rig, dress } = dresser(model);
 	return (asked: Readonly<Record<string, unknown>>) =>
-		builtOf(rig, dress(castOf(asked))).body;
+		builtOf(rig, dress(castOf(asked)));
+}
+
+/** How each moves of whom a script asks for, without anybody drawn. */
+export function bodiesOf(model: Model) {
+	const built = builtFor(model);
+	return (asked: Readonly<Record<string, unknown>>) => built(asked).body;
 }
 
 /** How far the eyes are shut of whoever nods off, sighs with relief, has their hand over them, or has fallen flat or on their face, or sleeps: until they get up. (Over a chair they stay open: it is no more than a mishap.) */
@@ -98,6 +104,11 @@ export function createActors(model: Model) {
 		return one;
 	}
 	return {
+		/** Reuse the dressed actor for footsteps, and let the editor prepare faces between frames. */
+		built: (asked: Readonly<Record<string, unknown>>) => of(asked).built,
+		prepareFace(asked: Readonly<Record<string, unknown>>) {
+			of(asked).faces();
+		},
 		body: (asked: Readonly<Record<string, unknown>>) => of(asked).built.body,
 		/** `asked` is what a work says of one of its cast. */
 		person(asked: Readonly<Record<string, unknown>>): PersonDrawn {

@@ -1,12 +1,22 @@
 import { expect, test } from "./studio";
 
 test("it opens in Japanese, and its API answers", async ({ page, wrong }) => {
+	const early: string[] = [];
+	page.on("request", (request) => {
+		const path = new URL(request.url()).pathname;
+		if (/^\/assets\/(editor-view|host|people)-|\.(bin|map)$/.test(path))
+			early.push(path);
+	});
 	await page.goto("/");
 	await expect(page).toHaveTitle("シアター");
 	await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 	await expect(
 		page.getByRole("heading", { name: "作品", exact: true }),
 	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /見本「桃を拾う」/ }),
+	).toBeVisible();
+	expect(early).toEqual([]);
 	const answers = await page.evaluate(() =>
 		Promise.all(
 			[

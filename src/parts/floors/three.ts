@@ -229,7 +229,7 @@ const fragmentBody = ({
 		diffuseColor.rgb = floorHere.colour;
 	} else {
 		floorPixel = 0.7 * length(fwidth(vFloorOn.xy));
-		floorHere = Floor(${plan ? "floorPlanned(vFloorOn.xy, uFloorTones[0]) * 0.8" : "uFloorTones[0] * 0.7"}, 0.92, 0.0, 0.0, uFloorLate.z, vec3(0.0, 0.0, 1.0), 0.8, -1.0, 0.0, 0.0);
+		floorHere = Floor(${plan ? "floorPlanned(vFloorOn.xy, uFloorTones[0]) * 0.8" : "uFloorTones[0] * 0.7"}, 0.92, 0.0, 0.0, uFloorLate.z, vec3(0.0, 0.0, 1.0), 0.8, -1.0, 0.0, 0.0, 0.0);
 		diffuseColor.rgb = floorHere.colour;
 	}
 	${

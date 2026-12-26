@@ -31,7 +31,13 @@ it("applies edits only on request and preserves the last working build after fai
 			cpSync(resolve(original, path), join(root, path), { recursive: true });
 		}
 		symlinkSync(resolve(original, "node_modules"), join(root, "node_modules"));
-		for (const path of ["src", "scripts", "node_modules", "package.json"])
+		for (const path of [
+			"src",
+			"scripts",
+			"browser",
+			"node_modules",
+			"package.json",
+		])
 			symlinkSync(join(repositoryRoot(), path), join(repository, path));
 		const env = {
 			...process.env,

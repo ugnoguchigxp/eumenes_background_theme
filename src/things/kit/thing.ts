@@ -147,8 +147,8 @@ export type Made = {
 	};
 	seconds?: readonly Second[];
 	faces?: readonly Face[];
-	/** It lies on the floor, and people walk on it: nobody has it in their hands. */
-	underfoot?: true;
+	/** It lies on the floor, and nobody has it in their hands: people walk on it, or it is rolled up, or goes up steps, and is in their way. */
+	underfoot?: "flat" | "rolled";
 };
 export type Thing = Made & {
 	/** All that it takes up, shut: wide, high and deep. */

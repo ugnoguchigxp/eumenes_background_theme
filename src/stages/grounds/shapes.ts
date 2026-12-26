@@ -173,22 +173,81 @@ export function groundGeometries(plan: GroundPlan, land: Land) {
 		sheer ? { ...land, at: land.over } : land,
 		{ low: under, flat: !land.by || sheer },
 	);
-	const around = 640;
-	const far = sheet(
-		plan.scenery.beyond === "mountains" ? 132 : 100,
-		around + 1,
-		(r, k) => {
-			const off = INNER * OUT ** r;
-			const turn = (-k / around) * 2 * Math.PI;
-			return [Math.cos(turn) * off, Math.sin(turn) * off];
-		},
-		land,
-		{
-			low: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) < NEAR ? 0.7 : 0),
-		},
+	const far = around(land, plan.scenery.beyond === "mountains", [], (x, z) =>
+		Math.max(Math.abs(x), Math.abs(z)) < NEAR ? 0.7 : 0,
 	);
 	return { near, far };
 }
+/** The ground far off, in rings about the middle. `inner`: rings within those, for a stage that has no other ground. */
+export function around(
+	land: Land,
+	mountains: boolean,
+	inner: readonly number[] = [],
+	low?: (x: number, z: number) => number,
+) {
+	const spokes = 640;
+	const rings = [
+		...inner,
+		...Array.from(
+			{ length: mountains ? 132 : 100 },
+			(_, r) => INNER * OUT ** r,
+		),
+	];
+	return sheet(
+		rings.length,
+		spokes + 1,
+		(r, k) => {
+			const turn = (-k / spokes) * 2 * Math.PI;
+			return [Math.cos(turn) * rings[r]!, Math.sin(turn) * rings[r]!];
+		},
+		land,
+		{ low },
+	);
+}
+
+/** The ground near by for a stage that digs into it: level, and without those places. `around` goes on from it, and lies lower within. */
+export function dug(
+	land: Land,
+	holes: readonly {
+		x: readonly [number, number];
+		z: readonly [number, number];
+	}[],
+) {
+	const lines = (at: readonly number[]) =>
+		[
+			...Array.from({ length: 41 }, (_, i) => ((i - 20) / 20) * NEAR),
+			...at.filter((v) => Math.abs(v) < NEAR),
+		].toSorted((a, b) => a - b);
+	const xs = lines(holes.flatMap(({ x }) => x));
+	const zs = lines(holes.flatMap(({ z }) => z));
+	const geometry = sheet(
+		zs.length,
+		xs.length,
+		(r, k) => [xs[k]!, zs[r]!],
+		land,
+		{},
+	);
+	const own = geometry.getIndex()!.array;
+	const left: number[] = [];
+	for (let i = 0; i < own.length; i += 6) {
+		// (Two triangles for each cell, one after the other.)
+		const cell = own[i]!;
+		const [r, k] = [Math.floor(cell / xs.length), cell % xs.length];
+		const x = (xs[k]! + xs[k + 1]!) / 2;
+		const z = (zs[r]! + zs[r + 1]!) / 2;
+		if (
+			!holes.some(
+				(it) => x > it.x[0] && x < it.x[1] && z > it.z[0] && z < it.z[1],
+			)
+		)
+			left.push(...own.slice(i, i + 6));
+	}
+	geometry.setIndex(left);
+	return geometry;
+}
+/** So far below that lies what goes on around it, where both are. */
+export const sunk = (x: number, z: number) =>
+	Math.max(Math.abs(x), Math.abs(z)) < NEAR ? 0.7 : 0;
 
 /** The face of the water, out to the horizon: only where there is water under it. `sea`: whether it is that, or a lake (../../parts/waters/open.ts). */
 export function waterGeometry(land: Land, high: number, sea: boolean) {

@@ -82,6 +82,30 @@ test("what is at the mark of a table lies on it, is taken from there, and is put
 	expect(highOf(sceneAt(one!, one!.to).things.get("mug"))).toBe(0);
 });
 
+test("what is laid on a flat rug lies on top of it, and what has legs stands on the floor", () => {
+	const rug: Asked = ["rug", { kind: "shag" }];
+	const at = { rug: "square", mug: "square" };
+	const highAt = (props: Record<string, Asked>, what: string) => {
+		const own = Object.fromEntries(
+			["ann", ...Object.keys(props)].map((id) => [id, "square"]),
+		);
+		const [one] = played(work("stone-square", own, props, []));
+		return highOf(sceneAt(one!, one!.from).things.get(what));
+	};
+	expect(highAt({ rug, mug }, "mug")).toBeWithin(0.03, 0.07);
+	expect(highAt({ rug, stool: ["stool"] }, "stool")).toBe(0);
+	expect(highAt({ rug, table: ["table"] }, "rug")).toBe(0);
+	expect(highAt({ rug, table: ["table"], mug }, "mug")).toBeCloseTo(0.72, 6);
+	// (Taken from there, and put back.)
+	const [one] = played(
+		work("stone-square", { ann: "square", ...at }, { rug, mug }, [takes, puts]),
+	);
+	expect(highOf(sceneAt(one!, one!.to).things.get("mug"))).toBeWithin(
+		0.03,
+		0.07,
+	);
+});
+
 test("a flat rug is in the way of nothing at its mark but another rug: rolled up it is", () => {
 	const of = (...all: Asked[]) => {
 		const props = Object.fromEntries(all.map((one, i) => [`p${i}`, one]));
@@ -94,9 +118,13 @@ test("a flat rug is in the way of nothing at its mark but another rug: rolled up
 	expect(of(rug, ["table"], mug)).toEqual([]);
 	expect(of(["stool"], rug)).toEqual([]);
 	expect(of(rug, rug)).toEqual(["crowded"]);
-	expect(of(["rug", { kind: "yoga-mat", lies: "rolled" }], ["stool"])).toEqual([
-		"crowded",
-	]);
+	// (However deep its pile is, or its folds.)
+	for (const own of [{ pile: 4 }, { lies: "ruffled", much: 1 }])
+		expect(of(["rug", { kind: "shag", ...own }], ["stool"])).toEqual([]);
+	for (const kind of ["yoga-mat", "persian"])
+		expect(of(["rug", { kind, lies: "rolled" }], ["stool"])).toEqual([
+			"crowded",
+		]);
 });
 
 test("one brings something to a table and lays it on that", () => {

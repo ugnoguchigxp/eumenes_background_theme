@@ -219,6 +219,39 @@ export const models = {
 		size: [0.272, 0.272, 0.056],
 		grip: { palm: [0.137, 0.196, 0], into: [-1, 0, 0] },
 	},
+	fluffbot: {
+		version: 1,
+		label: "ふわふわを貼るロボット",
+		means:
+			"A robot with one arm that is there to lay a mat of fluff on a battery, and that battery on its frame: it has hung the mat over its own arm, has laid it where it belongs, or hangs its head and has nothing to do; nobody can carry it, nor stand where it is",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"whether it misses, lays the mat where it belongs, or rests for good",
+			usual: "misses",
+			of: ["misses", "places", "rests"],
+		},
+		size: [1.29, 1.27, 0.526],
+	},
+	fluff: {
+		version: 1,
+		label: "ふわふわのマット",
+		means:
+			"A mat of white fluff, as wide as a cushion: whoever holds it shows it to those who watch",
+		can: ["pickUp", "putDown"],
+		size: [0.55, 0.386, 0.15],
+		grip: { palm: [0.265, 0.192, 0], into: [-1, 0, 0] },
+	},
+	calculator: {
+		version: 1,
+		label: "電卓",
+		means:
+			"A pocket calculator with large keys and a pale window for its figures; whoever holds it shows it to those who watch",
+		can: ["pickUp", "putDown"],
+		size: [0.168, 0.252, 0.044],
+		grip: { palm: [0.081, 0.126, 0], into: [-1, 0, 0] },
+	},
 	"hand-horn": {
 		version: 1,
 		label: "手押しの警笛",

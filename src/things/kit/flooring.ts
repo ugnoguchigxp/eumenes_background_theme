@@ -25,7 +25,7 @@ import { type Mesh } from "../../algorithms/mesh";
 import { block, meshOf, solid } from "../../algorithms/solid";
 import { clamp } from "../../algorithms/vector";
 import { floorKinds } from "./floors";
-import { type FloorAsked, faceOf } from "./floor-face";
+import { type FloorAsked, faceOf, outlineFor } from "./floor-face";
 import type { Made, Part } from "./thing";
 
 /** Ground with its hollows, whoever has gone over it, and the water that stands there. */
@@ -155,7 +155,7 @@ export function flooring(asked: FloorAsked & { snow?: number }): Made {
 	const kind = floorKinds[asked.kind];
 	const deep =
 		kind.soft?.as === "snow" ? snow || kind.soft.deep : (kind.soft?.deep ?? 0);
-	const outline = asked.outline ?? kind.outline ?? "square";
+	const outline = outlineFor(asked);
 	const wide = asked.wide || kind.size[0];
 	const long = outline === "round" ? wide : asked.long || kind.size[1];
 	const size = [wide, long] as const;
@@ -271,7 +271,8 @@ export function flooring(asked: FloorAsked & { snow?: number }): Made {
 		if (!snow) return { parts, spots: spot(thick) };
 		upper = thick;
 	}
-	if (snow && kind.soft?.as !== "snow") {
+	// (Snow has corners.)
+	if (snow && kind.soft?.as !== "snow" && outline === "square") {
 		const { trodden: tracks = 0, seed } = asked;
 		const own = flooring({
 			kind: "snow",

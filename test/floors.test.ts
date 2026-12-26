@@ -178,6 +178,21 @@ describe("water", () => {
 					).toBeLessThan(1e-3);
 		}
 	});
+	test("into a pond it runs off, and that is no puddle", () => {
+		const own = ground(3);
+		const { nx, height } = own;
+		// (A pond far deeper than any hollow, in the middle of it.)
+		const pond = (k: number) =>
+			Math.hypot((k % nx) - nx / 2, Math.floor(k / nx) - nx / 2) < nx / 5;
+		const dug = {
+			...own,
+			height: height.map((v, k) => (pond(k) ? v - 1.5 : v)),
+		};
+		const over = puddlesOver(dug, 0.1, pond);
+		expect(over.some((v, k) => pond(k) && v > 0)).toBeFalse();
+		expect(Math.max(...over)).toBeLessThan(0.1);
+		expect(over.some((v) => v > 0)).toBeTrue();
+	});
 	test("there is none where it is dry, or runs off", () => {
 		expect(waterOn(ground(1), 0).over!.some((v) => v > 0)).toBeFalse();
 		const slope = gridOf([2, 2], 0.05, (x) => x * 0.02);

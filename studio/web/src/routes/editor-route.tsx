@@ -1,12 +1,19 @@
-import { createRoute, useRouter } from "@tanstack/react-router";
-import { openEditor, type Editor } from "../domains/editor/context";
-import { createSession } from "../domains/editor/session";
-import { voiceServer } from "../domains/sound/server";
-import { createVoices } from "../domains/sound/voices";
-import { loadEpisodeAudio, serverOf } from "../domains/works/server";
-import { EditorView } from "../views/editor-view";
-import { UnopenedView } from "../views/unopened-view";
+import {
+	createRoute,
+	lazyRouteComponent,
+	useRouter,
+} from "@tanstack/react-router";
+import type { Editor } from "../domains/editor/context";
 import { rootRoute } from "./root-route";
+
+const EditorView = lazyRouteComponent(
+	() => import("../views/editor-view"),
+	"EditorView",
+);
+const UnopenedView = lazyRouteComponent(
+	() => import("../views/unopened-view"),
+	"UnopenedView",
+);
 
 /** The one whose page is there. */
 let open: Editor | undefined;
@@ -23,21 +30,18 @@ export const editorRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/works/$id",
 	loader: async ({ params: { id }, abortController: { signal } }) => {
-		const server = serverOf(id);
-		const [opened, { openHost }] = await Promise.all([
-			server.open(),
+		const [openWork, { openHost }] = await Promise.all([
+			import("../domains/editor/open").then(({ prepareEditor }) =>
+				prepareEditor(id, signal),
+			),
 			import("../domains/stage/drawn/host"),
-		]);
-		const voices = createVoices(voiceServer);
-		const [audio] = await Promise.all([
-			opened.episode ? loadEpisodeAudio(id, signal).catch(() => null) : null,
-			voices.open(opened.work),
+			EditorView.preload?.(),
 		]);
 		// (Whoever has gone elsewhere meanwhile needs none.)
 		signal.throwIfAborted();
 		// From one work straight to another, this page is not left.
 		close();
-		open = openEditor(createSession(opened, server), openHost(), voices, audio);
+		open = openWork(openHost());
 		return open;
 	},
 	// Come to once more, all is opened anew: somebody else may have been at it.

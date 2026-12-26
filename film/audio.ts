@@ -4,7 +4,12 @@ type Clip = {
 	start: number;
 	offset?: number;
 	gain?: number;
+	/** Seconds of the recording, not of the film. */
 	duration?: number;
+	/** So many times as fast, and that much higher. */
+	rate?: number;
+	/** Seconds of the film in which it comes up, and dies away at its end. */
+	fades?: readonly [up: number, away: number];
 };
 /** Offline mixing over the original timeline, never over the cut's trimmed clock. */
 export function sound(clips: readonly Clip[]): Soundtrack {
@@ -13,7 +18,9 @@ export function sound(clips: readonly Clip[]): Soundtrack {
 		async mix(samples) {
 			const ctx = new OfflineAudioContext(2, samples, 48000);
 			const decoded = new Map<string, Promise<AudioBuffer>>();
-			for (const { url, start, offset = 0, gain = 1, duration } of clips) {
+			for (const clip of clips) {
+				const { url, start, offset = 0, gain = 1, duration, rate = 1 } = clip;
+				const [up, away] = clip.fades ?? [0, 0];
 				const src = ctx.createBufferSource();
 				if (!decoded.has(url.href))
 					decoded.set(
@@ -28,6 +35,7 @@ export function sound(clips: readonly Clip[]): Soundtrack {
 					!Number.isFinite(gain) ||
 					!Number.isFinite(start) ||
 					!Number.isFinite(offset) ||
+					!(rate > 0 && up >= 0 && away >= 0) ||
 					(duration !== undefined &&
 						(!Number.isFinite(duration) || duration <= 0)) ||
 					start < 0 ||
@@ -38,9 +46,21 @@ export function sound(clips: readonly Clip[]): Soundtrack {
 						`音源の開始位置または音量を確認してください。${url.pathname}`,
 					);
 				const volume = ctx.createGain();
-				volume.gain.value = gain;
+				const lasts = duration ?? src.buffer.duration - offset;
+				const ends =
+					start + Math.min(lasts, src.buffer.duration - offset) / rate;
+				volume.gain.value = up ? 0 : gain;
+				if (up)
+					volume.gain
+						.setValueAtTime(0, start)
+						.linearRampToValueAtTime(gain, start + up);
+				if (away)
+					volume.gain
+						.setValueAtTime(gain, Math.max(start + up, ends - away))
+						.linearRampToValueAtTime(0, ends);
+				src.playbackRate.value = rate;
 				src.connect(volume).connect(ctx.destination);
-				src.start(start, offset, duration ?? src.buffer.duration - offset);
+				src.start(start, offset, lasts);
 			}
 			channels = await ctx.startRendering();
 		},

@@ -2,10 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { FileJson, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { samples } from "@shared/play";
+import { originals } from "@shared/play/samples";
 import { ApiStatusError } from "../api";
 import { Dialog } from "../components/ui/dialog";
-import { createWork, listWorks, removeWork } from "../domains/works/server";
+import { createWork, listWorks, removeWork } from "../domains/works/menu";
 import { EpisodeGallery, stageImage } from "./episode-gallery";
 
 const when = new Intl.DateTimeFormat("ja-JP", {
@@ -69,12 +69,12 @@ function Works() {
 					<Plus className="icon" aria-hidden="true" />
 					空の作品
 				</button>
-				{samples.map((sample) => (
+				{originals.map((sample, index) => (
 					<button
 						key={sample.title}
 						type="button"
 						disabled={making.isPending}
-						onClick={() => making.mutate(sample)}
+						onClick={() => making.mutate({ sample: index })}
 					>
 						<Sparkles className="icon" aria-hidden="true" />
 						見本「{sample.title}」から
@@ -98,7 +98,7 @@ function Works() {
 						const { files } = event.currentTarget;
 						const chosen = files?.[0];
 						event.currentTarget.value = "";
-						if (chosen) making.mutate(parsed(await chosen.text()));
+						if (chosen) making.mutate({ work: parsed(await chosen.text()) });
 					}}
 				/>
 			</div>

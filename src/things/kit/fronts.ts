@@ -22,7 +22,8 @@ export type Front = {
 const TALL = 0.0415;
 const BROAD = 0.146;
 
-const led = (
+/** Something small that shines, if it is on. */
+export const led = (
 	into: Heap,
 	on: boolean,
 	stuff: StuffName,
@@ -40,9 +41,9 @@ const led = (
 	);
 
 /** A drive for discs so large that they bend: a slot across a black face, and the lever that shuts it. */
-function floppy(
+export function floppy(
 	into: Heap,
-	{ to, on }: Front,
+	{ to, on }: Pick<Front, "to" | "on">,
 	x: number,
 	y: number,
 	wide: number,

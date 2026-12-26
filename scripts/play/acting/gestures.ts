@@ -1,7 +1,7 @@
 /** What a body does for each gesture (../../../src/play/gestures.ts): how the back bends for it, where the hands go, and what the head does. */
 import { Quaternion, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
-import { laid } from "./arms";
+import { arm, laid } from "./arms";
 import {
 	bowedOver,
 	brooded,
@@ -385,13 +385,14 @@ export function gestured(
 		case "beckon": {
 			// (The palm down, and the fingers go down and up, as one calls in Japan.)
 			const flap = 0.5 - 0.5 * Math.cos(2 * Math.PI * 1.3 * since);
+			const pitch = mix(0.28, -0.34, flap);
 			return lay(hand, {
-				at: [0.16, 0.12 - 0.05 * flap, 0.66],
-				into: [0, mix(-0.35, -1, 1 - flap), mix(1, 0.2, 1 - flap) - flap],
-				along: [-0.1, mix(0.5, -0.9, flap), mix(1, 0.35, flap)],
-				aside: 45,
-				curl: mix(0.25, 1.1, flap),
-				low: 0.8,
+				at: [0.14, 0.02 - 0.03 * flap, 0.62],
+				into: [0, -Math.cos(pitch), Math.sin(pitch)],
+				along: [-0.08, Math.sin(pitch), Math.cos(pitch)],
+				aside: 36,
+				curl: mix(0.18, 0.95, flap),
+				low: 0.9,
 			});
 		}
 		case "point":
@@ -449,9 +450,9 @@ export function gestured(
 				if (both || side === hand)
 					lay(side, {
 						at: [-0.02 + 0.14 * wave(since, 1.4), -0.1, 0.62],
-						into: [0, -0.28, 0.96],
+						into: [-0.3, -0.2, 0.93],
 						along: [-0.05 + 0.22 * wave(since, 1.4), 0.95, 0.28],
-						aside: 58,
+						aside: 24,
 						curl: 0.2,
 						low: 0.95,
 					});
@@ -552,7 +553,7 @@ function onThigh(bones: Bones, built: Built, side: Side, much: number) {
 	// (Before their hips on the way there, and not through them.)
 	away(bones, side, 0, -24 * much * (1 - much));
 }
-/** An arm stretched towards it, and one finger. */
+/** An arm relaxed towards it, and one finger. */
 function pointed(
 	bones: Bones,
 	built: Built,
@@ -561,24 +562,40 @@ function pointed(
 	to = new Vector3(0, 1.2, 4),
 ) {
 	const g = sideOf(side);
-	const way = to.clone().sub(bones.at(`${side}_arm`));
+	const shoulder = bones.at(`${side}_arm`);
+	const way = to.clone().sub(shoulder);
+	const dist = way.length();
 	const round = clamp(g * Math.atan2(way.x, way.z), -0.3, 1.4);
 	const up = clamp(Math.atan2(way.y, Math.hypot(way.x, way.z)), -0.9, 0.7);
-	const at = [
-		Math.sin(round) * Math.cos(up),
+	const dir = new Vector3(
+		g * Math.sin(round) * Math.cos(up),
 		Math.sin(up),
 		Math.cos(round) * Math.cos(up),
-	] as const;
+	).normalize();
+	const reach = clamp((dist - 0.34) / built.arm, 0.76, 0.94);
+	const palm = shoulder.clone().addScaledVector(dir, reach * built.arm);
+	palm.y -= 0.04 * built.arm;
+	const raw = to.clone().sub(palm);
+	const aim =
+		raw.length() > 0.2 && raw.clone().normalize().dot(dir) > 0.75
+			? raw.normalize()
+			: dir.clone();
+	const sideAxis = new Vector3().crossVectors(Y, aim).normalize();
+	const downPerp = new Vector3().crossVectors(aim, sideAxis).normalize();
+	const into = downPerp
+		.clone()
+		.multiplyScalar(0.55)
+		.addScaledVector(sideAxis, -g * 0.83)
+		.normalize();
 	const shown = (curl: number) =>
-		put(bones, built, side, {
-			at: [1.02 * at[0], 1.02 * at[1], 1.02 * at[2]],
-			into: [-0.35 * at[2], -1, 0.35 * at[0]],
-			along: at,
-			aside: 60,
-			curl,
-			low: 0.5,
-		});
-	const [fist, open] = [shown(3.4), shown(0.12)];
+		arm(
+			bones,
+			built,
+			side,
+			{ palm, into, along: aim },
+			{ aside: 40, curl, firm: 1, along: aim, low: 0.45 },
+		).turns;
+	const [fist, open] = [shown(3.4), shown(0.04)];
 	const turns = new Map(
 		[...fist].map(([name, turn]) => [
 			name,

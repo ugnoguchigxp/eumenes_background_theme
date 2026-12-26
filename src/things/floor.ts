@@ -186,7 +186,11 @@ export const floor = thing({
 				seed: Math.floor(chance() * 2 ** 30),
 				chance,
 			}),
-			underfoot: true,
+			underfoot:
+				floorKinds[asked.kind].bends &&
+				["end", "rolled", "stairs"].includes(asked.lies)
+					? ("rolled" as const)
+					: ("flat" as const),
 		};
 	},
 });

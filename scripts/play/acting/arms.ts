@@ -10,6 +10,7 @@ import {
 	eased,
 	frame,
 	inverse,
+	mix,
 	within,
 	X,
 	Y,
@@ -200,7 +201,12 @@ export function arm(
 		],
 		[`${side}_forearm_wrist`, new Quaternion().setFromAxisAngle(lower, round)],
 		[`${side}_hand`, wristTurn],
-		...fingers(built, side, about ? curl * closed(about) : curl),
+		...fingers(
+			built,
+			side,
+			about ? curl * closed(about) : curl,
+			about !== undefined,
+		),
 	]);
 	return {
 		turns,
@@ -217,33 +223,73 @@ export const closed = (about: number) =>
 	clamp(FINGER / (about / 2 + 0.008) / ((50 * Math.PI) / 180), 1, 3.8);
 /** How far a thumb bends where fingers close round something thin: out, to lie along it. */
 const ALONG = -1.5;
-/** Fingers a little apart, laid round something wide. */
-export function fingers(built: Pick<Built, "hands">, side: Side, curl: number) {
-	const { across, faces } = built.hands[side];
+/** Degrees that a closed fist bends each finger joint, when nothing is held. */
+const FIST_JOINTS = [82, 94, 65] as const;
+const DEG = Math.PI / 180;
+/** Fingers a little apart, laid round something wide, or folded into a fist when nothing is held. */
+export function fingers(
+	built: Pick<Built, "hands">,
+	side: Side,
+	curl: number,
+	holds = false,
+) {
+	const { across, faces, fingers: along } = built.hands[side];
+	const g = side === "left" ? 1 : -1;
+	const closed_ = holds ? 0 : clamp((curl - 1) / 2.4);
 	const out: [string, Quaternion][] = [];
 	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())
-		for (const [k, much] of JOINTS.entries())
+		for (const [k, much] of JOINTS.entries()) {
+			const angle =
+				holds || curl <= 1
+					? much * curl
+					: mix(much, FIST_JOINTS[k]!, closed_);
 			out.push([
 				`${side}_hand_${finger}_${k + 1}`,
 				all(
 					new Quaternion().setFromAxisAngle(
 						faces,
-						k ? 0 : (side === "left" ? 1 : -1) * (f - 1.4) * -0.05,
+						k ? 0 : g * (f - 1.4) * -0.05,
 					),
-					new Quaternion().setFromAxisAngle(
-						across,
-						(much * curl * Math.PI) / 180,
-					),
+					new Quaternion().setFromAxisAngle(across, angle * DEG),
 				),
 			]);
-	for (const [k, much] of [4, 10, 12].entries())
-		out.push([
-			`${side}_hand_thumb_${k + 1}`,
-			new Quaternion().setFromAxisAngle(
-				across,
-				(much * (curl > 1 ? ALONG : curl) * Math.PI) / 180,
-			),
-		]);
+		}
+	if (holds || curl <= 1) {
+		for (const [k, much] of [4, 10, 12].entries())
+			out.push([
+				`${side}_hand_thumb_${k + 1}`,
+				new Quaternion().setFromAxisAngle(
+					across,
+					much * (curl > 1 ? ALONG : curl) * DEG,
+				),
+			]);
+	} else {
+		// Smoothly fold the thumb across the palm from the curl=1 state with no backward snap.
+		out.push(
+			[
+				`${side}_hand_thumb_1`,
+				all(
+					new Quaternion().setFromAxisAngle(faces, g * -52 * closed_ * DEG),
+					new Quaternion().setFromAxisAngle(along, g * 14 * closed_ * DEG),
+					new Quaternion().setFromAxisAngle(across, mix(4, -4, closed_) * DEG),
+				),
+			],
+			[
+				`${side}_hand_thumb_2`,
+				all(
+					new Quaternion().setFromAxisAngle(along, g * 26 * closed_ * DEG),
+					new Quaternion().setFromAxisAngle(across, mix(10, 4, closed_) * DEG),
+				),
+			],
+			[
+				`${side}_hand_thumb_3`,
+				all(
+					new Quaternion().setFromAxisAngle(along, g * 18 * closed_ * DEG),
+					new Quaternion().setFromAxisAngle(across, mix(12, 4, closed_) * DEG),
+				),
+			],
+		);
+	}
 	return out;
 }
 

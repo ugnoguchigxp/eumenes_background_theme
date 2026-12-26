@@ -133,6 +133,7 @@ export const createGround =
 				});
 				const lying = createLying(scene, uniforms, {
 					plan,
+					walks: layouts[layout],
 					land,
 					town,
 					leaves: leaves.map(({ mesh, at, hangs }) => ({

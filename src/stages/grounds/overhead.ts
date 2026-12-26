@@ -1,11 +1,7 @@
 /** A square seen from straight above, once for all: how high whatever lies open to the sky stands, what has a roof over it, and where people go. */
 import type { BufferGeometry } from "three";
-import {
-	type GroundPlan,
-	type Land,
-	type Layout,
-	layouts,
-} from "../../algorithms/grounds";
+import type { Land } from "../../algorithms/grounds";
+import type { StagePlan } from "../../play";
 
 /** So many metres out to either side of the middle it goes, in so many cells. */
 export const HALF = 28;
@@ -26,12 +22,15 @@ export type Overhead = {
 	trodden(x: number, y: number, z: number): number;
 };
 
+/** Where people go and sit. */
+export type Walks = Pick<StagePlan, "marks" | "ways" | "seats">;
+
 const cellOf = (at: number) => Math.floor((at + HALF) / CELL);
 const middleOf = (k: number) => (k + 0.5) * CELL - HALF;
 
 export function overheadOf(
-	plan: GroundPlan,
-	land: Land,
+	walks: Walks,
+	land: Pick<Land, "stands">,
 	town: BufferGeometry,
 ): Overhead {
 	const data = new Float32Array(CELLS * CELLS * 4);
@@ -44,7 +43,7 @@ export function overheadOf(
 	);
 	high.set(ground);
 	raise(high, town);
-	walked(gone, plan);
+	walked(gone, walks);
 	const roof = Float32Array.from(high, (y, i) => +(y > ground[i]! + OVER));
 	const soft = blurred(blurred(roof));
 	for (let i = 0; i < CELLS * CELLS; i++) {
@@ -65,8 +64,7 @@ export function overheadOf(
 			for (let dk = -1; dk <= 1; dk++) sum += own((r + dr) * CELLS + k + dk);
 		return sum / 9;
 	};
-	const { seats }: Layout = layouts[plan.layout];
-	const seated = Object.values(seats);
+	const seated = Object.values(walks.seats ?? {});
 	return {
 		data,
 		cells: CELLS,
@@ -78,7 +76,7 @@ export function overheadOf(
 					({ at, high }) =>
 						Math.abs(at[0] - x) < 0.36 &&
 						Math.abs(at[1] - z) < 0.4 &&
-						Math.abs(land.stands(...at) + high - y) < 0.12,
+						Math.abs(land.stands(...at) + (high ?? 0) - y) < 0.12,
 				)
 			)
 				return 1;
@@ -128,9 +126,8 @@ function raise(high: Float32Array, { index, attributes }: BufferGeometry) {
 	}
 }
 /** All ways from mark to mark, and where one stands. */
-function walked(gone: Float32Array, { layout }: GroundPlan) {
-	const { ways, marks }: Layout = layouts[layout];
-	const lines = ways.map(({ between: [a, b], by }) => [
+function walked(gone: Float32Array, { ways, marks }: Walks) {
+	const lines = ways.map(({ between: [a, b], by = [] }) => [
 		marks[a]!.at,
 		...by,
 		marks[b]!.at,

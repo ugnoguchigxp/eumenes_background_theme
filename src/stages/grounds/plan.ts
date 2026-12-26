@@ -46,7 +46,7 @@ export const groundPlans = Object.fromEntries(
 		return [
 			name,
 			{
-				version: 1,
+				version: 2,
 				means,
 				marks: { ...marksOf(layout), ...berths },
 				...(Object.keys(seats).length && { seats }),
