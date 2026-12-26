@@ -13,6 +13,8 @@ import {
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 import { common, groundNoise } from "../../parts/climate/glsl";
 import { builtFragment, builtVertex } from "../../parts/grounds/built";
+import { floorGlsl, layersOf } from "../../parts/floors/glsl";
+import { floorValues } from "../../parts/floors/three";
 import { floorFragment, floorVertex } from "../../parts/grounds/floor";
 import { LAMPS, lampsGlsl } from "../../parts/grounds/lamps";
 import { calm, type Finish } from "../../parts/post";
@@ -24,6 +26,7 @@ import { type Asked, openStage } from "../open";
 import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
 import { createMirrorWater } from "../open-water";
+import { floorFor } from "./floors";
 import { growing, sortsOf } from "./growing";
 import { beyondGlsl } from "./hills";
 import { createLying, overhead } from "./lying";
@@ -139,15 +142,18 @@ export const createGround =
 						z: plan.bridge!.z,
 					})),
 				});
+				const pieces = floorFor(floor);
+				const face = pieces && floorValues(pieces.surface, pieces.colours);
 				const near = new Mesh(
 					shapes.near,
 					new ShaderMaterial({
-						uniforms,
+						uniforms: face ? { ...uniforms, ...face.uniforms } : uniforms,
 						vertexShader: floorVertex(`${common}\n${groundNoise}`, overhead),
 						fragmentShader: floorFragment(
 							lighting,
 							overhead,
 							floor,
+							pieces && floorGlsl(layersOf(pieces.surface)),
 							landUnder(plan.scenery),
 							land.by && (land.by.sheer ? "cut" : "slope"),
 						),
@@ -205,6 +211,16 @@ export const createGround =
 				return {
 					groundAt: land.stands,
 					waterAt: () => land.water ?? -99,
+					treads: {
+						keeps: ({ weather }) =>
+							weather === "snow" ? plan.scenery.snow > 0 : floor === "sand",
+						set: (steps, landed, { weather }) =>
+							lying.treads.set(
+								steps,
+								landed,
+								weather === "snow" ? "snow" : "sand",
+							),
+					},
 					bedAt: land.at,
 					casts: [town],
 					moving: leaves.map(({ mesh }) => mesh),
@@ -260,6 +276,7 @@ export const createGround =
 						water?.dispose();
 						mirror?.dispose();
 						lying.dispose();
+						face?.dispose();
 					},
 				};
 			},

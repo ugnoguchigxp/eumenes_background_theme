@@ -71,6 +71,15 @@ const files = {
 	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
 	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
 	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),
+	"hand-horn": new URL("./assets/hand-horn.glb?no-inline", import.meta.url),
+	"airspeed-set": new URL(
+		"./assets/airspeed-set.glb?no-inline",
+		import.meta.url,
+	),
+	"airspeed-away": new URL(
+		"./assets/airspeed-away.glb?no-inline",
+		import.meta.url,
+	),
 	"winding-key": new URL("./assets/winding-key.glb?no-inline", import.meta.url),
 };
 export type FileName = keyof typeof files;

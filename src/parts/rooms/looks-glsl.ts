@@ -5,49 +5,14 @@
  */
 import { laidLooks } from "./kinds";
 
-const { planks, herring, slabs, checks, brick, stripes, pavers } = laidLooks;
-const { stars, paint, boards, stone, tiles, tatami } = laidLooks;
+const { planks, brick, stripes, stars, paint, boards, stone, tiles } =
+	laidLooks;
 const { ribs, blocks, cast } = laidLooks;
 
 export const laidGlsl = /* glsl */ `
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 /** Millimetres to the nearest edge of a field of that size, each way. */
 vec2 toEdge(vec2 at, vec2 size) { vec2 in_ = fract(at / size); return min(in_, 1.0 - in_) * size; }
-/** Blocks of one by five, laid to and fro. */
-vec3 herring_(vec3 colour, vec2 on, float fine) {
-	const float W = 90.0;
-	vec2 p = mat2(0.7071, -0.7071, 0.7071, 0.7071) * on / W;
-	vec2 cell = floor(p);
-	float k = mod(cell.x - cell.y, 10.0);
-	bool lies = k < 5.0;
-	float at = lies ? k : k - 5.0;
-	vec2 first = lies ? vec2(cell.x - at, cell.y) : vec2(cell.x, cell.y - (4.0 - at));
-	vec2 in_ = p - first;
-	vec2 size = lies ? vec2(5.0, 1.0) : vec2(1.0, 5.0);
-	vec2 off = min(in_, size - in_) * W;
-	float joint = 1.0 - smoothstep(0.5, 0.6 + 1.2 * fine, min(off.x, off.y));
-	float own = hash2(first);
-	vec2 run = lies ? p : p.yx;
-	float grain = noiseOf(vec3(run.x * W * 0.06, own * 900.0, run.y * W), 14.0, 3, 0.6);
-	return colour * mix(0.8, 1.2, own) * mix(0.82, 1.18, grain) * (1.0 - 0.45 * joint * seen(10.0));
-}
-/** Mats of one by two, laid round one another, bound with dark cloth along their long sides. */
-vec3 tatami_(vec3 colour, vec2 on, float fine) {
-	const float M = 910.0;
-	vec2 p = on / M, cell = floor(p / 3.0) * 3.0, q = p - cell;
-	vec2 first = vec2(1.0), size = vec2(1.0);
-	if (q.y < 1.0 && q.x < 2.0) { first = vec2(0.0); size = vec2(2.0, 1.0); }
-	else if (q.x >= 2.0 && q.y < 2.0) { first = vec2(2.0, 0.0); size = vec2(1.0, 2.0); }
-	else if (q.y >= 2.0 && q.x >= 1.0) { first = vec2(1.0, 2.0); size = vec2(2.0, 1.0); }
-	else if (q.x < 1.0 && q.y >= 1.0) { first = vec2(0.0, 1.0); size = vec2(1.0, 2.0); }
-	vec2 in_ = q - first, off = min(in_, size - in_) * M;
-	bool wide = size.x > size.y;
-	float hem = wide ? off.y : off.x;
-	float reed = noiseOf(vec3(wide ? on.y : on.x, 0.0, (wide ? on.x : on.y) * 0.04), 5.0, 2, 0.6);
-	vec3 mat_ = colour * mix(0.93, 1.05, hash2(cell + first)) * mix(0.9, 1.08, mix(0.5, reed, seen(5.0)));
-	if (size.x != size.y) mat_ = mix(mat_, vec3(0.05, 0.065, 0.055), 1.0 - smoothstep(26.0 - fine, 26.0 + fine, hem));
-	return mat_ * (1.0 - 0.4 * (1.0 - smoothstep(0.8, 1.0 + 1.2 * fine, min(off.x, off.y))));
-}
 /** Tiles that are stars of eight points, with crosses between them. */
 vec3 stars_(vec3 colour, vec2 on, float fine, float size) {
 	vec2 cell = floor(on / size), p = abs(fract(on / size) - 0.5);
@@ -76,26 +41,7 @@ vec3 laid(vec3 colour, int look, float up) {
 		float grain = noiseOf(vec3(on.x * 0.05, own * 900.0, on.y), 16.0, 3, 0.6);
 		return colour * mix(0.78, 1.18, own) * mix(0.78, 1.2, grain) * (1.0 - 0.5 * joint * seen(12.0));
 	}
-	if (look == ${herring}) return herring_(colour, on, fine);
-	if (look == ${tatami}) return tatami_(colour, on, fine);
 	if (look == ${stars}) return stars_(colour, on, fine, abs(up) > 0.5 ? 300.0 : 150.0);
-	if (look == ${slabs}) {
-		vec2 off = toEdge(on + 1200.0, vec2(2400.0));
-		float joint = 1.0 - smoothstep(2.0, 3.0 + 1.2 * fine, min(off.x, off.y));
-		vec3 at = vec3(on, 0.0);
-		float stain = noiseOf(at, 900.0, 3, 0.55);
-		return colour * mix(0.8, 1.14, stain) * mix(0.96, 1.04, noiseOf(at, 24.0, 2, 0.6)) * (1.0 - 0.4 * joint);
-	}
-	if (look == ${checks}) {
-		vec2 off = toEdge(on, vec2(330.0)), c = floor(on / 330.0);
-		float joint = 1.0 - smoothstep(1.0, 1.2 + fine, min(off.x, off.y));
-		return mix(colour, vec3(0.045, 0.05, 0.052), mod(c.x + c.y, 2.0)) * mix(0.92, 1.06, noiseOf(vec3(on, 0.0), 160.0, 2, 0.6)) * (1.0 - 0.3 * joint);
-	}
-	if (look == ${pavers}) {
-		vec2 size = vec2(400.0), off = toEdge(on, size);
-		float joint = 1.0 - smoothstep(1.6, 2.4 + fine, min(off.x, off.y));
-		return colour * mix(0.86, 1.12, hash2(floor(on / size))) * mix(0.9, 1.08, noiseOf(vec3(on, 0.0), 90.0, 3, 0.6)) * (1.0 - 0.45 * joint);
-	}
 	if (look == ${brick}) {
 		vec2 cell = vec2(215.0, 75.0);
 		vec2 at = on + vec2(0.5 * cell.x * mod(floor(on.y / cell.y), 2.0), 0.0);

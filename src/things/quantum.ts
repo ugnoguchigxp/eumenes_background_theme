@@ -532,7 +532,7 @@ export const quantum = thing({
 							0.004,
 						);
 						round(
-							all.of("rubber-dark"),
+							all.of("steel"),
 							[s * (half - beam / 2), t * (half - beam / 2)],
 							[0, 0.014],
 							0.042,

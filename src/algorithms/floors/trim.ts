@@ -16,7 +16,10 @@ export function lyingOn(line: Line): Lying {
 }
 
 /** Some round things, each a ring of corners after the other, joined. */
-function rings(all: readonly (readonly { at: V; out: V }[])[][], closed: boolean): Mesh {
+function rings(
+	all: readonly (readonly { at: V; out: V }[])[][],
+	closed: boolean,
+): Mesh {
 	const position: number[] = [];
 	const normal: number[] = [];
 	const index: number[] = [];
@@ -31,10 +34,9 @@ function rings(all: readonly (readonly { at: V; out: V }[])[][], closed: boolean
 		const many = one.length;
 		for (let i = 0; i < (closed ? many : many - 1); i++)
 			for (let k = 0; k < round; k++) {
-				const [a, b] = [i, (i + 1) % many].map((r) => first + r * round + k) as [
-					number,
-					number,
-				];
+				const [a, b] = [i, (i + 1) % many].map(
+					(r) => first + r * round + k,
+				) as [number, number];
 				const [c, d] = [i, (i + 1) % many].map(
 					(r) => first + r * round + ((k + 1) % round),
 				) as [number, number];
@@ -48,6 +50,9 @@ function rings(all: readonly (readonly { at: V; out: V }[])[][], closed: boolean
 		extra: {},
 	};
 }
+
+/** So many tassels hang each their own way, and the next so many as those: nobody sees it, and a file has to hold no more. */
+const OWN = 6;
 
 /** Tassels at its ends, or at the first alone, each knotted at the edge, and lying on the floor from there on. */
 export function fringeOf(
@@ -69,21 +74,24 @@ export function fringeOf(
 	},
 ): Mesh {
 	const all: { at: V; out: V }[][][] = [];
+	const ways = Array.from({ length: OWN }, () => ({
+		sway: (chance() - 0.5) * 0.35,
+		own: hangs * (0.88 + 0.12 * chance()),
+	}));
 	for (const end of both ? [0, long] : [0]) {
 		// (What it is fastened to is a little way in, for an oval has no width at its very end.)
 		const wide = 2 * half(Math.abs(end - long * 0.004));
-		const many = Math.floor(wide / apart);
+		const many =
+			OWN * Math.round(wide / apart / OWN) || Math.floor(wide / apart);
 		const g = end ? 1 : -1;
 		for (let i = 0; i < many; i++) {
 			const x = ((i + 0.5) / many - 0.5) * wide * (1 - (0.2 * apart) / wide);
-			const sway = (chance() - 0.5) * 0.35;
-			const own = hangs * (0.88 + 0.12 * chance());
+			const { sway, own } = ways[i % OWN]!;
 			const from = lies(x, end, thick * 0.6);
 			const one = (
 				[
-					[-0.02, 0.8, thick * 0.6],
-					[0.2, 0.9, thick * 0.5],
-					[0.8, 1.25, thick * 0.35],
+					[-0.02, 0.85, thick * 0.6],
+					[0.78, 1.2, thick * 0.35],
 					[1, 0.3, thick * 0.12],
 				] as const
 			).map(([t, wideness, up]) => {

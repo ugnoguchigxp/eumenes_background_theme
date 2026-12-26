@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+import { APP_CONFIG_DEFAULTS } from "../config/appDefaults";
 import type { AppEnv } from "./env";
 import type { AppDeps } from "./hono";
 
@@ -35,7 +36,7 @@ vi.mock("./structured-log", () => ({
 
 const testEnv = {
 	host: "127.0.0.1",
-	port: 5173,
+	port: APP_CONFIG_DEFAULTS.port,
 } as AppEnv;
 const running = (close: () => unknown) =>
 	({
@@ -71,7 +72,7 @@ describe("HTTP server bootstrap", () => {
 		expect(serve).toHaveBeenCalledWith({
 			fetch: expect.any(Function),
 			hostname: "127.0.0.1",
-			port: 5173,
+			port: 4413,
 		});
 		expect(server.port).toBe(6010);
 		expect(createStructuredLogRecord).toHaveBeenCalledWith(
@@ -181,9 +182,9 @@ describe("HTTP server bootstrap", () => {
 		const { toHttpServer } = await import("./server");
 		const stop = vi.fn();
 
-		expect(toHttpServer({ port: 6010, stop }, 5173).port).toBe(6010);
-		const fallback = toHttpServer({ stop }, 5173);
-		expect(fallback.port).toBe(5173);
+		expect(toHttpServer({ port: 6010, stop }, testEnv.port).port).toBe(6010);
+		const fallback = toHttpServer({ stop }, testEnv.port);
+		expect(fallback.port).toBe(testEnv.port);
 		fallback.stop(false);
 		expect(stop).toHaveBeenCalledWith(false);
 	});
@@ -195,7 +196,7 @@ describe("HTTP server bootstrap", () => {
 		const exit = vi.fn();
 		getAppRuntime.mockResolvedValue(running(close));
 
-		await shutdownHttpServer({ port: 5173, stop }, "SIGINT", {
+		await shutdownHttpServer({ port: testEnv.port, stop }, "SIGINT", {
 			exit,
 		});
 
@@ -215,7 +216,7 @@ describe("HTTP server bootstrap", () => {
 		const exit = vi.fn();
 		getAppRuntime.mockRejectedValue(new Error("close failed"));
 
-		await shutdownHttpServer({ port: 5173, stop }, "SIGTERM", {
+		await shutdownHttpServer({ port: testEnv.port, stop }, "SIGTERM", {
 			exit,
 		});
 
@@ -237,7 +238,7 @@ describe("HTTP server bootstrap", () => {
 		getAppRuntime.mockResolvedValue(running(close));
 
 		try {
-			await shutdownHttpServer({ port: 5173, stop }, "SIGINT");
+			await shutdownHttpServer({ port: testEnv.port, stop }, "SIGINT");
 			expect(close).toHaveBeenCalled();
 			expect(exit).toHaveBeenCalledWith(0);
 		} finally {

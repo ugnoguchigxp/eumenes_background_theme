@@ -85,7 +85,16 @@ function slide(
 ) {
 	const most = Float32Array.from(height, (_, k) => stays(k));
 	// (All eight round it: with four alone a print comes out with corners.)
-	const round = [1, -1, cells, -cells, cells + 1, cells - 1, 1 - cells, -1 - cells];
+	const round = [
+		1,
+		-1,
+		cells,
+		-cells,
+		cells + 1,
+		cells - 1,
+		1 - cells,
+		-1 - cells,
+	];
 	const [over, enough] = [new Float32Array(8), most[0]! * 0.02];
 	for (let turn = 0; turn < 120; turn++) {
 		let steep = false;
@@ -95,7 +104,8 @@ function slide(
 				let [worst, sum] = [0, 0];
 				for (let n = 0; n < 8; n++) {
 					const next = k + round[n]!;
-					const more = own - height[next]! - most[next]! * (n < 4 ? 1 : Math.SQRT2);
+					const more =
+						own - height[next]! - most[next]! * (n < 4 ? 1 : Math.SQRT2);
 					over[n] = more > 0 ? more : 0;
 					if (more <= 0) continue;
 					sum += more;
@@ -123,15 +133,24 @@ function smooth(height: Float32Array<ArrayBuffer>, cells: number) {
 
 /** Where a foot comes down: its middle, the way that its toes point (0: to +z, and on to +x), and whether it is the left one. */
 export type Step = { x: number; z: number; turn: number; left: boolean };
-/** Treads all these steps into a ground. */
-export function trodden(ground: Grid, steps: readonly Step[], soft: Soft, deep: number): Grid {
-	const { nx, nz, cell, height } = ground;
+/**
+ * What steps leave on a field of so many cells, one step after the other: the deeper print stays where two meet, so it is the
+ * same whichever came first. `soft` ground gives way by `deep` metres.
+ */
+export function treading(
+	{ nx, nz, cell }: Pick<Grid, "nx" | "nz" | "cell">,
+	soft: Soft,
+	deep: number,
+) {
 	const { cells, height: print } = printOf(soft, deep * yields[soft].sinks);
-	const down = new Float32Array(height.length);
-	const up = new Float32Array(height.length);
+	const down = new Float32Array(nx * nz);
+	const up = new Float32Array(nx * nz);
 	const reach = Math.ceil((REACH * Math.SQRT2) / cell);
 	const read = (a: number, b: number) => {
-		const [p, q] = [(a / REACH + 1) * 0.5 * cells - 0.5, (b / REACH + 1) * 0.5 * cells - 0.5];
+		const [p, q] = [
+			(a / REACH + 1) * 0.5 * cells - 0.5,
+			(b / REACH + 1) * 0.5 * cells - 0.5,
+		];
 		const [i, j] = [Math.floor(p), Math.floor(q)];
 		if (i < 0 || j < 0 || i > cells - 2 || j > cells - 2) return 0;
 		const k = j * cells + i;
@@ -141,22 +160,48 @@ export function trodden(ground: Grid, steps: readonly Step[], soft: Soft, deep: 
 			q - j,
 		);
 	};
-	for (const { x, z, turn, left } of steps) {
-		const [c, s] = [Math.cos(turn), Math.sin(turn)];
-		const [ci, cj] = [x / cell + nx / 2, z / cell + nz / 2].map(Math.floor) as [number, number];
-		for (let j = Math.max(0, cj - reach); j < Math.min(nz, cj + reach); j++)
-			for (let i = Math.max(0, ci - reach); i < Math.min(nx, ci + reach); i++) {
-				const [dx, dz] = [(i + 0.5 - nx / 2) * cell - x, (j + 0.5 - nz / 2) * cell - z];
-				const own = read((c * dx - s * dz) * (left ? 1 : -1), s * dx + c * dz);
-				const k = j * nx + i;
-				if (own < 0) down[k] = Math.min(down[k]!, own);
-				else up[k] = Math.max(up[k]!, own);
-			}
-	}
 	return {
-		...ground,
-		height: height.map((h, k) => h + down[k]! + up[k]! * clamp(1 + down[k]! / (0.2 * deep + 1e-4))),
+		/** `changed` is told of each cell round there. */
+		step({ x, z, turn, left }: Step, changed?: (cell: number) => void) {
+			const [c, s] = [Math.cos(turn), Math.sin(turn)];
+			const [ci, cj] = [x / cell + nx / 2, z / cell + nz / 2].map(
+				Math.floor,
+			) as [number, number];
+			for (let j = Math.max(0, cj - reach); j < Math.min(nz, cj + reach); j++)
+				for (
+					let i = Math.max(0, ci - reach);
+					i < Math.min(nx, ci + reach);
+					i++
+				) {
+					const [dx, dz] = [
+						(i + 0.5 - nx / 2) * cell - x,
+						(j + 0.5 - nz / 2) * cell - z,
+					];
+					const own = read(
+						(c * dx - s * dz) * (left ? 1 : -1),
+						s * dx + c * dz,
+					);
+					const k = j * nx + i;
+					if (own < 0) down[k] = Math.min(down[k]!, own);
+					else up[k] = Math.max(up[k]!, own);
+					changed?.(k);
+				}
+		},
+		/** Metres that a cell lies higher than before anybody came, or less than 0: what one foot heaped up another has pressed down. */
+		at: (k: number) =>
+			down[k]! + up[k]! * clamp(1 + down[k]! / (0.2 * deep + 1e-4)),
 	};
+}
+/** Treads all these steps into a ground. */
+export function trodden(
+	ground: Grid,
+	steps: readonly Step[],
+	soft: Soft,
+	deep: number,
+): Grid {
+	const { step, at } = treading(ground, soft, deep);
+	for (const one of steps) step(one);
+	return { ...ground, height: ground.height.map((h, k) => h + at(k)) };
 }
 /** Somebody has gone from one place to another. */
 export function walked(

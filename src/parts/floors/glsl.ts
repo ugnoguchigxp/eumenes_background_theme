@@ -69,6 +69,8 @@ struct Floor {
 	float stands;
 	/** Metres that what one sees is below its top: within its pile. */
 	float below;
+	/** Metres that it stands out there, or lies in: of its pieces and its grain alone. */
+	float high;
 };
 /** Metres that a pixel is wide there. */
 float floorPixel;
@@ -291,6 +293,7 @@ bool floorAt(vec3 on, vec3 ray, out Floor f) {
 	floorPixel = max(sqrt(length(dx) * length(dy)), 0.6 * max(length(dx), length(dy)));
 	f.metal = 0.0;
 	f.through = 0.0;
+	f.high = 0.0;
 	f.over = -1.0;
 	f.stands = 0.0;
 	f.below = 0.0;
@@ -298,7 +301,7 @@ bool floorAt(vec3 on, vec3 ray, out Floor f) {
 	float worn = floorWorn(on.xy);
 	vec2 lean = floorLean(on.xy) * (1.0 + 0.8 * worn);
 	// (Far off, a tuft is what all of them come to.)
-	vec3 slant = vec3(lean / uFloorPile.x * 0.4, 1.0);
+	vec3 slant = vec3(lean / uFloorPile.x * 0.26, 1.0);
 	vec3 far = floorWool(on.xy) * mix(0.8, 0.66, worn);
 	float near = floorSeen(uFloorPile.y * 2.2);
 	f.rough = 0.95;
@@ -417,7 +420,7 @@ bool floorAt(vec3 on, vec3 ray, out Floor f) {
 	}
 	colour *= mix(1.0 - uFloorGrain.z, 1.0 + uFloorGrain.z, grain) * mix(1.0 - uFloorMottle.z, 1.0 + uFloorMottle.z, mottle) * mix(1.0 - uFloorStamp.w, 1.0 + uFloorStamp.w, bump);
 	// (What is worn has lost its colour, and dust is in it.)
-	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.59, 0.11))) * 1.12 + 0.02, 0.55 * worn);
+	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.59, 0.11))) * 1.12 + 0.02, 0.38 * worn);
 	colour = mix(colour, uFloorTones[${tones.joint}] * mix(0.85, 1.1, mottle), joint);
 	h += uFloorGrain.w * (grain - 0.5) + uFloorMottle.w * (mottle - 0.5) + uFloorStamp.z * bump * (1.0 - 0.5 * worn);
 	float rough = clamp(uFloorSkin.x * mix(0.85, 1.15, mottle) + 0.25 * worn * (0.6 - uFloorSkin.x), 0.03, 1.0);
@@ -442,6 +445,7 @@ bool floorAt(vec3 on, vec3 ray, out Floor f) {
 	f.sheen = uFloorSkin.y;
 	f.through = uFloorLate.z;
 	f.below = 0.0;
+	f.high = h;
 	f.over = -1.0;
 	f.stands = 0.0;
 	float damp = uFloorLate.x;

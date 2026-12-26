@@ -58,6 +58,7 @@ export type Land = {
 		day: Atmosphere;
 		standing: readonly Standing[];
 	}): void;
+	treads?: StageDrawn["treads"];
 	/** Before each picture: how far its fixtures are turned, each by its name. */
 	turn?(turned: ReadonlyMap<string, number>): void;
 	dispose(): void;
@@ -216,6 +217,7 @@ export function openStage(
 		groundAt,
 		waterAt,
 		...(land.bedAt && { bedAt: land.bedAt }),
+		...(land.treads && { treads: land.treads }),
 		async prepare(progress, hours = []) {
 			if (!trees) {
 				const stock = await closeTreeStock(asked.sorts);

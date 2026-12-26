@@ -5,12 +5,14 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import airspeed
 import bicycle
 import casket
 import chopsticks
 import comb
 import feast
 import flip_phone
+import hand_horn
 import landlines
 import mobiles
 import necklace
@@ -27,7 +29,7 @@ import winding_key
 
 work, *names = sys.argv[sys.argv.index("--") + 1 :]
 # What makes each of them; one of which there are several is told which.
-alone = {"bicycle": bicycle, "chopsticks": chopsticks, "comb": comb, "necklace": necklace, "radiator": radiator, "scales": scales, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
+alone = {"bicycle": bicycle, "chopsticks": chopsticks, "comb": comb, "hand-horn": hand_horn, "necklace": necklace, "radiator": radiator, "scales": scales, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
 telephones = {
     "smartphone": (mobiles.smartphone, phone_web.smartphone),
     "flip-phone": (flip_phone.detailed, flip_phone.web),
@@ -43,6 +45,8 @@ for name in names:
         alone[name].built()
     elif name in telephones:
         phones.built(name, *telephones[name])
+    elif what == "airspeed":
+        airspeed.built(of)
     elif what == "casket":
         casket.built(of)
     elif what == "feast":

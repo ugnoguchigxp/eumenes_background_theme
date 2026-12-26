@@ -6,6 +6,7 @@
 import type { Light as Opening, Sight } from "../../algorithms/rooms";
 import type { V } from "../../algorithms/vector";
 import { landLight } from "../../parts/climate/glsl";
+import { floorGlsl, type Layers } from "../../parts/floors/glsl";
 import { skinFragment } from "../../parts/household/skin-glsl";
 import { laidLooks } from "../../parts/rooms/kinds";
 import { laidGlsl } from "../../parts/rooms/looks-glsl";
@@ -85,7 +86,43 @@ ${lamps.map((_, i) => `	if (i == ${i}) return ${value(lights.length + i)};`).joi
 }
 `;
 	const { lit, paper } = laidLooks;
-	const fragment = /* glsl */ `
+	/** What a place is like before any light falls on it, painted on by what it is of. */
+	const painted = /* glsl */ `
+	Skin s = skinAt();
+	int look = int(vKind.y + 0.5);
+	vec3 dx = dFdx(vAt), dy = dFdy(vAt);
+	vec3 n = s.height == 0.0 ? face : reliefNormal(face, dx, dy, dFdx(s.height), dFdy(s.height), 0.03);
+	vec3 colour = laid(s.colour, look, face.y);
+	float metal = s.metal, rough = s.rough, hides = s.hides, open = 1.0, sheen = 0.0;
+	bool isRed = look == 0 && s.colour.r > 0.7 && s.colour.g < 0.3;`;
+	/** The same of a floor that is laid (./floors.ts). Its sides are plain. */
+	const laidAs = ({ pile }: Layers) => /* glsl */ `
+	const int look = 0;
+	const bool isRed = false;
+	vec3 colour = uFloorTones[0] * 0.7, n = face;
+	float metal = 0.0, rough = 0.95, hides = 1.0, open = 1.0, sheen = 0.0;
+	Floor f;
+	mat2 about = mat2(uFloorTurned.x, uFloorTurned.y, -uFloorTurned.y, uFloorTurned.x);
+	bool there = floorAt(vec3(about * (vAt.xz - uFloorMiddle.xy), vAt.y - uFloorMiddle.z), -vec3(about * view.xz, view.y), f);
+	if (face.y > 0.5${pile ? " || abs(face.y) < 0.5" : ""}) {
+		if (!there) discard;
+		colour = f.colour;
+		n = normalize(vec3(f.n.xy * about, f.n.z).xzy);
+		metal = f.metal;
+		rough = f.rough;
+		open = f.open;
+		sheen = f.sheen;
+	}
+	${
+		pile
+			? /* glsl */ `
+	// (What stands in the pile is hidden only by the tufts before it.)
+	vec4 depth = uFloorSeen * vec4(vAt - view * (f.below / max(view.y, 0.02)), 1.0);
+	gl_FragDepth = depth.z / depth.w * 0.5 + 0.5;`
+			: ""
+	}`;
+	/** `floor`: the layers of the one that it is for; without them it is for all that is painted. */
+	const fragmentOf = (floor?: Layers) => /* glsl */ `
 varying vec3 vAt;
 varying vec4 vFace;
 ${outGlsl}
@@ -95,33 +132,38 @@ uniform vec3 uHorizon;
 /** The lamps' light, and what the walls throw back of it. */
 uniform float uLamp;
 uniform vec3 uLampBounce;
-${skinFragment}
+${floor ? "" : skinFragment}
 ${shadowGlsl(shadow)}
 ${landLight}
 ${openings}
 ${lampGlsl}
 ${shownGlsl}
-${laidGlsl}
+${
+	floor
+		? `${floorGlsl(floor)}
+/** Where its middle is, along x and z, and how high the foot of its pile lies. */
+uniform vec3 uFloorMiddle;
+/** How far it is turned about that: the cosine and the sine. */
+uniform vec2 uFloorTurned;
+/** From a place of the room to one of the picture. */
+uniform mat4 uFloorSeen;`
+		: laidGlsl
+}
 void main() {
-	Skin s = skinAt();
-	int look = int(vKind.y + 0.5);
-	vec3 dx = dFdx(vAt);
-	vec3 dy = dFdy(vAt);
 	vec3 face = normalize(vFace.xyz);
 	if (!gl_FrontFacing) face = -face;
 	vec3 view = normalize(cameraPosition - vAt);
-	vec3 n = s.height == 0.0 ? face : reliefNormal(face, dx, dy, dFdx(s.height), dFdy(s.height), 0.03);
+	${floor ? laidAs(floor) : painted}
 	n = normalize(n + view * max(0.0, 0.04 - dot(n, view)));
 	float shade = shadowAt(vAt, face);
-	vec3 colour = laid(s.colour, look, face.y);
-	colour *= 1.0 - s.metal * 0.25;
+	colour *= 1.0 - metal * 0.25;
 	// Where things meet less of the light from all round comes.
-	float near = mix(0.3, 1.0, vFace.a);
+	float near = mix(0.3, 1.0, vFace.a) * open;
 	vec3 back = backAt(vAt + n * 0.06).x * uBounce + backAt(vAt + n * 0.06).y * uLampBounce;
 	vec3 light = uOpenLight * openTo(vAt, n) + back * (0.8 - 0.2 * n.y);
 	light *= near;
-	light += uSunColour * (uSunStrength * sunFacing(n) * (1.0 - shade * uShadowStrength) * step(0.05, uShadowStrength));
-	float gloss = pow(1.0 - clamp(s.rough, 0.0, 1.0), 3.0);
+	light += uSunColour * (uSunStrength * sunFacing(n) * (1.0 - shade * uShadowStrength) * step(0.05, uShadowStrength) * mix(0.6, 1.0, open));
+	float gloss = pow(1.0 - clamp(rough, 0.0, 1.0), 3.0);
 	float edge = pow(1.0 - max(dot(n, view), 0.0), 4.0);
 	vec3 mirrored = reflect(-view, n);
 	vec3 shine = vec3(0.0);
@@ -133,15 +175,16 @@ void main() {
 		light += lamp * (0.3 + 0.7 * max(dot(n, to / d), 0.0)) / (0.55 + far) * mix(0.55, 1.0, near);
 		shine += lamp * pow(max(dot(mirrored, to / d), 0.0), 60.0) / (1.0 + 0.3 * far);
 	}
-	vec3 lit_ = colour * light;
+	// (Fluff at the rim of what one sees catches light from behind.)
+	vec3 lit_ = colour * light * (1.0 + 1.2 * sheen * edge);
 	// What is lit is bright itself; and paper in a window is, by the day behind it.
 	if (look == ${lit}) lit_ = colour * (light * 0.45 + vec3(1.0, 0.88, 0.7) * uLamp * 0.62);
 	if (look == ${paper}) lit_ = colour * (light * 0.6 + uOpenLight * 0.3 + uSunColour * uSunStrength * 0.1);
-	if (look == 0 && s.colour.r > 0.7 && s.colour.g < 0.3) lit_ += colour * (0.12 + uLamp * 0.5);
+	if (isRed) lit_ += colour * (0.12 + uLamp * 0.5);
 	// A little is mirrored off what is smooth: the windows' light, and the lamps.
 	lit_ += gloss * light * (0.04 + edge * 0.6);
 	lit_ += gloss * shine * 0.16;
-	gl_FragColor = vec4(shown(lit_), clamp(s.hides + edge * 0.35, 0.0, 1.0));
+	gl_FragColor = vec4(shown(lit_), clamp(hides + edge * 0.35, 0.0, 1.0));
 }
 `;
 	const people = /* glsl */ `
@@ -166,7 +209,7 @@ vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) {
 	return sum * uLampShown;
 }
 `;
-	return { fragment, people };
+	return { fragmentOf, people };
 }
 
 /** Past the windows, out of focus: the sky, a hill, and the leaves of a garden. What is out there is no matter of a room's; but before a gate the ground is paved (`yard`), for a car to come in. */

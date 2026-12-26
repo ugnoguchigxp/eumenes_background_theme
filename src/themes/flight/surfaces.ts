@@ -58,7 +58,7 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 		land === "glacier"
 			? `vec2 body = iceAt(q);
 	if (m.x < WATER && vMark.w > 0.0 && y > WATER + 0.6)
-		return uPolished ? polishedLand(vec3(0.65),facet,view,sun,0.31,vec4(0.0)) : glacierIce(q, body.x, facet, view, footprint, sun);
+		return glacierIce(q, body.x, facet, view, footprint, sun);
 	if (m.x < WATER) {
 		vec3 c = stillWater(q, dx, dy, view, dist, footprint, sun, WATER - m.x);
 		// Broken ice drifting before the glacier's front.
@@ -71,6 +71,11 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 		float field = smoothstep(-0.12, 0.22, noised(q, 13).x + 0.35 * m1.x + 0.5 * smoothstep(60.0, 0.0, WATER - m.x));
 		float crack = min(abs(m2.x + 0.3 * bits), abs(noised(q + 700.0, 97).x + 0.2 * bits));
 		float plate = smoothstep(0.015, 0.05 + footprint * 0.012, crack) * smoothstep(0.42, 0.47 + footprint * 0.01, field + 0.55 * noised(q, 151).x + 0.12 * bits);
+		if (uPolished) {
+			vec3 up = normalize(vec3(0.06*m2.y, 1.0, 0.06*m2.z));
+			vec3 silver = polishedLand(vec3(0.62, 0.72, 0.77), up, view, sun, 0.32, vec4(0.0));
+			return mix(c, silver * (0.85 + 0.3 * bits), max(plate * 0.8, bit * 0.9));
+		}
 		c = mix(c, vec3(0.5, 0.58, 0.65) * (0.85 + 0.3 * bits) * (sunLight() * max(uSunDir.y, 0.0) * sun + paled), plate * 0.8);
 		c = mix(c, vec3(0.62, 0.72, 0.77) * (sunLight() * max(uSunDir.y, 0.0) * sun + paled), bit * 0.9);
 		return c;

@@ -1,12 +1,16 @@
 /** Fewer faces for a shape (./web.ts), none of them further off than one is asked for. */
 import { MeshoptSimplifier } from "meshoptimizer";
-import type { Mesh } from "../../src/algorithms/mesh";
+import { hanging } from "./web-again";
+import { type Faces, facesOf, skinOf } from "./web-least";
 
 export const { ready } = MeshoptSimplifier;
 /** How much it counts, against a place, that a corner looks another way. */
 const LOOKS = 0.04;
+/** So much of its skin has to be left of each thing in it: what is as thin as it may be off would be gone. */
+const LEFT = 0.85;
+/** So many times what is too thin for it is tried again, each time only half as far off. */
+const AGAIN = 4;
 
-type Faces = Pick<Mesh, "position" | "normal" | "index">;
 /** `off`: metres. `half`: it is there turned over as well, so that where it ends it has to stay. */
 export function fewer(shape: Faces, off: number, half: boolean): Faces {
 	const known = new Map<string, number>();
@@ -23,21 +27,36 @@ export function fewer(shape: Faces, off: number, half: boolean): Faces {
 		known.set(name, to);
 		return to;
 	});
-	const [places, looks] = [
-		Float32Array.from(position!),
-		Float32Array.from(normal!),
-	];
-	const [left] = MeshoptSimplifier.simplifyWithAttributes(
-		index,
-		places,
-		3,
-		looks,
-		3,
-		[LOOKS, LOOKS, LOOKS],
-		null,
-		0,
-		off,
-		["ErrorAbsolute", ...(half ? (["LockBorder"] as const) : [])],
-	);
-	return { position: places, normal: looks, index: Uint32Array.from(left) };
+	const all = {
+		position: Float32Array.from(position!),
+		normal: Float32Array.from(normal!),
+	};
+	const done: number[] = [];
+	let left = hanging({ ...all, index });
+	for (let i = 0; i < AGAIN && left.length; i++) {
+		const [now] = MeshoptSimplifier.simplifyWithAttributes(
+			Uint32Array.from(left.flatMap(({ index }) => [...index])),
+			all.position,
+			3,
+			all.normal,
+			3,
+			[LOOKS, LOOKS, LOOKS],
+			null,
+			0,
+			off / 2 ** i,
+			["ErrorAbsolute", ...(half ? (["LockBorder"] as const) : [])],
+		);
+		const which = new Map(
+			left.flatMap(({ index }, own) => [...index].map((i) => [i, own])),
+		);
+		const faces = Map.groupBy(facesOf(now), ([a]) => which.get(a!)!);
+		left = left.filter((one, own) => {
+			const index = Uint32Array.from((faces.get(own) ?? []).flat());
+			const isGone = skinOf({ ...all, index }) < skinOf(one) * LEFT;
+			if (!isGone) done.push(...index);
+			return isGone;
+		});
+	}
+	done.push(...left.flatMap(({ index }) => [...index]));
+	return { ...all, index: Uint32Array.from(done) };
 }

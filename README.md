@@ -24,7 +24,7 @@ bun run film render works/autumn-train/main.ts
 - 家並み、遠くの景色、木、街灯、段差、川と橋、池を選んで、屋外の広場と水辺を作る：[値から作る屋外の広場と水辺](docs/grounds.md)
 - 登場人物に声を割り当て、台詞の音声を作る：[配役と台詞の声](docs/voices.md)
 - 散歩と車窓の景色から舞台を切り出す：[場所と舞台](docs/places.md)
-- 作品を画面と AI で作り、試写し、1つの HTML に書き出す：[シアターの制作画面](studio/README.md)
+- [シアターの制作画面](studio/README.md)で作品を作り、試写し、HTML に書き出す。初回の準備後は、リポジトリの根で `bun run dev` を実行し、[localhost:4413](http://localhost:4413/) を開く。
 - 設計と記録、これからの計画：[設計書の一覧](spec/README.md)
 - 作業の決まり：[AGENTS.md](AGENTS.md)
 

@@ -11,15 +11,21 @@ import type { Planned } from "../../rooms";
 import { cushion } from "../../things/kit/soft";
 import { table } from "../../things/table";
 import type { Furnished } from "./drawn";
+import { faceOfRug, rugIn } from "./floors";
 import type { Placed } from "./places";
 
 /** A cushion to kneel on: wide, high and deep. */
 const CUSHION = [0.56, 0.045, 0.6] as const;
 
+/** `asked`: what is asked of the stage; of it a rug is meant here. */
 export function furnish(
-	{ finish }: Planned,
-	{ table: { at, wide, deep, high }, seats, low }: Placed,
+	planned: Planned,
+	placed: Placed,
+	asked: Readonly<Record<string, unknown>> = {},
 ): Furnished {
+	const { finish } = planned;
+	const { at, wide, deep, high } = placed.table;
+	const { seats, low } = placed;
 	const wood =
 		low || finish.trim === "walnut" || finish.trim === "lacquer"
 			? "walnut"
@@ -47,8 +53,24 @@ export function furnish(
 		for (const seat of seats)
 			put("cushion", "cushion-red", shape, { at: seat, turn: 0 });
 	}
+	const rug = rugIn(asked, planned, placed);
+	const rugs = rug
+		? rug.made.parts.flatMap(({ name, stuff, shape, laid }) => {
+				const frame = { at: rug.middle, turn: rug.turn };
+				if (laid)
+					return [
+						{
+							shape: moved(shape, frame),
+							face: faceOfRug(laid, rug.middle, rug.turn, rug.made.size[1]),
+						},
+					];
+				put(`rug-${name}`, stuff, shape, frame);
+				return [];
+			})
+		: [];
 	return {
 		pieces,
+		rugs,
 		standing: [
 			{ at, half: [wide / 2, deep / 2], low: high - 0.05, high },
 			...(low

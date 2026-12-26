@@ -1,6 +1,7 @@
 /** A room (../../rooms) put into piles for the stage to draw, each corner with how much of the light from all round gets to it. */
 import type { P, RoomPlan } from "../../algorithms/rooms";
 import { wallAt } from "../../algorithms/rooms";
+import type { Mesh } from "../../algorithms/mesh";
 import type { V } from "../../algorithms/vector";
 import { createPile, type Heap } from "../../parts/household/pile";
 import { roomNumber, type RoomStuff } from "../../parts/rooms/kinds";
@@ -100,7 +101,26 @@ function openness(
 	};
 }
 
+/** Something flat on the floor by itself, for a shader of its own. */
+export function heapOfRug({ position, normal, index }: Mesh): Heap {
+	const pile = createPile();
+	pile.add(
+		{
+			stuff: 0,
+			position,
+			normal,
+			on: new Float32Array(position.length),
+			index,
+		},
+		{ to: SAME, own: 0 },
+	);
+	const heap = pile.heap();
+	for (let i = 3; i < heap.normal.length; i += 4) heap.normal[i] = 127;
+	return heap;
+}
+
 export type Heaps = {
+	floor: Heap;
 	drawn: Heap[];
 	lids: Heap[];
 	clear: Heap[];
@@ -165,7 +185,8 @@ export function heapsOf(
 	for (const { normal } of [heaps.solid, heaps.clear])
 		for (let i = 3; i < normal.length; i += 4) normal[i] ||= 127;
 	return {
-		drawn: [heaps.floor, heaps.solid],
+		floor: heaps.floor,
+		drawn: [heaps.solid],
 		lids: [heaps.walls],
 		clear: heaps.clear.index.length ? [heaps.clear] : [],
 		casting: [heaps.walls, heaps.solid, heaps.unseen],

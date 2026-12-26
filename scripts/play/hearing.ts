@@ -1,4 +1,4 @@
-/** What is heard of people's feet on the stages that a work is shown on: the same on a page of its own and in the studio. */
+/** Where people's feet come down on the stages that a work is shown on, to be heard and to leave prints: the same on a page of its own and in the studio. */
 import { moodAt, type Work } from "../../src/play";
 import type { Feet, Makers, StageDrawn } from "../../src/player";
 import { footfallsOf } from "./acting/footfalls";
@@ -51,12 +51,10 @@ export function createFeet(
 			const mood = moodAt(track, way[0]!.when);
 			const move = track.moves.find((it) => "steps" in it && it.steps === way);
 			const how = move?.act === "walk" ? move.how : undefined;
-			return walks.get(who)!(way, groundAt, mood, how).map(
-				({ second, at: [x, z] }) => ({
-					second,
-					wet: waterAt(x, z) > groundAt(x, z) + WET,
-				}),
-			);
+			return walks.get(who)!(way, groundAt, mood, how).map((fall) => {
+				const [x, z] = fall.at;
+				return { ...fall, wet: waterAt(x, z) > groundAt(x, z) + WET };
+			});
 		};
 	};
 }

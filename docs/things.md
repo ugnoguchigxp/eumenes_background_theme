@@ -37,6 +37,7 @@ mug.values; // 変えられる値の表
 | `drivingseat` 運転席。車かバスのハンドルが、横の柱の腕に付いている | `seat`（座面の高さ）、`back`（背の高さ）、`wheel`（車・バス・なし。なしは助手席）、`cover`（張り地） | ハンドルが手前へ回り込み、左右に回る |
 | `eyewear` メガネ・サングラス | `shape`（丸・ボストン・四角・ウェリントン・キャットアイ・ティアドロップ）、`rim`（フルリム・ハーフリム・縁なし）、`wide`・`tall`・`thick`、`bridge`（単橋・二重橋）、`lens`（透明・スモーク・緑・琥珀）、`frame` | 左右のつるがたたまる |
 | `fence` 柵1つ分。並べてつなぐ | `wide`・`high`、`kind`（横木・縦の板・鉄の棒・石の手すり） | |
+| `floor` 床と敷物。[31種](#床と敷物) | `kind`（種類）、`wide` 0〜6 m・`long` 0〜9 m（0 はその種類のふつう）、`form`（輪郭）、`ends`（端の始末）、`lies`（平ら・端を巻いた・全部巻いた・階段・しわ）と `much`（その量）、`laid`（張り方13種）・`unit`・`joint`・`turn`（1枚の大きさ・目地・向き）、`pile`（毛の長さの倍率）・`loops`（毛の先）、`pattern`（柄）、`tone`・`second`・`third`（色）、`shine`・`wear`・`uneven`、`wet`・`puddles`・`snow`（積もる雪。0〜0.6 m）・`trodden`（足跡の多さ） | |
 | `fountain` 泉。水も入る | `high`・`wide`、`bowls`（受け皿。1つ・2つ）、`basin`（池の形。丸・八角・四角） | |
 | `fridge` 冷蔵庫 | `high`・`wide`・`deep`、`hinge`（扉の軸の側）、`holds`（なし・食べ物）、`stuff`（白・灰色・緑・青） | 扉が開く |
 | `gate` 上に開く大きな戸。ガレージや倉庫の壁の穴に入れる | `kind`（箱に巻き上がるシャッター・天井の下へ滑り込む板戸）、`wide`・`high`（戸が上がる先の0.3 m を入れた高さ）、`open`（上がり具合。0〜1）、`rails`（板戸のレールの長さの上限）、`stuff`（灰色・白・緑・青の塗装、アルミ、亜鉛めっき、黒い鋼） | |
@@ -80,7 +81,7 @@ mug.values; // 変えられる値の表
 | `wordmark` [立体の文字](#立体の文字)。名前、題、番号、値段 | `words`（60字まで。改行できる）、`font`（12書体）、`weight`（線の太さ。−1〜1）、`letters`（大文字の高さ。0.02〜3 m）、`wide`（全体の幅の上限）、`depth`（奥行き。字の高さの 0.03〜3 倍）、`edges`（角のまま・平らに落とす・少し丸い・風船）、`bevel`（縁を落とす量）、`stuff`（43種の材料）、`sides`（側面と背面だけ別の材料）、`outline`（[縁取り](#立体の文字)。なし・外側の帯・二重・前面の枠・内側の線・鋲や電球の列）・`outlineStuff`・`outlineWide`、`slant`・`stretch`・`spacing`・`rows`・`align`、`curve`（弧に並べる。−180〜180度）、`on`（支え。なし・台・レール・板・両端の丸い板）、`support`（支えの材料） | |
 | `window` 窓と、その枠。壁の穴に入れる | `kind`（上げ下げ・外開き・引き違い・細かい格子・はめ殺し・障子・中華の格子・透かし彫り）、`head`（上の形。平ら・アーチ・丸・尖り・馬蹄）、`wide`・`high`、`across`・`up`（桟で分ける数。0 は大きさから決める）、`stuff` | |
 
-範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。ふつうの値の GLB は `models/things/` に入り、git に残ります。
+範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。ふつうの値の GLB は `models/things/` に入り、git に残ります（[GLB](#glb)）。
 
 `scripts/play/made.ts` に登録した物は、シアターの小道具として使えます（[小道具の値](play.md#小道具の値)）。小道具は、`grips.both` があれば両手で、登録に `hand: "one"` と書けば `grips.one` で持ちます。`works` のある物（`fridge`・`hob`・`lever`・`tap`・`toggle`）は、舞台の備え付けにだけ使います（[置き場と備え付け](play.md#置き場と備え付け)）。
 
@@ -113,7 +114,7 @@ mug.values; // 変えられる値の表
 - 色は `src/parts/household/kinds.ts` の `sign-…` に置き、[絵の決まり](../AGENTS.md#絵の決まり)に合わせて灰色を混ぜます。
 - 商標は各社の物です。形は変えず、その会社や製品を指すときだけに使います。
 
-ウェブで使う GLB は、`bun scripts/thing.ts logo --mark=<名前> --web` で書き出します。1点 5,000 バイト以下で、板を付けても同じです（利用者の決定、2026-12-26。`test/web-things.test.ts` が確かめます）。木の台も付けると、`deepseek`・`amazon`・`instagram` だけが越えます（5.5〜5.8 KB）。曲線が多くて越えるロゴは、`marks` の `fine` で、曲線からずれてよい幅を、板の無いとき（`alone`）と載せたとき（`board`）で別々に広げます。半回転しても同じ形のロゴは `turns` を付けると、半分だけがファイルに入ります。
+GLB は、`bun scripts/thing.ts logo --mark=<名前>` で書き出します。1点 5,000 バイト以下で、板を付けても同じです（利用者の決定、2026-12-26。`test/web-things.test.ts` が確かめます）。木の台も付けると、`deepseek`・`amazon`・`instagram` だけが越えます（5.1〜5.5 KB）。曲線が多くて越えるロゴは、`marks` の `fine` で、曲線からずれてよい幅を、板の無いとき（`alone`）と載せたとき（`board`）で別々に広げます。半回転しても同じ形のロゴは `turns` を付けると、半分だけがファイルに入ります。
 
 ## 黒板とホワイトボード
 
@@ -157,8 +158,28 @@ wordmark({ words: "Claude\nOpus 5.6", font: "poster", edges: "puffy", stuff: "si
 - **字の間**は、書体が持つ組ごとの詰め（AV など）も使います。触れ合った字や続け字は、つなぎ目の無い1つの形になります。
 - 書けるのは英数字、記号、アクセント付きの欧文です。全角の英数字は半角にします。かな・漢字のように無い字は、代わりに「〓」が出ます。
 - 台の上で宙に浮く字（`i` の点、2行目）は細い棒で、レールから外れる点は短い横木で支えます。
-- ふつうの値で約3,200三角形、`--web` で 7.9 KB です。`edges: "sharp"` はその半分、`"puffy"` は3倍です。縁取りを付けると、`band` で 9.9 KB、ほかは 11〜15 KB です。
+- ふつうの値で約3,200三角形、GLB は 8.1 KB です。`edges: "sharp"` はその半分、`"puffy"` は3倍です。縁取りを付けると、`band` で 10.1 KB、ほかは 11〜16 KB です。
 - 書体を足すのは `scripts/typefaces.ts` の表の1行です。走らせると `src/things/kit/typefaces.ts` を作り直します。
+
+## 床と敷物
+
+`floor` は、敷く物と地面を31種作ります。床は平らな面ではなく、下から順に、地面の起伏、1枚ずつの並び、毛、柄、濡れと水、雪と足跡を重ねた物です。
+
+```ts
+floor({ kind: "red-carpet", lies: "stairs" }); // 階段を上るレッドカーペット
+floor({ kind: "persian", wide: 2, long: 3 });
+floor({ kind: "yoga-mat", lies: "end", much: 0.3 }); // 端を巻いたヨガマット
+floor({ kind: "cobbles", puddles: 0.7 }); // 水たまりのある石畳
+floor({ kind: "snow", snow: 0.3, trodden: 0.5 }); // 人の通った深雪
+```
+
+- **種類**（`kind`）は、敷物が `red-carpet`・`persian`・`kilim`・`shag`・`sheepskin`・`carpet-tiles`・`turf`・`rush-mat`・`doormat`・`yoga-mat`・`foam-mat`、床材が `tatami`・`planks`・`herringbone`・`parquet`・`hexagons`・`tiles`・`marble`・`terrazzo`・`steel-plate`、舗装が `mixed-stone`・`flagstones`・`cobbles`・`pebbles`・`asphalt`・`concrete`・`tactile-paving`、地面が `snow`・`sand`・`mud`・`ice` です。種類だけ変えても、大きさ・並び・色・端がその種類らしくなります。
+- **水は、くぼみにたまります。** 地面の高さから、あふれる直前の水位を計算し、`puddles` でそこまでの何割かを決めます。平らな床に水たまりはできません。毛のある物は、水をためずに吸って暗くなります。
+- **足跡は、1歩の型を計算して押します。** 雪・砂・泥で、縁の崩れ方と盛り上がりが違います。重なった所は深いほうが残るので、歩いた順番では変わりません。
+- **合わない値は効きません。** 毛の無い床に `pile`、板に `lies` を書いても、止まらずに無視します。
+- 1枚1枚の継ぎ目、毛、柄、水面は、形ではなく層の値（`parts` の `laid`）で返り、`src/parts/floors/` のシェーダーが描きます。GLB では、柄を小さな絵にし、毛と継ぎ目の凹凸は省きます。描いた姿は `bun scripts/floor.ts` で見ます。
+- 同じ層を、値から作る部屋の床（[値から作る部屋](rooms.md)）と、屋外の丸石・石板・タイル（[値から作る屋外](grounds.md)）も使います。
+- 種類を足すのは `src/things/kit/floors.ts` の `floorKinds` の1項目です。
 
 ## 計算機と画面
 
@@ -177,7 +198,18 @@ serverrack({ many: 6, door: "glass", lights: "teal" });
 - **映る物**（`shows`）は、なし・文字・窓の並ぶ机・プログラム・グラフ・風景・ゲーム・時刻表の8つです。小さな面で描くので、絵のファイルは要りません。何枚も並べたパネルには、1枚の絵が全体に渡ります。文字は読めない線です。
 - **画面と光**は、自分で光る材料（`lit-…`）です。シアターでも GLB でも、まわりの明るさに関係なく同じ色に見えます。
 - 種類に合わない値は、近い形になります。ブラウン管は24インチと16:9までで、縦にも曲面にもなりません。`bigscreen` の曲がりは、全体で3分の1周までです。
-- 動く所はありません。中を見せるときは `side: "open"` か `side: "glass"` にします。動かないので、`bun scripts/thing.ts monitor --web` の軽い GLB にもできます。
+- 動く所はありません。中を見せるときは `side: "open"` か `side: "glass"` にします。
+- GLB は、`monitor`・`bigscreen`・`quantum` がふつうの値で 5〜9 KB です。中の見える PC は 16〜18 KB、機器の詰まったラックは1台 12 KB で、目標の 10 KB を越えます。
+
+## GLB
+
+`bun scripts/thing.ts <名前>` と `bun scripts/things/keep.ts` が書く GLB は、ウェブ用に詰めた物です。1点 10 KB 以下（ロゴは 5,000 バイト以下）を目標にします（利用者の決定、2026-12-26）。
+
+- **パラメトリックなのは TypeScript の関数です。** GLB は、選んだ値で固めた1つの結果で、後から値は変えられません。
+- **読む側に meshopt が要ります。** three.js では `new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)` とします。Blender は開けません。Blender などで使うときは `--plain` を付けると、詰めない GLB が `verification-reports/models/things/<名前>-plain.glb` に出ます。大きさは数倍から十数倍です。
+- **縮め方**（`scripts/things/web*.ts`）：左右や前後が同じ形は半分だけ、同じ形の繰り返しは1つだけを持つ。材料の近い部品は1つにまとめ、色は角ごとに持つ。それでも目標を越える物だけ、面を減らす。ずれは長い辺の 0.15% までで、小さな部品は消さない。
+- 絵を持つのは、床の柄と、色が移り変わる部品（ロゴやファンの光）だけです。どちらも WebP です。床の柄は、10 KB を越えると半分の細かさまで粗くします。
+- 目標を越えるのは、`computer`（15.9 KB）・`drivingseat`（12.9 KB）・`serverrack`（12.1 KB）・`floor`（11.2 KB。柄の絵が 7.7 KB）の4つです。`test/finished-models.test.ts` が、大きさと、今の形と同じことを確かめます。新しい物が越えたら、まず形の側で三角形を減らします。
 
 ## 約束
 

@@ -27,6 +27,7 @@ import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
 import { drivingseat } from "../../src/things/drivingseat";
 import { eyewear } from "../../src/things/eyewear";
+import { floor } from "../../src/things/floor";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
 import { hob } from "../../src/things/hob";
@@ -181,6 +182,43 @@ export const made: Readonly<Record<string, Made>> = {
 			grained: true,
 		}),
 		wiped: true,
+	},
+	rug: {
+		version: 1,
+		label: "敷物",
+		can: [],
+		make: onStage(floor, {
+			means:
+				"A carpet, a mat or a rug on the floor or the ground, its middle at its mark: people walk, stand and sit on it, and it takes up no room; rolled up it does. Nobody can move it",
+			only: {
+				kind: [
+					"persian",
+					"kilim",
+					"red-carpet",
+					"shag",
+					"sheepskin",
+					"carpet-tiles",
+					"turf",
+					"yoga-mat",
+					"rush-mat",
+					"doormat",
+					"foam-mat",
+					"tatami",
+				],
+				lies: ["flat", "end", "rolled", "ruffled"],
+				laid: ["natural"],
+			},
+			least: { unit: 1, joint: 1 },
+			most: {
+				unit: 1,
+				joint: 1,
+				turn: 0,
+				uneven: 0,
+				puddles: 0,
+				snow: 0,
+				trodden: 0,
+			},
+		}),
 	},
 	board: {
 		version: 1,
@@ -617,7 +655,7 @@ function known({ make, can }: Made): Partial<PropPlan> {
 		},
 	};
 	const states = statesOf(held);
-	const top = !can.includes("pickUp") && bearingOf(make());
+	const top = !can.includes("pickUp") && !make().underfoot && bearingOf(make());
 	const own = [
 		...((held.works && WORKED[states![1]]) || []),
 		...(held.steers ? (["drive"] as const) : []),

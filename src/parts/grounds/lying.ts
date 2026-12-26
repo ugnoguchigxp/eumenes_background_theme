@@ -7,7 +7,9 @@ import { rainRings } from "../waters/rain-rings";
  */
 export const overheadGlsl = (half: number) => /* glsl */ `
 uniform sampler2D uOverhead;
-vec4 overheadAt(vec2 p) { return texture2D(uOverhead, p / ${(2 * half).toFixed(1)} + 0.5); }
+/** Where that is in any map of all this ground. */
+vec2 groundUv(vec2 p) { return p / ${(2 * half).toFixed(1)} + 0.5; }
+vec4 overheadAt(vec2 p) { return texture2D(uOverhead, groundUv(p)); }
 /** From 0, open to the sky, to 1, under something. */
 float roofedAt(vec3 at) { return smoothstep(0.2, 0.45, overheadAt(at.xz).r - at.y) * step(max(abs(at.x), abs(at.z)), ${half.toFixed(1)}); }
 `;
@@ -22,6 +24,15 @@ float snowDeep(vec2 p) {
 	vec4 seen = overheadAt(p);
 	float open = 1.0 - smoothstep(0.25, 0.8, seen.b);
 	return uDeep * open * mix(0.84 + 0.32 * noise2(p * 0.7), 0.1, troddenAt(p, seen.g));
+}
+/** Metres that those who have just gone there have pressed it down, or heaped it up. */
+uniform sampler2D uTreads;
+/** The middle of what that shows, how wide it is, and 0 if nobody has. */
+uniform vec4 uTreadsAt;
+float treadAt(vec2 p) {
+	vec2 uv = (p - uTreadsAt.xy) / uTreadsAt.z + 0.5;
+	vec2 in_ = step(abs(uv - 0.5), vec2(0.499));
+	return textureLod(uTreads, uv, 0.0).r * in_.x * in_.y * uTreadsAt.w;
 }
 /** The dents of many feet, in metres: each its own way round. */
 float footprints(vec2 p) {
@@ -95,12 +106,14 @@ void main() {
 /**
  * Rain on what is level: a film that draws out the lights and all that stands there, and puddles that mirror them, in which
  * drops fall. `wetted(seen, at, n, view, px, film, holds, roofed)`: what one sees there then; film: how smooth it is when it is
- * wet; holds: whether puddles stand on it. Needs `common` and `groundNoise`.
+ * wet; holds: whether puddles stand on it; high: metres that it stands out there. Needs `common`, `groundNoise` and
+ * `overheadGlsl`.
  */
 export const wetGlsl = /* glsl */ `
 ${rainRings}
-/** How much of the ground they cover. */
+/** How much of the ground they cover; and metres of water over each place, less than 0 where that is dry. */
 uniform float uPuddles;
+uniform sampler2D uPuddled;
 /** What a level ground throws back, ever more blurred; and where a place of the scene is in it. */
 uniform sampler2D uWetBack;
 uniform mat4 uWetSeen;
@@ -124,13 +137,13 @@ vec3 thrownBack(vec3 at, vec3 ray, float blur, float drawn) {
 	}
 	return (sum + 0.55 * lights) / all;
 }
-vec3 wetted(vec3 seen, vec3 at, vec3 n, vec3 view, float px, float film, float holds, float roofed) {
+vec3 wetted(vec3 seen, vec3 at, vec3 n, vec3 view, float px, float film, float holds, float roofed, float high) {
 	float wet = uWet * (1.0 - uCover) * (1.0 - 0.9 * roofed);
 	if (wet * max(film, holds) < 0.01) return seen;
 	vec2 p = at.xz;
-	float hollow = 0.6 * noise2(p * 0.47 + 13.0) + 0.3 * noise2(p * 1.3 + 5.0) + 0.1 * noise2(p * 5.1);
-	float line = mix(0.8, 0.26, sqrt(uPuddles)) + (1.0 - holds) * 0.7;
-	float puddle = smoothstep(line, line + 0.045 + 2.0 * px, hollow) * step(0.01, uPuddles);
+	// (Level in each hollow: so its shore goes round what stands out there, and along the joints.)
+	float water = textureLod(uPuddled, groundUv(p), 0.0).r - high + 0.0016 * (noise2(p * 5.1) - 0.5) - 0.06 * (1.0 - holds);
+	float puddle = smoothstep(-0.0004, 0.0012 + 0.03 * px, water) * step(0.01, uPuddles);
 	// (The film lies as rough as the stone does: what one sees in it is drawn out and broken.)
 	float close = 1.0 - smoothstep(0.01, 0.05, px);
 	vec2 rough = (vec2(noise2(p * 37.0), noise2(p * 37.0 + 19.0)) - 0.5) * 0.13 * close;

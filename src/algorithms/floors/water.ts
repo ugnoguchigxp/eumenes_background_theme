@@ -1,4 +1,5 @@
 /** Heights on a grid, and where water stands on them: as high as it gets before it runs off (Priority-Flood; Barnes, Lehman and Mulla 2014). */
+import { clamp } from "../vector";
 
 /** Heights at the middles of so many cells, row by row: x along a row, z from row to row, about the middle of all. */
 export type Grid = {
@@ -176,4 +177,49 @@ function farFrom(over: Float32Array, nx: number, nz: number, cell: number) {
 			}
 	}
 	return far;
+}
+
+/** How far off one looks for how high the ground is all round, in cells. */
+const ROUND = 6;
+/**
+ * How deep water stands over each cell, or, less than 0, how far one is over it, if puddles cover that `share` of the ground, 0
+ * to 1: level in each hollow, the deepest first; and of more than the hollows hold, what is low has some too.
+ */
+export function puddlesOver(
+	ground: Grid,
+	share: number,
+): Float32Array<ArrayBuffer> {
+	const { nx, nz, height } = ground;
+	const over = waterOn(ground, 1).over!;
+	const mean = (list: Float32Array, k: number) => {
+		const i = k % nx;
+		const j = (k - i) / nx;
+		let [sum, many] = [0, 0];
+		for (
+			let b = Math.max(0, j - ROUND);
+			b <= Math.min(nz - 1, j + ROUND);
+			b += 3
+		)
+			for (
+				let a = Math.max(0, i - ROUND);
+				a <= Math.min(nx - 1, i + ROUND);
+				a += 3
+			) {
+				sum += list[b * nx + a]!;
+				many++;
+			}
+		return sum / many;
+	};
+	for (let k = 0; k < over.length; k++)
+		if (over[k] === -1)
+			over[k] = Math.min(-1e-3, mean(height, k) - height[k]!) - 1e-3;
+	const sorted = over.toSorted();
+	const line =
+		sorted[
+			Math.min(
+				sorted.length - 1,
+				Math.floor((1 - clamp(share)) * sorted.length),
+			)
+		]!;
+	return over.map((v) => v - line);
 }

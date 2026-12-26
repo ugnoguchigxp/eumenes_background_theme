@@ -4,11 +4,13 @@ import { Box3, Mesh, Vector3 } from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { faultsOfFile } from "../scripts/models/check";
+import { thingOf } from "../scripts/things/all";
 import { webFileOf } from "../scripts/things/web";
-import { chest } from "../src/things/chest";
+import { floor } from "../src/things/floor";
 import type { Thing } from "../src/things/kit/thing";
 import { markNames } from "../src/things/kit/marks";
 import { logo } from "../src/things/logo";
+import { toldOfFile, toldOfThing } from "./web-file";
 
 /** So many bytes a mark may have on a web page, with a board too, as the user has it (2026-12-26). */
 const MOST = 5000;
@@ -90,6 +92,30 @@ test("on a foot as well a mark on a board is whole, and small if it has few curv
 	}
 });
 
-test("of what moves no such file is made yet", () => {
-	expect(webFileOf("chest", chest())).rejects.toThrow("parts that move");
+test.each(["chest", "drivingseat"] as const)(
+	"%s has its joints there, and what moves hangs on them",
+	async (name) => {
+		const made = (await thingOf(name))();
+		const { joints, ...file } = await toldOfFile(await webFileOf(name, made));
+		const own = toldOfThing(made);
+		expect(joints.map(({ name, turns }) => name + turns)).toEqual(
+			own.joints.map(({ name, turns }) => name + turns),
+		);
+		for (const [i, { at }] of joints.entries())
+			for (const [k, v] of at.entries())
+				expect(v).toBeCloseTo(own.joints[i]!.at[k]!, 2);
+		// (What hung on another joint would be somewhere else.)
+		for (const [k, v] of file.box.entries())
+			expect(v).toBeCloseTo(own.box[k]!, 2);
+	},
+);
+
+test("a carpet has its pattern there, and all of its fringe", async () => {
+	const made = floor({ kind: "kilim" });
+	const bytes = await webFileOf("floor", made);
+	expect(new TextDecoder().decode(bytes)).toContain("image/webp");
+	expect((await toldOfFile(bytes)).area / toldOfThing(made).area).toBeCloseTo(
+		1,
+		1,
+	);
 });

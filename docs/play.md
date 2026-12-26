@@ -445,6 +445,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 | `sofa` ソファ | 1人掛けから3人掛けの幅まで。始めから置いておき、座る | 動かせない |
 | `bed` ベッド | 1人用。病室、寝室、天蓋付き。始めから置いておき、縁に座る | 動かせない |
 | `table` 机 | 食卓、丸い小机、座卓、事務机、台所の台。始めから置いておき、同じ立ち位置に物を1つ載せる | 動かせない |
+| `rug` 敷物 | ペルシャ絨毯、レッドカーペット、ヨガマット、毛皮、畳など12種（[床と敷物](things.md#床と敷物)）。始めから敷いておく。平らに敷いた物の上は歩けて、ほかの物も置ける | 動かせない |
 | `board` 黒板とホワイトボード | 書いてある文を `words` に書く。始めから置いておく。立ち位置の後ろに、客席を向いて立つ | 動かせない |
 | `toilet` 便器 | 始めから置いておき、服のまま座る | 動かせない |
 | `drivingseat` 運転席 | 車かバスのハンドル付き。座って[運転する](#運転する)。ハンドルを無くすと助手席 | 動かせない |
@@ -570,7 +571,7 @@ bun scripts/write.ts "短くして" --work=作品.json   # 今ある作品を直
 
 ## Blender で作る小道具
 
-`src/props/modelled/` は、`scripts/stage-props/` の Blender のスクリプトで作った GLB を小道具にします。いまあるのは、台に載った飾り箱 `casket`（`stuff`: `gold`・`silver`・`lead`）、巻いた手紙の刺さったどくろ `skull`、絵姿 `portrait`（`shows`: `lady`・`fool`）、法廷の天秤の台 `scales`、鎖の外れた自転車 `bicycle`（ガスマスクが掛かっている）、カップを鎖でつないだ暖房器 `radiator`、文字だけをやり取りする機械 `teleprinter`、ふたの下に物を隠せる解答台 `podium`（`sign`: `ring`・`wedge`）、両手で持つぜんまいの鍵 `winding-key`、牛の丸焼き・鮭8匹・酒樽3つが載ったごちそうの食卓 `feast`（`left`: 手つかずの `all`・骨だけの `bones`）、金の首飾り `necklace`、門をくぐって酒樽に顔を入れた大蛇の首 `serpent`（`does`: 飲んでいる `drinks`・寝ている `sleeps`・斬られた後の `slain`。背は人の胸ほど）、門の無い寝首で、斬ると頭が転がり落ちる `neck`、斬ると先が落ち、中に入っていた剣の柄が切り口から突き出る大蛇の尾 `tail`、くし `comb`、川を流れてくる箸 `chopsticks` です。
+`src/props/modelled/` は、`scripts/stage-props/` の Blender のスクリプトで作った GLB を小道具にします。いまあるのは、台に載った飾り箱 `casket`（`stuff`: `gold`・`silver`・`lead`）、巻いた手紙の刺さったどくろ `skull`、絵姿 `portrait`（`shows`: `lady`・`fool`）、法廷の天秤の台 `scales`、鎖の外れた自転車 `bicycle`（ガスマスクが掛かっている）、カップを鎖でつないだ暖房器 `radiator`、文字だけをやり取りする機械 `teleprinter`、ふたの下に物を隠せる解答台 `podium`（`sign`: `ring`・`wedge`）、両手で持つぜんまいの鍵 `winding-key`、牛の丸焼き・鮭8匹・酒樽3つが載ったごちそうの食卓 `feast`（`left`: 手つかずの `all`・骨だけの `bones`）、金の首飾り `necklace`、門をくぐって酒樽に顔を入れた大蛇の首 `serpent`（`does`: 飲んでいる `drinks`・寝ている `sleeps`・斬られた後の `slain`。背は人の胸ほど）、門の無い寝首で、斬ると頭が転がり落ちる `neck`、斬ると先が落ち、中に入っていた剣の柄が切り口から突き出る大蛇の尾 `tail`、くし `comb`、川を流れてくる箸 `chopsticks`、両手で持つ手押しの警笛 `hand-horn`、目盛りの縁を滑る目印の付いた飛行機の速度計 `airspeed`（`marks`: 着陸の速さに合わせた `set`・よけてある `away`）です。
 
 電話の小道具は7点です。Web 用の GLB は、画面や文字の WebP と開閉の動きを含めて1点 10,000 バイト以内です。ガラケーは上下の2メッシュ、ほかは1メッシュです。寸法はコードやアンテナを含む幅・高さ・奥行きの順です。
 

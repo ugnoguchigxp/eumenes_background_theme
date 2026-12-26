@@ -145,8 +145,9 @@ export function held(
 ): Held | undefined {
 	const { grips = {}, size, joints = [], spots = {}, uses = {}, works } = thing;
 	const { one, both } = grips;
-	/** Worked where it stands, or afloat: nobody has it in their hands. */
-	const stays = works !== undefined || thing.draught !== undefined;
+	/** Worked where it stands, afloat, or walked on: nobody has it in their hands. */
+	const stays =
+		works !== undefined || thing.draught !== undefined || !!thing.underfoot;
 	if (!stays && (hand ? !one : !both)) return undefined;
 	const way = hand && across(one!) ? aside : away ? ahead : round;
 	// (Hands far above it or below it would have to reach round it.)
@@ -279,7 +280,8 @@ const EDGE = 0.06;
  * The same thing for a stage: told of otherwise, no larger than people there can hold, or `usual` as one of its kinds. Of
  * what cannot be had it makes the nearest that can: a stage goes on with a work that has something wrong in it. `front`:
  * how far before its place its front may be, in metres; furniture that is deeper than that goes further back instead.
- * `only`: which words of a value there are here; of one alone nobody is told, for there is nothing to choose.
+ * `only`: which words of a value there are here. Of a value that can be but one thing nobody is told, for there is nothing
+ * to choose.
  */
 export function onStage(
 	make: Making,
@@ -313,7 +315,11 @@ export function onStage(
 		Object.entries(make.values).flatMap(([name, was]) => {
 			const own = narrowed(name, was);
 			if (own.usual !== was.usual) other[name] = own.usual;
-			return "of" in own && own.of.length === 1 ? [] : [[name, own]];
+			const isSet =
+				"of" in own
+					? own.of.length === 1
+					: "least" in own && own.least === own.most;
+			return isSet ? [] : [[name, own]];
 		}),
 	);
 	function narrowed(
@@ -363,8 +369,21 @@ export function heldOf(make: Staged, asked?: Asked): Held {
 	return own;
 }
 
+/** Metres up to which something on the floor is in nobody's way. */
+const FLAT = 0.06;
+/** Whether one walks on it as on the floor itself. */
+export const isUnderfoot = ({ thing: { underfoot, size } }: Held) =>
+	!!underfoot && size[1] < FLAT;
 /** What a thing has to have round its middle to lie anywhere, however far it stands out to one side; and what there is in it. */
-export function roomOf({ thing: { parts }, size, turned, opens }: Held) {
+export function roomOf(held: Held) {
+	const {
+		thing: { parts },
+		size,
+		turned,
+		opens,
+	} = held;
+	// (What lies flat on the floor takes no room of anybody's.)
+	if (isUnderfoot(held)) return { size: [0, size[1], 0] as V };
 	let [wide, deep] = [0, 0];
 	for (const { shape } of parts)
 		for (let i = 0; i < shape.position.length; i += 3) {

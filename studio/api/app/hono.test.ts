@@ -1,7 +1,11 @@
 import fs from "node:fs/promises";
 import { HTTPException } from "hono/http-exception";
 import { beforeEach, describe, expect, it, vi } from "bun:test";
+import { APP_CONFIG_DEFAULTS } from "../config/appDefaults";
 import { HttpError } from "./http-error";
+
+const { port } = APP_CONFIG_DEFAULTS;
+const site = `http://localhost:${port}`;
 
 vi.mock("../db", () => ({
 	createSqliteDbRuntime: vi.fn().mockReturnValue({
@@ -14,7 +18,7 @@ vi.mock("./env", () => ({
 	readAppEnv: vi.fn().mockReturnValue({
 		nodeEnv: "test",
 		host: "127.0.0.1",
-		port: 5173,
+		port,
 		databaseUrl: "mock.db",
 		larm: {},
 	}),
@@ -50,7 +54,7 @@ describe("hono app", () => {
 	beforeEach(() => vi.restoreAllMocks());
 
 	it("serves health with security headers", async () => {
-		const response = await app.request("http://localhost:5173/api/health");
+		const response = await app.request(`${site}/api/health`);
 		expect(response.status).toBe(200);
 		expect(response.headers.get("Content-Security-Policy")).toContain(
 			"default-src 'self'",
@@ -65,28 +69,32 @@ describe("hono app", () => {
 		const status = async (url: string, host?: string) =>
 			(await app.request(url, host === undefined ? {} : { headers: { host } }))
 				.status;
-		const health = "http://localhost:5173/api/health";
-		for (const host of ["localhost:5173", "127.0.0.1:5173", "[::1]:5173"]) {
+		const health = `${site}/api/health`;
+		for (const host of [
+			`localhost:${port}`,
+			`127.0.0.1:${port}`,
+			`[::1]:${port}`,
+		]) {
 			expect(await status(`http://${host}/api/health`)).toBe(200);
 			expect(await status("http://evil.example/api/health", host)).toBe(200);
 		}
 		for (const host of [
 			"evil.example",
-			"evil.example:5173",
+			`evil.example:${port}`,
 			"localhost",
 			"localhost:5174",
-			"localhost.evil.example:5173",
+			`localhost.evil.example:${port}`,
 			"",
 		])
 			expect(await status(health, host)).toBe(403);
 		for (const path of ["/", "/assets/main.js", "/favicon.ico", "/mcp"])
-			expect(await status(`http://evil.example:5173${path}`)).toBe(403);
+			expect(await status(`http://evil.example:${port}${path}`)).toBe(403);
 	});
 
 	it("answers nobody on another machine, whatever they call this one", async () => {
 		const from = async (address: string) => {
 			const requestIP = () => ({ address });
-			const url = "http://localhost:5173/api/health";
+			const url = `${site}/api/health`;
 			return (await app.request(url, {}, { requestIP })).status;
 		};
 		for (const here of ["127.0.0.1", "::1", "::ffff:127.0.0.1"])
@@ -140,7 +148,7 @@ describe("hono app", () => {
 		}
 		// (What runs at the usual port may be anything, once the studio is at another.)
 		for (const other of [
-			"http://localhost:5173",
+			site,
 			"https://localhost:5180",
 			"http://evil.example",
 			"null",
@@ -152,26 +160,22 @@ describe("hono app", () => {
 
 	it("serves the frontend and reports a missing build", async () => {
 		vi.spyOn(fs, "readFile").mockResolvedValueOnce("<html>studio</html>");
-		expect(await (await app.request("http://localhost:5173/")).text()).toBe(
+		expect(await (await app.request(`${site}/`)).text()).toBe(
 			"<html>studio</html>",
 		);
 		vi.spyOn(fs, "readFile").mockRejectedValueOnce(new Error("missing"));
-		expect(
-			(await app.request("http://localhost:5173/missing-build")).status,
-		).toBe(404);
+		expect((await app.request(`${site}/missing-build`)).status).toBe(404);
 	});
 
 	it("rejects unknown API paths", async () => {
-		expect(
-			(await app.request("http://localhost:5173/api/missing")).status,
-		).toBe(404);
+		expect((await app.request(`${site}/api/missing`)).status).toBe(404);
 	});
 
 	it("handles application, Hono, and generic errors", async () => {
 		const request = (path: string) =>
-			app.request(`http://localhost:5173${path}`, {
+			app.request(`${site}${path}`, {
 				method: "POST",
-				headers: { Origin: "http://localhost:5173" },
+				headers: { Origin: site },
 			});
 		const applicationError = await request("/api/test-app-error");
 		expect(applicationError.status).toBe(400);
@@ -193,10 +197,10 @@ describe("hono app", () => {
 				res: new Response(body, { status: 409 }),
 			});
 		});
-		const response = await composedApp.request(
-			"http://localhost:5173/api/unreadable",
-			{ method: "POST", headers: { Origin: "http://localhost:5173" } },
-		);
+		const response = await composedApp.request(`${site}/api/unreadable`, {
+			method: "POST",
+			headers: { Origin: site },
+		});
 		expect(response.status).toBe(409);
 		expect(await response.json()).toEqual({ message: "Conflict" });
 	});
@@ -206,9 +210,9 @@ describe("hono app", () => {
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
 		const request = (path: string) =>
-			app.request(`http://localhost:5173${path}`, {
+			app.request(`${site}${path}`, {
 				method: "POST",
-				headers: { Origin: "http://localhost:5173" },
+				headers: { Origin: site },
 			});
 
 		try {

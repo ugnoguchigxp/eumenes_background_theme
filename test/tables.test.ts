@@ -82,6 +82,23 @@ test("what is at the mark of a table lies on it, is taken from there, and is put
 	expect(highOf(sceneAt(one!, one!.to).things.get("mug"))).toBe(0);
 });
 
+test("a flat rug is in the way of nothing at its mark but another rug: rolled up it is", () => {
+	const of = (...all: Asked[]) => {
+		const props = Object.fromEntries(all.map((one, i) => [`p${i}`, one]));
+		const at = Object.fromEntries(
+			["ann", ...Object.keys(props)].map((id) => [id, "square"]),
+		);
+		return faults(work("stone-square", at, props)).map(([kind]) => kind);
+	};
+	const rug: Asked = ["rug", { kind: "persian" }];
+	expect(of(rug, ["table"], mug)).toEqual([]);
+	expect(of(["stool"], rug)).toEqual([]);
+	expect(of(rug, rug)).toEqual(["crowded"]);
+	expect(of(["rug", { kind: "yoga-mat", lies: "rolled" }], ["stool"])).toEqual([
+		"crowded",
+	]);
+});
+
 test("one brings something to a table and lays it on that", () => {
 	const at = { ...square, bob: "glasshouse", mug: "glasshouse" };
 	const [one] = played(

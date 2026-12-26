@@ -83,13 +83,13 @@
 | 外から取り寄せた大きな元データやモデル | `downloads/<名前>/` | 載せない | `--downloads` を付けたときだけ消える |
 | エピソードの録音（LARM が作った声・効果音・BGM） | 台本の隣の、同じ名前のフォルダ（`scripts/play/tales/<作品>/`） | 載せる | 消えない |
 | 画面が読む部品の GLB と WebP | `src/parts/<部品>/assets/`、`src/props/modelled/assets/` など | 載せる | 消えない |
-| 1点の部品として完成した、どのソフトでも読める GLB | `models/<作り元>/` | 載せる | 消えない |
+| 1点の部品として完成した GLB。どのソフトでも読める。`models/things/` だけはウェブ用の圧縮版で、読む側に meshopt が要る | `models/<作り元>/` | 載せる | 消えない |
 | GLB の確認の写真・値の両端の一覧・下書き・落第品・値を変えた試作・圧縮前の GLB | `verification-reports/models/` など | 載せない | 消える |
 | 台本、コード、最終の `.blend` | それぞれの作り元 | 載せる | 消えない |
 
 - 1つの作業の物は、`verification-reports/` に作業名のフォルダを1つ作り、全部その中に出す。直下にファイルを散らさない。設計書がある作業は、設計書と同じ名前にする。
 - 絵・動画・音・ログを、リポジトリの根や `scripts/`・`src/`・`docs/`・`spec/`・`test/` に出さない。`test/kept-files.test.ts` が、git に載る所にある物を種類と場所で調べ、`bun run check` を落とす。落ちたら `verification-reports/` へ移す。試験の方を直すのは、git に載せる物の種類を利用者と決めたときだけ。
-- 完成した GLB を手で写さない。`scripts/thing.ts`・`bake.ts`・`recipe.ts` を値や `--draft`・`--detail` を付けずに走らせると、検査に通った1点だけが `models/` に入り、写真は `verification-reports/` に出る。物の形や元のモデルを変えたら作り直す（物の全部は `bun scripts/things/keep.ts` で数秒）。足りない物、消した物の残り、形の古い物は `test/finished-models.test.ts` が落とす。街区や部屋のように値から組む場面は、部品ではないので `models/` に入れない。
+- 完成した GLB を手で写さない。`scripts/thing.ts`・`bake.ts`・`recipe.ts` を値や `--draft`・`--detail` を付けずに走らせると、検査に通った1点だけが `models/` に入り、写真は `verification-reports/` に出る。物の形や元のモデルを変えたら作り直す（物の全部は `bun scripts/things/keep.ts` で30秒ほど）。足りない物、消した物の残り、形の古い物は `test/finished-models.test.ts` が落とす。街区や部屋のように値から組む場面は、部品ではないので `models/` に入れない。
 - `verification-reports/` に、後で要る物を置かない。確かめた結果は、`spec/` に文章と数字で書く。
 - 確認の絵は WebP で出す。前後を比べた絵は1枚に並べ、元の PNG は残さない。同じ絵を撮り直すときは、別名を増やさず上書きする。
 - 合意待ちの試作のように、しばらく残す物は、そのフォルダに `KEEP.md` を置き、1行目に理由と、いつ消してよいかを書く。用が済んだら `KEEP.md` を消す。
@@ -99,7 +99,7 @@
 
 - モデル作りに Blender などの道具を使ってよい。git に残すのは、最終の `.blend`、画面で使う GLB と WebP、作るスクリプト、人の作り手が使う縮小した人体データ（`scripts/people/people.bin`）とそのライセンスの写し、エピソードの録音と見本の音だけ。
   - 最終の `.blend` は `scripts/<作り元>/` の直下に、1つのモデルにつき1つ置く。
-  - 1点の部品として完成した、どのソフトでも読める GLB は `models/<作り元>/` に置く（利用者の決定、2026-12-26）。物の関数の `things/`、模様を焼いた `town/`・`steamtown/`・`ringtown/`・`craft/`・`hangar/`、レシピの `recipes/`、Kakudo の物流の画面に渡す `logistics/`。写真は置かない。Eumenes には配らず、テーマも部品も読まない。映像の素材としては `bun run film catalog` で探せる。
+  - 1点の部品として完成した GLB は `models/<作り元>/` に置く（利用者の決定、2026-12-26）。どのソフトでも読める形にする。`things/` だけは、1点 10 KB 以下を目標にしたウェブ用の圧縮版にする（利用者の決定、2026-12-26）。Blender などで開く版は `bun scripts/thing.ts <名前> --plain` で書き出す。物の関数の `things/`、模様を焼いた `town/`・`steamtown/`・`ringtown/`・`craft/`・`hangar/`、レシピの `recipes/`、Kakudo の物流の画面に渡す `logistics/`。写真は置かない。Eumenes には配らず、テーマも部品も読まない。映像の素材としては `bun run film catalog` で探せる。
   - 途中の物（作業中や版違いの `.blend`、`.blend1`、圧縮前の GLB、焼き込みの絵、確認の写真）は載せず、`verification-reports/` に出す。
 - **Blender は、このMacで同時に2つまで動かす。** 誰が動かしたかを問わず、サブエージェントの分も数える。`scripts/workshop.ts` か `scripts/blender.ts` を通し、直接は起動しない。
 - README の紹介用の絵だけは `docs/images/` に置く（512×512、WebP の品質60、1枚 100 KB 以下）。

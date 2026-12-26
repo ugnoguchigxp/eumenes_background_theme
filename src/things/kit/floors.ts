@@ -12,7 +12,7 @@ import type {
 import type { StuffName } from "../../parts/household/kinds";
 
 export const outlines = ["square", "rounded", "round", "oval"] as const;
-export const edges = ["cut", "seam", "fringe", "cloth"] as const;
+export const edges = ["raw", "seam", "fringe", "cloth"] as const;
 /** What a floor's face is like, whatever its size and whatever has come onto it. */
 export type FloorFace = Omit<
 	Surface,

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
 import { sample } from "../../shared/play";
 import * as playing from "../modules/works/playing";
-import { openApp } from "../test/app";
+import { openApp, site } from "../test/app";
 
 const token = "a-token-for-the-tests-of-the-studio";
 let app: Awaited<ReturnType<typeof openApp>>;
@@ -74,11 +74,12 @@ describe("/mcp", () => {
 			expect(response.headers.get("WWW-Authenticate")).toBe("Bearer");
 			expect(await response.text()).not.toContain(token);
 		}
-		for (const Origin of ["http://localhost:5173", "http://127.0.0.1:5173"])
+		const { port } = new URL(site);
+		for (const Origin of [site, `http://127.0.0.1:${port}`])
 			expect(await status({ Origin })).toBe(200);
 		for (const Origin of ["http://evil.example", "http://localhost:80", "null"])
 			expect(await status({ Origin })).toBe(403);
-		expect(await status({ Host: "evil.example:5173" })).toBe(403);
+		expect(await status({ Host: `evil.example:${port}` })).toBe(403);
 	});
 
 	it("is not there without a token", async () => {
@@ -122,7 +123,7 @@ describe("/mcp", () => {
 		const { id, ...first } = await done("create_work", { work: sample });
 		expect(first).toMatchObject({ revision: 1, faults: [] });
 		expect(first.seconds).toBeGreaterThan(20);
-		expect(first.url).toBe(`http://localhost:5173/works/${id}/play`);
+		expect(first.url).toBe(`${site}/works/${id}/play`);
 		expect((await done("list_works")).works[0]).toMatchObject({
 			title: sample.title,
 			faults: 0,

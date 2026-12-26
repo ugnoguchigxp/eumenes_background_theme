@@ -350,9 +350,7 @@ void main() {
 	vec3 facet = normalize(cross(dx, dy));
 	facet *= dot(facet, view) < 0.0 ? -1.0 : 1.0;
 	float footprint = max(length(dx), length(dy));
-	float sun = vShadow * cloudShadow(vPos, footprint);
-	vec3 c = glacierIce(vPos.xz, vInto, facet, view, footprint, sun);
-	if (uPolished) c = polishedLand(c, facet, view, sun, alloyFinish(facet,0.29), vec4(0.0));
+	vec3 c = glacierIce(vPos.xz, vInto, facet, view, footprint, vShadow * cloudShadow(vPos, footprint));
 	float fog = 1.0 - exp(-airDepth(eye, -view, dist));
 	fog = max(fog, smoothstep(uFar * 0.6, uFar * 0.97, level));
 	colour = vec4(mix(c, hazeColour(-view), fog), dist);

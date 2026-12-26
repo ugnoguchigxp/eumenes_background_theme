@@ -5,6 +5,7 @@ import {
 	LinearFilter,
 	RGBAFormat,
 	UnsignedByteType,
+	Vector2,
 	Vector3,
 } from "three";
 import {
@@ -16,9 +17,12 @@ import {
 	type Sight,
 	sightOf,
 } from "../../algorithms/rooms";
+import type { Mesh } from "../../algorithms/mesh";
 import { randomOf } from "../../algorithms/random";
 import { type Outside, planOutside } from "../../algorithms/outside";
 import { pause } from "../../parts/compile-ahead";
+import { layersOf } from "../../parts/floors/glsl";
+import { floorValues } from "../../parts/floors/three";
 import { createOutside } from "../../parts/outside/three";
 import { type RoomStuff, roomTable } from "../../parts/rooms/kinds";
 import type { StagePlan } from "../../play";
@@ -27,7 +31,8 @@ import { buildRoom, type Planned } from "../../rooms";
 import type { Top } from "../contact";
 import { type Room, roomStage } from "../room";
 import { roomVertex, skyVertex, shownGlsl } from "../room-glsl";
-import { heapsOf, type Standing } from "./build";
+import { heapOfRug, heapsOf, type Standing } from "./build";
+import { type Faced, floorOf } from "./floors";
 import { lampLights, type Light, lightOf, litAt } from "./light";
 import { type Lit, shadersOf, shadowMapOf, skyFragment } from "./shaders";
 
@@ -55,6 +60,7 @@ function seesOutside(opening: Opening) {
 /** What stands in it besides: its pieces, what it takes of the light on the floor, and what a thing can lie on. */
 export type Furnished = {
 	pieces: readonly Piece<RoomStuff>[];
+	rugs: readonly { shape: Mesh; face: Faced }[];
 	standing: readonly Standing[];
 	tops: readonly Top[];
 };
@@ -70,7 +76,8 @@ export function roomDrawn(
 ): MakeStage {
 	return roomStage((): Room<Light> => {
 		const built = buildRoom(planned);
-		const { left, right, back, front } = boundsOf(planned.outline);
+		const bounds = boundsOf(planned.outline);
+		const { left, right, back, front } = bounds;
 		const top = planned.high + planned.ceiling.rise;
 		const middle = [(left + right) / 2, 1.2, (back + front) / 2] as const;
 		/** From there to what is farthest from it. */
@@ -108,7 +115,7 @@ export function roomDrawn(
 					)
 				: undefined;
 		const shadow = shadowMapOf(reach);
-		const { fragment, people } = shadersOf(shadow, lights, lamps, sight);
+		const { fragmentOf, people } = shadersOf(shadow, lights, lamps, sight);
 		const own = {
 			...outside?.uniforms,
 			uSight: { value: map },
@@ -136,7 +143,7 @@ export function roomDrawn(
 				eaves: top,
 			},
 			shaders: {
-				room: { vertex: roomVertex, fragment },
+				room: { vertex: roomVertex, fragment: fragmentOf() },
 				sky: {
 					vertex: skyVertex,
 					fragment: outside?.sky ?? skyFragment(yard),
@@ -166,17 +173,43 @@ export function roomDrawn(
 			},
 			async build(seed, shared) {
 				await pause();
-				const { pieces = [], standing } = furnished ?? {};
+				const { pieces = [], rugs = [], standing } = furnished ?? {};
 				const heaps = heapsOf(
 					{ ...built, pieces: [...built.pieces, ...pieces] },
 					randomOf(seed, 307),
 					standing,
 				);
+				const { floor, drawn, ...others } = heaps;
+				/** What is laid is drawn by its layers. */
+				const face = floorOf(planned.finish.floor, bounds);
+				const faces = [
+					...(face ? [{ heap: floor, face }] : []),
+					...rugs.map(({ shape, face }) => ({ heap: heapOfRug(shape), face })),
+				].map(({ heap, face }) => {
+					const { surface, colours, middle, turn, foot } = face;
+					const { uniforms, dispose } = floorValues(surface, colours);
+					const values = {
+						...uniforms,
+						uFloorMiddle: { value: new Vector3(...middle, foot) },
+						uFloorTurned: {
+							value: new Vector2(Math.cos(turn), Math.sin(turn)),
+						},
+					};
+					return {
+						heap,
+						fragment: fragmentOf(layersOf(surface)),
+						values,
+						dispose,
+					};
+				});
 				const scenery = outside?.build(shared);
 				return {
-					...heaps,
+					...others,
+					drawn: face ? drawn : [floor, ...drawn],
+					laid: faces,
 					more: scenery?.meshes,
 					dispose: () => {
+						for (const it of faces) it.dispose();
 						map.dispose();
 						scenery?.dispose();
 					},

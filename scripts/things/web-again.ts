@@ -42,7 +42,7 @@ const joined = (shape: Faces, all: readonly Faces[]) =>
 	);
 
 /** The pieces of a shape that hang together at their corners. */
-function hanging(shape: Faces): Faces[] {
+export function hanging(shape: Faces): Faces[] {
 	const { position, index } = shape;
 	const root = new Map<string, string>();
 	const rootOf = (name: string): string => {

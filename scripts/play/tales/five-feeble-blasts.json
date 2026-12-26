@@ -1,0 +1,1497 @@
+{
+	"format": 2,
+	"title": "大きな船の、小さな警笛",
+	"seed": 501,
+	"cast": [
+		{
+			"id": "captain",
+			"name": "艦長",
+			"person": {
+				"seed": 7101,
+				"sex": 1,
+				"age": 52,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "none",
+					"grey": 0.6
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "brown",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#c2b18c",
+					"bottomColour": "#a8966f",
+					"shoeColour": "#4a3a2c"
+				},
+				"body": {
+					"height": 0.8,
+					"shoulderWidth": 0.5
+				}
+			},
+			"voice": {
+				"name": "man-commanding"
+			}
+		},
+		{
+			"id": "navigator",
+			"name": "航海長",
+			"person": {
+				"seed": 7102,
+				"sex": 1,
+				"age": 41,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "brown",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#c2b18c",
+					"bottomColour": "#a8966f",
+					"shoeColour": "#4a3a2c"
+				}
+			},
+			"voice": {
+				"name": "man-calm"
+			}
+		},
+		{
+			"id": "chief",
+			"name": "班長",
+			"person": {
+				"seed": 7103,
+				"sex": 1,
+				"age": 44,
+				"origin": {
+					"white": 0.4,
+					"black": 0.6
+				},
+				"hair": {
+					"kind": "buzz",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "square",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "brown",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#c2b18c",
+					"bottomColour": "#a8966f",
+					"shoeColour": "#4a3a2c"
+				},
+				"body": {
+					"weight": 0.8,
+					"muscle": 0.6
+				}
+			},
+			"voice": {
+				"name": "man-rough"
+			}
+		},
+		{
+			"id": "helm",
+			"name": "操舵員",
+			"person": {
+				"seed": 7104,
+				"sex": 1,
+				"age": 24,
+				"origin": {
+					"asian": 0.5,
+					"white": 0.5
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "black",
+					"beard": "none"
+				},
+				"wear": {
+					"top": "workShirt",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "workBoots",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#8ba3b5",
+					"bottomColour": "#3f4d63",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "young-man-serious"
+			}
+		},
+		{
+			"id": "rookie",
+			"name": "記録係",
+			"person": {
+				"seed": 7105,
+				"sex": 1,
+				"age": 20,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"kind": "messy",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBlond",
+					"beard": "none",
+					"freckles": 0.6
+				},
+				"wear": {
+					"top": "workShirt",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "workBoots",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#8ba3b5",
+					"bottomColour": "#3f4d63",
+					"shoeColour": "#302f34"
+				},
+				"body": {
+					"weight": -0.6
+				}
+			},
+			"voice": {
+				"name": "young-man-bright"
+			}
+		},
+		{
+			"id": "engineer",
+			"name": "機関室の人",
+			"person": {
+				"seed": 7106,
+				"sex": 1,
+				"age": 38,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "stubble"
+				},
+				"wear": {
+					"top": "tee",
+					"over": "none",
+					"bottom": "jumpsuit",
+					"shoes": "workBoots",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#d8d2c4",
+					"bottomColour": "#56677a",
+					"shoeColour": "#302f34"
+				},
+				"body": {
+					"muscle": 0.8
+				}
+			},
+			"voice": {
+				"name": "man-soft"
+			}
+		},
+		{
+			"id": "hutchins",
+			"name": "エドウィン・ハッチンス",
+			"person": {
+				"seed": 7107,
+				"sex": 1,
+				"age": 36,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"kind": "waves",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "full"
+				},
+				"wear": {
+					"top": "shirtRolled",
+					"over": "none",
+					"bottom": "chinos",
+					"shoes": "loafers",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"topColour": "#8a6a55",
+					"bottomColour": "#7d7a6c",
+					"shoeColour": "#5a4636"
+				}
+			},
+			"voice": {
+				"name": "older-man-kind"
+			}
+		}
+	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "chart",
+			"name": "海図",
+			"prop": "letter",
+			"values": {
+				"says": "map",
+				"stuff": "pages",
+				"wide": 0.4,
+				"deep": 0.34
+			}
+		},
+		{
+			"id": "horn",
+			"name": "手押しの警笛",
+			"prop": "hand-horn"
+		},
+		{
+			"id": "pages",
+			"name": "記録",
+			"prop": "letter",
+			"values": {
+				"says": "lines",
+				"stuff": "paper"
+			}
+		}
+	],
+	"stages": {
+		"bridge": {
+			"name": "船を動かす部屋",
+			"like": "room",
+			"values": {
+				"wide": 8,
+				"deep": 5.4,
+				"high": 2.5,
+				"windows": 4,
+				"window": "fixed",
+				"windowWide": 1.5,
+				"windowHigh": 0.95,
+				"windowLow": 1.1,
+				"outside": "sea",
+				"outsideHeight": 8,
+				"wallStuff": "ribbed-wall",
+				"floorStuff": "painted-floor",
+				"ceilingStuff": "steel-ceiling",
+				"lamps": 3,
+				"lamp": "flush",
+				"door": "flush",
+				"trimStuff": "grey-body",
+				"windowStuff": "black-steel",
+				"doorStuff": "grey-body",
+				"crown": "no"
+			}
+		},
+		"engine": {
+			"name": "機関室",
+			"like": "room",
+			"values": {
+				"style": "warehouse",
+				"wide": 6,
+				"deep": 5,
+				"high": 3.2,
+				"windows": 0,
+				"wallStuff": "ribbed-wall",
+				"floorStuff": "painted-floor"
+			}
+		},
+		"deck": {
+			"name": "甲板",
+			"like": "stone-quay",
+			"values": {
+				"town": "none",
+				"beyond": "sea",
+				"floor": "asphalt",
+				"lamps": "none",
+				"benches": 0,
+				"bins": 0,
+				"bollards": 0,
+				"trees": "none",
+				"border": "none"
+			}
+		}
+	},
+	"scenes": [
+		{
+			"id": "home",
+			"title": "もうすぐ港",
+			"stage": "bridge",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"captain": "by-the-window",
+					"navigator": "floor-middle-beside",
+					"helm": "floor-middle",
+					"chief": "behind-table",
+					"rookie": "behind-table-beside",
+					"hutchins": "inside-door",
+					"chart": "table-middle",
+					"pages": "hutchins"
+				},
+				"are": {
+					"pages": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "一九八〇年代。数日の訓練を終えた軍艦が、港へ帰ってきました。",
+							"voice": {
+								"read": "せんきゅうひゃくはちじゅうねんだい。数日の訓練を終えた軍艦が、港へ帰ってきました。"
+							}
+						},
+						{
+							"id": "e2",
+							"do": "gesture",
+							"who": "helm",
+							"how": "stretch"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e3",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "glad"
+						},
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "rookie",
+							"text": "桟橋まで、飛ばしましょう。日が暮れる前に、降りられます。",
+							"voice": {
+								"read": "さんばしまで、飛ばしましょう。日が暮れる前に、降りられます。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e5",
+							"do": "use",
+							"who": "hutchins",
+							"what": "pages",
+							"how": "take-out"
+						},
+						{
+							"id": "e6",
+							"do": "narrate",
+							"text": "部屋の隅にいるのは、研究者の、エドウィン・ハッチンス。人が力を合わせて考えるところを、録画しています。",
+							"voice": {
+								"read": "部屋の隅にいるのは、研究者の、エドウィン・ハッチンス。ひとが力を合わせて考えるところを、録画しています。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e7",
+							"do": "look",
+							"who": "rookie",
+							"at": "hutchins"
+						},
+						{
+							"id": "e8",
+							"do": "say",
+							"who": "rookie",
+							"text": "すみません。今日は、何も、起きませんよ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "engine",
+			"title": "機関室",
+			"stage": "engine",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"engineer": "floor-middle"
+				}
+			},
+			"beats": [
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "engineer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "engineer",
+							"text": "機関室です。蒸気の圧力が、落ちています。原因は、不明。エンジンを、止めます。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e11",
+							"do": "narrate",
+							"text": "この船は、蒸気が無いと、走ることも、止まることも、できません。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e12",
+							"do": "feel",
+							"who": "engineer",
+							"mood": "troubled"
+						},
+						{
+							"id": "e13",
+							"do": "say",
+							"who": "engineer",
+							"text": "いかりを、下ろすことを、お勧めします！"
+						},
+						{
+							"id": "e14",
+							"do": "gesture",
+							"who": "engineer",
+							"how": "call-out"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "silence",
+			"title": "静かな部屋",
+			"stage": "bridge",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"captain": "by-the-window",
+					"navigator": "floor-middle-beside",
+					"helm": "floor-middle",
+					"chief": "behind-table",
+					"rookie": "behind-table-beside",
+					"hutchins": "inside-door",
+					"chart": "table-middle",
+					"pages": "hutchins"
+				},
+				"are": {
+					"pages": "kept",
+					"light": "off"
+				}
+			},
+			"beats": [
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e15",
+							"do": "look",
+							"who": "captain",
+							"at": "helm"
+						},
+						{
+							"id": "e16",
+							"do": "say",
+							"who": "captain",
+							"text": "いかりの係に、知らせろ。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "艦長の声は、退屈そうなほど、落ち着いていました。でも、上着を脱いだ人のシャツは、汗でびしょぬれでした。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e18",
+							"do": "narrate",
+							"text": "四十秒で、電気も消えました。船は、狭い水路を、すべっていきます。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "feel",
+							"who": "helm",
+							"mood": "troubled"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "helm",
+							"text": "舵が、利きません！",
+							"voice": {
+								"read": "かじが、ききません！"
+							}
+						},
+						{
+							"id": "e21",
+							"do": "gesture",
+							"who": "helm",
+							"how": "despair"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "船の後ろで、二人の男が、手で歯車を回します。",
+							"voice": {
+								"read": "船の後ろで、ふたりの男が、手で歯車を回します。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "navigator",
+							"mood": "angry"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "navigator",
+							"text": "頼む。この野郎、曲がれ。"
+						},
+						{
+							"id": "e25",
+							"do": "gesture",
+							"who": "navigator",
+							"how": "clench"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e26",
+							"do": "feel",
+							"who": "helm",
+							"mood": "glad"
+						},
+						{
+							"id": "e27",
+							"do": "say",
+							"who": "helm",
+							"text": "戻りました！"
+						},
+						{
+							"id": "e28",
+							"do": "gesture",
+							"who": "helm",
+							"how": "fist-pump"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e29",
+							"do": "feel",
+							"who": "navigator",
+							"mood": "smirk"
+						},
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "navigator",
+							"text": "艦長。エンジン無しで船を飛ばすのは、生まれて初めてです。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e31",
+							"do": "narrate",
+							"text": "航海長は、もと、ヘリコプターの操縦士でした。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e32",
+							"do": "look",
+							"who": "rookie",
+							"at": "by-the-window"
+						},
+						{
+							"id": "e33",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "surprised"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "rookie",
+							"text": "班長。あの浮きに、ぶつかりそうです。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e35",
+							"do": "look",
+							"who": "chief",
+							"at": "rookie"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "chief",
+							"text": "もう一度、言ってくれ。"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e37",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e38",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "calm"
+						},
+						{
+							"id": "e39",
+							"do": "say",
+							"who": "rookie",
+							"text": "なんでもないです。"
+						},
+						{
+							"id": "e40",
+							"do": "gesture",
+							"who": "rookie",
+							"how": "shake-head"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "浮きは、すぐ横を、通りすぎました。どれだけ近かったのか、部屋の人たちは、最後まで知りませんでした。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "sail",
+			"title": "ヨット",
+			"stage": "bridge",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"captain": "by-the-window",
+					"navigator": "floor-middle-beside",
+					"helm": "floor-middle",
+					"chief": "behind-table",
+					"rookie": "behind-table-beside",
+					"hutchins": "inside-door",
+					"chart": "table-middle",
+					"pages": "hutchins",
+					"horn": "chief"
+				},
+				"are": {
+					"pages": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e42",
+							"do": "narrate",
+							"text": "あと少しで、いかりを下ろせる。そのとき、小さなヨットが、船の前を、横切り始めました。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "navigator",
+							"mood": "angry"
+						},
+						{
+							"id": "e44",
+							"do": "say",
+							"who": "navigator",
+							"text": "警笛！"
+						},
+						{
+							"id": "e45",
+							"do": "gesture",
+							"who": "navigator",
+							"how": "point",
+							"to": "helm"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e46",
+							"do": "narrate",
+							"text": "この船の警笛は、とても大きな音がします。ただし、蒸気で鳴ります。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "helm",
+							"mood": "troubled"
+						},
+						{
+							"id": "e48",
+							"do": "say",
+							"who": "helm",
+							"text": "蒸気、ありません。"
+						},
+						{
+							"id": "e49",
+							"do": "gesture",
+							"who": "helm",
+							"how": "shake-head"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e50",
+							"do": "look",
+							"who": "rookie",
+							"at": "chief"
+						},
+						{
+							"id": "e51",
+							"do": "give",
+							"who": "chief",
+							"what": "horn",
+							"to": "rookie"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e52",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e53",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "surprised"
+						},
+						{
+							"id": "e54",
+							"do": "say",
+							"who": "rookie",
+							"text": "これを、ですか。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "deck",
+			"title": "五回",
+			"stage": "deck",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"rookie": "by-the-water",
+					"horn": "rookie"
+				}
+			},
+			"beats": [
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e55",
+							"do": "shot",
+							"shot": "at-the-water"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "甲板の人たちは、ぶつかるところを見ようと、船の先へ走りました。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "calm"
+						},
+						{
+							"id": "e58",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e59",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "troubled"
+						},
+						{
+							"id": "e60",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "rookie",
+							"text": "あのう！軍艦です！"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e62",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "rookie",
+							"text": "大きいほうが、軍艦です！"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e64",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e65",
+							"do": "narrate",
+							"text": "論文には、こうあります。「弱々しい音が、五回」。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e66",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "surprised"
+						},
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "ヨットは、船の先に、隠れました。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e68",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e69",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "relieved"
+						},
+						{
+							"id": "e70",
+							"do": "narrate",
+							"text": "数秒後。ヨットは、帆を張ったまま、反対側へ、出てきました。"
+						},
+						{
+							"id": "e71",
+							"do": "gesture",
+							"who": "rookie",
+							"how": "bow"
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e72",
+							"do": "narrate",
+							"text": "警笛が聞こえていたのかどうかは、分かりません。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "sums",
+			"title": "足し算",
+			"stage": "bridge",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"horn": "inside-door",
+					"captain": "by-the-window",
+					"navigator": "floor-middle-beside",
+					"helm": "floor-middle",
+					"chief": "behind-table",
+					"rookie": "behind-table-beside",
+					"hutchins": "inside-door",
+					"chart": "table-middle",
+					"pages": "hutchins"
+				},
+				"are": {
+					"pages": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e73",
+							"do": "narrate",
+							"text": "いかりは、無事に、下ろせました。でも、方角を教える機械が、壊れたまま。船の場所は、人が計算します。"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e74",
+							"do": "say",
+							"who": "chief",
+							"text": "足し算、九回だ。順番は、こう覚えろ。「死んだ男は、二回、投票できるか」。"
+						},
+						{
+							"id": "e75",
+							"do": "gesture",
+							"who": "chief",
+							"how": "count"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e76",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "troubled"
+						},
+						{
+							"id": "e77",
+							"do": "say",
+							"who": "rookie",
+							"text": "今、死んだ男の話は、やめてください。"
+						}
+					]
+				},
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e78",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "smirk"
+						},
+						{
+							"id": "e79",
+							"do": "say",
+							"who": "rookie",
+							"text": "班長。今、電卓に、負けましたね。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e80",
+							"do": "feel",
+							"who": "chief",
+							"mood": "angry"
+						},
+						{
+							"id": "e81",
+							"do": "look",
+							"who": "chief",
+							"at": "rookie"
+						},
+						{
+							"id": "e82",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e83",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "troubled"
+						},
+						{
+							"id": "e84",
+							"do": "say",
+							"who": "rookie",
+							"text": "冗談です。現代の、技術ってやつです。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e85",
+							"do": "feel",
+							"who": "chief",
+							"mood": "laughing"
+						},
+						{
+							"id": "e86",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "laughing"
+						},
+						{
+							"id": "e87",
+							"do": "feel",
+							"who": "helm",
+							"mood": "laughing"
+						},
+						{
+							"id": "e88",
+							"do": "feel",
+							"who": "navigator",
+							"mood": "laughing"
+						},
+						{
+							"id": "e89",
+							"do": "say",
+							"who": "chief",
+							"text": "その現代の技術で、しめてやろうか。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e90",
+							"do": "narrate",
+							"text": "足し算の順番は、なんと、十三通り。めちゃくちゃでした。"
+						},
+						{
+							"id": "e91",
+							"do": "gesture",
+							"who": "rookie",
+							"how": "despair"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e92",
+							"do": "feel",
+							"who": "chief",
+							"mood": "calm"
+						},
+						{
+							"id": "e93",
+							"do": "narrate",
+							"text": "ところが、続けるうちに。一人が前半を足し、もう一人が後半を足す。九回の足し算が、五回になっていました。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e94",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "glad"
+						},
+						{
+							"id": "e95",
+							"do": "say",
+							"who": "rookie",
+							"text": "班長。この分担、いつ、考えたんですか。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e96",
+							"do": "feel",
+							"who": "chief",
+							"mood": "surprised"
+						},
+						{
+							"id": "e97",
+							"do": "say",
+							"who": "chief",
+							"text": "おまえが、考えたんだろう。"
+						}
+					]
+				},
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e98",
+							"do": "look",
+							"who": "helm",
+							"at": "rookie"
+						},
+						{
+							"id": "e99",
+							"do": "say",
+							"who": "helm",
+							"text": "こっちを、見ないでください。"
+						},
+						{
+							"id": "e100",
+							"do": "gesture",
+							"who": "helm",
+							"how": "refuse"
+						}
+					]
+				},
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e101",
+							"do": "narrate",
+							"text": "分担を計画した人は、だれも、いませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b54",
+					"events": [
+						{
+							"id": "e102",
+							"do": "use",
+							"who": "hutchins",
+							"what": "pages",
+							"how": "take-out"
+						},
+						{
+							"id": "e103",
+							"do": "say",
+							"who": "hutchins",
+							"text": "答えは、そこにいた、どの人よりも先に、組織そのものが、見つけていたのです。"
+						}
+					]
+				},
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e104",
+							"do": "say",
+							"who": "hutchins",
+							"text": "艦長も、航海長も、班長も。一人だけでは、だれ一人、この船を無事に止めることは、できませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b56",
+					"events": [
+						{
+							"id": "e105",
+							"do": "feel",
+							"who": "rookie",
+							"mood": "glad"
+						},
+						{
+							"id": "e106",
+							"do": "say",
+							"who": "rookie",
+							"text": "警笛も、ですか。"
+						}
+					]
+				},
+				{
+					"id": "b57",
+					"events": [
+						{
+							"id": "e107",
+							"do": "look",
+							"who": "hutchins",
+							"at": "pages"
+						},
+						{
+							"id": "e108",
+							"do": "narrate",
+							"text": "論文には、「弱々しい」としか、ありません。"
+						},
+						{
+							"id": "e109",
+							"do": "gesture",
+							"who": "rookie",
+							"how": "despair"
+						}
+					]
+				},
+				{
+					"id": "b58",
+					"events": [
+						{
+							"id": "e110",
+							"do": "narrate",
+							"text": "ハッチンスの論文から、訳して縮め、何人かを、一人にまとめました。「大きいほうが、軍艦です」や、分担のやり取りは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -12,16 +12,8 @@ export type Plan = {
 	cell: readonly [number, number];
 	cells: Uint8Array<ArrayBuffer>;
 };
-export const patterns = [
-	"plain",
-	"line",
-	"stripes",
-	"checks",
-	"medallion",
-	"allover",
-	"kilim",
-] as const;
-export type Pattern = (typeof patterns)[number];
+export type Pattern =
+	"plain" | "line" | "stripes" | "checks" | "medallion" | "allover" | "kilim";
 
 /** The colours of a carpet, by their place in the list. */
 const GROUND = 0;
@@ -51,20 +43,27 @@ function knotted(wide: number, long: number, knot: number) {
 		Math.max(4, Math.round(long / 2 / own)),
 	);
 }
+/** So many halves of what is `each` metres wide go from the middle to the edge: one of them lies across the middle. */
+const halves = (metres: number, each: number) =>
+	2 * Math.max(1, Math.round(metres / 2 / each - 0.5)) + 1;
 /** Stripes along it, so many metres wide or a little more or less, in the first so many colours. */
-export function stripes(wide: number, long: number, each: number, colours: number) {
-	const plan = planOf(wide, long, Math.max(2, Math.round(wide / 2 / each)), 1);
-	for (let i = 0; i < plan.nx; i++) plan.cells[i] = i % colours;
+export function stripes(
+	wide: number,
+	long: number,
+	each: number,
+	colours: number,
+) {
+	const plan = planOf(wide, long, halves(wide, each), 1);
+	for (let i = 0; i < plan.nx; i++) plan.cells[i] = ((i + 1) >> 1) % colours;
 	return plan;
 }
-/** Squares by turns. (One lies in the middle.) */
+/** Squares by turns. */
 export function checks(wide: number, long: number, each: number) {
-	const [nx, nz] = [wide, long].map((v) =>
-		Math.max(2, Math.round(v / 2 / each)),
-	) as [number, number];
+	const [nx, nz] = [halves(wide, each), halves(long, each)];
 	const plan = planOf(wide, long, nx, nz);
 	for (let j = 0; j < nz; j++)
-		for (let i = 0; i < nx; i++) plan.cells[j * nx + i] = (i + j) % 2;
+		for (let i = 0; i < nx; i++)
+			plan.cells[j * nx + i] = (((i + 1) >> 1) + ((j + 1) >> 1)) % 2;
 	return plan;
 }
 
@@ -77,7 +76,8 @@ export function kilim(wide: number, long: number): Plan {
 	const stepped = (v: number) => Math.floor(v / step) * step;
 	// (So many lozenges as go into it evenly.)
 	const inner = long / 2 - 0.15 * of;
-	const pitch = inner / (Math.max(1, Math.round(inner / (0.42 * of) - 0.5)) + 0.5);
+	const pitch =
+		inner / (Math.max(1, Math.round(inner / (0.42 * of) - 0.5)) + 0.5);
 	for (let j = 0; j < nz; j++)
 		for (let i = 0; i < nx; i++) {
 			const [x, y] = [(i + 0.5) * cell[0], (j + 0.5) * cell[1]];
@@ -93,9 +93,7 @@ export function kilim(wide: number, long: number): Plan {
 				const on = y / pitch + 0.5;
 				const far = Math.abs(on - Math.floor(on) - 0.5) * pitch;
 				const ring = (stepped(x) * 0.62 + stepped(far)) / (0.045 * of);
-				colour = [2, 3, 1, 5, 4, 3, 1, 2, 6, 3][
-					Math.min(9, Math.floor(ring))
-				]!;
+				colour = [2, 3, 1, 5, 4, 3, 1, 2, 6, 3][Math.min(9, Math.floor(ring))]!;
 			}
 			cells[j * nx + i] = colour;
 		}
@@ -168,7 +166,13 @@ export function carpet(
 			if (on > 1) return -1;
 			return colours[on > 0.82 ? 0 : on > 0.45 ? 1 : on > 0.24 ? 2 : 3];
 		});
-	const leaf = (x: number, y: number, way: number, size: number, colour: number) => {
+	const leaf = (
+		x: number,
+		y: number,
+		way: number,
+		size: number,
+		colour: number,
+	) => {
 		for (let t = 0; t <= 1; t += 0.06)
 			spot(
 				x + Math.cos(way + t * 0.7) * t * size,
@@ -249,8 +253,11 @@ export function carpet(
 	for (const side of ["x", "y"] as const) {
 		// The small bands have a row of dots.
 		for (const band of [2, 6])
-			along(side, (edges[band]! + edges[band + 1]!) / 2, 0.042 * short, (x, y, k) =>
-				spot(x, y, 0.0105 * short, k % 2 ? RED : BLUE),
+			along(
+				side,
+				(edges[band]! + edges[band + 1]!) / 2,
+				0.042 * short,
+				(x, y, k) => spot(x, y, 0.0105 * short, k % 2 ? RED : BLUE),
 			);
 		// The broad one has a vine that goes from side to side, and a flower in each bend.
 		const run = (side === "x" ? W : L) - mid;
@@ -262,7 +269,13 @@ export function carpet(
 			spot(x, y, knot * 1.1, GREEN);
 			if (s < leaves * step * 0.25) continue;
 			leaves++;
-			leaf(x, y, (side === "x" ? 0.8 : 2.2) + chance() - 0.5, half * 0.5, GREEN);
+			leaf(
+				x,
+				y,
+				(side === "x" ? 0.8 : 2.2) + chance() - 0.5,
+				half * 0.5,
+				GREEN,
+			);
 		}
 		along(side, mid, step, (x, y, k) => {
 			const off = (k % 2 ? 1 : -1) * half * 0.3;
@@ -286,7 +299,10 @@ export function carpet(
 		let far = free(x, y, enough);
 		for (const one of all) {
 			if (far < enough) break;
-			far = Math.min(far, Math.sqrt((one.x - x) ** 2 + (one.y - y) ** 2) - one.r);
+			far = Math.min(
+				far,
+				Math.sqrt((one.x - x) ** 2 + (one.y - y) ** 2) - one.r,
+			);
 		}
 		return far;
 	};

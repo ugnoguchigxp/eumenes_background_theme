@@ -4,6 +4,7 @@ import type { Hour, Registered } from "../src/play";
 import {
 	createShow,
 	type Around,
+	type Feet,
 	type Makers,
 	type PersonDrawn,
 	type PropDrawn,
@@ -26,6 +27,8 @@ export function theatre(
 	registered: Registered,
 	saying?: (text: string) => number,
 	spells?: Makers["spells"],
+	/** Where feet come down: then its stages keep the prints as it snows, and write down how many there are. */
+	feet?: Feet,
 ) {
 	const drawn: { from: Seen; second: number; hour: Hour }[] = [];
 	const stood: {
@@ -36,6 +39,7 @@ export function theatre(
 	}[] = [];
 	const seen: Vector3[] = [];
 	const log: string[] = [];
+	const prints: { all: readonly unknown[]; landed: number }[] = [];
 	const stages: StageDrawn[] = [];
 	/** What a stage waits for to be ready, and what a prop has to be fetched by. */
 	const wait: { until?: Promise<void>; fetched?: Promise<void> } = {};
@@ -49,6 +53,7 @@ export function theatre(
 		renderer,
 		registered,
 		...(saying && { saying }),
+		...(feet && { feet: () => feet }),
 		lost: () => log.push("lost"),
 		makers: {
 			stages: made(registered.stages, () => (_, { seed }) => {
@@ -71,6 +76,12 @@ export function theatre(
 						drawn.push({ from, second, hour });
 						on.push([...actors.children]);
 					},
+					...(feet && {
+						treads: {
+							keeps: ({ weather }) => weather === "snow",
+							set: (all, landed) => void prints.push({ all, landed }),
+						},
+					}),
 					dispose: () => void log.push(`stage ${seed} goes`),
 				};
 				stages.push(stage);
@@ -125,5 +136,5 @@ export function theatre(
 			},
 		},
 	});
-	return { show, drawn, stood, seen, log, stages, on, renderer, wait };
+	return { show, drawn, stood, seen, log, prints, stages, on, renderer, wait };
 }

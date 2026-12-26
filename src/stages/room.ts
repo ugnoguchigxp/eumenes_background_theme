@@ -62,6 +62,8 @@ export type RoomBuilt = {
 	drawn: readonly Heap[];
 	casting: readonly Heap[];
 	clear?: readonly Heap[];
+	/** Each with a shader of its own, and what values that reads besides those of the room. */
+	laid?: readonly { heap: Heap; fragment: string; values: Uniforms }[];
 	/** Seen from within alone, as a ceiling is: one looks down past it from above. */
 	lids?: readonly Heap[];
 	/** Things with a look of their own. */
@@ -258,6 +260,8 @@ export const roomStage =
 			falling,
 		];
 		const turning = new Matrix4();
+		/** From a place of the room to one of the picture: how deep something is that is not where its face is. */
+		const uFloorSeen = { value: new Matrix4() };
 		const origin = new Vector3();
 		const middle = new Vector3(...its.middle);
 		let built: Promise<void> | undefined;
@@ -280,6 +284,18 @@ export const roomStage =
 					scene.add(mesh);
 					made.push(geometry);
 				}
+			for (const { heap, fragment, values } of all.laid ?? []) {
+				const geometry = geometryOf(heap);
+				const material = new ShaderMaterial({
+					uniforms: { ...uniforms, ...values, uFloorSeen },
+					vertexShader: shaders.room.vertex,
+					fragmentShader: fragment,
+				});
+				const mesh = new Mesh(geometry, material);
+				mesh.frustumCulled = false;
+				scene.add(mesh);
+				made.push(geometry, material);
+			}
 			for (const heap of all.casting) {
 				const geometry = geometryOf(heap);
 				const mesh = new Mesh(geometry, dark);
@@ -321,6 +337,10 @@ export const roomStage =
 			shared.uUnproject.value
 				.copy(camera.projectionMatrixInverse)
 				.premultiply(turning);
+			uFloorSeen.value.multiplyMatrices(
+				camera.projectionMatrix,
+				camera.matrixWorldInverse,
+			);
 			set(shared, light, second);
 			its.set(light, second);
 			actors.update(light.people, standing, shines);

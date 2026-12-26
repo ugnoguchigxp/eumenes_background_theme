@@ -3,8 +3,6 @@
  * boards, tiles and stones show from across a room (./looks-glsl.ts). Nothing here needs three.js or a page.
  */
 import {
-	type Look,
-	looks,
 	type StuffName,
 	stuffNames,
 	stuffNumber,
@@ -14,18 +12,15 @@ import {
 /** The numbers that the shader has for how they look: far past those of the household. */
 export const laidLooks = {
 	planks: 100,
-	herring: 101,
-	slabs: 102,
-	checks: 103,
+	/** A floor: whoever has one lays it out in layers (../floors), and nothing is painted on. */
+	laid: 101,
 	brick: 104,
 	stripes: 105,
-	pavers: 106,
 	stars: 107,
 	paint: 108,
 	boards: 109,
 	stone: 110,
 	tiles: 111,
-	tatami: 112,
 	/** Sheets of steel with a rib every so often: upright in a wall, and along x under a roof. */
 	ribs: 115,
 	blocks: 116,
@@ -40,7 +35,7 @@ type LaidLook = keyof typeof laidLooks;
 type Own = readonly [
 	colour: readonly [number, number, number],
 	rough: number,
-	look: LaidLook | Look,
+	look: LaidLook,
 ];
 export const laid = {
 	"white-wall": [[218, 215, 206], 0.94, "paint"],
@@ -61,16 +56,16 @@ export const laid = {
 	"ribbed-wall": [[190, 188, 180], 0.5, "ribs"],
 	"block-wall": [[166, 162, 154], 0.95, "blocks"],
 	"concrete-wall": [[160, 158, 152], 0.9, "cast"],
-	"oak-floor": [[152, 110, 74], 0.45, "planks"],
-	"dark-floor": [[104, 74, 54], 0.42, "planks"],
-	"herring-floor": [[148, 106, 72], 0.4, "herring"],
-	"slab-floor": [[152, 150, 144], 0.8, "slabs"],
-	"checked-floor": [[206, 200, 188], 0.3, "checks"],
-	"grey-pavers": [[124, 126, 122], 0.7, "pavers"],
-	"clay-pavers": [[164, 108, 82], 0.7, "pavers"],
-	"tatami-floor": [[178, 172, 128], 0.9, "tatami"],
-	"carpet-floor": [[128, 118, 108], 0.98, "nap"],
-	"painted-floor": [[128, 132, 124], 0.36, "slabs"],
+	"oak-floor": [[152, 110, 74], 0.45, "laid"],
+	"dark-floor": [[104, 74, 54], 0.42, "laid"],
+	"herring-floor": [[148, 106, 72], 0.4, "laid"],
+	"slab-floor": [[152, 150, 144], 0.8, "laid"],
+	"checked-floor": [[206, 200, 188], 0.3, "laid"],
+	"grey-pavers": [[124, 126, 122], 0.7, "laid"],
+	"clay-pavers": [[164, 108, 82], 0.7, "laid"],
+	"tatami-floor": [[178, 172, 128], 0.9, "laid"],
+	"carpet-floor": [[128, 118, 108], 0.98, "laid"],
+	"painted-floor": [[128, 132, 124], 0.36, "laid"],
 	"white-ceiling": [[228, 225, 217], 0.95, "paint"],
 	"cedar-ceiling": [[172, 134, 96], 0.7, "planks"],
 	"dark-ceiling": [[92, 68, 52], 0.65, "planks"],
@@ -97,12 +92,8 @@ export function roomTable() {
 	const out = new Float32Array(before.length + own.length * 8);
 	out.set(before);
 	own.forEach(([, [colour, rough, look]], i) => {
-		const drawn =
-			look in laidLooks
-				? laidLooks[look as LaidLook]
-				: looks.indexOf(look as Look);
 		out.set(
-			[...colour.map(linear), rough, 0, drawn, 1, 0],
+			[...colour.map(linear), rough, 0, laidLooks[look], 1, 0],
 			before.length + i * 8,
 		);
 	});

@@ -8,7 +8,8 @@ import { type Grid, heightIn } from "./water";
 export const lands = {
 	/** Laid by people: nearly level. */
 	laid: (x: number, z: number, seed: number) =>
-		0.045 * fbm2(x * 0.62, z * 0.62, seed) + 0.0012 * noise2(x * 5, z * 5, seed),
+		0.045 * fbm2(x * 0.62, z * 0.62, seed) +
+		0.0012 * noise2(x * 5, z * 5, seed),
 	/** Blown into drifts. */
 	drifts: (x: number, z: number, seed: number) =>
 		0.16 * fbm2(x * 0.5, z * 0.8, seed) + 0.01 * noise2(x * 3 + z, z * 9, seed),
@@ -125,7 +126,8 @@ export function groundOf(
 			if (used[(j + k) * row + i + n]) rim.push([i + n, j + k]);
 		for (let k = n; k > 0; k--)
 			if (used[(j + n) * row + i + k]) rim.push([i + k, j + n]);
-		for (let k = n; k > 0; k--) if (used[(j + k) * row + i]) rim.push([i, j + k]);
+		for (let k = n; k > 0; k--)
+			if (used[(j + k) * row + i]) rim.push([i, j + k]);
 		const all = rim.map(([p, q]) => corner(p, q));
 		if (all.length === 4) {
 			index.push(all[0]!, all[2]!, all[1]!, all[0]!, all[3]!, all[2]!);
@@ -158,10 +160,22 @@ export function groundOf(
 		}
 	};
 	const upTo = (n: number) => Array.from({ length: n + 1 }, (_, k) => k);
-	wall(upTo(nx).map((i) => [i, nz]), [0, 0, 1]);
-	wall(upTo(nx).map((i) => [nx - i, 0]), [0, 0, -1]);
-	wall(upTo(nz).map((j) => [nx, nz - j]), [1, 0, 0]);
-	wall(upTo(nz).map((j) => [0, j]), [-1, 0, 0]);
+	wall(
+		upTo(nx).map((i) => [i, nz]),
+		[0, 0, 1],
+	);
+	wall(
+		upTo(nx).map((i) => [nx - i, 0]),
+		[0, 0, -1],
+	);
+	wall(
+		upTo(nz).map((j) => [nx, nz - j]),
+		[1, 0, 0],
+	);
+	wall(
+		upTo(nz).map((j) => [0, j]),
+		[-1, 0, 0],
+	);
 	const under = position.length / 3;
 	for (const [i, j] of [
 		[0, 0],

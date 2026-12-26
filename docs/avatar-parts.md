@@ -37,6 +37,7 @@
 | 家の日用品 | `household/load.ts` の `loadHousehold()`、`household/pile.ts` の `createPile(...)`・`boardOf(...)`、`household/skin-glsl.ts` の `skinVertex`・`skinFragment` | 物の名前（`ThingName`）と置き方の行列、素材の差し替え | [家の日用品](#家の日用品) |
 | 岩壁 | `src/algorithms/crag` の `wall`・`stack`・`limb`・`columns`、`crags/three.ts` の `createSceneCrags(...)` | 足元の線と高さ、割れ方（`Breaks`）、苔と潮の量 | [岩壁](#岩壁) |
 | 下草 | `undergrowth/three.ts` の `createSceneUndergrowth(...)` | 種類（`undergrowth/kinds.ts`）と、1株8個の数値 | [下草と林の床](#下草と林の床) |
+| 床と敷物 | `floors/glsl.ts` の `floorGlsl(...)`、`floors/three.ts` の `floorValues(...)`・`floored(...)` | 層の値（`src/algorithms/floors` の `Surface`）と色 | [床と敷物](things.md#床と敷物) |
 | 林の床と光の筋 | `woodland/floor.ts` の GLSL、`woodland/shafts.ts` の `createSunShafts(...)` | 場所、画素の大きさ | [下草と林の床](#下草と林の床) |
 | 遠い林 | `woodland/canopy.ts` の `createCanopy()` と `canopyGlsl` | 場所、見る向き、1画素の大きさ、葉の落ち方 | [遠い林](#遠い林) |
 | 沢と滝 | `streams/shape.ts` の `layStream(...)`、`streams/three.ts` の `createSceneStreams(...)` | 流れの線、水面の高さ、幅 | [沢と滝](#沢と滝) |
@@ -891,7 +892,7 @@ const weather = createWeather(renderer, glass, look, hangarFinish);
 
 ## ビジョン
 
-画面の「背景テーマ」メニューでは「シェーダー」と呼びます。描き終えた絵を、アニメ（`anime`）・漫画（`manga`）・ホログラム（`hologram`）・線（`wireframe`）・落ちる記号（`code`）・炎（`flame`）・ドット絵（`pixel`）・立方体（`voxel`）・錆びた鉄（`rust`）のどれかで描き替える最後の段です。種類と並びは `parts/vision/kinds.ts` にあります。色と奥行きだけを読むので、テーマの材質は変えません。
+画面の「背景テーマ」メニューでは「シェーダー」と呼びます。景色をアニメ（`anime`）・漫画（`manga`）・ホログラム（`hologram`）・線（`wireframe`）・落ちる記号（`code`）・炎（`flame`）・ドット絵（`pixel`）・立方体（`voxel`）・錆びた鉄（`rust`）・メタル（`metal`）のどれかで描き替えます。種類と並びは `parts/vision/kinds.ts` にあります。通常は最後の段で色と奥行きを読みます。メタルでは、水面やガラス、宇宙旅行と飛行の物体を描く段でも面の向きを使います。
 
 ```ts
 const look: Look = { vision: "none" }; // 選び直しは、この値を書き換えるだけ
@@ -914,6 +915,10 @@ const post = createBackdropPost(renderer, look); // ないテーマ。描くた�
 - 漫画は、先に下絵（ならした明るさ・奥行きの逆数・主線・細かい物の多さ）を1枚作り、前のコマの下絵を目の動きに合わせて写し直して混ぜます（`parts/vision/manga.ts`、three.js のテーマでは `manga-three.ts`、飛行では `themes/flight/vision-sketch.ts`）。白黒は小さな揺れも目立つためです。時計（`clock`）が進まない絵と、0.5秒以上あいた後の絵では前のコマを使わないので、同じ場面は同じ絵になります。紙が灰色に沈まないように、漫画の間だけ、最後に明るさを圧縮しません（`post.ts`）。
 - アニメは、漫画と同じ下絵を使い、色を残したまま明るさだけを段に分けて線を引きます（`parts/vision/anime.ts`）。ホログラムは、ワイヤーフレームと同じ網を面に敷き、元の絵の明るさを青い光に直します（`parts/vision/hologram.ts`）。
 - 錆は、[錆と付着](#錆と付着)の計算を、面の世界の場所で読みます（`parts/vision/rust.ts`）。元の絵の色を「塗装の色」と「当たっている光」に分け、錆にも同じ光を当てます。雲のように空の一部として扱いたい物があるテーマは、`AIRY_AT(uv)`（0〜1）を先に定義します（例：`themes/flight/vision.ts`）。GPU を使わないブラウザー（SwiftShader）では、シェーダーの用意に1分以上かかります。
+- メタルは、空と地面の色、窓や帯状の明かり、暗い板が映る磨いた金属です。直射光と周囲の反射を計算する `metalLight`（`parts/vision/metal.ts`）を人物と共用します。窓や板は、画面の外を向いた面にも光が映るように置いた仮想の面です。[描き方と検証記録](../spec/avatar-metal-2026-12-26.md)も参照してください。
+- `VisionView.metalLight` に主光、空と地面の色、見通せる距離、トンネルの暗さを渡します。光のリボンでは帯と紙片だけに反射が出ます。
+- 散歩・車窓・海中・モンサンミッシェルでは `metal-picture.ts` が奥行きから面の向きを求めます。近くの滑らかな床や壁では `metal-mirror.ts` が反射方向に画面の奥行きをたどり、交わった場所の元の色を映します。画面の端や遠くの物、反射先が隠れている所では空や仮想の照明の反射を使います。空の色は保ち、遠くではかすみに溶かします。
+- 奥が透ける面と水面は `metal-three.ts` の `overMetal` に材質を登録し、`post.render` に `metalScene` を渡します。金属になった景色の上に、その面の法線と透明度を使って重ねます。宇宙では甲板を描く前に外の奥行きが消えるため各物体で反射を計算し、`metalAtSource` で二重の加工を防ぎます。飛行では地形や鳥を描く段で反射を付け、その後に霧や雲を重ねます。
 - 背景が透けるテーマ（光のリボン）では、`covers`（後ろをどれだけ隠すか、0〜1）を返して色と一緒に重ねます。新しい描き方を足すときも必ず `covers` を決めます。
 - 人物の Flame は、この段の炎を人物だけの絵に使います（`createVisionPass(renderer, "figure")`、`web/src/domains/avatar-shader-vision/post.ts`）。炎の高さは人物の1mの大きさから決めるので、「胸上」でも全身でも体に合った高さです。
 - 物を1つだけ描き替えて重ねるときは `createVisionPass(renderer, true)` を使い、描くときに `figure`（立方体の大きさ、輪郭の細かさ、奥行きの中心）を渡します。人物がこの形です。

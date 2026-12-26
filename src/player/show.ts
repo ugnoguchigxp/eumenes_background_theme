@@ -36,7 +36,9 @@ import type {
 	Seen,
 	SpellDrawn,
 	StageDrawn,
+	Tread,
 } from "./drawn";
+import type { Feet } from "./cues";
 import { WIDE, type Heights } from "./near";
 import { obeyed } from "./orders";
 import { inShot } from "./portrait";
@@ -380,6 +382,7 @@ export function createShow({
 	makers,
 	saying,
 	prelude,
+	feet,
 	lost,
 }: {
 	renderer: WebGLRenderer;
@@ -389,6 +392,8 @@ export function createShow({
 	saying?: Timing["saying"];
 	/** The second before which no voice is heard. */
 	prelude?: number;
+	/** Where the feet of the people of a work come down: without it none leaves a print. */
+	feet?: (work: Pick<Work, "cast">) => Feet;
 	/** Told when the graphics card has gone: nothing is drawn from then on, and another show has to be made. */
 	lost?: () => void;
 }): Show {
@@ -398,6 +403,7 @@ export function createShow({
 	const view = createView();
 	const made = new Map<string, Made>();
 	let settings = new Map<Timetable, Setting>();
+	let treads = new Map<Timetable, readonly Tread[]>();
 	let size: Parameters<StageDrawn["resize"]> | undefined;
 	let captured:
 		{ stage: StageDrawn; width: number; height: number } | undefined;
@@ -525,10 +531,43 @@ export function createShow({
 		return own;
 	}
 
+	/** All the steps that leave prints in a scene, the first first; none, if its ground keeps none. */
+	function treadsOn(table: Timetable): readonly Tread[] {
+		const old = treads.get(table);
+		if (old) return old;
+		const { stage } = made.get(stageOf(table))!;
+		const keeps = feet && stage.treads?.keeps(table);
+		const of = keeps && feet(work!);
+		const own = of
+			? [...table.people]
+					.flatMap(([who, { moves }]) =>
+						moves.flatMap((move) =>
+							move.act === "walk" ? of(table, who, move.steps) : [],
+						),
+					)
+					.filter(({ wet }) => !wet)
+					.toSorted((a, b) => a.second - b.second)
+			: [];
+		treads.set(table, own);
+		return own;
+	}
+	/** Has the ground show the prints of all who have gone over it by then. */
+	function tread(
+		table: Timetable,
+		{ treads: ground }: StageDrawn,
+		{ second: at, hour }: { second: number; hour: Hour },
+	) {
+		if (!ground) return;
+		const all = treadsOn(table);
+		const later = all.findIndex(({ second }) => second > at);
+		ground.set(all, later < 0 ? all.length : later, hour);
+	}
+
 	/** Lets go of what was made for the scenes of the work that was put last. */
 	function forget() {
 		for (const own of settings.values()) own.dispose();
 		settings = new Map();
+		treads = new Map();
 		portraits.clear();
 	}
 
@@ -586,6 +625,11 @@ export function createShow({
 			await prepareStages(stages, current, reportCurrent);
 			if (current())
 				await prepareMotion(tables, settingOf, current, reportCurrent);
+			for (const table of tables) {
+				if (!current()) return;
+				treadsOn(table);
+				await pause();
+			}
 		},
 		resize(...now) {
 			size = now;
@@ -633,6 +677,7 @@ export function createShow({
 				for (const { stage } of made.values()) stage.resize(...size);
 				captured = undefined;
 			}
+			tread(table, stage, { second, hour: scene.hour });
 			stage.draw(
 				fitted ?? view.seen(scene, plan, heights),
 				second,

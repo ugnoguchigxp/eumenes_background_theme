@@ -34,6 +34,8 @@ import {
 import { createMirror } from "../mirror";
 import { lighting, type Shared } from "../open-light";
 import { HALF, overheadOf } from "./overhead";
+import { puddleMap } from "./puddles";
+import { createTreads } from "./treads";
 
 export const overhead = overheadGlsl(HALF);
 /** The wet ground is rough: what it throws back is drawn with so many times fewer texels to a side. */
@@ -80,12 +82,16 @@ export function createLying(
 		FloatType,
 	);
 	blank.needsUpdate = true;
+	/** Where its puddles are: worked out once it rains. */
+	const puddled = { value: blank as Texture };
+	const treads = createTreads(shared);
 	const back = { value: blank as Texture };
 	const where = { value: new Matrix4() };
 	Object.assign(shared, {
 		uOverhead: { value: map },
 		uDeep: { value: plan.scenery.snow },
 		uPuddles: { value: plan.scenery.puddles },
+		uPuddled: puddled,
 		uRain: { value: 0 },
 		uWetBack: back,
 		uWetSeen: where,
@@ -155,6 +161,8 @@ export function createLying(
 			if (cover > 0) lay();
 			for (const { mesh } of coats) mesh.visible = cover > 0;
 			splashes.visible = rain > 0.01;
+			if (wet > 0.01 && plan.scenery.puddles > 0 && puddled.value === blank)
+				puddled.value = puddleMap(plan, land);
 			if (wet > 0.05 && cover < 0.5)
 				mirror ??= createMirror(scene, { soft: true });
 		},
@@ -188,6 +196,7 @@ export function createLying(
 			where.value.copy(mirror!.seen);
 		},
 		splashes,
+		treads,
 		dispose() {
 			for (const { mesh } of [...coats, { mesh: splashes }]) {
 				mesh.removeFromParent();
@@ -195,6 +204,8 @@ export function createLying(
 				mesh.material.dispose();
 			}
 			mirror?.dispose();
+			treads.dispose();
+			puddled.value.dispose();
 			map.dispose();
 			blank.dispose();
 		},

@@ -3,8 +3,10 @@ import { carobForGrandchildren } from "./carob-for-grandchildren";
 import { checkForNoCompany } from "./check-for-no-company";
 import { coffeeRefills } from "./coffee-refills";
 import { eightBarrels } from "./eight-barrels";
+import { fiveFeebleBlasts } from "./five-feeble-blasts";
 import { fourthLaunch } from "./fourth-launch";
 import { gameBoyAndProteins } from "./game-boy-and-proteins";
+import { hairyPatients } from "./hairy-patients";
 import { helenAnswers } from "./helen-answers";
 import { hungUpOnThePope } from "./hung-up-on-the-pope";
 import { insteadOfATip } from "./instead-of-a-tip";
@@ -20,9 +22,11 @@ import { sugarWater } from "./sugar-water";
 import { tenMinuteMeeting } from "./ten-minute-meeting";
 import { teslaAtSunset } from "./tesla-at-sunset";
 import { theBedThatCannotMove } from "./the-bed-that-cannot-move";
+import { theColdStove } from "./the-cold-stove";
 import { thorTheBride } from "./thor-the-bride";
 import { threeBasketsOfPasta } from "./three-baskets-of-pasta";
 import { threeCaskets } from "./three-caskets";
+import { whoRemembersTheSpeed } from "./who-remembers-the-speed";
 
 export const scores: Readonly<Record<string, Score>> = {
 	momotaro,
@@ -30,8 +34,10 @@ export const scores: Readonly<Record<string, Score>> = {
 	"check-for-no-company": checkForNoCompany,
 	"coffee-refills": coffeeRefills,
 	"eight-barrels": eightBarrels,
+	"five-feeble-blasts": fiveFeebleBlasts,
 	"fourth-launch": fourthLaunch,
 	"game-boy-and-proteins": gameBoyAndProteins,
+	"hairy-patients": hairyPatients,
 	"helen-answers": helenAnswers,
 	"hung-up-on-the-pope": hungUpOnThePope,
 	"instead-of-a-tip": insteadOfATip,
@@ -45,7 +51,9 @@ export const scores: Readonly<Record<string, Score>> = {
 	"ten-minute-meeting": tenMinuteMeeting,
 	"tesla-at-sunset": teslaAtSunset,
 	"the-bed-that-cannot-move": theBedThatCannotMove,
+	"the-cold-stove": theColdStove,
 	"thor-the-bride": thorTheBride,
 	"three-baskets-of-pasta": threeBasketsOfPasta,
 	"three-caskets": threeCaskets,
+	"who-remembers-the-speed": whoRemembersTheSpeed,
 };

@@ -7,7 +7,6 @@ export {
 	colourIn,
 	kilim,
 	type Pattern,
-	patterns,
 	type Plan,
 	stripes,
 } from "./plans";
@@ -15,8 +14,8 @@ export {
 	flat,
 	folded,
 	type Line,
-	lineOf,
 	outlineOf,
+	PLAIN,
 	rolled,
 	rollOf,
 	sheetOf,
@@ -25,6 +24,7 @@ export {
 export {
 	beyond,
 	inFrom,
+	type Laid,
 	type Pile,
 	type Stamp,
 	type Surface,
@@ -32,14 +32,16 @@ export {
 	TONES,
 	tones,
 } from "./surface";
+export { seenAt } from "./seen";
 export {
 	printOf,
 	REACH,
 	type Soft,
 	type Step,
+	treading,
 	trodden,
 	walked,
 	yields,
 } from "./treads";
-export { fringeOf, type Lying, lyingOn, seamOf } from "./trim";
-export { type Grid, gridOf, heightIn, type Water, waterOn } from "./water";
+export { fringeOf, lyingOn, seamOf } from "./trim";
+export { gridOf, heightIn, puddlesOver, type Water, waterOn } from "./water";

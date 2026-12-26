@@ -8,14 +8,14 @@ import {
 describe("structured logging", () => {
 	it("creates stable JSON-ready records", () => {
 		expect(
-			createStructuredLogRecord("info", "server_started", { port: 5173 }, () =>
+			createStructuredLogRecord("info", "server_started", { port: 4413 }, () =>
 				Date.parse("2026-08-14T00:00:00.000Z"),
 			),
 		).toEqual({
 			timestamp: "2026-08-14T00:00:00.000Z",
 			level: "info",
 			event: "server_started",
-			port: 5173,
+			port: 4413,
 		});
 	});
 

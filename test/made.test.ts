@@ -84,9 +84,15 @@ test.each(all)(
 				drawn.dispose();
 				continue;
 			}
-			// (What floats is in nobody's.)
-			const afloat = make(own).draught !== undefined;
-			if (afloat ? left || right : make.hand ? left : !left || !right)
+			// (What floats is in nobody's, nor is what one walks on.)
+			const { draught, underfoot } = make(own);
+			if (
+				draught !== undefined || underfoot
+					? left || right
+					: make.hand
+						? left
+						: !left || !right
+			)
 				tell("it is in the wrong hands");
 			if (left && right && (left.palm[0] <= 0 || right.palm[0] >= 0))
 				tell("its left is right");

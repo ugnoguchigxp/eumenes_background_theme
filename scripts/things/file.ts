@@ -1,4 +1,4 @@
-/** A thing (../../src/things) as a GLB that any program reads: its stuffs as plain materials, without their patterns. */
+/** A thing (../../src/things) as a GLB that any program reads: its stuffs as plain materials, without their patterns; but of a floor its colours are there as a picture. */
 import {
 	Document,
 	Logger,
@@ -7,6 +7,8 @@ import {
 	type Node,
 } from "@gltf-transform/core";
 import {
+	EXTTextureWebP,
+	KHRMaterialsSheen,
 	KHRMaterialsUnlit,
 	KHRMeshQuantization,
 } from "@gltf-transform/extensions";
@@ -17,8 +19,13 @@ import {
 	stuffOf,
 	type StuffName,
 } from "../../src/parts/household/kinds";
-import type { Thing } from "../../src/things/kit/thing";
+import type { Part, Thing } from "../../src/things/kit/thing";
 import { colourAt, coloursOf, cutFor } from "../../src/things/kit/washes";
+import { floorPicture } from "./floor-picture";
+
+type Laid = NonNullable<Part["laid"]>;
+/** A picture beyond its edge: turned over there, or as it is at the edge. */
+const [MIRRORED, CLAMPED] = [33648, 33071] as const;
 
 /** A joint is a node that turns about its own origin; how, stands in its `extras`. The shapes hang on it. */
 export async function fileOf(name: string, { parts, joints = [] }: Thing) {
@@ -61,7 +68,39 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 		}
 		return own;
 	};
-	for (const { name, stuff, shape: whole, on, washes } of parts) {
+	/** What a floor is of: all its colours in one picture, and light in its fluff. */
+	const floorOf = async (called: string, stuff: StuffName, laid: Laid) => {
+		const picture = await floorPicture(laid);
+		const { surface } = laid;
+		const own = materialOf(stuff, false)
+			.clone()
+			.setName(called)
+			.setRoughnessFactor(surface.rough)
+			.setMetallicFactor(surface.metal ?? 0);
+		if (picture) {
+			doc.createExtension(EXTTextureWebP).setRequired(true);
+			const map = doc
+				.createTexture(called)
+				.setImage(picture.bytes)
+				.setMimeType("image/webp");
+			own.setBaseColorTexture(map).setBaseColorFactor([1, 1, 1, 1]);
+			const wrap = picture.folded ? MIRRORED : CLAMPED;
+			own.getBaseColorTextureInfo()!.setWrapS(wrap).setWrapT(wrap);
+		}
+		if (surface.sheen) {
+			const sheen = doc.createExtension(KHRMaterialsSheen);
+			const colour = albedoOf(stuff).map((v) => (v + 1) * 0.5 * surface.sheen!);
+			own.setExtension(
+				"KHR_materials_sheen",
+				sheen
+					.createSheen()
+					.setSheenColorFactor(colour as [number, number, number])
+					.setSheenRoughnessFactor(0.6),
+			);
+		}
+		return { own, uv: picture?.uv };
+	};
+	for (const { name, stuff, shape: whole, on, washes, laid } of parts) {
 		const shape = washes ? cutFor(whole, washes) : whole;
 		const joint = on === undefined ? undefined : hung.get(on);
 		if (on !== undefined && !joint)
@@ -69,15 +108,21 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 		const { at, node } = joint ?? { at: [0, 0, 0] as V, node: root };
 		const position = shape.position.map((v, i) => v - at[i % 3]!);
 		const list = (
-			type: "VEC3" | "SCALAR",
+			type: "VEC3" | "VEC2" | "SCALAR",
 			array: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
 		) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+		const floor = laid && (await floorOf(name, stuff, laid));
 		const primitive = doc
 			.createPrimitive()
 			.setAttribute("POSITION", list("VEC3", position))
 			.setAttribute("NORMAL", list("VEC3", shape.normal))
 			.setIndices(list("SCALAR", shape.index))
-			.setMaterial(materialOf(stuff, washes !== undefined));
+			.setMaterial(floor?.own ?? materialOf(stuff, washes !== undefined));
+		if (floor?.uv)
+			primitive.setAttribute(
+				"TEXCOORD_0",
+				list("VEC2", floor.uv(shape.extra.on!.data)),
+			);
 		if (washes)
 			primitive.setAttribute(
 				"COLOR_0",
@@ -92,7 +137,12 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 	}
 	await doc.transform(quantize({ quantizePosition: 14, quantizeNormal: 8 }));
 	return new NodeIO()
-		.registerExtensions([KHRMaterialsUnlit, KHRMeshQuantization])
+		.registerExtensions([
+			EXTTextureWebP,
+			KHRMaterialsSheen,
+			KHRMaterialsUnlit,
+			KHRMeshQuantization,
+		])
 		.writeBinary(doc);
 }
 

@@ -219,6 +219,31 @@ export const models = {
 		size: [0.272, 0.272, 0.056],
 		grip: { palm: [0.137, 0.196, 0], into: [-1, 0, 0] },
 	},
+	"hand-horn": {
+		version: 1,
+		label: "手押しの警笛",
+		means:
+			"A fog horn to be pumped by hand, no larger than a jug, for a ship that has lost its own; whoever holds it shows it to those who watch",
+		can: ["pickUp", "putDown"],
+		size: [0.29, 0.279, 0.164],
+		grip: { palm: [0.036, 0.09, 0], into: [-1, 0, 0] },
+	},
+	airspeed: {
+		version: 1,
+		label: "速度計",
+		means:
+			"The dial that shows how fast an aeroplane flies, taken out of its panel and as large as a face, with four black marks that slide on its rim; whoever holds it shows it to those who watch",
+		can: ["pickUp", "putDown"],
+		of: {
+			name: "marks",
+			means:
+				"whether its marks are pushed away, or set at the speeds for a landing",
+			usual: "set",
+			of: ["set", "away"],
+		},
+		size: [0.264, 0.297, 0.047],
+		grip: { palm: [0.128, 0.152, 0], into: [-1, 0, 0] },
+	},
 	feast: {
 		version: 1,
 		label: "ごちそうの食卓",

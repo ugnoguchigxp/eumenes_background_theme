@@ -1,0 +1,1184 @@
+{
+	"format": 2,
+	"title": "毛だらけの、患者さん",
+	"seed": 503,
+	"cast": [
+		{
+			"id": "shor",
+			"name": "リタ・ショア",
+			"person": {
+				"seed": 7301,
+				"sex": -1,
+				"age": 44,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "wavyBob"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "brown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "blouse",
+					"topColour": "#ece2c9",
+					"over": "blazer",
+					"overColour": "#6d4a5a",
+					"bottom": "straight",
+					"bottomColour": "#3c3a42",
+					"shoes": "leather",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "woman-low"
+			}
+		},
+		{
+			"id": "helper",
+			"name": "ひげの助手",
+			"person": {
+				"seed": 7302,
+				"sex": 1,
+				"age": 31,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "fluffy"
+				},
+				"look": {
+					"beard": "longFull",
+					"hair": "darkBrown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#a9b7bd",
+					"over": "none",
+					"bottom": "chinos",
+					"bottomColour": "#7a6d58",
+					"shoes": "loafers",
+					"shoeColour": "#5a4636"
+				},
+				"body": {
+					"weight": 0.7
+				}
+			},
+			"voice": {
+				"name": "man-soft"
+			}
+		},
+		{
+			"id": "hippel",
+			"name": "エリック・フォン・ヒッペル",
+			"person": {
+				"seed": 7303,
+				"sex": 1,
+				"age": 55,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "sweptBack",
+					"grey": 0.8
+				},
+				"look": {
+					"beard": "none",
+					"hair": "grey"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#dfe3e4",
+					"over": "blazer",
+					"overColour": "#5d6470",
+					"bottom": "straight",
+					"bottomColour": "#5b5750",
+					"shoes": "leather",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "older-man-kind"
+			}
+		},
+		{
+			"id": "surgeon",
+			"name": "外科医",
+			"person": {
+				"seed": 7304,
+				"sex": -1,
+				"age": 52,
+				"origin": {
+					"asian": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "slick"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "black"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#dfe9e4",
+					"over": "longCoat",
+					"overColour": "#eef0ec",
+					"bottom": "straight",
+					"bottomColour": "#5d7d76",
+					"shoes": "leather",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "older-woman-warm"
+			}
+		},
+		{
+			"id": "vet",
+			"name": "獣医",
+			"person": {
+				"seed": 7305,
+				"sex": 1,
+				"age": 58,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "short",
+					"grey": 0.5
+				},
+				"look": {
+					"beard": "stubble",
+					"hair": "darkBlond"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "workShirt",
+					"topColour": "#7d8f76",
+					"over": "none",
+					"bottom": "straight",
+					"bottomColour": "#4c566b",
+					"shoes": "workBoots",
+					"shoeColour": "#6a4b36"
+				}
+			},
+			"voice": {
+				"name": "man-rough"
+			}
+		},
+		{
+			"id": "makeup",
+			"name": "メークの専門家",
+			"person": {
+				"seed": 7306,
+				"sex": -1,
+				"age": 39,
+				"origin": {
+					"black": 0.8,
+					"white": 0.2
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "cloudCurls"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "black"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "turtleneck",
+					"topColour": "#8c4f5f",
+					"over": "none",
+					"bottom": "wide",
+					"bottomColour": "#3a3a44",
+					"shoes": "flats",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "woman-lively"
+			}
+		}
+	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "goal",
+			"name": "目標",
+			"prop": "letter",
+			"values": {
+				"says": "words",
+				"stuff": "paper"
+			}
+		},
+		{
+			"id": "new-goal",
+			"name": "新しい目標",
+			"prop": "letter",
+			"values": {
+				"says": "words",
+				"stuff": "paper"
+			}
+		},
+		{
+			"id": "drape",
+			"name": "使い捨ての布",
+			"prop": "letter",
+			"values": {
+				"says": "nothing",
+				"stuff": "paper",
+				"wide": 0.4,
+				"deep": 0.34
+			}
+		}
+	],
+	"stages": {
+		"office": {
+			"name": "スリーエムの会議室",
+			"like": "room",
+			"values": {
+				"wide": 7.4,
+				"deep": 5.4,
+				"high": 2.8,
+				"windows": 3,
+				"window": "fixed",
+				"windowWide": 1.5,
+				"windowHigh": 1.4,
+				"outside": "yard",
+				"season": "summer",
+				"wallStuff": "cream-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 3,
+				"lamp": "tube",
+				"door": "flush",
+				"trimStuff": "walnut",
+				"windowStuff": "walnut",
+				"doorStuff": "walnut"
+			}
+		},
+		"clinic": {
+			"name": "海の向こうの病院",
+			"like": "room",
+			"values": {
+				"wide": 7,
+				"deep": 5.2,
+				"high": 3.2,
+				"windows": 3,
+				"window": "casement",
+				"outside": "forest",
+				"season": "summer",
+				"wallStuff": "sage-wall",
+				"floorStuff": "checked-floor",
+				"lamps": 2,
+				"lamp": "flush",
+				"door": "panelled",
+				"trimStuff": "white-paint"
+			}
+		},
+		"workshop": {
+			"name": "研究会の部屋",
+			"like": "room",
+			"values": {
+				"wide": 8.4,
+				"deep": 5.8,
+				"high": 3,
+				"windows": 3,
+				"window": "grid",
+				"outside": "garden",
+				"season": "summer",
+				"wallStuff": "boarded-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "double",
+				"doorWide": 1.4,
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak"
+			}
+		}
+	},
+	"scenes": [
+		{
+			"id": "stuck",
+			"title": "行き詰まった部署",
+			"stage": "office",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "floor-middle",
+					"helper": "floor-middle-beside",
+					"hippel": "inside-door",
+					"goal": "helper"
+				},
+				"are": {
+					"goal": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "一九九六年、アメリカのスリーエム。手術のとき、患者に掛ける、使い捨ての布を作る部署です。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "feel",
+							"who": "shor",
+							"mood": "troubled"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "shor",
+							"text": "うちの部署は、行き詰まっています。市場では一番。でも、止まっているんです。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "shor",
+							"text": "新しい物が出なければ、会社は、この部署を、売ってしまうかもしれません。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "feel",
+							"who": "helper",
+							"mood": "glad"
+						},
+						{
+							"id": "e6",
+							"do": "say",
+							"who": "helper",
+							"text": "大丈夫です。目標を、立てました。"
+						},
+						{
+							"id": "e7",
+							"do": "use",
+							"who": "helper",
+							"what": "goal",
+							"how": "take-out"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "use",
+							"who": "helper",
+							"what": "goal",
+							"how": "show"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "helper",
+							"text": "もっと良い、使い捨ての布を、見つけること！"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "look",
+							"who": "shor",
+							"at": "goal"
+						},
+						{
+							"id": "e12",
+							"do": "narrate",
+							"text": "記録には、こうあります。「確かに、あまり、独創的な目標では、ない」。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e13",
+							"do": "feel",
+							"who": "helper",
+							"mood": "troubled"
+						},
+						{
+							"id": "e14",
+							"do": "use",
+							"who": "helper",
+							"what": "goal",
+							"how": "put-away"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "そこで使ったのが、エリック・フォン・ヒッペルの、考え方でした。"
+						},
+						{
+							"id": "e16",
+							"do": "gesture",
+							"who": "hippel",
+							"how": "bow"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e17",
+							"do": "look",
+							"who": "hippel",
+							"at": "helper"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "hippel",
+							"text": "情報は、たいてい、粘りついています。生まれた場所から、ほかへ運ぶには、費用がかかるのです。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e19",
+							"do": "feel",
+							"who": "helper",
+							"mood": "surprised"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "helper",
+							"text": "じゃあ、どうするんですか。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e21",
+							"do": "narrate",
+							"text": "情報のほうが動かないなら、こちらが、行くのです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "hospital",
+			"title": "海の向こう",
+			"stage": "clinic",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "floor-middle",
+					"helper": "floor-middle-beside",
+					"surgeon": "behind-table",
+					"drape": "helper",
+					"new-goal": "shor"
+				},
+				"are": {
+					"new-goal": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "二人ずつ組んで、マレーシア、インドネシア、韓国、インドの病院を、訪ねました。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "helper",
+							"mood": "glad"
+						},
+						{
+							"id": "e24",
+							"do": "use",
+							"who": "helper",
+							"what": "drape",
+							"how": "show"
+						},
+						{
+							"id": "e25",
+							"do": "say",
+							"who": "helper",
+							"text": "いい布が、あります！"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "surgeon",
+							"text": "どんなに安くなっても、買えない病院が、ほとんどです。"
+						},
+						{
+							"id": "e27",
+							"do": "gesture",
+							"who": "surgeon",
+							"how": "shake-head"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "surgeon",
+							"text": "布の代わりに、安い抗生物質を、使っています。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e29",
+							"do": "narrate",
+							"text": "でも、それを続けると、薬の効かない菌が、増えてしまいます。目標は、書き直されました。"
+						},
+						{
+							"id": "e30",
+							"do": "putDown",
+							"who": "helper",
+							"what": "drape"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e31",
+							"do": "look",
+							"who": "shor",
+							"at": "helper"
+						},
+						{
+							"id": "e32",
+							"do": "use",
+							"who": "shor",
+							"what": "new-goal",
+							"how": "take-out"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e33",
+							"do": "use",
+							"who": "shor",
+							"what": "new-goal",
+							"how": "show"
+						},
+						{
+							"id": "e34",
+							"do": "say",
+							"who": "shor",
+							"text": "薬にも、布にも、頼らずに、ずっと安く、感染を防ぐ方法を、見つけること。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e35",
+							"do": "feel",
+							"who": "helper",
+							"mood": "troubled"
+						},
+						{
+							"id": "e36",
+							"do": "say",
+							"who": "helper",
+							"text": "うちは、布の、部署ですよね。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "workshop",
+			"title": "意外な先生たち",
+			"stage": "workshop",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "behind-table",
+					"hippel": "behind-table-beside",
+					"vet": "floor-middle",
+					"helper": "floor-middle-beside",
+					"new-goal": "shor"
+				},
+				"are": {
+					"new-goal": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e37",
+							"do": "narrate",
+							"text": "そこで、同じ問題と、もっと厳しい所で戦っている人を、探しました。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "vet",
+							"text": "私の患者は、毛だらけです。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "helper",
+							"mood": "surprised"
+						},
+						{
+							"id": "e40",
+							"do": "startle",
+							"who": "helper",
+							"how": "flinch"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e41",
+							"do": "look",
+							"who": "vet",
+							"at": "helper"
+						},
+						{
+							"id": "e42",
+							"do": "say",
+							"who": "vet",
+							"text": "風呂にも、入りません。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e43",
+							"do": "feel",
+							"who": "helper",
+							"mood": "troubled"
+						},
+						{
+							"id": "e44",
+							"do": "gesture",
+							"who": "helper",
+							"how": "shy"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "vet",
+							"text": "医療保険も、入っていない。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e46",
+							"do": "feel",
+							"who": "helper",
+							"mood": "sad"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "helper",
+							"text": "ぼくの、話ですか。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e48",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "vet",
+							"mood": "surprised"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "vet",
+							"text": "私は、獣医です。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "helper",
+							"mood": "relieved"
+						},
+						{
+							"id": "e52",
+							"do": "gesture",
+							"who": "helper",
+							"how": "relief"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e53",
+							"do": "say",
+							"who": "vet",
+							"text": "だから、感染を防ぐのに、お金は、掛けられないんです。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e54",
+							"do": "narrate",
+							"text": "それでも、一流の動物病院では、感染が、とても少なかったのです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "beard",
+			"title": "本物のひげ",
+			"stage": "workshop",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "behind-table",
+					"hippel": "behind-table-beside",
+					"makeup": "floor-middle",
+					"helper": "floor-middle-beside",
+					"vet": "inside-door",
+					"new-goal": "shor"
+				},
+				"are": {
+					"new-goal": "kept"
+				}
+			},
+			"beats": [
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e55",
+							"do": "look",
+							"who": "makeup",
+							"at": "helper"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "次は、ハリウッドの、メークの専門家です。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e57",
+							"do": "look",
+							"who": "makeup",
+							"at": "helper"
+						},
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "makeup",
+							"text": "肌に付けても、荒れない。終わったら、すぐ、はがせる。それが、私たちの材料です。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "それは、感染を防ぐ材料にも、大事なことでした。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "makeup",
+							"mood": "glad"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "makeup",
+							"text": "このひげも、よくできてる！"
+						},
+						{
+							"id": "e62",
+							"do": "gesture",
+							"who": "makeup",
+							"how": "point",
+							"to": "helper"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e63",
+							"do": "feel",
+							"who": "helper",
+							"mood": "surprised"
+						},
+						{
+							"id": "e64",
+							"do": "startle",
+							"who": "helper",
+							"how": "back"
+						},
+						{
+							"id": "e65",
+							"do": "say",
+							"who": "helper",
+							"text": "本物です！"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "フォン・ヒッペルは、こういう人たちを、リードユーザーと、呼びました。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e67",
+							"do": "say",
+							"who": "hippel",
+							"text": "多くの人が、これから困ることに、先に、困っている。だから、解決すると、とても得をする。そういう人です。"
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e68",
+							"do": "narrate",
+							"text": "新製品の案が、六種類。さらに、病気になる前に防ぐ、という新しい方針まで、出てきました。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e69",
+							"do": "feel",
+							"who": "helper",
+							"mood": "glad"
+						},
+						{
+							"id": "e70",
+							"do": "say",
+							"who": "helper",
+							"text": "この方法なら、必ず、成功しますね！"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e71",
+							"do": "say",
+							"who": "hippel",
+							"text": "もちろん、そんなことは、ありません。そんな方法は、無いのです。"
+						},
+						{
+							"id": "e72",
+							"do": "gesture",
+							"who": "hippel",
+							"how": "shake-head"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e73",
+							"do": "feel",
+							"who": "helper",
+							"mood": "troubled"
+						},
+						{
+							"id": "e74",
+							"do": "gesture",
+							"who": "helper",
+							"how": "despair"
+						}
+					]
+				},
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e75",
+							"do": "look",
+							"who": "vet",
+							"at": "helper"
+						},
+						{
+							"id": "e76",
+							"do": "say",
+							"who": "vet",
+							"text": "ところで、君、風呂は。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e77",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e78",
+							"do": "say",
+							"who": "helper",
+							"text": "保険なら、入っています。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e79",
+							"do": "narrate",
+							"text": "フォン・ヒッペルたちが、一九九九年に発表した記録から、作りました。「毛だらけの患者」も、獣医の、本当の言葉です。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e80",
+							"do": "narrate",
+							"text": "ひげの助手と、そのやり取り、外科医のせりふは、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

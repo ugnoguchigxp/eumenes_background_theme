@@ -422,6 +422,18 @@ const coat = snowOn({ shape: { position, index }, deep: 0.12, kept: (x, y, z) =>
 - `kept` は、その場所に残る割合（0〜1）です。軒下や、踏まれる所を減らすのに使います。`cut` を渡すと、その場所の面を指定の大きさまで細かく分けます。
 - 角は元の形の上にあり、`extra.lift` がそこから持ち上げる向きと量です。`lift` を何割かにすると、薄い雪になります。
 
+## 床の層（`src/algorithms/floors`）
+
+床を、下から順に重ねた層の値で表します。[`floor`](things.md#床と敷物)と、部屋と屋外の床が使います。このリポジトリの中だけの計算で、`exports` の入口はありません。
+
+| 使うもの | 中身 |
+| --- | --- |
+| `layings`・`tableOf(並び)` | 1枚ずつの張り方と、画面で場所から1枚を引く表。どの張り方も、すき間も重なりもない |
+| `gridOf(広さ, 升, 高さ)`・`waterOn(...)`・`puddlesOver(地面, 割合)` | 高さの升と、あふれる直前の水位。`waterOn` はくぼみごとに何割かまで、`puddlesOver` は地面の決めた割合を覆うまで水を入れる |
+| `printOf(土, 深さ)`・`treading(升, 土, 深さ)` | 1歩の型と、それを1歩ずつ押す道具。雪・砂・泥の3つ。押す順番では変わらない |
+| `flat`・`rolled`・`upStairs`・`folded`・`sheetOf` | 敷物の横から見た線と、厚みのある1枚の形。どう敷いても長さは変わらない |
+| `carpet`・`kilim`・`stripes`・`checks` | 柄。種から決まる |
+
 ## 屋外の広場（`algorithms/grounds`）
 
 型と値から、家・木・街灯・置く物がどこに立つかを決めます。形は作りません。舞台にするのは `src/stages/grounds/` です（[値から作る屋外の広場](grounds.md)）。

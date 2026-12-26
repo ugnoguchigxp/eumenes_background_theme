@@ -327,6 +327,53 @@ test("each scene has its own light and its own people on the one stage", async (
 	]);
 });
 
+test("snow is told of the steps that have come down by then, whatever was drawn before", async () => {
+	const work = twoScenes();
+	const [river] = work.scenes;
+	const asked: string[] = [];
+	const { show, prints } = theatre(
+		registered,
+		undefined,
+		undefined,
+		(_, who, way) => {
+			asked.push(who);
+			// (Where they stood before, each step, and one of them in water.)
+			return [0, 0.4, 0.8, 1.2].map((after, i) => ({
+				second: way[0]!.when + after,
+				at: [i, 0] as const,
+				turn: 0,
+				left: i % 2 === 0,
+				wet: i === 3,
+				...(!i && { stood: true as const }),
+			}));
+		},
+	);
+	for (const scene of work.scenes) scene.weather = "snow";
+	await show.put(judged(work), 0);
+	const told = asked.length;
+	expect(told).toBeGreaterThan(0);
+	const table = show.tables().find(({ scene }) => scene === river!.id)!;
+	const walks = [...table.people.values()].flatMap(({ moves }) =>
+		moves.flatMap((it) => (it.act === "walk" ? it.steps[0]!.when : [])),
+	);
+	const end = table.to - 0.1;
+	for (const t of [end, table.from, walks[0]! + 0.5, end]) {
+		show.draw(t);
+		const { all, landed } = prints.at(-1)!;
+		expect(all).toHaveLength(3 * walks.length);
+		expect(landed).toBe(
+			walks.flatMap((from) => [0, 0.4, 0.8].filter((it) => from + it <= t))
+				.length,
+		);
+	}
+	// (Worked out once.)
+	expect(asked).toHaveLength(told);
+	for (const scene of work.scenes) scene.weather = "clear";
+	await show.put(judged(work), 0);
+	show.draw(end);
+	expect(prints.at(-1)).toEqual({ all: [], landed: 0 });
+});
+
 test("what the viewer chose stays while the work is changed, and goes with the scene", async () => {
 	const { show } = await playing(twoScenes());
 	const home = show.tables()[1]!.from;

@@ -12,7 +12,15 @@ import { celled, METAL_SHADE, SHADE } from "./cel";
 import { colourOf, content, isLit, stream, turning } from "./changing";
 import type { HouseholdFile } from "./household";
 import { grainOf } from "./grain-glsl";
-import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
+import { laidOut } from "./laid";
+import {
+	floatsOf,
+	heldOf,
+	type Held,
+	isUnderfoot,
+	overOf,
+	type Staged,
+} from "./made";
 import { strung, strungOn } from "./strung";
 import { written } from "./written";
 
@@ -175,7 +183,7 @@ export const drawnBy =
 		const { steers } = held;
 		const object = new Group();
 		object.matrixAutoUpdate = false;
-		const bulks = [bulkOf(held)];
+		const bulks = isUnderfoot(held) ? [] : [bulkOf(held)];
 		const gone: { dispose(): void }[] = [];
 		const put = <T extends { object: Object3D; dispose(): void }>(it: T) => {
 			object.add(it.object);
@@ -201,10 +209,13 @@ export const drawnBy =
 				({ bite } = put(drawn(parts, held, make.grained, make.within)));
 				bite?.(eaten);
 			});
-		if (!shapes)
+		for (const { laid, ...part } of thing.parts)
+			if (laid) put(laidOut({ ...part, laid }, { middle, away: !!make.away }));
+		const others = thing.parts.filter(({ laid }) => !laid);
+		if (!shapes && others.length)
 			put(
 				drawn(
-					thing.parts.filter(
+					others.filter(
 						(part) =>
 							!(thing.strung && strungOn(part)) &&
 							(part.on === undefined || !names.includes(part.on)),

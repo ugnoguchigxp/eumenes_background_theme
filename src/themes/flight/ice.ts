@@ -115,6 +115,11 @@ vec3 glacierIce(vec2 q, float into, vec3 facet, vec3 view, float footprint, floa
 		f1.yzw * 9.0 + f2.yzw * 3.0 * shows(8.4, footprint), cliff);
 	rough += vec3(along.x, 0.0, along.y) * gap * 0.5 * (1.0 - cliff);
 	vec3 n = bent3(facet, rough);
+	// The same flutes continue from the close ice mesh into the distant height field.
+	if (uPolished) {
+		float finish = 0.27 + 0.11 * smoothstep(0.5, 8.0, footprint);
+		return polishedLand(albedo, n, view, sun, finish, vec4(0.0)) * (1.0 - 0.5 * gap);
+	}
 	// Light goes some way into ice and comes out round its edges, bluer the farther it went. The
 	// sky's own blue is paled by the light the white ice throws about.
 	float lit = clamp((dot(n, uSunDir) + 0.2) / 1.2, 0.0, 1.0);

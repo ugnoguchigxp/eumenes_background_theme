@@ -283,6 +283,6 @@ test("whoever writes is told of places, and of what is built in with its uses an
 	);
 	expect(text).toContain("off or on, on in the evening and night): ");
 	expect(text).toMatch(
-		/- mug \(pickUp, putDown, use to drink; empty or full\): /,
+		/- mug \(pickUp, putDown, use to drink, use to toast; empty or full\): /,
 	);
 });

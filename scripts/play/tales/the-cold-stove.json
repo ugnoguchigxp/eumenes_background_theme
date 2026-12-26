@@ -1,0 +1,1084 @@
+{
+	"format": 2,
+	"title": "冷たいストーブ",
+	"seed": 504,
+	"cast": [
+		{
+			"id": "march",
+			"name": "ジェームズ・マーチ",
+			"person": {
+				"seed": 7401,
+				"sex": 1,
+				"age": 68,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "sweptBack",
+					"grey": 1
+				},
+				"look": {
+					"beard": "none",
+					"hair": "white"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "square",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#e8e2d2",
+					"over": "blazer",
+					"overColour": "#6b6250",
+					"bottom": "straight",
+					"bottomColour": "#4b4a4e",
+					"shoes": "leather",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "older-man-sharp"
+			}
+		},
+		{
+			"id": "eager",
+			"name": "優等生",
+			"person": {
+				"seed": 7402,
+				"sex": -1,
+				"age": 25,
+				"origin": {
+					"asian": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "bob"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "black"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#eeeae0",
+					"over": "blazer",
+					"overColour": "#4a5570",
+					"bottom": "slim",
+					"bottomColour": "#33384a",
+					"shoes": "flats",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "young-woman-dry"
+			}
+		},
+		{
+			"id": "quick",
+			"name": "まじめな学生",
+			"person": {
+				"seed": 7403,
+				"sex": 1,
+				"age": 26,
+				"origin": {
+					"black": 0.8,
+					"white": 0.2
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "short"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "black"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "shirt",
+					"topColour": "#eeeae0",
+					"over": "blazer",
+					"overColour": "#4a5570",
+					"bottom": "slim",
+					"bottomColour": "#33384a",
+					"shoes": "leather",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "young-man-serious"
+			}
+		},
+		{
+			"id": "slow",
+			"name": "のんびりした学生",
+			"person": {
+				"seed": 7404,
+				"sex": 1,
+				"age": 24,
+				"origin": {
+					"white": 1
+				},
+				"hair": {
+					"hat": "none",
+					"kind": "curly"
+				},
+				"look": {
+					"beard": "none",
+					"hair": "copper",
+					"freckles": 0.5
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"top": "sweater",
+					"topColour": "#c08a5a",
+					"over": "none",
+					"bottom": "wide",
+					"bottomColour": "#6d6a58",
+					"shoes": "sneakers",
+					"shoeColour": "#cfc6b2"
+				}
+			},
+			"voice": {
+				"name": "man-soft"
+			}
+		}
+	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "books",
+			"name": "黒板",
+			"prop": "board",
+			"values": {
+				"kind": "green",
+				"words": "教科書\nドン・キホーテ\n戦争と平和\nオセロ",
+				"letters": 0.13,
+				"hand": "quick"
+			}
+		},
+		{
+			"id": "firms",
+			"name": "黒板",
+			"prop": "board",
+			"values": {
+				"kind": "green",
+				"words": "すぐ染まる会社\n　　　対\n染まらない人も\n　　いる会社",
+				"letters": 0.13,
+				"hand": "quick"
+			}
+		},
+		{
+			"id": "stove",
+			"name": "ストーブの代わりの椅子",
+			"prop": "stool",
+			"values": {
+				"wide": 0.4,
+				"legs": "four"
+			}
+		}
+	],
+	"stages": {
+		"class": {
+			"name": "スタンフォードの教室",
+			"like": "room",
+			"values": {
+				"wide": 8.4,
+				"deep": 5.8,
+				"high": 3.2,
+				"windows": 4,
+				"window": "sash",
+				"outside": "garden",
+				"season": "summer",
+				"wallStuff": "cream-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 3,
+				"lamp": "pendant",
+				"door": "glazed",
+				"trimStuff": "oak",
+				"windowStuff": "oak",
+				"doorStuff": "oak"
+			}
+		}
+	},
+	"scenes": [
+		{
+			"id": "first-day",
+			"title": "最初の授業",
+			"stage": "class",
+			"time": "morning",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"march": "floor-middle",
+					"eager": "behind-table",
+					"slow": "inside-door",
+					"quick": "behind-table-beside",
+					"books": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "スタンフォード大学に、毎年、三百人を超える学生が集まる、人気の授業がありました。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "narrate",
+							"text": "先生は、組織の研究で知られる、ジェームズ・マーチ。最初の授業で、毎年、こう言ったそうです。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e3",
+							"do": "look",
+							"who": "march",
+							"at": "eager"
+						},
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "march",
+							"text": "私は今も、これまでも、役に立ったことが、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e5",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e6",
+							"do": "feel",
+							"who": "eager",
+							"mood": "surprised"
+						},
+						{
+							"id": "e7",
+							"do": "startle",
+							"who": "eager",
+							"how": "back"
+						},
+						{
+							"id": "e8",
+							"do": "feel",
+							"who": "quick",
+							"mood": "surprised"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "narrate",
+							"text": "授業の計画書にも、あります。「役に立つとは、一切、主張しません」。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e10",
+							"do": "feel",
+							"who": "eager",
+							"mood": "troubled"
+						},
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "eager",
+							"text": "先生！失敗しない経営の方法を、教えてください。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "march",
+							"text": "経営者が、どうすればいいかと、学者の相談役に聞く。もし、相談役が答えたら、首にするべきです。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e13",
+							"do": "feel",
+							"who": "slow",
+							"mood": "glad"
+						},
+						{
+							"id": "e14",
+							"do": "say",
+							"who": "slow",
+							"text": "聞いたら、首。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e15",
+							"do": "narrate",
+							"text": "答えたら、です。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e16",
+							"do": "look",
+							"who": "eager",
+							"at": "books"
+						},
+						{
+							"id": "e17",
+							"do": "narrate",
+							"text": "教科書は、「ドン・キホーテ」、「戦争と平和」、「オセロ」。"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e18",
+							"do": "feel",
+							"who": "eager",
+							"mood": "surprised"
+						},
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "eager",
+							"text": "経営の本が、一冊も、ない！"
+						},
+						{
+							"id": "e20",
+							"do": "gesture",
+							"who": "eager",
+							"how": "despair"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cat",
+			"title": "熱いストーブ",
+			"stage": "class",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"march": "floor-middle",
+					"eager": "behind-table",
+					"slow": "by-the-window",
+					"quick": "behind-table-beside",
+					"stove": "by-the-window"
+				}
+			},
+			"beats": [
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e21",
+							"do": "narrate",
+							"text": "熱いストーブに座った、猫の話です。マーク・トウェインが書いて、マーチたちが、論文の題に使いました。"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e22",
+							"do": "narrate",
+							"text": "猫がいないので、学生が、やります。椅子が、ストーブです。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e23",
+							"do": "feel",
+							"who": "slow",
+							"mood": "glad"
+						},
+						{
+							"id": "e24",
+							"do": "say",
+							"who": "slow",
+							"text": "にゃあ。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e25",
+							"do": "sit",
+							"who": "slow",
+							"on": "stove"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e26",
+							"do": "feel",
+							"who": "slow",
+							"mood": "surprised"
+						},
+						{
+							"id": "e27",
+							"do": "startle",
+							"who": "slow",
+							"how": "back"
+						},
+						{
+							"id": "e28",
+							"do": "say",
+							"who": "slow",
+							"text": "あつい！"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e29",
+							"do": "stand",
+							"who": "slow"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e30",
+							"do": "say",
+							"who": "march",
+							"text": "猫は、もう二度と、熱いストーブには、座らない。それは、結構。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e31",
+							"do": "say",
+							"who": "march",
+							"text": "だが、冷たいストーブにも、もう二度と、座らない。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e32",
+							"do": "gesture",
+							"who": "eager",
+							"how": "point",
+							"to": "stove"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "eager",
+							"text": "ほら、もう、冷めてるよ。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e34",
+							"do": "feel",
+							"who": "slow",
+							"mood": "troubled"
+						},
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "slow",
+							"text": "にゃあ。"
+						},
+						{
+							"id": "e36",
+							"do": "gesture",
+							"who": "slow",
+							"how": "refuse"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "eager",
+							"mood": "glad"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "eager",
+							"text": "賢い猫です。今できることだけ、磨けばいいんです。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e39",
+							"do": "narrate",
+							"text": "それを、マーチは、「活用」と呼びました。新しいことを試すのは、「探索」です。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "march",
+							"text": "活用ばかりが磨かれると、短い間は、うまくいく。だが、長い目で見れば、自分を滅ぼしかねない。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e41",
+							"do": "feel",
+							"who": "eager",
+							"mood": "surprised"
+						},
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "quick",
+							"mood": "surprised"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "model",
+			"title": "二つの会社",
+			"stage": "class",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"march": "floor-middle",
+					"eager": "behind-table",
+					"quick": "behind-table-beside",
+					"slow": "inside-door",
+					"firms": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e43",
+							"do": "narrate",
+							"text": "マーチは、計算の中に、会社を作ってみました。まず、全員が、会社の考えに、すぐ染まる会社。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e44",
+							"do": "say",
+							"who": "eager",
+							"text": "はい！"
+						},
+						{
+							"id": "e45",
+							"do": "gesture",
+							"who": "eager",
+							"how": "bow"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e46",
+							"do": "say",
+							"who": "quick",
+							"text": "はい！"
+						},
+						{
+							"id": "e47",
+							"do": "gesture",
+							"who": "quick",
+							"how": "bow"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e48",
+							"do": "narrate",
+							"text": "もう一つは、なかなか染まらない人も、いる会社。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e49",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "slow",
+							"text": "あのう。今、何ページですか。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "eager",
+							"mood": "smirk"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "eager",
+							"text": "すぐ染まる会社の、勝ちです。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "長い目で見て、賢くなったのは……、染まらない人も、いる会社でした。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e54",
+							"do": "feel",
+							"who": "eager",
+							"mood": "surprised"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "slow",
+							"mood": "glad"
+						},
+						{
+							"id": "e56",
+							"do": "gesture",
+							"who": "slow",
+							"how": "cheer"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e57",
+							"do": "narrate",
+							"text": "全員が、すぐ同じになると、会社のほうが、新しいことを、教われないのです。ただし、これは、計算の上の話です。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e58",
+							"do": "say",
+							"who": "slow",
+							"text": "じゃあ、ぼくの、新しい考えを、聞いてください！"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e59",
+							"do": "say",
+							"who": "march",
+							"text": "新しい考えは、ほとんどが、悪い考えです。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "slow",
+							"mood": "troubled"
+						},
+						{
+							"id": "e61",
+							"do": "say",
+							"who": "march",
+							"text": "そして、まれにある良い考えを、見分けることは、普通は、できません。"
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "eager",
+							"mood": "angry"
+						},
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "eager",
+							"text": "じゃあ、どうすれば、いいんですか！"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e64",
+							"do": "look",
+							"who": "march",
+							"at": "eager"
+						},
+						{
+							"id": "e65",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e66",
+							"do": "narrate",
+							"text": "答えたら、首です。"
+						},
+						{
+							"id": "e67",
+							"do": "gesture",
+							"who": "march",
+							"how": "shrug"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "foolish",
+			"title": "冷たいストーブ",
+			"stage": "class",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"march": "floor-middle",
+					"eager": "behind-table",
+					"slow": "inside-door",
+					"quick": "behind-table-beside",
+					"stove": "by-the-window",
+					"books": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e68",
+							"do": "say",
+							"who": "march",
+							"text": "人にも、組織にも、理由の無いことをする方法が、必要です。いつも、ではない。たいてい、でもない。でも、ときどきは。"
+						}
+					]
+				},
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e69",
+							"do": "look",
+							"who": "march",
+							"at": "books"
+						},
+						{
+							"id": "e70",
+							"do": "narrate",
+							"text": "ドン・キホーテは、失敗しても、失敗しても、やめません。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e71",
+							"do": "say",
+							"who": "march",
+							"text": "彼がやめないのは、自分がだれかを、知っているからです。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e72",
+							"do": "walk",
+							"who": "eager",
+							"to": "by-the-window"
+						},
+						{
+							"id": "e73",
+							"do": "narrate",
+							"text": "すると、優等生が、立ち上がって、ストーブの椅子のほうへ、歩いて行きます。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e74",
+							"do": "sit",
+							"who": "eager",
+							"on": "stove"
+						},
+						{
+							"id": "e75",
+							"do": "say",
+							"who": "slow",
+							"text": "熱いよ。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e76",
+							"do": "feel",
+							"who": "eager",
+							"mood": "relieved"
+						},
+						{
+							"id": "e77",
+							"do": "say",
+							"who": "eager",
+							"text": "冷たい。"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e78",
+							"do": "look",
+							"who": "slow",
+							"at": "eager"
+						},
+						{
+							"id": "e79",
+							"do": "say",
+							"who": "slow",
+							"text": "どうして、座ったの。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e80",
+							"do": "feel",
+							"who": "eager",
+							"mood": "glad"
+						},
+						{
+							"id": "e81",
+							"do": "say",
+							"who": "eager",
+							"text": "理由は、ありません。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e82",
+							"do": "feel",
+							"who": "march",
+							"mood": "glad"
+						},
+						{
+							"id": "e83",
+							"do": "gesture",
+							"who": "march",
+							"how": "clap"
+						}
+					]
+				},
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e84",
+							"do": "narrate",
+							"text": "探索と活用の論文が載った、雑誌の同じ号には、ハッチンスの、船の論文も載っています。マーチをたたえる、特集号でした。"
+						}
+					]
+				},
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e85",
+							"do": "narrate",
+							"text": "マーチの言葉は、論文やインタビュー、映画の語りから、訳しました。学生たちと、猫のお芝居は、創作です。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

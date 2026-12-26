@@ -80,6 +80,20 @@ test("a polished surface doubles its turn, a rougher one spreads the light and g
 	expect(soft.width).toBeGreaterThan(sharp.width);
 });
 
+test("a sign changes the colour of its reflection on the metal floor, leaving the other side alone", async ({
+	page,
+}) => {
+	const { red, blue, again, error } = await page.evaluate(() =>
+		window.metalReflection(),
+	);
+	expect(error).toBe(0);
+	expect(red.floor).toEqual(blue.floor);
+	expect(red.away).toEqual(blue.away);
+	expect(red.below[0]! - blue.below[0]!).toBeGreaterThan(60);
+	expect(blue.below[2]! - red.below[2]!).toBeGreaterThan(60);
+	expect(again).toEqual(red);
+});
+
 test("the stars of a night sky stay white on a manga's ink", async ({
 	page,
 }) => {

@@ -1,9 +1,10 @@
-/** What the values of a room (../../src/rooms/values.ts) and all that they may be are called in Japanese. */
+/** What the values of a room (../../src/rooms/values.ts), of what lies in it, and all that they may be are called in Japanese. */
 import type { roomValues } from "../../src/rooms";
 import type { Outside } from "../../src/algorithms/outside";
+import type { rugValues } from "../../src/stages/rooms/floors";
 
 export const roomWords: Record<
-	keyof typeof roomValues | keyof Outside,
+	keyof typeof roomValues | keyof Outside | keyof typeof rugValues,
 	string
 > = {
 	outside: "窓の外",
@@ -57,6 +58,7 @@ export const roomWords: Record<
 	crown: "廻り縁",
 	posts: "壁の柱の間",
 	sun: "日の入る側",
+	rug: "敷物",
 };
 
 /** (`flush_` is the lamp: a door may be flush as well.) */
@@ -163,6 +165,12 @@ export const words = {
 	"tatami-floor": "畳",
 	"carpet-floor": "絨毯",
 	"painted-floor": "塗り床",
+	persian: "ペルシャ絨毯",
+	kilim: "キリム",
+	"red-carpet": "レッドカーペット",
+	shag: "毛足の長い絨毯",
+	sheepskin: "羊の毛皮",
+	"rush-mat": "い草の敷物",
 	"white-ceiling": "白",
 	"cedar-ceiling": "杉板",
 	"dark-ceiling": "焦げ茶の板",

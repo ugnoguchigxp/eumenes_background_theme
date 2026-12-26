@@ -1,6 +1,7 @@
-import { patterns } from "../algorithms/floors";
+import type { Pattern } from "../algorithms/floors";
 import { floorKinds, type FloorKind, edges, outlines } from "./kit/floors";
-import { flooring, laidAs, lying } from "./kit/flooring";
+import { laidAs, lying } from "./kit/floor-face";
+import { flooring } from "./kit/flooring";
 import { thing } from "./kit/thing";
 
 const kinds = Object.keys(floorKinds) as [FloorKind, ...FloorKind[]];
@@ -29,6 +30,16 @@ const stuffs = [
 ] as const;
 const asIs = <T extends string>(it: T | "natural") =>
 	it === "natural" ? undefined : it;
+/** (Whoever asks for a thing calls it "none" if there is no pattern.) */
+const patterned = [
+	"none",
+	"line",
+	"stripes",
+	"checks",
+	"medallion",
+	"allover",
+	"kilim",
+] as const satisfies readonly ("none" | Pattern)[];
 const share = (means: string) =>
 	({ means, usual: 0, least: 0, most: 1 }) as const;
 const times = (means: string, least: number, most: number) =>
@@ -55,12 +66,12 @@ export const floor = thing({
 			least: 0,
 			most: 9,
 		},
-		shape: {
+		form: {
 			means: "its outline: with corners, with round ones, round, or an oval",
 			usual: "natural",
 			of: ["natural", ...outlines],
 		},
-		edge: {
+		ends: {
 			means:
 				"how a carpet or a mat ends: cut off, with a seam all round, with a fringe at both ends, or with a band of cloth along its sides",
 			usual: "natural",
@@ -104,7 +115,7 @@ export const floor = thing({
 		loops: {
 			means: "whether the tufts of a carpet are cut off, or each is a loop",
 			usual: "natural",
-			of: ["natural", "cut", "looped"],
+			of: ["natural", "sheared", "looped"],
 		},
 		shine: {
 			means: "how much more it is polished than usual, or less: -1 to 1",
@@ -116,14 +127,14 @@ export const floor = thing({
 			means:
 				"what is knotted, woven or painted into it: nothing, a line along its sides, stripes, squares by turns, a large piece in the middle with flowers round it, flowers all over, or steps and lozenges",
 			usual: "natural",
-			of: ["natural", ...patterns],
+			of: ["natural", ...patterned],
 		},
 		tone: {
 			means: "what most of it is of: as is usual for its kind, if natural",
 			usual: "natural",
 			of: stuffs,
 		},
-		accent: {
+		second: {
 			means: "what the second colour is of, if it has one",
 			usual: "natural",
 			of: stuffs,
@@ -150,16 +161,19 @@ export const floor = thing({
 		),
 		wear: share("how worn it is where feet go most, 0 to 1"),
 	},
-	make({ shape, edge, laid, loops, pattern, tone, accent, third, ...asked }, chance) {
+	make(
+		{ form, ends, laid, loops, pattern, tone, second, third, ...asked },
+		chance,
+	) {
 		const { wide, long } = asked;
 		const own = {
-			outline: asIs(shape),
-			edge: asIs(edge),
+			outline: asIs(form),
+			edge: asIs(ends),
 			laid: asIs(laid),
 			loops: asIs(loops),
-			pattern: asIs(pattern),
+			pattern: pattern === "none" ? ("plain" as const) : asIs(pattern),
 			tone: asIs(tone),
-			accent: asIs(accent),
+			accent: asIs(second),
 			third: asIs(third),
 		};
 		return {

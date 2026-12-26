@@ -1,6 +1,6 @@
 {
 	"name": "@eumenes/backdrops",
-	"version": "0.1.3",
+	"version": "0.1.4",
 	"private": true,
 	"license": "MIT",
 	"repository": "github:ugnoguchigxp/eumenes_background_theme",
@@ -131,6 +131,8 @@
 		"THIRD-PARTY-LICENSES.txt"
 	],
 	"scripts": {
+		"dev": "bun run --cwd studio dev",
+		"apply": "bun run --cwd studio apply",
 		"film": "bun scripts/film.ts",
 		"check": "bun run check:still && bun run test",
 		"check:still": "bun fmt --check && bun lint && bun run typecheck && bun run deadcode",

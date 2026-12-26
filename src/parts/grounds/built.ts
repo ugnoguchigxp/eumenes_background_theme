@@ -227,7 +227,7 @@ void main() {
 	float drenched = uWet * (1.0 - uCover) * (1.0 - roofed) * vOpen;
 	if (drenched > 0.02) {
 		float slick = ${slick};
-		if (level > 0.0 && slick > 0.0) seen = mix(seen, wetted(seen, vWorld, flat_, view, px, 0.45 + 0.5 * slick, 0.0, roofed), level);
+		if (level > 0.0 && slick > 0.0) seen = mix(seen, wetted(seen, vWorld, flat_, view, px, 0.45 + 0.5 * slick, 0.0, roofed, 0.0), level);
 		// Drops that hang on it, each with a light in it; and the lamps, drawn out where it is smooth.
 		vec2 bead = vGrain * 95.0;
 		vec2 id = floor(bead);

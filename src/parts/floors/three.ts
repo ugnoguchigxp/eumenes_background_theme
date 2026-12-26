@@ -44,7 +44,13 @@ function plain<T extends Texture>(map: T) {
 	return map;
 }
 function planMap({ nx, nz, cells }: Plan) {
-	const map = new DataTexture(cells, nx, nz, RedIntegerFormat, UnsignedByteType);
+	const map = new DataTexture(
+		cells,
+		nx,
+		nz,
+		RedIntegerFormat,
+		UnsignedByteType,
+	);
 	map.internalFormat = "R8UI";
 	return plain(map);
 }
@@ -208,8 +214,11 @@ Floor floorHere;
 /** From the floor's frame to that of the eye. */
 mat3 floorFrame;
 bool floorFaced;`;
-/** (Lower than any backing: it is a side or the underside, and has nothing of what is on top.) */
-const fragmentBody = ({ pile }: Layers) => /* glsl */ `#include <color_fragment>
+/** (Lower than any backing: it is a side or the underside, and has nothing of what is on top but what is knotted through it.) */
+const fragmentBody = ({
+	pile,
+	plan,
+}: Layers) => /* glsl */ `#include <color_fragment>
 {
 	vec3 up = normalize(vFloorUp), across_ = normalize(vFloorAcross);
 	floorFrame = mat3(across_, cross(across_, up), up);
@@ -219,7 +228,8 @@ const fragmentBody = ({ pile }: Layers) => /* glsl */ `#include <color_fragment>
 		if (!floorAt(vFloorOn.xyz, look * floorFrame, floorHere)) discard;
 		diffuseColor.rgb = floorHere.colour;
 	} else {
-		floorHere = Floor(uFloorTones[0] * 0.7, 0.92, 0.0, 0.0, uFloorLate.z, vec3(0.0, 0.0, 1.0), 0.8, -1.0, 0.0, 0.0);
+		floorPixel = 0.7 * length(fwidth(vFloorOn.xy));
+		floorHere = Floor(${plan ? "floorPlanned(vFloorOn.xy, uFloorTones[0]) * 0.8" : "uFloorTones[0] * 0.7"}, 0.92, 0.0, 0.0, uFloorLate.z, vec3(0.0, 0.0, 1.0), 0.8, -1.0, 0.0, 0.0);
 		diffuseColor.rgb = floorHere.colour;
 	}
 	${

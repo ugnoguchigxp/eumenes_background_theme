@@ -5,11 +5,12 @@ import { join } from "node:path";
 import type { Ask } from "../../shared/making";
 import { readAppEnv } from "../app/env";
 import { createApp } from "../app/hono";
+import { APP_CONFIG_DEFAULTS } from "../config/appDefaults";
 import { createSqliteDbRuntime } from "../db";
 import type { Speak } from "../modules/sounds/voices";
 import { runSqliteMigrations } from "../db/migrate-sqlite";
 
-export const site = "http://localhost:5173";
+export const site = `http://localhost:${APP_CONFIG_DEFAULTS.port}`;
 
 /** `ask` stands for the model: without it nobody writes. `speak` stands for LARM: without it nobody speaks. */
 export async function openApp(

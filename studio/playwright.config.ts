@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { readAppEnv } from "./api/app/env";
 
 /** No server is started: tests/e2e/studio.ts answers whatever the page asks for. */
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
 	use: {
 		browserName: "chromium",
 		headless: true,
-		baseURL: "http://localhost:5173",
+		baseURL: `http://localhost:${readAppEnv().port}`,
 		viewport: { width: 1280, height: 720 },
 		trace: "retain-on-failure",
 		launchOptions: {

@@ -21,6 +21,7 @@ import {
 	type RoomValues,
 	roomValues,
 } from "../../rooms";
+import { rugValues } from "./floors";
 import { type Name, type Placed, placesIn } from "./places";
 import { frames, seenFrom, type View, wholeOf } from "./view";
 
@@ -32,7 +33,7 @@ const values: Values = {
 	wide: { ...wide, least: 4.6 },
 	deep: { ...deep, least: 4 },
 };
-const choices = { ...outsideValues, ...values };
+const choices = { ...outsideValues, ...rugValues, ...values };
 
 /** Of these there is a whole number. */
 const counts = ["windows", "doors", "gates", "pillars", "lamps"];

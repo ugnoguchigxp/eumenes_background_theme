@@ -239,6 +239,7 @@ async function play(judged: Judgement) {
 		registered,
 		makers: all,
 		...(track && timingOf(track)),
+		feet: createFeet(await model, stage),
 		lost() {
 			show.clock.stop(now());
 			window.playbackFailed(

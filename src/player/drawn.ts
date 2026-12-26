@@ -68,7 +68,21 @@ export type StageDrawn = {
 		turned?: ReadonlyMap<string, number>,
 		shines?: readonly Shine[],
 	): void;
+	/** There if its ground keeps the prints of those who go over it, as snow does. */
+	treads?: {
+		/** Whether it does in an hour's weather. */
+		keeps(hour: Hour): boolean;
+		/** Told before each picture: all the steps of the scene, the first first, how many of them have come down by then, and the hour. */
+		set(steps: readonly Tread[], landed: number, hour: Hour): void;
+	};
 	dispose(): void;
+};
+/** A foot that comes down: when, where its middle is, which way its toes point (0: to +z, and on to +x), and whether it is the left one. */
+export type Tread = {
+	second: number;
+	at: readonly [x: number, z: number];
+	turn: number;
+	left: boolean;
 };
 export type MakeStage = (
 	renderer: WebGLRenderer,

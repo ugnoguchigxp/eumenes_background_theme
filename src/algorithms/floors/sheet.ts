@@ -83,7 +83,12 @@ export const flat = (long: number) => lineOf([{ long, bend: 0 }]);
 export const rollOf = (long: number, thick: number, core: number) =>
 	Math.sqrt(core ** 2 + (long * thick) / Math.PI);
 /** Flat, and from there on rolled up, so that its turns lie one on the other. */
-export function rolled(long: number, from: number, thick: number, core: number) {
+export function rolled(
+	long: number,
+	from: number,
+	thick: number,
+	core: number,
+) {
 	const outer = rollOf(long - from, thick, core);
 	const many = 900;
 	const each = (long - from) / many;
@@ -187,8 +192,12 @@ export function sheetOf({
 		"position" | "normal" | "on" | "index",
 		number[]
 	>;
-	const [first, last] = [line.at(0).z, Math.max(...rows.map((far) => line.at(far).z))];
-	const middle = (Math.min(...rows.map((far) => line.at(far).z), first) + last) / 2;
+	const [first, last] = [
+		line.at(0).z,
+		Math.max(...rows.map((far) => line.at(far).z)),
+	];
+	const middle =
+		(Math.min(...rows.map((far) => line.at(far).z), first) + last) / 2;
 	type Way = readonly [x: number, y: number, z: number];
 	const put = (
 		x: number,
@@ -232,7 +241,8 @@ export function sheetOf({
 		}),
 	);
 	/** What a side has on it at its top and at its foot: of a pile one sees into that. */
-	const sides = pile > 0 ? ([pile, pile - thick] as const) : ([PLAIN, PLAIN] as const);
+	const sides =
+		pile > 0 ? ([pile, pile - thick] as const) : ([PLAIN, PLAIN] as const);
 	for (const side of [1, -1])
 		strip(
 			rows.map((far) => {

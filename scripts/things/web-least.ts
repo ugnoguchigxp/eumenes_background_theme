@@ -4,7 +4,7 @@
  */
 import { type Flat, scored } from "../../src/algorithms/solid";
 import type { Mesh } from "../../src/algorithms/mesh";
-import { cross, length, sub, type V } from "../../src/algorithms/vector";
+import { cross, dot, length, sub, type V } from "../../src/algorithms/vector";
 import type { Part } from "../../src/things/kit/thing";
 
 /** So many bytes a triangle takes with its corners, and one more time that a piece is there. */
@@ -32,7 +32,7 @@ export const facesOf = (index: ArrayLike<number>) =>
 		index[t * 3 + 1]!,
 		index[t * 3 + 2]!,
 	]);
-const skinOf = ({ position, index }: Faces) =>
+export const skinOf = ({ position, index }: Faces) =>
 	facesOf(index).reduce((sum, face) => sum + areaOf(position, face), 0);
 export const step = (v: number, fine: number) =>
 	Math.sign(v) * Math.round(Math.abs(v) / fine) + 0;
@@ -91,6 +91,45 @@ function caked({ position, normal, index }: Faces, middle: V): Faces {
 	};
 }
 
+/** So much, as a share of its longest side, the faces between the same corners may lie otherwise on its other side. */
+const BENT = 0.0015;
+/**
+ * The edges of a shape between places that `named` tells, but for those that its faces might as well have the other way
+ * across: with those of two flat ones it is the same shape.
+ */
+function creases(
+	position: Float32Array,
+	faces: readonly (readonly number[])[],
+	named: (i: number) => string,
+	loose: number,
+) {
+	const edges = new Map<string, number[][]>();
+	for (const face of faces)
+		for (const k of [0, 1, 2]) {
+			const [a, b, c] = [0, 1, 2].map((n) => face[(k + n) % 3]!) as [
+				number,
+				number,
+				number,
+			];
+			const name = [named(a), named(b)].toSorted().join(" ");
+			const own = edges.get(name);
+			if (own) own.push([a, b, c]);
+			else edges.set(name, [[a, b, c]]);
+		}
+	return new Set(
+		[...edges].flatMap(([name, [one, other, more]]) => {
+			if (!other || more) return [name];
+			const [a, b, c] = one!.map((i) => cornerOf(position, i)) as [V, V, V];
+			const d = cornerOf(position, other[2]!);
+			// (How far the two ways across the four corners pass each other.)
+			const way = cross(sub(b, a), sub(d, c));
+			const long = length(way);
+			const off = long ? Math.abs(dot(sub(c, a), way)) / long : 0;
+			return off > loose ? [name] : [];
+		}),
+	);
+}
+
 /** The half of a shape beyond the middle of an axis, if it is the same on both sides. What goes across is cut off there. */
 export function folded(
 	{ position, normal, index }: Faces,
@@ -111,12 +150,34 @@ export function folded(
 	const used = [...new Set(index)];
 	const all = new Set(used.map((i) => named(i, 1)));
 	if (!used.every((i) => all.has(named(i, -1)))) return undefined;
+	const faces = facesOf(index);
+	const placeOf = (side: 1 | -1) => {
+		const names = new Map(
+			used.map((i) => [i, named(i, side).split(",").slice(0, 3).join()]),
+		);
+		return (i: number) => names.get(i)!;
+	};
+	const loose =
+		BENT *
+		Math.max(
+			...[0, 1, 2].map((k) => {
+				const own = used.map((i) => position[i * 3 + k]!);
+				return (
+					own.reduce((a, b) => Math.max(a, b)) -
+					own.reduce((a, b) => Math.min(a, b))
+				);
+			}),
+		);
+	// (All that it has here: one that bends just enough there need not do so here, as it is rounded.)
+	const here = creases(position, faces, placeOf(1), -1);
+	for (const edge of creases(position, faces, placeOf(-1), loose))
+		if (!here.has(edge)) return undefined;
 	const cut = position.map((v, i) => (i % 3 === k ? Math.max(middle, v) : v));
 	const half = {
 		position: cut,
 		normal,
 		index: Uint32Array.from(
-			facesOf(index)
+			faces
 				.filter(
 					(face) =>
 						face.some((i) => position[i * 3 + k]! > middle + 1e-7) &&

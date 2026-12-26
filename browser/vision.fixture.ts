@@ -164,13 +164,75 @@ function metalStrip() {
 	return result;
 }
 
+/** Change just the sign. Its reflection belongs directly below it on a level floor. */
+function metalReflection() {
+	const renderer = new WebGLRenderer();
+	const scene = new Scene();
+	const floor = new Mesh(
+		new PlaneGeometry(50, 50),
+		new MeshBasicMaterial({ color: 0x777777 }),
+	);
+	floor.rotation.x = -Math.PI / 2;
+	const sign = new Mesh(new PlaneGeometry(1.35, 1.2), new MeshBasicMaterial());
+	sign.position.set(0.95, 1.2, -6);
+	scene.add(floor, sign);
+	const camera = new PerspectiveCamera(60, width / height, 0.1, 100);
+	camera.position.y = 1.2;
+	camera.updateMatrixWorld();
+	const source = new WebGLRenderTarget(width, height);
+	source.depthTexture = depthOf(width, height);
+	const pass = createVisionPass(renderer);
+	const image = sign.position.clone();
+	image.y = -image.y;
+	image.project(camera);
+	const read = (target: WebGLRenderTarget, x: number) => {
+		const pixel = new Uint8Array(4);
+		renderer.readRenderTargetPixels(
+			target,
+			Math.floor(((1 + x) * width) / 2),
+			Math.floor(((1 + image.y) * height) / 2),
+			1,
+			1,
+			pixel,
+		);
+		return Array.from(pixel);
+	};
+	// Match the luma of the two signs so only the hue distinguishes them.
+	const show = (red: number, blue: number) => {
+		const green = (0.3 - 0.2126 * red - 0.0722 * blue) / 0.7152;
+		sign.material.color.setRGB(red, green, blue);
+		renderer.setRenderTarget(source);
+		renderer.render(scene, camera);
+		const made = pass.paint("metal", source, { camera, clock: 0 });
+		return {
+			floor: read(source, image.x),
+			below: read(made, image.x),
+			away: read(made, -image.x),
+		};
+	};
+	const red = show(1, 0.015);
+	const blue = show(0.015, 1);
+	const again = show(1, 0.015);
+	const error = renderer.getContext().getError();
+	for (const mesh of [floor, sign]) {
+		mesh.geometry.dispose();
+		mesh.material.dispose();
+	}
+	pass.dispose();
+	source.dispose();
+	renderer.dispose();
+	return { red, blue, again, error };
+}
+
 declare global {
 	interface Window {
+		metalReflection: typeof metalReflection;
 		metalStrip: typeof metalStrip;
 		crossings: typeof crossings;
 		starsInInk: typeof starsInInk;
 	}
 }
+window.metalReflection = metalReflection;
 window.metalStrip = metalStrip;
 window.crossings = crossings;
 window.starsInInk = starsInInk;

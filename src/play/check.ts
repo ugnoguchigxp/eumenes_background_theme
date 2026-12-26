@@ -726,6 +726,11 @@ function crowded(
 	}: { before?: Standing; events?: readonly Event[]; stage: StagePlan },
 ) {
 	const { cast, things } = known;
+	/** Whether it lies on the ground as a rug does, and is in the way of nothing but another. */
+	const flat = (id: string) => {
+		const [wide, , deep] = known.room(id)?.size ?? [1, 0, 1];
+		return wide === 0 && deep === 0;
+	};
 	const pairs = (standing: Standing) => {
 		const { at, holds, wears, keeps } = standing;
 		const held = new Set([...holds.values(), ...wears.keys(), ...keeps.keys()]);
@@ -743,6 +748,7 @@ function crowded(
 						.filter(
 							(other) => standing.backs.has(id) === standing.backs.has(other),
 						)
+						.filter((other) => flat(id) === flat(other))
 						.map((other) => ({ id, other, mark: at.get(id)! })),
 				),
 		);

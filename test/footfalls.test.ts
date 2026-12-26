@@ -16,7 +16,9 @@ test.each([asked[0]!, asked[20]!, asked[23]!])(
 		const one = player(who);
 		const wayAt = (second: number) => one.scene(second).now.walk?.way;
 		const walk = one.table.events.find(({ from }) => wayAt(from + 0.05))!;
-		const heard = footfalls(who)(wayAt(walk.from + 0.05)!, groundAt);
+		const heard = footfalls(who)(wayAt(walk.from + 0.05)!, groundAt).filter(
+			({ stood }) => !stood,
+		);
 		/** Which feet are down at the second time and were not at the first. */
 		const comes = (from: number, to: number) => {
 			const [was, is] = [one.at(from).down, one.at(to).down];

@@ -4,6 +4,7 @@
  */
 import type { Step, Timetable } from "../play";
 import { reading, type Span, type Timing } from "../play/timetable";
+import type { Tread } from "./drawn";
 
 /** `data` is an MP3 file in base64. One that `loops` ends as it begins. */
 export type Clip = {
@@ -71,12 +72,14 @@ export type Cue = {
 	event?: string;
 	nth?: number;
 };
-/** When somebody's feet come down on a way, and whether in water. */
+/** A foot that comes down, and whether in water; `stood`: it was there before anybody went, and nothing is heard of it. */
+type Fall = Tread & { wet: boolean; stood?: true };
+/** When somebody's feet come down on a way, and where. */
 export type Feet = (
 	table: Timetable,
 	who: string,
 	way: readonly Step[],
-) => { second: number; wet: boolean }[];
+) => Fall[];
 
 /** Seconds of silence after somebody has said something. */
 const REST = 0.25;
@@ -107,7 +110,10 @@ export const timingOf = (
 export function cuesOf(
 	tables: readonly Timetable[],
 	track: Track,
-	feet: Feet,
+	/** (Where they come down is nothing to be heard.) */
+	feet: (
+		...asked: Parameters<Feet>
+	) => Pick<Fall, "second" | "wet" | "stood">[],
 ): Cue[] {
 	const cues: Cue[] = [];
 	/** What went on in the scene before goes on without a break. */
@@ -184,11 +190,10 @@ export function cuesOf(
 		for (const [who, { moves }] of table.people)
 			for (const move of moves) {
 				if (move.act !== "walk") continue;
-				for (const [i, { second, wet }] of feet(
-					table,
-					who,
-					move.steps,
-				).entries()) {
+				const falls = feet(table, who, move.steps).filter(
+					({ stood }) => !stood,
+				);
+				for (const [i, { second, wet }] of falls.entries()) {
 					const clips = wet ? track.wet : dry;
 					if (clips.length) once(clips[i % clips.length]!, "effect", second);
 				}

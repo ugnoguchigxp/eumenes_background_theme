@@ -5,7 +5,7 @@ import type { Body, Piece, Stuff } from "./web-pack";
 /** So much rougher one stuff may be than another that it is in one with: nobody sees that by its shine. */
 const ROUGH = 0.1;
 /** And so much, if it is no more than this share of the skin of all. */
-const ANY = 0.5;
+const ANY = 0.2;
 const SMALL = 0.06;
 /** So many bytes a triangle takes with its corners, and one more piece. */
 const FACE = 3.5;
@@ -56,8 +56,8 @@ function alike(pieces: readonly Piece[]) {
 	const groups: Piece[][] = [];
 	const classes = Map.groupBy(
 		pieces,
-		({ stuff: { color, metal, thin, lit, picture }, on }, i) =>
-			[metal, thin, lit, color[3], on, picture ? i : ""].join(),
+		({ stuff: { color, metal, thin, lit, picture, sheen }, on }, i) =>
+			[metal, thin, lit, color[3], on, picture || sheen ? i : ""].join(),
 	);
 	for (const all of classes.values()) {
 		const isBig = (piece: Piece) => skins.get(piece)! > whole * SMALL;

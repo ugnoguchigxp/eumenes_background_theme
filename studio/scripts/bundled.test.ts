@@ -32,10 +32,11 @@ it("stores a work and exports it, with no port open", async () => {
 				`import { createApp, getAppRuntime } from ${JSON.stringify(built.outputs.find(({ kind }) => kind === "entry-point")!.path)};
 				const runtime = await getAppRuntime();
 				const app = createApp(runtime);
-				const at = (path) => "http://localhost:5173/api/works" + path;
+				const origin = "http://localhost:" + runtime.env.port;
+				const at = (path) => origin + "/api/works" + path;
 				const made = await app.request(at(""), {
 					method: "POST",
-					headers: { "Content-Type": "application/json", Origin: "http://localhost:5173" },
+					headers: { "Content-Type": "application/json", Origin: origin },
 					body: ${JSON.stringify(JSON.stringify({ work }))},
 				});
 				const { id } = await made.json();

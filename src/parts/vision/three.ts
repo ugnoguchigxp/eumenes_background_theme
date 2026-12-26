@@ -71,11 +71,15 @@ uniform mat3 uAxes;
 ${blockSight}
 `;
 const whole = /* glsl */ `${host}
+#define METAL_SCENE
 bool openAt(vec2 uv) {
 	return texture2D(uDepth, uv).r >= 0.9999999;
 }
+float sceneDepthAt(vec2 uv) {
+	return uRange.x * uRange.y / (uRange.y - texture2D(uDepth, uv).r * (uRange.y - uRange.x));
+}
 vec3 reachAt(vec2 uv) {
-	float z = uRange.x * uRange.y / (uRange.y - texture2D(uDepth, uv).r * (uRange.y - uRange.x));
+	float z = sceneDepthAt(uv);
 	vec4 ray = uUnproject * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
 	return uAxes * (ray.xyz / -ray.z * z);
 }

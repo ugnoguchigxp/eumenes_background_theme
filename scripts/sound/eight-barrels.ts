@@ -260,9 +260,9 @@ export const eightBarrels = taleScore("eight-barrels", tale, {
 	},
 	deeds: [
 		["exile pickUp chopsticks", "fish-1", 0.2],
-		["upriver wait usual", "sobs-1"],
+		["upriver wait long", "sobs-1"],
 		["told startle susanoo", "gasp-1"],
-		["told wait usual", "propose-1"],
+		["told wait long", "propose-1"],
 		["「あの、私の", "gasp-2"],
 		["hidden cast kushinada", "gather-2", 0.4],
 		// (It is there after some 2.9 seconds, and she is a comb one later.)
@@ -270,7 +270,7 @@ export const eightBarrels = taleScore("eight-barrels", tale, {
 		["「くしは、何か", "rattle-1", 0.4],
 		["pickUp barrel", "cork-1"],
 		["「こ、腰が", "back-1"],
-		["「くしが、かたり", "rattle-3", 0.8],
+		["「くしが、小さく", "rattle-3", 0.8],
 		["shaking startle susanoo", "quake-1"],
 		["drinks wait usual", "hiss-1"],
 		["「八つの頭が、いっせいに", "gulp-1"],

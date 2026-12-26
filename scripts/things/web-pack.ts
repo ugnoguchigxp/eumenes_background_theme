@@ -25,12 +25,18 @@ export type Stuff = {
 	thin: boolean;
 	/** It has its own light: it looks the same wherever it is. */
 	lit: boolean;
-	/** A WebP that lies on it as seen from the front: its upper left corner, and how wide and high it is, in steps. */
+	/**
+	 * A WebP that lies on it, as seen from the front if its corners do not say where they lie: where its upper left corner
+	 * is, and how far it goes to the right and down from there, in steps. `wraps`: what is there beyond its edge.
+	 */
 	picture?: {
 		bytes: Uint8Array;
 		at: readonly [number, number];
 		size: readonly [number, number];
+		wraps?: number;
 	};
+	/** The light in its fluff. */
+	sheen?: readonly number[];
 };
 export type Body = {
 	/** In steps. */
@@ -39,6 +45,8 @@ export type Body = {
 	index: readonly number[];
 	/** Red, green and blue, as light has them. */
 	color: readonly number[];
+	/** Where each corner lies on the picture, two numbers each, in steps. */
+	lies?: ArrayLike<number>;
 };
 export type Piece = {
 	name?: string;
@@ -193,7 +201,7 @@ function listed(
 		const { apart, flat } = ways[piece]!;
 		const tinted = isTinted({ bodies });
 		const out: [number[], number[]] = [[], []];
-		for (const { position, normal, index, color } of bodies) {
+		for (const { position, normal, index, color, lies } of bodies) {
 			const tint = [0, 1, 2].map((k) =>
 				tinted && stuff.color[k]
 					? Math.round((color[k]! / stuff.color[k]!) * 255)
@@ -211,6 +219,7 @@ function listed(
 				const row = [
 					...at.map((v) => Math.round(v) + 0),
 					...look.map((v) => Math.round(v * 127) + 0),
+					...[0, 1].map((k) => Math.round(lies?.[i * 2 + k] ?? 0) + 0),
 				];
 				if (row.some((v) => Math.abs(v) > MOST))
 					throw new RangeError("a corner is too many steps away");
@@ -237,12 +246,13 @@ function listed(
 				const kinds: number[][][] = [[], [], []];
 				for (const [t, face] of faces.entries())
 					if (isFlat[t] === Boolean(which))
-						kinds[apart ? kindOf(face.map((i) => own[i]!.slice(3))) : 0]!.push(
-							face,
-						);
+						kinds[
+							apart ? kindOf(face.map((i) => own[i]!.slice(3, 6))) : 0
+						]!.push(face);
 				// (Without the way they look, corners at one place are the same one.)
 				const rowOf = (i: number) => [
-					...(which ? own[i]!.slice(0, 3) : own[i]!),
+					...own[i]!.slice(0, which ? 3 : 6),
+					...own[i]!.slice(6),
 					...tint,
 				];
 				out[which]!.push(
@@ -276,6 +286,8 @@ function welded(
 		}),
 	);
 }
+/** Whether its corners say where they lie on its picture. */
+const isLaid = ({ bodies }: Piece) => bodies.some(({ lies }) => lies);
 /** Whether it has more than one colour. */
 const isTinted = ({ bodies }: Pick<Piece, "bodies">) =>
 	new Set(bodies.map(({ color }) => color.slice(0, 3).join())).size > 1;
@@ -323,20 +335,29 @@ function written(
 	const stuffs = [...new Set(pieces.map(({ stuff }) => stuff))];
 	const pictures = stuffs.flatMap(({ picture }) => picture ?? []);
 	const tinted = pieces.map(isTinted);
+	const laid = pieces.map(isLaid);
 	const corners = lists.map((rows, which) => {
-		// (Two bytes for each of a place and two empty ones; one for each of the way it looks and an empty one; and so its colour.)
+		// (Two bytes for each of a place and two empty ones; one for each of the way it looks and an empty one; and so its colour; and two for each of where it lies on a picture.)
 		const looks = which ? 0 : 4;
-		const isTinted = tinted.some((it, i) => it && spans[i]![which]!.length);
-		const stride = 8 + looks + (isTinted ? 4 : 0);
+		const isHere = (it: boolean, i: number) =>
+			it && spans[i]![which]!.length > 0;
+		const isTinted = tinted.some(isHere);
+		const isLaid = laid.some(isHere);
+		const lies = 8 + looks + (isTinted ? 4 : 0);
+		const stride = lies + (isLaid ? 4 : 0);
 		const bytes = new DataView(new ArrayBuffer(rows.length * stride));
-		for (const [i, row] of rows.entries())
+		for (const [i, row] of rows.entries()) {
 			for (let k = 0; k < 3; k++) {
 				bytes.setInt16(i * stride + k * 2, row[k]!, true);
 				if (looks) bytes.setInt8(i * stride + 8 + k, row[3 + k]!);
 				if (isTinted)
 					bytes.setUint8(i * stride + 8 + looks + k, row.at(k - 3)!);
 			}
-		return { rows, bytes, stride, looks, isTinted };
+			if (isLaid)
+				for (let k = 0; k < 2; k++)
+					bytes.setInt16(i * stride + lies + k * 2, row.at(k - 5)!, true);
+		}
+		return { rows, bytes, stride, looks, lies };
 	});
 	const faces = Uint16Array.from(spans.flat(2));
 
@@ -402,7 +423,7 @@ function written(
 		const from = froms[piece]![which]!;
 		const to =
 			froms.find((all) => all[which]! > from)?.[which] ?? lists[which]!.length;
-		const { rows, stride, looks } = corners[which]!;
+		const { rows, stride, looks, lies } = corners[which]!;
 		const { stuff } = pieces[piece]!;
 		const add = (what: string, byteOffset: number, more: () => object) => {
 			const name = [what, which, from].join();
@@ -431,9 +452,12 @@ function written(
 			...(looks &&
 				!stuff.lit &&
 				add("NORMAL", 8, () => ({ componentType: 5120, normalized: true }))),
-			// (Where a corner is on a picture is where it is: the same numbers, but for the last.)
+			// (Where a corner is on a picture is where it is, if it does not say otherwise: the same numbers, but for the last.)
 			...(stuff.picture &&
-				add("TEXCOORD_0", 0, () => ({ componentType: 5122, type: "VEC2" }))),
+				add("TEXCOORD_0", laid[piece] ? lies : 0, () => ({
+					componentType: 5122,
+					type: "VEC2",
+				}))),
 			...(tinted[piece] &&
 				add("COLOR_0", 8 + looks, () => ({
 					componentType: 5121,
@@ -517,16 +541,22 @@ function written(
 		...(pictures.length ? ["EXT_texture_webp", "KHR_texture_transform"] : []),
 	];
 	const isLit = stuffs.some(({ lit }) => lit);
+	const hasSheen = stuffs.some(({ sheen }) => sheen);
+	const wraps = [...new Set(pictures.flatMap(({ wraps }) => wraps ?? []))];
 	const text = JSON.stringify({
 		asset: { version: "2.0" },
-		extensionsUsed: [...extensions, ...(isLit ? ["KHR_materials_unlit"] : [])],
+		extensionsUsed: [
+			...extensions,
+			...(isLit ? ["KHR_materials_unlit"] : []),
+			...(hasSheen ? ["KHR_materials_sheen"] : []),
+		],
 		extensionsRequired: extensions,
 		scene: 0,
 		scenes: [{ nodes: [0] }],
 		nodes,
 		meshes,
 		materials: stuffs.map(
-			({ name, color, rough, metal, thin, lit, picture }) => ({
+			({ name, color, rough, metal, thin, lit, picture, sheen }) => ({
 				...(name && { name }),
 				pbrMetallicRoughness: {
 					...(color.some((v) => v !== 1) && {
@@ -554,13 +584,25 @@ function written(
 				},
 				...(thin && { doubleSided: true }),
 				...(lit && { extensions: { KHR_materials_unlit: {} } }),
+				...(sheen && {
+					extensions: {
+						KHR_materials_sheen: {
+							sheenColorFactor: sheen.map((v) => short(v, 3)),
+							sheenRoughnessFactor: 0.6,
+						},
+					},
+				}),
 				...(color[3]! < 1 && { alphaMode: "BLEND" }),
 			}),
 		),
 		...(pictures.length && {
-			textures: pictures.map((_, source) => ({
+			textures: pictures.map(({ wraps: own }, source) => ({
+				...(own && { sampler: wraps.indexOf(own) }),
 				extensions: { EXT_texture_webp: { source } },
 			})),
+			...(wraps.length && {
+				samplers: wraps.map((it) => ({ wrapS: it, wrapT: it })),
+			}),
 			images: pictures.map((_, i) => ({
 				bufferView: firstPicture + i,
 				mimeType: "image/webp",
