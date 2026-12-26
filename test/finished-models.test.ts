@@ -1,0 +1,106 @@
+/**
+ * The finished models that any program reads (`models`) are those that the scripts make now: none is missing, none is
+ * left of what is no more, and none is of a shape that has been changed since. (Not byte by byte: another machine
+ * rounds otherwise. And of a recipe only its name: it takes a browser to make one.)
+ */
+import { expect, test } from "bun:test";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { type Document, getBounds, NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { patterned } from "../scripts/models/files";
+import { shapeOf } from "../scripts/models/shape";
+import { thingNames, thingOf } from "../scripts/things/all";
+import { fileOf } from "../scripts/things/file";
+import { readProp } from "../src/parts/models/read";
+
+const root = join(import.meta.dir, "..");
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const namesIn = (folder: string, ending = ".glb") =>
+	readdirSync(join(root, folder))
+		.filter((it) => it.endsWith(ending))
+		.map((it) => it.slice(0, -ending.length))
+		.toSorted();
+const bytesOf = (file: string) => Bun.file(join(root, file)).bytes();
+/** Metres that two files of one shape may lie apart: they are written in steps. */
+const LOOSE = 0.004;
+
+const cornersOf = (document: Document) =>
+	document
+		.getRoot()
+		.listMeshes()
+		.flatMap((mesh) => mesh.listPrimitives())
+		.reduce((sum, it) => sum + it.getIndices()!.getCount(), 0);
+const boundsOf = (document: Document) => {
+	const { min, max } = getBounds(document.getRoot().listScenes()[0]!);
+	return [...min, ...max];
+};
+const farthest = (a: number[], b: number[]) =>
+	Math.max(...a.map((it, i) => Math.abs(it - b[i]!)));
+
+test("every thing is there as it is made now", async () => {
+	expect(namesIn("models/things")).toEqual(thingNames.toSorted());
+	const old: string[] = [];
+	for (const name of thingNames) {
+		const [kept, now] = await Promise.all([
+			io.readBinary(await bytesOf(`models/things/${name}.glb`)),
+			io.readBinary(await fileOf(name, (await thingOf(name))())),
+		]);
+		const named = (it: Document) =>
+			JSON.stringify(
+				[it.getRoot().listNodes(), it.getRoot().listMaterials()].map((list) =>
+					list.map((one) => one.getName()),
+				),
+			);
+		if (
+			named(kept) !== named(now) ||
+			cornersOf(kept) !== cornersOf(now) ||
+			farthest(boundsOf(kept), boundsOf(now)) > LOOSE
+		)
+			old.push(name);
+	}
+	// (Made anew in seconds: bun scripts/things/keep.ts)
+	expect(old, "run: bun scripts/things/keep.ts").toEqual([]);
+});
+
+test.each(patterned)(
+	"%s: every prop is there with its pattern, and of the same shape",
+	async (part) => {
+		const assets = `src/parts/${part}/assets`;
+		expect(namesIn(`models/${part}`)).toEqual(namesIn(assets));
+		const old: string[] = [];
+		for (const name of namesIn(assets)) {
+			const own = await bytesOf(`${assets}/${name}.glb`);
+			const { near } = await readProp(name, own.buffer as ArrayBuffer);
+			const { position, index } = shapeOf(near);
+			const bounds = [0, 1, 2, 3, 4, 5].map((k) => {
+				let end = k < 3 ? Infinity : -Infinity;
+				for (let i = k % 3; i < position.length; i += 3)
+					end =
+						k < 3 ? Math.min(end, position[i]!) : Math.max(end, position[i]!);
+				return end;
+			});
+			const kept = await io.readBinary(
+				await bytesOf(`models/${part}/${name}.glb`),
+			);
+			if (
+				cornersOf(kept) !== index.length ||
+				farthest(boundsOf(kept), bounds) > LOOSE
+			)
+				old.push(`${part}/${name}`);
+		}
+		expect(old, `run: bun scripts/bake.ts ${old.join(" ")}`).toEqual([]);
+	},
+);
+
+test("every recipe is there as it usually is", () => {
+	expect(namesIn("models/recipes")).toEqual(namesIn("scripts/recipes", ".ts"));
+});
+
+test("nothing else is among them", () => {
+	const all = readdirSync(join(root, "models"));
+	// (Not what the Finder leaves where somebody has looked.)
+	expect(all.filter((it) => !it.startsWith(".")).toSorted()).toEqual(
+		["logistics", "recipes", "things", ...patterned].toSorted(),
+	);
+});

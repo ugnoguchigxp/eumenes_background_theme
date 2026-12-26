@@ -4,7 +4,7 @@
  * radians about the way up, and 0 looks along +z.
  */
 
-import type { Values } from "../algorithms/values";
+import type { Values, WordedValues } from "../algorithms/values";
 import type { Bearing } from "./manners";
 import type { State, Time, Use } from "./script";
 
@@ -21,6 +21,8 @@ export type Mark = {
 	spot: Spot;
 	/** What lies there floats. */
 	afloat?: boolean;
+	/** No shot shows what lies there: it may lie in what is at another such mark. */
+	unseen?: true;
 	/** Metres from the ground up to where a thing lies there: on a table. */
 	high?: number;
 	/** Where a cloth wipes there, if not where things lie: beside a sink or a fire. */
@@ -159,6 +161,17 @@ export function placeOf(
 	const { at: _, spot, means: __, tight: ___, open: ____, ...more } = mark;
 	return { ...more, at: spot, by: [name] };
 }
+/** Metres from whoever is at a mark to the middle of what stands behind them: its feet are a step from theirs. */
+const BEHIND = 0.65;
+/** Where that is, on the ground; there is no such place but behind a mark. */
+export function behind({ marks }: Pick<StagePlan, "marks">, name: string) {
+	const mark = own(marks, name);
+	if (!mark || mark.afloat) return undefined;
+	const { at, spot } = mark;
+	const long = Math.hypot(spot[0] - at[0], spot[1] - at[1]) || 1;
+	const by = (i: 0 | 1) => at[i] - ((spot[i] - at[i]) / long) * BEHIND;
+	return { at: [by(0), by(1)], by: [name] } satisfies Laid;
+}
 /** All where something may be put down. */
 export const restingPlaces = ({ marks, places = {} }: StagePlan) => [
 	...Object.keys(marks),
@@ -174,7 +187,7 @@ export type Deed = "pickUp" | "putDown" | "drift" | "open" | "comeOpen";
 export const opening = (can: readonly Deed[]) =>
 	can.includes("open") || can.includes("comeOpen");
 /** Wide, high and deep, in metres. */
-type Size = readonly [number, number, number];
+export type Size = readonly [number, number, number];
 export type PropPlan = Version & {
 	means: string;
 	can: readonly Deed[];
@@ -188,6 +201,8 @@ export type PropPlan = Version & {
 	 * until it is flat, and does not stand before what is in it.
 	 */
 	seenInto?: true;
+	/** It stands behind whoever is at its mark (`behind`), whatever there is before them, for those who watch to look at. */
+	backs?: true;
 	/** It is heavy: how fast one walks with it, as a part of how fast one does else. */
 	slows?: number;
 	/** Whoever has it has a hand free. */
@@ -209,7 +224,7 @@ export type PropPlan = Version & {
 	/** What there is to be seen of it that changes, if anything: as it is to begin with, and otherwise. */
 	states?: readonly [State, State];
 	/** What may be asked of one, if there is anything to choose. */
-	values?: Values;
+	values?: WordedValues;
 	/**
 	 * How much room one takes, as far to one side of its middle as to the other, and how much there is in it once it is
 	 * open: for whatever is asked, however wrong.
@@ -240,7 +255,8 @@ export type Tabletop = {
 };
 
 /** Where one has a thing on: round the neck, over the head and before the face, in the hair, or at the side as a sword. */
-export type Worn = "neck" | "face" | "hair" | "waist";
+export type Worn =
+	"neck" | "face" | "hair" | "waist" | "eyes" | "wrist" | "finger";
 /**
  * What may be cast. `times`: seconds from when it begins to gather until it leaves whoever casts it, until it lands on what
  * is so many metres away, and until nothing is left of it; without these it is only held up, and never lands.

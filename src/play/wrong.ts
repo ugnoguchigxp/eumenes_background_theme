@@ -40,6 +40,8 @@ const sentences = {
 		least: string,
 		most: string,
 	) => `${name} of ${what} goes from ${least} to ${most}, not ${given}`,
+	tooLong: (what: string, name: string, longest: string) =>
+		`${name} of ${what} is a text of no more than ${longest} signs`,
 	whole: (what: string, name: string, given: string) =>
 		`${name} of ${what} is a whole number, not ${given}`,
 	version: (
@@ -79,6 +81,10 @@ const sentences = {
 		`${who} sits on ${on}: for that they have to "stand" up first`,
 	notWalking: (who: string, other: string) =>
 		`${who} can only walk beside ${other} if ${other} walks somewhere in the same beat, and not beside anybody`,
+	farBeside: (who: string, other: string, own: string, there: string) =>
+		`${who} can only walk beside ${other} from a mark next to theirs to a mark next to where they go: ${own} is not next to ${there}`,
+	walksOff: (who: string, to: string) =>
+		`${who} would strike where ${to} no longer is, who walks away in the same beat`,
 	noRoomBeside: (who: string) =>
 		`the ways of this stage are too narrow for ${who} to walk beside anybody`,
 	stands: (who: string) => `${who} stands already`,
@@ -164,6 +170,8 @@ const sentences = {
 		`${who} would go over what ${what} has open then: it has to be shut before, in a beat of its own`,
 	tooHigh: (what: string, high: string, room: string) =>
 		`${what} stands ${high} metres out of the water, and the bridge there leaves room for ${room}`,
+	afoul: (one: string, other: string) =>
+		`${one} and ${other} are in each other's way on the water: let them drift in two beats, or have one of them in another scene`,
 	notThere: (what: string, at: string, not: string) =>
 		`${what} is at ${at}, not at ${not}`,
 	apart: (who: string, at: string, what: string, there: string) =>

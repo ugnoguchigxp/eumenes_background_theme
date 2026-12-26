@@ -38,13 +38,21 @@ async function draw(all: Look[]) {
 			.length();
 		for (const [column, [turn, open]] of views.entries()) {
 			drawn.opens?.set(open);
+			drawn.turns?.(open);
 			drawn.object.updateMatrixWorld(true);
 			const a = (turn * Math.PI) / 180;
 			// (As high above it as those who watch are.)
 			camera.position
 				.set(Math.sin(a), 0.22, Math.cos(a))
 				.multiplyScalar(far * 3);
-			camera.lookAt(0, 0, 0);
+			if (drawn.turns && open) {
+				const bounds = new THREE.Box3().setFromObject(drawn.object);
+				const centre = bounds.getCenter(new THREE.Vector3());
+				camera.position
+					.setLength(bounds.getSize(new THREE.Vector3()).length() * 3)
+					.add(centre);
+				camera.lookAt(centre);
+			} else camera.lookAt(0, 0, 0);
 			lamp.position.set(Math.sin(a - 0.7), 1.1, Math.cos(a - 0.7));
 			const at = [column * TILE, (all.length - 1 - row) * TILE] as const;
 			renderer.setViewport(...at, TILE, TILE);

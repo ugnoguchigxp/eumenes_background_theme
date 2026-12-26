@@ -10,7 +10,7 @@ import {
 import { MeshoptDecoder } from "meshoptimizer";
 import { pageOf } from "../scripts/play/build";
 import type { Work } from "../src/play";
-import { Box3, Matrix4, Ray, Triangle, Vector3 } from "three";
+import { Box3, Matrix4, Quaternion, Ray, Triangle, Vector3 } from "three";
 import type { V } from "../src/algorithms/vector";
 import { modelled } from "../src/props/modelled";
 import { fetched, type FileName, fileNames } from "../src/props/modelled/load";
@@ -20,6 +20,7 @@ import {
 	type ModelName,
 	models,
 } from "../src/props/modelled/plans";
+import { standIn } from "./stand-ins";
 
 const folder = join(import.meta.dir, "../src/props/modelled/assets");
 const all = (Object.entries(models) as [ModelName, Model][]).flatMap(
@@ -73,6 +74,99 @@ test("there is a file for each of them, and no other", async () => {
 	expect(all.map(({ file }) => file).sort()).toEqual([...fileNames].sort());
 	const files = await Array.fromAsync(new Bun.Glob("*").scan(folder));
 	expect(files.sort()).toEqual(fileNames.map((it) => `${it}.glb`).sort());
+});
+
+test.each([
+	"smartphone",
+	"flip-phone",
+	"first-iphone",
+	"brick-phone",
+	"rotary-phone",
+	"red-payphone",
+	"payphone",
+])(
+	"%s has one compact mesh per moving part, a centred footprint and no collapsed triangles",
+	async (file) => {
+		expect(Bun.file(join(folder, `${file}.glb`)).size).toBeLessThanOrEqual(
+			10_000,
+		);
+		const document = await io.read(join(folder, `${file}.glb`));
+		const primitives = document
+			.getRoot()
+			.listMeshes()
+			.flatMap((mesh) => mesh.listPrimitives());
+		expect(primitives).toHaveLength(file === "flip-phone" ? 2 : 1);
+		const vertices = primitives.reduce(
+			(n, p) => n + p.getAttribute("POSITION")!.getCount(),
+			0,
+		);
+		expect(vertices).toBeLessThanOrEqual(600);
+		for (const p of primitives)
+			expect(p.getMaterial()!.getBaseColorTexture()!.getMimeType()).toBe(
+				"image/webp",
+			);
+		const box = new Box3();
+		const faces = await trianglesOf(file);
+		// A collapsed stroke can give a hand looking for the nearest surface a distance of NaN.
+		expect(faces.every(({ face }) => face.getArea() > 0)).toBe(true);
+		for (const { face } of faces)
+			for (const p of [face.a, face.b, face.c]) box.expandByPoint(p);
+		const centre = box.getCenter(new Vector3());
+		expect(centre.x).toBeCloseTo(0, 4);
+		expect(centre.z).toBeCloseTo(0, 4);
+		expect(box.min.y).toBeCloseTo(0, 4);
+	},
+);
+
+test("both flip phone clips turn only the screen on the same axle as on stage", async () => {
+	const doc = await io.read(join(folder, "flip-phone.glb"));
+	const clips = doc.getRoot().listAnimations();
+	expect(clips.map((clip) => clip.getName())).toEqual(["Open", "Close"]);
+	const { at, most } = models["flip-phone"].fold;
+	const pose = (angle: number) =>
+		new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), angle);
+	for (const clip of clips) {
+		const channels = clip.listChannels();
+		expect(channels).toHaveLength(1);
+		const motion = channels[0]!;
+		expect(motion.getTargetPath()).toBe("rotation");
+		const hinge = motion.getTargetNode()!;
+		expect(hinge.getTranslation()).toEqual([...at]);
+		expect(hinge.listChildren().map((node) => node.getName())).toEqual(["lid"]);
+		const sampler = motion.getSampler()!;
+		const times = sampler.getInput()!;
+		const angles = sampler.getOutput()!;
+		expect(times.getScalar(0)).toBe(0);
+		expect(times.getScalar(times.getCount() - 1)).toBe(0.5);
+		for (let i = 0; i < times.getCount(); i++) {
+			const t = times.getScalar(i) / 0.5;
+			const u = t * t * (3 - 2 * t);
+			const wanted = pose(most * (clip.getName() === "Open" ? u : 1 - u));
+			const actual = new Quaternion()
+				.fromArray(angles.getElement(i, []))
+				.normalize();
+			expect(actual.angleTo(wanted)).toBeLessThan(0.001);
+		}
+	}
+	const page = standIn();
+	const prop = modelled["flip-phone"]!();
+	try {
+		await prop.ready;
+		const bounds = (t: number) => {
+			prop.turns!(t);
+			return new Box3().setFromObject(prop.object, true);
+		};
+		const shut = bounds(0);
+		const half = bounds(0.5);
+		const open = bounds(1);
+		expect(half.max.z).toBeGreaterThan(0.09);
+		expect(open.max.y + prop.lies).toBeCloseTo(0.187, 3);
+		expect(open.min.y).toBeCloseTo(shut.min.y, 5);
+		expect(bounds(0).equals(shut)).toBe(true);
+	} finally {
+		prop.dispose();
+		page.restore();
+	}
 });
 
 test.each(all)(
@@ -211,14 +305,10 @@ test("a prop of which nothing is asked, or what is not to be had, is the usual o
 		expect(fileNames as string[]).toContain(fileOf(name));
 });
 
-test.each(all.filter(({ name }) => name !== "portrait"))(
+test.each(all)(
 	"$file is as large where it is drawn as it is said to be",
 	async ({ file, model }) => {
-		const own = globalThis.fetch;
-		globalThis.fetch = Object.assign(
-			async () => new Response(Bun.file(join(folder, `${file}.glb`))),
-			{ preconnect: own.preconnect },
-		);
+		const page = standIn();
 		try {
 			const box = new Box3();
 			for (const { geometry } of await fetched(file as FileName)) {
@@ -229,7 +319,7 @@ test.each(all.filter(({ name }) => name !== "portrait"))(
 			// (The caskets have one room, though their lids are not as high as each other.)
 			expect(box.max.y).toBeWithin(model.size[1] * 0.94, model.size[1] + 0.002);
 		} finally {
-			globalThis.fetch = own;
+			page.restore();
 		}
 	},
 );
@@ -243,6 +333,7 @@ test("a page has the models that its work is drawn with, and one with faults is 
 		props: [{ name: "it", prop, values }],
 	});
 	expect(await carried(thing("casket"))).toEqual(["casket-gold"]);
+	expect(await carried(thing("flip-phone"))).toEqual(["flip-phone"]);
 	expect(await carried(thing("casket", { stuff: "lead" }))).toEqual([
 		"casket-lead",
 	]);

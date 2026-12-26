@@ -18,7 +18,8 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
-import { striking, type Struck } from "./blows";
+import type { Struck } from "./blows";
+import { striking } from "./striking";
 import { setsOf } from "./gaps";
 import { type Gesture, lasting } from "./gestures";
 import { mannering, type Manners } from "./manners";
@@ -101,6 +102,8 @@ export type Move = Span &
 				lies?: never;
 				blow?: never;
 				has: number;
+				/** What goes into a pocket is the wrong way round for them. */
+				turned?: true;
 		  }
 		/** Another, `by`, puts something on them, or lowers or lifts what they have on. */
 		| { act: "dressed"; what: string; how: Use; by: string }
@@ -155,7 +158,8 @@ export type Stay = { from: number } & (
 	/** Somebody has it on: since long ago, if it does not settle first. */
 	| { worn: string; settles?: true }
 	/** In another, where nobody sees it; or it is not there yet. */
-	| { shut: true }
+	/** `kept`: whoever has it in a pocket. */
+	| { shut: true; kept?: string }
 );
 /** One scene. All seconds are counted from the beginning of the work: so nothing jumps where one scene goes on from another. */
 export type Timetable = Span &
@@ -289,7 +293,7 @@ function lay(
 	const rule =
 		seen === "by-rule" ? ruling(table, stage, { seed, look: LOOK }) : undefined;
 	const manner =
-		seen === "by-rule" ? mannering(table, { seed, bodies }) : undefined;
+		seen === "by-rule" ? mannering(table, stage, { seed, bodies }) : undefined;
 	const { turned, faces, lyingFor, used, dressing, given, paired, after } =
 		doing(table, stage, bodies);
 	const { sits, rises } = sitter(table, turned);
@@ -593,13 +597,23 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 		if (pockets(how)) {
 			const to = from + USES[how];
 			const has = from + GETS[how] * USES[how];
-			track.moves.push({ from, to, act: "use", what, how, has });
+			// (They put it away with the hand that has it.)
+			const turned = before.turned.has(what);
+			track.moves.push({
+				from,
+				to,
+				act: "use",
+				what,
+				how,
+				has,
+				...(turned && { turned }),
+			});
 			table.things
 				.get(what)!
 				.push(
 					how === "take-out"
 						? { from: has, by: who }
-						: { from: has, shut: true },
+						: { from: has, shut: true, kept: who },
 				);
 			return to;
 		}

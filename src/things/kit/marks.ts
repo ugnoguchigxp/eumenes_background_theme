@@ -8,9 +8,8 @@
  */
 import type { Flat } from "../../algorithms/solid";
 import type { StuffName } from "../../parts/household/kinds";
+import type { Wash } from "./washes";
 
-/** Another colour that lies over a mark: all of it at `from` and before, and none of it at `to` and beyond. */
-type Wash = { stuff: StuffName; from: Flat; to: Flat };
 type Layer = {
 	path: string;
 	stuff: StuffName;
@@ -18,14 +17,19 @@ type Layer = {
 	deep?: number;
 	/** It lies on the front of the others. */
 	over?: true;
+	/** In the numbers of the path. */
 	washes?: readonly Wash[];
 };
 export type Mark = {
 	layers: readonly Layer[];
 	/** What the board is of that it is known on. */
 	board: StuffName;
+	/** It is the same when it is turned half round about its middle. */
+	turns?: true;
 	/** How thick it is by itself, as a part of how wide it is. */
 	thick?: number;
+	/** How far off its curves may be on a board, in the numbers of its path, if it has so many that its file (scripts/things/web.ts) would be over 5 KB. */
+	fine?: number;
 	/** It has feet of its own, and needs no pin to stand. */
 	feet?: true;
 	/** How far across the pin goes into it, if the middle is no good place for one. */
@@ -94,6 +98,7 @@ export const marks = {
 				stuff: "black-steel",
 			},
 		],
+		turns: true,
 		board: "white-plastic",
 	},
 	deepseek: {
@@ -103,6 +108,7 @@ export const marks = {
 				stuff: "sign-indigo",
 			},
 		],
+		fine: 0.03,
 		board: "white-plastic",
 	},
 	qwen: {

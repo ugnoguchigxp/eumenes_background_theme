@@ -368,7 +368,7 @@ export function lifting(
 			return raisedHeel(falls[side][0]!.print, foot, tip);
 		});
 
-	const knees = leans ? LEANS.knees : light ? LIGHTLY.knees : 1;
+	let knees = leans ? LEANS.knees : light ? LIGHTLY.knees : 1;
 	const enough = light ? LIGHTLY.arm : 0.925;
 	const rolls = (bones: Bones, back: number) => {
 		if (light) rolled(bones, light, back);
@@ -428,6 +428,9 @@ export function lifting(
 					const { clear, stretched } = bentTo(low, squat);
 					return stretched(bend) <= 1 && clear(bend) >= 0;
 				}) ?? 1);
+	// (What one who is short has to reach far for, they go down to as to anything else.)
+	if (light && low !== undefined)
+		if (bentTo(low, squat).stretched(solved(low, squat)) > 1) knees = 1;
 	const cell = 0.03;
 	const at = (i: number) => {
 		const old = known.get(i) ?? solved(i * cell, squat);

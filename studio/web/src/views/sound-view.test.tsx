@@ -144,9 +144,9 @@ describe("the timeline", () => {
 		const work = structuredClone(tale);
 		const [scene, , home] = work.scenes;
 		scene!.sound = { around: [{ sound: "rain" }] };
-		scene!.beats[2]!.events[0]!.sounds = [{ sound: "gong" }];
+		events(work).get("e6")!.sounds = [{ sound: "gong" }];
 		home!.stage = "nowhere";
-		home!.beats[1]!.events[0]!.sounds = [{ sound: "gong" }];
+		events(work).get("e20")!.sounds = [{ sound: "gong" }];
 		const { user, now } = await opened(work, { voiced: true });
 		expect(bar("effect-e6-0")).toHaveAttribute("data-silent", "true");
 		await user.click(bar("effect-e6-0"));

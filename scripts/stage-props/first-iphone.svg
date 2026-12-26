@@ -1,0 +1,122 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480" width="320" height="480">
+  <defs>
+    <linearGradient id="dock" x2="0" y2="1">
+      <stop stop-color="#818488"/><stop offset="1" stop-color="#292d32"/>
+    </linearGradient>
+    <linearGradient id="gloss" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".49"/><stop offset="1" stop-color="white" stop-opacity=".08"/>
+    </linearGradient>
+    <path id="shine" fill="url(#gloss)" d="M1 30V12Q1 1 12 1H45Q56 1 56 12V30Q27 19 1 30"/>
+    <path id="petal" d="M0 0Q-10-21 0-24Q10-21 0 0" fill="#f5c449"/>
+    <g id="flower">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(45)"/>
+      <use xlink:href="#petal" transform="rotate(90)"/><use xlink:href="#petal" transform="rotate(135)"/>
+      <use xlink:href="#petal" transform="rotate(180)"/><use xlink:href="#petal" transform="rotate(225)"/>
+      <use xlink:href="#petal" transform="rotate(270)"/><use xlink:href="#petal" transform="rotate(315)"/>
+    </g>
+    <rect id="tile" width="57" height="57" rx="11"/>
+    <g id="four">
+      <use xlink:href="#shine" x="12"/><use xlink:href="#shine" x="92"/>
+      <use xlink:href="#shine" x="172"/><use xlink:href="#shine" x="252"/>
+    </g>
+  </defs>
+  <rect width="320" height="480" fill="#090a0c"/>
+  <g font-family="sans-serif" font-size="12" fill="#f5f5f5" text-anchor="middle" font-weight="bold">
+    <path d="M4 16v-3h3v3zm5 0v-5h3v5zm5 0V9h3v7zm5 0V7h3v9zm5 0V4h3v12z"/>
+    <text x="57" y="15">cingular</text><text x="160" y="15" font-size="14">9:41 AM</text>
+    <path d="M90 7Q98 1 106 7L98 16Z"/>
+    <rect x="290" y="5" width="24" height="11" rx="2"/>
+    <rect x="292" y="7" width="20" height="7" fill="#72b44c"/>
+    <g transform="translate(12,29)">
+      <use xlink:href="#tile" fill="#60ae46"/>
+      <path d="M17 43L15 51L29 44C58 44 60 8 29 8C4 8-1 33 17 43" fill="#fafcf1"/>
+      <text x="29" y="32" font-size="15" fill="#407a43">SMS</text>
+      <text x="28" y="72">Text</text>
+    </g>
+    <g transform="translate(92,29)">
+      <use xlink:href="#tile"/><path d="M0 17V11Q0 0 11 0H46Q57 0 57 11V17Z" fill="#b64335"/>
+      <text x="28" y="13" font-size="11">Tuesday</text>
+      <text x="28" y="51" fill="#15161b" font-size="37">9</text><text x="28" y="72">Calendar</text>
+    </g>
+    <g transform="translate(172,29)">
+      <use xlink:href="#tile" fill="#86bed5"/>
+      <g transform="translate(28,28)"><use xlink:href="#flower"/><use xlink:href="#flower" transform="rotate(22)"/></g>
+      <circle cx="28" cy="28" r="11" fill="#704429"/><text x="28" y="72">Photos</text>
+    </g>
+    <g transform="translate(252,29)">
+      <use xlink:href="#tile" fill="#bbbfc4"/>
+      <circle cx="28" cy="28" r="23" fill="#36383d"/><circle cx="28" cy="28" r="16" fill="#475469"/>
+      <circle cx="28" cy="28" r="10" fill="#131c2d"/><circle cx="23" cy="22" r="4" fill="#8198bb"/>
+      <text x="28" y="72">Camera</text>
+    </g>
+    <use xlink:href="#four" y="29"/>
+    <g transform="translate(12,117)">
+      <use xlink:href="#tile" fill="#96715a"/>
+      <path d="M28 0V57M0 28H57" stroke="#25262b" stroke-width="3"/>
+      <text x="14" y="22" font-size="23">+</text><text x="43" y="22" font-size="23">−</text>
+      <text x="14" y="51" font-size="23">×</text><text x="43" y="51" font-size="23">=</text>
+      <text x="28" y="72">Calculator</text>
+    </g>
+    <g transform="translate(92,117)">
+      <use xlink:href="#tile" fill="#3e6498"/>
+      <path d="M14 2V55M29 2V55M44 2V55M2 14H55M2 29H55M2 44H55" stroke="#678abb" stroke-width="2"/>
+      <path d="M1 43L13 32L20 36L31 17L43 30L56 10" stroke="#f8f9f3" fill="none" stroke-width="3"/>
+      <text x="28" y="72">Stocks</text>
+    </g>
+    <g transform="translate(172,117)">
+      <use xlink:href="#tile" fill="#c1c79a"/>
+      <path d="M3 9L50 53M2 42L55 19" stroke="white" stroke-width="7"/>
+      <path d="M30 0L15 57" stroke="#da9e4e" stroke-width="8"/>
+      <path d="M22 13H51V30L36 39L22 30Z" fill="#485d93"/>
+      <path d="M22 14H51" stroke="#b7564c" stroke-width="6"/>
+      <text x="36" y="30">280</text><text x="28" y="72">Maps</text>
+    </g>
+    <g transform="translate(252,117)">
+      <use xlink:href="#tile" fill="#4c88bd"/><circle cx="28" cy="19" r="14" fill="#f4d25e"/>
+      <text x="30" y="53" font-size="23">73°</text><text x="28" y="72">Weather</text>
+    </g>
+    <use xlink:href="#four" y="117"/>
+    <g transform="translate(12,205)">
+      <use xlink:href="#tile" fill="#e5cf76"/>
+      <path d="M0 14V10Q0 0 11 0H46Q57 0 57 11V14Z" fill="#8a5d42"/>
+      <path d="M0 24H57M0 34H57M0 44H57" stroke="#b1a785" stroke-width="2"/><text x="28" y="72">Notes</text>
+    </g>
+    <g transform="translate(92,205)">
+      <use xlink:href="#tile" fill="#24262b"/>
+      <circle cx="28.5" cy="28.5" r="25" fill="#f8f6ef"/>
+      <path d="M28 7V12M28 45V50M7 28H12M45 28H50M17 18L28 29L40 16" stroke="#26272b" stroke-width="3" fill="none"/>
+      <path d="M28 28V44" stroke="#bb5547" stroke-width="2"/><text x="28" y="72">Clock</text>
+    </g>
+    <g transform="translate(172,205)">
+      <use xlink:href="#tile" fill="#a1a3a8"/>
+      <circle cx="28" cy="28" r="18" stroke="#454950" stroke-dasharray="5 4.42" stroke-width="11" fill="none"/>
+      <circle cx="28" cy="28" r="14" stroke="#454950" stroke-width="5" fill="none"/>
+      <circle cx="28" cy="28" r="5" fill="#454950"/><text x="28" y="72">Settings</text>
+    </g>
+    <use xlink:href="#shine" x="12" y="205"/><use xlink:href="#shine" x="92" y="205"/><use xlink:href="#shine" x="172" y="205"/>
+    <rect y="389" width="320" height="91" fill="url(#dock)"/>
+    <g transform="translate(12,397)">
+      <use xlink:href="#tile" fill="#5ea745"/>
+      <path d="M8 15L17 6L28 20L22 26L32 36L38 30L51 41L43 50Q14 45 8 15"/>
+      <text x="28" y="73">Phone</text>
+    </g>
+    <g transform="translate(92,397)">
+      <use xlink:href="#tile" fill="#518cc3"/>
+      <rect x="5" y="12" width="47" height="33" rx="3"/>
+      <path d="M6 14L28 31L51 14" fill="none" stroke="#7197ba" stroke-width="3"/>
+      <text x="28" y="73">Mail</text>
+    </g>
+    <g transform="translate(172,397)">
+      <use xlink:href="#tile" fill="#acc7d8"/>
+      <circle cx="28" cy="28" r="24" fill="#3979a1"/>
+      <path d="M12 45L23 24L32 33Z"/><path d="M45 11L23 24L32 33Z" fill="#cc564d"/>
+      <text x="28" y="73">Web</text>
+    </g>
+    <g transform="translate(252,397)">
+      <use xlink:href="#tile" fill="#dd9036"/>
+      <rect x="14" y="5" width="29" height="47" rx="4"/><rect x="17" y="9" width="23" height="16" fill="#d89142"/>
+      <circle cx="28" cy="38" r="8" stroke="#d89142" stroke-width="4"/><text x="28" y="73">iPod</text>
+    </g>
+    <use xlink:href="#four" y="397"/>
+  </g>
+</svg>

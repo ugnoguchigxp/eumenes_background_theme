@@ -21,6 +21,7 @@ export async function cast() {
 			worn: absent,
 			reach: absent,
 			stature: absent,
+			facing: absent,
 		};
 		return {
 			actor,

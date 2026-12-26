@@ -3,7 +3,6 @@
  * and goes, and nothing here gets into the way of that; what finds no room is told of.
  */
 import { boats as boatKinds } from "../boat";
-import { deckOf, HALF } from "../bridge";
 import type { HouseAsked } from "../house";
 import { type Style, type StyleName, styles } from "../house/styles";
 import { seeded } from "../limits";
@@ -15,6 +14,7 @@ import {
 	type BoatPut,
 	type BridgePut,
 	bridgeOver,
+	lampsBy,
 	mooredOn,
 	type PlantPut,
 	plantsOf,
@@ -298,29 +298,12 @@ export function planned(
 		});
 	};
 	if (bridge && own.bridgeLamps) {
-		// On blocks of stone against its ends, as high as one stands there: those behind it first.
-		const { style, span, round } = bridge.asked;
-		const deck = deckOf(style, span, round);
-		for (const [side, on] of [
-			[-1, -1],
-			[1, -1],
-			[1, 1],
-			[-1, 1],
-		] as const) {
+		for (const spots of lampsBy(bridge)) {
 			if (lamps.length >= own.bridgeLamps) break;
-			const spot = [0.9, 0.7, 1.1, 0.5, 1.3, 0.3, 1.5]
-				.map((more) => {
-					const x = side * (span / 2 + more);
-					return {
-						x: bridge.x + x,
-						z: bridge.z + on * (HALF + 0.22),
-						up: deck.at(x),
-					};
-				})
-				.find(({ x, z, up }) => {
-					const lamp = { round: lampRound, high: up + lampHigh };
-					return room.apart(lamp, x, z) && room.clear(lamp, x, z);
-				});
+			const spot = spots.find(({ x, z, up }) => {
+				const lamp = { round: lampRound, high: up + lampHigh };
+				return room.apart(lamp, x, z) && room.clear(lamp, x, z);
+			});
 			if (!spot) continue;
 			const { x, z, up } = spot;
 			room.taken.push({ round: lampRound, high: up + lampHigh, x, z });

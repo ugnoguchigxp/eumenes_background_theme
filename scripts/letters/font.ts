@@ -83,7 +83,7 @@ export function fontOf(bytes: ArrayBuffer): Font {
 	}
 	function together(from: number): Point[][] {
 		const all: Point[][] = [];
-		for (let at = from, more = true; more; ) {
+		for (let at = from, more = true; more;) {
 			const [flags, glyph] = [view.getUint16(at), view.getUint16(at + 2)];
 			at += 4;
 			const wide = flags & 1;
@@ -186,7 +186,7 @@ export function inked(
 			const { x, y, on } = all[(first + i) % all.length]!;
 			return { x: left + x * size, y: foot - y * size, on };
 		};
-		for (let i = 0; i < all.length; ) {
+		for (let i = 0; i < all.length;) {
 			const [a, b] = [at(i), at(i + 1)];
 			if (b.on) {
 				edge(a.x, a.y, b.x, b.y);

@@ -190,8 +190,8 @@ const drawn: Drawn = {
 		upriver: {
 			means:
 				"On the water far up the river, for a boat alone: its bow is towards those who watch",
-			at: [0, -31],
-			spot: [0, -30.4],
+			at: [0, -26],
+			spot: [0, -25.4],
 			afloat: true,
 		},
 		downriver: {
@@ -200,6 +200,7 @@ const drawn: Drawn = {
 			at: [0, 17],
 			spot: [0, 17.6],
 			afloat: true,
+			unseen: true,
 		},
 		"downriver-outbound": {
 			means:
@@ -207,12 +208,13 @@ const drawn: Drawn = {
 			at: [0, 18],
 			spot: [0, 17.4],
 			afloat: true,
+			unseen: true,
 		},
 		"upriver-outbound": {
 			means:
 				"On the water far up the river, for a boat alone that has gone away from those who watch",
-			at: [0, -32],
-			spot: [0, -32.6],
+			at: [0, -26.4],
+			spot: [0, -27],
 			afloat: true,
 		},
 	},

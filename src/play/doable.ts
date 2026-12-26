@@ -15,7 +15,7 @@ import type { Edit } from "./edit";
 import { fallsTo, staggersTo } from "./falling";
 import { onGap, overGap, tooHigh } from "./gaps";
 import { GESTURES } from "./gestures";
-import { pockets } from "./pocketing";
+import { fitsPocket, pockets } from "./pocketing";
 import {
 	near,
 	own,
@@ -57,6 +57,8 @@ export type Known = {
 	/** Things that have no wrong way round. */
 	alike: readonly string[];
 	seenInto: readonly string[];
+	/** Things that stand behind whoever is at the same mark. */
+	backs: readonly string[];
 	/** What a thing of the work, or of the stage, is. */
 	plan(what: string, stage: StagePlan): PropPlan;
 	spells: NonNullable<Registered["spells"]>;
@@ -115,6 +117,9 @@ export const over = (line: readonly Spot[], body: Body) =>
 /** Whether a place is where somebody comes to lie. */
 const onto = (place: Spot, body: Body) => off(place, ...body) < WIDE;
 /** What keeps somebody from falling so where they are: on their back, or on their face, or over with what they sit on. */
+/** What stands behind whoever is at some mark, just where somebody comes to lie or to go. */
+const backsOn = (body: Body, stage: StagePlan, now: Standing) =>
+	[...now.backs].find((it) => onto(whereOf(it, stage, now).at, body));
 function tight(who: string, how: Lies, stage: StagePlan, now: Standing) {
 	const { marks, fixtures = {} } = stage;
 	const { at, people, sits, holds, wears, keeps } = now;
@@ -130,6 +135,8 @@ function tight(who: string, how: Lies, stage: StagePlan, now: Standing) {
 		(it) => it !== who && onto(marks[at.get(it)!]!.at, body),
 	);
 	if (other !== undefined) return four(said("fallsOn", [who, other]));
+	const back = backsOn(body, stage, now);
+	if (back !== undefined) return four(said("fallsOn", [who, back]));
 	if (!ahead) return undefined;
 	const held = [...holds.values(), ...wears.keys(), ...keeps.keys()];
 	const thing =
@@ -157,13 +164,14 @@ function hemmed(who: string, stage: StagePlan, now: Standing) {
 	const here = at.get(who)!;
 	if (stage.marks[here]!.tight) return four(said("noRoom", [who, here]));
 	const way = drivenBack(who, stage, now);
-	const other = [...people].find(
-		(it) =>
-			it !== who &&
-			(down.has(it)
-				? over(way, bodyOf(it, stage, now))
-				: onto(stage.marks[at.get(it)!]!.at, way)),
-	);
+	const other =
+		[...people].find(
+			(it) =>
+				it !== who &&
+				(down.has(it)
+					? over(way, bodyOf(it, stage, now))
+					: onto(stage.marks[at.get(it)!]!.at, way)),
+		) ?? backsOn(way, stage, now);
 	return other === undefined
 		? undefined
 		: four(said("staggersInto", [who, other]));
@@ -409,14 +417,16 @@ function stuck(
 		const on = sits.get(who);
 		if (isStart(how) || on === undefined) return true;
 		if (how !== "down" && how !== "flat") return false;
-		const { kind, draws } = seatOf(on, stage, now, known.sits)!;
+		const { kind, draws, steers } = seatOf(on, stage, now, known.sits)!;
 		const { open } = stage.marks[now.at.get(who)!]!;
 		// (One that was handed over stands the wrong way round, and would go over before them.)
 		const light = () =>
 			now.at.has(on) &&
 			!now.turned.has(on) &&
 			known.plan(on, stage).can.includes("pickUp");
-		return kind === "chair" && !draws && !!open && (how === "down" || light());
+		// (Nor does anybody slide off through a wheel.)
+		const free = kind === "chair" && !draws && !steers;
+		return free && !!open && (how === "down" || light());
 	}
 	/** Whether they sit so that they do not get to what lies there. */
 	const off = (who: string) => {
@@ -428,8 +438,15 @@ function stuck(
 				event.on !== undefined &&
 				(event.how === "pour" || event.how === "stir" || event.how === "write"))
 				? { ...whereOf(goal, stage, now), ...now.bears.get(goal) }
-				: event.do === "putDown"
-					? restOf(event.at ?? now.at.get(who)!, event.what, stage, now)!
+				: event.do === "putDown" ||
+					  // (With nothing to write on they do it on the table before them, or on the ground.)
+					  (event.do === "use" && event.how === "write")
+					? restOf(
+							(event.do === "putDown" && event.at) || now.at.get(who)!,
+							event.what,
+							stage,
+							now,
+						)!
 					: undefined;
 		const seat = seatOf(sits.get(who)!, stage, now, known.sits)!;
 		return !!lies && !handy(seat, stage.marks[now.at.get(who)!]!.at, lies);
@@ -558,8 +575,11 @@ function misused(
 	if (pockets(how)) {
 		if (on !== undefined) return three(said("onWhat", [how, ""]));
 		const has = holds.get(who);
-		if (how === "put-away")
-			return has === what ? undefined : three(said("notHeld", [who, what]));
+		if (how === "put-away" && has !== what)
+			return three(said("notHeld", [who, what]));
+		if (!fitsPocket(known.room(what)?.size))
+			return three(said("noPocket", [what]));
+		if (how === "put-away") return undefined;
 		if (has !== undefined) return three(said("held", [who, has]));
 		return now.keeps.get(what) === who
 			? undefined

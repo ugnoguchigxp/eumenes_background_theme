@@ -7,7 +7,7 @@ import type { Fills } from "../things/kit/thing";
 
 /** What gives light has no side that lies in shade, nor has water that light goes through. */
 export const isLit = (stuff: StuffName) =>
-	stuff === "flame" || stuff === "glow" || stuff === "water";
+	stuffOf(stuff).lit === true || stuff === "water";
 export const colourOf = (stuff: StuffName) =>
 	stuffOf(stuff).colour.map((c) => c / 255) as never as V;
 

@@ -142,7 +142,9 @@ export function begun(
 						];
 					const worn = wears.get(what);
 					if (worn !== undefined) return [what, [{ from, worn }]];
-					if (keeps.has(what) || shutIn(what, opening) !== undefined)
+					const kept = keeps.get(what);
+					if (kept !== undefined) return [what, [{ from, shut: true, kept }]];
+					if (shutIn(what, opening) !== undefined)
 						return [what, [{ from, shut: true }]];
 					return [what, [{ from, ...lying(stage, what, opening) }]];
 				},

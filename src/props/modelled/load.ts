@@ -31,6 +31,22 @@ const files = {
 	bicycle: new URL("./assets/bicycle.glb?no-inline", import.meta.url),
 	radiator: new URL("./assets/radiator.glb?no-inline", import.meta.url),
 	teleprinter: new URL("./assets/teleprinter.glb?no-inline", import.meta.url),
+	smartphone: new URL("./assets/smartphone.glb?no-inline", import.meta.url),
+	"flip-phone": new URL("./assets/flip-phone.glb?no-inline", import.meta.url),
+	"first-iphone": new URL(
+		"./assets/first-iphone.glb?no-inline",
+		import.meta.url,
+	),
+	"brick-phone": new URL("./assets/brick-phone.glb?no-inline", import.meta.url),
+	"rotary-phone": new URL(
+		"./assets/rotary-phone.glb?no-inline",
+		import.meta.url,
+	),
+	"red-payphone": new URL(
+		"./assets/red-payphone.glb?no-inline",
+		import.meta.url,
+	),
+	payphone: new URL("./assets/payphone.glb?no-inline", import.meta.url),
 	"podium-ring": new URL("./assets/podium-ring.glb?no-inline", import.meta.url),
 	"podium-wedge": new URL(
 		"./assets/podium-wedge.glb?no-inline",
@@ -67,6 +83,8 @@ export type Piece = {
 	/** How much of a metal it is, 0 to 1. */
 	metal: number;
 	map?: Texture;
+	/** The texture carries printed markings on a solid surface. */
+	printed?: boolean;
 	/** It turns with the lid. */
 	lid: boolean;
 };
@@ -99,7 +117,10 @@ export async function fetched(name: FileName): Promise<Piece[]> {
 			geometry,
 			colour: new Color().copy(material.color),
 			metal: material.metalness,
-			...(material.map && { map: material.map }),
+			...(material.map && {
+				map: material.map,
+				printed: material.name === "print",
+			}),
 			lid: it.name.startsWith("lid") || it.parent?.name === "lid",
 		});
 		material.dispose();

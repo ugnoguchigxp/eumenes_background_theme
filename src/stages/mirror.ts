@@ -1,5 +1,6 @@
 /** What a level face throws back, as water does or a wet ground: the scene drawn once more from under it. */
 import {
+	BackSide,
 	BufferGeometry,
 	Color,
 	CustomBlending,
@@ -8,6 +9,7 @@ import {
 	HalfFloatType,
 	LinearFilter,
 	LinearMipmapLinearFilter,
+	type Material,
 	Matrix4,
 	Mesh,
 	type Object3D,
@@ -24,10 +26,14 @@ import {
 	ZeroFactor,
 } from "three";
 
-/** `soft`: also ever more blurred, for a face that is rough. */
+/** The dark line round those who act: a second drawing of all of them. */
+const isLine = (one: Object3D) =>
+	one instanceof Mesh && (one.material as Material).side === BackSide;
+
+/** `soft`: also ever more blurred, for a face that is rough; `lines`: with the lines round those who act. */
 export function createMirror(
 	scene: Scene,
-	{ soft = false }: { soft?: boolean } = {},
+	{ soft = false, lines = false }: { soft?: boolean; lines?: boolean } = {},
 ) {
 	const target = new WebGLRenderTarget(4, 4, {
 		type: HalfFloatType,
@@ -130,6 +136,10 @@ export function createMirror(
 				camera.projectionMatrix.elements[5]!,
 			);
 			const shown = hidden.filter((one) => one.visible);
+			if (!lines)
+				scene.traverseVisible((one) => {
+					if (isLine(one)) shown.push(one);
+				});
 			for (const one of shown) one.visible = false;
 			solid.visible = true;
 			const before = renderer.getRenderTarget();

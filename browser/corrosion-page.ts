@@ -17,7 +17,7 @@ const script = (await built.outputs[0]!.text()).replaceAll(
 	"</script",
 	"<\\/script",
 );
-const file = resolve("verification-reports/avatar-corrosion.html");
+const file = resolve("verification-reports/corrosion/avatar-corrosion.html");
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(
 	file,

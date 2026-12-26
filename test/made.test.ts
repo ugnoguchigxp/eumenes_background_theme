@@ -21,13 +21,13 @@ const asked = (make: Staged, many = 12) => {
 	const chance = randomOf(5);
 	return [{}, ...Array.from({ length: many }, () => anyOf(make, chance))];
 };
-/** What is drawn of it, without the lines round it. */
+/** What is drawn of it, see-through or not, without the lines round it and what is not seen now, such as water from a tap. */
 const shapes = ({ object }: Pick<PropDrawn, "object">) => {
 	const found: Mesh[] = [];
 	object.updateMatrixWorld(true);
-	object.traverse((it: Object3D) => {
+	object.traverseVisible((it: Object3D) => {
 		const mesh = it as Mesh;
-		if (mesh.isMesh && mesh.castShadow) found.push(mesh);
+		if (mesh.isMesh && mesh.receiveShadow) found.push(mesh);
 	});
 	return found;
 };
@@ -84,7 +84,10 @@ test.each(all)(
 				drawn.dispose();
 				continue;
 			}
-			if (make.hand ? left : !left || !right) tell("it is in the wrong hands");
+			// (What floats is in nobody's.)
+			const afloat = make(own).draught !== undefined;
+			if (afloat ? left || right : make.hand ? left : !left || !right)
+				tell("it is in the wrong hands");
 			if (left && right && (left.palm[0] <= 0 || right.palm[0] >= 0))
 				tell("its left is right");
 			if (left && Math.abs(left.palm[1]) > 0.1001)
@@ -171,7 +174,7 @@ test("what no two hands can hold is no prop", () => {
 test("on a stage a thing goes no further than it can be held, and of what cannot be had it is the nearest that can", () => {
 	for (const { make } of Object.values(made))
 		for (const it of Object.values(make.values))
-			if (!("of" in it)) expect(it.usual).toBeWithin(it.least, it.most + 1e-9);
+			if ("least" in it) expect(it.usual).toBeWithin(it.least, it.most + 1e-9);
 	const { make } = made.stool!;
 	const { high } = make.values as typeof stool.values;
 	expect(high).toEqual({ ...stool.values.high, most: 0.6 as never });

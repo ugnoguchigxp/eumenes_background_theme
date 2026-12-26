@@ -8,7 +8,7 @@
  */
 import { randomOf } from "../algorithms/random";
 import { gently, mix } from "../algorithms/vector";
-import type { Body } from "./registered";
+import type { Body, StagePlan } from "./registered";
 import type { Mood } from "./script";
 import type { Standing } from "./standing";
 import type { Move, PersonTrack, Span, Timetable } from "./timetable";
@@ -249,6 +249,7 @@ type Beat = { before: Standing; now: Standing } & Span;
 /** Makes up one scene: to be told of each of its beats as soon as all of that is in the table. */
 export function mannering(
 	table: Timetable,
+	{ marks }: Pick<StagePlan, "marks">,
 	{
 		seed,
 		bodies,
@@ -360,16 +361,18 @@ export function mannering(
 	function sitting({ before, now, from, to }: Beat) {
 		for (const [who, track] of people) {
 			if (!now.at.has(who) || (track.until ?? Infinity) <= to) continue;
-			// (Whoever has a wheel before them has their hands on it.)
-			if (track.sits?.at(-1)?.steers) continue;
 			const rests = (track.manners!.rests ??= []);
 			const moves = track.moves.filter((it) => it.to > from && it.from < to);
 			const last = rests.at(-1);
-			if (moves.length) {
-				const { from: when } = moves[0]!;
-				if (last && last.how !== "upright")
-					rests.push(upright(Math.max(when, last.from)));
-			}
+			// (Whoever gets up sits upright as they next sit down.)
+			const up = track.sits?.find(
+				({ rises = -1 }) => rises >= from && rises < to,
+			);
+			const when = Math.min(moves[0]?.from ?? Infinity, up?.rises ?? Infinity);
+			if (when < Infinity && last && last.how !== "upright")
+				rests.push(upright(Math.max(when, last.from)));
+			// (Whoever has a wheel before them has their hands on it.)
+			if (track.sits?.at(-1)?.steers) continue;
 			if (!before.sits.has(who) || !now.sits.has(who)) {
 				rested.delete(who);
 				continue;
@@ -387,7 +390,13 @@ export function mannering(
 				continue;
 			}
 			const full = before.holds.has(who) || now.holds.has(who);
-			const suits = full ? (["upright", "back"] as const) : sittings;
+			// (Under a table there is no room for a leg over the other.)
+			const under = !!marks[now.at.get(who)!]?.high;
+			const suits = full
+				? (["upright", "back"] as const)
+				: under
+					? sittings.filter((it) => it !== "crossed")
+					: sittings;
 			const was = rests.at(-1)?.how ?? "upright";
 			const how =
 				pickedOf<Sitting>(seated[moodAt(track, at)], suits, was, random()) ??

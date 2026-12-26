@@ -332,10 +332,10 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"einstein": "floor-middle-beside",
+					"einstein": "behind-table",
 					"boy": "inside-door",
-					"note": "behind-table",
-					"second": "table-middle",
+					"note": "table-middle",
+					"second": "behind-table",
 					"hotel-bed": "by-the-window",
 					"pen": "einstein"
 				},
@@ -459,21 +459,10 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e12",
-							"do": "walk",
-							"who": "einstein",
-							"to": "behind-table"
-						},
-						{
 							"id": "e13",
 							"do": "narrate",
 							"text": "若者が断った、という話もあります。とにかく、手ぶらで帰すわけにはいきません。先生は、ホテルの便せんを取りました。"
-						}
-					]
-				},
-				{
-					"id": "g6",
-					"events": [
+						},
 						{
 							"id": "g7",
 							"do": "use",
@@ -526,25 +515,13 @@
 					]
 				},
 				{
-					"id": "g16",
-					"events": [
-						{
-							"id": "g17",
-							"do": "pickUp",
-							"who": "einstein",
-							"what": "note"
-						}
-					]
-				},
-				{
 					"id": "b9",
 					"events": [
 						{
 							"id": "e15",
-							"do": "give",
-							"who": "einstein",
-							"what": "note",
-							"to": "boy"
+							"do": "pickUp",
+							"who": "boy",
+							"what": "note"
 						},
 						{
 							"id": "e17",

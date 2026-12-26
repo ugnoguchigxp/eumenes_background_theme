@@ -91,10 +91,11 @@ const pace = z.enum(paces).optional().describe(usual);
 const heard = heardWith(name);
 const deed = heard.event;
 const line = { ...deed, ...heard.line };
-/** What is asked of whoever makes a prop or a spell, where one can be had in more ways than one; the rest is as usual. */
+/** What is asked of whoever makes a prop or a spell, where one can be had in more ways than one; the rest is as usual. A text is what one reads on it: how long that may be, each says itself (./check.ts). */
+const TEXT = 2000;
 const valuesUpTo = (most: number) =>
 	z
-		.record(name, z.union([z.number(), z.string().max(40)]))
+		.record(name, z.union([z.number(), z.string().max(TEXT)]))
 		.refine(
 			(it) => Object.keys(it).length <= most,
 			"too much is asked of one thing",

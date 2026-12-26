@@ -24,6 +24,8 @@ export type Given = {
 	props?: Record<string, string | { prop: string; values?: Loose }>;
 	/** Beats of a scene that goes on from this one, and how that begins. */
 	next?: { begins: "as-left" | { at: Loose; are?: Loose }; beats: Loose[][] };
+	/** What its beats leave open is made up. */
+	made?: boolean;
 };
 /** The id of an event is `e`, its beat and its place there; in the scene after, `f`. */
 const laid = (beats: Loose[][], id: string) =>
@@ -35,7 +37,7 @@ const laid = (beats: Loose[][], id: string) =>
 	);
 export const work = (
 	beats: Loose[][],
-	{ stage = "stone-square", at, are, props = {}, next }: Given = {},
+	{ stage = "stone-square", at, are, props = {}, next, made }: Given = {},
 ) => ({
 	format: 2,
 	title: "Two",
@@ -60,6 +62,7 @@ export const work = (
 		title: "",
 		stage,
 		time: "day",
+		...(made && { seen: "by-rule" }),
 		...scene,
 	})),
 });

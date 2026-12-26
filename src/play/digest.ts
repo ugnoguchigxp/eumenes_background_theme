@@ -3,13 +3,11 @@
  * with what. Of places no numbers but how long it takes to get there: whoever writes has no use for others, and might
  * put them into a script.
  */
-import type { Values } from "../algorithms/values";
+import { choiceOf, type Values, type WordedValues } from "../algorithms/values";
 import {
 	known,
 	unreached,
 	type PropPlan,
-	type Fixture,
-	type Place,
 	type Registered,
 	type Spot,
 	type StagePlan,
@@ -22,7 +20,7 @@ export const digest = ({ stages, props, spells = {} }: Registered): string =>
 			const before = all.slice(0, i);
 			const as = before.find(([, it]) => alike(it, stage));
 			return as
-				? varied(name, stage, as)
+				? varied(name, stage, as, props)
 				: [...staged(name, stage, props), ...askable(stage, before), ""];
 		}),
 		...(Object.values(stages).some(({ values }) => values)
@@ -61,46 +59,49 @@ export const digest = ({ stages, props, spells = {} }: Registered): string =>
 		),
 	].join("\n");
 
-const valuesOf = (values: Values) =>
+const usualOf = ({ usual }: WordedValues[string]) =>
+	usual === "" ? "none" : usual;
+const valuesOf = (values: WordedValues) =>
 	Object.entries(values).map(
 		([value, own]) =>
-			`  ${value}, ${"of" in own ? own.of.join(" or ") : `${own.least} to ${own.most}`}, usually ${own.usual}: ${own.means}`,
+			`  ${value}, ${choiceOf(own, " or ")}, usually ${usualOf(own)}: ${own.means}`,
 	);
-/** The same in one line, for there may be a lot of them: whatever a stage before it may be asked for too is told of there. */
+/** The same in one line, for there may be a lot of them: what the stage before it that is most like it may be asked for too is told of there. */
 function askable({ values }: StagePlan, before: [string, StagePlan][]) {
 	if (!values) return [];
-	const [as, told] =
-		before
-			.map(([name, it]) => [name, it.values ?? {}] as const)
-			.find(([, it]) =>
-				Object.entries(values).every(
-					([value, { means }]) => it[value]?.means === means,
-				),
-			) ?? [];
-	const list = Object.entries(values).map(([value, own], i, all) => {
+	const both = (told: Values) =>
+		Object.entries(values).filter(
+			([value, { means }]) => told[value]?.means === means,
+		);
+	const [as, told] = before
+		.map(([name, it]) => [name, it.values ?? {}] as const)
+		.reduce<readonly [string, Values]>(
+			(best, it) => (both(it[1]).length > both(best[1]).length ? it : best),
+			["", {}],
+		);
+	const shared = Object.fromEntries(both(told));
+	const own = Object.entries(values).filter(
+		([value]) => !Object.hasOwn(shared, value),
+	);
+	const list = own.map(([value, own], i, all) => {
 		// (What has the same words to choose from as one before it is told of by that one.)
 		const as = all
 			.slice(0, i)
 			.find(
 				([, it]) => "of" in it && "of" in own && `${it.of}` === `${own.of}`,
 			);
-		const words = as
-			? `as ${as[0]}`
-			: "of" in own
-				? own.of.join(", ")
-				: `${own.least} to ${own.most}`;
-		return `${value} (${words}; usually ${own.usual})`;
+		const words = as ? `as ${as[0]}` : choiceOf(own);
+		return `${value} (${words}; usually ${usualOf(own)})`;
 	});
-	if (!told) return [`May be asked for in "values": ${list.join("; ")}.`];
+	if (!as) return [`May be asked for in "values": ${list.join("; ")}.`];
 	const less = Object.keys(told).filter((it) => !Object.hasOwn(values, it));
-	const fewer = Object.entries(values).flatMap(([value, own]) => {
-		const all = told[value]!;
-		return "of" in own && "of" in all && own.of.length < all.of.length
-			? [`${value} only ${own.of.join(", ")}`]
-			: [];
-	});
+	const fewer = Object.entries(shared).flatMap(([value, own]) =>
+		choiceOf(own) === choiceOf(told[value]!)
+			? []
+			: [`${value} only ${choiceOf(own)}`],
+	);
 	return [
-		`May be asked for in "values" what ${as} may${less.length ? `, but not for ${less.join(", ")}` : ""}${fewer.length ? `; ${fewer.join("; ")}` : ""}; usually ${otherwise(values, told)}.`,
+		`May be asked for in "values" what ${as} may${less.length ? `, but not for ${less.join(", ")}` : ""}${fewer.length ? `; ${fewer.join("; ")}` : ""}; usually ${otherwise(shared, told)}${list.length ? `. And for: ${list.join("; ")}` : ""}.`,
 	];
 }
 /** What is usual here and not there. */
@@ -115,23 +116,38 @@ const alike = (one: StagePlan, other: StagePlan) =>
 	!!one.values &&
 	!!other.values &&
 	one.marks === other.marks &&
-	one.shots === other.shots;
-/** A stage that has been told of but for what is seen round it. */
-const varied = (
+	`${Object.keys(one.shots)}` === `${Object.keys(other.shots)}`;
+/** A stage that has been told of but for what is seen round it, and what is built in there alone. */
+function varied(
 	name: string,
-	{ means, values = {} }: StagePlan,
-	[as, { values: told = {} }]: [string, StagePlan],
-): string[] => [
-	`Stage ${name}: ${means}`,
-	`All else is as on ${as}, but usually ${otherwise(values, told)}.`,
-	"",
-];
+	stage: StagePlan,
+	[as, like]: [string, StagePlan],
+	props: Registered["props"],
+): string[] {
+	const { means, values = {} } = stage;
+	const [own, told] = [flowing(stage), flowing(like)];
+	const [has, had] = [builtIn(stage, props), builtIn(like, props)];
+	return [
+		`Stage ${name}: ${means}`,
+		`All else is as on ${as}, but usually ${otherwise(values, like.values ?? {})}.`,
+		...(`${own}` === `${told}` ? [] : ["Its streams:", ...own]),
+		...(`${has}` === `${had}`
+			? []
+			: has.length
+				? has
+				: ["Nothing is built in there."]),
+		"",
+	];
+}
 const usesOf = ({ uses = [] }: PropPlan) => uses.map((how) => `use to ${how}`);
 const worn = {
 	neck: "worn round the neck",
 	face: "worn over the head",
 	hair: "worn in the hair",
 	waist: "worn at the side",
+	eyes: "worn over the eyes",
+	wrist: "worn round the wrist",
+	finger: "worn on a finger",
 };
 const wornOf = ({ wears }: PropPlan) => (wears ? [worn[wears]] : []);
 const seatFor = ({ sits }: PropPlan) => (sits ? ["to sit on"] : []);
@@ -182,21 +198,58 @@ function anywhere(stage: StagePlan): boolean {
 	);
 }
 
+function builtIn({ fixtures = {} }: StagePlan, props: Registered["props"]) {
+	const all = Object.entries(fixtures).map(([it, { means, by, prop, on }]) => {
+		const plan = known(props, prop, "prop");
+		const does = [...usesOf(plan), ...seatFor(plan)].join(", ");
+		const lit = on?.length ? `, on in the ${on.join(" and ")}` : "";
+		return `- ${it} (${by.join(", ")}; ${does}${statesOf(plan)}${lit}): ${means}`;
+	});
+	return all.length
+		? ["Built in, always there, and used from the marks named:", ...all]
+		: [];
+}
+/** Its streams; and of a bridge over one, whether what is high gets on. */
+const flowing = ({ streams }: StagePlan) =>
+	Object.entries(streams).map(([stream, { means, from, to, under }]) => {
+		const high = !under
+			? ""
+			: under.opens
+				? `; what is too high for the bridge, only while ${under.opens} is open`
+				: "; nothing that is too high for the bridge, as a mast is";
+		return `- ${stream}, from ${from} to ${to}${high}: ${means}`;
+	});
+
+/** Where whoever sits on a thing that stands there has their face to those who watch: they look from it to their mark. */
+const looksOut = ({ marks, shots, opening }: StagePlan) => {
+	const [x, , z] = shots[opening]!.eye;
+	return Object.keys(marks).filter((it) => {
+		const { at, spot, high, afloat } = marks[it]!;
+		// (No seat stands on a table, nor in water.)
+		if (high || afloat) return false;
+		const [ahead, eye] = [
+			[at[0] - spot[0], at[1] - spot[1]],
+			[x - spot[0], z - spot[1]],
+		] as [Spot, Spot];
+		const far = Math.hypot(...ahead) * Math.hypot(...eye);
+		return ahead[0] * eye[0] + ahead[1] * eye[1] > 0.35 * far;
+	});
+};
+
 function staged(
 	name: string,
 	stage: StagePlan,
 	props: Registered["props"],
 ): string[] {
 	const { means, marks, ways, reach = [], streams, shots, opening } = stage;
-	const [places, fixtures] = [stage.places, stage.fixtures].map((all = {}) =>
-		Object.entries(all),
-	) as [[string, Place][], [string, Fixture][]];
+	const places = Object.entries(stage.places ?? {});
 	const alone = unreached(stage);
 	const wet = Object.keys(marks).filter((it) => marks[it]!.water);
 	const tight = Object.keys(marks).filter(
 		(it) => marks[it]!.tight && !alone.includes(it),
 	);
 	const open = Object.keys(marks).filter((it) => marks[it]!.open);
+	const out = looksOut(stage).filter((it) => !alone.includes(it));
 	return [
 		`Stage ${name}: ${means}`,
 		"Marks:",
@@ -205,21 +258,14 @@ function staged(
 		...places.map(
 			([place, { means, by }]) => `- ${place} (${by.join(", ")}): ${means}`,
 		),
-		...(fixtures.length
-			? ["Built in, always there, and used from the marks named:"]
-			: []),
-		...fixtures.map(([it, { means, by, prop, on }]) => {
-			const plan = known(props, prop, "prop");
-			const does = [...usesOf(plan), ...seatFor(plan)].join(", ");
-			const lit = on?.length ? `, on in the ${on.join(" and ")}` : "";
-			return `- ${it} (${by.join(", ")}; ${does}${statesOf(plan)}${lit}): ${means}`;
-		}),
+		...builtIn(stage, props),
 		...(Object.keys(stage.seats ?? {}).length
 			? ["To sit on besides, each from the mark named:"]
 			: []),
 		...Object.entries(stage.seats ?? {}).map(
 			([seat, { means, by }]) => `- ${seat} (${by}): ${means}`,
 		),
+		`Whoever sits on a thing that is put at a mark has ${out.length ? `their face to those who watch at ${out.join(", ")}, and ` : ""}their back to them ${out.length ? "elsewhere" : "wherever it is"}.`,
 		...(anywhere(stage)
 			? ["One can walk from every mark to every other, past nobody."]
 			: [
@@ -243,10 +289,7 @@ function staged(
 		...(Object.keys(streams).length
 			? ["Streams, which carry a thing from one mark to another:"]
 			: ["There is no stream: nothing drifts."]),
-		...Object.entries(streams).map(
-			([stream, { means, from, to }]) =>
-				`- ${stream}, from ${from} to ${to}: ${means}`,
-		),
+		...flowing(stage),
 		lasting(stage, anywhere(stage)),
 		`Shots; a scene opens with ${opening}:`,
 		...Object.entries(shots).map(([shot, { means }]) => `- ${shot}: ${means}`),

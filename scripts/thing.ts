@@ -3,27 +3,33 @@
  *   bun scripts/thing.ts                                      which there are, and what may be asked of each
  *   bun scripts/thing.ts <name>...                            as it usually is, and a sheet of it at both ends of each value
  *   bun scripts/thing.ts <name> --<value>=<number or word>... [--seed=<whole number>]     as it is asked for
+ *   ... --web                                                 for a web page: as small as it gets, and only for a reader with meshopt
  * Its stuffs are plain materials there, without their patterns. How a lid turns stands in the `extras` of its node.
- * What falls short of what a file has to be like (./models/check.ts) is told of, and goes to `faulty`. All go to
- * verification-reports/models/things (not kept by git). No server is needed.
+ * As it usually is, it is a finished model and goes to models/things, which git keeps (./things/keep.ts does the same
+ * without pictures). The pictures, and a thing with values of its own, go to verification-reports/models/things (not
+ * kept by git); so does what falls short of what a file has to be like (./models/check.ts), to `faulty`, and is told
+ * of. No server is needed.
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { randomOf } from "../src/algorithms/random";
-import type { Values } from "../src/algorithms/values";
+import { choiceOf, endsOf, type WordedValues } from "../src/algorithms/values";
 import type { Making, Thing } from "../src/things/kit/thing";
 import { openStudio, packed, unpacked, type Studio } from "./models/browser";
 import { faultsOfFile, faultsOfShape } from "./models/check";
 import { keep } from "./models/keep";
 import { anyOf, thingNames, thingOf } from "./things/all";
 import { fileOf, opened } from "./things/file";
+import { webFileOf } from "./things/web";
 
 const out = join(import.meta.dir, "../verification-reports/models/things");
+const finished = join(import.meta.dir, "../models/things");
 const args = process.argv.slice(2);
 const names = args.filter((arg) => !arg.startsWith("--"));
+const web = args.includes("--web");
 const options = args
-	.filter((arg) => arg.startsWith("--"))
+	.filter((arg) => arg.startsWith("--") && arg !== "--web")
 	.map((arg): [string, string] => {
 		const [name, ...text] = arg.slice(2).split("=");
 		return [name!, text.join("=")];
@@ -34,9 +40,7 @@ if (!names.length) {
 		const { means, values } = await thingOf(name);
 		console.log(`${name}: ${means}`);
 		for (const [value, own] of Object.entries(values))
-			console.log(
-				`  --${value}=${own.usual} (${"of" in own ? own.of.join(", ") : `${own.least} to ${own.most}`}): ${own.means}`,
-			);
+			console.log(`  --${value}=${own.usual} (${choiceOf(own)}): ${own.means}`);
 	}
 	process.exit();
 }
@@ -44,11 +48,11 @@ if (options.length && names.length > 1)
 	throw new Error("one thing at a time, if anything is asked of it");
 
 /** What the options ask for: which of it is no such thing, the thing itself says. */
-function asked(values: Values) {
+function asked(values: WordedValues) {
 	const given = Object.fromEntries(
 		options.map(([name, text]) => {
 			const own = Object.hasOwn(values, name) ? values[name] : undefined;
-			const isWord = own && "of" in own;
+			const isWord = own && !("least" in own);
 			return [name, isWord ? text : text.trim() ? Number(text) : Number.NaN];
 		}),
 	);
@@ -75,9 +79,10 @@ async function range(studio: Studio, name: string, make: Making) {
 			...(usual.joints ? [["open", opened(usual)] as [string, Thing]] : []),
 		],
 		...Object.entries(make.values).map(([value, own]) =>
-			("of" in own ? own.of : [own.least, own.most]).map(
-				(one): [string, Thing] => [`${value} = ${one}`, make({ [value]: one })],
-			),
+			endsOf(own).map((one): [string, Thing] => [
+				`${value} = ${`${one}`.slice(0, 12)}`,
+				make({ [value]: one }),
+			]),
 		),
 		Array.from({ length: 4 }, (_, seed): [string, Thing] => [
 			`all at once, ${seed + 1}`,
@@ -118,11 +123,13 @@ try {
 		const faults = made.parts.flatMap(({ name, shape }) =>
 			faultsOfShape(shape).map((fault) => `${name}: ${fault}`),
 		);
-		const bytes = await fileOf(name, made);
+		const bytes = await (web ? webFileOf : fileOf)(name, made);
 		faults.push(...(await faultsOfFile(bytes)));
-		const called = [name, ...options.map((option) => option.join("-"))].join(
-			"-",
-		);
+		const called = [
+			name,
+			...options.map((option) => option.join("-")),
+			...(web ? ["web"] : []),
+		].join("-");
 		const { said, picture } = await studio.ask(
 			"look",
 			called,
@@ -130,15 +137,17 @@ try {
 			480,
 		);
 		await Bun.write(join(out, `${called}.webp`), unpacked(picture));
+		const assets = options.length || web ? out : finished;
 		const kept = keep(called, bytes, faults, {
-			assets: out,
+			assets,
 			aside: join(out, "faulty"),
 		});
 		if (!kept) failed++;
 		console.log(
-			`${called}: ${said}, ${(bytes.length / 1024).toFixed(1)} KB\n  ${join(out, called)}.glb, .webp`,
+			`${called}: ${said}, ${(bytes.length / 1024).toFixed(1)} KB\n  ${join(assets, called)}.glb\n  ${join(out, called)}.webp`,
 		);
-		if (!options.length) console.log(`  ${await range(studio, name, make)}`);
+		if (!options.length && !web)
+			console.log(`  ${await range(studio, name, make)}`);
 	}
 } finally {
 	await studio.close();

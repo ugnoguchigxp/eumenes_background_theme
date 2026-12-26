@@ -31,6 +31,18 @@ export function Values({
 	return Object.entries(of).map(([name, value]) => {
 		const label = called.valueOf(name);
 		const asked = values[name];
+		if ("longest" in value)
+			return (
+				<Text
+					key={name}
+					label={label}
+					longest={value.longest}
+					value={String(asked ?? value.usual)}
+					onChoose={(text) =>
+						set(name, text === value.usual ? undefined : text)
+					}
+				/>
+			);
 		return "of" in value ? (
 			<Choose
 				key={name}
@@ -57,6 +69,36 @@ export function Values({
 			/>
 		);
 	});
+}
+
+/** Any words: what they are on is made anew only when one is done with them. */
+function Text({
+	label,
+	longest,
+	value,
+	onChoose,
+}: {
+	label: string;
+	longest: number;
+	value: string;
+	onChoose: (value: string) => void;
+}) {
+	const [typed, type] = useState<string>();
+	return (
+		<label className="field">
+			{label}
+			<textarea
+				rows={3}
+				maxLength={longest}
+				value={typed ?? value}
+				onChange={(event) => type(event.target.value)}
+				onBlur={() => {
+					type(undefined);
+					if (typed !== undefined && typed !== value) onChoose(typed);
+				}}
+			/>
+		</label>
+	);
 }
 
 const middle = (low: number, high: number, step: number) =>

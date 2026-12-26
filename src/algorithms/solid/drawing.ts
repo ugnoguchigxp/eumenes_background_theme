@@ -20,6 +20,12 @@ const TAKES: Readonly<Record<string, number>> = {
 /** So many places a line is drawn with, at the most: beyond, it is a slip. */
 const MANY = 400;
 const steps = (many: number) => Math.min(MANY, Math.max(1, Math.ceil(many)));
+/** Curves are first gone along in steps so much finer than what is asked for, and then the fewest of those are taken. */
+const FINER = 25;
+/** Where a ring turns by more at one place, it has a corner there; and no line stands for more of a bow than this. */
+const TURN = (35 * Math.PI) / 180;
+/** What is so many times as long as most steps is no part of a curve. */
+const STRAIGHT = 6;
 
 /** The words of a path, each with its numbers. After the first pair of an `m` there are lines. */
 function wordsOf(path: string) {
@@ -119,6 +125,100 @@ function bow(p: Flat, q: Flat, r: Flat, s: Flat, fine: number): Flat[] {
 	});
 }
 
+/** How far the places of a ring between two of it are off the line from one to the other, to either side; `way`: to which side that counts up. */
+function between(ring: readonly Flat[], from: number, to: number) {
+	const at = (i: number) => ring[i % ring.length]!;
+	const [[a, b], [c, d]] = [at(from), at(to)];
+	const long = Math.hypot(c - a, d - b);
+	const way: Flat = long ? [(d - b) / long, (a - c) / long] : [0, 0];
+	let [least, most] = [0, 0];
+	for (let i = from + 1; i < to; i++) {
+		const [x, y] = at(i);
+		const far = (x - a) * way[0] + (y - b) * way[1];
+		[least, most] = [Math.min(least, far), Math.max(most, far)];
+	}
+	return { least, most, way };
+}
+
+/**
+ * A ring with few places that is no further than `off` from the one it is made of. Its corners and what is straight stay
+ * where they are. Along a bow the places are moved out, so that the lines between them are as far off to both sides.
+ */
+function fewer(ring: readonly Flat[], off: number): Flat[] {
+	const many = ring.length;
+	const at = (i: number) => ring[i % many]!;
+	const steps = ring.map(([x, y], i): Flat => [
+		at(i + 1)[0] - x,
+		at(i + 1)[1] - y,
+	]);
+	const longs = steps.map(([x, y]) => Math.hypot(x, y));
+	const straight = STRAIGHT * longs.toSorted((a, b) => a - b)[many >> 1]!;
+	const turns = steps.map(([s, t], i) => {
+		const [u, v] = steps[(i + many - 1) % many]!;
+		return Math.abs(Math.atan2(u * t - v * s, u * s + v * t));
+	});
+	const isCorner = (i: number) => turns[i % many]! > TURN;
+	const stays = (i: number) =>
+		isCorner(i) ||
+		longs[i % many]! > straight ||
+		longs[(i + many - 1) % many]! > straight;
+	/** Which places are taken, from `start` on, if a line may be `loose` times as far off as it may be in the end. */
+	const taken = (start: number, loose: number) => {
+		const own = [start];
+		for (let i = start; ; own.push(i)) {
+			let to = i + 1;
+			let bow = 0;
+			while (to < start + many && !isCorner(to)) {
+				bow += turns[to % many]!;
+				const { least, most } = between(ring, i, to + 1);
+				// (Where one end stays, only the other can take its share.)
+				const ends = Number(!stays(i)) + Number(!stays(to + 1));
+				const room = off * loose * [1, 4 / 3, 2][ends]!;
+				if (bow > TURN || most - least > room) break;
+				to++;
+			}
+			if (to >= start + many) return own;
+			i = to;
+		}
+	};
+	const moved = (own: readonly number[]) => {
+		const lines = own.map((i, n) =>
+			between(ring, i, own[n + 1] ?? own[0]! + many),
+		);
+		return own.map((i, n): Flat => {
+			const [x, y] = at(i);
+			if (stays(i)) return [x, y];
+			const [a, b] = [lines.at(n - 1)!, lines[n]!].map(({ least, most, way }) =>
+				way.map((v) => (v * (least + most)) / 4),
+			);
+			return [x + a![0]! + b![0]!, y + a![1]! + b![1]!];
+		});
+	};
+	/** Whether all of the ring is as near to those lines as it has to be. */
+	const isNear = (own: readonly number[], places: readonly Flat[]) =>
+		own.every((from, n) => {
+			const to = own[n + 1] ?? own[0]! + many;
+			const [[a, b], [c, d]] = [places[n]!, places[(n + 1) % own.length]!];
+			const room = off * Math.hypot(c - a, d - b);
+			for (let i = from; i <= to; i++) {
+				const [x, y] = at(i);
+				if (Math.abs((c - a) * (y - b) - (d - b) * (x - a)) > room)
+					return false;
+			}
+			return true;
+		});
+	const start = Math.max(
+		0,
+		turns.findIndex((turn) => turn > TURN),
+	);
+	for (let loose = 1; loose > 0.5; loose -= 0.05) {
+		const own = taken(start, loose);
+		const places = moved(own);
+		if (isNear(own, places)) return places;
+	}
+	return taken(start, 0.5).map(at);
+}
+
 /** Whether a place is within a ring. */
 function isIn([x, y]: Flat, ring: readonly Flat[]) {
 	let inside = false;
@@ -132,20 +232,24 @@ function isIn([x, y]: Flat, ring: readonly Flat[]) {
 
 /**
  * What an SVG path (its `d`) draws, filled: its pieces, each with the holes in it. Curves are drawn with straight lines
- * that are never further off than `fine`; all in the path's own numbers, so +y is down as it is there.
+ * that are never further off than `off`, as few of them as will do; all in the path's own numbers, so +y is down as it is
+ * there.
  */
-export function drawn(path: string, fine: number): Drawn[] {
-	positive("how fine a drawing is", fine);
+export function drawn(path: string, off: number): Drawn[] {
+	positive("how far off a drawing may be", off);
+	const fine = off / FINER;
 	const rings: Flat[][] = [];
 	let ring: Flat[] = [];
 	let at: Flat = [0, 0];
+	const isApart = (a: Flat, b: Flat) =>
+		Math.hypot(a[0] - b[0], a[1] - b[1]) > off;
 	/** What the last curve was drawn to: a smooth one goes on from there. */
 	let drawnTo: Flat | undefined;
 	const go = (...places: readonly Flat[]) => {
 		for (const place of places) {
+			// (Paths have specks in them where a line begins or closes: they would look like corners.)
 			const last = ring.at(-1);
-			if (!last || Math.hypot(place[0] - last[0], place[1] - last[1]) > fine)
-				ring.push(place);
+			if (!last || isApart(place, last)) ring.push(place);
 		}
 		at = places.at(-1)!;
 	};
@@ -188,9 +292,9 @@ export function drawn(path: string, fine: number): Drawn[] {
 		}
 	}
 	const whole = rings.flatMap((own) => {
-		const [first, last] = [own[0]!, own.at(-1)!];
-		if (Math.hypot(first[0] - last[0], first[1] - last[1]) <= fine) own.pop();
-		return own.length > 2 ? [own] : [];
+		if (!isApart(own[0]!, own.at(-1)!)) own.pop();
+		const few = own.length > 2 ? fewer(own, off) : [];
+		return few.length > 2 ? [few] : [];
 	});
 	if (!whole.length) throw new RangeError("a path draws nothing");
 	/** Those that a ring lies in. */

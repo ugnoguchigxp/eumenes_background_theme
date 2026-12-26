@@ -9,11 +9,13 @@
  * as LARM made it. What has been said now
  * is heard back at the end, and told where that is not what is written.
  * LARM_API_TOKEN lets one into LARM; where that is, LARM_BASE_URL says, or the Eumenes beside this (./sound/neighbour.ts).
- * ffmpeg cuts the sounds. All goes to verification-reports/sound (not kept by git).
+ * ffmpeg cuts the sounds. What LARM made is part of the work and goes beside its script, where git keeps it
+ * (scripts/play/tales/<work>/); the pages and the cuts can be made again, and go to verification-reports/sound (not
+ * kept by git). Recordings that the work has no more use for are put there as well, into `unused`.
  */
 import { mkdirSync } from "node:fs";
-import { copyFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, rename, utimes } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { stepsIn, trackOf, type Clip, type Track } from "../src/player";
 import type { Work } from "../src/play";
 import { known } from "../src/play/registered";
@@ -23,7 +25,14 @@ import { cut, cutSung, cutVoice, keepVoice } from "./sound/cut";
 import { differs } from "./sound/hearing";
 import { trackFor } from "./sound/kept";
 import { larmHere } from "./sound/neighbour";
-import { clipOf, eventOf, saidIn, type Sound, takesOf } from "./sound/score";
+import {
+	clipOf,
+	eventOf,
+	recordingsOf,
+	saidIn,
+	type Sound,
+	takesOf,
+} from "./sound/score";
 import { scoreOf } from "./sound/score-of";
 import { scores } from "./sound/scores";
 import { voices } from "./sound/shelf";
@@ -43,8 +52,10 @@ for (const name of anew)
 
 const root = join(import.meta.dir, "..");
 const out = join(root, folder);
-for (const each of ["voices", "clips"])
-	mkdirSync(join(out, each), { recursive: true });
+const recordings = recordingsOf({ work: file, out: folder });
+const kept = join(root, recordings);
+for (const each of [join(kept, "voices"), join(out, "clips")])
+	mkdirSync(each, { recursive: true });
 const work: Work = script ?? (await Bun.file(join(root, file)).json());
 // (Before anything is asked of LARM: a sound may be meant for something that is not there.)
 const deeds = heard.deeds.map((it) => ({
@@ -55,7 +66,7 @@ const deeds = heard.deeds.map((it) => ({
 const takes = Object.entries(sounds).flatMap(([name, sound]) =>
 	takesOf(name, sound).map((own, i) => ({
 		name: own,
-		file: join(out, `${own}.mp3`),
+		file: join(kept, `${own}.mp3`),
 		sound,
 		take: i + 1,
 		anew: anew.includes(name),
@@ -63,7 +74,7 @@ const takes = Object.entries(sounds).flatMap(([name, sound]) =>
 );
 const said = saidIn(work, heard).map((it) => ({
 	...it,
-	file: join(out, "voices", `${it.name}.mp3`),
+	file: join(kept, "voices", `${it.name}.mp3`),
 }));
 
 /** All that says what a take comes out as. */
@@ -71,7 +82,7 @@ const wordsFor = (
 	{ task, prompt, seconds, bpm, lyrics, language }: Sound,
 	take: number,
 ) => JSON.stringify([task, prompt, seconds, bpm, lyrics, language, take]);
-/** What the takes in the folder of a work were made of, by their names. (Its score may ask for something else by now.) */
+/** What the takes among the recordings of a work were made of, by their names. (Its score may ask for something else by now.) */
 const wordsIn = (folder: string) => join(root, folder, "asked.json");
 async function askedIn(folder: string): Promise<Record<string, string>> {
 	const file = Bun.file(wordsIn(folder));
@@ -79,11 +90,13 @@ async function askedIn(folder: string): Promise<Record<string, string>> {
 }
 /** The file of the same take that another work has asked for in the same words. */
 async function madeAlready(words: string) {
-	for (const { out: other } of Object.values(scores))
+	for (const score of Object.values(scores)) {
+		const other = recordingsOf(score);
 		for (const [name, own] of Object.entries(await askedIn(other))) {
 			const file = join(root, other, `${name}.mp3`);
 			if (own === words && (await Bun.file(file).exists())) return file;
 		}
+	}
 	return undefined;
 }
 /** One after the other: LARM has other work to do as well. Tells what has been said now. */
@@ -117,7 +130,7 @@ async function makeMissing(): Promise<typeof said> {
 			await keepVoice(said, file);
 		}
 	}
-	const words = await askedIn(folder);
+	const words = await askedIn(recordings);
 	for (const { name, file, sound, take, anew } of missing) {
 		const own = wordsFor(sound, take);
 		const same = anew ? undefined : await madeAlready(own);
@@ -126,7 +139,10 @@ async function makeMissing(): Promise<typeof said> {
 		if (same) await copyFile(same, file);
 		else await Bun.write(file, await timed(name, make));
 		words[name] = own;
-		await Bun.write(wordsIn(folder), JSON.stringify(words, null, "\t"));
+		await Bun.write(
+			wordsIn(recordings),
+			`${JSON.stringify(words, null, "\t")}\n`,
+		);
 	}
 	return unsaid;
 }
@@ -144,6 +160,22 @@ async function hearBack(lines: typeof said) {
 	console.log(
 		`${lines.length} heard back, ${other} of them written otherwise (often but in other signs)`,
 	);
+}
+
+/** Puts aside what was recorded for lines and sounds that the work no longer has, so that git does not gather them. */
+async function putAside() {
+	const used = new Set([...takes, ...said].map(({ file }) => file));
+	const aside = join(out, "unused");
+	for (const each of new Bun.Glob("{,voices/}*.mp3").scanSync(kept)) {
+		const file = join(kept, each);
+		if (used.has(file)) continue;
+		mkdirSync(aside, { recursive: true });
+		const there = join(aside, basename(file));
+		await rename(file, there);
+		// (As new as anything made now: the cleaning leaves it alone for a day.)
+		await utimes(there, new Date(), new Date());
+		console.log(`not used any more: ${each}`);
+	}
 }
 
 async function heardWith(): Promise<Track> {
@@ -266,4 +298,5 @@ for (const [name, text] of Object.entries(pages)) {
 	await Bun.write(join(out, name), text);
 	console.log(join(out, name));
 }
+await putAside();
 if (now.length) await hearBack(now);

@@ -4,6 +4,7 @@ import { Box3, type Mesh, type Object3D } from "three";
 import { valueOf, wordOf, wrong } from "../scripts/play/japanese";
 import { made } from "../scripts/play/made";
 import { registered as everything } from "../scripts/play/registered";
+import { choiceOf } from "../src/algorithms/values";
 import {
 	check,
 	digest,
@@ -81,14 +82,14 @@ test("where nothing may be asked, or nothing of what is asked will do, the fix a
 	expect(judged(boxed(strange)).work.props[0]!.values).toEqual({});
 });
 
-test("values have a form: names with a number or a short word", () => {
+test("values have a form: names with a number, a word or a text that is not long", () => {
 	const many = Object.fromEntries(
 		Array.from({ length: 25 }, (_, i) => [`v${i}`, 1]),
 	);
 	for (const values of [
 		{ wide: null },
 		{ wide: { most: 1 } },
-		{ wide: "x".repeat(41) },
+		{ wide: "x".repeat(2001) },
 		{ wide: Infinity },
 		many,
 	])
@@ -226,9 +227,10 @@ test("whoever writes is told of every value, how far it goes and what it is as a
 		const own = text.slice(text.indexOf(`- ${name} (`)).split("\n- ")[0]!;
 		for (const [value, it] of Object.entries(make.values)) {
 			expect(own).toContain(`\n  ${value}, `);
-			expect(own).toContain(`usually ${it.usual}: ${it.means}`);
-			for (const one of "of" in it ? it.of : [it.least, it.most])
-				expect(own).toContain(String(one));
+			expect(own).toContain(
+				`usually ${it.usual === "" ? "none" : it.usual}: ${it.means}`,
+			);
+			expect(own).toContain(choiceOf(it, " or "));
 		}
 	}
 });
@@ -242,10 +244,10 @@ test("people read it in Japanese", () => {
 				expect(wordOf(word)).not.toMatch(/[a-z]/);
 		}
 	}
-	const { faults } = judged(boxed({ wide: 2, lid: "domed", colour: "red" }));
+	const { faults } = judged(boxed({ wide: 2, lid: "vaulted", colour: "red" }));
 	expect(faults.map((one) => wrong(one, () => "箱"))).toEqual([
 		"箱の幅は0.25〜0.65です。2にはできません。",
-		"箱の蓋は「domed」にできません。使えるのは、平ら、丸いです。",
+		"箱の蓋は「vaulted」にできません。使えるのは、平ら、丸いです。",
 		"小道具や魔法の値「色」は、ここにはありません。使えるのは、幅、奥行き、高さ、蓋、帯、材料です。",
 	]);
 });

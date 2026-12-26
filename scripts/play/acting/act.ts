@@ -174,7 +174,8 @@ export function acting(
 				? (one ?? "right")
 				: undefined;
 		const got = light && !one ? only(holdable!, light) : holdable;
-		const act = now.lift && doing(now.lift, !!light);
+		// (Who sits has the longer way to it, down and up again: they take their time.)
+		const act = now.lift && doing(now.lift, !!light && !now.sits);
 		const hand = now.hands && handed(now.hands);
 		/** With the hand that is free, if it is something that stands there that they do something with. */
 		const work =
@@ -551,8 +552,9 @@ export function acting(
 				tells ? tells.fore * (1 - taken) : 0,
 			);
 		}
-		const lap = seat && resting(bones, built, seat, grounds);
-		steers?.lay(bones, built);
+		const thighs = seat && resting(bones, built, seat, grounds);
+		/** Where the hands of whoever sits are as they have nothing to do. */
+		const lap = thighs && { ...thighs, ...steers?.lay(bones, built) };
 		const folded = seat && foldedBy(manners?.rests, 1 - busy);
 		if (folded)
 			borneBy(bones, built, {
@@ -622,9 +624,13 @@ export function acting(
 			const touching = now.hands?.act === "give" && !now.holds ? meet! : place;
 			for (const { side, grip } of gripped(at)) {
 				const to = touched(grip, touching, hand?.off ?? act?.off);
-				// (The other hand comes to what is light only as it is up before them.)
+				// (The other hand comes to what is light only as it is up before them; from a lap it has a way to go.)
 				const own =
-					!light || side === light ? reach : eased(act!.up, 0.35, 0.95);
+					!light || side === light
+						? reach
+						: lap
+							? eased(act!.up, 0.2, 1)
+							: eased(act!.up, 0.35, 0.95);
 				if (lap && own < 1) {
 					const way = onTheWay(lap[side], to, manner, own);
 					if (own > 0) laid(bones, arm(bones, built, side, ...way).turns, 1);
@@ -696,7 +702,7 @@ export function acting(
 			if (!load && !(seat && shows.how === "bow"))
 				gestured(bones, built, shows, {
 					hand,
-					both: !one,
+					both: !one && !sits?.wheel?.road,
 					to,
 					lap: lap || undefined,
 				});
@@ -708,7 +714,8 @@ export function acting(
 				talk: says,
 				much: spoken(tells.much * (1 - taken)),
 				at: now.looks && around.seen(now.looks.at).clone().applyMatrix4(back),
-				alone: !!free,
+				// (Whoever drives keeps the other on the wheel.)
+				alone: !!free || !!sits?.wheel?.road,
 			});
 		else if (says && says.much > 0 && !manners)
 			laid(bones, gesture(bones, built, says), spoken(says.much));
@@ -749,8 +756,10 @@ export function acting(
 		return own;
 	}
 	/** What goes into a pocket, for the hands that have it. */
-	function smallOf({ use, turned }: PersonNow, around: Around) {
-		const { grips, object } = around.prop(use!.what);
+	function smallOf(now: PersonNow, around: Around) {
+		const { grips, object } = around.prop(now.use!.what);
+		// (It is no longer in their hands as they let go of it in there.)
+		const turned = now.turned || now.use!.turned;
 		const lone = handOf(grips) !== undefined;
 		return {
 			object,
@@ -760,7 +769,7 @@ export function acting(
 	}
 	/** Where somebody is whom a blow is for, in their own frame, and how far it is to them; less, if they have their arms before them. */
 	function struckBy(
-		{ gesture, use }: PersonNow,
+		{ gesture, use, yaw }: PersonNow,
 		back: Matrix4,
 		around: Around,
 	) {
@@ -770,12 +779,18 @@ export function acting(
 		if (!blow || who === undefined) return undefined;
 		const { trunk, face, eyes, shoulders } = around.stature(who);
 		const at = around.seen(who).clone().applyMatrix4(back);
+		/** From which side it comes: 0 from before them. (Their arm hangs there, if it is not.) */
+		const round = yaw + Math.PI - around.facing(who);
+		const arm = 0.08 * Math.abs(Math.sin(round));
 		/** Metres from where they stand to the front of them, so high in the frame of whoever strikes. */
 		const front = (high: number) => {
 			const own = high - at.y + eyes;
 			if (blow === "met" && own > shoulders - BELOW)
 				return ARMS * around.reach(who);
-			const body = trunk.middle + farAt(trunk, Math.min(own, shoulders), 0);
+			const body =
+				trunk.middle * Math.cos(round) +
+				farAt(trunk, Math.min(own, shoulders), round) +
+				arm;
 			return own < shoulders ? body : Math.max(face, body);
 		};
 		return { at, front, blow };
@@ -1034,7 +1049,9 @@ export function acting(
 				further: to,
 				closed: !!lies.closed,
 				raised,
-				...(!raised && !lies.closed && from!.left && from!.right && { low }),
+				...(!raised &&
+					!lies.closed &&
+					(light || (from!.left && from!.right)) && { low }),
 				...(!raised && !lies.closed && light && { light }),
 			},
 		);

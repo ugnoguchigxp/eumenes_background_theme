@@ -54,7 +54,7 @@ export const riverBankWith = (
 			const grid = gridOf();
 			const groundAt = standingOn(grid);
 			const bank = createBank(scene, shared, seed, grid, groundAt);
-			const water = createMirrorWater(scene, shared, faceOf(grid));
+			const water = createMirrorWater(scene, shared, faceOf(grid), true);
 			return {
 				groundAt,
 				waterAt: () => WATER,

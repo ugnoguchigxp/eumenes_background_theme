@@ -134,3 +134,24 @@ test("nobody strikes whoever lies there, or themselves", () => {
 		["e0-0", "oneself", "gesture"],
 	]);
 });
+
+test("whoever goes down or back from a blow does so as it lands, and has turned that way before", () => {
+	for (const how of ["flat", "prone", "stagger", "reel"]) {
+		const { move, person } = played([
+			[blow("punch"), { do: "startle", who: "ben", how }],
+		]);
+		const lands = move("ann", "gesture").from + BLOWS.punch.lands;
+		const falls = move("ben", "startle");
+		expect(Math.abs(falls.from - lands)).toBeLessThan(0.01);
+		const yaw = (t: number) => person("ben", t).yaw;
+		expect(yaw(falls.from + 0.05)).toBeCloseTo(yaw(lands - 0.05), 5);
+	}
+});
+
+test("nobody strikes at whoever walks off in the same beat", () => {
+	const leaves = { do: "walk", who: "ben", to: "square" };
+	expect(wrong([[blow("punch"), leaves]])).toEqual([
+		["e0-0", "walksOff", "ann", "ben"],
+	]);
+	expect(wrong([[blow("punch")], [leaves]])).toEqual([]);
+});

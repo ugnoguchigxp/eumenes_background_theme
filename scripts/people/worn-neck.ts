@@ -207,9 +207,103 @@ function bridged(
 export function collars(model: Model, rig: Rig) {
 	const neckline = necks(model, rig);
 	/** `flat`: its corners from its middle, x to the left of whoever has it on, y up and z forward. */
-	return (dressed: Dressed, flat: Float32Array): Laid => {
+	return (
+		dressed: Dressed,
+		flat: Float32Array,
+		all: readonly Float32Array[] = [flat],
+	): Laid => {
 		const { made, clothes } = dressed;
 		const { neck, axis, front, round, bind } = neckline(made, clothes);
+		let minX = Infinity;
+		let maxX = -Infinity;
+		let minY = Infinity;
+		let maxY = -Infinity;
+		for (const part of all)
+			for (let i = 0; i < part.length; i += 3) {
+				minX = Math.min(minX, part[i]!);
+				maxX = Math.max(maxX, part[i]!);
+				minY = Math.min(minY, part[i + 1]!);
+				maxY = Math.max(maxY, part[i + 1]!);
+			}
+		// Parametric necklaces (src/things/necklace.ts) are narrower than the wide modelled collar.
+		if (maxX - minX <= 0.21) {
+			const spanY = Math.max(0.08, maxY - minY);
+			const maxHalfX = Math.max(0.04, Math.abs(minX), Math.abs(maxX));
+			const high = neck.y + 0.052;
+			const backY = neck.y + 0.07;
+			const low = neck.y + 0.014 - Math.min(0.16, spanY * 0.65);
+			const uSplit = 0.68;
+			const off = 0.0055;
+			const sideInfo = (side: -1 | 1) => {
+				const rawSide = Math.min(
+					0.068,
+					Math.max(0.052, round((side * Math.PI) / 2, neck.y + 0.075)),
+				);
+				const sideR = rawSide + off;
+				const wxSplit = side * sideR;
+				const frontSplit =
+					Math.max(front(wxSplit, high), front(wxSplit - side * 0.005, high)) +
+					off;
+				const dzSplit = Math.max(0.004, frontSplit - axis);
+				return {
+					sideR,
+					angle0: Math.atan2(sideR, dzSplit),
+					r0: Math.hypot(sideR, dzSplit),
+				};
+			};
+			const sides = [sideInfo(-1), sideInfo(1)] as const;
+			const many = flat.length / 3;
+			const at = new Float32Array(flat.length);
+			const of = new Uint8Array(many * 4);
+			const hold = new Uint8Array(many * 4);
+			const place = new Vector3();
+			for (let v = 0; v < many; v++) {
+				const x = flat[v * 3]!;
+				const y = flat[v * 3 + 1]!;
+				const z = flat[v * 3 + 2]!;
+				const u = Math.min(1, Math.max(0, (y - minY) / spanY));
+				const side = x < 0 ? -1 : 1;
+				const { sideR, angle0, r0 } = sides[side < 0 ? 0 : 1];
+				let wx: number;
+				let wy: number;
+				let wz: number;
+				if (u <= uSplit) {
+					const t = u / uSplit;
+					wy = lerp(low, high, t ** 0.92);
+					const xScale = lerp(1.0, sideR / maxHalfX, smooth(0.15, 1.0, t));
+					wx = x * xScale;
+					const frontMax = Math.max(
+						front(wx, wy),
+						front(wx - side * 0.005, wy),
+						front(wx, wy - 0.005),
+					);
+					wz = frontMax + off + z;
+				} else {
+					const b = (u - uSplit) / (1 - uSplit);
+					const angle = side * lerp(angle0, Math.PI, b);
+					wy = lerp(high, backY, smooth(0, 1, b));
+					const backR = Math.min(0.072, round(angle, wy)) + off;
+					const r = lerp(r0, backR, smooth(0, 0.4, b)) + z * 0.35;
+					wx = Math.sin(angle) * r;
+					wz = axis + Math.cos(angle) * r;
+				}
+				place.set(wx, wy, wz);
+				place.toArray(at, v * 3);
+				const bound = bind(place);
+				const held = bound.map(([, much]) => Math.round(much * 255));
+				held[0]! += 255 - held.reduce((sum, it) => sum + it, 0);
+				for (const [k, [bone]] of bound.entries()) {
+					of[v * 4 + k] = bone;
+					hold[v * 4 + k] = held[k]!;
+				}
+			}
+			return {
+				at,
+				of,
+				hold,
+				comes: { bone: "spine_3", at: nearest(flat, at) },
+			};
+		}
 		const out = outermost(dressed, model, neck);
 		/** In them, behind where a flat place comes to lie: from there it is out to it that way. */
 		function behind(x: number, y: number) {

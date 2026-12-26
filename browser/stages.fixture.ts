@@ -92,9 +92,16 @@ function workOn(
 	many: number,
 	people: readonly object[],
 ) {
-	const stood = Object.keys(plan.marks)
-		.filter((mark) => plan.ways.some(({ between }) => between.includes(mark)))
-		.slice(0, Math.min(many, people.length));
+	const all = Object.keys(plan.marks).filter((mark) =>
+		plan.ways.some(({ between }) => between.includes(mark)),
+	);
+	const besides = all.filter((mark) => mark.endsWith("-beside"));
+	// (Where there are more marks than people, somebody is at each place before anybody is beside them.)
+	const stood = (
+		all.length > people.length
+			? [...all.filter((mark) => !besides.includes(mark)), ...besides]
+			: all
+	).slice(0, Math.min(many, people.length));
 	const cast = stood.map((_, i) => ({
 		id: `p${i}`,
 		name: `p${i}`,

@@ -81,6 +81,8 @@ export type PersonNow = {
 		/** At what part of it the thing goes from their hands to where it is worn, or back. */
 		grasp?: number;
 		blow?: Struck;
+		/** What goes into a pocket is the wrong way round for them. */
+		turned?: true;
 	};
 	/**
 	 * While they cast a spell: seconds since it began to gather, seconds that all of it takes them, and when it leaves
@@ -170,8 +172,8 @@ export type ThingNow = {
 		| ({ by: string } & No<"at" | "open" | "shut" | "worn">)
 		/** Somebody has it on, and `laid` says how far it has come to lie as it is worn, 0 to 1. */
 		| ({ worn: string; laid: number } & No<"at" | "open" | "shut" | "by">)
-		/** It is in another, where nobody sees it. */
-		| ({ shut: true } & No<"at" | "open" | "by" | "worn">)
+		/** It is in another, where nobody sees it, or in a pocket of whoever has it `kept`. */
+		| ({ shut: true; kept?: string } & No<"at" | "open" | "by" | "worn">)
 	);
 export type Scene = {
 	people: ReadonlyMap<string, PersonNow>;
@@ -224,7 +226,8 @@ export function sceneAt(table: Timetable, second: number): Scene {
 						...thingAt(stays, t),
 						...(open && { open }),
 						...(much && { much }),
-						...(goes && { goes }),
+						// (Said of it at 0 too: what it opens has not begun to when the lever is half over.)
+						...(table.goes.has(id) && { goes }),
 						...(steered.has(id) && { steered: steered.get(id) }),
 					} as ThingNow,
 				];
@@ -351,6 +354,7 @@ function personAt(
 			...(on !== undefined && { on }),
 			...(move.lies && { lies: move.lies }),
 			...(move.blow && { blow: move.blow }),
+			...("turned" in move && { turned: move.turned }),
 			...doneAt(move, t, turns),
 		};
 	} else if (move?.act === "dressed" && t < move.to) {
@@ -471,7 +475,8 @@ function thingAt(stays: readonly Stay[], t: number): ThingNow {
 		const on = settles ? (t - from) / SETTLES : 1;
 		return { worn, laid: gently(Math.min(on, (next - t) / SETTLES)) };
 	}
-	if ("shut" in stay) return { shut: true };
+	if ("shut" in stay)
+		return { shut: true, ...(stay.kept !== undefined && { kept: stay.kept }) };
 	if ("steps" in stay) {
 		const { at, yaw } = stepAt(stay.steps, t);
 		return { at, yaw, afloat: true };

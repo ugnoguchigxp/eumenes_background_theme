@@ -94,6 +94,13 @@ test("stages with seating have at least two places to sit", () => {
 		["stone-quay", 2],
 		["seaside-town", 2],
 		["festival-square", 2],
+		["stone-bridge", 2],
+		["edo-canal", 2],
+		["water-town", 2],
+		["bascule-bridge", 2],
+		["dutch-canal", 2],
+		["lily-pond", 2],
+		["forest-pond", 2],
 	]);
 	const told = digest(registered);
 	for (const [, on] of seats) expect(told).toContain(`- ${on} (`);

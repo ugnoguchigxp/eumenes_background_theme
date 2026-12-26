@@ -494,6 +494,29 @@ const values: Record<string, string> = {
 	snow: "雪の日の雪の深さ（メートル）",
 	winding: "川の曲がり具合",
 	kind: "種類",
+	words: "書いてある文",
+	letters: "字の高さ",
+	hand: "書き方",
+	slant: "行の傾き（度）",
+	ink: "字の色",
+	runs: "縦書き・横書き",
+	from: "書き始め",
+	wiped: "消し跡",
+	face: "板面の高さ",
+	up: "板面の下端の高さ",
+	behind: "裏の面",
+	frame: "枠の材料",
+	tray: "粉受け・ペン置き",
+	lens: "レンズ",
+	profile: "輪の断面",
+	stoneSize: "石の大きさ",
+	gem: "石の材料",
+	count: "重ねる数",
+	charm: "飾り",
+	accent: "玉と飾りの材料",
+	drop: "垂れる長さ",
+	pendant: "下げる飾り",
+	pendantSize: "下げる飾りの大きさ",
 };
 const words: Record<string, string> = {
 	...ofRooms,
@@ -742,6 +765,50 @@ const words: Record<string, string> = {
 	narrowboat: "運河の細長い船",
 	sail: "帆のある小舟",
 	motor: "モーターボート",
+	neat: "ていねい",
+	quick: "さらさら",
+	scrawl: "なぐり書き",
+	natural: "ふつう",
+	yellow: "くすんだ黄",
+	rows: "横書き",
+	columns: "縦書き",
+	corner: "上の隅から",
+	middle: "真ん中に",
+	wheels: "キャスター付きの枠",
+	easel: "三脚のイーゼル",
+	clean: "何も書いていない面",
+	copy: "表と同じ文",
+	filled: "道具を置く",
+	empty: "何も置かない",
+	boston: "ボストン形",
+	wayfarer: "ウェリントン形",
+	catEye: "つり目形",
+	aviator: "涙形",
+	rimless: "縁なし",
+	clear: "透明",
+	amber: "琥珀",
+	tortoise: "べっこう",
+	domed: "丸み",
+	twisted: "ねじり",
+	oval: "楕円",
+	signet: "印章",
+	"rose-gold": "ピンクゴールド",
+	gem: "宝石",
+	ruby: "ルビー",
+	sapphire: "サファイア",
+	emerald: "エメラルド",
+	pearl: "真珠",
+	bangle: "切れ目のない輪",
+	cuff: "切れ目のある輪",
+	chain: "鎖",
+	beads: "玉をつないだ輪",
+	drop: "しずく形",
+	bead: "玉",
+	pearls: "真珠をつないだ輪",
+	choker: "首に沿う輪",
+	collar: "幅の広い首輪",
+	diamond: "ひし形",
+	cross: "十字",
 };
 const from =
 	(all: Record<string, string>): NameOf =>
@@ -936,6 +1003,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}の${valueOf(name)}は「${wordOf(given)}」にできません`,
 	range: (of, what, name, given, least, most) =>
 		`${of(what)}の${valueOf(name)}は${least}〜${most}です。${given}にはできません`,
+	tooLong: (of, what, name, longest) =>
+		`${of(what)}の${valueOf(name)}は${longest}字までの文です`,
 	whole: (of, what, name, given) =>
 		`${of(what)}の${valueOf(name)}は整数です。${given}にはできません`,
 	version: (of, what, name, had, here) =>
@@ -976,6 +1045,10 @@ const sentences: Record<Kind, Telling> = {
 		`${of(who)}は${of(on)}に座っています。先に「立ち上がる」を入れてください`,
 	notWalking: (of, who, other) =>
 		`${of(who)}が並んで歩けるのは、同じグループで${of(other)}も歩くときだけです`,
+	farBeside: (of, who, other, own, there) =>
+		`${of(who)}が${of(other)}と並んで歩けるのは、隣の立ち位置から、隣の立ち位置へ行くときだけです（${of(own)}と${of(there)}は隣ではありません）`,
+	walksOff: (of, who, to) =>
+		`${of(to)}が同じグループで歩いて行くので、${of(who)}の一撃は届きません。別のグループに分けてください`,
 	noRoomBeside: (of, who) =>
 		`この舞台の道は狭いので、${of(who)}は並んで歩けません`,
 	stands: (of, who) => `${of(who)}はもう立っています`,
@@ -1063,6 +1136,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}が開いているので、${of(who)}は渡れません。前の組で閉めておいてください`,
 	tooHigh: (of, what, high, room) =>
 		`${of(what)}は水の上に${high}メートル出ていて、橋の下をくぐれません（通れる高さは${room}メートルまで）`,
+	afoul: (of, one, other) =>
+		`${of(one)}と${of(other)}が、水の上でぶつかります。流す組を分けるか、片方を別の場面にしてください`,
 	notThere: (of, what, at, not) =>
 		`${of(what)}は${of(at)}にあり、${of(not)}にはありません`,
 	apart: (of, who, at, what, there) =>

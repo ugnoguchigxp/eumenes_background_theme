@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, expect, test, vi } from "bun:test";
 import { Hono } from "hono";
-import { emptyWork, sample } from "../../shared/play";
+import {
+	check,
+	emptyWork,
+	linesOf,
+	registered,
+	sample,
+	samples,
+} from "../../shared/play";
 import { videoInfo, videoJob } from "../../shared/schemas/videos";
 import { openWork } from "../../shared/schemas/works";
 import { createVoices } from "../modules/sounds/voices";
@@ -64,6 +71,42 @@ test("opens the episode source and explains an empty work before accepting an ex
 	).toBe(409);
 }, 15_000);
 
+test("tells what is not made yet, and exports nothing that has something wrong in it", async () => {
+	const work = structuredClone(sample);
+	// (Whoever has no voice is only read.)
+	const { told } = samples[1]!.sound!;
+	work.sound = { told: told! };
+	const [scene] = work.scenes;
+	scene!.sound = {
+		around: [{ sound: "river-1" }],
+		music: { sound: "music-river-1" },
+	};
+	const { events } = scene!.beats[0]!;
+	events[0]!.sounds = [{ sound: "splash-1" }];
+	events.push({ id: "e99", do: "narrate", text: "まだだれも読んでいない文。" });
+	const infoOf = async (work: unknown) => {
+		const { id } = openWork.parse(
+			await (await post("/api/works", { work })).json(),
+		);
+		return videoInfo.parse(
+			await (await app.request(`/api/videos/works/${id}`)).json(),
+		);
+	};
+	expect(check(work, registered).faults).toEqual([]);
+	const { missingVoices, missingSounds, problem } = await infoOf(work);
+	expect(problem).toBeUndefined();
+	expect(missingVoices).toBe(linesOf(work).length);
+	expect(missingVoices).toBeGreaterThan(0);
+	// (Those that everybody may use are kept.)
+	expect(missingSounds).toEqual([]);
+	scene!.stage = "nowhere";
+	expect(await infoOf(work)).toMatchObject({
+		problem: "間違いが残っているので、書き出せません。",
+		missingVoices: 0,
+		missingSounds: [],
+	});
+}, 15_000);
+
 test("accepts a video job and serves the checked file as an attachment", async () => {
 	const { id } = openWork.parse(
 		await (await post("/api/works", { work: sample })).json(),
@@ -106,6 +149,9 @@ test("accepts a video job and serves the checked file as an attachment", async (
 			encodeURIComponent("桃を拾う_ショート_30fps.mp4"),
 		);
 		expect(await download.text()).toBe("the checked video");
+		// (What is done is not stopped any more.)
+		const stopped = await route.request(`/jobs/${job}`, { method: "DELETE" });
+		expect(videoJob.parse(await stopped.json()).state).toBe("done");
 	} finally {
 		controller.abort();
 	}

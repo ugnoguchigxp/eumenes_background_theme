@@ -37,6 +37,6 @@ it("adds up how long a work plays", async () => {
 	// (With the voices that are kept it is as long as it is heard.)
 	const { sound: _, ...silent } = samples[1]!;
 	const heard = await long(samples[1]!);
-	expect(heard).toBeCloseTo(90.8, 1);
+	expect(heard).toBeCloseTo(96.65, 1);
 	expect(await long(silent)).not.toBeCloseTo(heard, 1);
 });

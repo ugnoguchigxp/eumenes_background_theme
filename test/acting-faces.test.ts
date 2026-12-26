@@ -8,15 +8,16 @@ import { maker, readModel } from "../scripts/play/acting/people";
 
 const file = `${import.meta.dir}/../scripts/people/people.bin`;
 const make = maker(readModel(await Bun.file(file).bytes()));
-/** Glad, laughing, surprised, angry, troubled, smirking, and the two mouths. */
-const none = [0, 0, 0, 0, 0, 0, 0, 0];
+/** Glad, laughing, surprised, angry, troubled, smirking, sad, relieved, and the two mouths. */
+const none = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const only = (one: number) => none.map((_, i) => (i === one ? 1 : 0));
 
 test("a face goes over from what it said to what it says, and calm is its own", () => {
 	const at = (how: number) =>
 		weights({ feels: { mood: "angry", before: "glad", how } }, 1);
 	expect(weights({}, 1)).toEqual(none);
-	expect(at(0)).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
-	expect(at(1)).toEqual([0, 0, 0, 1, 0, 0, 0, 0]);
+	expect(at(0)).toEqual(only(0));
+	expect(at(1)).toEqual(only(3));
 	const [glad, , , angry] = at(0.5);
 	expect(glad! + angry!).toBeCloseTo(1);
 	expect(angry).toBeWithin(0.2, 0.8);

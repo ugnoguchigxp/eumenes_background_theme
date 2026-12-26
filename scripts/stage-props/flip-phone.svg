@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="576" viewBox="0 0 96 288">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#343a70"/><stop offset=".57" stop-color="#be7792"/><stop offset="1" stop-color="#f9c7a0"/>
+    </linearGradient>
+    <linearGradient id="key" x2="0" y2="1">
+      <stop stop-color="#fff7ee"/><stop offset=".78" stop-color="#d1c7c4"/><stop offset="1" stop-color="#aca4a3"/>
+    </linearGradient>
+    <g id="signal" fill="#fff8f1">
+      <path d="M6 11V8H8V11M9 11V6H11V11M12 11V4H14V11"/>
+      <rect x="78" y="5" width="10" height="5" stroke="#fff8f1" fill="none"/>
+      <path d="M89 6H91V9H89M79 6H85V9H79"/>
+      <path d="M18 5H28L23 9ZM18 6L23 10L28 6V11H18Z"/>
+    </g>
+    <g id="row" fill="url(#key)">
+      <rect x="4" width="28" height="20" rx="4"/>
+      <rect x="34" width="28" height="20" rx="4"/>
+      <rect x="64" width="28" height="20" rx="4"/>
+    </g>
+  </defs>
+  <rect width="96" height="288" fill="#25242b"/>
+  <rect width="96" height="126" fill="url(#sky)"/>
+  <use xlink:href="#signal"/>
+  <circle cx="64" cy="72" r="14" fill="#ffe3b1"/>
+  <path fill="#8d6081" d="M0 80L20 67L42 82L58 78L83 63L96 69V110H0Z"/>
+  <path fill="#514469" d="M0 70L16 78L30 75L69 94L96 74V110H0Z"/>
+  <path fill="#332f50" d="M0 94L23 97L50 90L63 92L96 78V117H0Z"/>
+  <rect y="107" width="96" height="20" fill="#28253c"/>
+  <g font-family="sans-serif" text-anchor="middle" fill="#fff9f3">
+    <text x="48" y="42" font-size="27">17:28</text>
+    <text x="48" y="55" font-size="10">9/12　FRI</text>
+    <text x="48" y="119" font-size="9" font-weight="bold">MENU</text>
+    <path d="M7 111H21L14 116ZM7 113L14 118L21 113V120H7Z"/>
+    <rect x="76" y="112" width="12" height="8" rx="1" stroke="#fff9f3" fill="none"/>
+    <circle cx="82" cy="116" r="2"/>
+  </g>
+  <rect y="128" width="96" height="120" fill="#797076"/>
+  <use xlink:href="#row" y="132"/><use xlink:href="#row" y="155"/>
+  <use xlink:href="#row" y="178"/><use xlink:href="#row" y="201"/>
+  <use xlink:href="#row" y="224"/>
+  <path d="M10 138Q7 146 20 149L24 145L20 143L17 145L13 141L15 138Z" fill="#377653"/>
+  <path d="M70 145V141Q78 134 87 141V145H82V142Q78 140 75 142V145Z" fill="#aa3544"/>
+  <g font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#272731" font-size="15">
+    <text x="48" y="146" font-size="9">CLR</text>
+    <text x="18" y="170">1</text><text x="48" y="170">2</text><text x="78" y="170">3</text><text x="18" y="193">4</text><text x="48" y="193">5</text><text x="78" y="193">6</text>
+    <text x="18" y="216">7</text><text x="48" y="216">8</text><text x="78" y="216">9</text><text x="18" y="239">*</text><text x="48" y="239">0</text><text x="78" y="239">#</text>
+  </g>
+  <rect y="248" width="96" height="40" fill="#192831"/>
+  <use xlink:href="#signal" y="248"/>
+  <text fill="#e1f4f2" font-family="sans-serif" font-size="23" text-anchor="middle" x="48" y="281">17:28</text>
+</svg>

@@ -18,6 +18,8 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	size: V;
 	/** Where the left palm lies, and which way the thing is from there; the right one is across from it. */
 	grip?: { palm: V; into: V };
+	/** A display that folds over the keys. The fingertip stays on its free edge. */
+	fold?: { at: V; most: number; edge: V };
 	/** A lid that turns about the line along x through `at`, up to `most` radians; the left hand takes it at `edge`. */
 	opens?: { at: V; most: number; edge: V; inside: V; room: V };
 	/**
@@ -120,6 +122,71 @@ export const models = {
 		can: [],
 		size: [0.6, 1.034, 0.516],
 		raised: true,
+	},
+	smartphone: {
+		version: 1,
+		label: "スマートフォン",
+		means:
+			"A slim smartphone with a lit lock screen facing the audience and three cameras on the back",
+		can: ["pickUp", "putDown"],
+		size: [0.076, 0.154, 0.012],
+		grip: { palm: [0.037, 0.067, 0], into: [-1, 0, 0] },
+	},
+	"flip-phone": {
+		version: 1,
+		label: "折りたたみ式ガラケー",
+		means:
+			"A berry-red flip phone with a small clock on the cover and a colour screen that folds over a silver keypad",
+		can: ["pickUp", "putDown"],
+		size: [0.049, 0.101, 0.021],
+		grip: { palm: [0.0245, 0.044, -0.005], into: [-1, 0, 0] },
+		fold: {
+			at: [0, 0.095, 0],
+			most: (-160 * Math.PI) / 180,
+			edge: [-0.021, 0.008, 0.005],
+		},
+	},
+	"first-iphone": {
+		version: 1,
+		label: "初代iPhone（2007年）",
+		means:
+			"The first iPhone with a round Home button, a silver back and the home screen shown at its unveiling",
+		can: ["pickUp", "putDown"],
+		size: [0.061, 0.115, 0.012],
+		grip: { palm: [0.03, 0.05, 0], into: [-1, 0, 0] },
+	},
+	"brick-phone": {
+		version: 1,
+		label: "初期の大型携帯電話",
+		means:
+			"An early cellular phone with a long antenna, a small red display and a large battery on the back",
+		can: ["pickUp", "putDown"],
+		size: [0.058, 0.355, 0.074],
+		grip: { palm: [0.028, 0.104, 0], into: [-1, 0, 0] },
+	},
+	"rotary-phone": {
+		version: 1,
+		label: "黒電話",
+		means:
+			"A black desk telephone with a sloping rotary dial, a handset on its cradle and a cord looping down to the left",
+		can: [],
+		size: [0.257, 0.152, 0.19],
+	},
+	"red-payphone": {
+		version: 1,
+		label: "赤い公衆電話",
+		means:
+			"A red counter-top payphone with a rotary dial, a ten-yen coin slot and a coin return",
+		can: [],
+		size: [0.264, 0.296, 0.183],
+	},
+	payphone: {
+		version: 1,
+		label: "緑の公衆電話",
+		means:
+			"A green payphone with its handset hanging on the left, two coin slots, a telephone card slot and a keypad",
+		can: [],
+		size: [0.258, 0.316, 0.224],
 	},
 	podium: {
 		version: 1,
@@ -261,7 +328,10 @@ export function fileOf(
 export const modelPlans: Readonly<Record<string, PropPlan>> =
 	Object.fromEntries(
 		Object.entries<Model>(models).map(
-			([name, { version, means, can, of, size, opens, falls, wears }]) => [
+			([
+				name,
+				{ version, means, can, of, size, opens, falls, wears, fold },
+			]) => [
 				name,
 				{
 					version,
@@ -271,6 +341,10 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 						values: {
 							[of.name]: { means: of.means, usual: of.usual, of: of.of },
 						},
+					}),
+					...(fold && {
+						uses: ["open", "close"] as const,
+						states: ["closed", "open"] as const,
 					}),
 					...(wears && { wears, uses: ["put-on", "take-off"] as const }),
 					room: () => ({

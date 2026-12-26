@@ -60,11 +60,13 @@ function goesAt({ how, since, long }: Use): Goes {
 
 /** A sheet is folded in three while it is in there, and opens as the other hand comes to it. */
 const FOLDED = 0.34;
-const ways_ = new WeakMap<Object3D, V>();
+const ways_ = new WeakMap<Object3D, WeakMap<Grip, V>>();
 /** Which way a thing is the longest from the hand on, of those that lie in its palm: so it goes into a pocket. */
-function longest(object: Object3D, { palm, into, along }: Grip): V {
-	const known = ways_.get(object);
-	if (known) return known;
+function longest(object: Object3D, grip: Grip): V {
+	const known = ways_.get(object) ?? new WeakMap<Grip, V>();
+	const had = known.get(grip);
+	if (had) return had;
+	const { palm, into, along } = grip;
 	object.updateMatrixWorld(true);
 	const back = object.matrixWorld.clone().invert();
 	const box = new Box3();
@@ -87,8 +89,18 @@ function longest(object: Object3D, { palm, into, along }: Grip): V {
 	const way = far(across) > far(points) ? across : points.clone();
 	if (way.dot(middle) < -0.005) way.negate();
 	const made = way.toArray() as V;
-	ways_.set(object, made);
+	ways_.set(object, known.set(grip, made));
 	return made;
+}
+
+/** One way after another, by so much: round what the palm looks at, if they are the opposite of each other. */
+function goneRound(from: V, to: V, into: V, part: number): V {
+	const [a, b] = [new Vector3(...from), new Vector3(...to)];
+	const way =
+		a.angleTo(b) > 3
+			? a.applyAxisAngle(new Vector3(...into).normalize(), Math.PI * part)
+			: a.lerp(b, part);
+	return way.normalize().toArray();
 }
 
 type Place = { bone: string; palm: Way; into: Way; along: Way; how: How };
@@ -239,10 +251,7 @@ export function pocketing(built: Built) {
 					along: how.along.clone().lerp(manner.along, part).normalize(),
 				};
 				// (What came out lengthwise they turn in their hand to how it is held.)
-				const along = new Vector3(...first)
-					.lerp(new Vector3(...points), eased(part, 0, 0.8))
-					.normalize()
-					.toArray();
+				const along = goneRound(first, points, grip.into, eased(part, 0, 0.8));
 				for (const { side: hand, grip } of gripped(grips)) {
 					const gets = hand === side;
 					const to = touched(gets ? { ...grip, along } : grip, place);

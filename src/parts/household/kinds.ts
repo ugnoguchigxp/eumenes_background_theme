@@ -60,6 +60,8 @@ type Stuff = {
 	thin?: true;
 	/** How much of what is behind it is hidden by it: 1, all of it, for most. */
 	hides?: number;
+	/** It gives light of itself, and is as bright in the dark. */
+	lit?: true;
 };
 export const stuffs = {
 	glaze: { colour: [157, 181, 166], rough: 0.16, look: "glaze" },
@@ -234,6 +236,30 @@ export const stuffs = {
 	dial: { colour: [232, 230, 222], rough: 0.5 },
 	gem: { colour: [150, 176, 190], rough: 0.02, look: "glass", hides: 0.5 },
 	gold: { colour: [190, 158, 100], rough: 0.24, metal: true },
+	silver: { colour: [204, 206, 210], rough: 0.14, metal: true },
+	"rose-gold": { colour: [192, 146, 130], rough: 0.22, metal: true },
+	pearl: { colour: [228, 224, 214], rough: 0.14, look: "glaze" },
+	ruby: { colour: [150, 62, 72], rough: 0.06, look: "glass", hides: 0.85 },
+	sapphire: { colour: [66, 88, 142], rough: 0.06, look: "glass", hides: 0.85 },
+	emerald: { colour: [66, 126, 94], rough: 0.06, look: "glass", hides: 0.85 },
+	"smoke-lens": {
+		colour: [48, 52, 58],
+		rough: 0.04,
+		look: "glass",
+		hides: 0.78,
+	},
+	"green-lens": {
+		colour: [52, 68, 54],
+		rough: 0.04,
+		look: "glass",
+		hides: 0.74,
+	},
+	"amber-lens": {
+		colour: [152, 114, 68],
+		rough: 0.04,
+		look: "glass",
+		hides: 0.62,
+	},
 	ink: { colour: [36, 44, 66], rough: 0.2 },
 	amber: { colour: [196, 168, 118], rough: 0.04, look: "glass", hides: 0.35 },
 	"rubber-dark": { colour: [62, 66, 70], rough: 0.75 },
@@ -304,8 +330,8 @@ export const stuffs = {
 	"green-tea": { colour: [142, 148, 86], rough: 0.06 },
 	coffee: { colour: [62, 44, 36], rough: 0.06 },
 	milk: { colour: [232, 228, 217], rough: 0.2 },
-	flame: { colour: [112, 146, 190], rough: 0.9 },
-	glow: { colour: [246, 226, 184], rough: 0.9 },
+	flame: { colour: [112, 146, 190], rough: 0.9, lit: true },
+	glow: { colour: [246, 226, 184], rough: 0.9, lit: true },
 	cedar: { colour: [158, 118, 82], rough: 0.6, look: "wood" },
 	"cedar-up": { colour: [158, 118, 82], rough: 0.6, look: "woodUp" },
 	vermilion: { colour: [140, 72, 58], rough: 0.4 },
@@ -325,6 +351,52 @@ export const stuffs = {
 	"sign-azure": { colour: [33, 93, 168], rough: 0.36 },
 	"sign-azure-pale": { colour: [42, 120, 192], rough: 0.36 },
 	"sign-azure-deep": { colour: [25, 63, 157], rough: 0.36 },
+	// What one writes on, and with: chalk, and the ink of pens.
+	"slate-green": { colour: [58, 88, 76], rough: 0.9 },
+	"slate-black": { colour: [54, 57, 59], rough: 0.9 },
+	"enamel-white": { colour: [231, 233, 231], rough: 0.16 },
+	"chalk-white": { colour: [232, 232, 224], rough: 0.98 },
+	"chalk-yellow": { colour: [226, 206, 128], rough: 0.98 },
+	"chalk-red": { colour: [214, 138, 126], rough: 0.98 },
+	"chalk-blue": { colour: [146, 182, 208], rough: 0.98 },
+	"chalk-green": { colour: [158, 200, 160], rough: 0.98 },
+	"ink-black": { colour: [48, 50, 56], rough: 0.5 },
+	"ink-yellow": { colour: [196, 142, 58], rough: 0.5 },
+	"ink-red": { colour: [180, 62, 60], rough: 0.5 },
+	"ink-blue": { colour: [56, 84, 146], rough: 0.5 },
+	"ink-green": { colour: [52, 118, 88], rough: 0.5 },
+	// Computers: their cases, boards and glass, and what shines of itself on a screen or round a fan.
+	"beige-plastic": { colour: [207, 199, 178], rough: 0.5, look: "grain" },
+	"beige-deep": { colour: [176, 167, 146], rough: 0.55, look: "grain" },
+	circuit: { colour: [62, 98, 80], rough: 0.45 },
+	"circuit-dark": { colour: [40, 44, 52], rough: 0.45 },
+	"tube-glass": { colour: [64, 70, 68], rough: 0.07 },
+	"tinted-glass": {
+		colour: [50, 56, 62],
+		rough: 0.04,
+		look: "glass",
+		hides: 0.26,
+	},
+	"mesh-black": {
+		colour: [40, 42, 46],
+		rough: 0.6,
+		look: "net",
+		thin: true,
+		hides: 0.58,
+	},
+	copper: { colour: [178, 120, 90], rough: 0.26, metal: true },
+	"lit-dark": { colour: [26, 31, 40], rough: 0.2, lit: true },
+	"lit-navy": { colour: [42, 58, 88], rough: 0.2, lit: true },
+	"lit-grey": { colour: [120, 129, 140], rough: 0.2, lit: true },
+	"lit-white": { colour: [228, 232, 233], rough: 0.2, lit: true },
+	"lit-blue": { colour: [88, 128, 178], rough: 0.2, lit: true },
+	"lit-sky": { colour: [156, 190, 212], rough: 0.2, lit: true },
+	"lit-teal": { colour: [92, 176, 176], rough: 0.2, lit: true },
+	"lit-green": { colour: [122, 196, 142], rough: 0.2, lit: true },
+	"lit-amber": { colour: [222, 172, 100], rough: 0.2, lit: true },
+	"lit-red": { colour: [204, 104, 98], rough: 0.2, lit: true },
+	"lit-rose": { colour: [212, 122, 160], rough: 0.2, lit: true },
+	"lit-violet": { colour: [138, 112, 190], rough: 0.2, lit: true },
 } as const satisfies Record<string, Stuff>;
 export type StuffName = keyof typeof stuffs;
 export const stuffNames = Object.keys(stuffs) as StuffName[];

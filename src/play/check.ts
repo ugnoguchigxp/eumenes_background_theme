@@ -3,7 +3,8 @@
  * done can be done then, and whether one can get there. Only what has not the form is no work at all: of any other it
  * is said how far each scene can be played, and what is wrong with it, so that whoever wrote it can put it right.
  */
-import { mended, misfits, type Values } from "../algorithms/values";
+import { mended, misfits, type WordedValues } from "../algorithms/values";
+import { amid } from "./amid";
 import { busyWith } from "./deeds";
 import { withOwn } from "./own-stages";
 import {
@@ -16,8 +17,10 @@ import {
 	wrongWith,
 } from "./doable";
 import type { Edit } from "./edit";
-import { movedIn, overGap, tooHigh } from "./gaps";
+import { afoul, runsInto } from "./afloat";
+import { movedIn, onGap, overGap, tooHigh } from "./gaps";
 import {
+	behind,
 	own,
 	placeOf,
 	restingPlaces,
@@ -166,13 +169,20 @@ function unheard(
 /** What is asked of a thing or a spell that is not to be had; the nearest that is would put it right. */
 function misasked(
 	id: string,
-	values: Values = {},
+	values: WordedValues = {},
 	asked: NonNullable<Work["props"][number]["values"]> = {},
 ): Fault[] {
 	const nearest = mended(values, asked);
 	const set = { values: Object.keys(nearest).length ? nearest : null };
 	const fix: Edit[] = [{ op: "change", id, set }];
-	return misfits(values, asked).map(({ name, given, of, range }) => {
+	return misfits(values, asked).map(({ name, given, of, range, longest }) => {
+		if (longest !== undefined)
+			return {
+				step: 2,
+				of: id,
+				...said("tooLong", [id, name, `${longest}`]),
+				fix,
+			};
 		const wrong = of
 			? said("word", [id, name, `${given}`], of)
 			: range && (given as number) >= range[0] && (given as number) <= range[1]
@@ -269,6 +279,9 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		),
 		seenInto: things.flatMap(({ id, prop }) =>
 			own(props, prop)?.seenInto ? [id] : [],
+		),
+		backs: things.flatMap(({ id, prop }) =>
+			own(props, prop)?.backs ? [id] : [],
 		),
 		plan(what, { fixtures = {} }) {
 			// (A thing of the work that is called as one of these is told of: it is not what is meant by the name.)
@@ -481,17 +494,21 @@ function badlyPlaced(
 		const { high, afloat } = placeOf(stage, name)!;
 		return !high && !afloat;
 	});
+	const behindUs = Object.keys(marks).filter((name) => behind(stage, name));
 	for (const it of known.things) {
 		// (Only furniture is meant: nobody carries it, and people sit at it or on it.)
 		const at = now.at.get(it);
 		if (at === undefined || known.lost.has(it)) continue;
 		if (known.can(it).includes("pickUp")) continue;
-		if (!known.sits(it, stage) && !now.bears.has(it)) continue;
-		if (level.includes(at)) continue;
+		const backs = known.backs.includes(it);
+		if (!backs && !known.sits(it, stage) && !now.bears.has(it)) continue;
+		// (What is behind whoever is there has nothing to do with the table before them.)
+		const may = backs ? behindUs : level;
+		if (may.includes(at)) continue;
 		faults.push({
 			step: 4,
 			of: scene.id,
-			...said("standsOn", [it, at], level),
+			...said("standsOn", [it, at], may),
 		});
 	}
 	for (const [inner, box] of now.within) {
@@ -505,6 +522,13 @@ function badlyPlaced(
 			...said("tooLarge", [inner, box, inMetres(size), inMetres(room)]),
 		});
 	}
+	// (A bridge may be open as it begins.)
+	for (const it of Object.keys(stage.fixtures ?? {})) {
+		const there = now.much.get(it) ? onGap(it, stage, now) : undefined;
+		if (there) faults.push({ step: 4, of: scene.id, ...there });
+	}
+	for (const wrong of afoul(stage, now, (it) => known.room(it)?.size))
+		faults.push({ step: 4, of: scene.id, ...wrong });
 	crowded(now, known, scene.id, faults, { stage });
 }
 
@@ -541,7 +565,8 @@ function undoable(
 				busy.set(it.join(), event.id);
 			const wrong =
 				wrongWith(event, stage, before, known) ??
-				alongside(event, events, stage) ??
+				amid(event, events, stage, before) ??
+				adrift(event, events, stage, before, known) ??
 				meanwhile(event, events, stage, before, known);
 			if (wrong) {
 				const fix =
@@ -586,27 +611,6 @@ function undoable(
 	return first;
 }
 
-/** What keeps somebody from walking beside another. */
-function alongside(
-	event: Event,
-	events: readonly Event[],
-	{ narrow }: StagePlan,
-) {
-	if (event.do !== "walk" || event.beside === undefined) return undefined;
-	const { who, beside } = event;
-	const goes = events.some(
-		(it) =>
-			it.do === "walk" &&
-			it.who === beside &&
-			it.who !== who &&
-			it.beside === undefined,
-	);
-	if (!goes) return { step: 3 as const, ...said("notWalking", [who, beside]) };
-	return narrow
-		? { step: 4 as const, ...said("noRoomBeside", [who]) }
-		: undefined;
-}
-
 /** What keeps somebody from a bridge, or something from the water under it, that is opened or shut in the same beat. */
 function meanwhile(
 	event: Event,
@@ -630,6 +634,20 @@ function meanwhile(
 				? tooHigh(event, known.rises(event.what), stage, before, moving)
 				: undefined;
 	return wrong && { step: 3 as const, ...wrong };
+}
+
+/** What something would run into that drifts. */
+function adrift(
+	event: Event,
+	events: readonly Event[],
+	stage: StagePlan,
+	before: Standing,
+	{ room }: Known,
+) {
+	const wrong =
+		event.do === "drift" &&
+		runsInto(event, events, stage, before, (it) => room(it)?.size);
+	return wrong ? { step: 3 as const, ...wrong } : undefined;
 }
 
 type Walk = {
@@ -721,6 +739,10 @@ function crowded(
 					there
 						.slice(0, i)
 						.filter((other) => at.get(other) === at.get(id))
+						// (What is behind whoever is there is in the way of nothing before them.)
+						.filter(
+							(other) => standing.backs.has(id) === standing.backs.has(other),
+						)
 						.map((other) => ({ id, other, mark: at.get(id)! })),
 				),
 		);

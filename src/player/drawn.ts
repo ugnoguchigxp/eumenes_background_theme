@@ -44,8 +44,14 @@ export type StageDrawn = {
 	waterAt(x: number, z: number): number;
 	/** How high the ground is under the water, if that is not what one stands on there: a bridge is over it. */
 	bedAt?(x: number, z: number): number;
-	/** Makes what its shots show. Reports one completed step for the assets, then one for each warmed shot. */
-	prepare(progress?: (done: number) => void): Promise<void>;
+	/**
+	 * Makes what its shots show. Reports one completed step for the assets, then one for each warmed shot. `hours`: one of
+	 * each weather that it is going to be seen in; what only some weather has, as snow that lies, is made by then too.
+	 */
+	prepare(
+		progress?: (done: number) => void,
+		hours?: readonly Hour[],
+	): Promise<void>;
 	/** The picture's size on the page, and how many of its pixels go to one of the page's. */
 	resize(width: number, height: number, pixels: number): void;
 	/**
@@ -157,6 +163,8 @@ export type PropDrawn = {
 	 * many metres below a chin its hem hangs before them. `alike`: it has no wrong side.
 	 */
 	wears?: { on: Worn; low?: number; alike?: true };
+	/** There if something is written on it by hand: has so much of that be there, 0 to 1, as if it were just being written. */
+	writes?(much: number): void;
 	/** How large it is for the light round it, from its middle, when it stands open so far. */
 	bulks(open: number): readonly Bulk[];
 	/** There if it can be opened. */
@@ -208,6 +216,8 @@ export type Around = {
 	/** How far somebody reaches: metres from their shoulders to the middle of their palms. */
 	reach(who: string): number;
 	stature(who: string): Stature;
+	/** The yaw of somebody who is there. */
+	facing(who: string): number;
 };
 export type PersonDrawn = {
 	object: Object3D;

@@ -1,0 +1,12 @@
+{
+	"fire-1": "[\"sound-effect\",\"A wood fire crackling in a large old hall, wind outside, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"fire-2": "[\"sound-effect\",\"A wood fire crackling in a large old hall, wind outside, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"step-stone-1": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"step-stone-2": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"fall-stone-1": "[\"sound-effect\",\"A person falling down on their backside on stone paving, one soft heavy thud with rustling cloth, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"fall-stone-2": "[\"sound-effect\",\"A person falling down on their backside on stone paving, one soft heavy thud with rustling cloth, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"slam-1": "[\"sound-effect\",\"A giant heavy body falling flat on a stone floor, one deep thud, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"slam-2": "[\"sound-effect\",\"A giant heavy body falling flat on a stone floor, one deep thud, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"slam-3": "[\"sound-effect\",\"A giant heavy body falling flat on a stone floor, one deep thud, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,3]"
+}

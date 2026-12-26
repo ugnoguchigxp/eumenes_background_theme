@@ -3,7 +3,8 @@ import { Matrix4, Vector3 } from "three";
 import type { PersonNow } from "../../../src/play";
 import { drawnNear } from "../../../src/play/driving";
 import type { Around, Hold } from "../../../src/player";
-import { arm, between, handAt, laid } from "./arms";
+import { arm, between, closed, handAt, laid } from "./arms";
+import type { Lap } from "./at-head";
 import type { Built } from "./built";
 import { REACHING, touched } from "./lifting";
 import { about, type Bones, both, clamp, eased, X, Z } from "./turns";
@@ -61,7 +62,9 @@ export function steering(
 		/** How far they are bent to it, and where it is then. */
 		bends: eased(near, 0.3, 0.95),
 		at: steers.grips(1, 0) as Hold,
-		lay(bones: Bones, built: Built) {
+		/** Lays them there, and says from where each goes that has hold of it. */
+		lay(bones: Bones, built: Built): Partial<Lap> {
+			const from: Partial<Record<keyof Lap, Lap[keyof Lap]>> = {};
 			both((side) => {
 				const part = much[side];
 				if (!part) return;
@@ -70,11 +73,16 @@ export function steering(
 					place,
 					0.05 * (1 - eased(part, 0.6, 1)),
 				);
-				const manner = { ...REACHING, aside: 24, firm: 0.9, low: 0.3 };
+				const manner = { ...REACHING, aside: 24, firm: 1, low: 0.3 };
 				const way = between(handAt(bones, built, side), to, part);
 				const { turns } = arm(bones, built, side, way, manner);
 				laid(bones, turns, clamp(part / 0.55));
+				if (part < 1) return;
+				const { palm, into, along = manner.along, about } = to;
+				const curl = manner.curl * (about ? closed(about) : 1);
+				from[side] = { palm, into, along, how: { ...manner, curl } };
 			});
+			return from;
 		},
 	};
 }

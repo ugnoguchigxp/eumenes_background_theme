@@ -2,7 +2,7 @@
 import { own, type Spot, type StagePlan } from "./registered";
 import type { Event } from "./script";
 import { routeOf } from "./ways";
-import type { Standing } from "./standing";
+import { insideOf, type Standing } from "./standing";
 import { type Said, said } from "./wrong";
 
 type Gap = { at: Spot; half: Spot };
@@ -34,8 +34,9 @@ export const setsOf = ({ fixtures = {} }: StagePlan, what: string) =>
 export function onGap(
 	what: string,
 	stage: StagePlan,
-	{ at, people, holds, wears, keeps }: Standing,
+	now: Standing,
 ): Said | undefined {
+	const { at, people, holds, wears, keeps } = now;
 	const sets = setsOf(stage, what);
 	if (!sets) return undefined;
 	const held = new Set([...holds.values(), ...wears.keys(), ...keeps.keys()]);
@@ -45,6 +46,8 @@ export function onGap(
 			place &&
 			!place.afloat &&
 			!held.has(it) &&
+			// (What is in something else goes wherever that does.)
+			insideOf(it, now) === undefined &&
 			within(sets.gap, people.has(it) ? place.at : place.spot)
 		);
 	});

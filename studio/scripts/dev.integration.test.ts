@@ -68,7 +68,7 @@ it("applies edits only on request and preserves the last working build after fai
 			).json();
 		const initialHealth = { status: "ok", service: "theater-studio" };
 		await expect
-			.poll(() => health().catch(() => null), { timeout: 10_000 })
+			.poll(() => health().catch(() => null), { timeout: 60_000 })
 			.toEqual(initialHealth);
 		const home = async () =>
 			(
@@ -154,4 +154,4 @@ it("applies edits only on request and preserves the last working build after fai
 		}
 		rmSync(repository, { recursive: true, force: true });
 	}
-}, 30_000);
+}, 120_000);

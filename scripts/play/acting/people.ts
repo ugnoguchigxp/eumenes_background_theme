@@ -18,7 +18,10 @@ export {
 export type { Side } from "../../people/rig";
 export { aproned, breasted, wound } from "../../people/wear-kinds";
 export { understood } from "../../people/understood";
+export { spectacles } from "../../people/worn-eyes";
+export { rings } from "../../people/worn-finger";
 export { pins } from "../../people/worn-hair";
 export { collars, type Laid } from "../../people/worn-neck";
 export { type Posed, veils } from "../../people/worn-veil";
 export { belts } from "../../people/worn-waist";
+export { bracelets } from "../../people/worn-wrist";

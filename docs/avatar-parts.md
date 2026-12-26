@@ -1026,7 +1026,7 @@ barnacles.update(); // 量・機能・喫水線・物体の位置を変えたあ
 bun browser/corrosion-page.ts
 ```
 
-`verification-reports/avatar-corrosion.html` に1つのファイルで書き出します。サーバーは要りません。機能の入切、値、プリセット、見る場所を画面で選べます。
+`verification-reports/corrosion/avatar-corrosion.html` に1つのファイルで書き出します。サーバーは要りません。機能の入切、値、プリセット、見る場所を画面で選べます。
 
 ## 見本
 

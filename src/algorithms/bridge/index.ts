@@ -49,6 +49,11 @@ export type BridgeAsked = {
 	water: number;
 	bed: number;
 };
+/** Metres past the water at which something may stand right beside its end, the best first: on the right bank, one that is drawn up has its gate there, and arms that reach back over it. */
+export const besides = (style: BridgeName, side: -1 | 1) =>
+	bridgeStyles[style].carried === "draw" && side > 0
+		? [2.9, 3.1, 3.3]
+		: [0.9, 0.7, 1.1, 0.5, 1.3, 0.3, 1.5];
 /** A piece that goes up: turned about a line across the bridge through `at`, so many radians to the left at the most as seen from +z. `hangs`: it is taken along and stays upright, as what hangs from a place that is `at` from such a line. */
 export type Moves = {
 	shape: Built;

@@ -191,7 +191,9 @@ describe("the page of one work", () => {
 					path === `/api/works/${saved.id}`
 				)
 					return Response.json(saved);
-				if (path === `/api/works/${saved.id}/audio`) return Response.json(null);
+				// (It is opened without the mix too.)
+				if (path === `/api/works/${saved.id}/audio`)
+					return Response.json({ message: "読めません。" }, { status: 500 });
 				if (path === `/api/works/${saved.id}/save`) {
 					saved = { ...saved, draft: false, revision: saved.revision + 1 };
 					return Response.json(saved);
@@ -355,6 +357,47 @@ describe("the page of one work", () => {
 		expect(await screen.findByText("サーバーにつながりません。")).toBeVisible();
 		await router.navigate({ to: "/nowhere" as "/" });
 		expect(await screen.findByText("ページがありません")).toBeVisible();
+		quiet.mockRestore();
+	});
+});
+
+describe("an episode that is to be edited", () => {
+	it("tells that it is being opened, and why it could not be", async () => {
+		api();
+		render(<App />);
+		await screen.findByText("作品はまだありません。");
+		const gate = Promise.withResolvers<Response>();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(() => gate.promise),
+		);
+		const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+		const to = "/episodes/$id/edit";
+		void router.navigate({ to, params: { id: "slow" } });
+		expect(
+			await screen.findByText(
+				"エピソードを開いています…",
+				{},
+				{ timeout: 3000 },
+			),
+		).toBeVisible();
+		gate.resolve(
+			Response.json(
+				{ message: "このエピソードはありません。" },
+				{ status: 404 },
+			),
+		);
+		expect(
+			await screen.findByText("このエピソードはありません。"),
+		).toBeVisible();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				throw new TypeError("no connection");
+			}),
+		);
+		await router.navigate({ to, params: { id: "away" } });
+		expect(await screen.findByText("サーバーにつながりません。")).toBeVisible();
 		quiet.mockRestore();
 	});
 });

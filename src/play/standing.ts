@@ -1,6 +1,7 @@
 /** How things stand in a scene: where all are and who has what, by names alone; and what an event changes of that. */
 import { made } from "./deeds";
 import {
+	behind,
 	type Laid,
 	own,
 	placeOf,
@@ -42,6 +43,8 @@ export type Standing = {
 	alike: ReadonlySet<string>;
 	/** Things that those who watch are to see into when they are opened. */
 	seenInto: ReadonlySet<string>;
+	/** Things that stand behind whoever is at the same mark. */
+	backs: ReadonlySet<string>;
 	/** Things that another one at the same mark lies on, as a table: how each is. */
 	bears: ReadonlyMap<string, Tabletop>;
 	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
@@ -84,18 +87,20 @@ export const nothing = (): Standing => ({
 	turned: new Set(),
 	alike: new Set(),
 	seenInto: new Set(),
+	backs: new Set(),
 	bears: new Map(),
 	within: new Map(),
 	opened: new Set(),
 });
 
-/** A place as a thing finds it that comes to lie there: on a table, if one stands there. */
+/** A place as a thing finds it that comes to lie there: on a table, if one stands there; or behind whoever is there. */
 export function restOf(
 	name: string,
 	what: string,
 	stage: StagePlan,
-	{ at, bears }: Standing,
+	{ at, bears, backs }: Standing,
 ): Laid | undefined {
+	if (backs.has(what)) return behind(stage, name);
 	const place = placeOf(stage, name);
 	const under = [...bears].find(([it]) => it !== what && at.get(it) === name);
 	if (!place || !under || bears.has(what)) return place;
@@ -272,6 +277,7 @@ export const copied = (it: Standing): Standing => ({
 	turned: new Set(it.turned),
 	alike: it.alike,
 	seenInto: it.seenInto,
+	backs: it.backs,
 	bears: it.bears,
 	within: new Map(it.within),
 	opened: new Set(it.opened),

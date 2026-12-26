@@ -67,3 +67,14 @@ test("a road has bends to both sides, starts and ends at rest, and never jerks t
 		expect(Math.abs(it - (turned[i - 1] ?? it))).toBeLessThan(0.08);
 	expect(roadAt(12.3)).toEqual(roadAt(12.3));
 });
+
+test("nobody slides off through a wheel", () => {
+	const slides = { do: "startle", who: "ann", how: "down" };
+	expect(wrong([[sits], [slides]], seat("car"))).toEqual([
+		["e1-0", "sits", "ann", "seat"],
+	]);
+	expect(wrong([[sits], [slides]], seat("none"))).toEqual([]);
+	expect(wrong([[sits], [{ ...slides, how: "back" }]], seat("car"))).toEqual(
+		[],
+	);
+});

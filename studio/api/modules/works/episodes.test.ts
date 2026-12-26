@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sample, type Track } from "../../../shared/play";
-import { preparedAudio } from "./episodes";
+import { episodeDraft, openEpisode, preparedAudio } from "./episodes";
 
 it("reads a prepared mix and its original script together", async () => {
 	const root = await mkdtemp(join(tmpdir(), "studio-mix-"));
@@ -34,4 +34,24 @@ it("reads a prepared mix and its original script together", async () => {
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
+});
+
+it("gives a script without voices those that its score has, and leaves what it says itself", async () => {
+	const id = "only-the-name";
+	const { sound: _, ...work } = (await openEpisode(id))!;
+	const silent = { ...work, cast: work.cast.map(({ voice: _, ...it }) => it) };
+	const draft = episodeDraft(id, silent);
+	expect(draft.sound?.told).toMatchObject({ name: expect.any(String) });
+	const voices = draft.cast.map(({ voice }) => voice);
+	expect(voices.filter(Boolean).length).toBeGreaterThan(1);
+	for (const voice of voices)
+		if (voice) expect(voice).toMatchObject({ pace: expect.any(Number) });
+	const own = { name: voices.find(Boolean)!.name, pace: 0.9 };
+	const [first, ...others] = silent.cast;
+	const { cast } = episodeDraft(id, {
+		...silent,
+		cast: [{ ...first!, voice: own }, ...others],
+	});
+	expect(cast[0]!.voice).toEqual(own);
+	expect(episodeDraft("no-such-score", silent)).toBe(silent);
 });

@@ -17,7 +17,7 @@ import type {} from "../play/page";
 import { turn } from "../workshop";
 import { differs } from "./hearing";
 import { larmHere } from "./neighbour";
-import { saidIn } from "./score";
+import { recordingsOf, saidIn } from "./score";
 import { scoreOf } from "./score-of";
 
 /** Decibels that a voice is to be above all else that is heard meanwhile. */
@@ -38,7 +38,7 @@ async function hearBack() {
 	for (const [i, { who, text, name }] of all.entries()) {
 		if (i + 1 < Number(first)) continue;
 		const said = await Bun.file(
-			join(root, out, "voices", `${name}.mp3`),
+			join(root, recordingsOf({ work: file, out }), "voices", `${name}.mp3`),
 		).bytes();
 		const told = differs(text, await larm.hear(said));
 		console.log(

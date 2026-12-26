@@ -16,6 +16,7 @@ import {
 	type V,
 } from "../src/algorithms/vector";
 import { randomOf } from "../src/algorithms/random";
+import { endsOf } from "../src/algorithms/values";
 import { stuffs } from "../src/parts/household/kinds";
 import type { Making, Thing } from "../src/things/kit/thing";
 import { mug } from "../src/things/mug";
@@ -30,7 +31,7 @@ function asked(make: Making, many: number) {
 	return [
 		{},
 		...Object.entries(make.values).flatMap(([name, own]) =>
-			("of" in own ? own.of : [own.least, own.most]).map((one) => ({
+			endsOf(own).map((one) => ({
 				[name]: one,
 			})),
 		),
@@ -127,7 +128,9 @@ test.each(all)(
 			if ("of" in own) {
 				expect(own.of).toContain(own.usual);
 				expect(new Set(own.of).size).toBe(own.of.length);
-			} else {
+			} else if ("longest" in own)
+				expect(own.usual.length).toBeLessThanOrEqual(own.longest);
+			else {
 				expect(own.least).toBeLessThan(own.most);
 				expect(own.usual).toBeGreaterThanOrEqual(own.least);
 				expect(own.usual).toBeLessThanOrEqual(own.most);

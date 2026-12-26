@@ -75,7 +75,8 @@ type Painted = Pick<Paint, "shade" | "thin" | "covers" | "metal" | "grain"> & {
 	colour?: Color;
 	map?: Texture;
 };
-function painted({
+/** What anything here is painted with. Whoever draws a pattern on it adds to what it does before it compiles. */
+export function painted({
 	shade,
 	thin,
 	covers,
@@ -96,7 +97,8 @@ function painted({
 	const much = { value: metal };
 	// (But one that has a grain is another program.)
 	if (grain) material.defines = { CEL_GRAIN: grainNumber(grain) };
-	if (grain === "glass") material.depthWrite = false;
+	if (grain === "glass" || (covers !== undefined && covers < 0.7))
+		material.depthWrite = false;
 	material.onBeforeCompile = (shader) => {
 		if (grain) grained(shader, grain);
 		shader.uniforms.celTone = tone;
@@ -222,7 +224,9 @@ export function celled(
 		if (eaten) material.side = DoubleSide;
 		materials.push(material);
 		const mesh = new Mesh(geometry, material);
-		const clear = paint.grain === "glass";
+		const clear =
+			paint.grain === "glass" ||
+			(paint.covers !== undefined && paint.covers < 0.8);
 		mesh.castShadow = !clear;
 		mesh.receiveShadow = true;
 		object.add(mesh);
@@ -244,6 +248,7 @@ type Piece = {
 	colour: Color;
 	metal: number;
 	map?: Texture;
+	printed?: boolean;
 };
 /** What shade makes of a stuff, and of a metal, which has more dark in it. */
 export const SHADE = [0.6, 0.56, 0.6] as const;
@@ -257,10 +262,12 @@ export function celledPieces(pieces: readonly Piece[]) {
 	const object = new Group();
 	const line = lined();
 	const gone: { dispose(): void }[] = [line];
-	for (const { geometry, colour, metal, map } of pieces) {
+	for (const { geometry, colour, metal, map, printed } of pieces) {
+		// Printing on a solid object shares its light and its outline.
+		const picture = map && !printed;
 		const material = painted({
-			shade: map ? PICTURE_SHADE : metal > 0.3 ? METAL_SHADE : SHADE,
-			colour: map ? colour.clone().multiplyScalar(PICTURE) : colour,
+			shade: picture ? PICTURE_SHADE : metal > 0.3 ? METAL_SHADE : SHADE,
+			colour: picture ? colour.clone().multiplyScalar(PICTURE) : colour,
 			metal,
 			...(map && { map }),
 		});
@@ -268,7 +275,7 @@ export function celledPieces(pieces: readonly Piece[]) {
 		mesh.castShadow = mesh.receiveShadow = true;
 		object.add(mesh);
 		// (A picture ends where its frame begins.)
-		if (!map) object.add(new Mesh(geometry, line));
+		if (!picture) object.add(new Mesh(geometry, line));
 		gone.push(geometry, material, ...(map ? [map] : []));
 	}
 	return {

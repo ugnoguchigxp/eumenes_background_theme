@@ -15,6 +15,7 @@ import {
 	type PersonNow,
 	type StagePlan,
 } from "../src/play";
+import { endsOf } from "../src/algorithms/values";
 import type { Around, Hold, PersonDrawn, PropDrawn } from "../src/player";
 import { placing } from "../src/player/places";
 import { createBaby } from "../src/props/baby";
@@ -53,6 +54,8 @@ export const names = [
 	"spoon",
 	"cutting-board",
 	"dish-towel",
+	"pen",
+	"wrench",
 ] as const;
 /** And what is built into stages. */
 export const builtIn = [
@@ -65,16 +68,14 @@ export const builtIn = [
 	"sofa",
 	"bed",
 	"table",
+	"drivingseat",
 ] as const;
 type MadeName = (typeof names | typeof builtIn)[number];
 /** The same, as large and as full as it can be asked for. */
 type Largest = `largest-${MadeName}`;
 const largest = ({ values }: Making) =>
 	Object.fromEntries(
-		Object.entries(values).map(([name, own]) => [
-			name,
-			"of" in own ? own.of.at(-1)! : own.most,
-		]),
+		Object.entries(values).map(([name, own]) => [name, endsOf(own).at(-1)!]),
 	);
 export const things = {
 	peach: createGiantPeach(),
@@ -431,6 +432,8 @@ export function carriedOff(
 			for (const [i, side] of SIDES.entries()) {
 				const palm = middleOf(body.shape(palms[i]!));
 				const { grips } = things[what];
+				// (A sheet is got with one hand: the other comes to it as it is up before them.)
+				if (lift && grips.tilt !== undefined && side === "left") continue;
 				const far = offGrip(grips, turned, side, palm, acted.holds!);
 				if (far !== undefined && !(far <= most)) most = far;
 			}

@@ -3,7 +3,7 @@
  * on the thing in millimetres. What is finer than a pixel fades into its mean, so that nothing glitters far off.
  */
 import { looks, type Look } from "./kinds";
-import { ON, OWN } from "./pile";
+import { LEAST, ON, OWN } from "./pile";
 
 /** Texels along each side of the cube of noise, and how many of its waves go into it. */
 export const CUBE = 64;
@@ -78,7 +78,7 @@ flat varying vec4 vKind;
 flat varying float vOwn;
 void skinned() {
 	vOn = aOn.xyz * ${ON.toFixed(1)};
-	int all = int(aOn.w + 0.5);
+	int all = int(aOn.w - ${LEAST.toFixed(1)} + 0.5);
 	vOwn = float(all / ${OWN}) / 128.0;
 	int row = (all % ${OWN}) * 2;
 	vStuff = texelFetch(uStuff, ivec2(row, 0), 0);

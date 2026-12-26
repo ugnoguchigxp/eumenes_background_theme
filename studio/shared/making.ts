@@ -18,7 +18,7 @@ export { cutVoice } from "../../scripts/sound/cut";
 export { secondsOfMp3 } from "../../scripts/sound/mp3";
 export { scores } from "../../scripts/sound/scores";
 export { scoreOf } from "../../scripts/sound/score-of";
-export { saidIn } from "../../scripts/sound/score";
+export { recordingsOf, saidIn } from "../../scripts/sound/score";
 export {
 	sample,
 	sampleFile,

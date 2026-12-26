@@ -66,6 +66,44 @@ test("a path is read as SVG has it: from where it is or from where all begins, r
 	expect(areaOf(drawn("M0 0Q1 2 2 0z", 0.001)[0]![0]!)).toBeCloseTo(4 / 3, 2);
 });
 
+test("a curve is drawn with few lines, none of them further off than it may be, and a speck in it is no corner", () => {
+	const off = 0.03;
+	/** How far a place is from the nearest line of a ring. */
+	const far = ([x, y]: Flat, ring: readonly Flat[]) =>
+		Math.min(
+			...ring.map(([a, b], i) => {
+				const [c, d] = ring[(i + 1) % ring.length]!;
+				const [u, v] = [c - a, d - b];
+				const t = ((x - a) * u + (y - b) * v) / (u * u + v * v);
+				const on = Math.min(1, Math.max(0, t));
+				return Math.hypot(a + u * on - x, b + v * on - y);
+			}),
+		);
+	for (const { layers } of Object.values(marks) as Mark[])
+		for (const { path } of layers) {
+			const few = drawn(path, off).flat();
+			const many = drawn(path, 0.001).flat();
+			expect(few.length).toBe(many.length);
+			for (const [i, ring] of many.entries())
+				expect(
+					Math.max(...ring.map((place) => far(place, few[i]!))),
+				).toBeLessThan(off * 1.2);
+		}
+	// A round one takes as many as it has to, and what is straight only its corners.
+	const round = drawn("M-2 0a2 2 0 014 0 2 2 0 01-4 0z", off)[0]![0]!;
+	expect(round.length).toBeWithin(12, 21);
+	expect(drawn("M0 0H4V.01H8V8H0V.02z", off)).toEqual([
+		[
+			[
+				[0, 0],
+				[8, 0.01],
+				[8, 8],
+				[0, 8],
+			],
+		],
+	]);
+});
+
 test("what lies in a hole is a piece of its own, and a path that is no such thing is told of", () => {
 	const box = (from: number, to: number) =>
 		`M${from} ${from}H${to}V${to}H${from}z`;
@@ -91,6 +129,18 @@ test("raised, a drawing holds what it covers, less what is taken off its edges",
 		expect(held(shape)).toBeLessThanOrEqual(84 * 2 + 1e-6);
 		expect(held(shape)).toBeGreaterThan(least - 1e-6);
 	}
+});
+
+test("a bevel is as wide all along what is straight, however close to its corner one looks", () => {
+	const [ring] = drawn("M0 0H10V10H0z", 0.01);
+	const out = solid();
+	raised(out, ring!, [-1, 1], { bevel: 0.2 });
+	const top = out.position.filter(
+		(_, i) => out.position[i - (i % 3) + 2] === 1,
+	);
+	expect(top.length).toBe(4 * 3);
+	for (const [i, v] of top.entries())
+		if (i % 3 < 2) expect(Math.min(v, 10 - v)).toBeCloseTo(0.2, 6);
 });
 
 test.each(Object.entries(marks) as [string, Mark][])(

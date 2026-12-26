@@ -25,6 +25,7 @@ export const feet: {
 		...others,
 		"old-house": earth,
 		farmland: earth,
+		"forest-pond": earth,
 		"log-yard": earth,
 		"mud-village": earth,
 		earth,

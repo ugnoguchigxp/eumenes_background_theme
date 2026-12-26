@@ -27,12 +27,14 @@ export type Heap = {
 	position: Float32Array;
 	/** The way it faces, and how much it moves in the wind: 127 to 1. */
 	normal: Int8Array;
-	/** `Part.on`, in steps of `ON` mm; its stuff's number and 256 times one of its own, from 0 to 127. */
+	/** `Part.on`, in steps of `ON` mm; its stuff's number and `OWN` times one of its own, from 0 to 127, counted from `LEAST`. */
 	on: Int16Array;
 	index: Uint32Array;
 };
 export const ON = 0.2;
-export const OWN = 256;
+/** More than there are stuffs, those that others add after the household's (../rooms/kinds.ts) among them. */
+export const OWN = 512;
+export const LEAST = -32768;
 
 /** How a part is put down. */
 export type Laid = {
@@ -117,7 +119,7 @@ export function createPile(mirrored = false) {
 			const [p, atP] = position.more(count * 3);
 			const [n, atN] = normal.more(count * 4);
 			const [o, atO] = on.more(count * 4);
-			const kind = (stuff ?? part.stuff) + OWN * own;
+			const kind = LEAST + (stuff ?? part.stuff) + OWN * own;
 			// (Set down turned over, as in a mirror, it would show its inside.)
 			const turned =
 				m[0]! * (m[5]! * m[10]! - m[6]! * m[9]!) -

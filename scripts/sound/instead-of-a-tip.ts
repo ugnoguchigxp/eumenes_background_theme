@@ -73,7 +73,7 @@ export const insteadOfATip = taleScore("instead-of-a-tip", tale, {
 		["hotel startle einstein", "gasp-1"],
 		["「右のポケット", "pockets-1", 0.8],
 		["hotel write note", "pen-1", 1.7],
-		["hotel give einstein note", "paper-1"],
+		["hotel pickUp boy note", "paper-1"],
 		["「……読めません", "lose-1", 1.1],
 		["hotel write second", "pen-2", 1.7],
 		["hotel give einstein second", "paper-2"],

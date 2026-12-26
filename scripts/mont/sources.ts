@@ -1,14 +1,11 @@
 /**
- * What the survey of France (IGN) says of the Mount, as fetched: each file once, into verification-reports/mont/sources
+ * What the survey of France (IGN) says of the Mount, as fetched: each file once, into downloads/mont
  * (not kept by git). Licence Ouverte 2.0: it may be used and passed on, if its source is named.
  */
 import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 
-export const sources = join(
-	import.meta.dir,
-	"../../verification-reports/mont/sources",
-);
+export const sources = join(import.meta.dir, "../../downloads/mont");
 const service = "https://data.geopf.fr";
 /** Heights as they were measured from the air (LiDAR HD): of what stands there, or of the ground under it. */
 const heights = (

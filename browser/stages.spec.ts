@@ -115,8 +115,10 @@ for (const name of [
 				expect.soft(share, said.at(-1)).toBeGreaterThan(0.01);
 				// (Those at the top of the bank have their backs to this one, and no face is in it.)
 				const backs = shot === "up-the-bank" && when === "night";
-				// (And here is hardly anybody but one in a coat that is all but black: faces are seen to in ./shading.spec.ts.)
-				const coat = /^(low-by|close-to)-the-pool$/.test(shot);
+				// (And here is hardly anybody but one in a coat that is all but black, or dark blue under trees: faces are seen to in ./shading.spec.ts.)
+				const coat =
+					/^(low-by|close-to)-the-pool$/.test(shot) ||
+					(name.endsWith("-pond") && shot === "at-the-water");
 				expect
 					.soft(bright, said.at(-1))
 					.toBeGreaterThan(coat ? 40 : backs ? 45 : 60);
@@ -162,8 +164,10 @@ const open = {
 	"garden-pond": ["above", [0.5, 5], [-1.5, 1.5]],
 	"old-house": ["wide", [-2.5, 2.5], [2.5, 3.2]],
 	"river-bank": ["above", [-3, 4], [-5.5, -2]],
+	"lily-pond": ["above", [-3, 3], [1, 2.5]],
 	"shopping-street": ["above", [-3, 3], [1.5, 4]],
 	"station-platform": ["above", [0, 6], [-8.5, -3.2]],
+	"stone-bridge": ["above", [4.2, 7], [-1, 3]],
 	"stone-quay": ["above", [-3, 3], [1.5, 4]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
 	"stone-town": ["above", [-3, 3], [1.5, 4]],
@@ -193,7 +197,9 @@ const dry = {
 	],
 	"city-park": bare,
 	"front-steps": bare,
+	"lily-pond": bare,
 	"shopping-street": bare,
+	"stone-bridge": bare,
 	"stone-quay": bare,
 	"stone-town": bare,
 } as const;
@@ -234,7 +240,9 @@ for (const [name, [shot, x, z]] of Object.entries(open))
 			expect.soft(evening!.bright).toBeLessThan(0.95 * day!.bright);
 			expect.soft(evening!.red).toBeGreaterThan(1.25 * night!.red);
 		} else expect.soft(evening!.red).toBeGreaterThan(1.25 * day!.red);
-		expect.soft(evening!.bright).toBeGreaterThan(1.3 * night!.bright);
+		// (Of grass under trees the low sun lights less than of stone.)
+		const more = name === "lily-pond" ? 1.2 : 1.3;
+		expect.soft(evening!.bright).toBeGreaterThan(more * night!.bright);
 
 		const [dull, wet, white] = got.ground;
 		expect.soft(dull!.many).toBeGreaterThan(200);

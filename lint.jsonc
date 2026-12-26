@@ -11,6 +11,7 @@
 	"ignorePatterns": [
 		"node_modules/**",
 		"verification-reports/**",
+		"downloads/**",
 		"test-results/**",
 		"playwright-report/**",
 		// It has checks of its own.

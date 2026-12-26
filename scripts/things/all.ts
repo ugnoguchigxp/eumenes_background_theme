@@ -1,6 +1,7 @@
 /** All the things there are: those that the package has an entry for. */
 import { join } from "node:path";
 import manifest from "../../package.json";
+import { endsOf } from "../../src/algorithms/values";
 import type { Making } from "../../src/things/kit/thing";
 
 const root = join(import.meta.dir, "../..");
@@ -28,8 +29,10 @@ export async function thingOf(name: string): Promise<Making> {
 export const anyOf = ({ values }: Making, chance: () => number) =>
 	Object.fromEntries(
 		Object.entries(values).map(([name, own]) => {
-			if ("of" in own)
-				return [name, own.of[Math.floor(chance() * own.of.length)]!];
+			if (!("least" in own)) {
+				const all = endsOf(own);
+				return [name, all[Math.floor(chance() * all.length)]!];
+			}
 			const t = Math.min(1, Math.max(0, chance() * 3 - 1));
 			return [name, own.least + (own.most - own.least) * t];
 		}),

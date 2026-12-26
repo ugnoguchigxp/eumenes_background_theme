@@ -332,6 +332,11 @@ def homeless():
 
 def told(name, objects, source):
     """Writes the model down for ./make.ts, and for whoever goes on with it."""
+    exported(name)
+    saved(name, objects, source)
+
+
+def exported(name):
     work = sys.argv[sys.argv.index("--") + 1]
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(work, f"{name}.glb"),
@@ -342,6 +347,10 @@ def told(name, objects, source):
         export_animations=False,
         export_image_format="AUTO",
     )
+
+
+def saved(name, objects, source):
+    work = sys.argv[sys.argv.index("--") + 1]
     homeless()
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, f"{source}.blend"), compress=True)

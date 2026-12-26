@@ -4,7 +4,7 @@
  *
  * It is turned round: its front looks at whoever stands before it, and its left is on the side of their left.
  */
-import { type Choice, mended, type Range } from "../algorithms/values";
+import { mended, type WordedValues } from "../algorithms/values";
 import { about, add, clamp, scale, sub, type V } from "../algorithms/vector";
 import type { StuffName } from "../parts/household/kinds";
 import type { Grip, Grips, Hold, Used, Working } from "../player/drawn";
@@ -241,7 +241,7 @@ export function held(
 
 /** The same furniture, so far further from whoever stands before it: nothing that opens, runs or is held in one hand. */
 function setBack(
-	{ parts, grips, spots = {}, seats, ...rest }: Thing,
+	{ parts, grips, spots = {}, seats, faces, ...rest }: Thing,
 	by: number,
 ) {
 	const back = ([x, y, z]: V): V => [x, y, z - by];
@@ -267,6 +267,9 @@ function setBack(
 			]),
 		),
 		...(seats && { seats: seats.map(back) }),
+		...(faces && {
+			faces: faces.map((it) => ({ ...it, at: back(it.at) })),
+		}),
 	};
 }
 
@@ -276,6 +279,7 @@ const EDGE = 0.06;
  * The same thing for a stage: told of otherwise, no larger than people there can hold, or `usual` as one of its kinds. Of
  * what cannot be had it makes the nearest that can: a stage goes on with a work that has something wrong in it. `front`:
  * how far before its place its front may be, in metres; furniture that is deeper than that goes further back instead.
+ * `only`: which words of a value there are here; of one alone nobody is told, for there is nothing to choose.
  */
 export function onStage(
 	make: Making,
@@ -284,6 +288,7 @@ export function onStage(
 		least = {},
 		most = {},
 		usual = {},
+		only = {},
 		front = Infinity,
 		grained,
 		away,
@@ -294,6 +299,7 @@ export function onStage(
 		least?: Ends;
 		most?: Ends;
 		usual?: Readonly<Record<string, number | string>>;
+		only?: Readonly<Record<string, readonly string[]>>;
 		front?: number;
 		grained?: true;
 		away?: true;
@@ -304,15 +310,20 @@ export function onStage(
 	/** What is usual here, but not elsewhere. */
 	const other: Record<string, number | string> = {};
 	const values = Object.fromEntries(
-		Object.entries(make.values).map(([name, was]) => {
+		Object.entries(make.values).flatMap(([name, was]) => {
 			const own = narrowed(name, was);
 			if (own.usual !== was.usual) other[name] = own.usual;
-			return [name, own];
+			return "of" in own && own.of.length === 1 ? [] : [[name, own]];
 		}),
 	);
-	function narrowed(name: string, own: Range | Choice): Range | Choice {
-		const wanted = usual[name] ?? own.usual;
-		if ("of" in own) return { ...own, usual: String(wanted) };
+	function narrowed(
+		name: string,
+		own: WordedValues[string],
+	): WordedValues[string] {
+		const of = only[name];
+		const wanted = usual[name] ?? of?.[0] ?? own.usual;
+		if ("of" in own) return { ...own, usual: String(wanted), of: of ?? own.of };
+		if ("longest" in own) return { ...own, usual: String(wanted) };
 		const [from, to] = [least[name] ?? own.least, most[name] ?? own.most];
 		return {
 			...own,

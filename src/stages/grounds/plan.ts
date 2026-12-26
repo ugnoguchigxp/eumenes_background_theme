@@ -96,7 +96,7 @@ function opener(
 ): Fixture {
 	const [x, z] = marks[by]!.at;
 	return {
-		means: `The bridge itself, which one opens for ships and shuts again by the lever at its end: it goes up in ${OPENS} seconds, with nobody and nothing on it, and nobody gets over it until it is shut`,
+		means: `The bridge itself, which one opens for ships and shuts again by the lever at its end: that takes some seconds, with nobody and nothing on it, and nobody gets over it until it is shut`,
 		by: [by],
 		at,
 		yaw: Math.atan2(at[0] - x, at[1] - z),

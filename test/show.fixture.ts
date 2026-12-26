@@ -59,8 +59,11 @@ export function theatre(
 					air: new Group(),
 					groundAt: (x, z) => x / 10 + z,
 					waterAt: () => 2,
-					async prepare() {
-						log.push(`prepare ${actors.children.length}`);
+					async prepare(_, hours = []) {
+						const besides = hours
+							.map(({ weather }) => weather)
+							.filter((weather) => weather !== "clear");
+						log.push(["prepare", actors.children.length, ...besides].join(" "));
 						await wait.until;
 					},
 					resize: (...size) => void log.push(`size ${size.join()}`),

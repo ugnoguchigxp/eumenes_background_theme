@@ -1,6 +1,7 @@
 /** How a scene is to begin, by names alone: who and what is where, as it is written or as the scene before has left it; and what is wrong with that. */
 import type { Fault } from "./check";
 import type { Known } from "./doable";
+import { fitsPocket } from "./pocketing";
 import { opening, own, restingPlaces, type StagePlan } from "./registered";
 import type { SceneScript } from "./script";
 import { goingOn, insideOf, nothing, type Standing } from "./standing";
@@ -14,7 +15,7 @@ export function openingOf(
 	faults: Fault[],
 ): Standing | undefined {
 	const { marks, fixtures = {} } = stage;
-	const { cast, things, lost, can, alike, seenInto } = known;
+	const { cast, things, lost, can, alike, seenInto, backs } = known;
 	const fault = (step: 2 | 3, wrong: Said) =>
 		void faults.push({ step, of: id, ...wrong });
 	if (begins === "as-left") {
@@ -101,7 +102,8 @@ export function openingOf(
 			else if (!at.has(where)) fault(2, said("away", [where]));
 			else if (held !== undefined) fault(3, said("held", [where, held]));
 			else if (kept) {
-				if (!(known.plan(who, stage).uses ?? []).includes("take-out"))
+				const { uses = [] } = known.plan(who, stage);
+				if (!uses.includes("take-out") || !fitsPocket(known.room(who)?.size))
 					fault(3, said("noPocket", [who]));
 				now.keeps.set(who, where);
 				at.set(who, at.get(where)!);
@@ -155,6 +157,7 @@ export function openingOf(
 		people: here(cast),
 		alike: here(alike),
 		seenInto: here(seenInto),
+		backs: here(backs),
 		bears: new Map(
 			things.flatMap((it) => {
 				const top = at.has(it) && known.bears(it);

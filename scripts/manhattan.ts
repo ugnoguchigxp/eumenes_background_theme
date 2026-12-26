@@ -3,7 +3,7 @@
  *   bun scripts/manhattan.ts data    makes the island's file (src/parts/manhattan/assets/manhattan.bin) of what the city
  *                                    and the census have measured, which is fetched if it is not there yet: 90 MB
  *   bun scripts/manhattan.ts page    makes a page that shows it, all in one file that opens without a server:
- *                                    verification-reports/manhattan.html (not kept by git)
+ *                                    verification-reports/manhattan/manhattan.html (not kept by git)
  */
 import { join } from "node:path";
 import { packed } from "./manhattan/pack";
@@ -27,7 +27,7 @@ async function page() {
 	const frame = await Bun.file(
 		join(import.meta.dir, "manhattan/page.html"),
 	).text();
-	const out = join(root, "verification-reports/manhattan.html");
+	const out = join(root, "verification-reports/manhattan/manhattan.html");
 	await Bun.write(
 		out,
 		frame.replace("<!--city-->", () => city).replace("/*code*/", () => code),

@@ -40,9 +40,7 @@ test("they are side by side all the way, set off nearly at once and are there at
 test("somebody walks beside whoever walks too, and beside nobody else", () => {
 	const kinds = (events: Loose[]) => wrong([events]).map(([, kind]) => kind);
 	expect(kinds([both()[1]!])).toContain("notWalking");
-	expect(kinds([goes("ann", "square", { beside: "ann" })])).not.toEqual(
-		[],
-	);
+	expect(kinds([goes("ann", "square", { beside: "ann" })])).not.toEqual([]);
 	expect(kinds([goes("ann", "square", { beside: "moon" })])).toContain(
 		"missing",
 	);
@@ -70,4 +68,13 @@ test("what somebody does on the way begins once they have set off, and does not 
 	const during = person("ann", weeps.from + 1);
 	expect(during.gesture).toMatchObject({ how: "weep" });
 	expect(during.walk).toBeDefined();
+});
+
+test("they set off next to each other, and go to where they are so again", () => {
+	const kinds = (events: Loose[], at?: Loose) =>
+		wrong([events], { at }).map(([, kind]) => kind);
+	expect(
+		kinds([goes("ann", "tower"), goes("ben", "glasshouse", { beside: "ann" })]),
+	).toEqual(["farBeside"]);
+	expect(kinds(both(), { ben: "tower" })).toEqual(["farBeside"]);
 });

@@ -221,8 +221,7 @@ export function ducked(it: Fighting) {
 	const { how, much, side } = it;
 	const g = sideOf(side);
 	if (how === "dodge") return about(Z, -g * 12 * away(it));
-	if (how === "block")
-		return about(X, 13 * away(it) - 9 * jolt(it));
+	if (how === "block") return about(X, 13 * away(it) - 9 * jolt(it));
 	return about(X, 7 * much - (how === "kick" ? 5 * strikes(it).out : 0));
 }
 
@@ -273,7 +272,11 @@ export function fought(
 		const holds = guard(own !== side);
 		const bobs = how === "square-up" ? 0.012 * wave(since + 0.1, 1.7) : 0;
 		const [x, y, z] = holds.at;
-		laid(bones, put(bones, built, own, { ...holds, at: [x, y + bobs, z] }), much);
+		laid(
+			bones,
+			put(bones, built, own, { ...holds, at: [x, y + bobs, z] }),
+			much,
+		);
 		if (how !== "punch" || own !== side) continue;
 		const { out, back } = strikes(it);
 		const shoulder = bones.at(`${own}_arm`);
@@ -295,7 +298,9 @@ export function fought(
 		const chin = it.other ? it.other.at.y - 0.14 - shoulder.y : 0;
 		const high =
 			shoulder.y +
-			(it.other ? clamp(chin, -0.3 * built.arm, 0.3 * built.arm) : 0.1 * built.arm);
+			(it.other
+				? clamp(chin, -0.3 * built.arm, 0.3 * built.arm)
+				: 0.1 * built.arm);
 		const most = shoulder.z + 0.97 * built.reach;
 		const far = it.other
 			? Math.min(most, it.other.at.z - it.other.front(high) - 0.05)

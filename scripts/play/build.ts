@@ -14,8 +14,8 @@ import { carried } from "./worker";
 type Frame = {
 	text: string;
 	inside: Record<string, string>;
-	/** What it cannot fetch, without the models of these names. */
-	carried(without: readonly string[]): Promise<string>;
+	/** What it cannot fetch, without the models of these names, and with the letters for these words. */
+	carried(without: readonly string[], words: string): Promise<string>;
 };
 const frames = new Map<string, Promise<Frame>>();
 
@@ -46,7 +46,7 @@ ${licence}`,
 			),
 			"/*code*/": code.replaceAll("</script", "<\\/script"),
 		},
-		carried: (without) => carried(root, code, without),
+		carried: (without, words) => carried(root, code, without, words),
 	};
 }
 
@@ -56,12 +56,12 @@ const names: readonly string[] = [
 	...Object.keys({ ...kitchenFiles, ...heldFiles }),
 ];
 /** The models that a work is drawn with. (One with faults has a page as well, which lists them: it may be anything.) */
+const each = (all: unknown) =>
+	(Array.isArray(all) ? all : []).map(
+		(it: unknown) => Object(it) as Record<string, unknown>,
+	);
 function modelsIn(work: unknown): string[] {
 	const { props, scenes } = Object(work) as Record<string, unknown>;
-	const each = (all: unknown) =>
-		(Array.isArray(all) ? all : []).map(
-			(it: unknown) => Object(it) as Record<string, unknown>,
-		);
 	return [
 		...each(props).flatMap(({ prop, values }) => {
 			if (typeof prop !== "string") return [];
@@ -75,6 +75,21 @@ function modelsIn(work: unknown): string[] {
 		...(each(scenes).some(({ stage }) => stage === "kitchen") ? inKitchen : []),
 	];
 }
+
+/** All that is written on its things, one after the other. */
+const wordsIn = (work: unknown) =>
+	each((Object(work) as Record<string, unknown>).props)
+		.flatMap(({ prop, values }) =>
+			typeof prop === "string" && Object.hasOwn(made, prop)
+				? Object.entries(Object(values) as Record<string, unknown>)
+						.filter(([name]) => {
+							const own = made[prop]!.make.values[name];
+							return own && "longest" in own;
+						})
+						.map(([, given]) => String(given))
+				: [],
+		)
+		.join("");
 
 /** `root` is the repository. `header` is the hosting application's HTML, when opened from an application. */
 export async function pageOf(
@@ -100,7 +115,7 @@ export async function pageOf(
 	const all: Record<string, string> = {
 		...inside,
 		"<!--header-->": header,
-		"/*worker*/": await carried(without),
+		"/*worker*/": await carried(without, wordsIn(work)),
 		"<!--work-->": written(work),
 		"<!--track-->": written(track ?? null),
 	};

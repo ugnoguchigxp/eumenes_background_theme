@@ -4,15 +4,22 @@
  * page has with it.
  */
 import { join } from "node:path";
+import {
+	packLetters,
+	readLetters,
+	signsIn,
+} from "../../src/algorithms/writing";
 
 /**
  * All that `code`, a page's own script, asks for by name, but for models that it has no use for: `without` has their
- * names. `root` is the folder of this repository.
+ * names. Of the letters that boards are written with it has those that are in `words`. `root` is the folder of this
+ * repository.
  */
 export async function carried(
 	root: string,
 	code: string,
 	without: readonly string[] = [],
+	words = "",
 ): Promise<string> {
 	const src = join(root, "src");
 	const named = (sign: RegExp) => [
@@ -42,8 +49,19 @@ export async function carried(
 			async (name) =>
 				[name, (await Bun.file(await find(name)).bytes()).toBase64()] as const,
 		);
+	const letters = (words ? named(/"\.\/assets\/([\w-]+\.bin)[?"]/g) : []).map(
+		async (name) => {
+			const all = readLetters(await Bun.file(await find(name)).bytes());
+			const signs = new Set(signsIn(words));
+			const own = new Map([...all].filter(([sign]) => signs.has(sign)));
+			return [name, packLetters(own).toBase64()] as const;
+		},
+	);
 	const [scripts, files] = (
-		await Promise.all([Promise.all(threads), Promise.all(models)])
+		await Promise.all([
+			Promise.all(threads),
+			Promise.all([...models, ...letters]),
+		])
 	).map((all) =>
 		JSON.stringify(Object.fromEntries(all)).replaceAll("<", "\\u003c"),
 	);

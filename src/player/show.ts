@@ -17,6 +17,7 @@ import {
 	withOwn,
 	type Order,
 	type Body,
+	type Hour,
 	type Judgement,
 	type Registered,
 	type Scene,
@@ -112,6 +113,8 @@ type Made = {
 	spells: Map<string, SpellDrawn>;
 	/** What each of the people ever has on, by what both are kept by. */
 	worn: Map<string, Set<string>>;
+	/** An hour of each weather that it is ever seen in. */
+	hours: Map<Hour["weather"], Hour>;
 	/** How often somebody new came onto it, and up to which of them all has been got ready to be drawn. */
 	came: number;
 	ready: number;
@@ -140,6 +143,7 @@ function makeStage(
 		things: new Map(),
 		spells: new Map(),
 		worn: new Map(),
+		hours: new Map(),
 		came: 1,
 		ready: 0,
 	};
@@ -222,7 +226,7 @@ async function preparing(
 			stage.actors.add(solid);
 			stage.air.add(object);
 		}
-		await stage.prepare(report);
+		await stage.prepare(report, [...own.hours.values()]);
 		own.ready = came;
 	}
 }
@@ -452,8 +456,13 @@ export function createShow({
 				own = makeStage(work!, here[0]!.stage, makers.stages, renderer, size);
 				made.set(key, own);
 			}
-			const { people, things, spells } = own;
+			const { people, things, spells, hours } = own;
 			for (const table of here) {
+				const { time, weather } = table;
+				if (!hours.has(weather)) {
+					hours.set(weather, { time, weather });
+					own.came++;
+				}
 				for (const cast of table.casts) {
 					if (spells.has(spellKey(cast))) continue;
 					spells.set(spellKey(cast), sample(cast, makers.spells));

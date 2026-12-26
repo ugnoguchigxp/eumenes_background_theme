@@ -298,7 +298,7 @@ export const presets = {
 			gaps: 0,
 			beyond: "fields",
 			floor: "tiles",
-			water: 5.6,
+			water: 6,
 			bridge: "dutch",
 			trees: "avenue",
 			tree: "beech",

@@ -1,0 +1,474 @@
+/**
+ * Browser-side renderer for Stage 2-5 inspection sheets, GLB export, and GLTFLoader readback verification.
+ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { makeAnimal, type MadeAnimal } from "./animal";
+import { type AskedAnimal, settled } from "./asked";
+import type { MotionKind } from "./dials";
+import { exportAnimalGlb } from "./file";
+import { type AnimalBank, readAnimalBank } from "./model";
+import { buildMotion } from "./motion";
+import { paintAnimalTexture } from "./paint";
+import { applyAffineLBS, rotateBoneChain } from "./rig";
+import {
+	ANIMAL_OUTLINE_COLOUR,
+	buildOutlineGeometry,
+	createToonGradient,
+	outlineWidthFor,
+} from "./toon";
+
+export interface LookCell {
+	asked: AskedAnimal;
+	label: string;
+	yawDeg: number;
+	pitchDeg?: number;
+	view: "full" | "head";
+	motion?: MotionKind;
+	second?: number;
+}
+
+export interface LookSheet {
+	columns: number;
+	width: number;
+	height: number;
+	cells: LookCell[];
+	/** When true, draw multiple animals side by side on the same ground plane in world scale. */
+	sharedScale?: boolean;
+	sharedCells?: Array<{ asked: AskedAnimal; x: number; label: string }>;
+}
+
+let cachedBank: AnimalBank | null = null;
+async function getBank(): Promise<AnimalBank> {
+	if (!cachedBank) {
+		const res = await fetch("/animals.bin");
+		cachedBank = readAnimalBank(new Uint8Array(await res.arrayBuffer()));
+	}
+	return cachedBank;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+	let bin = "";
+	const chunk = 0x8000;
+	for (let i = 0; i < bytes.length; i += chunk) {
+		bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+	}
+	return btoa(bin);
+}
+
+function buildRenderedGroup(
+	bank: AnimalBank,
+	animal: MadeAnimal,
+	gradient: THREE.DataTexture,
+	disposables: Array<{ dispose: () => void }>,
+	motion?: MotionKind,
+	second = 0,
+): THREE.Group {
+	const family = bank.families[animal.family];
+	let at = animal.at;
+	let normal = animal.normal;
+	let posedPieces = animal.pieces;
+
+	if (motion) {
+		const m = buildMotion(
+			motion,
+			animal.rest,
+			animal.family,
+			animal.shoulderHeight,
+		);
+		const st = m.at(second);
+		const fk = rotateBoneChain(animal.rest, st.rotations);
+		at = applyAffineLBS(animal.at, animal.of, animal.hold, fk.matrices);
+		for (let v = 0; v < at.length / 3; v++) at[v * 3 + 1]! += st.rootOffsetY;
+		posedPieces = animal.pieces.map((p) => {
+			const pat = applyAffineLBS(p.at, p.of, p.hold, fk.matrices);
+			for (let v = 0; v < pat.length / 3; v++)
+				pat[v * 3 + 1]! += st.rootOffsetY;
+			return { ...p, at: pat };
+		});
+		// Recompute normals cleanly
+		const gTmp = new THREE.BufferGeometry();
+		gTmp.setAttribute("position", new THREE.BufferAttribute(at, 3));
+		gTmp.setIndex(new THREE.BufferAttribute(animal.skin, 1));
+		gTmp.computeVertexNormals();
+		normal = new Float32Array(gTmp.getAttribute("normal").array);
+		gTmp.dispose();
+	}
+
+	const group = new THREE.Group();
+	const lenZ = Math.max(
+		0.2,
+		animal.rest.tail[8 * 3 + 2]! - animal.rest.head[1 * 3 + 2]!,
+	);
+	const rgba = paintAnimalTexture(
+		family,
+		animal.settled,
+		lenZ / animal.shoulderHeight,
+		512,
+	);
+	const tex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+	tex.colorSpace = THREE.SRGBColorSpace;
+	tex.flipY = false;
+	tex.needsUpdate = true;
+	disposables.push(tex);
+
+	const skinGeo = new THREE.BufferGeometry();
+	skinGeo.setAttribute("position", new THREE.BufferAttribute(at, 3));
+	skinGeo.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
+	skinGeo.setAttribute("uv", new THREE.BufferAttribute(animal.uv, 2));
+	const allIdx = new Uint32Array(animal.skin.length + animal.eye.length);
+	allIdx.set(animal.skin, 0);
+	allIdx.set(animal.eye, animal.skin.length);
+	skinGeo.setIndex(new THREE.BufferAttribute(allIdx, 1));
+	disposables.push(skinGeo);
+
+	const skinMat = new THREE.MeshToonMaterial({
+		gradientMap: gradient,
+		map: tex,
+	});
+	disposables.push(skinMat);
+	const skinMesh = new THREE.Mesh(skinGeo, skinMat);
+	group.add(skinMesh);
+
+	const lineW = outlineWidthFor(animal.shoulderHeight);
+	const outGeo = buildOutlineGeometry(at, normal, allIdx, lineW);
+	const outMat = new THREE.MeshBasicMaterial({
+		color: ANIMAL_OUTLINE_COLOUR,
+		side: THREE.BackSide,
+	});
+	disposables.push(outGeo, outMat);
+	group.add(new THREE.Mesh(outGeo, outMat));
+
+	// Attached Pieces
+	for (const p of posedPieces) {
+		const pCanvas = document.createElement("canvas");
+		pCanvas.width = p.art.width;
+		pCanvas.height = p.art.height;
+		p.art.draw(pCanvas.getContext("2d")!);
+		const pTex = new THREE.CanvasTexture(pCanvas);
+		pTex.colorSpace = THREE.SRGBColorSpace;
+		disposables.push(pTex);
+
+		const pGeo = new THREE.BufferGeometry();
+		pGeo.setAttribute("position", new THREE.BufferAttribute(p.at, 3));
+		pGeo.setAttribute("normal", new THREE.BufferAttribute(p.normal, 3));
+		pGeo.setAttribute("uv", new THREE.BufferAttribute(p.uv, 2));
+		pGeo.setIndex(new THREE.BufferAttribute(p.index, 1));
+		disposables.push(pGeo);
+
+		const pMat = new THREE.MeshToonMaterial({
+			gradientMap: gradient,
+			map: pTex,
+			side: p.thin ? THREE.DoubleSide : THREE.FrontSide,
+		});
+		disposables.push(pMat);
+		group.add(new THREE.Mesh(pGeo, pMat));
+
+		if (!p.thin) {
+			const pOutGeo = buildOutlineGeometry(
+				p.at,
+				p.normal,
+				p.index,
+				lineW * 0.78,
+			);
+			disposables.push(pOutGeo);
+			group.add(new THREE.Mesh(pOutGeo, outMat));
+		}
+	}
+
+	// Ground ellipse shadow
+	const box = new THREE.Box3().setFromObject(skinMesh);
+	const sz = box.getSize(new THREE.Vector3());
+	const ctr = box.getCenter(new THREE.Vector3());
+	const discGeo = new THREE.CircleGeometry(1, 28);
+	discGeo.rotateX(-Math.PI / 2);
+	discGeo.scale(Math.max(0.08, sz.x * 0.56), 1, Math.max(0.08, sz.z * 0.52));
+	const discMat = new THREE.MeshBasicMaterial({
+		color: "#dedad3",
+		depthWrite: false,
+	});
+	disposables.push(discGeo, discMat);
+	const disc = new THREE.Mesh(discGeo, discMat);
+	disc.position.set(ctr.x, 0.001, ctr.z);
+	group.add(disc);
+
+	return group;
+}
+
+export async function drawSheet(sheet: LookSheet): Promise<string> {
+	const bank = await getBank();
+	const gradient = createToonGradient();
+	const { width, height, columns } = sheet;
+
+	if (sheet.sharedScale && sheet.sharedCells) {
+		const renderer = new THREE.WebGLRenderer({
+			antialias: true,
+			preserveDrawingBuffer: true,
+		});
+		renderer.setPixelRatio(2);
+		renderer.setSize(width, height, false);
+		renderer.setClearColor("#f6f5f2", 1);
+		const scene = new THREE.Scene();
+		scene.background = new THREE.Color("#f6f5f2");
+		const key = new THREE.DirectionalLight("#fffbf2", 1.85);
+		key.position.set(-2.5, 4.5, 3.5);
+		scene.add(key);
+		scene.add(new THREE.AmbientLight("#eceae4", 0.55));
+		const disposables: Array<{ dispose: () => void }> = [];
+
+		// Ground line grid
+		const grid = new THREE.GridHelper(6, 12, "#c8c2b8", "#e2ded7");
+		scene.add(grid);
+
+		for (const item of sheet.sharedCells) {
+			const s = settled(item.asked);
+			const animal = makeAnimal(bank, s, { applyPose: true });
+			const grp = buildRenderedGroup(bank, animal, gradient, disposables);
+			grp.position.x = item.x;
+			scene.add(grp);
+		}
+		const camera = new THREE.PerspectiveCamera(28, width / height, 0.05, 50);
+		camera.position.set(1.2, 1.35, 6.2);
+		camera.lookAt(0, 0.58, 0.15);
+		renderer.render(scene, camera);
+
+		const c = document.createElement("canvas");
+		c.width = width;
+		c.height = height;
+		const ctx = c.getContext("2d")!;
+		ctx.drawImage(renderer.domElement, 0, 0, width, height);
+		ctx.font = "600 14px -apple-system, BlinkMacSystemFont, sans-serif";
+		ctx.fillStyle = "#332c26";
+		ctx.fillText(
+			"同一縮尺比較：左から チワワ (0.18m) / 柴犬 (0.39m) / 狼 (0.72m) / ライオン (1.05m) / 鹿 (0.96m)",
+			16,
+			26,
+		);
+		for (const d of disposables) d.dispose();
+		gradient.dispose();
+		renderer.dispose();
+		return c.toDataURL("image/webp", 0.9);
+	}
+
+	const rows = Math.ceil(sheet.cells.length / columns);
+	const renderer = new THREE.WebGLRenderer({
+		antialias: true,
+		preserveDrawingBuffer: true,
+	});
+	renderer.setPixelRatio(2);
+	renderer.setSize(width * columns, height * rows, false);
+	renderer.setClearColor("#f6f5f2", 1);
+
+	const outCanvas = document.createElement("canvas");
+	outCanvas.width = width * columns;
+	outCanvas.height = height * rows;
+	const ctx = outCanvas.getContext("2d")!;
+	ctx.fillStyle = "#f6f5f2";
+	ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color("#f6f5f2");
+	const key = new THREE.DirectionalLight("#fffbf2", 1.85);
+	key.position.set(-2, 4, 3);
+	scene.add(key);
+	scene.add(new THREE.AmbientLight("#eceae4", 0.55));
+	const camera = new THREE.PerspectiveCamera(30, width / height, 0.02, 50);
+
+	renderer.setScissorTest(true);
+	for (let i = 0; i < sheet.cells.length; i++) {
+		const cell = sheet.cells[i]!;
+		const s = settled(cell.asked);
+		const animal = makeAnimal(bank, s, { applyPose: !cell.motion });
+		const disposables: Array<{ dispose: () => void }> = [];
+		const grp = buildRenderedGroup(
+			bank,
+			animal,
+			gradient,
+			disposables,
+			cell.motion,
+			cell.second ?? 0,
+		);
+		scene.add(grp);
+
+		const box = new THREE.Box3().setFromObject(grp);
+		const size = box.getSize(new THREE.Vector3());
+		const center = box.getCenter(new THREE.Vector3());
+		let target = center.clone();
+		let radius = Math.max(size.x, size.y, size.z) * 0.6;
+		if (cell.view === "head") {
+			const hx = animal.rest.head[8 * 3]!;
+			const hy = animal.rest.head[8 * 3 + 1]!;
+			const hz = animal.rest.head[8 * 3 + 2]!;
+			const tx = animal.rest.tail[8 * 3]!;
+			const ty = animal.rest.tail[8 * 3 + 1]!;
+			const tz = animal.rest.tail[8 * 3 + 2]!;
+			target.set(
+				(hx + tx) * 0.5,
+				(hy + ty) * 0.5 + animal.shoulderHeight * 0.04,
+				(hz + tz) * 0.5,
+			);
+			radius = Math.max(
+				animal.shoulderHeight * 0.34,
+				Math.hypot(tx - hx, ty - hy, tz - hz) * 0.9,
+			);
+		}
+		const dist = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.15;
+		const yaw = (cell.yawDeg * Math.PI) / 180;
+		const pitch = ((cell.pitchDeg ?? 10) * Math.PI) / 180;
+		camera.position.set(
+			target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+			target.y + Math.sin(pitch) * dist,
+			target.z + Math.cos(yaw) * Math.cos(pitch) * dist,
+		);
+		camera.lookAt(target);
+		camera.updateMatrixWorld();
+
+		const colIdx = i % columns;
+		const rowIdx = Math.floor(i / columns);
+		const vx = colIdx * width;
+		const vy = (rows - 1 - rowIdx) * height;
+		renderer.setViewport(vx, vy, width, height);
+		renderer.setScissor(vx, vy, width, height);
+		renderer.render(scene, camera);
+
+		scene.remove(grp);
+		for (const d of disposables) d.dispose();
+	}
+
+	ctx.drawImage(renderer.domElement, 0, 0, outCanvas.width, outCanvas.height);
+	ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+	ctx.textBaseline = "bottom";
+	for (let i = 0; i < sheet.cells.length; i++) {
+		const colIdx = i % columns;
+		const rowIdx = Math.floor(i / columns);
+		const x = colIdx * width;
+		const y = rowIdx * height;
+		ctx.strokeStyle = "#dedad2";
+		ctx.lineWidth = 1;
+		ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+		ctx.fillStyle = "rgba(246, 245, 242, 0.85)";
+		ctx.fillRect(x + 5, y + height - 22, width - 10, 18);
+		ctx.fillStyle = "#332c26";
+		ctx.fillText(sheet.cells[i]!.label, x + 9, y + height - 8);
+	}
+
+	gradient.dispose();
+	renderer.dispose();
+	return outCanvas.toDataURL("image/webp", 0.9);
+}
+
+export async function exportFile(
+	asked: AskedAnimal,
+	plain = false,
+): Promise<string> {
+	const bank = await getBank();
+	const s = settled(asked);
+	const animal = makeAnimal(bank, s, { applyPose: false, includePieces: true });
+	const bytes = await exportAnimalGlb(bank, animal, plain);
+	return bytesToBase64(bytes);
+}
+
+/** Loads a GLB via plain GLTFLoader, measures mid-keyframe toe slip (% shoulderHeight), and checks clips. */
+export async function verifyGlbRuntime(
+	glbBase64: string,
+	shoulderHeight: number,
+): Promise<{
+	clips: Array<{ name: string; duration: number; speed: number }>;
+	walkSlipPct: number;
+	walkMinToeY: number;
+}> {
+	const raw = Uint8Array.from(atob(glbBase64), (c) => c.charCodeAt(0));
+	const loader = new GLTFLoader();
+	const gltf = await loader.parseAsync(raw.buffer, "");
+	const clips = gltf.animations.map((c) => ({
+		name: c.name,
+		duration: c.duration,
+		speed: Number((c.userData as { speed?: number })?.speed ?? 0),
+	}));
+
+	const walkClip = gltf.animations.find((c) => c.name === "walk");
+	let walkSlipPct = 0;
+	let walkMinToeY = Infinity;
+	if (walkClip) {
+		const mixer = new THREE.AnimationMixer(gltf.scene);
+		const action = mixer.clipAction(walkClip);
+		action.play();
+		const speed = Number((walkClip.userData as { speed?: number })?.speed ?? 0);
+		const toeNames = ["front_toe_l", "front_toe_r", "hind_toe_l", "hind_toe_r"];
+		const toes = toeNames
+			.map((n) => gltf.scene.getObjectByName(n))
+			.filter((o): o is THREE.Object3D => !!o);
+		const samples = 96; // dense mid-keyframe sampling (4x per 24fps frame!)
+		const dt = walkClip.duration / samples;
+		let prevWorldZ: number[] = [];
+		const tmp = new THREE.Vector3();
+		let maxSlip = 0;
+		for (let i = 0; i <= samples; i++) {
+			mixer.setTime((i * dt) % walkClip.duration);
+			gltf.scene.updateMatrixWorld(true);
+			const curZ: number[] = [];
+			for (let tIdx = 0; tIdx < toes.length; tIdx++) {
+				toes[tIdx]!.getWorldPosition(tmp);
+				if (tmp.y < walkMinToeY) walkMinToeY = tmp.y;
+				curZ.push(tmp.z);
+				// When foot is near ground (bottom 1% of shoulderHeight), check backward velocity ≈ speed
+				if (i > 0 && tmp.y < shoulderHeight * 0.015) {
+					const dz = prevWorldZ[tIdx]! - tmp.z;
+					const expectedDz = speed * dt;
+					// Ignore wrap-around jump at swing->stance
+					if (dz > 0 && dz < expectedDz * 3) {
+						const err = Math.abs(dz - expectedDz);
+						if (err > maxSlip) maxSlip = err;
+					}
+				}
+			}
+			prevWorldZ = curZ;
+		}
+		walkSlipPct = (maxSlip / Math.max(0.05, shoulderHeight)) * 100;
+		mixer.stopAllAction();
+	}
+	return { clips, walkSlipPct, walkMinToeY };
+}
+
+/** Benchmarks 30 simultaneously animated quadrupeds at 1920x1080. */
+export async function bench30Fps(glbBase64: string): Promise<number> {
+	const raw = Uint8Array.from(atob(glbBase64), (c) => c.charCodeAt(0));
+	const loader = new GLTFLoader();
+	const base = await loader.parseAsync(raw.buffer, "");
+	const walk = base.animations.find((c) => c.name === "walk")!;
+
+	const renderer = new THREE.WebGLRenderer({ antialias: false });
+	renderer.setSize(1920, 1080, false);
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color("#f6f5f2");
+	const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.1, 80);
+	camera.position.set(0, 4, 11);
+	camera.lookAt(0, 0.5, 0);
+
+	const mixers: THREE.AnimationMixer[] = [];
+	for (let i = 0; i < 30; i++) {
+		const clone = base.scene.clone(true);
+		clone.position.set(((i % 6) - 2.5) * 1.4, 0, (Math.floor(i / 6) - 2) * 2.0);
+		scene.add(clone);
+		const m = new THREE.AnimationMixer(clone);
+		const a = m.clipAction(walk);
+		a.time = (i / 30) * walk.duration;
+		a.play();
+		mixers.push(m);
+	}
+	// Warmup
+	renderer.render(scene, camera);
+	const frames = 24;
+	const t0 = performance.now();
+	for (let f = 0; f < frames; f++) {
+		for (const m of mixers) m.update(1 / 24);
+		renderer.render(scene, camera);
+	}
+	const gl = renderer.getContext();
+	gl.finish();
+	const elapsed = (performance.now() - t0) / 1000;
+	renderer.dispose();
+	return frames / Math.max(0.001, elapsed);
+}
+
+Object.assign(window, { drawSheet, exportFile, verifyGlbRuntime, bench30Fps });

@@ -1,5 +1,5 @@
 /** What somebody has about them where nobody sees it: in the breast of what they wear, or in a pocket. */
-import type { PropPlan } from "./registered";
+import type { PropPlan, Size } from "./registered";
 import type { Use } from "./script";
 
 export const POCKETS = {
@@ -24,9 +24,9 @@ export function pocketable({
 	room,
 }: Pick<PropPlan, "can" | "uses" | "room">) {
 	if (!can.includes("pickUp") || uses.includes("eat")) return false;
-	const size = room?.({}).size;
-	return (
-		!!size &&
-		[...size].sort((a, b) => b - a).every((much, i) => much <= ROOM[i]!)
-	);
+	return fitsPocket(room?.({}).size);
 }
+/** The same of one as large as it was asked for. */
+export const fitsPocket = (size: Size | undefined) =>
+	!!size &&
+	[...size].sort((a, b) => b - a).every((much, i) => much <= ROOM[i]!);

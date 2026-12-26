@@ -67,7 +67,8 @@ export type WaterSide = {
 	lane?: number;
 };
 /** On the water, for a boat alone. */
-type Berth = Mark & { afloat: true };
+/** A place on the water. `unseen`: no shot shows it. */
+type Berth = Mark & { afloat: true; unseen?: true };
 type Stream = { means: string; from: string; to: string; speed: number };
 
 export type Layout = {

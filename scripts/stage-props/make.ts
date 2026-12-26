@@ -7,7 +7,12 @@
  */
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Document, NodeIO } from "@gltf-transform/core";
+import {
+	type Document,
+	NodeIO,
+	type PropertyType,
+	WriterContext,
+} from "@gltf-transform/core";
 import {
 	EXTMeshoptCompression,
 	EXTTextureWebP,
@@ -27,6 +32,7 @@ import { fileNames } from "../../src/props/modelled/load";
 import { type Model, models } from "../../src/props/modelled/plans";
 import { keep } from "../models/keep";
 import { buildProps } from "../workshop";
+import { telephoneFaces } from "./phone-faces";
 import { pictures } from "./pictures";
 
 const root = join(import.meta.dir, "../..");
@@ -41,6 +47,60 @@ const sizeOf = (document: Document) => {
 	const { min, max } = getBounds(document.getRoot().listScenes()[0]!);
 	return { min, size: max.map((it, i) => it - min[i]!) };
 };
+/** Share compressed vertex streams between the two halves, keeping each mesh independently movable. */
+class FoldingMeshopt extends EXTMeshoptCompression {
+	override prewrite(context: WriterContext, type: PropertyType) {
+		context.accessorUsageGroupedByParent.delete(
+			WriterContext.BufferViewUsage.ARRAY_BUFFER,
+		);
+		return super.prewrite(context, type);
+	}
+}
+
+/** Keep the axis on its own node so vertex quantization can move the mesh origin freely. */
+function animateFold(
+	document: Document,
+	{ at, most }: NonNullable<Model["fold"]>,
+) {
+	document.createExtension(FoldingMeshopt);
+	const root = document.getRoot();
+	const scene = root.listScenes()[0]!;
+	const lid = scene.listChildren().find((it) => it.getName() === "lid")!;
+	const axis = document.createNode("hinge").setTranslation([...at]);
+	scene.removeChild(lid).addChild(axis);
+	axis.addChild(lid.setTranslation([0, 0, 0]));
+	const buffer = root.listBuffers()[0]!;
+	const times = document
+		.createAccessor()
+		.setType("SCALAR")
+		.setArray(new Float32Array([0, 0.125, 0.25, 0.375, 0.5]))
+		.setBuffer(buffer);
+	const poses = [0, 0.15625, 0.5, 0.84375, 1].map((t) => [
+		Math.sin((t * most) / 2),
+		0,
+		0,
+		Math.cos((t * most) / 2),
+	]);
+	for (const name of ["Open", "Close"]) {
+		const values = name === "Open" ? poses : poses.toReversed();
+		const rotations = document
+			.createAccessor()
+			.setType("VEC4")
+			.setArray(new Float32Array(values.flat()))
+			.setBuffer(buffer);
+		const sampler = document
+			.createAnimationSampler()
+			.setInput(times)
+			.setOutput(rotations);
+		const channel = document
+			.createAnimationChannel()
+			.setSampler(sampler)
+			.setTargetNode(axis)
+			.setTargetPath("rotation");
+		document.createAnimation(name).addSampler(sampler).addChannel(channel);
+	}
+}
+
 async function packed(name: string) {
 	const io = new NodeIO()
 		.registerExtensions([
@@ -61,21 +121,33 @@ async function packed(name: string) {
 	});
 	const { min, size } = sizeOf(document);
 	const faults: string[] = [];
-	const most = (Object.entries(models) as [string, Model][]).find(
-		([own]) => name === own || name.startsWith(`${own}-`),
-	)![1].size;
+	const { size: most, fold } = (
+		Object.entries(models) as [string, Model][]
+	).find(([own]) => name === own || name.startsWith(`${own}-`))![1];
 	for (const [i, much] of size.entries())
 		if (much > most[i]! + LOOSE)
 			faults.push(`${much.toFixed(3)} along ${"xyz"[i]}, over ${most[i]}`);
 	if (Math.abs(min[1]!) > LOOSE) faults.push(`its foot is at ${min[1]}`);
+	if (fold) animateFold(document, fold);
+	const phone = Object.hasOwn(telephoneFaces, name);
+	const limit = phone ? 10_000 : MOST;
 	await document.transform(
 		weld(),
 		prune({ keepAttributes: true }),
-		textureCompress({ encoder: sharp, targetFormat: "webp", quality: 72 }),
+		textureCompress({
+			encoder: sharp,
+			targetFormat: "webp",
+			quality: fold ? 40 : phone ? 46 : 72,
+			...(name === "first-iphone" && {
+				resize: [144, 243] as [number, number],
+			}),
+			...(fold && { resize: [72, 243] as [number, number] }),
+			...(name === "smartphone" && { resize: [138, 336] as [number, number] }),
+		}),
 		meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 13 }),
 	);
 	const bytes = await io.writeBinary(document);
-	if (bytes.length > MOST) faults.push(`${bytes.length} bytes, over ${MOST}`);
+	if (bytes.length > limit) faults.push(`${bytes.length} bytes, over ${limit}`);
 	const { issues } = await validateBytes(bytes);
 	for (const { severity, code, pointer } of issues.messages)
 		if (severity === 0) faults.push(`${code} at ${pointer}`);

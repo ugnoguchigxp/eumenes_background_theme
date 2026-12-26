@@ -21,7 +21,7 @@ bun run film render works/autumn-train/main.ts
 - 火の玉・雷・氷などの魔法を出す：[魔法を出す関数](docs/spells.md)
 - 作品（JSON）を人と小道具に演じさせる：[作品を演じる仕組み](docs/play.md)
 - 窓や扉、間取り、様式を選んで部屋を作る：[値から作る部屋](docs/rooms.md)
-- 家並み、遠くの景色、木、街灯、段差を選んで屋外の広場を作る：[値から作る屋外の広場](docs/grounds.md)
+- 家並み、遠くの景色、木、街灯、段差、川と橋、池を選んで、屋外の広場と水辺を作る：[値から作る屋外の広場と水辺](docs/grounds.md)
 - 登場人物に声を割り当て、台詞の音声を作る：[配役と台詞の声](docs/voices.md)
 - 散歩と車窓の景色から舞台を切り出す：[場所と舞台](docs/places.md)
 - 作品を画面と AI で作り、試写し、1つの HTML に書き出す：[シアターの制作画面](studio/README.md)
@@ -112,7 +112,9 @@ bun run film render works/autumn-train/main.ts
 | 入口 | 中身 |
 | --- | --- |
 | `@eumenes/backdrops/themes/<名前>` | テーマを作る関数、選択肢の表と既定値、人物に渡す値の型 |
+| `@eumenes/backdrops/algorithms/boat` | 小さな舟の形と、種類の表。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/bolt` | 稲妻の道筋（折れ線と枝）を作る関数。three.js も画面も要らない |
+| `@eumenes/backdrops/algorithms/bridge` | 洋風・中華風・和風・いまの橋を作る関数、渡る高さと下を通れる高さ、種類の表。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/crag` | 崖・沖の岩・岩のアーチ・石柱を組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/dune` | 風が作る砂丘の地形を作る関数、種類の表、高さの読み方。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/manhattan` | 2016年のマンハッタン全島を、市の測量のファイルから読み、建物・地面・道・木・橋の形にする関数。three.js も画面も要らない |
@@ -120,6 +122,7 @@ bun run film render works/autumn-train/main.ts
 | `@eumenes/backdrops/algorithms/nyc` | 2016年の NYC の建物と街区を、市の法律と実測の表から作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/rock` | 岩と、積み重なった岩の形を作る関数、種類の表。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/scatter` | 岩などを地面に散らす置き方を作る関数。three.js も画面も要らない |
+| `@eumenes/backdrops/algorithms/snow` | 渡した形の上に積もる雪の形を作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/solid` | ろくろ・線に沿わせる棒・板・箱など、器や家具の部材を組んで1つの形にする関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/vault` | 石の丸天井（かまぼこ形・交差・リブ付き）と、それを支えるアーチを作る関数。three.js も画面も要らない |
 | `@eumenes/backdrops/algorithms/works` | 梁・板・縄・石積み・古い木などを組んで1つの形にする関数。three.js も画面も要らない |
@@ -153,14 +156,14 @@ canvas の置き方（親いっぱいに広げ、人物の後ろに置く）は�
 
 ```sh
 bun install
-bun run check                                   # 整形・lint・型検査・固定試験・使われていないコード。最初の失敗で止まる
+bun run check                                   # 整形・lint・型検査・使われていないコード・固定試験。最初の失敗で止まる
 bun run test:browser browser/parts.spec.ts      # 見本を描く。ファイルを指して1つずつ。サーバーは要らない
 bun run test:browser browser/speed.spec.ts      # 全テーマの速さを測る。結果は verification-reports/speed/table.md
 ```
 
 確認用の絵は、git に入らない `verification-reports/images/` に出ます。人物・メニュー・設定と合わせた画面の試験は、Eumenes の `tests/browser/avatar-*.spec.ts` にあります。
 
-main への push とプルリクエストでは、GitHub Actions が同じ `bun run check` を走らせます。
+main への push とプルリクエストでは、GitHub Actions が同じ検査を、試験は4つに分けて、同時に走らせます。
 
 ## Eumenes の画面で見る
 

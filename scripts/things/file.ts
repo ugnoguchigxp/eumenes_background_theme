@@ -6,7 +6,10 @@ import {
 	type Material,
 	type Node,
 } from "@gltf-transform/core";
-import { KHRMeshQuantization } from "@gltf-transform/extensions";
+import {
+	KHRMaterialsUnlit,
+	KHRMeshQuantization,
+} from "@gltf-transform/extensions";
 import { quantize } from "@gltf-transform/functions";
 import { about, sub, type V } from "../../src/algorithms/vector";
 import {
@@ -14,7 +17,8 @@ import {
 	stuffOf,
 	type StuffName,
 } from "../../src/parts/household/kinds";
-import { washedWith, type Thing } from "../../src/things/kit/thing";
+import type { Thing } from "../../src/things/kit/thing";
+import { colourAt, coloursOf, cutFor } from "../../src/things/kit/washes";
 
 /** A joint is a node that turns about its own origin; how, stands in its `extras`. The shapes hang on it. */
 export async function fileOf(name: string, { parts, joints = [] }: Thing) {
@@ -37,7 +41,7 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 		const called = washed ? `${stuff}-washed` : stuff;
 		let own = materials.get(called);
 		if (!own) {
-			const { rough, metal, thin, hides = 1 } = stuffOf(stuff);
+			const { rough, metal, thin, lit, hides = 1 } = stuffOf(stuff);
 			own = doc
 				.createMaterial(called)
 				.setBaseColorFactor([
@@ -48,11 +52,17 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 				.setDoubleSided(Boolean(thin))
 				.setRoughnessFactor(rough)
 				.setMetallicFactor(metal ? 1 : 0);
+			// (What gives light of itself is as bright whatever falls on it.)
+			if (lit) {
+				const unlit = doc.createExtension(KHRMaterialsUnlit);
+				own.setExtension("KHR_materials_unlit", unlit.createUnlit());
+			}
 			materials.set(called, own);
 		}
 		return own;
 	};
-	for (const { name, stuff, shape, on, washes } of parts) {
+	for (const { name, stuff, shape: whole, on, washes } of parts) {
+		const shape = washes ? cutFor(whole, washes) : whole;
 		const joint = on === undefined ? undefined : hung.get(on);
 		if (on !== undefined && !joint)
 			throw new Error(`${name} moves with ${on}, and there is no such joint`);
@@ -71,7 +81,7 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 		if (washes)
 			primitive.setAttribute(
 				"COLOR_0",
-				list("VEC3", washedWith(shape, [stuff, ...washes].map(albedoOf))),
+				list("VEC3", coloursOf(shape, colourAt(stuff, washes, albedoOf))),
 			);
 		// (What makes a file small moves the node that a shape is on: a joint has to stay where it is.)
 		node.addChild(
@@ -82,7 +92,7 @@ export async function fileOf(name: string, { parts, joints = [] }: Thing) {
 	}
 	await doc.transform(quantize({ quantizePosition: 14, quantizeNormal: 8 }));
 	return new NodeIO()
-		.registerExtensions([KHRMeshQuantization])
+		.registerExtensions([KHRMaterialsUnlit, KHRMeshQuantization])
 		.writeBinary(doc);
 }
 

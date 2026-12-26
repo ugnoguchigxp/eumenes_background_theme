@@ -1,12 +1,9 @@
-/** What the city of New York and the census have measured, as fetched: each file once, into verification-reports/manhattan/sources (not kept by git). */
+/** What the city of New York and the census have measured, as fetched: each file once, into downloads/manhattan (not kept by git). */
 import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
-const folder = join(
-	import.meta.dir,
-	"../../verification-reports/manhattan/sources",
-);
+const folder = join(import.meta.dir, "../../downloads/manhattan");
 const open = "https://data.cityofnewyork.us/resource";
 /** Every building of 2014, with its roofs: 3-D Building Model, published 2016-04-18. */
 const models = "https://maps.nyc.gov/download/3dmodel/DA_WISE_GML.zip";

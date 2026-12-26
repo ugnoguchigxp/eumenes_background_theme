@@ -100,7 +100,7 @@ export function createLying(
 		mesh: Mesh<BufferGeometry, ShaderMaterial>;
 		stays: { value: number };
 	}[] = [];
-	/** Made when it snows for the first time: many a work has none. */
+	/** Made once it snows, as it gets ready for that: many a work has none. */
 	function lay() {
 		const deep = plan.scenery.snow;
 		if (deep <= 0 || coats.length) return;

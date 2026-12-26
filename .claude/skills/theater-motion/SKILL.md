@@ -14,8 +14,11 @@ description: シアターの人に新しい動き（身ぶり、物の構え方�
 
 | 種類 | 触る所 | 手本 |
 | --- | --- | --- |
-| 身ぶり（立つ・座るまま、手・頭・背中だけ） | `src/play/gestures.ts` に1項目 → `scripts/play/acting/gestures.ts` の `TIMES` と `gestured` の `case`（要れば `LEANS`・`BENDS`・`DOWN`・`AWAY`・`nods`） → `scripts/play/japanese.ts` → `docs/play.md` の表 | 片手 `thumbs-up`（`fists.ts`）、頭に触れる `cheek`・座るだけ `brood`（`at-head.ts`） |
+| 身ぶり（立つ・座るまま、手・頭・背中だけ） | `src/play/gestures.ts` に1項目 → `scripts/play/acting/gestures.ts` の `TIMES` と `gestured` の `case`（要れば `LEANS`・`BENDS`・`DOWN`・`AWAY`・`nods`） → `scripts/play/japanese.ts` → `docs/play.md` の表 | 片手 `thumbs-up`（`fists.ts`）、頭に触れる `cheek`・座るだけ `brood`（`at-head.ts`）、体に触れて場所を移る `search`（`outbursts.ts`）、足も動く `one-foot`（`balancing.ts`・`footwork.ts`） |
 | 物の使い方 | `script.ts` の `uses` → `deeds.ts` の `ON` → `uses.ts`（秒） → `acting/using.ts` の `using`・`usedAt` → `act.ts` の `mannerIn` → `japanese.ts` の `doings`・`usedSo` → `studio/web/src/domains/editor/choices.ts` の `doneTo` → 物の `uses` | `guard`（`arming.ts`） |
+| 懐・ポケット | `src/play/pocketing.ts`（秒、しまえる大きさ） → `standing.ts` の `keeps` → `acting/pocketing.ts` | `take-out`、`put-away` |
+| 当たる動き（拳・足・剣） | `src/play/blows.ts` の `BLOWS`（当たる秒）と `striking.ts`（時刻表） → `acting/fighting.ts`・`blades.ts`。受ける側は `MEETS` 秒前に始まる | `punch`、`slash` と `parry` |
+| 座ったまま続く動き | `src/play/driving.ts`（秒だけの計算） → `seats.ts` → `acting/driving.ts` | `drive` |
 | 表情 | `script.ts` の `mood` → `manners.ts` → `acting/faces.ts`・`feeling.ts`・`gaits.ts` → `japanese.ts` | `smirk` |
 | 歩き方 | `ways.ts` の `walking`・`paced` → `script.ts` の `pace` → `acting/gaits.ts` の `gaitOf`。足の着く時刻は `steps.ts`、姿は `going.ts` の `posture` | `run`、`crouch` |
 | 立ったまま崩れる（ぐらつく、よろける） | `script.ts` → `falling.ts`（秒と歩幅） → `doable.ts` → `acting/rocking.ts` → `src/player/fallen.ts`（頭の場所） | `totter`、`stagger` |
@@ -26,7 +29,7 @@ description: シアターの人に新しい動き（身ぶり、物の構え方�
 
 身ぶりは、`src/play/gestures.ts` に値を書けば、検査・LLM への説明・制作画面に自動で載る。
 
-- `hands` は空いていることが要る手の数。`long` は秒。`held` は、声が続く間そのまま保つ物だけ。`needs` は相手が無いと意味を成さない物。`seated: true` は座った人だけ、`false` は立った人だけ、書かなければ両方。
+- `hands` は空いていることが要る手の数。`long` は秒。`held` は、声が続く間そのまま保つ物だけ。`needs` は相手が無いと意味を成さない物。`seated: true` は座った人だけ、`false` は立った人だけ、書かなければ両方。`walks` は、歩きながらでもできる物だけ（片手か頭だけの物。`point` は、歩く向きと指す向きが合わないので入れない）。
 - どちらの手でするかは `handFor` が決める。何もしないと5人に1人は左手。決まった手でする物は、そこに1行足す。
 - 座った人には、`gestured` に `lap`（ひざの手）が渡る。`onTheWay(lap[side], touch, how, much)` の結果を `arm` に渡し、`laid(…, 1)` で置く（`onHead` と同じ形）。
 
@@ -53,7 +56,7 @@ description: シアターの人に新しい動き（身ぶり、物の構え方�
 
 | 試験 | 線 |
 | --- | --- |
-| `test/acting-gestures.test.ts`（身ぶりは足すだけで自動で入る） | 手 0.03 m/コマ、頭 0.02、足 0、服へのめり込み 1 cm（行き帰り 3 cm） |
+| `test/acting-gestures.test.ts`（身ぶりは足すだけで自動で入る） | 手 0.03 m/コマ、頭 0.02、足 0、服へのめり込み 1 cm（行き帰り 3 cm）。殴る・蹴る・足を動かす物だけは、同じ試験の `FASTER` に別の線を書く |
 | `test/acting-falling.test.ts` | 地面へ 2 cm まで、見られる頭の場所のずれ 0.3 m まで、起きた姿と立ち姿の差 5 cm まで |
 | `test/acting-running.test.ts`・`acting-feet.test.ts` | 着いている足が滑らない |
 | `test/acting-sitting.test.ts` | 座った人の身ぶり。遅いので `-t` で絞る |
@@ -75,6 +78,11 @@ description: シアターの人に新しい動き（身ぶり、物の構え方�
 - **胴の輪（`trunk.ts`）を直して1人を救う。** 輪は全員の腕の組み方に効き、今ある作品の姿が変わる。その動きの側で直す。
 - **倒れた人の首が、見ていた相手へ曲がる。** 床の姿は `looks` を外した姿から作る。
 - **試験は通るのに壊れている。** 値を `console.log` で出すだけの試験は、何も止めない。必ず `expect` で判定する。
+- **紙を「よっこらしょ」と拾う。** 重さの無い物（片手で持つ物と、`tilt` のある紙）は `lifting.ts` の `light` で、片手で取る。背の低い人は届かないことがあるので、`test/acting-handing.test.ts` の一番低い人で測る。
+- **持って来た物を、床から拾わせている。** 題材の側の間違い。`"are": { 物: "kept" }` で懐に入れ、`take-out` で出させる。
+- **両腕を広げると、隣の人に刺さる。** 隣の立ち位置は0.7 m ほどしか離れていない。腕を曲げて前へ出す。
+- **座った人の手が、膝へ1コマで跳ぶ。** 身ぶりは `lap`（何もしていない手の場所）から始まる。ハンドルのように膝以外に手を置くなら、その場所を `lap` に入れる（`driving.ts` の `lay`）。
+- **膝が天板を突き抜ける。** 足を動かす座り姿は、目の前に台がある立ち位置（`high`）で選ばせない（`src/play/manners.ts`）。
 - **触っていない動きの試験が落ちる。** 体つき（`scripts/people`）が別の仕事で変わったことがある。`git status` と `git log` を見てから疑う。
 
 ## 5. できる条件

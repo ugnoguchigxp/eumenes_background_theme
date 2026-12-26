@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-SOURCES = Path(__file__).parents[2] / "verification-reports/mont/sources"
+SOURCES = Path(__file__).parents[2] / "downloads/mont"
 E0, N0 = 367800.0, 6846800.0
 
 

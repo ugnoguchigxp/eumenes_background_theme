@@ -131,3 +131,29 @@ test("a playback link for a different version asks for a refresh", async () => {
 	);
 	expect(screen.queryByRole("button", { name: /で書き出す/ })).toBeNull();
 });
+
+test("says what the server says of an export that it does not begin, and that nobody answers", async () => {
+	api();
+	const user = open("refused-video");
+	const portrait = await screen.findByRole("button", {
+		name: "ショート（9:16）で書き出す",
+	});
+	const answers = (answer: () => Promise<Response>) =>
+		vi.stubGlobal("fetch", vi.fn(answer));
+	answers(async () =>
+		Response.json({ message: "作品が変わりました。" }, { status: 409 }),
+	);
+	await user.click(portrait);
+	expect(await screen.findByRole("alert")).toHaveTextContent(
+		"作品が変わりました。",
+	);
+	answers(async () => {
+		throw new TypeError("no connection");
+	});
+	await user.click(portrait);
+	await waitFor(() =>
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"サーバーにつながりません。",
+		),
+	);
+});

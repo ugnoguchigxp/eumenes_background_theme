@@ -2,6 +2,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
+/** The parts whose props are drawn by the city's shader, or were made for it: ../bake.ts writes them for any program. */
+export const patterned = ["town", "steamtown", "ringtown", "craft", "hangar"];
 const parts = join(import.meta.dir, "../../src/parts");
 const assetsOf = (part: string) => join(parts, part, "assets");
 export type Model = { part: string; name: string; file: string };

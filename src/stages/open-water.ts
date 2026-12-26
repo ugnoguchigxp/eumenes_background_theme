@@ -50,14 +50,15 @@ export type Face = {
 
 /**
  * The water in `scene`, and what it throws back: the bank, all that stands on it and whoever is on the stage, drawn
- * once more from under the water before each picture.
+ * once more from under the water before each picture; `lines`: with the lines round them.
  */
 export function createMirrorWater(
 	scene: Scene,
 	shared: Record<string, IUniform>,
 	{ geometry, level, near }: Face,
+	lines = false,
 ) {
-	const mirror = createMirror(scene);
+	const mirror = createMirror(scene, { lines });
 	const uniforms = {
 		...shared,
 		uMirror: { value: mirror.texture },

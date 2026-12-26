@@ -2,7 +2,7 @@
 
 `src/algorithms/` は、形を作る計算だけを集めた層です。渡すのは値と種、返るのは数の配列です。three.js も、画面も、テーマも、部品も要りません。Bun でも、Web Worker でも、空のページでも動きます。中身は TypeScript のままなので、Bun 以外で使うときは、ほかのコードと一緒に束ねます（bundle）。
 
-いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・家・屋外の広場・NYC のビル群・マンハッタン全島です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
+いま入っているのは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・家・橋・舟・積もる雪・屋外の広場・手で書いた字・NYC のビル群・マンハッタン全島です。マグや机のような名前のある物は、この上の層の[物を作る関数](things.md)が作ります。木などのほかの作り手は、まだ `src/parts/` にあります（[計画](../spec/avatar-model-sdk-2026-12-24.md)の段5）。
 
 ## 約束
 
@@ -161,7 +161,7 @@ const shape = meshOf(bowl);
 | `post(箱, から, まで, [太さ, 太さ])` | まっすぐな丸棒。脚、貫 |
 | `block(箱, 角, 反対の角, 面取り, 見えない面)` | 面を取った箱。見えない面は作らない |
 | `plate(箱, 輪郭, 軸, [から, まで])` | 好きな輪郭の、厚みのある板。くぼんだ輪郭もよい |
-| `raised(箱, 絵, [から, まで], { bevel })` | 穴のある絵に厚みを付けた板。縁の面取りは、細い所と尖った所で自然に小さくなる。絵は `drawn(SVG の path の d, 細かさ)` が、離れた部分ごとに返す |
+| `raised(箱, 絵, [から, まで], { bevel })` | 穴のある絵に厚みを付けた板。縁の面取りは、細い所と尖った所で自然に小さくなる。絵は `drawn(SVG の path の d, ずれてよい幅)` が、なるべく少ない線で、離れた部分ごとに返す |
 | `scored(箱, 向き, 距離)` | 面を1本の線で切り分ける。角ごとの色が、そこで変われる |
 | `bent(箱, 動かし方, 何番目から)` | 足した物の角を動かす。面の向きも付いてくる |
 
@@ -378,17 +378,76 @@ const { shape, eaves, high } = house({ style: "timber", wide: 6, deep: 7, floors
 
 返る `shape` は、`Mesh` と同じ並びの普通の配列に、木目や石の段に沿った長さ（`grain`）、色（`tint`）、材料と種と影の番号（`look`）を頂点ごとに足した物です。材料の番号は、`src/algorithms/house/stuffs.ts` の並びの順です。`eaves` は正面の壁の高さ、`high` は全体の高さです。塗り方は `src/parts/grounds/built.ts` にあります。
 
+## 橋（`algorithms/bridge`）
+
+岸から岸へ渡す橋を1つ作ります。原点は真ん中で、岸の地面の高さが y = 0、橋は x の向きに渡ります。
+
+```ts
+import { bridge, deckOf, roomUnder } from "@eumenes/backdrops/algorithms/bridge";
+
+const { shape, moves } = bridge({ style: "japanese", span: 5.6, round: 0.9, water: 1.15, bed: 2.3 }, 7);
+const deck = deckOf("japanese", 5.6, 0.9); // deck.at(x) は、そこに立つ人の足元の高さ
+const free = roomUnder("japanese", deck, 1.15, 1.1); // 真ん中の左右1.1 m を、水面からこの高さまで通れる
+```
+
+| 値 | 範囲 |
+| --- | --- |
+| `style` | `bridgeStyles` の名前。`stone`・`brick`・`iron`・`chinese`・`japanese`・`plank`・`modern`・`bascule`・`dutch` |
+| `span` | 岸から岸までの長さ |
+| `round` | 反り。0（平ら）〜1（人が歩いて越えられるいちばん丸い形） |
+| `rail`・`paint` | 欄干と色。省くと種類に合わせる |
+| `water`・`bed` | 岸から水面までと、水の底までの深さ |
+
+段は1段12 cm までです。`bascule` と `dutch` は、`moves` に動く部分と、その回る軸と角度を持ちます。
+
+## 舟（`algorithms/boat`）
+
+小さな舟を1艘作ります。原点は水面の真ん中で、舳先（へさき）は +z です。`boats` に7種（手漕ぎ・和船・篷船・屋形船・運河の細長い船・帆の舟・モーターボート）の長さ、幅、沈む深さ、水面からの高さがあります。`ribAt` は断面、`skinAt` は船べりの場所を返します。舟を物として作るのは [`things/boat`](things.md) です。
+
+## 積もる雪（`algorithms/snow`）
+
+渡した形の、空に向いた面に積もる雪の形を作ります。
+
+```ts
+import { snowOn } from "@eumenes/backdrops/algorithms/snow";
+
+const coat = snowOn({ shape: { position, index }, deep: 0.12, kept: (x, y, z) => (y > 0.2 ? 1 : 0) }, 3);
+```
+
+- `deep` は、広くて平らな面での厚さ（m）です。細い物には少なく、60度より急な面には積もりません。縁は丸くなります。
+- `kept` は、その場所に残る割合（0〜1）です。軒下や、踏まれる所を減らすのに使います。`cut` を渡すと、その場所の面を指定の大きさまで細かく分けます。
+- 角は元の形の上にあり、`extra.lift` がそこから持ち上げる向きと量です。`lift` を何割かにすると、薄い雪になります。
+
 ## 屋外の広場（`algorithms/grounds`）
 
 型と値から、家・木・街灯・置く物がどこに立つかを決めます。形は作りません。舞台にするのは `src/stages/grounds/` です（[値から作る屋外の広場](grounds.md)）。
 
 | 入口 | 中身 |
 | --- | --- |
-| `layouts` | 5つの型。立ち位置、道、見る場所、物を置ける範囲 |
+| `layouts` | 7つの型。立ち位置、道、見る場所、物を置ける範囲 |
 | `scenery` | 選べる値の表 |
 | `planned(型の名前, 値, 種)` | 計画。ただの JSON |
-| `landOf(計画)` | 場所ごとの土地。高さ（`at`）、舗装の縁からの距離（`paved`）、岸からの距離（`dry`）、森の濃さ（`woods`）と、水面の高さ（`water`） |
+| `landOf(計画)` | 場所ごとの土地。高さ（`at`。水の底も）、立つ人の足元の高さ（`stands`。橋と桟橋の上も）、舗装の縁からの距離（`paved`）、岸からの距離（`dry`）、森の濃さ（`woods`）と、水面の高さ（`water`） |
 | `stairsOf`・`upAt` | 段の縁と、場所ごとの段の高さ |
+
+## 手で書いた字（`algorithms/writing`）
+
+文を、1画ずつの平たい帯にします。帯は、書く面のまん中を原点に、+z を向きます。
+
+```ts
+import { lettersOf, readLetters, writing } from "@eumenes/backdrops/algorithms/writing";
+
+const letters = readLetters(bytes); // src/parts/writing/assets/ の、lettersOf(hand) の名前のファイル
+const { shape, size, missing } = writing(
+	{ words: "本日の\n{{ケーキ}}", wide: 0.5, high: 0.7, size: 0.1, hand: "scrawl", runs: "rows", from: "middle", slant: 0, broad: 0.0066 },
+	letters,
+	3,
+);
+```
+
+- `size` は、収めるために縮めた後の字の高さ、`missing` は、字のデータに無かった字です。
+- `shape.extra` の `on` は、画のまん中からの距離・画の始まりからの距離・画の長さ・書く順（0〜1）、`own` は、画の番号・そこでの太さの半分・目立つ色かどうかです。チョークやマーカーの質感は、この値から `src/parts/writing/glsl.ts` が描きます。
+- 字のデータは、公開フォント Klee One と Yomogi の画の中心線です（SIL Open Font License 1.1。[写し](../THIRD-PARTY-LICENSES.txt)）。`bun scripts/letters.ts` で作り直します。
 
 ## NYC のビル群（`algorithms/nyc`）
 

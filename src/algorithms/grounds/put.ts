@@ -92,6 +92,12 @@ export function roomOf(
 		if (lever && Math.hypot(lever.at[0] - x, lever.at[1] - z) < round + 0.6)
 			return false;
 		const low = crown && crown.low < OVER;
+		// (Under such a crown its leaves are before one's face, even if it stands behind.)
+		if (
+			low &&
+			stood.some((at) => Math.hypot(at[0] - x, at[1] - z) < crown.round)
+		)
+			return false;
 		if (mostAt(level, x, z, low ? crown.round : round) < high) return false;
 		return mostAt(over, x, z, crown?.round ?? round) >= high;
 	}

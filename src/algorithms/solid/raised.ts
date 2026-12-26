@@ -49,11 +49,24 @@ export function raised(
 	positive("how thick a raised drawing is", to - from);
 	within("its bevel", bevel, 0, (to - from) / 2);
 	const rings = drawing.map((ring, i) => walked(ring, i > 0));
-	const all = rings.flatMap(({ at }) => at);
+	/** Places all along its edges, none so far from the next that a bevel could slip through; `side`: which edge that is. */
+	const all = rings.flatMap(({ at, long }, ring) =>
+		at.flatMap(([a, b], side) => {
+			const [c, d] = at[(side + 1) % at.length]!;
+			const many = bevel ? Math.min(100, Math.ceil(long[side]! / bevel)) : 1;
+			return Array.from({ length: many }, (_, k) => ({
+				a: mix(a, c, k / many),
+				b: mix(b, d, k / many),
+				ring,
+				side,
+				isEnd: !k,
+			}));
+		}),
+	);
 	const least = Math.cos((soft * Math.PI) / 180);
 	const [front, back]: [Flat[][], number[]] = [[], []];
 	const fronts: number[] = [];
-	for (const { at, long, looks } of rings) {
+	for (const [nth, { at, long, looks }] of rings.entries()) {
 		const many = at.length;
 		const last = (i: number) => (i + many - 1) % many;
 		/** From each place straight in, so far that both of its sides are one further in. */
@@ -68,7 +81,10 @@ export function raised(
 			if (!bevel || far < 1e-6) return 0;
 			// The largest circle that touches the edge here and has nothing of the edge in it.
 			let room = Infinity;
-			for (const [a, b] of all) {
+			for (const { a, b, ring, side, isEnd } of all) {
+				// (The two edges that meet here are what it touches: only where they end is something else.)
+				if (!isEnd && ring === nth && (side === i || side === last(i)))
+					continue;
 				const ahead = ((a - x) * wx + (b - y) * wy) / far;
 				if (ahead > 1e-9)
 					room = Math.min(room, ((a - x) ** 2 + (b - y) ** 2) / (2 * ahead));

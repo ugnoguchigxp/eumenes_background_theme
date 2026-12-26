@@ -9,7 +9,7 @@ import {
 	within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "bun:test";
-import { emptyWork, sample } from "@shared/play";
+import { emptyWork, sample, samples } from "@shared/play";
 import { opened } from "../../test/editor";
 import { useEditor } from "../domains/editor/context";
 
@@ -491,6 +491,28 @@ describe("scenes and cast", () => {
 		expect(now().faults).toEqual([]);
 	});
 
+	it("has a board that says what is typed, once that is done", async () => {
+		const { user, now } = await opened(emptyWork());
+		await user.click(button("黒板・ホワイトボードを足す"));
+		const values = () => now().work.props[0]!.values;
+		const words = field("書いてある文");
+		expect(words).toHaveAttribute("maxlength", "240");
+		await user.type(words, "今日の{enter}予定");
+		expect(values()).toBeUndefined();
+		await user.tab();
+		expect(values()).toEqual({ words: "今日の\n予定" });
+		await user.selectOptions(field("書き方"), "なぐり書き");
+		expect(values()).toEqual({ words: "今日の\n予定", hand: "scrawl" });
+		// To look at it asks for nothing.
+		await user.click(words);
+		await user.tab();
+		expect(values()).toEqual({ words: "今日の\n予定", hand: "scrawl" });
+		await user.clear(words);
+		await user.tab();
+		expect(values()).toEqual({ hand: "scrawl" });
+		expect(now().faults).toEqual([]);
+	});
+
 	it("puts a thing right that cannot be had as it is asked for", async () => {
 		const work = emptyWork();
 		work.props.push({
@@ -631,6 +653,90 @@ describe("above the work", () => {
 		// It is looked after as soon as somebody comes back to the page.
 		document.dispatchEvent(new Event("visibilitychange"));
 		expect(await screen.findByText("保存しました")).toBeVisible();
+	});
+});
+
+describe("what is asked of each kind of event", () => {
+	it("is chosen from what there is in the scene", async () => {
+		const { user, now, session } = await opened(samples[1]);
+		const [grandmother, grandfather] = ["grandmother", "grandfather"] as const;
+		const kinds = [
+			[
+				{ do: "drift", what: "peach", along: "river-flow" },
+				["どの流れに", "速さ"],
+			],
+			[{ do: "shot", shot: "medium" }, ["見る場所"]],
+			[{ do: "sit", who: grandmother, on: "step-edge" }, ["何に座る"]],
+			[
+				{ do: "together", who: grandmother, with: grandfather, how: "hug" },
+				["だれと", "何をする"],
+			],
+			[
+				{ do: "give", who: grandmother, what: "peach", to: grandfather },
+				["だれに"],
+			],
+		] as const;
+		const [river, , house] = now().work.scenes;
+		for (const [event, labels] of kinds) {
+			const own = "along" in event || "shot" in event ? river! : house!;
+			await act(async () =>
+				session.edit([
+					{ op: "addBeat", to: own.id, beat: { events: [event] } },
+				]),
+			);
+			const made = now()
+				.work.scenes.find(({ id }) => id === own.id)!
+				.beats.at(-1)!.events[0]!;
+			if (own === house)
+				await user.click(document.getElementById("scene-house")!);
+			await user.click(card(made.id));
+			for (const label of labels) {
+				const { length } = field(label).querySelectorAll("option");
+				expect(length, `${event.do} ${label}`).toBeGreaterThan(0);
+			}
+		}
+	});
+
+	it("tells what a stage has in the place of what finds no room", async () => {
+		const [scene] = structuredClone(sample).scenes;
+		const values = {
+			trees: "corners",
+			centre: "fountain",
+			benches: 6,
+			bins: 6,
+			planters: 6,
+			bollards: 6,
+			tables: 6,
+		};
+		const { user } = await opened({
+			...emptyWork(),
+			stages: { quay: { name: "混んだ岸", like: "stone-quay", values } },
+			scenes: [{ ...scene!, stage: "quay", begins: { at: {} }, beats: [] }],
+		});
+		await user.click(document.getElementById(`scene-${scene!.id}`)!);
+		expect(screen.getByText(/場所が足りません/)).toHaveTextContent(
+			/ベンチの数 \d/,
+		);
+	});
+});
+
+describe("going to watch it", () => {
+	it("waits until all is saved, and stays if that cannot be done", async () => {
+		const { user, gate, session } = await opened();
+		const link = screen.getByRole("link", { name: "見る" });
+		// (A page is not gone to in a test, but a place on it is.)
+		link.setAttribute("href", "#watched");
+		gate.until = Promise.reject(new TypeError("no connection"));
+		gate.until.catch(() => {});
+		await user.type(field("作品の題"), "！");
+		await user.click(link);
+		expect(await screen.findByText("サーバーにつながりません")).toBeVisible();
+		expect(window.location.hash).toBe("");
+		gate.until = undefined;
+		await user.click(link);
+		await waitFor(() => expect(window.location.hash).toBe("#watched"));
+		expect(session.unsaved()).toBe(false);
+		window.location.hash = "";
 	});
 });
 

@@ -216,7 +216,7 @@ export function openStage(
 		groundAt,
 		waterAt,
 		...(land.bedAt && { bedAt: land.bedAt }),
-		async prepare(progress) {
+		async prepare(progress, hours = []) {
 			if (!trees) {
 				const stock = await closeTreeStock(asked.sorts);
 				if (gone) return;
@@ -228,6 +228,11 @@ export function openStage(
 				await drawAhead(renderer, () => draw(shot, 0, FIRST));
 				if (gone) return;
 				progress?.(index + 2);
+			}
+			for (const hour of hours) {
+				if (hour.weather === FIRST.weather) continue;
+				await drawAhead(renderer, () => draw(asked.shots[0]!, 0, hour));
+				if (gone) return;
 			}
 		},
 		resize(width, height, pixels) {

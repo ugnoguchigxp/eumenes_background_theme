@@ -51,6 +51,12 @@ export type Score = {
 	sounds: Readonly<Record<string, Sound>>;
 	heard: Heard;
 };
+/**
+ * Where the recordings of a work lie as LARM made them, from the root of this repository: in a folder beside its script,
+ * for they are part of it, and git keeps both. Those of a script from elsewhere lie with what is made of them.
+ */
+export const recordingsOf = ({ work, out }: Pick<Score, "work" | "out">) =>
+	work.startsWith("scripts/play/") ? work.replace(/\.json$/, "") : out;
 
 export const place =
 	"field recording, natural stereo ambience, no music, no voices";

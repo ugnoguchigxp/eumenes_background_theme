@@ -1,0 +1,501 @@
+/** Self-contained interactive 3D quadruped creator (no server needed). */
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { makeAnimal } from "./animal";
+import { type AskedAnimal, settled } from "./asked";
+import {
+	ALL_DIAL_BOUNDS,
+	COAT_PATTERNS,
+	HORN_KINDS,
+	MOTION_KINDS,
+	type MotionKind,
+	PUPIL_SHAPES,
+} from "./dials";
+import { exportAnimalGlb } from "./file";
+import { readAnimalBank } from "./model";
+import { buildMotion } from "./motion";
+import { paintAnimalTexture } from "./paint";
+import { applyAffineLBS, rotateBoneChain } from "./rig";
+import { ALL_SPECIES_NAMES, another, SPECIES_PRESETS } from "./species";
+import {
+	ANIMAL_OUTLINE_COLOUR,
+	buildOutlineGeometry,
+	createToonGradient,
+	outlineWidthFor,
+} from "./toon";
+
+async function decodeModel() {
+	const b64 = document.getElementById("model")!.textContent!.trim();
+	const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+	const ds = new DecompressionStream("gzip");
+	const stream = new Blob([raw]).stream().pipeThrough(ds);
+	const buf = await new Response(stream).arrayBuffer();
+	return readAnimalBank(new Uint8Array(buf));
+}
+
+async function main() {
+	const hud = document.getElementById("hud")!;
+	const tStart = performance.now();
+	const bank = await decodeModel();
+	const viewport = document.getElementById("viewport")!;
+
+	const renderer = new THREE.WebGLRenderer({ antialias: true });
+	renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+	renderer.setClearColor("#f6f5f2", 1);
+	viewport.appendChild(renderer.domElement);
+
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color("#f6f5f2");
+	const key = new THREE.DirectionalLight("#fffbf2", 1.85);
+	key.position.set(-2.5, 4, 3);
+	scene.add(key);
+	scene.add(new THREE.AmbientLight("#eceae4", 0.55));
+	scene.add(new THREE.GridHelper(4, 16, "#cbc5ba", "#e5e1d8"));
+
+	const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 40);
+	camera.position.set(1.2, 0.85, 1.45);
+	const controls = new OrbitControls(camera, renderer.domElement);
+	controls.enableDamping = true;
+	controls.target.set(0, 0.35, 0);
+
+	const gradient = createToonGradient();
+	let activeGroup = new THREE.Group();
+	scene.add(activeGroup);
+
+	let state: AskedAnimal = { species: "shiba", seed: 12, dials: {} };
+	let activeMotion: MotionKind = "idle";
+	let currentAnimal = makeAnimal(bank, settled(state), { applyPose: false });
+	let currentMotion = buildMotion(
+		activeMotion,
+		currentAnimal.rest,
+		currentAnimal.family,
+		currentAnimal.shoulderHeight,
+	);
+	let skinGeo: THREE.BufferGeometry | null = null;
+	let outGeo: THREE.BufferGeometry | null = null;
+	let pieceGeos: Array<{
+		geo: THREE.BufferGeometry;
+		out?: THREE.BufferGeometry;
+		restAt: Float32Array;
+		of: Uint8Array;
+		hold: Uint8Array;
+		index: Uint32Array;
+	}> = [];
+	let disposables: Array<{ dispose: () => void }> = [];
+
+	function resize() {
+		const w = viewport.clientWidth;
+		const h = viewport.clientHeight;
+		renderer.setSize(w, h, false);
+		camera.aspect = w / Math.max(1, h);
+		camera.updateProjectionMatrix();
+	}
+	window.addEventListener("resize", resize);
+	resize();
+
+	function rebuild() {
+		const t0 = performance.now();
+		for (const d of disposables) d.dispose();
+		disposables = [];
+		scene.remove(activeGroup);
+		activeGroup = new THREE.Group();
+		pieceGeos = [];
+
+		const s = settled(state);
+		currentAnimal = makeAnimal(bank, s, { applyPose: false });
+		currentMotion = buildMotion(
+			activeMotion,
+			currentAnimal.rest,
+			currentAnimal.family,
+			currentAnimal.shoulderHeight,
+		);
+
+		const family = bank.families[currentAnimal.family];
+		const lenZ = Math.max(
+			0.2,
+			currentAnimal.rest.tail[8 * 3 + 2]! - currentAnimal.rest.head[1 * 3 + 2]!,
+		);
+		const rgba = paintAnimalTexture(
+			family,
+			s,
+			lenZ / currentAnimal.shoulderHeight,
+			512,
+		);
+		const tex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+		tex.colorSpace = THREE.SRGBColorSpace;
+		tex.flipY = false;
+		tex.needsUpdate = true;
+		disposables.push(tex);
+
+		const allIdx = new Uint32Array(
+			currentAnimal.skin.length + currentAnimal.eye.length,
+		);
+		allIdx.set(currentAnimal.skin, 0);
+		allIdx.set(currentAnimal.eye, currentAnimal.skin.length);
+		skinGeo = new THREE.BufferGeometry();
+		skinGeo.setAttribute(
+			"position",
+			new THREE.BufferAttribute(currentAnimal.at.slice(), 3),
+		);
+		skinGeo.setAttribute(
+			"normal",
+			new THREE.BufferAttribute(currentAnimal.normal.slice(), 3),
+		);
+		skinGeo.setAttribute("uv", new THREE.BufferAttribute(currentAnimal.uv, 2));
+		skinGeo.setIndex(new THREE.BufferAttribute(allIdx, 1));
+		disposables.push(skinGeo);
+
+		const mat = new THREE.MeshToonMaterial({ gradientMap: gradient, map: tex });
+		disposables.push(mat);
+		activeGroup.add(new THREE.Mesh(skinGeo, mat));
+
+		const lw = outlineWidthFor(currentAnimal.shoulderHeight);
+		outGeo = buildOutlineGeometry(
+			currentAnimal.at,
+			currentAnimal.normal,
+			allIdx,
+			lw,
+		);
+		const outMat = new THREE.MeshBasicMaterial({
+			color: ANIMAL_OUTLINE_COLOUR,
+			side: THREE.BackSide,
+		});
+		disposables.push(outGeo, outMat);
+		activeGroup.add(new THREE.Mesh(outGeo, outMat));
+
+		for (const p of currentAnimal.pieces) {
+			const c = document.createElement("canvas");
+			c.width = p.art.width;
+			c.height = p.art.height;
+			p.art.draw(c.getContext("2d")!);
+			const pTex = new THREE.CanvasTexture(c);
+			pTex.colorSpace = THREE.SRGBColorSpace;
+			disposables.push(pTex);
+			const g = new THREE.BufferGeometry();
+			g.setAttribute("position", new THREE.BufferAttribute(p.at.slice(), 3));
+			g.setAttribute("normal", new THREE.BufferAttribute(p.normal.slice(), 3));
+			g.setAttribute("uv", new THREE.BufferAttribute(p.uv, 2));
+			g.setIndex(new THREE.BufferAttribute(p.index, 1));
+			disposables.push(g);
+			const pm = new THREE.MeshToonMaterial({
+				gradientMap: gradient,
+				map: pTex,
+				side: p.thin ? THREE.DoubleSide : THREE.FrontSide,
+			});
+			disposables.push(pm);
+			activeGroup.add(new THREE.Mesh(g, pm));
+			let po: THREE.BufferGeometry | undefined;
+			if (!p.thin) {
+				po = buildOutlineGeometry(p.at, p.normal, p.index, lw * 0.78);
+				disposables.push(po);
+				activeGroup.add(new THREE.Mesh(po, outMat));
+			}
+			pieceGeos.push({
+				geo: g,
+				out: po,
+				restAt: p.at,
+				of: p.of,
+				hold: p.hold,
+				index: p.index,
+			});
+		}
+
+		scene.add(activeGroup);
+		const H = currentAnimal.shoulderHeight;
+		controls.target.set(0, H * 0.52, 0);
+		hud.textContent = `${SPECIES_PRESETS[s.species]?.label ?? s.species} | H=${H.toFixed(2)}m | 形状=${currentAnimal.ms.toFixed(1)}ms 更新=${(performance.now() - t0).toFixed(1)}ms`;
+	}
+
+	function syncUI() {
+		const s = settled(state);
+		document
+			.querySelectorAll<HTMLButtonElement>("#species-chips button")
+			.forEach((b) => {
+				b.classList.toggle("active", b.dataset.sp === s.species);
+			});
+		const mixSel = document.getElementById("mix-with") as HTMLSelectElement;
+		mixSel.innerHTML =
+			`<option value="">なし</option>` +
+			ALL_SPECIES_NAMES.filter(
+				(n) => SPECIES_PRESETS[n]!.family === s.family && n !== s.species,
+			)
+				.map(
+					(n) =>
+						`<option value="${n}" ${n === s.mixWith ? "selected" : ""}>${SPECIES_PRESETS[n]!.label}</option>`,
+				)
+				.join("");
+		(document.getElementById("mix-amt") as HTMLInputElement).value = String(
+			s.mixAmount,
+		);
+		(document.getElementById("shoulder") as HTMLInputElement).value = String(
+			s.shoulderHeight,
+		);
+		(document.getElementById("sex") as HTMLInputElement).value = String(s.sex);
+		(document.getElementById("age") as HTMLInputElement).value = String(s.age);
+		(document.getElementById("pattern") as HTMLSelectElement).value =
+			s.coat.pattern;
+		(document.getElementById("pupil") as HTMLSelectElement).value =
+			s.look.pupil;
+		(document.getElementById("col-base") as HTMLInputElement).value =
+			s.coat.baseColour;
+		(document.getElementById("col-sub") as HTMLInputElement).value =
+			s.coat.subColour;
+		(document.getElementById("col-acc") as HTMLInputElement).value =
+			s.coat.accentColour;
+		(document.getElementById("horn-kind") as HTMLSelectElement).value =
+			s.horns.kind;
+		(document.getElementById("horn-amt") as HTMLInputElement).value = String(
+			s.horns.amount,
+		);
+		(document.getElementById("mane") as HTMLInputElement).value = String(
+			s.coat.mane,
+		);
+		(document.getElementById("ruff") as HTMLInputElement).value = String(
+			s.coat.ruff,
+		);
+		(document.getElementById("wool") as HTMLInputElement).value = String(
+			s.coat.wool,
+		);
+		(document.getElementById("beard") as HTMLInputElement).value = String(
+			s.coat.beard,
+		);
+		(document.getElementById("tail-bush") as HTMLInputElement).value = String(
+			s.tail.bushiness,
+		);
+		for (const k of Object.keys(ALL_DIAL_BOUNDS)) {
+			const el = document.getElementById(
+				`dial-${k}`,
+			) as HTMLInputElement | null;
+			if (el) el.value = String(state.dials?.[k] ?? 0);
+		}
+	}
+
+	// Build UI controls
+	const spWrap = document.getElementById("species-chips")!;
+	for (const name of ALL_SPECIES_NAMES) {
+		const b = document.createElement("button");
+		b.className = "chip";
+		b.dataset.sp = name;
+		b.textContent = SPECIES_PRESETS[name]!.label;
+		b.onclick = () => {
+			state = { species: name, seed: state.seed ?? 12, dials: {} };
+			syncUI();
+			rebuild();
+		};
+		spWrap.appendChild(b);
+	}
+	const motWrap = document.getElementById("motion-chips")!;
+	for (const m of MOTION_KINDS) {
+		const b = document.createElement("button");
+		b.className = `chip ${m === activeMotion ? "active" : ""}`;
+		b.textContent = m;
+		b.onclick = () => {
+			activeMotion = m;
+			motWrap
+				.querySelectorAll("button")
+				.forEach((x) => x.classList.toggle("active", x === b));
+			currentMotion = buildMotion(
+				activeMotion,
+				currentAnimal.rest,
+				currentAnimal.family,
+				currentAnimal.shoulderHeight,
+			);
+		};
+		motWrap.appendChild(b);
+	}
+	const fillSel = (id: string, list: readonly string[]) => {
+		const el = document.getElementById(id) as HTMLSelectElement;
+		el.innerHTML = list
+			.map((x) => `<option value="${x}">${x}</option>`)
+			.join("");
+	};
+	fillSel("pattern", COAT_PATTERNS);
+	fillSel("pupil", PUPIL_SHAPES);
+	fillSel("horn-kind", HORN_KINDS);
+
+	const dialsWrap = document.getElementById("dials")!;
+	for (const [k, b] of Object.entries(ALL_DIAL_BOUNDS)) {
+		const lab = document.createElement("label");
+		lab.innerHTML = `<span>${b.label}</span><input id="dial-${k}" type="range" min="${b.min}" max="${b.max}" step="0.05" value="0">`;
+		lab.querySelector("input")!.oninput = (ev) => {
+			state.dials = {
+				...state.dials,
+				[k]: Number((ev.target as HTMLInputElement).value),
+			};
+			rebuild();
+		};
+		dialsWrap.appendChild(lab);
+	}
+
+	const bind = (id: string, fn: (val: string) => void) => {
+		const el = document.getElementById(id) as
+			HTMLInputElement | HTMLSelectElement;
+		el.oninput = () => {
+			fn(el.value);
+			rebuild();
+		};
+	};
+	bind("mix-with", (v) => {
+		state.mixWith = v || undefined;
+	});
+	bind("mix-amt", (v) => {
+		state.mixAmount = Number(v);
+	});
+	bind("shoulder", (v) => {
+		state.shoulderHeight = Number(v);
+	});
+	bind("sex", (v) => {
+		state.sex = Number(v);
+	});
+	bind("age", (v) => {
+		state.age = Number(v);
+	});
+	bind("pattern", (v) => {
+		state.coat = { ...state.coat, pattern: v as never };
+	});
+	bind("pupil", (v) => {
+		state.look = { ...state.look, pupil: v as never };
+	});
+	bind("col-base", (v) => {
+		state.coat = { ...state.coat, baseColour: v };
+	});
+	bind("col-sub", (v) => {
+		state.coat = { ...state.coat, subColour: v };
+	});
+	bind("col-acc", (v) => {
+		state.coat = { ...state.coat, accentColour: v };
+	});
+	bind("horn-kind", (v) => {
+		state.horns = { ...state.horns, kind: v as never };
+	});
+	bind("horn-amt", (v) => {
+		state.horns = { ...state.horns, amount: Number(v) };
+	});
+	bind("mane", (v) => {
+		state.coat = { ...state.coat, mane: Number(v) };
+	});
+	bind("ruff", (v) => {
+		state.coat = { ...state.coat, ruff: Number(v) };
+	});
+	bind("wool", (v) => {
+		state.coat = { ...state.coat, wool: Number(v) };
+	});
+	bind("beard", (v) => {
+		state.coat = { ...state.coat, beard: Number(v) };
+	});
+	bind("tail-bush", (v) => {
+		state.tail = { ...state.tail, bushiness: Number(v) };
+	});
+
+	document.getElementById("btn-rand")!.onclick = () => {
+		const seed = Math.floor(Math.random() * 99999);
+		const sp = ALL_SPECIES_NAMES[seed % ALL_SPECIES_NAMES.length]!;
+		const v = another(sp, seed);
+		state = {
+			species: v.species,
+			seed: v.seed,
+			shoulderHeight: v.shoulderHeight,
+			dials: v.dials,
+			coat: { baseColour: v.baseColour, subColour: v.subColour },
+		};
+		syncUI();
+		rebuild();
+	};
+	document.getElementById("btn-reset")!.onclick = () => {
+		state = { species: state.species ?? "shiba", seed: 12, dials: {} };
+		syncUI();
+		rebuild();
+	};
+	document.getElementById("btn-json")!.onclick = () => {
+		const blob = new Blob([JSON.stringify(settled(state), null, 2)], {
+			type: "application/json",
+		});
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(blob);
+		a.download = `${state.species ?? "animal"}.json`;
+		a.click();
+	};
+	document.getElementById("btn-glb")!.onclick = async () => {
+		hud.textContent = "GLB 書き出し中…";
+		const bytes = await exportAnimalGlb(bank, currentAnimal, false);
+		const blob = new Blob([new Uint8Array(bytes)], {
+			type: "model/gltf-binary",
+		});
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(blob);
+		a.download = `${state.species ?? "animal"}.glb`;
+		a.click();
+		hud.textContent = `GLB 書出完了 (${(bytes.length / 1024).toFixed(0)} KB)`;
+	};
+
+	syncUI();
+	rebuild();
+	console.log(
+		`[creator] ready in ${(performance.now() - tStart).toFixed(0)} ms`,
+	);
+
+	const clock = new THREE.Clock();
+	function frame() {
+		requestAnimationFrame(frame);
+		const sec = clock.getElapsedTime();
+		const st = currentMotion.at(sec % currentMotion.seconds);
+		const fk = rotateBoneChain(currentAnimal.rest, st.rotations);
+		if (skinGeo && outGeo) {
+			const posed = applyAffineLBS(
+				currentAnimal.at,
+				currentAnimal.of,
+				currentAnimal.hold,
+				fk.matrices,
+			);
+			const posAttr = skinGeo.getAttribute("position") as THREE.BufferAttribute;
+			const outAttr = outGeo.getAttribute("position") as THREE.BufferAttribute;
+			const lw = outlineWidthFor(currentAnimal.shoulderHeight);
+			for (let v = 0; v < posed.length / 3; v++) {
+				const x = posed[v * 3]!;
+				const y = posed[v * 3 + 1]! + st.rootOffsetY;
+				const z = posed[v * 3 + 2]!;
+				posAttr.setXYZ(v, x, y, z);
+				outAttr.setXYZ(
+					v,
+					x + currentAnimal.normal[v * 3]! * lw,
+					y + currentAnimal.normal[v * 3 + 1]! * lw,
+					z + currentAnimal.normal[v * 3 + 2]! * lw,
+				);
+			}
+			posAttr.needsUpdate = true;
+			outAttr.needsUpdate = true;
+		}
+		for (const pg of pieceGeos) {
+			const pPos = applyAffineLBS(pg.restAt, pg.of, pg.hold, fk.matrices);
+			const pa = pg.geo.getAttribute("position") as THREE.BufferAttribute;
+			for (let v = 0; v < pPos.length / 3; v++) {
+				pa.setXYZ(
+					v,
+					pPos[v * 3]!,
+					pPos[v * 3 + 1]! + st.rootOffsetY,
+					pPos[v * 3 + 2]!,
+				);
+			}
+			pa.needsUpdate = true;
+			if (pg.out) {
+				const oa = pg.out.getAttribute("position") as THREE.BufferAttribute;
+				const lw = outlineWidthFor(currentAnimal.shoulderHeight) * 0.78;
+				const pn = pg.geo.getAttribute("normal") as THREE.BufferAttribute;
+				for (let v = 0; v < pPos.length / 3; v++) {
+					oa.setXYZ(
+						v,
+						pPos[v * 3]! + pn.getX(v) * lw,
+						pPos[v * 3 + 1]! + st.rootOffsetY + pn.getY(v) * lw,
+						pPos[v * 3 + 2]! + pn.getZ(v) * lw,
+					);
+				}
+				oa.needsUpdate = true;
+			}
+		}
+		controls.update();
+		renderer.render(scene, camera);
+	}
+	frame();
+}
+
+void main();

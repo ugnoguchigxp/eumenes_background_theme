@@ -45,17 +45,10 @@ const BY = "left-bank-beside";
 /** A boat comes down the river: one with a mast, if the bridge opens for it. */
 function shipping(at: Readonly<Record<string, string>>, opens: boolean) {
 	const who = (mark: string) => Object.keys(at).find((it) => at[it] === mark)!;
-	const beat = (id: string, ...events: Record<string, string>[]): Beat => ({
-		id,
-		events: events.map((it, i) => ({ id: `${id}-${i}`, ...it })),
-	});
-	const work = (how: string) =>
-		beat(how, { do: "use", who: who(BY), what: "drawbridge", how });
-	const drifts = beat("drifts", {
-		do: "drift",
-		what: "ship",
-		along: "towards-us",
-	});
+	const work = (how: string) => [
+		{ do: "use", who: who(BY), what: "drawbridge", how },
+	];
+	const drifts = [{ do: "drift", what: "ship", along: "towards-us" }];
 	const off = Object.entries(OFF).map(([from, to]) => ({
 		do: "walk",
 		who: who(from),
@@ -68,13 +61,20 @@ function shipping(at: Readonly<Record<string, string>>, opens: boolean) {
 			prop: "boat",
 			values: { kind: opens ? "sail" : "rowing" },
 		},
-		beats: opens
-			? [beat("off", ...off), work("open"), drifts, work("close")]
-			: [drifts],
+		beats: (scene: string): Beat[] =>
+			(opens ? [off, work("open"), drifts, work("close")] : [drifts]).map(
+				(events, i) => ({
+					id: `${scene}-ship-${i}`,
+					events: events.map((it, k) => ({
+						id: `${scene}-ship-${i}-${k}`,
+						...it,
+					})),
+				}),
+			),
 	};
 }
-/** In this scene it does, after that has been seen for a while as all the others are. */
-const SHIP = "clear-day";
+/** At this time of day it does, in any weather, after that has been seen for a while as all the others are. */
+const SHIP: Time = "day";
 /** A work on a stage of its own that is like `like`: a scene for each weather and each time of day. */
 function workOn(like: PresetName, values: Given) {
 	const marks = Object.keys(registered.stages[like]!.marks).slice(
@@ -98,7 +98,7 @@ function workOn(like: PresetName, values: Given) {
 		scenes: weathers.flatMap((weather) =>
 			times.map((time) => {
 				const id = `${weather}-${time}`;
-				const own = id === SHIP ? ship : undefined;
+				const own = time === SHIP ? ship : undefined;
 				const rest: Beat = {
 					id: `${id}-rest`,
 					events: [{ id: `${id}-wait`, do: "wait", long: "long" }],
@@ -110,7 +110,7 @@ function workOn(like: PresetName, values: Given) {
 					time,
 					weather,
 					begins: { at: { ...at, ...(own && { ship: "upriver" }) } },
-					beats: [rest, ...(own?.beats ?? [])],
+					beats: [rest, ...(own?.beats(weather) ?? [])],
 				};
 			}),
 		),
@@ -152,11 +152,11 @@ const bench = {
 		own.draw(own.tables()[scene]!.from + 1.2);
 	},
 	/** The scene in which a boat comes by, `second` seconds after it has begun to; says how many it takes. */
-	async ship(shot: string, second: number) {
+	async ship(weather: Weather, shot: string, second: number) {
 		const own = await show;
 		const { events, to } = own
 			.tables()
-			.find(({ scene }) => scene.endsWith(SHIP))!;
+			.find(({ scene }) => scene.endsWith(`${weather}-${SHIP}`))!;
 		const from = events.find(({ id }) => !id.endsWith("-wait"))?.from ?? to;
 		own.view.choose(shot);
 		own.draw(Math.min(to, from + second));
@@ -188,12 +188,12 @@ const redraw = () => {
 async function sail() {
 	const own = performance.now();
 	ship = own;
-	const long = await bench.ship(shot, 0);
+	const long = await bench.ship(weather, shot, 0);
 	const goes = async (now: number) => {
 		if (ship !== own) return;
 		const second = (now - own) / 1000;
 		if (second >= long) return void redraw();
-		await bench.ship(shot, Math.max(0, second));
+		await bench.ship(weather, shot, Math.max(0, second));
 		requestAnimationFrame(goes);
 	};
 	requestAnimationFrame(goes);

@@ -128,7 +128,15 @@ const THEIRS = {
 		[0.12, 0.79],
 		[0.42, 0.7],
 	],
-	stretch: { neck: 0.85, face: 0.88, hair: 0.88, waist: 0.88 },
+	stretch: {
+		neck: 0.85,
+		face: 0.88,
+		hair: 0.88,
+		waist: 0.88,
+		eyes: 0.88,
+		wrist: 0.88,
+		finger: 0.88,
+	},
 	lifts: 0.73,
 } as const;
 /**
@@ -139,6 +147,9 @@ const DIPS = {
 	neck: { knees: 1, back: 0.45 },
 	face: { knees: 0.7, back: 0.9 },
 	hair: { knees: 0.7, back: 0.9 },
+	eyes: { knees: 0.7, back: 0.9 },
+	wrist: { knees: 0.4, back: 0.4 },
+	finger: { knees: 0.4, back: 0.4 },
 	// (What is at a side is there from the beginning of a scene, and is not put on.)
 	waist: { knees: 0, back: 0 },
 };

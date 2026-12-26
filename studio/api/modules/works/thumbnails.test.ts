@@ -1,7 +1,7 @@
 import { expect, it, vi } from "bun:test";
 import { sample } from "../../../shared/play";
 import { openApp } from "../../test/app";
-import { createThumbnails } from "./thumbnails";
+import { createThumbnails, takeThumbnail } from "./thumbnails";
 import { createWorks } from "./works";
 
 it("shares a capture, serves the stored image, and keeps only pictures of the current version", async () => {
@@ -49,6 +49,63 @@ it("shares a capture, serves the stored image, and keeps only pictures of the cu
 		expect(await thumbnail(latest)).toEqual(currentImage);
 		expect(take).toHaveBeenCalledTimes(3);
 	} finally {
+		await app.close();
+	}
+});
+
+/** Stands for the program with the camera: says this, and ends so. */
+const camera = (image: string, why = "", code = 0) =>
+	vi.spyOn(Bun, "spawn").mockImplementation(
+		() =>
+			({
+				stdout: new Response(image).body,
+				stderr: new Response(why).body,
+				exited: Promise.resolve(code),
+			}) as never,
+	);
+
+it("takes only a WebP for a picture, and tells why there is none", async () => {
+	const { signal } = new AbortController();
+	const webp = "RIFF....WEBPVP8 ";
+	const spawned = camera(webp);
+	try {
+		expect((await takeThumbnail(sample, signal)).toString()).toBe(webp);
+		expect(spawned.mock.calls[0]![0]).toContain("--work");
+		camera("");
+		await expect(takeThumbnail(sample, signal)).rejects.toThrow(
+			"サムネイルを撮影できませんでした。",
+		);
+		camera(webp, "no browser is there", 1);
+		await expect(takeThumbnail(sample, signal)).rejects.toThrow(
+			"no browser is there",
+		);
+	} finally {
+		spawned.mockRestore();
+	}
+});
+
+it("goes without a picture if none can be taken, and tries again when it is asked for once more", async () => {
+	const app = await openApp();
+	const quiet = vi.spyOn(console, "log").mockImplementation(() => {});
+	const spawned = camera("", "no browser is there", 1);
+	try {
+		const { id } = await createWorks(app.dbRuntime.client).create(
+			sample,
+			"person",
+		);
+		const address = `/api/works/${id}/thumbnail`;
+		const shown = async () =>
+			Buffer.from(await (await app.request(address)).bytes()).toString(
+				"latin1",
+			);
+		const webp = "RIFF....WEBPVP8 ";
+		// (An empty stage is shown in its place.)
+		expect(await shown()).not.toBe(webp);
+		camera(webp);
+		expect(await shown()).toBe(webp);
+	} finally {
+		spawned.mockRestore();
+		quiet.mockRestore();
 		await app.close();
 	}
 });

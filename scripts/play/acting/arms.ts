@@ -213,7 +213,7 @@ export function arm(
 const JOINTS = [10, 24, 16] as const;
 const FINGER = 0.075;
 /** How many times as far fingers bend that close round something so thick. */
-const closed = (about: number) =>
+export const closed = (about: number) =>
 	clamp(FINGER / (about / 2 + 0.008) / ((50 * Math.PI) / 180), 1, 3.8);
 /** How far a thumb bends where fingers close round something thin: out, to lie along it. */
 const ALONG = -1.5;

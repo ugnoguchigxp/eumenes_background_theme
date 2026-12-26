@@ -60,7 +60,7 @@
 - `src/spells/` は魔法の見た目を出す層。読むのは `src/algorithms/`・`src/parts/`・three.js だけ。場所と秒だけで絵が決まり、前のコマを覚えない。1種は、`plans.ts` の1項目、ファイル1つ、`exports` と `scripts/play/spells.ts` の1行ずつで足す（[足し方](docs/spells.md)）。
 - 会話、感情、声、設定、API、React、会話の人物の GLB を持ち込まない。それらは Eumenes にある。`scripts/people/` で作るモブの人物はよい。
 - 作品の制作画面（`studio/`）だけは別で、React、Hono、API、設定、データベースを使ってよい。それらは `studio/` の外へ出さず、`studio/` を外から読まない。既存の制作画面は Eumenes に入れず、新作の制作経路からも独立させる。決まりと検査の命令は [studio/README.md](studio/README.md) にある。
-- 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。git に置く音は、見本の桃太郎の分（`scripts/sound/samples/momotaro/`）だけ（利用者の決定、2026-12-25）。
+- 音を出さない。シアターだけは別で、見る人が「再生」を押してから、声・効果音・BGM を鳴らす（利用者の依頼、2026-12-25。[設計](spec/theater-sound-2026-12-25.md)）。音は LARM の API で前もって作り、番地と鍵は書かない。作った録音はエピソードの一部として、台本の隣に置いて git に載せる（利用者の決定、2026-12-26。[作った物の置き場所](#作った物の置き場所)）。
 - 選択肢や `exports` を変えるときは、Eumenes の設定（`api/domains/settings/contracts/avatar-themes.ts`）とメニューも一緒に変える仕事になる。
 - テーマ「モンサンミッシェル」（`src/themes/mont`）は Eumenes に入れない（利用者の決定、2026-12-25）。`package.json` の `files` で除いてあり、Eumenes の `api/application/vendor.test.ts` も確かめる。Eumenes のメニューや設定にも足さない。
 - 版は、区切りで Eumenes に入れるときに最後の桁だけ上げる。
@@ -73,11 +73,33 @@
 - 造り物は物理に反しない形にする。道が渡る物は、人が本当に歩ける物にする（曲がった吊り橋や、尖った飛び石にしない）。
 - 原色に近い色を使わない。灰色を4割ほど混ぜた落ち着いた色にする。
 
+## 作った物の置き場所
+
+**作り直せる物は git に載せず、いつ消えてもよい場所に出す。取り返せない物は git に載せる**（利用者の決定、2026-12-26）。
+
+| 作った物 | 置き場所 | git | 掃除 |
+| --- | --- | --- | --- |
+| 確認の絵・動画・HTML・ログ・計測の結果・試作・途中の物。作り直せる完成品（作品の MP4、音付きの `play.html`） | `verification-reports/<作業名か道具名>/` | 載せない | 消える（`play.html` は残る） |
+| 外から取り寄せた大きな元データやモデル | `downloads/<名前>/` | 載せない | `--downloads` を付けたときだけ消える |
+| エピソードの録音（LARM が作った声・効果音・BGM） | 台本の隣の、同じ名前のフォルダ（`scripts/play/tales/<作品>/`） | 載せる | 消えない |
+| 画面が読む部品の GLB と WebP | `src/parts/<部品>/assets/`、`src/props/modelled/assets/` など | 載せる | 消えない |
+| 1点の部品として完成した、どのソフトでも読める GLB | `models/<作り元>/` | 載せる | 消えない |
+| GLB の確認の写真・値の両端の一覧・下書き・落第品・値を変えた試作・圧縮前の GLB | `verification-reports/models/` など | 載せない | 消える |
+| 台本、コード、最終の `.blend` | それぞれの作り元 | 載せる | 消えない |
+
+- 1つの作業の物は、`verification-reports/` に作業名のフォルダを1つ作り、全部その中に出す。直下にファイルを散らさない。設計書がある作業は、設計書と同じ名前にする。
+- 絵・動画・音・ログを、リポジトリの根や `scripts/`・`src/`・`docs/`・`spec/`・`test/` に出さない。`test/kept-files.test.ts` が、git に載る所にある物を種類と場所で調べ、`bun run check` を落とす。落ちたら `verification-reports/` へ移す。試験の方を直すのは、git に載せる物の種類を利用者と決めたときだけ。
+- 完成した GLB を手で写さない。`scripts/thing.ts`・`bake.ts`・`recipe.ts` を値や `--draft`・`--detail` を付けずに走らせると、検査に通った1点だけが `models/` に入り、写真は `verification-reports/` に出る。物の形や元のモデルを変えたら作り直す（物の全部は `bun scripts/things/keep.ts` で数秒）。足りない物、消した物の残り、形の古い物は `test/finished-models.test.ts` が落とす。街区や部屋のように値から組む場面は、部品ではないので `models/` に入れない。
+- `verification-reports/` に、後で要る物を置かない。確かめた結果は、`spec/` に文章と数字で書く。
+- 確認の絵は WebP で出す。前後を比べた絵は1枚に並べ、元の PNG は残さない。同じ絵を撮り直すときは、別名を増やさず上書きする。
+- 合意待ちの試作のように、しばらく残す物は、そのフォルダに `KEEP.md` を置き、1行目に理由と、いつ消してよいかを書く。用が済んだら `KEEP.md` を消す。
+- 掃除は `bun scripts/clean.ts`。何が消えるかを出すだけで、`--yes` を付けると消す。24時間以内に書かれた物は、`--all` を付けないと残る。**エージェントが `--yes` を付けるのは、頼まれたときだけ。** ほかの作業の物を手で消さない。
+
 ## 道具とファイル
 
-- モデル作りに Blender などの道具を使ってよい。git に残すのは、最終の `.blend`、画面で使う GLB と WebP、作るスクリプト、人の作り手が使う縮小した人体データ（`scripts/people/people.bin`）とそのライセンスの写し、見本の音だけ。
+- モデル作りに Blender などの道具を使ってよい。git に残すのは、最終の `.blend`、画面で使う GLB と WebP、作るスクリプト、人の作り手が使う縮小した人体データ（`scripts/people/people.bin`）とそのライセンスの写し、エピソードの録音と見本の音だけ。
   - 最終の `.blend` は `scripts/<作り元>/` の直下に、1つのモデルにつき1つ置く。
-  - ほかのリポジトリへ渡す GLB は `models/<作り元>/` に置く（いまは Kakudo の物流の画面に渡す `models/logistics/` だけ）。Eumenes には配らず、テーマも部品も読まない。
+  - 1点の部品として完成した、どのソフトでも読める GLB は `models/<作り元>/` に置く（利用者の決定、2026-12-26）。物の関数の `things/`、模様を焼いた `town/`・`steamtown/`・`ringtown/`・`craft/`・`hangar/`、レシピの `recipes/`、Kakudo の物流の画面に渡す `logistics/`。写真は置かない。Eumenes には配らず、テーマも部品も読まない。映像の素材としては `bun run film catalog` で探せる。
   - 途中の物（作業中や版違いの `.blend`、`.blend1`、圧縮前の GLB、焼き込みの絵、確認の写真）は載せず、`verification-reports/` に出す。
 - **Blender は、このMacで同時に2つまで動かす。** 誰が動かしたかを問わず、サブエージェントの分も数える。`scripts/workshop.ts` か `scripts/blender.ts` を通し、直接は起動しない。
 - README の紹介用の絵だけは `docs/images/` に置く（512×512、WebP の品質60、1枚 100 KB 以下）。

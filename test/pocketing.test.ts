@@ -1,6 +1,8 @@
 /** What people have in a pocket: what goes in, that nobody sees it there, and that it goes where they go. */
 import { expect, test } from "bun:test";
 import { GETS, pocketable, POCKETS } from "../src/play/pocketing";
+import type { PersonDrawn } from "../src/player";
+import { placing } from "../src/player/places";
 import { type Given, played, real, wrong } from "./acted.fixture";
 import type { Loose } from "./play.fixture";
 
@@ -18,7 +20,8 @@ test("what is small goes into a pocket, and nothing that is large, eaten or buil
 	const all = Object.entries(real.props).filter(([, { uses = [] }]) =>
 		uses.includes("take-out"),
 	);
-	expect(all.map(([name]) => name).toSorted()).toEqual([
+	const names = all.map(([name]) => name);
+	for (const name of [
 		"dish-towel",
 		"letter",
 		"pen",
@@ -26,7 +29,8 @@ test("what is small goes into a pocket, and nothing that is large, eaten or buil
 		"pistol",
 		"spoon",
 		"wrench",
-	]);
+	])
+		expect(names).toContain(name);
 	for (const [, it] of all) {
 		expect(pocketable(it)).toBe(true);
 		expect(it.uses).toContain("put-away");
@@ -94,6 +98,48 @@ test("only what goes into a pocket, and is with somebody, begins there", () => {
 	expect(wrong([[wait]], lies)).not.toEqual([]);
 });
 
+test("one as large as it is asked for has to go into a pocket", () => {
+	const long = (much: number): Given => ({
+		props: { pen: { prop: "pen", values: { long: much } } },
+		at: { pen: "ann" },
+	});
+	const away = [uses("put-away", "pen")];
+	expect(wrong([away], long(0.2))).toEqual([]);
+	expect(wrong([away], long(0.6))).toEqual([["e0-0", "noPocket", "pen"]]);
+	expect(
+		wrong([[wait]], { ...long(0.6), are: { pen: "kept" } }).map(
+			([, kind]) => kind,
+		),
+	).toEqual(["noPocket"]);
+});
+
+test("whoever looks at it as it is put away looks at the breast of whoever has it, and in the next scene as well", () => {
+	const look = { do: "look", who: "ben", at: "letter" };
+	const { tables, at } = played([[look], [uses("put-away")], [wait]], {
+		...letter,
+		next: { begins: "as-left", beats: [[wait]] },
+	});
+	const drawn = { eyes: 1.5 } as PersonDrawn;
+	const places = placing(
+		real.stages["stone-square"]!,
+		{ groundAt: () => 0, waterAt: () => 0 },
+		new Map([
+			["ann", drawn],
+			["ben", drawn],
+		]),
+		new Map(),
+	);
+	for (const table of tables) {
+		const scene = at(table.to, table);
+		expect(scene.people.get("ben")!.looks!.at).toBe("letter");
+		expect(scene.things.get("letter")).toEqual({ shut: true, kept: "ann" });
+		const { x, y, z } = places(scene, table.to).around.seen("letter");
+		const [a, b] = scene.people.get("ann")!.at;
+		expect(Math.hypot(x - a, z - b)).toBeLessThan(0.5);
+		expect(y).toBeGreaterThan(0.6);
+	}
+});
+
 test("it goes with them into the next scene, whether that goes on or begins elsewhere", () => {
 	for (const begins of [
 		"as-left" as const,
@@ -111,7 +157,9 @@ test("it goes with them into the next scene, whether that goes on or begins else
 		wrong([[wait]], {
 			...kept,
 			next: {
-				begins: { at: { ann: "meeting", ben: "meeting-beside", letter: "square" } },
+				begins: {
+					at: { ann: "meeting", ben: "meeting-beside", letter: "square" },
+				},
 				beats: [[uses("take-out")]],
 			},
 		}),

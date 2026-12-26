@@ -4,10 +4,18 @@ data/
 .env*
 *.tgz
 *.tsbuildinfo
-# Pictures and reports of its tests.
+# What can be made again or fetched again (AGENTS.md, 「作った物の置き場所」). `bun scripts/clean.ts` deletes it.
 verification-reports/
+downloads/
 test-results/
 playwright-report/
+*.log
+*.bak
+*.tmp
+.DS_Store
+*.mp4
+*.mov
+*.webm
 # What the scripts make on their way: pictures to look at, and Blender's and Python's own leavings.
 __pycache__/
 *.pyc
@@ -44,3 +52,6 @@ __pycache__/
 /scripts/**/*.tiff
 /scripts/**/*.exr
 /scripts/**/*.hdr
+# Sounds are kept as MP3.
+/scripts/**/*.wav
+/scripts/**/*.opus

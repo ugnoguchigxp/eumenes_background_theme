@@ -17,6 +17,7 @@ import type { Fitted, PropDrawn } from "../../../src/player";
 import type { Acted } from "./act";
 import {
 	belts,
+	bracelets,
 	collars,
 	type Dressed,
 	facing,
@@ -26,6 +27,8 @@ import {
 	pins,
 	type Posed,
 	type Rig,
+	rings,
+	spectacles,
 	type Stance,
 	veils,
 } from "./people";
@@ -180,6 +183,9 @@ export function wardrobe(model: Model, rig: Rig) {
 		neck: collars(model, rig),
 		hair: pins(model, rig),
 		waist: belts(model, rig),
+		eyes: spectacles(model, rig),
+		wrist: bracelets(model, rig),
+		finger: rings(model, rig),
 	};
 	const bone = (name: string) => rig.names.indexOf(name);
 
@@ -190,6 +196,10 @@ export function wardrobe(model: Model, rig: Rig) {
 		on: Exclude<Worn, "face">,
 	): Made {
 		const { object, shapes } = shapesOf(thing);
+		if (on === "eyes")
+			object.traverse((it) => {
+				if (it instanceof Mesh) it.castShadow = false;
+			});
 		const all = shapes.map(({ at }) => at);
 		const parts = shapes.map((shape) => {
 			const laid = lays[on](dressed, shape.at, all);

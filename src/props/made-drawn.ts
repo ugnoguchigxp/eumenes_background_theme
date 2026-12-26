@@ -6,12 +6,14 @@ import { heldFiles } from "../parts/household/held-files";
 import { stuffNames, type StuffName, stuffOf } from "../parts/household/kinds";
 import { fetchThings } from "../parts/household/read";
 import type { Bulk, PropDrawn } from "../player/drawn";
-import { washedWith, type Part } from "../things/kit/thing";
+import type { Part } from "../things/kit/thing";
+import { colourAt, coloursOf, cutFor } from "../things/kit/washes";
 import { celled, METAL_SHADE, SHADE } from "./cel";
 import { colourOf, content, isLit, stream, turning } from "./changing";
 import type { HouseholdFile } from "./household";
 import { grainOf } from "./grain-glsl";
 import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
+import { written } from "./written";
 
 type Rgb = readonly [number, number, number];
 /** How much darker a thing is towards its foot. */
@@ -22,7 +24,7 @@ const METAL = 0.55;
 const GLASS = 0.34;
 /** A stuff of the household without its pattern: one colour, and what it is lower down; `grained`: with what is seen of that. */
 function paintOf(stuff: StuffName, grained: boolean) {
-	const { colour, look, metal } = stuffOf(stuff);
+	const { colour, look, metal, hides } = stuffOf(stuff);
 	const rgb = (k: number) => colour.map((c) => (c / 255) * k) as never as Rgb;
 	if (isLit(stuff))
 		return { from: rgb(1), to: rgb(1), shade: [1, 1, 1] as const, thin: true };
@@ -33,13 +35,20 @@ function paintOf(stuff: StuffName, grained: boolean) {
 		shade: grain === "metal" ? METAL_SHADE : SHADE,
 		...(grain && { grain }),
 		...(grain === "metal" && { metal: METAL }),
-		...(grain === "glass" && { covers: GLASS }),
+		...(hides !== undefined && { covers: hides }),
+		...(grain === "glass" && hides === undefined && { covers: GLASS }),
 	};
 }
 
 type Shaped = Pick<Part, "stuff" | "shape" | "washes">;
 /** Shapes of one colour as one, from the middle of the thing; `much` grows from its top to its foot. */
-function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
+function joined(
+	whole: readonly Shaped[],
+	{ placed, turned, size }: Held,
+): Mesh {
+	const parts = whole.map((part) =>
+		part.washes ? { ...part, shape: cutFor(part.shape, part.washes) } : part,
+	);
 	const many = parts.reduce((n, { shape }) => n + shape.position.length, 0);
 	const faces = parts.reduce((n, { shape }) => n + shape.index.length, 0);
 	const [position, normal] = [new Float32Array(many), new Float32Array(many)];
@@ -52,9 +61,12 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 	for (const [k, { shape, stuff, washes }] of parts.entries()) {
 		if (washes)
 			painted.set(
-				washedWith(shape, [stuff, ...washes].map(colourOf)).map(
+				coloursOf(shape, colourAt(stuff, washes, colourOf)).map(
 					(c, i) =>
-						c * mix(FOOT, 1, shape.position[i - (i % 3) + 1]! / size[1]),
+						c *
+						(isLit(stuff)
+							? 1
+							: mix(FOOT, 1, shape.position[i - (i % 3) + 1]! / size[1])),
 				),
 				corner * 3,
 			);
@@ -78,7 +90,7 @@ function joined(parts: readonly Shaped[], { placed, turned, size }: Held) {
 			piece: { size: 1, data: piece },
 			...(washes && { painted: { size: 3, data: painted } }),
 		},
-	} satisfies Mesh;
+	};
 }
 
 /** All that is painted the same is drawn at once. */
@@ -181,16 +193,14 @@ export const drawnBy =
 		/** How much of it is eaten, and what shows that as soon as its file is there. */
 		let eaten = 0;
 		let bite: ((much: number) => void) | undefined;
-		const ready =
+		const shapes =
 			make.file &&
 			shapesIn(make.file).then((parts) => {
 				if (over) return;
 				({ bite } = put(drawn(parts, held, make.grained, make.within)));
 				bite?.(eaten);
 			});
-		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
-		ready?.catch(() => {});
-		if (!ready)
+		if (!shapes)
 			put(
 				drawn(
 					thing.parts.filter(
@@ -204,6 +214,10 @@ export const drawnBy =
 			...rest,
 			lid: put(drawn(parts, held, make.grained)).object,
 		}));
+		const text = thing.faces && put(written(thing.faces, held));
+		const ready = shapes ?? text?.ready;
+		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
+		ready?.catch(() => {});
 		type Lid = (typeof lids)[number];
 		const turnTo = (by: (most: number) => number) => {
 			for (const { lid, most, turn } of lids) {
@@ -262,6 +276,7 @@ export const drawnBy =
 			...(works && { works }),
 			...(steered && { steers: steered }),
 			...(make.wears && { wears: { on: make.wears } }),
+			...(text?.ready && { writes: text.set }),
 			...(within && {
 				fills: {
 					brim: held.size[1] - middle,

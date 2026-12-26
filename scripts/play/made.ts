@@ -19,10 +19,13 @@ import { barrel } from "../../src/things/barrel";
 import { basket } from "../../src/things/basket";
 import { bed } from "../../src/things/bed";
 import { blade } from "../../src/things/blade";
+import { board } from "../../src/things/board";
 import { boat } from "../../src/things/boat";
+import { bracelet } from "../../src/things/bracelet";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
 import { drivingseat } from "../../src/things/drivingseat";
+import { eyewear } from "../../src/things/eyewear";
 import { fridge } from "../../src/things/fridge";
 import { hammer } from "../../src/things/hammer";
 import { hob } from "../../src/things/hob";
@@ -33,10 +36,12 @@ import { letter } from "../../src/things/letter";
 import { lever } from "../../src/things/lever";
 import { logo } from "../../src/things/logo";
 import { mug } from "../../src/things/mug";
+import { necklace } from "../../src/things/necklace";
 import { pen } from "../../src/things/pen";
 import { phone } from "../../src/things/phone";
 import { pistol } from "../../src/things/pistol";
 import { plate } from "../../src/things/plate";
+import { ring } from "../../src/things/ring";
 import { scabbard } from "../../src/things/scabbard";
 import { shield } from "../../src/things/shield";
 import { sofa } from "../../src/things/sofa";
@@ -52,7 +57,7 @@ import { wrench } from "../../src/things/wrench";
 
 type Made = Pick<
 	PropPlan,
-	"version" | "can" | "alike" | "seenInto" | "wiped" | "slows"
+	"version" | "can" | "alike" | "seenInto" | "backs" | "wiped" | "slows"
 > & {
 	/** What people read. */
 	label: string;
@@ -175,6 +180,19 @@ export const made: Readonly<Record<string, Made>> = {
 		}),
 		wiped: true,
 	},
+	board: {
+		version: 1,
+		label: "黒板・ホワイトボード",
+		can: [],
+		backs: true,
+		make: onStage(board, {
+			means:
+				"A blackboard or a whiteboard, with words written on it by hand that those who watch can read: on wheels for a class or a meeting, or small on an easel before a café. It stands behind whoever is at its mark, faces where they do and takes up the ground to both sides, so its mark is best left empty; nobody here writes on it or moves it",
+			only: { stands: ["wheels", "easel"] },
+			most: { wide: 2.4, face: 1.2, up: 1 },
+			grained: true,
+		}),
+	},
 	toilet: {
 		version: 1,
 		label: "便器",
@@ -279,6 +297,60 @@ export const made: Readonly<Record<string, Made>> = {
 			means:
 				"A sword in its sheath, or the sheath alone, that somebody has on from the beginning of a scene; nobody can draw it",
 			most: { long: 1 },
+		}),
+	},
+	glasses: {
+		version: 1,
+		label: "めがね",
+		can: both,
+		make: onStage(eyewear, {
+			hand: "one",
+			wears: "eyes",
+			means:
+				"A pair of glasses with clear lenses; one can put them on over the eyes",
+		}),
+	},
+	sunglasses: {
+		version: 1,
+		label: "サングラス",
+		can: both,
+		make: onStage(eyewear, {
+			hand: "one",
+			wears: "eyes",
+			usual: { lens: "smoke", shape: "wayfarer", frame: "black-steel" },
+			means: "A pair of dark sunglasses; one can put them on over the eyes",
+		}),
+	},
+	ring: {
+		version: 1,
+		label: "指輪",
+		can: both,
+		make: onStage(ring, {
+			hand: "one",
+			wears: "finger",
+			means:
+				"A finger ring, plain or set with a stone; one can put it on a finger",
+		}),
+	},
+	bracelet: {
+		version: 1,
+		label: "腕輪",
+		can: both,
+		make: onStage(bracelet, {
+			hand: "one",
+			wears: "wrist",
+			means:
+				"A bracelet, bangle, cuff or beaded band; one can put it on round a wrist",
+		}),
+	},
+	pendant: {
+		version: 1,
+		label: "ペンダント",
+		can: both,
+		make: onStage(necklace, {
+			wears: "neck",
+			means:
+				"A necklace, chain with pendant, pearl strand or choker; one can put it on round the neck",
 		}),
 	},
 	staff: {
@@ -491,6 +563,7 @@ function known({ make, can }: Made): Partial<PropPlan> {
 	];
 	const room = () => roomOf(held);
 	if (pocketable({ can, uses: own, room })) own.push("take-out", "put-away");
+	if (make.wears && can.includes("pickUp")) own.push("put-on", "take-off");
 	return {
 		...seat,
 		...(top && { bears: (asked) => bearingOf(make(asked)) ?? top }),
@@ -505,7 +578,7 @@ function known({ make, can }: Made): Partial<PropPlan> {
 /** The same as whoever writes a script and whoever checks it have to know them. */
 export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 	Object.entries(made).map(([name, one]) => {
-		const { version, can, alike, seenInto, wiped, slows, make } = one;
+		const { version, can, alike, seenInto, backs, wiped, slows, make } = one;
 		return [
 			name,
 			{
@@ -513,6 +586,7 @@ export const plans: Readonly<Record<string, PropPlan>> = Object.fromEntries(
 				can,
 				...(alike && { alike }),
 				...(seenInto && { seenInto }),
+				...(backs && { backs }),
 				...(wiped && { wiped }),
 				...(slows && { slows }),
 				...known(one),

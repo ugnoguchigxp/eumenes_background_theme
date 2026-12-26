@@ -4,17 +4,13 @@ import {
 	cornered,
 	drawn,
 	type Flat,
-	type Mesh,
 	meshOf,
 	oval,
 	post,
 	raised,
 	rounds,
-	scored,
 	solid,
-	type V,
 } from "../algorithms/solid";
-import { clamp } from "../algorithms/vector";
 import { type Mark, markNames, marks } from "./kit/marks";
 import { thing, type Part } from "./kit/thing";
 
@@ -27,14 +23,12 @@ const ACROSS = 0.68;
 const REACH = 0.82;
 /** So much is taken off its edges. */
 const BEVEL = 0.011;
-/** How fine its curves are drawn, in the numbers of its path: most are 24 wide. */
-const FINE = 0.02;
+/** How far off its curves may be, in the numbers of its path, of which most are 24 wide: less than half a pixel, if it fills 512. */
+const FINE = 0.018;
 /** How thick a bar or a pin is, how high a foot, and how far over that hangs what stands on a pin. */
 const BAR = 0.026;
 const FOOT = 0.06;
 const HANGS = 0.035;
-/** A colour that goes over into another does so in so many steps. */
-const STEPS = 2;
 
 /** Where outlines meet a line: how high, straight over a place (`k` is 0), or how far out, at a height (1). */
 function meets(rings: readonly (readonly Flat[])[], k: 0 | 1, at: number) {
@@ -85,9 +79,10 @@ export const logo = thing({
 	},
 	make({ mark, wide, thickness, board, foot }) {
 		const own: Mark = marks[mark];
+		const fine = board === "none" ? FINE : (own.fine ?? FINE) / ACROSS;
 		const shapes = own.layers.map((layer) => ({
 			layer,
-			drawings: drawn(layer.path, FINE),
+			drawings: drawn(layer.path, fine),
 		}));
 		const places = shapes.flatMap(({ drawings }) => drawings.flat(2));
 		const ends = ([0, 1] as const).map((k) => {
@@ -136,8 +131,8 @@ export const logo = thing({
 			boxed(
 				plate,
 				board === "round"
-					? oval(wide, wide, 72)
-					: cornered(wide, wide, 0.23 * wide, 10),
+					? oval(wide, wide, 48)
+					: cornered(wide, wide, 0.23 * wide, 8),
 				rounds(
 					[
 						[-edge, -deep / 2],
@@ -145,7 +140,7 @@ export const logo = thing({
 						[0, deep / 2, edge],
 						[-edge, deep / 2],
 					],
-					4,
+					3,
 				),
 			);
 			bent(plate, ([x, y, z]) => [x, centre - z, y]);
@@ -170,21 +165,18 @@ export const logo = thing({
 						flush: over || board !== "none",
 					},
 				);
-			const ways = washes.map(({ from, to }) => {
-				const [a, b] = [on(from), on(to)];
-				const [x, y] = [b[0] - a[0], b[1] - a[1]];
-				const long = x * x + y * y;
-				const way: V = [x / long, y / long, 0];
-				return { way, from: a[0] * way[0] + a[1] * way[1] };
-			});
-			for (const { way, from } of ways)
-				for (let k = 0; k <= STEPS; k++) scored(box, way, from + k / STEPS);
-			const shape = meshOf(box);
 			parts.push({
 				name: i ? `mark-${i + 1}` : "mark",
 				stuff,
-				shape: washes.length ? washed(shape, ways) : shape,
-				...(washes.length && { washes: washes.map(({ stuff }) => stuff) }),
+				shape: meshOf(box),
+				...(own.turns && { turns: on(middle) }),
+				...(washes.length && {
+					washes: washes.map(({ stuff, from, to }) => ({
+						stuff,
+						from: on(from),
+						to: on(to),
+					})),
+				}),
 			});
 		}
 
@@ -208,13 +200,16 @@ export const logo = thing({
 					wide * (own.feet && board === "none" ? 0.94 : 0.56),
 					Math.max(0.24 * wide, 1.5 * (board === "none" ? thick : deep)),
 					0.03 * wide,
+					3,
 				),
-				rounds([
-					[-round / 2, 0],
-					[0, round / 2],
-					[0, FOOT * wide, round],
-					[-round, FOOT * wide],
-				]),
+				rounds(
+					[
+						[0, 0],
+						[0, FOOT * wide, round],
+						[-round, FOOT * wide],
+					],
+					2,
+				),
 			);
 			parts.push({ name: "foot", stuff: "walnut", shape: meshOf(block) });
 			if (pinned) {
@@ -227,7 +222,7 @@ export const logo = thing({
 					[x, FOOT * wide * 0.5, 0],
 					[x, under + 0.03 * wide, 0],
 					[bar, bar],
-					{ bevel: 0 },
+					{ sides: 8, bevel: 0 },
 				);
 				parts.push({ name: "pin", stuff: "steel", shape: meshOf(pin) });
 			}
@@ -255,23 +250,3 @@ export const logo = thing({
 		};
 	},
 });
-
-/** How much of each colour that is laid over it there is at each of its corners. */
-function washed(shape: Mesh, ways: readonly { way: V; from: number }[]): Mesh {
-	const { position } = shape;
-	const size = ways.length as 1 | 2 | 3;
-	const data = new Float32Array((position.length / 3) * size);
-	for (let i = 0; i < position.length / 3; i++) {
-		// (What is laid on later hides what was there.)
-		let left = 1;
-		for (let k = size - 1; k >= 0; k--) {
-			const { way, from } = ways[k]!;
-			const gone =
-				position[i * 3]! * way[0] + position[i * 3 + 1]! * way[1] - from;
-			const much = left * (1 - clamp(gone));
-			data[i * size + k] = much;
-			left -= much;
-		}
-	}
-	return { ...shape, extra: { ...shape.extra, washed: { size, data } } };
-}

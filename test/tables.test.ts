@@ -1,4 +1,4 @@
-/** A table that a work brings: what lies on it, how high that is, and what is too much for it. */
+/** A table that a work brings: what lies on it, how high that is, and what is too much for it; and a board, that stands behind all that. */
 import { expect, test } from "bun:test";
 import { made, plans } from "../scripts/play/made";
 import { registered } from "../scripts/play/registered";
@@ -249,4 +249,68 @@ test("how much room a top has is told by its shape, whatever that is", () => {
 
 test("whoever writes is told that something may lie on it", () => {
 	expect(digest(registered)).toContain("- table (to lay one thing on): ");
+});
+
+test("a board stands behind whoever is at its mark, in the way of nothing before them", () => {
+	const things = { board: ["board"] as Asked, table: ["table"] as Asked, mug };
+	const all = { ...square, board: "square" };
+	const [one] = played(work("stone-square", all, things, [takes, puts]));
+	const { at, spot } = registered.stages["stone-square"]!.marks.square!;
+	const now = sceneAt(one!, one!.to);
+	const stands = now.things.get("board") as { at: readonly number[] };
+	expect(stands.at[0]).toBeCloseTo(at[0], 6);
+	// (Whoever is there is between it and what is before them.)
+	expect((stands.at[1]! - at[1]) * (spot[1] - at[1])).toBeLessThan(0);
+	expect(highOf(stands)).toBe(0);
+	expect(highOf(now.things.get("mug"))).toBeCloseTo(0.72, 6);
+
+	// It is on the floor behind the counter too, but there is no such place without a mark, nor in water, nor for two.
+	const alone = (stage: string, at: Record<string, string>) =>
+		faults(work(stage, at, { a: ["board"], b: ["board"] }));
+	expect(alone("kitchen", { a: "sink" })).toEqual([]);
+	expect(alone("kitchen", { a: "table-middle" })).toEqual([
+		["standsOn", "one", "a", "table-middle"],
+	]);
+	expect(alone("river-bank", { a: "shallows" })).toEqual([
+		["standsOn", "one", "a", "shallows"],
+	]);
+	expect(alone("stone-square", { a: "square", b: "square" })).toEqual([
+		["crowded", "one", "a", "b", "square"],
+	]);
+});
+
+test("whoever falls or staggers back does so where there is no board", () => {
+	const after = (how: string, board: string) =>
+		faults(
+			work("stone-square", { ann: "square", board }, { board: ["board"] }, [
+				{ do: "startle", who: "ann", how },
+			]),
+		);
+	for (const how of ["flat", "asleep"])
+		expect(after(how, "square")).toEqual([["fallsOn", "a0e", "ann", "board"]]);
+	expect(after("stagger", "square")).toEqual([
+		["staggersInto", "a0e", "ann", "board"],
+	]);
+	expect(after("prone", "square")).toEqual([]);
+	for (const how of ["flat", "asleep", "stagger"])
+		expect(after(how, "tower")).toEqual([]);
+});
+
+test("words that are too long are told of, and cut", () => {
+	const raw = work(
+		"stone-square",
+		{ board: "square" },
+		{ board: ["board", { words: "あ".repeat(300) }] },
+	);
+	const { faults: all } = check(raw, registered);
+	expect(all.map(({ kind, names }) => [kind, ...names])).toEqual([
+		["tooLong", "board", "words", "240"],
+	]);
+	expect(all[0]!.fix).toEqual([
+		{
+			op: "change",
+			id: "board",
+			set: { values: { words: "あ".repeat(240) } },
+		},
+	]);
 });

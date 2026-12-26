@@ -12,8 +12,26 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# (Together the first two are package.json's `check`. The browser tests need a graphics card and are not in it.)
 jobs:
-  check:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check:still
+  # All of them on one machine would take longer than a run may.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -23,9 +41,10 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      # Voices are cut and packed with it, also by the tests.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
       - run: bun install --frozen-lockfile
-      # The list of checks is package.json's `check`. The browser tests need a graphics card and are not in it.
-      - run: bun run check
+      - run: bun run test --shard=${{ matrix.shard }}/4
   # The studio has packages and checks of its own, and reads the repository's sources with the repository's packages.
   studio:
     runs-on: ubuntu-24.04
@@ -37,6 +56,8 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      # Voices are cut and packed with it, also by the tests.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
       - run: bun install --frozen-lockfile
       - run: bun install --frozen-lockfile
         working-directory: studio

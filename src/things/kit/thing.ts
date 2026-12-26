@@ -7,9 +7,15 @@ import { seeded } from "../../algorithms/limits";
 import type { Mesh } from "../../algorithms/mesh";
 import { randomOf } from "../../algorithms/random";
 import type { Flat } from "../../algorithms/solid";
-import { type Asked, understood, type Values } from "../../algorithms/values";
+import {
+	type Asked,
+	understood,
+	type WordedValues,
+} from "../../algorithms/values";
 import type { V } from "../../algorithms/vector";
+import type { Written } from "../../algorithms/writing";
 import type { StuffName } from "../../parts/household/kinds";
+import type { Wash } from "./washes";
 
 export type Part = {
 	name: string;
@@ -17,8 +23,10 @@ export type Part = {
 	shape: Mesh;
 	/** The joint that it moves with. */
 	on?: string;
-	/** Stuffs whose colours are laid over its own: how much of each, its shape says of every corner, as `washed`. */
-	washes?: readonly StuffName[];
+	/** It looks the same when it is turned half round about this place of its front: a file needs only half of it. */
+	turns?: Flat;
+	/** Other colours that are laid over its own, one after the other (./washes.ts). */
+	washes?: readonly Wash[];
 };
 /** Where a part turns, or is taken off if it does not turn. */
 export type Joint = {
@@ -63,6 +71,21 @@ type Reach = Grip & { along: V };
 export type Second = Omit<Part, "on"> & { from: V };
 /** What it can be filled with: the wall inside, from its floor up to where it is full, as places so far out and so high. */
 export type Fills = { inside: readonly Flat[]; stuff: StuffName };
+/**
+ * What is written by hand on a flat face of it: the middle of that, which way is up on it and which way it looks. `mark` is
+ * what the other colour is of, and `wiped` how much of what was there before is left, 0 to 1.
+ */
+export type Face = Pick<Written, "wide" | "high"> & {
+	at: V;
+	up: V;
+	out: V;
+	with: "chalk" | "pen";
+	ink: StuffName;
+	mark: StuffName;
+	wiped: number;
+	/** Nothing, if there is nothing on it but that. */
+	text?: Omit<Written, "wide" | "high"> & { seed: number };
+};
 /** Where something else may lie on it or in it: the middle of the place, how large that is, and how high it is if there is an end to it. */
 export type Spot = { at: V; wide: number; deep: number; high?: number };
 
@@ -104,27 +127,12 @@ export type Made = {
 	 */
 	steers?: { round: number; thick: number };
 	seconds?: readonly Second[];
+	faces?: readonly Face[];
 };
 export type Thing = Made & {
 	/** All that it takes up, shut: wide, high and deep. */
 	size: V;
 };
-
-/** The colour of each corner of a shape that has others laid over its own, which comes first: three numbers a corner. */
-export function washedWith(
-	{ position, extra }: Mesh,
-	[own, ...others]: readonly (readonly [number, number, number])[],
-) {
-	const { size, data } = extra.washed!;
-	return position.map((_, i) => {
-		const [corner, k] = [Math.floor(i / 3), i % 3];
-		return others.reduce(
-			(sum, other, n) =>
-				sum + (other[k]! - own![k]!) * data[corner * size + n]!,
-			own![k]!,
-		);
-	});
-}
 
 /** The two grips of a thing that is the same on both sides, from the left one. */
 export const alike = ({ palm, into, ...grip }: Grip) => ({
@@ -169,7 +177,7 @@ function sizeOf(parts: readonly Part[]): V {
  * A thing that can be made. `make` has to come to something whatever is asked of it within the table, all at once too:
  * what does not go together it sees to itself. A value called `high` is how high all of it is, to half a millimetre.
  */
-export function thing<const T extends Values>({
+export function thing<const T extends WordedValues>({
 	means,
 	values,
 	make,
@@ -192,6 +200,6 @@ export function thing<const T extends Values>({
 }
 
 /** A thing as those see it who do not know which it is: what they ask of it is looked at when they do. */
-export type Making = { means: string; values: Values } & {
+export type Making = { means: string; values: WordedValues } & {
 	make(asked?: Readonly<Record<string, unknown>>, seed?: number): Thing;
 }["make"];

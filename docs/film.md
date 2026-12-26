@@ -24,6 +24,7 @@ bun run film frame examples/film/cup/main.ts --at 1.5
 | [コーヒーのマグ](../examples/film/cup/main.ts) | 3秒。物の生成、液面、影、移動するカメラ |
 | [天体模型](../examples/film/orrery/main.ts) と [動き](../examples/film/orrery/motion.ts) | 6秒。固定カメラ、蝶番、伸縮する支柱、親子の回転、ループ |
 | [字幕と効果音](../examples/film/sound/main.ts) | 天体模型に手元の音を重ねる |
+| [黒板に書いていく](../examples/film/board/main.ts) | 8秒。1画ずつ書く黒板、寄りのカメラ |
 | [カット編集](../examples/film/edit/main.ts) | 8秒。2素材の切り出しと連結 |
 | [地震で揺れるカメラ](../examples/film/quake/main.ts) | 8秒。同じ部屋を弱い・強い・激しいの3通りで撮り比べる |
 | [海沿いを走る列車](../works/autumn-train/main.ts) | 15秒。着席、視線、表情、寄り、車窓、反射の比較 |
@@ -94,7 +95,7 @@ bun run film render examples/film/edit/main.ts --cache
 
 Edit の cuts に名前、編集ファイルからの相対パス、使うコマ数を並べる。素材内の開始コマ offset と候補 take は任意。同じ寸法と fps の Film と台本を使える。入れ子の編集リストには対応しない。撮影では指定区間に必要な素材を順に読み、検査時は全カットを準備する。音のある素材は全体の合成結果から区間を切り出す。コマ n の境界は `floor(n × 48000 / fps)` 番目のサンプル。音声はステレオで、無音のカットも尺を保つ。
 
-`--cache` は再現可能な作品にだけ付ける。生成されたコードと同梱素材の内容、候補、寸法、実行環境ごとに圧縮前の画素を可逆圧縮し、観測値と一緒にコマ単位で保存する。中断後は同じ命令で再開する。変更した依存を含む素材は描き直す。音の合成と動画の符号化は毎回行う。時刻や環境による外部の状態が絵に影響する場合は `--cache` を外す。保存先は `verification-reports/film/.cache/` で、自動削除は行わない。
+`--cache` は再現可能な作品にだけ付ける。生成されたコードと同梱素材の内容、候補、寸法、実行環境ごとに圧縮前の画素を可逆圧縮し、観測値と一緒にコマ単位で保存する。中断後は同じ命令で再開する。変更した依存を含む素材は描き直す。音の合成と動画の符号化は毎回行う。時刻や環境による外部の状態が絵に影響する場合は `--cache` を外す。`verification-reports/film/.cache/` に保存し、掃除（`bun scripts/clean.ts --yes`）をするまで残る。
 
 ## 検査と結果
 

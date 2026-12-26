@@ -57,7 +57,7 @@ export const drawnModel =
 	(name: ModelName) =>
 	(asked: Asked = {}): PropDrawn => {
 		const model: Model = models[name];
-		const { size, grip, opens, falls } = model;
+		const { size, grip, opens, falls, fold } = model;
 		const middle: V = [0, size[1] / 2, 0];
 		const object = new Group();
 		object.matrixAutoUpdate = false;
@@ -114,20 +114,36 @@ export const drawnModel =
 				},
 			};
 		}
-		if (!opens) return own;
-		const { at, most, edge, inside } = opens;
+		const joint = fold ?? opens;
+		if (!joint) return own;
+		const { at, most, edge } = joint;
 		const hinge = sub(at, middle);
 		const back = new Matrix4().makeTranslation(-hinge[0], -hinge[1], -hinge[2]);
+		const turns = (much: number) => {
+			lid.matrix
+				.makeRotationX(most * much)
+				.setPosition(...hinge)
+				.multiply(back);
+			lid.matrixWorldNeedsUpdate = true;
+		};
+		if (!opens)
+			return {
+				...own,
+				turns,
+				works(much) {
+					const turn = (it: V) => about([1, 0, 0], most * much, it);
+					return {
+						palm: add(hinge, turn(sub(edge, at))),
+						into: [1, 0, 0],
+						along: turn([0, 1, 0]),
+						tips: true,
+					};
+				},
+			};
 		return {
 			...own,
 			opens: {
-				set(much) {
-					lid.matrix
-						.makeRotationX(most * much)
-						.setPosition(...hinge)
-						.multiply(back);
-					lid.matrixWorldNeedsUpdate = true;
-				},
+				set: turns,
 				grips(much) {
 					const turn = (it: V) => about([1, 0, 0], most * followed(much), it);
 					return pair({
@@ -136,7 +152,7 @@ export const drawnModel =
 						into: turn([-0.8, 0, 0.6]),
 					});
 				},
-				inside: sub(inside, middle),
+				inside: sub(opens.inside, middle),
 				floor: true,
 			},
 		};

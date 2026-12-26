@@ -1,6 +1,6 @@
 /** What belongs to a river or a pond among all that stands there: its bridge, boats, reeds, stones and lilies, and a fence along it. */
 import { type BoatName, boats } from "../boat";
-import { type BridgeAsked, deckOf, HALF } from "../bridge";
+import { besides, type BridgeAsked, deckOf, HALF } from "../bridge";
 import { randomOf } from "../random";
 import { mostAt, type Sight } from "../sights";
 import { hash2 } from "../value-noise";
@@ -46,6 +46,23 @@ export function bridgeOver(
 		},
 	};
 }
+/** Where lamps may stand by a bridge, on blocks of stone against its ends and as high as one stands there: for each corner some places, those behind it first. */
+export function lampsBy({ x, z, asked }: BridgePut) {
+	const { style, span, round } = asked;
+	const deck = deckOf(style, span, round);
+	const corners = [
+		[-1, -1],
+		[1, -1],
+		[1, 1],
+		[-1, 1],
+	] as const;
+	return corners.map(([side, on]) =>
+		besides(style, side).map((more) => {
+			const off = side * (span / 2 + more);
+			return { x: x + off, z: z + on * (HALF + 0.22), up: deck.at(off) };
+		}),
+	);
+}
 /** The deck of a bridge, or of a jetty, as one stands on it: nothing beside them. */
 export function boardsOf(
 	{ water }: Layout,
@@ -90,6 +107,21 @@ function floats(
 			return dry(x + a * c + b * s, z - a * s + b * c) < -FREE / 2;
 		});
 	});
+}
+/** Whether two boats of a kind lie clear of each other: neither is in what the other takes up, along it and across. */
+function clear(
+	{ long, wide }: { long: number; wide: number },
+	one: Omit<BoatPut, "seed">,
+	other: Omit<BoatPut, "seed">,
+) {
+	const [c, s] = [Math.cos(one.turn), Math.sin(one.turn)];
+	const [x, z] = [other.x - one.x, other.z - one.z];
+	const slant = other.turn - one.turn;
+	const [a, b] = [Math.abs(Math.cos(slant)), Math.abs(Math.sin(slant))];
+	return (
+		Math.abs(x * s + z * c) > (long + long * a + wide * b) / 2 + FREE ||
+		Math.abs(x * c - z * s) > (wide + wide * a + long * b) / 2 + FREE
+	);
 }
 /** As many boats as are asked for, as far as there is room: by the bank, out of the way of ships, and before nobody. */
 export function mooredOn(
@@ -141,7 +173,7 @@ export function mooredOn(
 				x - wide > jetty.to ||
 				x + wide < jetty.from ||
 				z + deep < jetty.ends) &&
-			there.every((it) => Math.hypot(it.x - x, it.z - z) > kind.long * 0.8) &&
+			there.every((it) => clear(kind, it, { x, z, turn: heads })) &&
 			[-0.4, -0.2, 0, 0.2, 0.4].every(
 				(t) =>
 					mostAt(

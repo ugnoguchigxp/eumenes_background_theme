@@ -41,7 +41,10 @@ export function grappling(
 	const push = PUSHES * sway;
 	bones.hips.z += much * (push - BACK);
 	bones.hips.y -= much * DOWN;
-	bones.add("hips", about(Y, 4 * sway * much).multiply(about(X, 0.7 * BENT * much)));
+	bones.add(
+		"hips",
+		about(Y, 4 * sway * much).multiply(about(X, 0.7 * BENT * much)),
+	);
 	for (const name of ["spine_1", "spine_2", "spine_3"])
 		bones.add(name, about(X, 0.1 * BENT * much));
 	bones.add("spine_1", about(Z, -7 * much));

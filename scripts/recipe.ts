@@ -7,7 +7,8 @@
  * What comes out is held against what a file has to be like (./models/check.ts) and the recipe's own limits. What
  * is built is held against its part's own shader as well, and what has pictures that lie side by side against its
  * pattern drawn all over it: their mean colours must be the same. (A draft is not; trees and water never are.) A
- * file that falls short is told of, and goes to `faulty` with its sheet. All go to
+ * file that falls short is told of, and goes to `faulty` with its sheet. With nothing asked of it, it is a finished
+ * model and goes to models/recipes, which git keeps; all else, and every sheet, goes to
  * verification-reports/models/recipes (not kept by git). No server is needed.
  */
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -157,7 +158,11 @@ const { said, picture } = await studio.ask(
 );
 await studio.close();
 const called = draft ? `${name}-draft` : name;
-const places = { assets: out, aside: join(out, "faulty") };
+const asIs = !args.some((arg) => arg.startsWith("--"));
+const places = {
+	assets: asIs ? join(import.meta.dir, "../models/recipes") : out,
+	aside: join(out, "faulty"),
+};
 const kept = keep(called, bytes, faults, places);
 const sheet = join(kept ? out : places.aside, `${called}.webp`);
 // (As `keep` does with the file.)

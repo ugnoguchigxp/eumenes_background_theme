@@ -13,16 +13,7 @@ import type { Side } from "./people";
 import { sideOf } from "./poses";
 import { thumb, turnedBy } from "./single";
 import type { FootNow } from "./steps";
-import {
-	about,
-	all,
-	type Bones,
-	clamp,
-	eased,
-	span,
-	X,
-	Y,
-} from "./turns";
+import { about, all, type Bones, clamp, eased, span, X, Y } from "./turns";
 import type { Placed, Using } from "./using";
 
 export type Bladed = "ready" | "slash" | "parry";
@@ -45,7 +36,9 @@ export function crossed({
 	const none = { when: 0, knees: 0, back: 0 };
 	if (how === "parry") {
 		const much = eased(since, 0, MEETS) * (1 - span(since, long - 1.05, long));
-		const jolt = eased(since, MEETS, MEETS + 0.07) * (1 - eased(since, MEETS + 0.07, 0.95));
+		const jolt =
+			eased(since, MEETS, MEETS + 0.07) *
+			(1 - eased(since, MEETS + 0.07, 0.95));
 		return {
 			much,
 			back: 0,
@@ -55,7 +48,8 @@ export function crossed({
 		};
 	}
 	const goes = clamp((since - lands + FALLS) / FALLS) ** 1.7;
-	const much = span(since, 0, lands - FALLS) * (1 - span(since, long - 1.05, long));
+	const much =
+		span(since, 0, lands - FALLS) * (1 - span(since, long - 1.05, long));
 	const down = goes * (1 - eased(since, long - 1, long - 0.2));
 	return {
 		much,
@@ -129,11 +123,7 @@ export function bladed(
 		const up = Math.sqrt(1 - ahead ** 2);
 		return toward(
 			carried,
-			as(
-				palm,
-				new Vector3(-0.06 * g, up, ahead),
-				new Vector3(0, -ahead, up),
-			),
+			as(palm, new Vector3(-0.06 * g, up, ahead), new Vector3(0, -ahead, up)),
 			use.much,
 		);
 	}
@@ -201,7 +191,9 @@ export function twoHanded(
 	place: Matrix4,
 	much: number,
 ) {
-	const down = thumb(grip, side === "left" ? "right" : "left").multiplyScalar(-1);
+	const down = thumb(grip, side === "left" ? "right" : "left").multiplyScalar(
+		-1,
+	);
 	const palm = new Vector3(...grip.palm)
 		.addScaledVector(down.normalize(), UNDER)
 		.applyMatrix4(place);
@@ -234,18 +226,30 @@ export function twoHanded(
 export function bladedFeet(
 	feet: Record<Side, FootNow>,
 	built: Built,
-	{ how, since, long, side }: { how: Bladed; since: number; long: number; side: Side },
+	{
+		how,
+		since,
+		long,
+		side,
+	}: { how: Bladed; since: number; long: number; side: Side },
 	ground: (x: number, z: number) => number,
 ) {
 	const goes = (a: number, b: number) =>
 		Math.min(eased(since, a, b), eased(long - since, a, b));
 	const fore: Side = side === "left" ? "right" : "left";
-	const [ahead, back] = { ready: [0.2, -0.2], slash: [0, 0.34], parry: [0, -0.24] }[how] as [number, number];
+	const [ahead, back] = {
+		ready: [0.2, -0.2],
+		slash: [0, 0.34],
+		parry: [0, -0.24],
+	}[how] as [number, number];
 	const parts = {
 		[fore]: ahead ? goes(0, 0.36) : 0,
 		[side]:
 			how === "slash"
-				? Math.min(eased(since, lands - 0.42, lands), eased(long - since, 0.1, 0.6))
+				? Math.min(
+						eased(since, lands - 0.42, lands),
+						eased(long - since, 0.1, 0.6),
+					)
 				: how === "parry"
 					? goes(0.02, 0.36)
 					: goes(0.32, 0.72),

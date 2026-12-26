@@ -273,6 +273,22 @@ test("a scene is handed to those who draw it, and the picture taken from the vie
 	]);
 });
 
+test("a stage is got ready for each weather that it is ever seen in", async () => {
+	const work = twoScenes();
+	const [river, home] = work.scenes;
+	home!.weather = "snow";
+	const { show, log } = await playing(work);
+	const ready = () => log.filter((it) => it.startsWith("prepare"));
+	expect(ready()).toEqual(["prepare 2 snow"]);
+	// And once more for one that comes to it, but not for one that it has had.
+	river!.weather = "rain";
+	await show.put(judged(work), 0);
+	expect(ready()).toEqual(["prepare 2 snow", "prepare 2 snow rain"]);
+	river!.weather = "snow";
+	await show.put(judged(work), 0);
+	expect(ready()).toHaveLength(2);
+});
+
 test("each scene has its own light and its own people on the one stage", async () => {
 	const work = twoScenes();
 	work.cast.push({

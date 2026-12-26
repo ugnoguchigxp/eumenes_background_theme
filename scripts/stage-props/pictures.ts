@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import type { Asked } from "../people/asked";
 import { openStudio } from "../people/studio";
+import { telephoneFaces } from "./phone-faces";
 
 /** As wide and as high as the picture in the frame is, in points: 0.5 mm each. */
 const [WIDE, HIGH] = [352, 472];
@@ -82,6 +83,7 @@ async function fool(work: string) {
 	await painted(own, join(work, "fool.png"), 3);
 }
 export const pictures: Record<string, (work: string) => Promise<void>> = {
+	...telephoneFaces,
 	"portrait-lady": lady,
 	"portrait-fool": fool,
 };

@@ -110,7 +110,13 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	expect(long(placed)).toBeLessThan(
 		1152 * some! + 160 * (many! + cast) + 96 * own,
 	);
-	expect(long(rest) - long(placed)).toBeLessThan(256 * some! + 2048);
+	// (Each value that a stage may be asked for is told of once, and besides what is usual here and not there.)
+	const values = new Set(
+		Object.values(stages).flatMap(({ values = {} }) =>
+			Object.values(values).map(({ means }) => means),
+		),
+	).size;
+	expect(long(rest) - long(placed)).toBeLessThan(256 * some! + 64 * values);
 	const things = [...Object.values(props), ...Object.values(spells)].filter(
 		({ values }) => values,
 	);
@@ -118,9 +124,12 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 	const same = JSON.parse(
 		JSON.stringify({ stages, props, spells }),
 	) as Registered;
-	// (How high one sits on a thing is asked of it, and no JSON has that.)
-	for (const [name, { sits }] of Object.entries(props))
-		if (sits) Object.assign(same.props[name]!, { sits });
+	// (How high one sits on a thing, and what lies on it, is asked of it, and no JSON has that.)
+	for (const [name, { sits, bears }] of Object.entries(props))
+		Object.assign(same.props[name]!, {
+			...(sits && { sits }),
+			...(bears && { bears }),
+		});
 	// (Nor whether two stages are the same but for what is seen round them.)
 	for (const [name, { marks, shots }] of Object.entries(stages))
 		Object.assign(same.stages[name]!, { marks, shots });
@@ -141,6 +150,20 @@ test("the digest lists the ways one can walk, unless they lead from everywhere t
 		for (const { between } of stage.ways)
 			expect(text!.includes(`- ${between.join(" and ")}\n`)).toBe(!all);
 	}
+});
+
+test("the digest says where whoever sits is seen from before, for nobody else is worth a look as they drive", () => {
+	const told = (name: string) =>
+		digest({
+			stages: { [name]: everything.stages[name]! },
+			props: everything.props,
+		})
+			.split("\n")
+			.find((it) => it.startsWith("Whoever sits"));
+	expect(told("room")).toContain(
+		"their face to those who watch at by-the-window,",
+	);
+	expect(told("stone-square")).toContain("their back to them wherever it is");
 });
 
 test("the digest says where nobody can walk, and what nothing can be done to", () => {

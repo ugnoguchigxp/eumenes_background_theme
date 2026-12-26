@@ -144,6 +144,7 @@ export function placing(
 				if (reach === undefined) throw new RangeError(`${who} has no arms`);
 				return reach;
 			},
+			facing: (who) => scene.people.get(who)!.yaw,
 			stature(who) {
 				const { stature } = people.get(who)!;
 				if (!stature) throw new RangeError(`${who} has no body`);
@@ -170,7 +171,13 @@ export function placing(
 							Math.sin(flat) * LIES,
 					);
 				}
-				const thing = where.get(name);
+				// (What is in a pocket is looked for at the breast of whoever has it there.)
+				const it = scene.things.get(name);
+				const kept = it?.shut && it.kept;
+				const keeper = kept === undefined ? undefined : scene.people.get(kept);
+				const thing = keeper
+					? before(keeper, people.get(kept!)!.eyes)
+					: where.get(name);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);
 				const place = placeOf(plan, name);
 				if (!place) throw new RangeError(`no such mark: ${name}`);

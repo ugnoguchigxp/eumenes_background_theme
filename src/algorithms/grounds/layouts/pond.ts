@@ -158,8 +158,9 @@ const drawn: Drawn = {
 		wet: (x, z) =>
 			z < -1.95 &&
 			!(x > JETTY.from + 0.2 && x < JETTY.to - 0.2 && z > JETTY.ends + 0.1),
+		// (Off the edges of the jetty, so that two get by each other where it begins.)
 		turns: [-1.2, -2.3].flatMap((z) =>
-			[-0.85, 0, 0.85].map((x) => [MIDDLE + x, z] as const),
+			[-0.4, 0, 0.4].map((x) => [MIDDLE + x, z] as const),
 		),
 		jetty: JETTY,
 		moorings: [
@@ -187,7 +188,8 @@ const drawn: Drawn = {
 		),
 		row: [-18, -12, -6, 0, 6, 12, 18].map((x) => [x, -30] as const),
 		corners: corners(10.6, -1.6, -22),
-		ring: ring([0.4, -12], 17, 11),
+		// (But none over the bench: its branches would hang before the faces there.)
+		ring: [...ring([0.4, -12], 17, 11).slice(0, -1), [-9.3, -2.6]],
 		grove: strewn([10.4, -17], 6, 7, 9),
 		scattered: strewn([0, -16], 20, 17, 16),
 		single: [[7.6, -2.4]],

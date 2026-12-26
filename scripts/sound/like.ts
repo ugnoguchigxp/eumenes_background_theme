@@ -4,11 +4,11 @@
  * asked for. ../sound.ts has made them before. (Music that goes on under a scene is left out: words say little of it.)
  *   bun scripts/sound/like.ts <work> [<sound>]...
  * The model is CLAP (https://huggingface.co/laion/clap-htsat-unfused, 620 MB). It is fetched once, and lies in
- * verification-reports/clap. python3 has to have numpy, torch and transformers; ffmpeg reads the sounds.
+ * downloads/clap. python3 has to have numpy, torch and transformers; ffmpeg reads the sounds.
  */
 import { mkdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import { takesOf } from "./score";
+import { recordingsOf, takesOf } from "./score";
 import { scoreOf } from "./score-of";
 
 const from = "https://huggingface.co/laion/clap-htsat-unfused/resolve/main/";
@@ -48,9 +48,9 @@ const others = [
 const NEARER = 2;
 
 const root = join(import.meta.dir, "../..");
-const home = join(root, "verification-reports/clap");
+const home = join(root, "downloads/clap");
 const [asked = "", ...only] = process.argv.slice(2);
-const { out, sounds } = await scoreOf(asked);
+const { work, out, sounds } = await scoreOf(asked);
 for (const name of only)
 	if (!Object.hasOwn(sounds, name)) throw new Error(`no such sound: ${name}`);
 
@@ -63,7 +63,7 @@ const takes = judged
 		takesOf(name, sounds[name]!).map((take) => ({
 			take,
 			own: words.indexOf(wordsOf(name)),
-			file: join(root, out, `${take}.mp3`),
+			file: join(root, recordingsOf({ work, out }), `${take}.mp3`),
 		})),
 	);
 if (!takes.length)

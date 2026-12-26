@@ -8,9 +8,9 @@
  * The pictures are written at half the width they are baked at, for a third of the weight; `--detail` says
  * another share: 1 for what is looked at from close by, less for what stands far off or in great numbers.
  * With `--draft` they are baked small, and written as they are. Each is held against the shader, and against what a file has to be like
- * (./models/check.ts); one that falls short is told of, and is not kept. The files go to
- * verification-reports/models/standard (not kept by git), and beside them the pictures they were held
- * against. No server is needed.
+ * (./models/check.ts); one that falls short is told of, and is not kept. The files go to models/<part>, which git
+ * keeps; drafts, those of another `--detail`, those that fall short, and the pictures they were held against go to
+ * verification-reports/models/standard (not kept by git). No server is needed.
  */
 import { join } from "node:path";
 import { readProp } from "../src/parts/models/read";
@@ -21,15 +21,13 @@ import {
 	faultsOfShape,
 	STRETCH,
 } from "./models/check";
-import { modelsOf } from "./models/files";
+import { modelsOf, patterned } from "./models/files";
 import { keep } from "./models/keep";
 import { coverOf } from "./models/raster";
 import { shapeOf } from "./models/shape";
 import { standard } from "./models/standard";
 import { unwrap } from "./models/unwrap";
 
-/** Whose props are drawn by the city's shader, or were made for it. */
-const patterned = ["town", "steamtown", "ringtown", "craft", "hangar"];
 const args = process.argv.slice(2);
 const draft = args.includes("--draft");
 const asked = args.find((arg) => arg.startsWith("--detail="))?.split("=")[1];
@@ -41,6 +39,7 @@ for (const { part, name } of models)
 	if (!patterned.includes(part))
 		throw new Error(`${name} is not of ${patterned.join(", ")}`);
 const out = join(import.meta.dir, "../verification-reports/models/standard");
+const finished = join(import.meta.dir, "../models");
 const studio = await openStudio();
 let failed = 0;
 for (const { part, name, file } of models) {
@@ -79,7 +78,7 @@ for (const { part, name, file } of models) {
 	);
 	if (
 		!keep(name, bytes, faults, {
-			assets: join(out, part),
+			assets: join(draft || asked !== undefined ? out : finished, part),
 			aside: join(out, part, "faulty"),
 		})
 	)

@@ -86,7 +86,14 @@ function nearest(table: Table) {
 const walkOf = (table: Table, who: string) =>
 	table.people.get(who)!.moves.find(({ act }) => act === "walk")!;
 
-const wide = Object.entries(registered.stages).filter(([, it]) => !it.narrow);
+/** Each of the stages; those that differ in nothing but what is seen round them are one here. */
+const stages = Object.entries(registered.stages).filter(
+	([, { marks, ways }], i, all) =>
+		all.findIndex(
+			([, other]) => other.marks === marks && other.ways === ways,
+		) === i,
+);
+const wide = stages.filter(([, it]) => !it.narrow);
 test.each(wide.map(([name, plan]) => ({ name, plan })))(
 	"$name: whichever two change places, they go round each other, and nobody waits long for it",
 	({ name, plan }) => {
@@ -110,9 +117,7 @@ test.each(wide.map(([name, plan]) => ({ name, plan })))(
 	},
 );
 
-test.each(
-	Object.entries(registered.stages).map(([name, plan]) => ({ name, plan })),
-)(
+test.each(stages.map(([name, plan]) => ({ name, plan })))(
 	"$name: whichever two walk at once, they never touch",
 	({ name, plan }) => {
 		const marks = stoodOn(plan).map(([mark]) => mark);
@@ -156,9 +161,7 @@ function* threes(marks: readonly string[], every: number) {
 							];
 						}
 }
-test.each(
-	Object.entries(registered.stages).map(([name, plan]) => ({ name, plan })),
-)(
+test.each(stages.map(([name, plan]) => ({ name, plan })))(
 	"$name: nor do three who walk at once",
 	({ name, plan }) => {
 		const marks = stoodOn(plan).map(([mark]) => mark);
