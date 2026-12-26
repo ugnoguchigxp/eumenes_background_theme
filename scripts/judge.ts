@@ -4,15 +4,18 @@
  *   bun scripts/judge.ts rules      what can be worked out without drawing
  *   bun scripts/judge.ts pictures   one sheet of pictures for each work
  *   bun scripts/judge.ts broken     what is broken on each sheet: first what both have found, then what only one has
+ *   bun scripts/judge.ts words      what is said and done in one work, to be read before anything is made for it
  * Each takes [--from=<writing.json, or one work>] [--only=<name>,<name>]. All goes to verification-reports/judge (not kept by git).
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { form } from "../src/play";
 import { actingOf } from "./judge/acting";
 import { both, brokenIn, models, told } from "./judge/broken";
 import { pictures } from "./judge/pictures";
 import { report, rulesOf } from "./judge/rules";
+import { wordsOf } from "./judge/words";
 import { worksOf, type Judged } from "./judge/works";
 import { registered } from "./play/registered";
 
@@ -86,9 +89,15 @@ async function pictureOf(key: string) {
 	return file.bytes();
 }
 
+// (Of a work with things in it that are still to be made, too: so it is not checked whether it can be played.)
+if (command === "words") {
+	if (!flags.from) throw new Error("words needs --from=<one work>");
+	console.log(wordsOf(form.parse(await Bun.file(flags.from).json())));
+	process.exit();
+}
 const run = commands[command ?? ""];
 if (!run || more.length)
-	throw new Error(`one of: ${Object.keys(commands).join(", ")}`);
+	throw new Error(`one of: ${Object.keys(commands).join(", ")}, words`);
 const works = await worksOf(
 	flags.from ?? join(reports, "play/writing.json"),
 	flags.only?.split(","),

@@ -1,11 +1,9 @@
 /** What a scene's stage is like, if it takes values: whatever is asked of it makes one of the work's own out of it. */
 import {
-	inRoom,
+	calledIn,
 	nameOf as called,
 	registered,
-	valueOf,
 	withOwn,
-	wordOf,
 	type Edit,
 	type Work,
 } from "@shared/play";
@@ -66,12 +64,13 @@ export function Scenery({ scene }: { scene: SceneScript }) {
 	const plan = withOwn(work, registered).stages[stage];
 	if (!plan?.values) return null;
 	const it = own(work, stage);
-	const names = (it?.like ?? stage) === "room" ? inRoom : undefined;
+	const like = it?.like ?? stage;
+	const words = calledIn(like);
 	const there = work.scenes.filter((it) => it.stage === stage);
 	const run = runOf(work, scene);
 	return (
 		<details className="scenery">
-			<summary>{names ? "部屋のつくり" : "舞台の景色"}</summary>
+			<summary>{like === "room" ? "部屋のつくり" : "舞台の景色"}</summary>
 			{there.length > 1 && (
 				<p className="hint">
 					同じ舞台の{there.length}
@@ -100,7 +99,7 @@ export function Scenery({ scene }: { scene: SceneScript }) {
 			<Values
 				of={plan.values}
 				values={it?.values}
-				{...(names && { called: names })}
+				called={words}
 				onAsk={(values) => {
 					if (!it) return session.edit(made(work, stage, values, there));
 					const { values: _, ...rest } = it;
@@ -115,7 +114,7 @@ export function Scenery({ scene }: { scene: SceneScript }) {
 					{Object.entries(plan.instead)
 						.map(
 							([name, value]) =>
-								`${(names ?? { valueOf }).valueOf(name)} ${typeof value === "number" ? value : names ? names.wordOf(name, value) : wordOf(value)}`,
+								`${words.valueOf(name)} ${typeof value === "number" ? value : words.wordOf(name, value)}`,
 						)
 						.join("、")}
 				</p>

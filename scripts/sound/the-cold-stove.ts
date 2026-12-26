@@ -15,17 +15,11 @@ export const theColdStove = taleScore("the-cold-stove", tale, {
 			-38,
 		),
 		bell: once("授業の鐘", "A school bell ringing", 2.4, -26),
-		sizzle: once(
-			"熱いストーブ",
-			"Meat sizzling on a very hot iron pan",
-			1.6,
-			-22,
-			{ above: 150 },
-		),
-		cat: once("猫が驚く", "A startled cat yowling once", 1.2, -23, {
+		cat: once("猫が驚く", "A surprised cat meowing once", 1, -23, {
 			above: 150,
 		}),
-		glad: modern.glad,
+		purr: once("猫がのどを鳴らす", "A cat purring", 4, -28),
+		gasp: modern.gasp,
 		"music-stove": music(
 			"BGM（猫と、ストーブ）",
 			`${band}, tiptoeing like a cat, soft pizzicato`,
@@ -35,28 +29,27 @@ export const theColdStove = taleScore("the-cold-stove", tale, {
 		"music-two-jobs": music(
 			"BGM（みがく、さがす）",
 			`${band}, two melodies side by side, one steady and one wandering`,
-			68,
+			76,
 			96,
-		),
-		"music-companies": music(
-			"BGM（二つの会社）",
-			`${band}, a small orderly march that slowly opens up`,
-			50,
-			104,
 		),
 	},
 	scenes: {
 		...inOffice.scenes,
-		stove: { around: ["class-1"], music: ["music-stove-1"] },
+		"class-begins": { around: ["class-1"], music: ["music-stove-1"] },
+		// (It is still until the cat leaps, and so it is after that.)
+		stove: { around: ["class-1"], music: [] },
+		leap: { around: ["class-1"], music: [] },
+		shun: { around: ["class-1"], music: ["music-stove-1"] },
 		"two-jobs": { around: ["class-2"], music: ["music-two-jobs-1"] },
-		companies: { around: ["class-1"], music: ["music-companies-1"] },
+		seat: { around: ["class-2"], music: ["music-stove-1"] },
 	},
 	deeds: [
 		...inOffice.deeds,
 		["「アメリカの、スタンフォード", "bell-1"],
-		["「猫が、熱い", "sizzle-1", 2],
-		["「猫が、熱い", "cat-1", 2.6],
-		["「長い目で見て、たくさん", "glad-1", 5],
+		["ask wait usual", "lose-1", 0.2],
+		["leap wait usual", "gasp-1"],
+		["leap wait usual", "cat-1", 0.5],
+		["「冷たいストーブは、いちばん", "purr-1", 0.4],
 		["「どれくらい", "end-1", 6.6],
 	],
 });

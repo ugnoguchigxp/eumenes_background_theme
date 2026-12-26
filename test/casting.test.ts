@@ -36,7 +36,7 @@ const alike = [
 	["sculley", "sculley-old"],
 	["odysseus", "beggar"],
 	["thor", "bride"],
-	["loki", "maid"],
+	["loki", "flyer", "maid"],
 ];
 const oneOf = (id: string) => alike.find((it) => it.includes(id))?.[0] ?? id;
 

@@ -565,8 +565,7 @@ const concrete: Bearer = (out, f, shed) => {
 
 /** Beams of steel with flanges: columns, arms that grow thinner, and light beams along the roof. */
 const steel: Bearer = (out, f, shed) => {
-	const { xs, zs, line, front, back, from, to, paint, seed, roof, walled } =
-		shed;
+	const { xs, zs, line, front, back, from, to, paint, seed, roof } = shed;
 	const of: Of = { stuff: "iron", tint: paint, seed: seed % 256 };
 	const plate: Of = { stuff: "concrete", tint: [0.52, 0.515, 0.5], seed: 71 };
 	const flat = roof === "flat";
@@ -574,24 +573,21 @@ const steel: Bearer = (out, f, shed) => {
 	const size = slim ? 0.15 : 0.24;
 	const purlin = flat && slim ? 0.05 : 0.1;
 	const under = (z: number) => heightAt(line, z) - purlin;
-	const feet = walled ? [back + 0.12] : zs;
 	for (const x of xs)
-		for (const z of feet) {
-			if (!walled)
-				board(
-					out,
-					f,
-					[x - size * 0.9, 0, z - size * 0.9],
-					[x + size * 0.9, 0.035, z + size * 0.9],
-					plate,
-					{ but: "d", laid: true },
-				);
-			const foot = walled ? under(z) - 0.5 : 0.03;
+		for (const z of zs) {
+			board(
+				out,
+				f,
+				[x - size * 0.9, 0, z - size * 0.9],
+				[x + size * 0.9, 0.035, z + size * 0.9],
+				plate,
+				{ but: "d", laid: true },
+			);
 			swept(
 				out,
 				f,
 				[
-					[x, foot, z],
+					[x, 0.03, z],
 					[x, under(z) - 0.02, z],
 				],
 				slim ? oblong(size, size) : flanged(size, size, 0.02, 0.014),
@@ -637,7 +633,7 @@ const steel: Bearer = (out, f, shed) => {
 		[0.06, purlin],
 		{ ...of, tint: toned(paint, 0.94) },
 	);
-	if (roof !== "butterfly" || feet.length !== 1) return;
+	if (roof !== "butterfly" || zs.length !== 1) return;
 	// The rain runs to the middle, along a gutter and down by a column.
 	const z = zs[0]!;
 	const y = heightAt(line, z);

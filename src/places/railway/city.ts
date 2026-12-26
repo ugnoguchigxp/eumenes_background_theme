@@ -17,15 +17,13 @@ import {
 import { works } from "../../parts/works/shape";
 import { gate, shoreRocks } from "./coast";
 import { countryside } from "./countryside";
-import { halt } from "./halt";
 import { createLayout, within, type Layout, type Site } from "./layout";
 import { createLand, WATER, type Land } from "./land";
 import { bridge, tunnel } from "./line";
-import { openLine } from "./open-line";
 import { seamarks } from "./seamarks";
-import { station } from "./station";
+import { stationAt } from "./stations";
 import { DECK, type Chunk } from "./parts";
-import { CHUNK, landscapeAt, mix, type LineEvent, type Route } from "./route";
+import { CHUNK, mix, type LineEvent, type Route } from "./route";
 import { CARDS, SHADES, trees } from "./trees";
 import { verge } from "./verge";
 
@@ -292,8 +290,10 @@ export function buildChunk(route: Route, index: number): Chunk {
 	const random = createRandom(mix(route.seed, index + 1000003));
 	const out = createWriter();
 	const shades: number[] = [];
-	const planted: number[] = [];
 	const events = route.between(from - 200, to + 200);
+	const stations = events.flatMap((event) =>
+		event.kind === "station" ? [stationAt(route, event)] : [],
+	);
 	const layout = layoutOf(route);
 	const lots = layout.lots(from, to);
 	const land = landOf(route);
@@ -301,7 +301,17 @@ export function buildChunk(route: Route, index: number): Chunk {
 	const yard: Yard = { out, works: works(), vents: [] };
 	plant(yard, layout, from, to, events, land);
 	countryside(out, land, from, to);
-	lineTrees(out, layout.lots(from - 60, to + 60), from, random, events, land);
+	lineTrees(
+		out,
+		layout.lots(from - 60, to + 60).filter(
+			// (Where a station stands there is no strip.)
+			(lot) => !stations.some((it) => lot.x1 > it.from && lot.x0 < it.to),
+		),
+		from,
+		random,
+		events,
+		land,
+	);
 	// Woods near the line, built whole; further back they are cards on the ground (see ground.ts).
 	for (const t of trees(land, from, to, 0, SHADES))
 		(-t.z < CARDS ? out.trees : shades).push(
@@ -328,25 +338,24 @@ export function buildChunk(route: Route, index: number): Chunk {
 		mast(out, CHUNK / 2, -300 - random() * 40, random);
 
 	// The line itself: parapet, poles with arms and wires, and whatever the train is passing.
-	if (route.outside) openLine(out, route.between(from - 80, to + 80), from);
-	else lineFurniture(out, events, from, to);
+	lineFurniture(
+		out,
+		// (A station may be moved along a little, and be shorter than what is kept for it.)
+		[
+			...events.filter(({ kind }) => kind !== "station"),
+			...stations.map((it): LineEvent => ({
+				kind: "station",
+				start: it.from,
+				end: it.to,
+			})),
+		],
+		from,
+		to,
+	);
 	for (const event of route.between(from - 80, to + 80)) {
 		if (event.kind === "tunnel") tunnel(out, event, from, to);
 		else if (event.kind === "river") bridge(out, event, from, to);
-		else {
-			const { kind } = landscapeAt(
-				route.seed,
-				(event.start + event.end) / 2,
-				route.landscape,
-			);
-			if (event.halt) halt(out, land, event, from, to, kind, planted);
-			else station(out, event, from, to, kind);
-		}
 	}
-	const grass = verge(land, from, to);
-	const cards = new Float32Array(grass.length + planted.length);
-	cards.set(grass);
-	cards.set(planted, grass.length);
 	return {
 		index,
 		box: Float32Array.from(out.values.box),
@@ -359,6 +368,6 @@ export function buildChunk(route: Route, index: number): Chunk {
 		lamps: Float32Array.from(sea.lamps),
 		works: yard.works,
 		vents: Float32Array.from(yard.vents),
-		verge: cards,
+		verge: verge(land, from, to),
 	};
 }

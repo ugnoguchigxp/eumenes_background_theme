@@ -27,12 +27,13 @@ import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
 import { createMirrorWater } from "../open-water";
 import { floorFor } from "./floors";
-import { growing, sortsOf } from "./growing";
-import { beyondGlsl } from "./hills";
-import { createLying, overhead } from "./lying";
+import { growing, sortsOf } from "../open-growing";
+import { beyondGlsl } from "../open-beyond";
+import { createLying, overhead } from "../open-lying";
 import { groundPlans } from "./plan";
 import { planFor, type PresetName, presets, sceneryOf } from "./presets";
-import { builtGeometry, groundGeometries, waterGeometry } from "./shapes";
+import { builtGeometry } from "../../parts/grounds/shape";
+import { groundGeometries, waterGeometry } from "../open-built";
 import { townOf } from "./town";
 import { faceOf } from "./water-face";
 import { bridgeOf } from "./waterside";
@@ -223,6 +224,7 @@ export const createGround =
 							),
 					},
 					bedAt: land.at,
+					over: lying.over,
 					casts: [town],
 					moving: leaves.map(({ mesh }) => mesh),
 					turn(turned) {

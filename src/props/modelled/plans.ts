@@ -219,6 +219,59 @@ export const models = {
 		size: [0.272, 0.272, 0.056],
 		grip: { palm: [0.137, 0.196, 0], into: [-1, 0, 0] },
 	},
+	bay: {
+		version: 1,
+		label: "湾の模型",
+		means:
+			"A bay as a model on a stand, tilted towards those who watch: a tower, a hill and a lighthouse on its shore, a grey ship, and three rods from the shore that say where the ship is; nobody can carry it, nor stand where it is",
+		can: [],
+		of: {
+			name: "lines",
+			means:
+				"whether the three rods meet at the ship, or each says something else",
+			usual: "meets",
+			of: ["meets", "apart"],
+		},
+		size: [1.56, 1.3, 1],
+	},
+	jetliner: {
+		version: 1,
+		label: "旅客機",
+		means:
+			"An airliner that comes towards those who watch, over a piece of its runway, larger than a car: for a stage out of doors; nobody can carry it, nor stand where it is",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"whether it is still in the air with its wheels out, or has touched the ground",
+			usual: "flies",
+			of: ["flies", "lands"],
+		},
+		size: [5.21, 2.7, 5.605],
+	},
+	sheepdog: {
+		version: 1,
+		label: "毛だらけの患者",
+		means:
+			"A large shaggy dog that has been to the vet: it sits on a low steel table, with a bandage on one leg and a collar like a funnel; it stands on the floor; nobody can carry it, nor stand where it is",
+		can: [],
+		size: [0.84, 1.315, 0.755],
+	},
+	stovecat: {
+		version: 1,
+		label: "ストーブと猫",
+		means:
+			"An iron stove with its pipe, and a cat that sits on it, leaps from it because it is hot, stays on a stool and turns its back on it when it has long been cold, or sleeps on it then; nobody can carry it, nor stand where it is",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"whether the cat sits on the hot stove, leaps from it, shuns it when it is cold, or sleeps on it when it is cold",
+			usual: "sits",
+			of: ["sits", "leaps", "shuns", "rests"],
+		},
+		size: [1.335, 1.665, 0.95],
+	},
 	fluffbot: {
 		version: 1,
 		label: "ふわふわを貼るロボット",
@@ -276,6 +329,61 @@ export const models = {
 		},
 		size: [0.264, 0.297, 0.047],
 		grip: { palm: [0.128, 0.152, 0], into: [-1, 0, 0] },
+	},
+	goatcart: {
+		version: 1,
+		label: "ヤギの車",
+		means:
+			"The open wagon of the god of thunder, drawn by two goats towards those who watch: whoever is at its mark and whoever is beside them stand in it, side by side; for a stage out of doors; nobody can carry it",
+		can: [],
+		size: [2.652, 1.68, 3.034],
+	},
+	launchscreen: {
+		version: 1,
+		label: "打ち上げを映す大画面",
+		means:
+			"The large screen of a control room, on which those who built a small rocket see it on its island, see what goes wrong with it, or see it fly as it should; it stands on the floor, nobody can carry it, nor stand where it is",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"what is seen on it: the rocket before it is lit, its engine on fire as it comes down again, its upper stage that swings about, its lower stage that runs into the upper one, how it rises, how it goes on with its lower engine out, how its stages part as they should, or its upper stage in orbit",
+			usual: "stands",
+			of: [
+				"stands",
+				"burns",
+				"rolls",
+				"bumps",
+				"rises",
+				"coasts",
+				"parts",
+				"orbits",
+			],
+		},
+		size: [3.27, 2.34, 0.74],
+	},
+	rocketbody: {
+		version: 1,
+		label: "ロケットの胴体",
+		means:
+			"The lower stage of a small rocket, longer than a car, that lies on its cradle, for the hold of an aeroplane: it lies a step behind its mark, so that at by-the-window it stands clear of the wall; nobody can carry it",
+		can: [],
+		of: {
+			name: "does",
+			means:
+				"whether it is as it should be, has been pressed in by the air like an empty can, or has somebody's legs out of its open end too",
+			usual: "whole",
+			of: ["whole", "dented", "entered"],
+		},
+		size: [6.2, 1.98, 1.76],
+	},
+	rocketapart: {
+		version: 1,
+		label: "ばらしたロケット",
+		means:
+			"The lower stage of a small rocket, taken apart on the sand under two palms: its skin on a cradle, its black ring, its engine on a stand and its small parts in a row; for a stage out of doors, further back; nobody can carry it, nor stand where it is",
+		can: [],
+		size: [8, 3.64, 3.66],
 	},
 	feast: {
 		version: 1,

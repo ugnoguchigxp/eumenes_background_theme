@@ -108,6 +108,7 @@ class TubeBuilder {
 			index,
 			of,
 			hold,
+			gradient: [colourA, colourB],
 			art: {
 				key: `horn:${name}:${colourA}:${colourB}`,
 				width: 64,
@@ -153,7 +154,7 @@ export function buildHornsPiece(
 	);
 	const H = shoulderHeight * amount;
 	const rand = rngOf(settled.seed * 193 + 7);
-	const tb = new TubeBuilder(kind === "antler" ? 6 : 8);
+	const tb = new TubeBuilder(kind === "antler" ? 5 : 6);
 
 	// Anchor roots slightly forward & inward of ear roots on top of the cranium
 	const earMidY = (restHead[earL + 1]! + restHead[earR + 1]!) * 0.5;
@@ -172,7 +173,7 @@ export function buildHornsPiece(
 		];
 
 		if (kind === "antler") {
-			const steps = 10;
+			const steps = 8;
 			const beamPts: Vec3[] = [];
 			const beamRad: number[] = [];
 			for (let i = 0; i <= steps; i++) {
@@ -204,8 +205,8 @@ export function buildHornsPiece(
 				]);
 				const tPts: Vec3[] = [];
 				const tRad: number[] = [];
-				for (let k = 0; k <= 5; k++) {
-					const u = k / 5;
+				for (let k = 0; k <= 3; k++) {
+					const u = k / 3;
 					const bend = scale([0, 0.2, 0.15], u * u * tLen);
 					tPts.push(add(add(basePt, scale(dir, u * tLen)), bend));
 					tRad.push(baseR * (1 - 0.86 * u));
@@ -213,7 +214,7 @@ export function buildHornsPiece(
 				tb.addTube(tPts, tRad, 0.04, 8);
 			}
 		} else if (kind === "goat") {
-			const steps = 12;
+			const steps = 9;
 			const pts: Vec3[] = [];
 			const rad: number[] = [];
 			for (let i = 0; i <= steps; i++) {
@@ -228,7 +229,7 @@ export function buildHornsPiece(
 			tb.addTube(pts, rad, 0.12, 18);
 		} else {
 			// Sheep: thick spiraling ram horns curving back, down, and forward beside ears
-			const steps = 20;
+			const steps = 14;
 			const pts: Vec3[] = [];
 			const rad: number[] = [];
 			const rOrbit = H * 0.15;

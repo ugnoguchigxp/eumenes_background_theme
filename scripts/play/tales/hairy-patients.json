@@ -327,18 +327,150 @@
 			"voice": {
 				"name": "woman-lively"
 			}
+		},
+		{
+			"id": "first",
+			"name": "お客さん",
+			"person": {
+				"seed": 7611,
+				"sex": -1,
+				"age": 52,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "bob",
+					"hat": "none",
+					"bald": "none"
+				},
+				"look": {
+					"beard": "none"
+				},
+				"body": {
+					"weight": 0
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"glasses": "none",
+					"top": "turtleneck",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "loafers",
+					"topColour": "#a8655c",
+					"overColour": "#a8655c",
+					"bottomColour": "#4b4a50",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "woman-lively"
+			}
+		},
+		{
+			"id": "second",
+			"name": "二人目のお客さん",
+			"person": {
+				"seed": 7612,
+				"sex": 1,
+				"age": 68,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "short",
+					"hat": "none",
+					"bald": "none"
+				},
+				"look": {
+					"beard": "none"
+				},
+				"body": {
+					"weight": 0
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"glasses": "round",
+					"top": "shirtTucked",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "loafers",
+					"topColour": "#7f9a86",
+					"overColour": "#7f9a86",
+					"bottomColour": "#4b4a50",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "older-man-kind"
+			}
+		},
+		{
+			"id": "third",
+			"name": "三人目のお客さん",
+			"person": {
+				"seed": 7613,
+				"sex": 1,
+				"age": 34,
+				"blend": "eastAsian",
+				"hair": {
+					"kind": "short",
+					"hat": "none",
+					"bald": "none"
+				},
+				"look": {
+					"beard": "none"
+				},
+				"body": {
+					"weight": 0
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"necklace": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"gloves": "none",
+					"waist": "none",
+					"shoulders": "none",
+					"slung": "none",
+					"glasses": "none",
+					"top": "turtleneck",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "loafers",
+					"topColour": "#b59a5c",
+					"overColour": "#b59a5c",
+					"bottomColour": "#4b4a50",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "man-soft"
+			}
 		}
 	],
 	"props": [
-		{
-			"id": "goal",
-			"name": "目標",
-			"prop": "letter",
-			"values": {
-				"says": "words",
-				"stuff": "paper"
-			}
-		},
 		{
 			"id": "new-goal",
 			"name": "新しい目標",
@@ -347,6 +479,11 @@
 				"says": "words",
 				"stuff": "paper"
 			}
+		},
+		{
+			"id": "dog",
+			"name": "毛だらけの患者",
+			"prop": "sheepdog"
 		},
 		{
 			"id": "who",
@@ -467,8 +604,130 @@
 	},
 	"scenes": [
 		{
+			"id": "line",
+			"title": "いつものお客さん",
+			"stage": "office",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"junior": "behind-table",
+					"first": "floor-middle",
+					"second": "floor-middle-beside",
+					"third": "inside-door"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "narrate",
+							"text": "新しい考えが、出てこない。そんなとき、だれに聞きに行きますか。"
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e2",
+							"do": "look",
+							"who": "first",
+							"at": "junior"
+						},
+						{
+							"id": "e3",
+							"do": "say",
+							"who": "first",
+							"text": "この予約の画面、今のままで、もう少し、安く。"
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e4",
+							"do": "look",
+							"who": "second",
+							"at": "junior"
+						},
+						{
+							"id": "e5",
+							"do": "say",
+							"who": "second",
+							"text": "今のままで、もう少し、安く。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e6",
+							"do": "look",
+							"who": "third",
+							"at": "junior"
+						},
+						{
+							"id": "e7",
+							"do": "say",
+							"who": "third",
+							"text": "今のままで……。"
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e8",
+							"do": "feel",
+							"who": "junior",
+							"mood": "sad"
+						},
+						{
+							"id": "e9",
+							"do": "say",
+							"who": "junior",
+							"text": "もう少し、安く、ですね。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e10",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "feel",
+							"who": "third",
+							"mood": "surprised"
+						},
+						{
+							"id": "e12",
+							"do": "say",
+							"who": "third",
+							"text": "どうして、分かったんですか。"
+						}
+					]
+				}
+			]
+		},
+		{
 			"id": "ask",
-			"title": "新しい考えが出ない",
+			"title": "聞く相手",
 			"stage": "office",
 			"time": "evening",
 			"seen": "by-rule",
@@ -480,57 +739,36 @@
 			},
 			"beats": [
 				{
-					"id": "b1",
+					"id": "b8",
 					"events": [
 						{
-							"id": "e1",
-							"do": "narrate",
-							"text": "新しい考えが、出てこない。そんなとき、だれに、聞きに行きますか。"
-						}
-					]
-				},
-				{
-					"id": "b2",
-					"events": [
-						{
-							"id": "e2",
+							"id": "e13",
 							"do": "feel",
 							"who": "junior",
 							"mood": "troubled"
 						},
 						{
-							"id": "e3",
+							"id": "e14",
 							"do": "say",
 							"who": "junior",
-							"text": "いつものお客さんに、聞きました。でも、「今のままで、もう少し安く」としか、言われません。"
+							"text": "お店の、予約の画面を、もっと良くしたいのに。新しい考えが、出てきません。"
 						}
 					]
 				},
 				{
-					"id": "b3",
+					"id": "b9",
 					"events": [
 						{
-							"id": "e4",
+							"id": "e15",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e5",
+							"id": "e16",
 							"do": "say",
 							"who": "senior",
-							"text": "聞く相手を、変えてみたら、どうだろう。"
-						}
-					]
-				},
-				{
-					"id": "b4",
-					"events": [
-						{
-							"id": "e6",
-							"do": "say",
-							"who": "senior",
-							"text": "スリーエムという会社が、それをやった。本当にあった話だ。"
+							"text": "聞く相手を、変えてみたらどうだろう。スリーエムという会社が、それをやった。本当にあった話だ。"
 						}
 					]
 				}
@@ -544,20 +782,15 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"shor": "floor-middle",
-					"hippel": "behind-table",
-					"goal": "shor"
-				},
-				"are": {
-					"goal": "kept"
+					"shor": "floor-middle"
 				}
 			},
 			"beats": [
 				{
-					"id": "b5",
+					"id": "b10",
 					"events": [
 						{
-							"id": "e7",
+							"id": "e17",
 							"do": "narrate",
 							"text": "一九九六年、アメリカ。手術のとき、患者さんの肌に貼る、うすいシートを、作っている人たちがいました。傷に、ばい菌が入らないようにする物です。",
 							"voice": {
@@ -567,91 +800,105 @@
 					]
 				},
 				{
-					"id": "b6",
+					"id": "b11",
 					"events": [
 						{
-							"id": "e8",
+							"id": "e18",
 							"do": "feel",
 							"who": "shor",
 							"mood": "troubled"
 						},
 						{
-							"id": "e9",
+							"id": "e19",
 							"do": "narrate",
 							"text": "まとめ役の、リタ・ショアです。"
 						}
 					]
 				},
 				{
-					"id": "b7",
+					"id": "b12",
 					"events": [
 						{
-							"id": "e10",
+							"id": "e20",
 							"do": "feel",
 							"who": "shor",
 							"mood": "troubled"
 						},
 						{
-							"id": "e11",
+							"id": "e21",
 							"do": "say",
 							"who": "shor",
-							"text": "シートは、よく売れています。でも、十年近く、大きな新製品が、出ていないんです。"
+							"text": "手術用のシートでは、私たちが、一番です。でも、売り上げが、伸びていません。"
 						}
 					]
 				},
 				{
-					"id": "b8",
+					"id": "b13",
 					"events": [
 						{
-							"id": "e12",
-							"do": "use",
+							"id": "e22",
+							"do": "feel",
 							"who": "shor",
-							"what": "goal",
-							"how": "take-out"
+							"mood": "troubled"
 						},
 						{
-							"id": "e13",
+							"id": "e23",
 							"do": "say",
 							"who": "shor",
-							"text": "このままでは、この仕事ごと、売られてしまうかもしれない。もっと良い物を、見つけなくては。"
+							"text": "まったく新しい探し方をしなければ、会社は、この仕事を、よそに売るしかなくなるかもしれません。"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "lecture",
+			"title": "新しい探し方",
+			"stage": "workplace",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"hippel": "floor-middle",
+					"shor": "behind-table"
+				}
+			},
+			"beats": [
 				{
-					"id": "b9",
+					"id": "b14",
 					"events": [
 						{
-							"id": "e14",
+							"id": "e24",
 							"do": "narrate",
-							"text": "ショアは、ある授業で、新しい探し方を、知ります。研究者の、エリック・フォン・ヒッペルが、考えた方法です。"
+							"text": "ショアは、ある授業で、新しい探し方を知ります。研究者の、エリック・フォン・ヒッペルが考えた方法です。"
 						}
 					]
 				},
 				{
-					"id": "b10",
+					"id": "b15",
 					"events": [
 						{
-							"id": "e15",
+							"id": "e25",
 							"do": "look",
 							"who": "hippel",
 							"at": "shor"
 						},
 						{
-							"id": "e16",
+							"id": "e26",
 							"do": "say",
 							"who": "hippel",
-							"text": "ふつうのお客さんに、聞くのでは、ありません。みんなが、これから困ることに、もう、困っている人を、探すのです。"
+							"text": "みんなが、これから困ることに、今、いちばん困っている人。その人を、探すのです。"
 						}
 					]
 				},
 				{
-					"id": "b11",
+					"id": "b16",
 					"events": [
 						{
-							"id": "e17",
+							"id": "e27",
 							"do": "say",
 							"who": "hippel",
-							"text": "そういう人は、待っていられない。だから、もう、自分で、工夫を始めています。"
+							"text": "そういう人は、待っていられません。だから、もう、自分で工夫を始めています。"
 						}
 					]
 				}
@@ -667,7 +914,6 @@
 				"at": {
 					"shor": "floor-middle",
 					"surgeon": "behind-table",
-					"goal": "table-middle",
 					"new-goal": "shor"
 				},
 				"are": {
@@ -676,84 +922,12 @@
 			},
 			"beats": [
 				{
-					"id": "b12",
-					"events": [
-						{
-							"id": "e18",
-							"do": "narrate",
-							"text": "調べるうちに、ショアたちは、気がつきます。ばい菌のせいで、今も、大勢の人が亡くなる国のことを、よく知らない。"
-						}
-					]
-				},
-				{
-					"id": "b13",
-					"events": [
-						{
-							"id": "e19",
-							"do": "narrate",
-							"text": "そこで、まず、マレーシアや、インドなどの、病院を、たずねました。"
-						}
-					]
-				},
-				{
-					"id": "b14",
-					"events": [
-						{
-							"id": "e20",
-							"do": "feel",
-							"who": "surgeon",
-							"mood": "troubled"
-						},
-						{
-							"id": "e21",
-							"do": "say",
-							"who": "surgeon",
-							"text": "そのシートは、高くて、買えません。代わりに、安い薬で、ばい菌を抑えています。"
-						}
-					]
-				},
-				{
-					"id": "b15",
-					"events": [
-						{
-							"id": "e22",
-							"do": "narrate",
-							"text": "でも、薬ばかり使っていると、薬の効かないばい菌が、増えてしまいます。"
-						}
-					]
-				},
-				{
-					"id": "b16",
-					"events": [
-						{
-							"id": "e23",
-							"do": "feel",
-							"who": "shor",
-							"mood": "surprised"
-						},
-						{
-							"id": "e24",
-							"do": "say",
-							"who": "shor",
-							"text": "シートを、少し安くするだけでは、だめなんだ。"
-						}
-					]
-				},
-				{
 					"id": "b17",
 					"events": [
 						{
-							"id": "e25",
-							"do": "use",
-							"who": "shor",
-							"what": "new-goal",
-							"how": "take-out"
-						},
-						{
-							"id": "e26",
-							"do": "say",
-							"who": "shor",
-							"text": "目標を、書き直します。シートが無くても、安く、ばい菌を防ぐ方法を、見つける！"
+							"id": "e28",
+							"do": "narrate",
+							"text": "そのころ、手術の後の、ばい菌に苦しむ国が、たくさんありました。ショアたちは、アジアの病院を、たずねて回ります。"
 						}
 					]
 				},
@@ -761,63 +935,21 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "e27",
-							"do": "narrate",
-							"text": "安く、ばい菌を防ぐ。それを、もう、やっている人は、いないでしょうか。詳しい人から、もっと詳しい人へと、たずねていきます。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "animals",
-			"title": "動物のお医者さん",
-			"stage": "workshop",
-			"time": "day",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"shor": "behind-table",
-					"hippel": "behind-table-beside",
-					"vet": "floor-middle",
-					"new-goal": "table-middle"
-				}
-			},
-			"beats": [
-				{
-					"id": "b19",
-					"events": [
-						{
-							"id": "e28",
-							"do": "narrate",
-							"text": "見つけたのは、人の病院とは、別の世界の人でした。"
-						}
-					]
-				},
-				{
-					"id": "b20",
-					"events": [
-						{
 							"id": "e29",
-							"do": "say",
-							"who": "vet",
-							"text": "私の患者は、毛だらけです。お風呂にも、入りません。"
-						}
-					]
-				},
-				{
-					"id": "b21",
-					"events": [
+							"do": "feel",
+							"who": "surgeon",
+							"mood": "troubled"
+						},
 						{
 							"id": "e30",
 							"do": "say",
-							"who": "vet",
-							"text": "医療保険にも、入っていない。だから、お金は、掛けられません。"
+							"who": "surgeon",
+							"text": "そのシートは、高くて買えません。代わりに、安い薬で、ばい菌を抑えています。"
 						}
 					]
 				},
 				{
-					"id": "b22",
+					"id": "b19",
 					"events": [
 						{
 							"id": "e31",
@@ -828,7 +960,60 @@
 						{
 							"id": "e32",
 							"do": "narrate",
-							"text": "動物の、お医者さんです。"
+							"text": "でも、薬ばかり使っていると、薬の効かないばい菌が、増えてしまいます。シートを少し安くするだけでは、足りないのです。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e33",
+							"do": "use",
+							"who": "shor",
+							"what": "new-goal",
+							"how": "take-out"
+						},
+						{
+							"id": "e34",
+							"do": "narrate",
+							"text": "目標を、書き直しました。シートが無くても、安く、ばい菌を防ぐ方法を、見つける。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e35",
+							"do": "narrate",
+							"text": "それを、もうやっている人は、いないか。詳しい人から、もっと詳しい人へと、たずねていきます。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "animals",
+			"title": "患者は、だれ？",
+			"stage": "workshop",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "behind-table",
+					"vet": "floor-middle",
+					"new-goal": "table-middle"
+				}
+			},
+			"beats": [
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e36",
+							"do": "narrate",
+							"text": "やっと見つけた、その人は、こう言いました。"
 						}
 					]
 				},
@@ -836,9 +1021,144 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e33",
+							"id": "e37",
+							"do": "say",
+							"who": "vet",
+							"text": "私の患者は、毛だらけです。"
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "vet",
+							"text": "お風呂にも、入りません。"
+						}
+					]
+				},
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e39",
+							"do": "feel",
+							"who": "shor",
+							"mood": "surprised"
+						},
+						{
+							"id": "e40",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "patient",
+			"title": "毛だらけの患者",
+			"stage": "workshop",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"shor": "behind-table",
+					"vet": "floor-middle",
+					"dog": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e41",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e42",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e43",
+							"do": "shot",
+							"shot": "at-the-table"
+						},
+						{
+							"id": "e44",
+							"do": "startle",
+							"who": "shor",
+							"how": "back"
+						},
+						{
+							"id": "e45",
+							"do": "feel",
+							"who": "shor",
+							"mood": "surprised"
+						},
+						{
+							"id": "e46",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "shor",
+							"mood": "laughing"
+						},
+						{
+							"id": "e48",
 							"do": "narrate",
-							"text": "一流の動物病院では、お金を掛けられないのに、傷からばい菌が入ることが、とても少なかったのです。"
+							"text": "動物の、お医者さんです。"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "vet",
+							"mood": "calm"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "vet",
+							"text": "保険にも、入っていません。だから、ばい菌を防ぐのに、あまり、お金は、掛けられません。"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e51",
+							"do": "look",
+							"who": "shor",
+							"at": "dog"
+						},
+						{
+							"id": "e52",
+							"do": "narrate",
+							"text": "それなのに、一流の動物病院では、傷からばい菌が入ることが、とても少なかった。お金を掛けずに、防いでいる人が、もう、いたのです。"
 						}
 					]
 				}
@@ -854,94 +1174,95 @@
 				"at": {
 					"shor": "behind-table",
 					"hippel": "behind-table-beside",
-					"makeup": "floor-middle",
-					"vet": "inside-door"
+					"makeup": "inside-door",
+					"vet": "floor-middle"
 				}
 			},
 			"beats": [
 				{
-					"id": "b24",
+					"id": "b31",
 					"events": [
 						{
-							"id": "e34",
+							"id": "e53",
 							"do": "narrate",
-							"text": "ばい菌を防ぐ物は、肌に付けます。では、肌に付ける物に、詳しいのは、だれか。映画の、メークの専門家です。"
+							"text": "ばい菌を防ぐ物は、肌に付けます。では、肌が荒れたら、いちばん困るのは、どんな仕事か。映画の、メークです。"
 						}
 					]
 				},
 				{
-					"id": "b25",
+					"id": "b32",
 					"events": [
 						{
-							"id": "e35",
-							"do": "say",
-							"who": "makeup",
-							"text": "肌に付けても、荒れない。終わったら、すぐ、はがせる。そういう材料に、詳しいんです。"
-						}
-					]
-				},
-				{
-					"id": "b26",
-					"events": [
-						{
-							"id": "e36",
+							"id": "e54",
 							"do": "feel",
-							"who": "shor",
-							"mood": "glad"
+							"who": "makeup",
+							"mood": "calm"
 						},
 						{
-							"id": "e37",
+							"id": "e55",
 							"do": "say",
+							"who": "makeup",
+							"text": "肌に付けても、荒れない。終わったら、すぐはがせる。そういう材料に、詳しいんです。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e56",
+							"do": "look",
 							"who": "shor",
-							"text": "その知恵が、使えますね。"
-						}
-					]
-				},
-				{
-					"id": "b27",
-					"events": [
+							"at": "makeup"
+						},
 						{
-							"id": "e38",
+							"id": "e57",
 							"do": "narrate",
-							"text": "ショアは、こういう人たちを、集めました。そして、二日半、一緒に考えました。"
+							"text": "安く防ぐ知恵と、肌に付ける知恵。ショアは、そういう人たちを集めて、二日半、一緒に考えました。"
 						}
 					]
 				},
 				{
-					"id": "b28",
+					"id": "b34",
 					"events": [
 						{
-							"id": "e39",
+							"id": "e58",
 							"do": "feel",
 							"who": "makeup",
 							"mood": "glad"
 						},
 						{
-							"id": "e40",
+							"id": "e59",
 							"do": "feel",
 							"who": "vet",
 							"mood": "glad"
 						},
 						{
-							"id": "e41",
-							"do": "narrate",
-							"text": "すると、新しい製品の案が、六種類も、生まれました。"
-						}
-					]
-				},
-				{
-					"id": "b29",
-					"events": [
-						{
-							"id": "e42",
+							"id": "e60",
 							"do": "feel",
 							"who": "shor",
 							"mood": "glad"
 						},
 						{
-							"id": "e43",
+							"id": "e61",
 							"do": "narrate",
-							"text": "たとえば、手術の間に、ばい菌を抑える薬を、肌に塗っていく、道具です。"
+							"text": "生まれた案は、六つ。たとえば、手術のとき、肌に、ばい菌を防ぐ物を、塗る道具です。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e62",
+							"do": "feel",
+							"who": "shor",
+							"mood": "glad"
+						},
+						{
+							"id": "e63",
+							"do": "narrate",
+							"text": "少し安いだけのシートでは、ありません。会社は、本当に、作り始めました。"
 						}
 					]
 				}
@@ -962,16 +1283,16 @@
 			},
 			"beats": [
 				{
-					"id": "b30",
+					"id": "b36",
 					"events": [
 						{
-							"id": "e44",
+							"id": "e64",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e45",
+							"id": "e65",
 							"do": "say",
 							"who": "senior",
 							"text": "ふつうのお客さんは、今ある物で、だいたい足りている。だから、「少し安く」になる。"
@@ -979,39 +1300,39 @@
 					]
 				},
 				{
-					"id": "b31",
+					"id": "b37",
 					"events": [
 						{
-							"id": "e46",
+							"id": "e66",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e47",
+							"id": "e67",
 							"do": "say",
 							"who": "senior",
-							"text": "もっと困っている人は、待っていられない。だから、もう、工夫している。"
+							"text": "もっと困っている人は、もう、自分で工夫している。"
 						}
 					]
 				},
 				{
-					"id": "b32",
+					"id": "b38",
 					"events": [
 						{
-							"id": "e48",
+							"id": "e68",
 							"do": "look",
 							"who": "junior",
 							"at": "who"
 						},
 						{
-							"id": "e49",
+							"id": "e69",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e50",
+							"id": "e70",
 							"do": "say",
 							"who": "junior",
 							"text": "答えの始まりを、持っている人なんですね。"
@@ -1019,16 +1340,16 @@
 					]
 				},
 				{
-					"id": "b33",
+					"id": "b39",
 					"events": [
 						{
-							"id": "e51",
+							"id": "e71",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e52",
+							"id": "e72",
 							"do": "say",
 							"who": "senior",
 							"text": "君の作っている、予約の画面。いちばん困っているのは、だれだろう。"
@@ -1036,47 +1357,47 @@
 					]
 				},
 				{
-					"id": "b34",
+					"id": "b40",
 					"events": [
 						{
-							"id": "e53",
+							"id": "e73",
 							"do": "gesture",
 							"who": "junior",
 							"how": "think"
 						},
 						{
-							"id": "e54",
+							"id": "e74",
 							"do": "say",
 							"who": "junior",
-							"text": "受付の人です。一日に、百回は、使っています。"
+							"text": "受付の人です。一日に百回は使って、そのたびに、待たされています。"
 						}
 					]
 				},
 				{
-					"id": "b35",
+					"id": "b41",
 					"events": [
 						{
-							"id": "e55",
+							"id": "e75",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e56",
+							"id": "e76",
 							"do": "say",
 							"who": "junior",
-							"text": "そういえば、自分で作った早見表を、机に貼っていました！"
+							"text": "そういえば、自分で作ったメモを、机に、何枚も、貼っていました！"
 						}
 					]
 				},
 				{
-					"id": "b36",
+					"id": "b42",
 					"events": [
 						{
-							"id": "e57",
+							"id": "e77",
 							"do": "say",
 							"who": "senior",
-							"text": "それだ。ただし、みんなにも役に立つかは、作る前に、確かめること。"
+							"text": "それだ。ただし、みんなにも役に立つかは、作る前に確かめること。"
 						}
 					]
 				}
@@ -1097,16 +1418,16 @@
 			},
 			"beats": [
 				{
-					"id": "b37",
+					"id": "b43",
 					"events": [
 						{
-							"id": "e58",
+							"id": "e78",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e59",
+							"id": "e79",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1114,57 +1435,58 @@
 					]
 				},
 				{
-					"id": "b38",
+					"id": "b44",
 					"events": [
 						{
-							"id": "e60",
+							"id": "e80",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e61",
-							"do": "narrate",
+							"id": "e81",
+							"do": "say",
+							"who": "senior",
 							"text": "いい考えが出ないときは、いちばん困っている人に、聞きに行く。"
 						}
 					]
 				},
 				{
-					"id": "b39",
+					"id": "b45",
 					"events": [
 						{
-							"id": "e62",
+							"id": "e82",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e63",
+							"id": "e83",
 							"do": "narrate",
 							"text": "その人は、もう、答えを作り始めているかもしれません。"
 						}
 					]
 				},
 				{
-					"id": "b40",
+					"id": "b46",
 					"events": [
 						{
-							"id": "e64",
+							"id": "e84",
 							"do": "narrate",
-							"text": "フォン・ヒッペルたちが、一九九九年に発表した記録から、作りました。「患者は毛だらけ」は、動物のお医者さんの、本当の言葉です。",
+							"text": "フォン・ヒッペルたちが、一九九九年に発表した記録から、作りました。「患者は毛だらけ」も、ショアの言葉も、記録にある物です。",
 							"voice": {
-								"read": "フォン・ヒッペルたちが、せんきゅうひゃくきゅうじゅうきゅうねんに発表した記録から、作りました。「患者は毛だらけ」は、動物のお医者さんの、本当の言葉です。"
+								"read": "フォン・ヒッペルたちが、せんきゅうひゃくきゅうじゅうきゅうねんに発表した記録から、作りました。「患者は毛だらけ」も、ショアの言葉も、記録にある物です。"
 							}
 						}
 					]
 				},
 				{
-					"id": "b41",
+					"id": "b47",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e85",
 							"do": "narrate",
-							"text": "ほかのせりふは、記録を元に、作りました。本人の言葉では、ありません。会社の二人の話も、創作です。"
+							"text": "ほかのせりふは、短く作りました。お店の画面の話は、創作です。"
 						}
 					]
 				}

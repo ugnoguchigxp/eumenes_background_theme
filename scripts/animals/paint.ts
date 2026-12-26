@@ -180,73 +180,94 @@ export function paintAnimalTexture(
 				const isLeft = u < 0.925;
 				const eu = isLeft ? (u - 0.86) / 0.06 : (u - 0.93) / 0.06;
 				const ev = (v - 0.14) / 0.08;
-				const dx = (eu - 0.5) * 2.0; // forward center is around eu = 0 or 1 seam; treat centered on texture
 				const dy = (ev - 0.5) * 2.0;
 				// Wrap eu around 0/1 since th=0 (+Z forward) sits at eu=0/1!
 				const fx = Math.min(eu, 1 - eu) * 2.0;
 				let ec = mixRgb(
 					sclera,
 					eyeCol,
-					1 - smooth(0.52, 0.72, Math.hypot(fx, dy)),
+					1 - smooth(0.56, 0.78, Math.hypot(fx, dy)),
 				);
 				const pShape = settled.look.pupil;
 				let inPupil = 0;
 				if (pShape === "vertical") {
-					inPupil = 1 - smooth(0.16, 0.24, Math.hypot(fx * 2.2, dy * 0.85));
+					inPupil = 1 - smooth(0.16, 0.25, Math.hypot(fx * 2.2, dy * 0.85));
 				} else if (pShape === "horizontal") {
 					inPupil = 1 - smooth(0.22, 0.3, Math.hypot(fx * 0.8, dy * 2.1));
 				} else {
-					inPupil = 1 - smooth(0.26, 0.34, Math.hypot(fx, dy));
+					inPupil = 1 - smooth(0.28, 0.36, Math.hypot(fx, dy));
 				}
 				ec = mixRgb(ec, pupilCol, inPupil);
-				// Crisp cel catchlight dot
-				const hi = 1 - smooth(0.08, 0.14, Math.hypot(fx - 0.14, dy + 0.18));
-				ec = mixRgb(ec, [242, 239, 233], hi * 0.92);
+				// Subtle dark upper-eyelid rim shading
+				ec = mixRgb(ec, [46, 38, 33], (1 - smooth(-0.78, -0.4, dy)) * 0.58);
+				// Crisp double cel catchlight
+				const hi1 = 1 - smooth(0.09, 0.15, Math.hypot(fx - 0.14, dy + 0.18));
+				const hi2 = 1 - smooth(0.05, 0.09, Math.hypot(fx + 0.18, dy - 0.12));
+				ec = mixRgb(ec, [242, 239, 233], Math.max(hi1 * 0.94, hi2 * 0.65));
 				out[p] = ec[0];
 				out[p + 1] = ec[1];
 				out[p + 2] = ec[2];
 				out[p + 3] = 255;
-				void dx;
 				continue;
 			}
 
-			// Base coat with subtle organic fur variation & counter-shading
-			const nVal = noise2(s * 14 * stretchS, th * 6, seed);
-			const ventral = smooth(1.65, 2.75, Math.abs(th));
+			// Base coat with subtle organic fur variation & counter-shading (continuous absTh!)
+			const absTh = Math.abs(th);
+			const nVal = noise2(s * 14 * stretchS, absTh * 6, seed);
+			const ventral = smooth(1.65, 2.75, absTh);
 			let c = mixRgb(base, sub, ventral * (pattern === "solid" ? 0.38 : 0.72));
-			c = mixRgb(c, acc, (nVal - 0.5) * 0.16);
+			c = mixRgb(c, acc, (nVal - 0.5) * 0.14);
 
 			if (pattern === "urajiro") {
-				const belly = smooth(1.25, 2.15, Math.abs(th));
-				const muzzleL =
-					smooth(0.89, 0.95, s) * smooth(0.55, 1.45, Math.abs(th));
-				const legsL = pid >= 4 && pid <= 7 ? smooth(0.25, 0.65, lt) : 0;
-				c = mixRgb(c, sub, Math.max(belly * 0.9, muzzleL * 0.88, legsL * 0.75));
+				const belly = smooth(1.38, 2.18, absTh);
+				const chestBib =
+					smooth(0.56, 0.72, s) *
+					(1 - smooth(0.84, 0.92, s)) *
+					smooth(1.2, 1.9, absTh);
+				const cheekMuzzle = smooth(0.84, 0.92, s) * smooth(0.95, 1.55, absTh);
+				const maro =
+					(1 - smooth(0.006, 0.012, Math.abs(s - 0.916))) *
+					(1 - smooth(0.08, 0.15, Math.abs(absTh - 0.56)));
+				const legsL = pid >= 4 && pid <= 7 ? smooth(0.32, 0.74, lt) : 0;
+				const tailTip =
+					pid === 3 && settled.tail.kind === "curled"
+						? smooth(0.55, 0.9, lt) * 0.65
+						: 0;
+				c = mixRgb(
+					c,
+					sub,
+					Math.max(
+						belly * 0.94,
+						chestBib * 0.96,
+						cheekMuzzle * 0.94,
+						maro * 0.85,
+						legsL * 0.82,
+						tailTip,
+					),
+				);
 			} else if (pattern === "mask") {
 				const saddle =
 					(1 - smooth(0.1, 0.62, Math.abs(s - 0.35))) *
-					(1 - smooth(0.75, 1.45, Math.abs(th)));
-				const mask =
-					smooth(0.84, 0.91, s) * (1 - smooth(0.85, 1.45, Math.abs(th)));
-				c = mixRgb(c, sub, smooth(1.15, 2.0, Math.abs(th)) * 0.92);
+					(1 - smooth(0.75, 1.45, absTh));
+				const mask = smooth(0.84, 0.91, s) * (1 - smooth(0.85, 1.45, absTh));
+				c = mixRgb(c, sub, smooth(1.15, 2.0, absTh) * 0.92);
 				c = mixRgb(c, acc, Math.max(saddle * 0.65, mask * 0.55));
 			} else if (pattern === "tanPoints") {
-				const muzzle = smooth(0.9, 0.95, s) * smooth(0.8, 1.8, Math.abs(th));
+				const muzzle = smooth(0.9, 0.95, s) * smooth(0.8, 1.8, absTh);
 				const paws = pid >= 4 && pid <= 7 ? smooth(0.6, 0.82, lt) : 0;
 				const brows =
 					smooth(0.86, 0.89, s) *
 					(1 - smooth(0.9, 0.93, s)) *
-					(1 - smooth(0.3, 0.7, Math.abs(Math.abs(th) - 0.75)));
+					(1 - smooth(0.3, 0.7, Math.abs(absTh - 0.75)));
 				c = mixRgb(c, sub, Math.max(muzzle, paws, brows * 0.9));
 			} else if (pattern === "tiger") {
 				// Bold transverse tiger stripes along spine->rib coordinates (stretch compensated)
 				const wave = Math.sin(
 					s * 34 * stretchS +
-						noise2(s * 8, th * 4, seed) * 2.4 +
-						Math.abs(th) * 0.65,
+						noise2(s * 8, absTh * 4, seed) * 2.4 +
+						absTh * 0.65,
 				);
-				const stripe =
-					smooth(0.42, 0.66, wave) * (1 - smooth(1.8, 2.6, Math.abs(th)));
+				const stripe = smooth(0.42, 0.66, wave) * (1 - smooth(1.8, 2.6, absTh));
 				const limbStripe =
 					pid >= 4 && pid <= 7
 						? smooth(0.42, 0.68, Math.sin(lt * 22 + nVal * 1.5))
@@ -259,22 +280,68 @@ export function paintAnimalTexture(
 					Math.max(stripe * 0.92, limbStripe * 0.75, tailStripe * 0.88),
 				);
 			} else if (pattern === "tabby") {
-				const swirl = Math.sin(
-					s * 24 * stretchS + Math.cos(th * 3.2) * 1.2 + nVal * 2.2,
-				);
-				const mark =
-					smooth(0.32, 0.6, swirl) * (1 - smooth(1.7, 2.5, Math.abs(th)));
+				const flank =
+					smooth(
+						0.36,
+						0.66,
+						Math.sin(
+							s * 28 * stretchS + Math.cos(absTh * 2.4) * 0.9 + nVal * 1.8,
+						),
+					) *
+					(1 - smooth(1.65, 2.35, absTh));
 				const dorsal =
-					(1 - smooth(0.15, 0.45, Math.abs(th))) *
-					(pid === 0 || pid === 1 ? 0.6 : 0);
-				c = mixRgb(c, acc, Math.max(mark * 0.72, dorsal));
+					(1 - smooth(0.18, 0.42, absTh)) * (pid === 0 || pid === 1 ? 0.68 : 0);
+				const forehead =
+					pid === 1 && s > 0.85 && s < 0.95 && absTh < 0.9
+						? smooth(0.38, 0.68, Math.sin(absTh * 14)) * 0.72
+						: 0;
+				const cheekMark =
+					pid === 1 && s > 0.86 && s < 0.94 && absTh > 1.0 && absTh < 1.85
+						? smooth(0.55, 0.82, Math.sin((s - 0.86) * 58)) * 0.55
+						: 0;
+				const legBand =
+					pid >= 4 && pid <= 7 && lt < 0.78
+						? smooth(0.35, 0.68, Math.sin(lt * 20)) * 0.68
+						: 0;
+				const tailRing =
+					pid === 3 ? smooth(0.28, 0.6, Math.sin(lt * 22)) * 0.82 : 0;
+				c = mixRgb(
+					c,
+					acc,
+					Math.max(
+						flank * 0.76,
+						dorsal,
+						forehead,
+						cheekMark,
+						legBand,
+						tailRing,
+					),
+				);
+				// Cream chest bib, whisker pads, belly, and dainty white paws
+				const catBib =
+					smooth(0.56, 0.72, s) *
+					(1 - smooth(0.84, 0.91, s)) *
+					smooth(1.5, 2.3, absTh);
+				const catMuzzle = smooth(0.91, 0.96, s) * smooth(0.95, 1.8, absTh);
+				const catBelly = smooth(1.85, 2.55, absTh);
+				const catPaws = pid >= 4 && pid <= 7 ? smooth(0.76, 0.88, lt) : 0;
+				c = mixRgb(
+					c,
+					sub,
+					Math.max(
+						catBib * 0.88,
+						catMuzzle * 0.82,
+						catBelly * 0.72,
+						catPaws * 0.92,
+					),
+				);
 			} else if (pattern === "spotted") {
 				// Deer fawn spots / soft organic specks on dorsal flank
-				if (pid === 0 && Math.abs(th) < 1.55) {
+				if (pid === 0 && absTh < 1.55) {
 					let hit = 0;
 					for (const sp of spots) {
 						const ds = (s - sp.s) * stretchS;
-						const dt = (th - sp.th) * 0.14;
+						const dt = (absTh * Math.sign(side || 1) - sp.th) * 0.14;
 						const d = Math.hypot(ds, dt);
 						hit = Math.max(hit, 1 - smooth(sp.r * 0.6, sp.r, d));
 					}
@@ -287,10 +354,7 @@ export function paintAnimalTexture(
 				for (let si = 0; si < spots.length; si++) {
 					const sp = spots[si]!;
 					if (Math.sign(side) !== Math.sign(sp.side) && sp.side !== 0) continue;
-					const d = Math.hypot(
-						(s - sp.s) * stretchS,
-						(Math.abs(th) - 0.8) * 0.25,
-					);
+					const d = Math.hypot((s - sp.s) * stretchS, (absTh - 0.8) * 0.25);
 					const hit = 1 - smooth(sp.r * 0.8, sp.r * 1.05, d);
 					if (pattern === "calico" && si % 2 === 1)
 						patchB = Math.max(patchB, hit);
@@ -303,13 +367,25 @@ export function paintAnimalTexture(
 
 			// Anatomical parts override
 			if (pid === 2) {
-				// Subtle ear tip / inner ear tint
-				const inner = smooth(0.15, 0.75, lt) * 0.35;
+				// Soft warm inner ear blush
+				const inner = smooth(0.12, 0.72, lt) * 0.45;
 				c = mixRgb(c, innerEar, inner);
 			}
-			if (pid === 1 && s > 0.975) {
-				// Nose pad
-				c = mixRgb(c, noseCol, smooth(0.975, 0.992, s));
+			if (pid === 1 && s > 0.976 && absTh < 1.05) {
+				// Crisp compact nose pad
+				c = mixRgb(c, noseCol, smooth(0.976, 0.992, s));
+			}
+			if (
+				pid === 1 &&
+				settled.family === "carnivore" &&
+				s > 0.955 &&
+				s < 0.988 &&
+				absTh > 1.85 &&
+				absTh < 2.38
+			) {
+				// Delicate mouth line smile hint under muzzle
+				const mouth = (1 - smooth(0.008, 0.016, Math.abs(s - 0.972))) * 0.58;
+				c = mixRgb(c, [58, 48, 42], mouth);
 			}
 			if (pid >= 4 && pid <= 7 && lt > 0.84) {
 				const hoofMix = settled.family === "ungulate" ? 0.9 : 0.35;
@@ -324,6 +400,59 @@ export function paintAnimalTexture(
 			out[p + 2] = c[2];
 			out[p + 3] = 255;
 		}
+	}
+
+	// 2-pass 4-neighbor gutter dilation to prevent bilinear seam bleed into UV island borders
+	const filled = new Uint8Array(map.mask);
+	const nextFilled = new Uint8Array(filled);
+	for (let pass = 0; pass < 2; pass++) {
+		for (let y = 0; y < size; y++) {
+			for (let x = 0; x < size; x++) {
+				const idx = y * size + x;
+				if (filled[idx]) continue;
+				let sr = 0;
+				let sg = 0;
+				let sb = 0;
+				let cnt = 0;
+				if (x > 0 && filled[idx - 1]) {
+					const np = (idx - 1) * 4;
+					sr += out[np]!;
+					sg += out[np + 1]!;
+					sb += out[np + 2]!;
+					cnt++;
+				}
+				if (x + 1 < size && filled[idx + 1]) {
+					const np = (idx + 1) * 4;
+					sr += out[np]!;
+					sg += out[np + 1]!;
+					sb += out[np + 2]!;
+					cnt++;
+				}
+				if (y > 0 && filled[idx - size]) {
+					const np = (idx - size) * 4;
+					sr += out[np]!;
+					sg += out[np + 1]!;
+					sb += out[np + 2]!;
+					cnt++;
+				}
+				if (y + 1 < size && filled[idx + size]) {
+					const np = (idx + size) * 4;
+					sr += out[np]!;
+					sg += out[np + 1]!;
+					sb += out[np + 2]!;
+					cnt++;
+				}
+				if (cnt > 0) {
+					const p = idx * 4;
+					out[p] = Math.round(sr / cnt);
+					out[p + 1] = Math.round(sg / cnt);
+					out[p + 2] = Math.round(sb / cnt);
+					out[p + 3] = 255;
+					nextFilled[idx] = 1;
+				}
+			}
+		}
+		filled.set(nextFilled);
 	}
 	return out;
 }

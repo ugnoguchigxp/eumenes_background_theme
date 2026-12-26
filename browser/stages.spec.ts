@@ -77,6 +77,8 @@ for (const name of [
 	"kitchen",
 	"old-house",
 	"river-bank",
+	"station-front",
+	"station-hall",
 	"station-platform",
 	"stone-square",
 	"temple-veranda",
@@ -166,7 +168,8 @@ const open = {
 	"river-bank": ["above", [-3, 4], [-5.5, -2]],
 	"lily-pond": ["above", [-3, 3], [1, 2.5]],
 	"shopping-street": ["above", [-3, 3], [1.5, 4]],
-	"station-platform": ["above", [0, 6], [-8.5, -3.2]],
+	"station-front": ["above", [-3, 3], [2, 4]],
+	"station-platform": ["above", [-3, 3], [0.6, 2.6]],
 	"stone-bridge": ["above", [4.2, 7], [-1, 3]],
 	"stone-quay": ["above", [-3, 3], [1.5, 4]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
@@ -177,8 +180,8 @@ const open = {
 /** Whoever looks from there to there sees only what is under a roof. */
 const under = {
 	"station-platform": {
-		eye: [-4.7, 11, -7.1],
-		to: [-4.7, 9.05, -8.3],
+		eye: [-1, 3.1, -1.2],
+		to: [-1.6, 1.4, -3],
 		fov: 40,
 	},
 	"old-house": { eye: [0, 1.6, 1.2], to: [1.8, 0, -0.6], fov: 40 },

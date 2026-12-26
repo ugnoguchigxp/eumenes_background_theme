@@ -1,5 +1,6 @@
 /** Minimal browser harness for `browser/animals.spec.ts` to verify plain GLTFLoader readback. */
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 async function loadGlbCheck(url: string): Promise<{
@@ -8,7 +9,8 @@ async function loadGlbCheck(url: string): Promise<{
 	clipNames: string[];
 	walkSpeed: number;
 }> {
-	const loader = new GLTFLoader();
+	await MeshoptDecoder.ready;
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 	const gltf = await loader.loadAsync(url);
 	let meshCount = 0;
 	const boneNames = new Set<string>();

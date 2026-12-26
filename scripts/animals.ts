@@ -37,9 +37,20 @@ if (cmd === "make") {
 			bin: { type: "string" },
 		},
 	});
+	let parsedSeed: number | undefined;
+	if (values.seed !== undefined) {
+		const n = Number(values.seed);
+		if (!Number.isInteger(n) || n < 0) {
+			console.error(
+				`Invalid --seed: ${values.seed} (must be non-negative integer)`,
+			);
+			process.exit(1);
+		}
+		parsedSeed = n;
+	}
 	await runMake({
 		species: values.species,
-		seed: values.seed ? Number(values.seed) : undefined,
+		seed: parsedSeed,
 		json: values.json,
 		out: values.out,
 		plain: values.plain,
@@ -57,6 +68,10 @@ if (cmd === "make") {
 	process.exit(proc.exitCode);
 } else if (cmd === "check-many") {
 	const count = Number(rest[0] ?? 1000);
+	if (!Number.isInteger(count) || count <= 0) {
+		console.error(`Invalid count: ${rest[0]} (must be positive integer)`);
+		process.exit(1);
+	}
 	const bank = readAnimalBank(
 		new Uint8Array(await Bun.file(DEFAULT_ANIMALS_BIN).arrayBuffer()),
 	);
@@ -102,6 +117,8 @@ if (cmd === "make") {
 		"sheep",
 	];
 	const studio = await openAnimalStudio(DEFAULT_ANIMALS_BIN);
+	let failed = false;
+	const sheetEntries: Array<{ label: string; glbBase64: string }> = [];
 	try {
 		let shibaB64 = "";
 		for (const sp of testSpecies) {
@@ -116,9 +133,12 @@ if (cmd === "make") {
 			const errors = report.issues.messages.filter(
 				(m) => m.severity === 0,
 			).length;
-			const warns = report.issues.messages.filter(
-				(m) => m.severity === 1,
+			const warnMsgs = report.issues.messages.filter((m) => m.severity === 1);
+			const warns = warnMsgs.length;
+			const nonRootWarns = warnMsgs.filter(
+				(m) => m.code === "NODE_SKINNED_MESH_NON_ROOT",
 			).length;
+			const warnCodes = [...new Set(warnMsgs.map((m) => m.code))];
 			const b64 = Buffer.from(bytes).toString("base64");
 			if (sp === "shiba") shibaB64 = b64;
 			const rt = await studio.page.evaluate(
@@ -132,18 +152,48 @@ if (cmd === "make") {
 								clips: Array<{ name: string; duration: number; speed: number }>;
 								walkSlipPct: number;
 								walkMinToeY: number;
+								verts: number;
+								tris: number;
 							}>;
 						}
 					).verifyGlbRuntime(data, h),
 				[b64, s.shoulderHeight] as const,
 			);
 			const walkSpeed = rt.clips.find((c) => c.name === "walk")?.speed ?? 0;
+			sheetEntries.push({
+				label: `${sp} (${(bytes.length / 1024).toFixed(1)}KB, ${Math.round(rt.tris)}t)`,
+				glbBase64: b64,
+			});
 			console.log(
-				`[GLB] ${sp.padEnd(10)} ${(bytes.length / 1024).toFixed(0).padStart(4)}KB ` +
+				`[GLB] ${sp.padEnd(10)} ${(bytes.length / 1024).toFixed(1).padStart(5)}KB ` +
+					`v=${rt.verts} t=${Math.round(rt.tris)} ` +
 					`export=${exportMs.toFixed(0)}ms errors=${errors} warns=${warns} ` +
-					`clips=${rt.clips.length} walkSpeed=${walkSpeed.toFixed(2)}m/s ` +
-					`slip=${rt.walkSlipPct.toFixed(2)}% minToeY=${rt.walkMinToeY.toFixed(4)}m`,
+					`nonRoot=${nonRootWarns} clips=${rt.clips.length} walkSpeed=${walkSpeed.toFixed(2)}m/s ` +
+					`slip=${rt.walkSlipPct.toFixed(2)}% minToeY=${rt.walkMinToeY.toFixed(4)}m` +
+					(warnCodes.length ? ` warnCodes=[${warnCodes.join(",")}]` : ""),
 			);
+			if (errors > 0 || nonRootWarns > 0 || rt.walkSlipPct >= 0.5) {
+				failed = true;
+			}
+		}
+		if (sheetEntries.length > 0) {
+			const dataUrl = await studio.page.evaluate(
+				(items) =>
+					(
+						window as unknown as {
+							renderGlbSheet: (
+								e: Array<{ label: string; glbBase64: string }>,
+							) => Promise<string>;
+						}
+					).renderGlbSheet(items),
+				sheetEntries,
+			);
+			const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+			await Bun.write(
+				"verification-reports/animals/glb-compare.webp",
+				Buffer.from(b64, "base64"),
+			);
+			console.log("Rendered verification-reports/animals/glb-compare.webp");
 		}
 		if (shibaB64) {
 			const fps = await studio.page.evaluate(
@@ -160,6 +210,7 @@ if (cmd === "make") {
 	} finally {
 		await studio.close();
 	}
+	if (failed) process.exit(1);
 } else {
 	console.error(
 		"Usage: bun scripts/animals.ts <make|look|creator|reduce|check-many|verify-glb> [...args]",

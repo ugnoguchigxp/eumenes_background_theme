@@ -23,7 +23,7 @@ import {
 import { dark, keyboard, keyOf, keys, keysOf, mouse, sloped } from "./kit/keys";
 import { type Shows, shows } from "./kit/pictures";
 import { framed, glassOf } from "./kit/screens";
-import { inOrder, leant, moved } from "./kit/soft";
+import { inOrder, leant, moved, type To } from "./kit/soft";
 import { type Spot, thing } from "./kit/thing";
 
 /** What is usual for each kind: how wide, high and deep its case is, what it is of, and what lies before it. */
@@ -60,8 +60,8 @@ type Kind = keyof typeof kinds;
 /** Metres from one thing in a picture to the next, and from a case to what is drawn on it. */
 const LIFT = 0.00035;
 const DRAWN = 0.0008;
-/** Of how many flat pieces its glass is. */
-const PIECES = [4, 3] as const;
+/** Of how many flat pieces its glass is: what shines has no shades, and only at its edges one sees that it stands out. */
+const PIECES = [2, 2] as const;
 
 /** What a case is made with: how large it is, of what, and what its screen shows. */
 type Case = {
@@ -162,7 +162,8 @@ export const homecomputer = thing({
 			stuff,
 			other,
 			drives: asked.drives,
-			on: asked.shows !== "nothing",
+			// (That without a screen is on.)
+			on: asked.shows !== "nothing" || kind === "keys",
 			shows: asked.shows === "natural" ? own.shows : asked.shows,
 			chance,
 		});
@@ -189,7 +190,6 @@ export const homecomputer = thing({
 				all.of(other, "cords"),
 				[
 					[x - 0.09, 0.012, from - long / 2 + 0.004],
-					[x - 0.088, 0.003, front + 0.004],
 					[x - 0.06, 0.003, front - 0.04],
 				],
 				0.004,
@@ -211,8 +211,7 @@ export const homecomputer = thing({
 							[wide / 2 - 0.01, 0.003, at[1] - 0.17],
 						]
 					: [
-							[at[0] + 0.006, 0.003, front + 0.03],
-							[at[0] - 0.03, 0.003, front - 0.012],
+							[at[0] - 0.004, 0.003, front + 0.012],
 							[Math.min(at[0] - 0.08, wide / 2 - 0.02), 0.003, front - 0.05],
 						],
 			});
@@ -580,6 +579,11 @@ const cases: Record<Kind, (on: Case) => Held> = {
 		);
 		const long = from - back;
 		const shares = [0, 0.2, 0.5, 0.8, 1];
+		const egg: To = ([a, b, c]) => {
+			const t = Math.max(0, (from - c) / long);
+			const less = 1 - 0.36 * t ** 1.8 - 0.3 * t ** 9;
+			return [a * less, h * 0.42 + (b - h * 0.42) * less - h * 0.05 * t * t, c];
+		};
 		own.moved(
 			() =>
 				boxed(
@@ -588,22 +592,26 @@ const cases: Record<Kind, (on: Case) => Held> = {
 					shares.map((t) => [0, t * long, 1, 0] as const),
 					{ open: "below" },
 				),
-			inOrder(toUp([0, h / 2, from]), ([a, b, c]) => {
-				const t = Math.max(0, (from - c) / long);
-				const less = 1 - 0.36 * t ** 1.8 - 0.3 * t ** 9;
-				return [
-					a * less,
-					h * 0.42 + (b - h * 0.42) * less - h * 0.05 * t * t,
-					c,
-				];
-			}),
+			inOrder(toUp([0, h / 2, from]), egg),
 		);
 		const low = (y - up / 2) / 2;
 		const far = ahead + DRAWN;
+		// (What it speaks through goes neither over its round corners nor into the tray.)
+		const aside = w * 0.335;
+		const off = Math.hypot(
+			Math.max(0, aside - w / 2 + round),
+			Math.max(0, round - low * 1.05),
+		);
+		const loud = Math.min(
+			low * 0.42,
+			round - 0.012 - off,
+			w / 2 - 0.012 - aside,
+			aside - w * 0.19 - 0.004,
+		);
 		for (const s of [-1, 1])
 			sheet(
 				own.of("grey-body"),
-				[ringOf([s * w * 0.34, low * 1.05], low * 0.42, 12)],
+				[ringOf([s * aside, low * 1.05], loud, 12)],
 				far,
 			);
 		if (drives) {
@@ -625,18 +633,21 @@ const cases: Record<Kind, (on: Case) => Held> = {
 			[ringOf([w * 0.2 + 0.012, low * 0.6], 0.005, 10)],
 			far,
 		);
-		// It is held up in front, and by a hoop behind.
+		// It leans back on two feet, one of them under its chin.
 		const lean = 0.06;
 		const lift = 0.012;
 		const lies = inOrder(leant(lean, [0, 0, ahead]), moved(0, lift, 0));
 		into.take(own, lies);
-		block(
-			into.of("white-plastic"),
-			[-w * 0.2, 0, ahead - 0.1],
-			[w * 0.2, lift + 0.008, ahead - 0.07],
-			0.003,
-			["+y"],
-		);
+		for (const z of [ahead - 0.085, from - long * 0.6]) {
+			const [, under] = lies(egg([0, 0, z]));
+			block(
+				into.of("white-plastic"),
+				[-w * 0.16, 0, z - 0.015],
+				[w * 0.16, under + 0.008, z + 0.015],
+				0.003,
+				["+y"],
+			);
+		}
 		return { palm: lies([w / 2, h * 0.5, from + face / 2]) };
 	},
 };

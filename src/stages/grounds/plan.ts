@@ -8,6 +8,7 @@ import { deckOf, HALF, opens, roomUnder } from "../../algorithms/bridge";
 import { roomToFall } from "../../algorithms/grounds/layouts/kind";
 import type { Scenery } from "../../algorithms/grounds";
 import type { Fixture, StagePlan } from "../../play";
+import { plansByName } from "../plans";
 
 /** The marks, each with whether one can fall there on one's back or on one's face. */
 const marksOf = (layout: Layout): StagePlan["marks"] =>
@@ -40,25 +41,24 @@ const shotsOf = ({ shots }: Layout, high = 0) =>
 			];
 		}),
 	) as StagePlan["shots"];
-export const groundPlans = Object.fromEntries(
-	Object.entries(layouts).map(([name, layout]) => {
+export const groundPlans = plansByName(
+	Object.keys(layouts) as LayoutName[],
+	(name) => {
+		const layout = layouts[name];
 		const { means, seats, ways, reach, berths, streams = {} }: Layout = layout;
-		return [
-			name,
-			{
-				version: 2,
-				means,
-				marks: { ...marksOf(layout), ...berths },
-				...(Object.keys(seats).length && { seats }),
-				ways,
-				reach,
-				streams,
-				shots: shotsOf(layout),
-				opening: "wide",
-			} satisfies StagePlan,
-		];
-	}),
-) as unknown as Readonly<Record<LayoutName, StagePlan>>;
+		return {
+			version: 2,
+			means,
+			marks: { ...marksOf(layout), ...berths },
+			...(Object.keys(seats).length && { seats }),
+			ways,
+			reach,
+			streams,
+			shots: shotsOf(layout),
+			opening: "wide",
+		};
+	},
+);
 
 /** What of a plan goes by the bridge that there is: how high one is on it, and whether ships have it opened for them. */
 export function bridged(

@@ -3,7 +3,7 @@ import { createSunShadows, type ShadowMap } from "../../parts/sun-shadows";
 import type { TreeKit } from "../../parts/trees/kit";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 
-/** The near town and woods outside the window, a texel to 7.6 cm. (The land and what grows on it read any map as this one.) */
+/** The near town and woods outside the window, a texel to 7.6 cm. */
 export const trainShadowMap: ShadowMap = {
 	size: 2048,
 	half: 78,
@@ -24,9 +24,8 @@ export function createTrainShadows(
 	renderer: WebGLRenderer,
 	shared: Record<string, { value: unknown }>,
 	trees: TreeKit["draws"],
-	map: ShadowMap,
 ) {
-	const shadows = createSunShadows(renderer, shared, map);
+	const shadows = createSunShadows(renderer, shared, trainShadowMap);
 	const { casters } = shadows;
 	for (const { caster } of trees) if (caster) casters.add(caster);
 	const focus = new Vector3(0, 0, OUT);

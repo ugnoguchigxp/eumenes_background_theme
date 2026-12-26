@@ -30,6 +30,7 @@ export const hairyPatients = taleScore("hairy-patients", tale, {
 		),
 		dog: once("犬がほえる", "A friendly dog barking twice", 1.3, -21, {
 			above: 100,
+			alone: true,
 		}),
 		glad: modern.glad,
 		"music-stuck": music(
@@ -47,24 +48,27 @@ export const hairyPatients = taleScore("hairy-patients", tale, {
 		"music-workshop": music(
 			"BGM（別の世界の人）",
 			`${band}, curious and bright, ideas come from an unexpected side`,
-			44,
+			90,
 			108,
 		),
 	},
 	scenes: {
 		...inOffice.scenes,
+		line: { around: ["office-1"], music: ["music-ask-1"] },
 		stuck: { around: ["office-2"], music: ["music-stuck-1"] },
+		lecture: { around: ["office-2"], music: ["music-lesson-1"] },
 		hospital: { around: ["clinic-1"], music: ["music-hospital-1"] },
 		animals: { around: ["workshop-1"], music: ["music-workshop-1"] },
+		patient: { around: ["workshop-1"], music: ["music-workshop-1"] },
 		film: { around: ["workshop-2"], music: ["music-workshop-1"] },
 	},
 	deeds: [
 		...inOffice.deeds,
-		["stuck use shor goal take-out", "paper-1", 1],
-		["「そこで、まず", "plane-1"],
-		["hospital use shor new-goal take-out", "paper-2", 1],
-		["「動物の", "dog-1", 1.6],
-		["「すると、新しい製品", "glad-1", 3.8],
+		["「どうして、分かった", "lose-1", 1.8],
+		["「そのころ、手術", "plane-1"],
+		["hospital use shor new-goal take-out", "paper-1", 1],
+		["patient wait usual", "dog-1", 0.3],
+		["「生まれた案", "glad-1", 1.4],
 		["「その人は、もう", "end-1", 4.4],
 	],
 });

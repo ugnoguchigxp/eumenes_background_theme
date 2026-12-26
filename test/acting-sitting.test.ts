@@ -7,7 +7,7 @@ import { Vector3, type Vector3Tuple } from "three";
 import { backOf } from "../scripts/play/acting/flat";
 import { registered } from "../scripts/play/registered";
 import { GESTURES, type Gesture, gestures } from "../src/play/gestures";
-import { groundAt as platform } from "../src/stages/station-platform/ground";
+import { groundAt as station } from "../src/stages/station/plan";
 import { groundAt as veranda } from "../src/stages/temple-veranda/ground";
 import { asked, palmOf, placed, soleOf } from "./acting.fixture";
 import {
@@ -43,7 +43,7 @@ const seats = {
 		other: "table-stool-beside",
 	},
 	bench: {
-		stage: on("station-platform", platform),
+		stage: on("station-platform", (x, z) => station("station-platform", x, z)),
 		on: "bench-seat",
 		at: "bench",
 		next: "bench-beside",

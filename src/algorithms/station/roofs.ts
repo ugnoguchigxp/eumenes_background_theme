@@ -19,7 +19,7 @@ import type { Lasting } from "./styles";
 /** What is there to draw: what light falls on, and panes that one sees through. */
 export type Made = { shape: Built; panes: Built };
 export const PANE: Of = { stuff: "pane", tint: [0.62, 0.67, 0.67], seed: 0 };
-const MILK: Of = { stuff: "pane", tint: [0.7, 0.72, 0.71], seed: 1 };
+export const MILK: Of = { stuff: "pane", tint: [0.7, 0.72, 0.71], seed: 1 };
 
 /** How thick each cover is with what it lies on. */
 const thick = {
@@ -38,7 +38,10 @@ const stuffOf = {
 	membrane: "cloth",
 } as const;
 
-export function coverOf({ cover, seed }: Shed, look: Lasting): Of {
+export function coverOf(
+	{ cover, seed }: Pick<Shed, "cover" | "seed">,
+	look: Lasting,
+): Of {
 	const tint =
 		cover === "membrane"
 			? ([0.7, 0.69, 0.66] as Rgb)

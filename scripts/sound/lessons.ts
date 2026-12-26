@@ -2,7 +2,7 @@
  * What the tales have in common that each say one thing to those who work: two people in an office who ask at the start,
  * who find out why, and before whose blackboard it is said in the end.
  */
-import { office } from "./common";
+import { modern, office } from "./common";
 import { music, once, stings } from "./kinds";
 
 /** By whom all of them are played, so that they are heard to belong together. */
@@ -24,10 +24,11 @@ export const inOffice = {
 			2.4,
 			-23,
 		),
+		lose: modern.lose,
 		"music-ask": music(
 			"BGM（問い）",
 			`${band}, a question at the end of a working day, curious and gentle`,
-			34,
+			42,
 			92,
 		),
 		"music-why": music(
@@ -39,7 +40,7 @@ export const inOffice = {
 		"music-lesson": music(
 			"BGM（言いたいこと）",
 			`${band}, calm and certain, warm, slowly coming to rest`,
-			40,
+			44,
 			84,
 		),
 	},

@@ -48,26 +48,29 @@ export function poseRotationsFor(
 	}
 
 	if (pose === "sit" && family === "carnivore") {
-		// Gentle, tear-free carnivore sitting posture (reduced extreme shin fold vs PoC)
+		// Grounded carnivore sit with balanced front/hind paw heights
 		Object.assign(out, {
-			[BONE_INDEX.pelvis]: [-0.42, 0, 0],
-			[BONE_INDEX.spine1]: [-0.08, 0, 0],
-			[BONE_INDEX.spine2]: [-0.05, 0, 0],
-			[BONE_INDEX.neck1]: [0.28, 0, 0],
-			[BONE_INDEX.neck2]: [0.16, 0, 0],
-			[BONE_INDEX.head]: [0.12, 0, 0],
-			[BONE_INDEX.thigh_l]: [-0.72, 0.14, 0],
-			[BONE_INDEX.shin_l]: [1.18, 0, 0],
-			[BONE_INDEX.metatarsus_l]: [-0.08, 0, 0],
-			[BONE_INDEX.thigh_r]: [-0.72, -0.14, 0],
-			[BONE_INDEX.shin_r]: [1.18, 0, 0],
-			[BONE_INDEX.metatarsus_r]: [-0.08, 0, 0],
+			[BONE_INDEX.pelvis]: [-0.38, 0, 0],
+			[BONE_INDEX.spine1]: [-0.04, 0, 0],
+			[BONE_INDEX.spine2]: [0.02, 0, 0],
+			[BONE_INDEX.chest]: [0.04, 0, 0],
+			[BONE_INDEX.neck1]: [0.24, 0, 0],
+			[BONE_INDEX.neck2]: [0.12, 0, 0],
+			[BONE_INDEX.head]: [0.08, 0, 0],
+			[BONE_INDEX.thigh_l]: [-0.82, 0.14, 0],
+			[BONE_INDEX.shin_l]: [1.38, 0, 0],
+			[BONE_INDEX.metatarsus_l]: [-0.22, 0, 0],
+			[BONE_INDEX.thigh_r]: [-0.82, -0.14, 0],
+			[BONE_INDEX.shin_r]: [1.38, 0, 0],
+			[BONE_INDEX.metatarsus_r]: [-0.22, 0, 0],
+			[BONE_INDEX.scapula_l]: [0.18, 0, 0],
 			[BONE_INDEX.upper_arm_l]: [0.24, 0, 0],
-			[BONE_INDEX.forearm_l]: [0.18, 0, 0],
+			[BONE_INDEX.forearm_l]: [-0.04, 0, 0],
+			[BONE_INDEX.scapula_r]: [0.18, 0, 0],
 			[BONE_INDEX.upper_arm_r]: [0.24, 0, 0],
-			[BONE_INDEX.forearm_r]: [0.18, 0, 0],
-			[BONE_INDEX.tail1]: [0.35, 0, 0],
-			[BONE_INDEX.tail2]: [0.18, 0, 0],
+			[BONE_INDEX.forearm_r]: [-0.04, 0, 0],
+			[BONE_INDEX.tail1]: [-0.18, 0, 0],
+			[BONE_INDEX.tail2]: [0.16, 0, 0],
 		});
 		return out;
 	}

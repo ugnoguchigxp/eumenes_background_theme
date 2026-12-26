@@ -2,6 +2,16 @@
 import { own, type Registered, type StagePlan } from "./registered";
 import type { Work } from "./script";
 
+/** Keep getters when adding stages. A spread would plan even the stages no scene uses. */
+export function joinedStages(
+	...groups: Registered["stages"][]
+): Registered["stages"] {
+	const descriptors = groups.map((group) =>
+		Object.getOwnPropertyDescriptors(group),
+	);
+	return Object.defineProperties({}, Object.assign({}, ...descriptors));
+}
+
 /** What a stage of a scene is made of: one that is registered, and what is asked of it. */
 export function madeOf(
 	{ stages = {} }: Pick<Work, "stages">,
@@ -25,6 +35,6 @@ export function withOwn(
 	});
 	return {
 		...registered,
-		stages: { ...registered.stages, ...Object.fromEntries(made) },
+		stages: joinedStages(registered.stages, Object.fromEntries(made)),
 	};
 }

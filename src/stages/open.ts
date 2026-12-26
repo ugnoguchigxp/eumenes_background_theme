@@ -19,6 +19,7 @@ import type { Finish } from "../parts/post";
 import type { Shine } from "../parts/shine";
 import { createSunShadows } from "../parts/sun-shadows";
 import { closeTreeStock } from "../parts/trees/stock";
+import type { Over } from "../parts/weather/precipitation";
 import { createWeather } from "../parts/weather/three";
 import type { Hour } from "../play";
 import type { Shot } from "../play/registered";
@@ -59,6 +60,8 @@ export type Land = {
 		standing: readonly Standing[];
 	}): void;
 	treads?: StageDrawn["treads"];
+	/** Under what stands there it neither rains nor snows. */
+	over?: Over;
 	/** Before each picture: how far its fixtures are turned, each by its name. */
 	turn?(turned: ReadonlyMap<string, number>): void;
 	dispose(): void;
@@ -208,6 +211,7 @@ export function openStage(
 			still: false,
 			clocked: true,
 			tunnel: 0,
+			...(land.over && { over: land.over }),
 		});
 	}
 

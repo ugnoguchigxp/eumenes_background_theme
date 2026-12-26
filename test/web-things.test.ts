@@ -6,6 +6,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { faultsOfFile } from "../scripts/models/check";
 import { thingOf } from "../scripts/things/all";
 import { webFileOf } from "../scripts/things/web";
+import { type Face, layersOf, sunken } from "../scripts/things/web-layers";
+import type { V } from "../src/algorithms/vector";
 import type { Thing } from "../src/things/kit/thing";
 import { markNames } from "../src/things/kit/marks";
 import { logo } from "../src/things/logo";
@@ -103,6 +105,14 @@ test.each([
 	// (Its two sides are cut into triangles in different ways.)
 	["boat", { kind: "sail", paint: "blue" }],
 	["window", { kind: "lattice", head: "round", stuff: "black-steel" }],
+	["homecomputer", {}],
+	["monitor", { kind: "tube" }],
+	// (So large that they are to have fewer faces: a picture of thin sheets would sink into itself then.)
+	["homecomputer", { kind: "round", shows: "chart" }],
+	["bigscreen", { shows: "desk", curve: 0.5, across: 3, rows: 2, inches: 55 }],
+	["laptop", {}],
+	// (A place at the very edge of a dark row, with dark glass under it: that is no row that sank.)
+	["laptop", { kind: "business", inches: 11, ratio: "4:3", shows: "notice" }],
 ] as const)(
 	"%s %o is in its small file as it is made, with its joints, its stuffs and its pictures",
 	async (name, asked) => {
@@ -143,4 +153,27 @@ test("where one thing lies closely over another there are more steps, if they ar
 	expect(
 		await steps({ kind: "plank", head: "round", wide: 1.73, high: 2.8 }),
 	).toBeGreaterThan(2000);
+});
+
+test("what sank into something is told from what only ends there, whatever of its colour lies under both", () => {
+	const square = (high: number, light: number, wide = 0.1): Face[] => {
+		const at = (x: number, y: number): V => [x * wide, y * wide, high];
+		const own = { color: [light, light, light, 1], thin: false };
+		return [
+			{ at: [at(0, 0), at(1, 0), at(1, 1)], ...own },
+			{ at: [at(0, 0), at(1, 1), at(0, 1)], ...own },
+		];
+	};
+	const [long, near] = [0.1, 0.003];
+	const under = [...square(0.0007, 0), ...square(0, 1)];
+	const layers = layersOf([...square(0.001, 1), ...under], long, {
+		least: 1e-5,
+		near,
+	});
+	const sunkenAt = (top: Face[]) =>
+		sunken(layers, [...top, ...under], long, { least: 1e-6, near });
+	expect(sunkenAt(square(0.001, 1))).toBe(0);
+	for (const high of [0.0006, 0.0004, 0.0002])
+		expect(sunkenAt(square(high, 1)), `${high}`).toBeGreaterThan(0.009);
+	expect(sunkenAt([])).toBe(0);
 });

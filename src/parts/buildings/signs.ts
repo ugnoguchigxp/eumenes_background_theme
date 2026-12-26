@@ -75,7 +75,7 @@ function lampOf(random: () => number) {
 	const roll = random();
 	return roll < 0.6 ? Lamp.within : roll < 0.8 ? Lamp.above : Lamp.none;
 }
-/** Bits of a sign's fourth grid number; `Wall.theme` there is the theme's own (./writer.ts). */
+/** Bits of a sign's fourth grid number. */
 export const Sign = {
 	/** The design the other way round. */
 	mirrored: 1,

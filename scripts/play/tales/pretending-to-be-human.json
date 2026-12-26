@@ -240,6 +240,16 @@
 		}
 	],
 	"stages": {
+		"seaside-station": {
+			"name": "海のそばの駅",
+			"like": "station-platform",
+			"values": {
+				"land": "west",
+				"built": "1900",
+				"seen": "1950",
+				"beyond": "sea"
+			}
+		},
 		"hut": {
 			"name": "暗号の職場",
 			"like": "room",
@@ -284,7 +294,7 @@
 		{
 			"id": "oddities",
 			"title": "変わり者の数学者",
-			"stage": "station-platform",
+			"stage": "seaside-station",
 			"time": "morning",
 			"seen": "by-rule",
 			"begins": {

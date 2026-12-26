@@ -240,9 +240,7 @@ export function fingers(
 	for (const [f, finger] of ["index", "middle", "ring", "pinky"].entries())
 		for (const [k, much] of JOINTS.entries()) {
 			const angle =
-				holds || curl <= 1
-					? much * curl
-					: mix(much, FIST_JOINTS[k]!, closed_);
+				holds || curl <= 1 ? much * curl : mix(much, FIST_JOINTS[k]!, closed_);
 			out.push([
 				`${side}_hand_${finger}_${k + 1}`,
 				all(

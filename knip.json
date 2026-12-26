@@ -9,6 +9,8 @@
 		"film/{animation,audio,play,quake}.ts",
 		"examples/film/**/*.ts",
 		"works/autumn-train/main.ts",
+		"works/judo/{main,look}.ts",
+		"works/one-on-one/{bare,main,near}.ts",
 		"works/wishing-bridge/main.ts",
 		"scripts/play/{shore,stills,*page}.ts",
 		"scripts/play/acting/look*.ts",
@@ -17,6 +19,7 @@
 	"project": [
 		"src/**",
 		"film/**",
+		"works/**",
 		"scripts/film/**",
 		"scripts/play/**",
 		"scripts/write/**",

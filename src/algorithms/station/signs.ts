@@ -663,16 +663,18 @@ export function dial(
 			{ stuff: "paint", tint: BLACK!, seed: 119 },
 		);
 	};
+	// (On a large one they are broader.)
+	const by = Math.max(1, r / 0.32);
 	for (let k = 0; k < 12; k++)
 		stroke(
 			(k / 12) * 2 * Math.PI,
 			r * 0.76,
 			r * 0.89,
-			k % 3 ? 0.006 : 0.012,
+			(k % 3 ? 0.006 : 0.012) * by,
 			0.006,
 		);
-	stroke((hour / 12) * 2 * Math.PI, -0.03, r * 0.5, 0.014, 0.008);
-	stroke((hour % 1) * 2 * Math.PI, -0.04, r * 0.78, 0.009, 0.01);
+	stroke((hour / 12) * 2 * Math.PI, -0.03, r * 0.5, 0.014 * by, 0.008);
+	stroke((hour % 1) * 2 * Math.PI, -0.04, r * 0.78, 0.009 * by, 0.01);
 }
 /** A board over a door, that looks out along +z from the frame's place: the station's name for whoever comes from the street. */
 export function titled(

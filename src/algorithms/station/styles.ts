@@ -7,6 +7,12 @@ import type { Asked } from "../values";
 import type { Era, Land, station } from "./values";
 
 export type StationAsked = Asked<typeof station>;
+/** Told of what was asked for and cannot be: why, and what it has come to, if that is one of its values. */
+export type Tell = (
+	what: keyof StationAsked,
+	why: string,
+	there?: string | number,
+) => void;
 type Size = StationAsked["size"];
 type Usual = { -readonly [K in keyof StationAsked]?: StationAsked[K] };
 
@@ -384,7 +390,8 @@ export function usualOf(
 		if (own.crossing === "over") own.crossing = "boards";
 	if (laid === "terminus") own.crossing = "none";
 	if (size === "great") {
-		if (built === "1900" && land === "west") own.roof = "saw";
+		if (built === "1900" && land === "west")
+			own.roof = laid === "terminus" ? "hall" : "saw";
 		if (built === "1900" && land === "japan")
 			Object.assign(own, { bears: "iron", edge: "scale", paint: "green" });
 		if (built === "now" || seen === "now")
@@ -394,11 +401,32 @@ export function usualOf(
 		if (own.crossing === "boards") own.crossing = "bridge";
 	}
 	if (size === "halt" && fresh.values.lifts) own.ramp = 1;
-	own.exit =
-		own.crossing === "passage"
-			? "down"
-			: own.crossing === "bridge" || own.crossing === "over"
-				? "up"
-				: "level";
+	own.exit = exitBy(own.crossing as string);
 	return own;
+}
+/** Which way one leaves to get to that. */
+const exitBy = (crossing: string) =>
+	crossing === "passage"
+		? "down"
+		: crossing === "bridge" || crossing === "over"
+			? "up"
+			: "level";
+/** Of how one leaves and how one gets over the rails one alone may be asked for: then the other goes with it, and not with what is usual. */
+export function goingWith(
+	{ exit, crossing }: Readonly<Record<string, unknown>>,
+	usual: Usual,
+	laid: StationAsked["laid"],
+): Usual {
+	if (exit === undefined && crossing !== undefined)
+		return { ...usual, exit: exitBy(crossing as string) };
+	if (exit === undefined || crossing !== undefined || exit === "both")
+		return usual;
+	if (exit === "level")
+		return {
+			...usual,
+			crossing: laid === "facing" || laid === "island" ? "boards" : "none",
+		};
+	return exitBy(usual.crossing as string) === exit
+		? usual
+		: { ...usual, crossing: exit === "down" ? "passage" : "bridge" };
 }

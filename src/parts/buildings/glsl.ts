@@ -103,13 +103,11 @@ float solidNoise(vec2 p) {
 
 /**
  * What a theme adds of its own, as GLSL with the uniforms it needs: `sheltered`, what its roofs and
- * lamps do to the sun and to the light from all round; `surfaced`, what it lays on a plain surface.
- * `theme`: whether the surface has the flag `Wall.theme`; own: the place on the box itself, in metres.
+ * lamps do to the sun and to the light from all round.
  */
 export type Surroundings = string;
 export const openAir: Surroundings = /* glsl */ `
-void sheltered(bool theme, vec3 world, vec3 n, vec3 own, inout float sun, inout vec3 ambient) {}
-void surfaced(bool theme, vec3 world, vec3 n, vec3 base, inout vec3 colour) {}
+void sheltered(vec3 world, inout float sun, inout vec3 ambient) {}
 `;
 
 const facade = /* glsl */ `
@@ -282,8 +280,7 @@ void main() {
 	float sOcc = occ * uShadowStrength;
 	float sun = sunRaw * (1.0 - sOcc * 0.90);
 	vec3 ambient = mix(uGroundAmbient, uSkyAmbient, n.y * 0.5 + 0.5) * mix(vec3(1.0), vec3(0.74, 0.78, 0.86), sOcc);
-	bool themed = bit(flags, 64.0) > 0.5;
-	sheltered(themed, vWorld, n, vLocal, sun, ambient);
+	sheltered(vWorld, sun, ambient);
 	vec3 light = ambient + uSunColour * sun;
 
 #ifdef CLEAR_GLASS
@@ -555,7 +552,6 @@ void main() {
 		colour = slatted(base, metres.y / vGrid.y, fm.y / vGrid.y) * (light + vec3(0.6, 0.47, 0.32) * vGrid.z * uNight * smoothstep(-1.0, 4.0, vLocal.y));
 #endif
 	}
-	if (kind == 1.0) surfaced(themed, vWorld, n, base, colour);
 	colour = weathered(colour, n, view, light, kind == 5.0 ? 0.0 : 1.0);
 	gl_FragColor = vec4(fogged(colour, distance, view), 1.0);
 }

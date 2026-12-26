@@ -75,10 +75,16 @@ const answer = z.strictObject({
 	without: z.array(z.string().max(200)).max(8),
 });
 const watchedAnswer = answer.extend({ order: orderForm.optional() });
-/** (The command line tool knows no later draft than this.) */
-const [schema, watchedSchema] = [answer, watchedAnswer].map((form) =>
-	silent(z.toJSONSchema(form, { reused: "ref", target: "draft-7" })),
-) as [object, object];
+/** Only a request to the writer needs a JSON schema. The command line tool knows no later draft than this. */
+function schemaFor(form: z.ZodType) {
+	let schema: object | undefined;
+	return () =>
+		(schema ??= silent(
+			z.toJSONSchema(form, { reused: "ref", target: "draft-7" }),
+		));
+}
+const schema = schemaFor(answer);
+const watchedSchema = schemaFor(watchedAnswer);
 
 /**
  * Letters of a work that are shown at once. Of a longer one only those scenes are shown whole that have to do with what
@@ -128,7 +134,7 @@ export async function round(
 	].join("\n\n");
 	const tries: Try[] = [];
 	const attempt = async (user: string): Promise<Round> => {
-		const form = watched ? watchedSchema : schema;
+		const form = watched ? watchedSchema() : schema();
 		const given = await ask({ system, user, schema: form }, signal);
 		const { faults, written } = judged(given.text, work, registered, watched);
 		const quiet = written && quietIn(written.work, work, registered);

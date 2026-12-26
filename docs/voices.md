@@ -13,7 +13,7 @@
 - 同じ登場人物には、作品を通して同じ声 ID を使う。変装した人も、何十年か後の同じ人も、同じ声にする（花嫁に化けたトール、三十年後のフアン）。
 - 同じ場面で話す人物どうしは、声の響きや話し方で聞き分けやすくする。下の表の作品では、1つの作品の中で2人に同じ声を使っていない。
 - 配役には、表示名ではなく `id` を保存する。
-- 語りは、どの作品も `young-woman-calm`（まだ替えていない「三つの箱と、肉一ポンド」を除く）。同じ人が語る続き物に聞こえるようにするためで、ほかの役には使わない。
+- 語りは、どの作品も `young-woman-calm`。同じ人が語る続き物に聞こえるようにするためで、ほかの役には使わない。
 
 ## 使える声
 
@@ -65,7 +65,7 @@
 | まだ無い会社への小切手（Google、1998年） | 学生仲間 `young-woman-dry`、銀行の人 `woman-firm` |
 | おかわり自由の席から（ジェンスン・フアンとNVIDIA） | ジェンスン・フアン `man-rough`、仲間の技術者 `young-man-serious`、もう一人の仲間 `man-soft`、店の人 `woman-lively`、三十年後のフアン `man-rough`、今の店の人 `young-woman-bright` |
 | 八つの酒樽（ヤマタノオロチ） | スサノオ `man-rough`、アシナヅチ `older-man-kind`、テナヅチ `older-woman-warm`、クシナダヒメ `young-woman-dry` |
-| 四度目の正直（イーロン・マスクとファルコン1） | 技術者の女性 `young-woman-dry`、技術者の男性 `man-rough`、イーロン・マスク `man-calm`、若い技術者ダン `young-man-bright`、技術者シーハン `man-soft` |
+| 四度目の正直（イーロン・マスクとファルコン1） | アン（作り物） `young-woman-dry`、ベン（作り物） `man-rough`、イーロン・マスク `man-calm`、若い技術者ダン `young-man-bright`、技術者シーハン `man-soft`、飛行機の乗員 `man-commanding`、打ち上げの責任者 `young-man-serious` |
 | ゲーム少年と、五十年の難問（デミス・ハサビス） | 学生のハサビス `man-soft`、生物学の友人 `young-man-bright`、デミス・ハサビス `man-soft`、開発の仲間 `man-rough`、友人、三十年後 `young-man-bright` |
 | 舞台の上の一問一答（ヘレン・ケラー、1920年） | ヘレン・ケラー `young-woman-dry`、お客 `young-man-bright` |
 | 窓口まで来てください（教皇レオ十四世と銀行） | レオ十四世 `older-man-kind`、電話の係 `woman-firm`、仲間の神父 `older-man-sharp`、銀行の頭取 `man-commanding` |
@@ -79,20 +79,20 @@
 | 十分で終わる会議（マーク・ザッカーバーグ、2006年） | マーク・ザッカーバーグ `young-man-serious`、ピーター・ティール `man-calm`、ジム・ブライヤー `man-commanding`、書記 `young-woman-bright` |
 | 夕日と、回る磁石（ニコラ・テスラ） | ニコラ・テスラ `young-man-serious`、友人シゲティ `man-rough`、ペシュル先生 `man-commanding`、工場の支配人 `man-calm` |
 | 二十年の遅刻と、動かない寝台（オデュッセイア） | ペネロペ `woman-low`、オデュッセウス `man-commanding`、乳母 `older-woman-warm`、ぼろを着た老人（オデュッセウス） `man-commanding`、求婚者 `young-man-serious` |
-| 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、侍女（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
+| 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、羽の衣のロキ `man-soft`、侍女（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
 | お礼は、パスタ三かご（ディカプリオ、2026年） | ニッキー・グレイザー `woman-lively`、配達の人 `young-woman-bright` |
 | 一人では、間に合わない（ハッチンスの、軍艦の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、班長 `man-rough`、記録係 `young-man-serious`、機関室の人 `man-calm`、エドウィン・ハッチンス `older-man-kind` |
 | 数字を覚えない、パイロット（ハッチンスの、操縦室の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、機長 `man-calm`、副操縦士 `woman-firm`、エドウィン・ハッチンス `older-man-kind` |
-| いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively` |
+| いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively`、お客さん `woman-lively`、二人目のお客さん `older-man-kind`、三人目のお客さん `man-soft` |
 | うまくいく方法だけでは、危ない（ジェームズ・マーチ） | 若い社員 `young-man-bright`、先輩 `woman-low`、ジェームズ・マーチ `older-man-sharp`、学生 `young-woman-dry`、もう一人の学生 `young-man-serious` |
-| 良くする前に、いるのかを聞く（テスラの、電池の工場） | 若い社員 `young-man-bright`、先輩 `woman-low`、イーロン・マスク `man-calm`、作業の人 `young-man-serious`、電池の安全の係 `woman-firm`、音とゆれの係 `man-rough` |
+| 良くする前に、必要かを聞く（テスラの、電池の工場） | 若い社員 `young-man-bright`、先輩 `woman-low`、イーロン・マスク `man-calm`、作業の人 `young-man-serious`、電池の安全の係 `woman-firm`、音とゆれの係 `man-rough` |
 
 次の2本だけは、配役が JSON ではなく、音の台帳（`scripts/sound/<作品>.ts` の `voices`）にあります。
 
 | 作品 | 役と声 |
 | --- | --- |
 | 人間のふりをする機械 | アラン・チューリング `man-calm`、質問する人 `woman-lively`、答える人その一 `young-man-serious`、答える人その二 `young-woman-dry`、語り `young-woman-calm` |
-| 三つの箱と、肉一ポンド | 前の声のまま（語りは `maid`）。上の決まりには、まだそろえていない |
+| 三つの箱と、肉一ポンド | ポーシャ `young-woman-dry`、裁判官に変装したポーシャ `young-woman-dry`、バサーニオ `young-man-bright`、アントーニオ `man-calm`、モロッコの王子 `man-rough`、アラゴンの王子 `man-commanding`、語り `young-woman-calm` |
 
 ## 作品の声を作る
 

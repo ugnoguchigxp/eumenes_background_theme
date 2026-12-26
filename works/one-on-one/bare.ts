@@ -15,7 +15,7 @@ import { people } from "../../film/people";
 import type { Film } from "../../film/types";
 import { ash, bo } from "./cast";
 import { exchange, LONG } from "./exchange";
-import { castFighters } from "./fighter";
+import { castFighters } from "../../film/fighting/body";
 
 export function bare(from: "side" | "front" | "above" | "hand" | "foot"): Film {
 	const close = from === "hand" || from === "foot";

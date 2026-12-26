@@ -2,60 +2,36 @@ import {
 	DoubleSide,
 	Mesh,
 	MeshBasicMaterial,
-	ShaderMaterial,
 	type Group,
 	type IUniform,
 	type Scene,
-	type WebGLRenderer,
 } from "three";
-import {
-	createSceneBuildings,
-	sorted,
-	type Town,
-} from "../../parts/buildings/three";
-import { Kind } from "../../parts/buildings/writer";
+import { createSceneBuildings, type Town } from "../../parts/buildings/three";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
-import type { ShadowMap } from "../../parts/sun-shadows";
 import { createSceneRocks } from "../../parts/rocks/three";
 import { createSceneWorks } from "../../parts/works/three";
 import { createBreakwaters } from "./breakwater";
 import { buildChunk } from "./city";
-import { STATION, type Chunk } from "./parts";
+import type { Chunk } from "./parts";
 import { createPinned } from "./pinned";
 import { CHUNK, type Route } from "./route";
 import { createSeaLights } from "./sea-lights";
+import { trainShadowMap } from "./shadows";
 import { shoreLight } from "./shore-light";
-import { alongTheLine } from "./station-light";
-import {
-	createStationSignAtlas,
-	stationSignFragment,
-	stationSignVertex,
-} from "./station-signs";
 import { createSteam } from "./steam";
+import { tunnelLight } from "./tunnel-light";
 import { createVerge } from "./verge-cards";
 import { worksLight } from "./works-light";
 
 /** Further along the line than this from the middle of the shadows' map, a chunk casts none on it. */
 const SHADE = 160;
-const isStationSign = (kind: number, flags: number) =>
-	kind === Kind.sign && (flags & STATION) !== 0;
 
 /** What draws the parts of a chunk, for all chunks. */
-export function createMakers(
-	renderer: WebGLRenderer,
-	shared: Record<string, IUniform>,
-	shadow: ShadowMap,
-) {
+export function createMakers(shared: Record<string, IUniform>) {
 	const buildings = createSceneBuildings({
 		uniforms: shared,
-		shadow,
-		surroundings: alongTheLine,
-	});
-	const signAtlas = createStationSignAtlas(renderer);
-	const stationSigns = new ShaderMaterial({
-		uniforms: { ...shared, uAtlas: { value: signAtlas } },
-		vertexShader: stationSignVertex,
-		fragmentShader: stationSignFragment,
+		shadow: trainShadowMap,
+		surroundings: tunnelLight,
 	});
 	const breakwaters = createBreakwaters(shared);
 	const rocks = createSceneRocks({ uniforms: shared, light: shoreLight });
@@ -67,7 +43,6 @@ export function createMakers(
 	const seaLights = createSeaLights(shared);
 	return {
 		buildings,
-		stationSigns,
 		breakwaters,
 		rocks,
 		works,
@@ -83,8 +58,6 @@ export function createMakers(
 		dispose() {
 			for (const each of [
 				buildings,
-				stationSigns,
-				signAtlas,
 				breakwaters,
 				rocks,
 				works,
@@ -105,29 +78,15 @@ export function createChunkStore(
 	initialRoute: Route,
 	makers: Makers,
 ) {
-	const {
-		buildings,
-		stationSigns,
-		breakwaters,
-		rocks,
-		works,
-		steam,
-		verge,
-		seaLights,
-	} = makers;
+	const { buildings, breakwaters, rocks, works, steam, verge, seaLights } =
+		makers;
 	/** What is turned casts its shadow as it is (./shadows.ts reads the depths alone). */
 	const dark = new MeshBasicMaterial({ side: DoubleSide });
 	let route = initialRoute;
 	const chunks = new Map<number, Built>();
 	function build(data: Chunk) {
-		const [box, signs] = sorted(data.box, isStationSign);
-		const town = buildings.build({ ...data, box });
+		const town = buildings.build(data);
 		const own: Mesh[] = [];
-		if (signs.length) {
-			const mesh = buildings.instanced("box", signs, stationSigns);
-			mesh.renderOrder = 1;
-			own.push(mesh);
-		}
 		const blocks = breakwaters.place(data.blocks);
 		if (blocks) own.push(blocks);
 		const plumes = steam.place(data.vents);

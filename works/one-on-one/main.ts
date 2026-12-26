@@ -11,10 +11,10 @@ import { view } from "./camera";
 import { ash, bo } from "./cast";
 import { effectsOf, type Strikes } from "./effects";
 import { BLOWS, exchange, LONG } from "./exchange";
-import { castFighters } from "./fighter";
+import { castFighters } from "../../film/fighting/body";
 import { soundtrack } from "./heard";
 import { eased } from "../../scripts/play/acting/turns";
-import { clockOf, type Pace } from "./tracks";
+import { clockOf, type Pace } from "../../film/fighting/tracks";
 
 /** What lands stands still for so many seconds of the film, and moves the camera by so many metres. */
 const lands = [

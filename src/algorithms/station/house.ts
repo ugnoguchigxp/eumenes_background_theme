@@ -5,7 +5,7 @@ import { understood } from "../values";
 import type { V } from "../vector";
 import { GROUND, type Platform, type Rect } from "./deck";
 import { type Crossing, type Flight, type Lane, stepsOf } from "./exits";
-import type { StationAsked } from "./styles";
+import type { StationAsked, Tell } from "./styles";
 
 /** A house of the station, in a frame of its own: x along it, the platform before it on the side of +z, the street behind it. */
 export type House = {
@@ -15,8 +15,9 @@ export type House = {
 	turn: number;
 	wide: number;
 	deep: number;
-	/** How high its walls are inside. */
+	/** How high its walls are inside, and how thick those to the outside. */
 	high: number;
+	thick: number;
 	/** Where one goes through: the gates to the platform, and the door to the street. */
 	gate: P;
 	door: P;
@@ -24,22 +25,43 @@ export type House = {
 	office: number;
 	wait: number;
 };
+/** The gates in a hall over the rails: across it at `z`; and `end`, its wall nearest to the street. */
+export type Hall = {
+	x: number;
+	y: number;
+	half: number;
+	z: number;
+	/** Half round for those towards the street in front of the last platform. */
+	turn: number;
+	end?: number;
+};
 /** Floor that is laid beside the platforms, with walls down to the ground if it is higher than that. */
 export type Floor = Rect & { y: number };
 export type Housed = {
 	houses: House[];
+	halls: Hall[];
 	floors: Floor[];
 	/** What of the fence behind a platform is left out, and what nothing may stand before. */
 	gaps: { on: number; x: P; way: P }[];
 	steps: Flight[];
 };
+/** So much higher than the ground the place before a house is. */
+export const PAVED = 0.016;
 /** A house's floor goes on for so much before its door. */
 export const APRON = 1.9;
 /** So far it stands back from the fence. */
 export const BACK = 1.15;
 /** How wide the place is where all the rails end. */
 export const CROSS = 9;
-type Tell = (what: keyof StationAsked, why: string) => void;
+/** How thick a house's walls are, and how far behind the one to the platform the gates stand. */
+export const THICK = {
+	wood: 0.17,
+	brick: 0.36,
+	concrete: 0.26,
+	panel: 0.18,
+	glass: 0.12,
+} as const;
+export const GATES = 1.3;
 
 const sizes = {
 	halt: [8, 5, 1.6],
@@ -61,8 +83,14 @@ export function housed(
 	seed: number,
 	tell: Tell,
 ): Housed {
-	const out: Housed = { houses: [], floors: [], gaps: [], steps: [] };
-	const { house, size, long, laid, land, built, seen } = asked;
+	const out: Housed = {
+		houses: [],
+		halls: [],
+		floors: [],
+		gaps: [],
+		steps: [],
+	};
+	const { house, size, long, laid, land, seen } = asked;
 	const last = platforms.at(-1)!;
 	const [wide, deep, way] = sizes[size];
 	const over = crossings.some(({ kind }) => kind === "over");
@@ -81,6 +109,10 @@ export function housed(
 			...(seen === "1900" && { of: "stone" }),
 			wide: Math.max(1.2, x[1] - x[0] - 0.3),
 			rise,
+			// (Broad steps in the open are lower and deeper than stairs.)
+			riser: 0.12,
+			tread: 0.34,
+			flight: 16,
 			guard: "rails",
 			hands: 1,
 		});
@@ -125,6 +157,7 @@ export function housed(
 			wide: w,
 			deep,
 			high: highs[house] * (size === "great" ? 1.2 : 1),
+			thick: THICK[house],
 			gate,
 			door: [-way / 2 - 0.2, way / 2 + 0.2],
 			office: -way / 2 - 0.5,
@@ -139,6 +172,11 @@ export function housed(
 		const apron: P = [-way / 2 - 0.9, way / 2 + 0.9];
 		out.floors.push(place(apron, [-deep - APRON, -deep]));
 		down(f, turn, apron, -deep - APRON, at[1]);
+		// The place before it, where the street comes up to it.
+		out.floors.push({
+			...place([-w / 2 - 3, w / 2 + 3], [-deep - APRON - 16, -deep]),
+			y: GROUND + PAVED,
+		});
 		return { f, place };
 	};
 
@@ -155,9 +193,31 @@ export function housed(
 		return out;
 	}
 	if (over) {
-		// One leaves through the hall over the rails.
+		// One leaves through the hall over the rails: the gates are between the stairs of the last platform and those to the street.
+		for (const [k, { kind, x, half, z, level }] of crossings.entries()) {
+			if (kind !== "over") continue;
+			const own = lanes.filter((it) => it.of === k);
+			const inner = own.filter((it) => it.on >= 0);
+			if (!inner.length) continue;
+			// (Of the stairs and the lifts to one side of the rails, what is nearest to the platforms.)
+			for (const s of [-1, 1] as const) {
+				const near = (all: typeof own, way: -1 | 1) =>
+					Math.max(...all.map((it) => way * it.z + it.wide / 2)) * way;
+				const last = near(inner, s);
+				const streets = own.filter((it) => it.on < 0 && s * (it.z - last) > 0);
+				if (!streets.length) continue;
+				out.halls.push({
+					x,
+					y: level,
+					half,
+					z: (last + near(streets, s > 0 ? -1 : 1)) / 2,
+					turn: s < 0 ? Math.PI : 0,
+					...(s < 0 ? { end: z[0] + 0.32 } : {}),
+				});
+			}
+		}
 		if (house !== "none")
-			tell("house", "the station is the hall over its rails");
+			tell("house", "the station is the hall over its rails", "none");
 		return out;
 	}
 	if (!last.rails.back) {
@@ -208,8 +268,12 @@ export function housed(
 	const far = Math.min(...tracks.map(({ z }) => z)) - 2.4;
 	const lane = lanes.find((it) => it.on < 0);
 	const from = boards[0]?.x[0];
+	// (Of one that goes down the end on the ground is the upper one.)
+	const up = lane ? -Math.sign(lane.turn) : 0;
 	const x = lane
-		? lane.x + Math.sign(lane.turn) * (way / 2 + 2.4)
+		? lane.down
+			? lane.x + up * (lane.long + way / 2 + 2.4)
+			: lane.x - up * (way / 2 + 2.4)
 		: from !== undefined
 			? from + 1.2
 			: 0;

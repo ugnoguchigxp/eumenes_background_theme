@@ -219,6 +219,7 @@ test("in a small room two cannot change places in one beat", () => {
 		"kitchen",
 		"old-house",
 		"room",
+		"station-hall",
 	]);
 	for (const [name, plan] of narrow) {
 		const [a, b] = stoodOn(plan).map(([mark]) => mark) as [string, string];

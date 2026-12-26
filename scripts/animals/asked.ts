@@ -119,26 +119,26 @@ export function settled(asked: AskedAnimal = {}): SettledAnimal {
 		return { kind: bKind, amount: bAmt * ((t - 0.5) * 2) };
 	};
 
+	// Male lion has mane; female lioness has minimal mane
+	const lionSex = Math.max(0, (sex + 0.35) / 1.35);
+	const pAMane = spName === "lion" ? pA.coat.mane * lionSex : pA.coat.mane;
+	const pBMane = mixWith === "lion" ? pB.coat.mane * lionSex : pB.coat.mane;
+	// Male deer carries antlers
+	const deerSex = Math.max(0, (sex + 0.2) / 1.2);
+	const pAHorns =
+		spName === "deer" ? pA.horns.amount * deerSex : pA.horns.amount;
+	const pBHorns =
+		mixWith === "deer" ? pB.horns.amount * deerSex : pB.horns.amount;
+
 	const hornPick = pickThroughZero(
 		pA.horns.kind,
-		pA.horns.amount,
+		pAHorns,
 		pB.horns.kind,
-		pB.horns.amount,
+		pBHorns,
 		mixAmount,
 	);
 	const useB = mixAmount >= 0.5;
 	const baseRef = useB ? pB : pA;
-
-	// Male lion has mane; female lioness has minimal mane
-	const sexManeScale =
-		spName === "lion" && !asked.coat?.mane
-			? Math.max(0, (sex + 0.35) / 1.35)
-			: 1.0;
-	// Male deer carries antlers
-	const sexHornScale =
-		spName === "deer" && !asked.horns?.amount
-			? Math.max(0, (sex + 0.2) / 1.2)
-			: 1.0;
 
 	const shoulderHeight =
 		(asked.shoulderHeight ??
@@ -176,7 +176,7 @@ export function settled(asked: AskedAnimal = {}): SettledAnimal {
 		},
 		horns: {
 			kind: asked.horns?.kind ?? hornPick.kind,
-			amount: (asked.horns?.amount ?? hornPick.amount) * sexHornScale,
+			amount: asked.horns?.amount ?? hornPick.amount,
 			tines:
 				asked.horns?.tines ??
 				Math.round(mix(pA.horns.tines, pB.horns.tines, mixAmount)),
@@ -187,9 +187,7 @@ export function settled(asked: AskedAnimal = {}): SettledAnimal {
 			baseColour: asked.coat?.baseColour ?? baseRef.baseColour,
 			subColour: asked.coat?.subColour ?? baseRef.subColour,
 			accentColour: asked.coat?.accentColour ?? baseRef.accentColour,
-			mane:
-				(asked.coat?.mane ?? mix(pA.coat.mane, pB.coat.mane, mixAmount)) *
-				sexManeScale,
+			mane: asked.coat?.mane ?? mix(pAMane, pBMane, mixAmount),
 			ruff: asked.coat?.ruff ?? mix(pA.coat.ruff, pB.coat.ruff, mixAmount),
 			wool: asked.coat?.wool ?? mix(pA.coat.wool, pB.coat.wool, mixAmount),
 			beard: asked.coat?.beard ?? mix(pA.coat.beard, pB.coat.beard, mixAmount),

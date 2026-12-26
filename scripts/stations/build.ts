@@ -4,16 +4,18 @@ import { carried } from "../play/worker";
 
 export async function stationPage() {
 	const root = join(import.meta.dir, "../..");
-	const [built, text] = await Promise.all([
+	const [built, text, style] = await Promise.all([
 		Bun.build({
 			entrypoints: [join(import.meta.dir, "page.ts")],
 			target: "browser",
 			minify: true,
 		}),
 		Bun.file(join(import.meta.dir, "page.html")).text(),
+		Bun.file(join(root, "scripts/trying/page.css")).text(),
 	]);
 	const code = await built.outputs[0]!.text();
 	const all: Record<string, string> = {
+		"/*style*/": style,
 		"/*worker*/": await carried(root, code),
 		"/*code*/": code.replaceAll("</script", "<\\/script"),
 	};

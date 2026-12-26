@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import airspeed
+import bay
 import bicycle
 import casket
 import calculator
@@ -14,8 +15,11 @@ import comb
 import feast
 import flip_phone
 import fluff
+import goatcart
 import hand_horn
+import jetliner
 import landlines
+import launchscreen
 import mobiles
 import necklace
 import phone_web
@@ -23,15 +27,18 @@ import phones
 import podium
 import portrait
 import radiator
+import rocketbody
 import scales
 import serpent
+import sheepdog
 import skull
+import stovecat
 import teleprinter
 import winding_key
 
 work, *names = sys.argv[sys.argv.index("--") + 1 :]
 # What makes each of them; one of which there are several is told which.
-alone = {"bicycle": bicycle, "calculator": calculator, "chopsticks": chopsticks, "comb": comb, "hand-horn": hand_horn, "necklace": necklace, "radiator": radiator, "scales": scales, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
+alone = {"bicycle": bicycle, "calculator": calculator, "chopsticks": chopsticks, "comb": comb, "goatcart": goatcart, "hand-horn": hand_horn, "necklace": necklace, "radiator": radiator, "rocketapart": rocketbody.apart, "scales": scales, "sheepdog": sheepdog, "skull": skull, "teleprinter": teleprinter, "winding-key": winding_key}
 telephones = {
     "smartphone": (mobiles.smartphone, phone_web.smartphone),
     "flip-phone": (flip_phone.detailed, flip_phone.web),
@@ -49,6 +56,8 @@ for name in names:
         phones.built(name, *telephones[name])
     elif what == "airspeed":
         airspeed.built(of)
+    elif what == "bay":
+        bay.built(of)
     elif what == "casket":
         casket.built(of)
     elif what == "feast":
@@ -57,6 +66,14 @@ for name in names:
         fluff.mat()
     elif what == "fluffbot":
         fluff.robot(of)
+    elif what == "launchscreen":
+        launchscreen.built(of)
+    elif what == "rocketbody":
+        rocketbody.built(of)
+    elif what == "jetliner":
+        jetliner.built(of)
+    elif what == "stovecat":
+        stovecat.built(of)
     elif what == "serpent":
         serpent.drunk(of)
     elif name == "neck":

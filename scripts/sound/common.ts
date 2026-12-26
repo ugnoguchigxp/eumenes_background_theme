@@ -34,6 +34,8 @@ const onCarpet = {
 export const feet = {
 	"stone-square": onStone,
 	"station-platform": onConcrete,
+	"station-hall": onConcrete,
+	"station-front": onConcrete,
 	"temple-veranda": onBoards,
 	"old-house": onEarth,
 	"river-bank": {

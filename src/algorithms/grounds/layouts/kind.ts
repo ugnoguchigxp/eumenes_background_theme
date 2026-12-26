@@ -150,6 +150,16 @@ export function withWays(
 	drawn: Drawn,
 	level: readonly (readonly [number, number])[] = [],
 ): Layout {
+	let ways: Layout["ways"] | undefined;
+	return {
+		...drawn,
+		get ways() {
+			return (ways ??= waysOf(drawn, level));
+		},
+	};
+}
+
+function waysOf(drawn: Drawn, level: readonly (readonly [number, number])[]) {
 	const marks = Object.entries(drawn.marks);
 	const near = (a: string, b: string) =>
 		drawn.reach.some((pair) => pair.includes(a) && pair.includes(b));
@@ -244,7 +254,7 @@ export function withWays(
 		}
 		return best.get(to)!.line;
 	};
-	const ways = marks.flatMap(([a, { at: from }], i) =>
+	return marks.flatMap(([a, { at: from }], i) =>
 		marks.slice(i + 1).map(([b, { at: to }]): Way => {
 			if (near(a, b))
 				return {
@@ -270,7 +280,6 @@ export function withWays(
 			return { between: [a, b], by: from === low ? by : by.toReversed() };
 		}),
 	);
-	return { ...drawn, ways };
 }
 
 /** So high is a step at the most, in metres: one goes up such steps out of doors without looking. */

@@ -6,10 +6,12 @@ import {
 	planOutside,
 } from "../src/algorithms/outside";
 import { check, edited, type Edit, type Work, withOwn } from "../src/play";
-import { room, roomFor } from "../src/stages/rooms/plan";
+import { roomFor, roomStages } from "../src/stages/rooms/plan";
 import { lightOf } from "../src/stages/rooms/light";
 import { registered } from "../scripts/play/registered";
 import example from "../scripts/play/two-rooms.json" with { type: "json" };
+
+const { room } = roomStages;
 
 test("a view never enters the plan or the room cache key", () => {
 	const home = { style: "japanese", window: "sliding", shape: "bay" };

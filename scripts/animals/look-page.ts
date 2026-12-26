@@ -2,6 +2,7 @@
  * Browser-side renderer for Stage 2-5 inspection sheets, GLB export, and GLTFLoader readback verification.
  */
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { makeAnimal, type MadeAnimal } from "./animal";
 import { type AskedAnimal, settled } from "./asked";
@@ -10,6 +11,7 @@ import { exportAnimalGlb } from "./file";
 import { type AnimalBank, readAnimalBank } from "./model";
 import { buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
+import { facing } from "./piece";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
 import {
 	ANIMAL_OUTLINE_COLOUR,
@@ -26,6 +28,10 @@ export interface LookCell {
 	view: "full" | "head";
 	motion?: MotionKind;
 	second?: number;
+	/** When true, render with an orthographic camera tightly framed to the animal. */
+	ortho?: boolean;
+	/** When true (with ortho), render top-down with nose (+Z) pointing right. */
+	topView?: boolean;
 }
 
 export interface LookSheet {
@@ -68,6 +74,9 @@ function buildRenderedGroup(
 	let at = animal.at;
 	let normal = animal.normal;
 	let posedPieces = animal.pieces;
+	const allIdx = new Uint32Array(animal.skin.length + animal.eye.length);
+	allIdx.set(animal.skin, 0);
+	allIdx.set(animal.eye, animal.skin.length);
 
 	if (motion) {
 		const m = buildMotion(
@@ -84,15 +93,9 @@ function buildRenderedGroup(
 			const pat = applyAffineLBS(p.at, p.of, p.hold, fk.matrices);
 			for (let v = 0; v < pat.length / 3; v++)
 				pat[v * 3 + 1]! += st.rootOffsetY;
-			return { ...p, at: pat };
+			return { ...p, at: pat, normal: facing(pat, p.index) };
 		});
-		// Recompute normals cleanly
-		const gTmp = new THREE.BufferGeometry();
-		gTmp.setAttribute("position", new THREE.BufferAttribute(at, 3));
-		gTmp.setIndex(new THREE.BufferAttribute(animal.skin, 1));
-		gTmp.computeVertexNormals();
-		normal = new Float32Array(gTmp.getAttribute("normal").array);
-		gTmp.dispose();
+		normal = facing(at, allIdx, family.same);
 	}
 
 	const group = new THREE.Group();
@@ -116,9 +119,6 @@ function buildRenderedGroup(
 	skinGeo.setAttribute("position", new THREE.BufferAttribute(at, 3));
 	skinGeo.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
 	skinGeo.setAttribute("uv", new THREE.BufferAttribute(animal.uv, 2));
-	const allIdx = new Uint32Array(animal.skin.length + animal.eye.length);
-	allIdx.set(animal.skin, 0);
-	allIdx.set(animal.eye, animal.skin.length);
 	skinGeo.setIndex(new THREE.BufferAttribute(allIdx, 1));
 	disposables.push(skinGeo);
 
@@ -164,12 +164,13 @@ function buildRenderedGroup(
 		disposables.push(pMat);
 		group.add(new THREE.Mesh(pGeo, pMat));
 
-		if (!p.thin) {
+		const pScale = p.thin ? 0 : (p.outlineScale ?? 0.78);
+		if (pScale > 0) {
 			const pOutGeo = buildOutlineGeometry(
 				p.at,
 				p.normal,
 				p.index,
-				lineW * 0.78,
+				lineW * pScale,
 			);
 			disposables.push(pOutGeo);
 			group.add(new THREE.Mesh(pOutGeo, outMat));
@@ -189,7 +190,7 @@ function buildRenderedGroup(
 	});
 	disposables.push(discGeo, discMat);
 	const disc = new THREE.Mesh(discGeo, discMat);
-	disc.position.set(ctr.x, 0.001, ctr.z);
+	disc.position.set(ctr.x, -0.002, ctr.z);
 	group.add(disc);
 
 	return group;
@@ -315,13 +316,42 @@ export async function drawSheet(sheet: LookSheet): Promise<string> {
 		const dist = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.15;
 		const yaw = (cell.yawDeg * Math.PI) / 180;
 		const pitch = ((cell.pitchDeg ?? 10) * Math.PI) / 180;
-		camera.position.set(
-			target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-			target.y + Math.sin(pitch) * dist,
-			target.z + Math.cos(yaw) * Math.cos(pitch) * dist,
-		);
-		camera.lookAt(target);
-		camera.updateMatrixWorld();
+		let activeCam: THREE.Camera = camera;
+		if (cell.ortho) {
+			const aspect = width / height;
+			const span = Math.max(size.z, size.y * aspect, size.x * aspect) * 0.62;
+			const orthoCam = new THREE.OrthographicCamera(
+				-span,
+				span,
+				span / aspect,
+				-span / aspect,
+				0.02,
+				50,
+			);
+			const d = Math.max(2, radius * 4);
+			if (cell.topView) {
+				orthoCam.up.set(1, 0, 0);
+				orthoCam.position.set(center.x, center.y + d, center.z);
+			} else {
+				orthoCam.up.set(0, 1, 0);
+				orthoCam.position.set(
+					center.x + Math.sin(yaw) * Math.cos(pitch) * d,
+					center.y + Math.sin(pitch) * d,
+					center.z + Math.cos(yaw) * Math.cos(pitch) * d,
+				);
+			}
+			orthoCam.lookAt(center);
+			orthoCam.updateMatrixWorld();
+			activeCam = orthoCam;
+		} else {
+			camera.position.set(
+				target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+				target.y + Math.sin(pitch) * dist,
+				target.z + Math.cos(yaw) * Math.cos(pitch) * dist,
+			);
+			camera.lookAt(target);
+			camera.updateMatrixWorld();
+		}
 
 		const colIdx = i % columns;
 		const rowIdx = Math.floor(i / columns);
@@ -329,7 +359,7 @@ export async function drawSheet(sheet: LookSheet): Promise<string> {
 		const vy = (rows - 1 - rowIdx) * height;
 		renderer.setViewport(vx, vy, width, height);
 		renderer.setScissor(vx, vy, width, height);
-		renderer.render(scene, camera);
+		renderer.render(scene, activeCam);
 
 		scene.remove(grp);
 		for (const d of disposables) d.dispose();
@@ -376,10 +406,22 @@ export async function verifyGlbRuntime(
 	clips: Array<{ name: string; duration: number; speed: number }>;
 	walkSlipPct: number;
 	walkMinToeY: number;
+	verts: number;
+	tris: number;
 }> {
+	await MeshoptDecoder.ready;
 	const raw = Uint8Array.from(atob(glbBase64), (c) => c.charCodeAt(0));
-	const loader = new GLTFLoader();
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 	const gltf = await loader.parseAsync(raw.buffer, "");
+	let verts = 0;
+	let tris = 0;
+	gltf.scene.traverse((o) => {
+		if (o instanceof THREE.Mesh) {
+			const g = o.geometry as THREE.BufferGeometry;
+			verts += g.getAttribute("position")?.count ?? 0;
+			tris += (g.index?.count ?? g.getAttribute("position")?.count ?? 0) / 3;
+		}
+	});
 	const clips = gltf.animations.map((c) => ({
 		name: c.name,
 		duration: c.duration,
@@ -427,13 +469,113 @@ export async function verifyGlbRuntime(
 		walkSlipPct = (maxSlip / Math.max(0.05, shoulderHeight)) * 100;
 		mixer.stopAllAction();
 	}
-	return { clips, walkSlipPct, walkMinToeY };
+	return { clips, walkSlipPct, walkMinToeY, verts, tris };
+}
+
+/** Renders a 4x2 contact sheet from actual reloaded compressed GLBs. */
+export async function renderGlbSheet(
+	entries: Array<{ label: string; glbBase64: string; yawDeg?: number }>,
+): Promise<string> {
+	await MeshoptDecoder.ready;
+	const columns = 4;
+	const rows = Math.ceil(entries.length / columns);
+	const width = 320;
+	const height = 280;
+	const renderer = new THREE.WebGLRenderer({
+		antialias: true,
+		preserveDrawingBuffer: true,
+	});
+	renderer.setPixelRatio(2);
+	renderer.setSize(width * columns, height * rows, false);
+	renderer.setClearColor("#f6f5f2", 1);
+
+	const outCanvas = document.createElement("canvas");
+	outCanvas.width = width * columns;
+	outCanvas.height = height * rows;
+	const ctx = outCanvas.getContext("2d")!;
+	ctx.fillStyle = "#f6f5f2";
+	ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+	const camera = new THREE.PerspectiveCamera(30, width / height, 0.02, 50);
+	renderer.setScissorTest(true);
+
+	for (let i = 0; i < entries.length; i++) {
+		const entry = entries[i]!;
+		const raw = Uint8Array.from(atob(entry.glbBase64), (c) => c.charCodeAt(0));
+		const gltf = await loader.parseAsync(raw.buffer, "");
+		const scene = new THREE.Scene();
+		scene.background = new THREE.Color("#f6f5f2");
+		scene.add(gltf.scene);
+
+		const box = new THREE.Box3().setFromObject(gltf.scene);
+		const size = box.getSize(new THREE.Vector3());
+		const center = box.getCenter(new THREE.Vector3());
+		const radius = Math.max(size.x, size.y, size.z) * 0.58;
+		const dist = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.15;
+		const yaw = ((entry.yawDeg ?? 55) * Math.PI) / 180;
+		const pitch = (12 * Math.PI) / 180;
+		camera.position.set(
+			center.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+			center.y + Math.sin(pitch) * dist,
+			center.z + Math.cos(yaw) * Math.cos(pitch) * dist,
+		);
+		camera.lookAt(center);
+		camera.updateMatrixWorld();
+
+		// Subtle ground ellipse beneath animal
+		const discGeo = new THREE.CircleGeometry(1, 24);
+		discGeo.rotateX(-Math.PI / 2);
+		discGeo.scale(
+			Math.max(0.08, size.x * 0.56),
+			1,
+			Math.max(0.08, size.z * 0.52),
+		);
+		const discMat = new THREE.MeshBasicMaterial({
+			color: "#dedad3",
+			depthWrite: false,
+		});
+		const disc = new THREE.Mesh(discGeo, discMat);
+		disc.position.set(center.x, -0.002, center.z);
+		scene.add(disc);
+
+		const colIdx = i % columns;
+		const rowIdx = Math.floor(i / columns);
+		const vx = colIdx * width;
+		const vy = (rows - 1 - rowIdx) * height;
+		renderer.setViewport(vx, vy, width, height);
+		renderer.setScissor(vx, vy, width, height);
+		renderer.render(scene, camera);
+
+		discGeo.dispose();
+		discMat.dispose();
+	}
+
+	ctx.drawImage(renderer.domElement, 0, 0, outCanvas.width, outCanvas.height);
+	ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+	ctx.textBaseline = "bottom";
+	for (let i = 0; i < entries.length; i++) {
+		const colIdx = i % columns;
+		const rowIdx = Math.floor(i / columns);
+		const x = colIdx * width;
+		const y = rowIdx * height;
+		ctx.strokeStyle = "#dedad2";
+		ctx.lineWidth = 1;
+		ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+		ctx.fillStyle = "rgba(246, 245, 242, 0.88)";
+		ctx.fillRect(x + 5, y + height - 22, width - 10, 18);
+		ctx.fillStyle = "#332c26";
+		ctx.fillText(entries[i]!.label, x + 9, y + height - 8);
+	}
+	renderer.dispose();
+	return outCanvas.toDataURL("image/webp", 0.9);
 }
 
 /** Benchmarks 30 simultaneously animated quadrupeds at 1920x1080. */
 export async function bench30Fps(glbBase64: string): Promise<number> {
+	await MeshoptDecoder.ready;
 	const raw = Uint8Array.from(atob(glbBase64), (c) => c.charCodeAt(0));
-	const loader = new GLTFLoader();
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 	const base = await loader.parseAsync(raw.buffer, "");
 	const walk = base.animations.find((c) => c.name === "walk")!;
 
@@ -471,4 +613,10 @@ export async function bench30Fps(glbBase64: string): Promise<number> {
 	return frames / Math.max(0.001, elapsed);
 }
 
-Object.assign(window, { drawSheet, exportFile, verifyGlbRuntime, bench30Fps });
+Object.assign(window, {
+	drawSheet,
+	exportFile,
+	verifyGlbRuntime,
+	renderGlbSheet,
+	bench30Fps,
+});

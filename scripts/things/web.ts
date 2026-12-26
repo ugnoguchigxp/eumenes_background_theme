@@ -127,8 +127,12 @@ async function floorOf(stuff: Part["stuff"], laid: Laid, metres: number) {
 
 /** So many bytes a small thing may take, as the user has it (2026-12-26): those that take more have fewer faces. */
 export const MOST = 10_000;
-/** Of a mark there are many on a page: it may take half of that, with a board and a foot too. */
-const MOST_OF: Record<string, number> = { logo: 5000 };
+/** Of a mark there are many on a page: it may take half of that, with a board and a foot too. And so may what lies beside a computer. */
+export const MOST_OF: Record<string, number> = {
+	logo: 5000,
+	keyboard: 5000,
+	mouse: 5000,
+};
 /** A file is a few bytes longer on another machine, which rounds otherwise. */
 const SPARE = 0.01;
 /** By how much their faces may be off then, as a share of the longest side: less than a pixel, if that fills 512. */
@@ -205,26 +209,27 @@ export async function webFileOf(name: string, thing: Thing) {
 				),
 			),
 		);
-		const allowed = Math.max(LOST * layered, lost);
-		const [first, ...others] =
-			off && layers.length
-				? made.filter((it) => lostIn(it, finer) <= allowed)
-				: made;
-		if (!first) return undefined;
 		// (Colours on corners take room as well: with few parts it is less if each stays by itself.)
-		const all = [
-			first,
-			...[first, ...others].map((it) => ({
-				...it,
-				pieces: grouped(it.pieces),
-			})),
+		const drafts = [
+			{ of: made[0]!, pieces: made[0]!.pieces },
+			...made.map((of) => ({ of, pieces: grouped(of.pieces) })),
 		]
-			.map((it) => ({
-				...it,
-				long: packedForWeb(it.whole, it.pieces, { draft: true }).length,
+			.map(({ of, pieces }) => ({
+				of,
+				whole: of.whole,
+				pieces,
+				long: packedForWeb(of.whole, pieces, { draft: true }).length,
 			}))
 			.toSorted((a, b) => a.long - b.long);
-		if (!asked && all[0]!.long > most * 1.15) return undefined;
+		if (!asked && drafts[0]!.long > most * 1.15) return undefined;
+		const allowed = Math.max(LOST * layered, lost);
+		const sinks = new Set(
+			off && layers.length
+				? made.filter((it) => lostIn(it, finer) > allowed)
+				: [],
+		);
+		const all = drafts.filter((it) => !sinks.has(it.of));
+		if (!all.length) return undefined;
 		// (Which is the least shows only when all is done to each of those that are about as small.)
 		const near = all.filter(({ long }) => long < all[0]!.long * 1.04);
 		const least = (isLarger: boolean) =>
@@ -233,7 +238,7 @@ export async function webFileOf(name: string, thing: Thing) {
 				.toSorted((a, b) => a.length - b.length)[0]!;
 		const own = least(false);
 		// (A mark is not put on a floor, and what is about it on a page is as large as it is asked for.)
-		return !fits(own) && name in MOST_OF ? shorter(own, least(true)) : own;
+		return !fits(own) && name === "logo" ? shorter(own, least(true)) : own;
 	};
 	let best: Uint8Array<ArrayBuffer> | undefined;
 	for (const off of OFF) {
@@ -241,7 +246,10 @@ export async function webFileOf(name: string, thing: Thing) {
 		if (now) best = shorter(best, now);
 		if (best && fits(best)) break;
 	}
-	return best ?? (await leastAt(0, true))!;
+	// (Where it cannot be so far off, it is as far as it can be. As it is, it can always be.)
+	for (const off of OFF.slice(0, -1).toReversed())
+		best ??= await leastAt(off, true);
+	return best!;
 }
 
 const STAYS: Move = { grown: 1, by: [0, 0, 0] };

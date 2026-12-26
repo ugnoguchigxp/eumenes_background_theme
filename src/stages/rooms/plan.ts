@@ -23,7 +23,8 @@ import {
 } from "../../rooms";
 import { rugValues } from "./floors";
 import { type Name, type Placed, placesIn } from "./places";
-import { frames, seenFrom, type View, wholeOf } from "./view";
+import { frames, seenFrom, type View, wholeOf } from "../view";
+import { plansByName } from "../plans";
 
 type Shot = StagePlan["shots"]["wide"];
 const { wide, deep } = roomValues;
@@ -422,7 +423,7 @@ export function roomFor(
 	return made;
 }
 
-export const room: StagePlan = {
+export const roomStages = plansByName(["room"], () => ({
 	...roomFor().stage,
 	as: (asked) => roomFor(asked).stage,
-};
+}));

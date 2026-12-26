@@ -93,20 +93,26 @@ const rocks = (drawn: Draw[]) =>
 const rained = (drawn: Draw[]) =>
 	drawn.some((one) => one.program.uniforms.has("uTunnel"));
 
-test("under a station's roof no rain falls before the window, as far as the platform goes", async () => {
+test("no rain falls where a station's roof is over the platform, and beside it there is nothing to keep it off", async () => {
 	const station = firstOf("station");
 	const ride = await riding(
 		{ weather: "rain" },
 		(station.start + station.end) / 2,
 	);
-	const under = ride.picture();
-	// (Behind and ahead of the passenger, who looks along -z; along the train it has no end; and up to its eaves.)
-	expect([...uniform<number[]>(under, "uRoof")]).toEqual([-2, 9.5, -1e3, 1e3]);
-	const [x, z, up] = uniform<number[]>(under, "uRoofWay");
-	expect([x! + 0, z, up]).toEqual([0, -1, expect.closeTo(2.3, 5)]);
+	/** How far along the map of what is overhead the passenger is, and how far across it. */
+	const within = (drawn: Draw[]) => {
+		const [x, , z] = uniform<number[]>(drawn, "uOverAt");
+		const [wide, deep] = uniform<number[]>(drawn, "uOverSize");
+		return [x! / wide!, z! / deep!];
+	};
+	const [along, across] = within(ride.picture());
+	expect(along).toBeGreaterThan(0.2);
+	expect(along).toBeLessThan(0.8);
+	// (Whoever sits in the train looks out from beside it.)
+	expect(across).toBeGreaterThan(0.8);
 	ride.layer.dispose();
 	const open = await riding({ weather: "rain" }, station.end + 60);
-	expect(uniform<number[]>(open.picture(), "uRoofWay")[2]).toBeLessThan(-1e3);
+	expect(within(open.picture())[0]).toBeGreaterThan(1);
 	open.layer.dispose();
 }, 60_000);
 
@@ -119,8 +125,10 @@ test("by night less of the sky's light falls on the passenger, and the stations 
 	expect(uniform(dark, "uNight")).toBeGreaterThan(night);
 	expect(ride.layer.light[3]).toBeLessThan(share / 2);
 	expect(ride.layer.light[6]).toBeGreaterThan(0.5);
-	// The station's own boards are among what is drawn.
-	expect(dark.some((one) => one.program.uniforms.has("uSigns"))).toBe(true);
+	// The station is among what is drawn, and its lamps are on: brighter than they are by day.
+	const lamps = (of: Draw[]) => uniform<number[]>(of, "uLampColour")[0]!;
+	expect(lamps(dark)).toBeGreaterThan(lamps(ride.picture(1, true)) - 1e-6);
+	expect(lamps(dark)).toBeGreaterThan(1);
 	ride.layer.dispose();
 	expect(ride.card.held()).toEqual({});
 	expect(ride.canvas.isConnected).toBe(false);

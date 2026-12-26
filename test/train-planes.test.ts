@@ -1,29 +1,24 @@
 /** Nothing that is built beside the line has two faces in one plane (./planes.ts). */
 import { expect, test } from "bun:test";
+import { shaped } from "../src/algorithms/station";
 import { Kind, STRIDE } from "../src/parts/buildings/writer";
 import { buildChunk } from "../src/places/railway/city";
 import { EYE } from "../src/places/railway/parts";
 import {
 	CHUNK,
-	createHalt,
 	createRoute,
+	landscapes,
 	type Route,
 } from "../src/places/railway/route";
+import { borne, stationAt } from "../src/places/railway/stations";
+import { doubled } from "./coplanar";
 import { flickers, pieceOf, turned, type Scene, type V } from "./planes";
 
 /** Metres from the line within which what is built is looked at: further on a wall is a few pixels wide. */
 const DEEP = 130;
 
 /** The boxes beside a line, as its vertex shader puts them, and the window that goes by. */
-function passed(
-	route: Route,
-	eyes = (index: number) =>
-		Array.from({ length: 80 }, (_, i): V => [
-			(index + 0.5) * CHUNK - 160 + i * 4,
-			EYE,
-			0,
-		]),
-): Scene {
+function passed(route: Route): Scene {
 	return {
 		kinds: Kind,
 		// (Light is added to what lies behind it, whichever of the two comes first.)
@@ -65,7 +60,12 @@ function passed(
 					);
 				});
 		},
-		eyes,
+		eyes: (index) =>
+			Array.from({ length: 80 }, (_, i): V => [
+				(index + 0.5) * CHUNK - 160 + i * 4,
+				EYE,
+				0,
+			]),
 	};
 }
 
@@ -82,19 +82,27 @@ for (const [landscape, seed] of [
 		expect(flickers(scene, 0, 14)).toEqual([]);
 	}, 60_000);
 
-test("nor on the platform of a small station, from over its rails", () => {
-	// (Its middle is that of a chunk.)
-	const [index, seeds] = [30, [3, 7, 11]];
-	for (const seed of seeds) {
-		const halt = createHalt(seed, "sea", (index + 0.5) * CHUNK, 90);
-		const from = (at: number): V[] =>
-			[-10, -5, 0, 5, 10].flatMap((x): V[] =>
-				[
-					[EYE + 0.5, 5.2],
-					[EYE + 2.3, 5.2],
-					[EYE + 0.2, -1.6],
-				].map(([y, z]) => [(at + 0.5) * CHUNK + x, y!, z!]),
-			);
-		expect(flickers(passed(halt, from), index - 1, index + 2)).toEqual([]);
-	}
+test("nor at any of the stations along it", () => {
+	const known = new Set<string>();
+	const wrong: string[] = [];
+	for (const landscape of landscapes)
+		for (let seed = 0; seed < 6; seed++) {
+			const route = createRoute(seed, landscape);
+			const stop = route.nextStop(0);
+			const event = route
+				.between(stop - 1, stop + 1)
+				.find(({ kind }) => kind === "station")!;
+			const { plan } = stationAt(route, event);
+			known.add(JSON.stringify(plan.asked));
+			const { shape, panes } = shaped(plan);
+			for (const [what, own] of [
+				["shape", shape],
+				["panes", panes],
+				["what bears it", borne(plan)],
+			] as const)
+				for (const one of doubled(own))
+					wrong.push(`${landscape} ${seed} ${what} ${JSON.stringify(one)}`);
+		}
+	expect(known.size).toBeGreaterThan(8);
+	expect(wrong.slice(0, 5)).toEqual([]);
 }, 60_000);

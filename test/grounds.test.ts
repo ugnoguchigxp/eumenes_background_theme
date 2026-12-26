@@ -15,7 +15,7 @@ import { randomOf } from "../src/algorithms/random";
 import { mended } from "../src/algorithms/values";
 import { growTree } from "../src/parts/trees/orders";
 import { species } from "../src/parts/trees/species";
-import { Sort } from "../src/stages/grounds/growing";
+import { Sort } from "../src/stages/open-growing";
 import { groundPlans } from "../src/stages/grounds/plan";
 import { grounds, presets } from "../src/stages/grounds/presets";
 

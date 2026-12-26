@@ -71,7 +71,80 @@ const files = {
 	tail: new URL("./assets/tail.glb?no-inline", import.meta.url),
 	comb: new URL("./assets/comb.glb?no-inline", import.meta.url),
 	chopsticks: new URL("./assets/chopsticks.glb?no-inline", import.meta.url),
+	"bay-apart": new URL("./assets/bay-apart.glb?no-inline", import.meta.url),
+	"bay-meets": new URL("./assets/bay-meets.glb?no-inline", import.meta.url),
 	calculator: new URL("./assets/calculator.glb?no-inline", import.meta.url),
+	"jetliner-flies": new URL(
+		"./assets/jetliner-flies.glb?no-inline",
+		import.meta.url,
+	),
+	"jetliner-lands": new URL(
+		"./assets/jetliner-lands.glb?no-inline",
+		import.meta.url,
+	),
+	sheepdog: new URL("./assets/sheepdog.glb?no-inline", import.meta.url),
+	"stovecat-leaps": new URL(
+		"./assets/stovecat-leaps.glb?no-inline",
+		import.meta.url,
+	),
+	"stovecat-rests": new URL(
+		"./assets/stovecat-rests.glb?no-inline",
+		import.meta.url,
+	),
+	"stovecat-shuns": new URL(
+		"./assets/stovecat-shuns.glb?no-inline",
+		import.meta.url,
+	),
+	"stovecat-sits": new URL(
+		"./assets/stovecat-sits.glb?no-inline",
+		import.meta.url,
+	),
+	goatcart: new URL("./assets/goatcart.glb?no-inline", import.meta.url),
+	"launchscreen-stands": new URL(
+		"./assets/launchscreen-stands.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-burns": new URL(
+		"./assets/launchscreen-burns.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-rolls": new URL(
+		"./assets/launchscreen-rolls.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-bumps": new URL(
+		"./assets/launchscreen-bumps.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-rises": new URL(
+		"./assets/launchscreen-rises.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-coasts": new URL(
+		"./assets/launchscreen-coasts.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-parts": new URL(
+		"./assets/launchscreen-parts.glb?no-inline",
+		import.meta.url,
+	),
+	"launchscreen-orbits": new URL(
+		"./assets/launchscreen-orbits.glb?no-inline",
+		import.meta.url,
+	),
+	"rocketbody-whole": new URL(
+		"./assets/rocketbody-whole.glb?no-inline",
+		import.meta.url,
+	),
+	"rocketbody-dented": new URL(
+		"./assets/rocketbody-dented.glb?no-inline",
+		import.meta.url,
+	),
+	"rocketbody-entered": new URL(
+		"./assets/rocketbody-entered.glb?no-inline",
+		import.meta.url,
+	),
+	rocketapart: new URL("./assets/rocketapart.glb?no-inline", import.meta.url),
 	fluff: new URL("./assets/fluff.glb?no-inline", import.meta.url),
 	"fluffbot-misses": new URL(
 		"./assets/fluffbot-misses.glb?no-inline",

@@ -24,9 +24,9 @@ import { createRiverBank } from "../src/stages/river-bank";
 import { riverBank } from "../src/stages/river-bank/plan";
 import { styleNames } from "../src/rooms";
 import { createRoom } from "../src/stages/rooms";
-import { room } from "../src/stages/rooms/plan";
-import { createStationPlatform } from "../src/stages/station-platform";
-import { stationPlatform } from "../src/stages/station-platform/plan";
+import { roomStages } from "../src/stages/rooms/plan";
+import { createStation } from "../src/stages/station";
+import { stations, stationStages } from "../src/stages/station/plan";
 import { createStoneSquare } from "../src/stages/stone-square";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { createTempleVeranda } from "../src/stages/temple-veranda";
@@ -34,6 +34,7 @@ import { templeVeranda } from "../src/stages/temple-veranda/plan";
 import { createWaterfallBasin } from "../src/stages/waterfall-basin";
 import { waterfallBasin } from "../src/stages/waterfall-basin/plan";
 
+const { room } = roomStages;
 const autumn = {
 	outside: "pond",
 	farView: "mountains",
@@ -62,7 +63,12 @@ const own: Record<string, [StagePlan, MakeStage, Variant?]> = {
 	),
 	"old-house": [oldHouse, createOldHouse],
 	"river-bank": [riverBank, createRiverBank],
-	"station-platform": [stationPlatform, createStationPlatform],
+	...Object.fromEntries(
+		stationStages.map((name) => [
+			name,
+			[stations[name], createStation(name)] as [StagePlan, MakeStage],
+		]),
+	),
 	"stone-square": [stoneSquare, createStoneSquare],
 	"temple-veranda": [templeVeranda, createTempleVeranda],
 	"waterfall-basin": [waterfallBasin, createWaterfallBasin],

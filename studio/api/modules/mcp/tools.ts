@@ -1,5 +1,4 @@
 /** The studio for programs that write works: a few tools, which do with works what the pages do. */
-import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z, type ZodType } from "zod";
 import { craft } from "../../../shared/making";
 import { registered, type Fault } from "../../../shared/play";
@@ -76,7 +75,9 @@ function failure(error: unknown) {
 	return answer({ message, faults: faults?.map(told), now }, true);
 }
 
-export function createMcp(works: Works, env: AppEnv, voices: Voices) {
+export async function createMcp(works: Works, env: AppEnv, voices: Voices) {
+	const { createMcpHandler, McpServer } =
+		await import("@modelcontextprotocol/server");
 	const outcome = async (open: OpenWork) => {
 		const judged = judgedOf(open);
 		return {

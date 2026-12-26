@@ -239,10 +239,12 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 			faults.push({ step: 2, of: id, ...said("person", [id, why], may) });
 			odd.add(id);
 		}
-	const brought = Object.keys(props).filter((it) => !props[it]!.built);
+	// Reading every plan builds every prop. Only a fault needs the list of alternatives.
+	let brought: string[] | undefined;
 	for (const { id, prop, values: asked = {} } of things) {
 		const plan = own(props, prop);
 		if (!plan || plan.built) {
+			brought ??= Object.keys(props).filter((it) => !props[it]!.built);
 			const wrong = plan
 				? said("builtIn", [prop], brought)
 				: said("missing", ["prop", prop], brought);

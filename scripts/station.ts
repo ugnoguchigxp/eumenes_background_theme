@@ -5,6 +5,7 @@
  *   bun scripts/station.ts eight [--<value>=<...>]...           the eight kinds side by side, all seen from the same place
  *   bun scripts/station.ts one   [--<value>=<...>]...           one, as it is asked for
  *   bun scripts/station.ts views --from=<file.json>             several, four side by side: a list of what follows after the values' names
+ * With --stage=<station-platform, station-hall or station-front> and --shot=<one of its shots> it is seen as a play has it.
  * They take [--time=] [--weather=] [--eye=x,y,z] [--to=x,y,z] [--fov=] [--as=<name of the file>]; --plan writes the plan too.
  * All go to verification-reports/stations (not kept by git).
  */
@@ -21,6 +22,7 @@ import {
 } from "../src/algorithms/station";
 import { choiceOf, misfits, type Values } from "../src/algorithms/values";
 import type { Time, Weather } from "../src/play";
+import { stations, type StationStage } from "../src/stages/station/plan";
 import { stationPage } from "./stations/build";
 import type {} from "./stations/page";
 import { turn } from "./workshop";
@@ -57,28 +59,39 @@ const {
 	as,
 	plan: written,
 	second: _second,
+	stage: _stage,
+	shot: _shot,
 	from,
 	...rest
 } = said;
-function understoodAs(given: Readonly<Record<string, unknown>>) {
+function understoodAs({
+	stage,
+	shot: _shot,
+	...given
+}: Readonly<Record<string, unknown>>) {
+	const values: Values = stage
+		? (stations[stage as StationStage].values as Values)
+		: station;
 	const asked = Object.fromEntries(
 		Object.entries(given).map(([name, text]) => {
-			const own = (station as Values)[name];
+			const own = values[name];
 			return [name, own && "of" in own ? String(text) : Number(text)];
 		}),
 	);
-	const [wrong] = misfits(station, asked);
+	const [wrong] = misfits(values, asked);
 	if (wrong)
 		throw new Error(
 			`no ${wrong.name} is ${wrong.given}: ${wrong.of?.join(", ") ?? wrong.range?.join(" to ") ?? "there is no such value"}`,
 		);
 	return asked;
 }
-const asked = understoodAs(rest);
+const asked = understoodAs({ ...rest, ...(_stage && { stage: _stage }) });
 type V = readonly [number, number, number];
 const place = (text: string | undefined, usual: V) =>
 	text ? (text.split(",").map(Number) as unknown as V) : usual;
 type View = {
+	/** One of the stages, or the station by itself. */
+	stage: StationStage | "station";
 	values: Readonly<Record<string, number | string>>;
 	seen: { eye: V; to: V; fov: number };
 	hour: { time: Time; weather: Weather };
@@ -89,11 +102,16 @@ const viewOf = (
 	own: Readonly<Record<string, string | undefined>>,
 ): View => ({
 	values,
-	seen: {
-		eye: place(own.eye, [-9.5, 2.35, 9.5]),
-		to: place(own.to, [2.5, 2.75, -3.2]),
-		fov: Number(own.fov ?? 40),
-	},
+	stage: (own.stage ?? "station") as View["stage"],
+	seen: own.stage
+		? (stations[own.stage as StationStage].as!(values).shots[
+				own.shot ?? "wide"
+			]! as View["seen"])
+		: {
+				eye: place(own.eye, [-9.5, 2.35, 9.5]),
+				to: place(own.to, [2.5, 2.75, -3.2]),
+				fov: Number(own.fov ?? 40),
+			},
 	hour: {
 		time: (own.time ?? "day") as Time,
 		weather: (own.weather ?? "clear") as Weather,
@@ -103,13 +121,20 @@ const viewOf = (
 const all: View[] =
 	what === "views"
 		? ((await Bun.file(from!).json()) as Record<string, string>[]).map(
-				({ eye, to, fov, time, weather, second, ...values }) =>
-					viewOf(understoodAs({ ...asked, ...values }), {
+				({ eye, to, fov, time, weather, second, stage, shot, ...values }) =>
+					viewOf(understoodAs({ ...asked, ...values, stage }), {
 						...said,
 						...Object.fromEntries(
-							Object.entries({ eye, to, fov, time, weather, second }).filter(
-								([, own]) => own !== undefined,
-							),
+							Object.entries({
+								eye,
+								to,
+								fov,
+								time,
+								weather,
+								second,
+								stage,
+								shot,
+							}).filter(([, own]) => own !== undefined),
 						),
 					}),
 			)
@@ -158,8 +183,8 @@ try {
 				const bench = window.stationBench!;
 				bench.size(size[0], size[1]);
 				const urls: string[] = [];
-				for (const { values, seen, hour, second } of own) {
-					await bench.open("platform", values, [hour]);
+				for (const { stage, values, seen, hour, second } of own) {
+					await bench.open(stage, values, [hour]);
 					urls.push(bench.picture(seen, hour, second));
 				}
 				return urls;
@@ -194,7 +219,9 @@ try {
 		.webp({ quality: 85 })
 		.toFile(file);
 	console.log(file);
-	for (const { values } of all) {
+	for (const {
+		values: { beyond: _beyond, ...values },
+	} of all) {
 		const plan = planned(values, 7);
 		const { shape, panes } = shaped(plan);
 		console.log(

@@ -16,9 +16,14 @@ import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
 import { groundPlans } from "../src/stages/grounds/plan";
 import { kitchen } from "../src/stages/kitchen/plan";
 import { styleNames } from "../src/rooms";
-import { room } from "../src/stages/rooms/plan";
-import { groundAt as platformGround } from "../src/stages/station-platform/ground";
-import { stationPlatform } from "../src/stages/station-platform/plan";
+import { roomStages } from "../src/stages/rooms/plan";
+import {
+	groundAt as stationGround,
+	stations,
+	type StationStage,
+} from "../src/stages/station/plan";
+import { randomOf } from "../src/algorithms/random";
+import { eras, lands } from "../src/algorithms/station";
 import { groundAt as squareGround } from "../src/stages/stone-square/ground";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { groundAt as verandaGround } from "../src/stages/temple-veranda/ground";
@@ -39,6 +44,7 @@ const grounds = Object.entries(layouts).map(([name, layout]) => {
 		],
 	] as const;
 });
+const { room } = roomStages;
 /** A room of each style, of each shape, and as small as may be asked for. */
 const rooms = Object.entries({
 	...Object.fromEntries(styleNames.map((style) => [style, { style }])),
@@ -49,6 +55,41 @@ const rooms = Object.entries({
 }).map(
 	([name, asked]) => [`${name}, a room`, [room.as!(asked), () => 0]] as const,
 );
+type Values = Record<string, number | string>;
+const railwayWith = (called: string, name: StationStage, asked: Values) =>
+	[
+		`${called}, ${name}`,
+		[
+			stations[name].as!(asked),
+			(x: number, z: number) => stationGround(name, x, z, asked),
+		],
+	] as const;
+/** Stations of each land and each time, as their platforms may lie, and some of whatever was drawn by lot. */
+const railway = (Object.keys(stations) as StationStage[]).flatMap((name) => [
+	...lands.flatMap((land) =>
+		eras.map((built, i) => {
+			const laid = ["side", "facing", "island", "terminus"][
+				(i + (land === "west" ? 2 : 0)) % 4
+			]!;
+			const asked = { land, built, seen: built, laid };
+			return railwayWith(`${land} ${built} ${laid}`, name, asked);
+		}),
+	),
+	...Array.from({ length: 12 }, (_, i) => {
+		const chance = randomOf(i, 5);
+		const asked = Object.fromEntries(
+			Object.entries(stations[name].values!)
+				.filter(() => chance() < 0.7)
+				.map(([value, own]) => {
+					if ("of" in own)
+						return [value, own.of[Math.floor(chance() * own.of.length)]!];
+					const much = own.least + chance() * (own.most - own.least);
+					return [value, own.whole ? Math.round(much) : much];
+				}),
+		);
+		return railwayWith(`by lot ${i}`, name, asked);
+	}),
+]);
 /** The stages that are cut out of places (../src/stages/cut.ts), the kitchen, the rooms and the squares, each with how high its ground is. */
 const stages: Record<
 	string,
@@ -58,7 +99,7 @@ const stages: Record<
 	...Object.fromEntries(rooms),
 	"garden-pond": [gardenPond, pondGround],
 	kitchen: [kitchen, () => 0],
-	"station-platform": [stationPlatform, platformGround],
+	...Object.fromEntries(railway),
 	"stone-square": [stoneSquare, squareGround],
 	"temple-veranda": [templeVeranda, verandaGround],
 	"waterfall-basin": [waterfallBasin, basinGround],
@@ -161,9 +202,16 @@ each(
 				if (!aside) continue;
 				for (const { at, yaw } of walked(aside, 0, 0, 0, body)) {
 					const [x, z] = [Math.cos(yaw), -Math.sin(yaw)];
-					// (As far as the outer edges of their feet.)
+					// (As far as the outer edges of their feet. To the edge of a step that they go up one may come 2 cm before the other.)
 					const off = [-0.13, 0.13].map((far) =>
-						Math.abs(ground(at[0] + far * x, at[1] + far * z) - ground(...at)),
+						Math.min(
+							...[-0.02, 0, 0.02].map((on) =>
+								Math.abs(
+									ground(at[0] + far * x - on * z, at[1] + far * z + on * x) -
+										ground(...at),
+								),
+							),
+						),
 					);
 					if (!(Math.max(...off) < 0.1)) found.push(`${from} ${to}: ${at}`);
 				}

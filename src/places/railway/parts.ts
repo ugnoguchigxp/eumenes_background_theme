@@ -1,4 +1,4 @@
-import { Wall, type Shape } from "../../parts/buildings/writer";
+import type { Shape } from "../../parts/buildings/writer";
 import type { Rock } from "../../parts/rocks/surface";
 import type { Works } from "../../parts/works/shape";
 
@@ -10,8 +10,6 @@ export const EYE = DECK + 2.4;
 export const FOV = 56;
 /** The window's upper edge rises this much over the eye for every metre of the way there. */
 export const RISE = Math.tan((FOV * Math.PI) / 360);
-/** The wall flag of what belongs to a station: lit under its canopy, paved, its signs painted. */
-export const STATION = Wall.theme;
 
 /** What stands along a stretch of the line, x measured from its start: the scene moves it past the window. */
 export type Chunk = {

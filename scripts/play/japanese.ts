@@ -12,8 +12,10 @@ import type {
 	Work,
 } from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
+import { stationStages } from "../../src/stages/station/plan";
 import { roomWords, wordFor, words as ofRooms } from "../rooms/words";
 import { sounds, voices } from "../sound/shelf";
+import { stationWordOf, stationWords } from "../stations/words";
 import { made } from "./made";
 import { spells, spellWords } from "./spells";
 
@@ -74,6 +76,23 @@ const names: Record<string, string> = {
 	"on-the-square": "広場の口に寄る",
 	"along-the-street": "通りに沿って",
 	"station-platform": "駅のホーム",
+	"station-hall": "駅の中",
+	"station-front": "駅前",
+	"ticket-window": "切符売り場の前",
+	"before-gate": "改札の手前",
+	"beyond-gate": "改札の向こう",
+	"hall-middle": "待合室の真ん中",
+	"hall-middle-beside": "待合室の真ん中の隣",
+	"hall-side": "待合室の奥",
+	"at-the-gates": "改札に寄る",
+	"at-the-ticket-window": "切符売り場に寄る",
+	forecourt: "駅前の真ん中",
+	"forecourt-beside": "駅前の真ん中の隣",
+	"forecourt-left": "駅前の左の方",
+	"forecourt-right": "駅前の右の方",
+	"steps-foot": "駅の階段の下",
+	"door-beside": "戸口の隣",
+	"at-the-steps": "駅の階段の下に寄る",
 	"platform-left": "ホームの左の方",
 	waiting: "電車を待つ所",
 	"waiting-beside": "電車を待つ所の隣",
@@ -410,6 +429,7 @@ export const faces = {
 /** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
 const values: Record<string, string> = {
 	// (What else has one of its names goes by it: whoever knows that it is a room asks `inRoom`.)
+	...stationWords,
 	...roomWords,
 	...spellWords,
 	wide: "幅",
@@ -629,8 +649,25 @@ const words: Record<string, string> = {
 	set: "合わせてある",
 	away: "よけてある",
 	misses: "自分の腕に掛けている",
+	stands: "発射を待つ",
+	burns: "燃えて落ちる",
+	rolls: "ぐるぐる揺れる",
+	bumps: "追突する",
+	rises: "上がっていく",
+	coasts: "エンジンが止まった",
+	parts: "切り離す",
+	orbits: "軌道に乗った",
+	dented: "へこんでいる",
+	entered: "人が入っている",
 	places: "正しく貼っている",
 	rests: "休んでいる",
+	meets: "一点で合う",
+	apart: "ばらばら",
+	flies: "降りてくる",
+	lands: "着陸した",
+	sits: "座っている",
+	leaps: "とびあがっている",
+	shuns: "近寄らない",
 	drinks: "飲んでいる",
 	sleeps: "寝ている",
 	slain: "斬られた後",
@@ -937,11 +974,28 @@ const from =
 export const valueOf = from(values);
 export const wordOf = from(words);
 /** The same for the values of a room, some of which are called as those of things are and mean something else. */
-export const inRoom = {
+const inRoom = {
 	valueOf: from(roomWords),
 	wordOf: (value: string, word: string) =>
 		Object.hasOwn(ofRooms, word) ? wordFor(value, word) : word,
 };
+/** The same for the values of a station. */
+const inStation = {
+	valueOf: (name: string) =>
+		Object.hasOwn(stationWords, name)
+			? stationWords[name as keyof typeof stationWords]
+			: valueOf(name),
+	wordOf: (value: string, word: string) =>
+		stationWordOf(value, word) ?? wordOf(word),
+};
+const plain = { valueOf, wordOf: (_: string, word: string) => wordOf(word) };
+/** What the values of a stage are called that is like one of the registered ones. */
+export const calledIn = (like: string): typeof plain =>
+	like === "room"
+		? inRoom
+		: (stationStages as readonly string[]).includes(like)
+			? inStation
+			: plain;
 /** (Some of their names stand for something else elsewhere: these are for spells alone.) */
 export const spellOf: NameOf = (name) =>
 	Object.hasOwn(spells, name)

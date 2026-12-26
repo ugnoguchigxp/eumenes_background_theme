@@ -263,19 +263,32 @@ vec3 eyed(vec2 at) {
 `;
 
 /** Nine points along a brow: where, and half its height. */
-export function skinOf(tone: number, warmth: number) {
+export function skinOf(tone: number, warmth: number, tint = 0, hue = 0) {
 	const at = Math.min(0.9999, Math.max(0, tone)) * (skins.length - 1);
 	const from = new THREE.Color(skins[Math.floor(at)]!);
 	from.lerp(new THREE.Color(skins[Math.floor(at) + 1]!), at % 1);
-	return from.multiply(
+	from.multiply(
 		new THREE.Color(
 			1 + warmth * 0.035,
 			1 - Math.abs(warmth) * 0.01,
 			1 - warmth * 0.075,
 		),
 	);
+	return tint ? from.lerp(tinged(hue, light(from)), tint) : from;
 }
 const light = (c: THREE.Color) => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
+/** A quiet colour of that hue, as light as the skin that it is laid over. */
+function tinged(hue: number, bright: number) {
+	const c = new THREE.Color().setHSL((hue % 360) / 360, 0.3, 0.5);
+	return c.multiplyScalar(bright / light(c));
+}
+/** What shade makes of skin, and what is deep in it: red goes out of both as another colour is laid over it. */
+const paler = (tint = 0, r: number, g: number, b: number) =>
+	[r, g, b].map((it) => it + ((r + g + b) / 3 - it) * tint) as [
+		number,
+		number,
+		number,
+	];
 
 /** The edge of each upper lid from the nose outward, seven corners of it. */
 function lidsOf({ lids, gaze, at, head }: Model) {
@@ -524,15 +537,20 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 			if (!drawn_) throw new Error("a face is painted by its drawing");
 			const drawing = drawn_;
 			const { look, age, hair: grown, drawn } = person;
-			const tone = skinOf(look.skin, look.warmth);
+			const tone = skinOf(look.skin, look.warmth, look.tint, look.hue);
 			own.skinTone.value.copy(tone);
-			own.deepTone.value.setRGB(tone.r * 0.86, tone.g * 0.52, tone.b * 0.48);
+			own.deepTone.value
+				.setRGB(...paler(look.tint, 0.86, 0.52, 0.48))
+				.multiply(tone);
 			// Dark skin takes a cooler, lighter shade, or nose and cheeks go under in it.
 			const deep = THREE.MathUtils.smoothstep(look.skin, 0.5, 0.8);
 			shade.tone.setRGB(
-				0.67 - 0.09 * deep,
-				0.45 + 0.02 * deep,
-				0.41 + 0.12 * deep,
+				...paler(
+					look.tint,
+					0.67 - 0.09 * deep,
+					0.45 + 0.02 * deep,
+					0.41 + 0.12 * deep,
+				),
 			);
 			own.line.value.set(...asVector(grownFrom(grown)));
 			const hair = new THREE.Color(hairs[look.hair][1]);

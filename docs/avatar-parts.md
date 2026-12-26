@@ -229,7 +229,7 @@ buildings.clear(town); // 使い終わったら
 - 本体の壁と同じ平面になりやすい物（階段室・エレベーターの塔・壁を回る帯）は、`midrise.ts` の `PROUD`（6 cm）だけ外へ出すか、高さを変えます。
 - 庭の木は `out.trees` に入ります。木の部品へ渡します。
 - 建てられない敷地（川・線路・斜面）を飛ばす判断は、使う側がします。
-- `surroundings` に GLSL を渡すと、テーマの明かりや床の模様を足せます。車窓は駅とトンネルの灯り、ホームの床と天井に使っています（`train/station-light.ts`）。
+- `surroundings` に GLSL を渡すと、テーマの明かりを足せます。車窓はトンネルの灯りに使っています（`src/places/railway/tunnel-light.ts`）。
 
 ### 工場の設備
 

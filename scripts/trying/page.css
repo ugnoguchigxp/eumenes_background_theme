@@ -1,0 +1,130 @@
+/* How the pages look on which something is tried out by hand (../ground.ts, ../station.ts). */
+:root {
+	color-scheme: dark;
+	--line: #343d47;
+	--panel: #1d232a;
+	--quiet: #97a3ae;
+	--chosen: #c9a66b;
+	font:
+		15px/1.6 system-ui,
+		"Hiragino Sans",
+		sans-serif;
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: #14181d;
+	color: #dfe4e8;
+}
+main {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 22rem;
+	gap: 1rem;
+	max-width: 110rem;
+	margin: auto;
+	padding: 1rem;
+}
+section {
+	position: sticky;
+	top: 1rem;
+	align-self: start;
+}
+h1 {
+	margin: 0;
+	font-size: 1.1rem;
+}
+h2 {
+	margin: 0.8rem 0 0.2rem;
+	font-size: 0.95rem;
+}
+canvas {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: 6px;
+}
+.seen {
+	position: relative;
+}
+#making {
+	position: absolute;
+	top: 0.6rem;
+	left: 0.6rem;
+	margin: 0;
+	padding: 0.1rem 0.7rem;
+	border-radius: 4px;
+	background: #14181dcc;
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0.5rem 0;
+}
+button,
+select {
+	min-width: 0;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--panel);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+button[aria-pressed="true"] {
+	border-color: var(--chosen);
+	color: var(--chosen);
+}
+:focus-visible {
+	outline: 2px solid var(--chosen);
+	outline-offset: 2px;
+}
+input {
+	min-width: 0;
+	accent-color: var(--chosen);
+}
+output,
+.quiet {
+	margin: 0;
+	color: var(--quiet);
+}
+#values label {
+	display: grid;
+	grid-template-columns: 9em 1fr 3em;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.15rem 0;
+}
+#values select {
+	grid-column: span 2;
+}
+#values output {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+#values label.own span {
+	color: var(--chosen);
+}
+pre {
+	margin: 0;
+	padding: 0.7rem;
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--panel);
+	font:
+		12.5px/1.6 ui-monospace,
+		monospace;
+}
+@media (width < 60rem) {
+	main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	section {
+		position: static;
+	}
+}

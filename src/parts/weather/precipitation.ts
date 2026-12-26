@@ -8,6 +8,7 @@ import {
 	type PerspectiveCamera,
 	Scene,
 	ShaderMaterial,
+	type Texture,
 	Vector2,
 	Vector3,
 	Vector4,
@@ -36,6 +37,17 @@ export type WeatherMotion = {
 	tunnel?: number;
 	/** A roof over the viewer: neither rain nor snow falls under it. */
 	roof?: Roof;
+	/** The same of all that stands on a stage. */
+	over?: Over;
+};
+/**
+ * How high the highest thing is over each place, in the red of a picture of the ground from straight above. `from`: the
+ * place of its first corner, x and z, and what its heights count from; `size`: metres along x and along z.
+ */
+export type Over = {
+	map: Texture;
+	from: readonly [x: number, y: number, z: number];
+	size: readonly [x: number, z: number];
 };
 /** Where a roof is, from the viewer: `way` is x and z of the way it goes, and all else metres. */
 export type Roof = {
@@ -74,10 +86,19 @@ const roofGlsl = /* glsl */ `
 uniform vec4 uRoof;
 /** Its way, x and z, and how high its eaves are. */
 uniform vec3 uRoofWay;
+/** How high whatever stands there is; where the viewer is in that; and how far it goes, or 0 if there is no such map. */
+uniform sampler2D uOver;
+uniform vec3 uOverAt;
+uniform vec2 uOverSize;
 float underRoof(vec3 rel) {
 	float along = dot(rel.xz, uRoofWay.xy);
 	float aside = dot(rel.xz, vec2(-uRoofWay.y, uRoofWay.x));
-	return step(uRoof.x, along) * step(along, uRoof.y) * step(uRoof.z, aside) * step(aside, uRoof.w) * step(rel.y, uRoofWay.z);
+	float under = step(uRoof.x, along) * step(along, uRoof.y) * step(uRoof.z, aside) * step(aside, uRoof.w) * step(rel.y, uRoofWay.z);
+	if (uOverSize.x == 0.0) return under;
+	vec3 at = uOverAt + rel;
+	vec2 uv = at.xz / uOverSize;
+	vec2 mapped = step(abs(uv - 0.5), vec2(0.5));
+	return max(under, mapped.x * mapped.y * step(at.y + 0.12, textureLod(uOver, uv, 0.0).r));
 }
 `;
 
@@ -441,9 +462,13 @@ export function createPrecipitation() {
 	const sharedSunDir = new Vector3(0, 1, 0);
 	const sharedVelocity = new Vector3();
 	const grey = new Color();
+	const sharedFrom = new Vector3();
 	const sharedRoof = {
 		uRoof: { value: new Vector4() },
 		uRoofWay: { value: new Vector3(1, 0, 0) },
+		uOver: { value: null as Texture | null },
+		uOverAt: { value: new Vector3() },
+		uOverSize: { value: new Vector2() },
 	};
 
 	const rainUniforms = {
@@ -546,7 +571,14 @@ export function createPrecipitation() {
 			const snowOn = light.snow > 0.01 && tunnel < 0.99;
 			if (!rainOn && !snowOn) return;
 
-			const { roof } = motion;
+			const { roof, over } = motion;
+			sharedRoof.uOver.value = over?.map ?? null;
+			sharedRoof.uOverSize.value.set(...(over?.size ?? ([0, 0] as const)));
+			// (Counted here: along a line both are too large for the graphics card.)
+			if (over)
+				sharedRoof.uOverAt.value
+					.set(...motion.origin)
+					.sub(sharedFrom.set(...over.from));
 			// (Without one its eaves are deep under the ground.)
 			sharedRoof.uRoofWay.value.set(
 				...(roof?.way ?? ([1, 0] as const)),

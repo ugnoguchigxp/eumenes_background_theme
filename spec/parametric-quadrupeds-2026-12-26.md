@@ -305,22 +305,29 @@ another("wolf", 42);
 | 細分割後メッシュ（1体） | 頂点 7,635（skin 三角形 14,208 + eye 240） | 目標 4,500〜10,000 頂点内 |
 | `animals.bin` | **3.26 MB**（`reduce.ts` 2回実行で**バイト一致**） | 目標 2〜6 MB 内 |
 | 量子化往復誤差（肩高 1 m 換算） | 食肉目 最大 頭部 **0.0084 mm** / 体 **0.0085 mm**、偶蹄目 **0.0038 / 0.0039 mm** | 目標 0.1 / 0.5 mm を大幅に下回る |
-| 純 TS 形状生成時間 | 平均 **1.29 ms**（1,000体検査） | 目標 50〜100 ms を大幅に下回る |
-| GLB 容量（1体、WebP テクスチャ＋量子化＋6動作） | **519〜707 KB**（chihuahua 519 KB、wolf 543 KB、lion 584 KB、sheep 707 KB） | 目標 1.0〜1.5 MB より軽量 |
-| GLB 書き出し時間 | 116〜243 ms／体 | 高速 |
-| `gltf-validator` | 8種すべて **errors=0**（warnings 4〜10） | 合格 |
-| 足滑り（GLB 読み戻し・96分割中間時刻込み） | **0.35%〜0.60%**（肩高比）。`minToeY`: 0.0000〜-0.0009 m | 概ね 0.5% 近傍（wolf/lion/chihuahua が 0.60%） |
-| 30体同時歩行（Full HD） | ヘッドレス Chromium 上で毎秒24コマを大きく超過 | 合格（参考値：軽量シーンのため 1000 fps 超。実舞台照明込みでは別途計測要） |
-| 制作画面 `creator.html` | **2.39 MB**（単一 HTML・サーバー不要、gzip 埋込） | 合格 |
-| 確認画像 | `verification-reports/animals/{lineup-16,scale-compare,patterns,gaits,crowd-36}.webp`、`poc/*.webp` | すべて生成・目視確認済み |
+| 純 TS 形状生成時間 | 平均 **1.50 ms**（1,000体検査：`nan=0, degen=0, headViolations=0, lrFail=0`） | 目標 50〜100 ms を大幅に下回る |
+| GLB 容量（1体、WebP＋`MeshoptSimplifier`＋`EXT_meshopt_compression`＋6動作） | **52.0〜66.5 KB**（dachshund 52.0 KB、chihuahua 52.6 KB、cat 54.7 KB、wolf 56.6 KB、deer 57.0 KB、shiba 57.3 KB、sheep 66.5 KB、lion 62.8 KB） | 目標 1.0〜1.5 MB から約90%軽量化（521〜654 KB → 52〜67 KB） |
+| GLB 頂点・三角形数（輪郭・付属部位込み） | **1,498〜3,234 頂点 / 2,388〜5,292 三角形**（素体本体は 14,448 → 約1,146三角形、`maxEdge` 0.171〜0.257 m、異常辺 0 件） | 見た目・目・角・たてがみ・羊毛を維持して大幅削減 |
+| GLB 書き出し時間 | 43〜123 ms／体 | 高速 |
+| `gltf-validator` | 8種すべて **errors=0, nonRoot=0**（warnings 1、WebP 拡張の `IMAGE_FEATURES_UNSUPPORTED` のみ） | 合格 |
+| 足滑り（GLB 読み戻し・96分割中間時刻込み） | **0.00%〜0.44%**（肩高比、全8種 0.5% 未満）。`minToeY`: 0.0019〜0.0133 m | 合格（全種 0.5% 以下） |
+| 30体同時歩行（Full HD） | ヘッドレス Chromium 上で **2,474.2 fps**（毎秒24コマを大きく超過） | 合格（参考値：軽量シーンのため。実舞台照明込みでは別途計測要） |
+| 制作画面 `creator.html` | **2.55 MB**（単一 HTML・サーバー不要、gzip 埋込、JSON 保存・読込対応、GLB 書出に meshopt 同梱） | 合格 |
+| 確認画像 | `verification-reports/animals/{lineup-16,scale-compare,patterns,gaits,crowd-36,glb-compare}.webp`、`poc/*.webp` | すべて生成・目視確認済み |
+
+### コードレビュー（2026-12-26）で修正済みの項目
+
+- **GLB 構造・アニメーション安全性**：`rootWrapper` を廃止してルート骨とスキンメッシュを `scene` 直下に配置し `skin.setSkeleton()` を設定（`NODE_SKINNED_MESH_NON_ROOT` を全種 0 件に解消）。`KHRMaterialsUnlit` の単一生成、連続キーフレームの四元数符号揃え（360°反転防止）を適用。
+- **パラメータ反映**：`asked.ts` の `mane: 0` / `horns.amount: 0` 判定を `=== undefined` に修正し、ライオン/鹿の混血時にも性別スケールを適用。`animal.ts` でプリセット基準値から外れた `ears.droop` / `ears.tilt` / `tail.curl` をレスト姿勢へ反映。
+- **歩容・接地精度**：`motion.ts` で `stanceTravel = stride * duty` と実レストオフセット `(dxRest, dyRest)` の2リンク IK＋実測接地速度較正を導入し、全8種の足滑りを **0.00%〜0.44%** に低減。`sit` / `graze` に `groundedOffsetY` を導入し、`look-page.ts` の影円盤を `y = -0.002` に下げて足裏クリップを解消。
+- **描画・メモリ・CLI**：`Piece.outlineScale` を追加し、`wool_fleece` / `cheek_ruff` / `whiskers` の内部黒輪郭線を無効化（`sheep.glb` を 707 KB → 654 KB に軽量化）。`paint.ts` に2パス UV ガター拡張を追加し、`look-page.ts` の動作時法線再計算を `facing(..., family.same)` に統一。`creator.html` / `creator-page.ts` に JSON 読込ボタンと `URL.revokeObjectURL` を追加。不要な PoC ファイル（`poc-check.ts` / `poc-page.ts`）と未使用 `AnimalSpec` 型を削除。`scripts/animals.ts` の引数検証と `verify-glb` の失敗条件を厳格化。
+- **テスト拡充**：`test/animals.test.ts` を 6 テスト（159,619 expect）に拡充。`check-many 1000` の退化三角形は **0 件**（`nan=0, degen=0, headViolations=0, lrFail=0`）。
 
 ### 残っている弱い所（Fable / Astra の仕上げ向けメモ）
 
 - **造形ディテール**：口元・鼻筋・まぶたの立体造形が最小限で、アップで見ると簡易的（特に猫・虎・狼の頬骨とマズル側面）。
-- **差し替え被毛**：羊毛（羊・プードル）の球クラスタは改善したが表面の継ぎ目がやや目立つ。ライオンのたてがみ・狼/柴の頬毛は房シェルの滑らかな外形分割へ昇格させる余地がある。
-- **座り／伏せ接地**：`gaits.webp` の `sit/lie` で前脚または骨盤がわずかに浮く姿勢がある（静的ポーズ側の `rootOffsetY` を足裏だけでなく臀部接地に合わせる必要あり）。
-- **足滑り 0.5% 厳格化**：chihuahua / wolf / lion が 0.60% のため、接地期 `foot` の水平補正を微調整すれば全種 0.3% 以下に詰められる。
-- **`check-many 1000` の退化三角形**：1,000体（約 1,420万三角形）中に `degen=1` が残っている（`nan=0, headViolations=0, lrFail=0`）。
+- **差し替え被毛**：羊毛（羊・プードル）の内部輪郭線は解消したが、球クラスタ自体の継ぎ目は残る。ライオンのたてがみ・狼/柴の頬毛は房シェルの滑らかな外形分割へ昇格させる余地がある。
+- **座り／伏せ姿勢の種別最適化**：`dachshund sit/lie` は前脚が浮きやすく、`deer sit/lie` は後肢の折り畳みでわずかに浮く（固定の関節角ではなく体型に応じた `sit`/`lie` IK への拡張余地あり）。
 - **未完了の運用項目**：`animals.bin` を git 管理下（`scripts/animals/animals.bin`）へ移す際の `AGENTS.md`・`test/kept-files.test.ts`・`knip.json` の更新。
 - **人物との同一画面比較**：`scale-compare.webp` は動物5種の比較のみ。`scripts/people/` の人物と並べた最終確認は未実施。
 

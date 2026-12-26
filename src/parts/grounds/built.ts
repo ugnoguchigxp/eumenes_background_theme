@@ -98,7 +98,7 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 		float own = hash(vec3(row, seed, 6.0));
 		float lines = noise2(vec2(along * 1.7 + own * 40.0, at * 70.0));
 		s.colour *= mix(1.0, 0.88 + 0.22 * own, seen) * (1.0 + 0.2 * (lines - 0.5) * distinct(0.03, px));
-		s.colour *= 1.0 - (over ? 0.5 * smoothstep(0.86, 1.0, in_) : 0.55 * (1.0 - smoothstep(0.02, 0.05 + px / pitch, min(in_, 1.0 - in_)))) * seen;
+		s.colour *= 1.0 - (over ? 0.5 * mix(smoothstep(0.86, 1.0, in_), 0.07, smoothstep(0.07, 0.2, px / pitch)) : 0.55 * (1.0 - smoothstep(0.02, 0.05 + px / pitch, min(in_, 1.0 - in_)))) * seen;
 		s.colour *= 0.93 + 0.14 * fbm2(q * 0.8);
 		s.relief = over ? (1.0 - in_) * 0.012 * seen : 0.0;
 	} else if (${is("timber")}) {
@@ -202,12 +202,13 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 		s.gloss = 0.6;
 		s.lies = 0.0;
 	} else if (${is("asphalt")}) {
-		// Rolled out in patches of different years, with fine cracks and pale grit in it.
+		// Rolled out in patches of different years, with a dark seam round each and pale grit in it.
 		float patch_ = floor(noise2(floor(g / vec2(4.7, 2.3)) * 7.0 + seed) * 5.0) / 5.0;
 		s.colour *= 0.86 + 0.12 * patch_ + 0.16 * fbm2(q * 0.9);
 		s.colour *= 1.0 + (noise2(q * 170.0) - 0.5) * 0.5 * distinct(0.007, px);
-		float crack = smoothstep(0.022, 0.004, abs(fbm2(q * 1.1) - 0.5)) * smoothstep(0.52, 0.66, noise2(q * 0.35 + 9.0));
-		s.colour *= 1.0 - 0.4 * crack * distinct(0.05, px);
+		vec2 in_ = (0.5 - abs(fract(g / vec2(4.7, 2.3)) - 0.5)) * vec2(4.7, 2.3) + 0.012 * (noise2(q * 5.0) - 0.5);
+		float seam = 1.0 - smoothstep(0.004, 0.01 + px, min(in_.x, in_.y));
+		s.colour *= 1.0 - 0.26 * seam * distinct(0.06, px);
 		s.relief = 0.0016 * noise2(q * 170.0) * distinct(0.007, px);
 	} else if (${is("paving")}) {
 		bool slabs = seed > 127.5;
@@ -238,7 +239,10 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 		vec2 c = q * vec2(21.0, 23.0);
 		vec2 id = floor(c);
 		float near_ = 9.0, own = 0.0, next_ = 9.0;
-		float seen = distinct(0.055, px);
+		// (One mostly looks along it: stones are told apart across that for longer.)
+		vec2 across = fwidth(q);
+		float least = max(min(across.x, across.y), 0.4 * px);
+		float seen = distinct(0.075, least);
 		if (seen > 0.0) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
 			vec2 at = id + vec2(float(i), float(j));
 			vec2 off = at + 0.5 + 0.38 * (vec2(hash(vec3(at, 1.0)), hash(vec3(at, 2.0))) * 2.0 - 1.0) - c;
@@ -246,10 +250,10 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 			if (far_ < near_) { next_ = near_; near_ = far_; own = hash(vec3(at, 3.0)); } else next_ = min(next_, far_);
 		}
 		float gap = seen > 0.0 ? smoothstep(0.0, 0.34, sqrt(next_) - sqrt(near_)) : 0.75;
-		s.colour *= mix(0.74, (0.62 + 0.62 * own) * mix(0.3, 1.0, gap), seen);
+		s.colour *= mix(0.8, (0.74 + 0.42 * own) * mix(0.42, 1.0, gap), seen);
 		// (Further off heaps of it are seen, where single stones no longer are.)
-		s.colour *= 1.0 + (noise2(q * vec2(9.0, 7.0)) - 0.5) * 0.2 * distinct(0.13, px) + (noise2(q * 3.1 + 5.0) - 0.5) * 0.12 * distinct(0.34, px);
-		s.colour *= 0.86 + 0.28 * fbm2(q * 0.6);
+		s.colour *= 1.0 + (noise2(q * vec2(9.0, 7.0)) - 0.5) * 0.4 * distinct(0.13, least) + (noise2(q * 3.1 + 5.0) - 0.5) * 0.24 * distinct(0.34, least);
+		s.colour *= 0.92 + 0.16 * fbm2(q * 0.6);
 		s.relief = seen * gap * 0.022 * (0.6 + 0.6 * own);
 		s.lies = 0.8;
 	} else if (${is("corrugated")}) {
@@ -298,7 +302,12 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 		if (!lit) s.colour *= 0.95 + 0.08 * noise2(q * 2.3);
 		s.colour = mix(s.colour, ink, much * 0.94);
 		s.gloss = lit ? 0.0 : 0.12;
-		if (lit) s.own = s.colour * (0.22 + 1.05 * min(uLampColour.r, 1.0));
+		if (lit) {
+			float on = min(uLampColour.r, 1.0);
+			s.own = s.colour * (0.22 + 0.72 * on);
+			// (Its own light is all that one sees of it: with that of the lamps round it nothing on it could be told.)
+			s.colour *= 1.0 - 0.8 * on;
+		}
 		s.lies = 0.0;
 	} else if (${is("dark")}) s.colour = vec3(0.09, 0.085, 0.08);
 	return s;
@@ -309,12 +318,14 @@ Skin skinOf(int stuff, vec2 g, vec3 tint, float seed, float px, vec3 view, vec3 
 const slick = `${is("paint", "iron", "slate", "smoked-tile", "tile", "folded")} ? 0.8 : ${is("timber", "planks", "flat-tile", "clay", "siding", "slats", "rusty", "corrugated", "tactile", "paving", "asphalt")} ? 0.42 : ${is("ashlar", "concrete")} ? 0.24 : ${is("glass", "water", "lamp", "paper", "leaves", "cloth", "facade", "lettered")} ? 0.0 : 0.13`;
 /**
  * `light`: `common`, `groundNoise`, `shadowGlsl` and `landLight`; `overhead`: see ./lying.ts. `sheltered`: how far a place has a
- * large roof over it, 0 to 1, as GLSL of `vWorld`: the blue of the sky does not get there, but what the ground about it throws up.
+ * large roof over it, 0 to 1, as GLSL of `at`: the blue of the sky does not get there, but what the ground about it throws up.
+ * `place`: where on the ground a place of the scene is, as GLSL of `vWorld`, for a ground that goes by.
  */
 export const builtFragment = (
 	light: string,
 	overhead: string,
 	sheltered = "",
+	place = "vWorld",
 ) => /* glsl */ `
 ${light}
 ${overhead}
@@ -332,6 +343,7 @@ ${skin}
 void main() {
 	int stuff = int(vStuff.x);
 	vec3 flat_ = normalize(vNormal);
+	vec3 at = ${place};
 	vec3 toEye = cameraPosition - vWorld;
 	float dist = length(toEye);
 	vec3 view = toEye / dist;
@@ -341,11 +353,11 @@ void main() {
 	vec3 n = reliefNormal(flat_, dFdx(vWorld), dFdy(vWorld), dFdx(s.relief), dFdy(s.relief), 1.0);
 	float shade = shadowAt(vWorld, flat_);
 	// Near the ground it is damp and splashed; under the eaves there is less of the sky.
-	float foot = 1.0 - smoothstep(0.0, 0.7, vWorld.y + 0.3 * (noise2(vWorld.xz * 1.7 + vWorld.y) - 0.5));
+	float foot = 1.0 - smoothstep(0.0, 0.7, at.y + 0.3 * (noise2(at.xz * 1.7 + at.y) - 0.5));
 	vec3 colour = s.colour * (1.0 - 0.16 * foot * (1.0 - abs(flat_.y)));
 	// What the sun throws on the ground comes up again, on walls in the shade too.
 	vec3 thrown = uSunColour * uSunStrength * max(uSunDir.y, 0.0) * vec3(0.2, 0.185, 0.16) * (0.5 - 0.5 * flat_.y);
-	vec3 fall = (litWith(n, shade) + thrown) * mix(0.42, 1.0, vOpen) + lampsOn(vWorld, n);
+	vec3 fall = (litWith(n, shade) + thrown) * mix(0.42, 1.0, vOpen) + lampsOn(at, n);
 ${
 	sheltered &&
 	`	float shelter = ${sheltered};
@@ -353,13 +365,13 @@ ${
 	// (From under it a roof is lit by the sunny ground on both sides.)
 	fall += max(-flat_.y, 0.0) * (0.34 * vec3(dot(uSkyAmbient, vec3(0.34))) + uSunColour * uSunStrength * max(uSunDir.y, 0.0) * vec3(0.17, 0.165, 0.155));`
 }
-	float roofed = uWet > 0.0 ? roofedAt(vWorld) : 0.0;
+	float roofed = uWet > 0.0 ? roofedAt(at) : 0.0;
 	vec3 seen = weathered(colour * fall, flat_, view, fall, s.lies * vOpen * (1.0 - roofed));
-	float level = smoothstep(0.93, 0.99, flat_.y) * smoothstep(3.0, 1.5, vWorld.y);
+	float level = smoothstep(0.93, 0.99, flat_.y) * smoothstep(3.0, 1.5, at.y);
 	float drenched = uWet * (1.0 - uCover) * (1.0 - roofed) * vOpen;
 	if (drenched > 0.02) {
 		float slick = ${slick};
-		if (level > 0.0 && slick > 0.0) seen = mix(seen, wetted(seen, vWorld, flat_, view, px, 0.45 + 0.5 * slick, 0.0, roofed, 0.0), level);
+		if (level > 0.0 && slick > 0.0) seen = mix(seen, wetted(seen, at, flat_, view, px, 0.45 + 0.5 * slick, 0.0, roofed, 0.0), level);
 		// Drops that hang on it, each with a light in it; and the lamps, drawn out where it is smooth.
 		vec2 bead = vGrain * 95.0;
 		vec2 id = floor(bead);
@@ -372,7 +384,7 @@ ${
 		float thrown = 0.03 + 0.97 * pow(1.0 - max(dot(wet_, view), 0.0), 5.0);
 		vec3 back = reflect(-view, wet_);
 		vec3 way;
-		vec3 lamp = lampsAt(vWorld, way);
+		vec3 lamp = lampsAt(at, way);
 		float glance = pow(max(dot(wet_, normalize(way + view)), 0.0), 90.0);
 		seen = mix(seen, skyAt(vec3(back.x, abs(back.y), back.z)) * 0.8, drenched * slick * (1.0 - level) * min(0.75 * thrown + 0.3 * drop, 1.0));
 		seen += drenched * slick * lamp * glance * 1.6;

@@ -21,7 +21,7 @@ const colours: Readonly<
 	red: [rgb(168, 92, 86), rgb(196, 170, 118)],
 };
 /** How much of what is behind it one does not see. */
-const COVERS = 0.88;
+const COVERS = 0.72;
 /** Metres that its hem is wide. */
 const HEM = 0.014;
 const COLUMNS = 44;

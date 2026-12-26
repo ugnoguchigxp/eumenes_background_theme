@@ -9,15 +9,18 @@ import { type Fitted, fittedOut } from "./fittings";
 import { housed, type Housed } from "./house";
 import { partOf, type Shed, shedOf } from "./shed";
 import {
+	goingWith,
 	type Lasting,
 	lasting,
 	type Renewed,
 	renewed,
 	type StationAsked,
 	usualOf,
+	type Tell,
 } from "./styles";
 import { APART, BESIDE, type Track } from "./track";
 import { type Era, eras, station } from "./values";
+import { type Vault, vaultOf } from "./vault";
 
 export type StationPlan = {
 	asked: StationAsked;
@@ -27,6 +30,8 @@ export type StationPlan = {
 	tracks: readonly Track[];
 	/** The roofs, each with the platform that it stands on. */
 	sheds: readonly (Shed & { on: number })[];
+	/** One great roof over all of them and the rails. */
+	vault?: Vault;
 	/** Places in a platform's floor where one goes down. */
 	holes: readonly (Rect & { on: number })[];
 	/** The ways up and down (../climbs), those of them that go side by side, and what they lead to. */
@@ -42,10 +47,15 @@ export type StationPlan = {
 	doors: Fitted["doors"];
 	/** Its house, the floors beside the platforms, what the fence leaves out for them, and the steps down to the street. */
 	houses: Housed["houses"];
+	halls: Housed["halls"];
 	floors: Housed["floors"];
 	gaps: Housed["gaps"];
 	/** What was asked for and is made another way, or not at all. */
-	told: readonly { what: keyof StationAsked; why: string }[];
+	told: readonly {
+		what: keyof StationAsked;
+		why: string;
+		there?: string | number;
+	}[];
 };
 /** How the parts look that are of its two times. */
 export const looksOf = ({
@@ -73,7 +83,7 @@ export function stationAsked(
 	const { land, size, laid } = first;
 	return {
 		...understood(station, {
-			...usualOf(land, built, seen, size, laid),
+			...goingWith(given, usualOf(land, built, seen, size, laid), laid),
 			...given,
 			land,
 			built,
@@ -135,12 +145,12 @@ export function planned(
 ): StationPlan {
 	seeded(seed);
 	const { early, ...asked } = stationAsked(given);
-	const told: { what: keyof StationAsked; why: string }[] = [];
-	const tell = (what: keyof StationAsked, why: string) => {
+	const told: StationPlan["told"][number][] = [];
+	const tell: Tell = (what, why, there) => {
 		if (!told.some((it) => it.what === what && it.why === why))
-			told.push({ what, why });
+			told.push({ what, why, ...(there !== undefined && { there }) });
 	};
-	if (early) tell("seen", "nobody sees it before it is built");
+	if (early) tell("seen", "nobody sees it before it is built", asked.seen);
 	const { old } = looksOf(asked);
 	const { platforms, tracks } = lanes(asked, old.high);
 	const { cleared, flights, ...exits } = exitsOf(
@@ -156,7 +166,8 @@ export function planned(
 		tracks,
 		seed,
 		tell,
-		exits.crossings.length > 0,
+		// (One bridge is of no use to whoever stands on a platform that it has no stairs to.)
+		platforms.every((_, on) => exits.lanes.some((it) => it.on === on)),
 	);
 	const { steps, ...home } = housed(
 		asked,
@@ -167,11 +178,28 @@ export function planned(
 		seed,
 		tell,
 	);
+	const vault =
+		asked.roof === "hall"
+			? vaultOf(
+					asked,
+					old,
+					platforms,
+					tracks,
+					{ ...exits, ...home },
+					seed,
+					tell,
+				)
+			: undefined;
+	// (What one goes up to the bridge by, outside of that, has a roof of the usual kind; so has all else if there is none.)
+	const usual: StationAsked =
+		asked.roof === "hall" ? { ...asked, roof: "gable" } : asked;
+	const bare = (x: P) =>
+		!vault || x[1] < vault.xs[0]! + 0.5 || x[0] > vault.xs.at(-1)! - 0.5;
 	const sheds: (Shed & { on: number })[] = [];
 	for (const [on, platform] of platforms.entries()) {
 		const half = (asked.covered * asked.long) / 2;
 		const whole = shedOf(
-			asked,
+			usual,
 			old,
 			platform,
 			[-half, half],
@@ -184,7 +212,7 @@ export function planned(
 			.filter((it) => it.on === on)
 			.toSorted((a, b) => a.x[0] - b.x[0]);
 		const add = (x: P, by?: P) => {
-			const part = partOf(whole, old, x, by);
+			const part = (by || !vault) && bare(x) && partOf(whole, old, x, by);
 			if (part) sheds.push({ ...part, on });
 		};
 		for (const { x, by, always } of own) {
@@ -218,6 +246,7 @@ export function planned(
 				sheds.some(({ on, from }) => on === it.on && from === it.to),
 			] as const,
 		})),
+		...(vault && { vault }),
 		...exits,
 		...ends,
 		...home,

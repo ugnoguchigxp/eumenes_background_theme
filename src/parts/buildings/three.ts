@@ -201,7 +201,6 @@ export function createSceneBuildings(options: {
 		towns.delete(town);
 	}
 	return {
-		instanced,
 		/** What has been written (createWriter) as a town, to be moved with its casters, but not turned. */
 		build(values: Record<Shape, Values>): Town {
 			const town = { group: new Group(), casters: new Group() };
@@ -260,7 +259,7 @@ const isBoard = (kind: number) => kind === Kind.sign;
 const isFilm = (kind: number, flags: number) =>
 	kind === Kind.glow || (kind === Kind.sign && (flags & Sign.cut) !== 0);
 /** The boxes a test of their kind and flags lets by, and before them the others. */
-export function sorted(
+function sorted(
 	values: Values,
 	test: (kind: number, flags: number) => boolean,
 ): [others: number[], chosen: number[]] {

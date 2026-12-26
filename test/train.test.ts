@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { Kind, STRIDE, walledKinds } from "../src/parts/buildings/writer";
 import { buildChunk } from "../src/places/railway/city";
 import { DECK, EYE } from "../src/places/railway/parts";
-import { EDGE, TOP } from "../src/places/railway/station";
-import { CHUNK, createHalt, createRoute } from "../src/places/railway/route";
+import { CHUNK, createRoute, landscapes } from "../src/places/railway/route";
+import { EDGE, RAILS, stationAt } from "../src/places/railway/stations";
 import { CRUISE, createRide, DWELL } from "../src/themes/train/ride";
 import { daylight } from "../src/parts/climate/atmosphere";
 
@@ -18,13 +18,13 @@ test("the line's stations, rivers and tunnels follow the seed, never overlap, an
 	expect(events[0]!.start).toBeLessThan(900);
 	for (let i = 1; i < events.length; i++)
 		expect(events[i]!.start - events[i - 1]!.end).toBeGreaterThanOrEqual(900);
-	// Hills round a tunnel are open country; a station stands in town.
+	// Hills round a tunnel are open country; a station stands among houses.
 	for (const event of events) {
 		const middle = (event.start + event.end) / 2;
 		if (event.kind === "tunnel")
 			expect(route.urbanity(middle)).toBeLessThan(0.2);
 		if (event.kind === "station")
-			expect(route.urbanity(middle)).toBeGreaterThan(0.6);
+			expect(route.urbanity(middle)).toBeGreaterThan(0.2);
 	}
 	expect(createRoute(43).between(0, 60000)).not.toEqual(events);
 });
@@ -106,20 +106,14 @@ test("a chunk is the same town each time, and the town keeps clear of rivers and
 	expect(first).toBeGreaterThanOrEqual(0);
 });
 
-test("a station has a platform at the deck, a tunnel a wall with lamps, a bridge its truss", () => {
+test("a tunnel has a wall with lamps, a bridge its truss", () => {
 	const route = createRoute(42);
 	const events = route.between(0, 60000);
 	const seen = new Set<string>();
 	for (const event of events) {
 		const index = Math.floor((event.start + event.end) / 2 / CHUNK);
 		const boxes = instances(buildChunk(route, index).box);
-		if (event.kind === "station") {
-			expect(boxes.some((b) => b.y === DECK && b.h > 1 && b.z < -5)).toBe(true);
-			// Signs to read, lights under the canopy, and the windscreen's glass at the back.
-			expect(boxes.some((b) => b.kind === Kind.sign)).toBe(true);
-			expect(boxes.some((b) => b.kind === Kind.lamp)).toBe(true);
-			expect(boxes.some((b) => b.kind === Kind.glass)).toBe(true);
-		}
+		if (event.kind === "station") continue;
 		if (event.kind === "tunnel") {
 			expect(boxes.some((b) => b.h === 26 && b.z > -5)).toBe(true);
 			expect(boxes.some((b) => b.kind === Kind.lamp)).toBe(true);
@@ -129,47 +123,61 @@ test("a station has a platform at the deck, a tunnel a wall with lamps, a bridge
 				boxes.filter((b) => b.y === DECK && b.h === 7).length,
 			).toBeGreaterThan(0);
 		seen.add(event.kind);
-		if (seen.size === 3) break;
+		if (seen.size === 2) break;
 	}
-	expect(seen.size).toBe(3);
+	expect(seen.size).toBe(2);
 });
 
-test("a small station has a shelter and a board behind its platform, and nothing before what is looked at from over its rails", () => {
-	const middle = 30.5 * CHUNK;
-	for (let seed = 0; seed < 24; seed++) {
-		// (From the left along it, and from across the rails.)
-		const sights = [
-			{ eye: [middle - 10, -2.3], to: [middle, -5.1] },
-			{ eye: [middle, 5.2], to: [middle, -5.5] },
-		] as const;
-		const halt = createHalt(
-			seed,
-			"sea",
-			middle,
-			90,
-			sights.map((one) => ({ ...one, up: 10.8, low: 0, half: 6.5 })),
-		);
-		expect(halt.nextStop(0)).toBe(middle);
-		expect(halt.between(0, middle - 45)).toEqual([]);
-		const chunk = buildChunk(halt, 30);
-		const boxes = instances(chunk.box);
-		const near = (x: number) => Math.abs(x + 30 * CHUNK - middle) < 7.5;
-		expect(
-			boxes.filter((b) => b.kind === Kind.sign && near(b.x)).length,
-		).toBeGreaterThanOrEqual(2);
-		expect(boxes.some((b) => b.kind === Kind.glass && near(b.x))).toBe(true);
-		expect(instances(chunk.prism).filter((b) => near(b.x)).length).toBe(1);
-		// On the platform all stands along the fence; over the rails are only the wires, and no mast is in sight.
-		for (const b of [...boxes, ...instances(chunk.cylinder)]) {
-			if (!near(b.x) || b.y + b.h < TOP + 0.05) continue;
-			// (The hill's wall is behind whoever looks from there.)
-			if (b.z > 6) continue;
-			if (b.z > EDGE) expect(b.y).toBeGreaterThan(TOP + 3);
-			else if (b.y < TOP + 2.4)
-				expect([b.x, b.z + b.d / 2 < -6.8]).toEqual([b.x, true]);
+test("where the train stops there is a platform under a roof, with a name to read and a seat, and the town makes way for its house", () => {
+	for (const landscape of landscapes)
+		for (let seed = 0; seed < 8; seed++) {
+			const route = createRoute(seed, landscape);
+			const stop = route.nextStop(0);
+			const event = route
+				.between(stop - 1, stop + 1)
+				.find(({ kind }) => kind === "station")!;
+			const { plan, at, from, to, house } = stationAt(route, event);
+			expect(stationAt(route, event).plan).toBe(plan);
+			expect(from).toBeGreaterThanOrEqual(event.start);
+			expect(to).toBeLessThanOrEqual(event.end);
+			// One steps out of the train on the level, and all that stands there is behind the edge.
+			const [platform] = plan.platforms;
+			expect(Math.abs(RAILS + platform!.high - 9.05)).toBeLessThan(0.01);
+			expect(EDGE + platform!.front).toBeLessThan(-2.5);
+			const near = (kind: string, most: number) =>
+				plan.fittings.some(
+					(it) => it.kind === kind && Math.abs(at + it.x - stop) < most,
+				);
+			expect([landscape, seed, near("name", 7), near("bench", 8)]).toEqual([
+				landscape,
+				seed,
+				true,
+				true,
+			]);
+			expect(
+				plan.sheds.some((it) => at + it.from < stop && at + it.to > stop),
+			).toBe(true);
+			if (!house) continue;
+			for (
+				let index = Math.floor(house.from / CHUNK);
+				index * CHUNK < house.to;
+				index++
+			) {
+				const { box, prism } = buildChunk(route, index);
+				expect(
+					[...instances(box), ...instances(prism)].filter((b) => {
+						const x = b.x + index * CHUNK;
+						return (
+							x + b.w / 2 > house.from &&
+							x - b.w / 2 < house.to &&
+							b.z + b.d / 2 > house.back &&
+							b.z < EDGE - 3
+						);
+					}),
+				).toEqual([]);
+			}
 		}
-	}
-});
+}, 60_000);
 
 test("the sky follows the local time: lit windows at night, a low warm sun in the evening, and muted colours always", () => {
 	const noon = daylight(new Date(2026, 11, 18, 12, 0));

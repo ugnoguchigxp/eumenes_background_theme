@@ -75,73 +75,74 @@ def carnivore_params():
         base_colour="#8c8376",
         sub_colour="#d3ccc0",
         # Torso & spine (z=0 is hip center, positive forward toward chest/nose)
-        torso_len=0.88,         # hip to shoulder Z distance
-        hip_y=0.94,             # hip center Y
+        torso_len=0.84,         # hip to shoulder Z distance
+        hip_y=0.95,             # hip center Y
         withers_y=1.00,         # top of shoulder/withers Y (scaled so max shoulder/withers ~ 1.0)
-        chest_y=0.53,           # bottom of chest (sternum) Y
-        belly_y=0.63,           # belly bottom at waist Y
-        rib_w=0.175,            # half-width of ribcage
-        waist_w=0.125,          # half-width of waist
-        hip_w=0.165,            # half-width of pelvis/rump
-        shoulder_w=0.165,       # half-width at shoulders
-        rump_drop=0.08,         # rump slope downward at rear
+        chest_y=0.45,           # bottom of chest (sternum) Y
+        belly_y=0.56,           # belly bottom at waist Y
+        rib_w=0.220,            # half-width of ribcage
+        waist_w=0.168,          # half-width of waist
+        hip_w=0.205,            # half-width of pelvis/rump
+        shoulder_w=0.215,       # half-width at shoulders
+        rump_drop=0.07,         # rump slope downward at rear
         # Neck
-        neck_len=0.28,
-        neck_angle=0.52,        # radians upward from horizontal
-        neck_r_base=0.125,
-        neck_r_top=0.095,
+        neck_len=0.24,
+        neck_angle=0.54,        # radians upward from horizontal
+        neck_r_base=0.168,
+        neck_r_top=0.135,
         # Head
-        skull_len=0.19,
-        skull_w=0.118,
-        skull_h=0.118,
-        stop_drop=0.056,        # forehead drop to muzzle bridge
-        muzzle_len=0.145,
-        muzzle_w=0.068,
-        muzzle_h=0.064,
-        muzzle_taper=0.78,
-        jaw_depth=0.050,
-        jaw_wide=0.064,
-        eye_size=0.021,
-        eye_apart=0.068,
-        eye_forward=0.045,      # relative to skull front
-        eye_height=0.026,
+        skull_len=0.215,
+        skull_w=0.158,
+        skull_h=0.148,
+        cheek_bulge=0.22,       # plush rounded lower cheeks
+        stop_drop=0.064,        # forehead drop to muzzle bridge
+        muzzle_len=0.150,
+        muzzle_w=0.082,
+        muzzle_h=0.076,
+        muzzle_taper=0.76,
+        jaw_depth=0.056,
+        jaw_wide=0.078,
+        eye_size=0.025,
+        eye_apart=0.076,
+        eye_forward=0.050,      # relative to skull front
+        eye_height=0.024,
         # Ears (integrated 3-segment blade)
-        ear_len=0.135,
-        ear_w=0.070,
-        ear_thick=0.017,
-        ear_spread=0.074,       # lateral X offset of ear root
-        ear_tilt=0.18,          # outward splay radians
-        ear_round=0.15,         # 0 = pointed wolf/shiba, 1 = rounded lion/tiger
+        ear_len=0.155,
+        ear_w=0.092,
+        ear_thick=0.026,
+        ear_spread=0.095,       # lateral X offset of ear root
+        ear_tilt=0.16,          # outward splay radians
+        ear_round=0.18,         # 0 = pointed wolf/shiba, 1 = rounded lion/tiger
         ear_droop=0.0,          # 0 = erect, 1 = hanging
         # Tail
-        tail_len=0.52,
-        tail_r0=0.056,
-        tail_r1=0.024,
-        tail_droop=-0.52,       # angle from rear horizontal (neg = hangs down, pos = curls up)
+        tail_len=0.56,
+        tail_r0=0.074,
+        tail_r1=0.036,
+        tail_droop=-0.42,       # angle from rear horizontal (neg = hangs down, pos = curls up)
         tail_curl=0.0,          # curl amount over segments
         # Forelimbs (hip-relative Z at shoulder = torso_len)
-        fore_x=0.125,
+        fore_x=0.145,
         scap_len=0.22,
-        scap_angle=-0.42,       # slope forward-down (neg = head higher-back, shoulder fwd)
+        scap_angle=-0.40,       # slope forward-down (neg = head higher-back, shoulder fwd)
         uarm_len=0.24,
-        uarm_angle=0.55,        # slope backward-down to elbow
-        farm_len=0.31,
+        uarm_angle=0.52,        # slope backward-down to elbow
+        farm_len=0.30,
         farm_angle=0.04,        # nearly vertical to wrist
-        mc_len=0.13,
-        mc_angle=-0.12,         # slightly forward slope
-        paw_len=0.105,
-        paw_w=0.056,
-        paw_h=0.040,
-        fore_girth=1.12,
+        mc_len=0.12,
+        mc_angle=-0.10,         # slightly forward slope
+        paw_len=0.108,
+        paw_w=0.068,
+        paw_h=0.046,
+        fore_girth=1.16,
         # Hindlimbs
-        hind_x=0.125,
+        hind_x=0.145,
         thigh_len=0.29,
-        thigh_angle=-0.45,      # slope forward-down to knee
-        shin_len=0.32,
-        shin_angle=0.62,        # slope backward-down to hock
-        mt_len=0.24,
-        mt_angle=-0.06,         # nearly vertical
-        hind_girth=1.14,
+        thigh_angle=-0.44,      # slope forward-down to knee
+        shin_len=0.31,
+        shin_angle=0.60,        # slope backward-down to hock
+        mt_len=0.23,
+        mt_angle=-0.05,         # nearly vertical
+        hind_girth=1.20,
         # Foot style
         cloven=False,
         is_feline=False,
@@ -158,26 +159,30 @@ def carnivore_params():
     species = {
         "wolf": base,
         "shiba": make(dict(
-            torso_len=0.80, hip_y=0.95, chest_y=0.56, belly_y=0.65,
-            rib_w=0.185, waist_w=0.145, hip_w=0.17, shoulder_w=0.175,
-            neck_len=0.24, neck_angle=0.62, neck_r_base=0.135, neck_r_top=0.105,
-            skull_len=0.18, skull_w=0.12, skull_h=0.108, stop_drop=0.056,
-            muzzle_len=0.135, muzzle_w=0.056, muzzle_h=0.056, muzzle_taper=0.68,
-            eye_size=0.022, eye_apart=0.058,
-            ear_len=0.125, ear_w=0.055, ear_tilt=0.20, ear_round=0.10,
-            tail_len=0.40, tail_r0=0.055, tail_r1=0.026, tail_droop=0.65, tail_curl=0.85,
-            fore_girth=1.06, hind_girth=1.04,
-            paw_len=0.080, paw_w=0.045,
-        ), 0.39, "#b88a59", "#dbd3c5"),
+            torso_len=0.76, hip_y=0.95, withers_y=1.00, chest_y=0.42, belly_y=0.51,
+            rib_w=0.245, waist_w=0.205, hip_w=0.235, shoulder_w=0.245, rump_drop=0.05,
+            neck_len=0.22, neck_angle=0.64, neck_r_base=0.195, neck_r_top=0.165,
+            skull_len=0.22, skull_w=0.185, skull_h=0.165, cheek_bulge=0.34, stop_drop=0.068,
+            muzzle_len=0.125, muzzle_w=0.088, muzzle_h=0.082, muzzle_taper=0.72, jaw_depth=0.058,
+            eye_size=0.032, eye_apart=0.072, eye_height=0.024,
+            ear_len=0.155, ear_w=0.098, ear_thick=0.028, ear_spread=0.102, ear_tilt=0.16, ear_round=0.25,
+            tail_len=0.58, tail_r0=0.088, tail_r1=0.058, tail_droop=0.92, tail_curl=0.82,
+            fore_x=0.155, hind_x=0.155,
+            fore_girth=1.18, hind_girth=1.22,
+            paw_len=0.105, paw_w=0.068, paw_h=0.046,
+        ), 0.39, "#b88a59", "#dfd7ca"),
         "husky": make(dict(
-            torso_len=0.86, chest_y=0.54, belly_y=0.63,
-            rib_w=0.185, waist_w=0.135, hip_w=0.17, shoulder_w=0.175,
-            neck_len=0.26, neck_angle=0.58, neck_r_base=0.138, neck_r_top=0.105,
-            skull_len=0.19, skull_w=0.115, skull_h=0.106, stop_drop=0.052,
-            muzzle_len=0.155, muzzle_w=0.058, muzzle_h=0.058, muzzle_taper=0.72,
-            ear_len=0.125, ear_w=0.054, ear_tilt=0.18, ear_round=0.12,
-            tail_len=0.48, tail_r0=0.062, tail_r1=0.028, tail_droop=0.35, tail_curl=0.50,
-            fore_girth=1.08, hind_girth=1.06,
+            torso_len=0.82, chest_y=0.44, belly_y=0.54,
+            rib_w=0.235, waist_w=0.185, hip_w=0.220, shoulder_w=0.230,
+            neck_len=0.22, neck_angle=0.56, neck_r_base=0.182, neck_r_top=0.150,
+            skull_len=0.215, skull_w=0.165, skull_h=0.152, cheek_bulge=0.26, stop_drop=0.062,
+            muzzle_len=0.150, muzzle_w=0.082, muzzle_h=0.076, muzzle_taper=0.74,
+            eye_size=0.026, eye_apart=0.072,
+            ear_len=0.150, ear_w=0.088, ear_thick=0.026, ear_spread=0.096, ear_tilt=0.16, ear_round=0.20,
+            tail_len=0.56, tail_r0=0.082, tail_r1=0.048, tail_droop=0.55, tail_curl=0.62,
+            fore_x=0.148, hind_x=0.148,
+            fore_girth=1.18, hind_girth=1.20,
+            paw_len=0.105, paw_w=0.066,
         ), 0.56, "#666b72", "#d8d6d0"),
         "dachshund": make(dict(
             torso_len=1.50, hip_y=0.88, withers_y=0.95, chest_y=0.34, belly_y=0.48,
@@ -276,22 +281,22 @@ def carnivore_params():
             fore_girth=0.88, hind_girth=0.92,
         ), 0.55, "#c9c0b2", "#dcd5ca"),
         "cat": make(dict(
-            torso_len=1.05, hip_y=0.98, withers_y=0.97, chest_y=0.56, belly_y=0.66,
-            rib_w=0.165, waist_w=0.138, hip_w=0.168, shoulder_w=0.155, rump_drop=0.04,
-            neck_len=0.20, neck_angle=0.65, neck_r_base=0.118, neck_r_top=0.105,
-            skull_len=0.195, skull_w=0.168, skull_h=0.160, stop_drop=0.072,
-            muzzle_len=0.056, muzzle_w=0.074, muzzle_h=0.062, muzzle_taper=0.78,
-            jaw_depth=0.046, jaw_wide=0.066,
-            eye_size=0.030, eye_apart=0.068, eye_height=0.022,
-            ear_len=0.165, ear_w=0.088, ear_tilt=0.26, ear_round=0.12,
-            tail_len=0.88, tail_r0=0.044, tail_r1=0.028, tail_droop=0.18, tail_curl=0.28,
-            fore_x=0.105, hind_x=0.115,
+            torso_len=0.88, hip_y=0.96, withers_y=0.96, chest_y=0.45, belly_y=0.53,
+            rib_w=0.210, waist_w=0.182, hip_w=0.218, shoulder_w=0.202, rump_drop=0.05,
+            neck_len=0.18, neck_angle=0.62, neck_r_base=0.155, neck_r_top=0.140,
+            skull_len=0.205, skull_w=0.195, skull_h=0.175, cheek_bulge=0.36, stop_drop=0.062,
+            muzzle_len=0.052, muzzle_w=0.092, muzzle_h=0.074, muzzle_taper=0.76,
+            jaw_depth=0.050, jaw_wide=0.080,
+            eye_size=0.038, eye_apart=0.078, eye_height=0.020,
+            ear_len=0.185, ear_w=0.115, ear_thick=0.024, ear_spread=0.105, ear_tilt=0.22, ear_round=0.18,
+            tail_len=0.86, tail_r0=0.056, tail_r1=0.038, tail_droop=0.42, tail_curl=0.48,
+            fore_x=0.130, hind_x=0.135,
             scap_len=0.22, uarm_len=0.23, farm_len=0.28, mc_len=0.10,
             thigh_len=0.28, shin_len=0.30, mt_len=0.21,
-            fore_girth=1.02, hind_girth=1.08,
-            paw_len=0.086, paw_w=0.048, paw_h=0.034,
+            fore_girth=1.08, hind_girth=1.14,
+            paw_len=0.095, paw_w=0.058, paw_h=0.042,
             is_feline=True,
-        ), 0.25, "#9c856b", "#d8cfc1"),
+        ), 0.25, "#93887a", "#d7d1c5"),
         "tiger": make(dict(
             torso_len=1.08, hip_y=0.95, withers_y=1.00, chest_y=0.48, belly_y=0.60,
             rib_w=0.22, waist_w=0.17, hip_w=0.205, shoulder_w=0.225, rump_drop=0.06,
@@ -372,6 +377,7 @@ def ungulate_params():
         skull_len=0.175,
         skull_w=0.090,
         skull_h=0.098,
+        cheek_bulge=0.08,
         stop_drop=0.038,
         muzzle_len=0.150,
         muzzle_w=0.048,
@@ -528,16 +534,16 @@ def compute_skeleton(p):
     set_b("head", neck_top, nose_tip, (0, 1, 0))
     set_b("jaw", jaw_root, jaw_tip, (0, 1, 0))
 
-    # Eyes: tucked naturally into the outer-front socket surface so they never bulge out like buttons
-    eye_y = head_ctr[1] + p["eye_height"] - p["stop_drop"] * 0.14
-    eye_z = head_ctr[2] + p["skull_len"] * (0.28 + p["eye_forward"] * 2.0)
-    eye_x_surface = p["skull_w"] * (0.76 if p["cloven"] else 0.64)
+    # Eyes: placed flush in the front-upper cranium slope so they read cleanly from Front & Side
+    eye_y = head_ctr[1] + p["eye_height"] - p["stop_drop"] * 0.08
+    eye_z = head_ctr[2] + p["skull_len"] * (0.48 if p["cloven"] else 0.44)
+    eye_x_surface = p["skull_w"] * (0.76 if p["cloven"] else 0.50)
     if p.get("is_feline"):
-        eye_x_surface = p["skull_w"] * 0.56
-        eye_z = head_ctr[2] + p["skull_len"] * 0.44
+        eye_x_surface = p["skull_w"] * 0.46
+        eye_z = head_ctr[2] + p["skull_len"] * 0.40
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         ep = v3(sgn * eye_x_surface, eye_y, eye_z)
-        look = v3(sgn * (0.42 if p["cloven"] else 0.14), 0.0, 1.0)
+        look = v3(sgn * (0.42 if p["cloven"] else 0.08), 0.0, 1.0)
         look /= np.linalg.norm(look)
         set_b(f"eye_{side}", ep, ep + look * 0.04, (0, 1, 0))
 
@@ -577,7 +583,14 @@ def compute_skeleton(p):
     tl_seg = p["tail_len"] / 5.0
     ang = p["tail_droop"]
     for seg in range(5):
-        cur_ang = ang + p["tail_curl"] * 0.45 * (seg + 0.5) - (0.14 if ang < 0 else 0.0) * math.sin(seg * 0.7)
+        if p["tail_curl"] > 0.65:
+            # Plush Shiba curled ring over the back
+            cur_ang = ang + p["tail_curl"] * 0.58 * (seg + 0.55)
+        elif p.get("is_feline"):
+            # Graceful feline J-curve sweeping gently upward
+            cur_ang = ang + 0.28 * seg + 0.08 * seg * seg
+        else:
+            cur_ang = ang + p["tail_curl"] * 0.45 * (seg + 0.5) - (0.14 if ang < 0 else 0.0) * math.sin(seg * 0.7)
         d = v3(0, math.sin(cur_ang), -math.cos(cur_ang))
         tl_pts.append(tl_pts[-1] + d * tl_seg)
     for seg in range(5):
@@ -696,7 +709,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                    math.pi, -math.pi*0.85, -math.pi*0.69, -math.pi*0.52, -math.pi*0.36, -math.pi*0.18]
 
     def make_ring(center, w_x, h_top, h_bot, pitch=0.0, s_val=0.0, part_id=0, bhint=None,
-                  square_top=0.0, square_bot=0.0, flat_bottom=0.0, dent_eye=0.0):
+                  square_top=0.0, square_bot=0.0, flat_bottom=0.0, dent_eye=0.0, cheek_bulge=0.0):
         """Creates a 12-vertex ring oriented perpendicular-ish to `pitch` (rot around +X)."""
         cp, sp = math.cos(pitch), math.sin(pitch)
         verts = []
@@ -713,15 +726,23 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                 ly *= (1.0 - 0.25 * flat_bottom)
             x = lx * w_x
             y_local = ly * (h_top if ly >= 0 else h_bot)
-            # Subtle eye socket indentation near brow/cheek on ring 12
-            if dent_eye > 0 and j in (2, 3, 9, 10):
-                x *= (1.0 - dent_eye * 0.22)
-                y_local -= dent_eye * 0.008 * sc
+            # Plush rounded cheeks & softly domed forehead for Shiba / Cat appeal
+            if cheek_bulge > 0:
+                if j in (3, 4, 8, 9):
+                    x *= (1.0 + cheek_bulge * 0.55)
+                    y_local -= cheek_bulge * 0.012 * sc
+                elif j in (0, 1, 11):
+                    y_local += cheek_bulge * 0.010 * sc
+            # Subtle eye socket indentation near brow/cheek on ring 13
+            if dent_eye > 0 and j in (2, 10):
+                x *= (1.0 - dent_eye * 0.14)
+                y_local -= dent_eye * 0.006 * sc
             # Apply pitch rotation (tilt forward/back in YZ plane)
             y = center[1] + y_local * cp
             z = center[2] - y_local * sp
             side = 0.0 if j in (0, 6) else (1.0 if j < 6 else -1.0)
-            verts.append(add_v(v3(x, y, z), (s_val, th, 0.0, float(part_id), side), bhint))
+            # Store continuous abs(th) in [0, pi] so Subsurf NEVER wraps across the ventral seam (j=6->7)!
+            verts.append(add_v(v3(x, y, z), (s_val, abs(th), 0.0, float(part_id), side), bhint))
         return verts
 
     pelvis = bh("pelvis")
@@ -826,12 +847,13 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                            pitch=0.35, s_val=0.85, part_id=1, bhint=[(7, 0.5), (8, 0.5)]))
 
     # i=12: cranium back (broad rounded dome, ear root rear edge)
-    rings.append(make_ring(head_c + v3(0, sh_h * 0.16, -sl_h * 0.24), sw_h * 1.02, sh_h * 0.96, sh_h * 0.80,
-                           pitch=0.14, s_val=0.88, part_id=1, bhint=[(8, 1.0)], square_top=0.42))
+    cb = p.get("cheek_bulge", 0.0)
+    rings.append(make_ring(head_c + v3(0, sh_h * 0.16, -sl_h * 0.24), sw_h * 1.04, sh_h * 0.98, sh_h * 0.84,
+                           pitch=0.14, s_val=0.88, part_id=1, bhint=[(8, 1.0)], square_top=0.42, cheek_bulge=cb))
 
     # i=13: cranium mid / brow & ear front edge (eye socket center!)
-    rings.append(make_ring(head_c + v3(0, sh_h * 0.14, sl_h * 0.26), sw_h * 1.05, sh_h * 0.94, sh_h * 0.78,
-                           pitch=0.06, s_val=0.91, part_id=1, bhint=[(8, 1.0)], dent_eye=0.80, square_top=0.42))
+    rings.append(make_ring(head_c + v3(0, sh_h * 0.14, sl_h * 0.26), sw_h * 1.06, sh_h * 0.96, sh_h * 0.82,
+                           pitch=0.06, s_val=0.91, part_id=1, bhint=[(8, 1.0)], dent_eye=0.65, square_top=0.42, cheek_bulge=cb))
 
     # i=14: stop (crisp forehead step -> muzzle bridge)
     stop_z = head_c[2] + sl_h * 0.56 + ml_h * 0.06
@@ -894,7 +916,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         c_r = (c_mid * 0.45 + right_mid * 0.55) + Vector((0, 0, bulge * 0.7))
         g[(2, 1)] = add_v(c_mid, (s_val, 0.0, 0.0, float(part_id), 0.0), bhint)
         g[(3, 1)] = add_v(c_l, (s_val, math.pi*0.5, 0.0, float(part_id), 1.0), bhint)
-        g[(1, 1)] = add_v(c_r, (s_val, -math.pi*0.5, 0.0, float(part_id), -1.0), bhint)
+        g[(1, 1)] = add_v(c_r, (s_val, math.pi*0.5, 0.0, float(part_id), -1.0), bhint)
         cap_faces = {}
         for u in range(4):
             for v in range(2):
@@ -940,11 +962,12 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             off = s * (math.sin(ang) * radius_x) + u * (math.cos(ang) * radius_y)
             bv.co = Vector((float(center[0] + off[0]), float(center[1] + off[1]), float(center[2] + off[2])))
 
-    # Extrude 5 rings for tail
+    # Extrude 5 rings for tail with natural mid-tail plush volume (no beaded spheres!)
     tail_rings = [tail_loop]
     for seg in range(5):
         frac = (seg + 1) / 5.0
-        r_now = t_r0 * (1.0 - frac) + t_r1 * frac
+        bulge = 1.0 + (0.34 if (p["tail_curl"] > 0.35 or p["tail_r0"] > 0.065) else 0.12) * math.sin(frac * math.pi)
+        r_now = (t_r0 * (1.0 - frac) + t_r1 * frac) * bulge
         c = t_pts[seg + 1]
         d = t_pts[seg + 1] - t_pts[seg]
         d_n = d / max(np.linalg.norm(d), 1e-8)
@@ -958,7 +981,8 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             ang = 2.0 * math.pi * k / 8.0
             off = s_vec * (math.sin(ang) * r_now) + u_vec * (math.cos(ang) * r_now)
             side = 0.0 if k in (0, 4) else (1.0 if k < 4 else -1.0)
-            new_loop.append(add_v(c + off, (0.0, ang if ang <= math.pi else ang - 2*math.pi, frac, 3.0, side), [(bi, 1.0)]))
+            abs_ang = ang if ang <= math.pi else 2 * math.pi - ang
+            new_loop.append(add_v(c + off, (0.0, abs_ang, frac, 3.0, side), [(bi, 1.0)]))
         tail_rings.append(new_loop)
     # Align tail root loop with first tail ring to avoid twisting
     best_sh, best_d, best_rev = 0, 1e18, False
@@ -1043,17 +1067,21 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                     lx = math.sin(ang) * rx
                     pt = c + fwd * lz + rt * lx
                 else:
-                    # Foot pad / cloven hoof resting on y = 0
+                    # Plump rounded paw / cloven hoof resting firmly on y = 0
                     lz = -math.cos(ang) * ry
                     lx = math.sin(ang) * rx
                     y_off = 0.0
                     if is_cloven:
-                        # Subtle center front split groove for cloven hoof!
                         if k == 4:
                             lz -= rx * 0.28
-                        y_off = 0.0
+                    else:
+                        # Push front toe vertices slightly forward & round the dome of the paw
+                        if k in (3, 4, 5):
+                            lz += ry * 0.22
+                        y_off = 0.008 * sc if k in (0, 1, 7) else 0.0
                     pt = v3(c[0] + lx, max(0.0, c[1] + y_off), c[2] + lz)
-                ring_v.append(add_v(pt, (0.5, ang, frac, float(part_id), side_sgn), [(bi, 1.0)]))
+                abs_ang = ang if ang <= math.pi else 2.0 * math.pi - ang
+                ring_v.append(add_v(pt, (0.5, abs_ang, frac, float(part_id), side_sgn), [(bi, 1.0)]))
             limb_rings.append(ring_v)
 
         # Ensure loop alignment matches segment ring (find best cyclic shift to avoid twisting!)
@@ -1118,19 +1146,19 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ]
         if cloven:
             radii = [
-                (0.056 * fg, 0.068 * fg),
-                (0.044 * fg, 0.052 * fg),
-                (0.026 * fg, 0.030 * fg),
-                (0.022 * fg, 0.024 * fg),
-                (pw * 0.92, pl * 0.62),
+                (0.070 * fg, 0.105 * fg),
+                (0.048 * fg, 0.062 * fg),
+                (0.028 * fg, 0.034 * fg),
+                (0.024 * fg, 0.028 * fg),
+                (pw * 0.98, pl * 0.68),
             ]
         else:
             radii = [
-                (0.058 * fg, 0.072 * fg),
+                (0.082 * fg, 0.135 * fg),
+                (0.068 * fg, 0.095 * fg),
+                (0.056 * fg, 0.072 * fg),
                 (0.048 * fg, 0.056 * fg),
-                (0.036 * fg, 0.040 * fg),
-                (0.030 * fg, 0.032 * fg),
-                (pw, pl * 0.68),
+                (pw * 1.18, pl * 0.85),
             ]
         bnames = [f"upper_arm_{side}", f"forearm_{side}", f"metacarpus_{side}", f"front_foot_{side}", f"front_foot_{side}"]
         build_limb(lp, pts, radii, bnames, pid, reg, sgn, is_cloven=cloven)
@@ -1151,19 +1179,19 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ]
         if cloven:
             radii = [
-                (0.072 * hg, 0.088 * hg),
-                (0.048 * hg, 0.058 * hg),
-                (0.026 * hg, 0.032 * hg),
-                (0.024 * hg, 0.026 * hg),
-                (pw * 0.90, pl * 0.60),
+                (0.088 * hg, 0.130 * hg),
+                (0.056 * hg, 0.072 * hg),
+                (0.028 * hg, 0.034 * hg),
+                (0.026 * hg, 0.028 * hg),
+                (pw * 0.96, pl * 0.66),
             ]
         else:
             radii = [
-                (0.074 * hg, 0.092 * hg),
-                (0.050 * hg, 0.058 * hg),
-                (0.034 * hg, 0.038 * hg),
-                (0.030 * hg, 0.032 * hg),
-                (pw * 0.96, pl * 0.66),
+                (0.098 * hg, 0.175 * hg),
+                (0.068 * hg, 0.105 * hg),
+                (0.050 * hg, 0.066 * hg),
+                (0.046 * hg, 0.056 * hg),
+                (pw * 1.12, pl * 0.80),
             ]
         bnames = [f"thigh_{side}", f"shin_{side}", f"metatarsus_{side}", f"hind_foot_{side}", f"hind_foot_{side}"]
         build_limb(lp, pts, radii, bnames, pid, reg, sgn, is_cloven=cloven)
@@ -1198,10 +1226,10 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         e_rings = [ear_loop]
         for seg in range(3):
             frac = (seg + 1) / 3.0
-            # Width profile: pointed (wolf/shiba/cat) vs rounded (lion/tiger/poodle)
-            w_scale = (1.0 - 0.65 * frac) if ear_round < 0.5 else math.sqrt(max(0.18, 1.0 - 0.72 * frac * frac))
-            w_now = ear_w * w_scale * (1.0 - 0.15 * seg * (1.0 - ear_round))
-            th_now = ear_th * (1.0 - 0.45 * frac)
+            # Width profile: full mid-ear for pointed (shiba/cat/wolf) vs rounded (lion/tiger/poodle)
+            w_scale = (1.0 - 0.55 * (frac ** 1.35)) if ear_round < 0.5 else math.sqrt(max(0.20, 1.0 - 0.70 * frac * frac))
+            w_now = ear_w * w_scale
+            th_now = ear_th * (1.0 - 0.35 * frac)
             c = e_pts[seg + 1]
             d = e_pts[seg + 1] - e_pts[seg]
             d /= max(np.linalg.norm(d), 1e-8)
@@ -1218,14 +1246,14 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             w_dir /= max(np.linalg.norm(w_dir), 1e-8)
             t_dir = np.cross(w_dir, d)
             t_dir /= max(np.linalg.norm(t_dir), 1e-8)
-            # 6 verts around flattened oval (front concave, back convex)
+            # 6 verts around flattened oval (front concave concha, back convex)
             offsets = [
-                (-w_now * 0.52, -th_now * 0.65),
-                (0.0, -th_now * 1.05),
-                (w_now * 0.52, -th_now * 0.65),
-                (w_now * 0.52, th_now * 0.55),
-                (0.0, th_now * 0.22),  # subtle inner concha hollow
-                (-w_now * 0.52, th_now * 0.55),
+                (-w_now * 0.54, -th_now * 0.70),
+                (0.0, -th_now * 1.15),
+                (w_now * 0.54, -th_now * 0.70),
+                (w_now * 0.54, th_now * 0.58),
+                (0.0, th_now * 0.15),  # deeper inner concha hollow
+                (-w_now * 0.54, th_now * 0.58),
             ]
             bi = BONE_INDEX[f"ear_{side}_{seg+1}"]
             r_v = []

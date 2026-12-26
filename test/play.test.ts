@@ -137,6 +137,25 @@ test("what happens is when and where it always was", () => {
 	}
 });
 
+test("only a wrong prop needs the plans of alternatives", () => {
+	let reads = 0;
+	const names = {
+		...registered,
+		props: {
+			...registered.props,
+			get spare() {
+				reads++;
+				return registered.props.stone!;
+			},
+		},
+	};
+	expect(faultsOf(peachWork(), names)).toEqual([]);
+	expect(reads).toBe(0);
+	const missing = changed((_, { props }) => (props[0]!.prop = "plum"));
+	expect(faultsOf(missing, names)[0]!.may).toContain("spare");
+	expect(reads).toBe(1);
+});
+
 test("what is wrong with a name says which would do", () => {
 	const faults = faultsOf(
 		changed(({ beats }) => (beats[3]!.events[1]!.shot = "close")),

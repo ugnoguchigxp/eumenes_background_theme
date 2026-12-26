@@ -6,6 +6,7 @@ import { planTown } from "../../parts/buildings/plans";
 import { layBlocks, type Lot } from "../../parts/buildings/town";
 import { EYE, RISE } from "./parts";
 import { mix, reliefAt, type LineEvent, type Route } from "./route";
+import { stationAt } from "./stations";
 
 /**
  * The town along the line (../../parts/buildings/town.ts), laid out for the whole line in stretches of
@@ -52,6 +53,11 @@ function layCell(route: Route, cell: number): Site[] {
 	const from = cell * CELL;
 	const random = createRandom(mix(route.seed + 101, cell));
 	const events = route.between(from - 50, from + CELL + 50);
+	const houses = events.flatMap((event) => {
+		const { house } =
+			event.kind === "station" ? stationAt(route, event) : { house: undefined };
+		return house ? [house] : [];
+	});
 	const lots = layBlocks({
 		from,
 		to: from + CELL,
@@ -64,11 +70,15 @@ function layCell(route: Route, cell: number): Site[] {
 	});
 	const plans = planTown(lots, {
 		near: (lot) => lot.front > -NEAR,
-		// Room for the platform beside a station.
+		// Room for a station's house behind its platform.
 		front: (lot) =>
-			lot.band === 0 && within(events, "station", lot.x0, 30, lot.x1)
-				? Math.min(lot.front, -13)
-				: lot.front,
+			houses.reduce(
+				(front, { from, to, back }) =>
+					lot.x1 > from - 3 && lot.x0 < to + 3
+						? Math.min(front, back - 3)
+						: front,
+				lot.front,
+			),
 		sight: { eye: EYE, rise: RISE },
 	});
 	return lots.map((lot, i) => ({ ...lot, plan: plans[i]! }));

@@ -275,6 +275,22 @@
 			}
 		},
 		{
+			"id": "jet",
+			"name": "降りてくる旅客機",
+			"prop": "jetliner",
+			"values": {
+				"does": "flies"
+			}
+		},
+		{
+			"id": "landed",
+			"name": "着陸した旅客機",
+			"prop": "jetliner",
+			"values": {
+				"does": "lands"
+			}
+		},
+		{
 			"id": "steps",
 			"name": "三つの準備",
 			"prop": "board",
@@ -358,6 +374,19 @@
 				"doorStuff": "grey-body",
 				"crown": "no"
 			}
+		},
+		"field": {
+			"name": "滑走路のそば",
+			"like": "farmland",
+			"values": {
+				"town": "none",
+				"beyond": "hills",
+				"trees": "none",
+				"border": "none",
+				"benches": 0,
+				"centre": "none",
+				"lamps": "none"
+			}
 		}
 	},
 	"sound": {
@@ -396,13 +425,13 @@
 							"id": "e2",
 							"do": "feel",
 							"who": "junior",
-							"mood": "troubled"
+							"mood": "blazing"
 						},
 						{
 							"id": "e3",
 							"do": "say",
 							"who": "junior",
-							"text": "お客さんに、古い値段を、教えてしまいました。次は、しっかり、覚えます。"
+							"text": "電話で、値段を聞かれたら、千二百八十円。千二百八十円。千二百八十円！ もう、忘れません！"
 						}
 					]
 				},
@@ -419,7 +448,7 @@
 							"id": "e5",
 							"do": "say",
 							"who": "senior",
-							"text": "がんばって覚えるだけでは、また、忘れるかもしれない。"
+							"text": "ところで、会議は、何時からだ。"
 						}
 					]
 				},
@@ -428,9 +457,15 @@
 					"events": [
 						{
 							"id": "e6",
+							"do": "feel",
+							"who": "junior",
+							"mood": "glad"
+						},
+						{
+							"id": "e7",
 							"do": "say",
-							"who": "senior",
-							"text": "飛行機のパイロットは、忘れたら命に関わる数字を、覚えることだけには、頼らない。"
+							"who": "junior",
+							"text": "千二百八十時です！"
 						}
 					]
 				},
@@ -438,16 +473,93 @@
 					"id": "b5",
 					"events": [
 						{
-							"id": "e7",
+							"id": "e8",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e9",
+							"do": "feel",
+							"who": "junior",
+							"mood": "sad"
+						},
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "junior",
+							"text": "……忘れました。"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e11",
+							"do": "say",
+							"who": "senior",
+							"text": "飛行機のパイロットは、命に関わる数字を、覚えるだけでは、あぶないと、知っている。"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e12",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e8",
+							"id": "e13",
 							"do": "say",
 							"who": "junior",
-							"text": "えっ。じゃあ、どうするんですか。"
+							"text": "じゃあ、どうするんですか。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "sky",
+			"title": "降りてくる",
+			"stage": "field",
+			"time": "day",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"jet": "on-the-path"
+				}
+			},
+			"beats": [
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e14",
+							"do": "narrate",
+							"text": "飛行機が、地面に降りるときには、ちょうどいい速さがあります。"
+						}
+					]
+				},
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e15",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "遅すぎると、飛んでいられません。しかも、その速さは、飛行機の重さで、毎回、変わります。"
 						}
 					]
 				}
@@ -468,52 +580,32 @@
 			},
 			"beats": [
 				{
-					"id": "b6",
+					"id": "b11",
 					"events": [
 						{
-							"id": "e9",
-							"do": "narrate",
-							"text": "飛行機が、地面に降りるときには、ちょうどいい速さがあります。遅すぎると、落ちてしまいます。"
-						}
-					]
-				},
-				{
-					"id": "b7",
-					"events": [
-						{
-							"id": "e10",
-							"do": "narrate",
-							"text": "しかも、その速さは、飛行機の重さで、毎回、変わります。"
-						}
-					]
-				},
-				{
-					"id": "b8",
-					"events": [
-						{
-							"id": "e11",
+							"id": "e17",
 							"do": "look",
 							"who": "copilot",
 							"at": "pilot"
 						},
 						{
-							"id": "e12",
+							"id": "e18",
 							"do": "narrate",
-							"text": "飛ばすのは、機長と、副操縦士の、二人です。"
+							"text": "飛ばすのは、機長と、それを助ける副操縦士の、二人です。"
 						}
 					]
 				},
 				{
-					"id": "b9",
+					"id": "b12",
 					"events": [
 						{
-							"id": "e13",
+							"id": "e19",
 							"do": "feel",
 							"who": "pilot",
 							"mood": "calm"
 						},
 						{
-							"id": "e14",
+							"id": "e20",
 							"do": "say",
 							"who": "pilot",
 							"text": "毎回、覚え直すのは、大変です。降りる前は、とても忙しいですから。"
@@ -521,16 +613,16 @@
 					]
 				},
 				{
-					"id": "b10",
+					"id": "b13",
 					"events": [
 						{
-							"id": "e15",
+							"id": "e21",
 							"do": "feel",
 							"who": "hutchins",
 							"mood": "calm"
 						},
 						{
-							"id": "e16",
+							"id": "e22",
 							"do": "narrate",
 							"text": "それなのに、どうして、忘れないのか。研究者のエドウィン・ハッチンスは、それを、調べていました。"
 						}
@@ -556,60 +648,18 @@
 			},
 			"beats": [
 				{
-					"id": "b11",
+					"id": "b14",
 					"events": [
 						{
-							"id": "e17",
-							"do": "narrate",
-							"text": "二人は、忙しくなる前に、準備をしていました。"
-						}
-					]
-				},
-				{
-					"id": "b12",
-					"events": [
-						{
-							"id": "e18",
+							"id": "e23",
 							"do": "feel",
 							"who": "hutchins",
 							"mood": "calm"
 						},
 						{
-							"id": "e19",
+							"id": "e24",
 							"do": "narrate",
-							"text": "カードで調べる。目印を合わせる。二人で確かめる。この三つです。"
-						}
-					]
-				},
-				{
-					"id": "b13",
-					"events": [
-						{
-							"id": "e20",
-							"do": "use",
-							"who": "copilot",
-							"what": "cards",
-							"how": "show"
-						},
-						{
-							"id": "e21",
-							"do": "say",
-							"who": "copilot",
-							"text": "一つ目。降りる三十分ほど前に、カードを開きます。重さごとに、ちょうどいい速さが、書いてあります。"
-						}
-					]
-				},
-				{
-					"id": "b14",
-					"events": [
-						{
-							"id": "e22",
-							"do": "say",
-							"who": "copilot",
-							"text": "今日の重さなら、百三十二。",
-							"voice": {
-								"read": "今日の重さなら、ひゃく、さんじゅうに。"
-							}
+							"text": "二人は、忙しくなる前に、三つの準備をしていました。"
 						}
 					]
 				},
@@ -617,16 +667,17 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e23",
-							"do": "feel",
-							"who": "pilot",
-							"mood": "calm"
+							"id": "e25",
+							"do": "use",
+							"who": "copilot",
+							"what": "cards",
+							"how": "show"
 						},
 						{
-							"id": "e24",
+							"id": "e26",
 							"do": "say",
-							"who": "pilot",
-							"text": "二つ目。これは、速さが分かる、計器です。ふちに、動かせる、黒い目印が、付いています。"
+							"who": "copilot",
+							"text": "一つ目。降りる三十分ほど前に、カードを開きます。重さごとに、ちょうどいい速さが、書いてあります。"
 						}
 					]
 				},
@@ -634,7 +685,38 @@
 					"id": "b16",
 					"events": [
 						{
-							"id": "e25",
+							"id": "e27",
+							"do": "say",
+							"who": "copilot",
+							"text": "今日の重さなら、百三十二。飛行機の、数え方です。時速なら、二百四十キロくらい。",
+							"voice": {
+								"read": "今日の重さなら、ひゃく、さんじゅうに。飛行機の、数え方です。じそくなら、にひゃくよんじゅっキロくらい。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e28",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e29",
+							"do": "say",
+							"who": "pilot",
+							"text": "二つ目。これは、速さが分かる、メーターです。ふちに、動かせる、黒い目印が、付いています。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e30",
 							"do": "say",
 							"who": "pilot",
 							"text": "この目印を、百三十二の所へ、滑らせます。",
@@ -666,46 +748,12 @@
 			},
 			"beats": [
 				{
-					"id": "b17",
-					"events": [
-						{
-							"id": "e26",
-							"do": "narrate",
-							"text": "三つ目。二人で、確かめます。"
-						}
-					]
-				},
-				{
-					"id": "b18",
-					"events": [
-						{
-							"id": "e27",
-							"do": "look",
-							"who": "pilot",
-							"at": "copilot"
-						},
-						{
-							"id": "e28",
-							"do": "say",
-							"who": "pilot",
-							"text": "左、合わせた。相手のも、確かめた。"
-						}
-					]
-				},
-				{
 					"id": "b19",
 					"events": [
 						{
-							"id": "e29",
-							"do": "look",
-							"who": "copilot",
-							"at": "pilot"
-						},
-						{
-							"id": "e30",
-							"do": "say",
-							"who": "copilot",
-							"text": "右、合わせた。相手のも、確かめた。"
+							"id": "e31",
+							"do": "narrate",
+							"text": "メーターは、左の席と、右の席に、一つずつ、あります。三つ目。二人で、確かめます。"
 						}
 					]
 				},
@@ -713,9 +761,59 @@
 					"id": "b20",
 					"events": [
 						{
-							"id": "e31",
+							"id": "e32",
+							"do": "look",
+							"who": "pilot",
+							"at": "copilot"
+						},
+						{
+							"id": "e33",
+							"do": "say",
+							"who": "pilot",
+							"text": "左、合わせた。相手のも、確かめた。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e34",
+							"do": "look",
+							"who": "copilot",
+							"at": "pilot"
+						},
+						{
+							"id": "e35",
+							"do": "say",
+							"who": "copilot",
+							"text": "右、合わせた。相手のも、確かめた。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e36",
 							"do": "wait",
 							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e37",
+							"do": "feel",
+							"who": "hutchins",
+							"mood": "glad"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "これで、いつ忘れても、大丈夫です。"
 						}
 					]
 				}
@@ -723,7 +821,7 @@
 		},
 		{
 			"id": "landing",
-			"title": "着陸",
+			"title": "いちばん忙しい時",
 			"stage": "lounge",
 			"time": "evening",
 			"seen": "by-rule",
@@ -738,63 +836,12 @@
 			},
 			"beats": [
 				{
-					"id": "b21",
-					"events": [
-						{
-							"id": "e32",
-							"do": "narrate",
-							"text": "準備は、終わり。さあ、いちばん忙しい、着陸です。"
-						}
-					]
-				},
-				{
-					"id": "b22",
-					"events": [
-						{
-							"id": "e33",
-							"do": "feel",
-							"who": "pilot",
-							"mood": "calm"
-						},
-						{
-							"id": "e34",
-							"do": "say",
-							"who": "pilot",
-							"text": "数字は、もう、思い出しません。針が、目印の所にあるかどうかを、見るだけです。"
-						}
-					]
-				},
-				{
-					"id": "b23",
-					"events": [
-						{
-							"id": "e35",
-							"do": "feel",
-							"who": "copilot",
-							"mood": "calm"
-						},
-						{
-							"id": "e36",
-							"do": "say",
-							"who": "copilot",
-							"text": "目印より、ほんの少し、速い。"
-						}
-					]
-				},
-				{
 					"id": "b24",
 					"events": [
 						{
-							"id": "e37",
-							"do": "feel",
-							"who": "pilot",
-							"mood": "calm"
-						},
-						{
-							"id": "e38",
-							"do": "say",
-							"who": "pilot",
-							"text": "よし。"
+							"id": "e39",
+							"do": "narrate",
+							"text": "無線に答える。車輪を出す。まわりの飛行機にも、気をつける。さあ、いちばん忙しい、着陸です。"
 						}
 					]
 				},
@@ -802,9 +849,16 @@
 					"id": "b25",
 					"events": [
 						{
-							"id": "e39",
-							"do": "narrate",
-							"text": "無事に、降りられました。"
+							"id": "e40",
+							"do": "feel",
+							"who": "copilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e41",
+							"do": "say",
+							"who": "copilot",
+							"text": "車輪、出ました。"
 						}
 					]
 				},
@@ -812,15 +866,16 @@
 					"id": "b26",
 					"events": [
 						{
-							"id": "e40",
-							"do": "look",
-							"who": "hutchins",
-							"at": "pilot"
+							"id": "e42",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
 						},
 						{
-							"id": "e41",
-							"do": "narrate",
-							"text": "ハッチンスは、六年かけて、百回を超える飛行を、操縦室の中で、見せてもらいました。"
+							"id": "e43",
+							"do": "say",
+							"who": "pilot",
+							"text": "今、数字を思い出している暇は、ありません。針が、目印より下がっていないかを、見るだけです。"
 						}
 					]
 				},
@@ -828,10 +883,16 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "e42",
+							"id": "e44",
+							"do": "feel",
+							"who": "copilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e45",
 							"do": "say",
-							"who": "hutchins",
-							"text": "この速さを合わせ忘れた人たちを、私は、一度も、見たことがありません。"
+							"who": "copilot",
+							"text": "目印より、ほんの少し、速い。"
 						}
 					]
 				},
@@ -839,9 +900,16 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e43",
-							"do": "narrate",
-							"text": "それでも、忘れて、事故になることが、まれには、あります。だから、頭の外に、残しておくのです。"
+							"id": "e46",
+							"do": "feel",
+							"who": "pilot",
+							"mood": "calm"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "pilot",
+							"text": "よし。遅いより、いい。このまま、降りよう。"
 						}
 					]
 				},
@@ -849,10 +917,110 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e44",
+							"id": "e48",
+							"do": "look",
+							"who": "copilot",
+							"at": "pilot"
+						},
+						{
+							"id": "e49",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "touch",
+			"title": "着陸",
+			"stage": "field",
+			"time": "evening",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"hutchins": "on-the-path-left",
+					"landed": "on-the-path"
+				}
+			},
+			"beats": [
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e50",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e51",
+							"do": "feel",
+							"who": "hutchins",
+							"mood": "glad"
+						},
+						{
+							"id": "e52",
+							"do": "narrate",
+							"text": "無事に、降りられました。"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e53",
+							"do": "look",
+							"who": "hutchins",
+							"at": "landed"
+						},
+						{
+							"id": "e54",
+							"do": "narrate",
+							"text": "ハッチンスは、六年かけて、百回を超える飛行を、操縦室の中で、見せてもらいました。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e55",
 							"do": "say",
 							"who": "hutchins",
-							"text": "人の記憶は、消えることがあります。正しく合わせた目印は、ずっと、消えにくいのです。"
+							"text": "私が見た中で、この準備を、忘れた人たちは、一度も、いませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e56",
+							"do": "say",
+							"who": "hutchins",
+							"text": "正しく合わせた目印は、人の記憶より、ずっと、忘れにくいのです。"
+						}
+					]
+				},
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e57",
+							"do": "feel",
+							"who": "hutchins",
+							"mood": "calm"
+						},
+						{
+							"id": "e58",
+							"do": "narrate",
+							"text": "それでも、まれには、準備を忘れて、事故になることも、あります。だから、一人にせず、二人で、確かめるのです。"
 						}
 					]
 				}
@@ -873,16 +1041,16 @@
 			},
 			"beats": [
 				{
-					"id": "b30",
+					"id": "b36",
 					"events": [
 						{
-							"id": "e45",
+							"id": "e59",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e46",
+							"id": "e60",
 							"do": "say",
 							"who": "senior",
 							"text": "パイロットの、物覚えが、良くなったわけじゃない。仕事のほうが、変わったんだ。"
@@ -890,16 +1058,16 @@
 					]
 				},
 				{
-					"id": "b31",
+					"id": "b37",
 					"events": [
 						{
-							"id": "e47",
+							"id": "e61",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e48",
+							"id": "e62",
 							"do": "say",
 							"who": "senior",
 							"text": "思い出す仕事が、見くらべるだけの仕事に、なった。"
@@ -907,39 +1075,39 @@
 					]
 				},
 				{
-					"id": "b32",
+					"id": "b38",
 					"events": [
 						{
-							"id": "e49",
+							"id": "e63",
 							"do": "look",
 							"who": "junior",
 							"at": "change"
 						},
 						{
-							"id": "e50",
+							"id": "e64",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e51",
+							"id": "e65",
 							"do": "say",
 							"who": "junior",
-							"text": "だから、忙しいときでも、間違えない。"
+							"text": "だから、忙しいときでも、間違えにくい。"
 						}
 					]
 				},
 				{
-					"id": "b33",
+					"id": "b39",
 					"events": [
 						{
-							"id": "e52",
+							"id": "e66",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e53",
+							"id": "e67",
 							"do": "say",
 							"who": "senior",
 							"text": "ただし、目印が間違っていたら、全員が、間違える。だから、二人で確かめる。"
@@ -947,20 +1115,10 @@
 					]
 				},
 				{
-					"id": "b34",
+					"id": "b40",
 					"events": [
 						{
-							"id": "e54",
-							"do": "wait",
-							"long": "short"
-						}
-					]
-				},
-				{
-					"id": "b35",
-					"events": [
-						{
-							"id": "e55",
+							"id": "e68",
 							"do": "say",
 							"who": "senior",
 							"text": "君なら、どうする。"
@@ -968,36 +1126,80 @@
 					]
 				},
 				{
-					"id": "b36",
+					"id": "b41",
 					"events": [
 						{
-							"id": "e56",
+							"id": "e69",
 							"do": "gesture",
 							"who": "junior",
 							"how": "think"
 						},
 						{
-							"id": "e57",
+							"id": "e70",
 							"do": "say",
 							"who": "junior",
-							"text": "値段は、覚えません。毎朝、今日の値段の紙を、電話の横に、貼ります。"
+							"text": "値段は、覚えません。今日の値段を書いた紙を、電話の横に、貼ります。"
 						}
 					]
 				},
 				{
-					"id": "b37",
+					"id": "b42",
 					"events": [
 						{
-							"id": "e58",
+							"id": "e71",
 							"do": "feel",
 							"who": "junior",
 							"mood": "glad"
 						},
 						{
-							"id": "e59",
+							"id": "e72",
 							"do": "say",
 							"who": "junior",
 							"text": "貼る前に、隣の人にも、見てもらいます！"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e73",
+							"do": "look",
+							"who": "senior",
+							"at": "junior"
+						},
+						{
+							"id": "e74",
+							"do": "say",
+							"who": "senior",
+							"text": "いいね。それで、会議は、何時からだ。"
+						}
+					]
+				},
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e75",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e76",
+							"do": "feel",
+							"who": "junior",
+							"mood": "troubled"
+						},
+						{
+							"id": "e77",
+							"do": "say",
+							"who": "junior",
+							"text": "……それも、貼ります。"
 						}
 					]
 				}
@@ -1018,16 +1220,16 @@
 			},
 			"beats": [
 				{
-					"id": "b38",
+					"id": "b46",
 					"events": [
 						{
-							"id": "e60",
+							"id": "e78",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e61",
+							"id": "e79",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1035,55 +1237,56 @@
 					]
 				},
 				{
-					"id": "b39",
+					"id": "b47",
 					"events": [
 						{
-							"id": "e62",
+							"id": "e80",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e63",
-							"do": "narrate",
+							"id": "e81",
+							"do": "say",
+							"who": "senior",
 							"text": "忘れないように、がんばる前に。覚えなくていい、やり方を作る。"
 						}
 					]
 				},
 				{
-					"id": "b40",
+					"id": "b48",
 					"events": [
 						{
-							"id": "e64",
+							"id": "e82",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e65",
+							"id": "e83",
 							"do": "narrate",
-							"text": "空いた頭は、もっと大事なことを、考えるために使えます。"
+							"text": "見れば分かるようにして、二人で、確かめておくのです。"
 						}
 					]
 				},
 				{
-					"id": "b41",
+					"id": "b49",
 					"events": [
 						{
-							"id": "e66",
+							"id": "e84",
 							"do": "narrate",
-							"text": "ハッチンスが、一九九五年に発表した論文から、作りました。そのころの、飛行機の話です。",
+							"text": "ハッチンスが、一九九五年に発表した研究から、作りました。そのころの、飛行機の話です。",
 							"voice": {
-								"read": "ハッチンスが、せんきゅうひゃくきゅうじゅうごねんに発表した論文から、作りました。そのころの、飛行機の話です。"
+								"read": "ハッチンスが、せんきゅうひゃくきゅうじゅうごねんに発表した研究から、作りました。そのころの、飛行機の話です。"
 							}
 						}
 					]
 				},
 				{
-					"id": "b42",
+					"id": "b50",
 					"events": [
 						{
-							"id": "e67",
+							"id": "e85",
 							"do": "narrate",
 							"text": "パイロットの受け答えの一部と、会社の二人の話は、創作です。"
 						}

@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { both, told, type Broken } from "../scripts/judge/broken";
 import { alike, rulesOf } from "../scripts/judge/rules";
-import { check, type Body, type Registered } from "../src/play";
+import { wordsOf } from "../scripts/judge/words";
+import { check, form, type Body, type Registered } from "../src/play";
 
 /** A room: the middle is in the picture, the back far in it, and the left corner, twenty metres off, is not. */
 const mark = (x: number, z = 0) => ({
@@ -179,4 +180,52 @@ test("nothing that either model has found is left out of what is told", () => {
 	]);
 	expect(text).toContain("no dog");
 	expect(text).toContain("no bridge");
+});
+
+test("what is read of a work is what is heard and seen of it, and not what only its writer knows", () => {
+	const work = form.parse({
+		format: 2,
+		title: "ひみつの題",
+		seed: 1,
+		cast: [{ id: "a", name: "秋", person: {} }],
+		// (No such thing is made yet.)
+		props: [
+			{ id: "it", name: "まだ無い物", prop: "not-made-yet" },
+			{
+				id: "slate",
+				name: "黒板",
+				prop: "board",
+				values: { words: "[[みがく]]\n 今日" },
+			},
+		],
+		stages: { den: { name: "犯人の家", like: "old-house" } },
+		scenes: [
+			{
+				id: "s",
+				title: "ひみつの場面",
+				stage: "den",
+				time: "night",
+				weather: "fog",
+				begins: { at: { a: "door", it: "table", slate: "stove" } },
+				beats: [
+					{
+						id: "b",
+						events: [
+							{ id: "e1", do: "say", who: "a", text: "これだ" },
+							{ id: "e2", do: "pickUp", who: "a", what: "it" },
+							{ id: "e3", do: "shot", shot: "wide" },
+						],
+					},
+				],
+			},
+		],
+	});
+	expect(wordsOf(work).split("\n")).toEqual([
+		"―― 昔の家、夜、霧",
+		"（いる人：秋）",
+		"（ある物：まだ無い物、黒板）",
+		"（黒板：みがく 今日）",
+		"（秋がまだ無い物を拾う）",
+		"秋「これだ」",
+	]);
 });

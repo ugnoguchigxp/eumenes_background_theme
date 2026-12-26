@@ -227,6 +227,8 @@ export const lookDials: Record<string, Range[]> = {
 	肌: [
 		["skin", "肌の濃さ", 0, 1],
 		["warmth", "肌の赤み・黄み", -1, 1],
+		["tint", "ありえない肌色の強さ", 0, 1],
+		["hue", "その色合い", 0, 360],
 		["blush", "ほおの赤み", 0, 1],
 		["freckles", "そばかす", 0, 1],
 	],

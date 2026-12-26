@@ -11,12 +11,13 @@ export type Face = {
 	thin: boolean;
 };
 export const PICTURED: Face["color"] = [2, 2, 2, 1];
-/** A place on a face, the way it looks, how much of its skin that stands for, and the colour that is on top there, and those of others under it: how high each is, and which. */
+/** A place on a face, the way it looks, how much of its skin that stands for, the colour that is on top there, and those of others under it: how high each is, and which. `alike`: how high others are that have the colour of the top as well. */
 type Layer = {
 	at: V;
 	look: V;
 	skin: number;
 	top: Found;
+	alike: readonly number[];
 	under: readonly Found[];
 };
 type Found = { high: number; color: Face["color"] };
@@ -127,7 +128,11 @@ export function layersOf(
 					({ color, high }) =>
 						!isLike(color, top!.color) && top!.high - high >= least,
 				);
-				return top && under.length ? [{ at, look, skin, top, under }] : [];
+				if (!top || !under.length) return [];
+				const alike = rest
+					.filter(({ color }) => isLike(color, top.color))
+					.map(({ high }) => high);
+				return [{ at, look, skin, top, alike, under }];
 			}),
 		);
 	});
@@ -143,7 +148,7 @@ export function sunken(
 	if (!layers.length) return 0;
 	const places = layers.map(({ at }) => at);
 	const { about } = found(faces, places, long, near * 1.5);
-	return layers.reduce((sum, { at, look, skin, top, under }) => {
+	return layers.reduce((sum, { at, look, skin, top, alike, under }) => {
 		const there = about(at, look);
 		// (Each is the one that is closest to where it was. At its edge there may be nothing left of it.)
 		const nowOf = (was: Found) =>
@@ -152,7 +157,19 @@ export function sunken(
 				.toSorted(
 					(a, b) => Math.abs(a.high - was.high) - Math.abs(b.high - was.high),
 				)[0]?.high;
-		const high = nowOf(top) ?? Infinity;
+		// (Where there are no more of its colour than there were under it, it is the top itself that ends there.)
+		const [now, others] = [
+			there
+				.filter(
+					({ color, high }) =>
+						isLike(color, top.color) && Math.abs(high) <= near,
+				)
+				.map(({ high }) => high),
+			alike,
+		].map((all) =>
+			all.filter((v, i) => !i || Math.abs(v - all[i - 1]!) > near / 1000),
+		) as [number[], number[]];
+		const high = now.length > others.length ? now[0]! : Infinity;
 		const isOver = under.every((was) => {
 			const low = nowOf(was);
 			return low === undefined || high - low >= least;

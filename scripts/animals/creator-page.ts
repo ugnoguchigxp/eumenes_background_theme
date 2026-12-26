@@ -23,6 +23,7 @@ import {
 	createToonGradient,
 	outlineWidthFor,
 } from "./toon";
+import { understood } from "./understood";
 
 async function decodeModel() {
 	const b64 = document.getElementById("model")!.textContent!.trim();
@@ -76,6 +77,7 @@ async function main() {
 	let pieceGeos: Array<{
 		geo: THREE.BufferGeometry;
 		out?: THREE.BufferGeometry;
+		outlineScale: number;
 		restAt: Float32Array;
 		of: Uint8Array;
 		hold: Uint8Array;
@@ -185,14 +187,16 @@ async function main() {
 			disposables.push(pm);
 			activeGroup.add(new THREE.Mesh(g, pm));
 			let po: THREE.BufferGeometry | undefined;
-			if (!p.thin) {
-				po = buildOutlineGeometry(p.at, p.normal, p.index, lw * 0.78);
+			const pScale = p.thin ? 0 : (p.outlineScale ?? 0.78);
+			if (pScale > 0) {
+				po = buildOutlineGeometry(p.at, p.normal, p.index, lw * pScale);
 				disposables.push(po);
 				activeGroup.add(new THREE.Mesh(po, outMat));
 			}
 			pieceGeos.push({
 				geo: g,
 				out: po,
+				outlineScale: pScale,
 				restAt: p.at,
 				of: p.of,
 				hold: p.hold,
@@ -410,10 +414,29 @@ async function main() {
 		const blob = new Blob([JSON.stringify(settled(state), null, 2)], {
 			type: "application/json",
 		});
+		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
-		a.href = URL.createObjectURL(blob);
+		a.href = url;
 		a.download = `${state.species ?? "animal"}.json`;
 		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	};
+	const fileJson = document.getElementById("file-json") as HTMLInputElement;
+	document.getElementById("btn-load")!.onclick = () => {
+		fileJson.value = "";
+		fileJson.click();
+	};
+	fileJson.onchange = async () => {
+		const file = fileJson.files?.[0];
+		if (!file) return;
+		try {
+			const parsed: unknown = JSON.parse(await file.text());
+			state = understood(parsed as AskedAnimal);
+			syncUI();
+			rebuild();
+		} catch {
+			hud.textContent = "JSON 読み込みエラー（形式を確認してください）";
+		}
 	};
 	document.getElementById("btn-glb")!.onclick = async () => {
 		hud.textContent = "GLB 書き出し中…";
@@ -421,10 +444,12 @@ async function main() {
 		const blob = new Blob([new Uint8Array(bytes)], {
 			type: "model/gltf-binary",
 		});
+		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
-		a.href = URL.createObjectURL(blob);
+		a.href = url;
 		a.download = `${state.species ?? "animal"}.glb`;
 		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
 		hud.textContent = `GLB 書出完了 (${(bytes.length / 1024).toFixed(0)} KB)`;
 	};
 
@@ -477,9 +502,10 @@ async function main() {
 				);
 			}
 			pa.needsUpdate = true;
-			if (pg.out) {
+			if (pg.out && pg.outlineScale > 0) {
 				const oa = pg.out.getAttribute("position") as THREE.BufferAttribute;
-				const lw = outlineWidthFor(currentAnimal.shoulderHeight) * 0.78;
+				const lw =
+					outlineWidthFor(currentAnimal.shoulderHeight) * pg.outlineScale;
 				const pn = pg.geo.getAttribute("normal") as THREE.BufferAttribute;
 				for (let v = 0; v < pPos.length / 3; v++) {
 					oa.setXYZ(

@@ -63,6 +63,7 @@ const drawing = [
 	"grass/mat.ts",
 	"grass/three.ts",
 	"grass/uniforms.ts",
+	"grounds/shape.ts",
 	"hangar/floors.ts",
 	"hangar/load.ts",
 	"hangar/space.ts",

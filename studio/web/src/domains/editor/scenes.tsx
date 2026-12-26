@@ -148,7 +148,8 @@ function newScene(work: Work, last: SceneScript | undefined): Edit {
 			},
 			place: { after: last.id },
 		};
-	const [stage, { marks }] = Object.entries(registered.stages)[0]!;
+	const stage = Object.keys(registered.stages)[0]!;
+	const { marks } = registered.stages[stage]!;
 	const scene = (at: Record<string, string>): Edit => ({
 		op: "addScene",
 		scene: {

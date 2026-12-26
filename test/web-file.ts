@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { seenAt } from "../src/algorithms/floors";
 import { cross, dot, length, sub, type V } from "../src/algorithms/vector";
 import { albedoOf, stuffOf } from "../src/parts/household/kinds";
+import { layersOf, PICTURED, sunken } from "../scripts/things/web-layers";
 import type { Part, Thing } from "../src/things/kit/thing";
 import { colourAt } from "../src/things/kit/washes";
 
@@ -26,7 +27,8 @@ const LOOKED = Array.from({ length: 12 }, (_, i) =>
 ).flat() as [number, number][];
 
 /** Of all its skin: how large it is, where its middle is, its box, what it is of on the average, and where its colours are. */
-function summed(faces: Iterable<readonly [V, V, V, Made]>) {
+type Seen = readonly [V, V, V, Made];
+function summed(faces: readonly Seen[]) {
 	const least = [Infinity, Infinity, Infinity];
 	const most = [-Infinity, -Infinity, -Infinity];
 	const middle = [0, 0, 0];
@@ -71,6 +73,7 @@ function summed(faces: Iterable<readonly [V, V, V, Made]>) {
 }
 
 type Told = ReturnType<typeof summed> & {
+	faces: readonly Seen[];
 	joints: { name: string; at: readonly number[]; turns: string }[];
 };
 
@@ -96,59 +99,61 @@ function coloursOf({ stuff, washes, laid }: Part) {
 }
 
 function toldOfThing({ parts, joints = [] }: Thing): Told {
-	return {
-		...summed(
-			(function* () {
-				for (const part of parts) {
-					const { shape, stuff, laid } = part;
-					const { rough, metal, thin, lit, hides = 1 } = stuffOf(stuff);
-					const { position, index, extra } = shape;
-					const made = {
-						color: albedoOf(stuff) as Rgb,
-						rough: laid?.surface.rough ?? rough,
-						metal: laid ? (laid.surface.metal ?? 0) : Number(Boolean(metal)),
-						hides: laid ? 1 : hides,
-						thin: Boolean(thin) && !laid,
-						lit: Boolean(lit) && !laid,
-					};
-					const colours = coloursOf(part);
-					const on = extra.on?.data;
-					const at = (i: number): V => [
-						position[index[i]! * 3]!,
-						position[index[i]! * 3 + 1]!,
-						position[index[i]! * 3 + 2]!,
-					];
-					for (let i = 0; i < index.length; i += 3)
-						yield [
-							at(i),
-							at(i + 1),
-							at(i + 2),
-							colours
-								? {
-										...made,
-										color: (q: number, r: number) => {
-											const mixed = (of: (n: number) => readonly number[]) => {
-												const [b, c] = [of(i + 1), of(i + 2)];
-												return of(i).map(
-													(v, k) => v * (1 - q - r) + b[k]! * q + c[k]! * r,
-												);
-											};
-											return colours(
-												mixed(at) as never as V,
-												on
-													? mixed((n) => {
-															const from = index[n]! * 4;
-															return [on[from]!, on[from + 1]!];
-														})
-													: [],
+	const faces = [
+		...(function* () {
+			for (const part of parts) {
+				const { shape, stuff, laid } = part;
+				const { rough, metal, thin, lit, hides = 1 } = stuffOf(stuff);
+				const { position, index, extra } = shape;
+				const made = {
+					color: albedoOf(stuff) as Rgb,
+					rough: laid?.surface.rough ?? rough,
+					metal: laid ? (laid.surface.metal ?? 0) : Number(Boolean(metal)),
+					hides: laid ? 1 : hides,
+					thin: Boolean(thin) && !laid,
+					lit: Boolean(lit) && !laid,
+				};
+				const colours = coloursOf(part);
+				const on = extra.on?.data;
+				const at = (i: number): V => [
+					position[index[i]! * 3]!,
+					position[index[i]! * 3 + 1]!,
+					position[index[i]! * 3 + 2]!,
+				];
+				for (let i = 0; i < index.length; i += 3)
+					yield [
+						at(i),
+						at(i + 1),
+						at(i + 2),
+						colours
+							? {
+									...made,
+									color: (q: number, r: number) => {
+										const mixed = (of: (n: number) => readonly number[]) => {
+											const [b, c] = [of(i + 1), of(i + 2)];
+											return of(i).map(
+												(v, k) => v * (1 - q - r) + b[k]! * q + c[k]! * r,
 											);
-										},
-									}
-								: made,
-						] as const;
-				}
-			})(),
-		),
+										};
+										return colours(
+											mixed(at) as never as V,
+											on
+												? mixed((n) => {
+														const from = index[n]! * 4;
+														return [on[from]!, on[from + 1]!];
+													})
+												: [],
+										);
+									},
+								}
+							: made,
+					] as const;
+			}
+		})(),
+	];
+	return {
+		...summed(faces),
+		faces,
 		joints: joints.map(({ name, at, turns }) => ({
 			name,
 			at,
@@ -352,8 +357,8 @@ async function toldOfFile(bytes: Uint8Array): Promise<Told> {
 		}
 		for (const child of node.children ?? []) yield* facesOf(child, grown, at);
 	}
-	const all = summed(facesOf(0, [1, 1, 1], [0, 0, 0]));
-	return { ...all, joints };
+	const all = [...facesOf(0, [1, 1, 1], [0, 0, 0])];
+	return { ...summed(all), faces: all, joints };
 }
 
 /** How far a small file may be off: what is thin is a step thinner there, or thicker, and a picture is packed. Of places, as a share of the longest side. */
@@ -366,7 +371,25 @@ const LOOSE = {
 	stuff: 0.005,
 	colours: 0.002,
 	joints: 0.001,
+	/** Of what lies closely over something else, the share that is no longer over it. */
+	sunken: 0.02,
 } as const;
+/** Two things are looked at together if they are as close as that, as a share of the longest side, and not if it is less than that: they are one then. */
+const [NEAR, LEAST] = [1 / 300, 1e-5];
+const layered = ({ faces }: Told) =>
+	faces.map(([a, b, c, { color, hides, thin }]) => ({
+		at: [a, b, c] as const,
+		color: typeof color === "function" ? PICTURED : [...color, hides],
+		thin,
+	}));
+/** How much of what is on top of something else in one is under it in the other. */
+function sunkenIn(was: Told, now: Told, long: number) {
+	const near = NEAR * long;
+	const layers = layersOf(layered(now), long, { least: long * 1e-4, near });
+	const all = layers.reduce((sum, { skin }) => sum + skin, 0);
+	const least = LEAST * long;
+	return all && sunken(layers, layered(was), long, { least, near }) / all;
+}
 const farthest = (a: readonly number[], b: readonly number[]) =>
 	Math.max(0, ...a.map((it, i) => Math.abs(it - b[i]!)));
 /** In what a file is not as the thing is made now. */
@@ -386,6 +409,7 @@ export async function changed(thing: Thing, bytes: Uint8Array) {
 		stuff: farthest(was.made.slice(3), now.made.slice(3)),
 		colours: farthest(was.colours, now.colours) / long,
 		joints: farthest(placesOf(was), placesOf(now)) / long,
+		sunken: sunkenIn(was, now, long),
 	};
 	return (Object.keys(LOOSE) as (keyof typeof LOOSE)[])
 		.filter((what) => !(off[what] <= LOOSE[what]))

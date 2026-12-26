@@ -378,7 +378,12 @@ test("point aims accurately at near, far, high, low, and side targets without ov
 		const out = act(
 			{
 				...baseNow,
-				gesture: { how: "point", to: "it", since: t, long: GESTURES.point.long },
+				gesture: {
+					how: "point",
+					to: "it",
+					since: t,
+					long: GESTURES.point.long,
+				},
 			} as never,
 			4 + t,
 			{ ...around, seen: () => target } as never,
@@ -440,7 +445,8 @@ test("gestures have no thumb snap across frames and fold the thumb inward on fis
 				{ ...around, seen: () => target } as never,
 			);
 			for (const side of ["left", "right"] as const) {
-				const th = out.stance.turns.get(`${side}_hand_thumb_2`) ?? new Quaternion();
+				const th =
+					out.stance.turns.get(`${side}_hand_thumb_2`) ?? new Quaternion();
 				if (prev[side]) {
 					const jump = deg(prev[side]!.angleTo(th));
 					expect([how, side, jump < 10, jump]).toEqual([how, side, true, jump]);

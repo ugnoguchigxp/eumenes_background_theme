@@ -7,7 +7,7 @@ import {
 	rounds,
 	type Flat,
 } from "../../algorithms/solid";
-import { clamp, mix, type V } from "../../algorithms/vector";
+import { clamp, mix, unit, type V } from "../../algorithms/vector";
 import type { StuffName } from "../../parts/household/kinds";
 import { heap, type Heap, patch, roundOf, sheet, toUp } from "./heap";
 import { pictured, type Shows } from "./pictures";
@@ -188,7 +188,10 @@ export function framed(
 		([a, b, c]) => [a, -c, b],
 	);
 }
-/** The glass of a tube with what it shows, about its middle: it stands out there, and goes on behind its frame. */
+/**
+ * The glass of a tube with what it shows, about its middle: it stands out there, and goes on behind its frame. It is made of
+ * flat pieces, and all lies on those as it lay before, as on a screen that is bent: only the light falls on it as on what is round.
+ */
 export function glassOf(
 	into: Heap,
 	[wide, high]: Flat,
@@ -197,7 +200,7 @@ export function glassOf(
 	{
 		lift,
 		grey = false,
-		pieces: [across, along] = [5, 4],
+		pieces: [across, along] = [3, 3],
 	}: {
 		lift: number;
 		grey?: boolean;
@@ -222,9 +225,23 @@ export function glassOf(
 	const much = clamp(0.09 * half, 0.01, 0.018);
 	picture.cut([1, 0, 0], cutsOf(wide, across));
 	picture.cut([0, 1, 0], cutsOf(high, along));
-	into.take(picture, ([x, y, z]) => [
-		x,
-		y,
-		z - 0.003 + much * (1 - (x * x + y * y) / (half * half)),
-	]);
+	/** The square of how far off the middle something is, as it is on the piece there: right at its ends, and straight between them. */
+	const squared = (at: number, all: number, many: number) => {
+		const step = all / many;
+		const i = clamp(Math.floor(at / step + many / 2), 0, many - 1);
+		const from = (i - many / 2) * step;
+		return from ** 2 + (at - from) * (2 * from + step);
+	};
+	const falls = much / half ** 2;
+	for (const [, { box }] of picture.boxes())
+		for (let i = 0; i < box.position.length; i += 3) {
+			const [x, y] = [box.position[i]!, box.position[i + 1]!];
+			box.position[i + 2]! +=
+				much -
+				0.003 -
+				falls * (squared(x, wide, across) + squared(y, high, along));
+			const look = unit([2 * falls * x, 2 * falls * y, 1]);
+			for (const [k, v] of look.entries()) box.normal[i + k] = v;
+		}
+	into.take(picture, (at) => at);
 }

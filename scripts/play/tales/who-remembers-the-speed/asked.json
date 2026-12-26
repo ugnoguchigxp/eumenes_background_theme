@@ -24,5 +24,19 @@
 	"music-truth-1": "[\"music\",\"instrumental, sneaky detective jazz, walking upright bass, vibraphone, muted trumpet and finger snaps, clear melody, no vocals, the case is solved, warm and clever, quietly proud\",104,100,null,null,1]",
 	"step-carpet-1": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-carpet-2": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
-	"step-carpet-3": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]"
+	"step-carpet-3": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"office-1": "[\"sound-effect\",\"A quiet office room with a soft air conditioner hum, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"office-2": "[\"sound-effect\",\"A quiet office room with a soft air conditioner hum, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"chalk-1": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"chalk-2": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"music-ask-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, a question at the end of a working day, curious and gentle\",42,92,null,null,1]",
+	"music-why-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, thinking it over step by step, light and clear, something falls into place\",54,100,null,null,1]",
+	"music-lesson-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, calm and certain, warm, slowly coming to rest\",44,84,null,null,1]",
+	"field-1": "[\"sound-effect\",\"An open airfield with light wind over the grass, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"field-2": "[\"sound-effect\",\"An open airfield with light wind over the grass, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"flyby-1": "[\"sound-effect\",\"A jet airliner flying low overhead, isolated sound effect, close perspective, no music, no speech\",6,null,null,null,1]",
+	"flyby-2": "[\"sound-effect\",\"A jet airliner flying low overhead, isolated sound effect, close perspective, no music, no speech\",6,null,null,null,2]",
+	"music-number-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, an important task ahead, attentive and quiet\",38,96,null,null,1]",
+	"music-prepare-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, neat and orderly, one step after the other\",48,104,null,null,1]",
+	"music-landing-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, high up in the air, calm and sure of itself\",54,92,null,null,1]"
 }

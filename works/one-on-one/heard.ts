@@ -59,8 +59,9 @@ const tapes = {
 };
 const heard: readonly (readonly [keyof typeof tapes, number, number])[] = [
 	["air", BLOWS.jab, 1],
-	["air", BLOWS.straight - 0.06, 0.7],
-	["knock", BLOWS.straight, 0.45],
+	["air", BLOWS.straight - 0.06, 0.9],
+	["knock", BLOWS.straight, 0.8],
+	["thud", BLOWS.straight, 0.35],
 	["air", BLOWS.counter - 0.06, 0.8],
 	["thud", BLOWS.counter, 0.7],
 	["thud", BLOWS.belly, 0.85],
@@ -79,7 +80,7 @@ const heard: readonly (readonly [keyof typeof tapes, number, number])[] = [
 const LOUD = 0.52;
 
 /** How loud the wind is; and how many times as fast as it was taken the air goes by the leg in the slow part. */
-const WIND = 0.9;
+const WIND = 0.3;
 const DEEP = 0.45;
 /** One footstep each on trodden earth; the first of them is louder than the others. */
 const earth = [
@@ -180,6 +181,16 @@ export function soundtrack(
 			gain: WIND,
 			duration: long - hit - 0.4,
 			fades: [0.9, 0.3],
+		},
+		// The same wind, as slow as all the rest: it swells until the kick lands, and is cut off there.
+		{
+			url: wind,
+			start: slow - 0.2,
+			offset: 4,
+			gain: 2.6 * WIND,
+			duration: (hit - slow + 0.2) * DEEP,
+			rate: DEEP,
+			fades: [0.6, 0.03],
 		},
 		// The leg through the air, as slow as it is seen.
 		{

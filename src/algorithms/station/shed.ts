@@ -4,10 +4,9 @@
  */
 import type { P, Rgb } from "../house/pieces";
 import type { V } from "../vector";
-import type { Lasting, StationAsked } from "./styles";
+import type { Lasting, StationAsked, Tell } from "./styles";
 import { paints } from "./values";
 
-type Told = (what: keyof StationAsked, why: string) => void;
 export type Shed = Pick<StationAsked, "bears" | "edge" | "cover"> & {
 	roof: Exclude<StationAsked["roof"], "none" | "hall">;
 	/** Along the platform, and where its columns stand along it and across it. */
@@ -24,7 +23,7 @@ export type Shed = Pick<StationAsked, "bears" | "edge" | "cover"> & {
 	pitch: number;
 	/** Whether another one goes on from its left end, and from its right one. */
 	joins: readonly [boolean, boolean];
-	/** Whether a wall stands along its back and bears it there. */
+	/** Whether a wall stands along its side without rails, behind its columns. */
 	walled: boolean;
 	paint: Rgb;
 	seed: number;
@@ -121,28 +120,33 @@ export function shedOf(
 	{ front, back, rails }: Under,
 	[from, to]: P,
 	seed: number,
-	told: Told,
+	told: Tell,
 ): Shed | undefined {
 	if (asked.roof === "none" || asked.roof === "hall" || to - from < 2.5) return;
 	let { roof, bears, cover, rows } = asked;
 	const [island, deep] = [rails.front && rails.back, front - back];
 	if (roof === "upswept" && island) {
-		told("roof", "an island has rails on both sides: it rises to both of them");
+		told(
+			"roof",
+			"an island has rails on both sides: it rises to both of them",
+			"butterfly",
+		);
 		roof = "butterfly";
 	}
 	if (roof === "saw" && (bears === "timber" || bears === "tube")) {
 		told(
 			"bears",
 			"many small roofs side by side need a girder of iron or steel",
+			"iron",
 		);
 		bears = "iron";
 	}
 	if (cover === "membrane" && roof !== "barrel") {
-		told("cover", "cloth is drawn over bows alone");
+		told("cover", "cloth is drawn over bows alone", "folded");
 		cover = "folded";
 	}
 	if (cover === "tile" && !["gable", "lean", "saw"].includes(roof)) {
-		told("cover", "tiles lie on a steep roof alone");
+		told("cover", "tiles lie on a steep roof alone", "slate");
 		cover = "slate";
 	}
 	const over = bears === "timber" ? 0.45 : 0.15;
@@ -170,23 +174,30 @@ export function shedOf(
 	const reach = (zs: readonly number[]) =>
 		Math.max(near - Math.max(...zs), Math.min(...zs) - far);
 	if (rows === "two" && !roomy) {
-		told("rows", "there is no room for two rows and a way beside them");
+		told("rows", "there is no room for two rows and a way beside them", "one");
 		rows = "one";
+	}
+	/** By a wall behind, on the side without rails. */
+	const against = rails.front ? back + 0.45 : front - 0.45;
+	if (rows === "wall" && (island || deep > 5)) {
+		rows = roomy ? "two" : "one";
+		told("rows", "there is no wall behind, or it is too far off", rows);
+	}
+	if (rows === "wall" && reach([against]) > REACH[bears]) {
+		told("bears", `${bears} does not stand out so far from a wall`, "steel");
+		bears = "steel";
 	}
 	if (rows === "one" && reach([inside(single)]) > REACH[bears]) {
 		if (roomy) {
-			told("rows", `${bears} does not stand out so far over one row`);
+			told("rows", `${bears} does not stand out so far over one row`, "two");
 			rows = "two";
 		} else {
-			told("bears", `${bears} does not stand out so far over one row`);
+			told("bears", `${bears} does not stand out so far over one row`, "steel");
 			bears = "steel";
 		}
 	}
-	if (rows === "wall" && (island || deep > 5)) {
-		told("rows", "there is no wall behind, or it is too far off");
-		rows = roomy ? "two" : "one";
-	}
-	const zs = rows === "wall" ? [] : rows === "two" ? pair : [inside(single)];
+	const zs =
+		rows === "wall" ? [against] : rows === "two" ? pair : [inside(single)];
 	const many = Math.max(1, Math.round((to - from) / look.bay));
 	const bay = (to - from) / many;
 	const { eave } = look;

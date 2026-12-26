@@ -36,5 +36,21 @@
 	"step-platform-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on smooth concrete, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
 	"step-stone-1": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-stone-2": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
-	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]"
+	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"office-1": "[\"sound-effect\",\"A quiet office room with a soft air conditioner hum, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"office-2": "[\"sound-effect\",\"A quiet office room with a soft air conditioner hum, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"chalk-1": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"chalk-2": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"music-ask-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, a question at the end of a working day, curious and gentle\",42,92,null,null,1]",
+	"music-why-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, thinking it over step by step, light and clear, something falls into place\",54,100,null,null,1]",
+	"music-lesson-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, calm and certain, warm, slowly coming to rest\",44,84,null,null,1]",
+	"keys-1": "[\"sound-effect\",\"Small plastic calculator keys being pressed quickly, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"keys-2": "[\"sound-effect\",\"Small plastic calculator keys being pressed quickly, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"bell-1": "[\"sound-effect\",\"A ship's brass bell rung twice, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,1]",
+	"bell-2": "[\"sound-effect\",\"A ship's brass bell rung twice, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,2]",
+	"music-alone-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, ticking and uneasy, one person falls further and further behind\",58,112,null,null,1]",
+	"music-together-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, two rhythms that find each other and go on together, growing brighter\",44,108,null,null,1]",
+	"step-carpet-1": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"step-carpet-2": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"step-carpet-3": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]"
 }

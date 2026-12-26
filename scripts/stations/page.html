@@ -2,16 +2,42 @@
 <html lang="ja">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>駅の見本</title>
 		<style>
-			body {
-				margin: 0;
-				background: #14181d;
-			}
+			/*style*/
 		</style>
 	</head>
 	<body>
-		<div id="picture"></div>
+		<main>
+			<section>
+				<h1>駅の見本</h1>
+				<div id="kinds" class="row" role="group" aria-label="様式"></div>
+				<div id="picture" class="seen">
+					<p id="making" role="status">作っています…</p>
+				</div>
+				<div id="stages" class="row" role="group" aria-label="場所"></div>
+				<div id="shots" class="row" role="group" aria-label="見る場所"></div>
+				<div id="hours" class="row" role="group" aria-label="時刻"></div>
+				<div id="weathers" class="row" role="group" aria-label="天気"></div>
+				<p class="quiet">
+					絵の上で引くと向きが変わり、Shift
+					を押しながら引くと横へ動きます。ホイールで近づきます。
+				</p>
+				<p class="quiet" id="told" aria-live="polite"></p>
+				<h2>台本に書く形</h2>
+				<pre id="code"></pre>
+			</section>
+			<aside>
+				<p class="quiet">
+					値を変えると作り直します（数秒）。色の付いた名前は、自分で選んだ値です。選んでいない値は、場所と時代に合わせて決まります。
+				</p>
+				<div id="values"></div>
+				<div class="row">
+					<button id="back" type="button">様式の見本に戻す</button>
+				</div>
+			</aside>
+		</main>
 		<script>
 			/*worker*/
 		</script>

@@ -54,8 +54,6 @@ export const Wall = {
 	homes: 16,
 	/** With `Kind.glass`: clear, to be seen through (windscreens, stair heads). */
 	clear: 32,
-	/** For the theme's own use: its GLSL is told of it (see `Surroundings` in ./glsl.ts). */
-	theme: 64,
 	/** The front is an open corridor's: a door, a small window and the meters of each home. */
 	doors: 128,
 	/** No windows in the front and the back: a gable end. */

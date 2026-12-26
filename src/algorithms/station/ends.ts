@@ -7,11 +7,13 @@ import {
 	type Of,
 	type P,
 	quad,
+	type Rgb,
 	toned,
 } from "../house/pieces";
-import { GROUND, type Platform } from "./deck";
+import { fenced, GROUND, type Platform } from "./deck";
 import type { Flight } from "./exits";
-import type { Lasting, Renewed, StationAsked } from "./styles";
+import type { Made } from "./roofs";
+import type { Lasting, Renewed, StationAsked, Tell } from "./styles";
 import { gauge } from "./track";
 import type { Land } from "./values";
 
@@ -24,14 +26,13 @@ const STEEP = 8;
 /** How high the boards lie, and how wide the way over them is. */
 const [OVER, WIDE] = [-0.012, 2.4] as const;
 
-type Tell = (what: keyof StationAsked, why: string) => void;
 export function endsOf(
 	asked: StationAsked,
 	platforms: readonly Platform[],
 	tracks: readonly { z: number }[],
 	seed: number,
 	tell: Tell,
-	/** Whether there is another way over the rails, or under them. */
+	/** Whether from each platform there is another way over the rails, or under them. */
 	crossed: boolean,
 ): { slopes: Slope[]; boards: Boards[]; ramps: Flight[] } {
 	const { long, ramp, laid, seen } = asked;
@@ -41,12 +42,17 @@ export function endsOf(
 			tell(
 				"ramp",
 				"where the rails end the ground is as high as the platforms",
+				0,
 			);
 		return none;
 	}
 	const over = asked.crossing === "boards" || (!crossed && laid !== "side");
 	if (over && asked.crossing !== "boards")
-		tell("crossing", "one has to get over the rails, and does so on boards");
+		tell(
+			"crossing",
+			"one has to get over the rails, and does so on boards",
+			"boards",
+		);
 	const wheels = ramp || (over && seen === "now");
 	const end = long / 2;
 	const slopes: Slope[] = [];
@@ -62,7 +68,7 @@ export function endsOf(
 		}
 		const wide = Math.min(2, front - back - 1.2);
 		if (wide < rampValues.wide.least) {
-			tell("ramp", "the platform is too narrow for one");
+			tell("ramp", "the platform is too narrow for one", 0);
 			continue;
 		}
 		const run = rise * 12 + 1.5 * (Math.ceil(rise / 0.75) - 1);
@@ -94,6 +100,36 @@ export function endsOf(
 	return { slopes, boards: [{ x: [far, far + WIDE], z }], ramps };
 }
 
+/** What keeps one from going off a platform's ends, wherever none of them goes on: neither down a slope nor on to another floor. */
+export function closed(
+	made: Made,
+	{ x, front, back, high }: Platform,
+	{ fence }: Lasting,
+	paint: Rgb,
+	/** Whether its left end goes on, and its right one; and where a slope with handrails begins at that. */
+	[left, right]: readonly [boolean, boolean],
+	ramp?: P,
+) {
+	// (It begins past the fence along the back: that is thicker if it is a wall.)
+	const by = fence === "brick" ? 0.29 : 0.2;
+	const all: P = [back + by, front - by];
+	const own = (at: number, free: readonly P[]) => {
+		// (Turned so, the frame's x runs away from who watches.)
+		const f = frame([at, high, 0], Math.PI / 2);
+		for (const [a, b] of free) fenced(made, f, [-b, -a], fence, paint);
+	};
+	if (!left) own(x[0] + 0.12, [all]);
+	if (!right)
+		own(
+			x[1] - 0.12,
+			ramp
+				? [
+						[all[0], ramp[0]],
+						[ramp[1], all[1]],
+					]
+				: [all],
+		);
+}
 /** The slope, its floor and its sides. */
 export function sloped(
 	out: Built,

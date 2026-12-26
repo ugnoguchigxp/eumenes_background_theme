@@ -47,7 +47,7 @@ export const theFluffRobot = taleScore("the-fluff-robot", tale, {
 		"music-what-for": music(
 			"BGM（何のため）",
 			`${band}, puzzled, slow and quiet, somebody asks from door to door`,
-			42,
+			82,
 			88,
 		),
 		"music-rule": music(
@@ -71,7 +71,8 @@ export const theFluffRobot = taleScore("the-fluff-robot", tale, {
 		["「また、マットを", "fails-1", 2.2],
 		["「もっと、良い", "servo-2", 3],
 		["「のりは", "glue-1", 3.6],
-		["「二百万ドル", "fails-2", 4.6],
+		["「何度も直してもらった", "fails-2", 3],
+		["「……三か月、かかりました", "lose-1", 1.8],
 		["「いらない仕事は", "end-1", 5.4],
 	],
 });

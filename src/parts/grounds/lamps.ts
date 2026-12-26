@@ -3,13 +3,18 @@ export const LAMPS = 8;
 /** `lampsOn(at, n)`: what falls on a face there; `lampsAt(at, way)`: what comes there, and from where. */
 export const lampsGlsl = /* glsl */ `
 uniform vec4 uLampAt[${LAMPS}];
-/** A lamp may stand for a row of them along x: so far from one to the next, and so many more than itself. Where nobody says so it is one alone. */
+/**
+ * A lamp may stand for a row of them along x: so far from one to the next, and so many more than itself. Less than 0 is as far
+ * along z. Where nobody says so it is one alone.
+ */
 uniform vec2 uLampRow[${LAMPS}];
 uniform vec3 uLampColour;
 vec3 lampTo(int k, vec3 at) {
 	vec3 off = uLampAt[k].xyz - at;
-	off.x += uLampRow[k].x * clamp(floor(0.5 - off.x / max(uLampRow[k].x, 1e-3)), 0.0, uLampRow[k].y);
-	return off;
+	float apart = abs(uLampRow[k].x);
+	bool aside = uLampRow[k].x < 0.0;
+	float on = apart * clamp(floor(0.5 - (aside ? off.z : off.x) / max(apart, 1e-3)), 0.0, uLampRow[k].y);
+	return off + (aside ? vec3(0.0, 0.0, on) : vec3(on, 0.0, 0.0));
 }
 float lampNear(vec4 lamp, vec3 off) {
 	float far = length(off) / max(lamp.w, 1e-3);

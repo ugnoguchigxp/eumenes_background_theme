@@ -1,5 +1,6 @@
 /** Railway stations out of values (src/algorithms/station): whatever is asked for, one can walk there, and nothing flickers. */
 import { expect, test } from "bun:test";
+import { lift } from "../src/algorithms/climbs";
 import { randomOf } from "../src/algorithms/random";
 import {
 	eras,
@@ -9,6 +10,7 @@ import {
 	shaped,
 	station,
 	type StationPlan,
+	vaultAt,
 } from "../src/algorithms/station";
 import { PASS } from "../src/algorithms/station/shed";
 import type { Values } from "../src/algorithms/values";
@@ -69,9 +71,65 @@ test("no column stands on the rails, in anyone's way beside them, or over a hole
 	).toEqual([]);
 });
 
+test("one great roof stands clear of the rails and of the ways out, over all of them, and ends where something goes over", () => {
+	const some = many.filter(({ plan }) => plan.vault);
+	expect(some.length).toBeGreaterThan(8);
+	expect(
+		wrong(some, ({ vault, platforms, tracks, gaps, crossings, sheds }) => {
+			const { xs, front, back, rib } = vault!;
+			const [from, to] = [xs[0]!, xs.at(-1)!];
+			const ends = platforms.flatMap((it) => [it.front, it.back]);
+			return [
+				...tracks.flatMap(({ z }) =>
+					Math.min(front - z, z - back) - rib / 2 < 1.9
+						? ["a train does not get by its columns"]
+						: [],
+				),
+				...(front < Math.max(...ends) || back > Math.min(...ends)
+					? ["a platform goes out from under it"]
+					: []),
+				...gaps.flatMap(({ way }) =>
+					xs.some((x) => x > way[0] - 0.3 && x < way[1] + 0.3)
+						? ["in the way out"]
+						: [],
+				),
+				...crossings.flatMap(({ kind, x, half }) =>
+					kind !== "passage" && x + half > from && x - half < to
+						? [`a ${kind} goes through it`]
+						: [],
+				),
+				...sheds.flatMap((it) =>
+					it.to > from + 0.5 && it.from < to - 0.5 ? ["a roof under it"] : [],
+				),
+				...tracks.flatMap(({ z }) =>
+					vaultAt(vault!, z)! < 4.6 ? ["too low for a train"] : [],
+				),
+			];
+		}).slice(0, 5),
+	).toEqual([]);
+});
+
+/** Narrow platforms and short ones, on which there is not room for all that is asked for. */
+const tight = [
+	{ laid: "island", tracks: 3, wide: 4 },
+	{ laid: "island", tracks: 5, wide: 4.2 },
+	{ laid: "island", tracks: 4, long: 22.5, size: "great", lifts: 1 },
+	{
+		laid: "facing",
+		built: "1980",
+		wide: 3,
+		exit: "down",
+		escalators: "up",
+		crossing: "boards",
+	},
+	{ rows: "wall", built: "1980", size: "small" },
+	{ rows: "wall", size: "small", roof: "butterfly" },
+].map((asked) => ({ asked, plan: planned(asked, 1) }));
+const all = [...many, ...tight];
+
 test("one gets by whatever stands on a platform, and off it", () => {
 	expect(
-		wrong(many, ({ asked, platforms, tracks, lanes, crossings, boards }) => [
+		wrong(all, ({ asked, platforms, tracks, lanes, boards }) => [
 			...lanes.flatMap(({ on, z, wide }) => {
 				const own = platforms[on];
 				if (!own) return [];
@@ -84,9 +142,13 @@ test("one gets by whatever stands on a platform, and off it", () => {
 						: []),
 				];
 			}),
-			// An island has rails all round it.
-			...(asked.laid === "island" && !crossings.length && !boards.length
-				? ["no way over the rails"]
+			// To each of them, not to one alone: an island has rails all round it, and those that face each other between them.
+			...((asked.laid === "island" || asked.laid === "facing") && !boards.length
+				? platforms.flatMap((_, on) =>
+						lanes.some((it) => it.on === on)
+							? []
+							: [`no way to platform ${on}`],
+					)
 				: []),
 			...tracks.flatMap(({ z }) =>
 				platforms.some(({ front, back }) => z < front && z > back)
@@ -97,17 +159,94 @@ test("one gets by whatever stands on a platform, and off it", () => {
 	).toEqual([]);
 });
 
+test("a platform is open only where something goes down, and no lift stands past its end", () => {
+	expect(
+		wrong(all, ({ platforms, holes, lanes, flights, crossings }) => [
+			...holes.flatMap(({ on, x, z }) =>
+				lanes.some(
+					(it) =>
+						it.down &&
+						it.on === on &&
+						Math.abs(it.z - (z[0] + z[1]) / 2) < 0.2 &&
+						it.x > x[0] - 0.1 &&
+						it.x < x[1] + 0.1,
+				) ||
+				flights.some(
+					(it) =>
+						it.kind === "lift" &&
+						it.on === on &&
+						it.x > x[0] - 0.1 &&
+						it.x < x[1] + 0.1,
+				)
+					? []
+					: [`a hole with nothing in it, on ${on}`],
+			),
+			...flights.flatMap(({ kind, on, x, asked, y }) => {
+				const own = platforms[on];
+				if (kind !== "lift" || !own) return [];
+				const near = crossings.toSorted(
+					(a, b) => Math.abs(a.x - x) - Math.abs(b.x - x),
+				)[0]!;
+				const { long } = lift(asked, 0);
+				const far = y < 0 ? x : x + Math.sign(x - near.x) * long;
+				return far > own.x[0] + 1 && far < own.x[1] - 1
+					? []
+					: [`a lift past the end, on ${on}`];
+			}),
+		]).slice(0, 5),
+	).toEqual([]);
+});
+
+test("who asks for one of how to leave and how to cross gets that, and the other goes with it", () => {
+	for (const [asked, exit, crossing] of [
+		[{ crossing: "none" }, "level", "none"],
+		[{ crossing: "boards", laid: "facing" }, "level", "boards"],
+		[{ crossing: "passage", laid: "facing" }, "down", "passage"],
+		[{ exit: "down", laid: "facing" }, "down", "passage"],
+		[{ exit: "level", laid: "facing" }, "level", "boards"],
+	] as const) {
+		const { asked: own, told } = planned(asked, 1);
+		expect({ ...asked, exit: own.exit, crossing: own.crossing }).toEqual({
+			...asked,
+			exit,
+			crossing,
+		});
+		expect(told.filter(({ what }) => what in asked)).toEqual([]);
+	}
+});
+
+test("a roof along a wall has the wall", () => {
+	for (const land of lands)
+		for (const built of eras) {
+			const plan = planned({ land, built, size: "small", rows: "wall" }, 1);
+			const [shed] = plan.sheds;
+			const { back, high } = plan.platforms[shed!.on]!;
+			expect([land, built, shed!.walled]).toEqual([land, built, true]);
+			// (There are faces as high as the roof right at its back.)
+			const { position } = shaped(plan).shape;
+			let top = 0;
+			for (let i = 0; i < position.length; i += 3)
+				if (Math.abs(position[i + 2]! - (back + 0.23)) < 0.002)
+					top = Math.max(top, position[i + 1]! - high);
+			expect(top).toBeGreaterThan(2.3);
+		}
+});
+
 test("the same values and seed make the same station, and all of it is made of numbers", () => {
+	for (const { asked, plan } of all)
+		for (const { position, normal } of (({ shape, panes }) => [shape, panes])(
+			shaped(plan),
+		))
+			expect([
+				asked,
+				position.every(Number.isFinite) && normal.every(Number.isFinite),
+			]).toEqual([asked, true]);
 	for (const { asked, plan } of many.slice(0, 12)) {
 		const [one, two] = [shaped(plan), shaped(planned(asked, plan.seed))];
 		// (Whole lists of numbers: as text they are compared at once.)
 		const text = ({ shape, panes }: typeof one) =>
 			Bun.hash(JSON.stringify([shape, panes]));
 		expect(text(two)).toBe(text(one));
-		for (const { position, normal } of [one.shape, one.panes])
-			expect(
-				position.every(Number.isFinite) && normal.every(Number.isFinite),
-			).toBe(true);
 	}
 });
 
@@ -144,6 +283,9 @@ test.each(lands.flatMap((land) => eras.map((built) => [land, built] as const)))(
 				tracks: 2,
 			},
 			{ laid: "facing", exit: "level", crossing: "boards", ramp: 1 },
+			{ laid: "terminus", roof: "hall" },
+			{ laid: "side", roof: "hall", tracks: 1, crossing: "none" },
+			{ laid: "facing", rows: "wall", wide: 5 },
 		]) {
 			const { shape, panes } = shaped(
 				planned({ land, built, long: 70, ...more }, 3),

@@ -27,6 +27,8 @@
 		"film",
 		"examples/film",
 		"works/autumn-train",
+		"works/judo",
+		"works/one-on-one",
 		"works/wishing-bridge",
 		"*.config.ts"
 	]

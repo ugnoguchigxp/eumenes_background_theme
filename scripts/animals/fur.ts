@@ -115,7 +115,7 @@ function addLockTuft(
 	const nx = side[1] * d[2] - side[2] * d[1];
 	const ny = side[2] * d[0] - side[0] * d[2];
 	const nz = side[0] * d[1] - side[1] * d[0];
-	const steps = 3;
+	const steps = 2;
 	for (let i = 0; i <= steps; i++) {
 		const t = i / steps;
 		const w = width * (1 - 0.78 * t) * (1 + 0.25 * Math.sin(t * Math.PI));
@@ -160,6 +160,7 @@ function makeSolidPiece(
 	colourBot: string,
 	thin = false,
 	shadowless = false,
+	outlineScale?: number,
 ): Piece | null {
 	if (idx.length === 0) return null;
 	const at = new Float32Array(pos);
@@ -175,6 +176,8 @@ function makeSolidPiece(
 		hold: new Uint8Array(hold),
 		thin,
 		shadowless,
+		outlineScale,
+		gradient: [colourTop, colourBot],
 		art: {
 			key: `fur:${name}:${colourTop}:${colourBot}`,
 			width: 64,
@@ -230,21 +233,21 @@ export function buildFurPieces(
 			{
 				ctr: [0, cHead[1] + 0.01 * H, cHead[2] - 0.01 * H],
 				r: 0.16 * H,
-				count: 16,
+				count: 13,
 				len: 0.24 * H * amt,
 				back: 0.72,
 			},
 			{
 				ctr: [0, cMid[1] + 0.02 * H, cMid[2] - 0.02 * H],
 				r: 0.175 * H,
-				count: 18,
+				count: 15,
 				len: 0.3 * H * amt,
 				back: 0.85,
 			},
 			{
 				ctr: [0, cNeck[1], cNeck[2]],
 				r: 0.185 * H,
-				count: 16,
+				count: 13,
 				len: 0.26 * H * amt,
 				back: 0.9,
 			},
@@ -289,8 +292,8 @@ export function buildFurPieces(
 		if (p) pieces.push(p);
 	}
 
-	// 2. Cheek & collar ruff (wolf, husky, shiba, tiger, retriever) — soft backward-swept fur (no spiked collar!)
-	if (settled.coat.ruff > 0.25) {
+	// 2. Cheek & collar ruff (heavy-ruffed species only: wolf, husky, tiger) — soft backward-swept fur
+	if (settled.coat.ruff > 0.65) {
 		const amt = settled.coat.ruff;
 		const pos: number[] = [];
 		const uv: number[] = [];
@@ -304,11 +307,11 @@ export function buildFurPieces(
 			// Only cheeks and throat chest ruff
 			if (Math.cos(a) > 0.35) continue;
 			const root: Vec3 = [
-				Math.sin(a) * 0.105 * H,
-				cNeck[1] + Math.cos(a) * 0.085 * H,
+				Math.sin(a) * 0.125 * H,
+				cNeck[1] + Math.cos(a) * 0.095 * H,
 				cNeck[2] + 0.01 * H,
 			];
-			const dir: Vec3 = [Math.sin(a) * 0.42, -0.32, -0.85];
+			const dir: Vec3 = [Math.sin(a) * 0.28, -0.36, -0.89];
 			const w = nearestBodyWeight(animal, root[0], root[1], root[2]);
 			addLockTuft(
 				pos,
@@ -318,9 +321,9 @@ export function buildFurPieces(
 				hold,
 				root,
 				dir,
-				0.11 * H * amt,
-				0.056 * H,
-				0.2,
+				0.095 * H * amt,
+				0.058 * H,
+				0.18,
 				w,
 			);
 		}
@@ -335,6 +338,7 @@ export function buildFurPieces(
 			settled.coat.subColour,
 			false,
 			true,
+			0,
 		);
 		if (p) pieces.push(p);
 	}
@@ -348,7 +352,7 @@ export function buildFurPieces(
 		const of: number[] = [];
 		const hold: number[] = [];
 		const n = animal.at.length / 3;
-		const stride = Math.max(1, Math.floor(n / 420));
+		const stride = Math.max(1, Math.floor(n / 200));
 		for (let v = 0; v < n; v += stride) {
 			const s = animal.anat[v * 5]!;
 			const pid = Math.round(animal.anat[v * 5 + 3]!);
@@ -369,7 +373,7 @@ export function buildFurPieces(
 			const nx = animal.normal[v * 3]!;
 			const ny = animal.normal[v * 3 + 1]!;
 			const nz = animal.normal[v * 3 + 2]!;
-			const puffR = (0.072 + 0.022 * rand()) * H * amt * (isCrown ? 0.78 : 1);
+			const puffR = (0.088 + 0.022 * rand()) * H * amt * (isCrown ? 0.78 : 1);
 			const w: number[] = [
 				animal.of[v * 4]!,
 				animal.of[v * 4 + 1]!,
@@ -408,6 +412,9 @@ export function buildFurPieces(
 			hold,
 			settled.coat.baseColour,
 			settled.coat.subColour,
+			false,
+			false,
+			0,
 		);
 		if (p) pieces.push(p);
 	}
@@ -460,97 +467,46 @@ export function buildFurPieces(
 		if (p) pieces.push(p);
 	}
 
-	// 5. Bushy tail fluff / lion tail tip tuft
-	if (settled.tail.bushiness > 0.25 && settled.tail.kind !== "bob") {
+	// 5. Lion tail tip tuft (bushy/curled tails are now smoothly thick in the base mesh itself!)
+	if (settled.tail.bushiness > 0.25 && settled.tail.kind === "tufted") {
 		const amt = settled.tail.bushiness;
 		const pos: number[] = [];
 		const uv: number[] = [];
 		const idx: number[] = [];
 		const of: number[] = [];
 		const hold: number[] = [];
-		if (settled.tail.kind === "tufted") {
-			const ti = BONE_INDEX.tail5 * 3;
-			const end: Vec3 = [
-				animal.rest.tail[ti]!,
-				animal.rest.tail[ti + 1]!,
-				animal.rest.tail[ti + 2]!,
-			];
-			const w = [BONE_INDEX.tail5, 0, 0, 0, 255, 0, 0, 0];
-			addPuffSphere(
-				pos,
-				uv,
-				idx,
-				of,
-				hold,
-				end,
-				0.052 * H * amt,
-				0.058 * H * amt,
-				0.065 * H * amt,
-				w,
-				5,
-				7,
-			);
-			const p = makeSolidPiece(
-				"tail_tuft",
-				pos,
-				uv,
-				idx,
-				of,
-				hold,
-				settled.coat.accentColour,
-				settled.coat.accentColour,
-			);
-			if (p) pieces.push(p);
-		} else if (
-			settled.tail.kind === "bushy" ||
-			settled.tail.kind === "curled"
-		) {
-			for (let s = 2; s <= 5; s++) {
-				const bi = BONE_INDEX[`tail${s}` as keyof typeof BONE_INDEX];
-				const p0: Vec3 = [
-					animal.rest.head[bi * 3]!,
-					animal.rest.head[bi * 3 + 1]!,
-					animal.rest.head[bi * 3 + 2]!,
-				];
-				const p1: Vec3 = [
-					animal.rest.tail[bi * 3]!,
-					animal.rest.tail[bi * 3 + 1]!,
-					animal.rest.tail[bi * 3 + 2]!,
-				];
-				const mid: Vec3 = [
-					(p0[0] + p1[0]) * 0.5,
-					(p0[1] + p1[1]) * 0.5,
-					(p0[2] + p1[2]) * 0.5,
-				];
-				const r = (0.048 + 0.015 * Math.sin(((s - 1) / 4) * Math.PI)) * H * amt;
-				const w = [bi, 0, 0, 0, 255, 0, 0, 0];
-				addPuffSphere(
-					pos,
-					uv,
-					idx,
-					of,
-					hold,
-					mid,
-					r * 0.9,
-					r,
-					r * 1.15,
-					w,
-					4,
-					6,
-				);
-			}
-			const p = makeSolidPiece(
-				"tail_fluff",
-				pos,
-				uv,
-				idx,
-				of,
-				hold,
-				settled.coat.baseColour,
-				settled.coat.subColour,
-			);
-			if (p) pieces.push(p);
-		}
+		const ti = BONE_INDEX.tail5 * 3;
+		const end: Vec3 = [
+			animal.rest.tail[ti]!,
+			animal.rest.tail[ti + 1]!,
+			animal.rest.tail[ti + 2]!,
+		];
+		const w = [BONE_INDEX.tail5, 0, 0, 0, 255, 0, 0, 0];
+		addPuffSphere(
+			pos,
+			uv,
+			idx,
+			of,
+			hold,
+			end,
+			0.052 * H * amt,
+			0.058 * H * amt,
+			0.065 * H * amt,
+			w,
+			5,
+			7,
+		);
+		const p = makeSolidPiece(
+			"tail_tuft",
+			pos,
+			uv,
+			idx,
+			of,
+			hold,
+			settled.coat.accentColour,
+			settled.coat.accentColour,
+		);
+		if (p) pieces.push(p);
 	}
 
 	// 6. Whiskers (thin curved filaments, head bone, shadowless)
@@ -591,6 +547,7 @@ export function buildFurPieces(
 			"#c8c3ba",
 			true,
 			true,
+			0,
 		);
 		if (p) pieces.push(p);
 	}

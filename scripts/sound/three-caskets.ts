@@ -8,6 +8,7 @@ import {
 	type Sound,
 	step,
 	takesOf,
+	type Voice,
 } from "./score";
 
 const sting = stings("Renaissance instruments, dry, no drums");
@@ -193,30 +194,21 @@ const sounds = {
 
 const day = ["canal-3"];
 const dusk = ["dusk-1"];
+/** One of the theatre's voices, as it is (docs/voices.md). */
+const theater = (voice: string): Voice => ({
+	model: "theater-ja",
+	voice,
+	pace: 1,
+});
 const heard: Heard = {
 	voices: {
-		"": { voice: "maid", pace: 1 },
-		portia: { voice: "lady", pace: 0.9 },
-		doctor: { voice: "lady", pace: 0.84 },
-		bassanio: {
-			model: "audio8-tts-realistic-0.6b",
-			voice: "audio8-ja-02",
-			high: 1.06,
-			pace: 1.2,
-		},
-		antonio: { voice: "dandy", pace: 0.9 },
-		// (Bassanio's voice, of a much larger man. They are never on together.)
-		morocco: {
-			model: "audio8-tts-realistic-0.6b",
-			voice: "audio8-ja-02",
-			high: 0.84,
-			pace: 1.12,
-		},
-		arragon: {
-			model: "audio8-tts-realistic-0.6b",
-			voice: "audio8-ja-butler-v1",
-			pace: 1,
-		},
+		"": theater("older-man-kind"),
+		portia: theater("young-woman-dry"),
+		doctor: theater("young-woman-dry"),
+		bassanio: theater("young-man-bright"),
+		antonio: theater("man-calm"),
+		morocco: theater("man-rough"),
+		arragon: theater("man-commanding"),
 	},
 	readings: {
 		"ポーシャの父の遺言です。娘の夫は、金、銀、鉛の箱から、正しい一つを選んだ者にする。婚活に、くじを持ちこんだ父親でした。":

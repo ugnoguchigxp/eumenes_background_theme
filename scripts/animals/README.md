@@ -15,19 +15,19 @@ bun scripts/blender.ts --factory-startup --python scripts/animals/build/make_bas
 # 2. Int16 量子化残差・解剖学座標を animals.bin にパック（決定論・バイト一致）
 bun scripts/animals.ts reduce
 
-# 3. 1体を GLB に書き出し（--plain で影焼き込み・輪郭線無し）
+# 3. 1体を Web 向け軽量 GLB（約52〜67 KB、meshopt 圧縮・読む側に MeshoptDecoder が要る）に書き出し（--plain で通常 glTF・圧縮/輪郭線無し）
 bun scripts/animals.ts make --species shiba --seed 12 --out verification-reports/animals/shiba.glb
 
 # 4. 確認用一覧シートを撮影（verification-reports/animals/*.webp）
 bun scripts/animals.ts look
 
-# 5. 単一ファイル制作画面 creator.html を生成（サーバー不要）
+# 5. 単一ファイル制作画面 creator.html を生成（サーバー不要・JSON 保存/読込対応）
 bun scripts/animals.ts creator
 
 # 6. 無作為 1,000 体検査（check とは分離）
 bun scripts/animals.ts check-many 1000
 
-# 7. GLB 書き出し＋gltf-validator＋GLTFLoader 読み戻し足滑り＋30体 FPS 計測
+# 7. GLB 書き出し＋gltf-validator（nonRoot=0 強制）＋GLTFLoader 読み戻し足滑り（<0.5%）＋30体 FPS 計測
 bun scripts/animals.ts verify-glb
 ```
 

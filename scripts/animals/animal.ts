@@ -14,21 +14,12 @@ import { poseRotationsFor } from "./pose";
 import {
 	applyAffineLBS,
 	BONE_COUNT,
+	BONE_INDEX,
 	type BoneRest,
 	buildAffineMatrices,
 	rotateBoneChain,
 } from "./rig";
-
-export interface AnimalSpec {
-	species: string;
-	mixWith?: string;
-	mixAmount?: number;
-	dials?: Record<string, number>;
-	shoulderHeight?: number;
-	baseColour?: string;
-	subColour?: string;
-	pose?: "stand" | "alert" | "sit" | "lie" | "graze";
-}
+import { speciesOf } from "./species";
 
 export interface MadeAnimal {
 	family: FamilyName;
@@ -142,7 +133,7 @@ export function inspectGeometry(animal: MadeAnimal): {
 /** Builds a full quadruped (skin + eyes + horns + fur pieces) from `AskedAnimal | SettledAnimal`. */
 export function makeAnimal(
 	bank: AnimalBank,
-	input: AskedAnimal | SettledAnimal | AnimalSpec,
+	input: AskedAnimal | SettledAnimal,
 	options: { includePieces?: boolean; applyPose?: boolean } = {},
 ): MadeAnimal {
 	const t0 = performance.now();
@@ -252,6 +243,91 @@ export function makeAnimal(
 	);
 	allTris.set(family.parts.skin, 0);
 	allTris.set(family.parts.eye, family.parts.skin.length);
+
+	// 3b. Apply ear/tail rest overrides when diverging from species preset baseline
+	const presetA = speciesOf(s.species);
+	const presetB = s.mixWith ? speciesOf(s.mixWith) : presetA;
+	const baseDroop = presetA.ears.droop * (1 - mixT) + presetB.ears.droop * mixT;
+	const baseTilt = presetA.ears.tilt * (1 - mixT) + presetB.ears.tilt * mixT;
+	const baseCurl = presetA.tail.curl * (1 - mixT) + presetB.tail.curl * mixT;
+	const dDroop = s.ears.droop - baseDroop;
+	const dTilt = s.ears.tilt - baseTilt;
+	const dCurl = s.tail.curl - baseCurl;
+	if (
+		Math.abs(dDroop) > 0.02 ||
+		Math.abs(dTilt) > 0.02 ||
+		Math.abs(dCurl) > 0.02
+	) {
+		const deltaRots: Record<number, [number, number, number]> = {};
+		if (Math.abs(dDroop) > 0.02) {
+			const ePitch = Math.max(-0.85, Math.min(1.15, 0.55 * dDroop));
+			deltaRots[BONE_INDEX.ear_l_2] = [ePitch, 0, 0];
+			deltaRots[BONE_INDEX.ear_r_2] = [ePitch, 0, 0];
+			deltaRots[BONE_INDEX.ear_l_3] = [ePitch, 0, 0];
+			deltaRots[BONE_INDEX.ear_r_3] = [ePitch, 0, 0];
+		}
+		if (Math.abs(dTilt) > 0.02) {
+			const eRoll = Math.max(-0.85, Math.min(0.85, 0.45 * dTilt));
+			deltaRots[BONE_INDEX.ear_l_1] = [0, 0, -eRoll];
+			deltaRots[BONE_INDEX.ear_r_1] = [0, 0, eRoll];
+		}
+		if (Math.abs(dCurl) > 0.02) {
+			// Tail extends along -Z: +rx pitches tail upward/curling forward over the back
+			const tPitch = Math.max(-0.8, Math.min(0.95, 0.35 * dCurl));
+			deltaRots[BONE_INDEX.tail2] = [tPitch, 0, 0];
+			deltaRots[BONE_INDEX.tail3] = [tPitch, 0, 0];
+			deltaRots[BONE_INDEX.tail4] = [tPitch, 0, 0];
+			deltaRots[BONE_INDEX.tail5] = [tPitch, 0, 0];
+		}
+		const fkDelta = rotateBoneChain(rest, deltaRots);
+		applyAffineLBS(
+			at,
+			family.bones.of,
+			family.bones.hold,
+			fkDelta.matrices,
+			at,
+		);
+		for (let j = 0; j < BONE_COUNT; j++) {
+			const o = j * 12;
+			const hx = rest.head[j * 3]!;
+			const hy = rest.head[j * 3 + 1]!;
+			const hz = rest.head[j * 3 + 2]!;
+			const tx = rest.tail[j * 3]!;
+			const ty = rest.tail[j * 3 + 1]!;
+			const tz = rest.tail[j * 3 + 2]!;
+			rest.head[j * 3] =
+				fkDelta.matrices[o]! * hx +
+				fkDelta.matrices[o + 1]! * hy +
+				fkDelta.matrices[o + 2]! * hz +
+				fkDelta.matrices[o + 3]!;
+			rest.head[j * 3 + 1] =
+				fkDelta.matrices[o + 4]! * hx +
+				fkDelta.matrices[o + 5]! * hy +
+				fkDelta.matrices[o + 6]! * hz +
+				fkDelta.matrices[o + 7]!;
+			rest.head[j * 3 + 2] =
+				fkDelta.matrices[o + 8]! * hx +
+				fkDelta.matrices[o + 9]! * hy +
+				fkDelta.matrices[o + 10]! * hz +
+				fkDelta.matrices[o + 11]!;
+			rest.tail[j * 3] =
+				fkDelta.matrices[o]! * tx +
+				fkDelta.matrices[o + 1]! * ty +
+				fkDelta.matrices[o + 2]! * tz +
+				fkDelta.matrices[o + 3]!;
+			rest.tail[j * 3 + 1] =
+				fkDelta.matrices[o + 4]! * tx +
+				fkDelta.matrices[o + 5]! * ty +
+				fkDelta.matrices[o + 6]! * tz +
+				fkDelta.matrices[o + 7]!;
+			rest.tail[j * 3 + 2] =
+				fkDelta.matrices[o + 8]! * tx +
+				fkDelta.matrices[o + 9]! * ty +
+				fkDelta.matrices[o + 10]! * tz +
+				fkDelta.matrices[o + 11]!;
+		}
+	}
+
 	const normal = facing(at, allTris, family.same);
 
 	const out: MadeAnimal = {

@@ -2,7 +2,7 @@
 import type { Floor } from "../../algorithms/grounds";
 import type { Laid, Surface } from "../../algorithms/floors";
 import { faceOf, type FloorAsked } from "../../things/kit/floor-face";
-import { HALF } from "./overhead";
+import { HALF } from "../open-overhead";
 
 /** As it is to be seen, 0 to 255. */
 type Rgb = readonly [number, number, number];

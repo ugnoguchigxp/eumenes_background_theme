@@ -26,13 +26,11 @@ import { readModel } from "./acting/people";
 import { captureOf } from "./capture";
 import { createFeet, watched } from "./hearing";
 import {
-	inRoom,
+	calledIn,
 	nameOf,
 	namesIn,
 	speeds,
 	told,
-	valueOf,
-	wordOf,
 	wrong,
 	type NameOf,
 } from "./japanese";
@@ -382,10 +380,7 @@ async function play(judged: Judgement) {
 	for (const [id, { like }] of Object.entries(work.stages ?? {})) {
 		const { instead } = stages[id]!;
 		if (!instead) continue;
-		const { valueOf: called, wordOf: word } =
-			like === "room"
-				? inRoom
-				: { valueOf, wordOf: (_: string, it: string) => wordOf(it) };
+		const { valueOf: called, wordOf: word } = calledIn(like);
 		const all = Object.entries(instead).map(
 			([value, it]) =>
 				`${called(value)} ${typeof it === "number" ? it : word(value, it)}`,

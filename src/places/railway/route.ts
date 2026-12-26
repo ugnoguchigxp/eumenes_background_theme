@@ -1,5 +1,4 @@
 import { createRandom } from "../../parts/backdrop-gl";
-import type { Sight } from "../../algorithms/sights";
 import { smooth } from "../../parts/vector";
 
 /** Metres and seconds throughout. The scenery is made and dropped in pieces of this length. */
@@ -9,15 +8,11 @@ const FIRST = [520, 900] as const;
 const GAP = [900, 2200] as const;
 
 export type EventKind = "station" | "river" | "tunnel";
-/** A bench in the open: metres from the station's middle along the line, and where it is across that. */
-export type Bench = { x: number; z: number };
 /** One stretch of the line that is not plain town or country. A station's stop is its middle. */
 export type LineEvent = {
 	kind: EventKind;
 	start: number;
 	end: number;
-	/** The station is a small one under the open sky (./halt.ts), looked at from over the rails: nothing stands before that. */
-	halt?: { sights: readonly Sight[]; bench?: Bench };
 };
 
 /** A small integer hash: the same seed and index always give the same number. */
@@ -170,6 +165,15 @@ function townAt(seed: number, x: number, only: Only = "auto") {
 	return Math.max(0, landscapeAt(seed, x, only).town + wobble);
 }
 
+/** How much of a town lies about a station: out in the country a few streets of houses. */
+const about: Record<Landscape, number> = {
+	city: 0.62,
+	suburb: 0.62,
+	mountains: 0.24,
+	fields: 0.3,
+	sea: 0.3,
+	industry: 0.62,
+};
 /** From a landscape's own share of town to how built-up it shows. */
 const built = (town: number) => Math.min(1, Math.max(0, town * 1.45 - 0.04));
 
@@ -238,7 +242,11 @@ export function createRoute(seed: number, landscape: Only = "auto") {
 			const away = Math.max(event.start - x, x - event.end, 0);
 			const near = 1 - Math.min(1, away / 420);
 			if (event.kind === "tunnel") value *= 1 - 0.85 * near;
-			if (event.kind === "station") value = Math.max(value, 0.62 * near);
+			if (event.kind === "station") {
+				const middle = (event.start + event.end) / 2;
+				const { kind } = landscapeAt(seed, middle, landscape);
+				value = Math.max(value, about[kind] * near);
+			}
 		}
 		return built(value);
 	}
@@ -258,34 +266,4 @@ export function createRoute(seed: number, landscape: Only = "auto") {
 	const works = (x: number) => landscapeAt(seed, x, landscape).works;
 	return { seed, landscape, between, urbanity, works, nextStop };
 }
-export type Route = ReturnType<typeof createRoute> & {
-	/** One is out on the line itself, and sees the rails too. */
-	outside?: true;
-};
-
-/** A line with nothing on it but a small station `long` metres long, for whoever stays there. */
-export function createHalt(
-	seed: number,
-	landscape: Landscape,
-	middle: number,
-	long: number,
-	sights: readonly Sight[] = [],
-	bench?: Bench,
-): Route {
-	const event: LineEvent = {
-		kind: "station",
-		start: middle - long / 2,
-		end: middle + long / 2,
-		halt: { sights, ...(bench && { bench }) },
-	};
-	return {
-		seed,
-		landscape,
-		outside: true,
-		between: (from, to) =>
-			event.start < to && event.end > from ? [event] : [],
-		urbanity: (x) => built(townAt(seed, x, landscape)),
-		works: (x) => landscapeAt(seed, x, landscape).works,
-		nextStop: (x) => (x <= middle ? middle : Number.POSITIVE_INFINITY),
-	};
-}
+export type Route = ReturnType<typeof createRoute>;

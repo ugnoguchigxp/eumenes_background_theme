@@ -13,11 +13,6 @@ import {
 	type StagePlan,
 	type Work,
 } from "../src/play";
-import { shelterOf } from "../src/places/railway/halt";
-import { createHalt } from "../src/places/railway/route";
-import { sightsOf } from "../src/stages/cut";
-import { LONG, MIDDLE } from "../src/stages/station-platform/ground";
-import { BENCH, stationPlatform } from "../src/stages/station-platform/plan";
 import { body } from "./play.fixture";
 
 type Event = Record<string, unknown>;
@@ -84,6 +79,8 @@ test("stages with seating have at least two places to sit", () => {
 		["old-house", 2],
 		["temple-veranda", 4],
 		["station-platform", 2],
+		["station-hall", 2],
+		["station-front", 2],
 		["kitchen", 3],
 		["room", 2],
 		["stone-town", 2],
@@ -351,16 +348,4 @@ test("whoever sits gets at what is on the table before them, and not at what lie
 		{ mug: "mug" },
 	);
 	expect(faults(own)).toEqual([]);
-});
-
-test("whichever station it is, its shelter stands neither over the bench nor in sight of it", () => {
-	const sights = sightsOf(stationPlatform, [MIDDLE, 0]);
-	for (let seed = 0; seed < 300; seed++) {
-		const route = createHalt(seed, "sea", MIDDLE, LONG, sights, BENCH);
-		const { left, right } = shelterOf(
-			seed,
-			route.between(MIDDLE - 1, MIDDLE + 1)[0]!,
-		);
-		expect(left > MIDDLE + 1.1 || right < MIDDLE - 1.1).toBe(true);
-	}
 });

@@ -38,7 +38,7 @@ export type Heap = {
 	of(stuff: StuffName, name?: string): Solid;
 	/** Lays colours over a box: their places are where it is then, and go along with it into another heap. */
 	wash(name: string, washes: readonly Wash[]): void;
-	/** Moves all that `make` puts in, whatever it goes into. */
+	/** Moves all that `make` puts in, whatever it goes into, and the colours that it lays over it. */
 	moved(make: () => void, to: To): void;
 	/** What `make` puts in beside the middle and ahead of it is there on all four sides, each the other way round than the next. */
 	onAllSides(make: () => void): void;
@@ -54,6 +54,18 @@ export type Heap = {
 	])[];
 	parts(): Part[];
 };
+/** Colours moved along with what they lie on. (One that goes only up or down is not seen from the front any more on what is laid flat: it has no place there.) */
+function movedWith(washes: readonly Wash[], to: To): Wash[] {
+	const flat = ([x, y]: Flat): Flat => {
+		const [a, b] = to([x, y, 0]);
+		return [a, b];
+	};
+	return washes
+		.map((wash) => ({ ...wash, from: flat(wash.from), to: flat(wash.to) }))
+		.filter(
+			({ from, to }) => Math.hypot(to[0] - from[0], to[1] - from[1]) > 1e-6,
+		);
+}
 /** An empty one. All that is of one stuff goes in one box, if it is not to have colours of its own: so there is little to draw. */
 export function heap(): Heap {
 	const all = new Map<string, Boxed>();
@@ -67,14 +79,18 @@ export function heap(): Heap {
 			return box;
 		},
 		wash(name, washes) {
-			washed.set(name, washes);
+			if (washes.length) washed.set(name, washes);
+			else washed.delete(name);
 		},
 		moved(make, to) {
 			const were = new Map(
 				[...all].map(([name, { box }]) => [name, box.position.length / 3]),
 			);
+			const lay = new Map(washed);
 			make();
 			for (const [name, { box }] of all) bent(box, to, were.get(name) ?? 0);
+			for (const [name, washes] of washed)
+				if (washes !== lay.get(name)) own.wash(name, movedWith(washes, to));
 		},
 		onAllSides(make) {
 			const were = new Map(
@@ -107,10 +123,6 @@ export function heap(): Heap {
 			}
 		},
 		take(other, to) {
-			const flat = ([x, y]: Flat): Flat => {
-				const [a, b] = to([x, y, 0]);
-				return [a, b];
-			};
 			for (const [name, { stuff, box, washes }] of other.boxes()) {
 				const out = own.of(stuff, name);
 				const first = out.position.length / 3;
@@ -118,15 +130,7 @@ export function heap(): Heap {
 				for (const v of box.normal) out.normal.push(v);
 				for (const i of box.index) out.index.push(i + first);
 				bent(out, to, first);
-				if (washes)
-					own.wash(
-						name,
-						washes.map(({ stuff, from, to }) => ({
-							stuff,
-							from: flat(from),
-							to: flat(to),
-						})),
-					);
+				if (washes) own.wash(name, movedWith(washes, to));
 			}
 		},
 		boxes: () =>
@@ -259,6 +263,17 @@ export function thin(
 			flat(out, [under[k]!, above[k]!, above[next]!, under[next]!]);
 		}
 	if (lid) flat(out, rows.at(-1)!.toReversed());
+}
+/** All of its faces are flat, whatever they looked like before: of such a shape a file need not say how it looks. */
+export function faceted(out: Solid) {
+	const { position, index } = out;
+	const faces = Array.from({ length: index.length / 3 }, (_, i) =>
+		index
+			.slice(i * 3, i * 3 + 3)
+			.map((k) => position.slice(k * 3, k * 3 + 3) as never as V),
+	);
+	[out.position, out.normal, out.index] = [[], [], []];
+	for (const face of faces) flat(out, face);
 }
 /** One flat face, with corners of its own. */
 function flat(out: Solid, corners: readonly V[]) {

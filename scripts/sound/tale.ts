@@ -24,6 +24,8 @@ export function taleScore(
 ): Score {
 	const wades = walks.includes("river-bank");
 	const steps = walks.map((it) => [feet[it].name, feet[it].sound] as const);
+	// Registering the whole shelf need not parse any of its scripts.
+	let heard: Heard | undefined;
 	return {
 		title: json.title,
 		work: `scripts/play/tales/${name}.json`,
@@ -33,19 +35,21 @@ export function taleScore(
 			...Object.fromEntries(steps),
 			...(wades && { "step-water": inWater }),
 		},
-		heard: {
-			...writtenIn(form.parse(json), {
-				steps: Object.fromEntries(
-					walks.map((it) => [it, takesOf(feet[it].name, feet[it].sound)]),
-				),
-				wet: wades ? takesOf("step-water", inWater) : [],
-			}),
-			scenes,
-			deeds: deeds.map(([event, clip, after]) => ({
-				event,
-				clip,
-				...(after !== undefined && { after }),
-			})),
+		get heard() {
+			return (heard ??= {
+				...writtenIn(form.parse(json), {
+					steps: Object.fromEntries(
+						walks.map((it) => [it, takesOf(feet[it].name, feet[it].sound)]),
+					),
+					wet: wades ? takesOf("step-water", inWater) : [],
+				}),
+				scenes,
+				deeds: deeds.map(([event, clip, after]) => ({
+					event,
+					clip,
+					...(after !== undefined && { after }),
+				})),
+			});
 		},
 	};
 }

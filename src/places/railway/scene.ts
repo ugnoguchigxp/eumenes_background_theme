@@ -14,26 +14,25 @@ import { drawAhead } from "../../parts/compile-ahead";
 import { skyFragment, skyVertex } from "../../parts/climate/glsl";
 import { createClimateUniforms } from "../../parts/climate/three";
 import { createSceneMountains } from "../../parts/mountains/three";
-import type { Finish } from "../../parts/post";
 import { createHalfSky } from "../../parts/sky/half";
 import { createSceneSky } from "../../parts/sky/three";
 import type { TreeStock } from "../../parts/trees/stock";
-import type { ShadowMap, Shone } from "../../parts/sun-shadows";
 import type { Look } from "../../parts/vision/kinds";
-import { createWeather, type WeatherMotion } from "../../parts/weather/three";
+import { createWeather } from "../../parts/weather/three";
 import { trainHaunt, trainPassage } from "./birds";
 import { landOf } from "./city";
 import { fieldsOf, harvestAt } from "./farmland";
 import { createForest } from "./forest";
 import { createGround } from "./ground";
-import { LAMPS } from "./halt";
 import { EYE, FOV } from "./parts";
 import { setTrainMassif, trainStock } from "./ranges";
 import { CHUNK, type Route } from "./route";
-import { createTrainShadows, trainShadowMap } from "./shadows";
+import { createTrainShadows } from "./shadows";
 import { createChunkStore, createMakers } from "./chunks";
 import { createOutcrops } from "./outcrops";
 import { sampleChunk } from "./sample";
+import { stationAt } from "./stations";
+import { createStations } from "./stations-drawn";
 import { createOpenWater } from "../../parts/waters/open";
 
 /**
@@ -47,7 +46,7 @@ const CROP = 0.78;
 const REACH = 260;
 
 /** From where a picture is seen, and how much of the land it takes in. */
-export type View = {
+type View = {
 	/** Metres along the line to where the scene's places count from. */
 	origin: number;
 	/** The eye, counted from there; `camera` stands there already. */
@@ -60,54 +59,23 @@ export type View = {
 	half: number;
 	/** How fast the eye goes along the line, in m/s. */
 	speed: number;
-	/** For who stays there: rain and snow go by the clock alone, and none falls under the `roof`. */
-	stays?: { roof: WeatherMotion["roof"] };
-};
-/** What the land by the line is drawn with. */
-type Drawn = {
-	look?: Readonly<Look> | undefined;
-	/** There is a window's glass before the eye, for the rain to run down. */
-	glass: boolean;
-	/** The waves leave foam, which gathers from one picture to the next (../../parts/waters/open.ts). */
-	foams: boolean;
-	/** How the map of the sun's shadows lies, and is read on all that is built. */
-	shadow: ShadowMap;
-	/** How bright lights end up, and how dark corners are (../../parts/post.ts). */
-	finish?: Readonly<Finish>;
 };
 
+/** How far the window is in a tunnel, and how far the roof of a platform or that keeps the rain off its glass. */
 function shelterAt(route: Route, distance: number) {
-	const events = route.between(distance - 10, distance + 10);
 	let tunnel = 0;
 	let canopy = 0;
-	const smoothEdge = (from: number, to: number, edge: number) =>
-		Math.max(
-			0,
-			Math.min(1, Math.min((distance - from) / edge, (to - distance) / edge)),
-		);
-	for (const event of events) {
-		if (event.kind === "tunnel") {
-			tunnel = Math.max(tunnel, smoothEdge(event.start - 1, event.end + 1, 4));
-		} else if (event.kind === "station" && !event.halt) {
-			canopy = Math.max(canopy, smoothEdge(event.start, event.end, 3));
-		}
+	const within = (from: number, to: number, edge: number) =>
+		Math.max(0, Math.min(1, (distance - from) / edge, (to - distance) / edge));
+	for (const event of route.between(distance - 10, distance + 10)) {
+		if (event.kind === "tunnel")
+			tunnel = Math.max(tunnel, within(event.start - 1, event.end + 1, 4));
+		if (event.kind !== "station") continue;
+		const { at, plan } = stationAt(route, event);
+		for (const { from, to } of plan.sheds)
+			canopy = Math.max(canopy, within(at + from, at + to, 3));
 	}
-	return {
-		tunnel,
-		shelter: Math.max(tunnel, canopy),
-		// (The platform's, before the window, which looks along -z.)
-		roof:
-			canopy > 0.05
-				? {
-						way: [0, -1] as const,
-						ahead: 9.5,
-						behind: 2,
-						left: 1e3,
-						right: 1e3,
-						up: 2.3,
-					}
-				: undefined,
-	};
+	return { tunnel, shelter: Math.max(tunnel, canopy) };
 }
 
 /** What the train's shaders ask for besides the land's light (../../parts/climate/three.ts). */
@@ -122,8 +90,6 @@ function createOwnUniforms() {
 		uSnowLine: { value: 9000 },
 		uWaves: { value: 0 },
 		uRain: { value: 0 },
-		uStationSpan: { value: new Vector2(1e5, -1e5) },
-		uPlatformLamps: { value: new Vector2() },
 		uTunnelSpan: { value: new Vector2(1e5, -1e5) },
 		uDistanceMod: { value: 0 },
 		uShadowMap: { value: null as unknown },
@@ -152,11 +118,11 @@ const signatureOf = (light: Atmosphere) =>
  * The land beside the line, seen from anywhere on it over the side of -z. Each 80 metre chunk is a few
  * instanced draws (boxes, roofs, cylinders); the sky and the ground are one draw each.
  */
-export function createRailway(
+function createRailway(
 	renderer: WebGLRenderer,
 	initialRoute: Route,
 	trees: TreeStock,
-	{ look, glass, foams, shadow, finish }: Drawn,
+	look: Readonly<Look> | undefined,
 ) {
 	let route = initialRoute;
 	const scene = new Scene();
@@ -191,7 +157,7 @@ export function createRailway(
 	);
 	scene.add(...sky.meshes);
 	const forest = createForest(scene, renderer, shared, trees);
-	const water = createOpenWater(renderer, shared, sky.picture, foams);
+	const water = createOpenWater(renderer, shared, sky.picture, true);
 	const ground = createGround(
 		scene,
 		landOf(route),
@@ -200,13 +166,14 @@ export function createRailway(
 		water.materials,
 		forest.count,
 	);
-	const shadows = createTrainShadows(renderer, shared, forest.draws, shadow);
-	const weather = createWeather(renderer, glass, look, finish);
+	const shadows = createTrainShadows(renderer, shared, forest.draws);
+	const weather = createWeather(renderer, true, look);
 
-	const makers = createMakers(renderer, shared, shadow);
+	const makers = createMakers(shared);
 	const outcrops = createOutcrops(scene, shared);
 	const store = createChunkStore(scene, shadows.casters, route, makers);
 	const { chunks } = store;
+	const stations = createStations(shared, scene, shadows.casters);
 	const birds = createSceneBirds({
 		uniforms: shared,
 		passage: trainPassage,
@@ -232,8 +199,8 @@ export function createRailway(
 	) {
 		prepared = true;
 		const sample = store.build(sampleChunk());
-		const rock = outcrops.samples();
-		const aside = new Scene().add(...rock);
+		const more = [...outcrops.samples(), ...stations.samples()];
+		const aside = new Scene().add(...more);
 		store.show(sample, aside);
 		await drawAhead(renderer, () => {
 			weather.render(aside, camera, light, 0, {
@@ -247,32 +214,16 @@ export function createRailway(
 			shadows.update(distance, light);
 		});
 		store.clear(sample);
-		for (const mesh of rock) mesh.geometry.dispose();
+		for (const mesh of more) mesh.geometry.dispose();
 	}
 	return {
-		/** For whoever is put beside the line. */
-		people: {
-			into: scene,
-			casters: shadows.casters,
-			shared,
-			map: shadow,
-		} satisfies Shone,
 		/** The ray through each point of the picture, by the picture's own places from -1 to 1: said before each. */
 		ray: skyUniforms.uUnproject.value,
 		resize: weather.resize,
 		mountains,
 		/** `clock` seconds since the theme began, in the given light. */
 		draw(
-			{
-				origin: distance,
-				eye,
-				camera,
-				spread,
-				forward,
-				half,
-				speed,
-				stays,
-			}: View,
+			{ origin: distance, eye, camera, spread, forward, half, speed }: View,
 			clock: number,
 			light: Atmosphere,
 			/** One picture that stays: every chunk in view is made now. */
@@ -296,6 +247,7 @@ export function createRailway(
 				store.make(index);
 			store.move(distance);
 
+			stations.update(route, distance, REACH, light, clock);
 			climate.set(light, clock);
 			makers.update(light, clock, distance, still);
 			outcrops.update(route, landOf(route), distance, still);
@@ -308,17 +260,7 @@ export function createRailway(
 			shared.uRain.value = light.rain;
 			shared.uDistanceMod.value = distance % 216;
 			const nearEvents = route.between(distance - 180, distance + 180);
-			const st = nearEvents.find((e) => e.kind === "station");
 			const tu = nearEvents.find((e) => e.kind === "tunnel");
-			if (st?.halt)
-				shared.uPlatformLamps.value.set(
-					st.start + LAMPS.first - distance,
-					Math.ceil((st.end - st.start - LAMPS.first) / LAMPS.apart),
-				);
-			else shared.uPlatformLamps.value.set(0, 0);
-			if (st && !st.halt)
-				shared.uStationSpan.value.set(st.start - distance, st.end - distance);
-			else shared.uStationSpan.value.set(1e5, -1e5);
 			if (tu)
 				shared.uTunnelSpan.value.set(tu.start - distance, tu.end - distance);
 			else shared.uTunnelSpan.value.set(1e5, -1e5);
@@ -359,6 +301,7 @@ export function createRailway(
 				),
 				still ? 0 : dt,
 			);
+			const over = stations.over();
 			weather.render(scene, camera, light, clock, {
 				origin: place,
 				velocity: [speed, 0, 0],
@@ -366,7 +309,7 @@ export function createRailway(
 				dt,
 				still,
 				...shelterAt(route, distance),
-				...(stays && { clocked: true, roof: stays.roof }),
+				...(over && { over }),
 			});
 			if (!prepared && !still) void prepare(light, distance, camera);
 		},
@@ -374,6 +317,7 @@ export function createRailway(
 			route = nextRoute;
 			layFields();
 			store.restart(nextRoute);
+			stations.restart();
 			outcrops.clear();
 			ground.restart(landOf(nextRoute));
 			birds.clear(nextRoute.seed);
@@ -381,6 +325,7 @@ export function createRailway(
 		dispose() {
 			store.dispose();
 			makers.dispose();
+			stations.dispose();
 			outcrops.dispose();
 			birds.dispose();
 			shadows.dispose();
@@ -428,12 +373,7 @@ export function createTrainScene(
 	const camera = new PerspectiveCamera(FOV, 1, 0.5, 12000);
 	camera.position.set(0, EYE, 0);
 	camera.rotation.set(PITCH, 0, 0);
-	const railway = createRailway(renderer, route, trees, {
-		look,
-		glass: true,
-		foams: true,
-		shadow: trainShadowMap,
-	});
+	const railway = createRailway(renderer, route, trees, look);
 	const { mountains, ray } = railway;
 	const turned = new Matrix4();
 	let width = 1;

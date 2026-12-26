@@ -10,12 +10,15 @@ def built():
     still.add(*block((wide, 0.030, high), (0, 0, high / 2), 0.006), "enamel-navy")
     still.add(*block((wide - 0.022, 0.004, 0.058), (0, -0.0165, high - 0.044)), "ink")
     still.add(*block((wide - 0.036, 0.004, 0.042), (0, -0.0195, high - 0.044)), "belly")
-    # What it shows: plain strokes in the way of three figures, which nobody has to read.
-    for i in range(3):
-        x = 0.008 + i * 0.022
-        for k in (-1, 0, 1):
-            still.add(*block((0.013, 0.003, 0.0036), (x, -0.0222, high - 0.044 + k * 0.0115)), "ink")
-        still.add(*block((0.0036, 0.003, 0.0266), (x + 0.0065, -0.0222, high - 0.044)), "ink")
+    # What it shows: the sum that is said of it in the tale of the ship.
+    for i, strokes in enumerate(("abgcd", "abged", "fgbc")):
+        x, z = 0.004 + i * 0.024, high - 0.044
+        for stroke in strokes:
+            if stroke in "agd":
+                still.add(*block((0.014, 0.003, 0.0036), (x, -0.0222, z + {"a": 1, "g": 0, "d": -1}[stroke] * 0.0125)), "ink")
+            else:
+                side, half = {"b": (1, 1), "c": (1, -1), "e": (-1, -1), "f": (-1, 1)}[stroke]
+                still.add(*block((0.0036, 0.003, 0.0130), (x + side * 0.0070, -0.0222, z + half * 0.0062)), "ink")
     for row in range(4):
         for col in range(4):
             stuff = "enamel-rust" if col == 3 else "enamel-white"

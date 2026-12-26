@@ -12,7 +12,7 @@ import { faultsOfFile } from "../scripts/models/check";
 import { patterned } from "../scripts/models/files";
 import { shapeOf } from "../scripts/models/shape";
 import { thingNames, thingOf } from "../scripts/things/all";
-import { MOST } from "../scripts/things/web";
+import { MOST, MOST_OF } from "../scripts/things/web";
 import { readProp } from "../src/parts/models/read";
 import { changed } from "./web-file";
 
@@ -53,7 +53,9 @@ test("every thing is there as it is made now, and small", async () => {
 	const old: string[] = [];
 	for (const name of thingNames) {
 		const bytes = await bytesOf(`models/things/${name}.glb`);
-		expect(bytes.length, name).toBeLessThanOrEqual(MORE[name] ?? MOST);
+		expect(bytes.length, name).toBeLessThanOrEqual(
+			MORE[name] ?? MOST_OF[name] ?? MOST,
+		);
 		expect(await faultsOfFile(bytes), name).toEqual([]);
 		const off = await changed((await thingOf(name))(), bytes);
 		if (off.length) old.push(`${name}: ${off.join(", ")}`);

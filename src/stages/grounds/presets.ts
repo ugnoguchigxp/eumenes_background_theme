@@ -18,6 +18,7 @@ import {
 import type { StagePlan } from "../../play";
 import { opens } from "../../algorithms/bridge";
 import { bridged, groundPlans } from "./plan";
+import { plansByName } from "../plans";
 
 type Preset = {
 	layout: LayoutName;
@@ -461,37 +462,32 @@ function instead(
 /** Those that have been asked for: whoever looks a work through asks for the same again and again. */
 const known = new Map<string, StagePlan>();
 const KEPT = 40;
-export const grounds = Object.fromEntries(
-	presetNames.map((name): [PresetName, StagePlan] => {
-		const { layout, means } = presets[name];
-		const plan: StagePlan = {
-			...groundPlans[layout],
-			...planFor(name),
-			means,
-			values: values[name],
-		};
-		return [
-			name,
-			{
+export const grounds = plansByName(presetNames, (name) => {
+	const { layout, means } = presets[name];
+	const plan: StagePlan = {
+		...groundPlans[layout],
+		...planFor(name),
+		means,
+		values: values[name],
+	};
+	return {
+		...plan,
+		as: (given) => {
+			const asked = mended(values[name], given);
+			const key = JSON.stringify([name, asked]);
+			const before = known.get(key);
+			if (before) return before;
+			const other = instead(name, asked);
+			const own = told(asked);
+			const made = {
 				...plan,
-				as: (given) => {
-					const asked = mended(values[name], given);
-					const key = JSON.stringify([name, asked]);
-					const before = known.get(key);
-					if (before) return before;
-					const other = instead(name, asked);
-					const own = told(asked);
-					const made = {
-						...plan,
-						...planFor(name, asked),
-						...(own && { means: `${plan.means} (${own})` }),
-						...(other && { instead: other }),
-					};
-					if (known.size >= KEPT) known.delete(known.keys().next().value!);
-					known.set(key, made);
-					return made;
-				},
-			},
-		];
-	}),
-) as Record<PresetName, StagePlan>;
+				...planFor(name, asked),
+				...(own && { means: `${plan.means} (${own})` }),
+				...(other && { instead: other }),
+			};
+			if (known.size >= KEPT) known.delete(known.keys().next().value!);
+			known.set(key, made);
+			return made;
+		},
+	};
+});

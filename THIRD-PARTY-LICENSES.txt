@@ -55,7 +55,7 @@ fetched on 2026-12-25 and changed by scripts/mont/make.ts (simplified, joined, a
 IGN has not checked or endorsed what is made of it here.
 
 
-The sounds of the peach's play (scripts/sound/samples/momotaro/*.opus) were made by machines on 2026-12-25, and are
+The sounds of the peach's play (scripts/sound/samples/momotaro/*.mp3) were made by machines on 2026-12-25, and are
 kept as a sample:
 
 - music-*, river-*, birds-*, hearth-*, splash-*, puts-*, opens-*, baby-*, step-*: made with Stable Audio 3 by Stability

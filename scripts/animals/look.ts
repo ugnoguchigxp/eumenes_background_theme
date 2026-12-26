@@ -178,6 +178,100 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 				};
 			}),
 		},
+		"3view-shiba": {
+			columns: 3,
+			width: 480,
+			height: 360,
+			cells: [
+				{
+					asked: { species: "shiba", seed: 12, sex: 0.6 },
+					label: "現在3D：横（右向き）",
+					yawDeg: -90,
+					pitchDeg: 0,
+					view: "full",
+					ortho: true,
+				},
+				{
+					asked: { species: "shiba", seed: 12, sex: 0.6 },
+					label: "現在3D：正面",
+					yawDeg: 0,
+					pitchDeg: 0,
+					view: "full",
+					ortho: true,
+				},
+				{
+					asked: { species: "shiba", seed: 12, sex: 0.6 },
+					label: "現在3D：上面（右向き）",
+					yawDeg: -90,
+					pitchDeg: 89.9,
+					view: "full",
+					ortho: true,
+					topView: true,
+				},
+			],
+		},
+		"3view-cat": {
+			columns: 3,
+			width: 480,
+			height: 360,
+			cells: [
+				{
+					asked: {
+						species: "cat",
+						seed: 27,
+						sex: -0.5,
+						coat: {
+							pattern: "tabby",
+							baseColour: "#93887a",
+							subColour: "#d7d1c5",
+							accentColour: "#5e564d",
+						},
+					},
+					label: "現在3D：横（右向き）",
+					yawDeg: -90,
+					pitchDeg: 0,
+					view: "full",
+					ortho: true,
+				},
+				{
+					asked: {
+						species: "cat",
+						seed: 27,
+						sex: -0.5,
+						coat: {
+							pattern: "tabby",
+							baseColour: "#93887a",
+							subColour: "#d7d1c5",
+							accentColour: "#5e564d",
+						},
+					},
+					label: "現在3D：正面",
+					yawDeg: 0,
+					pitchDeg: 0,
+					view: "full",
+					ortho: true,
+				},
+				{
+					asked: {
+						species: "cat",
+						seed: 27,
+						sex: -0.5,
+						coat: {
+							pattern: "tabby",
+							baseColour: "#93887a",
+							subColour: "#d7d1c5",
+							accentColour: "#5e564d",
+						},
+					},
+					label: "現在3D：上面（右向き）",
+					yawDeg: -90,
+					pitchDeg: 89.9,
+					view: "full",
+					ortho: true,
+					topView: true,
+				},
+			],
+		},
 	};
 
 	const targets = which.length ? which : Object.keys(all);

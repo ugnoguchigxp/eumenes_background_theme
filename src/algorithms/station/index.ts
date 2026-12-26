@@ -7,30 +7,44 @@ import {
 	ramp,
 	stairs,
 } from "../climbs";
-import { type Built, built, type Frame, frame, joined } from "../house/pieces";
+import {
+	type Built,
+	built,
+	type Frame,
+	frame,
+	joined,
+	type P,
+} from "../house/pieces";
 import { stuffs } from "../house/stuffs";
 import { borne } from "./bears";
 import { crossed } from "./crossings";
-import { deck, fenced } from "./deck";
-import { boarded, sloped } from "./ends";
+import { deck, fenced, GROUND, without } from "./deck";
+import { boarded, closed, sloped } from "./ends";
 import type { Fitting } from "./fittings";
 import { bench, cart, gated, kiosk, vending } from "./furniture";
 import { LONG } from "./fittings";
 import { BACK } from "./house";
-import { floored, housedIn } from "./house-shape";
+import { floored, halled, housedIn } from "./house-shape";
 import { hung, standing } from "./lamps";
 import { looksOf, type StationPlan } from "./plan";
 import { covered, edged, type Made } from "./roofs";
 import { departures, hanging, hungClock, named, onColumn } from "./signs";
 import { track } from "./track";
 import { paints } from "./values";
+import { vaulted } from "./vault";
+import { wall, wallsOn } from "./wall";
 
 export { planned, stationAsked, type StationPlan } from "./plan";
 export { GROUND, laid, type Platform, type Rect, without } from "./deck";
 export type { StationAsked } from "./styles";
-export { type Fitting, type Light, seatsOf } from "./fittings";
-export { type House, inHouse } from "./house";
+export { type Fitting, type Light } from "./fittings";
+export { SEAT, takes } from "./furniture";
+export { APRON, GATES, type House, inHouse } from "./house";
+export { gatesOf } from "./house-gates";
+export { benchesIn } from "./house-shape";
 export { lightOf } from "./lamps";
+export { heightAt } from "./shed";
+export { type Vault, vaultAt } from "./vault";
 export { type Era, eras, type Land, lands, station } from "./values";
 
 /** What little use shows on paint. */
@@ -82,6 +96,17 @@ function fitted(
 	if (kind === "post") standing(out, f, lamp, colour, land === "west");
 	else hung(out, f, lamp, up[0], LONG[lamp], colour);
 }
+/** What of a stretch is left between some others. */
+function parted([from, to]: P, others: readonly P[]): P[] {
+	const out: P[] = [];
+	let at = from;
+	for (const [a, b] of others.toSorted((p, q) => p[0] - q[0])) {
+		if (a > at) out.push([at, a]);
+		at = Math.max(at, b);
+	}
+	if (to > at) out.push([at, to]);
+	return out;
+}
 const climbs = { stairs, escalator, lift, ramp };
 /** All that is built of a station, about its own middle: x along the rails, heights from the top of the rails. */
 export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
@@ -100,21 +125,21 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 		);
 		const { x, front, back, rails, high } = platform;
 		const paint = paints[asked.paint];
-		if (!rails.back) {
-			const own = plan.gaps
-				.filter((it) => it.on === on)
-				.toSorted((p, q) => p.x[0] - q.x[0]);
-			let from = x[0];
-			for (const gap of [...own, { x: [x[1], x[1]] as const }]) {
-				fenced(
+		const own = plan.gaps.filter((it) => it.on === on);
+		/** Where along it there is no fence. */
+		const free = [...own.map((it) => it.x), ...wallsOn(sheds, on)];
+		for (const it of sheds)
+			if (it.on === on && it.walled)
+				wall(
 					made,
-					frame([0, high, back + 0.12]),
-					[from, gap.x[0]],
-					old.fence,
-					paint,
+					platform,
+					it,
+					old,
+					own.map((it) => it.x),
 				);
-				from = gap.x[1];
-			}
+		if (!rails.back) {
+			for (const part of parted(x, free))
+				fenced(made, frame([0, high, back + 0.12]), part, old.fence, paint);
 			// (Where the house stands back from it, it goes on to the house.)
 			for (const { x: ends } of plan.houses.length ? own : [])
 				for (const [at, s] of [
@@ -130,13 +155,26 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 					);
 		}
 		if (!rails.front)
-			fenced(
-				made,
-				frame([0, high, front - 0.12], Math.PI),
-				[-x[1], -x[0]],
-				old.fence,
-				paint,
-			);
+			for (const [a, b] of parted(x, free))
+				fenced(
+					made,
+					frame([0, high, front - 0.12], Math.PI),
+					[-b, -a],
+					old.fence,
+					paint,
+				);
+	}
+	for (const [on, platform] of platforms.entries()) {
+		const ramp = flights.find((it) => it.kind === "ramp" && it.on === on);
+		const half = ramp && Number(ramp.asked.wide) / 2 + 0.08;
+		closed(
+			made,
+			platform,
+			old,
+			paints[asked.paint],
+			[asked.laid === "terminus", plan.slopes.some((it) => it.on === on)],
+			ramp && [ramp.z - half!, ramp.z + half!],
+		);
 	}
 	for (const shed of sheds) {
 		const f = frame([0, platforms[shed.on]!.high, 0]);
@@ -146,7 +184,16 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 		borne(made.shape, f, shed);
 		weathered(made.shape, first, asked.wear);
 	}
-	for (const it of plan.floors) floored(made.shape, it, fresh.floor, old.wall);
+	if (plan.vault) {
+		const first = made.shape.look.length;
+		vaulted(made, frame([0, 0, 0]), plan.vault, old);
+		weathered(made.shape, first, asked.wear);
+	}
+	// (What lies on the ground is left out where stairs go down through it.)
+	const down = holes.filter((it) => it.on < 0);
+	for (const it of plan.floors)
+		for (const own of it.y < GROUND + 0.1 ? without(it, down) : [it])
+			floored(made.shape, { ...own, y: it.y }, fresh.floor, old.wall);
 	for (const it of plan.houses)
 		housedIn(
 			made,
@@ -156,6 +203,7 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 			HOUR,
 			seed,
 		);
+	for (const it of plan.halls) halled(made, it, asked, seed);
 	for (const it of plan.slopes)
 		sloped(made.shape, it, platforms[it.on]!, old, fresh);
 	for (const it of plan.boards)

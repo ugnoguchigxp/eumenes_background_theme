@@ -8,6 +8,7 @@ import {
 	Vector4,
 } from "three";
 import { landOf } from "../../algorithms/grounds";
+import { built } from "../../algorithms/house/pieces";
 import { GROUND, type Light, lightOf, shaped } from "../../algorithms/station";
 import { smooth } from "../../algorithms/vector";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
@@ -16,17 +17,26 @@ import { LAMPS, lampsGlsl } from "../../parts/grounds/lamps";
 import { panesFragment } from "../../parts/grounds/panes";
 import { calm, type Finish } from "../../parts/post";
 import type { MakeStage } from "../../player/drawn";
-import { growing, sortsOf } from "../grounds/growing";
-import { beyondGlsl } from "../grounds/hills";
-import { createLying, overhead } from "../grounds/lying";
-import { around, builtGeometry, dug, sunk } from "../grounds/shapes";
-import { townOf } from "../grounds/town";
+import { growing, sortsOf } from "../open-growing";
+import { beyondGlsl } from "../open-beyond";
+import { createLying, overhead } from "../open-lying";
+import { builtGeometry, goingGeometry } from "../../parts/grounds/shape";
+import { around, dug, sunk, waterGeometry } from "../open-built";
+import { city } from "../open-city";
 import type { Own } from "../hours";
 import { type Asked, openStage } from "../open";
 import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
-import { going } from "./moving";
-import { standsOn, stationSet, yardOf } from "./plan";
+import { createOpenWater } from "../../parts/waters/open";
+import {
+	behindIt,
+	groundOf,
+	playedAt,
+	STATION,
+	stationAlone,
+	type StationStage,
+} from "./plan";
+import { into, rectOut, rowOn, yardOf } from "./put";
 
 const own: Own = {
 	sunset: 150,
@@ -42,34 +52,53 @@ const finish: Finish = {
 	...calm,
 	shade: { strength: 0.5, wide: 0.5, reach: 40, even: true },
 };
-/** How far a place lies under a roof: soft along its edges, and not on top of it. */
-const SHELTER =
-	"overheadAt(vWorld.xz).b * step(vWorld.y + 0.25, overheadAt(vWorld.xz).r)";
+/** How far a place lies under a roof that is not of glass: soft along its edges, and not on top of it. */
+const SHELTER = "overheadAt(at.xz).a * step(at.y + 0.25, overheadAt(at.xz).r)";
 /** How much brighter it is under its lamps than on a street. */
 const BRIGHT = 2.7;
 /** How far a place is from the nearest lamp of a row. */
-const farFrom = ({ x, z, apart, more }: Light, at: number, along: number) =>
-	Math.hypot(at - Math.min(Math.max(at, x), x + apart * more), along - z);
+function farFrom({ x, z, apart, more }: Light, px: number, pz: number) {
+	const long = Math.abs(apart) * more;
+	const on = (at: number, from: number, by: number) =>
+		at - Math.min(Math.max(at, from), from + by);
+	return Math.hypot(
+		on(px, x, apart > 0 ? long : 0),
+		on(pz, z, apart < 0 ? long : 0),
+	);
+}
 const lampsIn = ({ night }: Atmosphere) =>
 	Math.min(1, Math.max(0, (night - 0.15) / 0.5));
 
 export const createStation =
-	(name: string): MakeStage =>
+	(name: StationStage | typeof STATION): MakeStage =>
 	(renderer, asked) => {
-		const set = stationSet(name, asked.values);
-		const { plan, behind, walks, shots } = set;
+		const made =
+			name === STATION
+				? stationAlone(asked.values)
+				: playedAt(name, asked.values);
+		const { plan, put, stage: played } = made;
+		const { shots } = played;
+		const behind = behindIt(asked.values);
+		const { beyond } = behind.scenery;
 		const yard = yardOf(plan);
 		const bare = landOf(behind);
 		const up = -GROUND;
+		const within = (x: number, z: number) => yard.within(into(put, [x, z]));
 		const land = {
 			...bare,
-			// (A line lies level, whatever the land about it does.)
+			// (A line lies level, whatever the land about it does; along a shore it lies close to the water.)
 			at: (x: number, z: number) =>
 				bare.at(x, z) *
-				smooth(0, 34 + 0.5 * Math.abs(x), -yard.within(x, z) - 3),
-			paved: (x: number, z: number) => yard.within(x, z),
-			stands: (x: number, z: number) => standsOn(plan, x, z) + up,
+				smooth(
+					0,
+					beyond === "sea" ? 14 : 34 + 0.5 * Math.abs(x),
+					-within(x, z) - 3,
+				),
+			paved: within,
+			stands: groundOf(made),
 		};
+		const holes = plan.holes.map((it) => rectOut(put, it));
+		const lights = plan.lights.map((it) => rowOn(put, it));
 		const lamps = {
 			uLampAt: {
 				value: Array.from({ length: LAMPS }, () => new Vector4()),
@@ -85,7 +114,7 @@ export const createStation =
 			own,
 			finish,
 			middle: new Vector3(0, 0, -4),
-			clear: behind.scenery.beyond === "mountains" ? 2.4 : 1,
+			clear: beyond === "mountains" ? 2.4 : 1,
 			far: 14000,
 			grass: 0.16,
 			surroundings: {
@@ -104,19 +133,21 @@ export const createStation =
 					uMeadow: { value: new Vector2(-1, 1) },
 				});
 				const { shape, panes, moves } = shaped(plan);
-				const goes = going(moves, up);
-				const own = [
-					{ shape, x: 0, y: up, z: 0, turn: 0 },
-					{ shape: yard.shape, x: 0, y: 0, z: 0, turn: 0 },
-				];
-				const town = builtGeometry([...townOf(behind, bare), ...own]);
+				const goes = goingGeometry(moves, { ...put, up });
+				const houses = built();
+				if (beyond === "city") city(houses, land, behind.seed);
+				const town = builtGeometry([
+					{ shape: houses, x: 0, y: 0, z: 0, turn: 0 },
+					{ shape, ...put, y: up },
+					{ shape: yard.shape, ...put, y: 0 },
+				]);
 				const looks = new ShaderMaterial({
 					uniforms,
 					vertexShader: builtVertex,
 					fragmentShader: builtFragment(lighting, overhead, SHELTER),
 				});
 				const clear = new Mesh(
-					builtGeometry([{ shape: panes, x: 0, y: up, z: 0, turn: 0 }]),
+					builtGeometry([{ shape: panes, ...put, y: up }]),
 					new ShaderMaterial({
 						uniforms,
 						vertexShader: builtVertex,
@@ -128,9 +159,10 @@ export const createStation =
 				);
 				const lying = createLying(scene, uniforms, {
 					plan: behind,
-					walks,
+					walks: played,
 					land,
 					town,
+					clear: clear.geometry,
 					leaves: [],
 				});
 				const ground = new ShaderMaterial({
@@ -142,12 +174,25 @@ export const createStation =
 					polygonOffsetUnits: 4,
 				});
 				const far = new Mesh(
-					around(land, behind.scenery.beyond === "mountains", [], sunk),
+					around(land, beyond === "mountains", [], sunk),
 					ground,
 				);
-				const near = new Mesh(dug(land, plan.holes), ground);
+				const near = new Mesh(dug(land, holes), ground);
 				const moving = new Mesh(goes.geometry, looks);
 				const drawn = [new Mesh(town, looks), moving, near, far, clear];
+				const water =
+					land.water === undefined
+						? undefined
+						: createOpenWater(renderer, uniforms, sky.picture, false);
+				const waters = water
+					? [
+							new Mesh(
+								waterGeometry(land, land.water!, true),
+								water.materials.sea,
+							),
+						]
+					: [];
+				drawn.push(...waters);
 				for (const [k, mesh] of drawn.entries()) {
 					mesh.frustumCulled = false;
 					mesh.renderOrder = mesh === clear ? 25 : k + 1;
@@ -155,8 +200,9 @@ export const createStation =
 				scene.add(...drawn);
 				return {
 					groundAt: land.stands,
-					waterAt: () => -99,
+					waterAt: () => land.water ?? -99,
 					bedAt: land.stands,
+					over: lying.over,
 					casts: [town],
 					moving: moves.length ? [moving] : [],
 					trees: () => growing(behind, land),
@@ -169,7 +215,7 @@ export const createStation =
 					},
 					// (The rows of lamps that are nearest: there may be more of them than are drawn.)
 					keep(x, z) {
-						const near = plan.lights
+						const near = lights
 							.toSorted((a, b) => farFrom(a, x, z) - farFrom(b, x, z))
 							.slice(0, LAMPS);
 						for (let k = 0; k < LAMPS; k++) {
@@ -183,12 +229,16 @@ export const createStation =
 							lamps.uLampRow.value[k]!.set(it?.apart ?? 0, it?.more ?? 0);
 						}
 					},
-					water({ camera, day }) {
+					water({ eye, camera, second, day }) {
+						water?.update([0, 0], [...eye], second, day, {
+							sea: 24,
+							river: 60,
+						});
 						lying.reflect(
 							renderer,
 							camera,
 							day,
-							[near, far, ...sky.meshes],
+							[near, far, ...waters, ...sky.meshes],
 							() => {},
 						);
 					},
@@ -197,6 +247,7 @@ export const createStation =
 							geometry.dispose();
 							material.dispose();
 						}
+						water?.dispose();
 						lying.dispose();
 					},
 				};

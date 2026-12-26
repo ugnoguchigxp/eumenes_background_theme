@@ -16,7 +16,7 @@ import {
 import { randomOf } from "../../src/algorithms/random";
 import { visionNoise } from "../../src/parts/vision/patterns";
 import { BLOWS, type exchange } from "./exchange";
-import type { V } from "./fighter";
+import type { V } from "../../film/fighting/body";
 import { scrapes } from "./scrapes";
 
 type Fight = ReturnType<typeof exchange>;

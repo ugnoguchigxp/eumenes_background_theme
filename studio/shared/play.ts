@@ -47,7 +47,7 @@ export {
 	doings,
 	faces,
 	gestures,
-	inRoom,
+	calledIn,
 	nameOf,
 	namesIn,
 	paces,

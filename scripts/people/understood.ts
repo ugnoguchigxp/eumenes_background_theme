@@ -104,6 +104,7 @@ export function understood(raw: unknown): Asked {
 		costume: one(all.costume, named(costumes)),
 		sex: number(all.sex, -1, 1),
 		age: number(all.age, 18, 85),
+		times: number(all.times, 1, 4),
 		variety: number(all.variety, 0, 1.6),
 		looks: number(all.looks, 0, 1),
 		drawn: number(all.drawn, 0, 1),

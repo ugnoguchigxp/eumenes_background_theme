@@ -1,13 +1,14 @@
 /** All that a script may name. When one of the versions has to go up is said in docs/play.md; test/versions.test.ts looks. */
 import type { Registered } from "../../src/play";
+import { joinedStages } from "../../src/play/own-stages";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
 import { grounds } from "../../src/stages/grounds/presets";
 import { kitchen } from "../../src/stages/kitchen/plan";
 import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
 import { modelPlans } from "../../src/props/modelled/plans";
-import { room } from "../../src/stages/rooms/plan";
-import { stationPlatform } from "../../src/stages/station-platform/plan";
+import { roomStages } from "../../src/stages/rooms/plan";
+import { stations } from "../../src/stages/station/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
 import { waterfallBasin } from "../../src/stages/waterfall-basin/plan";
@@ -19,18 +20,22 @@ import { plans } from "./made";
 import { spells } from "./spells";
 
 export const registered: Registered = {
-	stages: {
-		"river-bank": riverBank,
-		"old-house": oldHouse,
-		"garden-pond": gardenPond,
-		"temple-veranda": templeVeranda,
-		"stone-square": stoneSquare,
-		"station-platform": stationPlatform,
-		"waterfall-basin": waterfallBasin,
-		kitchen,
-		room,
-		...grounds,
-	},
+	stages: joinedStages(
+		{
+			"river-bank": riverBank,
+			"old-house": oldHouse,
+			"garden-pond": gardenPond,
+			"temple-veranda": templeVeranda,
+			"stone-square": stoneSquare,
+		},
+		stations,
+		{
+			"waterfall-basin": waterfallBasin,
+			kitchen,
+		},
+		roomStages,
+		grounds,
+	),
 	// Keep the getters in plans: spreading the values here would build every prop.
 	props: Object.defineProperties(
 		{

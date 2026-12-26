@@ -1,8 +1,9 @@
 /** What screens show: flat shapes that shine, a little before the glass, about its middle. Nothing of it can be read. */
 import type { Flat } from "../../algorithms/solid";
 import { clamp, mix } from "../../algorithms/vector";
-import type { StuffName } from "../../parts/household/kinds";
+import { dockDesk, greyDesk } from "./desks";
 import { type Heap, ringOf, roundOf, sheet } from "./heap";
+import { type Lit, type Sheet, words } from "./sheets";
 
 export const shows = [
 	"nothing",
@@ -15,48 +16,6 @@ export const shows = [
 	"notice",
 ] as const;
 export type Shows = (typeof shows)[number];
-type Lit = Extract<StuffName, `lit-${string}`>;
-
-/** Pictures are drawn on a sheet that goes from 0 to `w` and from 0 to `h`, its foot at 0. */
-type Sheet = {
-	w: number;
-	h: number;
-	/** A length that goes with how large the picture is, upright or not. */
-	u: number;
-	chance: () => number;
-	/** `layer`: how many of the others it lies on. */
-	flat(stuff: Lit, layer: number, places: readonly Flat[], name?: string): void;
-	box(stuff: Lit, layer: number, a: Flat, b: Flat, name?: string): void;
-	/** A line from place to place, so broad. */
-	drawn(
-		stuff: Lit,
-		layer: number,
-		places: readonly Flat[],
-		broad: number,
-	): void;
-	/** Colours that go over into one another on what has a name. */
-	wash(name: string, stuff: Lit, from: Flat, to: Flat): void;
-};
-
-/** A line of writing: words, each a bar, from `x` on for so far at the most. */
-function words(
-	{ box, chance }: Sheet,
-	layer: number,
-	[x, y]: Flat,
-	far: number,
-	tall: number,
-	colours: readonly Lit[],
-	full = 1,
-) {
-	const end = x + far * full;
-	for (let at = x; at < end - tall;) {
-		const long = Math.min(end - at, tall * (1.4 + 4.2 * chance()));
-		const colour = colours[Math.floor(chance() * colours.length)]!;
-		box(colour, layer, [at, y], [at + long, y + tall * 0.62]);
-		at += long + tall * 0.55;
-	}
-}
-
 /** Hills one behind another, from the horizon down. */
 function hills(
 	{ flat, w, h, chance }: Sheet,
@@ -499,124 +458,6 @@ const greys: Partial<Record<Lit, Lit>> = {
 	"lit-red": "lit-grey",
 	"lit-violet": "lit-grey",
 };
-/** The first desks that were drawn on a screen: windows of black lines on white, on grey, and small pictures to choose. */
-function greyDesk(on: Sheet) {
-	const { w, h, u, box, flat } = on;
-	const [bar, line] = [u * 0.06, u * 0.007];
-	box("lit-grey", 0, [0, 0], [w, h], "wall");
-	box("lit-white", 1, [0, h - bar], [w, h]);
-	for (const [from, long] of [
-		[0.35, 0.5],
-		[1.4, 1],
-		[2.9, 1.1],
-		[4.5, 1.2],
-		[6.2, 1.9],
-	] as const)
-		box(
-			"lit-dark",
-			2,
-			[bar * from, h - bar * 0.7],
-			[bar * (from + long), h - bar * 0.32],
-		);
-	/** White with a line of black round it. */
-	const lined = (layer: number, [a, b]: Flat, [c, d]: Flat) => {
-		box("lit-dark", layer, [a, b], [c, d]);
-		box("lit-white", layer + 1, [a + line, b + line], [c - line, d - line]);
-	};
-	const name = (layer: number, x: number, y: number, long: number) =>
-		box("lit-dark", layer, [x - long / 2, y], [x + long / 2, y + u * 0.018]);
-	const window = (layer: number, [a, b]: Flat, [c, d]: Flat) => {
-		const head = d - u * 0.062;
-		lined(layer, [a, b], [c, d]);
-		for (const k of [1, 2, 3])
-			box(
-				"lit-dark",
-				layer + 2,
-				[a + 3 * line, head + (k * (d - head)) / 4 - line / 2],
-				[c - 3 * line, head + (k * (d - head)) / 4 + line / 2],
-			);
-		const middle = (a + c) / 2;
-		box(
-			"lit-white",
-			layer + 3,
-			[middle - u * 0.12, head + line],
-			[middle + u * 0.12, d - line * 1.5],
-		);
-		name(layer + 4, middle, head + u * 0.02, u * 0.17);
-		box("lit-dark", layer + 2, [a, head - line], [c, head]);
-		// What it is moved with, up and down.
-		box("lit-dark", layer + 2, [c - u * 0.05, b], [c - u * 0.05 + line, head]);
-		box(
-			"lit-grey",
-			layer + 2,
-			[c - u * 0.05 + line, b + u * 0.05],
-			[c - line, head - u * 0.05],
-		);
-		return head;
-	};
-	/** A sheet of paper with a corner turned down, or a folder; and its name. */
-	const small = (layer: number, x: number, y: number, isPaper: boolean) => {
-		const [p, q] = isPaper ? [u * 0.032, u * 0.085] : [u * 0.055, u * 0.07];
-		if (isPaper) {
-			lined(layer, [x - p, y], [x + p, y + q]);
-			flat("lit-dark", layer + 2, [
-				[x + p - u * 0.024, y + q],
-				[x + p - u * 0.024, y + q - u * 0.024],
-				[x + p, y + q - u * 0.024],
-			]);
-		} else {
-			box("lit-dark", layer, [x - p, y], [x, y + q + u * 0.014]);
-			lined(layer, [x - p, y], [x + p, y + q]);
-		}
-		name(layer, x, y - u * 0.034, u * 0.12);
-	};
-	const [a, c] = [w * 0.05, w * 0.7];
-	const top = window(1, [a, h * 0.3], [c, h * 0.87]);
-	const each = (c - a - u * 0.07) / 3;
-	for (const [i, isPaper] of [false, false, true, true, false, true].entries())
-		small(
-			3,
-			a + each * ((i % 3) + 0.5),
-			top - u * (0.15 + 0.185 * Math.floor(i / 3)),
-			isPaper,
-		);
-	const [e, f] = [w * 0.36, w * 0.86];
-	const under = window(7, [e, h * 0.07], [f, h * 0.5]);
-	for (let y = under - u * 0.06; y > h * 0.07 + u * 0.03; y -= u * 0.056)
-		words(
-			on,
-			9,
-			[e + u * 0.03, y],
-			f - e - u * 0.12,
-			u * 0.034,
-			["lit-dark"],
-			0.6 + 0.4 * on.chance(),
-		);
-	// The disc that all is on, and the bin.
-	const x = w - u * 0.095;
-	lined(1, [x - u * 0.045, h * 0.76], [x + u * 0.045, h * 0.76 + u * 0.09]);
-	box(
-		"lit-dark",
-		3,
-		[x - u * 0.02, h * 0.76 + u * 0.055],
-		[x + u * 0.02, h * 0.76 + u * 0.09],
-	);
-	lined(1, [x - u * 0.032, h * 0.08], [x + u * 0.032, h * 0.08 + u * 0.085]);
-	box(
-		"lit-dark",
-		1,
-		[x - u * 0.042, h * 0.08 + u * 0.085],
-		[x + u * 0.042, h * 0.08 + u * 0.098],
-	);
-	for (const k of [-1, 0, 1])
-		box(
-			"lit-dark",
-			3,
-			[x + k * u * 0.016 - line / 2, h * 0.08 + u * 0.015],
-			[x + k * u * 0.016 + line / 2, h * 0.08 + u * 0.07],
-		);
-}
-
 /**
  * Puts a picture so wide and high into a heap, about the middle, looking along +z. `lift`: metres from one thing on it to
  * the next, for what is seen from far off needs more. `round`: how round its corners are, as those of a tube; `old`: as
@@ -632,12 +473,15 @@ export function pictured(
 		round = 0,
 		old = false,
 		grey = false,
+		dock = false,
 	}: {
 		lift: number;
 		round?: number;
 		old?: boolean;
 		/** It has no colours: a desk is drawn in a way of its own then, and all else in white, grey and black. */
 		grey?: boolean;
+		/** A desk on it has a shelf at its foot. */
+		dock?: boolean;
 	},
 ) {
 	if (what === "nothing") return;
@@ -701,6 +545,7 @@ export function pictured(
 		);
 	}
 	if (grey && what === "desk") greyDesk(on);
+	else if (dock && what === "desk") dockDesk(on);
 	else drawings[what](on, old);
 	for (const [name, own] of Map.groupBy(washes, ({ name }) => name))
 		into.wash(

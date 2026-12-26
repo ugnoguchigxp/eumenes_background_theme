@@ -446,6 +446,16 @@ const coat = snowOn({ shape: { position, index }, deep: 0.12, kept: (x, y, z) =>
 | `landOf(計画)` | 場所ごとの土地。高さ（`at`。水の底も）、立つ人の足元の高さ（`stands`。橋と桟橋の上も）、舗装の縁からの距離（`paved`）、岸からの距離（`dry`）、森の濃さ（`woods`）と、水面の高さ（`water`） |
 | `stairsOf`・`upAt` | 段の縁と、場所ごとの段の高さ |
 
+## 昇降と駅（`algorithms/climbs`・`algorithms/station`）
+
+階段・スロープ・エスカレーター・エレベーターと、それを使う駅です。値の一覧と作りは[値から作る駅](stations.md)にあります。
+
+| 入口 | 中身 |
+| --- | --- |
+| `stairs`・`ramp`・`escalator`・`lift`（`値, 種`） | 1つの昇り口。足元が原点で、−z へ上る。`shape`・`panes`・`moves` と、立つ人の足元の高さ `stands(x, z)` |
+| `planned(値, 種)`（`station`） | 駅の計画。ただの JSON |
+| `shaped(計画)` | 駅の形。`shape`・`panes`・`moves` |
+
 ## 手で書いた字（`algorithms/writing`）
 
 文を、1画ずつの平たい帯にします。帯は、書く面のまん中を原点に、+z を向きます。
@@ -556,3 +566,27 @@ const y = groundAt(city.relief, 0, 0);
 場所の原点はコロンバスサークルで、+x が東の岸、+z がダウンタウンの向き（真北から 28.9 度東に傾いた軸）、+y が海面からの高さです。
 
 ファイルを作り直す命令は `bun scripts/manhattan.ts data` です（[作り元の説明](../scripts/README.md)）。
+
+## 電車（`algorithms/train`）
+
+1両（蒸気だけは機関車と炭水車）の形です。先頭は +z、レールの上が y = 0 です。電車は、断面を長さ方向に運び、先頭だけ細く低くします。蒸気は別で、大きな動輪の上にボイラーを載せ、運転室と炭水車を後ろにつなぎます（動力部を電車の殻に混ぜません）。
+
+```ts
+import { train, trainKinds } from "@eumenes/backdrops/algorithms/train";
+
+const car = train(trainKinds.shinkansen, 7); // E5系の先頭車。15 m がノーズ
+const loco = train({ ...trainKinds.steam, drivers: 4 }, 7); // 動輪の数だけ変えた蒸気
+```
+
+`trainKinds` に5種（`steam`・`tgv`・`shinkansen`・`zairai`・`metro`）あります。値は公表寸法をもとにしていて、`src/algorithms/train/kinds.ts` の `TrainKind` に意味があります。
+
+| 値 | 範囲 |
+| --- | --- |
+| `long`・`wide`・`high`・`floor` | 3〜60・2〜4・2〜5・0.5〜1.6 m |
+| `nose` | 0 から `long` の62%まで。先端の幅と高さは `tipWide` 0.1〜1、`tipHigh` 0.2〜1 |
+| `boxiness` | 2（楕円）〜6（角の丸い箱） |
+| `doors`・`pantographs` | 0〜6・0〜2 の整数 |
+| `driver`・`drivers`・`boiler`（蒸気だけ） | 0.5〜2.2 m・2〜5 の整数・1〜2.6 m |
+
+- **`extra.part`** は部位の番号です（`trainParts`：`body`・`glass`・`frame`・`accent`・`gear`）。色は使う側が決めます。
+- Blender での試作は `bun scripts/trains/trial.ts` で OBJ に出し、`verification-reports/trains/` の絵で比べます。

@@ -101,7 +101,7 @@ export function stairs(
 ): Climb {
 	seeded(seed);
 	const own = understood(stairsValues, asked);
-	const { rise, wide, tread, of, guard, hands, nosing } = own;
+	const { rise, wide, of, guard, hands, nosing } = own;
 	const [shape, panes] = [built(), built()];
 	const f = frame([0, 0, 0]);
 	const treads = treadsOf(own);
@@ -201,7 +201,7 @@ export function stairs(
 		guarded({ shape, panes }, f, 0, 1, line, { ...middle, high: 0.9 });
 	}
 	if (of === "wood" && !walled)
-		board(shape, f, [-half - 0.1, -0.02, -0.06], [half + 0.1, 0.05, 0.04], {
+		board(shape, f, [-half - 0.12, -0.02, -0.06], [half + 0.12, 0.05, 0.04], {
 			...base,
 			seed: 35,
 		});

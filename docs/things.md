@@ -45,15 +45,18 @@ mug.values; // 変えられる値の表
 | `hob` 台に載せるこんろ | `wide`・`deep`・`high`、`stuff`（ステンレス・黒い鋼・ほうろう） | つまみが回り、火がつく |
 | `homecomputer` [画面か鍵盤と一体の、初期のパソコン](#計算機と画面) | `kind`（1984年の縦型の一体機・画面と鍵盤が一体の卓上機・鍵盤が本体の機種・98年の丸い一体機）、`tall`・`broad`・`deep`（その種類のふつうを1とした倍率）、`drives`（前のドライブの数。0〜2）、`beside`（手前に置く物。種類に合わせる・キーボードとマウス・キーボード・なし）、`shows`（[映る物](#計算機と画面)。種類に合わせるも選べる）、`stuff` | |
 | `kettle` やかん | `high`・`wide`、`spout`（注ぎ口の長さ）、`grip`（木・金属のまま）、`stuff` | 蓋が外れる、つるが倒れる |
+| `keyboard` [キーボード](#計算機と画面) | `kind`（1990年ごろの厚い2色・事務用の黒・平らなアルミ・ゲーム用）、`keys`（104鍵・テンキー無しの87鍵・78鍵・61鍵。種類に合わせるも選べる）、`feet`（奥の足をたたむ・立てる）、`cord`（コードと端子）、`lights`（鍵の間の光）、`stuff`、`caps`（鍵の材料） | |
 | `knife` 包丁 | `long`、`blade`（幅の広い・細い）、`wood`（柄） | |
 | `lamp` 天井の灯り | `kind`（シャンデリア・傘・蛍光灯・天井に付く丸い灯り・紙・中華の灯籠・透かしの真鍮・ろうそくの輪・高い天井の笠）、`wide`、`high`（吊る長さを入れた高さ）、`stuff` | |
 | `lamppost` 街灯 | `high`、`kind`（ガス灯・丸い灯・いまの街灯・石灯籠・たいまつ） | |
 | `lever` 床に立つ操作のレバー | `high`、`stuff` | レバーが倒れる |
 | `letter` 1枚の紙。手紙・書き付け・地図 | `wide`・`deep`、`says`（細かい字・大きな字・地図・なし）、`stuff`（白い紙・古い紙・茶色い紙） | |
+| `laptop` [ノートPC](#計算機と画面) | `kind`（角の丸いアルミの薄型・黒く角ばった仕事用）、`inches`（11〜18）、`ratio`（16:10・16:9・3:2・4:3）、`open`（開く角度。0〜180度。12度より小さいと閉じる。薄型は135度まで）、`thick`（厚み。1がいまのふつう、2 で2000年ごろ）、`shows`（[映る物](#計算機と画面)）、`stuff` | |
 | `laundry` 両手で集めた洗濯物1枚 | `wide`、`stuff`（白い布・綿・青い綿・麻） | |
 | `logo` AI のロゴ | `mark`（Claude Code の小さな生き物・Gemini・Grok・OpenAI・DeepSeek・Qwen・Muse）、`wide`、`thickness`（厚み。1がふつう）、`board`（後ろの板。なし・角の丸い四角・丸）、`foot`（なし・木の台） | |
 | `monitor` [机に置くモニター](#計算機と画面) | `kind`（ブラウン管・初期の液晶・薄型）、`inches`（9〜57。ブラウン管は24まで）、`ratio`（4:3〜32:9）、`turned`（横・縦）、`curve`（曲がり。0.55 が 1800R、1 が 1000R。薄型だけ）、`stands`（台の脚・二股の脚・アーム・なし）、`up`（机から画面の下まで）、`tilt`（後ろへの傾き）、`shows`（映る物）、`lights`（裏と下の光）、`stuff` | |
 | `monument` 段の上の石碑 | `high`、`kind`（とがった石柱・玉の載る柱・立てた石） | |
+| `mouse` [マウス](#計算機と画面) | `kind`（1984年の四角い1ボタン・90年代の2ボタンのボール式・98年の丸型・ホイール付き・薄い一枚もの・ゲーム用・縦に握る形・トラックボール）、`size`（ふつうを1とした倍率）、`hand`（右手用・左手用）、`lies`（ふつうに置く・裏返す。裏のボールや光が見える）、`cord`、`lights`、`stuff` | |
 | `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`drink`（注ぐと入る物。紅茶・緑茶・コーヒー・牛乳・水）、`stuff` | |
 | `necklace` ネックレス（平置き形） | `kind`（チェーン・真珠連・チョーカー・カラー）、`drop`（長さ）、`thick`（太さ）、`pendant`（なし・しずく・丸・ひし形・十字）、`pendantSize`、`metal`、`gem` | |
 | `pen` 筆記具 | `like`（ペン・鉛筆・筆・羽根ペン・棒きれ）、`long` | |
@@ -184,13 +187,19 @@ floor({ kind: "snow", snow: 0.3, trodden: 0.5 }); // 人の通った深雪
 
 ## 計算機と画面
 
-`computer`・`homecomputer`・`monitor`・`bigscreen`・`serverrack`・`quantum` は、画面・ファン・光の作り方（`src/things/kit/` の `pictures.ts`・`screens.ts`・`fans.ts`・`shine.ts`）を共有します。
+`computer`・`homecomputer`・`laptop`・`keyboard`・`mouse`・`monitor`・`bigscreen`・`serverrack`・`quantum` は、画面・鍵盤・ファン・光の作り方（`src/things/kit/` の `pictures.ts`・`desks.ts`・`screens.ts`・`keys.ts`・`fans.ts`・`shine.ts`）を共有します。
 
 ```ts
 computer({ kind: "tower" }); // 90年代のタワー
 computer({ kind: "gaming", cooling: "water", card: "upright", lights: "rainbow" });
 homecomputer(); // 初期のマッキントッシュのような縦型。キーボードとマウス付き
 homecomputer({ kind: "keys" }); // 鍵盤が本体。上に monitor を載せる
+laptop(); // MacBook のような薄型
+laptop({ kind: "business" }); // ThinkPad のような黒い仕事用
+laptop({ kind: "business", ratio: "4:3", thick: 2.2 }); // 2000年ごろの厚い仕事用
+keyboard({ kind: "gaming", keys: "no-numbers" }); // 虹色に光る87鍵
+mouse({ kind: "ball" }); // 90年代のボールマウス
+mouse({ kind: "ball", lies: "back" }); // 裏返して、ボールを見せる
 monitor({ kind: "tube", inches: 15, shows: "text" }); // 文字だけのブラウン管
 monitor({ inches: 49, ratio: "32:9", curve: 1, shows: "game" }); // 湾曲
 bigscreen({ inches: 55, across: 4, rows: 3, stands: "wall", shows: "notice" });
@@ -202,20 +211,23 @@ serverrack({ many: 6, door: "glass", lights: "teal" });
 - **画面と光**は、自分で光る材料（`lit-…`）です。シアターでも GLB でも、まわりの明るさに関係なく同じ色に見えます。
 - **`computer` と `homecomputer` の違い**は、画面や鍵盤が本体と一体かどうかです。`computer` は箱だけなので、`monitor` と並べて使います。
 - `homecomputer` の縦型は白黒の画面です。どの絵も白・灰・黒で描き、窓の並ぶ机は、その頃の線の絵になります。会社の印や名前は付きません。
+- `laptop` も印や名前は付きません。薄型は画面の上の切り欠き・黒い鍵盤・大きなパッド、仕事用は鍵盤の中の赤い点・赤い線の入ったボタン・2つの蝶番で見分けます。窓の並ぶ机は、薄型だけ下に小さな絵が並びます。
+- `computer` と `monitor` には、`keyboard` と `mouse` を手前に並べます。`homecomputer` には、その頃の物が初めから付いています（`beside`）。コードの先は端子で終わり、原点はコードも入れたまん中です。
+- 裏返した `mouse` は、重心の下で支えられる向きまで傾けて置きます。縦に握る形は、横倒しになります。
 - 種類に合わない値は、近い形になります。ブラウン管は24インチと16:9までで、縦にも曲面にもなりません。`bigscreen` の曲がりは、全体で3分の1周までです。
 - 動く所はありません。中を見せるときは `side: "open"` か `side: "glass"` にします。
-- GLB は、`monitor`・`bigscreen`・`quantum` がふつうの値で 5〜9 KB、`homecomputer` は 4.9〜10.4 KB（縦型は 9.9 KB）です。中の見える PC は 16〜18 KB、機器の詰まったラックは1台 12 KB で、目標の 10 KB を越えます。
+- GLB は、`monitor`・`bigscreen`・`quantum` がふつうの値で 5〜9 KB、`homecomputer` は縦型が 9.2 KB、`laptop` は薄型が 10.0 KB、仕事用が 9.6 KB、`keyboard` と `mouse` は種類だけ変えた値で 5 KB 以下です。中の見える PC は 16〜18 KB、機器の詰まったラックは1台 12 KB で、目標の 10 KB を越えます。
 
 ## GLB
 
-`bun scripts/thing.ts <名前>` と `bun scripts/things/keep.ts` が書く GLB は、ウェブ用に詰めた物です。1点 10 KB 以下（ロゴは 5,000 バイト以下）を目標にします（利用者の決定、2026-12-26）。
+`bun scripts/thing.ts <名前>` と `bun scripts/things/keep.ts` が書く GLB は、ウェブ用に詰めた物です。1点 10 KB 以下（ロゴ・キーボード・マウスは 5,000 バイト以下）を目標にします（利用者の決定、2026-12-26）。
 
 - **パラメトリックなのは TypeScript の関数です。** GLB は、選んだ値で固めた1つの結果で、後から値は変えられません。
 - **読む側に meshopt が要ります。** three.js では `new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)` とします。Blender は開けません。Blender などで使うときは `--plain` を付けると、詰めない GLB が `verification-reports/models/things/<名前>-plain.glb` に出ます。大きさは数倍から十数倍です。
-- **縮め方**（`scripts/things/web*.ts`）：左右や前後が同じ形は半分だけ、同じ形の繰り返しは1つだけを持つ。材料の近い部品は1つにまとめ、色は角ごとに持つ。それでも目標を越える物だけ、面を減らす。ずれは長い辺の 0.15% までで、小さな部品は消さない（ロゴの `turns` だけは、曲線を折れ線にしたときの左右の差が残り、最大で 0.8% ずれる）。
-- **角の位置は、長い辺の 1/1200 の刻みです。** それより薄く重ねた物（扉の溝、ガラスと画面の絵など）が同じ面に潰れるときは、刻みを8倍まで細かくします（`web-layers.ts`）。
+- **縮め方**（`scripts/things/web*.ts`）：左右や前後が同じ形は半分だけ、同じ形の繰り返しは1つだけを持つ。材料の近い部品は1つにまとめ、色は角ごとに持つ（表面の3%以下のごく小さい部品は、粗さが違ってもまとめる）。それでも目標を越える物だけ、面を減らす。ずれは長い辺の 0.15% までで、小さな部品は消さない（ロゴの `turns` だけは、曲線を折れ線にしたときの左右の差が残り、最大で 0.8% ずれる）。
+- **角の位置は、長い辺の 1/1200 の刻みです。** それより薄く重ねた物（扉の溝、ガラスと画面の絵など）が同じ面に潰れるときは、刻みを8倍まで細かくします（`web-layers.ts`）。画面の絵とその下のガラスは、面を減らしません。ほかの面を減らした後も、上下が入れ替わっていないことを確かめます。
 - 絵を持つのは、床の柄と、色が移り変わる部品（ロゴやファンの光）だけです。どちらも WebP です。床の柄は、10 KB を越えると半分の細かさまで粗くします。
-- 目標を越えるのは、`computer`（15.9 KB）・`drivingseat`（12.9 KB）・`serverrack`（12.1 KB）・`floor`（11.2 KB。柄の絵が 7.7 KB）の4つです。`test/finished-models.test.ts` が、大きさと、今の形・色・絵と同じことを確かめます。新しい物が越えたら、まず形の側で三角形を減らします。
+- 目標を越えるのは、`computer`（15.8 KB）・`drivingseat`（12.9 KB）・`serverrack`（12.1 KB）・`floor`（11.2 KB。柄の絵が 7.7 KB）の4つです。`test/finished-models.test.ts` が、大きさと、今の形・色・絵と同じことを確かめます。新しい物が越えたら、まず形の側で三角形を減らします。
 
 ## 約束
 

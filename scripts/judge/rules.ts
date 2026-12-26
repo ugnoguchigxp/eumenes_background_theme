@@ -40,7 +40,12 @@ export type Acting = {
 	eyes: Readonly<Record<string, number>>;
 	heads: Readonly<Record<string, number>>;
 	/** How high the ground of a stage is. */
-	groundAt(stage: string, x: number, z: number): number;
+	groundAt(
+		stage: string,
+		x: number,
+		z: number,
+		values?: Readonly<Record<string, unknown>>,
+	): number;
 };
 /** So many seconds of a speaker in a shot, their face so high as this part of the picture. */
 type Glimpse = { shot: string; size: number; long: number };
@@ -76,8 +81,10 @@ export function rulesOf(
 		still: stillIn(tables),
 		faces: facesIn(tables, withOwn(judged.work, registered), {
 			...acting,
-			groundAt: (stage, x, z) =>
-				acting.groundAt(madeOf(judged.work, stage).like, x, z),
+			groundAt(stage, x, z) {
+				const { like, values } = madeOf(judged.work, stage);
+				return acting.groundAt(like, x, z, values);
+			},
 		}),
 		pictures: picturesIn(tables),
 		done: eventsOf(judged).map((it) =>

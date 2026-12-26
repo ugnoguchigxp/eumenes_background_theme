@@ -117,7 +117,7 @@ export const station = {
 	},
 	rows: {
 		means:
-			"how its columns stand: in one row, in two, or only out of the wall behind",
+			"how its columns stand: in one row, in two, or along a wall behind that shuts the platform off",
 		usual: "one",
 		of: ["one", "two", "wall"],
 	},

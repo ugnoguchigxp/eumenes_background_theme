@@ -14,8 +14,8 @@ export function createMcpRoute(works: Works, env: AppEnv, voices: Voices) {
 	const { mcpToken } = env;
 	if (!mcpToken) return new Hono().all("/", (c) => c.notFound());
 	const expected = digest(`Bearer ${mcpToken}`);
-	const mcp = createMcp(works, env, voices);
-	return new Hono().all("/", patient, (c) => {
+	let mcp: ReturnType<typeof createMcp> | undefined;
+	return new Hono().all("/", patient, async (c) => {
 		// (Of one length whatever was sent, so the time it takes to compare them tells nothing.)
 		if (
 			!timingSafeEqual(digest(c.req.header("authorization") ?? ""), expected)
@@ -23,6 +23,7 @@ export function createMcpRoute(works: Works, env: AppEnv, voices: Voices) {
 			c.header("WWW-Authenticate", "Bearer");
 			throw new HttpError(401, "合言葉が違います。");
 		}
-		return mcp.fetch(c.req.raw);
+		mcp ??= createMcp(works, env, voices);
+		return (await mcp).fetch(c.req.raw);
 	});
 }

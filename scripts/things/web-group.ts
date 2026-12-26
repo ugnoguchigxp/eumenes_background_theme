@@ -7,6 +7,8 @@ const ROUGH = 0.1;
 /** And so much, if it is no more than this share of the skin of all. */
 const ANY = 0.2;
 const SMALL = 0.06;
+/** What has no more than that of it may be as rough as it likes: a gap, a screw, the end of a plug. */
+const TINY = 0.03;
 /** So many bytes a triangle takes with its corners, and one more piece. */
 const FACE = 3.5;
 const PIECE = 250;
@@ -76,7 +78,8 @@ function alike(pieces: readonly Piece[]) {
 			const near = own.toSorted(
 				(a, b) => apart(a[0]!, piece) - apart(b[0]!, piece),
 			)[0];
-			if (near && (piece.stuff.lit || apart(near[0]!, piece) <= ANY))
+			const isTiny = skins.get(piece)! <= whole * TINY;
+			if (near && (piece.stuff.lit || isTiny || apart(near[0]!, piece) <= ANY))
 				near.push(piece);
 			else own.push([piece]);
 		}

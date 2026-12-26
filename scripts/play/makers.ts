@@ -12,7 +12,8 @@ import { createKitchen } from "../../src/stages/kitchen";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
 import { createRoom } from "../../src/stages/rooms";
-import { createStationPlatform } from "../../src/stages/station-platform";
+import { createStation } from "../../src/stages/station";
+import { stationStages } from "../../src/stages/station/plan";
 import { createStoneSquare } from "../../src/stages/stone-square";
 import { createTempleVeranda } from "../../src/stages/temple-veranda";
 import { createWaterfallBasin } from "../../src/stages/waterfall-basin";
@@ -30,7 +31,9 @@ export const createMakers = (
 		"garden-pond": createGardenPond,
 		"temple-veranda": createTempleVeranda,
 		"stone-square": createStoneSquare,
-		"station-platform": createStationPlatform,
+		...Object.fromEntries(
+			stationStages.map((name) => [name, createStation(name)]),
+		),
 		"waterfall-basin": createWaterfallBasin,
 		kitchen: createKitchen,
 		room: createRoom,

@@ -6,10 +6,11 @@ import type { Values } from "../src/algorithms/values";
 import { buildRoom, styleNames } from "../src/rooms";
 import type { StagePlan } from "../src/play";
 import { routeOf, walked } from "../src/play/ways";
-import { room, roomFor } from "../src/stages/rooms/plan";
-import { frames, seenFrom, type View } from "../src/stages/rooms/view";
+import { roomFor, roomStages } from "../src/stages/rooms/plan";
+import { frames, seenFrom, type View } from "../src/stages/view";
 import { body } from "./play.fixture";
 
+const { room } = roomStages;
 const values = room.values!;
 /** Anything that may be asked for, as if by somebody who does not care what goes together. */
 function any(of: Values, chance: () => number) {

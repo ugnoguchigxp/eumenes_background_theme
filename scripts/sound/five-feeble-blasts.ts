@@ -44,6 +44,9 @@ export const fiveFeebleBlasts = taleScore("five-feeble-blasts", tale, {
 			{ above: 200 },
 		),
 		glad: modern.glad,
+		bell: once("船の鐘", "A ship's brass bell rung twice", 2.6, -22, {
+			alone: true,
+		}),
 		"music-home": music(
 			"BGM（船のいる場所）",
 			`${band}, a large ship comes home on a calm sea, broad and peaceful`,
@@ -53,7 +56,7 @@ export const fiveFeebleBlasts = taleScore("five-feeble-blasts", tale, {
 		"music-alone": music(
 			"BGM（間に合わない）",
 			`${band}, ticking and uneasy, one person falls further and further behind`,
-			42,
+			100,
 			112,
 		),
 		"music-together": music(
@@ -67,18 +70,23 @@ export const fiveFeebleBlasts = taleScore("five-feeble-blasts", tale, {
 		...inOffice.scenes,
 		home: { around: ["bridge-1"], music: ["music-home-1"] },
 		engine: { around: ["engine-1"], music: [] },
+		dark: { around: ["dead-2"], music: [] },
 		alone: { around: ["dead-1"], music: ["music-alone-1"] },
 		tool: { around: ["dead-2"], music: ["music-alone-1"] },
 		messy: { around: ["dead-1"], music: ["music-alone-1"] },
 		together: { around: ["bridge-2"], music: ["music-together-1"] },
+		met: { around: ["bridge-1"], music: ["music-home-1"] },
 	},
 	deeds: [
 		...inOffice.deeds,
 		["engine feel engineer troubled", "steam-1"],
-		["「電気も、消えました", "down-1"],
-		["「これなら、速い", "keys-1", 1.6],
-		["「百、足す、二百二十四", "keys-2", 2.4],
+		["dark startle chief flinch", "down-1"],
+		["「……まだ、間に合いません", "lose-1", 1.6],
+		["「これなら、速い", "keys-1", 1.4],
+		["「……手が、足りん", "lose-2", 1.2],
+		["met wait usual", "bell-1", 0.2],
+		["「百に、二百二十四", "keys-2", 2.4],
 		["「よし", "glad-1", 0.6],
-		["「一人ではできないことも", "end-1", 5.4],
+		["「それだけで、間に合う", "end-1", 4.6],
 	],
 });

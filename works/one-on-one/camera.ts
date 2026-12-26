@@ -2,7 +2,7 @@
 import type { Seen } from "../../src/player";
 import { eased } from "../../scripts/play/acting/turns";
 import { BLOWS } from "./exchange";
-import type { V } from "./fighter";
+import type { V } from "../../film/fighting/body";
 
 type Shot = {
 	from: number;
@@ -30,7 +30,7 @@ const shots: readonly Shot[] = [
 	{
 		from: BLOWS.hook + 0.2,
 		begins: seen([0.55, 1.05, 3.1], [0.85, 1.08, 0], 34),
-		ends: seen([0.45, 1.1, 2.5], [0.98, 1.14, 0], 32),
+		ends: seen([0.3, 1.14, 3], [0.74, 1.12, 0], 33),
 		over: [3.4, 4.7],
 	},
 	// From low down, as he comes.

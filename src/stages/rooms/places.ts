@@ -11,8 +11,8 @@ import {
 	wallAt,
 } from "../../algorithms/rooms";
 import type { StagePlan, Way } from "../../play";
-import { seenFrom, type View } from "./view";
-import { waysOf } from "./ways";
+import { seenFrom, type View } from "../view";
+import { waysOf } from "../ways";
 
 /** The edge of the table is so far before those who stand at it, and its middle so far aside from the first of them. */
 const TABLE = { before: 0.33, aside: 0.46 };
@@ -467,7 +467,7 @@ export function placesIn(
 					};
 					const marks = marksOf({ door, window, table, middle }, free);
 					if (tries++ === TRIES) continue levels;
-					const ways = waysOf(marks, plan.outline, free);
+					const ways = waysOf(marks, plan.outline, free, { bows: true });
 					if (!ways) continue;
 					return {
 						marks,

@@ -10,6 +10,7 @@ import { acting } from "./act";
 import { blazing } from "./blazing";
 import { bulkOf } from "./bulk";
 import { builtOf } from "./built";
+import { large, largeBody } from "./giants";
 import { facing, shapes, weights } from "./faces";
 import { nodsOff, sighs } from "./outbursts";
 import { buries } from "./signs";
@@ -59,7 +60,8 @@ export function builtFor(model: Model) {
 /** How each moves of whom a script asks for, without anybody drawn. */
 export function bodiesOf(model: Model) {
 	const built = builtFor(model);
-	return (asked: Readonly<Record<string, unknown>>) => built(asked).body;
+	return (asked: Readonly<Record<string, unknown>>) =>
+		largeBody(built(asked).body, castOf(asked).times);
 }
 
 /** How far the eyes are shut of whoever nods off, sighs with relief, has their hand over them, or has fallen flat or on their face, or sleeps: until they get up. (Over a chair they stay open: it is no more than a mishap.) */
@@ -109,7 +111,10 @@ export function createActors(model: Model) {
 		prepareFace(asked: Readonly<Record<string, unknown>>) {
 			of(asked).faces();
 		},
-		body: (asked: Readonly<Record<string, unknown>>) => of(asked).built.body,
+		body(asked: Readonly<Record<string, unknown>>) {
+			const { built, person } = of(asked);
+			return largeBody(built.body, person.times);
+		},
 		/** `asked` is what a work says of one of its cast. */
 		person(asked: Readonly<Record<string, unknown>>): PersonDrawn {
 			const { person, dressed, built, faces } = of(asked);
@@ -118,15 +123,16 @@ export function createActors(model: Model) {
 			const face = facing(one, person, dressed.made.at, faces());
 			const wears = wardrobes(dressed);
 			const act = acting(built, wears.of);
-			const { skin, warmth } = person.look;
-			const bulk = bulkOf(one.group, rig, dressed, skinOf(skin, warmth));
+			const { skin, warmth, tint, hue } = person.look;
+			const tone = skinOf(skin, warmth, tint, hue);
+			const bulk = bulkOf(one.group, rig, dressed, tone);
 			const held = new Matrix4();
 			const { group } = one;
 			group.add(wears.object);
 			const blazes = blazing(group, built);
 			/** How they stand since they were last asked to. */
 			let last: ReturnType<typeof act> | undefined;
-			return {
+			const drawn: PersonDrawn = {
 				object: group,
 				body: built.body,
 				eyes: built.eyes,
@@ -163,6 +169,7 @@ export function createActors(model: Model) {
 					});
 				},
 			};
+			return large(drawn, person.times);
 		},
 	};
 }

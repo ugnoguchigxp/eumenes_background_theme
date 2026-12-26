@@ -25,6 +25,9 @@ export interface Look {
 	skin: number;
 	/** Cool -1 to warm 1. */
 	warmth: number;
+	/** A colour that nobody's skin has, laid over it: how much of it, 0 to 1, and which, in degrees round the wheel (0 red, 120 green, 210 blue). */
+	tint?: number;
+	hue?: number;
 	hair: Hair;
 	iris: Iris;
 	irisSize: number;
@@ -65,6 +68,8 @@ export interface Person {
 	sex: number;
 	/** Years, from 18. */
 	age: number;
+	/** How many times as large as people are: a giant. Only who acts is drawn so (../play/acting/giants.ts). */
+	times?: number;
 	origin: Partial<Record<Origin, number>>;
 	/** How far this person is from the middling one of their kind: 0 not at all, 1 as people are. */
 	variety: number;
@@ -206,6 +211,7 @@ export function settled(wish: Asked): Person {
 		...(asked.costume === undefined ? {} : { costume: asked.costume }),
 		sex,
 		age,
+		...(asked.times === undefined ? {} : { times: asked.times }),
 		origin,
 		variety: asked.variety ?? 0.75,
 		looks: asked.looks ?? looks,
@@ -297,7 +303,13 @@ export function short(person: Person): Asked {
 	for (const name of ["bodySeed", "sex", "age", "origin"] as const)
 		if (!same(person[name], own[name])) out[name] = person[name];
 	const base = settled(out as Asked);
-	for (const name of ["variety", "looks", "drawn", "likeness"] as const)
+	for (const name of [
+		"times",
+		"variety",
+		"looks",
+		"drawn",
+		"likeness",
+	] as const)
 		if (person[name] !== base[name]) out[name] = person[name];
 	for (const name of ["face", "body", "mood"] as const)
 		if (!same(person[name], base[name])) out[name] = person[name];

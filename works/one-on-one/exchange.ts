@@ -4,8 +4,15 @@
  */
 import { Vector3 } from "three";
 import type { Built } from "../../scripts/play/acting/built";
-import { bodied, type Hand, type Moves, type Place, type V } from "./fighter";
-import { guard, lead, rear, writing } from "./moves";
+import {
+	bodied,
+	type Hand,
+	type Moves,
+	type Place,
+	type V,
+} from "../../film/fighting/body";
+import { writing } from "../../film/fighting/writing";
+import { guard, lead, rear } from "./moves";
 
 /** When each blow lands, or goes by. */
 export const BLOWS = {
@@ -152,7 +159,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	bo.key(
 		s,
 		{
-			hips: [-0.43, 0, 0.16],
+			hips: [-0.41, 0, 0.16],
 			turn: [-2, 11, 0],
 			chest: [8, 10, 0],
 			leftHand: { ...lead, at: [-0.3, 0.1, 0.48] },
@@ -161,17 +168,17 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		{ hips: -0.03 },
 	);
 	bo.key(s + 0.07, {
-		hips: [-0.38, 0, 0.17],
+		hips: [-0.36, 0, 0.17],
 		turn: [18, 12, 0],
 		chest: [24, 11, 0],
 	});
 	bo.key(
 		s,
-		{ rightHand: fist(onAsh(s, "arms", [KNUCKLES, 0, 0]), { push: 20 }) },
+		{ rightHand: fist(onAsh(s, "arms", [0.02, 0, 0]), { push: 20 }) },
 		"hit",
 	);
 	bo.key(s + 0.05, {
-		rightHand: fist(onAsh(s, "arms", [KNUCKLES - 0.09, 0, 0]), { push: 20 }),
+		rightHand: fist(onAsh(s, "arms", [-0.07, 0, 0]), { push: 20 }),
 	});
 	bo.step(
 		"left",
@@ -182,16 +189,16 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	bo.key(s + 0.34, { rightHand: rear, leftHand: lead });
 
 	const cover = (near: number): Hand => ({
-		at: [-0.3, 0.4, near],
+		at: [-0.36, 0.4, near],
 		into: [-0.35, 0, -1],
 		along: [-0.12, 1, 0.1],
-		aside: 40,
+		aside: 8,
 		low: 1.7,
 		curl: 3.4,
 	});
 	const covered: Moves = {
 		leftHand: cover(0.62),
-		rightHand: cover(0.56),
+		rightHand: cover(0.62),
 		head: [0, 22, 0, 0.75],
 		chest: [4, 20, 0],
 		hips: [-0.96, 0, 0.17],
@@ -204,14 +211,16 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		head: [0, 10, 0, 1],
 	});
 	ash.key(s - 0.03, { ...covered, face: { angry: 1, shut: 0.35 } });
-	ash.key(s, covered, "burst");
-	ash.key(s + 0.08, {
-		leftHand: cover(0.42),
-		rightHand: cover(0.36),
+	ash.key(s, covered, "hit");
+	// (His arms give way as far as the fist goes on, and no faster: the rest of him takes it up after them.)
+	ash.key(s + 0.06, { leftHand: cover(0.52), rightHand: cover(0.52) });
+	ash.key(s + 0.12, {
+		leftHand: cover(0.44),
+		rightHand: cover(0.4),
 		head: [0, 8, 0, 0.75],
-		chest: [4, 2, 0],
+		chest: [4, 4, 0],
 	});
-	ash.key(s + 0.12, { turn: [-20, -4, 0] });
+	ash.key(s + 0.14, { turn: [-20, -3, 0] });
 	ash.key(s + 0.3, {
 		hips: [-1.28, 0, 0.18],
 		chest: [4, 14, 0],
@@ -1051,7 +1060,13 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		right,
 		at(second: number) {
 			const [a, b] = [left.faceAt(second), right.faceAt(second)];
-			return { ash: left.at(second, b), bo: right.at(second, a) };
+			const ash = left.begun(second, b);
+			const bo = right.begun(second, a);
+			for (const side of ["left", "right"] as const) {
+				ash.arm(side, bo);
+				bo.arm(side, ash);
+			}
+			return { ash, bo };
 		},
 	};
 }

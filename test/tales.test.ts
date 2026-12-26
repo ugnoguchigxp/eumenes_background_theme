@@ -50,7 +50,10 @@ const ABOUT_THREE_MINUTES = [140, 220] as const;
 const longer: Readonly<Record<string, readonly [number, number]>> = {
 	"eight-barrels.json": [420, 600],
 	"five-feeble-blasts.json": [180, 260],
+	"fourth-launch.json": [560, 740],
 	"hairy-patients.json": [180, 260],
+	"the-fluff-robot.json": [180, 260],
+	"thor-the-bride.json": [480, 660],
 };
 
 test("there are twenty-seven of them, those of real people among them", () => {

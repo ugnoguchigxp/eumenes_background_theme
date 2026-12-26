@@ -73,10 +73,14 @@ function askable({ values }: StagePlan, before: [string, StagePlan][]) {
 		Object.entries(values).filter(
 			([value, { means }]) => told[value]?.means === means,
 		);
+	const lacking = (told: Values) =>
+		Object.keys(told).filter((it) => !Object.hasOwn(values, it));
+	/** How much there is less to tell. */
+	const spares = (told: Values) => both(told).length - lacking(told).length;
 	const [as, told] = before
 		.map(([name, it]) => [name, it.values ?? {}] as const)
 		.reduce<readonly [string, Values]>(
-			(best, it) => (both(it[1]).length > both(best[1]).length ? it : best),
+			(best, it) => (spares(it[1]) > spares(best[1]) ? it : best),
 			["", {}],
 		);
 	const shared = Object.fromEntries(both(told));
@@ -94,7 +98,7 @@ function askable({ values }: StagePlan, before: [string, StagePlan][]) {
 		return `${value} (${words}; usually ${usualOf(own)})`;
 	});
 	if (!as) return [`May be asked for in "values": ${list.join("; ")}.`];
-	const less = Object.keys(told).filter((it) => !Object.hasOwn(values, it));
+	const less = lacking(told);
 	const fewer = Object.entries(shared).flatMap(([value, own]) =>
 		choiceOf(own) === choiceOf(told[value]!)
 			? []

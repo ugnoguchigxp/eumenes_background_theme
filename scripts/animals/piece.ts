@@ -26,8 +26,12 @@ export interface Piece extends Held {
 	index: Uint32Array;
 	line?: Float32Array;
 	art: Art;
+	/** Optional [topHex, bottomHex] gradient for lightweight untextured GLB vertex colors. */
+	gradient?: [string, string];
 	thin?: boolean;
 	shadowless?: boolean;
+	/** Optional multiplier for outline shell width (default 1; 0 disables outline). */
+	outlineScale?: number;
 }
 
 /** Vertex normals for indexed triangles; `same` maps duplicate UV-seam vertices to the first corner at that position. */

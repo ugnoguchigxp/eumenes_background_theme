@@ -11,7 +11,7 @@ import type { StageDrawn } from "../../src/player/drawn";
 import type { RoomStuff } from "../../src/parts/rooms/kinds";
 import { planRoom } from "../../src/rooms";
 import { roomDrawn } from "../../src/stages/rooms/drawn";
-import { wholeOf } from "../../src/stages/rooms/view";
+import { wholeOf } from "../../src/stages/view";
 
 export type Asked = Readonly<Record<string, number | string>>;
 /** Where one looks from: degrees to the right of the front, and up; and how far away, next to where all of it is seen. */

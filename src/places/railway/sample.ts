@@ -2,7 +2,7 @@ import { createWriter, Kind, shapes, Wall } from "../../parts/buildings/writer";
 import { Sign } from "../../parts/buildings/signs";
 import { scatter } from "../../parts/rocks/scatter";
 import { turned, works } from "../../parts/works/shape";
-import { STATION, type Chunk } from "./parts";
+import type { Chunk } from "./parts";
 import { CARD } from "./verge";
 
 /** So far under the land that nothing of it is ever seen. */
@@ -26,7 +26,6 @@ export function sampleChunk(): Chunk {
 	put("box", Kind.glow);
 	put("box", Kind.sign);
 	put("box", Kind.sign, Sign.cut);
-	put("box", Kind.sign, STATION);
 	const built = works();
 	turned(
 		built,

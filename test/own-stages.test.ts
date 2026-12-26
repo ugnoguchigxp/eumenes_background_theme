@@ -13,6 +13,7 @@ import {
 	type Work,
 } from "../src/play";
 import { registered as everything } from "../scripts/play/registered";
+import { plansByName } from "../src/stages/plans";
 import sample from "../scripts/play/two-rooms.json" with { type: "json" };
 import { bodies, registered as fixture, twoScenes } from "./play.fixture";
 
@@ -47,6 +48,26 @@ const faultsOf = (raw: unknown) =>
 		kind,
 		...names,
 	]);
+
+test("listing stages and making one of a work's own plan only the stage it uses, once", () => {
+	const built: string[] = [];
+	const stages = plansByName(["wider", "unused"], (name) => {
+		built.push(name);
+		return wider;
+	});
+	const all = { ...fixture, stages };
+	const work = on({ home: { like: "wider", values: { wide: 4 } } });
+	expect(Object.keys(stages)).toEqual(["wider", "unused"]);
+	expect(built).toEqual([]);
+	expect(check(work, all).faults).toEqual([]);
+	const own = withOwn(work, all).stages;
+	expect(Object.keys(own)).toEqual(["wider", "unused", "home"]);
+	expect(own.home!.means).toBe("4 wide");
+	expect(own.wider).toBe(stages.wider);
+	expect(built).toEqual(["wider"]);
+	expect(own.unused).toBe(stages.unused);
+	expect(built).toEqual(["wider", "unused"]);
+});
 
 test("scenes are played on a stage that the work has made, as on the one that it is made of", () => {
 	const work = on({ home: { like: "wider", values: { wide: 4 } } });
