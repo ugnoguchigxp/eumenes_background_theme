@@ -18,6 +18,7 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
+import { type LightCue, SHOCK_LONG } from "./lighting";
 import type { Struck } from "./blows";
 import { striking } from "./striking";
 import { setsOf } from "./gaps";
@@ -183,6 +184,8 @@ export type Timetable = Span &
 		words: (Span & { event: string; who?: string; text: string })[];
 		/** `of`: what is to be seen from near, if the shot is made up (./by-rule.ts). */
 		shots: { from: number; shot: string; of?: Subject }[];
+		/** Lighting cues (explicit overrides and/or automatic cues from ./by-rule.ts). */
+		lights: LightCue[];
 	};
 
 /** Seconds that a pause lasts. */
@@ -414,6 +417,25 @@ function lay(
 				return pauses[event.long];
 			case "shot":
 				table.shots.push({ from, shot: event.shot });
+				return 0;
+			case "light":
+				if (!rule) {
+					if (event.how === "shock") {
+						table.lights.push({
+							from,
+							until: from + SHOCK_LONG,
+							how: "shock",
+							power: 1,
+							...(event.on !== undefined && { on: event.on }),
+						});
+					} else {
+						table.lights.push({
+							from,
+							how: event.how === "auto" ? "off" : event.how,
+							...(event.on !== undefined && { on: event.on }),
+						});
+					}
+				}
 				return 0;
 			case "look":
 				table.people

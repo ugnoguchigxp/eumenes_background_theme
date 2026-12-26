@@ -2,7 +2,7 @@
  * Exports a parametric quadruped as a compact Web-ready GLB file:
  *   - 45-bone skeleton (41 deform + 4 ground-contact toe reference nodes)
  *   - MeshoptSimplifier vertex reduction + merged vertex-colored attachments
- *   - Single 384x384 WebP coat texture (eyes + stripes/markings + hooves)
+ *   - Single 512x512 WebP coat texture (eyes + stripes/markings + hooves)
  *   - Baked 2-step cel shade + combined simplified inside-out outline shell (omitted with `--plain`)
  *   - All 6 animation clips (`idle`, `walk`, `trot`, `run`, `sit`, `graze`) with `extras.speed`
  *     and Int16 quaternions (constant tracks collapsed to 2 keyframes)
@@ -384,12 +384,12 @@ export async function exportAnimalGlb(
 	);
 	for (const node of joints) skin.addJoint(node);
 
-	// Paint single 384x384 WebP coat texture (eyes + markings + nose/hooves/ears)
+	// Paint single 512x512 WebP coat texture (eyes + markings + nose/hooves/ears)
 	const lenZ = Math.max(
 		0.2,
 		animal.rest.tail[8 * 3 + 2]! - animal.rest.head[1 * 3 + 2]!,
 	);
-	const texSize = plain ? 512 : 384;
+	const texSize = 512;
 	const rgba = paintAnimalTexture(
 		family,
 		animal.settled,
@@ -438,14 +438,14 @@ export async function exportAnimalGlb(
 		animal.normal,
 		animal.uv,
 		animal.skin,
-		plain ? 3800 : 1050,
+		plain ? 6000 : 1580,
 	);
 	const eyeSimpIdx = simplifyIndices(
 		animal.at,
 		animal.normal,
 		animal.uv,
 		animal.eye,
-		plain ? 240 : 96,
+		240,
 	);
 	const bodyRawIdx = new Uint32Array(skinSimpIdx.length + eyeSimpIdx.length);
 	bodyRawIdx.set(skinSimpIdx, 0);
@@ -802,11 +802,10 @@ export async function exportAnimalGlb(
 			speed: Number(m.speed.toFixed(4)),
 			seconds: Number(m.seconds.toFixed(4)),
 		});
-		const fps = m.name === "walk" ? 24 : m.speed > 0 ? 14 : 6;
-		const frames = Math.max(
-			m.name === "walk" ? 12 : 6,
-			Math.round(m.seconds * fps),
-		);
+		const frames =
+			m.name === "walk"
+				? 16
+				: Math.max(6, Math.round(m.seconds * (m.speed > 0 ? 14 : 6)));
 		const times = new Float32Array(frames + 1);
 		const rootTrans = new Float32Array((frames + 1) * 3);
 		const activeBones = new Set<number>();

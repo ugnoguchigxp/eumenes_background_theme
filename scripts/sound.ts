@@ -166,7 +166,11 @@ async function hearBack(lines: typeof said) {
 async function putAside() {
 	const used = new Set([...takes, ...said].map(({ file }) => file));
 	const aside = join(out, "unused");
-	for (const each of new Bun.Glob("{,voices/}*.mp3").scanSync(kept)) {
+	// (Bun's Glob finds nothing by `{,voices/}*.mp3`.)
+	const all = ["*.mp3", "voices/*.mp3"].flatMap((it) => [
+		...new Bun.Glob(it).scanSync(kept),
+	]);
+	for (const each of all) {
 		const file = join(kept, each);
 		if (used.has(file)) continue;
 		mkdirSync(aside, { recursive: true });

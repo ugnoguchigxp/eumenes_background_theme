@@ -52,6 +52,7 @@
 | 道 | `paths/lay.ts` の `layPath(...)`、`paths/three.ts` の `createScenePaths(...)` | 道筋、舗装の種類、道ばたの地面の色 | [道](#道) |
 | 砂丘 | `dunes/three.ts` の `createSceneDunes(renderer)`、`dunes/index.ts` の GLSL | 見る場所 | [砂丘](#砂丘) |
 | 魚群 | `shoal/three.ts` の `createSceneShoals(...)` | 群れの並び、見る場所、水中の光、いちばん多いときの数 | [魚群](#魚群) |
+| 電車 | `trains/three.ts` の `createSceneTrains(種類)` | 種類（`steam`・`tgv`・`shinkansen`・`zairai`・`metro`）、両数、種 | 値だけで作る編成。ファイルは読まない（[電車](algorithms.md#電車algorithmstrain)） |
 | 海の生き物 | `creatures/load.ts` の `tryCreature(id, make)`、`creatures/poses.ts` の `createPoses(...)`、`creatures/glsl.ts` | 生き物の名前（`creatures/kinds.ts`） | [海の生き物](#海の生き物) |
 | 鳥 | `birds/three.ts` の `createSceneBirds(...)`、three.js を使わないテーマは `birds/passing.ts` と `birds/poses.ts` | 来かた（`Passage`）、土地ごとの種類と下にある物の高さ（`Haunt`）、目の場所と動き（`Watcher`） | [鳥](#鳥) |
 | 町の土台 | `town/town.ts` の `createSceneTown(...)`、`town/writer.ts` の `createDraft(...)` | 道（`Road`）と、町ごとの作り方と描き方（`Company`） | 街区を作って描く町の本体。4つの町が使う |

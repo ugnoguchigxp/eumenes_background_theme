@@ -274,6 +274,9 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		stages,
 		spells,
 		cast: cast.map(({ id }) => id),
+		large: new Set(
+			cast.flatMap(({ id, person }) => (people?.large?.(person) ? [id] : [])),
+		),
 		things: things.map(({ id }) => id),
 		can: (what) => own(props, kinds.get(what)!)!.can,
 		alike: things.flatMap(({ id, prop }) =>
@@ -430,7 +433,8 @@ function misnamed(
 					: event.do === "gesture"
 						? event.to
 						: undefined;
-			const seen = event.do === "cast" ? event.on : at;
+			const seen =
+				event.do === "cast" || event.do === "light" ? event.on : at;
 			if (seen !== undefined)
 				one(
 					"mark, thing or person",

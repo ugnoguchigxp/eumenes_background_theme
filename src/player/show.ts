@@ -649,7 +649,7 @@ export function createShow({
 			const table = tableAt(tables, second);
 			const own = table && made.get(stageOf(table));
 			if (gone || !table || !own || own.ready < own.came) return;
-			const { objects, air, set, standing, shines } = settingOf(table);
+			const { objects, air, set, standing, shines, lighting } = settingOf(table);
 			const { stage } = own;
 			only(objects, stage.actors);
 			only(air, stage.air);
@@ -685,14 +685,22 @@ export function createShow({
 				for (const { stage } of made.values()) stage.resize(...size);
 				captured = undefined;
 			}
+			const seenFrom = fitted ?? view.seen(scene, plan, heights);
+			const aspect = picture
+				? picture.width / (portrait && !fitted ? Math.round(picture.width / WIDE) : picture.height)
+				: size
+					? size[0] / size[1]
+					: WIDE;
+			const cue = lighting(scene, seenFrom, aspect, second);
 			prints.show(table, stage, { second, hour: scene.hour });
 			stage.draw(
-				fitted ?? view.seen(scene, plan, heights),
+				seenFrom,
 				second,
 				scene.hour,
 				standing(scene),
 				turnedIn(scene),
 				shines(second),
+				cue,
 			);
 			last = { second, table, scene, shot: view.shotOf(scene, plan) };
 			return last;

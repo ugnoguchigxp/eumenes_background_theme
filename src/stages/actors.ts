@@ -25,6 +25,11 @@ import {
 } from "three";
 import type { Atmosphere } from "../parts/climate/atmosphere";
 import { createShines, setShines, type Shine } from "../parts/shine";
+import {
+	createCueLight,
+	setCueLight,
+	type CueLight,
+} from "../parts/stage-light";
 import type { Standing } from "../player/drawn";
 import { ABOVE_SHEET, createContact, type Ground } from "./contact";
 import {
@@ -54,6 +59,8 @@ const EVEN = 0.615;
 const OPEN = new Vector3(0, 0.8, 0.45);
 /** Of the map of the shadows that they throw on each other: so many texels along a side, and so many that one is off what throws it. */
 const FINE = 2048;
+/** Metres from the ground to the top of somebody. */
+const TALL = 1.7;
 const OFF = 2.5;
 
 type Hook = Material["onBeforeCompile"];
@@ -78,9 +85,11 @@ export function createActors(
 	const air = new Group();
 	const head = fragmentHead(surroundings);
 	const shone = createShines();
+	const cued = createCueLight();
 	const own = {
 		...surroundings.lamps?.uniforms,
 		...shone,
+		...cued,
 		uSunDir: shared.uSunDir!,
 		uFog: shared.uFog ?? { value: new Color(0, 0, 0) },
 		uFogDistance: shared.uFogDistance ?? { value: 1e9 },
@@ -213,8 +222,12 @@ export function createActors(
 	function aim(way: Vector3) {
 		box.makeEmpty();
 		for (const one of group.children)
-			if (one.visible)
+			if (one.visible) {
 				box.expandByPoint(middle.setFromMatrixPosition(one.matrixWorld));
+				// (Of a giant, up to where others end who stand there.)
+				const more = one.matrixWorld.getMaxScaleOnAxis() - 1;
+				if (more > 0.01) box.expandByPoint(middle.setY(middle.y + TALL * more));
+			}
 		if (box.isEmpty()) box.expandByPoint(middle.set(0, 0, 0));
 		const half = box.getSize(middle).length() / 2 + 1.25;
 		box.getCenter(middle);
@@ -241,8 +254,10 @@ export function createActors(
 			day: Pick<Atmosphere, "sunStrength" | "sunColour" | "skyAmbient">,
 			standing: readonly Standing[] = [],
 			shines?: readonly Shine[],
+			cue?: CueLight,
 		) {
 			setShines(shone, shines);
+			setCueLight(cued, cue);
 			group.updateMatrixWorld(true);
 			throwShadows(gather());
 			const way = own.uSunDir.value as Vector3;

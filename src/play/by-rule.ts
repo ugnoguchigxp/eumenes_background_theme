@@ -7,6 +7,7 @@
  */
 import { randomOf } from "../algorithms/random";
 import { fallsTo } from "./falling";
+import { COOL, type LightCue, sameLight, SHOCK_LONG } from "./lighting";
 import { type Standing, whereOf } from "./standing";
 import type { Mark, Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
@@ -440,9 +441,197 @@ export function ruling(
 	}
 
 	const heard = listening(table, stage, { seed, look: LOOK, last });
+	const lit = lighting(table, last);
 	return (beat) => {
 		pictured(beat);
 		heard(beat);
+		lit(beat);
+	};
+}
+
+/** Spotlights are earned by longer solos or expressive showpiece gestures. */
+const SPOT_GESTURES: ReadonlySet<string> = new Set([
+	"kneel",
+	"pose",
+	"myself",
+	"cheer",
+]);
+const GLOOM_GESTURES: ReadonlySet<string> = new Set([
+	"despair",
+	"weep",
+	"brood",
+]);
+const BRIGHT_MOODS: ReadonlySet<string> = new Set([
+	"glad",
+	"laughing",
+	"relieved",
+	"smitten",
+]);
+const SPOT_SPEECH = 4;
+
+/** Picks lighting cues beat by beat without peeking ahead; explicit `light` events override until `auto`. */
+function lighting(
+	table: Timetable,
+	last: { speaker?: string },
+): (beat: Laid) => void {
+	const { people, lights, opens } = table;
+	let mode: "auto" | "manual" = "auto";
+	let sustained: LightCue & { since: number } = {
+		from: table.from,
+		how: "off",
+		since: -Infinity,
+	};
+
+	const pushSustained = (
+		next: Pick<LightCue, "how" | "on" | "pov">,
+		at: number,
+		force = false,
+	) => {
+		if (sameLight(sustained, next)) return;
+		const radiantEdge = sustained.how === "radiant" || next.how === "radiant";
+		if (!force && !radiantEdge && at - sustained.since < COOL) return;
+		const cue: LightCue = {
+			from: at,
+			how: next.how,
+			...(next.on !== undefined && { on: next.on }),
+			...(next.pov && { pov: true }),
+		};
+		lights.push(cue);
+		sustained = { ...cue, since: at };
+	};
+
+	const shockAtOf = ({ events, spans, from }: Laid) => {
+		const spring = events.find((it) => it.do === "comeOpen");
+		if (spring && spring.do === "comeOpen")
+			return opens.get(spring.what)?.from ?? spans[events.indexOf(spring)]!.from;
+		const startleIndex = events.findIndex((it) => it.do === "startle");
+		if (startleIndex >= 0) return spans[startleIndex]!.from;
+		const feelIndex = events.findIndex(
+			(it) => it.do === "feel" && it.mood === "surprised",
+		);
+		if (feelIndex >= 0) return spans[feelIndex]!.from;
+		return from;
+	};
+
+	const addShock = (at: number, on?: string, power = 1) => {
+		lights.push({
+			from: at,
+			until: at + SHOCK_LONG,
+			how: "shock",
+			power,
+			...(on !== undefined && { on }),
+		});
+	};
+
+	const targetOf = (who: string, { now }: Laid): string | undefined => {
+		const candidates = [
+			now.looks.get(who),
+			people.get(who)?.looks.at(-1)?.at,
+			last.speaker,
+		];
+		return candidates.find(
+			(it) =>
+				it !== undefined &&
+				it !== who &&
+				now.people.has(it) &&
+				now.at.has(it),
+		);
+	};
+
+	return (beat) => {
+		const { events, spans, from, now } = beat;
+		const explicit = events.find((it) => it.do === "light");
+		if (explicit && explicit.do === "light") {
+			if (explicit.how === "auto") {
+				mode = "auto";
+			} else if (explicit.how === "shock") {
+				addShock(shockAtOf(beat), explicit.on, 1);
+				return;
+			} else {
+				mode = "manual";
+				pushSustained(
+					{
+						how: explicit.how,
+						...(explicit.on !== undefined && { on: explicit.on }),
+					},
+					from,
+					true,
+				);
+				return;
+			}
+		}
+		if (mode === "manual") return;
+
+		// Momentary shock pulses.
+		const startle = events.find((it) => it.do === "startle");
+		const comeOpen = events.find((it) => it.do === "comeOpen");
+		const surprised = events.find(
+			(it) => it.do === "feel" && it.mood === "surprised",
+		);
+		if (comeOpen && comeOpen.do === "comeOpen") {
+			const at =
+				opens.get(comeOpen.what)?.from ?? spans[events.indexOf(comeOpen)]!.from;
+			addShock(at, startle && "who" in startle ? startle.who : comeOpen.what, 1);
+		} else if (startle && startle.do === "startle") {
+			const at = spans[events.indexOf(startle)]!.from;
+			addShock(at, startle.who, startle.how === "flinch" ? 0.55 : 1);
+		} else if (surprised && surprised.do === "feel") {
+			const at = spans[events.indexOf(surprised)]!.from;
+			addShock(at, surprised.who, 0.75);
+		}
+
+		// Sustained lighting priority: radiant (subjective POV) > spotlight > gloom > off.
+		const smitten = [...now.moods].find(
+			([who, mood]) => mood === "smitten" && now.at.has(who),
+		)?.[0];
+		if (smitten !== undefined) {
+			const beloved = targetOf(smitten, beat);
+			if (beloved !== undefined) {
+				pushSustained({ how: "radiant", on: beloved, pov: true }, from);
+				return;
+			}
+		}
+
+		const says = events.flatMap((it, i) =>
+			it.do === "say" ? [{ who: it.who, long: spans[i]!.to - spans[i]!.from }] : [],
+		);
+		const speakers = new Set(says.map(({ who }) => who));
+		const speechLong = says.reduce((sum, { long }) => sum + long, 0);
+		const showpiece = events.find(
+			(it) => it.do === "gesture" && SPOT_GESTURES.has(it.how),
+		);
+		if (showpiece && showpiece.do === "gesture") {
+			pushSustained({ how: "spotlight", on: showpiece.who }, from);
+			return;
+		}
+		if (speakers.size === 1 && speechLong >= SPOT_SPEECH) {
+			const [speaker] = speakers;
+			pushSustained({ how: "spotlight", on: speaker! }, from);
+			return;
+		}
+
+		const hasBright = events.some(
+			(it) => it.do === "feel" && BRIGHT_MOODS.has(it.mood),
+		);
+		const gloomEvent = events.find(
+			(it) =>
+				(it.do === "feel" && (it.mood === "sad" || it.mood === "troubled")) ||
+				(it.do === "gesture" && GLOOM_GESTURES.has(it.how)),
+		);
+		const gloomyNow = !hasBright
+			? [...now.moods].find(
+					([who, mood]) =>
+						(mood === "sad" || mood === "troubled") && now.at.has(who),
+				)?.[0]
+			: undefined;
+		const gloomy =
+			gloomEvent && "who" in gloomEvent ? gloomEvent.who : gloomyNow;
+		if (gloomy !== undefined) {
+			pushSustained({ how: "gloom", on: gloomy }, from);
+			return;
+		}
+
+		pushSustained({ how: "off" }, from);
 	};
 }
 /** Has eyes go to whoever speaks, and says at the end who that was last. */

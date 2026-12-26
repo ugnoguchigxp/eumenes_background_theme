@@ -8,6 +8,7 @@ import { type AskedAnimal, settled } from "../scripts/animals/asked";
 import { type AnimalBank, readAnimalBank } from "../scripts/animals/model";
 import type { MotionFrame } from "../scripts/animals/motion";
 import { paintAnimalTexture } from "../scripts/animals/paint";
+import { softenJoints } from "../scripts/animals/skin";
 import { facing } from "../scripts/animals/piece";
 import {
 	applyAffineLBS,
@@ -106,6 +107,7 @@ export function createFilmAnimal(
 	);
 	const rgba = paintAnimalTexture(family, s, lenZ / animal.shoulderHeight, 512);
 	const coatTex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+	coatTex.minFilter = coatTex.magFilter = THREE.LinearFilter;
 	coatTex.colorSpace = THREE.SRGBColorSpace;
 	coatTex.flipY = false;
 	coatTex.needsUpdate = true;
@@ -214,6 +216,11 @@ export function createFilmAnimal(
 			const fk = rotateBoneChain(animal.rest, frame.rotations);
 			applyAffineLBS(animal.at, animal.of, animal.hold, fk.matrices, posedAt);
 
+			softenJoints(
+				family,
+				posedAt,
+				Math.min(1, Math.max(0, -frame.rootOffsetY / H - 0.1) * 4),
+			);
 			// Shift by rootOffsetY and clamp lowest body vertex >= 0 so boards never clip paws/belly
 			const nV = posedAt.length / 3;
 			let minV = Infinity;

@@ -1,6 +1,6 @@
 /** All that can be wrong with a work: each has a kind and the names it is about, so that others can say it in words of their own. */
 
-type Part = "body" | "hands" | "eyes" | "face" | "thing" | "picture";
+type Part = "body" | "hands" | "eyes" | "face" | "thing" | "picture" | "lighting";
 type Missing =
 	| "stage"
 	| "mark"
@@ -59,7 +59,7 @@ const sentences = {
 		'the scene before it is on another stage: it begins with "at"',
 	unwritten: () => "the words are not written yet",
 	busy: (part: Part, name: string, with_: string) =>
-		`${{ picture: "the picture", thing: name, body: `the body of ${name}`, hands: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
+		`${{ picture: "the picture", lighting: "the lighting", thing: name, body: `the body of ${name}`, hands: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
 	byItself: (what: string) =>
 		`nobody opens ${what} with their hands: it comes open without "who"`,
@@ -98,6 +98,8 @@ const sentences = {
 		`there is no room behind ${who} at ${at} to fall flat or stagger back`,
 	noRoomAhead: (who: string, at: string) =>
 		`there is no room before ${who} at ${at} to fall on their face`,
+	isGiant: (who: string) =>
+		`${who} is several times as large as others: they cannot pick up, put down, open or hand over things, sit, or do something with another; what they are to have, they hold from the beginning`,
 	fallsOn: (who: string, other: string) =>
 		`${who} would fall on ${other}, which is right there`,
 	staggersInto: (who: string, other: string) =>
@@ -133,6 +135,7 @@ const sentences = {
 		what
 			? `to ${how} with it, "on" has to be a ${what}`
 			: `to ${how}, nothing is said in "on"`,
+	lightOn: (how: string) => `to light "${how}", nothing is said in "on"`,
 	shutIn: (what: string, in_: string) =>
 		`${what} is shut in ${in_}, which has to be opened first`,
 	openAlready: (what: string) =>

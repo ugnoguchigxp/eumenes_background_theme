@@ -23,7 +23,7 @@ const stood = { at: [-0.17, 0.15], yaw: 24 } as const;
 
 export const kouchi: Throw = {
 	name: "小内刈",
-	breaks: "崩し　背負投と見せて引き、相手をかかとへこらえさせる",
+	breaks: "崩し　背負投と見せて、かかとに乗せる",
 	says: "小内刈　踏ん張ったかかとを、内側から刈る",
 	sets: 1.06,
 	steps: [0.4, LATER + 0.64, LATER + LANDS + 0.06],
@@ -83,9 +83,9 @@ export const kouchi: Throw = {
 };
 /** The throw itself, as if it began by itself. */
 function throws(white: Writer, blue: Writer) {
-	white.step("left", [0.36, 0.64], { at: [-0.44, 0.2], yaw: 46 }, 0.05);
+	white.step("left", [0.36, 0.64], { at: [-0.36, 0.2], yaw: 46 }, 0.05);
 	white.plain(0.72, {
-		hips: [-0.42, 0.02, 0.12],
+		hips: [-0.36, 0.02, 0.12],
 		turn: [16, 8, 0],
 		chest: [8, 10, 0],
 		head: [0, 6, 0, 0.6],
@@ -104,8 +104,8 @@ function throws(white: Writer, blue: Writer) {
 			yaw: 50,
 			knee: [0.7, 0, 1],
 		},
-		hips: [-0.31, 0.03, 0.16],
-		turn: [22, 10, -4],
+		hips: [-0.23, 0.03, 0.16],
+		turn: [18, 14, -4],
 		chest: [2, 12, -4],
 	});
 	white.plain(REAPS + 0.26, {
@@ -116,18 +116,18 @@ function throws(white: Writer, blue: Writer) {
 			yaw: 44,
 			knee: [0.8, 0, 1],
 		},
-		hips: [-0.2, 0.04, 0.16],
-		turn: [4, 20, -4],
+		hips: [-0.08, 0.04, 0.17],
+		turn: [4, 26, -4],
 		chest: [-6, 16, -4],
 		rightHand: lapel(),
 	});
 	white.plain(
 		LANDS + 0.06,
-		{ right: { at: [0.08, -0.16], yaw: -4, knee: [0.2, 0, 1] } },
+		{ right: { at: [0.22, -0.18], yaw: -4, knee: [0.2, 0, 1] } },
 		"stop",
 	);
 	white.plain(LANDS, {
-		hips: [0.02, 0.06, 0.24],
+		hips: [0.08, 0.06, 0.24],
 		turn: [-4, 42, 0],
 		chest: [-6, 28, 0],
 		head: [0, 6, 0, 0.8],
@@ -135,17 +135,17 @@ function throws(white: Writer, blue: Writer) {
 	});
 	white.plain(LANDS + 0.1, { rightHand: free });
 	const stoops: Moves = {
-		hips: [0.06, 0.05, 0.26],
+		hips: [0.14, 0.05, 0.28],
 		turn: [-4, 42, 0],
 		chest: [-6, 28, 0],
 	};
-	leaves(white, LANDS + 0.55, stoops, [-0.08, 0.02, 0.05]);
+	leaves(white, LANDS + 0.55, stoops, [0, 0.02, 0.05]);
 
 	// ---- With no foot to stand on he goes down behind himself: seat, back, and the free arm with it.
 	const taken = near("right_foot", [-0.2, 0.03, -0.1]);
 	blue.plain(REAPS, {
-		hips: [-0.36, -0.1, 0.13],
-		turn: [12, -21, 11],
+		hips: [-0.42, -0.1, 0.14],
+		turn: [12, -26, 12],
 		chest: [0, 2, 3],
 		head: [0, 14, 0, 0.6],
 		right: { at: [0.03, -0.13], yaw: -10, heel: -8 },
@@ -159,8 +159,8 @@ function throws(white: Writer, blue: Writer) {
 	});
 	blue.plain(REAPS + 0.24, {
 		right: { at: taken, yaw: -14, heel: -20, loose: 0.6 },
-		hips: [-0.54, 0, 0.27],
-		turn: [8, -36, 6],
+		hips: [-0.6, 0, 0.29],
+		turn: [8, -40, 6],
 		chest: [0, 12, 0],
 		head: [0, 26, 0, 0.3],
 		leftHand: ready,

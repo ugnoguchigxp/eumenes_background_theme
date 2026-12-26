@@ -8,13 +8,16 @@ import {
 	type Timetable,
 } from "../play";
 import type { Shine } from "../parts/shine";
+import type { StageCue } from "../parts/stage-light";
 import type {
 	MakeSpell,
 	PersonDrawn,
 	PropDrawn,
+	Seen,
 	StageDrawn,
 	Standing,
 } from "./drawn";
+import { createLightingRig } from "./lighting";
 import { placing } from "./places";
 import { castOn, shining } from "./spells";
 
@@ -39,6 +42,8 @@ export type Setting = {
 	standing(scene: Scene): Standing[];
 	/** The light that is there for a moment. */
 	shines(second: number): Shine[];
+	/** Dramatic lighting state and air meshes updated for the current camera and second. */
+	lighting(scene: Scene, seen: Seen, aspect: number, second: number): StageCue | undefined;
 	/** Lets go of what was made for this scene alone. */
 	dispose(): void;
 };
@@ -155,20 +160,51 @@ export function setting({
 		}),
 	);
 	const drawn = [...spells.values()];
+	const indoor = plan.narrow === true;
+	const rig = createLightingRig(indoor);
+	const locate = (id: string) => {
+		const person = people.get(id);
+		if (person?.object.visible) {
+			const head = person.head();
+			const { x, y, z } = person.object.position;
+			return { foot: [x, y, z] as const, head: head.at };
+		}
+		const thing = things.get(id);
+		if (thing?.object.visible) {
+			place.setFromMatrixPosition(thing.object.matrix);
+			return {
+				foot: [place.x, place.y, place.z] as const,
+				head: [place.x, place.y + 0.5, place.z] as const,
+			};
+		}
+		const mark = plan.marks[id];
+		if (mark) {
+			const [mx, mz] = mark.at;
+			const my = groundAt(mx, mz);
+			return {
+				foot: [mx, my, mz] as const,
+				head: [mx, my + 1.35, mz] as const,
+			};
+		}
+		return undefined;
+	};
 	return {
 		objects: [
 			...[...people.values(), ...things.values()].map(({ object }) => object),
 			// (Most have nothing solid; it would count as somebody for whom the sun's shadows are drawn.)
 			...drawn.flatMap(({ solid }) => (solid.children.length ? [solid] : [])),
 		],
-		air: drawn.map(({ object }) => object),
+		air: [...drawn.map(({ object }) => object), rig.object],
 		set(second) {
 			for (const [{ from }, own] of spells) own.set(second - from);
 			return stood(second).scene;
 		},
 		shines: (second) => shining(spells, second),
+		lighting: (scene, seen, aspect, second) =>
+			rig.update(scene.light, seen, aspect, second, locate),
 		dispose() {
 			for (const own of drawn) own.dispose();
+			rig.dispose();
 		},
 		standing: (scene) => [
 			...[...people.values()]
@@ -186,12 +222,16 @@ export function setting({
 							.set(...at)
 							.applyMatrix4(object.matrix)
 							.toArray();
+					// (What a giant holds is as many times as large.)
+					const times = object.matrix.getMaxScaleOnAxis();
 					return {
 						object,
 						bulks: bulks(scene.things.get(id)!.open ?? 0).map((bulk) => ({
 							...bulk,
 							from: on(bulk.from),
 							to: on(bulk.to),
+							round: bulk.round * times,
+							...(bulk.high !== undefined && { high: bulk.high * times }),
 						})),
 					};
 				}),

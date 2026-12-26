@@ -59,7 +59,7 @@ const sounds = {
 	),
 	boulder: once(
 		"岩が落ちてくる",
-		"A huge rock crashing down onto the ground, one deep heavy thud",
+		"A large boulder slamming into the ground, stones and dirt scattering after it",
 		1.8,
 		-17,
 		{ above: 30, takes: 3 },
@@ -163,7 +163,7 @@ const sounds = {
 	"music-wall": music(
 		"BGM（大きなお客）",
 		`${folk}, a clumsy giant comes near, low plucked strings on tiptoe, comic suspense`,
-		34,
+		46,
 		96,
 	),
 	"music-proud": music(
@@ -217,13 +217,13 @@ const sounds = {
 	"music-eaten": music(
 		"BGM（八日間）",
 		`${folk}, sneaky tiptoeing plucked strings, short phrases with pauses`,
-		65,
+		76,
 		100,
 	),
 	"music-hammer": music(
 		"BGM（返ってきたハンマー）",
 		"instrumental, Nordic folk music, solemn low strings and a slow frame drum, suspense that grows step by step, no vocals",
-		66,
+		78,
 		76,
 	),
 	"music-home": music(
@@ -317,13 +317,13 @@ export const thorTheBride: Score = {
 			{ event: "bringing use lift", clip: "cloth-1", after: 1.1 },
 			{ event: "bringing startle back thrym", clip: "gasp-2" },
 			{ event: "bringing cast hammer", clip: "crack-3" },
-			{ event: "bringing cast thrym", clip: "thunder-1" },
+			{ event: "bringing cast thrym", clip: "thunder-1", after: 0.8 },
 			{ event: "bringing startle down", clip: "slam-2", after: 0.9 },
 			{ event: "home gesture laugh", clip: "giant-1", after: 0.4 },
 			{ event: "home cast bench", clip: "boulder-1", after: 1.2 },
 			{ event: "home cast thunder", clip: "thunder-2", after: 0.3 },
 			{ event: "home startle down", clip: "boulder-3", after: 1 },
-			{ event: "「ひげの言い訳が", clip: "end-2", after: 6.5 },
+			{ event: "「この話は、七百年", clip: "end-2", after: 11 },
 		],
 	},
 };

@@ -540,7 +540,7 @@
 			"id": "choking",
 			"title": "止まる工場",
 			"stage": "factory",
-			"time": "night",
+			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -606,7 +606,8 @@
 						}
 					]
 				}
-			]
+			],
+			"weather": "cloudy"
 		},
 		{
 			"id": "better",
@@ -710,7 +711,7 @@
 			"id": "what-for",
 			"title": "何のため",
 			"stage": "factory",
-			"time": "night",
+			"time": "evening",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -865,7 +866,8 @@
 						}
 					]
 				}
-			]
+			],
+			"weather": "cloudy"
 		},
 		{
 			"id": "listen",
@@ -995,7 +997,7 @@
 			"id": "rule",
 			"title": "五つの順番",
 			"stage": "factory",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1026,12 +1028,17 @@
 					"events": [
 						{
 							"id": "e56",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e57",
 							"do": "feel",
 							"who": "musk",
 							"mood": "calm"
 						},
 						{
-							"id": "e57",
+							"id": "e58",
 							"do": "narrate",
 							"text": "一、必要なのか、疑う。二、いらなければ、捨てる。三、簡単にする。四、速くする。五、最後に、機械に任せる。"
 						}
@@ -1041,13 +1048,13 @@
 					"id": "b36",
 					"events": [
 						{
-							"id": "e58",
+							"id": "e59",
 							"do": "look",
 							"who": "musk",
 							"at": "worker"
 						},
 						{
-							"id": "e59",
+							"id": "e60",
 							"do": "narrate",
 							"text": "ところが、あのマットのときは、五番から、始めていました。"
 						}
@@ -1057,13 +1064,13 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e60",
+							"id": "e61",
 							"do": "feel",
 							"who": "musk",
 							"mood": "troubled"
 						},
 						{
-							"id": "e61",
+							"id": "e62",
 							"do": "say",
 							"who": "musk",
 							"text": "私は、これを、逆からやってしまった。それも、一度では、ない。"
@@ -1074,13 +1081,13 @@
 					"id": "b38",
 					"events": [
 						{
-							"id": "e62",
+							"id": "e63",
 							"do": "feel",
 							"who": "musk",
 							"mood": "troubled"
 						},
 						{
-							"id": "e63",
+							"id": "e64",
 							"do": "say",
 							"who": "musk",
 							"text": "賢い技術者が、いちばんやりがちな間違いは、たぶん、これだ。いらない物を、良くしてしまう。"
@@ -1106,13 +1113,13 @@
 					"id": "b39",
 					"events": [
 						{
-							"id": "e64",
+							"id": "e65",
 							"do": "feel",
 							"who": "junior",
 							"mood": "troubled"
 						},
 						{
-							"id": "e65",
+							"id": "e66",
 							"do": "say",
 							"who": "junior",
 							"text": "きのう、みんなに、聞いて回りました。あの報告書は、だれも、読んでいませんでした。"
@@ -1123,7 +1130,7 @@
 					"id": "b40",
 					"events": [
 						{
-							"id": "e66",
+							"id": "e67",
 							"do": "wait",
 							"long": "short"
 						}
@@ -1133,13 +1140,13 @@
 					"id": "b41",
 					"events": [
 						{
-							"id": "e67",
+							"id": "e68",
 							"do": "feel",
 							"who": "junior",
 							"mood": "sad"
 						},
 						{
-							"id": "e68",
+							"id": "e69",
 							"do": "say",
 							"who": "junior",
 							"text": "……三か月、かかりました。"
@@ -1150,13 +1157,13 @@
 					"id": "b42",
 					"events": [
 						{
-							"id": "e69",
+							"id": "e70",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e70",
+							"id": "e71",
 							"do": "say",
 							"who": "senior",
 							"text": "では、どうする。"
@@ -1167,7 +1174,7 @@
 					"id": "b43",
 					"events": [
 						{
-							"id": "e71",
+							"id": "e72",
 							"do": "say",
 							"who": "junior",
 							"text": "まず、来週は、出さないでみます。困る人がいたら、元に戻します。"
@@ -1178,13 +1185,13 @@
 					"id": "b44",
 					"events": [
 						{
-							"id": "e72",
+							"id": "e73",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e73",
+							"id": "e74",
 							"do": "say",
 							"who": "senior",
 							"text": "いいね。まず、うたがう。確かめてから、捨てる。その順番だ。"
@@ -1211,13 +1218,13 @@
 					"id": "b45",
 					"events": [
 						{
-							"id": "e74",
+							"id": "e75",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e75",
+							"id": "e76",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1228,13 +1235,13 @@
 					"id": "b46",
 					"events": [
 						{
-							"id": "e76",
+							"id": "e77",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e77",
+							"id": "e78",
 							"do": "say",
 							"who": "senior",
 							"text": "もっと良くする前に、「それは、必要なのか」を、聞く。"
@@ -1245,13 +1252,13 @@
 					"id": "b47",
 					"events": [
 						{
-							"id": "e78",
+							"id": "e79",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e79",
+							"id": "e80",
 							"do": "narrate",
 							"text": "いらない仕事は、どんなに上手にやっても、いらない仕事の、ままだからです。"
 						}
@@ -1261,7 +1268,7 @@
 					"id": "b48",
 					"events": [
 						{
-							"id": "e80",
+							"id": "e81",
 							"do": "narrate",
 							"text": "マスクの言葉は、インタビューなどから、訳して、短くしました。本人から見た話なので、ほかの人から見ると、違うかもしれません。"
 						}
@@ -1271,7 +1278,7 @@
 					"id": "b49",
 					"events": [
 						{
-							"id": "e81",
+							"id": "e82",
 							"do": "narrate",
 							"text": "工場の人のせりふの一部と、会社の二人の話は、創作です。"
 						}

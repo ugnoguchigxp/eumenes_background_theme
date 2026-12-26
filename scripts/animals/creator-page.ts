@@ -13,7 +13,9 @@ import {
 } from "./dials";
 import { exportAnimalGlb } from "./file";
 import { readAnimalBank } from "./model";
-import { buildMotion } from "./motion";
+import { facing } from "./piece";
+import { softenJoints } from "./skin";
+import { buildLieMotion, buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
 import { ALL_SPECIES_NAMES, another, SPECIES_PRESETS } from "./species";
@@ -64,14 +66,15 @@ async function main() {
 	scene.add(activeGroup);
 
 	let state: AskedAnimal = { species: "shiba", seed: 12, dials: {} };
-	let activeMotion: MotionKind = "idle";
+	let activeMotion: MotionKind | "lie" = "idle";
+	function selectedMotion() {
+		const a = currentAnimal;
+		return activeMotion === "lie"
+			? buildLieMotion(a.rest, a.family, a.shoulderHeight)
+			: buildMotion(activeMotion, a.rest, a.family, a.shoulderHeight);
+	}
 	let currentAnimal = makeAnimal(bank, settled(state), { applyPose: false });
-	let currentMotion = buildMotion(
-		activeMotion,
-		currentAnimal.rest,
-		currentAnimal.family,
-		currentAnimal.shoulderHeight,
-	);
+	let currentMotion = selectedMotion();
 	let skinGeo: THREE.BufferGeometry | null = null;
 	let outGeo: THREE.BufferGeometry | null = null;
 	let pieceGeos: Array<{
@@ -105,12 +108,7 @@ async function main() {
 
 		const s = settled(state);
 		currentAnimal = makeAnimal(bank, s, { applyPose: false });
-		currentMotion = buildMotion(
-			activeMotion,
-			currentAnimal.rest,
-			currentAnimal.family,
-			currentAnimal.shoulderHeight,
-		);
+		currentMotion = selectedMotion();
 
 		const family = bank.families[currentAnimal.family];
 		const lenZ = Math.max(
@@ -124,6 +122,7 @@ async function main() {
 			512,
 		);
 		const tex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+		tex.minFilter = tex.magFilter = THREE.LinearFilter;
 		tex.colorSpace = THREE.SRGBColorSpace;
 		tex.flipY = false;
 		tex.needsUpdate = true;
@@ -289,7 +288,7 @@ async function main() {
 		spWrap.appendChild(b);
 	}
 	const motWrap = document.getElementById("motion-chips")!;
-	for (const m of MOTION_KINDS) {
+	for (const m of [...MOTION_KINDS, "lie"] as const) {
 		const b = document.createElement("button");
 		b.className = `chip ${m === activeMotion ? "active" : ""}`;
 		b.textContent = m;
@@ -298,12 +297,7 @@ async function main() {
 			motWrap
 				.querySelectorAll("button")
 				.forEach((x) => x.classList.toggle("active", x === b));
-			currentMotion = buildMotion(
-				activeMotion,
-				currentAnimal.rest,
-				currentAnimal.family,
-				currentAnimal.shoulderHeight,
-			);
+			currentMotion = selectedMotion();
 		};
 		motWrap.appendChild(b);
 	}
@@ -472,6 +466,13 @@ async function main() {
 				currentAnimal.hold,
 				fk.matrices,
 			);
+			const family = bank.families[currentAnimal.family];
+			if (activeMotion === "sit" || activeMotion === "lie")
+				softenJoints(family, posed, 1);
+			const nrm = facing(posed, skinGeo.index!.array, family.same);
+			const nAttr = skinGeo.getAttribute("normal") as THREE.BufferAttribute;
+			nAttr.set(nrm);
+			nAttr.needsUpdate = true;
 			const posAttr = skinGeo.getAttribute("position") as THREE.BufferAttribute;
 			const outAttr = outGeo.getAttribute("position") as THREE.BufferAttribute;
 			const lw = outlineWidthFor(currentAnimal.shoulderHeight);
@@ -482,9 +483,9 @@ async function main() {
 				posAttr.setXYZ(v, x, y, z);
 				outAttr.setXYZ(
 					v,
-					x + currentAnimal.normal[v * 3]! * lw,
-					y + currentAnimal.normal[v * 3 + 1]! * lw,
-					z + currentAnimal.normal[v * 3 + 2]! * lw,
+					x + nrm[v * 3]! * lw,
+					y + nrm[v * 3 + 1]! * lw,
+					z + nrm[v * 3 + 2]! * lw,
 				);
 			}
 			posAttr.needsUpdate = true;
@@ -502,6 +503,7 @@ async function main() {
 				);
 			}
 			pa.needsUpdate = true;
+			pg.geo.computeVertexNormals();
 			if (pg.out && pg.outlineScale > 0) {
 				const oa = pg.out.getAttribute("position") as THREE.BufferAttribute;
 				const lw =

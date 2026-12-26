@@ -71,6 +71,8 @@ export type Known = {
 	rises(what: string): number;
 	/** Where one sits on a thing, if one can. */
 	sits: ReturnType<typeof sittable>;
+	/** People who are several times as large as others. */
+	large: ReadonlySet<string>;
 	/** Things that nobody knows how to make: where one is, nothing can be shown. */
 	lost: Set<string>;
 	/** Whoever and whatever is wanted otherwise than they can be had: where one is, nothing is played. */
@@ -99,6 +101,19 @@ const doers = (event: Event, { people, wears }: Standing) =>
 		event.do === "together" ? event.with : undefined,
 		...(event.do === "use" ? [event.on, wearerOf(event, wears)] : []),
 	].filter((it) => it !== undefined && people.has(it)) as string[];
+/**
+ * Whether somebody is too large for an event. What lies about, seats and other people are not made for whoever is
+ * several times as large; what they have in their hands is as large as they are, and with that alone they do what they like.
+ */
+const tooLarge = (event: Event, now: Standing, { large }: Known) => {
+	const hands =
+		["pickUp", "putDown", "open", "give", "sit", "together"].includes(
+			event.do,
+		) ||
+		(event.do === "use" &&
+			(event.on !== undefined || now.holds.get(event.who) !== event.what));
+	return hands ? doers(event, now).find((it) => large.has(it)) : undefined;
+};
 /** Metres that whoever falls flat takes to either side of them. */
 const WIDE = 0.45;
 /** Where somebody lies, or comes to lie who falls so: from their feet to their head. */
@@ -213,6 +228,8 @@ export function wrongWith(
 			? undefined
 			: doers(event, now).find((it) => down.has(it));
 	if (lies !== undefined) return three(said("lies", [lies]));
+	const giant = tooLarge(event, now, known);
+	if (giant !== undefined) return three(said("isGiant", [giant]));
 	const sat = stuck(event, stage, now, known);
 	if (sat) return sat;
 	const missed = beyond(event, stage, now);
@@ -358,6 +375,11 @@ export function wrongWith(
 				? undefined
 				: four(said("outOfReach", [who, here, to, there]));
 		}
+		case "light":
+			return (event.how === "off" || event.how === "auto") &&
+				event.on !== undefined
+				? three(said("lightOn", [event.how]))
+				: undefined;
 		case "together": {
 			const { who, with: other } = event;
 			if (who === other) return three(said("oneself", ["together"]));

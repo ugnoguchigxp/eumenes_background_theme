@@ -83,7 +83,7 @@
 | お礼は、パスタ三かご（ディカプリオ、2026年） | ニッキー・グレイザー `woman-lively`、配達の人 `young-woman-bright` |
 | 一人では、間に合わない（ハッチンスの、軍艦の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、班長 `man-rough`、記録係 `young-man-serious`、機関室の人 `man-calm`、エドウィン・ハッチンス `older-man-kind` |
 | 数字を覚えない、パイロット（ハッチンスの、操縦室の調査） | 若い社員 `young-man-bright`、先輩 `woman-low`、機長 `man-calm`、副操縦士 `woman-firm`、エドウィン・ハッチンス `older-man-kind` |
-| いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively`、お客さん `woman-lively`、二人目のお客さん `older-man-kind`、三人目のお客さん `man-soft` |
+| いちばん困っている人に、聞きに行く（フォン・ヒッペルと3M、1996年） | 若い社員 `young-man-bright`、先輩 `woman-low`、リタ・ショア `woman-firm`、エリック・フォン・ヒッペル `older-man-kind`、外科医 `older-woman-warm`、獣医 `man-rough`、メークの専門家 `woman-lively`、お客さん `older-woman-sharp`、二人目のお客さん `older-man-sharp`、三人目のお客さん `man-soft` |
 | うまくいく方法だけでは、危ない（ジェームズ・マーチ） | 若い社員 `young-man-bright`、先輩 `woman-low`、ジェームズ・マーチ `older-man-sharp`、学生 `young-woman-dry`、もう一人の学生 `young-man-serious` |
 | 良くする前に、必要かを聞く（テスラの、電池の工場） | 若い社員 `young-man-bright`、先輩 `woman-low`、イーロン・マスク `man-calm`、作業の人 `young-man-serious`、電池の安全の係 `woman-firm`、音とゆれの係 `man-rough` |
 

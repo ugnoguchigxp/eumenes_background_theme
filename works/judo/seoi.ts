@@ -68,7 +68,7 @@ const spread = (at: V, aside: number, low: number): Hand => ({
 
 export const seoi: Throw = {
 	name: "背負投",
-	breaks: "崩し　小内刈と見せ、前へ出てきた相手をつま先まで引き出す",
+	breaks: "崩し　小内刈と見せて、つま先まで引き出す",
 	says: "背負投　懐に回り込み、背中に乗せて投げる",
 	sets: LATER + 0.28,
 	steps: [0.36, 0.68, 0.92, LATER + 0.48, LATER + TURNED - 0.02],

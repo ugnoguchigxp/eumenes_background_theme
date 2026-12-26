@@ -1,52 +1,92 @@
-/**
- * Fur volume Piece generators:
- *   - lionMane (layered curved crown/ruff locks around head-neck-chest)
- *   - cheekRuff (wolf/husky/shiba/tiger cheek & collar tufts)
- *   - woolFleece (sheep wool & poodle curly puff clusters covering torso, leaving muzzle & legs clear)
- *   - goatBeard (tapered chin tufts weighted to jaw)
- *   - bushyTail (tail fluff volume / lion tail tip tuft along tail1..5)
- *   - whiskers (thin curved filaments weighted to head, shadowless)
- *
- * Every Piece inherits smooth skin weights from the nearest underlying body vertex
- * and blends muted colours from the animal's coat so fur joins seamlessly.
- */
+/** Coat volume shares the skin. Only free-standing tufts need their own geometry. */
 import type { SettledAnimal } from "./asked";
 import type { MadeAnimal } from "./animal";
 import { facing, type Piece } from "./piece";
 import { BONE_INDEX } from "./rig";
-import { rngOf } from "./species";
+import { speciesOf } from "./species";
 
 type Vec3 = [number, number, number];
 
-function nearestBodyWeight(
-	animal: MadeAnimal,
-	px: number,
-	py: number,
-	pz: number,
-): [number, number, number, number, number, number, number, number] {
-	const n = animal.at.length / 3;
-	let best = 0;
-	let bestD = Infinity;
-	for (let v = 0; v < n; v += 3) {
-		const dx = animal.at[v * 3]! - px;
-		const dy = animal.at[v * 3 + 1]! - py;
-		const dz = animal.at[v * 3 + 2]! - pz;
-		const d = dx * dx + dy * dy + dz * dz;
-		if (d < bestD) {
-			bestD = d;
-			best = v;
+function ramp(lo: number, hi: number, x: number) {
+	const u = Math.max(0, Math.min(1, (x - lo) / (hi - lo)));
+	return u * u * (3 - 2 * u);
+}
+
+/** Displace a welded corner only once. Rolling the tips back over the next
+ * ring makes a continuous scalloped silhouette while retaining the rig. */
+export function shapeCoat(a: MadeAnimal, same: Uint32Array): boolean {
+	const { settled: s, at, normal, anat, shoulderHeight: h } = a;
+	const first = speciesOf(s.species);
+	const second = s.mixWith ? speciesOf(s.mixWith) : first;
+	const preset = s.mixAmount >= 0.5 ? second : first;
+	const loft = { smooth: 0, double: 0.026, long: 0.058, curly: 0.079 };
+	const { wool, mane, ruff, kind } = s.coat;
+	const extra = loft[kind] - loft[preset.coat.kind];
+	const brush =
+		s.tail.bushiness -
+		(first.tail.bushiness * (1 - s.mixAmount) +
+			second.tail.bushiness * s.mixAmount);
+	if (!wool && !mane && !extra && !brush && !ruff) return false;
+	for (let v = 0; v < same.length; v++) {
+		const i = v * 3,
+			o = v * 5;
+		if (same[v] !== v) {
+			const from = same[v]! * 3;
+			for (let k = 0; k < 3; k++) at[i + k] = at[from + k]!;
+			continue;
 		}
+		const p = anat[o + 3]!,
+			t = anat[o + 2]!,
+			u = anat[o]!;
+		if (p === 8) continue;
+		const x = at[i]! / h,
+			y = at[i + 1]! / h,
+			z = at[i + 2]! / h;
+		let amount = 0;
+		if (p === 3) {
+			amount = brush * 0.034 * ramp(0.01, 0.28, t) * ramp(1.01, 0.82, t);
+		} else {
+			const torso =
+				p < 2 ? ramp(0.884, 0.753, u) : p >= 4 ? ramp(0.37, 0.03, t) : 0;
+			const crown =
+				p === 1 && s.family === "carnivore"
+					? ramp(0.79, 0.87, u) *
+						ramp(0.94, 0.89, u) *
+						ramp(1.1, 0.58, anat[o + 1]!)
+					: 0;
+			const curls =
+				Math.sin(28 * z + 1.6 * Math.sin(25 * y)) *
+				Math.cos(21 * x - 16 * y + 1.9 * Math.sin(z * 19));
+			const coat =
+				wool *
+				(0.093 + 0.024 * curls + 0.01 * Math.cos(36 * z + 29 * y - 23 * x));
+			amount = torso * (coat + extra) + crown * wool * 0.087;
+			if (p >= 4 || (p === 0 && y < 0.78)) {
+				const fade = ramp(0.76, 0.49, y);
+				const radius = Math.hypot(x, y - 0.78) + 0.01;
+				at[i]! += (h * fade * amount * x) / radius;
+				at[i + 1]! += (h * fade * amount * (y - 0.78)) / radius;
+				amount *= 1 - fade;
+			}
+			if (p < 2) {
+				const collar = ramp(0.49, 0.73, u) * ramp(0.881, 0.805, u);
+				const angle = Math.atan2(x, y - 0.9);
+				amount +=
+					collar *
+					(0.055 * ruff +
+						mane *
+							(0.205 +
+								0.034 * Math.cos(10 * angle + 5 * z) +
+								0.026 * Math.sin(28 * z - 3 * angle)));
+				at[i + 2]! -= h * collar * mane * 0.057;
+			}
+			if (p >= 4 && s.family === "carnivore") {
+				amount += wool * 0.039 * ramp(0.39, 0.53, t) * ramp(0.73, 0.62, t);
+			}
+		}
+		for (let k = 0; k < 3; k++) at[i + k]! += h * amount * normal[i + k]!;
 	}
-	return [
-		animal.of[best * 4]!,
-		animal.of[best * 4 + 1]!,
-		animal.of[best * 4 + 2]!,
-		animal.of[best * 4 + 3]!,
-		animal.hold[best * 4]!,
-		animal.hold[best * 4 + 1]!,
-		animal.hold[best * 4 + 2]!,
-		animal.hold[best * 4 + 3]!,
-	];
+	return true;
 }
 
 function addPuffSphere(
@@ -85,7 +125,8 @@ function addPuffSphere(
 			const b = start + r * segs + sn;
 			const c = start + (r + 1) * segs + sn;
 			const d = start + (r + 1) * segs + s;
-			idx.push(a, d, c, a, c, b);
+			if (r > 0) idx.push(a, b, d);
+			if (r < rings - 1) idx.push(b, c, d);
 		}
 	}
 }
@@ -199,227 +240,8 @@ export function buildFurPieces(
 ): Piece[] {
 	const pieces: Piece[] = [];
 	const H = animal.shoulderHeight;
-	const rand = rngOf(settled.seed * 313 + 91);
 
-	const jt = (name: keyof typeof BONE_INDEX): Vec3 => {
-		const i = BONE_INDEX[name] * 3;
-		return [
-			animal.rest.head[i]!,
-			animal.rest.head[i + 1]!,
-			animal.rest.head[i + 2]!,
-		];
-	};
-
-	// 1. Lion mane (layered curved crown & ruff tufts around neck1/neck2/head)
-	if (settled.coat.mane > 0.08) {
-		const amt = settled.coat.mane;
-		const pos: number[] = [];
-		const uv: number[] = [];
-		const idx: number[] = [];
-		const of: number[] = [];
-		const hold: number[] = [];
-		const cHead = jt("head");
-		const cNeck = jt("neck1");
-		const cMid = jt("neck2");
-
-		// Two rings of thick overlapping tufts around face & chest
-		const rings: Array<{
-			ctr: Vec3;
-			r: number;
-			count: number;
-			len: number;
-			back: number;
-		}> = [
-			{
-				ctr: [0, cHead[1] + 0.01 * H, cHead[2] - 0.01 * H],
-				r: 0.16 * H,
-				count: 13,
-				len: 0.24 * H * amt,
-				back: 0.72,
-			},
-			{
-				ctr: [0, cMid[1] + 0.02 * H, cMid[2] - 0.02 * H],
-				r: 0.175 * H,
-				count: 15,
-				len: 0.3 * H * amt,
-				back: 0.85,
-			},
-			{
-				ctr: [0, cNeck[1], cNeck[2]],
-				r: 0.185 * H,
-				count: 13,
-				len: 0.26 * H * amt,
-				back: 0.9,
-			},
-		];
-		for (const ring of rings) {
-			for (let i = 0; i < ring.count; i++) {
-				const a = (2 * Math.PI * i) / ring.count + (rand() - 0.5) * 0.12;
-				const rx = Math.sin(a) * ring.r;
-				const ry = Math.cos(a) * ring.r * 1.08;
-				const root: Vec3 = [ring.ctr[0] + rx, ring.ctr[1] + ry, ring.ctr[2]];
-				const dir: Vec3 = [
-					Math.sin(a) * 0.55,
-					Math.cos(a) * 0.48 - 0.12,
-					-ring.back,
-				];
-				const w = nearestBodyWeight(animal, root[0], root[1], root[2]);
-				addLockTuft(
-					pos,
-					uv,
-					idx,
-					of,
-					hold,
-					root,
-					dir,
-					ring.len * (0.88 + rand() * 0.24),
-					0.068 * H,
-					0.28,
-					w,
-				);
-			}
-		}
-		const p = makeSolidPiece(
-			"lion_mane",
-			pos,
-			uv,
-			idx,
-			of,
-			hold,
-			settled.coat.accentColour,
-			"#4f3d2c",
-		);
-		if (p) pieces.push(p);
-	}
-
-	// 2. Cheek & collar ruff (heavy-ruffed species only: wolf, husky, tiger) — soft backward-swept fur
-	if (settled.coat.ruff > 0.65) {
-		const amt = settled.coat.ruff;
-		const pos: number[] = [];
-		const uv: number[] = [];
-		const idx: number[] = [];
-		const of: number[] = [];
-		const hold: number[] = [];
-		const cNeck = jt("neck2");
-		const count = 10;
-		for (let i = 0; i < count; i++) {
-			const a = (2 * Math.PI * i) / count;
-			// Only cheeks and throat chest ruff
-			if (Math.cos(a) > 0.35) continue;
-			const root: Vec3 = [
-				Math.sin(a) * 0.125 * H,
-				cNeck[1] + Math.cos(a) * 0.095 * H,
-				cNeck[2] + 0.01 * H,
-			];
-			const dir: Vec3 = [Math.sin(a) * 0.28, -0.36, -0.89];
-			const w = nearestBodyWeight(animal, root[0], root[1], root[2]);
-			addLockTuft(
-				pos,
-				uv,
-				idx,
-				of,
-				hold,
-				root,
-				dir,
-				0.095 * H * amt,
-				0.058 * H,
-				0.18,
-				w,
-			);
-		}
-		const p = makeSolidPiece(
-			"cheek_ruff",
-			pos,
-			uv,
-			idx,
-			of,
-			hold,
-			settled.coat.baseColour,
-			settled.coat.subColour,
-			false,
-			true,
-			0,
-		);
-		if (p) pieces.push(p);
-	}
-
-	// 3. Wool fleece / poodle curly clusters covering torso densely (head & lower legs left clear)
-	if (settled.coat.wool > 0.15) {
-		const amt = settled.coat.wool;
-		const pos: number[] = [];
-		const uv: number[] = [];
-		const idx: number[] = [];
-		const of: number[] = [];
-		const hold: number[] = [];
-		const n = animal.at.length / 3;
-		const stride = Math.max(1, Math.floor(n / 200));
-		for (let v = 0; v < n; v += stride) {
-			const s = animal.anat[v * 5]!;
-			const pid = Math.round(animal.anat[v * 5 + 3]!);
-			const lt = animal.anat[v * 5 + 2]!;
-			const isTorso = pid === 0 && s > 0.01 && s < 0.74;
-			const isUpperLeg =
-				pid >= 4 && pid <= 7 && lt < 0.35 && settled.species === "poodle";
-			const isCrown =
-				pid === 1 &&
-				s > 0.8 &&
-				s < 0.91 &&
-				Math.abs(animal.anat[v * 5 + 1]!) < 1.15 &&
-				settled.species === "poodle";
-			if (!isTorso && !isUpperLeg && !isCrown) continue;
-			const px = animal.at[v * 3]!;
-			const py = animal.at[v * 3 + 1]!;
-			const pz = animal.at[v * 3 + 2]!;
-			const nx = animal.normal[v * 3]!;
-			const ny = animal.normal[v * 3 + 1]!;
-			const nz = animal.normal[v * 3 + 2]!;
-			const puffR = (0.088 + 0.022 * rand()) * H * amt * (isCrown ? 0.78 : 1);
-			const w: number[] = [
-				animal.of[v * 4]!,
-				animal.of[v * 4 + 1]!,
-				animal.of[v * 4 + 2]!,
-				animal.of[v * 4 + 3]!,
-				animal.hold[v * 4]!,
-				animal.hold[v * 4 + 1]!,
-				animal.hold[v * 4 + 2]!,
-				animal.hold[v * 4 + 3]!,
-			];
-			addPuffSphere(
-				pos,
-				uv,
-				idx,
-				of,
-				hold,
-				[
-					px + nx * puffR * 0.22,
-					py + ny * puffR * 0.22,
-					pz + nz * puffR * 0.22,
-				],
-				puffR,
-				puffR * 0.94,
-				puffR * 1.06,
-				w,
-				4,
-				6,
-			);
-		}
-		const p = makeSolidPiece(
-			"wool_fleece",
-			pos,
-			uv,
-			idx,
-			of,
-			hold,
-			settled.coat.baseColour,
-			settled.coat.subColour,
-			false,
-			false,
-			0,
-		);
-		if (p) pieces.push(p);
-	}
-
-	// 4. Goat beard (weighted to jaw bone)
+	// Goat beard (weighted to jaw bone)
 	if (settled.coat.beard > 0.1) {
 		const amt = settled.coat.beard;
 		const pos: number[] = [];
@@ -467,7 +289,7 @@ export function buildFurPieces(
 		if (p) pieces.push(p);
 	}
 
-	// 5. Lion tail tip tuft (bushy/curled tails are now smoothly thick in the base mesh itself!)
+	// Lion tail tip tuft (bushy/curled tails are now smoothly thick in the base mesh itself!)
 	if (settled.tail.bushiness > 0.25 && settled.tail.kind === "tufted") {
 		const amt = settled.tail.bushiness;
 		const pos: number[] = [];
@@ -505,49 +327,6 @@ export function buildFurPieces(
 			hold,
 			settled.coat.accentColour,
 			settled.coat.accentColour,
-		);
-		if (p) pieces.push(p);
-	}
-
-	// 6. Whiskers (thin curved filaments, head bone, shadowless)
-	if (settled.coat.whiskers > 0.2) {
-		const amt = settled.coat.whiskers;
-		const pos: number[] = [];
-		const uv: number[] = [];
-		const idx: number[] = [];
-		const of: number[] = [];
-		const hold: number[] = [];
-		const hi = BONE_INDEX.head * 3;
-		const nose: Vec3 = [
-			animal.rest.tail[hi]!,
-			animal.rest.tail[hi + 1]!,
-			animal.rest.tail[hi + 2]!,
-		];
-		const w = [BONE_INDEX.head, 0, 0, 0, 255, 0, 0, 0];
-		for (const sgn of [1, -1] as const) {
-			for (let row = 0; row < 3; row++) {
-				const root: Vec3 = [
-					nose[0] + sgn * 0.032 * H,
-					nose[1] + (row - 1) * 0.012 * H - 0.008 * H,
-					nose[2] - 0.035 * H,
-				];
-				const len = (0.14 + row * 0.018) * H * amt;
-				const dir: Vec3 = [sgn * 0.95, (row - 1) * 0.14 - 0.06, -0.22];
-				addLockTuft(pos, uv, idx, of, hold, root, dir, len, 0.003 * H, 0.08, w);
-			}
-		}
-		const p = makeSolidPiece(
-			"whiskers",
-			pos,
-			uv,
-			idx,
-			of,
-			hold,
-			"#d7d3cb",
-			"#c8c3ba",
-			true,
-			true,
-			0,
 		);
 		if (p) pieces.push(p);
 	}

@@ -84,7 +84,7 @@ export const fiveFeebleBlasts = taleScore("five-feeble-blasts", tale, {
 		["「……まだ、間に合いません", "lose-1", 1.6],
 		["「これなら、速い", "keys-1", 1.4],
 		["「……手が、足りん", "lose-2", 1.2],
-		["met wait usual", "bell-1", 0.2],
+		["met wait usual", "bell-2", 0.2],
 		["「百に、二百二十四", "keys-2", 2.4],
 		["「よし", "glad-1", 0.6],
 		["「それだけで、間に合う", "end-1", 4.6],

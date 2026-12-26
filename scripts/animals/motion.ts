@@ -11,6 +11,7 @@
  *   - Hindlimb: metatarsus follows a pantograph / phase constraint; thigh + shin solve 2-link IK
  *     preserving the backward-pointing hock angle.
  */
+import { restPose, walkPose } from "./support";
 import type { MotionKind } from "./dials";
 import type { FamilyName } from "./model";
 import { type BoneRots, poseRotationsFor } from "./pose";
@@ -34,7 +35,14 @@ export interface ExpressiveOverlay {
 	lookPitch?: number;
 	headTilt?: number;
 	earMood?: number; // -1 flat .. +1 perked
-	tailWag?: { second: number; speed?: number; amp: number; lift?: number };
+	tailWag?: {
+		second: number;
+		speed?: number;
+		amp: number;
+		lift?: number;
+		curl?: number;
+		phase?: number;
+	};
 	bark?: number; // 0..1
 }
 
@@ -124,7 +132,8 @@ export function applyExpressiveOverlay(
 	if (opts.tailWag) {
 		const { second, amp, lift = 0 } = opts.tailWag;
 		const speed = opts.tailWag.speed ?? 3.2;
-		const ph = second * speed * TAU;
+		const ph = (opts.tailWag.phase ?? second * speed) * TAU;
+		const curl = clamp(opts.tailWag.curl ?? 0, 0, 1);
 		const wagBones = [
 			BONE_INDEX.tail1,
 			BONE_INDEX.tail2,
@@ -134,7 +143,14 @@ export function applyExpressiveOverlay(
 		for (let i = 0; i < wagBones.length; i++) {
 			const w = amp * Math.sin(ph - i * 0.55) * (0.7 + i * 0.22);
 			const l = i < 2 ? lift * (i === 0 ? 0.65 : 0.4) : 0;
-			addRot(wagBones[i]!, l, w, 0);
+			// A curled tail moves largely as one loop. Its raised root swings
+			// sideways about Z. Adding yaw to each link twists the ring shut.
+			addRot(
+				wagBones[i]!,
+				l * (1 - 0.62 * curl),
+				w * (1 - curl),
+				-w * curl * (i === 0 ? 0.91 : 0.085),
+			);
 		}
 	}
 
@@ -142,7 +158,7 @@ export function applyExpressiveOverlay(
 		const b = clamp(opts.bark, 0, 1);
 		addRot(BONE_INDEX.jaw, 0.32 * b, 0, 0);
 		addRot(BONE_INDEX.head, -0.14 * b, 0, 0);
-		addRot(BONE_INDEX.chest, -0.06 * b, 0, 0);
+		addRot(BONE_INDEX.neck1, -0.06 * b, 0, 0);
 	}
 
 	return { rotations: rot, rootOffsetY: frame.rootOffsetY };
@@ -216,52 +232,6 @@ function solve2LinkPitch(
 	const upperWorld = bendBack ? -(baseAng - a) : -(baseAng + a);
 	const lowerLocal = bendBack ? -b : b;
 	return [upperWorld, lowerLocal];
-}
-
-function groundedOffsetY(
-	rest: BoneRest,
-	rot: BoneRots,
-	isSitOrLie: boolean,
-	family: FamilyName,
-	H: number,
-): number {
-	const fk = rotateBoneChain(rest, rot);
-	const toeIndices = [
-		BONE_INDEX.front_toe_l,
-		BONE_INDEX.front_toe_r,
-		BONE_INDEX.hind_toe_l,
-		BONE_INDEX.hind_toe_r,
-	];
-	let minContactY = Infinity;
-	let restToeY = Infinity;
-	for (const bi of toeIndices) {
-		const y = fk.positions[bi * 3 + 1]!;
-		const ry = rest.head[bi * 3 + 1]!;
-		if (y < minContactY) minContactY = y;
-		if (ry < restToeY) restToeY = ry;
-	}
-	if (!isSitOrLie) {
-		return restToeY - minContactY;
-	}
-	const bodyContacts: Array<[keyof typeof BONE_INDEX, number]> = [
-		["pelvis", 0.05 * H],
-		["thigh_l", 0.02 * H],
-		["thigh_r", 0.02 * H],
-		["shin_l", 0.02 * H],
-		["shin_r", 0.02 * H],
-	];
-	if (family !== "carnivore") {
-		bodyContacts.push(
-			["chest", 0.05 * H],
-			["forearm_l", 0.02 * H],
-			["forearm_r", 0.02 * H],
-		);
-	}
-	for (const [bName, pad] of bodyContacts) {
-		const y = fk.positions[BONE_INDEX[bName] * 3 + 1]! - pad;
-		if (y < minContactY) minContactY = y;
-	}
-	return restToeY - minContactY;
 }
 
 function legAngles(
@@ -395,38 +365,22 @@ export function buildMotion(
 		};
 	}
 
-	if (name === "sit") {
-		const seconds = 4.0;
-		const basePose = poseRotationsFor("sit", family);
+	if (name === "sit") return breathing(rest, family, H, "sit");
+	if (name === "walk") {
+		const stride = 0.66 * H;
+		const speed = Math.sqrt(0.12 * GRAVITY * H);
+		const seconds = stride / speed;
 		return {
 			name,
 			seconds,
-			speed: 0,
-			at(second) {
-				const t = (second / seconds) * TAU;
-				const breath = Math.sin(t);
-				const rot: BoneRots = { ...basePose };
-				rot[BONE_INDEX.chest] = [
-					(rot[BONE_INDEX.chest]?.[0] ?? 0) + 0.025 * breath,
-					0,
-					0,
-				];
-				rot[BONE_INDEX.tail1] = [
-					rot[BONE_INDEX.tail1]?.[0] ?? 0,
-					0.14 * Math.sin(t),
-					0,
-				];
-				return {
-					rotations: rot,
-					rootOffsetY: groundedOffsetY(rest, rot, true, family, H),
-				};
-			},
+			speed,
+			at: (second) => walkPose(rest, H, stride, second / seconds),
 		};
 	}
 
 	if (name === "graze") {
 		const seconds = 5.0;
-		const basePose = poseRotationsFor("graze", family);
+		const basePose = poseRotationsFor("graze", family, rest, H);
 		return {
 			name,
 			seconds,
@@ -443,27 +397,28 @@ export function buildMotion(
 				rot[BONE_INDEX.tail1] = [0, 0.16 * Math.sin(t * 2), 0];
 				return {
 					rotations: rot,
-					rootOffsetY: groundedOffsetY(rest, rot, false, family, H),
+					rootOffsetY:
+						rest.head[3 * BONE_INDEX.front_toe_l + 1]! -
+						rotateBoneChain(rest, rot).positions[
+							3 * BONE_INDEX.front_toe_l + 1
+						]!,
 				};
 			},
 		};
 	}
 
 	// Locomotion: Froude scaling
-	const froude = name === "walk" ? 0.12 : name === "trot" ? 0.55 : 1.45;
+	const froude = name === "trot" ? 0.55 : 1.45;
 	const speed = Math.sqrt(froude * GRAVITY * H);
-	const stride =
-		name === "walk" ? H * 0.72 : name === "trot" ? H * 0.96 : H * 1.28;
-	const duty = name === "walk" ? 0.64 : name === "trot" ? 0.44 : 0.3;
+	const stride = name === "trot" ? H * 0.96 : H * 1.28;
+	const duty = name === "trot" ? 0.44 : 0.3;
 	const seconds = stride / Math.max(0.05, speed);
-	const liftH = (name === "walk" ? 0.09 : name === "trot" ? 0.14 : 0.2) * H;
+	const liftH = (name === "trot" ? 0.14 : 0.2) * H;
 	// Quadruped phase offsets: FL, FR, HL, HR
 	const offsets =
-		name === "walk"
-			? { fl: 0.0, fr: 0.5, hl: 0.25, hr: 0.75 }
-			: name === "trot"
-				? { fl: 0.0, fr: 0.5, hl: 0.5, hr: 0.0 }
-				: { fl: 0.0, fr: 0.14, hl: 0.5, hr: 0.62 };
+		name === "trot"
+			? { fl: 0.0, fr: 0.5, hl: 0.5, hr: 0.0 }
+			: { fl: 0.0, fr: 0.14, hl: 0.5, hr: 0.62 };
 
 	const restToeY = Math.min(
 		rest.head[BONE_INDEX.front_toe_l * 3 + 1]!,
@@ -479,11 +434,10 @@ export function buildMotion(
 		const hl = legAngles(rest, p + offsets.hl, duty, stride, liftH, false, "l");
 		const hr = legAngles(rest, p + offsets.hr, duty, stride, liftH, false, "r");
 
-		const bobAmp =
-			(name === "walk" ? 0.015 : name === "trot" ? 0.032 : 0.052) * H;
+		const bobAmp = (name === "trot" ? 0.032 : 0.052) * H;
 		const bob = bobAmp * Math.cos(p * TAU * (name === "run" ? 1 : 2));
-		const flexAmp = name === "run" ? 0.14 : name === "trot" ? 0.035 : 0.012;
-		const yawAmp = name === "walk" ? 0.01 : 0.035;
+		const flexAmp = name === "run" ? 0.14 : 0.035;
+		const yawAmp = 0.035;
 		const spineFlex = flexAmp * Math.sin(p * TAU * (name === "run" ? 1 : 2));
 
 		const rotations: BoneRots = {
@@ -596,51 +550,35 @@ export function buildLieMotion(
 	family: FamilyName,
 	shoulderHeight: number,
 ): AnimalMotion {
-	const H = Math.max(0.15, shoulderHeight);
-	const seconds = 5.0;
-	const basePose: BoneRots = {
-		[BONE_INDEX.pelvis]: [0, 0, 0],
-		[BONE_INDEX.neck1]: [0.08, 0, 0],
-		[BONE_INDEX.neck2]: [0.06, 0, 0],
-		[BONE_INDEX.head]: [-0.14, 0, 0],
-		[BONE_INDEX.scapula_l]: [0.18, 0, 0],
-		[BONE_INDEX.upper_arm_l]: [0.95, 0.14, 0],
-		[BONE_INDEX.forearm_l]: [-1.85, 0, 0],
-		[BONE_INDEX.metacarpus_l]: [0.76, 0, 0],
-		[BONE_INDEX.scapula_r]: [0.18, 0, 0],
-		[BONE_INDEX.upper_arm_r]: [0.95, -0.14, 0],
-		[BONE_INDEX.forearm_r]: [-1.85, 0, 0],
-		[BONE_INDEX.metacarpus_r]: [0.76, 0, 0],
-		[BONE_INDEX.thigh_l]: [-0.78, 0.22, 0],
-		[BONE_INDEX.shin_l]: [1.38, 0, 0],
-		[BONE_INDEX.metatarsus_l]: [-0.58, 0, 0],
-		[BONE_INDEX.thigh_r]: [-0.78, -0.22, 0],
-		[BONE_INDEX.shin_r]: [1.38, 0, 0],
-		[BONE_INDEX.metatarsus_r]: [-0.58, 0, 0],
-		[BONE_INDEX.tail1]: [-0.14, 0.35, 0],
-		[BONE_INDEX.tail2]: [0.05, 0.42, 0],
-		[BONE_INDEX.tail3]: [0.04, 0.36, 0],
-	};
+	return breathing(rest, family, shoulderHeight, "lie");
+}
+
+function breathing(
+	rest: BoneRest,
+	family: FamilyName,
+	h: number,
+	kind: "sit" | "lie",
+): AnimalMotion {
+	const base = restPose(rest, family, h, kind);
+	const seconds = kind === "sit" ? 4 : 5;
 	return {
 		name: "sit",
 		seconds,
 		speed: 0,
 		at(second) {
 			const t = (second / seconds) * TAU;
-			const breath = Math.sin(t);
-			const rot: BoneRots = { ...basePose };
-			rot[BONE_INDEX.spine2] = [-0.025 * breath, 0, 0];
-			rot[BONE_INDEX.chest] = [0.025 * breath, 0, 0];
-			rot[BONE_INDEX.ear_l_1] = [
-				0.1 * Math.pow(Math.max(0, Math.sin(t * 2 + 0.5)), 8),
+			const rot = { ...base.rotations };
+			rot[BONE_INDEX.neck1] = [
+				rot[BONE_INDEX.neck1]![0] + 0.024 * Math.sin(t),
 				0,
 				0,
 			];
-			rot[BONE_INDEX.tail2] = [0.06, 0.38 + 0.08 * Math.sin(t), 0];
-			return {
-				rotations: rot,
-				rootOffsetY: groundedOffsetY(rest, rot, true, family, H),
-			};
+			rot[BONE_INDEX.ear_l_1] = [
+				0.1 * Math.max(0, Math.sin(t * 2 + 0.5)) ** 8,
+				0,
+				0,
+			];
+			return { rotations: rot, rootOffsetY: base.rootOffsetY };
 		},
 	};
 }

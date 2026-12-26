@@ -178,7 +178,7 @@ export function shedOf(
 		rows = "one";
 	}
 	/** By a wall behind, on the side without rails. */
-	const against = rails.front ? back + 0.45 : front - 0.45;
+	const against = rails.front ? back + 0.47 : front - 0.47;
 	if (rows === "wall" && (island || deep > 5)) {
 		rows = roomy ? "two" : "one";
 		told("rows", "there is no wall behind, or it is too far off", rows);

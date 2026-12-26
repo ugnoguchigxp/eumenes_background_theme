@@ -277,6 +277,8 @@ export type Registered = {
 	/** Those who make people, if they are to be asked: `misasked` says what is wrong with what a script asks of a person. */
 	people?: Version & {
 		misasked(asked: Readonly<Record<string, unknown>>): Wrong[];
+		/** Whether they are several times as large as others. */
+		large?(asked: Readonly<Record<string, unknown>>): boolean;
 	};
 	/** What may be heard. Only what is there for it goes on all the time, and only music is played as such. */
 	sounds?: Readonly<

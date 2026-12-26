@@ -15,6 +15,7 @@ import { drawAhead } from "../../parts/compile-ahead";
 import type { Side } from "../../parts/town/kinds";
 import type { SceneTown } from "../../parts/town/town";
 import type { Finish } from "../../parts/post";
+import type { PostGrade } from "../../parts/stage-light";
 import { createHalfSky } from "../../parts/sky/half";
 import { createSceneSky, type SceneSky } from "../../parts/sky/three";
 import type { Shone } from "../../parts/sun-shadows";
@@ -143,6 +144,7 @@ export function createCityScene<D extends string>(
 		outside: Atmosphere,
 		still: boolean,
 		dt = 0,
+		grade?: PostGrade,
 	) {
 		const light = enclosed?.street(outside) ?? mood?.(outside) ?? outside;
 		const { eye, walked } = pose;
@@ -184,6 +186,7 @@ export function createCityScene<D extends string>(
 			},
 			// The boards' signs are only painted on them.
 			[0, 0.5],
+			grade,
 		);
 	}
 	return {

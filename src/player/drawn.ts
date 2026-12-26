@@ -5,6 +5,7 @@
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
 import type { Shine } from "../parts/shine";
+import type { StageCue } from "../parts/stage-light";
 import type { Body, BowNow, Hour, Lying, PersonNow, Use, Worn } from "../play";
 
 type V = readonly [number, number, number];
@@ -67,6 +68,7 @@ export type StageDrawn = {
 		standing?: readonly Standing[],
 		turned?: ReadonlyMap<string, number>,
 		shines?: readonly Shine[],
+		cue?: StageCue,
 	): void;
 	/** There if its ground keeps the prints of those who go over it, as snow does. */
 	treads?: {

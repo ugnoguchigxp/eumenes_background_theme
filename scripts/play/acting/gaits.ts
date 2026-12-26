@@ -22,6 +22,7 @@ const gaits: Readonly<Record<Mood, Gait>> = {
 	calm,
 	glad,
 	laughing: glad,
+	smitten: glad,
 	surprised: calm,
 	smirk: calm,
 	angry,

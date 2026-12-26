@@ -5,7 +5,8 @@
  * + uniform shoulder scaling.
  */
 import { type AskedAnimal, settled, type SettledAnimal } from "./asked";
-import { buildFurPieces } from "./fur";
+import { muzzleDetails } from "./face";
+import { buildFurPieces, shapeCoat } from "./fur";
 import { agreeHeadDials } from "./head-rules";
 import { buildHornsPiece } from "./horns";
 import type { AnimalBank, FamilyModel, FamilyName } from "./model";
@@ -19,6 +20,7 @@ import {
 	buildAffineMatrices,
 	rotateBoneChain,
 } from "./rig";
+import { softenJoints } from "./skin";
 import { speciesOf } from "./species";
 
 export interface MadeAnimal {
@@ -158,7 +160,22 @@ export function makeAnimal(
 	}
 
 	// Solve linear head constraints before building bones/deltas
-	const agreed = agreeHeadDials(s.dials);
+	const presetA = speciesOf(s.species);
+	const presetB = s.mixWith ? speciesOf(s.mixWith) : presetA;
+	const baseline = mixT < 0.5 ? presetA : presetB;
+	const changedEar = s.ears.kind !== baseline.ears.kind;
+	const earForm = {
+		pointed: [0.1, 0, 0, 0],
+		rounded: [-0.25, 0.95, 0.12, 0.12],
+		lopLong: [0.91, 0.85, 1, 0.91],
+		lopShort: [-0.18, 0.8, 0.91, 0.7],
+		folded: [-0.24, 0.36, 0.62, 0.32],
+		rose: [-0.39, 0.47, 0.38, 0.53],
+	} as const;
+	const [length, round, fold, flare] = earForm[s.ears.kind];
+	const agreed = agreeHeadDials(
+		changedEar ? { ear_len: length, ear_round: round, ...s.dials } : s.dials,
+	);
 	const dials = agreed.dials;
 
 	const rest: BoneRest = {
@@ -244,14 +261,18 @@ export function makeAnimal(
 	allTris.set(family.parts.skin, 0);
 	allTris.set(family.parts.eye, family.parts.skin.length);
 
-	// 3b. Apply ear/tail rest overrides when diverging from species preset baseline
-	const presetA = speciesOf(s.species);
-	const presetB = s.mixWith ? speciesOf(s.mixWith) : presetA;
+	// 3b. Apply ear/tail rest overrides to the blended skeleton.
 	const baseDroop = presetA.ears.droop * (1 - mixT) + presetB.ears.droop * mixT;
 	const baseTilt = presetA.ears.tilt * (1 - mixT) + presetB.ears.tilt * mixT;
 	const baseCurl = presetA.tail.curl * (1 - mixT) + presetB.tail.curl * mixT;
-	const dDroop = s.ears.droop - baseDroop;
-	const dTilt = s.ears.tilt - baseTilt;
+	const dDroop =
+		s.ears.droop -
+		baseDroop +
+		(changedEar ? fold - earForm[baseline.ears.kind][2] : 0);
+	const dTilt =
+		s.ears.tilt -
+		baseTilt +
+		(changedEar ? flare - earForm[baseline.ears.kind][3] : 0);
 	const dCurl = s.tail.curl - baseCurl;
 	if (
 		Math.abs(dDroop) > 0.02 ||
@@ -260,14 +281,17 @@ export function makeAnimal(
 	) {
 		const deltaRots: Record<number, [number, number, number]> = {};
 		if (Math.abs(dDroop) > 0.02) {
-			const ePitch = Math.max(-0.85, Math.min(1.15, 0.55 * dDroop));
-			deltaRots[BONE_INDEX.ear_l_2] = [ePitch, 0, 0];
-			deltaRots[BONE_INDEX.ear_r_2] = [ePitch, 0, 0];
-			deltaRots[BONE_INDEX.ear_l_3] = [ePitch, 0, 0];
-			deltaRots[BONE_INDEX.ear_r_3] = [ePitch, 0, 0];
+			for (const [j, side] of [
+				[BONE_INDEX.ear_l_2, -1],
+				[BONE_INDEX.ear_r_2, 1],
+			] as const) {
+				const forward = s.ears.kind === "folded" ? 1.28 : 0.32;
+				deltaRots[j] = [forward * dDroop, 0, side * 1.06 * dDroop];
+				deltaRots[j + 1] = [0.43 * dDroop, 0, side * 0.52 * dDroop];
+			}
 		}
 		if (Math.abs(dTilt) > 0.02) {
-			const eRoll = Math.max(-0.85, Math.min(0.85, 0.45 * dTilt));
+			const eRoll = Math.max(-0.85, Math.min(0.85, 0.78 * dTilt));
 			deltaRots[BONE_INDEX.ear_l_1] = [0, 0, -eRoll];
 			deltaRots[BONE_INDEX.ear_r_1] = [0, 0, eRoll];
 		}
@@ -352,22 +376,39 @@ export function makeAnimal(
 		ms: 0,
 	};
 
+	if (shapeCoat(out, family.same)) {
+		softenJoints(family, at, Math.max(s.coat.wool, s.coat.mane) * 0.72);
+		out.normal = facing(at, allTris, family.same);
+	}
+	rest.bellyClearance = Infinity;
+	for (let v = 0; v < family.corners; v++) {
+		if (family.anat[5 * v + 3] === 0 && family.anat[5 * v + 1]! > 2.68)
+			rest.bellyClearance = Math.min(rest.bellyClearance, at[3 * v + 1]!);
+	}
+
 	// 4. Attach optional horns & fur Pieces in REST space (before pose)
 	if (options.includePieces !== false) {
 		const horns = buildHornsPiece(s, rest.head, rest.tail, shoulderHeight);
 		if (horns) out.pieces.push(horns);
-		out.pieces.push(...buildFurPieces(s, out));
+		out.pieces.push(...buildFurPieces(s, out), ...muzzleDetails(out));
 	}
 
 	// 5. Optional baked static pose (for static sheet rendering; GLB keeps rest pose + animations)
 	if (options.applyPose !== false && s.pose !== "stand") {
-		const rots = poseRotationsFor(s.pose, family.family, s.ears.droop);
+		const rots = poseRotationsFor(
+			s.pose,
+			family.family,
+			rest,
+			shoulderHeight,
+			s.ears.droop,
+		);
 		const fk = rotateBoneChain(rest, rots);
 		applyAffineLBS(out.at, out.of, out.hold, fk.matrices, out.at);
 		for (const p of out.pieces) {
 			applyAffineLBS(p.at, p.of, p.hold, fk.matrices, p.at);
 			p.normal = facing(p.at, p.index);
 		}
+		if (s.pose === "sit" || s.pose === "lie") softenJoints(family, out.at, 1);
 		out.joints = fk.positions;
 		let poseMinY = Infinity;
 		for (let v = 0; v < family.corners; v++) {

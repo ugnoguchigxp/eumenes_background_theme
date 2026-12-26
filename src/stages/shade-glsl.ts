@@ -4,6 +4,7 @@
  */
 import { type IUniform, ShaderChunk } from "three";
 import { shineGlsl } from "../parts/shine";
+import { cueLightGlsl } from "../parts/stage-light";
 import { shadowGlsl, type ShadowMap } from "../parts/sun-shadows";
 
 /** What one stage does otherwise than another. */
@@ -97,6 +98,7 @@ float stageShadow(float face) {
 }
 ${lamps?.glsl ?? "vec3 stageLamps(vec3 at, inout vec3 light, out vec3 way) { way = vec3(0.0); return vec3(0.0); }"}
 ${shineGlsl}
+${cueLightGlsl}
 /**
  * How much more light a face has than what is round it, for eyes and mouth to be made out: as much on all of it, so
  * that its own light and shade stay. What is brighter than the skin, such as grey hair, does without.
@@ -109,7 +111,10 @@ float stageRead(float open, float bright) {
 	vec3 light = uStageShade;
 	vec3 lamps = stageLamps(uStageHead.xyz, light, way);
 	float seen = uStageSkin * mix(${f(READ.shade)}, 1.0, open) * dot(light + lamps, vec3(0.21, 0.72, 0.07));
-	float much = clamp(${f(READ.least)} / max(seen, 1e-3), 1.0, ${f(READ.most)});
+	float cueBoost = step(0.01, uCueCol.w * uCueSpot.w);
+	float least = max(${f(READ.least)}, uCueCol.w * uCueSpot.w);
+	float most = mix(${f(READ.most)}, 3.0, cueBoost);
+	float much = clamp(least / max(seen, 1e-3), 1.0, most);
 	return mix(1.0, much, on * smoothstep(2.0, 1.4, bright / max(uStageSkin, 1e-3)));
 }
 float stageDark;
@@ -154,16 +159,18 @@ const shaped = /* glsl */ `
 	vec3 way;
 	vec3 lamps = stageLamps(vStage, light, way);
 	shineOn(vStage, light, lamps, way);
+	vec3 eye = normalize(cameraPosition - vStage);
+	vec3 extraRim;
+	cueLightOn(vStage, n, eye, face, light, lamps, way, extraRim);
 	float even = 1.0 - min(length(way), 1.0);
 	vec3 to = way / max(length(way), 1e-4);
 	light += lamps * mix(mix(mix(${f(LAMP.off)}, 1.0, 0.9 * face), ${f(LAMP.to)}, ${step2("dot(n, to)", 0.05)}), 1.0, even);
 	light *= stageRead(open, dot(shown, vec3(0.21, 0.72, 0.07)));
 	// What the sun or a lamp strikes from behind has an edge of light on that side.
-	vec3 eye = normalize(cameraPosition - vStage);
 	float edge = smoothstep(0.62, 0.72, 1.0 - max(dot(n, eye), 0.0)) * ${f(EDGE)};
 	vec3 round_ = uStageLit * (1.0 - 0.8 * stageDark) * smoothstep(-0.25, 0.6, dot(n, uSunDir)) * smoothstep(0.75, 0.0, dot(eye, uSunDir));
 	round_ += ${f(NEAR)} * lamps * (1.0 - even) * smoothstep(-0.25, 0.6, dot(n, to)) * smoothstep(0.75, 0.0, dot(eye, to));
-	shown = shown * light + edge * round_ * (0.35 + shown);`;
+	shown = shown * light + edge * round_ * (0.35 + shown) + extraRim;`;
 /** And one that three.js's lamps do not reach: eyes, and the line round everything. */
 const flat = (line: boolean) => /* glsl */ `
 	stageDark = stageShadow(stageFace());
@@ -173,6 +180,8 @@ const flat = (line: boolean) => /* glsl */ `
 	vec3 light = mix(uStageShade, uStageLit, 0.75 * (1.0 - stageDark));
 	vec3 lamps = stageLamps(vStage, light, way);
 	shineOn(vStage, light, lamps, way);
+	vec3 extraRim;
+	cueLightOn(vStage, vec3(0.0, 1.0, 0.0), normalize(cameraPosition - vStage), stageFace(), light, lamps, way, extraRim);
 	shown *= light + lamps;`;
 /**
  * Everything on the stage is reckoned as it shows on a screen (../parts/climate/glsl.ts), three.js's own

@@ -9,7 +9,11 @@ import {
 	type AnimalMotion,
 	type MotionFrame,
 } from "../../scripts/animals/motion";
-import { BONE_INDEX } from "../../scripts/animals/rig";
+import {
+	BONE_INDEX,
+	rotateBoneChain,
+	type BoneRest,
+} from "../../scripts/animals/rig";
 import type { Seen } from "../../src/player";
 import { smooth } from "../../src/algorithms/vector";
 
@@ -21,7 +25,7 @@ export interface AnimalClipSet {
 	sit: AnimalMotion;
 	lie: AnimalMotion;
 	stretch: AnimalMotion;
-	headLocal: readonly [number, number, number];
+	rest: BoneRest;
 }
 
 export interface ActorPose {
@@ -46,9 +50,29 @@ const bell = (a: number, b: number, t: number) => {
 	return Math.sin(u * Math.PI);
 };
 
-function headLocalOf(restHead: Float32Array): [number, number, number] {
+function headOf(
+	clips: AnimalClipSet,
+	frame: MotionFrame,
+): [number, number, number] {
+	const positions = rotateBoneChain(clips.rest, frame.rotations).positions;
 	const i = BONE_INDEX.head * 3;
-	return [restHead[i]!, restHead[i + 1]!, restHead[i + 2]!];
+	return [
+		positions[i]!,
+		positions[i + 1]! + frame.rootOffsetY,
+		positions[i + 2]!,
+	];
+}
+
+function worldHead(
+	[x, y, z]: ActorPose["pos"],
+	[px, py, pz]: ActorPose["pos"],
+	yaw: number,
+): [number, number, number] {
+	return [
+		px + x * Math.cos(yaw) + z * Math.sin(yaw),
+		py + y,
+		pz + z * Math.cos(yaw) - x * Math.sin(yaw),
+	];
 }
 
 export function buildClipSet(
@@ -57,9 +81,9 @@ export function buildClipSet(
 	sit: AnimalMotion,
 	lie: AnimalMotion,
 	stretch: AnimalMotion,
-	restHead: Float32Array,
+	rest: BoneRest,
 ): AnimalClipSet {
-	return { idle, walk, sit, lie, stretch, headLocal: headLocalOf(restHead) };
+	return { idle, walk, sit, lie, stretch, rest };
 }
 
 /** Evaluates positions, poses, gaze/tail/ear/bark overlays, and camera framing at `time`. */
@@ -71,21 +95,25 @@ export function evaluateEpisode(
 	// Key veranda coordinates (y = 0 boards, shoji at z = -0.4, edge at z = +1.5)
 	const catRestX = -0.15;
 	const catRestZ = 0.36;
-	const catEndX = 0.66;
-	const catEndZ = 0.44;
-	const shibaSitX = -0.96;
-	const shibaSitZ = 0.42;
-	const shibaEndX = -0.2;
+	const catEndX = 0.85;
+	const catEndZ = 0.62;
+	const shibaSitX = -1.12;
+	const shibaSitZ = 0.22;
+	const shibaEndX = -0.27;
 	const shibaEndZ = 0.36;
+	const approach = Math.atan2(shibaEndX - shibaSitX, shibaEndZ - shibaSitZ);
 
 	// ---- CAT TIMELINE ----
-	// Walk segment 9.4 .. 10.9 driven strictly at cat.walk.speed (zero foot slip)
+	// Align each walking path with its declared ground speed.
 	const catWalkStart = 9.4;
-	const catWalkDur = (catEndX - catRestX) / Math.max(0.1, cat.walk.speed);
+	const heading = Math.atan2(catEndX - catRestX, catEndZ - catRestZ);
+	const catWalkDur =
+		Math.hypot(catEndX - catRestX, catEndZ - catRestZ) /
+		Math.max(0.1, cat.walk.speed);
 	const catWalkEnd = catWalkStart + catWalkDur;
 
 	let catPos: [number, number, number] = [catRestX, 0, catRestZ];
-	let catYaw = -Math.PI * 0.38; // curled facing slightly left & garden
+	let catYaw = lerp(-Math.PI * 0.38, heading, smooth(7.62, 8.41, time)); // curled facing slightly left & garden
 	let catLabel = "lie";
 	let catFrame: MotionFrame;
 
@@ -103,12 +131,12 @@ export function evaluateEpisode(
 		// Iconic cat stretch (2.4 s clip mapped cleanly across 1.4 s hold/stretch)
 		const sTime = ((time - 8.0) / 1.4) * cat.stretch.seconds;
 		catFrame = cat.stretch.at(sTime);
-		catYaw = lerp(-Math.PI * 0.38, Math.PI * 0.48, smooth(7.7, 8.3, time));
+
 		catLabel = "stretch";
 	} else if (time < catWalkEnd) {
 		const u = (time - catWalkStart) / catWalkDur;
 		catPos = [lerp(catRestX, catEndX, u), 0, lerp(catRestZ, catEndZ, u)];
-		catYaw = Math.PI * 0.48;
+		catYaw = heading;
 		const wFrame = cat.walk.at(time - catWalkStart);
 		const blendIn = clamp01((time - catWalkStart) / 0.25);
 		catFrame =
@@ -120,22 +148,22 @@ export function evaluateEpisode(
 					)
 				: wFrame;
 		catLabel = "walk";
-	} else if (time < catWalkEnd + 0.55) {
+	} else if (time < catWalkEnd + 0.78) {
 		catPos = [catEndX, 0, catEndZ];
 		catYaw = lerp(
-			Math.PI * 0.48,
-			-Math.PI * 0.44,
-			smooth(catWalkEnd, catWalkEnd + 0.55, time),
+			heading,
+			-Math.PI * 0.35,
+			smooth(catWalkEnd, catWalkEnd + 0.78, time),
 		);
 		catFrame = blendMotionFrames(
 			cat.walk.at(catWalkDur),
 			cat.sit.at(time),
-			(time - catWalkEnd) / 0.55,
+			(time - catWalkEnd) / 0.78,
 		);
 		catLabel = "walk->sit";
 	} else {
 		catPos = [catEndX, 0, catEndZ];
-		catYaw = -Math.PI * 0.44;
+		catYaw = -Math.PI * 0.35;
 		catFrame = cat.sit.at(time);
 		catLabel = "sit";
 	}
@@ -196,7 +224,7 @@ export function evaluateEpisode(
 			shiba.walk.at(0),
 			(time - 10.2) / 0.3,
 		);
-		shibaYaw = lerp(Math.PI * 0.38, Math.PI * 0.5, smooth(10.2, 10.5, time));
+		shibaYaw = lerp(Math.PI * 0.38, approach, smooth(10.2, 10.5, time));
 		shibaLabel = "sit->walk";
 	} else if (time < shibaClaimEnd) {
 		const u = (time - shibaClaimStart) / shibaClaimDur;
@@ -205,13 +233,13 @@ export function evaluateEpisode(
 			0,
 			lerp(shibaSitZ, shibaEndZ, u),
 		];
-		shibaYaw = Math.PI * 0.5;
+		shibaYaw = approach;
 		shibaFrame = shiba.walk.at(time - shibaClaimStart);
 		shibaLabel = "walk-claim";
 	} else if (time < shibaClaimEnd + 0.55) {
 		shibaPos = [shibaEndX, 0, shibaEndZ];
 		shibaYaw = lerp(
-			Math.PI * 0.5,
+			approach,
 			Math.PI * 0.28,
 			smooth(shibaClaimEnd, shibaClaimEnd + 0.55, time),
 		);
@@ -229,12 +257,10 @@ export function evaluateEpisode(
 	}
 
 	// ---- EXPRESSIVE OVERLAYS (Gaze, Ears, Tail Wag, Bark) ----
-	const catHeadWorld: [number, number, number] = [catPos[0], 0.24, catPos[2]];
-	const shibaHeadWorld: [number, number, number] = [
-		shibaPos[0],
-		0.36,
-		shibaPos[2],
-	];
+	const catLocal = headOf(cat, catFrame),
+		shibaLocal = headOf(shiba, shibaFrame);
+	const catHeadWorld = worldHead(catLocal, catPos, catYaw);
+	const shibaHeadWorld = worldHead(shibaLocal, shibaPos, shibaYaw);
 
 	// Shiba watches cat curiously, tilts head, barks twice at 5.35..6.05 s, wags happily
 	const shibaLookWeight =
@@ -242,7 +268,7 @@ export function evaluateEpisode(
 	const shibaLook = computeLookAngles(
 		shibaPos,
 		shibaYaw,
-		shiba.headLocal,
+		shibaLocal,
 		catHeadWorld,
 	);
 	const barkPulse = Math.max(bell(5.3, 5.58, time), bell(5.72, 6.02, time));
@@ -261,13 +287,14 @@ export function evaluateEpisode(
 				0.55 * smooth(10.6, 11.4, time);
 
 	shibaFrame = applyExpressiveOverlay(shibaFrame, {
-		lookYaw: shibaLook.yaw * shibaLookWeight,
-		lookPitch: shibaLook.pitch * shibaLookWeight,
+		lookYaw: shibaLook.yaw * shibaLookWeight * 0.68,
+		lookPitch: shibaLook.pitch * shibaLookWeight * 0.82,
 		headTilt: shibaTilt,
 		earMood: shibaEarMood,
 		tailWag: {
 			second: time,
-			speed: time >= 4.7 && time < 6.4 ? 4.4 : 2.8,
+			phase: time * 2.8 + 1.6 * Math.max(0, Math.min(1.7, time - 4.7)),
+			curl: 1,
 			amp: shibaWagAmp,
 			lift: time < 12.1 ? 0.18 : 0.05,
 		},
@@ -278,12 +305,7 @@ export function evaluateEpisode(
 	const catAlertLook =
 		smooth(5.45, 5.8, time) * (1 - smooth(7.45, 7.9, time)) +
 		smooth(catWalkEnd + 0.2, catWalkEnd + 0.6, time);
-	const catLook = computeLookAngles(
-		catPos,
-		catYaw,
-		cat.headLocal,
-		shibaHeadWorld,
-	);
+	const catLook = computeLookAngles(catPos, catYaw, catLocal, shibaHeadWorld);
 	const catEarMood =
 		time < 5.4
 			? 0
@@ -294,13 +316,15 @@ export function evaluateEpisode(
 					: 0.35;
 	const catTailAmp = time < 7.6 ? 0.04 : time < catWalkEnd ? 0.2 : 0.12;
 
+	const glance = smooth(12.72, 13.66, time);
 	catFrame = applyExpressiveOverlay(catFrame, {
-		lookYaw: catLook.yaw * clamp01(catAlertLook),
-		lookPitch: catLook.pitch * clamp01(catAlertLook),
+		lookYaw: lerp(catLook.yaw * clamp01(catAlertLook) * 0.52, 0.71, glance),
+		headTilt: -0.15 * glance,
+		lookPitch: lerp(catLook.pitch * clamp01(catAlertLook) * 0.66, 0.04, glance),
 		earMood: catEarMood,
 		tailWag: {
 			second: time,
-			speed: time < 7.6 ? 0.6 : 1.4,
+			phase: time * 0.6 + 0.8 * Math.max(0, time - 7.6),
 			amp: catTailAmp,
 			lift: time >= 9.4 && time < catWalkEnd ? 0.25 : 0,
 		},
@@ -322,24 +346,24 @@ export function evaluateEpisode(
 		const p = smooth(4.2, 7.6, time);
 		camera = {
 			eye: [lerp(-0.56, -0.5, p), lerp(0.64, 0.62, p), lerp(2.22, 2.08, p)],
-			to: [-0.56, 0.27, 0.38],
+			to: [-0.632, 0.29, 0.38],
 			fov: 28,
 		};
 	} else if (time < 11.2) {
 		cut = 3;
-		const p = smooth(7.6, 11.2, time);
+		const p = smooth(8.55, 11.35, time);
 		camera = {
-			eye: [lerp(-0.28, 0.12, p), 0.68, lerp(2.32, 2.52, p)],
-			to: [lerp(-0.32, 0.05, p), 0.28, 0.38],
-			fov: 30,
+			eye: [lerp(-0.28, 0.28, p), 0.68, lerp(2.52, 2.93, p)],
+			to: [lerp(-0.42, 0.23, p), 0.28, 0.38],
+			fov: 35,
 		};
 	} else {
 		cut = 4;
 		const p = smooth(11.2, 14.0, time);
 		camera = {
-			eye: [lerp(0.16, 0.22, p), lerp(0.72, 0.78, p), lerp(2.45, 2.75, p)],
-			to: [0.2, 0.24, 0.38],
-			fov: 30,
+			eye: [lerp(0.45, 0.54, p), lerp(0.63, 0.49, p), lerp(2.73, 2.08, p)],
+			to: [0.33, 0.21, 0.42],
+			fov: 32,
 		};
 	}
 

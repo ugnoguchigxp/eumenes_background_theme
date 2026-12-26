@@ -46,6 +46,7 @@ const kinds: Record<Event["do"], "narrate" | "say" | "act" | "picture"> = {
 	cast: "act",
 	drift: "act",
 	shot: "picture",
+	light: "picture",
 	wait: "picture",
 };
 /** Where something goes to come before the one at `i` of its list. */

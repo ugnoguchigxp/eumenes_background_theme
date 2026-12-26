@@ -14,7 +14,12 @@ export const theColdStove = taleScore("the-cold-stove", tale, {
 			"A quiet old classroom with a few birds outside an open window",
 			-38,
 		),
-		bell: once("授業の鐘", "A school bell ringing", 2.4, -26),
+		bell: once(
+			"授業の鐘",
+			"A large hand bell clanging in an old school corridor",
+			2.4,
+			-26,
+		),
 		cat: once("猫が驚く", "A surprised cat meowing once", 1, -23, {
 			above: 150,
 		}),

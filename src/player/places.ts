@@ -10,6 +10,7 @@ import {
 import { placeOf } from "../play/registered";
 import type { Around, PersonDrawn, PropDrawn, StageDrawn } from "./drawn";
 import { headDown, tipped, toppledBy } from "./fallen";
+import { largeness } from "./near";
 
 /** What floats goes up and down by so many metres, and leans by so many radians, in so many seconds. */
 const BOB = { up: 0.012, lean: 0.045, long: 3.1 };
@@ -168,7 +169,7 @@ export function placing(
 						who,
 						-Math.sin(flat) * high,
 						Math.cos(flat) * high * (1 - SITS * sunk(who)) +
-							Math.sin(flat) * LIES,
+							Math.sin(flat) * LIES * largeness(high),
 					);
 				}
 				// (What is in a pocket is looked for at the breast of whoever has it there.)

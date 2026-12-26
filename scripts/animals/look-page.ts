@@ -1,6 +1,8 @@
 /**
  * Browser-side renderer for Stage 2-5 inspection sheets, GLB export, and GLTFLoader readback verification.
  */
+import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { legs, walkDuty } from "./support";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -11,6 +13,7 @@ import { exportAnimalGlb } from "./file";
 import { type AnimalBank, readAnimalBank } from "./model";
 import { buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
+import { softenJoints } from "./skin";
 import { facing } from "./piece";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
 import {
@@ -88,6 +91,7 @@ function buildRenderedGroup(
 		const st = m.at(second);
 		const fk = rotateBoneChain(animal.rest, st.rotations);
 		at = applyAffineLBS(animal.at, animal.of, animal.hold, fk.matrices);
+		if (motion === "sit") softenJoints(family, at, 1);
 		for (let v = 0; v < at.length / 3; v++) at[v * 3 + 1]! += st.rootOffsetY;
 		posedPieces = animal.pieces.map((p) => {
 			const pat = applyAffineLBS(p.at, p.of, p.hold, fk.matrices);
@@ -110,6 +114,7 @@ function buildRenderedGroup(
 		512,
 	);
 	const tex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+	tex.minFilter = tex.magFilter = THREE.LinearFilter;
 	tex.colorSpace = THREE.SRGBColorSpace;
 	tex.flipY = false;
 	tex.needsUpdate = true;
@@ -405,6 +410,8 @@ export async function verifyGlbRuntime(
 ): Promise<{
 	clips: Array<{ name: string; duration: number; speed: number }>;
 	walkSlipPct: number;
+	walkHeightPct: number;
+	contactCounts: number[];
 	walkMinToeY: number;
 	verts: number;
 	tris: number;
@@ -429,50 +436,57 @@ export async function verifyGlbRuntime(
 	}));
 
 	const walkClip = gltf.animations.find((c) => c.name === "walk");
-	let walkSlipPct = 0;
-	let walkMinToeY = Infinity;
-	if (walkClip) {
-		const mixer = new THREE.AnimationMixer(gltf.scene);
-		const action = mixer.clipAction(walkClip);
-		action.play();
-		const speed = Number((walkClip.userData as { speed?: number })?.speed ?? 0);
-		const toeNames = ["front_toe_l", "front_toe_r", "hind_toe_l", "hind_toe_r"];
-		const toes = toeNames
-			.map((n) => gltf.scene.getObjectByName(n))
-			.filter((o): o is THREE.Object3D => !!o);
-		const samples = 96; // dense mid-keyframe sampling (4x per 24fps frame!)
-		const dt = walkClip.duration / samples;
-		let prevWorldZ: number[] = [];
+	if (!walkClip || !(walkClip.duration > 0))
+		throw new Error("Missing walk cycle");
+	const speed = Number(walkClip.userData?.speed);
+	if (!(speed > 0 && Number.isFinite(speed)))
+		throw new Error("Missing walk speed");
+	const mixer = new THREE.AnimationMixer(gltf.scene);
+	mixer.clipAction(walkClip).play();
+	let maxSlip = 0,
+		walkMinToeY = Infinity,
+		maxHeight = 0;
+	const contactCounts: number[] = [];
+	// Compare positions in world space over each entire stance interval, including
+	// stances that span the animation seam. Never discard a toe that lifts or reverses.
+	for (const { toe, phase } of legs) {
+		const foot = gltf.scene.getObjectByName(toe);
+		if (!foot) throw new Error("Missing contact marker " + toe);
 		const tmp = new THREE.Vector3();
-		let maxSlip = 0;
-		for (let i = 0; i <= samples; i++) {
-			mixer.setTime((i * dt) % walkClip.duration);
-			gltf.scene.updateMatrixWorld(true);
-			const curZ: number[] = [];
-			for (let tIdx = 0; tIdx < toes.length; tIdx++) {
-				toes[tIdx]!.getWorldPosition(tmp);
-				if (tmp.y < walkMinToeY) walkMinToeY = tmp.y;
-				curZ.push(tmp.z);
-				// When foot is near ground (bottom 1% of shoulderHeight), check backward velocity ≈ speed
-				if (i > 0 && tmp.y < shoulderHeight * 0.015) {
-					const dz = prevWorldZ[tIdx]! - tmp.z;
-					const expectedDz = speed * dt;
-					// Ignore wrap-around jump at swing->stance
-					if (dz > 0 && dz < expectedDz * 3) {
-						const err = Math.abs(dz - expectedDz);
-						if (err > maxSlip) maxSlip = err;
-					}
-				}
-			}
-			prevWorldZ = curZ;
+		const origin = new THREE.Vector3();
+		let count = 0;
+		for (let i = 0; i <= 128 * walkDuty; i++) {
+			const elapsed = (walkClip.duration * i) / 128;
+			mixer.setTime(((1 - phase + i / 128) % 1) * walkClip.duration);
+			foot.getWorldPosition(tmp);
+			tmp.z += speed * elapsed;
+			if (!Number.isFinite(tmp.x + tmp.y + tmp.z))
+				throw new Error("Invalid contact " + toe);
+			if (!i) origin.copy(tmp);
+			maxSlip = Math.max(
+				maxSlip,
+				Math.hypot(tmp.z - origin.z, tmp.x - origin.x),
+			);
+			maxHeight = Math.max(maxHeight, Math.abs(tmp.y));
+			walkMinToeY = Math.min(walkMinToeY, tmp.y);
+			count++;
 		}
-		walkSlipPct = (maxSlip / Math.max(0.05, shoulderHeight)) * 100;
-		mixer.stopAllAction();
+		if (count < 2) throw new Error("Unsampled contact " + toe);
+		contactCounts.push(count);
 	}
-	return { clips, walkSlipPct, walkMinToeY, verts, tris };
+	mixer.stopAllAction();
+	return {
+		clips,
+		walkSlipPct: (maxSlip * 100) / shoulderHeight,
+		walkHeightPct: (maxHeight * 100) / shoulderHeight,
+		walkMinToeY,
+		contactCounts,
+		verts,
+		tris,
+	};
 }
 
-/** Renders a 4x2 contact sheet from actual reloaded compressed GLBs. */
+/** Renders a four-column contact sheet from actual reloaded compressed GLBs. */
 export async function renderGlbSheet(
 	entries: Array<{ label: string; glbBase64: string; yawDeg?: number }>,
 ): Promise<string> {
@@ -589,7 +603,7 @@ export async function bench30Fps(glbBase64: string): Promise<number> {
 
 	const mixers: THREE.AnimationMixer[] = [];
 	for (let i = 0; i < 30; i++) {
-		const clone = base.scene.clone(true);
+		const clone = cloneSkeleton(base.scene);
 		clone.position.set(((i % 6) - 2.5) * 1.4, 0, (Math.floor(i / 6) - 2) * 2.0);
 		scene.add(clone);
 		const m = new THREE.AnimationMixer(clone);
@@ -600,14 +614,18 @@ export async function bench30Fps(glbBase64: string): Promise<number> {
 	}
 	// Warmup
 	renderer.render(scene, camera);
-	const frames = 24;
+	const gl = renderer.getContext();
+	const pixel = new Uint8Array(4);
+	const sync = () =>
+		gl.readPixels(960, 540, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+	sync();
+	const frames = 48;
 	const t0 = performance.now();
 	for (let f = 0; f < frames; f++) {
 		for (const m of mixers) m.update(1 / 24);
 		renderer.render(scene, camera);
+		if (f % 4 === 3) sync();
 	}
-	const gl = renderer.getContext();
-	gl.finish();
 	const elapsed = (performance.now() - t0) / 1000;
 	renderer.dispose();
 	return frames / Math.max(0.001, elapsed);

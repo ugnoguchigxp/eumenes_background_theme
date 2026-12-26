@@ -16,6 +16,7 @@ import {
 	WebGLRenderTarget,
 	type WebGLRenderer,
 } from "three";
+import type { PostGrade } from "./stage-light";
 import type { Look, Vision } from "./vision/kinds";
 import { metalLayers } from "./vision/metal-three";
 import { visionBloom } from "./vision/picture";
@@ -32,6 +33,8 @@ export type BackdropPostOptions = {
 	metalScene?: Scene;
 	/** Nothing moves: a newly chosen vision shows at once. */
 	still?: boolean;
+	/** Optional dramatic lighting grade; omitted keeps every pixel unchanged. */
+	grade?: PostGrade;
 };
 
 /** How bright lights end up, and how far they bleed: a theme's own, the same for all its pictures. */
@@ -199,6 +202,11 @@ uniform sampler2D uBloom;
 uniform float uBloomStrength;
 /** Finish: its knee, its peak and its veil. */
 uniform vec3 uTone;
+/** Dramatic lighting grade: exposure, saturation, contrast, active. */
+uniform vec4 uGrade;
+uniform vec3 uGradeTint;
+/** Vignette focus (screen UV x, y) and strength. */
+uniform vec3 uVignette;
 varying vec2 vUv;
 #ifdef SHADE
 /** How much of its surroundings each place sees (shadeFragment), at half the size. */
@@ -277,6 +285,18 @@ void main() {
 		bloom *= m / (m + uTone.z);
 	}
 	vec3 col = max(base + bloom * uBloomStrength, vec3(0.0));
+	if (uGrade.w > 0.001) {
+		vec3 gCol = col * uGrade.x * uGradeTint;
+		float gLum = dot(gCol, vec3(0.2126, 0.7152, 0.0722));
+		gCol = mix(vec3(gLum), gCol, uGrade.y);
+		gCol = (gCol - 0.5) * uGrade.z + 0.5;
+		if (uVignette.z > 0.001) {
+			vec2 vd = vUv - uVignette.xy;
+			float vig = smoothstep(0.22, 0.78, length(vd * vec2(1.15, 1.0)));
+			gCol *= mix(1.0, 1.0 - clamp(uVignette.z, 0.0, 0.85), vig);
+		}
+		col = mix(col, max(gCol, vec3(0.0)), clamp(uGrade.w, 0.0, 1.0));
+	}
 #ifndef AS_DRAWN
 	col = filmTone(col);
 #endif
@@ -384,6 +404,9 @@ function postMaterials(finish: Readonly<Finish>, over: boolean) {
 			uBloom: { value: null },
 			uBloomStrength: { value: 0 },
 			uTone: { value: new Vector3(calm.knee, calm.peak, calm.veil) },
+			uGrade: { value: new Vector4(1, 1, 1, 0) },
+			uGradeTint: { value: new Vector3(1, 1, 1) },
+			uVignette: { value: new Vector3(0.5, 0.5, 0) },
 		},
 	});
 
@@ -604,12 +627,20 @@ export function createBackdropPost(
 			}
 			const { bloomStrength, bloomThreshold } =
 				shown === "none" ? options : visionBloom[shown];
-
-			const useBloom = bloomStrength > 0.004;
+			const { knee, peak, glow, veil } =
+				shown === "none" ? finish : shown === "manga" ? printed : calm;
+			const grade = shown === "none" ? options.grade : undefined;
+			const bloomExtra = grade?.bloom ?? 0;
+			const bloomAmount = bloomStrength * glow + bloomExtra;
+			const useBloom = bloomAmount > 0.004;
+			const effectiveThreshold =
+				bloomExtra > 0.004 && grade?.bloomThreshold !== undefined
+					? Math.min(bloomThreshold, grade.bloomThreshold)
+					: bloomThreshold;
 			if (useBloom) {
 				downMat.uniforms.uSource!.value = picture.texture;
 				downMat.uniforms.uTexel!.value.set(1 / curW, 1 / curH);
-				downMat.uniforms.uThreshold!.value = bloomThreshold;
+				downMat.uniforms.uThreshold!.value = effectiveThreshold;
 				downMat.uniforms.uPrefilter!.value = 1;
 				drawPass(downMat, downs[0]!);
 
@@ -633,9 +664,21 @@ export function createBackdropPost(
 			compMat.uniforms.uScene!.value = picture.texture;
 			compMat.uniforms.uBloom!.value = ups[0]!.texture;
 			// (A vision has its own light.)
-			const { knee, peak, glow, veil } =
-				shown === "none" ? finish : shown === "manga" ? printed : calm;
 			compMat.uniforms.uTone!.value.set(knee, peak, veil);
+			if (grade && grade.active > 0.001) {
+				compMat.uniforms.uGrade!.value.set(
+					grade.exposure,
+					grade.saturation,
+					grade.contrast,
+					grade.active,
+				);
+				compMat.uniforms.uGradeTint!.value.set(...grade.tint);
+				compMat.uniforms.uVignette!.value.set(...grade.vignette);
+			} else {
+				compMat.uniforms.uGrade!.value.set(1, 1, 1, 0);
+				compMat.uniforms.uGradeTint!.value.set(1, 1, 1);
+				compMat.uniforms.uVignette!.value.set(0.5, 0.5, 0);
+			}
 			compMat.uniforms.uSteady!.value = shown === "none" ? 1 : 0;
 			if (finish.shade && shades) {
 				const { strength, wide, reach } = finish.shade;
@@ -659,9 +702,7 @@ export function createBackdropPost(
 					1 / shades.height,
 				);
 			}
-			compMat.uniforms.uBloomStrength!.value = useBloom
-				? bloomStrength * glow
-				: 0;
+			compMat.uniforms.uBloomStrength!.value = useBloom ? bloomAmount : 0;
 			drawPass(compMat, null);
 		},
 		dispose() {

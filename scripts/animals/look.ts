@@ -103,10 +103,10 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 			],
 		},
 		gaits: {
-			columns: 5,
+			columns: 6,
 			width: 280,
 			height: 230,
-			cells: ["chihuahua", "dachshund", "cat", "lion", "deer"].flatMap(
+			cells: ["shiba", "chihuahua", "dachshund", "cat", "lion", "deer"].flatMap(
 				(species) => [
 					{
 						asked: { species, seed: 3, sex: 0.8 },
@@ -119,7 +119,7 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 					},
 					{
 						asked: { species, seed: 3, sex: 0.8 },
-						label: `${species} walk 45%`,
+						label: `${species} walk 0.25s`,
 						yawDeg: 85,
 						pitchDeg: 8,
 						view: "full",
@@ -137,12 +137,19 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 					},
 					{
 						asked: { species, seed: 3, sex: 0.8 },
-						label: `${species} sit/lie`,
+						label: `${species} sit`,
 						yawDeg: 72,
 						pitchDeg: 10,
 						view: "full",
 						motion: "sit",
 						second: 0.5,
+					},
+					{
+						asked: { species, seed: 3, sex: 0.8, pose: "lie" },
+						label: `${species} lie`,
+						yawDeg: 72,
+						pitchDeg: 8,
+						view: "full",
 					},
 					{
 						asked: { species, seed: 3, sex: 0.8 },

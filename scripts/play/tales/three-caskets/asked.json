@@ -1,5 +1,9 @@
 {
 	"hall-1": "[\"sound-effect\",\"A large quiet indoor hall with a soft echoing room tone, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
 	"hall-2": "[\"sound-effect\",\"A large quiet indoor hall with a soft echoing room tone, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
-	"music-court-1": "[\"music\",\"instrumental, Italian Renaissance, solo lute and soft recorder, light and witty, clear melody, acoustic, no vocals, a merry triumphant little dance of relief, recorder and tambourine, ending clearly\",28,112,null,null,1]"
+	"music-court-1": "[\"music\",\"instrumental, Italian Renaissance, solo lute and soft recorder, light and witty, clear melody, acoustic, no vocals, a merry triumphant little dance of relief, recorder and tambourine, ending clearly\",28,112,null,null,1]",
+	"music-debt-1": "[\"music\",\"instrumental, Italian Renaissance, solo lute and soft recorder, light and witty, clear melody, acoustic, no vocals, playful, sneaky, a young man with a silly excuse, plucked and bouncing\",70,104,null,null,1]",
+	"music-princes-1": "[\"music\",\"instrumental, Renaissance royal procession, stately brass, shawms and a marching snare drum, pompous and a little ridiculous, no vocals\",98,88,null,null,1]",
+	"music-choice-1": "[\"music\",\"instrumental, Italian Renaissance, solo lute and soft recorder, light and witty, clear melody, acoustic, no vocals, tender and anxious, slow, viola da gamba under the lute, holding its breath\",80,68,null,null,1]",
+	"music-after-1": "[\"music\",\"instrumental, tense urgent staccato cellos and violins, restless ostinato, sudden bad news, suspense, Baroque strings, steady without breaks, no vocals\",28,120,null,null,1]"
 }

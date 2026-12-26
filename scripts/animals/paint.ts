@@ -13,6 +13,7 @@ import { rngOf } from "./species";
 export interface AnatMap {
 	size: number;
 	data: Float32Array; // size * size * 5: [s, theta, limb_t, part_id, side]
+	face: Float32Array; // orbital coordinates in the common rest mesh
 	mask: Uint8Array; // size * size: 1 if inside UV island
 }
 
@@ -23,6 +24,7 @@ function baryRaster(
 	uv: Float32Array,
 	anat: Float32Array,
 	tris: Uint32Array,
+	family: FamilyModel,
 ) {
 	const S = map.size;
 	for (let i = 0; i < tris.length; i += 3) {
@@ -52,6 +54,19 @@ function baryRaster(
 				if (w0 < -0.002 || w1 < -0.002 || w2 < -0.002) continue;
 				const idx = y * S + x;
 				map.mask[idx] = 1;
+				if (anat[i0 * 5 + 3] === 1) {
+					const pos = family.at,
+						eye = family.parts.eye[0]! * 3;
+					const ex = pos[eye]!;
+					for (let j = 0; j < 3; j++) {
+						const q =
+							w0 * pos[i0 * 3 + j]! +
+							w1 * pos[i1 * 3 + j]! +
+							w2 * pos[i2 * 3 + j]!;
+						map.face[3 * idx + j] =
+							(j === 0 ? Math.abs(q) : q - pos[eye + j]!) / ex;
+					}
+				}
 				const o = idx * 5;
 				for (let k = 0; k < 5; k++) {
 					map.data[o + k] =
@@ -71,9 +86,10 @@ export function getAnatMap(family: FamilyModel, size = 512): AnatMap {
 		size,
 		data: new Float32Array(size * size * 5),
 		mask: new Uint8Array(size * size),
+		face: new Float32Array(size * size * 3),
 	};
-	baryRaster(map, family.uv, family.anat, family.parts.skin);
-	baryRaster(map, family.uv, family.anat, family.parts.eye);
+	baryRaster(map, family.uv, family.anat, family.parts.skin, family);
+	baryRaster(map, family.uv, family.anat, family.parts.eye, family);
 	anatCache.set(family, map);
 	return map;
 }
@@ -137,10 +153,9 @@ export function paintAnimalTexture(
 	const sub = hexToRgb(settled.coat.subColour);
 	const acc = hexToRgb(settled.coat.accentColour);
 	const eyeCol = hexToRgb(settled.look.eyeColour);
-	const noseCol = hexToRgb(settled.look.noseColour);
+
 	const hoofCol: [number, number, number] = [66, 59, 53];
 	const innerEar: [number, number, number] = mixRgb(sub, [168, 128, 120], 0.42);
-	const sclera: [number, number, number] = [224, 219, 209];
 	const pupilCol: [number, number, number] = [34, 30, 27];
 	const pattern = settled.coat.pattern;
 	const seed = settled.seed + 11;
@@ -156,9 +171,7 @@ export function paintAnimalTexture(
 	}));
 
 	for (let y = 0; y < size; y++) {
-		const v = y / size;
 		for (let x = 0; x < size; x++) {
-			const u = x / size;
 			const idx = y * size + x;
 			const p = idx * 4;
 			if (!map.mask[idx]) {
@@ -175,35 +188,36 @@ export function paintAnimalTexture(
 			const pid = Math.round(map.data[o + 3]!);
 			const side = map.data[o + 4]!;
 
-			// Eyeball UV islands (left [0.86..0.92], right [0.93..0.99], v [0.14..0.22])
+			// Cornea UVs carry lid-local coordinates and normalized radius.
 			if (pid === 8) {
-				const isLeft = u < 0.925;
-				const eu = isLeft ? (u - 0.86) / 0.06 : (u - 0.93) / 0.06;
-				const ev = (v - 0.14) / 0.08;
-				const dy = (ev - 0.5) * 2.0;
-				// Wrap eu around 0/1 since th=0 (+Z forward) sits at eu=0/1!
-				const fx = Math.min(eu, 1 - eu) * 2.0;
-				let ec = mixRgb(
-					sclera,
+				const fx = s,
+					dy = th,
+					r = lt;
+				const cat = settled.look.pupil === "vertical";
+				const horizontal = settled.look.pupil === "horizontal";
+				const iris = Math.hypot(fx * 1.05, dy * 0.76);
+				const pupil = horizontal
+					? Math.hypot(fx, dy * 2.6)
+					: Math.hypot(fx * (cat ? 2.05 : 1.1), dy * 0.8);
+				const ink: [number, number, number] = [40, 31, 29];
+				const glow = mixRgb(
 					eyeCol,
-					1 - smooth(0.56, 0.78, Math.hypot(fx, dy)),
+					[228, 192, 125],
+					(cat ? 0.52 : 0.31) * smooth(0.18, -0.68, dy),
 				);
-				const pShape = settled.look.pupil;
-				let inPupil = 0;
-				if (pShape === "vertical") {
-					inPupil = 1 - smooth(0.16, 0.25, Math.hypot(fx * 2.2, dy * 0.85));
-				} else if (pShape === "horizontal") {
-					inPupil = 1 - smooth(0.22, 0.3, Math.hypot(fx * 0.8, dy * 2.1));
-				} else {
-					inPupil = 1 - smooth(0.28, 0.36, Math.hypot(fx, dy));
-				}
-				ec = mixRgb(ec, pupilCol, inPupil);
-				// Subtle dark upper-eyelid rim shading
-				ec = mixRgb(ec, [46, 38, 33], (1 - smooth(-0.78, -0.4, dy)) * 0.58);
-				// Crisp double cel catchlight
-				const hi1 = 1 - smooth(0.09, 0.15, Math.hypot(fx - 0.14, dy + 0.18));
-				const hi2 = 1 - smooth(0.05, 0.09, Math.hypot(fx + 0.18, dy - 0.12));
-				ec = mixRgb(ec, [242, 239, 233], Math.max(hi1 * 0.94, hi2 * 0.65));
+				let ec = mixRgb(glow, ink, smooth(0.55, 0.88, iris));
+				ec = mixRgb(ec, pupilCol, 1 - smooth(0.51, 0.57, pupil));
+				ec = mixRgb(ec, ink, smooth(0.7, 0.86, r + dy * 0.09));
+				const hi = Math.hypot(fx + side * 0.24, dy - 0.23);
+				const secondary = Math.hypot(fx - side * 0.24, dy + 0.31);
+				ec = mixRgb(
+					ec,
+					[255, 249, 236],
+					Math.max(
+						1 - smooth(0.108, 0.17, hi),
+						0.72 * (1 - smooth(0.046, 0.09, secondary)),
+					),
+				);
 				out[p] = ec[0];
 				out[p + 1] = ec[1];
 				out[p + 2] = ec[2];
@@ -219,15 +233,14 @@ export function paintAnimalTexture(
 			c = mixRgb(c, acc, (nVal - 0.5) * 0.14);
 
 			if (pattern === "urajiro") {
-				const belly = smooth(1.38, 2.18, absTh);
+				const belly = smooth(1.77, 2.26, absTh);
 				const chestBib =
 					smooth(0.56, 0.72, s) *
 					(1 - smooth(0.84, 0.92, s)) *
 					smooth(1.2, 1.9, absTh);
-				const cheekMuzzle = smooth(0.84, 0.92, s) * smooth(0.95, 1.55, absTh);
-				const maro =
-					(1 - smooth(0.006, 0.012, Math.abs(s - 0.916))) *
-					(1 - smooth(0.08, 0.15, Math.abs(absTh - 0.56)));
+				const cheekMuzzle =
+					smooth(0.83, 0.902, s) *
+					smooth(1.32, 1.62, absTh + 0.43 * smooth(0.92, 0.96, s));
 				const legsL = pid >= 4 && pid <= 7 ? smooth(0.32, 0.74, lt) : 0;
 				const tailTip =
 					pid === 3 && settled.tail.kind === "curled"
@@ -240,7 +253,7 @@ export function paintAnimalTexture(
 						belly * 0.94,
 						chestBib * 0.96,
 						cheekMuzzle * 0.94,
-						maro * 0.85,
+
 						legsL * 0.82,
 						tailTip,
 					),
@@ -285,34 +298,25 @@ export function paintAnimalTexture(
 						0.36,
 						0.66,
 						Math.sin(
-							s * 28 * stretchS + Math.cos(absTh * 2.4) * 0.9 + nVal * 1.8,
+							s * 74 * stretchS + Math.cos(absTh * 2.4) * 0.8 + nVal * 2.1,
 						),
 					) *
 					(1 - smooth(1.65, 2.35, absTh));
 				const dorsal =
 					(1 - smooth(0.18, 0.42, absTh)) * (pid === 0 || pid === 1 ? 0.68 : 0);
-				const forehead =
-					pid === 1 && s > 0.85 && s < 0.95 && absTh < 0.9
-						? smooth(0.38, 0.68, Math.sin(absTh * 14)) * 0.72
-						: 0;
-				const cheekMark =
-					pid === 1 && s > 0.86 && s < 0.94 && absTh > 1.0 && absTh < 1.85
-						? smooth(0.55, 0.82, Math.sin((s - 0.86) * 58)) * 0.55
-						: 0;
 				const legBand =
 					pid >= 4 && pid <= 7 && lt < 0.78
-						? smooth(0.35, 0.68, Math.sin(lt * 20)) * 0.68
+						? smooth(0.35, 0.68, Math.sin(lt * 31)) * 0.68
 						: 0;
 				const tailRing =
-					pid === 3 ? smooth(0.28, 0.6, Math.sin(lt * 22)) * 0.82 : 0;
+					pid === 3 ? smooth(0.28, 0.6, Math.sin(lt * 47)) * 0.82 : 0;
 				c = mixRgb(
 					c,
 					acc,
 					Math.max(
-						flank * 0.76,
+						pid === 0 ? flank * 0.76 : 0,
 						dorsal,
-						forehead,
-						cheekMark,
+
 						legBand,
 						tailRing,
 					),
@@ -365,30 +369,109 @@ export function paintAnimalTexture(
 				if (pattern === "calico") c = mixRgb(c, acc, patchB * 0.9);
 			}
 
-			// Anatomical parts override
-			if (pid === 2) {
-				// Soft warm inner ear blush
-				const inner = smooth(0.12, 0.72, lt) * 0.45;
-				c = mixRgb(c, innerEar, inner);
-			}
-			if (pid === 1 && s > 0.976 && absTh < 1.05) {
-				// Crisp compact nose pad
-				c = mixRgb(c, noseCol, smooth(0.976, 0.992, s));
-			}
+			// Wrap the forehead stripes, eyeliner and brows around the skull.
+			// Fade into the neck in longitudinal coordinates.
 			if (
 				pid === 1 &&
-				settled.family === "carnivore" &&
-				s > 0.955 &&
-				s < 0.988 &&
-				absTh > 1.85 &&
-				absTh < 2.38
+				s > 0.81 &&
+				(pattern === "tabby" ||
+					pattern === "tiger" ||
+					pattern === "urajiro" ||
+					pattern === "mask")
 			) {
-				// Delicate mouth line smile hint under muzzle
-				const mouth = (1 - smooth(0.008, 0.016, Math.abs(s - 0.972))) * 0.58;
-				c = mixRgb(c, [58, 48, 42], mouth);
+				const x = map.face[idx * 3]!,
+					y = map.face[idx * 3 + 1]!,
+					z = map.face[idx * 3 + 2]!;
+				const grain = (noise2(s * 192, absTh * 38, seed) - 0.5) * 0.09;
+				const bridge = smooth(-0.7, 0.32, z) * smooth(0.87, 0.22, x);
+				const orbit = Math.hypot((x - 1) * 1.18, y * 1.28, z * 0.63);
+				const pale = smooth(-0.14, -0.55, y + 0.32 * bridge + grain);
+				if (pattern === "urajiro" || pattern === "mask") {
+					const brow =
+						1 -
+						smooth(
+							0.69,
+							1.05,
+							Math.hypot(
+								(x - 0.876) * 3.35,
+								(y - 0.49 + 0.28 * (x - 0.9)) * 4.4,
+								z * 1.08,
+							) + grain,
+						);
+					const mask =
+						pattern === "mask" ? smooth(0.2, 0.94, bridge) * 0.82 : 0;
+					const cheeks = mixRgb(base, sub, Math.max(pale, brow * 0.86, mask));
+					c = mixRgb(c, cheeks, smooth(0.82, 0.908, s));
+				} else {
+					const browY = y + grain;
+					const browX = x + grain + 0.1 * Math.sin(y * 3);
+					const streak = (d: number, width: number) =>
+						smooth(width, 0.4 * width, Math.abs(d));
+					const crown =
+						Math.max(
+							streak(browX - 0.31 + 0.18 * Math.sin(y * 3.2), 0.15),
+							streak(browX - 0.77 + 0.24 * y, 0.155),
+							streak(browX - 1.25 + 0.15 * y, 0.145),
+						) *
+						smooth(0.25, 0.84, browY) *
+						smooth(0.97, 0.85, s);
+					const t = (0.932 - s) * 13;
+					const sideLine =
+						Math.max(
+							streak(y - 0.3 * t + grain, 0.1),
+							streak(y + 0.43 + 0.14 * Math.sin(t * 4) + grain, 0.135),
+							streak(y + 0.95 - 0.45 * t + grain, 0.13),
+						) *
+						smooth(0.05, 0.32, t) *
+						smooth(1.33, 0.58, t) *
+						smooth(1.16, 1.42, x);
+					const ivory = Math.max(
+						smooth(-0.28, -1.08, y) * smooth(0.9, 0.976, s),
+						0.74 * smooth(0.88, 0.41, orbit),
+					);
+					const facial = mixRgb(
+						mixRgb(base, sub, ivory),
+						acc,
+						Math.max(crown, sideLine) * 0.92,
+					);
+					c = mixRgb(c, facial, smooth(0.81, 0.872, s));
+				}
+				c = mixRgb(c, acc, 0.56 * smooth(0.64, 0.3, orbit));
+			}
+			if (settled.coat.mane > 0 && pid < 2) {
+				const edge =
+					s + 0.012 * Math.cos(14 * absTh) + 0.006 * Math.sin(23 * absTh);
+				const mask = smooth(0.47, 0.62, edge) * smooth(0.885, 0.844, edge);
+				const bronze = mixRgb(
+					[69, 46, 37],
+					base,
+					0.18 + 0.26 * smooth(2.65, 0.28, absTh) + 0.1 * nVal,
+				);
+				c = mixRgb(c, bronze, mask * smooth(0, 0.64, settled.coat.mane));
+			}
+			// Anatomical parts override
+			if (pid === 2) {
+				const lining =
+					smooth(0.24, 0.46, th) *
+					smooth(0.14, 0.38, lt) *
+					smooth(0.94, 0.63, lt);
+				c = mixRgb(base, mixRgb(innerEar, [115, 72, 62], 0.57), lining);
+				c = mixRgb(
+					c,
+					sub,
+					smooth(0.55, 0.74, th) *
+						smooth(0.56, 0.26, lt) *
+						smooth(0.16, 0.37, lt),
+				);
 			}
 			if (pid >= 4 && pid <= 7 && lt > 0.84) {
-				const hoofMix = settled.family === "ungulate" ? 0.9 : 0.35;
+				if (settled.family === "carnivore") {
+					const groove =
+						smooth(0.076, 0.018, Math.abs(absTh - 2.68)) *
+						smooth(0.85, 0.935, lt);
+					c = mixRgb(c, [80, 59, 45], groove * 0.75);
+				}
+				const hoofMix = settled.family === "ungulate" ? 0.9 : 0.025;
 				c = mixRgb(c, hoofCol, smooth(0.84, 0.92, lt) * hoofMix);
 			}
 			if (pid === 3 && settled.tail.kind === "tufted" && lt > 0.75) {

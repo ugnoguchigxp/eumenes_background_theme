@@ -589,4 +589,5 @@ const loco = train({ ...trainKinds.steam, drivers: 4 }, 7); // 動輪の数だ�
 | `driver`・`drivers`・`boiler`（蒸気だけ） | 0.5〜2.2 m・2〜5 の整数・1〜2.6 m |
 
 - **`extra.part`** は部位の番号です（`trainParts`：`body`・`glass`・`frame`・`accent`・`gear`）。色は使う側が決めます。
+- three.js では `src/parts/trains/three.ts` の `createSceneTrains(種類)` が、`build(種)` で1両、`formation(両数, 種)` で編成（両端が先頭車、蒸気は機関車と客車）を返します。材料は種類ごとに共有し、形は `disposeTrain` で返します。
 - Blender での試作は `bun scripts/trains/trial.ts` で OBJ に出し、`verification-reports/trains/` の絵で比べます。

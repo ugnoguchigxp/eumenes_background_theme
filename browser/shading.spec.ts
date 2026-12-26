@@ -343,18 +343,17 @@ test("it is dark where the legs of a table stand, and nowhere on the open floor"
 	expect(Math.abs(mean(between!) / mean(before!) - 1)).toBeLessThan(0.05);
 });
 
-test("a shadow on somebody has no specks in it", async () => {
-	// (On the platform the roof keeps the sun from all but their legs: there is less of it.)
-	for (const [name, least, most] of [
-		["station-platform", 2000, 15],
-		["station-front", 5000, 60],
-		["river-bank", 5000, 60],
-	] as const) {
+// (On the platform the roof keeps the sun from all but their legs: there is less of it.)
+for (const [name, least, most] of [
+	["station-platform", 2000, 15],
+	["station-front", 5000, 60],
+	["river-bank", 5000, 60],
+] as const)
+	test(`${name}: a shadow on somebody has no specks in it`, async () => {
 		await open(name);
 		const { shade, strewn } = await page.evaluate(() =>
 			window.shading.specks(1, "medium"),
 		);
-		expect(shade, name).toBeGreaterThan(least);
-		expect(strewn, name).toBeLessThan(most);
-	}
-});
+		expect(shade).toBeGreaterThan(least);
+		expect(strewn).toBeLessThan(most);
+	});

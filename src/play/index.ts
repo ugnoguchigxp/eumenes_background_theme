@@ -47,12 +47,14 @@ export { sceneAt, type PersonNow, type Scene } from "./scene";
 export {
 	emptyWork,
 	form,
+	lights,
 	moods,
 	uses,
 	name,
 	weathers,
 	type Event,
 	type Hour,
+	type LightHow,
 	type Mood,
 	type State,
 	type Time,
@@ -60,6 +62,7 @@ export {
 	type Weather,
 	type Work,
 } from "./script";
+export type { ActiveLight, LightCue, LightNow } from "./lighting";
 export { insideOf } from "./standing";
 export {
 	timetables,

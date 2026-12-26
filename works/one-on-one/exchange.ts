@@ -11,6 +11,7 @@ import {
 	type Place,
 	type V,
 } from "../../film/fighting/body";
+import { balanced, type Shift } from "../../film/fighting/balance";
 import { writing } from "../../film/fighting/writing";
 import { guard, lead, rear } from "./moves";
 
@@ -33,16 +34,18 @@ const KNUCKLES = 0.05;
 export function exchange(ashBuilt: Built, boBuilt: Built) {
 	const [ash, bo] = [writing("left"), writing("right")];
 	/** Where something of the other is at a second, and so far from there on the stage. */
-	const on =
-		(
-			whose: () => { mark: ReturnType<typeof bodied>["mark"]; built: Built },
-			other: () => ReturnType<typeof bodied>,
-			second: number,
-			place: "face" | "cheek" | "belly" | "arms",
-			off: V = [0, 0, 0],
-		): Place =>
-		() => {
+	const on = (
+		whose: () => { mark: ReturnType<typeof bodied>["mark"]; built: Built },
+		other: () => ReturnType<typeof bodied>,
+		second: number,
+		place: "face" | "cheek" | "belly" | "arms",
+		off: V = [0, 0, 0],
+	): Place => {
+		/** (It is the same all the while, as long as the other is not moved.) */
+		let last: { one: unknown; at: Vector3 } | undefined;
+		return () => {
 			const one = whose() as ReturnType<typeof bodied>;
+			if (last?.one === one) return last.at.clone();
 			const [head, low, breast] = ["head", "spine_1", "spine_3"].map((it) =>
 				one.rest(it),
 			) as [Vector3, Vector3, Vector3];
@@ -55,10 +58,15 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 						: place === "belly"
 							? ["spine_1", [0, low.y + 0.03, low.z + 0.14]]
 							: ["spine_3", [0, breast.y + 0.36, breast.z + 0.33]];
-			return one
-				.mark(second, other().faceAt(second), bone, at)
-				.add(new Vector3(...off));
+			last = {
+				one,
+				at: one
+					.mark(second, other().faceAt(second), bone, at)
+					.add(new Vector3(...off)),
+			};
+			return last.at.clone();
 		};
+	};
 	const onBo = (second: number, place: "face" | "cheek" | "belly", off: V) =>
 		on(
 			() => right,
@@ -103,7 +111,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		chest: [0, 12, 0],
 	});
 	bo.key(j - 0.2, { leftHand: { ...lead, at: [-0.26, 0.06, 0.6] } });
-	bo.step("right", [j - 0.26, j - 0.02], { at: [-0.12, 0.06], yaw: 8 }, 0.05);
+	bo.step("right", [j - 0.26, j - 0.02], { at: [-0.02, 0.06], yaw: 8 }, 0.05);
 	bo.key(
 		j,
 		{ hips: [-0.34, 0, 0.13], turn: [-50, 8, 0], chest: [-16, 12, 0] },
@@ -258,10 +266,10 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		chest: [6, 14, 0],
 		head: [0, 8, 0, 1],
 	});
-	ash.step("left", [c - 0.3, c - 0.02], { at: [-0.42, 0.07], yaw: -6 }, 0.07);
+	ash.step("left", [c - 0.34, c - 0.04], { at: [-0.3, 0.08], yaw: -6 }, 0.07);
 	ash.key(
 		c,
-		{ hips: [-0.72, 0, 0.14], turn: [-52, 9, 0], chest: [-18, 10, 0] },
+		{ hips: [-0.7, 0, 0.14], turn: [-52, 9, 0], chest: [-18, 10, 0] },
 		"flow",
 		{ turn: -0.05, chest: -0.02 },
 	);
@@ -272,7 +280,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.step(
 		"right",
 		[c - 0.08, c + 0.14],
-		{ at: [-0.94, -0.16], yaw: -44, heel: 34 },
+		{ at: [-0.86, -0.16], yaw: -44, heel: 34 },
 		0.04,
 	);
 	ash.key(c + 0.3, { leftHand: { ...lead, at: [-0.24, 0.05, 0.6] } });
@@ -311,11 +319,11 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	});
 	ash.key(
 		b,
-		{ hips: [-0.45, 0.12, 0.29], turn: [16, 14, -10], chest: [16, 10, -14] },
+		{ hips: [-0.49, 0.1, 0.29], turn: [16, 14, -8], chest: [16, 10, -12] },
 		"flow",
 		{ hips: -0.03 },
 	);
-	ash.key(b + 0.07, { turn: [34, 14, -10], chest: [28, 10, -14] });
+	ash.key(b + 0.07, { turn: [34, 14, -8], chest: [28, 10, -12] });
 	const low = { into: [-0.6, -0.8, 0], aside: 30, low: 0.8 } as const;
 	ash.key(
 		b,
@@ -325,6 +333,13 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.key(b + 0.07, {
 		rightHand: fist(onBo(b, "belly", [0.1 - KNUCKLES, 0.05, 0]), low),
 	});
+	// (The left foot goes on, and out to that side, under all that leans there.)
+	ash.step(
+		"left",
+		[b - 0.24, b - 0.06],
+		{ at: [-0.2, 0.22], yaw: -12, heel: 6 },
+		0.03,
+	);
 	ash.step(
 		"right",
 		[b - 0.14, b + 0.06],
@@ -396,12 +411,12 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	ash.step(
 		"left",
 		[h - 0.26, h - 0.1],
-		{ at: [-0.26, 0.14], yaw: -20, heel: 18 },
+		{ at: [-0.14, 0.18], yaw: -20, heel: 18 },
 		0.04,
 	);
 	ash.key(
 		h,
-		{ hips: [-0.38, 0.04, 0.17], turn: [-28, 6, 0], chest: [-18, 10, 0] },
+		{ hips: [-0.41, 0.04, 0.17], turn: [-28, 6, 0], chest: [-18, 10, 0] },
 		"flow",
 	);
 	ash.key(h + 0.06, { turn: [-50, 6, 1], chest: [-28, 10, 1] });
@@ -612,7 +627,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		leftHand: ready([0.1, -0.2, 0.4]),
 	});
 	bo.step("left", [w - 0.78, w - 0.48], { at: [-0.78, 0.16], yaw: 14 }, 0.12);
-	bo.step("right", [w - 0.44, w - 0.12], { at: [-0.24, -0.1], yaw: 10 }, 0.12);
+	bo.step("right", [w - 0.44, w - 0.12], { at: [-0.1, -0.1], yaw: 10 }, 0.12);
 	bo.plain(w - 0.46, {
 		hips: [-0.94, 0.06, 0.12],
 		turn: [40, 18, 0],
@@ -686,7 +701,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		0.03,
 	);
 
-	ash.key(w - 0.34, { ...body(guard(-0.62)) });
+	ash.key(w - 0.44, { ...body(guard(-0.62)) });
 	ash.step(
 		"right",
 		[w - 0.3, w - 0.08],
@@ -694,9 +709,9 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		0.04,
 	);
 	ash.key(w - 0.03, {
-		hips: [-0.7, -0.26, 0.55],
-		turn: [-30, 30, 8],
-		chest: [0, 24, 6],
+		hips: [-0.7, -0.26, 0.42],
+		turn: [-30, 34, 8],
+		chest: [0, 32, 6],
 		head: [0, 4, 0, 0.35],
 		leftHand: { ...lead, at: [-0.3, 0.16, 0.56] },
 		rightHand: { ...rear, at: [-0.4, 0.18, 0.46] },
@@ -923,7 +938,7 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 		k + 0.5,
 		{
 			left: { at: [-0.52, 0.14], yaw: -20, heel: 52 },
-			right: { at: [-0.24, -0.1], heel: 30 },
+			right: { at: [-0.1, -0.1], heel: 30 },
 			lies: 0,
 		},
 		"stop",
@@ -1052,23 +1067,34 @@ export function exchange(ashBuilt: Built, boBuilt: Built) {
 	);
 
 	const tracks = { ash: ash.tracks(), bo: bo.tracks() };
-	const left = bodied(ashBuilt, tracks.ash, 1);
-	const right = bodied(boBuilt, tracks.bo, -1);
-	return {
-		tracks,
-		left,
-		right,
-		at(second: number) {
-			const [a, b] = [left.faceAt(second), right.faceAt(second)];
-			const ash = left.begun(second, b);
-			const bo = right.begun(second, a);
-			for (const side of ["left", "right"] as const) {
-				ash.arm(side, bo);
-				bo.arm(side, ash);
-			}
-			return { ash, bo };
-		},
-	};
+	let left = bodied(ashBuilt, tracks.ash, 1);
+	let right = bodied(boBuilt, tracks.bo, -1);
+	function at(second: number) {
+		const [a, b] = [left.faceAt(second), right.faceAt(second)];
+		const ash = left.begun(second, b);
+		const bo = right.begun(second, a);
+		for (const side of ["left", "right"] as const) {
+			ash.arm(side, bo);
+			bo.arm(side, ash);
+		}
+		return { ash, bo };
+	}
+	/** (What one of them aims at goes by where the other has been moved to.) */
+	function put([ashShift, boShift]: readonly [Shift, Shift]) {
+		left = bodied(ashBuilt, tracks.ash, 1, { shift: ashShift });
+		right = bodied(boBuilt, tracks.bo, -1, { shift: boShift });
+		return (second: number) => {
+			const { ash, bo } = at(second);
+			return [ash, bo];
+		};
+	}
+	const shifts = balanced(put, {
+		long: LONG,
+		lost: [BLOWS.kick + 0.02, LONG],
+		hits: [s, c, b, h, k],
+	});
+	put(shifts);
+	return { tracks, shifts, left, right, at };
 }
 
 /** Of a stance, all but the feet: these go by steps of their own. */

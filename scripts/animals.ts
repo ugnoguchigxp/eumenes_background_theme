@@ -106,16 +106,7 @@ if (cmd === "make") {
 } else if (cmd === "verify-glb") {
 	const outDir = "verification-reports/animals/glb";
 	mkdirSync(outDir, { recursive: true });
-	const testSpecies = [
-		"chihuahua",
-		"dachshund",
-		"shiba",
-		"wolf",
-		"cat",
-		"lion",
-		"deer",
-		"sheep",
-	];
+	const testSpecies = ALL_SPECIES_NAMES;
 	const studio = await openAnimalStudio(DEFAULT_ANIMALS_BIN);
 	let failed = false;
 	const sheetEntries: Array<{ label: string; glbBase64: string }> = [];
@@ -151,6 +142,8 @@ if (cmd === "make") {
 							) => Promise<{
 								clips: Array<{ name: string; duration: number; speed: number }>;
 								walkSlipPct: number;
+								walkHeightPct: number;
+								contactCounts: number[];
 								walkMinToeY: number;
 								verts: number;
 								tris: number;
@@ -169,10 +162,16 @@ if (cmd === "make") {
 					`v=${rt.verts} t=${Math.round(rt.tris)} ` +
 					`export=${exportMs.toFixed(0)}ms errors=${errors} warns=${warns} ` +
 					`nonRoot=${nonRootWarns} clips=${rt.clips.length} walkSpeed=${walkSpeed.toFixed(2)}m/s ` +
-					`slip=${rt.walkSlipPct.toFixed(2)}% minToeY=${rt.walkMinToeY.toFixed(4)}m` +
+					`slip=${rt.walkSlipPct.toFixed(2)}% height=${rt.walkHeightPct.toFixed(2)}% count=${rt.contactCounts.join("/")} minToeY=${rt.walkMinToeY.toFixed(4)}m` +
 					(warnCodes.length ? ` warnCodes=[${warnCodes.join(",")}]` : ""),
 			);
-			if (errors > 0 || nonRootWarns > 0 || rt.walkSlipPct >= 0.5) {
+			if (
+				errors > 0 ||
+				nonRootWarns > 0 ||
+				rt.clips.length !== 6 ||
+				rt.contactCounts.length !== 4 ||
+				!(rt.walkSlipPct < 0.5 && rt.walkHeightPct < 0.5)
+			) {
 				failed = true;
 			}
 		}

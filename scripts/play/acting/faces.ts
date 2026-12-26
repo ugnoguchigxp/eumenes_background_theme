@@ -45,7 +45,11 @@ const SEAM = 0.012;
 /** Which of these a face makes for what it is told to say: eyes that blaze are in an angry one. */
 const faceFor = (mood: Mood) =>
 	moods.indexOf(
-		(mood === "blazing" ? "angry" : mood) as (typeof moods)[number],
+		(mood === "blazing"
+			? "angry"
+			: mood === "smitten"
+				? "glad"
+				: mood) as (typeof moods)[number],
 	);
 /** The face that goes with what somebody does. */
 const SHOWS: Partial<Record<string, (typeof moods)[number]>> = {

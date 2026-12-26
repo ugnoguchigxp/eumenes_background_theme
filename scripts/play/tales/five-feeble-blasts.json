@@ -465,7 +465,7 @@
 			"id": "ask",
 			"title": "間に合わない仕事",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1397,7 +1397,7 @@
 			"id": "why",
 			"title": "何が変わったのか",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1412,12 +1412,17 @@
 					"events": [
 						{
 							"id": "e93",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e94",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e94",
+							"id": "e95",
 							"do": "say",
 							"who": "senior",
 							"text": "船の向きは、三本とも同じだ。計算は、一度でいい。九回が、五回になる。"
@@ -1428,13 +1433,13 @@
 					"id": "b47",
 					"events": [
 						{
-							"id": "e95",
+							"id": "e96",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e96",
+							"id": "e97",
 							"do": "say",
 							"who": "senior",
 							"text": "しかも、一人が足している間に、もう一人は、線を引ける。"
@@ -1445,19 +1450,19 @@
 					"id": "b48",
 					"events": [
 						{
-							"id": "e97",
+							"id": "e98",
 							"do": "look",
 							"who": "junior",
 							"at": "five"
 						},
 						{
-							"id": "e98",
+							"id": "e99",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e99",
+							"id": "e100",
 							"do": "say",
 							"who": "junior",
 							"text": "計算が、うまくなったんじゃない。渡し方が、変わったんですね。"
@@ -1468,13 +1473,13 @@
 					"id": "b49",
 					"events": [
 						{
-							"id": "e100",
+							"id": "e101",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e101",
+							"id": "e102",
 							"do": "say",
 							"who": "senior",
 							"text": "君の仕事に、何度も使う、同じ数字はないか。"
@@ -1485,13 +1490,13 @@
 					"id": "b50",
 					"events": [
 						{
-							"id": "e102",
+							"id": "e103",
 							"do": "gesture",
 							"who": "junior",
 							"how": "think"
 						},
 						{
-							"id": "e103",
+							"id": "e104",
 							"do": "say",
 							"who": "junior",
 							"text": "売り上げの数字です。報告書のたびに、会議のたびに、一から計算していました。"
@@ -1502,19 +1507,19 @@
 					"id": "b51",
 					"events": [
 						{
-							"id": "e104",
+							"id": "e105",
 							"do": "feel",
 							"who": "junior",
 							"mood": "blazing"
 						},
 						{
-							"id": "e105",
+							"id": "e106",
 							"do": "gesture",
 							"who": "junior",
 							"how": "fist-pump"
 						},
 						{
-							"id": "e106",
+							"id": "e107",
 							"do": "say",
 							"who": "junior",
 							"text": "これからは、もっと、速く計算します！"
@@ -1525,13 +1530,13 @@
 					"id": "b52",
 					"events": [
 						{
-							"id": "e107",
+							"id": "e108",
 							"do": "feel",
 							"who": "senior",
 							"mood": "troubled"
 						},
 						{
-							"id": "e108",
+							"id": "e109",
 							"do": "wait",
 							"long": "usual"
 						}
@@ -1541,13 +1546,13 @@
 					"id": "b53",
 					"events": [
 						{
-							"id": "e109",
+							"id": "e110",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e110",
+							"id": "e111",
 							"do": "say",
 							"who": "junior",
 							"text": "……じゃ、なくて。一度だけ計算して、紙に書いて、隣の人に、渡します！"
@@ -1558,13 +1563,13 @@
 					"id": "b54",
 					"events": [
 						{
-							"id": "e111",
+							"id": "e112",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e112",
+							"id": "e113",
 							"do": "wait",
 							"long": "short"
 						}
@@ -1576,7 +1581,7 @@
 			"id": "lesson",
 			"title": "言いたいこと",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1590,13 +1595,13 @@
 					"id": "b55",
 					"events": [
 						{
-							"id": "e113",
+							"id": "e114",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e114",
+							"id": "e115",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1607,13 +1612,13 @@
 					"id": "b56",
 					"events": [
 						{
-							"id": "e115",
+							"id": "e116",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e116",
+							"id": "e117",
 							"do": "say",
 							"who": "senior",
 							"text": "間に合わないときは、もっとがんばる前に、仕事の渡し方を変えてみる。"
@@ -1624,13 +1629,13 @@
 					"id": "b57",
 					"events": [
 						{
-							"id": "e117",
+							"id": "e118",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e118",
+							"id": "e119",
 							"do": "narrate",
 							"text": "それだけで、間に合うようになることも、あるのです。"
 						}
@@ -1640,7 +1645,7 @@
 					"id": "b58",
 					"events": [
 						{
-							"id": "e119",
+							"id": "e120",
 							"do": "narrate",
 							"text": "ハッチンスが、一九九一年に発表した研究から、作りました。",
 							"voice": {
@@ -1653,7 +1658,7 @@
 					"id": "b59",
 					"events": [
 						{
-							"id": "e120",
+							"id": "e121",
 							"do": "narrate",
 							"text": "せりふの一部と、会社の二人の話は、創作です。"
 						}

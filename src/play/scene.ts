@@ -2,6 +2,7 @@
 import { gently } from "../algorithms/vector";
 import { archery, bowAt, type BowNow } from "./archery";
 import type { Subject } from "./by-rule";
+import { lightAt, type LightNow } from "./lighting";
 import { drawnNear } from "./driving";
 import type { Was } from "./falling";
 import type { Struck } from "./blows";
@@ -188,6 +189,8 @@ export type Scene = {
 	of?: Subject;
 	/** The light it is seen in. */
 	hour: Hour;
+	/** Dramatic stage lighting active at this second, if any. */
+	light?: LightNow;
 };
 
 /** The scene at a second of the work; before it begins it is as it begins, and afterwards as it ends. */
@@ -223,6 +226,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 			use && archery(use.how) ? [[use.what, bowAt(use.how, use.since)]] : [],
 		),
 	);
+	const light = lightAt(table.lights, t);
 	return {
 		people,
 		things: new Map(
@@ -250,6 +254,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		shot,
 		...(of && { of }),
 		hour: { time: table.time, weather: table.weather },
+		...(light && { light }),
 	};
 }
 

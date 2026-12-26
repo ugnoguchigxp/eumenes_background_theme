@@ -160,6 +160,7 @@ export function begun(
 		casts: [],
 		words: [],
 		shots: [{ from, shot: stage.opening }],
+		lights: [],
 	};
 }
 /** Where somebody is when all they have been given to do is over. */

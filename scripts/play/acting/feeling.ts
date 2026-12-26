@@ -37,6 +37,8 @@ const motions: Record<Exclude<Mood, "calm">, (t: number) => Motion> = {
 	relieved: () => ({ fore: -7, up: 11, nod: [-8, 0, 0] }),
 	// (A short breath through the nose, and the chin comes up.)
 	smirk: () => ({ fore: -3, up: 5, nod: [-6, -5, -6] }),
+	// (Caught by love: they lean in a little and tilt their head softly.)
+	smitten: () => ({ fore: -5, up: 3, nod: [-4, 0, 9] }),
 };
 
 /** Seconds from one fit of laughter to the next, and in which they grow weaker. */
@@ -76,6 +78,7 @@ const lasting: Partial<Record<Mood, (since: number) => Motion>> = {
 	},
 	relieved: () => ({ fore: 0.5, up: -4, nod: [-1.5, 0, 0] }),
 	smirk: () => ({ fore: -1.5, up: 0, nod: [-3, 0, -3] }),
+	smitten: () => ({ fore: -2.5, up: 2, nod: [-2, 0, 6] }),
 };
 
 const lasted = (mood: Mood, since: number | undefined) =>

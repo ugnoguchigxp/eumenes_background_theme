@@ -14,7 +14,7 @@ import { templeVeranda } from "../../src/stages/temple-veranda/plan";
 import { waterfallBasin } from "../../src/stages/waterfall-basin/plan";
 import { veil } from "../../src/props/veil/plan";
 import { sounds, voices } from "../sound/shelf";
-import { misasked } from "./asked";
+import { large, misasked } from "./asked";
 import { timesOf } from "../../src/spells/plans";
 import { plans } from "./made";
 import { spells } from "./spells";
@@ -74,7 +74,7 @@ export const registered: Registered = {
 		]),
 	),
 	/** Who somebody is that is asked for, how they look, and how they move (./acting). */
-	people: { version: 6, misasked },
+	people: { version: 6, misasked, large },
 	sounds,
 	voices,
 };

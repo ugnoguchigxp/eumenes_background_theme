@@ -19,11 +19,11 @@
 	"lose-2": "[\"music\",\"Three slow descending comic notes on a muted trombone, sad failure, clumsy, very short musical sting, light jazz, dry, no vocals\",4,null,null,null,2]",
 	"glad-1": "[\"music\",\"Short bright happy flourish of vibraphone and plucked upright bass going up, success, very short musical sting, light jazz, dry, no vocals\",4,null,null,null,1]",
 	"glad-2": "[\"music\",\"Short bright happy flourish of vibraphone and plucked upright bass going up, success, very short musical sting, light jazz, dry, no vocals\",4,null,null,null,2]",
-	"end-1": "[\"music\",\"Two short final chords of vibraphone and plucked upright bass, comic ending, very short musical sting, light jazz, dry, no vocals\",4,null,null,null,1]",
-	"end-2": "[\"music\",\"Two short final chords of vibraphone and plucked upright bass, comic ending, very short musical sting, light jazz, dry, no vocals\",4,null,null,null,2]",
-	"music-stuck-1": "[\"music\",\"instrumental, light 1990s documentary comedy score, pizzicato strings, marimba, bassoon and acoustic guitar, clear melody, no vocals, stuck and a little weary, the same few notes going round in a circle\",78,96,null,null,1]",
-	"music-hospital-1": "[\"music\",\"instrumental, light 1990s documentary comedy score, pizzicato strings, marimba, bassoon and acoustic guitar, clear melody, no vocals, on a journey, hopeful, then thoughtful\",58,104,null,null,1]",
-	"music-workshop-1": "[\"music\",\"instrumental, light 1990s documentary comedy score, pizzicato strings, marimba, bassoon and acoustic guitar, clear melody, no vocals, sly and teasing, a misunderstanding grows\",58,100,null,null,1]",
+	"end-1": "[\"music\",\"Two soft final chords, warm and settled ending, very short musical sting, piano and soft strings, dry, no vocals\",4,null,null,null,1]",
+	"end-2": "[\"music\",\"Two soft final chords, warm and settled ending, very short musical sting, piano and soft strings, dry, no vocals\",4,null,null,null,2]",
+	"music-stuck-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, stuck and a little weary, the same few notes going round in a circle\",64,92,null,null,1]",
+	"music-hospital-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, on a journey, hopeful, then thoughtful\",56,100,null,null,1]",
+	"music-workshop-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, curious and bright, ideas come from an unexpected side\",90,108,null,null,1]",
 	"music-beard-1": "[\"music\",\"instrumental, light 1990s documentary comedy score, pizzicato strings, marimba, bassoon and acoustic guitar, clear melody, no vocals, bright and cheerful, ideas falling into place\",98,116,null,null,1]",
 	"step-carpet-1": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-carpet-2": "[\"sound-effect\",\"One single soft footstep of a shoe on a thick soft carpet, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
@@ -33,5 +33,10 @@
 	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
 	"step-wood-1": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-wood-2": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
-	"step-wood-3": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]"
+	"step-wood-3": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"chalk-1": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"chalk-2": "[\"sound-effect\",\"Chalk writing a few words on a blackboard, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"music-ask-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, a question at the end of a working day, curious and gentle\",42,92,null,null,1]",
+	"music-why-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, thinking it over step by step, light and clear, something falls into place\",54,100,null,null,1]",
+	"music-lesson-1": "[\"music\",\"instrumental, warm light documentary score, piano, marimba, acoustic guitar and soft strings, clear melody, no vocals, calm and certain, warm, slowly coming to rest\",44,84,null,null,1]"
 }

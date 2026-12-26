@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
+test.use({ launchOptions: { args: ["--mute-audio"] } });
 const glbPath = "verification-reports/animals/glb/shiba.glb";
 const creatorPath = "verification-reports/animals/creator.html";
 
@@ -64,10 +65,20 @@ test("shiba.glb loads with plain GLTFLoader and creator.html opens cleanly", asy
 	]);
 	expect(info.walkSpeed).toBeGreaterThan(0);
 
+	const errors: string[] = [];
+	page.on("pageerror", (e) => errors.push(e.message));
 	// Creator HTML smoke check
 	const html = readFileSync(creatorPath, "utf8");
 	await page.setContent(html, { waitUntil: "domcontentloaded" });
-	await page.waitForTimeout(800);
-	const hud = await page.locator("#hud").textContent();
-	expect(hud).toContain("柴犬");
+	await expect(page.locator("#hud")).toContainText("柴犬");
+	await page.getByRole("button", { name: "lie", exact: true }).click();
+	await page.getByRole("button", { name: "イエネコ", exact: true }).click();
+	await expect(page.locator("#hud")).toContainText("イエネコ");
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			),
+	);
+	expect(errors).toEqual([]);
 });

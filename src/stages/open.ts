@@ -17,6 +17,7 @@ import type { Atmosphere } from "../parts/climate/atmosphere";
 import { drawAhead } from "../parts/compile-ahead";
 import type { Finish } from "../parts/post";
 import type { Shine } from "../parts/shine";
+import type { StageCue } from "../parts/stage-light";
 import { createSunShadows } from "../parts/sun-shadows";
 import { closeTreeStock } from "../parts/trees/stock";
 import type { Over } from "../parts/weather/precipitation";
@@ -28,6 +29,7 @@ import { createActors, type Steps, type Surroundings } from "./actors";
 import { lightAt, madeOut, type Own, perHour } from "./hours";
 import { createOpenLight, type Shared, shadowMap } from "./open-light";
 import { createTrees, type Trees } from "./open-trees";
+import { createSpotSheet } from "./spot-sheet";
 
 /** Nothing is turned. */
 const none: ReadonlyMap<string, number> = new Map();
@@ -143,6 +145,7 @@ export function openStage(
 		{ ...asked.surroundings, shadow: shadowMap },
 		{ groundAt, waterAt },
 	);
+	const spotSheet = createSpotSheet(scene, { groundAt });
 	const weather = createWeather(renderer, false, undefined, asked.finish);
 	let trees: ReturnType<typeof createTrees> | undefined;
 	/** The one that the trees and the plants are in. */
@@ -158,6 +161,7 @@ export function openStage(
 		standing: readonly Standing[] = [],
 		turned: ReadonlyMap<string, number> = none,
 		shines?: readonly Shine[],
+		cue?: StageCue,
 	) {
 		const { outside, day, shadowing, people } = lights(hour);
 		camera.position.set(...eye);
@@ -191,7 +195,8 @@ export function openStage(
 				caster.position.copy(mesh.position);
 			}
 		}
-		actors.update(people, standing, shines);
+		actors.update(people, standing, shines, cue?.light);
+		spotSheet.lay(cue?.spot);
 		if (shadows.aim(shadowing, middle, origin)) shadows.draw();
 		sky.render({
 			light: outside,
@@ -203,16 +208,24 @@ export function openStage(
 			still: true,
 		});
 		land.water?.({ eye, camera, second, day, standing });
-		weather.render(scene, camera, day, second, {
-			origin: [...eye],
-			velocity: [0, 0, 0],
-			speed: 0,
-			dt: 0,
-			still: false,
-			clocked: true,
-			tunnel: 0,
-			...(land.over && { over: land.over }),
-		});
+		weather.render(
+			scene,
+			camera,
+			day,
+			second,
+			{
+				origin: [...eye],
+				velocity: [0, 0, 0],
+				speed: 0,
+				dt: 0,
+				still: false,
+				clocked: true,
+				tunnel: 0,
+				...(land.over && { over: land.over }),
+			},
+			undefined,
+			cue?.grade,
+		);
 	}
 
 	return {
@@ -251,6 +264,7 @@ export function openStage(
 		dispose() {
 			gone = true;
 			actors.dispose();
+			spotSheet.dispose();
 			trees?.dispose();
 			land.dispose();
 			shadows.dispose();

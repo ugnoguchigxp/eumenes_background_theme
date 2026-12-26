@@ -124,6 +124,7 @@ export const BONE_PARENTS: readonly number[] = [
 
 /** Rest bone geometry: head[3], tail[3], up[3] for each bone (BONE_COUNT * 3 floats each). */
 export interface BoneRest {
+	bellyClearance?: number;
 	head: Float32Array;
 	tail: Float32Array;
 	up: Float32Array;

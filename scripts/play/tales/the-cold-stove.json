@@ -361,7 +361,7 @@
 			"id": "ask",
 			"title": "試すのは、むだ？",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -429,12 +429,17 @@
 					"events": [
 						{
 							"id": "e7",
+							"do": "shot",
+							"shot": "at-the-table"
+						},
+						{
+							"id": "e8",
 							"do": "feel",
 							"who": "junior",
 							"mood": "troubled"
 						},
 						{
-							"id": "e8",
+							"id": "e9",
 							"do": "say",
 							"who": "junior",
 							"text": "……一回です。"
@@ -445,7 +450,7 @@
 					"id": "b6",
 					"events": [
 						{
-							"id": "e9",
+							"id": "e10",
 							"do": "say",
 							"who": "senior",
 							"text": "その話を、深く考えた先生がいる。ジェームズ・マーチだ。"
@@ -472,7 +477,7 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e10",
+							"id": "e11",
 							"do": "narrate",
 							"text": "アメリカの、スタンフォード大学。マーチは、会社や、人の集まりが、どう学ぶのかを、調べていました。"
 						}
@@ -482,13 +487,13 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e11",
+							"id": "e12",
 							"do": "look",
 							"who": "march",
 							"at": "eager"
 						},
 						{
-							"id": "e12",
+							"id": "e13",
 							"do": "narrate",
 							"text": "ある日の授業で、マーチは、作家のマーク・トウェインが書いた、たとえ話を、始めます。"
 						}
@@ -515,18 +520,18 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e13",
+							"id": "e14",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e14",
+							"id": "e15",
 							"do": "look",
 							"who": "march",
 							"at": "cat1"
 						},
 						{
-							"id": "e15",
+							"id": "e16",
 							"do": "say",
 							"who": "march",
 							"text": "猫が、熱いストーブに、座った。"
@@ -537,24 +542,24 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e16",
+							"id": "e17",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e17",
+							"id": "e18",
 							"do": "look",
 							"who": "eager",
 							"at": "cat1"
 						},
 						{
-							"id": "e18",
+							"id": "e19",
 							"do": "look",
 							"who": "quick",
 							"at": "cat1"
 						},
 						{
-							"id": "e19",
+							"id": "e20",
 							"do": "wait",
 							"long": "short"
 						}
@@ -581,12 +586,12 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e20",
+							"id": "e21",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e21",
+							"id": "e22",
 							"do": "wait",
 							"long": "usual"
 						}
@@ -596,18 +601,18 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e22",
+							"id": "e23",
 							"do": "shot",
 							"shot": "at-the-table"
 						},
 						{
-							"id": "e23",
+							"id": "e24",
 							"do": "startle",
 							"who": "eager",
 							"how": "back"
 						},
 						{
-							"id": "e24",
+							"id": "e25",
 							"do": "startle",
 							"who": "quick",
 							"how": "totter"
@@ -618,13 +623,13 @@
 					"id": "b13",
 					"events": [
 						{
-							"id": "e25",
+							"id": "e26",
 							"do": "feel",
 							"who": "march",
 							"mood": "calm"
 						},
 						{
-							"id": "e26",
+							"id": "e27",
 							"do": "say",
 							"who": "march",
 							"text": "その猫は、もう二度と、熱いストーブには、座らない。それは、いい。"
@@ -635,13 +640,13 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e27",
+							"id": "e28",
 							"do": "feel",
 							"who": "eager",
 							"mood": "glad"
 						},
 						{
-							"id": "e28",
+							"id": "e29",
 							"do": "say",
 							"who": "eager",
 							"text": "失敗から、学んだんですね。"
@@ -669,18 +674,18 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e29",
+							"id": "e30",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e30",
+							"id": "e31",
 							"do": "look",
 							"who": "march",
 							"at": "cat3"
 						},
 						{
-							"id": "e31",
+							"id": "e32",
 							"do": "say",
 							"who": "march",
 							"text": "だが、冷たいストーブにも、もう二度と、座らない。"
@@ -691,12 +696,12 @@
 					"id": "b16",
 					"events": [
 						{
-							"id": "e32",
+							"id": "e33",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e33",
+							"id": "e34",
 							"do": "wait",
 							"long": "short"
 						}
@@ -706,16 +711,19 @@
 					"id": "b17",
 					"events": [
 						{
-							"id": "e34",
+							"id": "e35",
 							"do": "feel",
 							"who": "quick",
 							"mood": "surprised"
 						},
 						{
-							"id": "e35",
+							"id": "e36",
 							"do": "say",
 							"who": "quick",
-							"text": "冷たいストーブは、安全なのに。いい場所まで、あきらめてしまったんだ。"
+							"text": "冷たいストーブは、安全なのに。いい場所まで、あきらめてしまったんだ。",
+							"voice": {
+								"read": "つめたいストーブは、安全なのに。いい場所まで、あきらめてしまったんだ。"
+							}
 						}
 					]
 				},
@@ -723,13 +731,13 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "e36",
+							"id": "e37",
 							"do": "look",
 							"who": "march",
 							"at": "quick"
 						},
 						{
-							"id": "e37",
+							"id": "e38",
 							"do": "narrate",
 							"text": "一度の失敗で、試すことを、すっかり、やめてしまう。人も、会社も、よく、同じことをします。"
 						}
@@ -756,21 +764,10 @@
 					"id": "b19",
 					"events": [
 						{
-							"id": "e38",
-							"do": "feel",
-							"who": "march",
-							"mood": "calm"
-						},
-						{
 							"id": "e39",
-							"do": "narrate",
-							"text": "マーチは、仕事を、二つに分けました。今の方法を、もっと上手にする、「みがく」仕事。"
-						}
-					]
-				},
-				{
-					"id": "b20",
-					"events": [
+							"do": "shot",
+							"shot": "medium"
+						},
 						{
 							"id": "e40",
 							"do": "feel",
@@ -780,6 +777,22 @@
 						{
 							"id": "e41",
 							"do": "narrate",
+							"text": "マーチは、仕事を、二つに分けました。今の方法を、もっと上手にする、「みがく」仕事。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "march",
+							"mood": "calm"
+						},
+						{
+							"id": "e43",
+							"do": "narrate",
 							"text": "新しい方法を、試してみる、「さがす」仕事。あの猫は、さがすのを、やめてしまったのです。"
 						}
 					]
@@ -788,13 +801,13 @@
 					"id": "b21",
 					"events": [
 						{
-							"id": "e42",
+							"id": "e44",
 							"do": "feel",
 							"who": "eager",
 							"mood": "calm"
 						},
 						{
-							"id": "e43",
+							"id": "e45",
 							"do": "say",
 							"who": "eager",
 							"text": "でも、みがくほうが、得です。すぐに、確実に、良くなります。"
@@ -805,13 +818,13 @@
 					"id": "b22",
 					"events": [
 						{
-							"id": "e44",
+							"id": "e46",
 							"do": "look",
 							"who": "march",
 							"at": "eager"
 						},
 						{
-							"id": "e45",
+							"id": "e47",
 							"do": "say",
 							"who": "march",
 							"text": "そう見える。だから、みんな、みがいてばかりに、なる。短い間は、それで、うまくいく。"
@@ -822,7 +835,7 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e46",
+							"id": "e48",
 							"do": "say",
 							"who": "march",
 							"text": "だが、長い目で見ると、それが、自分を、だめにしてしまう。"
@@ -833,13 +846,13 @@
 					"id": "b24",
 					"events": [
 						{
-							"id": "e47",
+							"id": "e49",
 							"do": "feel",
 							"who": "eager",
 							"mood": "surprised"
 						},
 						{
-							"id": "e48",
+							"id": "e50",
 							"do": "say",
 							"who": "eager",
 							"text": "どうしてですか。"
@@ -850,7 +863,7 @@
 					"id": "b25",
 					"events": [
 						{
-							"id": "e49",
+							"id": "e51",
 							"do": "narrate",
 							"text": "たとえば、学校へ行く道です。いつもの道なら、必ず着く。別の道は、遠回りかもしれません。"
 						}
@@ -860,13 +873,13 @@
 					"id": "b26",
 					"events": [
 						{
-							"id": "e50",
+							"id": "e52",
 							"do": "feel",
 							"who": "eager",
 							"mood": "troubled"
 						},
 						{
-							"id": "e51",
+							"id": "e53",
 							"do": "narrate",
 							"text": "でも、ある日、いつもの道が、工事で通れなくなったら。ほかの道を知らない人は、困ってしまいます。"
 						}
@@ -876,13 +889,13 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "e52",
+							"id": "e54",
 							"do": "look",
 							"who": "march",
 							"at": "eager"
 						},
 						{
-							"id": "e53",
+							"id": "e55",
 							"do": "say",
 							"who": "march",
 							"text": "もちろん、さがしてばかりでも、いけない。手間ばかり掛かって、良いことが、少ない。両方、いるのだ。"
@@ -910,18 +923,18 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e54",
+							"id": "e56",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e55",
+							"id": "e57",
 							"do": "look",
 							"who": "march",
 							"at": "cat4"
 						},
 						{
-							"id": "e56",
+							"id": "e58",
 							"do": "narrate",
 							"text": "もし、あの猫が、火が消えたのを、よく確かめて、もう一度、座っていたら。"
 						}
@@ -931,18 +944,18 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e57",
+							"id": "e59",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e58",
+							"id": "e60",
 							"do": "look",
 							"who": "quick",
 							"at": "cat4"
 						},
 						{
-							"id": "e59",
+							"id": "e61",
 							"do": "narrate",
 							"text": "冷たいストーブは、いちばん、いい席だったかも、しれません。"
 						}
@@ -954,7 +967,7 @@
 			"id": "why",
 			"title": "新しい道具",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -968,13 +981,18 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "e60",
+							"id": "e62",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e63",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e61",
+							"id": "e64",
 							"do": "say",
 							"who": "senior",
 							"text": "みがくのは、今日のため。さがすのは、明日のため。どちらも、いる。"
@@ -985,13 +1003,13 @@
 					"id": "b31",
 					"events": [
 						{
-							"id": "e62",
+							"id": "e65",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e63",
+							"id": "e66",
 							"do": "say",
 							"who": "senior",
 							"text": "あの道具が、悪かったのか。それとも、まだ、慣れていないだけか。"
@@ -1002,7 +1020,7 @@
 					"id": "b32",
 					"events": [
 						{
-							"id": "e64",
+							"id": "e67",
 							"do": "wait",
 							"long": "short"
 						}
@@ -1012,13 +1030,13 @@
 					"id": "b33",
 					"events": [
 						{
-							"id": "e65",
+							"id": "e68",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e66",
+							"id": "e69",
 							"do": "say",
 							"who": "junior",
 							"text": "一回では……、分かりません。"
@@ -1029,13 +1047,13 @@
 					"id": "b34",
 					"events": [
 						{
-							"id": "e67",
+							"id": "e70",
 							"do": "feel",
 							"who": "junior",
 							"mood": "troubled"
 						},
 						{
-							"id": "e68",
+							"id": "e71",
 							"do": "say",
 							"who": "junior",
 							"text": "一回の失敗で、もう使わないと、決めていました。あの猫と、同じです。"
@@ -1046,7 +1064,7 @@
 					"id": "b35",
 					"events": [
 						{
-							"id": "e69",
+							"id": "e72",
 							"do": "say",
 							"who": "senior",
 							"text": "全部を、変えなくていい。小さく、試せばいい。"
@@ -1057,13 +1075,13 @@
 					"id": "b36",
 					"events": [
 						{
-							"id": "e70",
+							"id": "e73",
 							"do": "feel",
 							"who": "junior",
 							"mood": "glad"
 						},
 						{
-							"id": "e71",
+							"id": "e74",
 							"do": "say",
 							"who": "junior",
 							"text": "では、金曜日の午後だけ、あの道具を使います。ひと月たったら、比べてみます！"
@@ -1076,7 +1094,7 @@
 			"id": "lesson",
 			"title": "言いたいこと",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1090,13 +1108,13 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e72",
+							"id": "e75",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e73",
+							"id": "e76",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1107,13 +1125,13 @@
 					"id": "b38",
 					"events": [
 						{
-							"id": "e74",
+							"id": "e77",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e75",
+							"id": "e78",
 							"do": "say",
 							"who": "senior",
 							"text": "今の方法を、みがきながら、小さく試すことを、やめない。"
@@ -1124,13 +1142,13 @@
 					"id": "b39",
 					"events": [
 						{
-							"id": "e76",
+							"id": "e79",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e77",
+							"id": "e80",
 							"do": "narrate",
 							"text": "どれくらい試せばいいのか、決まった答えは、ありません。でも、ゼロにしては、いけないのです。"
 						}
@@ -1140,7 +1158,7 @@
 					"id": "b40",
 					"events": [
 						{
-							"id": "e78",
+							"id": "e81",
 							"do": "narrate",
 							"text": "マーチの言葉は、一九九一年の研究などから、やさしく直しました。",
 							"voice": {
@@ -1153,7 +1171,7 @@
 					"id": "b41",
 					"events": [
 						{
-							"id": "e79",
+							"id": "e82",
 							"do": "narrate",
 							"text": "学校へ行く道のたとえ、猫が座り直す話、授業のやりとり、会社の二人の話は、創作です。"
 						}

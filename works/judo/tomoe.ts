@@ -1,5 +1,6 @@
 /** 巴投げ: he goes down on his back under the other, a foot against his belly, and sends him over his own head. */
-import type { Hand, Moves } from "../../film/fighting/body";
+import type { Vector3 } from "three";
+import type { Hand, Moves, Place } from "../../film/fighting/body";
 import { hung, lapel, onOther, sleeve, type Throw, type Writer } from "./pair";
 import { at, beats, gripped, JERKED, later, lies, ready } from "./stance";
 
@@ -25,8 +26,18 @@ function presses(fore: number, ahead: number, high: number, out = -0.02) {
 		ahead * cos - high * sin,
 	]);
 }
-/** The foot that bears him is there, until he is gone. */
-const belly = onOther("hips", [0.03, 0.02, 0.17]);
+/** The foot that bears him is there, until he is gone; but no farther than a leg that is not quite straight. */
+const belly: Place = (now) => {
+	const { bones, root } = now.own;
+	const [hip, knee, foot] = ["leg", "knee", "foot"].map((it) =>
+		bones.rest(`right_${it}`),
+	) as [Vector3, Vector3, Vector3];
+	const from = bones.at("right_leg").applyMatrix4(root);
+	const way = onOther("hips", [0.03, 0.02, 0.17])(now).sub(from);
+	return from.add(
+		way.clampLength(0, 0.96 * (hip.distanceTo(knee) + knee.distanceTo(foot))),
+	);
+};
 const up: Hand = { ...ready, at: [0.1, 0.42, 0.72], low: -0.3 };
 /** He pushes; the other pushes back, and is let come: so all his weight is before his feet. */
 export function yields(white: Writer, blue: Writer) {
@@ -205,9 +216,9 @@ function sends(white: Writer, blue: Writer) {
 		leftHand: at.leftHand!,
 	});
 	// (The hand that is not held up lets go, and is stretched out to where he will come down.)
-	blue.plain(0.6, { rightHand: at.rightHand! });
+	blue.plain(0.74, { rightHand: at.rightHand! });
 	const reaches: Hand = { ...ready, at: [0.42, 0.22, 0.8] };
-	blue.plain(DOWN, { rightHand: reaches });
+	blue.plain(LIFTS - 0.02, { rightHand: reaches });
 	blue.plain(LIFTS, {
 		right: { at: hung("right", [0.34, -0.87, -0.16]), loose: 1 },
 		left: { at: hung("left", [0.32, -0.85, -0.2]), loose: 1 },
@@ -232,9 +243,9 @@ function sends(white: Writer, blue: Writer) {
 
 export const tomoe: Throw = {
 	name: "巴投げ",
-	breaks: "崩し　押し込み、押し返してくる力をもらう",
+	breaks: "崩し　押して、押し返す力をもらう",
 	says: "巴投げ　下に滑り込み、足で腹を押し上げて頭越しに投げる",
-	sets: LATER + 0.2,
+	sets: LATER + 0.3,
 	steps: [0.34, 0.42, 0.54, 0.6, LATER + 0.36, LATER + 0.46],
 	long: 4.3,
 	enters: 0.1,

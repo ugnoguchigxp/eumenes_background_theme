@@ -20,7 +20,10 @@ import {
 import type { Mesh as Shape } from "../../algorithms/mesh";
 import { partColours, trainLooks } from "./kinds";
 
-export type TrainMaterials = Record<(typeof trainParts)[number], MeshStandardMaterial>;
+export type TrainMaterials = Record<
+	(typeof trainParts)[number],
+	MeshStandardMaterial
+>;
 /** The materials of one kind, shared by every car made from them: give them back with `dispose`. */
 export function trainMaterials(name: TrainName): TrainMaterials {
 	const look = trainLooks[name];
@@ -46,8 +49,14 @@ function geometries(shape: Shape) {
 	}
 	return [...byPart].map(([part, index]) => {
 		const geometry = new BufferGeometry();
-		geometry.setAttribute("position", new Float32BufferAttribute(shape.position, 3));
-		geometry.setAttribute("normal", new Float32BufferAttribute(shape.normal, 3));
+		geometry.setAttribute(
+			"position",
+			new Float32BufferAttribute(shape.position, 3),
+		);
+		geometry.setAttribute(
+			"normal",
+			new Float32BufferAttribute(shape.normal, 3),
+		);
 		geometry.setIndex(index);
 		geometry.computeBoundingSphere();
 		return { part: trainParts[part]!, geometry };
@@ -83,7 +92,15 @@ export function createSceneTrains(name: TrainName) {
 	const trailer = (seed: number) =>
 		car(
 			kind.power === "steam"
-				? { ...kind, power: "electric", nose: 0.4, tipWide: 0.95, tipHigh: 0.97, doors: 2, pantographs: 0 }
+				? {
+						...kind,
+						power: "electric",
+						nose: 0.4,
+						tipWide: 0.95,
+						tipHigh: 0.97,
+						doors: 2,
+						pantographs: 0,
+					}
 				: { ...kind, nose: 0, tipWide: 1, tipHigh: 1 },
 			seed,
 		);
@@ -101,12 +118,25 @@ export function createSceneTrains(name: TrainName) {
 			if (!Number.isInteger(cars) || cars < 1)
 				throw new RangeError(`cars is a whole number from 1, not ${cars}`);
 			const gap = 0.35;
-			const made = [
-				car(kind, seed),
-				...Array.from({ length: Math.max(0, cars - 2) }, (_, k) => trailer(seed + k + 1)),
-				...(cars > 1 ? [car(kind, seed + cars, true)] : []),
-			];
-			const whole = made.reduce((sum, own) => sum + (own.userData.long as number), 0) + gap * (made.length - 1);
+			// (Steam has no second locomotive at the far end: what follows it is only coaches.)
+			const made =
+				kind.power === "steam"
+					? [
+							car(kind, seed),
+							...Array.from({ length: cars - 1 }, (_, k) =>
+								trailer(seed + k + 1),
+							),
+						]
+					: [
+							car(kind, seed),
+							...Array.from({ length: Math.max(0, cars - 2) }, (_, k) =>
+								trailer(seed + k + 1),
+							),
+							...(cars > 1 ? [car(kind, seed + cars, true)] : []),
+						];
+			const whole =
+				made.reduce((sum, own) => sum + (own.userData.long as number), 0) +
+				gap * (made.length - 1);
 			const group = new Group();
 			let z = whole / 2;
 			for (const own of made) {

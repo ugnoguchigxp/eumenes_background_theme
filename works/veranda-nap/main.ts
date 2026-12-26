@@ -76,7 +76,7 @@ export default {
 				"carnivore",
 				shibaActor.animal.shoulderHeight,
 			),
-			shibaActor.animal.rest.head,
+			shibaActor.animal.rest,
 		);
 		const catClips = buildClipSet(
 			buildMotion(
@@ -107,7 +107,7 @@ export default {
 				"carnivore",
 				catActor.animal.shoulderHeight,
 			),
-			catActor.animal.rest.head,
+			catActor.animal.rest,
 		);
 
 		const dispose = () => {

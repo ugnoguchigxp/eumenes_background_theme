@@ -103,6 +103,7 @@ const drawing = [
 	"town/steam.ts",
 	"town/strip.ts",
 	"town/town.ts",
+	"trains/three.ts",
 	"trees/bark.ts",
 	"trees/close.ts",
 	"trees/impostor.ts",

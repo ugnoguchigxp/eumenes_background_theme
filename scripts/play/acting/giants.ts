@@ -1,11 +1,12 @@
 /**
- * People who are several times as large as others. They act as anybody does, in a stage that seems so much smaller to
- * them, and are drawn that much larger about the place where they stand: so their steps, their falls and their eyes go
+ * People who are several times as large as others. They act as anybody does, on a stage that is so many times as small
+ * about its middle, and all of that is drawn as many times as large: so their steps, their falls and their eyes go
  * where those of others would. What they hold is as large for them as for anybody, and so it grows with them.
  */
 import { Group, Matrix4, Vector3 } from "three";
 import type { Body, PersonNow, Spot, Step } from "../../../src/play";
-import type { Around, PersonDrawn, Stature } from "../../../src/player";
+import type { Around, Fitted, PersonDrawn, Stature } from "../../../src/player";
+import { kept } from "./kept";
 
 /** How somebody moves who is `times` as large: they go as many times as far in a second, and turn more slowly. */
 export const largeBody = (body: Body, times = 1): Body =>
@@ -33,65 +34,111 @@ const largeStature = (one: Stature, times: number): Stature => ({
 	},
 });
 
-/** The stage and what is on it, as they have it who are `times` as large and stand at `foot`. */
-function smaller(around: Around, foot: Vector3, times: number): Around {
-	const inner = (to: Vector3) =>
-		to.clone().sub(foot).divideScalar(times).add(foot);
-	const placed = (it: Matrix4) =>
-		it.clone().setPosition(inner(new Vector3().setFromMatrixPosition(it)));
+/** The stage and what is on it, as they have it who are `times` as large. */
+function smaller(around: Around, times: number): Around {
+	const placed = (it: Matrix4) => {
+		const at = new Vector3().setFromMatrixPosition(it).divideScalar(times);
+		return it.clone().setPosition(at);
+	};
 	return {
 		...around,
-		groundAt(x, z) {
-			const there = around.groundAt(
-				foot.x + (x - foot.x) * times,
-				foot.z + (z - foot.z) * times,
-			);
-			return foot.y + (there - foot.y) / times;
+		groundAt: (x, z) => around.groundAt(x * times, z * times) / times,
+		seen: (name) => around.seen(name).clone().divideScalar(times),
+		lying: (name, lies) => placed(around.lying(name, stretched(lies, times))),
+		worn(name, who, bowed) {
+			const { at, hem } = around.worn(name, who, bowed);
+			return {
+				at: placed(at),
+				...(hem && {
+					hem(much, aside) {
+						const { at, out } = hem(much, aside * times);
+						return { at: at.clone().divideScalar(times), out };
+					},
+				}),
+			};
 		},
-		seen: (name) => inner(around.seen(name)),
-		lying: (name, lies) => placed(around.lying(name, lies)),
 		reach: (who) => around.reach(who) / times,
 		stature: (who) => largeStature(around.stature(who), 1 / times),
 	};
 }
 
-/** A way as it is for them, seen from some place that is the same for all. */
-export const shorter = (
-	way: readonly Step[],
-	times: number,
-	[x, z]: Spot = [0, 0],
-): Step[] =>
+const spot = ([x, z]: Spot, times: number): Spot => [x * times, z * times];
+type Lies = Parameters<Around["lying"]>[1];
+/** How something lies, where all is `times` as large. */
+const stretched = (lies: Lies, times: number): Lies => ({
+	...lies,
+	at: spot(lies.at, times),
+	...(lies.high !== undefined && { high: lies.high * times }),
+	...(lies.top !== undefined && { top: lies.top * times }),
+});
+
+/** A way as it is for them. */
+export const shorter = (way: readonly Step[], times: number): Step[] =>
 	way.map((step) => ({
 		...step,
-		at: [x + (step.at[0] - x) / times, z + (step.at[1] - z) / times],
+		at: spot(step.at, 1 / times),
 		gone: step.gone / times,
 		pace: step.pace / times,
 	}));
 
-/** What they do then, as it is for them. */
-function nearer(now: PersonNow, times: number): PersonNow {
-	if (!now.walk) return now;
-	const { gone, pace, way } = now.walk;
+type Sits = NonNullable<PersonNow["sits"]>;
+type Was = NonNullable<PersonNow["rises"]>["was"];
+/** What they do then, as it is for them; `wayOf`: the same way each time that it is the same. */
+function nearer(
+	now: PersonNow,
+	times: number,
+	wayOf: (way: readonly Step[]) => readonly Step[],
+): PersonNow {
+	const less = 1 / times;
+	const sat = (sits: Sits): Sits => ({
+		...sits,
+		high: sits.high * less,
+		back: sits.back * less,
+		draws: sits.draws * less,
+	});
+	const was = (it: Was): Was => ({
+		...it,
+		at: spot(it.at, less),
+		...(it.sits && { sits: sat(it.sits) }),
+	});
+	const { walk, lift, hands, use, startle, rises, sits } = now;
 	return {
 		...now,
-		walk: {
-			...now.walk,
-			gone: gone / times,
-			pace: pace / times,
-			way: shorter(way, times, now.at),
-		},
+		at: spot(now.at, less),
+		...(walk && {
+			walk: {
+				...walk,
+				gone: walk.gone * less,
+				pace: walk.pace * less,
+				way: wayOf(walk.way),
+			},
+		}),
+		...(lift && { lift: { ...lift, lies: stretched(lift.lies, less) } }),
+		...(hands?.before && {
+			hands: { ...hands, before: spot(hands.before, less) },
+		}),
+		...(use?.lies && { use: { ...use, lies: stretched(use.lies, less) } }),
+		...(startle?.was && { startle: { ...startle, was: was(startle.was) } }),
+		...(rises && { rises: { ...rises, was: was(rises.was) } }),
+		...(sits && { sits: sat(sits) }),
 	};
 }
 
 /** Somebody as they are drawn, `times` as large. */
 export function large(one: PersonDrawn, times = 1): PersonDrawn {
 	if (times === 1) return one;
+	// (It is where they stand, as that of anybody is: by this the light knows where they are. What is in it goes by the
+	// middle of the stage again.)
 	const object = new Group();
 	object.name = "large";
 	object.scale.setScalar(times);
-	object.add(one.object);
-	const foot = new Vector3();
-	const out = new Matrix4();
+	const stage = new Group();
+	stage.add(one.object);
+	object.add(stage);
+	const out = new Matrix4().makeScale(times, times, times);
+	const ways = new WeakMap<readonly Step[], readonly Step[]>();
+	const wayOf = (way: readonly Step[]) =>
+		kept(ways, way, () => shorter(way, times));
 	const { reach, stature, fitted } = one;
 	return {
 		...one,
@@ -102,22 +149,22 @@ export function large(one: PersonDrawn, times = 1): PersonDrawn {
 		...(stature && { stature: largeStature(stature, times) }),
 		stand(now, second, around) {
 			const [x, z] = now.at;
-			foot.set(x, around.groundAt(x, z), z);
-			object.position.copy(foot).multiplyScalar(1 - times);
-			object.updateMatrix();
-			out.copy(object.matrix);
-			one.stand(nearer(now, times), second, smaller(around, foot, times));
+			object.position.set(x, around.groundAt(x, z), z);
+			stage.position.copy(object.position).divideScalar(-times);
+			// (Their bones are placed by this, and read before a picture is drawn.)
+			stage.updateWorldMatrix(true, false);
+			one.stand(nearer(now, times, wayOf), second, smaller(around, times));
 		},
 		hands: (into) => one.hands(into).premultiply(out),
 		...(fitted && {
-			fitted(thing, bowed) {
+			fitted(thing, bowed): Fitted {
 				const { at, hem } = fitted(thing, bowed);
 				return {
 					at: at.clone().premultiply(out),
 					...(hem && {
 						hem(much, aside) {
-							const { at, out: way } = hem(much, aside);
-							return { at: at.clone().applyMatrix4(out), out: way };
+							const { at, out } = hem(much, aside / times);
+							return { at: at.clone().multiplyScalar(times), out };
 						},
 					}),
 				};

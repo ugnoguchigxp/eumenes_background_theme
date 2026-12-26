@@ -188,7 +188,8 @@ test("a platform is open only where something goes down, and no lift stands past
 					(a, b) => Math.abs(a.x - x) - Math.abs(b.x - x),
 				)[0]!;
 				const { long } = lift(asked, 0);
-				const far = y < 0 ? x : x + Math.sign(x - near.x) * long;
+				// (The foot of one that goes up is on its far side.)
+				const far = y < 0 ? x + Math.sign(x - near.x) * long : x;
 				return far > own.x[0] + 1 && far < own.x[1] - 1
 					? []
 					: [`a lift past the end, on ${on}`];

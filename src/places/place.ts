@@ -3,6 +3,7 @@
  * its scene, and it is seen from anywhere.
  */
 import type { Atmosphere } from "../parts/climate/atmosphere";
+import type { PostGrade } from "../parts/stage-light";
 import type { Shone } from "../parts/sun-shadows";
 import type { Pose } from "../parts/walking/walker";
 
@@ -27,7 +28,14 @@ export type Place = {
 		first: Pose,
 	): void;
 	/** One picture; with `still` all that it shows is made at once. */
-	draw(pose: Pose, clock: number, light: Atmosphere, still: boolean): void;
+	draw(
+		pose: Pose,
+		clock: number,
+		light: Atmosphere,
+		still: boolean,
+		dt?: number,
+		grade?: PostGrade,
+	): void;
 	/** The light on one who is there, by that of the open country. */
 	on?(light: Atmosphere): Atmosphere;
 	dispose(): void;

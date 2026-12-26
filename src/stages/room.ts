@@ -32,12 +32,14 @@ import type { Heap } from "../parts/household/pile";
 import { CUBE, noiseCube } from "../parts/household/skin-glsl";
 import { calm, createBackdropPost, type Finish } from "../parts/post";
 import type { Shine } from "../parts/shine";
+import type { StageCue } from "../parts/stage-light";
 import { createSunShadows, type ShadowMap } from "../parts/sun-shadows";
 import { createPrecipitation, roofOver } from "../parts/weather/precipitation";
 import type { Hour, StagePlan } from "../play";
 import type { MakeStage, Seen, Standing } from "../player/drawn";
 import { createActors, type Surroundings } from "./actors";
 import type { Top } from "./contact";
+import { createSpotSheet } from "./spot-sheet";
 
 type Rgb = readonly [number, number, number];
 /** The light in a room and outside it. */
@@ -227,6 +229,7 @@ export const roomStage =
 			},
 			{ groundAt, waterAt, tops: its.tops },
 		);
+		const spotSheet = createSpotSheet(scene, { groundAt, tops: its.tops });
 		const drawnWith = (more: ConstructorParameters<typeof ShaderMaterial>[0]) =>
 			new ShaderMaterial({
 				uniforms,
@@ -326,6 +329,7 @@ export const roomStage =
 			standing?: readonly Standing[],
 			turned = NONE,
 			shines?: readonly Shine[],
+			cue?: StageCue,
 		) {
 			const light = its.light(hour, turned);
 			camera.position.set(...eye);
@@ -343,7 +347,8 @@ export const roomStage =
 			);
 			set(shared, light, second);
 			its.set(light, second);
-			actors.update(light.people, standing, shines);
+			actors.update(light.people, standing, shines, cue?.light);
+			spotSheet.lay(cue?.spot);
 			if (shadows.aim(light.shadowing, middle, origin)) shadows.draw();
 			onPeople.value = its.onPeople * shared.uShadowStrength.value;
 			const show = () => {
@@ -361,6 +366,7 @@ export const roomStage =
 			post.render(show, {
 				bloomStrength: 0,
 				bloomThreshold: 1,
+				...(cue?.grade && { grade: cue.grade }),
 				view: { camera, clock: second },
 			});
 		}
@@ -395,6 +401,7 @@ export const roomStage =
 			dispose() {
 				gone = true;
 				actors.dispose();
+				spotSheet.dispose();
 				shadows.dispose();
 				for (const it of made) it.dispose();
 			},

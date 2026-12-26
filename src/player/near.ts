@@ -31,7 +31,7 @@ const ABOVE = 0.3;
 const BELOW = 1;
 const ASIDE = 0.4;
 /** How many times as large as others a giant is, by the height of their eyes: nobody else's are as high as that. */
-const largeness = (eyes: number) => (eyes > 2.4 ? eyes / 1.6 : 1);
+export const largeness = (eyes: number) => (eyes > 2.4 ? eyes / 1.6 : 1);
 /** How often it is brought anew for them: each time they are seen from a little elsewhere. */
 const ROUNDS = 6;
 /** Metres below the eyes that are enough, where the head of somebody behind them is to have room. */

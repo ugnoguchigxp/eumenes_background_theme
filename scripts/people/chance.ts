@@ -107,6 +107,9 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 	return {
 		skin: d.in(...its.skin),
 		warmth: d.in(-0.5, 0.5),
+		// (Nobody has this by chance.)
+		tint: 0,
+		hue: 0,
 		hair: age > greyFrom + 9 ? grey : dyed < 0.05 && age < 40 ? dye : own,
 		iris: d.of(its.iris),
 		irisSize: d.in(-0.3, 0.3),

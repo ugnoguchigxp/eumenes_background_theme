@@ -26,8 +26,8 @@ export interface Look {
 	/** Cool -1 to warm 1. */
 	warmth: number;
 	/** A colour that nobody's skin has, laid over it: how much of it, 0 to 1, and which, in degrees round the wheel (0 red, 120 green, 210 blue). */
-	tint?: number;
-	hue?: number;
+	tint: number;
+	hue: number;
 	hair: Hair;
 	iris: Iris;
 	irisSize: number;

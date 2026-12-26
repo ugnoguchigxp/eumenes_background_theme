@@ -7,6 +7,7 @@ import {
 import { createGlassDrops } from "./glass-drops";
 import { createPrecipitation, type WeatherMotion } from "./precipitation";
 import type { Atmosphere } from "../climate/atmosphere";
+import type { PostGrade } from "../stage-light";
 import type { Look } from "../vision/kinds";
 
 export type { WeatherMotion };
@@ -51,6 +52,8 @@ export function createWeather(
 			motion: WeatherMotion,
 			/** How much of what has no depth is outlined in a vision (../vision/three.ts). */
 			painted?: readonly [number, number],
+			/** Optional dramatic lighting grade for theater stages. */
+			grade?: PostGrade,
 		) {
 			const golden =
 				(1 - light.cloud) *
@@ -64,6 +67,7 @@ export function createWeather(
 				bloomStrength,
 				bloomThreshold,
 				still: motion.still,
+				...(grade && { grade }),
 				view: {
 					camera,
 					eye: motion.origin,

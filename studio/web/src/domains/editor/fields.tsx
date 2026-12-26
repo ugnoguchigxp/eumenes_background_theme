@@ -4,6 +4,8 @@ import {
 	doings,
 	faces,
 	gestures,
+	lightings,
+	lights,
 	moods,
 	paces,
 	pairings,
@@ -119,6 +121,7 @@ const fields: Record<Event["do"], readonly string[]> = {
 	cast: [],
 	drift: ["what", "along", "drifts"],
 	shot: ["shot"],
+	light: [],
 	wait: ["long"],
 };
 const words: Record<string, Readonly<Record<string, string>>> = {
@@ -180,6 +183,9 @@ export function Fields({
 			)}
 			{event.do === "cast" && (
 				<Casting event={event} there={there} nameOf={nameOf} />
+			)}
+			{event.do === "light" && (
+				<Lighting event={event} there={there} nameOf={nameOf} />
 			)}
 			{"text" in event && <Words id={event.id} text={event.text} />}
 		</div>
@@ -328,6 +334,61 @@ function Casting({
 					session.edit([{ op: "change", id, set: { values: values ?? null } }])
 				}
 			/>
+		</>
+	);
+}
+
+function Lighting({
+	event,
+	there,
+	nameOf,
+}: {
+	event: Extract<Event, { do: "light" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const { id, how, on } = event;
+	const takesTarget = how !== "off" && how !== "auto";
+	const targets = [...there.people, ...there.things, ...there.built, ...there.marks];
+	return (
+		<>
+			<Choose
+				label="演出"
+				value={how}
+				options={lights.map((value) => ({
+					value,
+					label: lightings[value],
+				}))}
+				onChoose={(next) =>
+					session.edit([
+						{
+							op: "change",
+							id,
+							set:
+								next === "off" || next === "auto"
+									? { how: next, on: null }
+									: { how: next },
+						},
+					])
+				}
+			/>
+			{takesTarget && (
+				<Choose
+					label="照らす相手"
+					value={on ?? ""}
+					options={[
+						{ value: "", label: "全体" },
+						...targets.map((value) => ({
+							value,
+							label: nameOf(value),
+						})),
+					]}
+					onChoose={(next) =>
+						session.edit([{ op: "change", id, set: { on: next || null } }])
+					}
+				/>
+			)}
 		</>
 	);
 }

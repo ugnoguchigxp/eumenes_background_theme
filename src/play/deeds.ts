@@ -157,6 +157,8 @@ export function busyWith(
 			return [["thing", event.what]];
 		case "shot":
 			return [["picture", ""]];
+		case "light":
+			return [["lighting", ""]];
 		// (Two who speak in one beat are heard one after the other.)
 		case "narrate":
 		case "say":
@@ -168,7 +170,8 @@ export function busyWith(
 /** The names of things that an event is about; a mark or a person may be among them. */
 export const aboutThings = (event: Event) => [
 	...("what" in event ? [event.what] : []),
-	...((event.do === "use" || event.do === "cast") && event.on !== undefined
+	...((event.do === "use" || event.do === "cast" || event.do === "light") &&
+	event.on !== undefined
 		? [event.on]
 		: []),
 	...(event.do === "sit" ? [event.on] : []),

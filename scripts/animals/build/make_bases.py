@@ -6,7 +6,7 @@ using watertight quad control cages + Catmull-Clark Subdivision Level 2, with:
   - Anatomically angled forelimbs (scapula->upper_arm->forearm->metacarpus->foot)
     and hindlimbs (thigh->shin->metatarsus->foot) with iconic hock zigzag
   - Cloven hooves for ungulates, rounded paws for carnivores
-  - Separate eyeball spheres inside socket indentations
+  - Convex eye surfaces fitted onto the orbital ridge
   - Strictly non-overlapping UV islands (left/right separated)
   - Per-vertex anatomical coordinates `anat` (s, theta, limb_t, part_id, side)
   - 45-bone rest pose (41 deform + 4 ground-contact toe nodes) & normalized skin weights
@@ -25,6 +25,7 @@ import numpy as np
 import bpy
 import bmesh
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 # Parse output directory after "--"
 argv = sys.argv
@@ -159,15 +160,15 @@ def carnivore_params():
     species = {
         "wolf": base,
         "shiba": make(dict(
-            torso_len=0.76, hip_y=0.95, withers_y=1.00, chest_y=0.42, belly_y=0.51,
+            torso_len=0.87, hip_y=0.955, withers_y=1.00, chest_y=0.42, belly_y=0.51,
             rib_w=0.245, waist_w=0.205, hip_w=0.235, shoulder_w=0.245, rump_drop=0.05,
-            neck_len=0.22, neck_angle=0.64, neck_r_base=0.195, neck_r_top=0.165,
-            skull_len=0.22, skull_w=0.185, skull_h=0.165, cheek_bulge=0.34, stop_drop=0.068,
+            neck_len=0.376, neck_angle=0.91, neck_r_base=0.226, neck_r_top=0.182,
+            skull_len=0.258, skull_w=0.214, skull_h=0.20, cheek_bulge=0.34, stop_drop=0.068,
             muzzle_len=0.125, muzzle_w=0.088, muzzle_h=0.082, muzzle_taper=0.72, jaw_depth=0.058,
-            eye_size=0.032, eye_apart=0.072, eye_height=0.024,
-            ear_len=0.155, ear_w=0.098, ear_thick=0.028, ear_spread=0.102, ear_tilt=0.16, ear_round=0.25,
-            tail_len=0.58, tail_r0=0.088, tail_r1=0.058, tail_droop=0.92, tail_curl=0.82,
-            fore_x=0.155, hind_x=0.155,
+            eye_size=0.036, eye_apart=0.092, eye_height=0.017,
+            ear_len=0.181, ear_w=0.102, ear_thick=0.041, ear_spread=0.126, ear_tilt=0.16, ear_round=0.25,
+            tail_len=0.825, tail_r0=0.091, tail_r1=0.052, tail_droop=0.74, tail_curl=0.94,
+            fore_x=0.14, hind_x=0.143,
             fore_girth=1.18, hind_girth=1.22,
             paw_len=0.105, paw_w=0.068, paw_h=0.046,
         ), 0.39, "#b88a59", "#dfd7ca"),
@@ -281,16 +282,16 @@ def carnivore_params():
             fore_girth=0.88, hind_girth=0.92,
         ), 0.55, "#c9c0b2", "#dcd5ca"),
         "cat": make(dict(
-            torso_len=0.88, hip_y=0.96, withers_y=0.96, chest_y=0.45, belly_y=0.53,
+            torso_len=1.02, hip_y=0.97, withers_y=0.96, chest_y=0.408, belly_y=0.435,
             rib_w=0.210, waist_w=0.182, hip_w=0.218, shoulder_w=0.202, rump_drop=0.05,
-            neck_len=0.18, neck_angle=0.62, neck_r_base=0.155, neck_r_top=0.140,
-            skull_len=0.205, skull_w=0.195, skull_h=0.175, cheek_bulge=0.36, stop_drop=0.062,
+            neck_len=0.285, neck_angle=0.85, neck_r_base=0.193, neck_r_top=0.156,
+            skull_len=0.252, skull_w=0.221, skull_h=0.201, cheek_bulge=0.25, stop_drop=0.054,
             muzzle_len=0.052, muzzle_w=0.092, muzzle_h=0.074, muzzle_taper=0.76,
             jaw_depth=0.050, jaw_wide=0.080,
-            eye_size=0.038, eye_apart=0.078, eye_height=0.020,
-            ear_len=0.185, ear_w=0.115, ear_thick=0.024, ear_spread=0.105, ear_tilt=0.22, ear_round=0.18,
-            tail_len=0.86, tail_r0=0.056, tail_r1=0.038, tail_droop=0.42, tail_curl=0.48,
-            fore_x=0.130, hind_x=0.135,
+            eye_size=0.049, eye_apart=0.088, eye_height=0.012,
+            ear_len=0.19, ear_w=0.114, ear_thick=0.04, ear_spread=0.132, ear_tilt=0.32, ear_round=0.18,
+            tail_len=1.06, tail_r0=0.067, tail_r1=0.042, tail_droop=0.13, tail_curl=0.48,
+            fore_x=0.109, hind_x=0.12,
             scap_len=0.22, uarm_len=0.23, farm_len=0.28, mc_len=0.10,
             thigh_len=0.28, shin_len=0.30, mt_len=0.21,
             fore_girth=1.08, hind_girth=1.14,
@@ -349,7 +350,7 @@ def carnivore_params():
         "neck_thick": dict(neck_r_base=base["neck_r_base"] + 0.045, neck_r_top=base["neck_r_top"] + 0.032),
         "tail_thick": dict(tail_r0=base["tail_r0"] + 0.028, tail_r1=base["tail_r1"] + 0.018),
     }
-    return "deer_no", "wolf", base, species, dial_overrides
+    return "carnivore", "wolf", base, species, dial_overrides
 
 
 def ungulate_params():
@@ -472,6 +473,10 @@ def ungulate_params():
         "muzzle_wide": dict(muzzle_w=base["muzzle_w"] + 0.028, muzzle_h=base["muzzle_h"] + 0.020),
         "skull_wide": dict(skull_w=base["skull_w"] + 0.038, skull_h=base["skull_h"] + 0.022),
         "eye_size": dict(eye_size=base["eye_size"] + 0.014),
+        "eye_apart": dict(eye_apart=base["eye_apart"] + 0.016),
+        "ear_round": dict(ear_round=0.98),
+        "jaw_wide": dict(jaw_wide=base["jaw_wide"] + 0.03, jaw_depth=base["jaw_depth"]+0.012),
+        "stop_angle": dict(stop_drop=base["stop_drop"]+0.025),
         "ear_len": dict(ear_len=base["ear_len"] + 0.09),
         "ear_wide": dict(ear_w=base["ear_w"] + 0.028),
         "chest_deep": dict(chest_y=base["chest_y"] - 0.10, rib_w=base["rib_w"] + 0.035),
@@ -515,8 +520,9 @@ def compute_skeleton(p):
 
     na = p["neck_angle"]
     neck_dir = v3(0, math.sin(na), math.cos(na))
-    neck_mid = neck_base + neck_dir * (p["neck_len"] * 0.52)
-    neck_top = neck_base + neck_dir * p["neck_len"]
+    neck_length = max(p["neck_len"], 0.31 if not p.get("is_feline") else 0.26)
+    neck_mid = neck_base + neck_dir * (neck_length * 0.52)
+    neck_top = neck_base + neck_dir * neck_length
 
     head_ctr = neck_top + v3(0, 0.015, p["skull_len"] * 0.35)
     nose_tip = head_ctr + v3(0, -p["stop_drop"] - 0.012, p["skull_len"] * 0.65 + p["muzzle_len"])
@@ -534,22 +540,17 @@ def compute_skeleton(p):
     set_b("head", neck_top, nose_tip, (0, 1, 0))
     set_b("jaw", jaw_root, jaw_tip, (0, 1, 0))
 
-    # Eyes: placed flush in the front-upper cranium slope so they read cleanly from Front & Side
-    eye_y = head_ctr[1] + p["eye_height"] - p["stop_drop"] * 0.08
-    eye_z = head_ctr[2] + p["skull_len"] * (0.48 if p["cloven"] else 0.44)
-    eye_x_surface = p["skull_w"] * (0.76 if p["cloven"] else 0.50)
-    if p.get("is_feline"):
-        eye_x_surface = p["skull_w"] * 0.46
-        eye_z = head_ctr[2] + p["skull_len"] * 0.40
+    # The eyelids will be fitted to the subdivided cheeks below.
+    eye_y = head_ctr[1] + p["eye_height"]
+    eye_z = head_ctr[2] + p["skull_len"] * 0.48
+    eye_x_surface = min(p["skull_w"] * 0.72, p["eye_apart"])
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         ep = v3(sgn * eye_x_surface, eye_y, eye_z)
-        look = v3(sgn * (0.42 if p["cloven"] else 0.08), 0.0, 1.0)
-        look /= np.linalg.norm(look)
-        set_b(f"eye_{side}", ep, ep + look * 0.04, (0, 1, 0))
+        set_b(f"eye_{side}", ep, ep + v3(0, 0, 0.04), (0, 1, 0))
 
     # Ears (3 segments matching ear mesh extrusion)
-    ear_base_y = head_ctr[1] + p["skull_h"] * 0.72
-    ear_base_z = head_ctr[2] - p["skull_len"] * 0.18
+    ear_base_y = head_ctr[1] + p["skull_h"] * 0.67
+    ear_base_z = head_ctr[2] - p["skull_len"] * 0.055
     droop = p["ear_droop"]
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         eb = v3(sgn * p["ear_spread"], ear_base_y, ear_base_z)
@@ -578,17 +579,17 @@ def compute_skeleton(p):
             set_b(f"ear_{side}_{seg+1}", pts[seg], pts[seg + 1], (0, 0, 1))
 
     # Tail (5 segments): up=(1,0,0) prevents bone frame roll flip along sagittal curve!
-    tail_root = v3(0, hip_y - 0.09 - p["rump_drop"] * 0.5, -0.14)
+    tail_root = v3(0, hip_y - 0.075, -0.15)
     tl_pts = [tail_root]
     tl_seg = p["tail_len"] / 5.0
     ang = p["tail_droop"]
     for seg in range(5):
         if p["tail_curl"] > 0.65:
             # Plush Shiba curled ring over the back
-            cur_ang = ang + p["tail_curl"] * 0.58 * (seg + 0.55)
+            cur_ang = ang + p["tail_curl"] * 1.035 * seg
         elif p.get("is_feline"):
             # Graceful feline J-curve sweeping gently upward
-            cur_ang = ang + 0.28 * seg + 0.08 * seg * seg
+            cur_ang = ang + 0.08 * seg + 0.068 * seg * seg
         else:
             cur_ang = ang + p["tail_curl"] * 0.45 * (seg + 0.5) - (0.14 if ang < 0 else 0.0) * math.sin(seg * 0.7)
         d = v3(0, math.sin(cur_ang), -math.cos(cur_ang))
@@ -599,7 +600,7 @@ def compute_skeleton(p):
     # Forelimbs (scapula -> upper_arm -> forearm -> metacarpus -> front_foot)
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         sx = sgn * p["fore_x"]
-        scap_top = v3(sx * 0.82, withers_y - 0.12, L * 0.88)
+        scap_top = v3(sx * 0.82, withers_y - 0.12, L * 0.936)
         def step(pt, length, angle_z_from_down):
             # angle > 0 slopes backward (-Z), angle < 0 slopes forward (+Z)
             return pt + v3(0, -math.cos(angle_z_from_down) * length, -math.sin(angle_z_from_down) * length)
@@ -608,7 +609,7 @@ def compute_skeleton(p):
         shoulder[0] = sx
         elbow = step(shoulder, p["uarm_len"], p["uarm_angle"])
         elbow[0] = sx * 0.96
-        carpus = step(elbow, p["farm_len"], p["farm_angle"])
+        carpus = step(elbow, p["farm_len"], p["farm_angle"] - 0.15)
         carpus[0] = sx * 0.95
         fetlock = step(carpus, p["mc_len"], p["mc_angle"])
         fetlock[0] = sx * 0.96
@@ -630,7 +631,7 @@ def compute_skeleton(p):
 
         stifle = step(hip, p["thigh_len"], p["thigh_angle"])
         stifle[0] = hx * 1.02
-        hock = step(stifle, p["shin_len"], p["shin_angle"])
+        hock = step(stifle, p["shin_len"], p["shin_angle"] + 0.21)
         hock[0] = hx * 0.94
         fetlock = step(hock, p["mt_len"], p["mt_angle"])
         fetlock[0] = hx * 0.95
@@ -642,15 +643,25 @@ def compute_skeleton(p):
         set_b(f"hind_foot_{side}", fetlock, foot_tip, (0, 1, 0))
         set_b(f"hind_toe_{side}", foot_tip, foot_tip + v3(0, 0, 0.02), (0, 1, 0))
 
-    # Shift everything vertically so lowest limb foot sits at y = 0
-    min_y = min(
-        head[BONE_INDEX["front_toe_l"], 1] - p["paw_h"] * 0.3,
-        head[BONE_INDEX["hind_toe_l"], 1] - p["paw_h"] * 0.3,
-    )
-    head[:, 1] -= min_y
-    tail[:, 1] -= min_y
+    # Normalize both limbs to a common floor. Keep the entire distal chain
+    # above the pad and put the non-deforming marker on its sole.
+    floor = head[BONE_INDEX["front_foot_l"], 1] - p["paw_h"] * 1.54
+    head[:, 1] -= floor
+    tail[:, 1] -= floor
+    for side in ("l", "r"):
+        for chain, toe in ((("upper_arm", "forearm", "metacarpus", "front_foot"), "front_toe"),
+                           (("thigh", "shin", "metatarsus", "hind_foot"), "hind_toe")):
+            ids = [BONE_INDEX[f"{name}_{side}"] for name in chain]
+            start = head[ids[0], 1]
+            end = head[ids[-1], 1]
+            scale_y = (start - p["paw_h"] * 1.54) / (start - end)
+            for i in ids:
+                head[i, 1] = start + (head[i, 1] - start) * scale_y
+                tail[i, 1] = start + (tail[i, 1] - start) * scale_y
+            tip = tail[ids[-1]].copy()
+            tip[1] = 0
+            set_b(f"{toe}_{side}", tip, tip + v3(0, 0, 0.02), (0, 1, 0))
 
-    # Shift front/hind joints slightly so fore_feet and hind_feet both stand cleanly on y = 0
     # Compute scale so shoulder/withers height ≈ 1.0 m
     withers_final = tail[BONE_INDEX["chest"], 1] + 0.16
     if withers_final > 1e-4:
@@ -673,11 +684,11 @@ def compute_skeleton(p):
 def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     """
     Constructs a pure-quad symmetric watertight control cage mesh with:
-      - 16 spine rings × 12 verts (tail base -> rump -> waist -> ribcage -> chest -> neck -> skull -> stop -> muzzle -> nose)
+      - 19 spine rings × 12 verts (tail base -> rump -> waist -> ribcage -> chest -> neck -> skull -> stop -> muzzle -> nose)
       - 4-quad tail extrusion (8-vert loop, 5 segments, 4-quad cap)
       - 2 forelimbs & 2 hindlimbs extruded from 2×2 quad patches (8-vert loop, 5 segments, 4-quad cap)
       - 2 integrated ears extruded from 2×1 quad patches (6-vert loop, 3 segments, 2-quad cap)
-      - 2 separate eyeball UV spheres (12×8)
+      - A pair of fitted corneas
     Returns (verts, faces, uvs_per_loop, anat_verts, weight_info) all in animal space.
     """
     bm = bmesh.new()
@@ -762,16 +773,10 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     hw = p["hip_w"] * sc
     sw = p["shoulder_w"] * sc
     # Chest/belly bottom Y relative to spine height
-    cy_drop = max(0.14 * sc, (chest[1] - (p["chest_y"] - p["withers_y"] + 1.0) * sc) * 0.55)
-    # Better: directly compute bottom Y from skeleton + scaled proportions
-    foot_y = 0.0
-    # Estimate true bottom Y of chest and belly in scaled space
-    chest_bot_rel = (p["chest_y"] - p["hip_y"] + 0.14) * sc
-    # Reference chest_top and belly_bot straight from shoulder height (withers ~ 1.0)
     top_chest_y = chest[1] + 0.20 * sc
     bot_chest_y = chest[1] - max(0.18 * sc, (p["withers_y"] - 0.22 - p["chest_y"]) * sc)
     bot_belly_y = s1[1] - max(0.10 * sc, (p["hip_y"] - 0.12 - p["belly_y"]) * sc)
-    top_hip_y = pelvis[1] + 0.18 * sc
+    top_hip_y = pelvis[1] + 0.155 * sc
 
     def span_ring(z_val, y_top, y_bot, w_x, pitch=0.0, s_val=0.0, part_id=0, bhint=None,
                   square_top=0.0, square_bot=0.0, dent_eye=0.0):
@@ -790,7 +795,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     rings.append(span_ring(rump_z, rump_top, rump_bot, hw * 0.72, s_val=0.00, part_id=0, bhint=[(1, 1.0)]))
 
     # i=1: rear hip / buttock peak (hindleg rear edge)
-    rings.append(span_ring(pelvis[2] - 0.04 * sc, top_hip_y + 0.01 * sc, pelvis[1] - 0.16 * sc, hw * 1.04,
+    rings.append(span_ring(pelvis[2] - 0.095 * sc, top_hip_y + 0.01 * sc, pelvis[1] - 0.16 * sc, hw * 1.04,
                            s_val=0.08, part_id=0, bhint=[(1, 0.9), (2, 0.1)]))
 
     # i=2: mid hip (hindleg center)
@@ -803,77 +808,75 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                            s_val=0.25, part_id=0, bhint=[(2, 0.7), (3, 0.3)]))
 
     # i=4: waist (deepest tuck for greyhound/wolf/cat)
-    rings.append(span_ring(s2[2] - 0.02 * L_tor, s2[1] + 0.17 * sc, bot_belly_y + 0.02 * sc, ww,
+    rings.append(span_ring(s2[2] - 0.02 * L_tor, s2[1] + 0.127 * sc, bot_belly_y + 0.02 * sc, ww,
                            s_val=0.35, part_id=0, bhint=[(3, 0.8), (4, 0.2)]))
 
     # i=5: mid ribcage
-    rings.append(span_ring(s3[2] - 0.04 * L_tor, s3[1] + 0.185 * sc, (bot_belly_y + bot_chest_y) * 0.5 - 0.02 * sc, rw,
+    rings.append(span_ring(s3[2] - 0.04 * L_tor, s3[1] + 0.147 * sc, (bot_belly_y + bot_chest_y) * 0.5 - 0.02 * sc, rw,
                            s_val=0.46, part_id=0, bhint=[(4, 0.7), (5, 0.3)]))
 
     # i=6: back of shoulder / foreleg rear edge
-    rings.append(span_ring(s3[2] + 0.09 * L_tor, top_chest_y - 0.005 * sc, bot_chest_y, rw * 0.98,
+    rings.append(span_ring(s3[2] + 0.045 * L_tor, top_chest_y - 0.005 * sc, bot_chest_y, rw * 0.98,
                            s_val=0.56, part_id=0, bhint=[(5, 0.85), (4, 0.15)]))
 
     # i=7: shoulder peak / foreleg center
-    rings.append(span_ring(chest[2] - 0.02 * sc, top_chest_y + 0.015 * sc, bot_chest_y + 0.01 * sc, sw * 1.02,
+    rings.append(span_ring(chest[2] - 0.035 * sc, top_chest_y + 0.005 * sc, bot_chest_y + 0.01 * sc, sw * 1.02,
                            s_val=0.63, part_id=0, bhint=[(5, 1.0)]))
 
-    # i=8: front chest / foreleg front edge (protruding sternum)
-    rings.append(span_ring(chest[2] + 0.11 * sc, top_chest_y - 0.04 * sc, bot_chest_y + 0.06 * sc, sw * 0.88,
-                           s_val=0.70, part_id=0, bhint=[(5, 0.65), (6, 0.35)], square_bot=0.4))
+    # From sternum to occiput vary the dorsal and ventral landmarks
+    # separately. The nape rises before the underside leaves the chest.
+    nr0, nr1 = p["neck_r_base"] * sc, p["neck_r_top"] * sc
+    sw_h, sh_h, sl_h = [p[k] * sc for k in ("skull_w","skull_h","skull_len")]
+    mw_h, mh_h = p["muzzle_w"] * sc, p["muzzle_h"] * sc
+    head_c = head_b + v3(0, 0.015 * sc, sl_h * 0.35)
+    yc, zc = head_c[1], head_c[2]
+    z0 = chest[2]
+    def contour(top, bottom, width, s, **kwargs):
+        ty, tz = top
+        by, bz = bottom
+        pitch = math.atan2(bz-tz, ty-by)
+        r = math.hypot(ty-by, bz-tz) * 0.5
+        return make_ring(v3(0,(ty+by)/2,(tz+bz)/2), width,r,r,pitch=pitch,
+                         s_val=s,part_id=int(s>0.7), **kwargs)
 
-    # i=9: lower neck base
-    nr0 = p["neck_r_base"] * sc
-    nr1 = p["neck_r_top"] * sc
-    npitch = p["neck_angle"] * 0.55
-    rings.append(make_ring(neck1 + v3(0, 0.01 * sc, 0.01 * sc), nr0 * 0.96, nr0 * 1.08, nr0 * 1.02,
-                           pitch=npitch, s_val=0.76, part_id=1, bhint=[(6, 0.85), (7, 0.15)]))
-
-    # i=10: mid neck
-    rings.append(make_ring((neck1 + neck2) * 0.5 + v3(0, 0.01 * sc, 0), (nr0 + nr1) * 0.5 * 0.92,
-                           (nr0 + nr1) * 0.5 * 1.02, (nr0 + nr1) * 0.5 * 0.94,
-                           pitch=p["neck_angle"] * 0.65, s_val=0.81, part_id=1, bhint=[(7, 0.85), (6, 0.15)]))
-
-    # i=11: upper neck / occiput (just behind ears)
-    sw_h = p["skull_w"] * sc
-    sh_h = p["skull_h"] * sc
-    sl_h = p["skull_len"] * sc
-    ml_h = p["muzzle_len"] * sc
-    mw_h = p["muzzle_w"] * sc
-    mh_h = p["muzzle_h"] * sc
-    head_c = head_b + v3(0, 0.015 * sc, sl_h * 0.30)
-
-    rings.append(make_ring(neck2 + v3(0, 0.005 * sc, -0.01 * sc), nr1 * 0.96, sh_h * 0.82, sh_h * 0.78,
-                           pitch=0.35, s_val=0.85, part_id=1, bhint=[(7, 0.5), (8, 0.5)]))
-
-    # i=12: cranium back (broad rounded dome, ear root rear edge)
-    cb = p.get("cheek_bulge", 0.0)
-    rings.append(make_ring(head_c + v3(0, sh_h * 0.16, -sl_h * 0.24), sw_h * 1.04, sh_h * 0.98, sh_h * 0.84,
-                           pitch=0.14, s_val=0.88, part_id=1, bhint=[(8, 1.0)], square_top=0.42, cheek_bulge=cb))
-
-    # i=13: cranium mid / brow & ear front edge (eye socket center!)
-    rings.append(make_ring(head_c + v3(0, sh_h * 0.14, sl_h * 0.26), sw_h * 1.06, sh_h * 0.96, sh_h * 0.82,
-                           pitch=0.06, s_val=0.91, part_id=1, bhint=[(8, 1.0)], dent_eye=0.65, square_top=0.42, cheek_bulge=cb))
-
-    # i=14: stop (crisp forehead step -> muzzle bridge)
-    stop_z = head_c[2] + sl_h * 0.56 + ml_h * 0.06
-    stop_y = head_c[1] - p["stop_drop"] * sc * 0.82
-    rings.append(make_ring(v3(0, stop_y, stop_z), (sw_h * 0.42 + mw_h * 0.68), mh_h * 0.96, (mh_h + p["jaw_depth"] * sc) * 0.76,
-                           pitch=0.0, s_val=0.94, part_id=1, bhint=[(8, 0.85), (9, 0.15)], square_top=0.55))
-
-    # i=15: mid muzzle
-    m_mid_z = head_c[2] + sl_h * 0.58 + ml_h * 0.55
-    m_mid_y = head_c[1] - p["stop_drop"] * sc * 0.92
-    mt_w = mw_h * (0.55 + 0.45 * p["muzzle_taper"])
-    rings.append(make_ring(v3(0, m_mid_y, m_mid_z), mt_w, mh_h * 0.78, (mh_h * 0.55 + p["jaw_depth"] * sc * 0.62),
-                           pitch=0.0, s_val=0.97, part_id=1, bhint=[(8, 0.75), (9, 0.25)], square_top=0.55, square_bot=0.45))
-
-    # i=16: nose tip ring
-    nose_z = head_t[2] - 0.012 * sc
-    nose_y = head_t[1] + 0.005 * sc
-    nt_w = mw_h * p["muzzle_taper"] * 0.82
-    rings.append(make_ring(v3(0, nose_y, nose_z), nt_w, mh_h * 0.56, mh_h * 0.46,
-                           pitch=0.0, s_val=1.00, part_id=1, bhint=[(8, 0.85), (9, 0.15)], square_top=0.65, square_bot=0.55))
+    wz = z0 + 0.042 * sc
+    chin_z = zc + sl_h * 0.24
+    bottom = yc - max(sh_h*0.9, p["stop_drop"]*sc + mh_h*0.9)
+    rings.append(contour((top_chest_y + 0.024*sc, wz), (bot_chest_y + 0.045*sc,z0+0.15*sc), sw*0.97,0.70))
+    rings.append(contour((top_chest_y + 0.052*sc, wz*0.68 + head_b[2]*0.32),
+                         (bot_chest_y*0.68 + bottom*0.32,z0+0.219*sc),nr0*1.03,0.746))
+    rings.append(contour((top_chest_y*0.44 + (yc+sh_h*0.81)*0.56, wz*0.39 + head_b[2]*0.61),
+                         (bot_chest_y*0.27 + bottom*0.73,chin_z-0.084*sc), (nr0+nr1)*0.5,0.798))
+    rings.append(contour((yc+sh_h*0.78,zc-sl_h*0.46),
+                         (bottom-0.016*sc,chin_z-0.043*sc),nr1,0.844))
+    # Sculpt front skull, brows, cheekbone, stop, paired whisker pads and jaw.
+    cb=p["cheek_bulge"]
+    rings.append(contour((yc+sh_h*1.045,zc-sl_h*0.17),(bottom,chin_z-0.020*sc),
+                         sw_h*1.025,0.875,cheek_bulge=cb))
+    rings.append(contour((yc+sh_h,zc+sl_h*0.33),(bottom-0.012*sc,chin_z+0.025*sc),
+                         sw_h,0.901,cheek_bulge=cb))
+    brow=contour((yc+sh_h*0.72,zc+sl_h*0.584),(bottom+0.002*sc,zc+sl_h*0.568),
+                 sw_h*0.865,0.923,dent_eye=0.65,cheek_bulge=cb)
+    for j in (2,10):
+        brow[j].co.y -= sh_h*0.081
+        brow[j].co.z -= sl_h*0.036
+    rings.append(brow)
+    nz, ny = head_t[2], head_t[1]
+    step = zc+sl_h*0.65
+    mid = (step+nz)*0.5
+    jaw = p["jaw_depth"]*sc
+    pad_w = (mw_h*0.78 + p["jaw_wide"]*sc*0.22)
+    rings.append(contour((ny+mh_h*0.8,step),(ny-jaw*1.46,step+0.006*sc),
+                         (sw_h*0.44+pad_w*0.62),0.944,square_bot=0.45))
+    rings.append(contour((ny+mh_h*0.46,mid),(ny-jaw*1.37,mid),
+                         pad_w*1.09,0.962,square_bot=0.32))
+    pad=contour((ny+mh_h*0.39,nz-0.021*sc),(ny-jaw*1.08,nz-0.048*sc),
+                pad_w*(0.51+p["muzzle_taper"]*0.5),0.981)
+    for j in (3,4,8,9):
+        pad[j].co.z += sc*0.012
+    rings.append(pad)
+    rings.append(contour((ny+mh_h*0.20,nz-0.006*sc),(ny-jaw*0.69,nz-0.014*sc),
+                         pad_w*0.56,0.995))
 
     # Track face creation with region tags for clean non-overlapping UV assignment
     f_region = {}  # bmface -> region name
@@ -886,7 +889,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     spine_faces = {}  # (i, j) -> bmface
     for i in range(len(rings) - 1):
         r0, r1 = rings[i], rings[i + 1]
-        reg_prefix = "head" if i >= 11 else "body"
+        reg_prefix = "head" if i >= 8 else "body"
         for j in range(12):
             jn = (j + 1) % 12
             side = "l" if j < 6 else "r"
@@ -946,54 +949,22 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     t_pts = [bh("tail1"), bt("tail1"), bt("tail2"), bt("tail3"), bt("tail4"), bt("tail5")]
     t_r0 = p["tail_r0"] * sc
     t_r1 = p["tail_r1"] * sc
-    # Re-position root loop cleanly around tail1 head
-    def fit_loop_round(loop_verts, center, radius_x, radius_y, forward_vec, up_vec=(0, 1, 0)):
-        f = np.array(forward_vec, dtype=np.float64)
-        f /= max(np.linalg.norm(f), 1e-8)
-        u = np.array(up_vec, dtype=np.float64)
-        if abs(np.dot(u, f)) > 0.9:
-            u = v3(0, 0, 1)
-        s = np.cross(u, f)
-        s /= max(np.linalg.norm(s), 1e-8)
-        u = np.cross(f, s)
-        n = len(loop_verts)
-        for k, bv in enumerate(loop_verts):
-            ang = 2.0 * math.pi * k / n
-            off = s * (math.sin(ang) * radius_x) + u * (math.cos(ang) * radius_y)
-            bv.co = Vector((float(center[0] + off[0]), float(center[1] + off[1]), float(center[2] + off[2])))
-
-    # Extrude 5 rings for tail with natural mid-tail plush volume (no beaded spheres!)
+    # Transport a fixed transverse axis along the sagittal curve. The dorsal
+    # direction follows its tangent continuously, including vertical sections.
     tail_rings = [tail_loop]
     for seg in range(5):
         frac = (seg + 1) / 5.0
-        bulge = 1.0 + (0.34 if (p["tail_curl"] > 0.35 or p["tail_r0"] > 0.065) else 0.12) * math.sin(frac * math.pi)
-        r_now = (t_r0 * (1.0 - frac) + t_r1 * frac) * bulge
-        c = t_pts[seg + 1]
-        d = t_pts[seg + 1] - t_pts[seg]
-        d_n = d / max(np.linalg.norm(d), 1e-8)
-        u_ref = v3(0, 1, 0) if abs(d_n[1]) < 0.9 else v3(0, 0, 1)
-        s_vec = np.cross(u_ref, d_n)
-        s_vec /= max(np.linalg.norm(s_vec), 1e-8)
-        u_vec = np.cross(d_n, s_vec)
-        new_loop = []
-        bi = BONE_INDEX[f"tail{seg+1}"]
+        r_now = (t_r0*(1-frac)+t_r1*frac) * (1.0+0.42*math.sin(frac*math.pi))
+        c = t_pts[seg+1]
+        tangent = t_pts[min(5,seg+2)] - t_pts[seg]
+        tangent /= max(np.linalg.norm(tangent),1e-8)
+        up = v3(0,-tangent[2],tangent[1])
+        ring = []
         for k in range(8):
-            ang = 2.0 * math.pi * k / 8.0
-            off = s_vec * (math.sin(ang) * r_now) + u_vec * (math.cos(ang) * r_now)
-            side = 0.0 if k in (0, 4) else (1.0 if k < 4 else -1.0)
-            abs_ang = ang if ang <= math.pi else 2 * math.pi - ang
-            new_loop.append(add_v(c + off, (0.0, abs_ang, frac, 3.0, side), [(bi, 1.0)]))
-        tail_rings.append(new_loop)
-    # Align tail root loop with first tail ring to avoid twisting
-    best_sh, best_d, best_rev = 0, 1e18, False
-    for rev in (False, True):
-        cand = list(reversed(tail_rings[0])) if rev else tail_rings[0]
-        for sh in range(8):
-            d = sum((cand[k].co - tail_rings[1][(k + sh) % 8].co).length_squared for k in range(8))
-            if d < best_d:
-                best_d, best_sh, best_rev = d, sh, rev
-    t_base_r = list(reversed(tail_rings[0])) if best_rev else tail_rings[0]
-    tail_rings[0] = [t_base_r[(k - best_sh) % 8] for k in range(8)]
+            ang = math.pi*k/4
+            off = v3(1,0,0)*math.sin(ang) + up*math.cos(ang)
+            ring.append(add_v(c+off*r_now,(0,math.acos(math.cos(ang)),frac,3,np.sign(off[0]))))
+        tail_rings.append(ring)
 
     # Connect tail rings
     for seg in range(5):
@@ -1039,77 +1010,55 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             bm.verts.remove(center_v)
         return loop
 
-    def build_limb(loop_root, joint_pts, radii_xy, bone_names, part_id, region, side_sgn, is_cloven=False):
-        """Builds 5 segments along joint_pts[0..5] with 8-vert cross-sections and clean 4-quad foot cap."""
+    def build_limb(loop_root, joint_pts, radii_xy, part_id, region, side_sgn):
         limb_rings = [loop_root]
-        for seg in range(5):
-            c = joint_pts[seg + 1]
-            rx, ry = radii_xy[seg]
-            frac = (seg + 1) / 5.0
-            # Forward direction of limb segment
-            if seg < 4:
-                # Use horizontal forward (+Z) and side (+X) for vertical-ish segments
-                fwd = v3(0, 0, 1)
-                rt = v3(1, 0, 0)
-            else:
-                # Foot: flatter horizontal pad extending forward
-                fwd = v3(0, 0, 1)
-                rt = v3(1, 0, 0)
-            bi = BONE_INDEX[bone_names[min(seg, len(bone_names) - 1)]]
-            ring_v = []
+        # Opening order is fixed for all species and morphs.
+        limb_rings[0]=[loop_root[(k-1)%8] for k in range(8)]
+        # Contours around the larger proximal muscles narrow at the joint.
+        # Additional rings on both sides of the wrist/hock retain the bend.
+        upper, knee, wrist, ankle = joint_pts
+        a, b, c, d = radii_xy
+        heel = ankle.copy()
+        heel[1] = p["paw_h"]*sc
+        heel[2] += 0.32*pl
+        pad = heel.copy()
+        pad[1] = 0.0
+        pad[2] += 0.065*pl
+        sole = pad.copy()
+        sole[2] += 0.008*pl
+        contours = [
+            (upper,a,0.13),
+            (upper*0.44+knee*0.56,(a[0]*0.88,a[1]*0.90),0.22),
+            (knee,b,0.32),
+            (knee*0.48+wrist*0.52,((b[0]+c[0])*0.46,(b[1]+c[1])*0.44),0.46),
+            (wrist,c,0.61),
+            (wrist*0.4+ankle*0.6,(d[0]*0.92,d[1]*0.94),0.70),
+            (ankle,d,0.77),
+            (heel,(pw*1.06,pl*0.82),0.87),
+            (pad,(pw*1.14,pl*0.89),0.96),
+            (sole,(pw*0.92,pl*0.76),1.0)]
+        for center,(rx,rz),frac in contours:
+            ring = []
             for k in range(8):
-                # Angle matches extract_2x2_loop orientation so segments don't twist!
-                ang = 2.0 * math.pi * k / 8.0
-                # Match loop: k=0 rear-top -> k=2 front-top -> k=4 front-bot -> k=6 rear-bot
-                # Use local frame perpendicular to bone direction for segments 0..3
-                if seg < 4:
-                    lz = -math.cos(ang) * ry
-                    lx = math.sin(ang) * rx
-                    pt = c + fwd * lz + rt * lx
-                else:
-                    # Plump rounded paw / cloven hoof resting firmly on y = 0
-                    lz = -math.cos(ang) * ry
-                    lx = math.sin(ang) * rx
-                    y_off = 0.0
-                    if is_cloven:
-                        if k == 4:
-                            lz -= rx * 0.28
+                ang = math.pi*k/4
+                lx,lz = math.sin(ang)*rx,-math.cos(ang)*rz
+                if frac>=0.87 and k in (3,4,5):
+                    if p["cloven"]:
+                        lz -= (0.48 if k==4 else 0.04)*rz
                     else:
-                        # Push front toe vertices slightly forward & round the dome of the paw
-                        if k in (3, 4, 5):
-                            lz += ry * 0.22
-                        y_off = 0.008 * sc if k in (0, 1, 7) else 0.0
-                    pt = v3(c[0] + lx, max(0.0, c[1] + y_off), c[2] + lz)
-                abs_ang = ang if ang <= math.pi else 2.0 * math.pi - ang
-                ring_v.append(add_v(pt, (0.5, abs_ang, frac, float(part_id), side_sgn), [(bi, 1.0)]))
-            limb_rings.append(ring_v)
-
-        # Ensure loop alignment matches segment ring (find best cyclic shift to avoid twisting!)
-        best_shift = 0
-        best_d = 1e18
-        r0 = limb_rings[0]
-        r1 = limb_rings[1]
-        for sh in range(8):
-            d = sum((r0[k].co - r1[(k + sh) % 8].co).length_squared for k in range(8))
-            if d < best_d:
-                best_d = d
-                best_shift = sh
-        r0_aligned = [r0[(k - best_shift) % 8] for k in range(8)]
-        # Also test reversed winding
-        best_rev = False
-        r0_rev = list(reversed(r0))
-        for sh in range(8):
-            d = sum((r0_rev[k].co - r1[(k + sh) % 8].co).length_squared for k in range(8))
-            if d < best_d:
-                best_d = d
-                best_shift = sh
-                best_rev = True
-        if best_rev:
-            r0_aligned = [r0_rev[(k - best_shift) % 8] for k in range(8)]
-        limb_rings[0] = r0_aligned
+                        lz += (0.12 if k==4 else 0.29)*rz
+                pt = center+v3(lx,0,lz)
+                if frac<0.31:
+                    outer = math.sin(ang)*side_sgn
+                    root = limb_rings[0][k].co
+                    t=0.54 if frac<0.2 else 0.20
+                    pt[1]=min(pt[1]+outer*0.065*sc, root.y-0.029*sc)
+                    pt=pt*(1-t)+np.array(root)*t
+                ring.append(add_v(pt,(0.5,math.acos(math.cos(ang)),frac,part_id,side_sgn)))
+            limb_rings.append(ring)
 
         # Connect rings
-        for seg in range(5):
+        for seg in range(len(limb_rings)-1):
             a, b = limb_rings[seg], limb_rings[seg + 1]
             for k in range(8):
                 kn = (k + 1) % 8
@@ -1120,9 +1069,8 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         # Close foot bottom (y = 0) with 4 pure quads
         c_foot = sum((v.co for v in limb_rings[-1]), Vector((0, 0, 0))) / 8.0
         c_foot.y = 0.0
-        bi_f = BONE_INDEX[bone_names[-1]]
         cap_8_quads(limb_rings[-1], v3(c_foot.x, c_foot.y, c_foot.z), region, flip=True,
-                    anat=(0.5, 0.0, 1.0, float(part_id), side_sgn), bhint=[(bi_f, 1.0)])
+                    anat=(0.5, 0.0, 1.0, float(part_id), side_sgn))
 
     fg = p["fore_girth"] * sc
     hg = p["hind_girth"] * sc
@@ -1136,32 +1084,10 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ("r", -1.0, 7, 5, "fore_r"),
     ):
         lp = extract_2x2_loop(6, j0, reg)
-        pts = [
-            bh(f"scapula_{side}") * 0.4 + bh(f"upper_arm_{side}") * 0.6,
-            bh(f"upper_arm_{side}"),
-            bh(f"forearm_{side}"),
-            bh(f"metacarpus_{side}"),
-            bh(f"front_foot_{side}"),
-            v3(bt(f"front_foot_{side}")[0], 0.0, bt(f"front_foot_{side}")[2] - pl * 0.35),
-        ]
-        if cloven:
-            radii = [
-                (0.070 * fg, 0.105 * fg),
-                (0.048 * fg, 0.062 * fg),
-                (0.028 * fg, 0.034 * fg),
-                (0.024 * fg, 0.028 * fg),
-                (pw * 0.98, pl * 0.68),
-            ]
-        else:
-            radii = [
-                (0.082 * fg, 0.135 * fg),
-                (0.068 * fg, 0.095 * fg),
-                (0.056 * fg, 0.072 * fg),
-                (0.048 * fg, 0.056 * fg),
-                (pw * 1.18, pl * 0.85),
-            ]
-        bnames = [f"upper_arm_{side}", f"forearm_{side}", f"metacarpus_{side}", f"front_foot_{side}", f"front_foot_{side}"]
-        build_limb(lp, pts, radii, bnames, pid, reg, sgn, is_cloven=cloven)
+        pts = [bh(f"{bone}_{side}") for bone in ("upper_arm","forearm","metacarpus","front_foot")]
+        radii = [(0.072,0.118),(0.050,0.071),(0.032,0.036),(0.026,0.031)] if cloven else [
+            (0.093,0.143),(0.067,0.082),(0.048,0.051),(0.044,0.046)]
+        build_limb(lp,pts,[(x*fg,z*fg) for x,z in radii],pid,reg,sgn)
 
     # Hindlimbs L (i=1..3, j=3..5) and R (i=1..3, j=7..9)
     for side, sgn, j0, pid, reg in (
@@ -1169,36 +1095,18 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         ("r", -1.0, 7, 7, "hind_r"),
     ):
         lp = extract_2x2_loop(1, j0, reg)
-        pts = [
-            bh(f"thigh_{side}"),
-            bh(f"shin_{side}"),
-            bh(f"metatarsus_{side}"),
-            bh(f"hind_foot_{side}"),
-            v3(bh(f"hind_foot_{side}")[0], 0.03 * sc, bh(f"hind_foot_{side}")[2] + pl * 0.25),
-            v3(bt(f"hind_foot_{side}")[0], 0.0, bt(f"hind_foot_{side}")[2] - pl * 0.35),
-        ]
-        if cloven:
-            radii = [
-                (0.088 * hg, 0.130 * hg),
-                (0.056 * hg, 0.072 * hg),
-                (0.028 * hg, 0.034 * hg),
-                (0.026 * hg, 0.028 * hg),
-                (pw * 0.96, pl * 0.66),
-            ]
-        else:
-            radii = [
-                (0.098 * hg, 0.175 * hg),
-                (0.068 * hg, 0.105 * hg),
-                (0.050 * hg, 0.066 * hg),
-                (0.046 * hg, 0.056 * hg),
-                (pw * 1.12, pl * 0.80),
-            ]
-        bnames = [f"thigh_{side}", f"shin_{side}", f"metatarsus_{side}", f"hind_foot_{side}", f"hind_foot_{side}"]
-        build_limb(lp, pts, radii, bnames, pid, reg, sgn, is_cloven=cloven)
+        thigh = bh(f"thigh_{side}")
+        knee = bh(f"shin_{side}")
+        pts = [thigh*0.35+knee*0.65-v3(0,0,0.067*sc),knee-v3(0,0,0.065*sc),
+               bh(f"metatarsus_{side}"),bh(f"hind_foot_{side}")]
+        radii = [(0.085,0.159),(0.062,0.098),(0.031,0.042),(0.026,0.031)] if cloven else [
+            (0.10,0.17),(0.076,0.12),(0.043,0.058),(0.038,0.043)]
+        build_limb(lp,pts,[(x*hg,z*hg) for x,z in radii],pid,reg,sgn)
 
     # -----------------------------------------------------------------------
     # Extrude integrated ears (2x1 quad patch = 6-vert flattened blade, 3 segments)
     # -----------------------------------------------------------------------
+    ear_order = {}
     ear_w = p["ear_w"] * sc
     ear_th = p["ear_thick"] * sc
     ear_round = p["ear_round"]
@@ -1228,7 +1136,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             frac = (seg + 1) / 3.0
             # Width profile: full mid-ear for pointed (shiba/cat/wolf) vs rounded (lion/tiger/poodle)
             w_scale = (1.0 - 0.55 * (frac ** 1.35)) if ear_round < 0.5 else math.sqrt(max(0.20, 1.0 - 0.70 * frac * frac))
-            w_now = ear_w * w_scale
+            w_now = ear_w * (0.09 if seg == 2 and ear_round < 0.5 else w_scale*(2.09-0.74*frac))
             th_now = ear_th * (1.0 - 0.35 * frac)
             c = e_pts[seg + 1]
             d = e_pts[seg + 1] - e_pts[seg]
@@ -1242,7 +1150,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             t_axis = np.cross(w_axis, d)
             t_axis /= max(np.linalg.norm(t_axis), 1e-8)
             # Slightly angle ear opening forward
-            w_dir = (w_axis * 0.85 + v3(0, 0, 0.25 * sgn))
+            w_dir = (w_axis * 0.85 + v3(0, 0, -0.37 * sgn))
             w_dir /= max(np.linalg.norm(w_dir), 1e-8)
             t_dir = np.cross(w_dir, d)
             t_dir /= max(np.linalg.norm(t_dir), 1e-8)
@@ -1259,7 +1167,7 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
             r_v = []
             for k, (ow, ot) in enumerate(offsets):
                 pt = c + w_dir * ow + t_dir * ot
-                r_v.append(add_v(pt, (0.90, 0.0, frac, 2.0, sgn), [(bi, 1.0)]))
+                r_v.append(add_v(pt, (0.90, [0,0,0,0.3,1.0,0.3][k], frac, 2.0, sgn), [(bi, 1.0)]))
             e_rings.append(r_v)
 
         # Align ear base loop with first extruded ring
@@ -1270,6 +1178,9 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                 d = sum((cand[k].co - e_rings[1][(k + sh) % 6].co).length_squared for k in range(6))
                 if d < best_d:
                     best_d, best_sh, best_rev = d, sh, rev
+        if base_topo is not None:
+            best_sh, best_rev = base_topo["ear_order"][side]
+        ear_order[side] = (best_sh, best_rev)
         base_r = list(reversed(e_rings[0])) if best_rev else e_rings[0]
         e_rings[0] = [base_r[(k - best_sh) % 6] for k in range(6)]
 
@@ -1314,13 +1225,13 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
                 uu = float(np.clip((s - 0.70) / 0.30, 0.0, 1.0))
                 vv = float(np.clip(abs(th) / math.pi, 0.0, 1.0))
             elif reg.startswith("ear_"):
-                uu = float(np.clip(0.5 + (loop.vert.co.z - bh("head")[2]) / max(0.05, p["ear_w"] * sc * 2.2), 0.0, 1.0))
+                uu = min(1.0, th) if pid == 2 else 0.0
                 vv = float(np.clip(lt, 0.0, 1.0))
             elif reg.startswith("fore_") or reg.startswith("hind_"):
-                uu = float(np.clip((th + math.pi) / (2.0 * math.pi), 0.0, 1.0))
+                uu = float(np.clip(th / math.pi, 0.0, 1.0))
                 vv = float(np.clip(lt, 0.0, 1.0))
             else:  # tail
-                uu = float(np.clip((th + math.pi) / (2.0 * math.pi), 0.0, 1.0))
+                uu = float(np.clip(th / math.pi, 0.0, 1.0))
                 vv = float(np.clip(lt, 0.0, 1.0))
             loop[uv_layer].uv = (u0 + 0.005 + (uw - 0.01) * uu, v0 + 0.005 + (vh - 0.01) * vv)
 
@@ -1391,12 +1302,24 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
         # Clean discrete fields (part_id rounded, side snapped)
         src_v_arr = np.array(out_src_v, dtype=np.int32)
         out_anat = anat_raw[src_v_arr]
-        out_anat[:, 3] = np.round(out_anat[:, 3])
+        # Part labels are categorical. Resolve them from the UV islands
+        # instead of rounding e.g. (body 0 + hind leg 6)/2 to tail 3.
+        out_anat[:,3] = np.round(out_anat[:,3])
+        for i, (u,v) in enumerate(out_uv):
+            if v>0.51:
+                out_anat[i,3]=0
+            elif v>0.26:
+                out_anat[i,3]=1 if u<0.61 else 2
+            elif u>0.65:
+                out_anat[i,3]=3
+            else:
+                out_anat[i,3]=4+int(u/0.16)
+
         out_anat[:, 4] = np.where(np.abs(out_anat[:, 4]) < 0.25, 0.0, np.sign(out_anat[:, 4]))
         skin_pos = np.asarray(out_pos, dtype=np.float32)
         skin_uv = np.asarray(out_uv, dtype=np.float32)
         skin_tris = np.asarray(out_tris, dtype=np.uint32).ravel()
-        topo = dict(src_v=src_v_arr, n_eval=n_verts)
+        topo = dict(ear_order=ear_order, src_v=src_v_arr, n_eval=n_verts, triangles=skin_tris.reshape(-1,3))
     else:
         assert n_verts == base_topo["n_eval"], f"eval vertex mismatch: {n_verts} != {base_topo['n_eval']}"
         skin_pos = verts[base_topo["src_v"]].astype(np.float32)
@@ -1409,42 +1332,41 @@ def build_cage_mesh(p, head_j, tail_j, up_j, sc, base_topo=None):
     bpy.data.objects.remove(obj, do_unlink=True)
     bpy.data.meshes.remove(mesh)
 
-    # Build separate eyeball spheres (exact same vertex count/order for every species!)
-    eye_pos_list = []
-    eye_uv_list = []
-    eye_anat_list = []
-    eye_tris = []
-    eye_bone_list = []
-    eye_r = p["eye_size"] * sc
-    for side, sgn, ub in (
-        ("l", 1.0, (0.86, 0.14, 0.06, 0.08)),
-        ("r", -1.0, (0.93, 0.14, 0.06, 0.08)),
-    ):
-        ec = bh(f"eye_{side}")
-        ec = v3(ec[0], ec[1] - min_y_mesh, ec[2])
-        bi = BONE_INDEX[f"eye_{side}"]
-        base_c = len(skin_pos) + len(eye_pos_list)
-        stacks, slices = 6, 10
-        for st in range(stacks + 1):
-            phi = math.pi * st / stacks
-            for sl in range(slices):
-                th = 2.0 * math.pi * sl / slices
-                px = math.sin(phi) * math.sin(th)
-                py = math.cos(phi)
-                pz = math.sin(phi) * math.cos(th)
-                eye_pos_list.append(ec + v3(px * eye_r, py * eye_r, pz * eye_r))
-                eye_uv_list.append((ub[0] + ub[2] * (sl / slices), ub[1] + ub[3] * (st / stacks)))
-                eye_anat_list.append((0.92, th, 0.0, 8.0, sgn))
-                eye_bone_list.append(bi)
-        for st in range(stacks):
-            for sl in range(slices):
-                sln = (sl + 1) % slices
-                a = base_c + st * slices + sl
-                b = base_c + st * slices + sln
-                c = base_c + (st + 1) * slices + sln
-                d = base_c + (st + 1) * slices + sl
-                eye_tris.append([a, d, c])
-                eye_tris.append([a, c, b])
+    # A fitted convex cornea inside an almond aperture. Cast the rim onto
+    # the cheek so the eyelids follow the breed, stop angle and eye spacing.
+    surface = BVHTree.FromPolygons(skin_pos.tolist(),topo["triangles"].tolist(),all_triangles=True)
+    eye_pos_list,eye_uv_list,eye_anat_list,eye_tris,eye_bone_list = [],[],[],[],[]
+    for side, sgn in (("l",1),("r",-1)):
+        bi=BONE_INDEX[f"eye_{side}"]
+        center=Vector(bh(f"eye_{side}"))
+        center.y-=min_y_mesh
+        yaw=1.10 if p["cloven"] else (0.36 if p.get("is_feline") else 0.55)
+        outer=Vector((sgn*math.cos(yaw),0,-math.sin(yaw)))
+        front=Vector((sgn*math.sin(yaw),0,math.cos(yaw)))
+        rx=min(p["eye_size"]*1.21,p["skull_w"]*0.31)*sc
+        ry=rx*(0.765 if p.get("is_feline") else 0.578)
+        base=len(skin_pos)+len(eye_pos_list)
+        n=24
+        def eye_vertex(x,y,r):
+            origin=center+outer*(x*rx)+Vector((0,ry*y+rx*0.17*x,0))
+            point=surface.ray_cast(origin+front*0.6,-front,1.2)[0]
+            if point is None:
+                point=origin
+            point+=front*(rx*(0.34*(1-r*r)+0.083))
+            eye_pos_list.append(tuple(point))
+            eye_uv_list.append((0.919+0.065*x, (0.074 if sgn>0 else 0.192)+0.051*y))
+            eye_anat_list.append((x,y,r,8,sgn))
+            eye_bone_list.append(bi)
+        eye_vertex(0,0,0)
+        for j,r in enumerate((0.42,0.78,1.0)):
+            for k in range(n):
+                angle=2*math.pi*k/n
+                x,y=math.cos(angle),math.sin(angle)
+                eye_vertex(x*r,y*r*(1-0.27*x*x),r)
+                a=base+1+j*n+k
+                b=base+1+j*n+(k+1)%n
+                faces=[[base,a,b]] if j==0 else [[a-n,a,b],[a-n,b,b-n]]
+                eye_tris.extend([f if sgn>0 else f[::-1] for f in faces])
 
     all_pos = np.vstack([skin_pos, np.asarray(eye_pos_list, dtype=np.float32)])
     if base_topo is None:
@@ -1486,55 +1408,44 @@ def compute_weights(pos, anat, head_j, tail_j, eye_bones, skin_tris):
         t = np.clip(np.dot(p - b_head[j], b_vec[j]) / b_len2[j], 0.0, 1.0)
         return float(np.linalg.norm(p - (b_head[j] + b_vec[j] * t)))
 
-    spine_idx = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    ear_l_idx = [12, 13, 14]
-    ear_r_idx = [15, 16, 17]
-    tail_idx = [18, 19, 20, 21, 22]
-    fl_idx = [23, 24, 25, 26, 27]
-    fr_idx = [28, 29, 30, 31, 32]
-    hl_idx = [33, 34, 35, 36]
-    hr_idx = [37, 38, 39, 40]
-
-    # Full dense weight matrix for skin vertices (7,495 x 41 ~ 1.2 MB)
-    # Classify vertices purely by 3D distance to bone chains — NEVER trust Subsurf-interpolated
-    # integer part_id (which turns midpoint(0,3)=1.5 into 2=ear on the tail base, and midpoint(0,6)=3=tail on the hip!).
+    # Labels come from the atlas islands. Blend across the duplicated
+    # borders below. The ventral wall must not follow a folded thigh.
     W = np.zeros((n_skin, DEFORM_COUNT), dtype=np.float32)
-
-    head_y_ref = float(b_head[8, 1])
-    head_z_ref = float(b_head[8, 2])
-    pelvis_z_ref = float(b_head[1, 2])
-
     for v in range(n_skin):
         p = pos[v]
-        px, py, pz = float(p[0]), float(p[1]), float(p[2])
-        # Choose geometrically valid candidates (zero cross-contamination between head/ears/tail/left/right!)
-        if pz > head_z_ref - 0.12 and py > head_y_ref - 0.04:
-            # Skull / muzzle / jaw / ears
-            cands = [7, 8, 9]
-            if px >= -0.005:
-                cands.extend(ear_l_idx)
-            if px <= 0.005:
-                cands.extend(ear_r_idx)
-            sharp = 0.052
-        elif pz < pelvis_z_ref + 0.08:
-            # Rump / tail / hindleg roots
-            cands = [1, 2] + tail_idx
-            if px >= -0.01:
-                cands.extend(hl_idx)
-            if px <= 0.01:
-                cands.extend(hr_idx)
-            sharp = 0.068
-        else:
-            # Torso / neck / limbs
-            cands = list(spine_idx)
-            if px >= -0.01:
-                cands.extend(fl_idx)
-                cands.extend(hl_idx)
-            if px <= 0.01:
-                cands.extend(fr_idx)
-                cands.extend(hr_idx)
-            sharp = 0.072
-
+        s, th, lt, pid, sign = anat[v]
+        if pid==1 and s>0.866:
+            jaw_weight = smoothstep(0.944,0.978,s)*smoothstep(2.18,2.88,th)
+            W[v,8] = 1.0-jaw_weight
+            W[v,9] = jaw_weight
+            continue
+        if 4 <= pid <= 7:
+            start = [24,29,33,37][int(pid)-4]
+            for k, (a,b) in enumerate([(0.22,0.42),(0.53,0.68),(0.69,0.80)]):
+                if lt <= b:
+                    t = smoothstep(a,b,lt)
+                    W[v,start+k:start+k+2] = [1-t,t]
+                    break
+            else:
+                W[v,start+3] = 1
+            if lt < 0.23:
+                # Fade the top ring into its parent to avoid dragging the
+                # underside of a short-legged dog through the floor.
+                amount = smoothstep(0.04,0.23,lt)
+                W[v,start] *= amount
+                W[v,5 if pid <= 5 else 1] = 1-amount
+            continue
+        if pid == 3 or pid == 2:
+            n = 5 if pid == 3 else 3
+            first = 18 if pid == 3 else (12 if p[0] > 0 else 15)
+            along = max(0,min(n-1,lt*n-0.5))
+            k = int(along)
+            W[v,first+k] = 1-(along-k)
+            if k+1 < n:
+                W[v,first+k+1] = along-k
+            continue
+        cands = range(1,7) if pid == 0 else range(5,9)
+        sharp = 0.067
         ds = [(j, seg_dist(p, j)) for j in cands]
         dmin = min(d for _, d in ds)
         row_sum = 0.0

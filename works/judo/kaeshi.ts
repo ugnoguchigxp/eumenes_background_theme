@@ -22,7 +22,7 @@ const guards: Hand = {
 
 export const kaeshi: Throw = {
 	name: "巴投げ返し",
-	breaks: "崩し　押し返した力で、巴投げに引き込まれる",
+	breaks: "崩し　押し返した所を、引き込まれる",
 	says: "巴投げ返し　投げられた勢いで宙を回り、足から着地する",
 	sets: LATER + DOWN,
 	steps: [0.34, 0.42, 0.54, 0.6, LATER + 0.36, LATER + LANDS + 0.58],

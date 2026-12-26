@@ -4,6 +4,7 @@ import type {
 	Fault,
 	Gesture,
 	Kind,
+	LightHow,
 	Mood,
 	Pairing,
 	State,
@@ -291,8 +292,18 @@ export const deeds = {
 	drift: "流れる",
 	cast: "魔法",
 	shot: "見る場所",
+	light: "照明",
 	wait: "間",
 } satisfies Record<Event["do"], string>;
+
+export const lightings: Record<LightHow, string> = {
+	spotlight: "スポットライト",
+	shock: "強い光（驚き）",
+	gloom: "暗くする（落ち込み）",
+	radiant: "神々しく",
+	off: "演出なし（自然光）",
+	auto: "自動に戻す",
+};
 
 /** What is done with a thing that somebody has. */
 export const doings = {
@@ -424,6 +435,7 @@ export const faces = {
 	relieved: "ほっとする",
 	smirk: "ニヒルに笑う",
 	blazing: "怒って目が燃える",
+	smitten: "見とれる",
 } satisfies Record<Mood, string>;
 
 /** What may be asked of a thing (./made.ts), and the words to choose from: some of them stand for something else on a stage. */
@@ -1071,6 +1083,13 @@ export function told(event: Event, nameOf: NameOf): string {
 		}
 		case "shot":
 			return `見る場所を「${nameOf(event.shot)}」にする`;
+		case "light": {
+			const how = lightings[event.how];
+			if (event.how === "off" || event.how === "auto") return `照明を${how}にする`;
+			return event.on === undefined
+				? `照明を「${how}」にする`
+				: `${nameOf(event.on)}に照明「${how}」を当てる`;
+		}
 		case "wait":
 			return `${event.long === "usual" ? "" : pauses[event.long]}間を置く`;
 	}
@@ -1200,9 +1219,11 @@ const sentences: Record<Kind, Telling> = {
 	busy: (of, part, name) =>
 		part === "picture"
 			? "同じグループで、見る場所を2回変えています"
-			: part === "face"
-				? `同じグループで、${of(name)}の表情を2回変えています`
-				: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
+			: part === "lighting"
+				? "同じグループで、照明を2回変えています"
+				: part === "face"
+					? `同じグループで、${of(name)}の表情を2回変えています`
+					: `同じグループで、${of(name)}${part === "eyes" ? "が2つの物を見ています" : "が2つのことをしています"}`,
 	cannot: (of, what, deed) =>
 		Object.hasOwn(doings, deed!) && !Object.hasOwn(deeds, deed!)
 			? `${of(what)}は「${doings[deed as Use]}」のには使えません`
@@ -1244,6 +1265,8 @@ const sentences: Record<Kind, Telling> = {
 		`${of(at)}にいる${of(who)}の後ろには、倒れたりよろけたりする場所がありません`,
 	noRoomAhead: (of, who, at) =>
 		`${of(at)}にいる${of(who)}の前には、倒れる場所がありません`,
+	isGiant: (of, who) =>
+		`${of(who)}は体が何倍も大きいので、物を拾う・置く・開ける・渡す、座る、ほかの人と組む動きはできません。持つ物は、場面の初めから持たせてください`,
 	fallsOn: (of, who, other) =>
 		`${of(who)}が、そばの${of(other)}の上に倒れてしまいます`,
 	staggersInto: (of, who, other) =>
@@ -1281,6 +1304,8 @@ const sentences: Record<Kind, Telling> = {
 		what
 			? `「${doings[how as Use]}」の相手は、${parts[what]}にしてください`
 			: `「${doings[how as Use]}」に、相手は書きません`,
+	lightOn: (_, how) =>
+		`照明を「${lightings[how as LightHow]}」にするときは、相手を書きません`,
 	shutIn: (of, what, box) =>
 		`${of(what)}は、まだ閉じている${of(box)}の中にあります`,
 	openAlready: (of, what) => `${of(what)}はもう開いているので、動かせません`,

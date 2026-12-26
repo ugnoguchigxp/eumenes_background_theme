@@ -37,6 +37,7 @@
 		"./parts/corrosion/kinds": "./src/parts/corrosion/kinds.ts",
 		"./parts/corrosion/three": "./src/parts/corrosion/three.ts",
 		"./parts/making": "./src/parts/making.ts",
+		"./parts/trains/three": "./src/parts/trains/three.ts",
 		"./parts/manhattan/three": "./src/parts/manhattan/three.ts",
 		"./parts/pixels": "./src/parts/pixels.ts",
 		"./parts/post": "./src/parts/post.ts",

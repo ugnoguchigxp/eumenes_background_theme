@@ -385,6 +385,16 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 				do: deed,
 				shot,
 			}));
+		case "light":
+			return [
+				...people.map((on) => ({
+					do: deed,
+					how: "spotlight" as const,
+					on,
+				})),
+				{ do: deed, how: "spotlight" as const },
+				{ do: deed, how: "off" as const },
+			];
 		case "wait":
 			return [{ do: deed, long: "usual" }];
 	}

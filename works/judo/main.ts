@@ -1,4 +1,4 @@
-/** 「柔道の投げ技」 小内刈、大外刈、背負投、巴投げと、巴投げ返し。組んだ所から入って投げ、受け身まで。実速のあと、別の側からゆっくり見せる。 */
+/** 「柔道の投げ技」 小内刈、大外刈、背負投、巴投げと、巴投げ返し。組んだ所から、フェイントで崩して投げ、受け身まで。実速のあと、別の側からゆっくり見せる。 */
 import { castFighters } from "../../film/fighting/body";
 import { people } from "../../film/people";
 import type { Film } from "../../film/types";
@@ -15,8 +15,9 @@ export default {
 	size: [1920, 1080],
 	seed: 5,
 	subtitle({ time }) {
-		const { thrown, slow } = shown(time);
-		return slow ? thrown.says : thrown.name;
+		const { thrown, slow, second } = shown(time);
+		if (!slow) return thrown.name;
+		return second < thrown.sets ? thrown.breaks : thrown.says;
 	},
 	async create({ renderer, width, height, seed }) {
 		const cast = castFighters(await people());

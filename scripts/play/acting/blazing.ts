@@ -33,7 +33,8 @@ void main() {
 	vOwn = way.z + uSeed;
 	vec4 eye = modelViewMatrix * vec4(position, 1.);
 	vFacing = smoothstep(-.1, .4, normalize(mat3(modelViewMatrix) * vec3(0., 0., 1.)).z);
-	eye.xy += way.xy;
+	// (A giant's are as many times as large.)
+	eye.xy += way.xy * length(modelMatrix[1].xyz);
 	gl_Position = projectionMatrix * eye;
 	eye.z += ${NEARER};
 	vec4 near = projectionMatrix * eye;

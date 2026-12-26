@@ -32,3 +32,7 @@ export function misasked(person: Readonly<Record<string, unknown>>): Wrong[] {
 		];
 	});
 }
+
+/** Whether somebody is asked for as larger than people are: what is made for people is not made for them. */
+export const large = (person: Readonly<Record<string, unknown>>) =>
+	(understood(person).times ?? 1) > 1;

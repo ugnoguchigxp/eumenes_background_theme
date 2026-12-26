@@ -174,14 +174,25 @@ function strip(
 	z0?: number,
 	z1?: number,
 ) {
-	const rows = stations(kind)
-		.filter(
-			({ z }) =>
-				(z0 === undefined || z >= z0) &&
-				(z1 === undefined || z <= z1) &&
-				wideAt(kind, z) > 0.55,
-		)
-		.map(({ z, wide, high }) => {
+	const scaleAt = (z: number) => {
+		const noseFrom = kind.long / 2 - kind.nose;
+		return z <= noseFrom || kind.nose === 0
+			? { wide: 1, high: 1 }
+			: noseScale(kind, clamp((z - noseFrom) / kind.nose));
+	};
+	const zs = [
+		...stations(kind)
+			.map(({ z }) => z)
+			.filter(
+				(z) => (z0 === undefined || z >= z0) && (z1 === undefined || z <= z1),
+			),
+		...(z0 === undefined ? [] : [z0]),
+		...(z1 === undefined ? [] : [z1]),
+	].sort((a, b) => a - b);
+	const rows = zs
+		.filter((z) => wideAt(kind, z) > 0.55)
+		.map((z) => {
+			const { wide, high } = scaleAt(z);
 			const x = side * ((kind.wide / 2) * wide + 0.02);
 			const at = (y: number) => kind.floor + (y - kind.floor) * high;
 			return [[x, at(y0), z] as V, [x, at(y1), z] as V] as const;
@@ -251,11 +262,16 @@ function electric(out: Making, kind: TrainKind) {
 			const z =
 				-kind.long * 0.36 +
 				kind.long * 0.62 * (kind.doors === 1 ? 0.5 : d / (kind.doors - 1 || 1));
-			const x = side * ((kind.wide / 2) * wideAt(kind, z) + 0.025);
-			out.box(
-				[x, (kind.floor + kind.high - 0.35) / 2, z],
-				[0.04, kind.high - kind.floor - 0.3, 1.3],
+			// (A door is a strip on the side, not a slab: a slab's corners leave the shoulder.)
+			strip(
+				out,
+				kind,
+				side,
+				kind.floor + 0.18,
+				kind.high - 0.62,
 				PART.accent,
+				z - 0.65,
+				z + 0.65,
 			);
 		}
 	}

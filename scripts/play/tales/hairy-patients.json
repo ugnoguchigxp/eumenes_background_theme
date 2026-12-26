@@ -372,7 +372,7 @@
 				}
 			},
 			"voice": {
-				"name": "woman-lively"
+				"name": "older-woman-sharp"
 			}
 		},
 		{
@@ -419,7 +419,7 @@
 				}
 			},
 			"voice": {
-				"name": "older-man-kind"
+				"name": "older-man-sharp"
 			}
 		},
 		{
@@ -607,7 +607,7 @@
 			"id": "line",
 			"title": "いつものお客さん",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -641,7 +641,7 @@
 							"id": "e3",
 							"do": "say",
 							"who": "first",
-							"text": "この予約の画面、今のままで、もう少し、安く。"
+							"text": "この予約の画面、今のままで、もう少し、安くしてください。"
 						}
 					]
 				},
@@ -729,7 +729,7 @@
 			"id": "ask",
 			"title": "聞く相手",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1272,7 +1272,7 @@
 			"id": "why",
 			"title": "だれに聞くか",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1287,12 +1287,17 @@
 					"events": [
 						{
 							"id": "e64",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e65",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e65",
+							"id": "e66",
 							"do": "say",
 							"who": "senior",
 							"text": "ふつうのお客さんは、今ある物で、だいたい足りている。だから、「少し安く」になる。"
@@ -1303,13 +1308,13 @@
 					"id": "b37",
 					"events": [
 						{
-							"id": "e66",
+							"id": "e67",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e67",
+							"id": "e68",
 							"do": "say",
 							"who": "senior",
 							"text": "もっと困っている人は、もう、自分で工夫している。"
@@ -1320,19 +1325,19 @@
 					"id": "b38",
 					"events": [
 						{
-							"id": "e68",
+							"id": "e69",
 							"do": "look",
 							"who": "junior",
 							"at": "who"
 						},
 						{
-							"id": "e69",
+							"id": "e70",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e70",
+							"id": "e71",
 							"do": "say",
 							"who": "junior",
 							"text": "答えの始まりを、持っている人なんですね。"
@@ -1343,13 +1348,13 @@
 					"id": "b39",
 					"events": [
 						{
-							"id": "e71",
+							"id": "e72",
 							"do": "look",
 							"who": "senior",
 							"at": "junior"
 						},
 						{
-							"id": "e72",
+							"id": "e73",
 							"do": "say",
 							"who": "senior",
 							"text": "君の作っている、予約の画面。いちばん困っているのは、だれだろう。"
@@ -1360,13 +1365,13 @@
 					"id": "b40",
 					"events": [
 						{
-							"id": "e73",
+							"id": "e74",
 							"do": "gesture",
 							"who": "junior",
 							"how": "think"
 						},
 						{
-							"id": "e74",
+							"id": "e75",
 							"do": "say",
 							"who": "junior",
 							"text": "受付の人です。一日に百回は使って、そのたびに、待たされています。"
@@ -1377,13 +1382,13 @@
 					"id": "b41",
 					"events": [
 						{
-							"id": "e75",
+							"id": "e76",
 							"do": "feel",
 							"who": "junior",
 							"mood": "surprised"
 						},
 						{
-							"id": "e76",
+							"id": "e77",
 							"do": "say",
 							"who": "junior",
 							"text": "そういえば、自分で作ったメモを、机に、何枚も、貼っていました！"
@@ -1394,7 +1399,7 @@
 					"id": "b42",
 					"events": [
 						{
-							"id": "e77",
+							"id": "e78",
 							"do": "say",
 							"who": "senior",
 							"text": "それだ。ただし、みんなにも役に立つかは、作る前に確かめること。"
@@ -1407,7 +1412,7 @@
 			"id": "lesson",
 			"title": "言いたいこと",
 			"stage": "office",
-			"time": "evening",
+			"time": "day",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
@@ -1421,13 +1426,13 @@
 					"id": "b43",
 					"events": [
 						{
-							"id": "e78",
+							"id": "e79",
 							"do": "feel",
 							"who": "senior",
 							"mood": "calm"
 						},
 						{
-							"id": "e79",
+							"id": "e80",
 							"do": "say",
 							"who": "senior",
 							"text": "今日の話を、ひとことで言うと、こうだ。"
@@ -1438,13 +1443,13 @@
 					"id": "b44",
 					"events": [
 						{
-							"id": "e80",
+							"id": "e81",
 							"do": "feel",
 							"who": "senior",
 							"mood": "glad"
 						},
 						{
-							"id": "e81",
+							"id": "e82",
 							"do": "say",
 							"who": "senior",
 							"text": "いい考えが出ないときは、いちばん困っている人に、聞きに行く。"
@@ -1455,13 +1460,13 @@
 					"id": "b45",
 					"events": [
 						{
-							"id": "e82",
+							"id": "e83",
 							"do": "look",
 							"who": "junior",
 							"at": "point"
 						},
 						{
-							"id": "e83",
+							"id": "e84",
 							"do": "narrate",
 							"text": "その人は、もう、答えを作り始めているかもしれません。"
 						}
@@ -1471,7 +1476,7 @@
 					"id": "b46",
 					"events": [
 						{
-							"id": "e84",
+							"id": "e85",
 							"do": "narrate",
 							"text": "フォン・ヒッペルたちが、一九九九年に発表した記録から、作りました。「患者は毛だらけ」も、ショアの言葉も、記録にある物です。",
 							"voice": {
@@ -1484,7 +1489,7 @@
 					"id": "b47",
 					"events": [
 						{
-							"id": "e85",
+							"id": "e86",
 							"do": "narrate",
 							"text": "ほかのせりふは、短く作りました。お店の画面の話は、創作です。"
 						}

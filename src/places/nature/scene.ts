@@ -12,6 +12,7 @@ import type { TreeKit } from "../../parts/trees/kit";
 import type { TreeStock } from "../../parts/trees/stock";
 import { mix, smooth } from "../../parts/vector";
 import type { Look } from "../../parts/vision/kinds";
+import type { PostGrade } from "../../parts/stage-light";
 import { AHEAD, walkShadowMap } from "./shadows";
 import type { Pose } from "../../parts/walking/walker";
 import { walkHaunt, walkPassage } from "./birds";
@@ -270,6 +271,7 @@ export function createNatureScene(
 		outside: Atmosphere,
 		still: boolean,
 		dt = 0,
+		grade?: PostGrade,
 	) {
 		const { eye, walked } = pose;
 		const { land, ground, stands } = country;
@@ -364,15 +366,23 @@ export function createNatureScene(
 			walkHaunt(land, eye[0], under, light),
 			still ? 0 : dt,
 		);
-		weather.render(scene, camera, light, clock, {
-			origin: eye,
-			velocity: pose.velocity,
-			speed: pose.speed,
-			dt,
-			still,
-			tunnel: inside,
-			clocked: stays,
-		});
+		weather.render(
+			scene,
+			camera,
+			light,
+			clock,
+			{
+				origin: eye,
+				velocity: pose.velocity,
+				speed: pose.speed,
+				dt,
+				still,
+				tunnel: inside,
+				clocked: stays,
+			},
+			undefined,
+			grade,
+		);
 	}
 	return {
 		people: {

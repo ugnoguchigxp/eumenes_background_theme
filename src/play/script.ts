@@ -38,7 +38,19 @@ export const moods = [
 	"smirk",
 	// (Angry, and their eyes burn.)
 	"blazing",
+	// (Caught by love: their face softens while the one they watch shines.)
+	"smitten",
 ] as const;
+/** Stage lighting presets: `off` restores natural light, `auto` returns to automatic lighting. */
+export const lights = [
+	"spotlight",
+	"shock",
+	"gloom",
+	"radiant",
+	"off",
+	"auto",
+] as const;
+export type LightHow = (typeof lights)[number];
 /** What it is like out of doors. In snow it is winter: nothing is in leaf or in flower. */
 export const weathers = ["clear", "cloudy", "rain", "snow", "fog"] as const;
 /** What may be done with a thing; what each is good for, it says itself (./registered.ts). */
@@ -255,6 +267,14 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			pace,
 		}),
 		z.strictObject({ id, ...deed, do: z.literal("shot"), shot: name }),
+		z.strictObject({
+			id,
+			...deed,
+			do: z.literal("light"),
+			how: z.enum(lights),
+			/** Whom or what to light; omitted for the whole stage, and never used with `off` or `auto`. */
+			on: name.optional(),
+		}),
 		z.strictObject({
 			id,
 			...deed,

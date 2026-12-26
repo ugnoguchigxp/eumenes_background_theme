@@ -112,6 +112,7 @@ const often: Readonly<Record<Mood, Often>> = {
 	sad: { clasped: 4, hanging: 3 },
 	relieved: { hanging: 3, clasped: 2, hips: 1 },
 	smirk: { folded: 3, hips: 3, hanging: 2 },
+	smitten: { clasped: 4, hanging: 2 },
 };
 /** How often somebody of that mood sits in each way. */
 type Seated = Readonly<Partial<Record<Sitting, number>>>;
@@ -135,6 +136,7 @@ const seated: Readonly<Record<Mood, Seated>> = {
 	sad: low,
 	relieved: { back: 4, upright: 1 },
 	smirk: { crossed: 3, back: 2, folded: 2 },
+	smitten: { forward: 4, upright: 2 },
 };
 const strength: Readonly<Record<Mood, number>> = {
 	calm: 0.9,
@@ -147,6 +149,7 @@ const strength: Readonly<Record<Mood, number>> = {
 	sad: 0.65,
 	relieved: 0.85,
 	smirk: 0.8,
+	smitten: 0.78,
 };
 
 /** What words are told with, the first that fits. */

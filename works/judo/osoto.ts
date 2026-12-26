@@ -21,7 +21,7 @@ const LANDS = 1.42;
 
 export const osoto: Throw = {
 	name: "大外刈",
-	breaks: "崩し　前へ引き、こらえた相手をかかとに乗せる",
+	breaks: "崩し　引いてこらえさせ、かかとに乗せる",
 	says: "大外刈　後ろ隅へ傾け、外側から脚を刈る",
 	sets: 1.06,
 	steps: [0.38, LATER + 0.44, LATER + LANDS + 0.42],

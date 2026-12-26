@@ -49,7 +49,7 @@ export interface FamilyModel {
 	/**
 	 * Per-vertex anatomical coordinates (corners * 5 floats):
 	 *   [0] s       : spine direction 0 (rump) -> 1 (nose)
-	 *   [1] theta   : circumferential angle -pi..pi (0 dorsal, +-pi ventral)
+	 *   [1] theta   : absolute circumferential angle (0 dorsal, pi ventral)
 	 *   [2] limb_t  : 0 (root) -> 1 (tip) on limbs/ears/tail, else 0
 	 *   [3] part_id : 0 body, 1 neck/head, 2 ear, 3 tail, 4 front_l, 5 front_r, 6 hind_l, 7 hind_r, 8 eye
 	 *   [4] side    : +1 left, -1 right, 0 midline

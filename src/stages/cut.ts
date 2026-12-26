@@ -7,11 +7,13 @@ import { Group, type Vector3, type WebGLRenderer } from "three";
 import { drawAhead } from "../parts/compile-ahead";
 import { type Place, poseFrom } from "../places/place";
 import type { Shine } from "../parts/shine";
+import type { StageCue } from "../parts/stage-light";
 import type { Sight } from "../algorithms/sights";
 import type { Hour, StagePlan } from "../play";
 import type { MakeStage, Seen, StageDrawn, Standing } from "../player/drawn";
 import { createActors, type Surroundings } from "./actors";
 import { lightAt, madeOut, type Own, perHour } from "./hours";
+import { createSpotSheet } from "./spot-sheet";
 
 export type Cut = Pick<StageDrawn, "groundAt" | "waterAt"> & {
 	/** What tells this stage's programs from another's. */
@@ -58,7 +60,12 @@ export const cutOut =
 		const lights = perHour((hour) => lightAt(hour, cut.light));
 		const size: [width: number, height: number, pixels: number] = [1, 1, 1];
 		let made:
-			{ place: Place; actors: ReturnType<typeof createActors> } | undefined;
+			| {
+					place: Place;
+					actors: ReturnType<typeof createActors>;
+					spotSheet: ReturnType<typeof createSpotSheet>;
+			  }
+			| undefined;
 		let making: Promise<void> | undefined;
 		/** Where whoever comes waits until there is something to stand on. */
 		const waiting = { group: new Group(), air: new Group() };
@@ -71,19 +78,28 @@ export const cutOut =
 			standing?: readonly Standing[],
 			_turned?: ReadonlyMap<string, number>,
 			shines?: readonly Shine[],
+			cue?: StageCue,
 		) {
 			if (!made) return;
-			const { place, actors } = made;
+			const { place, actors, spotSheet } = made;
 			const { seen: light, people, least } = lights(hour);
 			const own = place.on?.(people) ?? people;
 			// (Said before the place says it: they are turned to it first.)
 			(place.people!.shared.uSunDir!.value as Vector3).set(...own.sun);
-			actors.update(madeOut(own, least), standing, shines);
+			actors.update(madeOut(own, least), standing, shines, cue?.light);
+			spotSheet.lay(cue?.spot);
 			place.lens(fov);
 			const [there, towards] = [eye, to].map(
 				([x, y, z]) => [x + at[0], y, z + at[1]] as const,
 			);
-			place.draw(poseFrom(there!, towards!, along), second, light, true);
+			place.draw(
+				poseFrom(there!, towards!, along),
+				second,
+				light,
+				true,
+				0,
+				cue?.grade,
+			);
 		}
 		async function make() {
 			const place = await cut.load(renderer, seed, sightsOf(plan, at));
@@ -109,7 +125,8 @@ export const cutOut =
 			actors.group.add(...waiting.group.children);
 			// (Three.js takes offence at being given nothing; and whoever goes to the other is no longer among these.)
 			for (const one of waiting.air.children.slice()) actors.air.add(one);
-			made = { place, actors };
+			const spotSheet = createSpotSheet(into, cut);
+			made = { place, actors, spotSheet };
 		}
 
 		return {
@@ -144,6 +161,7 @@ export const cutOut =
 			dispose() {
 				gone = true;
 				made?.actors.dispose();
+				made?.spotSheet.dispose();
 				made?.place.dispose();
 			},
 		};

@@ -163,25 +163,25 @@ const sounds = {
 	"music-debt": music(
 		"BGM（借金）",
 		`${lute}, playful, sneaky, a young man with a silly excuse, plucked and bouncing`,
-		56,
+		70,
 		104,
 	),
 	"music-princes": music(
 		"BGM（王子たち）",
 		"instrumental, Renaissance royal procession, stately brass, shawms and a marching snare drum, pompous and a little ridiculous, no vocals",
-		80,
+		98,
 		88,
 	),
 	"music-choice": music(
 		"BGM（鉛の箱）",
 		`${lute}, tender and anxious, slow, viola da gamba under the lute, holding its breath`,
-		65,
+		80,
 		68,
 	),
 	"music-after": music(
 		"BGM（手紙）",
 		"instrumental, tense urgent staccato cellos and violins, restless ostinato, sudden bad news, suspense, Baroque strings, steady without breaks, no vocals",
-		19,
+		28,
 		120,
 	),
 	"music-court": music(
@@ -202,7 +202,7 @@ const theater = (voice: string): Voice => ({
 });
 const heard: Heard = {
 	voices: {
-		"": theater("older-man-kind"),
+		"": theater("young-woman-calm"),
 		portia: theater("young-woman-dry"),
 		doctor: theater("young-woman-dry"),
 		bassanio: theater("young-man-bright"),
