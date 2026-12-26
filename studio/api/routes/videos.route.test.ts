@@ -110,6 +110,8 @@ test("tells what is not made yet, and exports nothing that has something wrong i
 	expect(missingVoices).toBeGreaterThan(0);
 	// (Those that everybody may use are kept.)
 	expect(missingSounds).toEqual([]);
+	// (Of this one the voices are kept.)
+	expect((await infoOf(samples[1]!)).missingVoices).toBe(0);
 	scene!.stage = "nowhere";
 	expect(await infoOf(work)).toMatchObject({
 		problem: "間違いが残っているので、書き出せません。",

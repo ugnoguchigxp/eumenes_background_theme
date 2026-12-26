@@ -1,6 +1,6 @@
 import { expect, it } from "bun:test";
 import { withEpisodeAudio } from "./episode-audio";
-import { sample, type Track } from "./play";
+import { linesOf, sample, samples, type Track } from "./play";
 import type { EpisodeAudio } from "./schemas/sounds";
 
 it("uses prepared recordings for the corresponding line and keeps other lines playable after an edit", () => {
@@ -62,4 +62,52 @@ it("uses prepared recordings for the corresponding line and keeps other lines pl
 	]);
 	expect(changed.deeds.map(({ event }) => event)).toEqual([second!.id]);
 	expect(changed.clips["episode/first"]).toBeUndefined();
+});
+
+it("takes what the recordings lack from what is heard otherwise", () => {
+	const work = structuredClone(sample);
+	work.sound = { told: samples[1]!.sound!.told! };
+	expect(linesOf(work)).not.toEqual([]);
+	const scene = work.scenes[0]!;
+	const [first, second] = scene.beats
+		.flatMap(({ events }) => events)
+		.filter((it) => it.do === "narrate" || it.do === "say");
+	const who = first!.do === "say" ? first!.who : undefined;
+	const fallback: Track = {
+		clips: {
+			new: { data: "new", seconds: 1 },
+			splash: { data: "splash", seconds: 1 },
+			puddle: { data: "puddle", seconds: 1 },
+		},
+		voices: [{ event: second!.id, text: second!.text, clip: "new" }],
+		scenes: {},
+		deeds: [{ event: second!.id, clip: "splash" }],
+		steps: {},
+		wet: ["puddle"],
+	};
+	expect(withEpisodeAudio(work, fallback, null)).toBe(fallback);
+	const heard = withEpisodeAudio(work, fallback, {
+		work: structuredClone(work),
+		track: {
+			clips: { first: { data: "first", seconds: 2 } },
+			// (An older page does not say of which event it is.)
+			voices: [{ ...(who && { who }), text: first!.text, clip: "first" }],
+			scenes: {},
+			deeds: [],
+			steps: {},
+			wet: [],
+		},
+	})!;
+	expect(heard.voices.map(({ event, clip }) => [event, clip])).toEqual([
+		[first!.id, "episode/first"],
+		[second!.id, "new"],
+	]);
+	expect(heard.deeds).toEqual(fallback.deeds);
+	expect(heard.wet).toEqual(["puddle"]);
+	expect(Object.keys(heard.clips).toSorted()).toEqual([
+		"episode/first",
+		"new",
+		"puddle",
+		"splash",
+	]);
 });
