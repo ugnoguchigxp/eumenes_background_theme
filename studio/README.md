@@ -4,13 +4,16 @@
 
 ## 始め方
 
+リポジトリの根で実行します。
+
 ```bash
-cd studio
-bun run bootstrap # 根と studio の部品、.env、データベースを用意する
+bun run --cwd studio bootstrap # 初回だけ。根と studio の部品、.env、データベースを用意する
 bun run dev
 ```
 
-直した物は、別の端末で `bun run apply` を打ち、画面を読み込み直すと入ります。保存しただけでは変わりません。起動に失敗したときは、前のビルドに戻ります。
+起動したら [http://localhost:4413/](http://localhost:4413/) を開きます。以前の設定が残っているときは、`studio/.env` の `PORT` を `4413` に変更してください。
+
+直した物は、別の端末で `bun run apply` を打ち、画面を読み込み直すと入ります。保存しただけでは変わりません。起動に失敗したときは、前のビルドに戻ります。`bun run dev` と `bun run apply` は `studio/` の中でも使えます。
 
 初めての `bootstrap` が、`.env` に MCP の合言葉（`MCP_TOKEN`）を作ります。
 
@@ -86,6 +89,8 @@ Studio が動く環境に、`libx264` と AAC を使える `ffmpeg`、`ffprobe`�
 - 「見る」画面だけは、CSP が別です。中に書いてあるプログラムのハッシュだけを許します。
 
 ## 命令
+
+以下は `studio/` の中で実行する命令です。
 
 | 命令 | すること |
 | --- | --- |

@@ -215,6 +215,7 @@ export function openHost(): Host {
 			renderer,
 			registered,
 			makers,
+			feet,
 			// (With another work it is another.)
 			saying: (...line) =>
 				timingOf(track ?? { clips: {}, voices: [] }).saying(...line),
