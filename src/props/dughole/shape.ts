@@ -20,7 +20,7 @@ const FLOOR = 0.012;
 /** Where the heap is, how far it goes each way, and how high it is in the end. */
 const HEAP = { at: [0.82, 0.1], far: [0.27, 0.23], high: 0.17 } as const;
 /** Where earth leaves the blade, how fast, and metres a second that it gets faster downwards each second. */
-export const FLUNG = { at: [0.46, 0.62, 0.02], way: [1.05, 1.15, 0.16] } as const;
+export const FLUNG = { at: [0.77, 0.66, 0.07], way: [0.15, 1.3, 0.1] } as const;
 const FALLS = 9.8;
 
 type Rgb = readonly [number, number, number];
@@ -29,7 +29,7 @@ const colours = {
 	deep: [0.105, 0.085, 0.072],
 	wall: [0.225, 0.175, 0.138],
 	loose: [0.385, 0.31, 0.25],
-	snow: [0.8, 0.82, 0.85],
+	snow: [0.88, 0.895, 0.93],
 } satisfies Record<string, Rgb>;
 const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [
 	mix(a[0], b[0], t),
@@ -38,7 +38,12 @@ const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [
 ];
 
 /** How far it has been dug, how much the ground heaves over what is under it, and which stroke's earth has been in the air for how long. */
-export type Dug = { much: number; heaves: number; stroke: number; since: number };
+export type Dug = {
+	much: number;
+	heaves: number;
+	stroke: number;
+	since: number;
+};
 /** The other way round from `gently`: how far along it is that so much of a way has been gone. */
 const ungently = (much: number) =>
 	0.5 - Math.sin(Math.asin(1 - 2 * clamp(much, 0, 1)) / 3);
@@ -78,7 +83,7 @@ const LUMP = 6;
 const COUNT = corners + heaped + LUMPS * LUMP;
 
 /** Which corners make a face, however it is. */
-export function facesOf(): Uint32Array {
+export function facesOf() {
 	const all: number[] = [];
 	const disc = (first: number, rings: number) => {
 		const at = (ring: number, k: number) =>
@@ -128,29 +133,43 @@ export function shaping(ground: Ground, seed = 0) {
 			const by = uneven[i]!;
 			const [c, s] = [Math.cos(turn), Math.sin(turn)];
 			// (Its edge is ragged, and nearer on the side of whoever digs: there are their feet.)
-			const ragged = 1 + 0.07 * Math.sin(3 * turn + 1) + 0.05 * Math.sin(7 * turn);
+			const ragged =
+				1 + 0.07 * Math.sin(3 * turn + 1) + 0.05 * Math.sin(7 * turn);
 			const far = (out > 0.6 ? ragged : 1) * mix(0.72, 1, much);
 			const x = 0.5 * c * out * far;
 			const z = (s < 0 ? 0.35 : 0.42) * s * out * far;
 			/** How high the earth is on that side: most of it where they fling it, and least before them and behind. */
 			const high =
-				0.105 + 0.1 * Math.max(0, c) ** 1.4 + 0.045 * Math.max(0, -c) + 0.03 * s;
+				0.105 +
+				0.1 * Math.max(0, c) ** 1.4 +
+				0.045 * Math.max(0, -c) +
+				0.03 * s;
 			const wall = gently(clamp((out - 0.46) / 0.24, 0, 1));
 			const outside = gently(clamp((out - 0.7) / 0.3, 0, 1));
-			const patch = 0.034 * (1 - out ** 2) + 0.012 * by * (1 - out);
+			// (Snow has nothing to show of it: it lies as even there as all round.)
+			const patch =
+				(snowy ? 0.02 : 0.034) * (1 - out ** 2) +
+				(snowy ? 0.002 : 0.012) * by * (1 - out);
 			const thrown = mix(FLOOR, high * (1 + 0.24 * by), wall);
-			const hump = 0.19 * heaves * Math.exp(-((x / 0.24) ** 2 + (z / 0.17) ** 2));
+			const hump =
+				0.19 * heaves * Math.exp(-((x / 0.24) ** 2 + (z / 0.17) ** 2));
 			const y =
 				mix(mix(patch, thrown, much ** 0.7), -UNDER, outside) +
 				hump * (1 + 0.3 * by);
 			const within = mixed(colours.deep, colours.wall, wall);
-			const open = mixed(within, colours.loose, clamp((out - 0.6) / 0.14, 0, 1));
+			const open = mixed(
+				within,
+				colours.loose,
+				clamp((out - 0.6) / 0.14, 0, 1),
+			);
 			const dry = mixed(colours.loose, colours.wall, 0.5 + 0.4 * by);
 			const own = mixed(dry, open, clamp(much * 1.6 - hump * 8, 0, 1));
-			// (Snow lies on it until it is dug up, and is among what has been thrown up.)
-			const lies = mix(0.62, out > 0.62 ? 0.3 : 0, clamp(much * 2.4, 0, 1));
-			const pale = snowy && 0.5 + 0.5 * by < lies + (out > 0.95 ? 0.6 : 0);
-			set(i, [x, y, z], pale ? mixed(own, colours.snow, 0.86) : own);
+			// (Snow lies on it until it is dug up; after that it is where nothing of the earth has come: down the outside.)
+			const wave =
+				0.5 + 0.3 * Math.sin(3 * turn) + 0.2 * Math.sin(5 * turn + 2);
+			const left = gently(clamp((out - 0.66 - 0.16 * wave) / 0.14, 0, 1));
+			const lies = snowy ? mix(1, left, clamp(much * 5, 0, 1)) : 0;
+			set(i, [x, y, z], mixed(own, colours.snow, lies));
 		}
 		for (let i = 0; i < heaped; i++) {
 			const ring = i ? 1 + Math.floor((i - 1) / ROUND) : 0;
@@ -163,7 +182,10 @@ export function shaping(ground: Ground, seed = 0) {
 				mix(HEAP.high * much ** 0.8 * (1 + 0.18 * by), -UNDER, out ** 1.3) -
 				(much > 0 ? 0 : UNDER);
 			const own = mixed(colours.wall, colours.loose, 0.5 + 0.5 * by);
-			const pale = snowy && by > 0.45;
+			// (Some of what they fling is snow, and that lies round the foot of it.)
+			const pale = snowy
+				? 0.12 + 0.5 * out * (0.5 + 0.5 * Math.sin(2 * turn + 1))
+				: 0;
 			set(
 				corners + i,
 				[
@@ -171,7 +193,7 @@ export function shaping(ground: Ground, seed = 0) {
 					y,
 					HEAP.at[1] + HEAP.far[1] * far * Math.sin(turn),
 				],
-				pale ? mixed(own, colours.snow, 0.8) : own,
+				mixed(own, colours.snow, pale),
 			);
 		}
 		for (const [i, { off, size, late, snow }] of lumps.entries()) {

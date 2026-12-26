@@ -1,11 +1,15 @@
 /** What is asked of an event, each thing with what may be chosen for it. */
 import { useEffect, useRef } from "react";
 import {
+	acts,
+	angles,
 	cameras,
+	creatureActs,
 	doings,
 	faces,
 	filmings,
 	gestures,
+	heights,
 	lightings,
 	lights,
 	moods,
@@ -13,6 +17,12 @@ import {
 	pairings,
 	pauses,
 	registered,
+	shotAngles,
+	shotHeights,
+	shotSizes,
+	signs,
+	signsSeen,
+	sizes,
 	spellOf,
 	startles,
 	type Event,
@@ -121,7 +131,8 @@ const fields: Record<Event["do"], readonly string[]> = {
 	// (All of it is asked for in <Casting>.)
 	cast: [],
 	drift: ["what", "along", "drifts"],
-	// (Asked for in <Filming> and in <Lighting>.)
+	// (Asked for in <Acting>, in <Filming> and in <Lighting>.)
+	act: [],
 	shot: [],
 	light: [],
 	wait: ["long"],
@@ -185,6 +196,9 @@ export function Fields({
 			)}
 			{event.do === "cast" && (
 				<Casting event={event} there={there} nameOf={nameOf} />
+			)}
+			{event.do === "act" && (
+				<Acting event={event} there={there} nameOf={nameOf} />
 			)}
 			{event.do === "shot" && (
 				<Filming event={event} there={there} nameOf={nameOf} />
@@ -343,10 +357,103 @@ function Casting({
 	);
 }
 
+/** What an animal does by itself; what it does says what else is asked for. */
+const GOES = ["walk", "trot", "canter"];
+const AT = ["look", "eat", "nuzzle", "nip", "strain"];
+const OFTEN = ["tap", "paw", "nod", "shake"];
+function Acting({
+	event: { id, what, how, at, to, times, asks, sign },
+	there: { beasts, people, things, marks },
+	nameOf,
+}: {
+	event: Extract<Event, { do: "act" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const change = (set: Record<string, string | number | null>) =>
+		session.edit([{ op: "change", id, set }]);
+	const named = (all: readonly string[]) =>
+		all.map((value) => ({ value, label: nameOf(value) }));
+	const nobody = { value: "", label: "なし" };
+	return (
+		<>
+			<Choose
+				label="だれが"
+				value={what}
+				options={named(beasts)}
+				onChoose={(next) => change({ what: next })}
+			/>
+			<Choose
+				label="どうする"
+				value={how}
+				options={acts.map((value) => ({ value, label: creatureActs[value] }))}
+				onChoose={(next) =>
+					change({
+						how: next,
+						to: GOES.includes(next) ? (to ?? marks[0]!) : null,
+						at: AT.includes(next) ? (at ?? people[0] ?? null) : null,
+						times: OFTEN.includes(next) ? (times ?? null) : null,
+						...(next !== "tap" && { asks: null, sign: null }),
+					})
+				}
+			/>
+			{GOES.includes(how) && (
+				<Choose
+					label="どこへ"
+					value={to ?? ""}
+					options={named(marks)}
+					onChoose={(next) => change({ to: next })}
+				/>
+			)}
+			{AT.includes(how) && (
+				<Choose
+					label="だれに・何に"
+					value={at ?? ""}
+					options={[nobody, ...named([...people, ...things])]}
+					onChoose={(next) => change({ at: next || null })}
+				/>
+			)}
+			{OFTEN.includes(how) && (
+				<Choose
+					label="何回"
+					value={String(times ?? "")}
+					options={[
+						{ value: "", label: "おまかせ" },
+						...Array.from({ length: 40 }, (_, i) => ({
+							value: String(i + 1),
+							label: `${i + 1}回`,
+						})),
+					]}
+					onChoose={(next) => change({ times: next ? Number(next) : null })}
+				/>
+			)}
+			{how === "tap" && (
+				<Choose
+					label="だれに聞かれて"
+					value={asks ?? ""}
+					options={[nobody, ...named(people)]}
+					onChoose={(next) =>
+						change({ asks: next || null, ...(!next && { sign: null }) })
+					}
+				/>
+			)}
+			{asks !== undefined && (
+				<Choose
+					label="聞く人の、無意識の動き"
+					value={sign ?? "slight"}
+					options={signs.map((value) => ({ value, label: signsSeen[value] }))}
+					onChoose={(next) => change({ sign: next })}
+				/>
+			)}
+		</>
+	);
+}
+
 /** From where it is seen, or how it is taken and of whom: one of these says whether the others are asked for. */
 function Filming({
-	event: { id, shot, how, on },
-	there: { people, shots },
+	event,
+	there,
 	nameOf,
 }: {
 	event: Extract<Event, { do: "shot" }>;
@@ -354,12 +461,16 @@ function Filming({
 	nameOf: NameOf;
 }) {
 	const { session } = useEditor();
+	const { id, shot, how, on } = event;
+	const { people, beasts, shots } = there;
 	const change = (set: Record<string, string | null>) =>
 		session.edit([{ op: "change", id, set }]);
 	const named = (all: readonly string[]) =>
 		all.map((value) => ({ value, label: nameOf(value) }));
 	// (All that a shot has in it can be come nearer to, but only of somebody is it taken in another way.)
 	const ofAll = how === "push-in" && shot !== undefined;
+	if (there.film)
+		return <FilmTaken event={event} there={there} nameOf={nameOf} />;
 	return (
 		<>
 			<Choose
@@ -368,6 +479,7 @@ function Filming({
 				options={[
 					{ value: "", label: "動かさない" },
 					...cameras
+						.filter((it) => it !== "pull-out")
 						.filter((it) => it === "push-in" || people.length)
 						.map((value) => ({ value, label: filmings[value] })),
 				]}
@@ -391,7 +503,7 @@ function Filming({
 					value={on ?? ""}
 					options={[
 						...(ofAll ? [{ value: "", label: "全体" }] : []),
-						...named(people),
+						...named([...people, ...beasts]),
 					]}
 					onChoose={(next) => change({ on: next || null })}
 				/>
@@ -407,6 +519,115 @@ function Filming({
 				]}
 				onChoose={(next) => change({ shot: next || null })}
 			/>
+		</>
+	);
+}
+
+/** Of whom or what it is in a scene that is told as a film is, and how they are seen; of nobody, it is one of the stage's shots. */
+function FilmTaken({
+	event: { id, shot, how, on, with: other, size, from, height, shakes },
+	there: { people, things, marks, shots },
+	nameOf,
+}: {
+	event: Extract<Event, { do: "shot" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const change = (set: Record<string, string | true | null>) =>
+		session.edit([{ op: "change", id, set }]);
+	const named = (all: readonly string[]) =>
+		all.map((value) => ({ value, label: nameOf(value) }));
+	const auto = { value: "", label: "おまかせ" };
+	const worded = <T extends string>(
+		all: readonly T[],
+		words: Record<T, string>,
+	) => [auto, ...all.map((value) => ({ value, label: words[value] }))];
+	const about = [...people, ...things, ...marks];
+	return (
+		<>
+			<Choose
+				label="だれを・何を"
+				value={on ?? ""}
+				options={[{ value: "", label: "舞台の見る場所から" }, ...named(about)]}
+				onChoose={(next) =>
+					change(
+						next
+							? { on: next, shot: null }
+							: {
+									shot: shots[0]!,
+									...Object.fromEntries(
+										Object.keys({
+											on,
+											how,
+											with: other,
+											size,
+											from,
+											height,
+											shakes,
+										}).map((it) => [it, null]),
+									),
+								},
+					)
+				}
+			/>
+			{on === undefined ? (
+				<Choose
+					label="見る場所"
+					value={shot ?? shots[0]!}
+					options={named(shots)}
+					onChoose={(next) => change({ shot: next })}
+				/>
+			) : (
+				<>
+					<Choose
+						label="撮り方"
+						value={how ?? ""}
+						options={[
+							{ value: "", label: "動かさない" },
+							...cameras.map((value) => ({ value, label: filmings[value] })),
+						]}
+						onChoose={(next) => change({ how: next || null })}
+					/>
+					<Choose
+						label="いっしょに写す相手"
+						value={other ?? ""}
+						options={[
+							{ value: "", label: "なし" },
+							...named(about.filter((it) => it !== on)),
+						]}
+						onChoose={(next) => change({ with: next || null })}
+					/>
+					<Choose
+						label="大きさ"
+						value={size ?? ""}
+						options={worded(sizes, shotSizes)}
+						onChoose={(next) => change({ size: next || null })}
+					/>
+					<Choose
+						label="向き"
+						value={from ?? ""}
+						options={worded(angles, shotAngles)}
+						onChoose={(next) => change({ from: next || null })}
+					/>
+					<Choose
+						label="高さ"
+						value={height ?? ""}
+						options={worded(heights, shotHeights)}
+						onChoose={(next) => change({ height: next || null })}
+					/>
+					<label className="check">
+						<input
+							type="checkbox"
+							checked={shakes === true}
+							onChange={({ target }) =>
+								change({ shakes: target.checked ? true : null })
+							}
+						/>
+						画面を揺らす
+					</label>
+				</>
+			)}
 		</>
 	);
 }

@@ -13,7 +13,7 @@ cabin.footings; // 床に立つ物の範囲
 plan.told; // 場所が足りず、頼んだとおりにできなかったこと
 ```
 
-作るのは中から見た室内だけです。外側の機体と車体、走る車窓、上演中のドアの開閉はありません。シアターの舞台には、まだ登録していません。
+作るのは中から見た室内だけです。外側の機体と車体、走る車窓、上演中のドアの開閉はありません。客室と貨車は、シアターの舞台にはまだ登録していません。飛行機の[操縦室](#操縦室)は、舞台として登録してあります。
 
 ## 試す
 
@@ -82,6 +82,32 @@ bun scripts/cabin.ts 計画.json --glb                      # 手で直した計
 
 `doors`（なし・右・両側）、`doorWide`、`doorOpen`（右側）、`load`（積荷。なし・木箱・段ボール・樽・混ぜる）、`fill`（量）、`shelves`、`rails`（荷を縛るレールの数）、`ribs`（壁の柱の間隔。0 は無し）、`lamps`、`wide`・`long`・`high` と、壁・床・天井・柱・ドアの材料です。棚を付けると、棚にも床にも、棚に収まる大きさの積荷が載ります（混ぜるときの棚は段ボールと樹脂の箱）。ドアの前と中央の通り道には積みません。上に載る箱は、下の箱より小さくなります。
 
+## 操縦室
+
+飛行機の操縦室は、客室とは別の関数で作ります。壁が機首に向かって狭まり、風防窓が内側へ傾くので、同じ断面を延ばす客室の殻では作れないためです。シアターの舞台 `cockpit` として使います（[立ち位置と見る場所](play.md#飛行機の操縦室cockpit)）。
+
+```ts
+import { buildCockpit } from "../src/rooms/cockpit";
+
+const cockpit = buildCockpit({ style: "classic", sideWindows: "no" });
+cockpit.pieces; // 部位ごとの名前・材料の名前・形
+cockpit.footings; // 床に立つ物の範囲
+cockpit.tops; // 物を置ける面
+```
+
+| 値 | 選べること |
+| --- | --- |
+| `style` | `jet`（灰色の壁と画面）・`classic`（灰緑の壁と丸い文字盤、革の席）。ほかの値のふつうを決めるだけで、書いた値が勝つ |
+| `wide` | 操縦席の後ろの幅。3〜3.8 m |
+| `sideWindows` | 操縦席の横の窓。`yes`・`no` |
+| `panel` | 計器盤。`screens`（画面5枚）・`dials`（丸い文字盤） |
+| `lining`・`trim`・`floor`・`cover` | 壁、計器盤と台、床、席の材料 |
+| `light` | 灯りの色。`white`・`warm`・`blue`・`red` |
+| `doorOpen` | 客室への引き戸の開き。0〜1 |
+
+- 正面か後ろの外から見ると、壁の代わりに暗い面が立ち、その穴から中をのぞく形になります。計器盤の側からの絵は、こうして撮っています。
+- 計器と、機体の外側はありません。
+
 ## 値どうしの無理
 
 - 知らない名前、範囲の外、選択肢に無い言葉は `RangeError` で止めます。
@@ -103,6 +129,10 @@ bun scripts/cabin.ts 計画.json --glb                      # 手で直した計
 | `src/algorithms/cabins/` | 断面を前後に延ばした殻、窓とドアの穴、端の壁。材料の名前の意味は知らない |
 | `src/things/` の `rowseat`・`podseat`・`carbench`・`strap`・`luggagerack`・`crate` | 席、吊り革、荷棚、箱。1つずつでも[使える](things.md) |
 | `src/rooms/cabins/` | 値の表と様式、席と付ける物の配置、見る場所 |
+| `src/algorithms/cabins/nose.ts` | 機首へ狭まる壁、風防窓、天井、扉の壁。高さごとの輪郭から作る |
+| `src/rooms/cockpit/` | 操縦室の値の表、輪郭の寸法、計器盤・台・棚などの作り付け |
+| `src/stages/rooms/cockpit-plan.ts`・`cockpit.ts` | 操縦室の立ち位置・席・道・見る場所と、描く所 |
+| `src/stages/rooms/clouds.ts` | 雲の上の空。客室と操縦室が使う |
 | `src/stages/rooms/cabin.ts` | 描く。光と材料は部屋と同じ仕組み |
 
 光は、同じ大きさの箱の部屋として計算します。室内の灯りは、昼もついています。

@@ -77,7 +77,7 @@
 | 宇宙の配管工（アルテミス2、2026年4月） | クリスティーナ・コック `woman-low`、乗組員 `man-rough`、管制室 `young-woman-dry` |
 | 一生、砂糖水を売るのか（スティーブ・ジョブズ、1983年） | スティーブ・ジョブズ `young-man-serious`、ジョン・スカリー `man-calm`、ペプシの部下 `young-woman-dry`、老いたスカリー `man-calm` |
 | 十分で終わる会議（マーク・ザッカーバーグ、2006年） | マーク・ザッカーバーグ `young-man-serious`、ピーター・ティール `man-calm`、ジム・ブライヤー `man-commanding`、書記 `young-woman-bright` |
-| 夕日と、回る磁石（ニコラ・テスラ） | ニコラ・テスラ `young-man-serious`、友人シゲティ `man-rough`、ペシュル先生 `man-commanding`、工場の支配人 `man-calm` |
+| 夕日と、回る磁石（ニコラ・テスラ） | ニコラ・テスラ `young-man-serious`、友人 `man-rough`、ペシュル教授 `man-commanding` |
 | 二十年の遅刻と、動かない寝台（オデュッセイア） | ペネロペ `woman-low`、オデュッセウス `man-commanding`、乳母 `older-woman-warm`、ぼろを着た老人（オデュッセウス） `man-commanding`、求婚者 `young-man-serious` |
 | 花嫁トール（スリュムの歌） | トール `man-rough`、花嫁 `man-rough`、ロキ `man-soft`、羽の衣のロキ `man-soft`、侍女（ロキ） `man-soft`、フレイヤ `young-woman-bright`、巨人の王スリュム `man-commanding`、ヘイムダル `young-man-serious` |
 | お礼は、パスタ三かご（ディカプリオ、2026年） | ニッキー・グレイザー `woman-lively`、配達の人 `young-woman-bright` |

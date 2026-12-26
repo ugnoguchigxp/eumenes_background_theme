@@ -10,6 +10,10 @@ const stood = (who: string, at: Spot, tall = 1.5, eyes = tall) => {
 	return { who, at, tall, eyes, ground: 0 };
 };
 const seen = (...all: ReturnType<typeof stood>[]) => [...hiddenIn(lens, all)];
+/** A board, as wide as two people, that stands there. */
+const board = (at: Spot, high = 2, yaw = 0) => {
+	return { what: "board", at, yaw, foot: 0, size: [1.4, high, 0.1] } as const;
+};
 
 test("whoever stands right behind another is hidden, and the one before them is not", () => {
 	expect(seen(stood("a", [0, 0]), stood("b", [0, 1]))).toEqual([["a", "b"]]);
@@ -24,6 +28,17 @@ test("behind a child or somebody who sits a face is seen, and behind shoulders t
 	const small = stood("a", [0.2, 0], 1.2);
 	expect(seen(small, stood("b", [0, 1], 1.9))).toEqual([["a", "b"]]);
 	expect(seen(stood("a", [0.2, 0], 1.9), stood("b", [0, 1], 1.9))).toEqual([]);
+});
+
+test("behind a board nobody is seen, unless it is lower than they are, seen from its edge, or behind them", () => {
+	const one = [stood("a", [0, 0])];
+	const behind = (it: ReturnType<typeof board>) => [
+		...hiddenIn(lens, one, [it]),
+	];
+	expect(behind(board([0.4, 1]))).toEqual([["a", "board"]]);
+	expect(behind(board([0.4, 1], 1.2))).toEqual([]);
+	expect(behind(board([0.4, 1], 2, Math.PI / 2))).toEqual([]);
+	expect(behind(board([0, -0.5]))).toEqual([]);
 });
 
 test("in a scene it is told of whoever speaks or walks, and only if it lasts", () => {

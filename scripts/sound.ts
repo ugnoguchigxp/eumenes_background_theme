@@ -193,6 +193,8 @@ async function heardWith(): Promise<Track> {
 		...deeds.map(({ clip }) => clip),
 		...Object.values(heard.steps).flat(),
 		...heard.wet,
+		...(heard.hoofs ?? []),
+		...(heard.knocks ?? []),
 	]);
 	const songs = Object.entries(sung).map(([text, it]) => ({
 		...it,

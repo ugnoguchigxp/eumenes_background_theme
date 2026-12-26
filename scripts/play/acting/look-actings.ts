@@ -1,4 +1,6 @@
 /** More pictures for ./look.ts: moods that stay, whoever sits or walks meanwhile, whoever writes or mends, sleep, and fights. */
+import { RAISED, STROKE, STROKES } from "../../../src/play/digging";
+import { USES } from "../../../src/play/uses";
 import type { Moment, Sheet } from "./look-page";
 
 const who = "one";
@@ -262,6 +264,54 @@ const picking = (prop: string): Sheet => ({
 	),
 	people: [young, old, stout, tall],
 });
+/** One stroke of a shovel, the last of two, and what it is before and after that: by the seconds of the stroke. */
+const digs = (
+	seconds: readonly number[],
+	angles: number[],
+	more: Partial<Sheet> = {},
+): Sheet => ({
+	...alone(
+		[{ do: "use", who, what: "shovel", how: "dig", on: "hole" }],
+		seconds.map((s): Moment => [0, (RAISED + STROKE + s) / USES.dig]),
+		angles,
+	),
+	begins: { one: "square" },
+	things: {
+		shovel: { prop: "shovel", at: who },
+		hole: { prop: "dughole", at: "square" },
+		hammer: { prop: "hammer", at: "hole", values: { long: 0.5, head: 0.24 } },
+	},
+	size: 2.1,
+	middle: 0.8,
+	ahead: 0.25,
+	width: 230,
+	height: 260,
+	columns: seconds.length,
+	...more,
+});
+const { strikes, treads, sunk, bears, heaved, up, flings, lands } = STROKES;
+const stroke = [
+	0,
+	0.25,
+	strikes,
+	treads,
+	sunk,
+	bears + 0.2,
+	heaved,
+	up,
+	2,
+	flings,
+	2.35,
+	lands,
+];
+const king = {
+	seed: 3015,
+	sex: 1,
+	age: 52,
+	costume: "medieval.king",
+	blend: "northEuropean",
+	body: { height: 2, weight: 2.8, muscle: 1 },
+};
 const sword = {
 	things: { blade: { prop: "blade", at: "one" } },
 };
@@ -274,7 +324,6 @@ export const actings: Record<string, Sheet> = {
 	listen: shown("listen"),
 	shrug: shown("shrug"),
 	count: shown("count", 8),
-	rap: shown("rap", 8),
 	"so-big": shown("so-big"),
 	peer: shown("peer"),
 	hush: shown("hush"),
@@ -421,6 +470,55 @@ export const actings: Record<string, Sheet> = {
 	}),
 	"mend-chest": chore("wrench", "mend", { on: "chest" }),
 	"mend-kettle": chore("wrench", "mend", { on: "kettle", table: true }),
+	dig: digs(stroke, [90]),
+	"dig-front": digs(stroke, [15]),
+	"dig-back": digs(stroke, [-60]),
+	"dig-all": digs([strikes, treads, sunk, heaved, up, flings], [80, 10], {
+		people: [king, child, tall, stout, old],
+		columns: 12,
+	}),
+	"dig-near": digs([0.2, treads, heaved, 2, 2.2, 2.4], [30, -50], {
+		people: [tall, king, stout],
+		size: 1.2,
+		middle: 0.95,
+		ahead: 0.2,
+		width: 260,
+		height: 260,
+		columns: 12,
+	}),
+	"dig-hole": digs(
+		[-3.8, heaved - STROKE, up - STROKE, 0, heaved, 1.7, up, 2.3, 3.79],
+		[-140],
+		{
+			people: [young],
+			size: 1.3,
+			middle: 0.12,
+			ahead: 0.75,
+			over: 0.42,
+			width: 420,
+			height: 330,
+			columns: 3,
+		},
+	),
+	"dig-snow": digs([-3.8, up - STROKE, 1.7, 3.79], [-140, 20], {
+		people: [young],
+		things: {
+			shovel: { prop: "shovel", at: who },
+			hole: { prop: "dughole", at: "square", values: { ground: "snow" } },
+			hammer: { prop: "hammer", at: "hole", values: { long: 0.5, head: 0.24 } },
+		},
+		size: 1.5,
+		middle: 0.15,
+		ahead: 0.75,
+		over: 0.42,
+		width: 420,
+		height: 330,
+		columns: 4,
+	}),
+	"dig-ends": digs([-3.6, -3.3, -3, -2.8, 2.9, 3.2, 3.5, 3.79], [80, 10], {
+		people: [young, king],
+		columns: 16,
+	}),
 	"shake-hands": against([
 		{ do: "together", who, with: "two", how: "shake-hands" },
 	]),

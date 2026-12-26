@@ -24,9 +24,22 @@ export {
 	type HorseHow,
 	tapping,
 } from "./acts";
-export { type GaitName, gaits, type Going, landings, paced, type Way } from "./gait";
+export {
+	type GaitName,
+	gaits,
+	type Going,
+	landings,
+	paced,
+	type Way,
+} from "./gait";
 export { type Path, pathOf, type Post, turnsIn, wayOn } from "./path";
-export { type Built, muzzleOf, placeIn, type Pose, type Stance } from "./stance";
+export {
+	type Built,
+	muzzleOf,
+	placeIn,
+	type Pose,
+	type Stance,
+} from "./stance";
 
 export type HorseNow = {
 	second: number;
@@ -45,10 +58,17 @@ function stretch(second: number, long: number, ...keys: number[]) {
 }
 /** Up and down again once in `lasts` seconds from `from` on. */
 const once = (u: number, from: number, lasts: number) =>
-	smooth(from, from + lasts * 0.35, u) * smooth(from + lasts, from + lasts * 0.55, u);
+	smooth(from, from + lasts * 0.35, u) *
+	smooth(from + lasts, from + lasts * 0.55, u);
 
 /** What it does when it does nothing: it breathes, flicks an ear, swishes its tail, blinks, and shifts its weight. */
-function idles(now: Stance, second: number, seed: number, H: number, stands: number) {
+function idles(
+	now: Stance,
+	second: number,
+	seed: number,
+	H: number,
+	stands: number,
+) {
 	const breath = Math.sin((second * 2 * Math.PI) / 4.2 + seed);
 	now.root = [now.root[0], now.root[1] + 0.0018 * H * breath, now.root[2]];
 	now.low += 0.012 * breath + 0.02 * Math.sin(second * 0.43 + seed * 1.7);
@@ -81,41 +101,81 @@ function idles(now: Stance, second: number, seed: number, H: number, stands: num
 	}
 }
 
-export function stanceAt(built: Built, { second, seed, acts, going: goes, eyes }: HorseNow): Stance {
+export function stanceAt(
+	built: Built,
+	{ second, seed, acts, going: goes, eyes }: HorseNow,
+): Stance {
 	const { skeleton, measures } = built;
 	const H = measures.high;
 	const now = square();
 	/** How much all four of its feet are its own to stand on: those that are asked for something are not shifted. */
 	const busy = Math.max(
 		0,
-		...acts.map(({ from, lasts }) => smooth(from - 1.2, from, second) * smooth(from + lasts + 0.8, from + lasts, second)),
+		...acts.map(
+			({ from, lasts }) =>
+				smooth(from - 1.2, from, second) *
+				smooth(from + lasts + 0.8, from + lasts, second),
+		),
 	);
 	const walks = goes && goes.gone > 0 && goes.gone < goes.total;
-	idles(now, second, seed, H, walks || (goes && goes.gone < goes.total && goes.total > 0) ? 0 : 1 - busy);
+	idles(
+		now,
+		second,
+		seed,
+		H,
+		walks || (goes && goes.gone < goes.total && goes.total > 0) ? 0 : 1 - busy,
+	);
 	if (walks) {
 		const stands = Object.fromEntries(
 			feet.map((name) => {
 				const [, , z] = toeOf(skeleton, H, name[1] === "F");
 				const joint = skeleton.spots[name[1] === "F" ? "hoof" : "heel"];
-				return [name, [joint[0] * (name[0] === "L" ? 1 : -1), 0, joint[2] + z] as V];
+				return [
+					name,
+					[joint[0] * (name[0] === "L" ? 1 : -1), 0, joint[2] + z] as V,
+				];
 			}),
 		) as Record<FootName, V>;
-		const { feet: down, root, pitch, roll, stride, calm } = going(goes, H, stands);
+		const {
+			feet: down,
+			root,
+			pitch,
+			roll,
+			stride,
+			calm,
+		} = going(goes, H, stands);
 		now.feet = down;
-		now.root = [now.root[0] + root[0], now.root[1] + root[1], now.root[2] + root[2]];
+		now.root = [
+			now.root[0] + root[0],
+			now.root[1] + root[1],
+			now.root[2] + root[2],
+		];
 		now.pitch += pitch;
 		now.roll += roll;
 		const beat = 2 * Math.PI * stride;
 		// It nods as it walks, once for each fore foot; and its tail and its back go from side to side.
-		now.low += calm * (goes.gait === "walk" ? 0.1 + 0.055 * Math.sin(2 * beat + 0.9) : goes.gait === "canter" ? 0.1 * Math.sin(beat + 0.6) : 0);
+		now.low +=
+			calm *
+			(goes.gait === "walk"
+				? 0.1 + 0.055 * Math.sin(2 * beat + 0.9)
+				: goes.gait === "canter"
+					? 0.1 * Math.sin(beat + 0.6)
+					: 0);
 		now.nose += calm * 0.03 * Math.sin(2 * beat + 0.2);
 		now.bend += calm * 0.03 * Math.sin(beat);
 		now.tail.swing += calm * 0.2 * Math.sin(beat);
 		now.tail.tip += calm * 0.35 * Math.sin(beat - 0.9);
-		now.tail.lift += calm * (goes.gait === "walk" ? 0.08 : goes.gait === "trot" ? 0.4 : 0.65);
+		now.tail.lift +=
+			calm * (goes.gait === "walk" ? 0.08 : goes.gait === "trot" ? 0.4 : 0.65);
 	}
 	if (eyes)
-		acted(built, now, { how: "look", from: second - 100, lasts: 200, to: eyes }, second, seed);
+		acted(
+			built,
+			now,
+			{ how: "look", from: second - 100, lasts: 200, to: eyes },
+			second,
+			seed,
+		);
 	for (const act of acts) acted(built, now, act, second, seed);
 	return now;
 }

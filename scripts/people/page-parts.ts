@@ -43,7 +43,7 @@ export const parts: Part[] = [
 		face: true,
 		kinds: ["eyes"],
 		dials: ["目"],
-		look: ["iris", "irisSize", "lash", "fold", "liner", "shadow"],
+		look: ["iris", "irisSize", "lash", "fold", "liner", "shadow", "lowerLid"],
 	},
 	{
 		name: "mouth",
@@ -68,6 +68,7 @@ export const parts: Part[] = [
 			"browTilt",
 			"browApart",
 			"browDark",
+			"browGrey",
 			"beard",
 			"beardDark",
 		],

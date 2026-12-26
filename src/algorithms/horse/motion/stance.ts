@@ -112,22 +112,36 @@ export function muzzleAt({ skeleton }: Built, held: Held): V {
  * is out of its reach it comes as near to as it can.
  */
 export function reached(built: Built, to: V, nose: number, tilt = 0): Held {
-	const own = { low: 0.4, curl: 0, left: Math.atan2(to[0], to[2] - built.skeleton.spots.neck2[2]) };
+	const own = {
+		low: 0.4,
+		curl: 0,
+		left: Math.atan2(to[0], to[2] - built.skeleton.spots.neck2[2]),
+	};
 	const names = ["low", "curl", "left"] as const;
-	const most = { low: [-0.75, 2.3], curl: [-0.8, 1], left: [-1.9, 1.9] } as const;
-	const far = (it: typeof own) => sub(muzzleAt(built, { ...it, nose, tilt }), to);
+	const most = {
+		low: [-0.75, 2.3],
+		curl: [-0.8, 1],
+		left: [-1.9, 1.9],
+	} as const;
+	const far = (it: typeof own) =>
+		sub(muzzleAt(built, { ...it, nose, tilt }), to);
 	let now = far(own);
 	for (let turn = 0; turn < 14; turn++) {
 		// The way down of how far it is off, by a little of each: damped, so that it stands still where it cannot reach.
 		const E = 1e-3;
-		const by = names.map((name) => sub(far({ ...own, [name]: own[name] + E }), now).map((d) => d / E));
+		const by = names.map((name) =>
+			sub(far({ ...own, [name]: own[name] + E }), now).map((d) => d / E),
+		);
 		const a = names.map((_, i) =>
 			names.map(
 				(_, j) =>
-					by[i]!.reduce((s, d, k) => s + d * by[j]![k]!, 0) + (i === j ? 0.004 : 0),
+					by[i]!.reduce((s, d, k) => s + d * by[j]![k]!, 0) +
+					(i === j ? 0.004 : 0),
 			),
 		);
-		const b = names.map((_, i) => -by[i]!.reduce((s, d, k) => s + d * now[k]!, 0));
+		const b = names.map(
+			(_, i) => -by[i]!.reduce((s, d, k) => s + d * now[k]!, 0),
+		);
 		for (let i = 0; i < 3; i++)
 			for (let j = i + 1; j < 3; j++) {
 				const f = a[j]![i]! / a[i]![i]!;
@@ -167,7 +181,11 @@ function bentLeg(
 	first: number,
 	out: 1 | -1,
 ) {
-	const [upper, a, b] = [less(joint, top), less(middle, joint), less(end, middle)];
+	const [upper, a, b] = [
+		less(joint, top),
+		less(middle, joint),
+		less(end, middle),
+	];
 	const [la, lb] = [size(a), size(b)];
 	/** From the joint to the end, if the upper bone is turned so far. */
 	const left = (turn: number): Flat => {
@@ -190,7 +208,9 @@ function bentLeg(
 	const rest = left(upperTurn);
 	const d = clamp(size(rest), Math.abs(la - lb) * 1.02, most);
 	const straight = angle(...rest);
-	const off = Math.acos(clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1));
+	const off = Math.acos(
+		clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1),
+	);
 	const one = straight - out * off;
 	const [y, z] = [la * Math.cos(one), la * Math.sin(one)];
 	return {
@@ -246,7 +266,10 @@ export function poseOf(built: Built, now: Stance): Pose {
 			turn: whole,
 		});
 	};
-	const trunk = after(after(yawed(now.yaw), pitched(now.pitch)), rolled(now.roll));
+	const trunk = after(
+		after(yawed(now.yaw), pitched(now.pitch)),
+		rolled(now.roll),
+	);
 	turns.pelvis = trunk;
 	// (It is turned about the middle between its feet, and not about its croup.)
 	const pelvis = skeleton.spots.pelvis;
@@ -263,8 +286,20 @@ export function poseOf(built: Built, now: Stance): Pose {
 		const leg = legs[isFore ? "fore" : "hind"];
 		const { at: moved, pitch } = now.feet[foot];
 		const body = placed.get(leg.on)!;
-		const name = (it: "scapula" | "humerus" | "forearm" | "cannon" | "pastern" | "hoof" | "femur" | "tibia" | "shank" | "ankle" | "heel") =>
-			`${it}${side}` as const;
+		const name = (
+			it:
+				| "scapula"
+				| "humerus"
+				| "forearm"
+				| "cannon"
+				| "pastern"
+				| "hoof"
+				| "femur"
+				| "tibia"
+				| "shank"
+				| "ankle"
+				| "heel",
+		) => `${it}${side}` as const;
 		const spot = (it: Parameters<typeof name>[0]) => spotOf(skeleton, name(it));
 		// Where the joint of the hoof has to be, and the one above it.
 		const hoof = spot(leg.hoof);
@@ -286,9 +321,7 @@ export function poseOf(built: Built, now: Stance): Pose {
 		// The upper bone goes with the foot: on with it, and up as it is lifted.
 		const ahead = (swung[2] - plain[2]) / H;
 		const up = Math.max(0, swung[1] - plain[1]) / H;
-		const first = isFore
-			? -0.95 * ahead - 1.05 * up
-			: -1.05 * ahead - 1.7 * up;
+		const first = isFore ? -0.95 * ahead - 1.05 * up : -1.05 * ahead - 1.7 * up;
 		const own = (it: Parameters<typeof name>[0]): V => {
 			const [, y, z] = sub(spot(it), top);
 			return [0, y, z];
@@ -309,12 +342,17 @@ export function poseOf(built: Built, now: Stance): Pose {
 	}
 
 	const chest = placed.get("chest")!.turn;
-	neckOf(now).forEach((turn, k) => set(k < 4 ? neck[k]! : "head", after(chest, turn)));
+	neckOf(now).forEach((turn, k) =>
+		set(k < 4 ? neck[k]! : "head", after(chest, turn)),
+	);
 	const head = placed.get("head")!.turn;
 	// What hangs from the neck hangs down, however that is held.
 	neck.forEach((_, k) => {
 		const low = now.low * LOW[k]! + now.curl * CURL[k]!;
-		set(`mane${(k + 1) as 1 | 2 | 3 | 4}`, after(placed.get(neck[k]!)!.turn, pitched(-0.55 * low)));
+		set(
+			`mane${(k + 1) as 1 | 2 | 3 | 4}`,
+			after(placed.get(neck[k]!)!.turn, pitched(-0.55 * low)),
+		);
 	});
 	set("forelock", after(head, pitched(clamp(-0.3 * now.nose, -0.3, 0.12))));
 	set("jaw", after(head, pitched(0.3 * now.jaw)));
@@ -322,20 +360,33 @@ export function poseOf(built: Built, now: Stance): Pose {
 		const s = side === "L" ? 1 : -1;
 		const { back, aside } = now.ears[side];
 		const { along, out } = skeleton.head;
-		const up: V = [0.18 * s, out[0] * 0.9 - along[0] * 0.38, out[1] * 0.9 - along[1] * 0.38];
+		const up: V = [
+			0.18 * s,
+			out[0] * 0.9 - along[0] * 0.38,
+			out[1] * 0.9 - along[1] * 0.38,
+		];
 		const long = Math.hypot(...up);
 		const axis: V = [up[0] / long, up[1] / long, up[2] / long];
 		set(
 			`ear${side}`,
 			after(
-				after(head, after(rolled(-0.3 * s * Math.max(0, aside)), pitched(-0.95 * back))),
+				after(
+					head,
+					after(rolled(-0.3 * s * Math.max(0, aside)), pitched(-0.95 * back)),
+				),
 				round(axis, s * (1.7 * aside + 1.1 * Math.max(0, back))),
 			),
 		);
 		// The upper lid goes down over the eye, round the line through its corners.
 		set(
 			`lid${side}`,
-			after(head, round([0, along[0] * s, along[1] * s], s * s * mix(0, 1.12, now.lids) * lidWay)),
+			after(
+				head,
+				round(
+					[0, along[0] * s, along[1] * s],
+					s * s * mix(0, 1.12, now.lids) * lidWay,
+				),
+			),
 		);
 	}
 	const { lift, swing, tip } = now.tail;
@@ -344,7 +395,10 @@ export function poseOf(built: Built, now: Stance): Pose {
 		const t = (n - 1) / 5;
 		turn = after(
 			turn,
-			after(rolled(mix(swing, tip, t) * 0.36), pitched(lift * (n < 3 ? 0.5 : -0.12))),
+			after(
+				rolled(mix(swing, tip, t) * 0.36),
+				pitched(lift * (n < 3 ? 0.5 : -0.12)),
+			),
 		);
 		set(`tail${n}`, turn);
 	});
@@ -355,13 +409,21 @@ const lidWay = 1;
 export { NONE };
 
 /** Where a place on a bone is in a pose, as `drawHorse` has it. */
-export function placeIn(skeleton: Skeleton, { root, turns }: Pose, bone: Bone, place: V): V {
+export function placeIn(
+	skeleton: Skeleton,
+	{ root, turns }: Pose,
+	bone: Bone,
+	place: V,
+): V {
 	const parents = new Map(bones.map(({ name, of }) => [name, of]));
 	let it = sub(place, spotOf(skeleton, bone));
 	for (let at: Bone | undefined = bone; at; at = parents.get(at)) {
 		it = turned(turns[at] ?? NONE, it);
 		const of = parents.get(at);
-		it = add(it, sub(spotOf(skeleton, at), of ? spotOf(skeleton, of) : [0, 0, 0]));
+		it = add(
+			it,
+			sub(spotOf(skeleton, at), of ? spotOf(skeleton, of) : [0, 0, 0]),
+		);
 	}
 	return add(it, root);
 }

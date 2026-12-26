@@ -3,7 +3,6 @@
  *   bun scripts/clean.ts                 tells what would go, and deletes nothing
  *   bun scripts/clean.ts --yes           deletes that
  *   bun scripts/clean.ts <folder>...     only these folders or files of verification-reports
- *     --all                              also what was written within the last day, on which somebody may be at work
  *     --downloads                        also what was fetched from elsewhere (downloads), to be fetched again
  * It leaves alone whatever git has, a .blend file that git does not have, finished episodes, and every folder with a
  * KEEP.md in it, whose first line says what the folder is kept for: in downloads too.
@@ -19,7 +18,6 @@ import {
 import { dirname, join, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 
-const DAY = 24 * 60 * 60 * 1000;
 const reports = "verification-reports";
 const downloads = "downloads";
 /** What the tests, Python and Blender leave outside of the reports. */
@@ -43,10 +41,8 @@ type Found = { file: string; bytes: number };
 type Plan = {
 	/** Files that would go, from the root of the repository. */
 	go: Found[];
-	/** What stays, though it is as old, and why. */
+	/** What stays and why. */
 	stay: { path: string; why: string; files: Found[] }[];
-	/** What is too new. */
-	recent: Found[];
 };
 
 /** All files in a folder, or the one of that name. (Of a link, the link itself: what it leads to is not ours.) */
@@ -92,12 +88,7 @@ async function unknownBlends(root: string, files: string[]) {
 /** What would go of a repository and what would not. `only` names things in the reports; without it, it is all. */
 export async function planOf(
 	root: string,
-	{
-		only = [],
-		all = false,
-		fetched = false,
-		now = Date.now(),
-	}: { only?: string[]; all?: boolean; fetched?: boolean; now?: number } = {},
+	{ only = [], fetched = false }: { only?: string[]; fetched?: boolean } = {},
 ): Promise<Plan> {
 	const asked = only.map((name) => {
 		const own = join(root, reports, name);
@@ -132,7 +123,7 @@ export async function planOf(
 		if ([".", reports, downloads].includes(folder)) return undefined;
 		return existsSync(join(root, folder, NOTE)) ? folder : noteOf(folder);
 	};
-	const plan: Plan = { go: [], stay: [], recent: [] };
+	const plan: Plan = { go: [], stay: [] };
 	const stays = new Map<string, Plan["stay"][number]>();
 	const stay = (path: string, why: string, it: Found) => {
 		const own = stays.get(`${path} ${why}`) ?? { path, why, files: [] };
@@ -144,9 +135,9 @@ export async function planOf(
 		[...found].filter((it) => it.endsWith(".blend")),
 	);
 	for (const file of [...found].sort()) {
-		const { size, mtimeMs } = lstatSync(join(root, file), {
+		const { size } = lstatSync(join(root, file), {
 			throwIfNoEntry: false,
-		}) ?? { size: 0, mtimeMs: 0 };
+		}) ?? { size: 0 };
 		const it = { file, bytes: size };
 		const noted = noteOf(file);
 		const lasts = lasting.find(([files]) => new Bun.Glob(files).match(file));
@@ -164,7 +155,6 @@ export async function planOf(
 			stay(noted, notes.get(noted)!, it);
 		} else if (lasts) stay(reports, lasts[1], it);
 		else if (blends.has(file)) stay(file, NO_BLEND, it);
-		else if (!all && now - mtimeMs < DAY) plan.recent.push(it);
 		else plan.go.push(it);
 	}
 	plan.stay = [...stays.values()];
@@ -190,7 +180,7 @@ const sum = (files: readonly Found[]) =>
 const line = (files: readonly Found[], called: string) =>
 	`${(sum(files) / 1e6).toFixed(1).padStart(9)} MB ${String(files.length).padStart(6)}個  ${called}`;
 
-function told({ go, stay, recent }: Plan, done: boolean) {
+function told({ go, stay }: Plan, done: boolean) {
 	const folders = Map.groupBy(go, ({ file }) => {
 		const parts = file.split(sep);
 		return parts.slice(0, Math.min(2, parts.length)).join(sep);
@@ -207,11 +197,6 @@ function told({ go, stay, recent }: Plan, done: boolean) {
 			"\n残す物",
 			...stay.map(({ path, why, files }) => line(files, `${path}（${why}）`)),
 		);
-	if (recent.length)
-		lines.push(
-			"",
-			line(recent, "24時間以内に書かれたので残す（--all を付けると消す）"),
-		);
 	if (!done && go.length)
 		lines.push("\nまだ何も消していません。消すには --yes を付けます。");
 	return lines.join("\n");
@@ -223,14 +208,12 @@ if (import.meta.main) {
 		allowPositionals: true,
 		options: {
 			yes: { type: "boolean" },
-			all: { type: "boolean" },
 			downloads: { type: "boolean" },
 		},
 	});
 	const root = join(import.meta.dir, "..");
 	const plan = await planOf(root, {
 		only: positionals,
-		all: values.all,
 		fetched: values.downloads,
 	});
 	if (values.yes) deleteAll(root, plan.go);

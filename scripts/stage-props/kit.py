@@ -68,8 +68,8 @@ STUFFS = {
     "sand": ((0.70, 0.60, 0.45), 0.0),
     "sand-deep": ((0.40, 0.31, 0.23), 0.0),
     # What gives light by itself (src/props/cel.ts).
-    "glow-gold": ((0.60, 0.46, 0.28), 0.0),
-    "glow-copper": ((0.44, 0.24, 0.18), 0.0),
+    "glow-slate": ((0.27, 0.32, 0.42), 0.0),
+    "glow-copper": ((0.42, 0.26, 0.22), 0.0),
     "glow-pale": ((0.62, 0.58, 0.50), 0.0),
     "glow-lit": ((1.0, 0.90, 0.62), 0.0),
     # Whose colours are on their corners (`mixed`).

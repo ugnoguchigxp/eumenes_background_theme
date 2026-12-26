@@ -46,6 +46,24 @@ const SIZES: Readonly<
 	whole: { over: 0.32, under: Infinity, fov: 32 },
 	far: { over: 2.2, under: Infinity, fov: 38 },
 };
+/** Metres over somebody's eyes from which each size is seen from above. */
+const ABOVE: Readonly<Record<Size, number>> = {
+	close: 0.4,
+	chest: 0.65,
+	knees: 1.1,
+	whole: 1.8,
+	far: 3.6,
+};
+/** And under them, from which it is seen from below: a face from far down is a chin. */
+const BELOW: Readonly<Record<Size, number>> = {
+	close: 0.2,
+	chest: 0.45,
+	knees: 0.85,
+	whole: 1.3,
+	far: 1.4,
+};
+/** How far over a thing it is seen from, of what is round it in the picture: things are looked down on. */
+const OVERS = { low: 0.1, eye: 1.7, high: 3.4 };
 /** Metres round a thing that a picture of it has. */
 const ROUND: Readonly<Record<Size, number>> = {
 	close: 0.24,
@@ -63,21 +81,26 @@ const SIDES = {
 	back: { at: 148, most: 34 },
 };
 const STEP = 4;
+/** So bad is a place where no lens can be. */
+const NOWHERE = 50;
 /** It comes nearer than it should, and has a wider lens for that, rather than be where there is no room. */
-const NEARER = [1, 0.86, 0.72, 0.6, 0.48, 0.38];
+const NEARER = [1, 0.86, 0.72, 0.6, 0.48, 0.38, 0.28];
 /** Degrees that no lens is wider than, and metres that it is at the least from anybody, and over the ground. */
 const [WIDEST, NEAREST, OVER] = [62, 0.7, 0.16];
 /** Metres of somebody that hide what is behind them. */
-const BROAD = 0.3;
+const BROAD = 0.42;
 /** Seconds in which it comes nearer, or goes off, and goes round; how much of the way is left then, and how far round it is. */
 const MOVES = { long: 7, in: 0.7, out: 1.9, round: 11, sweep: 40 };
+
+/** Metres before whoever goes along in something, and behind them, that are taken up by that and by what draws it, and how high that is. */
+const DRAWN = { before: 3.1, behind: 0.5, high: 1.5, wide: 0.5 };
 
 type Point = { at: V; wide: number };
 type Body = { points: Point[]; face: V; times: number };
 
 /** All of somebody or of something that is to be in a picture. */
 function bodyOf(
-	{ id, way, sits, down, thing }: Aimed,
+	{ id, way, sits, down, thing, rides }: Aimed,
 	size: Size,
 	{ eyes, groundAt }: Heights,
 	now?: Spot,
@@ -86,9 +109,14 @@ function bodyOf(
 	const last = on.at(-1)!;
 	const ground = groundAt(...last);
 	if (thing) {
-		const held = thing.by === undefined ? undefined : eyes(thing.by);
-		const high = ground + (held === undefined ? thing.high + 0.12 : held * 0.7);
-		const round = ROUND[size];
+		const high =
+			ground +
+			(thing.by === undefined
+				? Math.max(thing.high, 0.1)
+				: thing.high * eyes(thing.by));
+		// (Of a tall one all is seen, but from near.)
+		const part = size === "close" ? 0 : size === "chest" ? 0.35 : 0.58;
+		const round = Math.max(ROUND[size], part * (thing.tall ?? 0));
 		return {
 			points: [-1, 1].map((it) => ({
 				at: [last[0], high + it * round, last[1]] as V,
@@ -101,19 +129,30 @@ function bodyOf(
 	const times = largeness(eyes(id));
 	const { over, under } = SIZES[size];
 	if (down) {
-		const [x, z] = down.head;
-		const head: V = [x, groundAt(x, z) + 0.22 * times, z];
+		const tall = eyes(id);
+		const [x, z] = from(last, down.yaw, down.far * tall);
+		const head: V = [x, groundAt(x, z) + down.high * tall, z];
 		const all =
 			size === "close" || size === "chest"
 				? [head]
 				: [head, [last[0], ground + 0.2, last[1]] as V];
 		return {
-			points: all.flatMap(([x, y, z]) =>
-				[-0.3, 0.5].map((up) => ({
-					at: [x, y + up * times, z] as V,
-					wide: 0.45 * times,
-				})),
-			),
+			points: [
+				...all.flatMap(([x, y, z]) =>
+					[-0.3, 0.5].map((up) => ({
+						at: [x, y + up * times, z] as V,
+						wide: 0.45 * times,
+					})),
+				),
+				...(down.stands
+					? [
+							{
+								at: [last[0], ground + tall + over * times, last[1]] as V,
+								wide: WIDTH * times,
+							},
+						]
+					: []),
+			],
 			face: head,
 			times,
 		};
@@ -127,6 +166,17 @@ function bodyOf(
 			(y) => ({ at: [x, y, z] as V, wide: WIDTH * times }),
 		);
 	});
+	if (rides && way.length > 1 && size !== "close" && size !== "chest") {
+		const [first, end] = [way[0]!, way.at(-1)!];
+		const long = gap(first, end) || 1;
+		const [dx, dz] = [(end[0] - first[0]) / long, (end[1] - first[1]) / long];
+		for (const off of [DRAWN.before, -DRAWN.behind])
+			for (const up of [0, DRAWN.high])
+				points.push({
+					at: [last[0] + dx * off, ground + up, last[1] + dz * off],
+					wide: DRAWN.wide,
+				});
+	}
 	return { points, face: [last[0], highs.at(-1)!, last[1]], times };
 }
 
@@ -212,7 +262,7 @@ type Free = {
 };
 /** How bad a place for the lens is: nothing if there is no room at all. */
 function worthOf(eye: Spot, { stage, bodies, seen, others, faces }: Free) {
-	const room = stage.within ?? stage.roam;
+	const room = stage.roam ?? stage.within;
 	if (room ? !hasRoom(room, eye) : !stage.around && !before(eye, stage))
 		return undefined;
 	if ([...seen, ...others].some((it) => gap(it, eye) < NEAREST))
@@ -238,15 +288,37 @@ function before(eye: Spot, { shots, opening }: Stage) {
 	return by(eye) > 0;
 }
 
+/** Seconds in which it comes to stand still again; how often in a second it goes to and fro; and of half the picture how far. */
+const TREMBLES = { long: 0.7, aside: 6.7, up: 8.9, far: 0.045 };
 /** The picture at a moment since it was cut to. */
 export function framing(asked: Asked): Seen {
+	const seen = still(asked);
+	const { shakes } = asked.frame;
+	const since = (asked.scene.camera?.since ?? 0) - (shakes ?? Infinity);
+	if (since < 0) return seen;
+	const { long, aside, up, far } = TREMBLES;
+	const { eye, to, fov } = seen;
+	const off = Math.hypot(...minus(to, eye)) * Math.tan((fov * DEGREES) / 2);
+	const much = off * far * Math.exp(-since / long);
+	const wave = (often: number) => much * Math.sin(2 * Math.PI * often * since);
+	const line = Math.atan2(to[0] - eye[0], to[2] - eye[2]);
+	const [x, y] = [wave(aside), wave(up)];
+	return {
+		eye,
+		to: [to[0] + x * Math.cos(line), to[1] + y, to[2] - x * Math.sin(line)],
+		fov,
+	};
+}
+function still(asked: Asked): Seen {
 	const { frame, scene, stage, heights, aspect: whole } = asked;
 	const aspect = Math.min(whole, WIDE * 1.2);
 	const since = scene.camera?.since ?? 0;
 	const { of, size, moves } = frame;
 	const both = of.flatMap((it) => (it ? [it] : []));
 	const goes = moves === "with";
-	const all = both.map((it) => bodyOf(it, size, heights));
+	const all = both.map((it) =>
+		bodyOf(it, size, heights, goes ? it.way.at(-1) : undefined),
+	);
 	const ends = both.map(({ way }) => way.at(-1)!);
 	const seen = both.flatMap((it) => (it.thing ? [] : [it.way.at(-1)!]));
 	const others = (scene.camera?.then?.people ?? [])
@@ -274,12 +346,17 @@ export function framing(asked: Asked): Seen {
 	const eyes =
 		bodies.reduce((sum, { face }) => sum + face[1], 0) / bodies.length;
 	const ground = heights.groundAt(middle[0], middle[2]);
-	const high =
-		frame.height === "low"
-			? ground + 0.28 * (first.face[1] - ground)
-			: frame.height === "high"
-				? eyes + 1.15 * times
-				: eyes - 0.04;
+	const roof = stage.roam?.high ?? Infinity;
+	const high = Math.min(
+		roof,
+		both[0]!.thing
+			? eyes + OVERS[frame.height] * ROUND[size]
+			: frame.height === "low"
+				? Math.max(ground + 0.3, eyes - BELOW[size] * times)
+				: frame.height === "high"
+					? eyes + ABOVE[size] * times
+					: eyes - 0.04,
+	);
 	/** The picture is a little to where somebody looks: there is more free before a face than behind it. */
 	const lead = bodies.length === 1 && !both[0]!.thing && size !== "far";
 	const shapeAt = (angle: number): Shape => {
@@ -302,34 +379,46 @@ export function framing(asked: Asked): Seen {
 		moves === "round" ? [-0.5, 0, 0.5].map((it) => it * MOVES.sweep) : [0];
 	const places = goes ? both[0]!.way : [ends.at(-1)!];
 	let best: (Lens & { cost: number; shape: Shape }) | undefined;
-	for (const [k, part] of NEARER.entries())
-		for (const one of [side, -side])
-			for (let off = -way.most; off <= way.most; off += STEP) {
-				const angle = line + one * (way.at + off) * DEGREES;
-				const shape = shapeAt(angle);
-				const far = fits(shape, angle).far(SIZES[size].fov) * part;
-				if (part < 1 && fits(shape, angle).fov(far) > WIDEST) continue;
-				let bad = 0;
-				for (const place of places)
-					for (const turn of turns) {
-						const base = goes
-							? ([
-									shape.to[0] + place[0] - ends[0]![0],
-									shape.to[2] + place[1] - ends[0]![1],
-								] as const)
-							: ([shape.to[0], shape.to[2]] as const);
-						const eye = from(base, angle + turn * DEGREES, far * wide);
-						const by = goes ? { ...free, seen: [place], faces: [place] } : free;
-						bad += worthOf(eye, by) ?? 100;
-					}
-				// (On the other side whoever looked to the left looks to the right: that is worse than any other way.)
-				const cost =
-					bad / (places.length * turns.length) +
-					Math.abs(off) / 60 +
-					0.35 * k +
-					(one === side ? 0 : 1.1);
-				if (!best || cost < best.cost) best = { angle, far, cost, shape };
-			}
+	// (With one's back to a wall there is nothing to be seen from behind: then from any side.)
+	for (const most of [way.most, 180]) {
+		if (best && best.cost < NOWHERE) break;
+		for (const [k, part] of NEARER.entries()) {
+			// (Nothing that is nearer can be better than that.)
+			if (best && best.cost <= 0.35 * k) break;
+			for (const one of [side, -side])
+				for (let off = -most; off <= most; off += STEP) {
+					const angle = line + one * (way.at + off) * DEGREES;
+					const shape = shapeAt(angle);
+					const far = fits(shape, angle).far(SIZES[size].fov) * part;
+					// (Not all of it is in the picture, if there is no other place at all.)
+					const nowhere = best !== undefined && best.cost >= NOWHERE;
+					if (part < 1 && !nowhere && fits(shape, angle).fov(far) > WIDEST)
+						continue;
+					let bad = 0;
+					for (const place of places)
+						for (const turn of turns) {
+							const base = goes
+								? ([
+										shape.to[0] + place[0] - ends[0]![0],
+										shape.to[2] + place[1] - ends[0]![1],
+									] as const)
+								: ([shape.to[0], shape.to[2]] as const);
+							const eye = from(base, angle + turn * DEGREES, far * wide);
+							const by = goes
+								? { ...free, seen: [place], faces: [place] }
+								: free;
+							bad += worthOf(eye, by) ?? 2 * NOWHERE;
+						}
+					// (On the other side whoever looked to the left looks to the right: that is worse than any other way.)
+					const cost =
+						bad / (places.length * turns.length) +
+						Math.abs(off) / 60 +
+						0.35 * k +
+						(one === side ? 0 : 1.1);
+					if (!best || cost < best.cost) best = { angle, far, cost, shape };
+				}
+		}
+	}
 	const { angle, far, shape } = best!;
 	const much = MathUtils.smoothstep(since, 0, MOVES.long);
 	const fov = Math.min(WIDEST, fits(shape, angle).fov(far));
@@ -352,7 +441,10 @@ export function framing(asked: Asked): Seen {
 		);
 	}) as unknown as V;
 	const [x, z] = from([to[0], to[2]], angle + round * DEGREES, far * near);
-	const y = Math.max(to[1] + shape.up * near, heights.groundAt(x, z) + OVER);
+	const y = Math.max(
+		Math.min(roof, to[1] + shape.up * near),
+		heights.groundAt(x, z) + OVER,
+	);
 	return { eye: [x, y, z], to, fov };
 }
 /** How far those who walk are now from where they get to. */
@@ -381,7 +473,7 @@ function gone(
 }
 
 /** Metres that the lens is behind whoever is looked past, and to their side. */
-const BACK = [0.75, 0.95, 1.2, 1.5, 0.6];
+const BACK = [1.15, 1.4, 0.95, 1.7, 0.75];
 const BESIDE = [0.36, 0.46, 0.58, 0.72, 0.9];
 /** Degrees from the bottom of such a picture to its top, at the least and at the most. */
 const LENS = [17, 38] as const;
@@ -427,10 +519,10 @@ function shoulder(
 				Math.abs(edge) -
 				wide -
 				Math.asin(Math.min(1, (0.14 * one.times) / far));
-			if (covers < 0.02 || out - wide > 0.94 * across) continue;
+			if (covers < 0.02 || out - wide > 0.92 * across) continue;
 			const cost =
 				bad +
-				Math.abs(out / across - 0.86) +
+				Math.abs(out / across - 0.98) +
 				0.08 * k +
 				0.2 * Math.max(0, 0.06 - covers);
 			if (best && best.cost <= cost) continue;

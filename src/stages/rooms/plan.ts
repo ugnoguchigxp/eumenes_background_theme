@@ -182,6 +182,18 @@ function staged(plan: Planned, whole: View, placed: Placed, style: string) {
 			other === name ? [] : [it.at],
 		);
 	const { up } = ceilingOf(plan);
+	const { size: beam, over: battens } = plan.ceiling.beams ?? {};
+	const under =
+		Math.min(...plan.outline.map(up)) -
+		(beam?.[1] ?? 0) -
+		(battens?.size[1] ?? 0);
+	const within = {
+		walls: plan.outline,
+		stands: [
+			...plan.pillars.map(({ at, wide }) => ({ from: at, to: at, wide })),
+			...leaves(plan).map(([from, to]) => ({ from, to, wide: 0.05 })),
+		],
+	};
 	const top = { high: table.high, tight: true as const };
 	const seat = (means: string, i: 0 | 1, by: Name) => ({
 		means,
@@ -203,7 +215,7 @@ function staged(plan: Planned, whole: View, placed: Placed, style: string) {
 		"The one next to it",
 	] as const;
 	const stage: StagePlan = {
-		version: 1,
+		version: 2,
 		means: `A room of ${styles[style] ?? styles.western}, with a table and two seats. Its style can be chosen for a scene indoors`,
 		marks: {
 			"behind-table": {
@@ -313,13 +325,9 @@ function staged(plan: Planned, whole: View, placed: Placed, style: string) {
 			},
 		},
 		opening: "wide",
-		within: {
-			walls: plan.outline,
-			stands: [
-				...plan.pillars.map(({ at, wide }) => ({ from: at, to: at, wide })),
-				...leaves(plan).map(([from, to]) => ({ from, to, wide: 0.05 })),
-			],
-		},
+		within,
+		// (No picture is taken from between the beams.)
+		roam: { ...within, high: under - 0.15 },
 	};
 	return stage;
 }

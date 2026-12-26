@@ -376,7 +376,7 @@ Object.assign(sheets, {
 	"table-cloth": laidOn("basket", { cloth: "full" }),
 	"table-swing": laidOn("hammer", {}, "swing"),
 	"table-box": laidOn("plate", { stands: "box", high: 0.95, stuff: "marble" }),
-	"gestures-sat": sat(["brood", "despair"]),
+	"gestures-sat": sat(["brood", "rap", "despair"]),
 	"gestures-fists": shown([
 		"refuse",
 		"thumbs-up",

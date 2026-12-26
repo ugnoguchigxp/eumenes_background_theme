@@ -8,6 +8,7 @@ import { modelled } from "../../src/props/modelled";
 import { createHorseProp } from "../../src/props/horse";
 import { createVeil } from "../../src/props/veil";
 import { createBambooPath } from "../../src/stages/bamboo-path";
+import { createCockpit } from "../../src/stages/rooms/cockpit";
 import { createGardenPond } from "../../src/stages/garden-pond";
 import { createGround } from "../../src/stages/grounds";
 import { type PresetName, presets } from "../../src/stages/grounds/presets";
@@ -45,6 +46,7 @@ export const createMakers = (
 		"steam-street": createSteamStreet,
 		kitchen: createKitchen,
 		room: createRoom,
+		cockpit: createCockpit,
 		...Object.fromEntries(
 			Object.keys(presets).map((name) => [
 				name,

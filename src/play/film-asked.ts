@@ -45,8 +45,10 @@ export function misshot(
 	{ seen }: SceneScript,
 ): (Said & { step: 3 }) | undefined {
 	if (event.do !== "shot") return undefined;
-	const { shot, how, on, with: other, size, from, height } = event;
-	const near = [other, size, from, height].some((it) => it !== undefined);
+	const { shot, how, on, with: other, size, from, height, shakes } = event;
+	const near = [other, size, from, height, shakes].some(
+		(it) => it !== undefined,
+	);
 	if (seen === "as-film") {
 		// (It is of somebody, or as one of the stage's shots has it.)
 		const none = on === undefined;

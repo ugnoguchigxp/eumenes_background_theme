@@ -73,8 +73,8 @@ for name in names:
         motors.dynamo()
     elif what == "fieldmotor":
         motors.motor(of)
-    elif what == "motorsketch":
-        motors.sketch(of)
+    elif name in ("motorsketch", "sandsketch"):
+        motors.sketch(name)
     elif what == "rocketbody":
         rocketbody.built(of)
     elif what == "jetliner":

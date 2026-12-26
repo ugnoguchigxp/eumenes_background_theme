@@ -5,13 +5,7 @@
  */
 import { MathUtils } from "three";
 import { apart } from "../play/ways";
-import {
-	eyesAt,
-	hasRoom,
-	type Creature,
-	type Scene,
-	type StagePlan,
-} from "../play";
+import { eyesAt, hasRoom, type Scene, type StagePlan } from "../play";
 import { bodyOf, onStage } from "../play/creatures";
 import { own, type Spot, type Within } from "../play/registered";
 import type { Seen } from "./drawn";

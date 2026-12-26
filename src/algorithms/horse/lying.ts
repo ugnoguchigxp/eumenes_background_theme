@@ -157,8 +157,7 @@ export function strap(
 	});
 	for (let i = 0; i < (closed ? many : many - 1); i++) {
 		const [p, q] = [rings[i]!, rings[(i + 1) % many]!];
-		for (const k of [0, 2, 4])
-			all.face(p[k]!, q[k]!, q[k + 1]!, p[k + 1]!);
+		for (const k of [0, 2, 4]) all.face(p[k]!, q[k]!, q[k + 1]!, p[k + 1]!);
 	}
 }
 /** Where a ray from within comes out of the skin. */

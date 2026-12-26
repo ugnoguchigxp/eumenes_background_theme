@@ -13,8 +13,9 @@ export function measuresOf(asked: HorseAsked): Measures {
 	const own: Build = breeds[asked.breed];
 	const foal = 1 - smooth(0, 3, asked.age);
 	const old = smooth(16, 29, asked.age);
-	const sum = (name: "leggy" | "long" | "neck" | "head" | "dish" | "crest" | "croup") =>
-		own[name] + asked[name];
+	const sum = (
+		name: "leggy" | "long" | "neck" | "head" | "dish" | "crest" | "croup",
+	) => own[name] + asked[name];
 	const most = (it: number, low: number, high: number) =>
 		Math.min(high, Math.max(low, it));
 	return {

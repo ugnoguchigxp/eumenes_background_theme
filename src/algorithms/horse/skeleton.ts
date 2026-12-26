@@ -46,7 +46,8 @@ export type Middle = (typeof one)[number][0];
 export type Paired = (typeof two)[number][0];
 export type Side = "L" | "R";
 export type Bone = Middle | `${Paired}${Side}`;
-const isPaired = (it: string): it is Paired => two.some(([name]) => name === it);
+const isPaired = (it: string): it is Paired =>
+	two.some(([name]) => name === it);
 
 export const bones: readonly { name: Bone; of?: Bone }[] = [
 	...one.map(([name, of]) => (of ? { name, of } : { name })),

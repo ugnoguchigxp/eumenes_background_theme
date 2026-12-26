@@ -18,6 +18,7 @@ import { armed } from "./arming";
 import { archer, bowed } from "./archery";
 import { bladed, crossed } from "./blades";
 import { choreAt, choreFrom, choreNow } from "./chores";
+import { digs } from "./digging";
 import type { Opponent } from "./fighting";
 import { type Doing, touched } from "./lifting";
 import type { Side } from "./people";
@@ -106,6 +107,11 @@ export function using({ how, since, long, lies }: Use): Using {
 		case "slash":
 		case "parry":
 			return { ...none, ...crossed({ how, since, long }) };
+		// (All else about it: ./digging.ts.)
+		case "dig": {
+			const much = digs(since, long);
+			return { ...none, much, looks: much };
+		}
 		case "cut":
 			return {
 				...none,

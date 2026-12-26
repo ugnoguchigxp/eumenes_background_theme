@@ -1,6 +1,6 @@
 /**
- * Who is behind somebody else just when one wants to see them: as they speak, or go somewhere. Only of the people: what
- * else of a stage is before a face is seen in the pictures alone.
+ * Who is behind somebody else, or behind what stands on the ground there, just when one wants to see them: as they speak,
+ * or go somewhere. What belongs to the stage itself, a tree or a post, is seen in the pictures alone.
  */
 import { Vector3 } from "three";
 import {
@@ -39,6 +39,16 @@ type Stood = {
 	tall: number;
 	ground: number;
 };
+/** So much of the room that a thing takes up is taken for full: at its edges there is little of it. */
+const FULL = 0.85;
+/** What stands there, and all the room that it takes up. */
+export type Solid = {
+	what: string;
+	at: Spot;
+	yaw: number;
+	foot: number;
+	size: readonly [number, number, number];
+};
 
 /** Whether somebody stands between the eye of the camera and a face. */
 export function covers(eye: Vector3, face: Vector3, by: Stood): boolean {
@@ -53,22 +63,83 @@ export function covers(eye: Vector3, face: Vector3, by: Stood): boolean {
 	return over <= TOP && aside < (over > CHIN ? HEAD : SHOULDERS) * by.tall;
 }
 
+/** What is larger than so many metres is nowhere near as full as its room: a plane is wings, and one sees past them. */
+const HUGE = 4;
+/** Whether a thing stands between them; not if either is where it takes up its room, with an arm of it over them. */
+export function blocks(eye: Vector3, face: Vector3, it: Solid): boolean {
+	const own = (from: Vector3) =>
+		from
+			.clone()
+			.sub(new Vector3(it.at[0], it.foot + (it.size[1] * FULL) / 2, it.at[1]))
+			.applyAxisAngle(new Vector3(0, 1, 0), -it.yaw);
+	const [a, b] = [own(eye), own(face)];
+	let [from, to] = [0, 1];
+	for (const [i, axis] of (["x", "y", "z"] as const).entries()) {
+		const [p, way, half] = [
+			a[axis],
+			b[axis] - a[axis],
+			(it.size[i]! * FULL) / 2,
+		];
+		if (Math.abs(way) < 1e-9) {
+			if (Math.abs(p) > half) return false;
+			continue;
+		}
+		const ends = [(-half - p) / way, (half - p) / way];
+		from = Math.max(from, Math.min(...ends));
+		to = Math.min(to, Math.max(...ends));
+	}
+	return 0 < from && from < to && to < 1;
+}
+function solidsIn(
+	scene: Scene,
+	{ props }: Judgement["work"],
+	registered: Registered,
+	ground: (x: number, z: number) => number,
+): Solid[] {
+	return [...scene.things].flatMap(([what, now]) => {
+		const own = props.find(({ id }) => id === what);
+		if (!own || !now.at) return [];
+		const { at, yaw, high = 0 } = now;
+		const { room, carries, lives } = registered.props[own.prop] ?? {};
+		// (Of what is alive only the trunk is full: whoever stands behind a horse is seen over its back.)
+		const alive = lives?.(own.values ?? {});
+		if (alive) {
+			const { high: back, long, wide } = alive;
+			const half = (long[0] - long[1]) / 2;
+			return [
+				{
+					what,
+					at: [at[0] + Math.sin(yaw) * half, at[1] + Math.cos(yaw) * half],
+					yaw,
+					foot: ground(...at) + high,
+					size: [wide, back, long[0] + long[1]],
+				},
+			];
+		}
+		const size = room?.(own.values ?? {})?.size;
+		// (Whoever goes along in something is seen in it.)
+		if (!size || carries || Math.max(...size) > HUGE) return [];
+		return [{ what, at, yaw, foot: ground(...at) + high, size }];
+	});
+}
+
 function stoodIn(
 	scene: Scene,
 	{ eyes }: Pick<Acting, "eyes">,
 	ground: (x: number, z: number) => number,
 ): Stood[] {
 	return [...scene.people].flatMap(([who, now]) => {
-		if (now.startle && isDown(now.startle.how)) return [];
+		if (now.gone || (now.startle && isDown(now.startle.how))) return [];
 		const tall = eyes[who]!;
 		const head = headOf(now, tall);
 		return [{ who, tall, ...head, ground: ground(...head.at) }];
 	});
 }
-/** Who of them is hidden, and by whom. */
+/** Who of them is hidden, and by whom or what. */
 export function hiddenIn(
 	{ eye, to }: Pick<Seen, "eye" | "to">,
 	all: readonly Stood[],
+	things: readonly Solid[] = [],
 ): Map<string, string> {
 	const from = new Vector3(...eye);
 	const right = new Vector3(...to).sub(from).setY(0).normalize();
@@ -76,16 +147,17 @@ export function hiddenIn(
 	return new Map(
 		all.flatMap((it) => {
 			const face = new Vector3(it.at[0], it.ground + it.eyes, it.at[1]);
-			const by = all.find(
-				(other) =>
-					other !== it &&
-					FACE.filter((aside) =>
-						covers(from, face.clone().addScaledVector(right, aside), other),
-					).length *
-						2 >
-						FACE.length,
-			);
-			return by ? [[it.who, by.who] as const] : [];
+			const most = (before: (part: Vector3) => boolean) =>
+				FACE.filter((aside) =>
+					before(face.clone().addScaledVector(right, aside)),
+				).length *
+					2 >
+				FACE.length;
+			const by =
+				all.find((one) => one !== it && most((to) => covers(from, to, one)))
+					?.who ??
+				things.find((one) => most((to) => blocks(from, to, one)))?.what;
+			return by === undefined ? [] : [[it.who, by] as const];
 		}),
 	);
 }
@@ -104,7 +176,7 @@ export type Hidden = {
 export function hiddenFrom(
 	table: Timetable,
 	work: Judgement["work"],
-	{ stages }: Registered,
+	registered: Registered,
 	{ eyes, groundAt }: Pick<Acting, "eyes" | "groundAt">,
 	least = LONG,
 ): Hidden[] {
@@ -112,7 +184,7 @@ export function hiddenFrom(
 	const ground = (x: number, z: number) => groundAt(like, x, z, values);
 	const heights = { groundAt: ground, eyes: (who: string) => eyes[who]! };
 	const view = createView();
-	const plan = known(stages, table.stage, "stage");
+	const plan = known(registered.stages, table.stage, "stage");
 	const wanted = (who: string, t: number): Hidden["does"] | undefined => {
 		const within = ({ from, to }: { from: number; to: number }) =>
 			from <= t && t < to;
@@ -139,6 +211,7 @@ export function hiddenFrom(
 		const hidden = hiddenIn(
 			view.seen(scene, plan, heights),
 			stoodIn(scene, { eyes }, ground),
+			solidsIn(scene, work, registered, ground),
 		);
 		const wants = new Map(doing);
 		for (const who of table.people.keys()) {

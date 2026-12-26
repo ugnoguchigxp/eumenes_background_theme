@@ -7,7 +7,7 @@ import { plainHair } from "../scripts/people/hair";
 import { plainWear } from "../scripts/people/outfit";
 import { understood } from "../scripts/people/understood";
 import type { Sheet } from "../scripts/people/sheet-page";
-import { sizes } from "../scripts/people/measures";
+import { bodyRings } from "../scripts/people/measures";
 import { make, model, own } from "./people.fixture";
 
 interface Sample {
@@ -388,28 +388,7 @@ export function approximate({
 
 /** Ratios to the same person with the generated body dials cleared. Use the model’s measurement rings in the rest pose. */
 export function dimensions() {
-	const { bones, at, corners, marks } = model;
-	const skin = new Set(model.parts.skin);
-	const bone = (n: string) => bones.names.indexOf(n);
-	const holder = Array.from({ length: corners }, (_, v) => {
-		const start = v * 4;
-		let best = start;
-		for (let k = 1; k < 4; k++)
-			if (bones.hold[start + k]! > bones.hold[best]!) best = start + k;
-		return bones.names[bones.of[best]!]!;
-	});
-	const { bodySizes } = sizes({
-		marks,
-		count: corners,
-		bone,
-		holder,
-		x: (v) => at[v * 3]!,
-		y: (v) => at[v * 3 + 1]!,
-		z: (v) => at[v * 3 + 2]!,
-		joint: (n, k) => bones.at[bone(n) * 3 + k]!,
-		group: (name) => (v) => name === "skin_exterior" && skin.has(v),
-	});
-
+	const bodySizes = bodyRings(model);
 	return Object.fromEntries(
 		Object.entries(samples).map(([name, sample]) => {
 			const p = approximate(sample);

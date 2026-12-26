@@ -77,7 +77,9 @@ export const shovel = thing({
 			wide *
 			(t < 0.1
 				? mix(0.86, 1, gently(t / 0.1))
-				: Math.sqrt(Math.max(0.004, 1 - Math.max(0, (t - 0.42) / 0.58) ** 2.4)));
+				: Math.sqrt(
+						Math.max(0.004, 1 - Math.max(0, (t - 0.42) / 0.58) ** 2.4),
+					));
 		swept(
 			iron,
 			line([
@@ -94,7 +96,11 @@ export const shovel = thing({
 				const t = (x - shoulder) / BLADE;
 				const side = Math.min(1, Math.abs(z) / half);
 				const roll = 0.012 * (1 - gently(t / 0.08)) * side;
-				return [x, y + DISH * side ** 2 * (1 - 0.35 * t) + 0.012 * t ** 2 + roll, z];
+				return [
+					x,
+					y + DISH * side ** 2 * (1 - 0.35 * t) + 0.012 * t ** 2 + roll,
+					z,
+				];
 			},
 			first,
 		);
@@ -119,7 +125,8 @@ export const shovel = thing({
 			return [x + by * 0.6, y + Math.max(0, y - 0.03) * 0.2 + by, z + by];
 		});
 		// (Its blade is to the left of whoever stands before it, and hollow side up.)
-		for (const own of [shaft, iron, load]) bent(own, ([x, y, z]) => [-x, y, -z]);
+		for (const own of [shaft, iron, load])
+			bent(own, ([x, y, z]) => [-x, y, -z]);
 		return {
 			parts: [
 				{ name: "shaft", stuff: wood, shape: meshOf(shaft) },

@@ -42,12 +42,20 @@ export function silences(
 	}));
 }
 
-/** Where for longer than `longest` seconds nobody says anything, walks or lifts: a work may stand it, but seldom should. */
+/** What an animal strikes on the ground is what it answers, and is heard as a word is: from its first stroke to its last. */
+const answers = ({ lives }: Timetable): Span[] =>
+	[...lives.values()].flatMap(({ acts }) =>
+		acts.flatMap(({ strikes = [] }) =>
+			strikes.length ? [{ from: strikes[0]!, to: strikes.at(-1)! }] : [],
+		),
+	);
+/** Where for longer than `longest` seconds nobody says anything, answers, walks or lifts: a work may stand it, but seldom should. */
 export function lulls(tables: readonly Timetable[], longest = 5): Span[] {
 	const busy = tables
-		.flatMap(({ words, people }) => [
-			...words,
-			...[...people.values()].flatMap(({ moves }) => moves),
+		.flatMap((table) => [
+			...table.words,
+			...answers(table),
+			...[...table.people.values()].flatMap(({ moves }) => moves),
 		])
 		.map(({ from, to }) => ({ from, to }))
 		.toSorted((a, b) => a.from - b.from);

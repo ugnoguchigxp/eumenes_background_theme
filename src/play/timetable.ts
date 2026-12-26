@@ -5,6 +5,7 @@
  */
 import type { Judged, Judgement } from "./check";
 import { made, wearerOf, WORKS } from "./deeds";
+import { digLong, dug } from "./digging";
 import { type Cast, casting, spent, struckAt } from "./casting";
 import {
 	type Asks,
@@ -48,7 +49,7 @@ import type {
 import { aheadOf, seatOf, type Sits, sittable, sitter, sitting } from "./seats";
 import { copied, done, shutIn, whereOf, type Standing } from "./standing";
 import { falling, START, type Was } from "./falling";
-import { filming } from "./film";
+import { filming, tallIn } from "./film";
 import { rides } from "./riding";
 import { GETS, pockets } from "./pocketing";
 import { FOR_NOW, HELD, isHeldUp, LOWERS, TOWARD, TURNS, USES } from "./uses";
@@ -272,7 +273,8 @@ export function timetables(
 		for (const [n, [id, is]] of [...lives].entries())
 			if (table.things.has(id))
 				table.lives.set(id, { is, seed: work.seed + n, acts: [], goes: [] });
-		const by = { ...timing, prelude, spells, perchOf, slowed };
+		const tallOf = tallIn(work, props);
+		const by = { ...timing, prelude, spells, perchOf, slowed, tallOf };
 		lay(table, scene, { opening, plays }, stage, by, work.seed);
 		tables.push(table);
 		last = plays === scene.beats.length ? table : undefined;
@@ -313,10 +315,12 @@ function lay(
 		spells,
 		perchOf,
 		slowed,
+		tallOf,
 	}: Timing &
 		Pick<Registered, "spells"> & {
 			perchOf: ReturnType<typeof sittable>;
 			slowed(what?: string): number;
+			tallOf: ReturnType<typeof tallIn>;
 		},
 	seed: number,
 ) {
@@ -324,7 +328,9 @@ function lay(
 	const { turned, faces, lyingFor, used, dressing, given, paired, after } =
 		doing(table, stage, bodies);
 	const film =
-		seen === "as-film" ? filming(table, stage, { turned, lastYaw }) : undefined;
+		seen === "as-film"
+			? filming(table, stage, { turned, lastYaw, tallOf })
+			: undefined;
 	const look = { seed, look: LOOK, film: film?.made };
 	const rule = seen && ruling(table, stage, look);
 	const shown = showing(table, stage, !seen, film?.takes);
@@ -458,7 +464,7 @@ function lay(
 				// (Laid down once it is known where all of the beat walk.)
 				return 0;
 			case "light": {
-				if (rule) return 0;
+				if (rule && !film) return 0;
 				const { how, on } = event;
 				const of = on === undefined ? {} : { on };
 				table.lights.push(
@@ -563,7 +569,7 @@ function lay(
 						: rises(event.who, from)) - from
 				);
 			case "gesture": {
-				const { who, how, to } = event;
+				const { who, how, to, times } = event;
 				const goes = [...lines.keys()].some(
 					(it) => it.do === "walk" && it.who === who,
 				);
@@ -573,7 +579,7 @@ function lay(
 					: to === undefined
 						? from
 						: faces(who, struckAt(to, stage, before), from, before);
-				const ends = begins + lasting(how, quiet - begins);
+				const ends = begins + lasting(how, quiet - begins, times);
 				table.people.get(who)!.moves.push({
 					from: begins,
 					to: ends,
@@ -717,7 +723,7 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 			: chores(how)
 				? choreLong(how, lies)
 				: USES[how];
-		const ends = begins + long;
+		const ends = begins + (how === "dig" ? digLong(quiet - begins) : long);
 		track.moves.push({
 			from: begins,
 			to: ends,
@@ -727,6 +733,7 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 			...(on !== undefined && { on }),
 			...(lies && { lies }),
 		});
+		if (how === "dig") dug(table, event, [begins, ends], before, lies!);
 		const turns = made(event, (it) => before.much.get(it) ?? 0);
 		if (turns && how in TURNS) {
 			const [a, b] = TURNS[how as keyof typeof TURNS];

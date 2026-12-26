@@ -179,10 +179,11 @@ const all = {
 	},
 	rap: {
 		means:
-			"knuckles on the table before them, again and again: to count aloud with, to be let in or to be heard; of whoever sits or stands at one",
+			"knuckles on the table before them, again and again: to count aloud with, or to be heard; only of whoever sits at one",
 		hands: 1,
 		long: 3.6,
 		held: true,
+		seated: true,
 	},
 	"so-big": {
 		means: "both hands go apart before them: as big as this",
@@ -276,8 +277,25 @@ export const GESTURES: Readonly<Record<Gesture, Plan>> = all;
 
 /** Seconds after the last word in which a hand comes down that was held up for as long as somebody was heard. */
 const LOWERS = 0.9;
-/** Seconds that one takes that begins `quiet` seconds before nobody is heard any more. */
-export function lasting(how: Gesture, quiet: number) {
+/** Seconds from when knuckles go for a table to the first knock, from one to the next, and after the last. */
+export const KNOCKS = { first: 0.95, every: 0.52, after: 0.95 } as const;
+/** When knuckles strike a table, of whoever raps on it for so many seconds. */
+export const knocksIn = (long: number) =>
+	Array.from(
+		{
+			length: Math.max(
+				0,
+				Math.floor(
+					(long - KNOCKS.first - KNOCKS.after) / KNOCKS.every + 1 + 1e-6,
+				),
+			),
+		},
+		(_, k) => KNOCKS.first + k * KNOCKS.every,
+	);
+/** Seconds that one takes that begins `quiet` seconds before nobody is heard any more; or that is done so many times. */
+export function lasting(how: Gesture, quiet: number, times?: number) {
+	if (how === "rap" && times !== undefined)
+		return KNOCKS.first + (times - 1) * KNOCKS.every + KNOCKS.after;
 	const { long, held } = GESTURES[how];
 	return held ? Math.max(long, quiet + LOWERS) : long;
 }

@@ -480,11 +480,12 @@ export function ruling(
 	}
 
 	const heard = listening(table, stage, { seed, look: LOOK, last });
-	const lit = lighting(table, last);
+	// (In a film nobody is picked out by a light, unless that is written.)
+	const lit = film ? undefined : lighting(table, last);
 	return (beat) => {
 		pictured(beat);
 		heard(beat);
-		lit(beat);
+		lit?.(beat);
 	};
 }
 

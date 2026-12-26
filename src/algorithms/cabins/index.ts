@@ -14,5 +14,6 @@ export type {
 	Windows,
 	XY,
 } from "./kinds";
+export { type NosePlan, noseOf, outlineOf, overNose, type Ring } from "./nose";
 export { halfAt, overAt } from "./section";
 export { openOn, shellOf } from "./shell";

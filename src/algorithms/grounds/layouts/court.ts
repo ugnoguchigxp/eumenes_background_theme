@@ -27,44 +27,44 @@ const EASEL = by(0.25, 2.75);
 const round = {
 	marks: {
 		ring: stood(
-			"In the middle: where a horse stands, turned half to whoever watches",
+			"In the middle: for a horse, turned half to those who watch",
 			RING,
 			LOOKS,
 		),
 		"by-the-horse": {
 			means:
-				"At its right shoulder: whoever asks it something, and sees the foot that it strikes the ground with",
+				"At its right shoulder, by the foot it strikes with: whoever asks it",
 			at: by(-1.02, 0.5),
 			spot: FOOT,
 		},
 		"by-the-horse-beside": {
-			means: "One step behind that, within reach of whoever is there",
+			means: "A step behind that, within reach",
 			at: by(-1.8, 0.15),
 			spot: by(-0.9, 0.9),
 		},
 		"facing-the-horse": {
-			means: "Before its head and to its left, to look at it and at whoever is with it",
+			means: "Before its head, to its left: whoever looks at it",
 			at: by(0.95, 2.95),
 			spot: HEAD,
 		},
 		"before-the-horse": {
-			means: "Right before its feet: where something lies that it is shown",
+			means: "At its feet: what it is shown lies there",
 			at: by(-1.25, 2.2),
 			spot: by(-0.35, 1.75),
 		},
 		easel: {
-			means: "Before the horse: what stands there is turned to it, and nobody else sees its face",
+			means: "What stands before it, turned to it alone",
 			at: by(0.25, 2.1),
 			spot: by(0.25, 1.5),
 			alone: true as const,
 		},
 		"behind-the-easel": {
-			means: "Behind what stands before the horse: from there nobody sees what is on it",
+			means: "Behind that: one does not see what is on it",
 			at: by(0.3, 3.7),
 			spot: by(0.25, 2.9),
 		},
 		"behind-the-easel-beside": {
-			means: "Next to that, to look at whoever is behind it",
+			means: "Next to them",
 			at: by(1.75, 3.35),
 			spot: by(0.8, 2.9),
 		},
@@ -92,17 +92,25 @@ const round = {
 const close = {
 	"the-hat": {
 		means:
-			"From near the ground before the horse: the foot that strikes, and behind it the face and the hat of whoever stands at its shoulder",
+			"Low before the horse: its foot, and the hat of whoever is at its shoulder",
 		eye: [by(0.12, 2.35)[0], 0.32, by(0.12, 2.35)[1]],
-		to: [by(-0.62, 0.6)[0], 1.02, by(-0.62, 0.6)[1]],
-		fov: 50,
+		to: [by(-0.62, 0.6)[0], 0.9, by(-0.62, 0.6)[1]],
+		fov: 56,
+		alone: true,
+	},
+	"the-brim": {
+		means: "From there, that hat and the face alone",
+		eye: [by(0.12, 2.35)[0], 0.32, by(0.12, 2.35)[1]],
+		to: [by(-0.62, 0.6)[0], 1.55, by(-0.62, 0.6)[1]],
+		fov: 24,
+		alone: true,
 	},
 	"the-card": {
-		means:
-			"Past the foot of the horse to what stands before it, and whoever is behind that",
+		means: "Past its foot to what stands before it",
 		eye: [by(-0.86, -0.25)[0], 0.62, by(-0.86, -0.25)[1]],
 		to: [by(0.12, 2.6)[0], 1.02, by(0.12, 2.6)[1]],
 		fov: 40,
+		alone: true,
 	},
 } as const;
 
@@ -116,22 +124,22 @@ const yard: Drawn = {
 	marks: {
 		...round.marks,
 		left: {
-			means: "On the left, among those who look on",
+			means: "On the left, among those who watch",
 			at: [-2.7, 1.5],
 			spot: [-2, 1],
 		},
 		"left-beside": {
-			means: "On the left too, within reach of whoever is at `left`",
+			means: "Next to that",
 			at: [-3.5, 1],
 			spot: [-2.75, 0.62],
 		},
 		right: {
-			means: "On the right, among those who look on",
+			means: "On the right, among those who watch",
 			at: [4.7, -0.7],
 			spot: [3.95, -0.45],
 		},
 		"right-beside": {
-			means: "On the right too, within reach of whoever is at `right`",
+			means: "Next to that",
 			at: [5.45, -0.1],
 			spot: [4.65, 0.02],
 		},
@@ -146,12 +154,12 @@ const yard: Drawn = {
 			spot: [-3.4, -6],
 		},
 		stable: stood(
-			"In the door of the stable: a horse there looks out",
+			"In the stable's door, for a horse that looks out",
 			STABLE,
 			toRing,
 		),
 		"into-the-stable": stood(
-			"The same, its head in the stable: where a horse is led back to",
+			"The same, for a horse that is led back in",
 			[-4.5, -6.6],
 			toRing + Math.PI,
 		),
@@ -168,7 +176,7 @@ const yard: Drawn = {
 			fov: 40,
 		},
 		medium: {
-			means: "Closer to the horse and whoever is with it",
+			means: "Closer to the horse",
 			eye: [0.8, 1.45, 5.9],
 			to: [0.95, 1.2, 0],
 			fov: 32,
@@ -187,19 +195,19 @@ const yard: Drawn = {
 			fov: 40,
 		},
 		"from-the-back": {
-			means: "From behind the horse: the faces of those who look at it",
+			means: "From behind the horse, to those who look at it",
 			eye: [-3.4, 1.7, -4.9],
 			to: [1.8, 1.15, 0.8],
 			fov: 40,
 		},
 		"from-the-gate": {
-			means: "From the gate at the back, to those who stand before the horse",
+			means: "From the gate, to those before the horse",
 			eye: [6.6, 1.7, -5.6],
 			to: [0.9, 1.2, 0.6],
 			fov: 40,
 		},
 		"at-the-stable": {
-			means: "Close to the stable and whoever comes out of it",
+			means: "Close to the stable",
 			eye: [0.4, 1.5, -0.9],
 			to: [-4, 1.3, -6.6],
 			fov: 40,
@@ -211,7 +219,8 @@ const yard: Drawn = {
 			fov: 56,
 		},
 	},
-	paved: (x, z) => Math.min(HALF + 1 - Math.abs(x), z - BACK + 1, FRONT + 1 - z),
+	paved: (x, z) =>
+		Math.min(HALF + 1 - Math.abs(x), z - BACK + 1, FRONT + 1 - z),
 	rows: {
 		back: { from: [-HALF, BACK], to: [HALF, BACK] },
 		left: { from: [-HALF, FRONT], to: [-HALF, BACK] },
@@ -224,7 +233,12 @@ const yard: Drawn = {
 		[HALF - 0.6, FRONT - 0.8],
 		[-HALF + 0.6, FRONT - 0.8],
 	],
-	stable: { from: [-10.4, BACK + 0.1], to: [-2.9, -7.4], high: 2.9, door: [-5.7, -3.7] },
+	stable: {
+		from: [-10.4, BACK + 0.1],
+		to: [-2.9, -7.4],
+		high: 2.9,
+		door: [-5.7, -3.7],
+	},
 	edges: {
 		back: { from: [-HALF, BACK + 1], to: [HALF, BACK + 1] },
 		left: { from: [-HALF, 5], to: [-HALF, BACK + 1] },
@@ -289,7 +303,7 @@ const canvas: Drawn = {
 			spot: [4.2, -2.8],
 		},
 		"far-side": stood(
-			"In the opening of the tent: a horse there is about to come in",
+			"In the opening, for a horse that comes in",
 			[2.9, -5.3],
 			-0.12,
 		),
@@ -306,7 +320,7 @@ const canvas: Drawn = {
 			fov: 46,
 		},
 		medium: {
-			means: "Closer to the horse and whoever is with it",
+			means: "Closer to the horse",
 			eye: [0.4, 1.45, 5.6],
 			to: [1.1, 1.2, 0],
 			fov: 34,
@@ -325,7 +339,7 @@ const canvas: Drawn = {
 			fov: 40,
 		},
 		"from-the-back": {
-			means: "From behind the horse: the faces of those who look at it",
+			means: "From behind the horse, to those who look at it",
 			eye: [-3.2, 1.7, -4.3],
 			to: [1.9, 1.15, 1],
 			fov: 40,
@@ -345,7 +359,14 @@ const canvas: Drawn = {
 		[WIDE - 0.15, AHEAD - 0.15],
 		[-WIDE + 0.15, AHEAD - 0.15],
 	],
-	tent: { half: WIDE, back: DEEP, front: AHEAD, wall: 2.7, ridge: 4.7, door: [1.5, 4.4] },
+	tent: {
+		half: WIDE,
+		back: DEEP,
+		front: AHEAD,
+		wall: 2.7,
+		ridge: 4.7,
+		door: [1.5, 4.4],
+	},
 	edges: {},
 	room: { half: WIDE - 0.5, back: DEEP + 0.4, front: AHEAD - 0.4 },
 	stands: yard.stands,

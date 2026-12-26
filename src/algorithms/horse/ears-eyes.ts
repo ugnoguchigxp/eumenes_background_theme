@@ -15,7 +15,11 @@ const axesOf = ({ head }: Skeleton, side: number) => ({
 });
 
 /** Two leaves rolled to a cup that is open ahead and a little to the side. */
-export function earsOf(m: Measures, bones: Skeleton, painter: Painter): Skinned {
+export function earsOf(
+	m: Measures,
+	bones: Skeleton,
+	painter: Painter,
+): Skinned {
 	const all = gathered();
 	const long = (0.09 + 0.012 * m.head - 0.01 * m.dish) * m.high;
 	const wide = long * (0.235 + 0.03 * m.heavy);
@@ -36,7 +40,10 @@ export function earsOf(m: Measures, bones: Skeleton, painter: Painter): Skinned 
 				const t = i / UP;
 				const r =
 					wide *
-					(0.62 + 0.62 * Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.92)) ** 0.8 * (1 - 0.35 * t)) *
+					(0.62 +
+						0.62 *
+							Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.92)) ** 0.8 *
+							(1 - 0.35 * t)) *
 					Math.sqrt(Math.max(0.0006, 1 - t ** 3.4));
 				/** From where it is open round to there again: a tube at its root, a leaf above. */
 				const open = mix(0.15, 1.15, smooth(0, 0.42, t));
@@ -60,7 +67,12 @@ export function earsOf(m: Measures, bones: Skeleton, painter: Painter): Skinned 
 				});
 				if (before)
 					for (let k = 0; k < ROUND; k++) {
-						const [a, b, c, d] = [before[k]!, before[k + 1]!, row[k + 1]!, row[k]!];
+						const [a, b, c, d] = [
+							before[k]!,
+							before[k + 1]!,
+							row[k + 1]!,
+							row[k]!,
+						];
 						if (inner) all.face(a, d, c, b);
 						else all.face(a, b, c, d);
 					}
@@ -119,9 +131,14 @@ export function eyesOf(bones: Skeleton, painter: Painter) {
 			const row = Array.from({ length: ROUND }, (_, k) => {
 				const turn = (k / ROUND) * 2 * Math.PI;
 				const { at: place, way } = ball(turn, off, round);
-				const wide = off / Math.hypot(Math.cos(turn) / 0.42, Math.sin(turn) / 0.2) ** -1;
+				const wide =
+					off / Math.hypot(Math.cos(turn) / 0.42, Math.sin(turn) / 0.2) ** -1;
 				const [r, g, b] = wide < 1 ? PUPIL : off < 0.98 ? IRIS : WHITE;
-				return eyes.corner(place, way, only(side > 0 ? "eyeL" : "eyeR"), { r, g, b });
+				return eyes.corner(place, way, only(side > 0 ? "eyeL" : "eyeR"), {
+					r,
+					g,
+					b,
+				});
 			});
 			if (before)
 				for (let k = 0; k < ROUND; k++) {

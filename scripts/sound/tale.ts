@@ -10,12 +10,18 @@ export function taleScore(
 	json: { title: string },
 	{
 		walks = [],
+		hoofs,
+		knocks,
 		sounds,
 		scenes,
 		deeds,
 	}: {
 		/** The stages on which somebody is heard to walk. */
 		walks?: readonly Stage[];
+		/** One hoof coming down, if there is a horse in it. */
+		hoofs?: Sound;
+		/** One knock on a table, if somebody raps on it. */
+		knocks?: Sound;
 		sounds: Readonly<Record<string, Sound>>;
 		scenes: Heard["scenes"];
 		/** What is done, what is heard of it, and how many seconds after that. */
@@ -34,6 +40,8 @@ export function taleScore(
 			...sounds,
 			...Object.fromEntries(steps),
 			...(wades && { "step-water": inWater }),
+			...(hoofs && { hoof: hoofs }),
+			...(knocks && { knock: knocks }),
 		},
 		get heard() {
 			return (heard ??= {
@@ -43,6 +51,8 @@ export function taleScore(
 					),
 					wet: wades ? takesOf("step-water", inWater) : [],
 				}),
+				...(hoofs && { hoofs: takesOf("hoof", hoofs) }),
+				...(knocks && { knocks: takesOf("knock", knocks) }),
 				scenes,
 				deeds: deeds.map(([event, clip, after]) => ({
 					event,

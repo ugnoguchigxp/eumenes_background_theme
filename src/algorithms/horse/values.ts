@@ -221,7 +221,9 @@ export const horseValues = {
 	long: dial("how much longer its back is"),
 	neck: dial("how much longer its neck is"),
 	head: dial("how much larger its head is"),
-	dish: dial("how its face goes, seen from the side: arched at -1, hollow at 1"),
+	dish: dial(
+		"how its face goes, seen from the side: arched at -1, hollow at 1",
+	),
 	crest: dial("how much thicker and rounder its neck is, as a stallion's"),
 	croup: dial("how much fuller its hind quarters are"),
 	coat: {

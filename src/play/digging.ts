@@ -2,7 +2,7 @@
 import type { PropPlan } from "./registered";
 import type { Event, Use } from "./script";
 import { shutIn, type Standing } from "./standing";
-import type { Lying, Span, Timetable } from "./timetable";
+import type { Lying, Timetable } from "./timetable";
 
 /** Seconds of one stroke; and those in which the shovel is raised before the first, and lowered after the last. */
 export const STROKE = 2.7;
@@ -28,7 +28,9 @@ export const STROKES = {
 
 /** Seconds that somebody digs who is to do so for that long at the least: in whole strokes. */
 export const digLong = (least: number) =>
-	RAISED + LOWERED + STROKE * Math.max(LEAST, Math.ceil((least - RAISED) / STROKE - 1e-9));
+	RAISED +
+	LOWERED +
+	STROKE * Math.max(LEAST, Math.ceil((least - RAISED) / STROKE - 1e-9));
 /** How many strokes there are in that. */
 const strokesIn = (long: number) =>
 	Math.round((long - RAISED - LOWERED) / STROKE);
@@ -55,13 +57,14 @@ export const suits = (how: Use, plan: PropPlan) =>
 /**
  * Has the hole come open, stroke by stroke, that somebody digs from then on, for so long; what lies in it is there as the
  * ground heaves for the last time, and what they dig with has earth on it from when it comes up until that is flung off.
+ * `lies`: where the hole is.
  */
 export function dug(
 	{ opens, turns, things }: Pick<Timetable, "opens" | "turns" | "things">,
 	{ what, on }: Extract<Event, { do: "use" }>,
-	{ from, to }: Span,
+	[from, to]: readonly [number, number],
 	before: Standing,
-	lying: (inner: string) => Lying,
+	lies: Lying,
 ) {
 	const many = strokesIn(to - from);
 	const first = from + RAISED;
@@ -69,7 +72,7 @@ export function dug(
 	opens.set(on!, { from: first, to: last + STROKES.lands });
 	for (const [inner, stays] of things)
 		if (shutIn(inner, before) === on)
-			stays.push({ from: last + STROKES.heaved, ...lying(inner) });
+			stays.push({ from: last + STROKES.heaved, ...lies, in: on! });
 	const { bears, heaved, flings } = STROKES;
 	const own = Array.from({ length: many }, (_, i) => {
 		const at = first + i * STROKE;

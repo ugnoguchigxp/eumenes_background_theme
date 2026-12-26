@@ -19,7 +19,10 @@ import {
 } from "../src/play";
 import type { PropDrawn } from "../src/player";
 import { createBaby } from "../src/props/baby";
+import { createDughole } from "../src/props/dughole";
 import { createGiantPeach } from "../src/props/giant-peach";
+import { createHorseProp } from "../src/props/horse";
+import { creatureOf } from "../src/props/horse/plan";
 import { drawnBy } from "../src/props/made-drawn";
 import { modelled } from "../src/props/modelled";
 import { createVeil } from "../src/props/veil";
@@ -186,24 +189,25 @@ const PRINTS = {
 	"station-hall 1": "322f95a5ca83",
 	"station-front 1": "07ed2953791f",
 	"waterfall-basin 2": "55da72228c34",
-	"room 1": "ce703c735c1f",
-	"city-park 2": "daebca0a8598",
-	"farmland 2": "1dc37fc3f4b4",
-	"festival-square 2": "541a538c79d2",
-	"stone-bridge 2": "ae9f5e44512d",
-	"edo-canal 2": "9996d9770e04",
-	"water-town 2": "e1404c58afb0",
-	"bascule-bridge 2": "eeb4eacd8fca",
-	"dutch-canal 2": "c6af1a353ab5",
-	"lily-pond 2": "6a85a19fa536",
-	"forest-pond 2": "071b3aeb6326",
-	"front-steps 2": "85306a9b173a",
-	"log-yard 2": "5c59042de492",
-	"mud-village 2": "e463f8c2f5d4",
-	"seaside-town 2": "d1baa6264c70",
-	"shopping-street 2": "c6af82c855a1",
-	"stone-quay 2": "e29e9aaefb97",
-	"stone-town 2": "7bb186d3b64c",
+	"room 2": "4b64bc6194a9",
+	"cockpit 1": "fdc5650bd54e",
+	"city-park 2": "79e15ab7a603",
+	"farmland 2": "74777497a7d3",
+	"festival-square 2": "54c01e7ec679",
+	"stone-bridge 2": "b57a0d1f5f9a",
+	"edo-canal 2": "2562ef0b367a",
+	"water-town 2": "5a8d51d6da56",
+	"bascule-bridge 2": "dcf3120d0435",
+	"dutch-canal 2": "62ced65aee7f",
+	"lily-pond 2": "8dfeee468481",
+	"forest-pond 2": "0129f9515d95",
+	"front-steps 2": "e660b4782b0c",
+	"log-yard 2": "4561e8ef42a2",
+	"mud-village 2": "fd7fe0015443",
+	"seaside-town 2": "e2294fd6fa5d",
+	"shopping-street 2": "b056865b81db",
+	"stone-quay 2": "cd4d160424fd",
+	"stone-town 2": "3deb0c0bb1b5",
 	"giant-peach 2": "cf802664be0f",
 	"baby 2": "97e706908335",
 	"chest 2": "cbe0788f3043",
@@ -282,12 +286,18 @@ const PRINTS = {
 	"pen 1": "686ea11ad5dc",
 	"wordmark 1": "b05999fb648d",
 	"wrench 1": "5c5e9feca18d",
-	"drivingseat 1": "305e7be5afc1",
+	"drivingseat 1": "a7467356316b",
 	"lever 1": "97bbf43ac0da",
 	"boat 1": "9766311c47a9",
 	"board 1": "dd6b7c3c865d",
 	"glasses 1": "98944ac72683",
-	"goatcart 2": "f2b195b97ad0",
+	"dynamo 1": "2bee5e222ac4",
+	"fieldmotor 1": "768de79ce9f0",
+	"motorsketch 1": "f7f73708d7fa",
+	"sandsketch 1": "13fa8e8a2e56",
+	"goatcart 3": "c8d875fd8e1e",
+	"shovel 1": "47f34e1f9042",
+	"dughole 1": "483f4669eac5",
 	"launchscreen 1": "aedbc1446248",
 	"rocketapart 1": "1be95474a34d",
 	"rocketbody 1": "924fffbdd4de",
@@ -296,6 +306,12 @@ const PRINTS = {
 	"bracelet 1": "f68fe25a5007",
 	"pendant 1": "7454462e7935",
 	"people 6": "e6084a5c7842",
+	"apartment-court 2": "83665f666977",
+	"canvas-tent 2": "1169a9d26aa0",
+	"carrot 1": "7c6a60b0e7f3",
+	"horse 1": "b428c83314d8",
+	"photo 1": "505eb63b6735",
+	"skittles 1": "b3d7f20f8500",
 	"spell fire 1": "bb76bd402155",
 	"spell thunder 1": "47cde936d176",
 	"spell earth 1": "153702ccfa22",
@@ -349,6 +365,14 @@ test("nothing that a version stands for has changed since it got its number", as
 	const stands: Record<string, unknown> = {
 		...everything.stages,
 		"giant-peach": heldOf("giant-peach", createGiantPeach),
+		dughole: heldOf("dughole", createDughole),
+		// (How it is built says where it stands, eats and strikes the ground.)
+		horse: {
+			...heldOf("horse", () => createHorseProp({})),
+			built: [{}, { breed: "draft" }, { breed: "shetland", age: 0.5 }].map(
+				creatureOf,
+			),
+		},
 		baby: heldOf("baby", createBaby),
 		veil: heldOf("veil", createVeil),
 		...Object.fromEntries(

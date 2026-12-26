@@ -15,9 +15,9 @@ const tapered = (most: number) => (t: number) =>
 /** The line of the crest, from the withers to the poll. */
 function crestOf({ bones, flesh }: Kept, many: number) {
 	const { spots } = bones;
-	const under = (
-		["neck1", "neck2", "neck3", "neck4", "head"] as const
-	).map((name) => spots[name]);
+	const under = (["neck1", "neck2", "neck3", "neck4", "head"] as const).map(
+		(name) => spots[name],
+	);
 	const over = (["mane1", "mane2", "mane3", "mane4", "forelock"] as const).map(
 		(name) => spots[name],
 	);
@@ -58,8 +58,14 @@ export function maneOf(
 		return (t: number) => {
 			const much = loose * smooth(0.1, 0.9, t);
 			const held = new Map([...own].map(([bone, w]) => [bone, w * (1 - much)]));
-			held.set(maneBones[k]!, (held.get(maneBones[k]!) ?? 0) + much * (1 - near + k));
-			held.set(maneBones[k + 1]!, (held.get(maneBones[k + 1]!) ?? 0) + much * (near - k));
+			held.set(
+				maneBones[k]!,
+				(held.get(maneBones[k]!) ?? 0) + much * (1 - near + k),
+			);
+			held.set(
+				maneBones[k + 1]!,
+				(held.get(maneBones[k + 1]!) ?? 0) + much * (near - k),
+			);
 			return held;
 		};
 	};
@@ -69,7 +75,9 @@ export function maneOf(
 		for (const { at, way, part } of crestOf(kept, many)) {
 			const long = plaits
 				? 0.045 * H
-				: H * (0.055 + 0.02 * Math.sin(Math.PI * part)) * (0.9 + 0.2 * random());
+				: H *
+					(0.055 + 0.02 * Math.sin(Math.PI * part)) *
+					(0.9 + 0.2 * random());
 			const line = Array.from({ length: 6 }, (_, i): V => {
 				const t = i / 5;
 				const round = plaits ? Math.sin(t * Math.PI) * 0.35 : 0;
@@ -83,7 +91,8 @@ export function maneOf(
 				line,
 				outs: line.map(() => [-1, 0, 0] as V),
 				wide: plaits
-					? (t) => 0.017 * H * Math.sin(Math.PI * Math.min(0.97, 0.18 + 0.8 * t))
+					? (t) =>
+							0.017 * H * Math.sin(Math.PI * Math.min(0.97, 0.18 + 0.8 * t))
 					: (t) => 0.021 * H * (1 - 0.6 * t ** 3),
 				thick: (t) => (plaits ? 0.017 : 0.009) * H * (1 - 0.75 * t ** 2),
 				held: heldBy(at, part, 0),
@@ -95,7 +104,8 @@ export function maneOf(
 	const long = (how === "short" ? 0.07 : 0.1 + 0.17 * hair) * H;
 	const many = 25;
 	// (A pony has so much that it falls to both sides.)
-	const falls = hair > 0.8 && how === "long" ? ([-1, 1, -1] as const) : ([-1, -1] as const);
+	const falls =
+		hair > 0.8 && how === "long" ? ([-1, 1, -1] as const) : ([-1, -1] as const);
 	for (const [layer, side] of falls.entries())
 		for (const { at, part } of crestOf(kept, many)) {
 			const reach =
@@ -221,7 +231,8 @@ export function tailOf({ m, bones, seed }: Kept): Skinned {
 	const all = gathered();
 	const random = randomOf(seed, 13);
 	const spots = tailBones.map((name) => bones.spots[name]);
-	const ends = spots[0]![1] - H * (0.36 + 0.42 * Math.min(1, hair)) * (1 - 0.35 * foal);
+	const ends =
+		spots[0]![1] - H * (0.36 + 0.42 * Math.min(1, hair)) * (1 - 0.35 * foal);
 	/** The middle of the tail so high up. */
 	const middle = (y: number): number => {
 		for (let k = 1; k < spots.length; k++) {
@@ -236,7 +247,10 @@ export function tailOf({ m, bones, seed }: Kept): Skinned {
 		const i = Math.max(0, k);
 		const next = spots[i + 1];
 		if (!next) return new Map([[tailBones[i]!, 1]]);
-		const t = Math.min(1, Math.max(0, (spots[i]![1] - at[1]) / (spots[i]![1] - next[1])));
+		const t = Math.min(
+			1,
+			Math.max(0, (spots[i]![1] - at[1]) / (spots[i]![1] - next[1])),
+		);
 		return new Map([
 			[tailBones[i]!, 1 - t],
 			[tailBones[i + 1]!, t],
@@ -257,7 +271,8 @@ export function tailOf({ m, bones, seed }: Kept): Skinned {
 			const y = start + (end - start) * t;
 			const out =
 				H * (0.012 + full * Math.sin(Math.PI * Math.min(0.86, 0.1 + t * 0.8)));
-			const wave = (0.006 + 0.05 * foal) * H * Math.sin(curl + t * (5 + 9 * foal));
+			const wave =
+				(0.006 + 0.05 * foal) * H * Math.sin(curl + t * (5 + 9 * foal));
 			return [
 				cx * out * 0.72 + wave,
 				y,
@@ -277,9 +292,15 @@ export function tailOf({ m, bones, seed }: Kept): Skinned {
 }
 
 /** About each foot, from behind the joint down over the hoof. */
-export function featherOf({ m, bones, flesh, seed }: Kept): Skinned | undefined {
+export function featherOf({
+	m,
+	bones,
+	flesh,
+	seed,
+}: Kept): Skinned | undefined {
 	const { high: H, feather } = m;
-	if (feather < 0.08) return undefined;
+	// (With so little the few hairs would look like chips of wood.)
+	if (feather < 0.2) return undefined;
 	const all = gathered();
 	const random = randomOf(seed, 14);
 	for (const [top, joint, end] of [
@@ -299,7 +320,10 @@ export function featherOf({ m, bones, flesh, seed }: Kept): Skinned | undefined 
 				const behind = 0.5 + 0.5 * Math.cos(turn);
 				const up = (0.1 + 0.5 * feather * behind) * (0.6 + 0.6 * random());
 				const from = b[1] + (a[1] - b[1]) * Math.min(0.75, up);
-				const to = Math.max(0.012 * H, c[1] - (0.02 + 0.05 * feather) * H * (0.5 + random()));
+				const to = Math.max(
+					0.012 * H,
+					c[1] - (0.02 + 0.05 * feather) * H * (0.5 + random()),
+				);
 				const line = Array.from({ length: 7 }, (_, i): V => {
 					const t = i / 6;
 					const y = from + (to - from) * t;
@@ -311,11 +335,7 @@ export function featherOf({ m, bones, flesh, seed }: Kept): Skinned | undefined 
 						0.001,
 					);
 					const flare = H * (0.004 + 0.034 * feather * t * t);
-					return [
-						side * (root[0] + cx * flare),
-						y,
-						root[2] + cz * flare,
-					];
+					return [side * (root[0] + cx * flare), y, root[2] + cz * flare];
 				});
 				const s = side > 0 ? "L" : "R";
 				strand(all, {

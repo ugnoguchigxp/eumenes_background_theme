@@ -122,7 +122,7 @@ export const drawnModel =
 		const runs = model.runs?.[word];
 		const run = runs && running(runs, lid, middle);
 		if (run) object.add(run.object);
-		const ready = fetched(fileOf(name, asked) as FileName).then((plain) => {
+		const loads = fetched(fileOf(name, asked) as FileName).then((plain) => {
 			const pieces = model.paints ? paintedBy(plain, asked) : plain;
 			for (const { geometry } of pieces)
 				geometry.translate(-middle[0], -middle[1], -middle[2]);
@@ -147,6 +147,9 @@ export const drawnModel =
 				if (run && isRunning(it.part)) put([it], run.groupOf(it.part));
 			if (gone) for (const each of all) each.dispose();
 		});
+		const ready = parts
+			? Promise.all([loads, parts.ready]).then(() => {})
+			: loads;
 		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
 		ready.catch(() => {});
 		const bulks = bulksOf(model);
@@ -167,6 +170,7 @@ export const drawnModel =
 			...(model.wears && { wears: { on: model.wears } }),
 			dispose() {
 				gone = true;
+				parts?.dispose();
 				for (const each of all) each.dispose();
 			},
 		};

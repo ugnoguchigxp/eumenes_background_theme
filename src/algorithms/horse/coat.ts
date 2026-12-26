@@ -8,7 +8,9 @@ import type { HorseAsked } from "./values";
 /** As a page writes colours, 0 to 1. */
 export type Rgb = readonly [number, number, number];
 const rgb = (hex: string): Rgb =>
-	[1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k + 2), 16) / 255) as unknown as Rgb;
+	[1, 3, 5].map(
+		(k) => Number.parseInt(hex.slice(k, k + 2), 16) / 255,
+	) as unknown as Rgb;
 export const blend = (a: Rgb, b: Rgb, t: number): Rgb => [
 	mix(a[0], b[0], t),
 	mix(a[1], b[1], t),
@@ -57,7 +59,7 @@ const coats: Record<HorseAsked["coat"], Coat> = {
 };
 export const PALE: Rgb = rgb("#e6dfd4");
 const DARK = rgb("#4a3a33");
-const HORN = { dark: rgb("#45403d"), pale: rgb("#a8967e") };
+const HORN = { dark: rgb("#5d554e"), pale: rgb("#a8967e") };
 
 /** Smooth noise in space, about -1 to 1: `seed` picks which. */
 function noise(seed: number, x: number, y: number, z: number) {
@@ -137,7 +139,10 @@ export function painterOf(
 		if (asked.star === "none" || v < -0.02 || s < 0 || s > 1.1) return -0.1;
 		const wave = 0.008 * noise(seed + 7, x * 14, s * 14, 0);
 		const star =
-			0.048 - Math.hypot(x * 1.15, (s - 0.27) * 0.75) - 0.018 * Math.abs(Math.sin(Math.atan2(s - 0.27, x) * 2)) + wave;
+			0.048 -
+			Math.hypot(x * 1.15, (s - 0.27) * 0.75) -
+			0.018 * Math.abs(Math.sin(Math.atan2(s - 0.27, x) * 2)) +
+			wave;
 		const line = (wide: number, from: number, to: number) =>
 			Math.min(wide - aside, s - from, to - s) + wave;
 		const snip = 0.05 - Math.hypot(x, (s - 0.93) * 0.8) + wave;
@@ -155,7 +160,12 @@ export function painterOf(
 		}
 	};
 	const patches = (at: V) =>
-		cloudy(seed + 3, (Math.abs(at[0]) * 1.2 + (at[0] > 0 ? 7.3 : 0)) / (0.3 * H), at[1] / (0.36 * H), at[2] / (0.34 * H)) *
+		cloudy(
+			seed + 3,
+			(Math.abs(at[0]) * 1.2 + (at[0] > 0 ? 7.3 : 0)) / (0.3 * H),
+			at[1] / (0.36 * H),
+			at[2] / (0.34 * H),
+		) *
 			0.32 *
 			H +
 		0.012 * H;
@@ -171,15 +181,29 @@ export function painterOf(
 			const high = y / H;
 			let colour = own.body;
 			// Darker over the back and lighter under the belly, and all of it a little clouded.
-			colour = blend(colour, own.under, 0.75 * smooth(0.66, 0.5, high) * smooth(0.42, 0.5, high));
-			colour = blend(colour, own.points, 0.12 + 0.12 * noise(seed, x * 5, y * 5, z * 5));
+			colour = blend(
+				colour,
+				own.under,
+				0.75 * smooth(0.66, 0.5, high) * smooth(0.42, 0.5, high),
+			);
+			colour = blend(
+				colour,
+				own.points,
+				0.12 + 0.12 * noise(seed, x * 5, y * 5, z * 5),
+			);
 			const { s, v } = onHead(at);
 			const onFace = s > -0.1 && z > spots.neck4[2];
 			const leg = onFace ? 0 : smooth(warp(0.44), warp(0.33), high);
 			colour = blend(colour, own.points, leg);
 			if (asked.coat === "dun") {
 				// The dark line down its back, and the bars on its legs.
-				colour = blend(colour, own.points, smooth(0.022 * H, 0.012 * H, Math.abs(x)) * smooth(0.86, 0.9, high) * (z < spots.neck2[2] ? 0.85 : 0));
+				colour = blend(
+					colour,
+					own.points,
+					smooth(0.022 * H, 0.012 * H, Math.abs(x)) *
+						smooth(0.86, 0.9, high) *
+						(z < spots.neck2[2] ? 0.85 : 0),
+				);
 			}
 			if (asked.coat === "dapple" && !onFace) {
 				const { d } = toSpot(seed + 5, 0.085 * H, x, y, z);
@@ -187,14 +211,27 @@ export function painterOf(
 				colour = blend(colour, own.under, on * 0.85 * smooth(0.62, 0.3, d));
 			}
 			if (asked.coat === "roan" && !onFace)
-				colour = blend(colour, own.under, 0.25 * (1 - leg) * noise(seed + 2, x * 60, y * 60, z * 60));
+				colour = blend(
+					colour,
+					own.under,
+					0.25 * (1 - leg) * noise(seed + 2, x * 60, y * 60, z * 60),
+				);
 			if (onFace) {
 				colour = blend(colour, own.mouth, 0.85 * smooth(0.76, 0.95, s));
 				// (Round the eye the skin shows.)
-				colour = blend(colour, blend(own.points, own.body, 0.35), 0.8 * smooth(0.075, 0.045, Math.hypot((s - 0.315) * 0.8, v - 0.055)));
-				colour = blend(colour, [0.62, 0.6, 0.58], 0.45 * old * smooth(0.95, 0.5, s) * smooth(0.02, 0.26, s));
+				colour = blend(
+					colour,
+					blend(own.points, own.body, 0.35),
+					0.8 * smooth(0.075, 0.045, Math.hypot((s - 0.315) * 0.8, v - 0.055)),
+				);
+				colour = blend(
+					colour,
+					[0.62, 0.6, 0.58],
+					0.45 * old * smooth(0.95, 0.5, s) * smooth(0.02, 0.26, s),
+				);
 			}
-			if (foal) colour = blend(colour, own.under, 0.35 * foal * (onFace ? 0.4 : 1));
+			if (foal)
+				colour = blend(colour, own.under, 0.35 * foal * (onFace ? 0.4 : 1));
 			let second = -0.1;
 			if (leopard) {
 				const { d, own: size } = toSpot(seed + 4, 0.105 * H, x, y, z);
@@ -203,7 +240,8 @@ export function painterOf(
 			} else if (!pale) {
 				second = marked(at) * head.long;
 				if (sock && !onFace) {
-					const wave = 0.018 * noise(seed + 9, x * 30, z * 30, at[0] > 0 ? 3 : 8);
+					const wave =
+						0.018 * noise(seed + 9, x * 30, z * 30, at[0] > 0 ? 3 : 8);
 					second = Math.max(second, (sock + wave - high) * H);
 				}
 				if (pinto && !onFace)

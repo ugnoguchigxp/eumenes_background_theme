@@ -25,6 +25,10 @@ export interface Hairdo extends Hairline {
 	full: number;
 	/** Where it parts: -1 the person's right, 0 the middle, 1 the left. */
 	part: number;
+	/** Short side part, 0 to 1. Move the roots toward the temple, lift the forelock, or brush it across. */
+	partDepth: number;
+	frontLift: number;
+	sweep: number;
 	/** How far the hair in front hangs over the brow, -1 to 1. */
 	fringe: number;
 	hat: string;
@@ -37,6 +41,9 @@ export const plainHair: Hairdo = {
 	long: 0,
 	full: 0,
 	part: 0,
+	partDepth: 0,
+	frontLift: 0,
+	sweep: 0,
 	fringe: 0,
 	line: 0,
 	recess: 0,

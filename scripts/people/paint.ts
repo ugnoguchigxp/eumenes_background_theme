@@ -37,6 +37,7 @@ const skinHead = /* glsl */ `
 varying vec3 vRest; varying vec3 vZone; varying vec3 vMade; varying float vAside; varying vec2 vSeen, vLid;
 uniform vec4 rim[16]; uniform vec4 shutting[16]; uniform float blinked; uniform vec4 lines[${lineCount * 3}]; uniform vec4 nose; uniform vec4 mouth; uniform vec4 lipped; uniform vec2 middle; uniform vec3 throatTone, skinTone, deepTone, hairTone, beardTone, browTone, lipTone, shadowTone;
 uniform vec4 brow[9]; uniform vec4 beardA; uniform vec4 beardB;
+uniform vec4 lowerLid;
 uniform vec4 face; uniform vec4 makeup; uniform vec4 eyeAt; uniform vec4 more; uniform vec4 line; uniform float shut; uniform float strong; uniform vec4 inked; uniform vec4 cheek; uniform vec4 tights; uniform vec2 legs; uniform vec4 glove;
 float die(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float mist(vec3 p) {
@@ -110,6 +111,14 @@ vec3 painted(vec3 p) {
 	float speck = ink(length(fract(cell) - .3 - .4 * vec2(die(vec3(id, 3.)), die(vec3(id, 4.)))), .15 + .10 * luck) * step(.5, die(vec3(id, 6.)));
 	c = mix(c, c * vec3(.74, .58, .48), speck * face.y * .8 * front * step(.30, blot(q, vec2(26., 1575.), vec2(33., 15.))));
 	vec3 mark = c * vec3(.66, .50, .47);
+	// A short highlight over the fold of the lower lid, scaled to the drawn eye.
+	if (lowerLid.w > 0. && front > 0.) {
+		vec2 below = (side - lowerLid.xy) / lowerLid.z;
+		float arc = below.y - .34 * below.x * below.x;
+		float fade = front * lowerLid.w * (1. - smoothstep(.46, 1.14, abs(below.x)));
+		c = mix(c, mark, fade * exp(-29. * (arc + .56) * (arc + .56)));
+		c = mix(c, c * 1.21, fade * exp(-23. * (arc + .24) * (arc + .24)));
+	}
 	float throat = step(p.y, 1480.) * step(1395., p.y) * smoothstep(20., 60., p.z);
 	c = mix(c, mark, throat * smoothstep(.5, .8, old) * .7 * max(stroke(p.xy, vec2(-34., 1449.), vec2(0., 1441.), vec2(34., 1449.), .8), stroke(p.xy, vec2(-28., 1431.), vec2(2., 1423.), vec2(30., 1431.), .7)));
 	// The nose: the shade on its flank away from the lamp and under its tip, as this kind of nose throws it.
@@ -415,6 +424,7 @@ export function paints(model: Model) {
 		throatTone: { value: shade.tone },
 		beardTone: { value: new THREE.Color() },
 		browTone: { value: new THREE.Color() },
+		lowerLid: { value: new THREE.Vector4() },
 		lipTone: { value: new THREE.Color("#a3504d") },
 		shadowTone: { value: new THREE.Color("#7a5a56") },
 		brow: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
@@ -589,7 +599,9 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 						0.9 * (1 - THREE.MathUtils.smoothstep(person.age, 62, 84)),
 					);
 			else if (light(brow_) > most) brow_.multiplyScalar(most / light(brow_));
-			own.browTone.value.copy(brow_);
+			own.browTone.value
+				.copy(brow_)
+				.lerp(new THREE.Color("#c6b8a3"), look.browGrey);
 			const brow = brows.find(({ name }) => name === look.brow);
 			const beard = beards.find(({ name }) => name === look.beard);
 			const marks = tattoos.find(({ name }) => name === look.tattoo);
@@ -647,6 +659,12 @@ void main() { vAside = 0.; vSeen = uv * 1e5; vRest = rest * 1000.; vMade = posit
 			);
 			const { blinkLeft = 0, blinkRight = 0 } = person.mood;
 			const unit = drawing.half * 1000;
+			own.lowerLid.value.set(
+				drawing.sizes.eyeAt * unit,
+				-0.5 * drawing.sizes.eyeTall * unit,
+				0.5 * drawing.sizes.eyeWide * unit,
+				look.lowerLid,
+			);
 			own.middle.value
 				.set(drawing.middle[0], drawing.middle[1])
 				.multiplyScalar(1000);

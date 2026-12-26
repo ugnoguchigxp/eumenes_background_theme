@@ -14,6 +14,8 @@ import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
 import { createBambooPath } from "../src/stages/bamboo-path";
 import { bambooPath } from "../src/stages/bamboo-path/plan";
+import { createCockpit } from "../src/stages/rooms/cockpit";
+import { cockpitStages } from "../src/stages/rooms/cockpit-plan";
 import { createGardenPond } from "../src/stages/garden-pond";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { createGround } from "../src/stages/grounds";
@@ -49,7 +51,15 @@ const autumn = {
 	windowWide: 2.4,
 };
 type Variant = NonNullable<Work["stages"]>[string];
+const { cockpit } = cockpitStages;
+const classic = { style: "classic", sideWindows: "no" };
 const own: Record<string, [StagePlan, MakeStage, Variant?]> = {
+	cockpit: [cockpit, createCockpit],
+	"cockpit-classic": [
+		cockpit.as!(classic),
+		createCockpit,
+		{ like: "cockpit", values: classic },
+	],
 	"room-outside": [
 		room.as!(autumn),
 		createRoom,

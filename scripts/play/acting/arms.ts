@@ -1,5 +1,5 @@
 /** Arms whose palms come to lie on a thing. */
-import { Quaternion, Vector3 } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 import type { Built } from "./built";
 import type { Side } from "./people";
 import {
@@ -71,6 +71,105 @@ export type How = {
 
 /** How far an arm stretches, of its whole length. */
 const STRETCH = 0.985;
+const DEG = Math.PI / 180;
+/** Maximum anatomical elbow flexion angle (radians). */
+const MAX_ELBOW_BEND = 165 * DEG;
+
+const _proj = new Vector3();
+const _out = new Vector3();
+const _out0 = new Vector3();
+const _natChest = new Vector3();
+const _natWorld = new Vector3();
+const _projNat = new Vector3();
+const _latWorld = new Vector3();
+const _projLat = new Vector3();
+const _elbowDir = new Vector3();
+const _d = new Vector3();
+const _hingeChest = new Vector3();
+const _refH = new Vector3();
+const _crossH = new Vector3();
+const _y = new Vector3();
+const _x = new Vector3();
+const _z = new Vector3();
+const _vTmp = new Vector3();
+const _flexAxis = new Vector3();
+const _devAxis = new Vector3();
+const _rv = new Vector3();
+const _aim = new Quaternion();
+const _wristTurn = new Quaternion();
+const _qTwist = new Quaternion();
+const _qSwing = new Quaternion();
+const _mTmp = new Matrix4();
+
+const sq = (x: number) => (x > 0 ? x * x : 0);
+const twistAngle = (q: Quaternion, axis: Vector3) => {
+	const s = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
+	return Math.atan2(Math.sin(s), Math.cos(s));
+};
+const setBasisQuat = (q: Quaternion, x: Vector3, y: Vector3, z: Vector3) =>
+	q.setFromRotationMatrix(_mTmp.makeBasis(x, y, z));
+
+/** Holonomy-free humeral axial twist in chest frame, comparing elbow hinge axis to neutral lateral hinge. */
+function humeralTwist(dChest: Vector3, hingeChest: Vector3, g: 1 | -1) {
+	_refH.set(1, 0, 0).addScaledVector(dChest, -dChest.x);
+	if (_refH.lengthSq() < 0.04)
+		_refH.set(0, 0, -g).addScaledVector(dChest, g * dChest.z);
+	_refH.normalize();
+	_crossH.crossVectors(_refH, hingeChest);
+	return Math.atan2(_crossH.dot(dChest), _refH.dot(hingeChest));
+}
+
+function clampWristLocal(
+	wristTurn: Quaternion,
+	lower: Vector3,
+	hand: Built["hands"][Side],
+	g: 1 | -1,
+) {
+	// Decompose wristTurn into forearm axial twist and hand-local swing (left-multiply by inverse twist).
+	const round = twistAngle(wristTurn, lower);
+	const clampedPron = 20 * DEG + within(g * round - 20 * DEG, 108 * DEG, 0.88);
+	const clampedRound = g * clampedPron;
+	_qTwist.setFromAxisAngle(lower, round);
+	_qSwing.copy(_qTwist).invert().multiply(wristTurn);
+	if (_qSwing.w < 0)
+		_qSwing.set(-_qSwing.x, -_qSwing.y, -_qSwing.z, -_qSwing.w);
+	let swingClamped = false;
+	const sinH = Math.hypot(_qSwing.x, _qSwing.y, _qSwing.z);
+	if (sinH > 1e-6) {
+		const ang = 2 * Math.atan2(sinH, _qSwing.w);
+		const scale = ang / sinH;
+		_rv.set(_qSwing.x * scale, _qSwing.y * scale, _qSwing.z * scale);
+		_flexAxis
+			.copy(hand.across)
+			.addScaledVector(lower, -hand.across.dot(lower))
+			.normalize();
+		_devAxis.crossVectors(lower, _flexAxis).normalize();
+		const flex = _rv.dot(_flexAxis);
+		const dev = _rv.dot(_devAxis);
+		const r = Math.hypot(flex / (96 * DEG), dev / (92 * DEG));
+		if (r > 0.9) {
+			swingClamped = true;
+			const k = within(r, 1, 0.9) / r;
+			_rv
+				.copy(_flexAxis)
+				.multiplyScalar(flex * k)
+				.addScaledVector(_devAxis, dev * k);
+			const ang2 = _rv.length();
+			if (ang2 > 1e-6) {
+				_rv.divideScalar(ang2);
+				_qSwing.setFromAxisAngle(_rv, ang2);
+			} else {
+				_qSwing.identity();
+			}
+		}
+	}
+	// Keep raw axial twist on hand bone so ±180° flips never snap palm orientation; clamp forearm bones only.
+	return {
+		wristTurn: _qTwist.setFromAxisAngle(lower, round).multiply(_qSwing).clone(),
+		round: clampedRound,
+		swingClamped,
+	};
+}
 
 /** The turns that bring one palm there. `far`: how far the arm is stretched for it, as a part of its length. */
 export function arm(
@@ -113,6 +212,11 @@ export function arm(
 	const shoulderWorld = shoulderDelta
 		? bones.turn(`${side}_shoulder`).multiply(shoulderDelta)
 		: bones.turn(`${side}_shoulder`);
+	const shoulderInv = inverse(shoulderWorld);
+	const chestWorld = bones.names.includes("spine_3")
+		? bones.turn("spine_3")
+		: new Quaternion();
+	const chestInv = inverse(chestWorld);
 	const from = shoulderDelta
 		? bones.at(`${side}_shoulder`).add(
 				bones
@@ -122,34 +226,26 @@ export function arm(
 			)
 		: baseFrom;
 	const way = new Vector3(
-		g * Math.sin((aside * Math.PI) / 180),
+		g * Math.sin(aside * DEG),
 		-low,
-		-Math.cos((aside * Math.PI) / 180),
-	);
+		-Math.cos(aside * DEG),
+	).normalize();
 	if (poleFrame) way.applyQuaternion(poleFrame);
 
-	/** From a place for the wrist to the elbow. */
-	const bent = (wrist: Vector3) => {
-		const line = wrist.clone().sub(from);
-		const whole = line.length();
-		const far = clamp(
-			within(whole, (upper + fore) * STRETCH, 0.96),
-			Math.abs(upper - fore) + 0.03,
-			upper + fore,
-		);
-		line.normalize();
-		const cos = clamp(
-			(upper ** 2 + far ** 2 - fore ** 2) / (2 * upper * far),
-			-1,
-			1,
-		);
-		const out = way.clone().addScaledVector(line, -way.dot(line)).normalize();
-		const elbow = line
-			.clone()
-			.multiplyScalar(cos * upper)
-			.addScaledVector(out, Math.sqrt(1 - cos ** 2) * upper);
-		return { far, whole, out, elbow };
-	};
+	const minDist = Math.max(
+		Math.abs(upper - fore) + 0.03,
+		Math.sqrt(
+			Math.max(
+				0,
+				upper * upper +
+					fore * fore +
+					2 * upper * fore * Math.cos(MAX_ELBOW_BEND),
+			),
+		),
+	);
+	const alignLower = new Quaternion().setFromUnitVectors(lower, down);
+	const hinge = X.clone().applyQuaternion(inverse(hang));
+
 	/** The hand turned so that its palm looks into the thing, and its fingers go about that way. */
 	const turned = (fingers: Vector3) => {
 		const f = fingers.clone().addScaledVector(into, -fingers.dot(into));
@@ -166,55 +262,160 @@ export function arm(
 		);
 	};
 	// The straighter the arm, the more the fingers go on where it goes.
-	const line = palm.clone().sub(from);
-	const straight = eased(line.length() / (upper + fore), 0.55, 1.05);
-	const fingers_ = along.clone().lerp(line.normalize(), straight);
+	const lineRaw = palm.clone().sub(from);
+	const straight = eased(lineRaw.length() / (upper + fore), 0.55, 1.05);
+	const fingers_ = along.clone().lerp(lineRaw.normalize(), straight);
 	const turn = turned(own ? fingers_.normalize().lerp(own, firm) : fingers_);
-	const wrist = palm.clone().sub(hand.palm.clone().applyQuaternion(turn));
-	const { far, whole, out, elbow } = bent(wrist);
 
-	const y = elbow.clone().normalize().negate();
-	const x = new Vector3().crossVectors(y, out.clone().negate()).normalize();
-	const aim = frame(x, y, new Vector3().crossVectors(x, y)).multiply(hang);
-	const over = Math.acos(
-		clamp((upper ** 2 + fore ** 2 - far ** 2) / (2 * upper * fore), -1, 1),
-	);
-	const hinge = X.clone().applyQuaternion(inverse(hang));
-	const elbowTurn = all(
-		new Quaternion().setFromAxisAngle(hinge, over - Math.PI),
-		new Quaternion().setFromUnitVectors(lower, down),
-	);
-	const wristTurn = inverse(aim.clone().multiply(elbowTurn)).multiply(turn);
-	// The forearm takes half of what the hand is turned about it.
-	const spin =
-		2 *
-		Math.atan2(
-			new Vector3(wristTurn.x, wristTurn.y, wristTurn.z).dot(lower),
-			wristTurn.w,
+	const solveTwoBone = (wristPt: Vector3) => {
+		const line = wristPt.clone().sub(from);
+		const whole = line.length();
+		const far = clamp(
+			within(whole, (upper + fore) * STRETCH, 0.96),
+			minDist,
+			upper + fore,
 		);
-	const round = Math.atan2(Math.sin(spin), Math.cos(spin));
-	const armLocal = inverse(shoulderWorld).multiply(aim);
-	const uSpin =
-		2 *
-		Math.atan2(
-			new Vector3(armLocal.x, armLocal.y, armLocal.z).dot(down),
-			armLocal.w,
+		line.normalize();
+		const cos = clamp(
+			(upper ** 2 + far ** 2 - fore ** 2) / (2 * upper * far),
+			-1,
+			1,
 		);
-	const uRound = Math.atan2(Math.sin(uSpin), Math.cos(uSpin));
+		const sin = Math.sqrt(Math.max(0, 1 - cos ** 2));
+		const over = Math.acos(
+			clamp((upper ** 2 + fore ** 2 - far ** 2) / (2 * upper * fore), -1, 1),
+		);
+		const elbowTurn = all(
+			new Quaternion().setFromAxisAngle(hinge, over - Math.PI),
+			alignLower,
+		);
+		return { line, whole, cos, sin, elbowTurn };
+	};
+
+	const aimFor = (line: Vector3, cos: number, sin: number, outDir: Vector3) => {
+		_elbowDir.copy(line).multiplyScalar(cos).addScaledVector(outDir, sin);
+		_elbowDir.normalize();
+		_y.copy(_elbowDir).negate();
+		_x.crossVectors(_y, _vTmp.copy(outDir).negate());
+		if (_x.lengthSq() < 1e-8) _x.crossVectors(line, outDir);
+		_x.normalize();
+		_z.crossVectors(_x, _y);
+		return setBasisQuat(_aim, _x, _y, _z).multiply(hang);
+	};
+
+	const wrist0 = palm.clone().sub(hand.palm.clone().applyQuaternion(turn));
+	let { line, whole, cos, sin, elbowTurn } = solveTwoBone(wrist0);
+
+	// Singularity-free O(1) natural anatomical pole in chest frame.
+	const lineChest = line.clone().applyQuaternion(chestInv);
+	const upBend = eased(lineChest.y, -0.2, 0.7);
+	_natChest
+		.set(
+			g * 0.62,
+			-0.78 * (1 - 0.65 * Math.abs(lineChest.y)),
+			-0.55 + 1.25 * upBend,
+		)
+		.normalize();
+	_natWorld.copy(_natChest).applyQuaternion(chestWorld);
+	_projNat.copy(_natWorld).addScaledVector(line, -_natWorld.dot(line));
+	if (_projNat.lengthSq() < 1e-6)
+		_projNat.set(g, 0, 0).addScaledVector(line, -g * line.x);
+	_projNat.normalize();
+
+	_proj.copy(way).addScaledVector(line, -way.dot(line));
+	const projLen = _proj.length();
+	if (projLen > 1e-4) _out0.copy(_proj).divideScalar(projLen);
+	else _out0.copy(_projNat);
+
+	// Evaluate anatomical violation of caller pole in a single pass.
+	aimFor(line, cos, sin, _out0);
+	_d.copy(_elbowDir).applyQuaternion(chestInv);
+	_hingeChest.copy(_x).applyQuaternion(chestInv);
+	const dOut = g * _d.x;
+	const dUp = _d.y;
+	const dFwd = _d.z;
+	const hTw0 = humeralTwist(_d, _hingeChest, g);
+	_wristTurn.copy(_aim).multiply(elbowTurn).invert().multiply(turn);
+	const fRound0 = twistAngle(_wristTurn, lower);
+	const pron0 = g * fRound0;
+	const minFwd = clamp(-0.34 + 0.56 * dUp, -0.82, 0.02);
+	const vPostSup = 6 * sq(minFwd - dFwd);
+	const minOut = dFwd > 0.25 ? -0.55 * clamp((dFwd - 0.25) / 0.55) : -0.14;
+	const vMedial = 6 * sq(minOut - dOut);
+	const vUTwist = 5 * sq(Math.abs(hTw0) - 96 * DEG);
+	const vFTwist = 5 * (sq(pron0 - 120 * DEG) + sq(-80 * DEG - pron0));
+	const viol0 = vPostSup + vMedial + vUTwist + vFTwist;
+
+	const sing = eased(0.22 - projLen, 0, 0.18);
+	const danger = clamp(Math.max(sing, viol0 / (0.65 + viol0)));
+	if (danger > 0) {
+		_latWorld.set(g, 0, 0).applyQuaternion(chestWorld);
+		_projLat.copy(_latWorld).addScaledVector(line, -_latWorld.dot(line));
+		if (_projLat.lengthSq() > 1e-6) _projLat.normalize();
+		_out
+			.copy(_out0)
+			.multiplyScalar(1 - danger)
+			.addScaledVector(_projNat, danger)
+			.addScaledVector(_projLat, 0.35 * Math.sin(Math.PI * danger));
+		if (_out.lengthSq() > 1e-6) _out.normalize();
+		else _out.copy(_projNat);
+	} else {
+		_out.copy(_out0);
+	}
+
+	const out = _out.clone();
+	let aim = aimFor(line, cos, sin, out).clone();
+	let elbow = _elbowDir.clone().multiplyScalar(upper);
+	let wristRes = clampWristLocal(
+		inverse(aim.clone().multiply(elbowTurn)).multiply(turn),
+		lower,
+		hand,
+		g,
+	);
+
+	// One palm-preserving refinement pass gated strictly on swingClamped (no ±180° twist branch cut).
+	if (wristRes.swingClamped) {
+		const clampedHandWorld = aim
+			.clone()
+			.multiply(elbowTurn)
+			.multiply(wristRes.wristTurn);
+		const wrist2 = palm
+			.clone()
+			.sub(hand.palm.clone().applyQuaternion(clampedHandWorld));
+		const solved2 = solveTwoBone(wrist2);
+		({ line, whole, cos, sin, elbowTurn } = solved2);
+		_proj.copy(out).addScaledVector(line, -out.dot(line));
+		const out2 = _proj.lengthSq() > 1e-6 ? _proj.normalize().clone() : out;
+		aim = aimFor(line, cos, sin, out2).clone();
+		elbow = _elbowDir.clone().multiplyScalar(upper);
+		wristRes = clampWristLocal(
+			inverse(aim.clone().multiply(elbowTurn)).multiply(clampedHandWorld),
+			lower,
+			hand,
+			g,
+		);
+	}
+
+	const armLocal = shoulderInv.clone().multiply(aim);
+	const uRound = twistAngle(armLocal, down);
+	const clampedURound = within(uRound, 125 * DEG, 0.88);
 	const turns = new Map<string, Quaternion>([
 		[`${side}_shoulder`, shoulderTurn ?? bones.own(`${side}_shoulder`).clone()],
 		[`${side}_arm`, armLocal],
 		[
 			`${side}_arm_twist`,
-			new Quaternion().setFromAxisAngle(down, -0.5 * uRound),
+			new Quaternion().setFromAxisAngle(down, -0.5 * clampedURound),
 		],
 		[`${side}_elbow`, elbowTurn],
 		[
 			`${side}_forearm_twist`,
-			new Quaternion().setFromAxisAngle(lower, round / 2),
+			new Quaternion().setFromAxisAngle(lower, wristRes.round / 2),
 		],
-		[`${side}_forearm_wrist`, new Quaternion().setFromAxisAngle(lower, round)],
-		[`${side}_hand`, wristTurn],
+		[
+			`${side}_forearm_wrist`,
+			new Quaternion().setFromAxisAngle(lower, wristRes.round),
+		],
+		[`${side}_hand`, wristRes.wristTurn],
 		...fingers(
 			built,
 			side,
@@ -240,7 +441,6 @@ export const closed = (about: number) =>
 const ALONG = -1.5;
 /** Degrees that a closed fist bends each finger joint, when nothing is held. */
 const FIST_JOINTS = [82, 94, 65] as const;
-const DEG = Math.PI / 180;
 /** Fingers a little apart, laid round something wide, or folded into a fist when nothing is held. */
 export function fingers(
 	built: Pick<Built, "hands">,

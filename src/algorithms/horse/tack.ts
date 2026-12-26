@@ -81,7 +81,12 @@ export function tackOf(
 			wide: wide * 0.8,
 		});
 		for (const side of [1, -1]) {
-			const mouth = comesOut(flesh, put(0, 0.83, -0.045), [side, 0, 0], 0.3 * L);
+			const mouth = comesOut(
+				flesh,
+				put(0, 0.83, -0.045),
+				[side, 0, 0],
+				0.3 * L,
+			);
 			strap(
 				leather,
 				flesh,
@@ -102,7 +107,11 @@ export function tackOf(
 				const t = k / 14;
 				const [a, b] = [ends[0], ends[2]];
 				const at = add(scale(a, 1 - t), b, t);
-				const sag: V = [side * 0.085 * H * Math.sin(Math.PI * t), -0.055 * H * Math.sin(Math.PI * t), 0];
+				const sag: V = [
+					side * 0.085 * H * Math.sin(Math.PI * t),
+					-0.055 * H * Math.sin(Math.PI * t),
+					0,
+				];
 				const free = add(at, sag);
 				return flesh.far(...free) < 0.006 * H
 					? setOn(flesh, free, 0.006 * H)
@@ -119,7 +128,13 @@ export function tackOf(
 			const flat = add(at, [side, 0, 0], 0.016 * H);
 			const ahead = unit(add(along, [side, 0, 0], 0.34));
 			const face = unit(cross(out, ahead));
-			plate(flat, ahead, out, scale(face, Math.sign(face[0]) * side), 0.047 * H);
+			plate(
+				flat,
+				ahead,
+				out,
+				scale(face, Math.sign(face[0]) * side),
+				0.047 * H,
+			);
 		}
 	if (on === "girdle" || on === "blinders" || on === "saddle") {
 		const z = bones.spots.forearm[2] - 0.13 * H;
@@ -151,7 +166,9 @@ export function tackOf(
 	function ring(at: V, r: number) {
 		const own = outOf(flesh, at);
 		const middle = setOn(flesh, at, 0.004 * H);
-		const a = unit(sub(along, scale(own, along[1] * own[1] + along[2] * own[2])));
+		const a = unit(
+			sub(along, scale(own, along[1] * own[1] + along[2] * own[2])),
+		);
 		const b = cross(own, a);
 		const [ROUND, THIN] = [16, 5];
 		const thin = r * 0.17;
@@ -205,12 +222,14 @@ export function tackOf(
 				["neck3", Math.max(0, 1 - Math.abs(t - 0.45) * 2.6)],
 				["neck1", Math.max(0, t * 1.8 - 0.8)],
 			]);
-			return ([
-				[-0.5, 1],
-				[0.5, 1],
-				[0.5, -1],
-				[-0.5, -1],
-			] as const).map(([v, n]) =>
+			return (
+				[
+					[-0.5, 1],
+					[0.5, 1],
+					[0.5, -1],
+					[-0.5, -1],
+				] as const
+			).map(([v, n]) =>
 				leather.corner(
 					add(add(at, [0, v * broad, 0]), [side, 0, 0], n * 0.0015 * H),
 					[side * n, 0, 0],
@@ -221,7 +240,12 @@ export function tackOf(
 		for (let i = 1; i < rows.length; i++)
 			for (let k = 0; k < 4; k++) {
 				const n = (k + 1) % 4;
-				const quad = [rows[i - 1]![k]!, rows[i]![k]!, rows[i]![n]!, rows[i - 1]![n]!];
+				const quad = [
+					rows[i - 1]![k]!,
+					rows[i]![k]!,
+					rows[i]![n]!,
+					rows[i - 1]![n]!,
+				];
 				leather.face(...(side > 0 ? quad.toReversed() : quad));
 			}
 	}

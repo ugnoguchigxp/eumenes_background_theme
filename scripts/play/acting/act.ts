@@ -16,14 +16,15 @@ import type { Around, Hold, PropDrawn } from "../../../src/player";
 import { gathersAt } from "../../../src/player/spells";
 import { archerFeet, atBow, targetOf } from "./archery";
 import { supported } from "./arming";
-import { arm, laid, onTheWay } from "./arms";
+import { arm, between as betweenHand, handAt, laid, onTheWay } from "./arms";
 import { type Built, rootAt } from "./built";
 import { bladedFeet, isBladed, twoHanded, wound } from "./blades";
 import { braced, castNow, castWith } from "./casting";
 import { onRoad, roadAhead, shaken, steering } from "./driving";
 import { foldedBy, lounged } from "./lounging";
 import { choreOn, rubbing, turnedIn, washing, wipedBy } from "./chores";
-import { bentToAsk, lookingDown } from "./asking";
+import { atItsFoot, bentToAsk, headUp } from "./asking";
+import { digging, planned, type Plan as Digging, shovelIn } from "./digging";
 import { type Dressing, dressings, inReach, nods, onItsWay } from "./dressing";
 import { feeling } from "./feeling";
 import {
@@ -139,6 +140,7 @@ export function acting(
 	const lifts = new WeakMap<object, Map<string, Lifting>>();
 	const carries = new WeakMap<object, Carrying>();
 	const leans = new WeakMap<object, Map<string, number>>();
+	const paths = new WeakMap<object, Map<string, Digging>>();
 	const falls = new Map<string, Flat>();
 	const singles = new WeakMap<Hold, Hold>();
 	const sitter = sitting(built);
@@ -352,8 +354,18 @@ export function acting(
 		};
 		const tool =
 			use && holdable ? toolOf(now, holdable, around, back) : undefined;
+		const digs = (own: Tool, hole: Vector3) => {
+			const shovel = shovelIn(own, wrong);
+			const all = kept(paths, now.use!.lies!, () => new Map<string, Digging>());
+			const key = `${where} ${shovel.low}`;
+			const stood = both((side) => within(on.feet[side], root));
+			const path = all.get(key) ?? planned(built, shovel, hole, stood, grounds);
+			all.set(key, path);
+			return digging(built, now.use!, shovel, hole, path);
+		};
 		const grounds = groundOn(root, around);
 		const where = `${now.at} ${now.yaw}`;
+		const digger = now.use?.how === "dig" && tool?.on && digs(tool, tool.on);
 		const seat = sits && sitter.seated(bones, sits, grounds, where);
 		const steers = sits?.wheel && steering(sits, around, grounds);
 		if (sits && seat) {
@@ -489,7 +501,7 @@ export function acting(
 			const near =
 				dress?.near ??
 				work ??
-				(use && tool?.on && strokeOf(now, tool, root, around));
+				(use && tool?.on && !digger && strokeOf(now, tool, root, around));
 			if (near) {
 				const { plan, high } = near;
 				const { bends } = (dress ?? work?.use ?? use)!;
@@ -499,6 +511,11 @@ export function acting(
 				const part = { back: bends.back, knees: bends.knees * plan.knees };
 				bent = crouched(bones, built, part, much, plan.ahead(bends.when, much));
 				if (dress) tips = dress.sways(bones);
+				hang();
+			} else if (digger) {
+				standing = stands();
+				feet = digger.feet(feet, grounds);
+				bent = digger.bends(bones);
 				hang();
 			} else if (use?.bends.knees) {
 				// (Nothing lies there: they only make themselves smaller behind what they hold.)
@@ -531,6 +548,7 @@ export function acting(
 					much: looks,
 				};
 		}
+		if (now.asks && !shows) gaze.work = atItsFoot(now.asks, back);
 		if (sits?.wheel?.road && !gaze.work)
 			gaze.work = {
 				at: roadAhead(built.eyes),
@@ -595,7 +613,7 @@ export function acting(
 		if (tells) nod.multiply(tells.nod);
 		if (stirs) nod.multiply(stirs.nod);
 		if (now.nods !== undefined) nod.multiply(nodding(now.nods));
-		if (now.asks && !shows) nod.multiply(lookingDown(now.asks));
+		if (now.asks && !shows) nod.multiply(headUp(now.asks));
 		if (felt) nod.multiply(felt.nod);
 		if (jolt) nod.multiply(jolt);
 		// (With their eyes on the ground before them, but for what they look at.)
@@ -621,7 +639,11 @@ export function acting(
 			const manner = hand
 				? offering(carry!.aside, hand.lean, low)
 				: use
-					? mannerIn(now.use!.how, carry!.aside, use.much, low)
+					? {
+							...mannerIn(now.use!.how, carry!.aside, use.much, low),
+							// (Their shoulders go after a shovel that they lean on.)
+							...(digger && { protract: PRESSES * use.much }),
+						}
 					: mannerOf(carry?.aside, full, low);
 			// (Bent to what is to be cut or struck, they have it at the end of the same arm as when they stand.)
 			const from = (use && standing) || bones;
@@ -635,7 +657,9 @@ export function acting(
 				// (What comes to their head comes to where that is: so they turn it first.)
 				gaze.held?.(place);
 				looked(bones, built, gaze, level, nod);
-				place = usedAt(bones, tool, now.use!.how, use, place, level, manner);
+				place = digger
+					? digger.place(bones, place)
+					: usedAt(bones, tool, now.use!.how, use, place, level, manner);
 			}
 			const at =
 				now.hands?.act === "take"
@@ -644,11 +668,13 @@ export function acting(
 						? holdable
 						: shown
 							? shownBy(holdable, use.much, rounds)
-							: now.use!.how === "stir"
-								? turnedIn(holdable, tool!.used, use.much)
-								: one
-									? holdable
-									: rubbing(holdable, use);
+							: digger
+								? digger.grips(holdable, bones, place)
+								: now.use!.how === "stir"
+									? turnedIn(holdable, tool!.used, use.much)
+									: one
+										? holdable
+										: rubbing(holdable, use);
 			// (Whoever has given it lets go of it where the two had it, wherever the other takes it.)
 			const touching = now.hands?.act === "give" && !now.holds ? meet! : place;
 			for (const { side, grip } of gripped(at)) {
@@ -712,7 +738,10 @@ export function acting(
 		}
 		if (dress) {
 			// (Their own head first: what they do is done at it.)
-			if (dress.self) looked(bones, built, gaze, level, nod);
+			if (dress.self) {
+				gaze.round = 28;
+				looked(bones, built, gaze, level, nod);
+			}
 			if (dress.thing) {
 				const place = dressedBy(bones, standing, dress, now, on.walks);
 				if (now.holds) holds = root.clone().multiply(place);
@@ -880,9 +909,9 @@ export function acting(
 		const carry = kept(carries, base, () => carrying(built, base));
 		const way = dress.how === "take-off" ? 1 - dress.way : dress.way;
 		const manner = {
-			...mannerOf(mix(carry.aside, over ? 58 : 46, way), 1),
+			...mannerOf(mix(carry.aside, over ? (self ? 108 : 58) : 46, way), 1),
 			firm: 1 - 0.5 * way,
-			low: mix(0.25, over ? 0.1 : 0.4, way),
+			low: mix(0.25, over ? (self ? 0.65 : 0.1) : 0.4, way),
 		};
 		let place = to;
 		if (holds !== undefined) {
@@ -898,14 +927,24 @@ export function acting(
 			place = inReach(bones, built, grips, goes, manner);
 		}
 		for (const { side, grip } of gripped(grips)) {
-			const { turns } = arm(
-				bones,
-				built,
-				side,
-				touched(grip, place, off),
-				manner,
-			);
-			laid(bones, turns, reach);
+			const target = touched(grip, place, off);
+			if (reach < 1) {
+				const hand = handAt(bones, built, side);
+				const way = betweenHand(
+					hand,
+					{ ...target, along: target.along ?? hand.along! },
+					reach,
+				);
+				const arc = Math.sin(Math.PI * reach);
+				const g = side === "left" ? 1 : -1;
+				way.palm.z += (over ? 0.22 : 0.12) * arc;
+				way.palm.x += g * (over ? 0.14 : 0.06) * arc;
+				const { turns } = arm(bones, built, side, way, manner);
+				laid(bones, turns, eased(reach, 0, 0.12));
+			} else {
+				const { turns } = arm(bones, built, side, target, manner);
+				laid(bones, turns, 1);
+			}
 		}
 		return place.clone().multiply(drawn);
 	}
@@ -963,9 +1002,12 @@ export function acting(
 		if (on === undefined)
 			return { ...own, on: new Vector3(...used.at).applyMatrix4(there) };
 		const prop = around.prop(on);
+		// (What is dug has no top: it is where the ground is.)
 		const at = chores(how)
 			? choreOn(how, prop, () => topOf(prop))
-			: ([0, how === "pour" ? prop.fills!.brim : topOf(prop), 0] as const);
+			: how === "dig"
+				? ([0, 0, 0] as const)
+				: ([0, how === "pour" ? prop.fills!.brim : topOf(prop), 0] as const);
 		return {
 			...own,
 			on: new Vector3(...at).applyMatrix4(there),
@@ -1214,6 +1256,7 @@ export function acting(
 			ready: [40, 0.35, 0.8],
 			slash: [58, 0.35, 0.4],
 			parry: [70, 0.3, 0.3],
+			dig: [60, 0.1, 0.4],
 		}[how as "drink"] as [number, number, number];
 		const shows = how === "show";
 		return {
@@ -1289,6 +1332,8 @@ export function acting(
 /** How far before whoever keeps a blow off with both arms these are, of how far they reach; and metres that they are below their shoulders. */
 const ARMS = 0.58;
 const BELOW = 0.25;
+/** Degrees that shoulders go forward which lean on a shovel. */
+const PRESSES = 14;
 /** How far open it is that the arms are to be able to follow: they let go a little before. */
 const MOSTLY = 0.6;
 /** The same turned about a place, by so many radians to the left. */

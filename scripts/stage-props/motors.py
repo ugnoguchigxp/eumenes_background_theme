@@ -10,7 +10,7 @@ from kit import Part, ball, block, lathe, tube
 
 # What is turned here is made standing up, and laid so that its top looks at those who watch (-y).
 FACE = Matrix.Rotation(math.pi / 2, 4, "X")
-TURN = [Matrix.Rotation(-math.pi / 2 * k, 4, "Y") for k in range(4)]
+TURN = [Matrix.Rotation(math.pi / 2 * k, 4, "Y") for k in range(4)]
 
 
 def disc(rows, n, at):
@@ -59,7 +59,7 @@ def star(r, at, points=4, thin=0.28):
 
 R_OUT, R_IN, DEEP = 0.60, 0.49, 0.30
 STUFFS_OF = {
-    "dream": dict(ring="glow-gold", pole="glow-gold", coil="glow-copper", iron="glow-pale", bar="glow-copper", foot="glow-gold"),
+    "dream": dict(ring="glow-slate", pole="glow-slate", coil="glow-copper", iron="glow-pale", bar="glow-copper", foot="glow-slate"),
     "steel": dict(ring="iron", pole="iron", coil="copper", iron="steel", bar="brass", foot="iron"),
 }
 
@@ -215,7 +215,7 @@ def lines(part, of, to, r):
 def sketch(of):
     kit.fresh()
     still = Part("still")
-    if of == "sand":
+    if of == "sandsketch":
         places, faces = lathe([(0.74, 0.0), (0.70, 0.010), (0.55, 0.013)], 28, False)
         still.add(places, faces, "sand")
         lines(still, "sand-deep", Matrix.Translation((0, 0, 0.014)) @ Matrix.Scale(1.18, 4), 0.012)
@@ -230,4 +230,4 @@ def sketch(of):
         still.add(*block((1.00, 0.07, 0.030), (0, -0.045, 0.488), 0.006), "pine")
     objects = [still.built(40)]
     kit.opened(objects, far=0.04, least=0.7)
-    kit.told(f"motorsketch-{of}", objects, f"motorsketch-{of}")
+    kit.told(of, objects, of)

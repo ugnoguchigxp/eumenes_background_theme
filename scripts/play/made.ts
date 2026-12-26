@@ -157,7 +157,7 @@ export const made: Readonly<Record<string, Made>> = {
 		can: [],
 		make: onStage(drivingseat, {
 			means:
-				"A seat out of a car, a lorry or a bus with a wheel, to drive on: it stands where it is, and only the wheel and whoever drives move. While nobody sits there the wheel stands on its arm to the left of whoever comes to it. Without a wheel it is the seat beside",
+				"A seat out of a car, a lorry or a bus with a wheel, to drive on, or out of an aeroplane with a yoke: it stands where it is, and only the wheel and whoever drives move. While nobody sits there the wheel stands on its arm to the left of whoever comes to it, and the yoke before them. Without a wheel it is the seat beside",
 			grained: true,
 		}),
 	},
@@ -244,7 +244,7 @@ export const made: Readonly<Record<string, Made>> = {
 		backs: true,
 		make: onStage(photo, {
 			means:
-				"A large screen on two feet with a photograph on it, of a horse in a meadow or of a car on a road, and under it a strip with what is said that it shows. It stands behind whoever is at its mark, faces where they do and takes up the ground to both sides, so its mark is best left empty; nobody moves it",
+				"A large screen on two feet: a photograph of a horse or a car, and what is said that it shows. It stands behind its mark, which is best left empty; nobody moves it",
 			most: { wide: 1.8 },
 		}),
 	},

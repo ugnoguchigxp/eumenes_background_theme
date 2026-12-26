@@ -5,6 +5,7 @@
 import {
 	type CameraHow,
 	type Judgement,
+	lulls,
 	madeOf,
 	type Registered,
 	sceneAt,
@@ -12,6 +13,7 @@ import {
 	timetables,
 	withOwn,
 } from "../../src/play";
+import type { Frame, Size } from "../../src/play/film";
 import { filmed } from "../../src/player/camera";
 import { filmings, namesIn } from "../play/japanese";
 import { type Hidden, hiddenFrom } from "./hidden";
@@ -63,7 +65,8 @@ const seconds = (all: readonly Cut[]) =>
 	all.reduce((sum, { from, to }) => sum + to - from, 0);
 /** It goes somewhere by itself: along with somebody, or nearer. */
 const goes = ({ how, camera }: Cut) =>
-	how !== undefined && (!!camera?.way || how === "push-in");
+	how !== undefined &&
+	(!!camera?.way || !!camera?.frame?.moves || how === "push-in");
 
 /** What keeps the camera from going along with somebody. */
 function why(who: string, scene: Scene, beat: Beat, walks: readonly string[]) {
@@ -76,7 +79,7 @@ function why(who: string, scene: Scene, beat: Beat, walks: readonly string[]) {
 	});
 	if (events.some((it) => it.do === "shot"))
 		return { why: "その組に shot が書いてある" };
-	if (scene.seen !== "by-rule") return { why: "場面に seen: by-rule が無い" };
+	if (!scene.seen) return { why: "場面に seen が無い" };
 	if (events.some((it) => it.do === "drift"))
 		return { why: "同じ組で物が流れる" };
 	if (others.length) return { why: "同じ組で、ほかの人も話すか動く", others };
@@ -99,6 +102,8 @@ type Taken = {
 		others?: readonly string[];
 	}[];
 	hidden: Hidden[];
+	/** Where nobody is heard for too long, by the seconds from its beginning: into the next scene, if that begins so. */
+	mute: { from: number; long: number }[];
 };
 export function takenIn(
 	judged: Judgement,
@@ -109,12 +114,15 @@ export function takenIn(
 	const { scenes } = work;
 	const all = withOwn(work, registered);
 	const { bodies } = acting;
-	return timetables(judged, registered, { bodies }).map((table) => {
+	const tables = timetables(judged, registered, { bodies });
+	const mute = lulls(tables.map((it) => ({ ...it, people: new Map() })));
+	return tables.map((table) => {
 		const scene = scenes.find(({ id }) => id === table.scene)!;
 		const cuts = cutsOf(table, work, all, acting);
 		const missed = [...table.people].flatMap(([who, { moves }]) =>
 			moves.flatMap((it) => {
-				if (it.act !== "walk") return [];
+				// (A film goes along with whoever walks, or has all of their way in the picture.)
+				if (it.act !== "walk" || scene.seen === "as-film") return [];
 				const [a, b] = [it.steps[0]!.at, it.steps.at(-1)!.at];
 				const metres = Math.hypot(b[0] - a[0], b[1] - a[1]);
 				if (metres < FAR) return [];
@@ -140,15 +148,66 @@ export function takenIn(
 		);
 		const hidden = hiddenFrom(table, work, all, acting);
 		const long = table.to - table.from;
-		return { scene: table.scene, long, cuts, missed, hidden };
+		return {
+			scene: table.scene,
+			long,
+			cuts,
+			missed,
+			hidden,
+			mute: mute
+				.filter(({ from }) => from >= table.from && from < table.to)
+				.map((it) => ({ from: it.from - table.from, long: it.to - it.from })),
+		};
 	});
+}
+
+/** In words, how a picture of a film is taken (../../src/play/film.ts). */
+const takenSizes: Record<Size, string> = {
+	close: "顔だけ",
+	chest: "胸から上",
+	knees: "ひざから上",
+	whole: "全身",
+	far: "引きで",
+};
+const fromSides: Record<Frame["from"], string> = {
+	front: "前から",
+	side: "横から",
+	back: "後ろから",
+};
+const movings: Record<NonNullable<Frame["moves"]>, string> = {
+	in: "ゆっくり寄る",
+	out: "ゆっくり離れる",
+	round: "回りこむ",
+	with: "付いていく",
+};
+
+const MOVING = {
+	in: "push-in",
+	out: "pull-out",
+	round: "round",
+	with: "follow",
+} as const;
+/** What the camera does in it that is counted: in a film most pictures are but nearer. */
+function kindOf({ how, camera }: Cut): CameraHow | undefined {
+	const frame = how && camera?.frame;
+	if (!frame) return how;
+	if (frame.moves) return MOVING[frame.moves];
+	if (frame.past) return "over-shoulder";
+	return frame.size === "close" ? "face" : undefined;
 }
 
 /** All of it for people to read. */
 export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 	const { work } = judged;
 	const nameOf = namesIn(work);
-	const said = ({ shot, of, how, camera, from, to }: Cut) => {
+	const said = ({ shot, of, how, camera, from: at, to }: Cut) => {
+		const frame = how && camera?.frame;
+		if (frame) {
+			const names = frame.of.flatMap((it) => (it ? [nameOf(it.id)] : []));
+			const moves = frame.moves ? `、${movings[frame.moves]}` : "";
+			const from = frame.past ? "肩越しに" : fromSides[frame.from];
+			return `${(to - at).toFixed(0)}秒 ${names.join("と")}を${from}${takenSizes[frame.size]}${moves}`;
+		}
 		const whos = [...new Set(of?.heads.map(({ who }) => nameOf(who)))];
 		const taken = how
 			? filmings[how]
@@ -157,9 +216,9 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 				: `「${nameOf(shot)}」のまま`;
 		const lost =
 			camera && camera.how !== how ? `。${filmings[camera.how]}所が無い` : "";
-		return `${(to - from).toFixed(0)}秒 ${taken}${whos.length ? `（${whos.join("・")}${lost}）` : ""}`;
+		return `${(to - at).toFixed(0)}秒 ${taken}${whos.length ? `（${whos.join("・")}${lost}）` : ""}`;
 	};
-	const scenes = all.map(({ scene, long, cuts, missed, hidden }, i) => {
+	const scenes = all.map(({ scene, long, cuts, missed, hidden, mute }, i) => {
 		const { title, stage } = work.scenes.find(({ id }) => id === scene)!;
 		const same = cuts.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
 		const still = cuts.filter((it) => !goes(it));
@@ -172,6 +231,10 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 			...hidden.map(
 				({ who, by, from, to, does, words }) =>
 					`${does === "says" ? "話す" : "歩く"}${nameOf(who)}が、${nameOf(by)}の後ろに ${(to - from).toFixed(1)}秒隠れる（場面の ${from.toFixed(0)}秒から${words ? `、「${words.slice(0, 14)}…」のころ` : ""}）`,
+			),
+			...mute.map(
+				({ from, long }) =>
+					`だれも話さない所が ${long.toFixed(1)}秒続く（場面の ${from.toFixed(0)}秒から。題材の試験は 5秒まで）`,
 			),
 			...(long > LONG && !cuts.some(({ how }) => how)
 				? ["付いていく・肩越し・顔・寄るが、1つも無い"]
@@ -190,7 +253,7 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 	});
 	const cuts = all.flatMap((it) => it.cuts);
 	const counted = Object.entries(filmings).map(([how, name]) => {
-		const own = cuts.filter((it) => it.how === how);
+		const own = cuts.filter((it) => kindOf(it) === how);
 		return `${name} ${own.length}回・${seconds(own).toFixed(0)}秒`;
 	});
 	const part = (100 * seconds(cuts.filter(goes))) / (seconds(cuts) || 1);

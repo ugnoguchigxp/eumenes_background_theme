@@ -1,5 +1,6 @@
 /** Gestures that stand for a word: me, who knows, listen, hush, so big, one two three; a face behind a hand, and eyes under one. */
 import { Quaternion, Vector3 } from "three";
+import { KNOCKS, knocksIn } from "../../../src/play/gestures";
 import { laid } from "./arms";
 import { by, type Goes, onHead } from "./at-head";
 import type { Built } from "./built";
@@ -102,8 +103,8 @@ export function counted(
 	);
 }
 
-/** Metres that a table is high, as rooms have it, with a fist on it; from one knock to the next, and when the first is. */
-const [TABLE, KNOCKS, KNOCK] = [0.79, 0.52, 0.95] as const;
+/** Metres that a table is high, as rooms have it, with a fist on it. */
+const TABLE = 0.755;
 /** Knuckles on the table before them: the hand comes up slowly and goes down fast. */
 export function rapped(
 	bones: Bones,
@@ -111,36 +112,47 @@ export function rapped(
 	side: Side,
 	much: number,
 	since: number,
+	long: number,
 ) {
-	const t = (((since - KNOCK) / KNOCKS) % 1) + (since < KNOCK ? 1 : 0);
+	const { first, every } = KNOCKS;
+	const last = knocksIn(long).at(-1) ?? first;
+	// (After the last it stays up as the hand goes back to the lap.)
+	const t =
+		(((Math.min(since, last + 0.5 * every) - first) / every) % 1) +
+		(since < first ? 1 : 0);
 	const up =
-		since < KNOCK - KNOCKS
+		since < first - every
 			? 1
-			: Math.sin(Math.PI * clamp(t < 0.78 ? (t / 0.78) * 0.62 : 0.62 + ((t - 0.78) / 0.22) * 0.38));
+			: Math.sin(
+					Math.PI *
+						clamp(
+							t < 0.78 ? (t / 0.78) * 0.62 : 0.62 + ((t - 0.78) / 0.22) * 0.38,
+						),
+				);
 	const down = clamp(
-		(TABLE + 0.07 * up - bones.at(`${side}_arm`).y) / built.arm,
+		(TABLE + 0.09 * up - bones.at(`${side}_arm`).y) / built.arm,
 		-0.97,
 		0,
 	);
-	const ahead = Math.min(0.66, Math.sqrt(Math.max(0.04, 0.95 - down * down)));
+	const ahead = Math.min(0.8, Math.sqrt(Math.max(0.04, 0.97 - down * down)));
 	const wrist = 0.42 * up;
 	laid(
 		bones,
-		put(bones, built, side, {
-			at: [-0.12, down, ahead],
-			into: [0, -Math.cos(wrist), Math.sin(wrist)],
-			along: [-0.16, Math.sin(wrist) - 0.12, Math.cos(wrist)],
-			aside: 30,
-			curl: 1,
-			low: 0.9,
-		}),
+		fingered(
+			(curl) =>
+				put(bones, built, side, {
+					at: [-0.12, down, ahead],
+					into: [0, -Math.cos(wrist), Math.sin(wrist)],
+					along: [-0.16, Math.sin(wrist) - 0.12, Math.cos(wrist)],
+					aside: 30,
+					curl,
+					low: 0.9,
+				}),
+			() => 1,
+		),
 		much,
 	);
 }
-/** The seconds after it has begun at which knuckles strike the table, of so many. */
-export const knocks = (many: number) =>
-	Array.from({ length: many }, (_, k) => KNOCK + k * KNOCKS);
-
 /** So big: two palms that go apart before them. */
 export function measured(
 	bones: Bones,

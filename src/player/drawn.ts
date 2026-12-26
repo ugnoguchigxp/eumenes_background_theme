@@ -4,10 +4,18 @@
  * and lie by the stage's own x and z.
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
-import type { HorseNow } from "../algorithms/horse/motion";
 import type { Shine } from "../parts/shine";
 import type { StageCue } from "../parts/stage-light";
-import type { Body, BowNow, Hour, Lying, PersonNow, Use, Worn } from "../play";
+import type {
+	Body,
+	BowNow,
+	Hour,
+	LifeNow,
+	Lying,
+	PersonNow,
+	Use,
+	Worn,
+} from "../play";
 
 type V = readonly [number, number, number];
 /** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
@@ -166,11 +174,11 @@ export type PropDrawn = {
 		gives: V;
 	};
 	/** There if it is alive: has it be as it is `now`; and where the middle of its head is then, from its own. */
-	lives?: { set(now: HorseNow): void; head(): V };
+	lives?: { set(now: LifeNow): void; head(): V };
 	/** There if it runs by itself once it has come open: has it be as it is so many seconds after that, or before it if less than 0. */
 	runs?(seconds: number): void;
-	/** There if people go along in it: has what moves of it be as it is when it has gone so many metres. */
-	rolls?(gone: number, left: number): void;
+	/** There if people go along in it: has what moves of it be as it is when it has gone so many metres. What draws it breathes by the `second`. */
+	rolls?(gone: number, left: number, second?: number): void;
 	/**
 	 * There if it is worked where it stands: where a hand is, the right one, that has it so far in its second state; or that
 	 * `shuts` it again.

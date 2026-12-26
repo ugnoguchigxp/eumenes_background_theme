@@ -1,0 +1,3861 @@
+{
+	"format": 2,
+	"title": "計算のできる馬（賢いハンス）",
+	"seed": 1904,
+	"cast": [
+		{
+			"id": "osten",
+			"name": "フォン・オステン",
+			"person": {
+				"seed": 1904,
+				"sex": 1,
+				"age": 68,
+				"blend": "northEuropean",
+				"body": {
+					"weight": 0.1,
+					"height": 0.3
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "fedora",
+					"hatColour": "#2e2b2c"
+				},
+				"look": {
+					"hair": "white",
+					"beard": "longFull",
+					"browFurrow": 0.25
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "none",
+					"top": "bandShirt",
+					"over": "longCoat",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#d9d4c8",
+					"overColour": "#3c3a40",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "older-man-sharp"
+			}
+		},
+		{
+			"id": "pfungst",
+			"name": "プフングスト",
+			"person": {
+				"seed": 1905,
+				"sex": 1,
+				"age": 30,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "moustache"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "tie",
+					"top": "bandShirt",
+					"over": "waistcoat",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#5b6a66",
+					"bottomColour": "#4b4a4c",
+					"shoeColour": "#5b4334"
+				}
+			},
+			"voice": {
+				"name": "young-man-serious"
+			}
+		},
+		{
+			"id": "stumpf",
+			"name": "シュトゥンプ教授",
+			"person": {
+				"seed": 1906,
+				"sex": 1,
+				"age": 56,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "sweptBack",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "trimmed"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "bowTie",
+					"top": "bandShirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#4a4148",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				}
+			},
+			"voice": {
+				"name": "man-calm"
+			}
+		},
+		{
+			"id": "schillings",
+			"name": "シリングス",
+			"person": {
+				"seed": 1907,
+				"sex": 1,
+				"age": 39,
+				"blend": "northEuropean",
+				"body": {
+					"muscle": 0.5
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "bigMoustache"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "none",
+					"top": "shirt",
+					"over": "blazer",
+					"bottom": "chinos",
+					"shoes": "tallBoots",
+					"topColour": "#d8cdb0",
+					"overColour": "#8a7c5c",
+					"bottomColour": "#9b8c6a",
+					"shoeColour": "#5b4334"
+				}
+			}
+		},
+		{
+			"id": "grete",
+			"name": "グレーテ",
+			"person": {
+				"seed": 1908,
+				"sex": -1,
+				"age": 34,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "bun",
+					"hat": "strawHat",
+					"hatColour": "#c8b89a"
+				},
+				"look": {
+					"hair": "darkBlond"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "none",
+					"top": "blouse",
+					"over": "none",
+					"bottom": "longSkirt",
+					"shoes": "leather",
+					"topColour": "#ece2c9",
+					"bottomColour": "#5f7288",
+					"shoeColour": "#5b4334"
+				}
+			},
+			"voice": {
+				"name": "woman-lively"
+			}
+		},
+		{
+			"id": "otto",
+			"name": "オットー",
+			"person": {
+				"seed": 1909,
+				"sex": 1,
+				"age": 41,
+				"blend": "northEuropean",
+				"body": {
+					"weight": 0.7
+				},
+				"hair": {
+					"kind": "short",
+					"hat": "strawHat",
+					"hatColour": "#d6c69c"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "moustache"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "bowTie",
+					"top": "shirtVest",
+					"over": "none",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#e3ddcf",
+					"bottomColour": "#77684f",
+					"shoeColour": "#5b4334"
+				}
+			},
+			"voice": {
+				"name": "man-rough"
+			}
+		},
+		{
+			"id": "visitor",
+			"name": "見物の紳士",
+			"person": {
+				"seed": 1910,
+				"sex": 1,
+				"age": 50,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "short",
+					"hat": "strawHat",
+					"hatColour": "#bfae8c"
+				},
+				"look": {
+					"hair": "grey",
+					"beard": "moustache"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "tie",
+					"top": "bandShirt",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#6f7f8c",
+					"bottomColour": "#8b8577",
+					"shoeColour": "#5b4334"
+				}
+			}
+		},
+		{
+			"id": "director",
+			"name": "サーカスの団長",
+			"person": {
+				"seed": 1911,
+				"sex": 1,
+				"age": 53,
+				"blend": "northEuropean",
+				"body": {
+					"weight": 0.9
+				},
+				"hair": {
+					"kind": "sweptBack",
+					"hat": "topHat",
+					"hatColour": "#2f2c30"
+				},
+				"look": {
+					"hair": "darkBrown",
+					"beard": "bigMoustache"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "bowTie",
+					"top": "bandShirt",
+					"over": "longCoat",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#74404a",
+					"bottomColour": "#42424a",
+					"shoeColour": "#302f34"
+				}
+			}
+		},
+		{
+			"id": "vet",
+			"name": "獣医",
+			"person": {
+				"seed": 1912,
+				"sex": 1,
+				"age": 44,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "short",
+					"hat": "bowler",
+					"hatColour": "#4a413b"
+				},
+				"look": {
+					"hair": "auburn",
+					"beard": "goatee"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "none",
+					"top": "bandShirt",
+					"over": "wrapCoat",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#7e8470",
+					"bottomColour": "#5c574f",
+					"shoeColour": "#302f34"
+				}
+			}
+		},
+		{
+			"id": "engineer",
+			"name": "いまの研究者",
+			"person": {
+				"seed": 2019,
+				"sex": -1,
+				"age": 33,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "bob",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown"
+				},
+				"wear": {
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "round",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"necklace": "none",
+					"top": "sweater",
+					"over": "none",
+					"bottom": "slim",
+					"shoes": "sneakers",
+					"topColour": "#7f8f84",
+					"bottomColour": "#47505e",
+					"shoeColour": "#ece9e1"
+				}
+			},
+			"voice": {
+				"name": "young-woman-dry"
+			}
+		}
+	],
+	"sound": {
+		"told": {
+			"name": "young-woman-calm"
+		}
+	},
+	"props": [
+		{
+			"id": "hans",
+			"name": "ハンス",
+			"prop": "horse",
+			"values": {
+				"breed": "trotter",
+				"coat": "black",
+				"star": "star",
+				"tack": "halter"
+			}
+		},
+		{
+			"id": "hans-blind",
+			"name": "目かくしのハンス",
+			"prop": "horse",
+			"values": {
+				"breed": "trotter",
+				"coat": "black",
+				"star": "star",
+				"tack": "blinders"
+			}
+		},
+		{
+			"id": "carrot",
+			"name": "にんじん",
+			"prop": "carrot"
+		},
+		{
+			"id": "pins",
+			"name": "木のピン",
+			"prop": "skittles",
+			"values": {
+				"many": 3
+			}
+		},
+		{
+			"id": "eight",
+			"name": "八の札",
+			"prop": "board",
+			"values": {
+				"kind": "white",
+				"words": "8",
+				"letters": 0.42,
+				"wide": 0.6,
+				"from": "middle",
+				"stands": "easel"
+			}
+		},
+		{
+			"id": "notes",
+			"name": "手帳",
+			"prop": "letter",
+			"values": {
+				"wide": 0.14,
+				"deep": 0.2,
+				"stuff": "pages"
+			}
+		},
+		{
+			"id": "pencil",
+			"name": "鉛筆",
+			"prop": "pen",
+			"values": {
+				"like": "pencil"
+			}
+		},
+		{
+			"id": "report",
+			"name": "報告書",
+			"prop": "letter"
+		},
+		{
+			"id": "screen-horse",
+			"name": "馬の写真の画面",
+			"prop": "photo",
+			"values": {
+				"shows": "horse",
+				"says": "これは、馬"
+			}
+		},
+		{
+			"id": "screen-car",
+			"name": "車の写真の画面",
+			"prop": "photo",
+			"values": {
+				"shows": "car",
+				"says": "これは、馬"
+			}
+		}
+	],
+	"stages": {
+		"yard": {
+			"name": "アパートの中庭",
+			"like": "apartment-court"
+		},
+		"tent": {
+			"name": "中庭のテントの中",
+			"like": "canvas-tent"
+		},
+		"lab": {
+			"name": "大学の研究室",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6,
+				"high": 3.6,
+				"windows": 2,
+				"wallStuff": "sage-wall",
+				"floorStuff": "herring-floor",
+				"dado": "timber-wall",
+				"dadoHigh": 1.1,
+				"lamps": 2,
+				"outside": "houses",
+				"season": "winter"
+			}
+		},
+		"today": {
+			"name": "いまの研究所",
+			"like": "room",
+			"values": {
+				"wide": 9,
+				"deep": 6,
+				"windows": 1,
+				"wallStuff": "white-wall",
+				"floorStuff": "carpet-floor",
+				"lamps": 4,
+				"lamp": "tube",
+				"sun": "none"
+			}
+		}
+	},
+	"scenes": [
+		{
+			"id": "noon",
+			"title": "お昼の中庭",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"grete": "right",
+					"otto": "right-beside",
+					"visitor": "left",
+					"carrot": "osten"
+				}
+			},
+			"beats": [
+				{
+					"id": "b1",
+					"events": [
+						{
+							"id": "e1",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e2",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 6,
+							"asks": "osten"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "この馬はいま、算数の問題に答えています。",
+							"voice": {
+								"after": 1.6
+							}
+						}
+					]
+				},
+				{
+					"id": "b2",
+					"events": [
+						{
+							"id": "e4",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e5",
+							"do": "narrate",
+							"text": "一九〇四年の夏、ドイツの町、ベルリン。高いアパートに囲まれたこの中庭に、毎日お昼ごろになると、人が集まりました。見物好きの、グレーテとオットーもいます。",
+							"voice": {
+								"read": "一九〇四年の夏、ドイツの町、ベルリン。高いアパートに囲まれたこの中庭に、毎日お昼ごろになると、人が集まりました。けんぶつずきの、グレーテとオットーもいます。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b3",
+					"events": [
+						{
+							"id": "e6",
+							"do": "shot",
+							"how": "round",
+							"on": "hans"
+						},
+						{
+							"id": "e7",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e8",
+							"do": "narrate",
+							"text": "馬の名前は、ハンス。となりは飼い主の、フォン・オステンさん。昔は、数学の先生でした。オステンさんの言葉は、残っている記録から短くしました。"
+						}
+					]
+				},
+				{
+					"id": "b4",
+					"events": [
+						{
+							"id": "e9",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e10",
+							"do": "say",
+							"who": "osten",
+							"text": "ある数から九を引くと、三になる。その数はいくつだ。",
+							"voice": {
+								"read": "あるかずから九を引くと、三になる。そのかずはいくつだ。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b5",
+					"events": [
+						{
+							"id": "e11",
+							"do": "act",
+							"what": "hans",
+							"how": "nod"
+						},
+						{
+							"id": "e12",
+							"do": "narrate",
+							"text": "ハンスは、分かるとうなずきます。"
+						}
+					]
+				},
+				{
+					"id": "b6",
+					"events": [
+						{
+							"id": "e13",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e14",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 12,
+							"asks": "osten"
+						},
+						{
+							"id": "e15",
+							"do": "gesture",
+							"who": "otto",
+							"how": "count"
+						},
+						{
+							"id": "e16",
+							"do": "narrate",
+							"text": "そして、答えの数だけ、前足で地面をたたくのです。",
+							"voice": {
+								"after": 0.6
+							}
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e17",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "grete",
+							"text": "……十二。合ってるわ、オットー！"
+						}
+					]
+				},
+				{
+					"id": "b8",
+					"events": [
+						{
+							"id": "e19",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e20",
+							"do": "say",
+							"who": "otto",
+							"text": "待って、グレーテ。ぼくはまだ、考えてる。"
+						}
+					]
+				},
+				{
+					"id": "b9",
+					"events": [
+						{
+							"id": "e21",
+							"do": "act",
+							"what": "hans",
+							"how": "eat",
+							"at": "osten"
+						},
+						{
+							"id": "e22",
+							"do": "use",
+							"who": "osten",
+							"what": "carrot",
+							"how": "show",
+							"on": "hans"
+						},
+						{
+							"id": "e23",
+							"do": "narrate",
+							"text": "ごほうびは、パンかにんじん。むちは使いません。見物のお金も、もらいません。",
+							"voice": {
+								"read": "ごほうびは、パンかにんじん。むちは使いません。けんぶつのお金も、もらいません。"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "straw-hats",
+			"title": "麦わら帽子の紳士",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"grete": "right",
+					"otto": "right-beside",
+					"visitor": "left"
+				}
+			},
+			"beats": [
+				{
+					"id": "b10",
+					"events": [
+						{
+							"id": "e24",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "osten"
+						},
+						{
+							"id": "e25",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "osten",
+							"text": "麦わら帽子をかぶった紳士は、何人いる。"
+						}
+					]
+				},
+				{
+					"id": "b11",
+					"events": [
+						{
+							"id": "e27",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e28",
+							"do": "act",
+							"what": "hans",
+							"how": "look",
+							"at": "visitor"
+						},
+						{
+							"id": "e29",
+							"do": "look",
+							"who": "visitor",
+							"at": "hans"
+						},
+						{
+							"id": "e30",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b12",
+					"events": [
+						{
+							"id": "e31",
+							"do": "act",
+							"what": "hans",
+							"how": "look",
+							"at": "otto"
+						},
+						{
+							"id": "e32",
+							"do": "look",
+							"who": "otto",
+							"at": "hans"
+						},
+						{
+							"id": "e33",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b13",
+					"events": [
+						{
+							"id": "e34",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e35",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 2,
+							"asks": "osten"
+						},
+						{
+							"id": "e36",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b14",
+					"events": [
+						{
+							"id": "e37",
+							"do": "look",
+							"who": "grete",
+							"at": "hans"
+						},
+						{
+							"id": "e38",
+							"do": "say",
+							"who": "grete",
+							"text": "二人？　わたしも、麦わら帽子よ。"
+						}
+					]
+				},
+				{
+					"id": "b15",
+					"events": [
+						{
+							"id": "e39",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e40",
+							"do": "say",
+							"who": "otto",
+							"text": "『紳士は』って、聞いてたぞ。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e41",
+							"do": "shot",
+							"how": "face",
+							"on": "grete"
+						},
+						{
+							"id": "e42",
+							"do": "feel",
+							"who": "grete",
+							"mood": "surprised"
+						},
+						{
+							"id": "e43",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e44",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e45",
+							"do": "say",
+							"who": "grete",
+							"text": "……馬のほうが、よく聞いてる。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e46",
+							"do": "gesture",
+							"who": "otto",
+							"how": "whisper",
+							"to": "grete"
+						},
+						{
+							"id": "e47",
+							"do": "say",
+							"who": "otto",
+							"text": "次はぼくが、小声で答えを……"
+						}
+					]
+				},
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e48",
+							"do": "look",
+							"who": "osten",
+							"at": "otto"
+						},
+						{
+							"id": "e49",
+							"do": "feel",
+							"who": "osten",
+							"mood": "angry"
+						},
+						{
+							"id": "e50",
+							"do": "say",
+							"who": "osten",
+							"text": "小声でもいけない。ハンスは耳がいい。"
+						}
+					]
+				},
+				{
+					"id": "b20",
+					"events": [
+						{
+							"id": "e51",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e52",
+							"do": "say",
+							"who": "otto",
+							"text": "……学校より、きびしいや。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "school",
+			"title": "四年間の授業",
+			"stage": "yard",
+			"time": "evening",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "stable-door",
+					"hans": "stable",
+					"pins": "before-the-horse",
+					"carrot": "osten"
+				}
+			},
+			"beats": [
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e53",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e54",
+							"do": "act",
+							"what": "hans",
+							"how": "walk",
+							"to": "ring"
+						},
+						{
+							"id": "e55",
+							"do": "walk",
+							"who": "osten",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e56",
+							"do": "narrate",
+							"text": "ハンスは、初めからできたわけではありません。オステンさんは四年の間、毎日この中庭で、ハンスに授業をしました。"
+						}
+					]
+				},
+				{
+					"id": "b22",
+					"events": [
+						{
+							"id": "e57",
+							"do": "look",
+							"who": "osten",
+							"at": "pins"
+						},
+						{
+							"id": "e58",
+							"do": "gesture",
+							"who": "osten",
+							"how": "point",
+							"to": "pins"
+						},
+						{
+							"id": "e59",
+							"do": "narrate",
+							"text": "ボウリングに使うような木のピンを、一本、二本、三本。数を言って、足でたたかせる。"
+						}
+					]
+				},
+				{
+					"id": "b23",
+					"events": [
+						{
+							"id": "e60",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e61",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 3,
+							"asks": "osten"
+						},
+						{
+							"id": "e62",
+							"do": "narrate",
+							"text": "できたら、にんじん。",
+							"voice": {
+								"after": 2
+							}
+						}
+					]
+				},
+				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e63",
+							"do": "shot",
+							"how": "push-in",
+							"on": "osten"
+						},
+						{
+							"id": "e64",
+							"do": "act",
+							"what": "hans",
+							"how": "eat",
+							"at": "osten"
+						},
+						{
+							"id": "e65",
+							"do": "use",
+							"who": "osten",
+							"what": "carrot",
+							"how": "show",
+							"on": "hans"
+						},
+						{
+							"id": "e66",
+							"do": "feel",
+							"who": "osten",
+							"mood": "glad"
+						},
+						{
+							"id": "e67",
+							"do": "narrate",
+							"text": "見ていたアパートの人たちは、言いました。まるで、学校の子どもに教えているようだった、と。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "where-is-the-trick",
+			"title": "仕掛けは、どこだ",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"grete": "right",
+					"otto": "right-beside",
+					"visitor": "left"
+				}
+			},
+			"beats": [
+				{
+					"id": "b25",
+					"events": [
+						{
+							"id": "e68",
+							"do": "shot",
+							"how": "follow",
+							"on": "grete"
+						},
+						{
+							"id": "e69",
+							"do": "narrate",
+							"text": "みんなは、「賢いハンス」と呼びました。歌になり、絵はがきになり、おもちゃにもなりました。"
+						},
+						{
+							"id": "e70",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 5,
+							"asks": "osten"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e71",
+							"do": "shot",
+							"how": "push-in",
+							"on": "otto"
+						},
+						{
+							"id": "e72",
+							"do": "feel",
+							"who": "otto",
+							"mood": "troubled"
+						},
+						{
+							"id": "e73",
+							"do": "say",
+							"who": "otto",
+							"text": "やっぱり、おかしい。馬が計算なんて、するもんか。どこかに、仕掛けがあるはずだ。"
+						}
+					]
+				},
+				{
+					"id": "b27",
+					"events": [
+						{
+							"id": "e74",
+							"do": "gesture",
+							"who": "otto",
+							"how": "point",
+							"to": "osten"
+						},
+						{
+							"id": "e75",
+							"do": "say",
+							"who": "otto",
+							"text": "あの黒い帽子が、あやしい。"
+						}
+					]
+				},
+				{
+					"id": "b28",
+					"events": [
+						{
+							"id": "e76",
+							"do": "shot",
+							"how": "face",
+							"on": "osten"
+						},
+						{
+							"id": "e77",
+							"do": "look",
+							"who": "osten",
+							"at": "otto"
+						},
+						{
+							"id": "e78",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b29",
+					"events": [
+						{
+							"id": "e79",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e80",
+							"do": "say",
+							"who": "grete",
+							"text": "帽子が、何をするの？"
+						}
+					]
+				},
+				{
+					"id": "b30",
+					"events": [
+						{
+							"id": "e81",
+							"do": "gesture",
+							"who": "otto",
+							"how": "think"
+						},
+						{
+							"id": "e82",
+							"do": "say",
+							"who": "otto",
+							"text": "じゃあ、長い上着。いや、ポケットのにんじん！"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e83",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e84",
+							"do": "say",
+							"who": "grete",
+							"text": "にんじんが、計算するの？"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e85",
+							"do": "feel",
+							"who": "otto",
+							"mood": "surprised"
+						},
+						{
+							"id": "e86",
+							"do": "look",
+							"who": "otto",
+							"at": "hans"
+						},
+						{
+							"id": "e87",
+							"do": "say",
+							"who": "otto",
+							"text": "分かった！　地面から、電気が来るんだ！"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e88",
+							"do": "shot",
+							"how": "low",
+							"on": "otto"
+						},
+						{
+							"id": "e89",
+							"do": "gesture",
+							"who": "otto",
+							"how": "one-foot"
+						},
+						{
+							"id": "e90",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e91",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e92",
+							"do": "narrate",
+							"text": "笑い話のようですが、帽子も、にんじんも、電気も、そのころ大人たちが、まじめに疑ったことです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "a-stranger",
+			"title": "飼い主が、いなくても",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"schillings": "by-the-horse-beside",
+					"grete": "right",
+					"otto": "right-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b35",
+					"events": [
+						{
+							"id": "e93",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e94",
+							"do": "narrate",
+							"text": "疑う人は、オットーのほかにもいました。七月に来た、シリングスさん。アフリカの旅で有名な人です。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e95",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e96",
+							"do": "walk",
+							"who": "osten",
+							"to": "gate"
+						},
+						{
+							"id": "e97",
+							"do": "narrate",
+							"text": "飼い主が、合図をしているのでは？　それなら、ためしてごらんなさいと、オステンさんはハンスをまかせました。そして自分は、中庭から出ていきます。"
+						}
+					]
+				},
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e98",
+							"do": "walk",
+							"who": "schillings",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e99",
+							"do": "narrate",
+							"text": "一週間ほど付き合って、シリングスさんが問題を出します。二と三を足すと？"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e100",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "schillings"
+						},
+						{
+							"id": "e101",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 5,
+							"asks": "schillings"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e102",
+							"do": "shot",
+							"how": "face",
+							"on": "schillings"
+						},
+						{
+							"id": "e103",
+							"do": "feel",
+							"who": "schillings",
+							"mood": "surprised"
+						},
+						{
+							"id": "e104",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e105",
+							"do": "narrate",
+							"text": "五。当たりです。飼い主がいなくても、ハンスは答えました。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e106",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e107",
+							"do": "say",
+							"who": "grete",
+							"text": "黒い帽子も、長い上着も、無いわね。"
+						}
+					]
+				},
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e108",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e109",
+							"do": "say",
+							"who": "otto",
+							"text": "……電気も、来てない。"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e110",
+							"do": "gesture",
+							"who": "schillings",
+							"how": "beckon",
+							"to": "grete"
+						},
+						{
+							"id": "e111",
+							"do": "feel",
+							"who": "schillings",
+							"mood": "glad"
+						},
+						{
+							"id": "e112",
+							"do": "narrate",
+							"text": "シリングスさんはすっかり信じて、毎日、新しいお客を連れてくるようになりました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "thirteen",
+			"title": "十三人の目",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"stumpf": "facing-the-horse",
+					"director": "by-the-horse-beside",
+					"vet": "left",
+					"grete": "right",
+					"otto": "right-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e113",
+							"do": "shot",
+							"how": "round",
+							"on": "osten"
+						},
+						{
+							"id": "e114",
+							"do": "narrate",
+							"text": "九月。とうとう、十三人の調査の会ができました。サーカスの団長。獣医。心を調べる学者、シュトゥンプ教授。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e115",
+							"do": "look",
+							"who": "osten",
+							"at": "stumpf"
+						},
+						{
+							"id": "e116",
+							"do": "gesture",
+							"who": "osten",
+							"how": "myself"
+						},
+						{
+							"id": "e117",
+							"do": "say",
+							"who": "osten",
+							"text": "わたしは、むちもつえも持っていない。どんなに用心して調べてもらっても、かまわない。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e118",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e119",
+							"do": "gesture",
+							"who": "director",
+							"how": "peer",
+							"to": "osten"
+						},
+						{
+							"id": "e120",
+							"do": "look",
+							"who": "stumpf",
+							"at": "osten"
+						},
+						{
+							"id": "e121",
+							"do": "narrate",
+							"text": "一人は、オステンさんの頭だけを見る。"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e122",
+							"do": "shot",
+							"how": "face",
+							"on": "vet"
+						},
+						{
+							"id": "e123",
+							"do": "look",
+							"who": "vet",
+							"at": "osten"
+						},
+						{
+							"id": "e124",
+							"do": "narrate",
+							"text": "一人は、右手だけ。一人は、左手だけ。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e125",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e126",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 4,
+							"asks": "osten"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e127",
+							"do": "gesture",
+							"who": "director",
+							"how": "shake-head"
+						},
+						{
+							"id": "e128",
+							"do": "narrate",
+							"text": "合図は、見つかりませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e129",
+							"do": "shot",
+							"how": "push-in",
+							"on": "stumpf"
+						},
+						{
+							"id": "e130",
+							"do": "narrate",
+							"text": "会の答えは、こうです。わざと出す合図は、無い。うっかり出る合図も、知られているものは、無い。だから、もっとくわしく調べたほうがいい。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e131",
+							"do": "gesture",
+							"who": "otto",
+							"how": "cheer"
+						},
+						{
+							"id": "e132",
+							"do": "feel",
+							"who": "otto",
+							"mood": "glad"
+						},
+						{
+							"id": "e133",
+							"do": "say",
+							"who": "otto",
+							"text": "ほら！　やっぱり、馬は計算できるんだ！"
+						}
+					]
+				},
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e134",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e135",
+							"do": "say",
+							"who": "grete",
+							"text": "……そうは、言ってなかったけど。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-tent",
+			"title": "テントの中",
+			"stage": "tent",
+			"time": "day",
+			"weather": "cloudy",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "gate",
+					"hans": "far-side",
+					"pfungst": "facing-the-horse",
+					"notes": "pfungst"
+				}
+			},
+			"beats": [
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e136",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e137",
+							"do": "narrate",
+							"text": "十月。中庭に、大きな布のテントが張られました。外から、じゃまが入らないようにです。"
+						}
+					]
+				},
+				{
+					"id": "b54",
+					"events": [
+						{
+							"id": "e138",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e139",
+							"do": "act",
+							"what": "hans",
+							"how": "walk",
+							"to": "ring"
+						},
+						{
+							"id": "e140",
+							"do": "walk",
+							"who": "osten",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e141",
+							"do": "narrate",
+							"text": "実験を受け持ったのは、シュトゥンプ教授の仲間、プフングストさん。プフングストさんの言葉は、本人の本から短くしました。"
+						}
+					]
+				},
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e142",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e143",
+							"do": "act",
+							"what": "hans",
+							"how": "shy"
+						},
+						{
+							"id": "e144",
+							"do": "startle",
+							"who": "pfungst",
+							"how": "back"
+						},
+						{
+							"id": "e145",
+							"do": "narrate",
+							"text": "風で布が揺れただけで、これです。ずっと中庭で暮らしてきたので、見なれないものに、すぐ驚きました。",
+							"voice": {
+								"after": 0.8
+							}
+						}
+					]
+				},
+				{
+					"id": "b56",
+					"events": [
+						{
+							"id": "e146",
+							"do": "walk",
+							"who": "pfungst",
+							"to": "by-the-horse-beside"
+						},
+						{
+							"id": "e147",
+							"do": "narrate",
+							"text": "しかも、いつもおとなしいわけではありません。近づいたプフングストさんは……",
+							"voice": {
+								"after": 1.2
+							}
+						}
+					]
+				},
+				{
+					"id": "b57",
+					"events": [
+						{
+							"id": "e148",
+							"do": "act",
+							"what": "hans",
+							"how": "nip",
+							"at": "pfungst"
+						},
+						{
+							"id": "e149",
+							"do": "startle",
+							"who": "pfungst",
+							"how": "back"
+						},
+						{
+							"id": "e150",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b58",
+					"events": [
+						{
+							"id": "e151",
+							"do": "narrate",
+							"text": "何度か、かまれています。"
+						}
+					]
+				},
+				{
+					"id": "b59",
+					"events": [
+						{
+							"id": "e152",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e153",
+							"do": "look",
+							"who": "pfungst",
+							"at": "hans"
+						},
+						{
+							"id": "e154",
+							"do": "say",
+							"who": "pfungst",
+							"text": "答えを知っているのは、馬なのか。それとも、そばにいる人なのか。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-eight",
+			"title": "八の札",
+			"stage": "tent",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "behind-the-easel",
+					"hans": "ring",
+					"eight": "easel",
+					"pfungst": "behind-the-easel-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b60",
+					"events": [
+						{
+							"id": "e155",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e156",
+							"do": "narrate",
+							"text": "まず、数字の札です。ハンスにだけ見せます。聞くオステンさんも、まわりの人も、何の数字か知りません。",
+							"voice": {
+								"read": "まず、数字のふだです。ハンスにだけ見せます。聞くオステンさんも、まわりの人も、何の数字か知りません。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b61",
+					"events": [
+						{
+							"id": "e157",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "osten"
+						},
+						{
+							"id": "e158",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e159",
+							"do": "narrate",
+							"text": "札は、八。八回たたけば、正解です。",
+							"voice": {
+								"read": "ふだは、八。八回たたけば、正解です。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b62",
+					"events": [
+						{
+							"id": "e160",
+							"do": "shot",
+							"shot": "the-card"
+						},
+						{
+							"id": "e161",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 14,
+							"asks": "osten"
+						},
+						{
+							"id": "e162",
+							"do": "narrate",
+							"text": "……八。",
+							"voice": {
+								"after": 4.2
+							}
+						},
+						{
+							"id": "e163",
+							"do": "narrate",
+							"text": "止まりません。",
+							"voice": {
+								"after": 0.6
+							}
+						}
+					]
+				},
+				{
+					"id": "b63",
+					"events": [
+						{
+							"id": "e164",
+							"do": "shot",
+							"how": "face",
+							"on": "pfungst"
+						},
+						{
+							"id": "e165",
+							"do": "feel",
+							"who": "pfungst",
+							"mood": "surprised"
+						},
+						{
+							"id": "e166",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b64",
+					"events": [
+						{
+							"id": "e167",
+							"do": "narrate",
+							"text": "十四。外れです。"
+						}
+					]
+				},
+				{
+					"id": "b65",
+					"events": [
+						{
+							"id": "e168",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e169",
+							"do": "walk",
+							"who": "osten",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e170",
+							"do": "narrate",
+							"text": "今度は、オステンさんも、札を見てから聞きます。",
+							"voice": {
+								"read": "今度は、オステンさんも、ふだを見てから聞きます。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b66",
+					"events": [
+						{
+							"id": "e171",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e172",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 8,
+							"asks": "osten"
+						},
+						{
+							"id": "e173",
+							"do": "narrate",
+							"text": "八。当たりです。",
+							"voice": {
+								"after": 5.2
+							}
+						}
+					]
+				},
+				{
+					"id": "b67",
+					"events": [
+						{
+							"id": "e174",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e175",
+							"do": "look",
+							"who": "pfungst",
+							"at": "osten"
+						},
+						{
+							"id": "e176",
+							"do": "say",
+							"who": "pfungst",
+							"text": "聞く人が答えを知らないと、百回なら九十二回、外れる。知っていると、九十八回、当たる。"
+						}
+					]
+				},
+				{
+					"id": "b68",
+					"events": [
+						{
+							"id": "e177",
+							"do": "shot",
+							"how": "face",
+							"on": "hans"
+						},
+						{
+							"id": "e178",
+							"do": "narrate",
+							"text": "ハンスは、数字を読んでいません。答えは、人の中にありました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "blinders",
+			"title": "見えない",
+			"stage": "tent",
+			"time": "day",
+			"weather": "cloudy",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans-blind": "ring",
+					"pfungst": "facing-the-horse"
+				}
+			},
+			"beats": [
+				{
+					"id": "b69",
+					"events": [
+						{
+							"id": "e179",
+							"do": "shot",
+							"how": "round",
+							"on": "hans-blind"
+						},
+						{
+							"id": "e180",
+							"do": "narrate",
+							"text": "でも、だれも答えを言っていません。人から馬へ、どうやって？　プフングストさんは、ハンスの目のわきに、大きな目かくしを付けました。"
+						}
+					]
+				},
+				{
+					"id": "b70",
+					"events": [
+						{
+							"id": "e181",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "osten"
+						},
+						{
+							"id": "e182",
+							"do": "look",
+							"who": "osten",
+							"at": "hans-blind"
+						},
+						{
+							"id": "e183",
+							"do": "narrate",
+							"text": "前は見えます。横に立って問題を出す人だけが、見えません。"
+						}
+					]
+				},
+				{
+					"id": "b71",
+					"events": [
+						{
+							"id": "e184",
+							"do": "shot",
+							"how": "low",
+							"on": "hans-blind"
+						},
+						{
+							"id": "e185",
+							"do": "act",
+							"what": "hans-blind",
+							"how": "tap",
+							"times": 3,
+							"asks": "osten"
+						},
+						{
+							"id": "e186",
+							"do": "narrate",
+							"text": "……外れです。",
+							"voice": {
+								"after": 3
+							}
+						}
+					]
+				},
+				{
+					"id": "b72",
+					"events": [
+						{
+							"id": "e187",
+							"do": "shot",
+							"how": "push-in",
+							"on": "hans-blind"
+						},
+						{
+							"id": "e188",
+							"do": "light",
+							"how": "gloom"
+						},
+						{
+							"id": "e189",
+							"do": "act",
+							"what": "hans-blind",
+							"how": "strain",
+							"at": "osten"
+						},
+						{
+							"id": "e190",
+							"do": "startle",
+							"who": "pfungst",
+							"how": "back"
+						},
+						{
+							"id": "e191",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b73",
+					"events": [
+						{
+							"id": "e192",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e193",
+							"do": "act",
+							"what": "hans-blind",
+							"how": "strain",
+							"at": "osten"
+						},
+						{
+							"id": "e194",
+							"do": "narrate",
+							"text": "首をねじって、どうしても聞く人を見ようとします。つなごうとすると、暴れて綱を引きました。",
+							"voice": {
+								"after": 0.4
+							}
+						}
+					]
+				},
+				{
+					"id": "b74",
+					"events": [
+						{
+							"id": "e195",
+							"do": "light",
+							"how": "off"
+						},
+						{
+							"id": "e196",
+							"do": "shot",
+							"how": "face",
+							"on": "hans-blind"
+						},
+						{
+							"id": "e197",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b75",
+					"events": [
+						{
+							"id": "e198",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e199",
+							"do": "narrate",
+							"text": "聞く人が見えない時は、ほとんど外れ。見えた時は、ほとんど当たり。"
+						}
+					]
+				},
+				{
+					"id": "b76",
+					"events": [
+						{
+							"id": "e200",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "pfungst"
+						},
+						{
+							"id": "e201",
+							"do": "look",
+							"who": "pfungst",
+							"at": "osten"
+						},
+						{
+							"id": "e202",
+							"do": "say",
+							"who": "pfungst",
+							"text": "声を聞いているのではない。ハンスは何かを、目で見ている。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-angry-teacher",
+			"title": "怒った先生",
+			"stage": "yard",
+			"time": "evening",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"stumpf": "left",
+					"pfungst": "facing-the-horse"
+				}
+			},
+			"beats": [
+				{
+					"id": "b77",
+					"events": [
+						{
+							"id": "e203",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "pfungst"
+						},
+						{
+							"id": "e204",
+							"do": "look",
+							"who": "pfungst",
+							"at": "osten"
+						},
+						{
+							"id": "e205",
+							"do": "say",
+							"who": "pfungst",
+							"text": "あなたが見えないと、ハンスは答えられません。"
+						}
+					]
+				},
+				{
+					"id": "b78",
+					"events": [
+						{
+							"id": "e206",
+							"do": "shot",
+							"how": "face",
+							"on": "osten"
+						},
+						{
+							"id": "e207",
+							"do": "feel",
+							"who": "osten",
+							"mood": "surprised"
+						},
+						{
+							"id": "e208",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b79",
+					"events": [
+						{
+							"id": "e209",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e210",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e211",
+							"do": "feel",
+							"who": "osten",
+							"mood": "angry"
+						},
+						{
+							"id": "e212",
+							"do": "act",
+							"what": "hans",
+							"how": "droop"
+						},
+						{
+							"id": "e213",
+							"do": "narrate",
+							"text": "オステンさんは、心から驚き、そして怒りました。調べた人たちに、ではありません。ハンスに、です。"
+						}
+					]
+				},
+				{
+					"id": "b80",
+					"events": [
+						{
+							"id": "e214",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "osten"
+						},
+						{
+							"id": "e215",
+							"do": "look",
+							"who": "osten",
+							"at": "stumpf"
+						},
+						{
+							"id": "e216",
+							"do": "feel",
+							"who": "osten",
+							"mood": "troubled"
+						},
+						{
+							"id": "e217",
+							"do": "say",
+							"who": "osten",
+							"text": "皆さん。これだけ、うまくいっていたのだ。馬が自分で考えていると、わたしが信じたのもしかたがなかったと、認めてほしい。"
+						}
+					]
+				},
+				{
+					"id": "b81",
+					"events": [
+						{
+							"id": "e218",
+							"do": "shot",
+							"how": "face",
+							"on": "pfungst"
+						},
+						{
+							"id": "e219",
+							"do": "feel",
+							"who": "pfungst",
+							"mood": "sad"
+						},
+						{
+							"id": "e220",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b82",
+					"events": [
+						{
+							"id": "e221",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e222",
+							"do": "feel",
+							"who": "osten",
+							"mood": "sad"
+						},
+						{
+							"id": "e223",
+							"do": "act",
+							"what": "hans",
+							"how": "look",
+							"at": "osten"
+						},
+						{
+							"id": "e224",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b83",
+					"events": [
+						{
+							"id": "e225",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e226",
+							"do": "act",
+							"what": "hans",
+							"how": "walk",
+							"to": "into-the-stable"
+						},
+						{
+							"id": "e227",
+							"do": "walk",
+							"who": "osten",
+							"to": "stable-door",
+							"pace": "slow"
+						},
+						{
+							"id": "e228",
+							"do": "narrate",
+							"text": "それでも、四年の間、毎日いっしょにいた馬です。次の日にはもう、オステンさんはまた、ハンスを信じていました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "what-he-sees",
+			"title": "足が、止まるとき",
+			"stage": "tent",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"pfungst": "facing-the-horse",
+					"notes": "pfungst"
+				}
+			},
+			"beats": [
+				{
+					"id": "b84",
+					"events": [
+						{
+							"id": "e229",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e230",
+							"do": "look",
+							"who": "pfungst",
+							"at": "hans"
+						},
+						{
+							"id": "e231",
+							"do": "say",
+							"who": "pfungst",
+							"text": "声に出して聞かなくても、ハンスは答えた。合図は、問題の時ではない。足でたたいているあいだに、来る。"
+						}
+					]
+				},
+				{
+					"id": "b85",
+					"events": [
+						{
+							"id": "e232",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e233",
+							"do": "narrate",
+							"text": "では、その時、オステンさんは何をしているのか。プフングストさんは、オステンさんをじっと、見つづけました。"
+						}
+					]
+				},
+				{
+					"id": "b86",
+					"events": [
+						{
+							"id": "e234",
+							"do": "shot",
+							"how": "push-in",
+							"on": "osten"
+						},
+						{
+							"id": "e235",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 5,
+							"asks": "osten",
+							"sign": "plain"
+						}
+					]
+				},
+				{
+					"id": "b87",
+					"events": [
+						{
+							"id": "e236",
+							"do": "shot",
+							"how": "face",
+							"on": "pfungst"
+						},
+						{
+							"id": "e237",
+							"do": "feel",
+							"who": "pfungst",
+							"mood": "surprised"
+						},
+						{
+							"id": "e238",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b88",
+					"events": [
+						{
+							"id": "e239",
+							"do": "shot",
+							"how": "face",
+							"on": "osten"
+						},
+						{
+							"id": "e240",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 3,
+							"asks": "osten",
+							"sign": "plain"
+						},
+						{
+							"id": "e241",
+							"do": "narrate",
+							"text": "……あなたには、見えましたか。",
+							"voice": {
+								"after": 2.8
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "noon-again",
+			"title": "もう一度、あの日へ",
+			"stage": "yard",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"osten": "by-the-horse",
+					"hans": "ring",
+					"grete": "right",
+					"otto": "right-beside",
+					"visitor": "left"
+				}
+			},
+			"beats": [
+				{
+					"id": "b89",
+					"events": [
+						{
+							"id": "e242",
+							"do": "shot",
+							"how": "low",
+							"on": "hans"
+						},
+						{
+							"id": "e243",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 6,
+							"asks": "osten"
+						},
+						{
+							"id": "e244",
+							"do": "narrate",
+							"text": "最初の日に、戻ってみましょう。",
+							"voice": {
+								"after": 0.4
+							}
+						}
+					]
+				},
+				{
+					"id": "b90",
+					"events": [
+						{
+							"id": "e245",
+							"do": "shot",
+							"shot": "the-hat"
+						},
+						{
+							"id": "e246",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e247",
+							"do": "narrate",
+							"text": "ハンスの答えは、足。だからみんな、足ばかりを見ていました。今度は、オステンさんの帽子のふちを、見てください。"
+						}
+					]
+				},
+				{
+					"id": "b91",
+					"events": [
+						{
+							"id": "e248",
+							"do": "shot",
+							"shot": "the-hat"
+						},
+						{
+							"id": "e249",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e250",
+							"do": "say",
+							"who": "osten",
+							"text": "ある数から九を引くと、三になる。その数はいくつだ。",
+							"voice": {
+								"read": "あるかずから九を引くと、三になる。そのかずはいくつだ。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b92",
+					"events": [
+						{
+							"id": "e251",
+							"do": "shot",
+							"shot": "the-hat"
+						},
+						{
+							"id": "e252",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 12,
+							"asks": "osten",
+							"sign": "plain"
+						},
+						{
+							"id": "e253",
+							"do": "narrate",
+							"text": "オステンさんが、足もとをよく見ようとして、少しかがむ。すると、ハンスはたたきはじめます。",
+							"voice": {
+								"after": 0.3
+							}
+						},
+						{
+							"id": "e254",
+							"do": "narrate",
+							"text": "……十二。",
+							"voice": {
+								"after": 1.2
+							}
+						}
+					]
+				},
+				{
+					"id": "b93",
+					"events": [
+						{
+							"id": "e255",
+							"do": "shot",
+							"shot": "the-brim"
+						},
+						{
+							"id": "e256",
+							"do": "narrate",
+							"text": "答えの数まで来ると、ほっとして、オステンさんの頭が、ほんの少し上がる。ハンスは、足を止めます。"
+						}
+					]
+				},
+				{
+					"id": "b94",
+					"events": [
+						{
+							"id": "e257",
+							"do": "shot",
+							"how": "face",
+							"on": "osten"
+						},
+						{
+							"id": "e258",
+							"do": "narrate",
+							"text": "ほんとうは、多くても髪の毛二、三本の太さぶん。ここでは、大きくして見せました。自分でも気づいていなかったはずだと、プフングストさんは書いています。"
+						}
+					]
+				},
+				{
+					"id": "b95",
+					"events": [
+						{
+							"id": "e259",
+							"do": "shot",
+							"how": "face",
+							"on": "hans"
+						},
+						{
+							"id": "e260",
+							"do": "narrate",
+							"text": "それまで気づいていたのは、ハンスだけです。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "a-note",
+			"title": "聞いていないのに",
+			"stage": "tent",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"hans": "ring",
+					"pfungst": "by-the-horse",
+					"notes": "pfungst"
+				}
+			},
+			"beats": [
+				{
+					"id": "b96",
+					"events": [
+						{
+							"id": "e261",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e262",
+							"do": "narrate",
+							"text": "ほんとうに、それだけなのか。ある時、プフングストさんが手帳に書こうとして、かがむと……"
+						}
+					]
+				},
+				{
+					"id": "b97",
+					"events": [
+						{
+							"id": "e263",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e264",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 4,
+							"asks": "pfungst",
+							"sign": "stoop"
+						},
+						{
+							"id": "e265",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b98",
+					"events": [
+						{
+							"id": "e266",
+							"do": "shot",
+							"how": "face",
+							"on": "pfungst"
+						},
+						{
+							"id": "e267",
+							"do": "look",
+							"who": "pfungst",
+							"at": "hans"
+						},
+						{
+							"id": "e268",
+							"do": "feel",
+							"who": "pfungst",
+							"mood": "surprised"
+						},
+						{
+							"id": "e269",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b99",
+					"events": [
+						{
+							"id": "e270",
+							"do": "shot",
+							"how": "face",
+							"on": "hans"
+						},
+						{
+							"id": "e271",
+							"do": "say",
+							"who": "pfungst",
+							"text": "……まだ何も、聞いていないのに。"
+						}
+					]
+				},
+				{
+					"id": "b100",
+					"events": [
+						{
+							"id": "e272",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "pfungst"
+						},
+						{
+							"id": "e273",
+							"do": "look",
+							"who": "pfungst",
+							"at": "hans"
+						},
+						{
+							"id": "e274",
+							"do": "say",
+							"who": "pfungst",
+							"text": "では、三と四を足すと。"
+						}
+					]
+				},
+				{
+					"id": "b101",
+					"events": [
+						{
+							"id": "e275",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e276",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 12,
+							"asks": "pfungst",
+							"sign": "stoop"
+						},
+						{
+							"id": "e277",
+							"do": "narrate",
+							"text": "答えの、七。……でも、わざと頭を上げません。",
+							"voice": {
+								"after": 3.2
+							}
+						}
+					]
+				},
+				{
+					"id": "b102",
+					"events": [
+						{
+							"id": "e278",
+							"do": "narrate",
+							"text": "十二。ハンスは、数えていません。頭が上がるのを、待っているのです。"
+						}
+					]
+				},
+				{
+					"id": "b103",
+					"events": [
+						{
+							"id": "e279",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e280",
+							"do": "say",
+							"who": "pfungst",
+							"text": "かがめば、たたく。頭を上げれば、やめる。今までだれも気づかなかったのが、おかしいくらいだ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-man-who-was-a-horse",
+			"title": "馬の役",
+			"stage": "lab",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"pfungst": "behind-table",
+					"grete": "floor-middle",
+					"otto": "inside-door",
+					"notes": "table-middle"
+				}
+			},
+			"beats": [
+				{
+					"id": "b104",
+					"events": [
+						{
+							"id": "e281",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e282",
+							"do": "sit",
+							"who": "pfungst",
+							"on": "table-seat"
+						},
+						{
+							"id": "e283",
+							"do": "narrate",
+							"text": "でも、頭が動くのは、オステンさんだけでしょうか。プフングストさんは研究室に、お客を呼びました。グレーテとオットーも来ました。今度は自分が、馬の役です。"
+						}
+					]
+				},
+				{
+					"id": "b105",
+					"events": [
+						{
+							"id": "e284",
+							"do": "look",
+							"who": "grete",
+							"at": "pfungst"
+						},
+						{
+							"id": "e285",
+							"do": "gesture",
+							"who": "grete",
+							"how": "think"
+						},
+						{
+							"id": "e286",
+							"do": "narrate",
+							"text": "お客は、数を一つ、心に思うだけ。プフングストさんが机をたたく。お客の頭が動いたら、やめる。",
+							"voice": {
+								"read": "お客は、かずを一つ、心に思うだけ。プフングストさんが机をたたく。お客の頭が動いたら、やめる。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b106",
+					"events": [
+						{
+							"id": "e287",
+							"do": "shot",
+							"shot": "at-the-table"
+						},
+						{
+							"id": "e288",
+							"do": "gesture",
+							"who": "pfungst",
+							"how": "rap",
+							"times": 6
+						},
+						{
+							"id": "e289",
+							"do": "narrate",
+							"text": "……四、五、六。",
+							"voice": {
+								"after": 2.6
+							}
+						}
+					]
+				},
+				{
+					"id": "b107",
+					"events": [
+						{
+							"id": "e290",
+							"do": "shot",
+							"how": "face",
+							"on": "grete"
+						},
+						{
+							"id": "e291",
+							"do": "feel",
+							"who": "grete",
+							"mood": "surprised"
+						},
+						{
+							"id": "e292",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b108",
+					"events": [
+						{
+							"id": "e293",
+							"do": "look",
+							"who": "grete",
+							"at": "pfungst"
+						},
+						{
+							"id": "e294",
+							"do": "say",
+							"who": "grete",
+							"text": "六！　どうして、分かったの？"
+						}
+					]
+				},
+				{
+					"id": "b109",
+					"events": [
+						{
+							"id": "e295",
+							"do": "shot",
+							"how": "follow",
+							"on": "otto"
+						},
+						{
+							"id": "e296",
+							"do": "walk",
+							"who": "otto",
+							"to": "floor-middle-beside"
+						},
+						{
+							"id": "e297",
+							"do": "say",
+							"who": "otto",
+							"text": "ぼくは、だまされないぞ。ぜったいに、動かない。"
+						},
+						{
+							"id": "e298",
+							"do": "narrate",
+							"text": "オットーは、数を一つ心に思って、息まで止めました。",
+							"voice": {
+								"after": 0.4,
+								"read": "オットーは、かずを一つ心に思って、息まで止めました。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b110",
+					"events": [
+						{
+							"id": "e299",
+							"do": "shot",
+							"how": "push-in",
+							"on": "otto"
+						},
+						{
+							"id": "e300",
+							"do": "gesture",
+							"who": "pfungst",
+							"how": "rap",
+							"times": 9
+						},
+						{
+							"id": "e301",
+							"do": "feel",
+							"who": "otto",
+							"mood": "angry"
+						},
+						{
+							"id": "e302",
+							"do": "say",
+							"who": "otto",
+							"text": "……動かない。動かない。",
+							"voice": {
+								"after": 1
+							}
+						},
+						{
+							"id": "e303",
+							"do": "narrate",
+							"text": "……八、九。",
+							"voice": {
+								"after": 1
+							}
+						}
+					]
+				},
+				{
+					"id": "b111",
+					"events": [
+						{
+							"id": "e304",
+							"do": "shot",
+							"how": "face",
+							"on": "otto"
+						},
+						{
+							"id": "e305",
+							"do": "feel",
+							"who": "otto",
+							"mood": "surprised"
+						},
+						{
+							"id": "e306",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b112",
+					"events": [
+						{
+							"id": "e307",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e308",
+							"do": "say",
+							"who": "otto",
+							"text": "……九。当たり。"
+						}
+					]
+				},
+				{
+					"id": "b113",
+					"events": [
+						{
+							"id": "e309",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e310",
+							"do": "narrate",
+							"text": "二十五人が試して、動きが見つからなかったのは、二人だけ。ほとんどの人は、自分が動いたと気づきませんでした。"
+						}
+					]
+				},
+				{
+					"id": "b114",
+					"events": [
+						{
+							"id": "e311",
+							"do": "shot",
+							"how": "push-in",
+							"on": "pfungst"
+						},
+						{
+							"id": "e312",
+							"do": "look",
+							"who": "pfungst",
+							"at": "grete"
+						},
+						{
+							"id": "e313",
+							"do": "say",
+							"who": "pfungst",
+							"text": "わたしも、同じです。知っていても、動いてしまう。止めるのは、今でもむずかしい。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-report",
+			"title": "教授の報告",
+			"stage": "yard",
+			"time": "day",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"stumpf": "right",
+					"report": "stumpf",
+					"osten": "stable-door",
+					"hans": "stable",
+					"schillings": "right-beside",
+					"pfungst": "left"
+				}
+			},
+			"beats": [
+				{
+					"id": "b115",
+					"events": [
+						{
+							"id": "e314",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e315",
+							"do": "narrate",
+							"text": "十二月。シュトゥンプ教授が、報告を出しました。"
+						}
+					]
+				},
+				{
+					"id": "b116",
+					"events": [
+						{
+							"id": "e316",
+							"do": "shot",
+							"how": "follow",
+							"on": "osten"
+						},
+						{
+							"id": "e317",
+							"do": "act",
+							"what": "hans",
+							"how": "walk",
+							"to": "ring"
+						},
+						{
+							"id": "e318",
+							"do": "walk",
+							"who": "osten",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e319",
+							"do": "narrate",
+							"text": "ハンスは、計算も、字を読むこともできない。教授は、そう書きました。",
+							"voice": {
+								"after": 0.8
+							}
+						}
+					]
+				},
+				{
+					"id": "b117",
+					"events": [
+						{
+							"id": "e320",
+							"do": "shot",
+							"how": "face",
+							"on": "schillings"
+						},
+						{
+							"id": "e321",
+							"do": "feel",
+							"who": "schillings",
+							"mood": "troubled"
+						},
+						{
+							"id": "e322",
+							"do": "narrate",
+							"text": "シリングスさんも、知らないうちに、合図を出していたのです。"
+						}
+					]
+				},
+				{
+					"id": "b118",
+					"events": [
+						{
+							"id": "e323",
+							"do": "shot",
+							"how": "follow",
+							"on": "stumpf"
+						},
+						{
+							"id": "e324",
+							"do": "walk",
+							"who": "stumpf",
+							"to": "facing-the-horse"
+						},
+						{
+							"id": "e325",
+							"do": "narrate",
+							"text": "では、オステンさんは、うそつきだったのか。報告には、こうあります。"
+						}
+					]
+				},
+				{
+					"id": "b119",
+					"events": [
+						{
+							"id": "e326",
+							"do": "shot",
+							"how": "push-in",
+							"on": "stumpf"
+						},
+						{
+							"id": "e327",
+							"do": "use",
+							"who": "stumpf",
+							"what": "report",
+							"how": "show"
+						},
+						{
+							"id": "e328",
+							"do": "say",
+							"who": "stumpf",
+							"text": "悪いうわさの一度も無い老人を、うそつきだと責めてはいけない。ほかにちゃんと、わけがあるのだから。"
+						}
+					]
+				},
+				{
+					"id": "b120",
+					"events": [
+						{
+							"id": "e329",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "osten"
+						},
+						{
+							"id": "e330",
+							"do": "look",
+							"who": "osten",
+							"at": "stumpf"
+						},
+						{
+							"id": "e331",
+							"do": "narrate",
+							"text": "オステンさんは、自分の頭が合図を出していると、知らなかったのだろう。教授たちは、そう考えました。"
+						}
+					]
+				},
+				{
+					"id": "b121",
+					"events": [
+						{
+							"id": "e332",
+							"do": "shot",
+							"how": "round",
+							"on": "hans"
+						},
+						{
+							"id": "e333",
+							"do": "look",
+							"who": "osten",
+							"at": "hans"
+						},
+						{
+							"id": "e334",
+							"do": "narrate",
+							"text": "オステンさんは、そうは思いませんでした。その後もハンスと、お客の前に立ちました。"
+						}
+					]
+				},
+				{
+					"id": "b122",
+					"events": [
+						{
+							"id": "e335",
+							"do": "shot",
+							"how": "push-in",
+							"on": "hans"
+						},
+						{
+							"id": "e336",
+							"do": "narrate",
+							"text": "計算は、できなかった。でも、だれにも見えなかった人間の小さな動きが、ハンスには見えていました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-machine",
+			"title": "百年後のハンス",
+			"stage": "today",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"engineer": "inside-door",
+					"screen-horse": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b123",
+					"events": [
+						{
+							"id": "e337",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e338",
+							"do": "walk",
+							"who": "engineer",
+							"to": "floor-middle"
+						},
+						{
+							"id": "e339",
+							"do": "narrate",
+							"text": "それから、百年あまり。同じベルリンの研究者たちが、そっくりなことに気づきました。今度は馬ではなく、コンピューターです。"
+						}
+					]
+				},
+				{
+					"id": "b124",
+					"events": [
+						{
+							"id": "e340",
+							"do": "look",
+							"who": "engineer",
+							"at": "screen-horse"
+						},
+						{
+							"id": "e341",
+							"do": "narrate",
+							"text": "ある、コンピューター。写真を見せると、何が写っているかを当てます。馬の写真も、よく当てました。"
+						}
+					]
+				},
+				{
+					"id": "b125",
+					"events": [
+						{
+							"id": "e342",
+							"do": "shot",
+							"how": "push-in",
+							"on": "engineer"
+						},
+						{
+							"id": "e343",
+							"do": "gesture",
+							"who": "engineer",
+							"how": "think"
+						},
+						{
+							"id": "e344",
+							"do": "say",
+							"who": "engineer",
+							"text": "……ほんとうに、馬を見てるのかな。"
+						}
+					]
+				},
+				{
+					"id": "b126",
+					"events": [
+						{
+							"id": "e345",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e346",
+							"do": "gesture",
+							"who": "engineer",
+							"how": "point",
+							"to": "screen-horse"
+						},
+						{
+							"id": "e347",
+							"do": "narrate",
+							"text": "調べると、頼りにしていたのは、写真のすみの小さな文字でした。馬の写真の、五枚に一枚ほどに入っていたのです。文字を消すと、馬だと分からなくなりました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-car",
+			"title": "車の写真",
+			"stage": "today",
+			"time": "day",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"engineer": "floor-middle",
+					"screen-car": "floor-middle-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b127",
+					"events": [
+						{
+							"id": "e348",
+							"do": "shot",
+							"how": "face",
+							"on": "engineer"
+						},
+						{
+							"id": "e349",
+							"do": "look",
+							"who": "engineer",
+							"at": "screen-car"
+						},
+						{
+							"id": "e350",
+							"do": "say",
+							"who": "engineer",
+							"text": "じゃあ、その文字を、車の写真に入れると？"
+						}
+					]
+				},
+				{
+					"id": "b128",
+					"events": [
+						{
+							"id": "e351",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e352",
+							"do": "narrate",
+							"text": "コンピューターは、答えました。これは、馬です。"
+						}
+					]
+				},
+				{
+					"id": "b129",
+					"events": [
+						{
+							"id": "e353",
+							"do": "shot",
+							"how": "face",
+							"on": "engineer"
+						},
+						{
+							"id": "e354",
+							"do": "gesture",
+							"who": "engineer",
+							"how": "face-palm"
+						},
+						{
+							"id": "e355",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b130",
+					"events": [
+						{
+							"id": "e356",
+							"do": "shot",
+							"how": "push-in",
+							"on": "engineer"
+						},
+						{
+							"id": "e357",
+							"do": "narrate",
+							"text": "こういう当て方には、名前が付いています。あの馬の名を取って、「賢いハンス」です。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the-hat-was-close",
+			"title": "帽子は、惜しかった",
+			"stage": "yard",
+			"time": "evening",
+			"weather": "clear",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"hans": "ring",
+					"grete": "right",
+					"otto": "right-beside"
+				}
+			},
+			"beats": [
+				{
+					"id": "b131",
+					"events": [
+						{
+							"id": "e358",
+							"do": "shot",
+							"how": "round",
+							"on": "hans"
+						},
+						{
+							"id": "e359",
+							"do": "narrate",
+							"text": "答えが、合っている。それだけではまだ、分かったことになりません。なぜ合ったのかを、確かめるまでは。"
+						}
+					]
+				},
+				{
+					"id": "b132",
+					"events": [
+						{
+							"id": "e360",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "grete"
+						},
+						{
+							"id": "e361",
+							"do": "look",
+							"who": "otto",
+							"at": "grete"
+						},
+						{
+							"id": "e362",
+							"do": "say",
+							"who": "otto",
+							"text": "……黒い帽子は、惜しかったのになあ。"
+						}
+					]
+				},
+				{
+					"id": "b133",
+					"events": [
+						{
+							"id": "e363",
+							"do": "look",
+							"who": "grete",
+							"at": "otto"
+						},
+						{
+							"id": "e364",
+							"do": "say",
+							"who": "grete",
+							"text": "そうね、オットー。見る所は、合ってた。"
+						}
+					]
+				},
+				{
+					"id": "b134",
+					"events": [
+						{
+							"id": "e365",
+							"do": "shot",
+							"how": "follow",
+							"on": "otto"
+						},
+						{
+							"id": "e366",
+							"do": "walk",
+							"who": "otto",
+							"to": "by-the-horse"
+						},
+						{
+							"id": "e367",
+							"do": "say",
+							"who": "otto",
+							"text": "なあ、ハンス。ぼくは、いい線いってたよな？　はいなら、一回。",
+							"voice": {
+								"after": 2.4
+							}
+						}
+					]
+				},
+				{
+					"id": "b135",
+					"events": [
+						{
+							"id": "e368",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e369",
+							"do": "act",
+							"what": "hans",
+							"how": "tap",
+							"times": 20,
+							"asks": "otto",
+							"sign": "stoop"
+						},
+						{
+							"id": "e370",
+							"do": "say",
+							"who": "otto",
+							"text": "一回。……二回。……え？　多くない？",
+							"voice": {
+								"after": 0.9
+							}
+						},
+						{
+							"id": "e371",
+							"do": "say",
+							"who": "grete",
+							"text": "オットー、頭を上げて！　かがんだままだと、終わらないわ。",
+							"voice": {
+								"after": 0.5
+							}
+						}
+					]
+				},
+				{
+					"id": "b136",
+					"events": [
+						{
+							"id": "e372",
+							"do": "shot",
+							"how": "face",
+							"on": "otto"
+						},
+						{
+							"id": "e373",
+							"do": "feel",
+							"who": "otto",
+							"mood": "laughing"
+						},
+						{
+							"id": "e374",
+							"do": "wait",
+							"long": "short"
+						}
+					]
+				},
+				{
+					"id": "b137",
+					"events": [
+						{
+							"id": "e375",
+							"do": "shot",
+							"how": "push-in",
+							"on": "hans"
+						},
+						{
+							"id": "e376",
+							"do": "narrate",
+							"text": "グレーテとオットー、見物の紳士、いまの研究者は、創作の人物です。細かいやり取りと、足の音も作りました。",
+							"voice": {
+								"read": "グレーテとオットー、けんぶつの紳士、いまの研究者は、創作の人物です。細かいやり取りと、足の音も作りました。"
+							}
+						},
+						{
+							"id": "e377",
+							"do": "narrate",
+							"text": "でも、実験も、コンピューターの話も、ほんとうです。オステンさん、プフングストさん、教授、シリングスさん。そしてハンスも、ほんとうにいました。"
+						}
+					]
+				}
+			]
+		}
+	]
+}

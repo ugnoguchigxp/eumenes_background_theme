@@ -40,6 +40,7 @@ export const grounds = {
 	"old-house": () => 0,
 	kitchen: () => 0,
 	room: () => 0,
+	cockpit: () => 0,
 	"garden-pond": pond,
 	"stone-square": square,
 	"temple-veranda": veranda,

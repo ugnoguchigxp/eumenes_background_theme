@@ -5,6 +5,7 @@
 import {
 	type HorseAct,
 	type HorseNow,
+	landings,
 	paced,
 	type Path,
 	pathOf,
@@ -14,7 +15,13 @@ import {
 } from "../algorithms/horse/motion";
 import { gently, type V } from "../algorithms/vector";
 import { lying } from "./beginning";
-import type { Creature, Registered, Spot, StagePlan, Within } from "./registered";
+import type {
+	Creature,
+	Registered,
+	Spot,
+	StagePlan,
+	Within,
+} from "./registered";
 import { own } from "./registered";
 import type { Event, Sign, Work } from "./script";
 import { copied, done, type Standing, whereOf } from "./standing";
@@ -26,7 +33,12 @@ const isGoing = (how: Acts["how"]): how is Goes =>
 	how === "walk" || how === "trot" || how === "canter";
 
 /** One way that it has gone or will go. */
-export type Gone = Span & { gait: Goes; pace: number; path: Path; high: number };
+export type Gone = Span & {
+	gait: Goes;
+	pace: number;
+	path: Path;
+	high: number;
+};
 /** All that it does in a scene. `of`: what it takes out of a hand, which is where that is. */
 export type Life = {
 	is: Creature;
@@ -36,7 +48,12 @@ export type Life = {
 };
 export type LifeNow = Omit<HorseNow, "acts"> & { acts: Life["acts"] };
 /** Somebody has asked it, and gives themselves away: from when on they are upright again, `up`, it is over. */
-export type Asks = Span & { up: number; sign: Sign };
+export type Asks = Span & {
+	up: number;
+	sign: Sign;
+	/** Where on the ground its foot is, at which they look. */
+	foot: Spot;
+};
 
 const PACES = { slow: 0.72, usual: 1, fast: 1.3 };
 /** Seconds after somebody has asked, and bent to its foot, in which it lifts that. */
@@ -44,7 +61,11 @@ const HEARS = 0.5;
 /** Seconds that it takes whoever has asked to stand upright again. */
 const RISES = 1.3;
 /** What it goes on with until it does something else, and what is seen of that before the next thing happens. */
-const STAYS: Partial<Record<Acts["how"], number>> = { look: 1.1, graze: 2.4, droop: 2.6 };
+const STAYS: Partial<Record<Acts["how"], number>> = {
+	look: 1.1,
+	graze: 2.4,
+	droop: 2.6,
+};
 const FOREVER = 1e4;
 /** Seconds in which it leaves off. */
 const LEAVES = 0.8;
@@ -95,15 +116,23 @@ export const onStage = (
 	x + a * Math.cos(yaw) + b * Math.sin(yaw),
 	z - a * Math.sin(yaw) + b * Math.cos(yaw),
 ];
+/** Metres from the middle of its head up to the tips of its ears. */
+const EARS = 0.3;
 /** What a lens and all who are seen have to keep clear of, where it stands so: its trunk and its neck. */
 export function bodyOf(
-	{ long: [before, behind], wide, head }: Creature,
+	{ long: [before, behind], wide, head, muzzle }: Creature,
 	stands: { at: Spot; yaw: number },
 ): Within["stands"] {
 	const at = (z: number) => onStage(stands, [0, 0, z]);
 	return [
 		{ from: at(-behind), to: at(before), wide },
-		{ from: at(before), to: at(head[2]), wide: wide * 0.45 },
+		{
+			from: at(before),
+			to: at(head[2]),
+			wide: wide * 0.45,
+			head: head[1] + EARS,
+		},
+		{ from: at(head[2]), to: at(muzzle[2]), wide: wide * 0.35 },
 	];
 }
 
@@ -128,13 +157,21 @@ export function creatures(
 			if (asks === undefined) return begins + lasts;
 			const up = all.at(-1)!;
 			const ends = Math.max(begins + lasts, up + RISES);
-			(table.people.get(asks)!.asks ??= []).push({ from, to: ends, up, sign });
+			const foot = onStage(lying(stage, what, before), life.is.foot);
+			(table.people.get(asks)!.asks ??= []).push({
+				from,
+				to: ends,
+				up,
+				sign,
+				foot,
+			});
 			return ends;
 		}
 		const stays = STAYS[how];
 		const lasts = stays ? FOREVER : LASTS[how]!;
 		const { at, times } = event;
-		const of = how === "eat" && at !== undefined ? before.holds.get(at) : undefined;
+		const of =
+			how === "eat" && at !== undefined ? before.holds.get(at) : undefined;
 		life.acts.push({
 			how,
 			from,
@@ -167,10 +204,21 @@ export function creatures(
 		done(event, stage, before, after);
 		const [a, b] = [before, after].map((it) => lying(stage, what, it));
 		const { high } = life.is;
-		const post = ({ at: [x, z], yaw }: NonNullable<typeof a>) => ({ x, z, yaw });
+		const post = ({ at: [x, z], yaw }: NonNullable<typeof a>) => ({
+			x,
+			z,
+			yaw,
+		});
 		const path = pathOf(post(a!), post(b!), turnsIn(high));
 		const { seconds } = paced(gait, path.total, high, PACES[pace]);
-		const gone = { from, to: from + seconds, gait, pace: PACES[pace], path, high };
+		const gone = {
+			from,
+			to: from + seconds,
+			gait,
+			pace: PACES[pace],
+			path,
+			high,
+		};
 		life.goes.push(gone);
 		table.things.get(what)!.push({ from, gone }, { from: gone.to, ...b! });
 		return gone.to;
@@ -187,7 +235,8 @@ export function creatures(
 				? whereOf(at, stage, before).at
 				: (stage.marks[at]?.spot ?? stage.places?.[at]?.at))!;
 		const eyes = person ? tall(at) : 0.9;
-		const high = how === "nip" ? 0.8 * eyes : how === "eat" ? 0.72 * eyes : eyes;
+		const high =
+			how === "nip" ? 0.8 * eyes : how === "eat" ? 0.72 * eyes : eyes;
 		const [x, y, z] = from(stands, place, high);
 		const short = BEFORE[how as keyof typeof BEFORE];
 		if (!short) return [x, y, z] satisfies V;
@@ -209,7 +258,9 @@ export function lifeAt({ seed, acts, goes }: Life, t: number): LifeNow {
 	return {
 		second: t,
 		seed,
-		acts: acts.filter(({ from, lasts }) => from - 2 < t && t < from + lasts + 2),
+		acts: acts.filter(
+			({ from, lasts }) => from - 2 < t && t < from + lasts + 2,
+		),
 		...(now && {
 			going: {
 				gait: now.gait,
@@ -221,21 +272,43 @@ export function lifeAt({ seed, acts, goes }: Life, t: number): LifeNow {
 	};
 }
 
+/** The seconds at which its feet come down: as it strikes with one, and with all of them as it goes. */
+export function treadsOf({ acts, goes }: Pick<Life, "acts" | "goes">) {
+	const walked = goes.flatMap(({ from, to, gait, pace, path, high }) => {
+		const { gone } = paced(gait, path.total, high, pace);
+		return landings({ gait, total: path.total }, high).map((it) => {
+			// (It never goes back: so it is there between two seconds at which it is not yet and is already.)
+			let [a, b] = [0, to - from];
+			for (let i = 0; i < 24; i++) {
+				const middle = (a + b) / 2;
+				if (gone(middle) < it.gone) a = middle;
+				else b = middle;
+			}
+			return from + b;
+		});
+	});
+	return [...acts.flatMap(({ strikes = [] }) => strikes), ...walked].toSorted(
+		(a, b) => a - b,
+	);
+}
+
 export type AsksNow = {
 	sign: Sign;
 	/** How far they have bent to look at its foot, and how far their head has gone up again: each 0 to 1. */
 	bent: number;
 	up: number;
+	foot: Spot;
 };
 /** What is seen of whoever asks it something. */
 export function asksAt(all: readonly Asks[], t: number): AsksNow | undefined {
 	const now = all.find(({ from, to }) => from <= t && t < to);
 	if (!now) return undefined;
-	const { from, to, up, sign } = now;
+	const { from, to, up, sign, foot } = now;
 	const low = sign === "stoop";
 	// (The head goes up at once as the number is there, and all of them, more slowly, when its foot stands again.)
 	return {
 		sign,
+		foot,
 		bent:
 			gently((t - from) / (low ? 0.9 : 0.6)) *
 			(1 - gently((t - up - (low ? 0 : 0.55)) / (to - up - (low ? 0 : 0.55)))),

@@ -36,6 +36,8 @@ const ASIDE = 0.4;
 export const largeness = (eyes: number) => (eyes > 2.4 ? eyes / 1.6 : 1);
 /** How often it is brought anew for them: each time they are seen from a little elsewhere. */
 const ROUNDS = 6;
+/** Metres from the tips of a horse's ears down to its mouth. */
+const MUZZLE = 0.8;
 /** Metres below the eyes that are enough, where the head of somebody behind them is to have room. */
 const CHEST = 0.5;
 /** As near as one comes to anybody. */
@@ -62,7 +64,7 @@ export const inWay = (
 	eye: Spot,
 	at: Spot,
 ) =>
-	apart([eye, eye], [from, to]) < wide / 2 + 0.35 ||
+	apart([eye, eye], [from, to]) < wide / 2 + Math.min(0.35, wide) ||
 	apart([eye, at], [from, to]) < wide / 2;
 /** A shot of the stage that has all of it, and the same brought near; `hidden`: somebody who stands by is before a face. */
 type Side = { shot: Seen; fitted: Seen; far: number; hidden: boolean };
@@ -116,17 +118,27 @@ export function sidesOf(
 			? all.reduce((sum, it) => sum + it.dot(flat), 0) / all.length
 			: 1;
 	const { above: _, ...rest } = shots;
+	const from = Object.values(rest);
 	const all: Omit<Side, "hidden">[] = [];
-	const others = by.map(({ who, at: [x, z], sits }) => {
-		const ground = groundAt(x, z);
-		return {
-			x,
-			z,
-			ground,
-			top: ground + eyesAt(eyes(who), sits) + ABOVE * largeness(eyes(who)),
-		};
-	});
-	for (const shot of Object.values(rest)) {
+	const others = [
+		...by.map(({ who, at: [x, z], sits }) => {
+			const ground = groundAt(x, z);
+			return {
+				x,
+				z,
+				ground,
+				top: ground + eyesAt(eyes(who), sits) + ABOVE * largeness(eyes(who)),
+			};
+		}),
+		...bodies.flatMap(({ to: [x, z], head }) => {
+			// (Under its head there is nothing: it stands out before its feet.)
+			const top = groundAt(x, z) + (head ?? 0);
+			return head === undefined ? [] : [{ x, z, ground: top - MUZZLE, top }];
+		}),
+	];
+	for (const shot of from) {
+		// (Unless it is asked for by its name: then there is no other.)
+		if ("alone" in shot && from.length > 1) continue;
 		const { fore, right, up } = axes(new Vector3(...shot.eye), shot.to);
 		const half = Math.tan((shot.fov * Math.PI) / 360);
 		const inside = points.every((it) => {

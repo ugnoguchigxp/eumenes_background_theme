@@ -374,7 +374,8 @@ export function grown(
 		...asked,
 		part:
 			(asked.part < 0 ? -1 : 1) *
-			Math.max(cut.aside ?? 0, Math.abs(asked.part)),
+			(Math.max(cut.aside ?? 0, Math.abs(asked.part)) +
+				(cut.sheet === "swept" ? asked.partDepth : 0)),
 	};
 	const [many, count] =
 		cut.fine ??

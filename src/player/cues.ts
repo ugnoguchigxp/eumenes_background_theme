@@ -2,7 +2,7 @@
  * What is heard of a work, and when. All of it is read off the timetables, so that a sound stays with what makes it
  * when somebody takes longer to say something: no second is written down anywhere.
  */
-import type { Step, Timetable } from "../play";
+import { knocksIn, type Step, type Timetable, treadsOf } from "../play";
 import { reading, type Span, type Timing } from "../play/timetable";
 import type { Tread } from "./drawn";
 
@@ -53,6 +53,10 @@ export type Track = {
 	/** Feet on each stage, and in water. */
 	steps: Readonly<Record<string, readonly string[]>>;
 	wet: readonly string[];
+	/** The feet of whatever is alive and no person, as a horse, wherever it is. */
+	hoofs?: readonly string[];
+	/** Knuckles on a table. */
+	knocks?: readonly string[];
 	/** Seconds at the beginning in which nobody is heard yet; three if it is not said. */
 	prelude?: number;
 };
@@ -198,6 +202,16 @@ export function cuesOf(
 					if (clips.length) once(clips[i % clips.length]!, "effect", second);
 				}
 			}
+		const { hoofs = [], knocks = [] } = track;
+		if (knocks.length)
+			for (const move of moves)
+				if (move.act === "gesture" && move.how === "rap")
+					for (const [i, second] of knocksIn(move.to - move.from).entries())
+						once(knocks[i % knocks.length]!, "effect", move.from + second);
+		if (hoofs.length)
+			for (const life of table.lives.values())
+				for (const [i, second] of treadsOf(life).entries())
+					once(hoofs[i % hoofs.length]!, "effect", second);
 	}
 	return cues.toSorted((a, b) => a.from - b.from);
 }

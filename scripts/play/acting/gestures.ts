@@ -169,7 +169,7 @@ const BENDS: Partial<Record<Gesture["how"], number>> = {
 	listen: 9,
 	peer: 5,
 	hush: 4,
-	rap: 8,
+	rap: 24,
 	stretch: -9,
 };
 /** Degrees that somebody bows who greets, and with something in their arms; and with their palms together. */
@@ -360,7 +360,7 @@ type At = {
 export function gestured(
 	bones: Bones,
 	built: Built,
-	{ how, much, since, fight }: Gesturing,
+	{ how, much, since, long, fight }: Gesturing,
 	{ hand, both, to, lap }: At,
 ) {
 	const free = sides.flatMap(({ side }) =>
@@ -505,7 +505,7 @@ export function gestured(
 		case "count":
 			return counted(bones, built, hand, much, since);
 		case "rap":
-			return rapped(bones, built, hand, much, since);
+			return rapped(bones, built, hand, much, since, long);
 		case "so-big":
 			return measured(bones, built, free, much, since);
 		case "peer":

@@ -5,6 +5,7 @@ import type { Bears, Rests } from "../../../src/play/manners";
 import type { PersonDrawn, PropDrawn } from "../../../src/player";
 import { setting } from "../../../src/player/scene";
 import { createBaby } from "../../../src/props/baby";
+import { createDughole } from "../../../src/props/dughole";
 import { createGiantPeach } from "../../../src/props/giant-peach";
 import { drawnBy } from "../../../src/props/made-drawn";
 import { gridOf, standing } from "../../../src/stages/river-bank/land";
@@ -30,6 +31,8 @@ export type Sheet = {
 	middle?: number;
 	/** Metres before them that the camera looks at, or behind them. */
 	ahead?: number;
+	/** How far over what it looks at the camera is, as a part of how far away it is. */
+	over?: number;
 	/** Somebody else who is there, the same one beside every one of the people. */
 	other?: Record<string, unknown>;
 	/** Where all are to begin with; else one at the washing place and the peach before them. */
@@ -134,7 +137,12 @@ export async function draw(sheet: Sheet) {
 					] as const)),
 			...Object.entries(more).map(
 				([id, { prop, values }]) =>
-					[id, drawnBy(makes[prop]!.make)(values)] as const,
+					[
+						id,
+						prop === "dughole"
+							? createDughole(values)
+							: drawnBy(makes[prop]!.make)(values),
+					] as const,
 			),
 		]);
 		await Promise.all([...things.values()].map(({ ready }) => ready));
@@ -232,7 +240,7 @@ export async function draw(sheet: Sheet) {
 				const turn = now.yaw + (angle * Math.PI) / 180;
 				const eye = new THREE.Vector3(
 					Math.sin(turn) * far,
-					(framing === "face" ? 0 : 0.12) * far,
+					(sheet.over ?? (framing === "face" ? 0 : 0.12)) * far,
 					Math.cos(turn) * far,
 				).add(to);
 				camera.position.copy(eye);

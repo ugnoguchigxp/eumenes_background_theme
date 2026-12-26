@@ -1,6 +1,7 @@
 /** The works that are heard, by the names that ../sound.ts goes by. */
 import { carobForGrandchildren } from "./carob-for-grandchildren";
 import { checkForNoCompany } from "./check-for-no-company";
+import { cleverHans } from "./clever-hans";
 import { coffeeRefills } from "./coffee-refills";
 import { eightBarrels } from "./eight-barrels";
 import { fiveFeebleBlasts } from "./five-feeble-blasts";
@@ -33,6 +34,7 @@ export const scores: Readonly<Record<string, Score>> = {
 	momotaro,
 	"carob-for-grandchildren": carobForGrandchildren,
 	"check-for-no-company": checkForNoCompany,
+	"clever-hans": cleverHans,
 	"coffee-refills": coffeeRefills,
 	"eight-barrels": eightBarrels,
 	"five-feeble-blasts": fiveFeebleBlasts,

@@ -25,6 +25,7 @@ const files = [...new Bun.Glob("*.json").scanSync(folder)].sort();
 /** Of people who lived or live, or of what was in the news: what is made up has to be told as such. */
 const real = [
 	"check-for-no-company",
+	"clever-hans",
 	"coffee-refills",
 	"five-feeble-blasts",
 	"fourth-launch",
@@ -48,16 +49,18 @@ const real = [
 const ABOUT_THREE_MINUTES = [140, 220] as const;
 /** (Told in three minutes, it came to those who weep, and to the wedding, out of nowhere.) */
 const longer: Readonly<Record<string, readonly [number, number]>> = {
+	"clever-hans.json": [600, 860],
 	"eight-barrels.json": [420, 600],
 	"five-feeble-blasts.json": [180, 260],
 	"fourth-launch.json": [560, 740],
 	"hairy-patients.json": [180, 260],
+	"tesla-at-sunset.json": [220, 320],
 	"the-fluff-robot.json": [180, 260],
 	"thor-the-bride.json": [480, 660],
 };
 
-test("there are twenty-seven of them, those of real people among them", () => {
-	expect(files).toHaveLength(27);
+test("there are twenty-eight of them, those of real people among them", () => {
+	expect(files).toHaveLength(28);
 	expect(files).toEqual(expect.arrayContaining(real.map((it) => `${it}.json`)));
 });
 

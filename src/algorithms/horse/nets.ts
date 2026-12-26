@@ -155,9 +155,19 @@ export function netted(
 	for (let n = 0; n < half; n++) other[n] = position[n * 3] === 0 ? n : more++;
 	for (let n = 0; n < half; n++)
 		if (other[n] !== n)
-			position.push(-position[n * 3]!, position[n * 3 + 1]!, position[n * 3 + 2]!);
+			position.push(
+				-position[n * 3]!,
+				position[n * 3 + 1]!,
+				position[n * 3 + 2]!,
+			);
 	const index: number[] = [];
-	const quad = (a: number, b: number, c: number, d: number, turned: boolean) => {
+	const quad = (
+		a: number,
+		b: number,
+		c: number,
+		d: number,
+		turned: boolean,
+	) => {
 		if (a < 0 || b < 0 || c < 0 || d < 0) return;
 		const [p, q, r, s] = turned ? [a, d, c, b] : [a, b, c, d];
 		const three = (u: number, v: number, w: number) => {
@@ -221,7 +231,13 @@ export function netted(
 		if (other[n] !== n)
 			normal.set([-a / long, b / long, c / long], other[n]! * 3);
 	}
-	return { position: placed, normal, index: Uint32Array.from(index), half, other };
+	return {
+		position: placed,
+		normal,
+		index: Uint32Array.from(index),
+		half,
+		other,
+	};
 }
 
 /** How much each bone has of a place: of all that grows together there, whose is nearest has the most. */

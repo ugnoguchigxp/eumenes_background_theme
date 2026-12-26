@@ -1,6 +1,6 @@
 /** Haircuts that are one sheet of locks from the parting to their ends: ./hair-loft.ts sews them. */
 import type { Hairdo } from "./hair";
-import { placer, type Stroke } from "./hair-drawn";
+import { type Place, placer, type Stroke } from "./hair-drawn";
 import { evened, swirled, through, turned } from "./hair-flow";
 import {
 	add,
@@ -1275,6 +1275,47 @@ function tipped(
 	}
 }
 
+// At full sweep, the leading lock dips across the brow and curls round the
+// far temple. Each row is one knot shared by the three layers of swept.
+const acrossBrow = [
+	// x, y, extra height per layer, lift, x and y at the near temple
+	[0.2, 1.17, 0.13, 1, 0.38, 0.84],
+	[0.6, 0.93, 0.26, 0.53, 0.78, 0.56],
+	[0.97, 0.74, 0.14, 0.48, 1.02, 0.37],
+	[1.03, 0.24, -0.06, 0, 1.05, 0.12],
+] as const;
+
+function brushed(
+	it: Stroke,
+	index: number,
+	{ partDepth, frontLift, sweep }: Hairdo,
+): Stroke {
+	if (!(partDepth || frontLift || sweep)) return it;
+	const layer = Math.floor(index / 2);
+	const way = it.way.map(([x, y, off, deep], k): Place => {
+		if (k === 0) return [x, y - 0.47 * partDepth - 0.08 * sweep, off];
+		const [across, high, rise, arch, side, down] = acrossBrow[k - 1]!;
+		if (it.only === "far") {
+			// Keep the front edge close to the skin. The locks above form the roll.
+			const lift = frontLift * arch * (layer === 0 ? 0.12 : 0.27);
+			x = mix(x, across + (0.035 + 0.09 * arch) * layer, sweep);
+			if (k === 1) x -= 0.4 * frontLift * sweep;
+			y = mix(y, high + rise * layer, sweep) + lift;
+			if (deep === undefined)
+				off = mix(off, 0.15 + 0.1 * layer, sweep) + lift * 0.7;
+			else deep += lift * 0.5 - 0.18 * sweep * (1 - arch);
+		} else {
+			const fold = Math.max(sweep, partDepth);
+			x = mix(x, side + 0.05 * layer, fold);
+			y = mix(y, down + layer * arch * 0.09, fold);
+			off = mix(off, 0.13, fold);
+			if (deep !== undefined) deep -= 0.27 * fold;
+		}
+		return [x, y, off, deep];
+	});
+	return { ...it, way };
+}
+
 export function sheeted(
 	solids: Solids,
 	skull: Skull,
@@ -1290,13 +1331,15 @@ export function sheeted(
 		side = [],
 		back,
 		combed,
-		open = 1,
+		open: opening = 1,
 		loose = [],
 		temples,
 		tips,
 		rows: rawRows = 26,
 		blunt,
 	}: Sheet = sheets[name];
+	const sweep = name === "swept" ? how.sweep : 0;
+	const open = mix(opening, 0.12, sweep);
 	const rows = Math.max(14, Math.round(rawRows * 0.65));
 	const wavy = flow?.wavy ?? ((path: P[]) => path);
 	const hangs = side.some((it) => it.hangs);
@@ -1307,7 +1350,11 @@ export function sheeted(
 			const { only, wide, ends = 0.8, free = 1 } = it;
 			if (only && (only === "near") !== (s === near)) return [];
 			// Locks that end apart are not alike on both sides.
-			const places = place(it, s, (next() - 0.5) * (blunt ? 0.13 : 0.05));
+			const places = place(
+				name === "swept" ? brushed(it, k, how) : it,
+				s,
+				(next() - 0.5) * (blunt ? 0.13 : 0.05),
+			);
 			if (!places) return [];
 			if (it.hangs && flow) {
 				const [x, y, z] = places.at(-1)!;
@@ -1321,7 +1368,9 @@ export function sheeted(
 					places.push(skull.clear(p, true, 0.012));
 				}
 			}
-			const straight = evened(through(skull, places, 60), rows);
+			// Smooth the corner at the temple without lifting the end off the head.
+			const path = through(skull, places, 60);
+			const straight = evened(sweep ? eased(evened(path, 10)) : path, rows);
 			// Beside the parting it still lies as it was combed.
 			const way = wavy(straight, s * (20 + 22 * k)).map((p, j) =>
 				add(
@@ -1335,8 +1384,9 @@ export function sheeted(
 					way,
 					wide: wide * broad,
 					thick,
-					ends,
-					free,
+					// Tuck the tips together as they turn behind the temple.
+					ends: mix(ends, 0.88, sweep),
+					free: mix(free, 0.92, sweep),
 					blunt: it.blunt ?? blunt,
 				},
 			];
@@ -1388,7 +1438,13 @@ export function sheeted(
 				free: 1,
 			});
 	if (locks.length > 1)
-		loft(solids, skull, locks, !!back && (side.length > 0 || !back.from));
+		loft(
+			solids,
+			skull,
+			locks,
+			!!back && (side.length > 0 || !back.from),
+			sweep,
+		);
 	if (temples)
 		for (const s of [1, -1]) {
 			const under = [

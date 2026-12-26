@@ -101,6 +101,8 @@ export type Shot = {
 	to: readonly [x: number, y: number, z: number];
 	/** Degrees from the bottom of the picture to its top. */
 	fov: number;
+	/** It is a picture of its own, as one from near the ground: nobody is brought near from there for another. */
+	alone?: true;
 };
 
 /**
@@ -112,7 +114,13 @@ type Version = { version: number };
 /** The walls of a room, corner after corner, and what stands in it from the floor to over people's heads: from one place to another, so wide. */
 export type Within = {
 	walls: readonly Spot[];
-	stands: readonly { from: Spot; to: Spot; wide: number }[];
+	stands: readonly {
+		from: Spot;
+		to: Spot;
+		wide: number;
+		/** Metres from the ground up to the top of its head, which is where it ends: no picture goes through that. */
+		head?: number;
+	}[];
 };
 export type StagePlan = Version & {
 	means: string;
@@ -136,8 +144,8 @@ export type StagePlan = Version & {
 	around?: true;
 	/** It is a room, drawn on all sides for whoever is in it: a lens there may look any way. */
 	within?: Within;
-	/** Out of doors: where on it a lens may be, and look any way, in a scene that is told as a film is (./film.ts); it is drawn on all sides from there. */
-	roam?: Within;
+	/** Where on it a lens may be, and look any way, in a scene that is told as a film is (./film.ts): it is drawn on all sides from there. Under a roof with how high that may be, in metres. */
+	roam?: Within & { high?: number };
 	/**
 	 * What may be asked of it, if there is anything to choose, and its plan as it is asked for: a work makes stages of its own
 	 * of it (./own-stages.ts). Its marks, places and shots are called the same whatever is asked.

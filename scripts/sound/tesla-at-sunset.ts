@@ -1,28 +1,50 @@
 /** How a magnet turns that nobody sees (../play/tales/tesla-at-sunset.json) is heard. */
 import tale from "../play/tales/tesla-at-sunset.json" with { type: "json" };
-import { cash, door, evening, fallOn, hall, oldtime } from "./common";
-import { music, once } from "./kinds";
+import { door, evening, hall, tick } from "./common";
+import { around, music, once } from "./kinds";
 import { taleScore } from "./tale";
 
 const salon =
 	"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals";
 export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
-	walks: ["oak-floor", "city-park", "slab-floor"],
+	walks: [
+		"oak-floor",
+		"stone-bridge",
+		"city-park",
+		"slab-floor",
+		"herring-floor",
+	],
 	sounds: {
 		evening,
 		hall,
-		book: once("厚い本を閉じる", "A thick heavy book slammed shut", 0.9, -20, {
-			takes: 3,
-		}),
+		night: around(
+			"夜の川の町",
+			"A quiet old town at night with a small river flowing gently under a bridge",
+			-37,
+		),
+		still: around("夜の部屋", "A silent bedroom at night, faint wind", -40),
+		tick,
+		door,
 		sparks: once("火花", "Electric sparks crackling and buzzing", 2, -23, {
 			above: 200,
 		}),
+		fly: once("ハエが飛ぶ", "A single housefly buzzing close by", 1.6, -25, {
+			above: 150,
+			takes: 3,
+		}),
+		thud: once(
+			"ハエの足音",
+			"One deep heavy dull thud on a wooden floor",
+			1.2,
+			-17,
+			{ above: 30, takes: 3, alone: true },
+		),
 		crack: once(
 			"ひらめき",
 			"One short sharp thunderclap, very close",
 			2.4,
 			-19,
-			{ above: 40, takes: 3 },
+			{ above: 40, takes: 3, alone: true },
 		),
 		drawing: once(
 			"砂に図を描く",
@@ -32,68 +54,74 @@ export const teslaAtSunset = taleScore("tesla-at-sunset", tale, {
 			{ above: 150, takes: 3 },
 		),
 		motor: once(
-			"見えないモーター",
+			"モーターが回りだす",
 			"An electric motor starting up and humming",
 			3.6,
 			-25,
 			{ takes: 3 },
 		),
-		clap: once("一人だけの拍手", "One person clapping slowly", 2.4, -21, {
+		clap: once("一人の拍手", "One person clapping slowly", 2.4, -23, {
 			above: 150,
 			takes: 3,
 		}),
-		grass: fallOn.grass,
-		wood: fallOn.wood,
-		cash,
-		door,
-		gasp: oldtime.gasp,
-		lose: oldtime.lose,
-		"music-lecture": music(
-			"BGM（やめられない性格）",
-			`${salon}, eager and stubborn, always one step further, comic`,
+		"music-class": music(
+			"BGM（火花の出る機械）",
+			`${salon}, light and curious, a clever idea, then held back and a little sad`,
+			72,
+			100,
+		),
+		"music-search": music(
+			"BGM（考え続ける）",
+			"instrumental, solo cello and sparse low piano, lonely walk at night, searching and tense, slow, acoustic, no vocals",
+			78,
 			66,
-			112,
 		),
 		"music-park": music(
 			"BGM（夕日の公園）",
-			`${salon}, slow walk at sunset, poetic, then turning round and round with joy`,
-			90,
-			88,
+			`${salon}, slow walk at sunset, poetic, warm and full of longing`,
+			84,
+			76,
 		),
-		"music-joke": music(
-			"BGM（五万ドルの冗談）",
-			`${salon}, brisk factory work, hurried and proud`,
-			42,
+		"music-turning": music(
+			"BGM（回る、回る）",
+			`${salon}, bright waltz turning round and round with joy, growing and growing`,
+			56,
 			132,
 		),
 		"music-proof": music(
-			"BGM（回っている）",
-			`${salon}, bright waltz turning smoothly, proud and warm`,
-			44,
-			120,
+			"BGM（見たとおり）",
+			`${salon}, brisk and hopeful, proud and warm`,
+			60,
+			116,
 		),
 	},
 	scenes: {
-		lecture: { around: ["hall-1"], music: ["music-lecture-1"] },
-		park: { around: ["evening-1"], music: ["music-park-1"] },
-		joke: { around: ["hall-1"], music: ["music-joke-1"] },
-		proof: { around: ["hall-1"], music: ["music-proof-1"] },
+		class: { around: ["hall-1"], music: ["music-class-1"] },
+		bridge: { around: ["night-1"], music: ["music-search-1"] },
+		sick: { around: ["still-1"], music: ["music-search-1"] },
+		walk: { around: ["evening-1"], music: ["music-park-1"] },
+		drawing: { around: ["evening-1"], music: ["music-park-1"] },
+		vision: { around: ["evening-1"], music: ["music-turning-1"] },
+		reversed: { around: ["evening-1"], music: ["music-turning-1"] },
+		plain: { around: ["evening-1"], music: ["music-turning-1"] },
+		strasbourg: { around: ["hall-1"], music: ["music-proof-1"] },
+		lab: { around: ["hall-1"], music: ["music-proof-1"] },
+		society: { around: ["hall-1"], music: ["music-proof-1"] },
+		end: { around: ["evening-1"], music: ["music-park-1"] },
 	},
 	deeds: [
-		["「ある作家の", "book-1", 9.9],
-		["「その彼が、授業", "sparks-1", 2],
-		["「それは、永久機関", "lose-1", 3.7],
-		["park startle tesla", "crack-1"],
-		["「どうした。虫", "gasp-1", 2.3],
-		["g36", "drawing-1", 2.6],
-		["g37", "drawing-1", 2.6],
-		["「止めて、逆へ", "motor-1", 2.2],
-		["park startle szigeti down", "grass-1", 0.35],
-		["「……拍手、した", "clap-1", 2.9],
-		["「この仕事を仕上げ", "cash-1", 3.6],
-		["「あれは、冗談", "gasp-2", 2.1],
-		["joke walk tesla", "door-1", 1.6],
-		["proof startle professor", "wood-1", 0.35],
-		["「火花の出ない", "motor-2", 1.4],
+		["「ばちばち", "sparks-1"],
+		["「回る所へ、電気", "sparks-2"],
+		["class walk professor", "door-1", 4.7],
+		["「耳が、", "tick-1", 3.4],
+		["「ハエが一匹", "fly-1", 0.2],
+		["sick startle tesla", "thud-1"],
+		["walk feel tesla surprised", "crack-1"],
+		["「大きな輪を", "drawing-1", 2.2],
+		["「まわりの四つは", "motor-1"],
+		["「電気を流す順番", "motor-2"],
+		["「回りました", "motor-1"],
+		["「それから、アメリカへ", "motor-2"],
+		["society gesture engineer clap", "clap-1", 0.3],
 	],
 });

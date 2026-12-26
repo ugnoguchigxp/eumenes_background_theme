@@ -1,15 +1,18 @@
 /** What the pages call things and say of them, in Japanese. */
 import type {
 	Act,
+	angles,
 	CameraHow,
 	Event,
 	Fault,
 	Gesture,
+	heights,
 	Kind,
 	LightHow,
 	Mood,
 	Pairing,
 	Sign,
+	sizes,
 	State,
 	Use,
 	Weather,
@@ -17,6 +20,7 @@ import type {
 } from "../../src/play";
 import { models } from "../../src/props/modelled/plans";
 import { stationStages } from "../../src/stages/station/plan";
+import { cockpitWords, words as ofCockpits } from "../rooms/cockpit-words";
 import { roomWords, wordFor, words as ofRooms } from "../rooms/words";
 import { sounds, voices } from "../sound/shelf";
 import { stationWordOf, stationWords } from "../stations/words";
@@ -40,6 +44,7 @@ const names: Record<string, string> = {
 	medium: "寄り",
 	above: "上から",
 	"giant-peach": "大きな桃",
+	dughole: "掘った穴",
 	"bank-close": "土手の上に寄る",
 	"bank-beside": "土手の上の隣",
 	"old-house": "昔の家",
@@ -203,6 +208,19 @@ const names: Record<string, string> = {
 	"at-the-table": "机に寄る",
 	"at-the-window": "窓の前に寄る",
 	"at-the-door": "扉の前に寄る",
+	cockpit: "操縦室",
+	captain: "機長席の前",
+	"first-officer": "副操縦士席の前",
+	"behind-the-seats": "操縦席の後ろ",
+	observer: "補助席の前",
+	"by-the-locker": "棚の前",
+	console: "中央の台",
+	"captains-seat": "機長席",
+	"first-officers-seat": "副操縦士席",
+	"observers-seat": "補助席",
+	"from-the-door": "扉から操縦席へ",
+	"over-the-console": "中央の台に寄る",
+	"to-the-door": "操縦席から扉へ",
 	"table-stool": "食卓の腰掛け",
 	"table-stool-beside": "食卓の隣の腰掛け",
 	"table-stool-end": "食卓の端の腰掛け",
@@ -244,9 +262,11 @@ const names: Record<string, string> = {
 	"right-beside": "右の方の隣",
 	"stable-door": "馬小屋の前",
 	stable: "馬小屋の戸口",
-	"into-the-stable": "馬小屋の中へ",
+	"into-the-stable": "馬小屋の中",
+	gate: "奥の出口",
 	"far-side": "テントの口",
 	"the-hat": "馬の前足と、わきの人の帽子",
+	"the-brim": "わきの人の、帽子のつばだけ",
 	"the-card": "馬の足もとごしの札",
 	"from-the-left": "左から",
 	"from-the-right": "右から",
@@ -443,6 +463,7 @@ export const doings = {
 	guard: "構えて身を守る",
 	write: "書く",
 	mend: "直す",
+	dig: "掘る",
 	ready: "剣を構える",
 	slash: "斬りかかる",
 	parry: "剣で受ける",
@@ -586,6 +607,7 @@ const values: Record<string, string> = {
 	uneven: "ゆがみ",
 	ear: "耳",
 	long: "長さ",
+	ground: "地面",
 	colour: "色",
 	blade: "刃の形",
 	edge: "刃の傷み",
@@ -982,6 +1004,7 @@ const words: Record<string, string> = {
 	tiles: "タイル",
 	asphalt: "アスファルト",
 	earth: "土",
+	snow: "雪",
 	gravel: "砂利",
 	grass: "芝",
 	sand: "砂",
@@ -1127,6 +1150,11 @@ const inRoom = {
 	wordOf: (value: string, word: string) =>
 		Object.hasOwn(ofRooms, word) ? wordFor(value, word) : word,
 };
+/** The same for the values of a cockpit. */
+const inCockpit = {
+	valueOf: from(cockpitWords),
+	wordOf: (_: string, word: string) => from(ofCockpits)(word),
+};
 /** The same for the values of a station. */
 const inStation = {
 	valueOf: (name: string) =>
@@ -1141,9 +1169,11 @@ const plain = { valueOf, wordOf: (_: string, word: string) => wordOf(word) };
 export const calledIn = (like: string): typeof plain =>
 	like === "room"
 		? inRoom
-		: (stationStages as readonly string[]).includes(like)
-			? inStation
-			: plain;
+		: like === "cockpit"
+			? inCockpit
+			: (stationStages as readonly string[]).includes(like)
+				? inStation
+				: plain;
 /** (Some of their names stand for something else elsewhere: these are for spells alone.) */
 export const spellOf: NameOf = (name) =>
 	Object.hasOwn(spells, name)
@@ -1203,7 +1233,7 @@ export function told(event: Event, nameOf: NameOf): string {
 		case "stand":
 			return `${nameOf(event.who)}が立ち上がる`;
 		case "gesture":
-			return `${nameOf(event.who)}が${event.to === undefined ? "" : `${nameOf(event.to)}${event.how === "point" ? "を" : "に向かって"}`}${gestures[event.how]}`;
+			return `${nameOf(event.who)}が${event.to === undefined ? "" : `${nameOf(event.to)}${event.how === "point" ? "を" : "に向かって"}`}${gestures[event.how]}${event.times === undefined ? "" : `（${event.times}回）`}`;
 		case "together":
 			return `${nameOf(event.who)}と${nameOf(event.with)}が${pairings[event.how]}`;
 		case "drift":
@@ -1242,13 +1272,41 @@ export function told(event: Event, nameOf: NameOf): string {
 	}
 }
 
-function filmed(
-	{ shot, how, on }: Extract<Event, { do: "shot" }>,
-	nameOf: NameOf,
-) {
+/** How a picture is taken in a scene that is told as a film is: how much there is in it, from which side and how high. */
+export const shotSizes: Record<(typeof sizes)[number], string> = {
+	close: "顔だけ（アップ）",
+	chest: "胸から上",
+	knees: "ひざから上",
+	whole: "全身",
+	far: "遠くから（引き）",
+};
+export const shotAngles: Record<(typeof angles)[number], string> = {
+	front: "前から",
+	side: "横から",
+	back: "後ろから",
+};
+export const shotHeights: Record<(typeof heights)[number], string> = {
+	low: "見上げて",
+	eye: "目の高さで",
+	high: "見下ろして",
+};
+
+type Shot = Extract<Event, { do: "shot" }>;
+function filmed(event: Shot, nameOf: NameOf) {
+	const { shot, how, on, with: other } = event;
+	const { size, from, height, shakes } = event;
+	const more = [
+		size && shotSizes[size],
+		from && shotAngles[from],
+		height && shotHeights[height],
+		shakes && "揺らして",
+	].filter((it) => typeof it === "string");
+	const so = more.length ? `（${more.join("、")}）` : "";
 	const side = shot === undefined ? "" : `「${nameOf(shot)}」`;
-	if (how === undefined) return `見る場所を${side}にする`;
-	const whom = on === undefined ? "" : nameOf(on);
+	const one = on === undefined ? "" : nameOf(on);
+	const whom = other === undefined ? one : `${one}と${nameOf(other)}`;
+	if (how === undefined)
+		return on === undefined ? `見る場所を${side}にする` : `${whom}を写す${so}`;
 	const taken: Record<CameraHow, string> = {
 		follow: `${whom}が歩くのに付いていく`,
 		"over-shoulder": `話し相手の肩越しに${whom}を見る`,
@@ -1258,7 +1316,7 @@ function filmed(
 		round: `${whom}のまわりをゆっくり回る`,
 		"pull-out": `${whom}からゆっくり離れていく`,
 	};
-	return `${side && `${side}の側から、`}${taken[how]}`;
+	return `${side && `${side}の側から、`}${taken[how]}${so}`;
 }
 
 function usedSo(
@@ -1307,6 +1365,8 @@ function usedSo(
 			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}に`}書く`;
 		case "mend":
 			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}直す`;
+		case "dig":
+			return `${own}が${tool}で${on === undefined ? "" : `${nameOf(on)}を`}掘る`;
 		case "ready":
 			return `${own}が${on === undefined ? "" : `${nameOf(on)}に向かって`}${tool}を構える`;
 		case "slash":

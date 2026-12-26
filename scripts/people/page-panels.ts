@@ -375,7 +375,15 @@ export function panels({ ui, now, put }: Desk): Record<string, Node[]> {
 			heading("目の色"),
 			tones(irises, "iris"),
 			...ranges(
-				only("目元と口元", "fold", "irisSize", "lash", "liner", "shadow"),
+				only(
+					"目元と口元",
+					"fold",
+					"irisSize",
+					"lash",
+					"liner",
+					"shadow",
+					"lowerLid",
+				),
 				look,
 			),
 			...fine("目"),

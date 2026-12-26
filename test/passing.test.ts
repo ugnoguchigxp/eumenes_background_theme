@@ -216,6 +216,7 @@ test("in a small room two cannot change places in one beat", () => {
 		([, { narrow }]) => narrow,
 	);
 	expect(narrow.map(([name]) => name).toSorted()).toEqual([
+		"cockpit",
 		"kitchen",
 		"old-house",
 		"room",

@@ -51,5 +51,20 @@
 	"step-wood-3": "[\"sound-effect\",\"One single soft footstep on an old wooden floor, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
 	"step-stone-1": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
 	"step-stone-2": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
-	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]"
+	"step-stone-3": "[\"sound-effect\",\"One single soft footstep of a leather sole on hard stone paving, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"night-1": "[\"sound-effect\",\"A quiet old town at night with a small river flowing gently under a bridge, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"night-2": "[\"sound-effect\",\"A quiet old town at night with a small river flowing gently under a bridge, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"still-1": "[\"sound-effect\",\"A silent bedroom at night, faint wind, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"still-2": "[\"sound-effect\",\"A silent bedroom at night, faint wind, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]",
+	"tick-1": "[\"sound-effect\",\"A clock ticking loudly in a silent room, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,1]",
+	"tick-2": "[\"sound-effect\",\"A clock ticking loudly in a silent room, isolated sound effect, close perspective, no music, no speech\",4,null,null,null,2]",
+	"fly-1": "[\"sound-effect\",\"A single housefly buzzing close by, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,1]",
+	"fly-2": "[\"sound-effect\",\"A single housefly buzzing close by, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,2]",
+	"fly-3": "[\"sound-effect\",\"A single housefly buzzing close by, isolated sound effect, close perspective, no music, no speech\",3,null,null,null,3]",
+	"thud-1": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,1]",
+	"thud-2": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
+	"thud-3": "[\"sound-effect\",\"One deep heavy dull thud on a wooden floor, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
+	"music-class-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, light and curious, a clever idea, then held back and a little sad\",72,100,null,null,1]",
+	"music-search-1": "[\"music\",\"instrumental, solo cello and sparse low piano, lonely walk at night, searching and tense, slow, acoustic, no vocals\",78,66,null,null,1]",
+	"music-turning-1": "[\"music\",\"instrumental, 1880s Central European salon, piano, violin, clarinet and double bass, clear melody, acoustic, no vocals, bright waltz turning round and round with joy, growing and growing\",56,132,null,null,1]"
 }

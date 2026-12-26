@@ -20,9 +20,16 @@ export {
 } from "./archery";
 export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
-export { type CameraHow, cameras, isDown } from "./script";
-export { bodyOf, type LifeNow } from "./creatures";
-export type { Gesture } from "./gestures";
+export {
+	angles,
+	type CameraHow,
+	cameras,
+	heights,
+	isDown,
+	sizes,
+} from "./script";
+export { bodyOf, type LifeNow, treadsOf } from "./creatures";
+export { type Gesture, knocksIn } from "./gestures";
 export type { Pairing } from "./pairs";
 export { digest } from "./digest";
 export { type Dress, dresses } from "./dressing";

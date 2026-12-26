@@ -1,4 +1,4 @@
-import { line, meshOf, solid, swept, type V } from "../algorithms/solid";
+import { line, solid, swept, type V } from "../algorithms/solid";
 import { gently, mix } from "../algorithms/vector";
 import { partsOf } from "./kit/soft";
 import { thing } from "./kit/thing";
@@ -72,7 +72,8 @@ export const carrot = thing({
 					leaves,
 					line([middle, end!, [end![0] + l * 0.16, end![1], end![2] * 1.1]]),
 					[
-						(t) => 0.004 + 0.034 * Math.sin(Math.PI * Math.min(1, 0.1 + t)) ** 0.8,
+						(t) =>
+							0.004 + 0.034 * Math.sin(Math.PI * Math.min(1, 0.1 + t)) ** 0.8,
 						(t) => 0.003 + 0.011 * Math.sin(Math.PI * Math.min(1, 0.1 + t)),
 					],
 					{ rows: 5, sides: 6, even: 1 },

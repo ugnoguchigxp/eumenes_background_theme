@@ -61,6 +61,8 @@ export const feet = {
 	"water-town": onStone,
 	"bascule-bridge": onStone,
 	"dutch-canal": onStone,
+	"apartment-court": onStone,
+	"canvas-tent": onStone,
 	"lily-pond": onGravel,
 	"forest-pond": onEarth,
 	cobbles: onStone,
@@ -84,6 +86,7 @@ export const feet = {
 	"painted-floor": onConcrete,
 	// (A room that does not say what is laid there.)
 	room: onBoards,
+	cockpit: onCarpet,
 } as const;
 export const inWater = step("足音（浅瀬）", "into very shallow water", -22);
 

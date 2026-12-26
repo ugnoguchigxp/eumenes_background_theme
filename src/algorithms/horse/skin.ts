@@ -124,7 +124,10 @@ function nextTo(many: number, index: Uint32Array) {
 	return next;
 }
 /** Which way it looks, evened out: light in two steps shows each unevenness of that. */
-function calmed(normal: Float32Array<ArrayBuffer>, next: readonly Set<number>[]) {
+function calmed(
+	normal: Float32Array<ArrayBuffer>,
+	next: readonly Set<number>[],
+) {
 	let now = normal;
 	for (let round = 0; round < 4; round++) {
 		const then = new Float32Array(now.length);

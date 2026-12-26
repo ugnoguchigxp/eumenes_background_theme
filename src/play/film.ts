@@ -7,8 +7,15 @@
 import type { Laid, Subject } from "./by-rule";
 import { type Camera, seated } from "./camera";
 import { struckAt } from "./casting";
-import type { Mark, Spot, StagePlan } from "./registered";
-import type { angles, Event, heights, SceneScript, sizes } from "./script";
+import type { Mark, Registered, Spot, StagePlan } from "./registered";
+import type {
+	angles,
+	Event,
+	heights,
+	SceneScript,
+	sizes,
+	Work,
+} from "./script";
 import { goalOf, type Standing } from "./standing";
 import type { PersonTrack, Timetable } from "./timetable";
 import { facing, gap, nearest, stepAt } from "./ways";
@@ -22,10 +29,18 @@ export type Aimed = {
 	way: readonly Spot[];
 	/** Metres that they sit over the ground. */
 	sits?: number;
-	/** They lie there, their head at this place, or sit on the ground. */
-	down?: { head: Spot };
-	/** It is a thing: how high it lies, or who has it. */
-	thing?: { high: number; by?: string };
+	/** They go along in something: that is to be seen with them, and what draws it. */
+	rides?: true;
+	/** They lie there, or sit on the ground: which way they were turned, and how far before where they stood their head is and how high, of the height of their eyes. */
+	down?: {
+		yaw: number;
+		far: number;
+		high: number;
+		/** They are still up for a part of it, or come to be up again. */
+		stands?: true;
+	};
+	/** It is a thing: how high it lies, or who has it, and how high up on them that is, of the height of their eyes. */
+	thing?: { high: number; tall?: number; by?: string; hand?: "left" | "right" };
 };
 export type Frame = {
 	of: readonly [Aimed, Aimed?];
@@ -39,6 +54,8 @@ export type Frame = {
 	moves?: "in" | "out" | "round" | "with";
 	/** The first is no more than a shoulder at the edge of the picture. */
 	past?: true;
+	/** So many seconds after it is cut to it begins to tremble. */
+	shakes?: number;
 };
 
 const QUARTER = Math.PI / 2;
@@ -46,6 +63,16 @@ const QUARTER = Math.PI / 2;
 const NEAR = 7;
 /** Radians that somebody turns their head for without their feet, and that they do while somebody else speaks. */
 const TURNS = { looks: 0.35, hears: 0.9 };
+/** Where the head is of whoever has fallen (../player/fallen.ts): of the height of their eyes. */
+const FALLEN = {
+	down: { far: -0.27, high: 0.48 },
+	flat: { far: -1, high: 0.13 },
+	prone: { far: 1, high: 0.13 },
+};
+/** How high up on somebody a thing is that they hold, and one that they have on; and metres that it is to their right and before them. */
+const HELD = { high: 0.5, aside: 0.28, ahead: 0.16 };
+const OTHER = { ...HELD, aside: -HELD.aside };
+const WORN = { high: 0.86, aside: 0, ahead: 0.1 };
 /** Metres that one has to go for it to be more than a turn on the spot. */
 const GOES = 0.1;
 const between = (a: number, b: number) => Math.abs(nearest(a, b) - b);
@@ -79,6 +106,16 @@ const FREE: ReadonlySet<Event["do"]> = new Set([
 	"look",
 	"gesture",
 ]);
+/** How tall the things of a work are that say so. */
+export function tallIn(
+	{ props }: Pick<Work, "props">,
+	plans: Registered["props"],
+) {
+	return (what: string) => {
+		const it = props.find(({ id }) => id === what);
+		return it && plans[it.prop]?.room?.(it.values ?? {}).size[1];
+	};
+}
 export type Filming = ReturnType<typeof filming>;
 
 /** Has those who are in such a scene turn to what they look at, and come to stand as they please; and says how they are seen. */
@@ -88,9 +125,11 @@ export function filming(
 	{
 		turned,
 		lastYaw,
+		tallOf,
 	}: {
 		turned(who: string, when: number, yaw: number, at: Spot): number;
 		lastYaw(track: PersonTrack): number;
+		tallOf: ReturnType<typeof tallIn>;
 	},
 ) {
 	/** What is done in the beat that is laid down. */
@@ -170,13 +209,14 @@ export function filming(
 			return { ...mark, at, spot: spot as [number, number] };
 		},
 		/** The picture that is written. */
-		takes: (asked: Asked, beat: Laid) => framed(asked, beat, table, stage),
+		takes: (asked: Asked, beat: Laid) =>
+			framed(asked, beat, table, stage, tallOf),
 		/** One that is made up: of whoever is to be seen, if they are no more than two. */
 		made({ heads, low }: Subject, how: Asked["how"], beat: Laid) {
 			const [on, other, more] = [...new Set(heads.map(({ who }) => who))];
 			if (on === undefined || more !== undefined) return undefined;
 			const size = low.length ? ("whole" as const) : undefined;
-			return framed({ on, with: other, how, size }, beat, table, stage);
+			return framed({ on, with: other, how, size }, beat, table, stage, tallOf);
 		},
 	};
 }
@@ -195,21 +235,25 @@ function wentIn({ moves }: PersonTrack, { from, to }: Laid) {
 			it.to > from &&
 			gap(it.steps[0]!.at, it.steps.at(-1)!.at) > GOES,
 	);
-	return walk?.act === "walk" ? walk.steps : undefined;
+	return walk?.act === "walk" ? walk : undefined;
 }
 
-type Asked = Pick<Shot, "how" | "with" | "size" | "from" | "height"> & {
+type Asked = Pick<
+	Shot,
+	"how" | "with" | "size" | "from" | "height" | "shakes"
+> & {
 	on: string;
 };
 /** The picture that is asked for, as its beat has been laid down: whom it is of, and from where they are seen. */
 export function framed(
-	{ how, on, with: other, size, from, height }: Asked,
+	{ how, on, with: other, size, from, height, shakes }: Asked,
 	beat: Laid,
-	table: Pick<Timetable, "people" | "things">,
+	table: Pick<Timetable, "people" | "things" | "casts">,
 	stage: StagePlan,
+	tallOf: ReturnType<typeof tallIn>,
 ): { of: Subject; camera: Camera } | undefined {
 	const { people } = table;
-	const one = aimed(on, beat, table, stage);
+	const one = aimed(on, beat, table, stage, tallOf);
 	if (!one) return undefined;
 	const talks = how === "over-shoulder";
 	const looks = lookedAt(on, beat, people);
@@ -218,22 +262,19 @@ export function framed(
 	const two =
 		partner === undefined || partner === on
 			? undefined
-			: aimed(partner, beat, table, stage);
+			: aimed(partner, beat, table, stage, tallOf);
 	const way = one.way;
 	const here = way.at(-1)!;
-	const track = people.get(on);
 	const goes = way.length > 1;
 	const there =
-		looks === undefined ? undefined : aimed(looks, beat, table, stage);
-	const own = track ? stoodAt(track, beat.to).yaw : 0;
-	const gaze =
-		how === "follow" && goes
-			? facing(way[0]!, here, own)
-			: there && gap(there.way.at(-1)!, here) > GOES
-				? facing(here, there.way.at(-1)!, own)
-				: goes
-					? facing(way[0]!, here, own)
-					: own;
+		looks === undefined ? undefined : aimed(looks, beat, table, stage, tallOf);
+	const bearer = people.get(one.thing?.by ?? on);
+	const own = bearer ? stoodAt(bearer, beat.to).yaw : 0;
+	const gaze = goes
+		? facing(way[0]!, here, own)
+		: there && gap(there.way.at(-1)!, here) > GOES
+			? facing(here, there.way.at(-1)!, own)
+			: own;
 	const line = two ? facing(here, two.way.at(-1)!, gaze) : gaze;
 	const middle = two?.way.at(-1) ?? there?.way.at(-1) ?? here;
 	const open = stage.shots[stage.opening]!.eye;
@@ -243,7 +284,10 @@ export function framed(
 	];
 	// (One lens for all of them: whoever looks to the left goes on doing so.)
 	const left = Math.sin(line + QUARTER) * dx + Math.cos(line + QUARTER) * dz;
-	const side = line + (left >= 0 ? QUARTER : -QUARTER);
+	// (A thing in a hand is seen from the side of that hand.)
+	const lefts =
+		one.thing?.by === undefined ? left >= 0 : one.thing.hand === "left";
+	const side = line + (lefts ? QUARTER : -QUARTER);
 	/** (It goes with whoever walks, if all do who are in it; else it stays, and has all of the way.) */
 	const along = goes && size !== "far" && (!two || two.way.length > 1);
 	const moves =
@@ -274,6 +318,7 @@ export function framed(
 		side,
 		...(moves && { moves }),
 		...(past && { past: true as const }),
+		...(shakes && { shakes: struck(beat, table.casts) }),
 	};
 	const heads = frame.of.flatMap((it) =>
 		it && !it.thing
@@ -293,6 +338,15 @@ export function framed(
 	return { of: { heads, low: [], by }, camera: { how: how ?? "face", frame } };
 }
 
+/** Seconds from the beginning of a beat until a spell lands in it. */
+const struck = ({ from, to }: Laid, casts: Timetable["casts"]) => {
+	const [first] = casts
+		.flatMap(({ from: begins, lands }) =>
+			begins >= from - 0.01 && lands !== undefined && lands < to ? [lands] : [],
+		)
+		.toSorted((a, b) => a - b);
+	return first === undefined ? 0 : first - from;
+};
 /** Whom or what somebody looks at in a beat. */
 const lookedAt = (who: string, { from }: Laid, people: Timetable["people"]) =>
 	people.get(who)?.looks.findLast((it) => it.from <= from + 0.01)?.at;
@@ -317,12 +371,14 @@ function aimed(
 	beat: Laid,
 	{ people, things }: Pick<Timetable, "people" | "things">,
 	stage: StagePlan,
+	tallOf: ReturnType<typeof tallIn>,
 ): Aimed | undefined {
 	const { from, before, now } = beat;
 	const track = people.get(id);
 	if (track) {
 		if (!before.at.has(id) && !now.at.has(id)) return undefined;
-		const steps = wentIn(track, beat);
+		const walk = wentIn(track, beat);
+		const steps = walk?.steps;
 		const way = steps
 			? [0, 0.25, 0.5, 0.75, 1].map((part) => {
 					const [a, b] = [steps[0]!.when, steps.at(-1)!.when];
@@ -340,46 +396,65 @@ function aimed(
 			(it) => it.act === "walk" || it.act === "rise",
 		);
 		const lies = fell && !(up && up.from > fell.from) ? fell : undefined;
-		const { yaw } = stoodAt(track, from);
-		const far =
-			lies?.act !== "startle"
-				? 0
-				: lies.how === "prone"
-					? 1.6
-					: lies.how === "flat"
-						? -1.6
-						: -0.3;
-		const [x, z] = way.at(-1)!;
+		const { how, rises } =
+			lies?.act === "startle" && "rises" in lies
+				? lies
+				: { how: lies?.act === "startle" && lies.how, rises: Infinity };
 		return {
 			id,
 			way,
 			...(sits !== undefined && { sits }),
-			...(lies && {
-				down: { head: [x + far * Math.sin(yaw), z + far * Math.cos(yaw)] },
-			}),
+			...(walk?.rides !== undefined && { rides: true as const }),
+			...((how === "down" || how === "flat" || how === "prone") &&
+				rises > from && {
+					down: {
+						yaw: stoodAt(track, from).yaw,
+						...FALLEN[how],
+						...((lies!.from >= from || rises < beat.to) && {
+							stands: true as const,
+						}),
+					},
+				}),
 		};
 	}
 	const stay = things.get(id)?.findLast((it) => it.from <= from + 0.01);
 	if (stay) {
 		if ("by" in stay && stay.by !== undefined)
-			return held(id, stay.by, people, from);
+			return had(id, stay.by, stay.turned ? OTHER : HELD, people, from);
 		if ("worn" in stay && stay.worn !== undefined)
-			return held(id, stay.worn, people, from);
-		if ("at" in stay && stay.at !== undefined)
-			return { id, way: [stay.at], thing: { high: stay.high ?? 0 } };
+			return had(id, stay.worn, WORN, people, from);
+		if ("at" in stay && stay.at !== undefined) {
+			const top = now.bears.get(id)?.high;
+			const tall = top === undefined ? tallOf(id) : undefined;
+			const under = stay.high ?? 0;
+			return {
+				id,
+				way: [stay.at],
+				// (Of what other things lie on, it is the top that is looked at; of what is tall, the middle.)
+				thing: {
+					high: top ?? under + (tall ?? 0) / 2,
+					...(tall !== undefined && { tall }),
+				},
+			};
+		}
 	}
 	const mark = stage.marks[id];
 	return mark && { id, way: [mark.at], thing: { high: mark.high ?? 0.8 } };
 }
-function held(
+function had(
 	id: string,
 	by: string,
+	{ high, aside, ahead }: typeof HELD,
 	people: Timetable["people"],
 	t: number,
 ): Aimed {
 	const { at, yaw } = stoodAt(people.get(by)!, t);
 	const way = [
-		[at[0] + 0.3 * Math.sin(yaw), at[1] + 0.3 * Math.cos(yaw)],
+		[
+			at[0] + ahead * Math.sin(yaw) - aside * Math.cos(yaw),
+			at[1] + ahead * Math.cos(yaw) + aside * Math.sin(yaw),
+		],
 	] as const;
-	return { id, way, thing: { high: 0, by } };
+	const hand = aside < 0 ? "left" : "right";
+	return { id, way, thing: { high, by, hand } };
 }

@@ -76,15 +76,14 @@ afterAll(() => {
 const names = (files: { file: string }[]) => files.map(({ file }) => file);
 
 test("what is left behind goes, and nothing else", async () => {
-	const { go, stay, recent } = await planOf(root, {
-		// (A link cannot be made to look old.)
-		now: Date.now(),
-	});
-	expect(names(go).sort()).toEqual([...old].sort());
-	expect(names(recent).sort()).toEqual([
-		"verification-reports/new.webp",
-		"verification-reports/play/link",
-	]);
+	const { go, stay } = await planOf(root);
+	expect(names(go).sort()).toEqual(
+		[
+			...old,
+			"verification-reports/new.webp",
+			"verification-reports/play/link",
+		].sort(),
+	);
 	expect(
 		stay
 			.map(({ path, why, files }) => `${path} ${why} ${files.length}`)
@@ -116,16 +115,16 @@ test("only what is asked for goes, and only of the reports", async () => {
 test("what was fetched goes only where that is said", async () => {
 	put("downloads/half/new.gml", "new", false);
 	put("downloads/ours/KEEP.md", "nowhere to be had any more");
-	const { go, stay, recent } = await planOf(root, { fetched: true });
+	const { go, stay } = await planOf(root, { fetched: true });
 	expect(names(go).filter((it) => it.startsWith("downloads"))).toEqual([
 		"downloads/city/models.gml",
+		"downloads/half/new.gml",
 	]);
-	expect(names(recent)).toContain("downloads/half/new.gml");
 	expect(stay.map(({ path }) => path)).toContain("downloads/ours");
 });
 
 test("deleting takes the emptied folders along and follows no link", async () => {
-	const { go } = await planOf(root, { all: true });
+	const { go } = await planOf(root);
 	deleteAll(root, go);
 	for (const file of old)
 		expect(existsSync(join(root, file)), file).toBe(false);
@@ -134,5 +133,5 @@ test("deleting takes the emptied folders along and follows no link", async () =>
 	expect(existsSync(join(root, "verification-reports/new.webp"))).toBe(false);
 	expect(existsSync(join(root, "verification-reports/play"))).toBe(false);
 	expect(existsSync(join(outside, "theirs.txt"))).toBe(true);
-	expect((await planOf(root, { all: true })).go).toEqual([]);
+	expect((await planOf(root)).go).toEqual([]);
 });

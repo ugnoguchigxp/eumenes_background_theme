@@ -207,7 +207,8 @@ export function done(
 		now.faces.delete(event.what);
 	}
 	if (event.do === "act" && event.how === "eat") {
-		const eaten = event.at === undefined ? undefined : before.holds.get(event.at);
+		const eaten =
+			event.at === undefined ? undefined : before.holds.get(event.at);
 		if (eaten !== undefined) now.much.set(eaten, 1);
 	}
 	// (Whoever is to walk gets up for it.)

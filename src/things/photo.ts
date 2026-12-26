@@ -11,31 +11,122 @@ const THICK = 0.035;
 /** A horse as one sees it from its left, in metres from the middle between its feet: drawn round the one that src/algorithms/horse makes. */
 const HORSE = {
 	body: [
-		[0.52, 0], [0.67, 0.01], [0.54, 0.16], [0.51, 0.24], [0.51, 0.37], [0.55, 0.51], [0.53, 0.6], [0.59, 0.92], [0.69, 0.94], [0.76, 0.99],
-		[0.83, 1.21], [1.04, 1.5], [1.21, 1.84], [1.55, 1.62], [1.6, 1.74], [1.49, 1.95], [1.33, 2.08], [1.37, 2.23], [1.28, 2.12],
-		[1.2, 2.13], [0.99, 2.05], [0.48, 1.65], [0.12, 1.53], [-0.14, 1.54], [-0.42, 1.6], [-0.57, 1.59], [-0.86, 1.48], [-0.94, 1.37],
-		[-0.97, 1.19], [-0.84, 1.1], [-0.77, 1.08], [-0.7, 0.99], [-0.6, 0.94], [-0.61, 0.87], [-0.7, 0.71], [-0.78, 0.7], [-0.73, 0.44], [-0.73, 0.21],
-		[-0.68, 0.15], [-0.64, 0.01], [-0.47, 0.01], [-0.6, 0.16], [-0.63, 0.25], [-0.63, 0.61], [-0.29, 0.89], [0.09, 0.82],
-		[0.38, 0.8], [0.43, 0.55], [0.41, 0.21], [0.47, 0.13],
+		[0.52, 0],
+		[0.67, 0.01],
+		[0.54, 0.16],
+		[0.51, 0.24],
+		[0.51, 0.37],
+		[0.55, 0.51],
+		[0.53, 0.6],
+		[0.59, 0.92],
+		[0.69, 0.94],
+		[0.76, 0.99],
+		[0.83, 1.21],
+		[1.04, 1.5],
+		[1.21, 1.84],
+		[1.55, 1.62],
+		[1.6, 1.74],
+		[1.49, 1.95],
+		[1.33, 2.08],
+		[1.37, 2.23],
+		[1.28, 2.12],
+		[1.2, 2.13],
+		[0.99, 2.05],
+		[0.48, 1.65],
+		[0.12, 1.53],
+		[-0.14, 1.54],
+		[-0.42, 1.6],
+		[-0.57, 1.59],
+		[-0.86, 1.48],
+		[-0.94, 1.37],
+		[-0.97, 1.19],
+		[-0.84, 1.1],
+		[-0.77, 1.08],
+		[-0.7, 0.99],
+		[-0.6, 0.94],
+		[-0.61, 0.87],
+		[-0.7, 0.71],
+		[-0.78, 0.7],
+		[-0.73, 0.44],
+		[-0.73, 0.21],
+		[-0.68, 0.15],
+		[-0.64, 0.01],
+		[-0.47, 0.01],
+		[-0.6, 0.16],
+		[-0.63, 0.25],
+		[-0.63, 0.61],
+		[-0.29, 0.89],
+		[0.09, 0.82],
+		[0.38, 0.8],
+		[0.43, 0.55],
+		[0.41, 0.21],
+		[0.47, 0.13],
 	],
 	mane: [
-		[0.54, 1.58], [0.6, 1.44], [0.64, 1.57], [0.71, 1.51], [0.7, 1.69], [0.78, 1.55], [0.83, 1.7], [0.9, 1.6], [0.9, 1.77], [0.97, 1.66],
-		[1.04, 1.86], [1.12, 1.81], [1.15, 1.93], [1.16, 2.04], [1.23, 1.85], [1.26, 2.09], [1.4, 1.9], [1.4, 2.02], [1.32, 2.13],
-		[1.18, 2.14], [0.92, 2.02], [0.48, 1.66],
+		[0.54, 1.58],
+		[0.6, 1.44],
+		[0.64, 1.57],
+		[0.71, 1.51],
+		[0.7, 1.69],
+		[0.78, 1.55],
+		[0.83, 1.7],
+		[0.9, 1.6],
+		[0.9, 1.77],
+		[0.97, 1.66],
+		[1.04, 1.86],
+		[1.12, 1.81],
+		[1.15, 1.93],
+		[1.16, 2.04],
+		[1.23, 1.85],
+		[1.26, 2.09],
+		[1.4, 1.9],
+		[1.4, 2.02],
+		[1.32, 2.13],
+		[1.18, 2.14],
+		[0.92, 2.02],
+		[0.48, 1.66],
 	],
 	tail: [
-		[-1.03, 0.44], [-0.96, 0.54], [-0.92, 0.51], [-0.87, 0.82], [-0.82, 1.38], [-0.83, 1.49], [-0.96, 1.43], [-1.01, 1.36], [-1.1, 1.17],
-		[-1.12, 1.05], [-1.11, 0.71], [-1.06, 0.46],
+		[-1.03, 0.44],
+		[-0.96, 0.54],
+		[-0.92, 0.51],
+		[-0.87, 0.82],
+		[-0.82, 1.38],
+		[-0.83, 1.49],
+		[-0.96, 1.43],
+		[-1.01, 1.36],
+		[-1.1, 1.17],
+		[-1.12, 1.05],
+		[-1.11, 0.71],
+		[-1.06, 0.46],
 	],
 } as const satisfies Record<string, readonly Flat[]>;
 const CAR = {
 	body: [
-		[-2.05, 0.34], [-2.1, 0.62], [-1.98, 0.84], [-1.42, 0.95], [-0.82, 1.4], [0.42, 1.42], [1.04, 0.98], [1.84, 0.84], [2.1, 0.62],
+		[-2.05, 0.34],
+		[-2.1, 0.62],
+		[-1.98, 0.84],
+		[-1.42, 0.95],
+		[-0.82, 1.4],
+		[0.42, 1.42],
+		[1.04, 0.98],
+		[1.84, 0.84],
+		[2.1, 0.62],
 		[2.08, 0.34],
 	],
 	panes: [
-		[[-1.18, 0.96], [-0.74, 1.3], [-0.22, 1.32], [-0.22, 0.96]],
-		[[-0.12, 0.96], [-0.12, 1.32], [0.38, 1.32], [0.84, 0.96]],
+		[
+			[-1.18, 0.96],
+			[-0.74, 1.3],
+			[-0.22, 1.32],
+			[-0.22, 0.96],
+		],
+		[
+			[-0.12, 0.96],
+			[-0.12, 1.32],
+			[0.38, 1.32],
+			[0.84, 0.96],
+		],
 	],
 	wheels: [-1.28, 1.3],
 } as const;
@@ -50,7 +141,8 @@ export const photo = thing({
 			of: ["horse", "car"],
 		},
 		mark: {
-			means: "whether there are small letters in its corner, as an archive puts them there",
+			means:
+				"whether there are small letters in its corner, as an archive puts them there",
 			usual: "yes",
 			of: ["yes", "no"],
 		},
@@ -59,7 +151,12 @@ export const photo = thing({
 			usual: "",
 			longest: 14,
 		},
-		wide: { means: "how wide the picture is", usual: 1.6, least: 0.6, most: 2.4 },
+		wide: {
+			means: "how wide the picture is",
+			usual: 1.6,
+			least: 0.6,
+			most: 2.4,
+		},
 		up: {
 			means: "how high its lower edge is over the floor",
 			usual: 0.62,
@@ -85,8 +182,11 @@ export const photo = thing({
 		const at = (layer: number) => THICK / 2 + 0.0015 * layer;
 		/** A place in the picture: from its lower left corner, for each metre that it is wide. */
 		const to = ([x, y]: Flat): Flat => [x0 + x * w, low + y * w];
-		const shape = (box: keyof typeof boxes, layer: number, ring: readonly Flat[]) =>
-			sheet(boxes[box], [ring.map(to)], at(layer));
+		const shape = (
+			box: keyof typeof boxes,
+			layer: number,
+			ring: readonly Flat[],
+		) => sheet(boxes[box], [ring.map(to)], at(layer));
 		block(
 			boxes.frame,
 			[x0 - EDGE, up - EDGE, -THICK / 2],
@@ -95,7 +195,9 @@ export const photo = thing({
 		);
 		for (const side of [-1, 1]) {
 			const x = side * w * 0.32;
-			post(boxes.frame, [x, 0.03, 0], [x, up, 0], [0.045, 0.045], { sides: 12 });
+			post(boxes.frame, [x, 0.03, 0], [x, up, 0], [0.045, 0.045], {
+				sides: 12,
+			});
 			block(boxes.frame, [x - 0.03, 0, -0.24], [x + 0.03, 0.035, 0.24], 0.006);
 		}
 		patch(boxes.sky, to([0, 0]), to([1, TALL]), at(1));
@@ -120,7 +222,15 @@ export const photo = thing({
 			shape("coat", 5, own(HORSE.body));
 			shape("dark", 6, own(HORSE.mane));
 			shape("dark", 4, own(HORSE.tail));
-			sheet(boxes.dark, [ringOf([0, 0], 0.03, 8).map(([x, y]) => to(own([[1.42 + x, 1.92 + y]])[0]!))], at(7));
+			sheet(
+				boxes.dark,
+				[
+					ringOf([0, 0], 0.03, 8).map(([x, y]) =>
+						to(own([[1.42 + x, 1.92 + y]])[0]!),
+					),
+				],
+				at(7),
+			);
 			// Its hooves stand in the grass.
 			for (const x of [0.36, 0.41, 0.56, 0.6])
 				shape("ground", 7, [
@@ -132,9 +242,19 @@ export const photo = thing({
 					[x - 0.018, 0.113],
 				]);
 		} else {
-			shape("road", 4, [[0, 0], [1, 0], [1, 0.17], [0, 0.17]]);
+			shape("road", 4, [
+				[0, 0],
+				[1, 0],
+				[1, 0.17],
+				[0, 0.17],
+			]);
 			for (const x of [0.06, 0.32, 0.58, 0.84])
-				shape("light", 5, [[x, 0.05], [x + 0.12, 0.05], [x + 0.12, 0.062], [x, 0.062]]);
+				shape("light", 5, [
+					[x, 0.05],
+					[x + 0.12, 0.05],
+					[x + 0.12, 0.062],
+					[x, 0.062],
+				]);
 			const size = 0.17;
 			const own = (ring: readonly Flat[]) =>
 				ring.map(([x, y]): Flat => [0.52 + x * size, 0.085 + y * size]);
@@ -147,17 +267,27 @@ export const photo = thing({
 		}
 		if (mark === "yes") {
 			// Letters too small to be read; but one sees that they are there.
-			patch(boxes.dark, to([0.02, 0.022]), to([0.262, 0.066]), at(9));
-			let x = 0.032;
+			patch(boxes.dark, to([0.676, 0.022]), to([0.98, 0.077]), at(9));
+			let x = 0.692;
 			for (const long of [3, 1, 6, 5, 1, 2])
 				for (let k = 0; k <= long; k++) {
 					if (k < long) {
-						const [high, thin] = [0.013 + 0.008 * chance(), chance() > 0.5];
-						patch(boxes.light, to([x, 0.034]), to([x + (thin ? 0.004 : 0.0075), 0.034 + high]), at(10));
+						const [high, thin] = [0.017 + 0.01 * chance(), chance() > 0.5];
+						patch(
+							boxes.light,
+							to([x, 0.036]),
+							to([x + (thin ? 0.005 : 0.0094), 0.036 + high]),
+							at(10),
+						);
 						if (!thin)
-							patch(boxes.dark, to([x + 0.0024, 0.038]), to([x + 0.0052, 0.03 + high]), at(11));
+							patch(
+								boxes.dark,
+								to([x + 0.003, 0.041]),
+								to([x + 0.0065, 0.031 + high]),
+								at(11),
+							);
 					}
-					x += k < long ? 0.0095 : 0.004;
+					x += k < long ? 0.012 : 0.005;
 				}
 		}
 		const text = says.trim();
@@ -200,7 +330,10 @@ export const photo = thing({
 				["strip", "enamel-white", boxes.strip],
 			]),
 			grips: {
-				both: alike({ palm: [w / 2 + EDGE, low + h * 0.3, 0], into: [-1, 0, 0] }),
+				both: alike({
+					palm: [w / 2 + EDGE, low + h * 0.3, 0],
+					into: [-1, 0, 0],
+				}),
 			},
 			...(text && { faces }),
 		};

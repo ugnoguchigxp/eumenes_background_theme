@@ -69,10 +69,14 @@ const FIRST = 0.1;
 const RAMP = (1 + FIRST) / 2;
 /** Strides that take it so far, and how long the full ones of them are. */
 function stridesOf(gait: GaitName, total: number, high: number) {
-	const many = Math.max(2, Math.round(total / (gaits[gait].long * high) + 2 - 2 * RAMP));
+	const many = Math.max(
+		2,
+		Math.round(total / (gaits[gait].long * high) + 2 - 2 * RAMP),
+	);
 	return { many, long: total / (many - 2 + 2 * RAMP) };
 }
-const ramp = (phase: number) => FIRST * phase + ((1 - FIRST) / 2) * phase * phase;
+const ramp = (phase: number) =>
+	FIRST * phase + ((1 - FIRST) / 2) * phase * phase;
 /** Strides' lengths that it has gone after so many strides out of `many`. */
 function goneBy(phase: number, many: number): number {
 	const at = clamp(phase, 0, many);
@@ -84,7 +88,8 @@ function goneBy(phase: number, many: number): number {
 function phaseAt(gone: number, many: number): number {
 	const all = many - 2 + 2 * RAMP;
 	const back = (x: number) =>
-		(Math.sqrt(FIRST * FIRST + 2 * (1 - FIRST) * Math.max(0, x)) - FIRST) / (1 - FIRST);
+		(Math.sqrt(FIRST * FIRST + 2 * (1 - FIRST) * Math.max(0, x)) - FIRST) /
+		(1 - FIRST);
 	if (gone < RAMP) return back(gone);
 	if (gone > all - RAMP) return many - back(all - gone);
 	return gone - RAMP + 1;
@@ -108,7 +113,8 @@ function inAir(t: number, fore: boolean, high: number) {
 	const up = Math.sin(Math.PI * clamp(t) ** 0.85);
 	// The toe trails as it leaves the ground, and swings through ahead before it comes down flat.
 	const pitch = fore
-		? 1.55 * Math.sin(Math.PI * clamp(t / 0.82) ** 0.75) * (t < 0.82 ? 1 : 0) - 0.12 * Math.sin(Math.PI * clamp((t - 0.82) / 0.18))
+		? 1.55 * Math.sin(Math.PI * clamp(t / 0.82) ** 0.75) * (t < 0.82 ? 1 : 0) -
+			0.12 * Math.sin(Math.PI * clamp((t - 0.82) / 0.18))
 		: 1.05 * Math.sin(Math.PI * clamp(t / 0.8) ** 0.7) * (t < 0.8 ? 1 : 0);
 	return { up: up * high * (fore ? 1 : 0.8), pitch };
 }
@@ -117,7 +123,14 @@ export function going(
 	{ gait, gone, total, way = ahead }: Going,
 	high: number,
 	stands: Record<FootName, V>,
-): { feet: Record<FootName, Foot>; root: V; pitch: number; roll: number; stride: number; calm: number } {
+): {
+	feet: Record<FootName, Foot>;
+	root: V;
+	pitch: number;
+	roll: number;
+	stride: number;
+	calm: number;
+} {
 	const own: Gait = gaits[gait];
 	const { many, long } = stridesOf(gait, total, high);
 	const at = clamp(gone, 0, total);
@@ -181,15 +194,25 @@ export function going(
 	const beat = 2 * Math.PI * phase;
 	return {
 		feet,
-		root: [0, own.bounce * calm * (Math.cos(own.beats * beat + 1.1) - 0.8) * high, 0],
-		pitch: own.rock * calm * Math.sin(own.beats * beat + (own.beats === 1 ? 2.4 : 0)),
+		root: [
+			0,
+			own.bounce * calm * (Math.cos(own.beats * beat + 1.1) - 0.8) * high,
+			0,
+		],
+		pitch:
+			own.rock *
+			calm *
+			Math.sin(own.beats * beat + (own.beats === 1 ? 2.4 : 0)),
 		roll: gait === "walk" ? 0.018 * calm * Math.sin(beat) : 0,
 		stride: phase,
 		calm,
 	};
 }
 /** After how many metres each foot comes down. */
-export function landings({ gait, total }: Pick<Going, "gait" | "total">, high: number) {
+export function landings(
+	{ gait, total }: Pick<Going, "gait" | "total">,
+	high: number,
+) {
 	const own: Gait = gaits[gait];
 	const { many, long } = stridesOf(gait, total, high);
 	const first = ((own.at.RH + own.down) % 1) + 1;
@@ -200,7 +223,12 @@ export function landings({ gait, total }: Pick<Going, "gait" | "total">, high: n
 				return { foot, leaves: lands - (1 - own.down), lands };
 			}),
 		)
-		.filter(({ leaves }) => leaves > first - 1e-6 && leaves < first + many - 1e-6)
-		.map(({ foot, lands }) => ({ foot, gone: goneBy(lands - first, many) * long }))
+		.filter(
+			({ leaves }) => leaves > first - 1e-6 && leaves < first + many - 1e-6,
+		)
+		.map(({ foot, lands }) => ({
+			foot,
+			gone: goneBy(lands - first, many) * long,
+		}))
 		.toSorted((a, b) => a.gone - b.gone);
 }

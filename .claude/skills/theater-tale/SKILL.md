@@ -197,8 +197,8 @@ bun scripts/judge.ts words --from=scripts/play/tales/<作品>.json   # せりふ
 [staging.md](staging.md) を読む。
 
 ```sh
-bun scripts/judge.ts camera --from=scripts/play/tales/<作品>.json    # 場面ごとの絵の並び、付いていけなかった歩きと理由、隠れる人
-bun scripts/judge.ts pictures --from=scripts/play/tales/<作品>.json  # 1拍ごとの絵と言葉の一覧
+bun scripts/judge.ts camera --from=scripts/play/tales/<作品>.json    # 場面ごとの絵の並び、付いていけなかった歩きと理由、隠れる人、長い無言
+bun scripts/judge.ts pictures --from=scripts/play/tales/<作品>.json  # 1拍ごとの絵と言葉の一覧。--scene=<場面の id> で、その場面を1秒ごとに
 bun scripts/judge.ts rules --from=scripts/play/tales/<作品>.json     # 無言、顔の大きさ、使っていない物
 bun test --environment=jsdom --timeout=30000 test/tales.test.ts -t <作品>  # 間違い、長さ、5秒を超える無言、足音、めり込み
 ```

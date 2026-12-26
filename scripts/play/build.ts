@@ -52,11 +52,15 @@ ${licence}`,
 	};
 }
 
+/** What draws the cart is a model of its own (../../src/props/goats). */
+const drawing = ["goats"];
 /** All the models that a page may have with it. */
 const names: readonly string[] = [
 	...fileNames,
 	...Object.keys({ ...kitchenFiles, ...heldFiles }),
+	...drawing,
 ];
+
 /** The models that a work is drawn with. (One with faults has a page as well, which lists them: it may be anything.) */
 const each = (all: unknown) =>
 	(Array.isArray(all) ? all : []).map(
@@ -70,6 +74,7 @@ function modelsIn(work: unknown): string[] {
 			if (Object.hasOwn(models, prop))
 				return [
 					fileOf(prop as ModelName, Object(values) as Record<string, unknown>),
+					...(prop === "goatcart" ? drawing : []),
 				];
 			const file = Object.hasOwn(made, prop) && made[prop]!.make.file;
 			return file ? [file] : [];

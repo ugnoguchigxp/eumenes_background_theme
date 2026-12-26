@@ -2,6 +2,7 @@
 import type { Registered } from "../../src/play";
 import { joinedStages } from "../../src/play/own-stages";
 import { bambooPath } from "../../src/stages/bamboo-path/plan";
+import { cockpitStages } from "../../src/stages/rooms/cockpit-plan";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
 import { grounds } from "../../src/stages/grounds/presets";
 import { kitchen } from "../../src/stages/kitchen/plan";
@@ -42,6 +43,7 @@ export const registered: Registered = {
 			kitchen,
 		},
 		roomStages,
+		cockpitStages,
 		grounds,
 	),
 	// Keep the getters in plans: spreading the values here would build every prop.

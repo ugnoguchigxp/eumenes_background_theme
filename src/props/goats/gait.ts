@@ -20,8 +20,11 @@ export type Goes = {
 
 /** Metres of a leap as it sets out or comes to stand, and of all others; and in how many it comes to that. */
 const STRIDE = { ends: 1.2, full: 1.72, within: 1.4 };
-/** At what part of a leap it sets out, and comes to stand: with its hind feet down, and with its fore feet. */
-const [SETS, STANDS] = [0.2, 0.7];
+/**
+ * At what part of a leap it sets out, and comes to stand: with its hind feet down, and with its fore feet. The one beside
+ * it is so much further on in its leap.
+ */
+const [SETS, STANDS, BESIDE] = [0.2, 0.7, 0.13];
 /** At what part of a leap each foot comes down, and how much of one it stays there. */
 const FEET = { hind_r: 0, hind_l: 0.12, front_r: 0.47, front_l: 0.59 };
 type Foot = keyof typeof FEET;
@@ -31,6 +34,8 @@ const UNDER = { front: 0.5, hind: 0.56 };
 /** Metres that it is lifted, and how far its lower joint bends for that, in radians. */
 const LIFTS = { front: 0.25, hind: 0.2 };
 const BENDS = { front: 1.75, hind: -0.95 };
+/** How far a foot is tipped over its toe as it goes off, in radians. */
+const OFF = 0.55;
 /** Metres from either end within which it leaps less. */
 const RISES = 0.9;
 
@@ -50,8 +55,9 @@ const turned = ([y, z]: P, by: number): P => [
 const angleOf = ([y, z]: P) => Math.atan2(z, y);
 const nearest = (it: number) => it - TAU * Math.round(it / TAU);
 
-/** Which part of which leap it is in after so many metres of a way, and the other way about. `more`: leaps that it takes more than it has to. */
-export function pacing(all: number, more = 0) {
+/** Which part of which leap it is in after so many metres of a way, and the other way about. `more`: 1 for the one beside the first, that takes a leap more. */
+function pacing(all: number, more = 0) {
+	const sets = SETS + BESIDE * more;
 	const { ends, full, within } = STRIDE;
 	const grows = (full - ends) / within;
 	const quick = Math.log(full / ends) / grows;
@@ -65,23 +71,24 @@ export function pacing(all: number, more = 0) {
 			: within + (many - quick) * full;
 	if (!Number.isFinite(all))
 		return {
+			sets,
 			until: Infinity,
-			leapAt: (far: number) => SETS + leaps(far),
-			metresAt: (leap: number) => metres(Math.max(0, leap - SETS)),
+			leapAt: (far: number) => sets + leaps(far),
+			metresAt: (leap: number) => metres(Math.max(0, leap - sets)),
 		};
 	const half = leaps(all / 2);
-	const last = STANDS - SETS;
+	const last = STANDS - sets;
 	// (It takes as many as end with its fore feet down.)
 	const many =
 		Math.max(0, Math.round(2 * half - last) + (half > 3 ? more : 0)) + last;
 	const each = many / (2 * half);
 	return {
-		until: SETS + many,
+		sets,
+		until: sets + many,
 		leapAt: (far: number) =>
-			SETS +
-			each * (far <= all / 2 ? leaps(far) : 2 * half - leaps(all - far)),
+			sets + each * (far <= all / 2 ? leaps(far) : 2 * half - leaps(all - far)),
 		metresAt(leap: number) {
-			const it = Math.min(2 * half, Math.max(0, (leap - SETS) / each));
+			const it = Math.min(2 * half, Math.max(0, (leap - sets) / each));
 			return it <= half ? metres(it) : all - metres(2 * half - it);
 		},
 	};
@@ -91,20 +98,30 @@ type Pacing = ReturnType<typeof pacing>;
 /** Where a foot is, in metres on from where it stood at first; and how far it is on its way there through the air, or how far on it is in its stay. */
 function footAt(foot: Foot, leap: number, all: number, by: Pacing) {
 	const kind = foot.startsWith("front") ? "front" : "hind";
+	const { sets } = by;
 	const down = Math.floor(leap - FEET[foot]) + FEET[foot];
 	const lands = (at: number) => {
-		if (at <= SETS) return 0;
+		if (at <= sets) return 0;
 		return at + STAYS >= by.until ? all : by.metresAt(at + STAYS * UNDER[kind]);
 	};
-	const lifts = Math.max(SETS, down + STAYS);
-	if (leap <= lifts || leap >= by.until)
-		return { on: lands(down), stays: part((leap - down) / STAYS) };
+	if (leap >= by.until) return { on: all, stays: 0 };
+	const lifts = Math.max(sets, down + STAYS);
+	if (leap <= lifts)
+		return {
+			on: lands(down),
+			stays: lifts > sets ? part((leap - down) / STAYS) : 0,
+		};
 	const next = Math.min(down + 1, by.until);
 	const air = (leap - lifts) / (next - lifts);
 	const [from, to] = [lands(down), lands(down + 1)];
 	// (It is thrown forward, and drawn back a little as it comes down.)
 	const goes = smooth(air) + 0.05 * Math.sin(Math.PI * air) ** 2;
-	return { on: mix(from, to, goes), air, far: to - from };
+	return {
+		on: mix(from, to, goes),
+		air,
+		far: to - from,
+		from: lifts > sets ? OFF : 0,
+	};
 }
 
 /** Two bones and what hangs on them, from a joint to a place: how far each is turned from how it stands. */
@@ -160,17 +177,21 @@ export function goatOf(bones: Bones) {
 	};
 	const legs = (Object.keys(FEET) as Foot[]).map(legOf);
 	const scapula = at("scapula_l");
-	const withers = add(chest, [0.13, 0.07]);
+	const withers = at("withers");
 
 	/** `second`: what it does as it stands goes by the clock. `more`: how it differs from the one beside it. */
 	return (gone: number, left: number, second = 0, more = 0): Goes => {
 		const all = gone + left;
 		const by = pacing(all, more);
 		const goes = all > 1e-3;
-		const leap = goes ? by.leapAt(gone) : SETS;
+		const leap = goes ? by.leapAt(gone) : by.sets;
 		const much = goes ? smooth(Math.min(gone, left) / RISES) : 0;
-		const wave = (late: number, times = 1) =>
-			Math.cos(TAU * times * (leap - late));
+		const wave = (late: number) => Math.cos(TAU * (leap - late));
+		// (The one leaps with its right feet first, the other with its left.)
+		const leads = (foot: Foot) =>
+			(more
+				? foot.replace(/.$/, (it) => (it === "l" ? "r" : "l"))
+				: foot) as Foot;
 		const clock = second * 1.05 + more * 2.1;
 		const breath = (1 - much) * Math.sin(clock * 2.2);
 
@@ -209,19 +230,19 @@ export function goatOf(bones: Bones) {
 		for (const { foot, kind, side, names, joints, bends, hock, toe } of legs) {
 			const [top, knee, , ankle] = joints;
 			const own = goes
-				? footAt(foot, leap, all, by)
-				: { on: 0, stays: 0.5, air: undefined, far: 0 };
+				? footAt(leads(foot), leap, all, by)
+				: { on: 0, stays: 0 };
 			const on = own.on - (goes ? gone : 0);
 			const air = own.air ?? 0;
 			const high = own.air === undefined ? 0 : Math.sin(Math.PI * air ** 0.8);
 			const steps = own.far === undefined ? 0 : smooth(own.far / 0.8);
 			// (It goes off over its toe, and is folded behind that.)
 			const off = goes ? smooth(((own.stays ?? 0) - 0.62) / 0.38) : 0;
-			const leaves = own.on < all - 1e-6 && leap < by.until ? 0.55 * off : 0;
+			const leaves = own.on < all - 1e-6 ? OFF * off : 0;
 			const tips =
 				own.air === undefined
 					? leaves
-					: mix(0.55, 0, smooth(air * 1.25)) + 0.9 * steps * high;
+					: mix(own.from ?? 0, 0, smooth(air * 1.25)) + 0.9 * steps * high;
 			const lands = add(toe, [LIFTS[kind] * steps * high, on]);
 			const place = add(lands, turned(sub(ankle, toe), tips));
 			const bent = BENDS[kind] * steps * high;

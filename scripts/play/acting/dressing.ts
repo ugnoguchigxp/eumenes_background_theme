@@ -36,7 +36,7 @@ import {
 } from "./lifting";
 import type { Side } from "./people";
 import type { FootNow } from "./steps";
-import { about, Bones, clamp, eased, mix, span, X, Z } from "./turns";
+import { about, Bones, clamp, eased, mix, span, X, Y, Z } from "./turns";
 import type { Fit } from "./wearing";
 
 type Use = NonNullable<PersonNow["use"]>;
@@ -107,8 +107,37 @@ function bowing({ since, long }: Pick<Use, "since" | "long">) {
 
 /** Metres to either side of the middle at which hands take a hem, and one hand alone does. */
 const ASIDE = [0.115, 0.03] as const;
-/** A hand on a hem: it pinches it from before and a little below. */
-function pinching({ at, out }: { at: Vector3; out: Vector3 }, off: number) {
+/** A hand on a hem: it pinches it from before and a little below (or from the side and below for one's own veil). */
+function pinching(
+	{ at, out }: { at: Vector3; out: Vector3 },
+	off: number,
+	self = false,
+	side?: Side,
+) {
+	if (self && side) {
+		const g = side === "left" ? 1 : -1;
+		const fwd = new Vector3(out.x, 0, out.z);
+		if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1);
+		else fwd.normalize();
+		const sideIn = new Vector3()
+			.crossVectors(Y, fwd)
+			.normalize()
+			.multiplyScalar(-g);
+		const into = fwd
+			.clone()
+			.multiplyScalar(-0.58)
+			.addScaledVector(sideIn, 0.78)
+			.addScaledVector(Y, 0.22)
+			.normalize();
+		const along = fwd
+			.clone()
+			.multiplyScalar(-0.18)
+			.addScaledVector(sideIn, 0.28)
+			.addScaledVector(Y, 0.94)
+			.normalize();
+		const palm = at.clone().addScaledVector(into, -0.012 - off);
+		return { palm, into, about: 0.03, along } satisfies Touch;
+	}
 	const into = out.clone().multiplyScalar(-1);
 	into.y = Math.max(into.y, 0) + 0.45;
 	into.normalize();
@@ -412,7 +441,7 @@ export function dressings(built: Built, fits: (thing: PropDrawn) => Fit) {
 		const touches = (hem: NonNullable<Fitted["hem"]>, much: number, off = 0) =>
 			hands.map((side) => ({
 				side,
-				to: pinching(hem(much, asideOf(side)), off),
+				to: pinching(hem(much, asideOf(side)), off, self, side),
 			}));
 		if (!self && !worn().hem) throw new RangeError(`${what} has no hem`);
 		const reached = () => {
@@ -441,11 +470,14 @@ export function dressings(built: Built, fits: (thing: PropDrawn) => Fit) {
 				const hem = fit
 					? (m: number, a: number) => fit.hem!(bones, m, a)
 					: worn().hem!;
-				const manner = { ...REACHING, aside: 42, firm: 0.8, curl: 1 };
+				const manner = self
+					? { ...REACHING, aside: 108, low: 0.75, firm: 0.85, curl: 0.9 }
+					: { ...REACHING, aside: 68, low: 0.45, firm: 0.8, curl: 1 };
 				for (const { side, to } of touches(hem, much, goes.off)) {
 					const way = between(handAt(bones, built, side), to, goes.reach);
+					if (self) way.palm.z += 0.06 * Math.sin(Math.PI * goes.reach);
 					const { turns } = arm(bones, built, side, way, manner);
-					laid(bones, turns, clamp(goes.reach / 0.4));
+					laid(bones, turns, eased(goes.reach, 0, 0.12));
 				}
 			},
 		};

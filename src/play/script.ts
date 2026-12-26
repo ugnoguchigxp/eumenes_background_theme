@@ -294,6 +294,8 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			how: z.enum(gestures),
 			/** Whom it is done to, or at what: they turn there. */
 			to: name.optional(),
+			/** How often they knock, for `rap` alone: without it they go on for as long as somebody is heard. */
+			times: z.int().min(1).max(20).optional(),
 		}),
 		z.strictObject({
 			id,
@@ -344,6 +346,8 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 			size: z.enum(sizes).optional(),
 			from: z.enum(angles).optional(),
 			height: z.enum(heights).optional(),
+			/** It trembles for a moment: when a spell lands in its beat, or else as it is cut to, as a giant treads. */
+			shakes: z.literal(true).optional(),
 		}),
 		z.strictObject({
 			id,

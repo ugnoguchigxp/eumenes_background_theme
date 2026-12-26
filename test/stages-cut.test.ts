@@ -13,6 +13,7 @@ import type { Standing } from "../src/play/standing";
 import { routeOf, walked } from "../src/play/ways";
 import { bambooPath } from "../src/stages/bamboo-path/plan";
 import { groundAt as groveGround } from "../src/stages/bamboo-path/ground";
+import { cockpitStages } from "../src/stages/rooms/cockpit-plan";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
 import { groundPlans } from "../src/stages/grounds/plan";
@@ -55,6 +56,7 @@ const grounds = Object.entries(layouts).map(([name, layout]) => {
 	] as const;
 });
 const { room } = roomStages;
+const { cockpit } = cockpitStages;
 /** A room of each style, of each shape, and as small as may be asked for. */
 const rooms = Object.entries({
 	...Object.fromEntries(styleNames.map((style) => [style, { style }])),
@@ -111,6 +113,9 @@ const stages: Record<
 	"bamboo-path": [bambooPath, groveGround],
 	"garden-pond": [gardenPond, pondGround],
 	kitchen: [kitchen, () => 0],
+	cockpit: [cockpit, () => 0],
+	"narrow cockpit": [cockpit.as!({ wide: 0 }), () => 0],
+	"wide cockpit": [cockpit.as!({ wide: 9, style: "classic" }), () => 0],
 	...Object.fromEntries(railway),
 	"mountain-trail": [mountainTrail, trailGround],
 	"steam-street": [steamStreet, shopsGround],

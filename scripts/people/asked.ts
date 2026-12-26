@@ -38,6 +38,7 @@ export interface Look {
 	browTilt: number;
 	browApart: number;
 	browDark: number;
+	browGrey: number;
 	beard: string;
 	beardDark: number;
 	/** One of `tattoos`. */
@@ -52,6 +53,7 @@ export interface Look {
 	/** Wrinkles requested explicitly regardless of age, 0 to 1 each. */
 	nasolabial: number;
 	eyeBags: number;
+	lowerLid: number;
 	browFurrow: number;
 	foreheadLines: number;
 	lipColour: number;

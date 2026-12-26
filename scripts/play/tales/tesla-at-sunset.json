@@ -93,8 +93,8 @@
 			}
 		},
 		{
-			"id": "szigeti",
-			"name": "友人シゲティ",
+			"id": "friend",
+			"name": "友人",
 			"person": {
 				"seed": 7081,
 				"sex": 1,
@@ -134,7 +134,7 @@
 		},
 		{
 			"id": "professor",
-			"name": "ペシュル先生",
+			"name": "ペシュル教授",
 			"person": {
 				"seed": 7082,
 				"sex": 1,
@@ -168,38 +168,110 @@
 			}
 		},
 		{
-			"id": "manager",
-			"name": "工場の支配人",
+			"id": "student",
+			"name": "学生",
 			"person": {
-				"seed": 7083,
+				"seed": 7084,
 				"sex": 1,
-				"age": 47,
+				"age": 20,
 				"blend": "northEuropean",
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
 				"look": {
-					"beard": "moustache"
+					"hair": "brown",
+					"beard": "none"
 				},
 				"wear": {
-					"pattern": "plain",
 					"overPattern": "plain",
 					"bottomPattern": "plain",
-					"necklace": "tie",
+					"pattern": "plain",
 					"glasses": "none",
 					"watch": "none",
 					"earrings": "none",
 					"belt": "none",
 					"tights": "none",
-					"topColour": "#ece2c9",
-					"overColour": "#7a353f",
-					"bottomColour": "#42424a",
-					"shoeColour": "#302f34",
-					"top": "bandShirt",
-					"over": "waistcoat",
+					"top": "shirtVest",
+					"over": "blazer",
 					"bottom": "straight",
-					"shoes": "leather"
+					"shoes": "leather",
+					"topColour": "#e6e0d0",
+					"overColour": "#4c5a4e",
+					"bottomColour": "#5a5148",
+					"shoeColour": "#3a3230",
+					"necklace": "bowTie"
 				}
-			},
-			"voice": {
-				"name": "man-calm"
+			}
+		},
+		{
+			"id": "rich",
+			"name": "町のお金持ち",
+			"person": {
+				"seed": 7085,
+				"sex": 1,
+				"age": 55,
+				"blend": "northEuropean",
+				"look": {
+					"hair": "grey",
+					"beard": "moustache"
+				},
+				"wear": {
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"pattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "shirtVest",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#4a3b52",
+					"bottomColour": "#3c3a40",
+					"shoeColour": "#2c2a2e",
+					"necklace": "bowTie"
+				}
+			}
+		},
+		{
+			"id": "engineer",
+			"name": "技術者",
+			"person": {
+				"seed": 7086,
+				"sex": 1,
+				"age": 44,
+				"blend": "northEuropean",
+				"hair": {
+					"kind": "sidePart",
+					"hat": "none"
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "full"
+				},
+				"wear": {
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"pattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"belt": "none",
+					"tights": "none",
+					"top": "shirtVest",
+					"over": "blazer",
+					"bottom": "straight",
+					"shoes": "leather",
+					"topColour": "#ece9e1",
+					"overColour": "#4d4a44",
+					"bottomColour": "#45434a",
+					"shoeColour": "#2c2a2e",
+					"necklace": "tie"
+				}
 			}
 		}
 	],
@@ -210,6 +282,25 @@
 	},
 	"props": [
 		{
+			"id": "machine",
+			"name": "火花の出るモーター",
+			"prop": "dynamo"
+		},
+		{
+			"id": "bed",
+			"name": "寝台",
+			"prop": "bed",
+			"values": {
+				"wood": "walnut",
+				"bedding": "quilt"
+			}
+		},
+		{
+			"id": "cup",
+			"name": "カップ",
+			"prop": "mug"
+		},
+		{
 			"id": "stick",
 			"name": "木の枝",
 			"prop": "pen",
@@ -217,17 +308,51 @@
 				"like": "stick",
 				"long": 0.6
 			}
+		},
+		{
+			"id": "sand",
+			"name": "砂に描いた図",
+			"prop": "sandsketch"
+		},
+		{
+			"id": "dream",
+			"name": "頭の中のモーター",
+			"prop": "fieldmotor",
+			"values": {
+				"looks": "dream"
+			}
+		},
+		{
+			"id": "dream-back",
+			"name": "逆に回るモーター",
+			"prop": "fieldmotor",
+			"values": {
+				"looks": "back"
+			}
+		},
+		{
+			"id": "small",
+			"name": "小さなモーター",
+			"prop": "fieldmotor",
+			"values": {
+				"looks": "small"
+			}
+		},
+		{
+			"id": "steel",
+			"name": "鉄のモーター",
+			"prop": "fieldmotor",
+			"values": {
+				"looks": "steel"
+			}
+		},
+		{
+			"id": "sheet",
+			"name": "モーターの図",
+			"prop": "motorsketch"
 		}
 	],
 	"stages": {
-		"park": {
-			"name": "ブダペストの公園",
-			"like": "city-park",
-			"values": {
-				"lamp": "gas",
-				"trees": "avenue"
-			}
-		},
 		"graz": {
 			"name": "工科の教室",
 			"like": "room",
@@ -249,12 +374,48 @@
 				"doorStuff": "walnut"
 			}
 		},
-		"works": {
-			"name": "エジソンの工場",
+		"sick": {
+			"name": "ブダペストの部屋",
+			"like": "room",
+			"values": {
+				"wide": 5.4,
+				"deep": 4.6,
+				"high": 3,
+				"windows": 1,
+				"window": "casement",
+				"wallStuff": "sage-wall",
+				"floorStuff": "oak-floor",
+				"lamps": 1,
+				"lamp": "candles"
+			}
+		},
+		"park": {
+			"name": "ブダペストの公園",
+			"like": "city-park",
+			"values": {
+				"lamp": "gas",
+				"trees": "avenue",
+				"sunset": "ahead",
+				"beyond": "fields"
+			}
+		},
+		"shop": {
+			"name": "機械の仕事場",
 			"like": "room",
 			"values": {
 				"style": "loft",
 				"floorStuff": "slab-floor"
+			}
+		},
+		"lab": {
+			"name": "ニューヨークの研究室",
+			"like": "room",
+			"values": {
+				"style": "loft",
+				"floorStuff": "slab-floor",
+				"wide": 8.4,
+				"deep": 6.4,
+				"windows": 3
 			}
 		},
 		"society": {
@@ -281,15 +442,22 @@
 	},
 	"scenes": [
 		{
-			"id": "lecture",
-			"title": "決してできない",
+			"id": "class",
+			"title": "火花の出る機械",
 			"stage": "graz",
 			"time": "day",
-			"seen": "by-rule",
+			"seen": "as-film",
 			"begins": {
 				"at": {
+					"machine": "floor-middle",
 					"professor": "floor-middle-beside",
-					"tesla": "behind-table"
+					"tesla": "inside-door",
+					"student": "behind-table-beside"
+				},
+				"faces": {
+					"tesla": "machine",
+					"student": "machine",
+					"professor": "student"
 				}
 			},
 			"beats": [
@@ -298,14 +466,20 @@
 					"events": [
 						{
 							"id": "e1",
-							"do": "narrate",
-							"text": "学生のころのニコラ・テスラは、始めたことを、やめられない性格でした。"
+							"do": "shot",
+							"on": "machine",
+							"size": "knees",
+							"height": "low"
 						},
 						{
-							"id": "g1",
-							"do": "sit",
-							"who": "tesla",
-							"on": "table-seat"
+							"id": "e2",
+							"do": "comeOpen",
+							"what": "machine"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "ばちばち、と、火花が飛んでいます。百五十年ほど前の、オーストリアの学校。電気で回る機械、モーターです。"
 						}
 					]
 				},
@@ -313,15 +487,21 @@
 					"id": "b2",
 					"events": [
 						{
-							"id": "e2",
-							"do": "gesture",
-							"who": "tesla",
-							"how": "despair"
+							"id": "e4",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
 						},
 						{
-							"id": "e3",
+							"id": "e5",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "surprised"
+						},
+						{
+							"id": "e6",
 							"do": "narrate",
-							"text": "ある作家の本を一冊読んだら、残りが百冊近くあると知って、全部読みました。感想は、『もう、二度と！』。"
+							"text": "それを見つめる学生が、ニコラ・テスラ。"
 						}
 					]
 				},
@@ -329,15 +509,16 @@
 					"id": "b3",
 					"events": [
 						{
-							"id": "e4",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "troubled"
+							"id": "e7",
+							"do": "shot",
+							"on": "machine",
+							"size": "chest",
+							"height": "low"
 						},
 						{
-							"id": "e5",
+							"id": "e8",
 							"do": "narrate",
-							"text": "その作家は、コーヒーを毎日七十二杯飲みながら書いたそうです。相手が、悪かったのです。"
+							"text": "回る所へ、電気を渡さないと、回りません。だから、銅の金具を、いつもこすりつけておく。それで、火花が出るのです。"
 						}
 					]
 				},
@@ -345,21 +526,34 @@
 					"id": "b4",
 					"events": [
 						{
-							"id": "e6",
-							"do": "startle",
-							"who": "professor",
-							"how": "back"
+							"id": "e9",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest",
+							"how": "follow"
 						},
 						{
-							"id": "e7",
+							"id": "e10",
 							"do": "feel",
 							"who": "tesla",
-							"mood": "surprised"
+							"mood": "calm"
 						},
 						{
-							"id": "e8",
+							"id": "e11",
+							"do": "look",
+							"who": "tesla",
+							"at": "professor"
+						},
+						{
+							"id": "e12",
+							"do": "walk",
+							"who": "tesla",
+							"to": "behind-table"
+						},
+						{
+							"id": "e13",
 							"do": "narrate",
-							"text": "その彼が、授業で、モーターから飛ぶ火花を見ます。"
+							"text": "ここからの、テスラと教授の言葉は、テスラがのちに書いた自伝を、短くした物です。"
 						}
 					]
 				},
@@ -367,23 +561,36 @@
 					"id": "b5",
 					"events": [
 						{
-							"id": "e9",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "glad"
+							"id": "e14",
+							"do": "shot",
+							"on": "tesla",
+							"how": "over-shoulder",
+							"with": "professor"
 						},
 						{
-							"id": "e10",
-							"do": "say",
-							"who": "tesla",
-							"text": "火花の出る所は、無くせるはずです。"
+							"id": "e15",
+							"do": "look",
+							"who": "professor",
+							"at": "tesla"
 						},
 						{
-							"id": "g2",
+							"id": "e16",
+							"do": "look",
+							"who": "student",
+							"at": "tesla"
+						},
+						{
+							"id": "e17",
 							"do": "gesture",
 							"who": "tesla",
 							"how": "point",
-							"to": "professor"
+							"to": "machine"
+						},
+						{
+							"id": "e18",
+							"do": "say",
+							"who": "tesla",
+							"text": "こすらなくても、回せるかもしれません。"
 						}
 					]
 				},
@@ -391,9 +598,21 @@
 					"id": "b6",
 					"events": [
 						{
-							"id": "e11",
-							"do": "narrate",
-							"text": "先生は、わざわざ授業を一回使って、無理だと説明しました。"
+							"id": "e19",
+							"do": "shot",
+							"on": "professor",
+							"size": "close"
+						},
+						{
+							"id": "e20",
+							"do": "feel",
+							"who": "professor",
+							"mood": "surprised"
+						},
+						{
+							"id": "e21",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -401,22 +620,23 @@
 					"id": "b7",
 					"events": [
 						{
-							"id": "e12",
-							"do": "feel",
-							"who": "professor",
-							"mood": "calm"
+							"id": "e22",
+							"do": "shot",
+							"on": "professor",
+							"size": "knees",
+							"with": "tesla"
 						},
 						{
-							"id": "e13",
-							"do": "say",
-							"who": "professor",
-							"text": "テスラ君は、偉大なことを成しとげるだろう。だが、これだけは、決してできない。"
-						},
-						{
-							"id": "g3",
+							"id": "e23",
 							"do": "gesture",
 							"who": "professor",
-							"how": "think"
+							"how": "refuse",
+							"to": "tesla"
+						},
+						{
+							"id": "e24",
+							"do": "narrate",
+							"text": "教授は、わざわざ授業の時間を使って、できない、と話しました。"
 						}
 					]
 				},
@@ -424,22 +644,23 @@
 					"id": "b8",
 					"events": [
 						{
-							"id": "e14",
+							"id": "e25",
+							"do": "shot",
+							"on": "professor",
+							"how": "over-shoulder",
+							"with": "tesla"
+						},
+						{
+							"id": "e26",
 							"do": "feel",
 							"who": "professor",
-							"mood": "angry"
+							"mood": "calm"
 						},
 						{
-							"id": "e15",
+							"id": "e27",
 							"do": "say",
 							"who": "professor",
-							"text": "それは、永久機関だ。不可能な考えだ。"
-						},
-						{
-							"id": "g4",
-							"do": "gesture",
-							"who": "professor",
-							"how": "refuse"
+							"text": "テスラくんは、大きな仕事をするかもしれない。だが、これだけは、決してできない。"
 						}
 					]
 				},
@@ -447,53 +668,39 @@
 					"id": "b9",
 					"events": [
 						{
-							"id": "e16",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "angry"
+							"id": "e28",
+							"do": "shot",
+							"on": "professor",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e17",
-							"do": "narrate",
-							"text": "やめられない性格の人に、いちばん言ってはいけない言葉でした。"
-						},
-						{
-							"id": "g5",
-							"do": "gesture",
-							"who": "tesla",
-							"how": "clench"
+							"id": "e29",
+							"do": "say",
+							"who": "professor",
+							"text": "何の力も使わず、永久に回る機械を作る、と言うのと同じだ。不可能だ。"
 						}
 					]
-				}
-			]
-		},
-		{
-			"id": "park",
-			"title": "公園の夕日",
-			"stage": "park",
-			"time": "evening",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"tesla": "on-the-path-left",
-					"szigeti": "on-the-path-beside",
-					"stick": "on-the-path"
-				}
-			},
-			"beats": [
+				},
 				{
 					"id": "b10",
 					"events": [
 						{
-							"id": "e18",
-							"do": "walk",
-							"who": "tesla",
-							"to": "on-the-path"
+							"id": "e30",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
 						},
 						{
-							"id": "e19",
-							"do": "narrate",
-							"text": "何年も考えて、体をこわすほど考えて、一八八二年。ブダペストの公園を、友人と散歩しています。"
+							"id": "e31",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "troubled"
+						},
+						{
+							"id": "e32",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -501,25 +708,22 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e20",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "calm"
+							"id": "e33",
+							"do": "shot",
+							"on": "professor",
+							"size": "far",
+							"with": "tesla"
 						},
 						{
-							"id": "e21",
-							"do": "say",
-							"who": "tesla",
-							"text": "日は沈み、一日の仕事は終わる。光は去って、新しい命の野へ急ぐ。",
-							"voice": {
-								"read": "日は沈み、いちにちの仕事は終わる。光は去って、新しい命の野へ急ぐ。"
-							}
+							"id": "e34",
+							"do": "walk",
+							"who": "professor",
+							"to": "inside-door"
 						},
 						{
-							"id": "g6",
-							"do": "gesture",
-							"who": "tesla",
-							"how": "pose"
+							"id": "e35",
+							"do": "narrate",
+							"text": "相手は、教授です。テスラも、しばらくは迷いました。"
 						}
 					]
 				},
@@ -527,36 +731,58 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e22",
-							"do": "feel",
-							"who": "szigeti",
-							"mood": "laughing"
+							"id": "e36",
+							"do": "look",
+							"who": "tesla",
+							"at": "machine"
 						},
 						{
-							"id": "e23",
-							"do": "say",
-							"who": "szigeti",
-							"text": "また、ゲーテか。丸ごと、覚えているんだな。"
+							"id": "e37",
+							"do": "walk",
+							"who": "tesla",
+							"to": "floor-middle-beside"
+						},
+						{
+							"id": "e38",
+							"do": "narrate",
+							"text": "でも、まもなく、できる、と信じました。ただ、そのやり方が、まだ、分かりません。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "bridge",
+			"title": "考え続ける",
+			"stage": "stone-bridge",
+			"time": "night",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"tesla": "left-bank"
 				},
+				"faces": {}
+			},
+			"beats": [
 				{
 					"id": "b13",
 					"events": [
 						{
-							"id": "e24",
-							"do": "say",
-							"who": "tesla",
-							"text": "ああ、この身を、地面から持ち上げる翼は、無いのか。",
-							"voice": {
-								"read": "ああ、このみを、地面から持ち上げる翼は、無いのか。"
-							}
+							"id": "e39",
+							"do": "shot",
+							"on": "tesla",
+							"size": "far"
 						},
 						{
-							"id": "m1",
-							"do": "gesture",
+							"id": "e40",
+							"do": "walk",
 							"who": "tesla",
-							"how": "myself"
+							"to": "mid-bridge"
+						},
+						{
+							"id": "e41",
+							"do": "narrate",
+							"text": "それから、何年も、考え続けました。学校を出ても、住む町が変わっても。"
 						}
 					]
 				},
@@ -564,15 +790,22 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e25",
-							"do": "startle",
-							"who": "tesla",
-							"how": "back"
+							"id": "e42",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest",
+							"how": "follow"
 						},
 						{
-							"id": "e26",
+							"id": "e43",
+							"do": "walk",
+							"who": "tesla",
+							"to": "right-bank-beside"
+						},
+						{
+							"id": "e44",
 							"do": "narrate",
-							"text": "その時です。稲妻のように、答えが来ました。"
+							"text": "頭の中で、機械を組み立てて、回してみる。うまくいかない。ばらして、また、組み立てる。"
 						}
 					]
 				},
@@ -580,38 +813,65 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e27",
-							"do": "startle",
-							"who": "szigeti",
-							"how": "back"
+							"id": "e45",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e28",
-							"do": "say",
-							"who": "szigeti",
-							"text": "どうした。虫か！"
+							"id": "e46",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "troubled"
+						},
+						{
+							"id": "e47",
+							"do": "narrate",
+							"text": "のちに、こう書いています。『これは、わたしにとって、命のかかった誓いだった』。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "sick",
+			"title": "ハエの足音",
+			"stage": "sick",
+			"time": "night",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"bed": "floor-middle",
+					"cup": "behind-table-beside",
+					"tesla": "behind-table",
+					"friend": "by-the-window"
 				},
+				"faces": {
+					"friend": "tesla"
+				}
+			},
+			"beats": [
 				{
 					"id": "b16",
 					"events": [
 						{
-							"id": "e29",
-							"do": "pickUp",
-							"who": "tesla",
-							"what": "stick"
+							"id": "e48",
+							"do": "shot",
+							"on": "tesla",
+							"size": "whole",
+							"with": "friend"
 						},
 						{
-							"id": "e30",
-							"do": "feel",
+							"id": "e49",
+							"do": "sit",
 							"who": "tesla",
-							"mood": "glad"
+							"on": "table-seat"
 						},
 						{
-							"id": "e31",
+							"id": "e50",
 							"do": "narrate",
-							"text": "虫では、ありません。"
+							"text": "ハンガリーの都、ブダペスト。テスラは、重い病気になりました。"
 						}
 					]
 				},
@@ -619,10 +879,21 @@
 					"id": "b17",
 					"events": [
 						{
-							"id": "e32",
-							"do": "say",
+							"id": "e51",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest"
+						},
+						{
+							"id": "e52",
+							"do": "gesture",
 							"who": "tesla",
-							"text": "見てくれ、ここにぼくのモーターがある。ほら、逆に回すよ！"
+							"how": "despair"
+						},
+						{
+							"id": "e53",
+							"do": "narrate",
+							"text": "耳が、聞こえすぎるのです。部屋を三つもへだてた、時計の音まで、聞こえます。"
 						}
 					]
 				},
@@ -630,22 +901,15 @@
 					"id": "b18",
 					"events": [
 						{
-							"id": "e33",
-							"do": "feel",
-							"who": "szigeti",
-							"mood": "troubled"
+							"id": "e54",
+							"do": "shot",
+							"on": "cup",
+							"size": "knees"
 						},
 						{
-							"id": "e34",
-							"do": "say",
-							"who": "szigeti",
-							"text": "どこにも、何も無いぞ。"
-						},
-						{
-							"id": "g7",
-							"do": "gesture",
-							"who": "szigeti",
-							"how": "peer"
+							"id": "e55",
+							"do": "narrate",
+							"text": "ハエが一匹、テーブルに止まる。"
 						}
 					]
 				},
@@ -653,19 +917,21 @@
 					"id": "b19",
 					"events": [
 						{
-							"id": "e35",
-							"do": "narrate",
-							"text": "テスラは、砂に、棒で図を描きます。火花の出る所を無くして、磁石の力のほうを、ぐるぐる回す。",
-							"voice": {
-								"read": "テスラは、砂に、棒で図を描きます。火花のでるところを無くして、ジシャクの力のほうを、ぐるぐる回す。"
-							}
+							"id": "e56",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
 						},
 						{
-							"id": "g36",
-							"do": "use",
+							"id": "e57",
+							"do": "startle",
 							"who": "tesla",
-							"what": "stick",
-							"how": "write"
+							"how": "flinch"
+						},
+						{
+							"id": "e58",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -673,28 +939,44 @@
 					"id": "b20",
 					"events": [
 						{
-							"id": "e36",
+							"id": "e59",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close",
+							"how": "push-in"
+						},
+						{
+							"id": "e60",
 							"do": "feel",
 							"who": "tesla",
-							"mood": "laughing"
+							"mood": "sad"
 						},
 						{
-							"id": "e37",
-							"do": "say",
-							"who": "tesla",
-							"text": "止めて、逆へ。ほら、回った！"
-						},
-						{
-							"id": "g37",
-							"do": "use",
-							"who": "tesla",
-							"what": "stick",
-							"how": "write"
-						},
-						{
-							"id": "e38",
+							"id": "e61",
 							"do": "narrate",
-							"text": "本人には、鉄と石のように、くっきり見えていたそうです。"
+							"text": "それだけで、どすん、と響く。有名なお医者さんは、治せない、と言いました。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e62",
+							"do": "look",
+							"who": "tesla",
+							"at": "friend"
+						},
+						{
+							"id": "e63",
+							"do": "walk",
+							"who": "friend",
+							"to": "behind-table-beside"
+						},
+						{
+							"id": "e64",
+							"do": "narrate",
+							"text": "でも、友人が、そばで、助けてくれました。"
 						}
 					]
 				},
@@ -702,16 +984,22 @@
 					"id": "b22",
 					"events": [
 						{
-							"id": "e39",
-							"do": "startle",
-							"who": "szigeti",
-							"how": "down"
+							"id": "e65",
+							"do": "shot",
+							"on": "friend",
+							"size": "whole",
+							"with": "tesla"
 						},
 						{
-							"id": "e40",
+							"id": "e66",
+							"do": "stand",
+							"who": "tesla"
+						},
+						{
+							"id": "e67",
 							"do": "say",
-							"who": "szigeti",
-							"text": "……回っている。ぼくにも、見える！"
+							"who": "friend",
+							"text": "さあ、立とう。"
 						}
 					]
 				},
@@ -719,69 +1007,117 @@
 					"id": "b23",
 					"events": [
 						{
-							"id": "e41",
-							"do": "say",
-							"who": "szigeti",
-							"text": "……拍手、したほうが、いいか。"
+							"id": "e68",
+							"do": "shot",
+							"on": "friend",
+							"size": "chest",
+							"with": "tesla"
 						},
 						{
-							"id": "g8",
-							"do": "gesture",
-							"who": "szigeti",
-							"how": "clap"
-						}
-					]
-				},
-				{
-					"id": "b24",
-					"events": [
-						{
-							"id": "e42",
-							"do": "putDown",
-							"who": "tesla",
-							"what": "stick"
-						},
-						{
-							"id": "e43",
+							"id": "e69",
 							"do": "feel",
-							"who": "szigeti",
-							"mood": "glad"
+							"who": "tesla",
+							"mood": "calm"
 						},
 						{
-							"id": "e44",
+							"id": "e70",
+							"do": "together",
+							"who": "friend",
+							"with": "tesla",
+							"how": "shake-hands"
+						},
+						{
+							"id": "e71",
 							"do": "narrate",
-							"text": "通りがかりの人には、夕日の公園で、地面を見て叫ぶ、二人の男です。"
+							"text": "生きて、続きをやりたい。その気持ちと、この友人が、少しずつ、テスラを元気にしました。"
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "joke",
-			"title": "五万ドルの冗談",
-			"stage": "works",
-			"time": "day",
-			"seen": "by-rule",
+			"id": "walk",
+			"title": "夕日の公園",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
 			"begins": {
 				"at": {
-					"tesla": "floor-middle",
-					"manager": "floor-middle-beside"
+					"friend": "further",
+					"tesla": "further-beside",
+					"stick": "on-the-path-right"
+				},
+				"faces": {
+					"friend": "bench",
+					"tesla": "bench-beside"
 				}
 			},
 			"beats": [
 				{
+					"id": "b24",
+					"events": [
+						{
+							"id": "e72",
+							"do": "shot",
+							"on": "friend",
+							"size": "far",
+							"with": "tesla"
+						},
+						{
+							"id": "e73",
+							"do": "walk",
+							"who": "friend",
+							"to": "bench",
+							"pace": "slow"
+						},
+						{
+							"id": "e74",
+							"do": "walk",
+							"who": "tesla",
+							"to": "bench-beside",
+							"beside": "friend",
+							"pace": "slow"
+						},
+						{
+							"id": "e75",
+							"do": "narrate",
+							"text": "元気になった、ある日の夕方。二人は、町の公園を歩いていました。沈む夕日を見て、テスラは、ゲーテという詩人の詩を、口にします。"
+						}
+					]
+				},
+				{
 					"id": "b25",
 					"events": [
 						{
-							"id": "e45",
-							"do": "narrate",
-							"text": "テスラは、アメリカへ渡り、エジソンの会社で働きます。朝の十時半から、次の日の朝五時まで。"
+							"id": "e76",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest",
+							"how": "follow"
 						},
 						{
-							"id": "g9",
-							"do": "gesture",
+							"id": "e77",
+							"do": "walk",
+							"who": "friend",
+							"to": "on-the-path",
+							"pace": "slow"
+						},
+						{
+							"id": "e78",
+							"do": "walk",
 							"who": "tesla",
-							"how": "clench"
+							"to": "on-the-path-beside",
+							"beside": "friend",
+							"pace": "slow"
+						},
+						{
+							"id": "e79",
+							"do": "say",
+							"who": "tesla",
+							"text": "夕日は傾き、去っていく。今日という日が、終わる。夕日は、かなたへ急ぎ、新しい命を育てる。",
+							"voice": {
+								"read": "ゆうひは傾き、去っていく。きょうというひが、終わる。ゆうひは、かなたへ急ぎ、新しい命を育てる。"
+							}
 						}
 					]
 				},
@@ -789,15 +1125,26 @@
 					"id": "b26",
 					"events": [
 						{
-							"id": "e46",
-							"do": "narrate",
-							"text": "エジソンは、働き者はたくさん見たが、君は一番だ、と言いました。"
+							"id": "e80",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest"
 						},
 						{
-							"id": "g10",
-							"do": "gesture",
-							"who": "manager",
-							"how": "clap"
+							"id": "e81",
+							"do": "walk",
+							"who": "tesla",
+							"to": "on-the-path-right",
+							"pace": "slow"
+						},
+						{
+							"id": "e82",
+							"do": "say",
+							"who": "tesla",
+							"text": "ああ、翼があれば。夕日を追いかけて、どこまでも、どこまでも、飛んでいけるのに。",
+							"voice": {
+								"read": "ああ、翼があれば。ゆうひを追いかけて、どこまでも、どこまでも、飛んでいけるのに。"
+							}
 						}
 					]
 				},
@@ -805,23 +1152,21 @@
 					"id": "b27",
 					"events": [
 						{
-							"id": "e47",
+							"id": "e83",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
+						},
+						{
+							"id": "e84",
 							"do": "feel",
-							"who": "manager",
-							"mood": "glad"
+							"who": "tesla",
+							"mood": "surprised"
 						},
 						{
-							"id": "e48",
-							"do": "say",
-							"who": "manager",
-							"text": "この仕事を仕上げたら、五万ドル出そう。"
-						},
-						{
-							"id": "g11",
-							"do": "together",
-							"who": "manager",
-							"with": "tesla",
-							"how": "shake-hands"
+							"id": "e85",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				},
@@ -829,22 +1174,16 @@
 					"id": "b28",
 					"events": [
 						{
-							"id": "e49",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "glad"
+							"id": "e86",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close",
+							"how": "push-in"
 						},
 						{
-							"id": "e50",
-							"do": "say",
-							"who": "tesla",
-							"text": "仕上げました！二十四種類です。"
-						},
-						{
-							"id": "g12",
-							"do": "gesture",
-							"who": "tesla",
-							"how": "fist-pump"
+							"id": "e87",
+							"do": "narrate",
+							"text": "この言葉を口にした、その時。答えが、稲妻のように来た、と、テスラは書いています。"
 						}
 					]
 				},
@@ -852,28 +1191,29 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e51",
-							"do": "feel",
-							"who": "manager",
-							"mood": "laughing"
+							"id": "e88",
+							"do": "shot",
+							"on": "friend",
+							"how": "over-shoulder",
+							"with": "tesla"
 						},
 						{
-							"id": "e52",
-							"do": "startle",
+							"id": "e89",
+							"do": "look",
 							"who": "tesla",
-							"how": "back"
+							"at": "friend"
 						},
 						{
-							"id": "e53",
+							"id": "e90",
+							"do": "look",
+							"who": "friend",
+							"at": "tesla"
+						},
+						{
+							"id": "e91",
 							"do": "say",
-							"who": "manager",
-							"text": "あれは、冗談だよ。"
-						},
-						{
-							"id": "g13",
-							"do": "gesture",
-							"who": "manager",
-							"how": "shrug"
+							"who": "friend",
+							"text": "どうした。"
 						}
 					]
 				},
@@ -881,59 +1221,44 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "e54",
-							"do": "walk",
-							"who": "tesla",
-							"to": "inside-door",
-							"pace": "fast"
+							"id": "e92",
+							"do": "shot",
+							"on": "tesla",
+							"size": "whole"
 						},
 						{
-							"id": "e55",
-							"do": "feel",
+							"id": "e93",
+							"do": "pickUp",
 							"who": "tesla",
-							"mood": "angry"
+							"what": "stick"
 						},
 						{
-							"id": "e56",
-							"do": "narrate",
-							"text": "自伝によると、テスラはひどく傷ついて、すぐに会社を辞めました。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "proof",
-			"title": "回るモーター",
-			"stage": "society",
-			"time": "day",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"tesla": "behind-table",
-					"professor": "floor-middle-beside"
-				}
-			},
-			"beats": [
-				{
-					"id": "b31",
-					"events": [
-						{
-							"id": "e57",
+							"id": "e94",
 							"do": "feel",
 							"who": "tesla",
 							"mood": "glad"
 						},
 						{
-							"id": "e58",
+							"id": "e95",
 							"do": "narrate",
-							"text": "砂の図から、六年後。同じ図が、アメリカの学会で発表されます。"
+							"text": "見つけたのです。こすらずに、回す方法を。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e96",
+							"do": "walk",
+							"who": "tesla",
+							"to": "on-the-path-beside",
+							"pace": "fast"
 						},
 						{
-							"id": "g14",
-							"do": "gesture",
-							"who": "tesla",
-							"how": "pose"
+							"id": "e97",
+							"do": "narrate",
+							"text": "テスラは、砂の上に、線を引きはじめます。"
 						}
 					]
 				},
@@ -941,35 +1266,67 @@
 					"id": "b32",
 					"events": [
 						{
-							"id": "e59",
-							"do": "startle",
-							"who": "professor",
-							"how": "down"
+							"id": "e98",
+							"do": "shot",
+							"on": "tesla",
+							"size": "whole",
+							"with": "friend"
 						},
 						{
-							"id": "e60",
-							"do": "say",
-							"who": "professor",
-							"text": "……回っている。"
+							"id": "e99",
+							"do": "use",
+							"who": "tesla",
+							"what": "stick",
+							"how": "write"
+						},
+						{
+							"id": "e100",
+							"do": "look",
+							"who": "friend",
+							"at": "tesla"
+						},
+						{
+							"id": "e101",
+							"do": "narrate",
+							"text": "大きな輪を、一つ。その内側に、電気を流すと、磁石になる所を、四つ。真ん中に、回る鉄。何年も探した答えです。"
 						}
 					]
+				}
+			]
+		},
+		{
+			"id": "drawing",
+			"title": "砂の図",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"friend": "on-the-path",
+					"tesla": "on-the-path-beside",
+					"stick": "tesla",
+					"sand": "on-the-path-beside"
 				},
+				"faces": {
+					"friend": "sand",
+					"tesla": "sand"
+				}
+			},
+			"beats": [
 				{
 					"id": "b33",
 					"events": [
 						{
-							"id": "e61",
-							"do": "narrate",
-							"text": "火花の出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。",
-							"voice": {
-								"read": "ひばなの出ない、交流のモーター。今も、世界中の工場で、電車で、回っています。"
-							}
+							"id": "e102",
+							"do": "shot",
+							"on": "sand",
+							"size": "whole",
+							"height": "high"
 						},
 						{
-							"id": "g15",
-							"do": "gesture",
-							"who": "professor",
-							"how": "clap"
+							"id": "e103",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -977,21 +1334,23 @@
 					"id": "b34",
 					"events": [
 						{
-							"id": "e62",
-							"do": "feel",
-							"who": "tesla",
-							"mood": "laughing"
+							"id": "e104",
+							"do": "shot",
+							"on": "tesla",
+							"how": "over-shoulder",
+							"with": "friend"
 						},
 						{
-							"id": "e63",
-							"do": "narrate",
-							"text": "決してできない、と言われた物だけは、冗談では、ありませんでした。"
+							"id": "e105",
+							"do": "look",
+							"who": "tesla",
+							"at": "friend"
 						},
 						{
-							"id": "g16",
-							"do": "gesture",
+							"id": "e106",
+							"do": "say",
 							"who": "tesla",
-							"how": "bow"
+							"text": "見てくれ。ここに、ぼくのモーターがある。"
 						}
 					]
 				},
@@ -999,15 +1358,719 @@
 					"id": "b35",
 					"events": [
 						{
-							"id": "e64",
-							"do": "narrate",
-							"text": "テスラと先生の言葉は、自伝から。友人と支配人の会話、先生のその後の姿は、創作です。"
+							"id": "e107",
+							"do": "shot",
+							"on": "friend",
+							"size": "close"
 						},
 						{
-							"id": "g17",
+							"id": "e108",
+							"do": "look",
+							"who": "friend",
+							"at": "sand"
+						},
+						{
+							"id": "e109",
+							"do": "narrate",
+							"text": "砂の上にあるのは、線だけです。"
+						}
+					]
+				},
+				{
+					"id": "b36",
+					"events": [
+						{
+							"id": "e110",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
+						},
+						{
+							"id": "e111",
+							"do": "look",
+							"who": "tesla",
+							"at": "sand"
+						},
+						{
+							"id": "e112",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "glad"
+						},
+						{
+							"id": "e113",
+							"do": "narrate",
+							"text": "でも、テスラの目には、本物の鉄のように、くっきりと、見えています。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "vision",
+			"title": "テスラに見えた物",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"friend": "on-the-path",
+					"tesla": "on-the-path-beside",
+					"stick": "tesla",
+					"dream": "on-the-path-beside"
+				},
+				"faces": {
+					"friend": "tesla",
+					"tesla": "dream"
+				}
+			},
+			"beats": [
+				{
+					"id": "b37",
+					"events": [
+						{
+							"id": "e114",
+							"do": "shot",
+							"on": "dream",
+							"size": "far",
+							"height": "low"
+						},
+						{
+							"id": "e115",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e116",
+							"do": "shot",
+							"on": "dream",
+							"size": "whole",
+							"height": "low"
+						},
+						{
+							"id": "e117",
+							"do": "comeOpen",
+							"what": "dream"
+						},
+						{
+							"id": "e118",
+							"do": "narrate",
+							"text": "まわりの四つは、電気を流した時だけ、磁石になります。上、右、下、左と、順番に流す。すると、引っぱる力が、ぐるぐる回ります。"
+						}
+					]
+				},
+				{
+					"id": "b39",
+					"events": [
+						{
+							"id": "e119",
+							"do": "shot",
+							"on": "dream",
+							"size": "whole",
+							"how": "push-in",
+							"height": "low"
+						},
+						{
+							"id": "e120",
+							"do": "narrate",
+							"text": "真ん中の鉄は、その力を追いかけて、回ります。夕日を追いかける、あの詩のように。",
+							"voice": {
+								"read": "真ん中の鉄は、その力を追いかけて、回ります。ゆうひを追いかける、あの詩のように。"
+							}
+						}
+					]
+				},
+				{
+					"id": "b40",
+					"events": [
+						{
+							"id": "e121",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest"
+						},
+						{
+							"id": "e122",
+							"do": "narrate",
+							"text": "電気を渡す金具を、こすりつけていません。だから、火花も、出ません。"
+						}
+					]
+				},
+				{
+					"id": "b41",
+					"events": [
+						{
+							"id": "e123",
+							"do": "shot",
+							"on": "tesla",
+							"how": "over-shoulder",
+							"with": "friend"
+						},
+						{
+							"id": "e124",
+							"do": "look",
+							"who": "tesla",
+							"at": "friend"
+						},
+						{
+							"id": "e125",
+							"do": "say",
+							"who": "tesla",
+							"text": "ほら、逆に回すよ。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "reversed",
+			"title": "逆に回す",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"friend": "on-the-path",
+					"tesla": "on-the-path-beside",
+					"stick": "tesla",
+					"dream-back": "on-the-path-beside"
+				},
+				"faces": {
+					"friend": "tesla",
+					"tesla": "dream-back"
+				}
+			},
+			"beats": [
+				{
+					"id": "b42",
+					"events": [
+						{
+							"id": "e126",
+							"do": "shot",
+							"on": "dream-back",
+							"size": "whole",
+							"height": "low"
+						},
+						{
+							"id": "e127",
+							"do": "comeOpen",
+							"what": "dream-back"
+						},
+						{
+							"id": "e128",
+							"do": "narrate",
+							"text": "電気を流す順番を、逆にする。それだけで、逆に回ります。"
+						}
+					]
+				},
+				{
+					"id": "b43",
+					"events": [
+						{
+							"id": "e129",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
+						},
+						{
+							"id": "e130",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "laughing"
+						},
+						{
+							"id": "e131",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "plain",
+			"title": "二人の男",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"friend": "on-the-path",
+					"tesla": "on-the-path-beside",
+					"stick": "tesla",
+					"sand": "on-the-path-beside"
+				},
+				"faces": {
+					"friend": "sand",
+					"tesla": "sand"
+				}
+			},
+			"beats": [
+				{
+					"id": "b44",
+					"events": [
+						{
+							"id": "e132",
+							"do": "shot",
+							"on": "friend",
+							"size": "far",
+							"with": "tesla"
+						},
+						{
+							"id": "e133",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e134",
+							"do": "shot",
+							"on": "friend",
+							"size": "chest"
+						},
+						{
+							"id": "e135",
+							"do": "narrate",
+							"text": "テスラの話を聞くうちに、友人も、砂の図が、すっかり分かりました。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "e136",
+							"do": "shot",
+							"on": "friend",
+							"how": "over-shoulder",
+							"with": "tesla"
+						},
+						{
+							"id": "e137",
+							"do": "look",
+							"who": "friend",
+							"at": "tesla"
+						},
+						{
+							"id": "e138",
+							"do": "look",
+							"who": "tesla",
+							"at": "friend"
+						},
+						{
+							"id": "e139",
+							"do": "feel",
+							"who": "friend",
+							"mood": "glad"
+						},
+						{
+							"id": "e140",
+							"do": "say",
+							"who": "friend",
+							"text": "分かった。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "strasbourg",
+			"title": "初めて回る",
+			"stage": "shop",
+			"time": "day",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"small": "floor-middle",
+					"tesla": "inside-door",
+					"rich": "by-the-window"
+				},
+				"faces": {
+					"rich": "small",
+					"tesla": "small"
+				}
+			},
+			"beats": [
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e141",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest",
+							"how": "follow"
+						},
+						{
+							"id": "e142",
+							"do": "walk",
+							"who": "tesla",
+							"to": "floor-middle-beside"
+						},
+						{
+							"id": "e143",
+							"do": "narrate",
+							"text": "次の年。テスラは、仕事でストラスブールという町へ行き、小さなモーターを作りました。"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e144",
+							"do": "shot",
+							"on": "small",
+							"size": "knees"
+						},
+						{
+							"id": "e145",
+							"do": "look",
+							"who": "tesla",
+							"at": "small"
+						},
+						{
+							"id": "e146",
+							"do": "narrate",
+							"text": "初めて、電気を流します。"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e147",
+							"do": "shot",
+							"on": "small",
+							"size": "knees",
+							"how": "push-in"
+						},
+						{
+							"id": "e148",
+							"do": "comeOpen",
+							"what": "small"
+						},
+						{
+							"id": "e149",
+							"do": "narrate",
+							"text": "回りました。火花を、出さずに。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e150",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
+						},
+						{
+							"id": "e151",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "glad"
+						},
+						{
+							"id": "e152",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e153",
+							"do": "shot",
+							"on": "rich",
+							"how": "over-shoulder",
+							"with": "tesla"
+						},
+						{
+							"id": "e154",
+							"do": "look",
+							"who": "tesla",
+							"at": "rich"
+						},
+						{
+							"id": "e155",
+							"do": "look",
+							"who": "rich",
+							"at": "tesla"
+						},
+						{
+							"id": "e156",
 							"do": "gesture",
-							"who": "professor",
-							"how": "bow"
+							"who": "rich",
+							"how": "shake-head",
+							"to": "tesla"
+						},
+						{
+							"id": "e157",
+							"do": "narrate",
+							"text": "でも、町のお金持ちたちは、だれも、お金を出してくれません。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "lab",
+			"title": "見たとおり",
+			"stage": "lab",
+			"time": "day",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"steel": "floor-middle",
+					"tesla": "floor-middle-beside"
+				},
+				"faces": {
+					"tesla": "steel"
+				}
+			},
+			"beats": [
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e158",
+							"do": "shot",
+							"on": "steel",
+							"size": "whole",
+							"height": "low"
+						},
+						{
+							"id": "e159",
+							"do": "comeOpen",
+							"what": "steel"
+						},
+						{
+							"id": "e160",
+							"do": "narrate",
+							"text": "それから、アメリカへ。やがて、会社ができ、自分の研究室も持てました。"
+						}
+					]
+				},
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e161",
+							"do": "shot",
+							"on": "tesla",
+							"size": "chest"
+						},
+						{
+							"id": "e162",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "glad"
+						},
+						{
+							"id": "e163",
+							"do": "narrate",
+							"text": "そこで作ったモーターは、あの日、頭の中で見たとおりだった、と、テスラは書いています。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "society",
+			"title": "同じ図",
+			"stage": "society",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"sheet": "floor-middle",
+					"tesla": "floor-middle-beside",
+					"engineer": "behind-table",
+					"student": "behind-table-beside"
+				},
+				"faces": {
+					"engineer": "sheet",
+					"student": "sheet",
+					"tesla": "engineer"
+				}
+			},
+			"beats": [
+				{
+					"id": "b54",
+					"events": [
+						{
+							"id": "e164",
+							"do": "shot",
+							"on": "sheet",
+							"size": "whole",
+							"height": "low"
+						},
+						{
+							"id": "e165",
+							"do": "narrate",
+							"text": "公園で図を描いてから、六年。電気の技術者が集まる会で、テスラが見せた図です。"
+						}
+					]
+				},
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e166",
+							"do": "shot",
+							"on": "tesla",
+							"size": "knees",
+							"with": "engineer"
+						},
+						{
+							"id": "e167",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "point",
+							"to": "sheet"
+						},
+						{
+							"id": "e168",
+							"do": "narrate",
+							"text": "砂に、枝で描いたのと、同じ図だそうです。"
+						}
+					]
+				},
+				{
+					"id": "b56",
+					"events": [
+						{
+							"id": "e169",
+							"do": "shot",
+							"on": "engineer",
+							"size": "chest"
+						},
+						{
+							"id": "e170",
+							"do": "gesture",
+							"who": "engineer",
+							"how": "clap"
+						},
+						{
+							"id": "e171",
+							"do": "narrate",
+							"text": "イタリアでも、同じ仕組みを、思いついた人がいました。いまも、工場や、電車で、回っています。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "end",
+			"title": "まだ、だれも",
+			"stage": "park",
+			"time": "evening",
+			"seen": "as-film",
+			"begins": {
+				"at": {
+					"friend": "on-the-path",
+					"tesla": "on-the-path-beside"
+				},
+				"faces": {
+					"friend": "tesla",
+					"tesla": "on-the-path-right"
+				}
+			},
+			"beats": [
+				{
+					"id": "b57",
+					"events": [
+						{
+							"id": "e172",
+							"do": "shot",
+							"on": "tesla",
+							"size": "close"
+						},
+						{
+							"id": "e173",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "calm"
+						},
+						{
+							"id": "e174",
+							"do": "narrate",
+							"text": "『決してできない』。"
+						}
+					]
+				},
+				{
+					"id": "b58",
+					"events": [
+						{
+							"id": "e175",
+							"do": "shot",
+							"on": "friend",
+							"size": "knees",
+							"with": "tesla"
+						},
+						{
+							"id": "e176",
+							"do": "look",
+							"who": "tesla",
+							"at": "friend"
+						},
+						{
+							"id": "e177",
+							"do": "feel",
+							"who": "tesla",
+							"mood": "glad"
+						},
+						{
+							"id": "e178",
+							"do": "narrate",
+							"text": "でも、できました。あの時は、まだ、だれも、やり方を知らなかった。それだけだったのです。"
+						}
+					]
+				},
+				{
+					"id": "b59",
+					"events": [
+						{
+							"id": "e179",
+							"do": "shot",
+							"on": "friend",
+							"size": "far",
+							"with": "tesla"
+						},
+						{
+							"id": "e180",
+							"do": "walk",
+							"who": "friend",
+							"to": "further",
+							"pace": "slow"
+						},
+						{
+							"id": "e181",
+							"do": "walk",
+							"who": "tesla",
+							"to": "further-beside",
+							"beside": "friend",
+							"pace": "slow"
+						},
+						{
+							"id": "e182",
+							"do": "narrate",
+							"text": "テスラと教授の言葉、病気と、公園と、その後の話は、テスラの自伝から。見た目と、友人の言葉、細かいやり取りは、創作です。"
 						}
 					]
 				}

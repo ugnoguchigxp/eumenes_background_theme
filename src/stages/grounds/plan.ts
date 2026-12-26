@@ -13,7 +13,7 @@ import { plansByName } from "../plans";
 /** The marks, each with whether one can fall there on one's back or on one's face. */
 const marksOf = (layout: Layout): StagePlan["marks"] =>
 	Object.fromEntries(
-		Object.entries(layout.marks).map(([name, { alone: _, ...mark }]) => {
+		Object.entries(layout.marks).map(([name, { alone: _alone, ...mark }]) => {
 			const { behind, before } = roomToFall(layout, mark);
 			return [
 				name,

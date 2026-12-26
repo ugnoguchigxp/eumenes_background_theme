@@ -13,10 +13,18 @@ export type Form = {
 export function formOf(m: Measures, bones: Skeleton): Form {
 	const { high: H, heavy, fat, crest, croup, dish, old, foal } = m;
 	const { warp, stretch, head, spots } = bones;
-	const broad = (1 + 0.27 * Math.max(0, heavy) + 0.17 * Math.min(0, heavy) + 0.12 * fat) * H;
+	const broad =
+		(1 + 0.27 * Math.max(0, heavy) + 0.17 * Math.min(0, heavy) + 0.12 * fat) *
+		H;
 	/** How thick the legs are: heavier horses have more bone. */
 	const bone = (1 + 0.38 * Math.max(0, heavy) + 0.13 * Math.min(0, heavy)) * H;
-	const muscle = (1 + 0.32 * Math.max(0, heavy) + 0.2 * Math.min(0, heavy) + 0.05 * fat - 0.2 * foal) * H;
+	const muscle =
+		(1 +
+			0.32 * Math.max(0, heavy) +
+			0.2 * Math.min(0, heavy) +
+			0.05 * fat -
+			0.2 * foal) *
+		H;
 
 	// The trunk, from behind to the breast: its top line, its middle, its underline, and half its width.
 	const sag = 0.035 * old;
@@ -27,7 +35,14 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 			[-0.505, 0.86, 0.765, 0.67, 0.07, "pelvis"],
 			[-0.43, 0.94 + round, 0.785, 0.615, 0.125 + 0.018 * croup, "pelvis"],
 			[-0.34, 0.968 + round, 0.79, 0.6, 0.152 + 0.022 * croup, "pelvis"],
-			[-0.25, 0.973 + round * 0.7, 0.785, 0.575, 0.155 + 0.01 * croup, "pelvis"],
+			[
+				-0.25,
+				0.973 + round * 0.7,
+				0.785,
+				0.575,
+				0.155 + 0.01 * croup,
+				"pelvis",
+			],
 			[-0.15, 0.957 - sag * 0.4, 0.77, 0.553, 0.152, "loin"],
 			[-0.05, 0.945 - sag, 0.75, 0.533 - belly * 0.7, 0.166, "loin"],
 			[0.05, 0.945 - sag, 0.735, 0.517 - belly, 0.173, "ribs"],
@@ -37,19 +52,22 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 			[0.37, 0.93, 0.735, 0.528, 0.122, "chest"],
 			[0.435, 0.845, 0.715, 0.585, 0.1, "chest"],
 		] as const
-	).map(
-		([z, top, middle, under, wide, of]): Section => ({
-			y: warp(middle) * H,
-			z: z * stretch * H,
-			wide: wide * broad,
-			fore: (warp(top) - warp(middle)) * H,
-			back: (warp(middle) - warp(under)) * H,
-			square: 2.15,
-			of,
-		}),
-	);
+	).map(([z, top, middle, under, wide, of]): Section => ({
+		y: warp(middle) * H,
+		z: z * stretch * H,
+		wide: wide * broad,
+		fore: (warp(top) - warp(middle)) * H,
+		back: (warp(middle) - warp(under)) * H,
+		square: 2.15,
+		of,
+	}));
 
-	const thick = 1 + 0.15 * crest + 0.17 * Math.max(0, heavy) + 0.08 * Math.min(0, heavy) - 0.12 * foal;
+	const thick =
+		1 +
+		0.15 * crest +
+		0.17 * Math.max(0, heavy) +
+		0.08 * Math.min(0, heavy) -
+		0.12 * foal;
 	const on = (name: keyof typeof spots) => spots[name];
 	/** A place of the neck: between two joints, and further out to the crest or to the throat. */
 	const neckAt = (
@@ -123,17 +141,15 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 			[0.92, 0.096, 0.115, 0.085],
 			[0.985, 0.076, 0.1, 0.074],
 		] as const
-	).map(
-		([s, fore, back, wide]): Section => ({
-			y: head.at[1] + head.along[0] * s * L,
-			z: head.at[2] + head.along[1] * s * L,
-			wide: wide * L,
-			fore: fore * L,
-			back: back * L,
-			square: 2.35,
-			of: "head",
-		}),
-	);
+	).map(([s, fore, back, wide]): Section => ({
+		y: head.at[1] + head.along[0] * s * L,
+		z: head.at[2] + head.along[1] * s * L,
+		wide: wide * L,
+		fore: fore * L,
+		back: back * L,
+		square: 2.35,
+		of: "head",
+	}));
 	/** A place on the head: aside, along it and out of it, all parts of its length. */
 	const put = (x: number, s: number, v: number) =>
 		[
@@ -262,10 +278,34 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 				// (The root of the tail.)
 				loft(
 					[
-						{ ...yz(at(0, 0.9, -0.44)), wide: 0.036 * H, fore: 0.036 * H, back: 0.036 * H, of: "pelvis" },
-						{ ...yz(at(0, 0.885, -0.515)), wide: 0.027 * H, fore: 0.026 * H, back: 0.028 * H, of: "tail1" },
-						{ ...yz(at(0, 0.82, -0.56)), wide: 0.02 * H, fore: 0.018 * H, back: 0.019 * H, of: "tail2" },
-						{ ...yz(at(0, 0.74, -0.582)), wide: 0.013 * H, fore: 0.012 * H, back: 0.012 * H, of: "tail2" },
+						{
+							...yz(at(0, 0.9, -0.44)),
+							wide: 0.036 * H,
+							fore: 0.036 * H,
+							back: 0.036 * H,
+							of: "pelvis",
+						},
+						{
+							...yz(at(0, 0.885, -0.515)),
+							wide: 0.027 * H,
+							fore: 0.026 * H,
+							back: 0.028 * H,
+							of: "tail1",
+						},
+						{
+							...yz(at(0, 0.82, -0.56)),
+							wide: 0.02 * H,
+							fore: 0.018 * H,
+							back: 0.019 * H,
+							of: "tail2",
+						},
+						{
+							...yz(at(0, 0.74, -0.582)),
+							wide: 0.013 * H,
+							fore: 0.012 * H,
+							back: 0.012 * H,
+							of: "tail2",
+						},
 					],
 					{ soft: soft(0.02), ends: [soft(0.03), soft(0.012)] },
 				),
@@ -277,7 +317,11 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 				swell([0.092, 0.69, 0.415], [0.045, 0.055, 0.045], "humerus", 0, 0.06),
 				swell([0.05, 0.665, 0.4], [0.05, 0.075, 0.055], "chest", 0, 0.05),
 				// The haunch, the back of the thigh, and the stifle.
-				swell([0.072, 0.9, -0.3], [0.075, 0.075 + 0.012 * croup, 0.115], "pelvis"),
+				swell(
+					[0.072, 0.9, -0.3],
+					[0.075, 0.075 + 0.012 * croup, 0.115],
+					"pelvis",
+				),
 				swell(
 					[0.09, 0.755, -0.405],
 					[0.055 + 0.01 * croup, 0.15, 0.08 + 0.012 * croup],
@@ -312,10 +356,14 @@ export function formOf(m: Measures, bones: Skeleton): Form {
 			bit([0, 0.35, -0.3], [0.035, 0.07, 0.17], 0.05),
 			bit([0.105, 0.19, 0.1], [0.018, 0.016 + 0.014 * old, 0.03], 0.06),
 			// Between the breasts.
-			lump([0, warp(0.66) * H, 0.5 * stretch * H], [0.012 * H, 0.07 * H, 0.03 * H], {
-				soft: soft(0.03),
-				bone: "chest",
-			}),
+			lump(
+				[0, warp(0.66) * H, 0.5 * stretch * H],
+				[0.012 * H, 0.07 * H, 0.03 * H],
+				{
+					soft: soft(0.03),
+					bone: "chest",
+				},
+			),
 		],
 	};
 	function yz([, y, z]: readonly [number, number, number]) {

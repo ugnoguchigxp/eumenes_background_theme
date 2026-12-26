@@ -10,7 +10,13 @@ import { painterOf, type Rgb } from "./coat";
 import { earsOf, eyeOf, eyesOf } from "./ears-eyes";
 import { featherOf, forelockOf, maneOf, tailOf } from "./hair";
 import { fleshOf, type Skinned, skinOf } from "./skin";
-import { type Bone, bones, type Skeleton, skeletonOf, spotOf } from "./skeleton";
+import {
+	type Bone,
+	bones,
+	type Skeleton,
+	skeletonOf,
+	spotOf,
+} from "./skeleton";
 import { tackOf } from "./tack";
 import { type HorseAsked, horseValues } from "./values";
 

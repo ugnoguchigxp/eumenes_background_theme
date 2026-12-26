@@ -119,6 +119,7 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 		browTilt: d.in(-8, -1),
 		browApart: d.in(-1, 1),
 		browDark: d.in(0.6, 1),
+		browGrey: 0,
 		beard:
 			man && bearded < 0.5
 				? age < 45 && beard.startsWith("long")
@@ -134,6 +135,7 @@ export function lookOf(d: Dice, its: Its, man: boolean, age: number): Look {
 		blush: d.in(0.25, 0.7),
 		nasolabial: 0,
 		eyeBags: 0,
+		lowerLid: 0,
 		browFurrow: 0,
 		foreheadLines: 0,
 		lipColour: man ? 0.05 : 0.24 + 0.4 * lips,

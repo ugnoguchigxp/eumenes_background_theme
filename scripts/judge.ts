@@ -3,7 +3,9 @@
  * measure`): by rules, and by what two models find broken in pictures of them.
  *   bun scripts/judge.ts rules      what can be worked out without drawing
  *   bun scripts/judge.ts camera     how each scene is taken: its cuts, and the walks that nothing goes along with, and why
- *   bun scripts/judge.ts pictures   one sheet of pictures for each work
+ *   bun scripts/judge.ts marks      where one may stand on its stages, and how long one walks from one place to another
+ *   bun scripts/judge.ts pictures   one sheet of pictures for each work; with --scene=<id>,<id> those scenes alone, second by
+ *                                   second (--every=<seconds>, 1 if not told)
  *   bun scripts/judge.ts broken     what is broken on each sheet: first what both have found, then what only one has
  *   bun scripts/judge.ts words      what is said and done in one work, to be read before anything is made for it
  * Each takes [--from=<writing.json, or one work>] [--only=<name>,<name>]. All goes to verification-reports/judge (not kept by git).
@@ -15,6 +17,7 @@ import { form } from "../src/play";
 import { actingOf } from "./judge/acting";
 import { cameraOf, takenIn } from "./judge/camera";
 import { both, brokenIn, models, told } from "./judge/broken";
+import { marksOf } from "./judge/marks";
 import { pictures } from "./judge/pictures";
 import { report, rulesOf } from "./judge/rules";
 import { wordsOf } from "./judge/words";
@@ -33,7 +36,7 @@ const {
 	values: flags,
 	positionals: [command, ...more],
 } = parseArgs({
-	options: { from: string, only: string },
+	options: { from: string, only: string, scene: string, every: string },
 	allowPositionals: true,
 });
 const commands: Record<string, (works: Judged[]) => Promise<void>> = {
@@ -56,9 +59,22 @@ const commands: Record<string, (works: Judged[]) => Promise<void>> = {
 			console.log(`# ${work.name}\n${cameraOf(work.judged, all)}\n`);
 		}
 	},
+	async marks(works) {
+		const acting = await actingOf();
+		for (const work of works)
+			console.log(marksOf(work.judged, registered, acting(work)));
+	},
 	async pictures(works) {
 		mkdirSync(pictured, { recursive: true });
-		await pictures(works, pictured);
+		const { scene, every = "1" } = flags;
+		if (!(+every > 0)) throw new Error("--every is seconds, more than 0");
+		if (scene && works.length > 1)
+			throw new Error("--scene is of one work: name it with --from or --only");
+		await pictures(
+			works,
+			pictured,
+			scene ? { scenes: scene.split(","), every: +every } : undefined,
+		);
 	},
 	async broken(works) {
 		const left = [...works];

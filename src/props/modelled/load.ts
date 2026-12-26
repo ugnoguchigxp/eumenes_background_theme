@@ -161,12 +161,12 @@ const files = {
 		"./assets/fieldmotor-small.glb?no-inline",
 		import.meta.url,
 	),
-	"motorsketch-sand": new URL(
-		"./assets/motorsketch-sand.glb?no-inline",
+	sandsketch: new URL(
+		"./assets/sandsketch.glb?no-inline",
 		import.meta.url,
 	),
-	"motorsketch-sheet": new URL(
-		"./assets/motorsketch-sheet.glb?no-inline",
+	motorsketch: new URL(
+		"./assets/motorsketch.glb?no-inline",
 		import.meta.url,
 	),
 	rocketapart: new URL("./assets/rocketapart.glb?no-inline", import.meta.url),

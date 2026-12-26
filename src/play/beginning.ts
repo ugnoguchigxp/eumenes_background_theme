@@ -156,7 +156,13 @@ export function begun(
 				},
 			),
 		),
-		opens: new Map([...opened].map((what) => [what, { from, to: from }])),
+		// (What has run by itself since it was opened goes on as it did.)
+		opens: new Map(
+			[...opened].map((what) => [
+				what,
+				last?.opens.get(what) ?? { from, to: from },
+			]),
+		),
 		turns: new Map(already.map(([what, all]) => [what, [...all]])),
 		goes: new Map(
 			already.flatMap(([what, all]) =>

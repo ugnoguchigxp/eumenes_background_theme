@@ -14,6 +14,7 @@ import {
 	unit,
 } from "./hair-head";
 import { fallen, outward, type Solids } from "./hair-mesh";
+import { alike } from "./piece";
 
 export interface Lock {
 	/** The middle of the lock from its root to its point; all of a sheet have as many places. */
@@ -39,6 +40,8 @@ export function loft(
 	skull: Skull,
 	locks: Lock[],
 	round = true,
+	/** Blend locks into one mass and run the texture along them, even when horizontal. */
+	combed = 0,
 ) {
 	const many = locks.length;
 	const rows = locks[0]!.way.length;
@@ -53,7 +56,11 @@ export function loft(
 		for (let j = 0; j <= end; j++) {
 			const [p, q] = [a.way[j]!, b.way[j]!];
 			const middle = add(p, sub(q, p), a.wide / (a.wide + b.wide));
-			const deep = Math.min(a.thick, b.thick) * smooth(0, 0.3, j / last) * 0.9;
+			const deep =
+				Math.min(a.thick, b.thick) *
+				smooth(0, 0.3, j / last) *
+				0.9 *
+				(1 - combed);
 			at.push(add(middle, outward(skull, middle), -deep));
 			till = j;
 		}
@@ -111,14 +118,17 @@ export function loft(
 				const s = across[left ? k : width - 1 - k]!;
 				const side = left ? a : b;
 				// Round like a lens: it rises soon, and is level in the middle.
-				const rise = 1 - (1 - s) ** 2.6;
+				const rise = mix(1 - (1 - s) ** 2.6, s, combed);
 				const flat = add(side, sub(middle, side), s);
 				const up = dot(sub(middle, side), outward(skull, middle));
 				points.push(
 					add(flat, outward(skull, middle), (rise - s) * Math.max(0, up)),
 				);
 				const x = (i + (left ? s / 2 : 1 - s / 2)) / many;
-				uvs.push(0.265 + 0.73 * x, fallen(skull, middle));
+				uvs.push(
+					0.265 + 0.73 * x,
+					mix(fallen(skull, middle), t * 0.82, combed),
+				);
 				lines.push(line);
 			}
 			// The side turned to the head.
@@ -132,12 +142,23 @@ export function loft(
 		for (let k = 1; k < ring - 1; k++) faces.push(base, base + k, base + k + 1);
 		for (let j = 0; j < last; j++)
 			for (let k = 0; k < ring; k++) {
-				const [p, q] = [
-					base + j * ring + k,
-					base + j * ring + ((k + 1) % ring),
-				];
+				const row = base + j * ring;
+				let p = row + k;
+				const q = row + ((k + 1) % ring);
+				// Joined locks share one underside. Folding each side back into the
+				// seam here would turn its normal inward and draw a dark stripe.
+				if (combed && k === width && j < before.till) continue;
+				if (combed && k === width - 1 && j < after.till) {
+					const next = (i + 1) % many;
+					p = (next * rows + j) * ring + width;
+					if (!j) faces.push(p, q, row + k);
+					if (j + 1 === after.till)
+						faces.push(q + ring, p + ring, row + k + ring);
+				}
 				faces.push(p, p + ring, q, q, p + ring, q + ring);
 			}
 	});
-	solids.plain(points, faces, uvs, lines, 0.5);
+	// Touching locks of combed hair share the same light at their edges.
+	const same = combed ? alike(Float32Array.from(points.flat())) : undefined;
+	solids.plain(points, faces, uvs, lines, mix(0.5, 0.98, combed), same);
 }

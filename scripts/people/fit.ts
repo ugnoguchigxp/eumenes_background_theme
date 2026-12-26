@@ -247,7 +247,7 @@ function projectSimplex(v: number[]): number[] {
 }
 
 /** Solve symmetric positive-definite linear system A x = b via Gaussian elimination with partial pivoting. */
-function solveLinear(A: number[][], b: number[]): number[] {
+export function solveLinear(A: number[][], b: number[]): number[] {
 	const n = b.length;
 	const M = A.map((row, i) => [...row, b[i]!]);
 	for (let i = 0; i < n; i++) {

@@ -153,6 +153,8 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 		fills: those((it) => it.states?.[1] === "full" && !isBasin(it)),
 		tops: those(({ wiped }) => wiped),
 		basins: those(isBasin),
+		/** What is alive and no person, and does things by itself. */
+		beasts: those(({ lives }) => lives !== undefined),
 		places: Object.keys(stage?.places ?? {}),
 		seats: [
 			...Object.keys(stage?.seats ?? {}),
@@ -164,6 +166,8 @@ export function thereIs({ work, scenes }: Judgement, scene: SceneScript) {
 		marks: Object.keys(stage?.marks ?? {}),
 		streams: Object.keys(stage?.streams ?? {}),
 		shots: Object.keys(stage?.shots ?? {}),
+		/** Whether it is told as a film is: a picture is then of somebody, and says how they are seen. */
+		film: scene.seen === "as-film",
 	};
 }
 export type ThereIs = ReturnType<typeof thereIs>;
@@ -379,6 +383,12 @@ export function draftsOf(deed: Event["do"], there: ThereIs): Draft[] {
 		case "drift":
 			return each(things, (what) =>
 				streams.map((along) => ({ do: deed, what, along })),
+			);
+		case "act":
+			return there.beasts.flatMap((what) =>
+				people
+					.map((asks): Draft => ({ do: deed, what, how: "tap", times: 3, asks }))
+					.concat({ do: deed, what, how: "nod" }),
 			);
 		case "shot":
 			// (The first of them is what a scene begins with.)

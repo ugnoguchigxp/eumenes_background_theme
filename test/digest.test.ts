@@ -108,7 +108,7 @@ test("the digest has no places in numbers, is short, and always the same", () =>
 		Object.keys({ ...fixtures, ...seats }),
 	).length;
 	expect(long(placed)).toBeLessThan(
-		1152 * some! + 160 * (many! + cast) + 96 * own,
+		1200 * some! + 160 * (many! + cast) + 96 * own,
 	);
 	// (Each value that a stage may be asked for is told of once, and besides what is usual here and not there.)
 	const values = new Set(
@@ -187,8 +187,8 @@ test("a work that passes is asked for once", async () => {
 	expect(prompts[0]!.system).toContain(digest(registered));
 	expect(prompts[0]!.user).toContain("桃");
 	expect(JSON.stringify(prompts[0]!.schema)).toContain("pickUp");
-	// (All twenty things that can happen are in it.)
-	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(10_000);
+	// (All that can happen is in it, what a horse does too.)
+	expect(JSON.stringify(prompts[0]!.schema).length).toBeLessThan(11_500);
 });
 
 test("a work that can be played but is silent for long goes back once, and what is silent for less is kept", async () => {

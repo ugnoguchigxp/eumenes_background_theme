@@ -108,7 +108,7 @@ export function setting({
 			if (now) lives?.set(now);
 			steers?.set(steered?.near ?? 0, steered?.turned ?? 0);
 			draws?.set(much, drawn);
-			rolls?.(...rolled);
+			rolls?.(...rolled, second);
 			goes?.(second - (table.opens.get(id)?.from ?? Infinity));
 			opens?.set(open, "flat" in it);
 			turns?.(much);

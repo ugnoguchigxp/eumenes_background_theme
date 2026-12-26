@@ -26,7 +26,7 @@ export function creatureOf(
 export const horse: PropPlan = {
 	version: 1,
 	means:
-		"A horse, alive: of twelve breeds, any age and coat, with or without a halter, a bridle or a saddle; it walks, eats out of a hand, and strikes the ground with its foot as often as it is asked",
+		"A horse, alive: of twelve breeds, any age and coat. It walks, eats out of a hand, and strikes the ground as often as it is asked",
 	can: [],
 	lives: creatureOf,
 	values: horseValues,

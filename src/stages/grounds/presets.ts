@@ -363,7 +363,7 @@ export const presets = {
 	"apartment-court": {
 		layout: "court",
 		means:
-			"A court with cobbles between high apartment houses of a big town of a hundred years ago, closed in on all four sides, with a stable in its corner; a horse stands in the middle",
+			"A cobbled court between high apartment houses of a hundred years ago, with a stable in its corner and room for a horse in the middle",
 		values: {
 			town: "brick",
 			houses: "all-round",
@@ -383,7 +383,7 @@ export const presets = {
 	"canvas-tent": {
 		layout: "tent",
 		means:
-			"In a large tent of canvas put up in the court of a big town, for trials that nobody else is to see; a horse stands in the middle",
+			"In a large tent of canvas, for trials that nobody else is to see, with room for a horse in the middle",
 		values: {
 			town: "brick",
 			houses: "back",

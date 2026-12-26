@@ -9,6 +9,36 @@
 | `bun scripts/people/look.ts [名前…]` | 確認の一覧の絵を撮る。何も付けなければ全部。`lineup-1`〜`3`（番号だけの24人が3組）、`crowd`（番号だけの100人）、`examples-1`〜`3`（出来合いの36人）、`faces`、`hair`、`hats`、`world-<世界>`、`tops`、`overs`、`bottoms`、`patterns`、`blocks`、`marks`、`shoes`、`shoulders`、`waists`、`slungs`、`ways`、`moods`、`poses`、`walk`、`origins`、`sexes`、`ages`、`brows`、`beards`、`bodies`、`contour`、`eyes`、`nose`、`mouth`、`ears` | `verification-reports/people/<名前>.webp`（git の対象外） |
 | `bun scripts/people/reduce.ts <GNM の3つのファイルがあるフォルダー>` | `people.bin` を作り直す。頂点、寸法、表情の選び方を変えたときだけ要る | `scripts/people/people.bin`（git に残す） |
 
+## 外見の特徴で設定を探す
+
+顔、髪、体形の観察を1人1枚の JSON にまとめる。画像を読むことと、どの特徴が大切かを判断するのは作り手の役割。数値のつまみと型の選択は [検索処理](portrait-search.ts) が行う。名前、人物番号、既存の人物の設定は入力に含めない。
+
+```json
+{
+  "age": 48,
+  "sex": "woman",
+  "traits": {
+    "tilt": { "level": "low", "importance": "main" },
+    "opening": "normal",
+    "jaw": "high",
+    "mouthWidth": "high",
+    "shoulders": "low",
+    "waist": "low"
+  },
+  "hair": { "length": "jaw", "texture": "straight", "flow": "side", "colour": "black" },
+  "finish": { "expression": "smile" }
+}
+```
+
+上の例を `card.json` に保存した場合は `bun scripts/people/find-portrait.ts card.json`。4枚までファイル名を並べられる。出力は `verification-reports/people-feature-search-2026-12-26/custom/`。正面と斜めを上下に並べた `faces.webp`、全身の `bodies.webp`、入力・人物設定・測定結果の `results.json` が入る。同じ場所に再度出すと上書きする。
+
+- [入力項目の一覧](portrait-card.ts)にある `age`（18〜85歳）、`sex`（`woman`、`man`、`neutral`）、`traits` を書く。分からない項目は省く。強さは `veryLow`、`low`、`normal`、`high`、`veryHigh` の5段階。例えば `tilt` は下がり目からつり目、`opening` は細い目から大きく開いた目、`jaw` はあごの幅、`shoulders` は肩幅。目印には `main`、判断しにくい所には `uncertain` を付けられる。
+- 髪の `texture` は巻き具合、`flow` は流れ、`volume` は頭頂の高さ、`sides` は横への広がり、`forehead` は額の露出。顔の `traits.forehead` は骨格上の額の高さ。眼鏡、ひげ、目元の影や表情は `finish` に書く。
+- `report.errors` の `steps` は無表情で指定から何段階ずれたか。負なら小さすぎる。体の寸法は自然対数で記録し、`Math.exp(measured - initial)` で元の体形との比が分かる。髪の外形は `report.hair` に分けた。色と表情は指定から直接決める。これらの数に人物の識別率という意味はない。
+- コードで使うときは `const find = portraitSearch(model)` とし、`find(card)` で1人を作る。`find(changes, previous.person)` は直前の人を基準に、指定した部位を再検索する。年代だけ変えるなら同じ性別と希望の年齢を指定し、`traits: {}` とする。髪形を指定し直すときはその髪全体の希望を書く。
+
+再現試験は `bun test/people-feature.fixture.ts` で4人、`bun test/people-holdout.fixture.ts` で答え合わせの3人を作る。出力は上記の `custom/` と並ぶ `four/`、`holdout/`。下記の数値を指定した試験とは別に走る。[検証記録](../../spec/people-feature-search-2026-12-26.md)に各列の順と目視した結果がある。
+
 ## 顔と体形を比べる試験
 
 `bun test/people-portrait.fixture.ts` で、アルトマン、アモデイ、ピチャイ、ベゾスの順に静止画を撮ります。`verification-reports/people-portrait-test/all/` に正面と斜めの顔、全身、体形の前後比較、各人の設定を出します。`bun test/people-portrait.fixture.ts altman pichai` のように名前を絞ると、指定順で別のフォルダーに出します。指定できる名前は `altman`、`amodei`、`pichai`、`bezos` です。

@@ -8,7 +8,12 @@ import type { Way } from "./gait";
 export type Post = { x: number; z: number; yaw: number };
 /** `turn`: 1 to its left (on to +x), -1 to its right, 0 straight on; `long` in metres. */
 type Piece = { turn: 1 | 0 | -1; long: number };
-export type Path = { from: Post; radius: number; pieces: readonly Piece[]; total: number };
+export type Path = {
+	from: Post;
+	radius: number;
+	pieces: readonly Piece[];
+	total: number;
+};
 
 const whole = 2 * Math.PI;
 const round = (angle: number) => {
@@ -39,7 +44,9 @@ export function pathOf(from: Post, to: Post, radius: number): Path {
 				a === b && far < 1e-6
 					? from.yaw
 					: Math.atan2(bx - ax, bz - az) + a * lean;
-			const straight = Math.sqrt(Math.max(0, far * far - (a === b ? 0 : 4 * radius * radius)));
+			const straight = Math.sqrt(
+				Math.max(0, far * far - (a === b ? 0 : 4 * radius * radius)),
+			);
 			const first = round(a * (heading - from.yaw)) * radius;
 			const last = round(b * (to.yaw - heading)) * radius;
 			const total = first + straight + last;

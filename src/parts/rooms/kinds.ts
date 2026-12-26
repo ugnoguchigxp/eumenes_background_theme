@@ -73,6 +73,8 @@ export const laid = {
 	"lit-glass": [[238, 234, 224], 0.4, "lit"],
 	"lit-shade": [[232, 222, 200], 0.95, "lit"],
 	"lit-paper": [[232, 228, 214], 0.95, "paper"],
+	"lit-screen": [[126, 170, 188], 0.3, "lit"],
+	"lit-dial": [[204, 162, 104], 0.3, "lit"],
 } as const satisfies Record<string, Own>;
 export type LaidStuff = keyof typeof laid;
 export type RoomStuff = StuffName | LaidStuff;

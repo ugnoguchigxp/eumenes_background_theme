@@ -1,3 +1,4 @@
+import type { Model } from "./model";
 /** Where everything is on the standing body, and the sizes that have a name. Lengths are metres. */
 
 interface Shape {
@@ -323,4 +324,31 @@ export function sizes(place: Place) {
 		},
 	};
 	return { faceSizes, bodySizes };
+}
+
+/** Resolve the measurement rings once per model, using the strongest bone at each vertex. */
+export function bodyRings(model: Model) {
+	const { bones, at, corners, marks } = model;
+	const skin = new Set(model.parts.skin);
+	const bone = (n: string) => bones.names.indexOf(n);
+	const holder = Array.from({ length: corners }, (_, v) => {
+		const start = v * 4;
+		let best = start;
+		for (let k = 1; k < 4; k++)
+			if (bones.hold[start + k]! > bones.hold[best]!) best = start + k;
+		return bones.names[bones.of[best]!]!;
+	});
+	const { bodySizes } = sizes({
+		marks,
+		count: corners,
+		bone,
+		holder,
+		x: (v) => at[v * 3]!,
+		y: (v) => at[v * 3 + 1]!,
+		z: (v) => at[v * 3 + 2]!,
+		joint: (n, k) => bones.at[bone(n) * 3 + k]!,
+		group: (name) => (v) => name === "skin_exterior" && skin.has(v),
+	});
+
+	return bodySizes;
 }

@@ -34,6 +34,7 @@ import { Scenery } from "./scenery";
 type SceneScript = Work["scenes"][number];
 const AWAY = "";
 const SAME = "";
+const AS_WRITTEN = "";
 
 export function Scenes({
 	open,
@@ -192,9 +193,28 @@ function Settings({
 	const opening = judged.scenes.find((it) => it.id === id)?.opening;
 	const at = begins === "as-left" ? undefined : begins.at;
 	const are = begins === "as-left" ? undefined : begins.are;
+	const faces = begins === "as-left" ? undefined : begins.faces;
 	/** What is not as it is by itself is said, and all else left out. */
-	const begin = (at: Record<string, string>, are: Record<string, State> = {}) =>
-		change({ begins: { at, ...(Object.keys(are).length && { are }) } });
+	const begin = (
+		at: Record<string, string>,
+		are: Record<string, State> = {},
+		turned = faces,
+	) => {
+		// (Whoever is away is turned to nobody, and nobody to them.)
+		const away = [...work.cast, ...work.props].flatMap(({ id }) =>
+			Object.hasOwn(at, id) ? [] : [id],
+		);
+		const here = Object.entries(turned ?? {}).filter(
+			([who, to]) => !away.includes(who) && !away.includes(to),
+		);
+		change({
+			begins: {
+				at,
+				...(Object.keys(are).length && { are }),
+				...(here.length && { faces: Object.fromEntries(here) }),
+			},
+		});
+	};
 	/** What is here and has two states. */
 	const changing = statesIn(work, scene).filter(
 		({ id }) =>
@@ -259,16 +279,24 @@ function Settings({
 				]}
 				onChoose={(value) => change({ weather: value === SAME ? null : value })}
 			/>
-			<label className="check">
-				<input
-					type="checkbox"
-					checked={seen === "by-rule"}
-					onChange={(event) =>
-						change({ seen: event.target.checked ? "by-rule" : null })
-					}
-				/>
-				見る場所と聞き手の動きを自動で決める
-			</label>
+			<Choose
+				label="見せ方"
+				value={seen ?? AS_WRITTEN}
+				options={[
+					{ value: AS_WRITTEN, label: "見る場所を自分で決める" },
+					{ value: "by-rule", label: "自動で決める（舞台の前から）" },
+					{ value: "as-film", label: "映画のように撮る" },
+				]}
+				onChoose={(value) => {
+					// (Only in a film is it said to whom somebody is turned.)
+					const { faces: _, ...rest } =
+						begins === "as-left" ? { faces: undefined } : begins;
+					change({
+						seen: value === AS_WRITTEN ? null : value,
+						...(at && value !== "as-film" && { begins: rest }),
+					});
+				}}
+			/>
 			{i > 0 && (
 				<label className="check">
 					<input
@@ -335,6 +363,34 @@ function Settings({
 							}}
 						/>
 					))}
+				</fieldset>
+			)}
+			{at && seen === "as-film" && (
+				<fieldset className="places">
+					<legend>始まりに向いている相手</legend>
+					{work.cast
+						.filter(({ id }) => Object.hasOwn(at, id))
+						.map(({ id: who }) => (
+							<Choose
+								key={who}
+								label={`${nameOf(who)}の向き`}
+								value={faces?.[who] ?? SAME}
+								options={[
+									{ value: SAME, label: "いちばん近い人" },
+									...[...Object.keys(at), ...marksOf(work, stage)]
+										.filter((it) => it !== who)
+										.map((value) => ({ value, label: called(value) })),
+								]}
+								onChoose={(to) => {
+									const { [who]: _, ...others } = faces ?? {};
+									begin(
+										at,
+										are,
+										to === SAME ? others : { ...others, [who]: to },
+									);
+								}}
+							/>
+						))}
 				</fieldset>
 			)}
 			{at &&

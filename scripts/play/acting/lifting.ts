@@ -9,6 +9,7 @@ import { stood } from "./legs";
 import { bent, moved, type Side, sides } from "./people";
 import { carriedSo, handOf, middleBy, turnedBy } from "./single";
 import { falling, footAt, type FootNow, printed, raisedHeel } from "./steps";
+import { deepIn } from "./trunk";
 import {
 	about,
 	Bones,
@@ -485,14 +486,21 @@ export const REACHING = {
 	along: new Vector3(0, -0.55, 0.85).normalize(),
 };
 
+/** Where the front of them is now, clothes and all. */
+export const frontOf = (bones: Bones, { rig, joints, front }: Built) =>
+	bent(front.at, front, moved(rig, joints, bones.stance()));
 /** How far before them a ball has to be so as not to go into their belly, their breast or their knees. */
-export function pushed(
+export const pushed = (
 	bones: Bones,
-	{ rig, joints, front }: Built,
+	built: Built,
+	middle: Vector3,
+	thick: number,
+) => pushedBy(frontOf(bones, built), middle, thick);
+export function pushedBy(
+	at: ReturnType<typeof frontOf>,
 	middle: Vector3,
 	thick: number,
 ) {
-	const at = bent(front.at, front, moved(rig, joints, bones.stance()));
 	const wide = thick + 0.009;
 	let most = 0;
 	for (let i = 0; i < at.length; i += 3) {
@@ -563,6 +571,9 @@ export function carrying(built: Built, grips: Hold): Carrying {
 	for (let up = -0.12; up <= 0.16; up += 0.02) {
 		const at = new Vector3(0, elbow.y + up, 0.12);
 		at.z += pushed(bones, built, at, thick) + 0.012;
+		// (A great belly may be before all of it, and does not push it then.)
+		const deep = deepIn(built.trunk, at);
+		if (deep > BURIED) at.z += deep + thick;
 		const { far } = arm(
 			bones,
 			built,
@@ -588,6 +599,8 @@ export function carrying(built: Built, grips: Hold): Carrying {
 	}
 	return own(middle, about(X, (-(grips.tilt ?? 0) * 180) / Math.PI), aside);
 }
+/** Metres that what is carried would be in somebody, from which on it is a belly that it is in, and no fold of what they wear. */
+const BURIED = 0.06;
 /** Where a place is in the frame of a bone. */
 const ownPlace = (bones: Bones, name: string, at: Vector3) =>
 	at

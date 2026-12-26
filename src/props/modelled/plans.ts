@@ -345,26 +345,27 @@ export const models = {
 		grip: { palm: [0.128, 0.152, 0], into: [-1, 0, 0] },
 	},
 	goatcart: {
-		version: 2,
+		version: 3,
 		label: "ヤギの車",
 		means:
 			"The open wagon of the god of thunder, drawn by two goats towards those who watch: whoever is at its mark and whoever is beside them stand in it, side by side; for a stage out of doors; nobody can carry it. Whoever walks from its mark goes along in it at a gallop, and with them whoever walks `beside` them: for a stage with a long way",
 		can: [],
-		size: [2.652, 1.68, 3.034],
+		size: [2.642, 1.466, 3.034],
 		carries: { speed: 3.4, ahead: 0.65 },
 		bulks: [
 			{ from: [-0.22, 0.36, -0.7], to: [1.18, 0.36, -0.7], round: 0.36 },
-			{ from: [0.02, 0.45, 0.45], to: [0.02, 0.45, 1.25], round: 0.17 },
-			{ from: [0.94, 0.45, 0.45], to: [0.94, 0.45, 1.25], round: 0.17 },
+			{ from: [0.02, 0.62, 0.5], to: [0.02, 0.62, 1.3], round: 0.22 },
+			{ from: [0.94, 0.62, 0.5], to: [0.94, 0.62, 1.3], round: 0.22 },
 		],
 		rolls: {
 			wheels: { axle: [0.48, 0.512, -0.74], round: 0.512 },
-			gallop: {
-				stride: 2.6,
-				hips: { fore: [0.66, 1.08], hind: [0.66, 0.37] },
-				swing: 0.62,
-				up: 0.075,
-				nods: 0.07,
+			team: {
+				at: [
+					[0.02, 0, 0.55],
+					[0.94, 0, 0.55],
+				],
+				yoke: [0.48, 1.055, 1.165],
+				pole: [0.48, 0.3, -0.1],
 			},
 		},
 	},
@@ -411,7 +412,7 @@ export const models = {
 		version: 1,
 		label: "火花の出るモーター",
 		means:
-			"A machine of the 1870s for a class, on a bench of its own: a ring of copper that turns between the ends of a horseshoe magnet, and two brushes that grind on it. Had to comeOpen, it runs from then on and throws sparks; nobody can carry it",
+			"An early electric motor on a bench, with brushes that grind on its ring; once it has come open it runs and throws sparks",
 		can: ["comeOpen"],
 		size: [1.06, 1.45, 0.56],
 		raised: true,
@@ -421,7 +422,7 @@ export const models = {
 		version: 1,
 		label: "磁石の力が回るモーター",
 		means:
-			"A motor whose four coils pull one after the other, so that the iron in their middle runs after them and nothing touches it: as somebody sees it before them who only thinks of it, as large as a table and shining, or the same as it runs the other way round; the same built of iron; or a small one, on a bench. Had to comeOpen, it runs from then on; nobody can carry it",
+			"A motor whose four coils pull in turn, so that the iron in their middle runs after them and nothing touches it; it runs once it has come open",
 		can: ["comeOpen"],
 		of: {
 			name: "looks",
@@ -450,15 +451,17 @@ export const models = {
 		version: 1,
 		label: "モーターの図",
 		means:
-			"The lines of a motor: a ring with four coils, and an arrow round what turns in it, drawn with a stick in sand, or with ink on a large sheet that stands on an easel; nobody can carry it",
+			"The lines of a fieldmotor on a large sheet, on an easel; nobody can carry it",
 		can: [],
-		of: {
-			name: "on",
-			means: "whether it is drawn in the sand on the ground, or on a sheet",
-			usual: "sheet",
-			of: ["sand", "sheet"],
-		},
-		size: [1.48, 1.82, 1.48],
+		size: [1.22, 1.82, 0.63],
+	},
+	sandsketch: {
+		version: 1,
+		label: "砂に描いた図",
+		means:
+			"The same lines, drawn on the ground with a stick, as large as a table",
+		can: [],
+		size: [1.48, 0.04, 1.48],
 	},
 	rocketapart: {
 		version: 1,

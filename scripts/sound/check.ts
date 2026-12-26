@@ -193,7 +193,12 @@ async function mixed() {
 			`${clip} is over before its scene: ${track.clips[clip]!.seconds.toFixed(1)} s for ${(to - from).toFixed(1)}`,
 		);
 	console.log("what is heard once, and what is said meanwhile:");
-	const steps = new Set([...Object.values(track.steps).flat(), ...track.wet]);
+	const steps = new Set([
+		...Object.values(track.steps).flat(),
+		...track.wet,
+		...(track.hoofs ?? []),
+		...(track.knocks ?? []),
+	]);
 	for (const { clip, kind, from, to, soft } of cues) {
 		if (kind !== "effect" || soft || steps.has(clip)) continue;
 		const said = cues.filter(

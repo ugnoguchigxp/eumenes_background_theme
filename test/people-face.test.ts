@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 import { dice, settled } from "../scripts/people/asked";
 import { faceDials } from "../scripts/people/dials";
-import { grownFrom, hairdresser, hairKinds } from "../scripts/people/hair";
+import {
+	grownFrom,
+	hairdresser,
+	hairKinds,
+	plainHair,
+} from "../scripts/people/hair";
+import { alike } from "../scripts/people/piece";
 import { dresser } from "../scripts/people/dress";
 import {
 	agreed,
@@ -104,9 +110,21 @@ test("no hair has a hole through which the scalp is seen", () => {
 		const person = settled({ seed, sex, age: 30, hair: { hat: "none" } });
 		const { made } = dress(person);
 		const skull = read(made, []);
-		for (const { name } of hairKinds) {
+		const styles = [
+			...hairKinds.map(({ name }) => ({ name, change: {} })),
+			...[1, -1].map((part) => ({
+				name: "sidePart",
+				change: { part, partDepth: 1, frontLift: 1, sweep: 1 },
+			})),
+		];
+		for (const { name, change } of styles) {
 			if (open.includes(name)) continue;
-			const hair = { ...person.hair, kind: name, bald: "none" as const };
+			const hair = {
+				...person.hair,
+				kind: name,
+				bald: "none" as const,
+				...change,
+			};
 			const how = grownFrom(hair);
 			const pieces = dressHair(made, { ...person, hair }, []);
 			const bare: string[] = [];
@@ -124,6 +142,47 @@ test("no hair has a hole through which the scalp is seen", () => {
 	}
 	expect(holes).toEqual([]);
 }, 60_000);
+
+test("the forelock lifts off the brow and its joined seams face outward", () => {
+	const { rig } = dresser(model);
+	const grow = hairdresser(model, rig);
+	const p = settled({ seed: 4, sex: 0, age: 46, look: { beard: "none" } });
+	const made = make(p);
+	const skull = headReader(model, rig)(made, []);
+	function front(frontLift: number) {
+		const hair = {
+			...plainHair,
+			kind: "sidePart",
+			part: 1,
+			partDepth: 1,
+			sweep: 1,
+			frontLift,
+		};
+		const { at, normal, uv, index } = grow(made, { ...p, hair }, [])[0]!;
+		expect(at.every(Number.isFinite) && normal.every(Number.isFinite)).toBe(
+			true,
+		);
+		expect(index.every((v) => v < at.length / 3)).toBe(true);
+		const same = alike(at);
+		let edge = Infinity,
+			seams = 0;
+		for (let i = 0; i < at.length; i += 3) {
+			const x = at[i]!,
+				y = at[i + 1]! - skull.eye,
+				z = at[i + 2]! - skull.c[2];
+			if (Math.abs(x) > 0.02 || y <= skull.brow - skull.eye) continue;
+			if (z > 0.06) edge = Math.min(edge, y);
+			const v = i / 3;
+			if (same[v] === v || uv[2 * v]! < 0.265 || z < 0.04 || y < 0.08) continue;
+			expect(y * normal[i + 1]! + z * normal[i + 2]!).toBeGreaterThan(0);
+			seams++;
+		}
+		expect(seams).toBeGreaterThan(0);
+		expect(Number.isFinite(edge)).toBe(true);
+		return edge;
+	}
+	expect(front(1) - front(0)).toBeGreaterThan(0.003);
+});
 
 /** Whether something of it lies that way, farther out than the skin. */
 function covers(
