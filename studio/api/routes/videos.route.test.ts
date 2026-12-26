@@ -84,13 +84,24 @@ test("tells what is not made yet, and exports nothing that has something wrong i
 	const { events } = scene!.beats[0]!;
 	events[0]!.sounds = [{ sound: "splash-1" }];
 	events.push({ id: "e99", do: "narrate", text: "まだだれも読んでいない文。" });
+	// (Whatever this machine has to draw with.)
+	const { signal } = new AbortController();
+	const jobs = createVideos(
+		app.databaseUrl,
+		signal,
+		async () => {},
+		() => ({ ffmpeg: "ffmpeg", ffprobe: "ffprobe" }),
+	);
+	const route = createVideoRoute(
+		createWorks(app.dbRuntime.client),
+		createVoices({ folder: app.folder, speak: undefined }),
+		jobs,
+	);
 	const infoOf = async (work: unknown) => {
 		const { id } = openWork.parse(
 			await (await post("/api/works", { work })).json(),
 		);
-		return videoInfo.parse(
-			await (await app.request(`/api/videos/works/${id}`)).json(),
-		);
+		return videoInfo.parse(await (await route.request(`/works/${id}`)).json());
 	};
 	expect(check(work, registered).faults).toEqual([]);
 	const { missingVoices, missingSounds, problem } = await infoOf(work);
