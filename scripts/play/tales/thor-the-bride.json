@@ -373,9 +373,9 @@
 					"events": [
 						{
 							"id": "e1",
-							"do": "startle",
+							"do": "gesture",
 							"who": "thor",
-							"how": "back"
+							"how": "peer"
 						},
 						{
 							"id": "e2",
@@ -654,6 +654,12 @@
 							"do": "say",
 							"who": "loki",
 							"text": "大丈夫。私も、召使いの娘になって、ついていきますから。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "loki",
+							"how": "myself"
 						}
 					]
 				},
@@ -1035,9 +1041,9 @@
 						},
 						{
 							"id": "e69",
-							"do": "startle",
+							"do": "gesture",
 							"who": "thrym",
-							"how": "back"
+							"how": "so-big"
 						},
 						{
 							"id": "e70",
@@ -1472,13 +1478,19 @@
 							"id": "e113",
 							"do": "look",
 							"who": "thor",
-							"at": "hammer"
+							"at": "loki"
 						},
 						{
 							"id": "e114",
 							"do": "say",
 							"who": "thor",
 							"text": "今日のことは、だれにも言うな。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "thor",
+							"how": "hush"
 						}
 					]
 				},
@@ -1528,7 +1540,7 @@
 							"id": "e119",
 							"do": "feel",
 							"who": "loki",
-							"mood": "laughing"
+							"mood": "smirk"
 						},
 						{
 							"id": "e120",

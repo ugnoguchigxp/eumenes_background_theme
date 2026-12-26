@@ -21,6 +21,7 @@ import { bed } from "../../src/things/bed";
 import { blade } from "../../src/things/blade";
 import { board } from "../../src/things/board";
 import { boat } from "../../src/things/boat";
+import { bow } from "../../src/things/bow";
 import { bracelet } from "../../src/things/bracelet";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
@@ -53,6 +54,7 @@ import { tap } from "../../src/things/tap";
 import { toggle } from "../../src/things/toggle";
 import { toilet } from "../../src/things/toilet";
 import { tub } from "../../src/things/tub";
+import { wordmark } from "../../src/things/wordmark";
 import { wrench } from "../../src/things/wrench";
 
 type Made = Pick<
@@ -241,10 +243,58 @@ export const made: Readonly<Record<string, Made>> = {
 		can: both,
 		make: onStage(logo, {
 			means:
-				"The mark of an AI or of who makes it, as a solid thing on a foot, for a story that speaks of one: to stand there, to carry and to give; its front looks at those who watch",
+				"The mark of an AI, of who makes it or of a service on the web, as a solid thing on a foot, for a story that speaks of one: to stand there, to carry and to give; its front looks at those who watch",
 			least: { wide: 0.1 },
 			most: { wide: 0.44, thickness: 1.5 },
 			usual: { foot: "block" },
+			away: true,
+		}),
+	},
+	wordmark: {
+		version: 1,
+		label: "立体の文字",
+		can: both,
+		make: onStage(wordmark, {
+			means:
+				"A word or a number as solid letters on a block or a board, for those who watch to read, such as a name, a title or a price: to stand there, to carry and to give; its front looks at those who watch",
+			only: {
+				on: ["block", "board", "pill"],
+				stuff: [
+					"white-plastic",
+					"gold",
+					"silver",
+					"copper",
+					"black-steel",
+					"walnut",
+					"oak",
+					"marble",
+					"concrete",
+					"glass",
+					"sign-red",
+					"sign-yellow",
+					"sign-green",
+					"sign-blue",
+					"plush",
+					"lit-white",
+					"lit-blue",
+				],
+				sides: ["same", "black-steel", "white-plastic", "gold", "walnut"],
+				outlineStuff: [
+					"black-steel",
+					"white-plastic",
+					"gold",
+					"brass",
+					"sign-red",
+					"sign-blue",
+					"lit-white",
+					"glow",
+				],
+				support: ["natural", "oak", "marble", "black-steel", "white-plastic"],
+			},
+			least: { letters: 0.05 },
+			most: { letters: 0.16, wide: 0.44, depth: 1, curve: 120 },
+			usual: { letters: 0.12, wide: 0.44, outline: "band" },
+			grained: true,
 			away: true,
 		}),
 	},
@@ -358,6 +408,18 @@ export const made: Readonly<Record<string, Made>> = {
 		label: "棒",
 		can: both,
 		make: onStage(staff, { most: { long: 1.2 } }),
+	},
+	bow: {
+		version: 1,
+		label: "弓",
+		can: both,
+		make: onStage(bow, {
+			hand: "one",
+			means:
+				'A bow to shoot with, held in one hand; its arrow is there only as it is shot, and goes off to the side of whoever shoots. It is strung, or begins "unstrung": then one can strain to bend it for nothing, or string it, and only then shoot',
+			least: { long: 0.9 },
+			most: { long: 1.5 },
+		}),
 	},
 	barrel: {
 		version: 2,
@@ -561,6 +623,7 @@ function known({ make, can }: Made): Partial<PropPlan> {
 		...(held.steers ? (["drive"] as const) : []),
 		...uses.filter((how) => Object.hasOwn(held.uses ?? {}, how)),
 	];
+	if (own.includes("drink") && make.hand) own.push("toast");
 	const room = () => roomOf(held);
 	if (pocketable({ can, uses: own, room })) own.push("take-out", "put-away");
 	if (make.wears && can.includes("pickUp")) own.push("put-on", "take-off");

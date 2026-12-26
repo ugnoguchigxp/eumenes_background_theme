@@ -55,15 +55,7 @@ function gloomOf({ sky }: StarSystem): Vec3 {
 	return sum as unknown as Vec3;
 }
 
-/**
- * All of space in one picture: the sky, the star or a showpiece, the worlds, the debris and the
- * tunnel, drawn in that order into one target with room for light brighter than the screen, and
- * brought to the screen by the backdrops' common last step.
- */
-export function createSpaceScene(
-	canvas: HTMLCanvasElement,
-	look?: Readonly<Look>,
-) {
+function spaceRenderer(canvas: HTMLCanvasElement) {
 	const renderer = new WebGLRenderer({
 		canvas,
 		alpha: false,
@@ -75,6 +67,19 @@ export function createSpaceScene(
 	// The colours are the screen's own throughout: nothing converts them on the way.
 	renderer.outputColorSpace = LinearSRGBColorSpace;
 	renderer.autoClear = false;
+	return renderer;
+}
+
+/**
+ * All of space in one picture: the sky, the star or a showpiece, the worlds, the debris and the
+ * tunnel, drawn in that order into one target with room for light brighter than the screen, and
+ * brought to the screen by the backdrops' common last step.
+ */
+export function createSpaceScene(
+	canvas: HTMLCanvasElement,
+	look?: Readonly<Look>,
+) {
+	const renderer = spaceRenderer(canvas);
 	const post = createBackdropPost(renderer, look);
 	/** For what is worked out flat: it looks at nothing. */
 	const flat = new Camera();
@@ -93,15 +98,17 @@ export function createSpaceScene(
 	const sun = createSun(plane, grain);
 	const comet = createComet(plane, grain);
 	const showpiece = createShowpiece(renderer, plane, flat);
-	const worlds = createWorlds(renderer, plane, grain, flat);
+	// Shared only within this scene. Outside depth is lost when the deck is drawn.
+	const uPolished = { value: false };
+	const worlds = createWorlds(renderer, plane, grain, flat, uPolished);
 	const edgeLight = createEdgeLight(plane, grain);
 	const meteors = createMeteors(plane);
 	const grains = createGrains();
-	const rocks = createRocks(plane, grain);
-	const fleet = createFleet(renderer, scene);
-	const stones = createStones();
+	const rocks = createRocks(plane, grain, uPolished);
+	const fleet = createFleet(renderer, scene, uPolished);
+	const stones = createStones(uPolished);
 	const tunnel = createTunnel(renderer, plane, grain, flat);
-	const ship = createOwnShip(plane, grain, sky.picture);
+	const ship = createOwnShip(plane, grain, sky.picture, uPolished);
 	const outside = [
 		sky.mesh,
 		...stars.meshes,
@@ -167,10 +174,16 @@ export function createSpaceScene(
 				renderer.setRenderTarget(null);
 				post.render(
 					() => {
+						uPolished.value = post.vision === "metal";
 						renderer.render(scene, camera);
 						renderer.render(ship.scene, ship.camera);
 					},
-					{ ...bloom, still: true, view: seenFrom(true, 0) },
+					{
+						...bloom,
+						metalAtSource: true,
+						still: true,
+						view: seenFrom(true, 0),
+					},
 				);
 			});
 			for (const { target } of easels) target.dispose();
@@ -308,6 +321,7 @@ export function createSpaceScene(
 			tunnel.draw(frame, view, width, height);
 			post.render(
 				() => {
+					uPolished.value = post.vision === "metal";
 					renderer.render(scene, camera);
 					if (bridge)
 						ship.draw(
@@ -323,6 +337,7 @@ export function createSpaceScene(
 				},
 				{
 					...bloom,
+					metalAtSource: true,
 					still: !frame.moving,
 					view: seenFrom(!!bridge, frame.moving ? frame.clock : 0),
 				},

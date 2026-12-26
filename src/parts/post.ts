@@ -17,6 +17,7 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Look, Vision } from "./vision/kinds";
+import { metalLayers } from "./vision/metal-three";
 import { visionBloom } from "./vision/picture";
 import { createVisionPass, depthOf, type VisionView } from "./vision/three";
 
@@ -25,6 +26,10 @@ export type BackdropPostOptions = {
 	bloomThreshold: number;
 	/** Where the picture is seen from: with it, a vision can paint it anew (./vision). */
 	view?: VisionView;
+	/** Some scenes already have metal on every surface before depth is cleared. */
+	metalAtSource?: boolean;
+	/** Glass, streams and other surfaces that need their own normals and opacity. */
+	metalScene?: Scene;
 	/** Nothing moves: a newly chosen vision shows at once. */
 	still?: boolean;
 };
@@ -332,35 +337,7 @@ function isTargetComplete(renderer: WebGLRenderer, target: WebGLRenderTarget) {
 	}
 }
 
-/**
- * Shared post-processing pipeline for the 3D backdrop themes (`train`, `walk`, `submarine`):
- * MSAA/HalfFloat scene target (with clean fallback), Dual Kawase selective bloom, a C1 filmic
- * soft-shoulder tone curve (both as `finish` has them), and spatial-only IGN dithering.
- * With a vision in `look`, the scene is painted anew before the bloom.
- *
- * `plain`: for a scene that is laid over what the page has behind it. It draws the scene straight to
- * the screen for as long as no vision does; in dots and cubes what is empty stays clear.
- */
-export function createBackdropPost(
-	renderer: WebGLRenderer,
-	look: Readonly<Look> = { vision: "none" },
-	finish: Readonly<Finish> = calm,
-	plain?: () => void,
-) {
-	const isWebGL2 = renderer.capabilities.isWebGL2;
-	const gl = renderer.getContext();
-	let useHalfFloat =
-		isWebGL2 &&
-		Boolean(
-			gl.getExtension("EXT_color_buffer_float") ||
-			gl.getExtension("EXT_color_buffer_half_float"),
-		);
-	let useSamples = isWebGL2 ? 4 : 0;
-	let usable = true;
-
-	const quad = fullscreenQuad();
-	const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-	const passScene = new Scene();
+function postMaterials(finish: Readonly<Finish>, over: boolean) {
 	const commonOpts = {
 		depthTest: false,
 		depthWrite: false,
@@ -397,7 +374,7 @@ export function createBackdropPost(
 			...(finish.shade?.even && { EVEN: 1 }),
 			...(finish.steady && { STEADY: 1 }),
 			...(finish.asDrawn && { AS_DRAWN: 1 }),
-			...(plain && { OVER: 1 }),
+			...(over && { OVER: 1 }),
 		},
 		uniforms: {
 			uSteady: { value: 1 },
@@ -422,6 +399,42 @@ export function createBackdropPost(
 		},
 	});
 
+	return { commonOpts, downMat, upMat, compMat, shadeMat };
+}
+
+/**
+ * Shared post-processing pipeline for the 3D backdrop themes (`train`, `walk`, `submarine`):
+ * MSAA/HalfFloat scene target (with clean fallback), Dual Kawase selective bloom, a C1 filmic
+ * soft-shoulder tone curve (both as `finish` has them), and spatial-only IGN dithering.
+ * With a vision in `look`, the scene is painted anew before the bloom.
+ *
+ * `plain`: for a scene that is laid over what the page has behind it. It draws the scene straight to
+ * the screen for as long as no vision does; in dots and cubes what is empty stays clear.
+ */
+export function createBackdropPost(
+	renderer: WebGLRenderer,
+	look: Readonly<Look> = { vision: "none" },
+	finish: Readonly<Finish> = calm,
+	plain?: () => void,
+) {
+	const isWebGL2 = renderer.capabilities.isWebGL2;
+	const gl = renderer.getContext();
+	let useHalfFloat =
+		isWebGL2 &&
+		Boolean(
+			gl.getExtension("EXT_color_buffer_float") ||
+			gl.getExtension("EXT_color_buffer_half_float"),
+		);
+	let useSamples = isWebGL2 ? 4 : 0;
+	let usable = true;
+
+	const quad = fullscreenQuad();
+	const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+	const passScene = new Scene();
+	const { commonOpts, downMat, upMat, compMat, shadeMat } = postMaterials(
+		finish,
+		!!plain,
+	);
 	const mesh = new Mesh(quad, compMat);
 	mesh.frustumCulled = false;
 	passScene.add(mesh);
@@ -439,6 +452,7 @@ export function createBackdropPost(
 	let finer = 1;
 	/** Made once a vision is chosen; `shown` is the one of this picture. */
 	let visions: ReturnType<typeof createVisionPass> | undefined;
+	let copy: ShaderMaterial | undefined;
 	let shown: Vision = "none";
 
 	function dropTargets() {
@@ -508,15 +522,17 @@ export function createBackdropPost(
 	/** The vision to draw now, with the scene's depth kept for it or for the shade, and else not. */
 	function turn(
 		target: WebGLRenderTarget,
-		{ view, still = false }: BackdropPostOptions,
+		{ view, still = false, metalAtSource }: BackdropPostOptions,
 	): Vision {
 		if (!view) return "none";
 		let vision: Vision = "none";
 		if (look.vision !== "none" || visions) {
 			visions ??= createVisionPass(renderer, !!plain);
-			vision = visions.turnTo(look.vision, still, target, view);
+			vision = visions.turnTo(look.vision, still, target, view, metalAtSource);
 		}
-		const deep = vision !== "none" || !!finish.shade;
+		const deep =
+			(vision !== "none" && !(vision === "metal" && metalAtSource)) ||
+			!!finish.shade;
 		if (deep !== !!target.depthTexture) {
 			// The target is made again by itself, with the depth or without it.
 			target.depthTexture?.dispose();
@@ -553,14 +569,39 @@ export function createBackdropPost(
 			}
 			renderer.setRenderTarget(sceneTarget);
 			renderer.clear(true, true, false);
-			drawScene();
-			const picture =
-				shown === "none"
+			const metalScene = shown === "metal" && options.metalScene;
+			const over = metalScene
+				? metalLayers(renderer, metalScene, options.view!.camera)
+				: undefined;
+			if (!metalScene) drawScene();
+			let picture =
+				shown === "none" || (shown === "metal" && options.metalAtSource)
 					? sceneTarget
 					: visions!.paint(shown, sceneTarget, {
 							...options.view!,
 							pixels: finer,
 						});
+			if (over) {
+				// Keep the original multisample depth. Copy only colour before laying
+				// translucent materials back over the polished opaque scene.
+				const clear = renderer.autoClear;
+				renderer.autoClear = false;
+				try {
+					copy ??= new ShaderMaterial({
+						...commonOpts,
+						vertexShader: quadVertex,
+						fragmentShader:
+							"uniform sampler2D uSource; varying vec2 vUv; void main() { gl_FragColor = texture2D(uSource, vUv); }",
+						uniforms: { uSource: { value: null } },
+					});
+					copy.uniforms.uSource!.value = picture.texture;
+					drawPass(copy, sceneTarget);
+					over();
+					picture = sceneTarget;
+				} finally {
+					renderer.autoClear = clear;
+				}
+			}
 			const { bloomStrength, bloomThreshold } =
 				shown === "none" ? options : visionBloom[shown];
 
@@ -631,6 +672,7 @@ export function createBackdropPost(
 			upMat.dispose();
 			shadeMat.dispose();
 			compMat.dispose();
+			copy?.dispose();
 		},
 	};
 }

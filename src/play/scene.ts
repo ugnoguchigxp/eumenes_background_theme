@@ -1,5 +1,6 @@
 /** What there is to see at a time: read off the timetable, never off the scene before. */
 import { gently } from "../algorithms/vector";
+import { archery, bowAt, type BowNow } from "./archery";
 import type { Subject } from "./by-rule";
 import { drawnNear } from "./driving";
 import type { Was } from "./falling";
@@ -164,6 +165,8 @@ export type ThingNow = {
 	goes?: number;
 	/** While somebody sits on what has a wheel: how near to them that is, 0 to 1, and how many radians it is turned to the left. */
 	steered?: { near: number; turned: number };
+	/** While somebody does with it what bows are for. */
+	drawn?: BowNow;
 } &
 	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
 	(
@@ -202,19 +205,26 @@ export function sceneAt(table: Timetable, second: number): Scene {
 			return [[on, { near: drawnNear(near), turned: road?.wheel ?? 0 }]];
 		}),
 	);
-	return {
-		people: new Map(
-			[...table.people].map(([id, track]) => [
-				id,
-				personAt(track, t, {
-					says: said?.who === id ? said : undefined,
-					holds: holding(table, id, t),
-					wears: wearing(table, id, t),
-					opens: table.opens,
-					turns: table.turns,
-				}),
-			]),
+	const people = new Map(
+		[...table.people].map(([id, track]) => [
+			id,
+			personAt(track, t, {
+				says: said?.who === id ? said : undefined,
+				holds: holding(table, id, t),
+				wears: wearing(table, id, t),
+				opens: table.opens,
+				turns: table.turns,
+			}),
+		]),
+	);
+	/** How each bow is with which somebody does something. */
+	const drawn = new Map(
+		[...people.values()].flatMap(({ use }) =>
+			use && archery(use.how) ? [[use.what, bowAt(use.how, use.since)]] : [],
 		),
+	);
+	return {
+		people,
 		things: new Map(
 			[...table.things].map(([id, stays]) => {
 				const open = openAt(table.opens.get(id), t);
@@ -229,6 +239,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 						// (Said of it at 0 too: what it opens has not begun to when the lever is half over.)
 						...(table.goes.has(id) && { goes }),
 						...(steered.has(id) && { steered: steered.get(id) }),
+						...(drawn.has(id) && { drawn: drawn.get(id) }),
 					} as ThingNow,
 				];
 			}),
@@ -453,7 +464,8 @@ function doneAt(
 	turns: Timetable["turns"],
 ) {
 	const { from, to, what, how } = move;
-	const works = WORKS[how] !== undefined || WORN[how] !== undefined;
+	const works =
+		WORKS[how] !== undefined || WORN[how] !== undefined || archery(how);
 	return {
 		since: t - from,
 		long: to - from,

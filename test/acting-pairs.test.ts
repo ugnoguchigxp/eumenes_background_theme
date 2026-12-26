@@ -71,6 +71,43 @@ test.each(
 	},
 );
 
+test.each(twos)(
+	"a right hand is shaken by the other's, and one spells into the palm that lies in their left: from the pair %i on",
+	(from) => {
+		const found: string[] = [];
+		for (const [i, pair] of two(from)) {
+			for (const how of ["shake-hands", "hand-spelling"]) {
+				const { s, from, to } = together(pair, how);
+				const palms = { one: palmsOf(s, "one"), two: palmsOf(s, "two") };
+				const at = (id: Id, t: number) =>
+					palms[id].map((it) => middleOf(bodyOf(s, id, t).shape(it)));
+				const highs: number[] = [];
+				for (let t = from + 1.45; t < to - 1.3; t += 0.1) {
+					const [a, b] = [at("one", t), at("two", t)];
+					const tell = (what: string, off: number, most: number) => {
+						if (!(off < most))
+							found.push(`${i} ${how} ${t.toFixed(1)}: ${what} is ${off} off`);
+					};
+					if (how === "shake-hands") {
+						tell("the other's hand", a[1]!.distanceTo(b[1]!), 0.05);
+						highs.push(a[1]!.y);
+					} else {
+						// (The one spells: with the right hand, over what lies in the left.)
+						tell("their left hand", a[0]!.distanceTo(b[1]!), 0.055);
+						tell("their right hand", a[1]!.distanceTo(b[1]!), 0.125);
+						if (!(a[1]!.y > b[1]!.y + 0.02 && a[0]!.y < b[1]!.y))
+							found.push(`${i} ${t.toFixed(1)}: not one over the other`);
+						highs.push(a[1]!.y);
+					}
+				}
+				const goes = Math.max(...highs) - Math.min(...highs);
+				if (!(goes > 0.01)) found.push(`${i} ${how}: it goes ${goes}`);
+			}
+		}
+		expect(found).toEqual([]);
+	},
+);
+
 /** By which head and trunk of the one are in those of the other, in metres. */
 function deepest(s: Scene2, second: number) {
 	const [a, b] = IDS.map((id) =>
@@ -145,7 +182,13 @@ test.each(twos)(
 		joints.push("head", "hips");
 		const found: string[] = [];
 		for (const [i, pair] of two(from))
-			for (const how of ["hold-hands", "hug", "dance"]) {
+			for (const how of [
+				"hold-hands",
+				"hug",
+				"dance",
+				"shake-hands",
+				"hand-spelling",
+			]) {
 				const { s } = together(pair, how);
 				for (const id of IDS) {
 					const most = joints.map(() => 0);

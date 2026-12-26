@@ -9,9 +9,10 @@ import {
 	openWork,
 	pageSize,
 	problem,
+	versionList,
 	workList,
 } from "../../shared/schemas/works";
-import { works } from "../db/schema";
+import { versions, works } from "../db/schema";
 import { preparedAudio } from "../modules/works/episodes";
 import { openApp, site } from "../test/app";
 
@@ -212,4 +213,61 @@ it("opens a single episode draft and lists it only after it is saved", async () 
 	expect(await listed()).toHaveLength(1);
 	for (const id of ["no-such-episode", "momotaro"])
 		expect((await open(id)).status).toBe(404);
+}, 20_000);
+
+it("follows an episode that has changed since, until somebody changes the draft", async () => {
+	const id = "three-caskets";
+	const open = async () =>
+		openWork.parse(
+			await (
+				await app.request(`/api/episodes/${id}/work`, { method: "POST" })
+			).json(),
+		);
+	const watched = async () => {
+		const response = await app.request(`/episodes/${id}`);
+		const page = await response.text();
+		return [response.status, /<h1>(.*?)<\/h1>/.exec(page)![1]];
+	};
+	const first = await open();
+	// As it was when it was opened: of another title, and of people that are drawn otherwise by now.
+	const old = structuredClone(first.work);
+	old.title = "前の台本";
+	old.madeWith!.people = 1;
+	await app.dbRuntime.client.write.execute((db) =>
+		db
+			.update(versions)
+			.set({ work: JSON.stringify(old) })
+			.where(eq(versions.id, first.version))
+			.run(),
+	);
+	expect((await app.request(`/works/${first.id}/play`)).status).toBe(409);
+	expect(await watched()).toEqual([200, first.work.title]);
+
+	const now = await open();
+	expect(now).toMatchObject({
+		id: first.id,
+		draft: true,
+		work: first.work,
+		revision: first.revision + 1,
+		before: false,
+	});
+	// (Nothing is lost by it, and it is done once.)
+	const { versions: all } = versionList.parse(
+		await (await app.request(`/api/works/${first.id}/versions`)).json(),
+	);
+	expect(all.map((it) => it.id)).toEqual([now.version, first.version]);
+	expect(await open()).toEqual(now);
+
+	const title = "三つの箱の下書き";
+	const change = await app.request(`/api/works/${first.id}/edits`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			revision: now.revision,
+			edits: [{ op: "change", set: { title } }],
+		}),
+	});
+	expect(change.status).toBe(200);
+	expect((await open()).work.title).toBe(title);
+	expect(await watched()).toEqual([200, title]);
 }, 20_000);

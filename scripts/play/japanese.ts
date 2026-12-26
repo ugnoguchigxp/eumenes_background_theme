@@ -305,6 +305,10 @@ export const doings = {
 	drive: "運転する",
 	"take-out": "懐から出す",
 	"put-away": "懐へしまう",
+	bend: "曲げようと力む",
+	string: "弦を張る",
+	shoot: "矢を射る",
+	toast: "乾杯する",
 } satisfies Record<Use, string>;
 
 /** How a thing may be that has two states. */
@@ -317,6 +321,8 @@ export const states = {
 	open: "開いている",
 	lowered: "下りている",
 	raised: "めくってある",
+	strung: "弦が張ってある",
+	unstrung: "弦が外れている",
 	kept: "懐の中",
 } satisfies Record<State, string>;
 
@@ -359,6 +365,15 @@ export const gestures = {
 	laugh: "腹を抱えて笑う",
 	weep: "目をぬぐって泣く",
 	relief: "胸をなで下ろす",
+	myself: "自分の胸に手を当てる",
+	"face-palm": "額に手を当てて呆れる",
+	listen: "耳に手を当てて聞く",
+	shrug: "肩をすくめる",
+	count: "指を折って数える",
+	"so-big": "両手を広げて大きさを示す",
+	peer: "手をかざして見る",
+	hush: "口に指を当てて、しいっと言う",
+	kneel: "片ひざをついて頼む",
 	search: "ポケットを探る",
 	stretch: "伸びをする",
 	doze: "こっくりして、はっと起きる",
@@ -372,6 +387,8 @@ export const gestures = {
 
 export const pairings = {
 	"hold-hands": "手を取り合う",
+	"shake-hands": "握手をする",
+	"hand-spelling": "手のひらに指で文字をつづる",
 	hug: "抱き合う",
 	dance: "手を取って踊る",
 	grapple: "組み合って押し合う",
@@ -517,6 +534,22 @@ const values: Record<string, string> = {
 	drop: "垂れる長さ",
 	pendant: "下げる飾り",
 	pendantSize: "下げる飾りの大きさ",
+	font: "書体",
+	weight: "線の太さ（0がふつう）",
+	depth: "奥行き（字の高さを1とする）",
+	edges: "縁の形",
+	bevel: "縁を落とす量（1がふつう）",
+	sides: "側面と背面の材料",
+	stretch: "字の横幅（1がふつう）",
+	spacing: "字の間",
+	rows: "行の間（1がふつう）",
+	align: "行のそろえ方",
+	curve: "弧に並べる角度（度）",
+	outline: "縁取り",
+	outlineStuff: "縁取りの材料",
+	outlineWide: "縁取りの太さ（1がふつう）",
+	on: "支え",
+	support: "支えの材料",
 };
 const words: Record<string, string> = {
 	...ofRooms,
@@ -556,6 +589,7 @@ const words: Record<string, string> = {
 	pole: "丸い棒",
 	crook: "曲がった握りの杖",
 	branch: "木の枝",
+	recurved: "両端が反り返った形",
 	rule: "平たい物差し",
 	lines: "細かい字",
 	words: "大きな字",
@@ -591,6 +625,42 @@ const words: Record<string, string> = {
 	deepseek: "ディープシーク",
 	qwen: "クウェン",
 	muse: "ミューズ",
+	google: "グーグル",
+	microsoft: "マイクロソフト",
+	amazon: "アマゾン",
+	instagram: "インスタグラム",
+	x: "エックス",
+	sans: "飾りの無い書体",
+	serif: "細い飾りの書体",
+	"heavy-serif": "太い飾りの書体",
+	poster: "縦に長い書体",
+	script: "続け字",
+	code: "プログラムの書体",
+	future: "未来風の書体",
+	pixel: "四角い点の書体",
+	comic: "漫画の書体",
+	gothic: "古い洋書の書体",
+	stencil: "型紙の書体",
+	sharp: "角のまま",
+	cut: "平らに落とした角",
+	soft: "少し丸い角",
+	puffy: "風船のようなふくらみ",
+	band: "外側の縁取り",
+	bands: "二重の縁取り",
+	rim: "前面の枠",
+	inline: "内側の線",
+	studs: "鋲か電球の列",
+	pill: "両端の丸い板",
+	copper: "銅",
+	concrete: "コンクリート",
+	plush: "ぬいぐるみの毛",
+	"sign-red": "赤い樹脂",
+	"sign-yellow": "黄色い樹脂",
+	"sign-green": "緑の樹脂",
+	"sign-blue": "青い樹脂",
+	"lit-white": "白く光る面",
+	"lit-blue": "青く光る面",
+	glow: "電球色に光る面",
 	block: "木の台",
 	screen: "画面だけの電話",
 	handset: "家の電話の受話器",
@@ -634,7 +704,7 @@ const words: Record<string, string> = {
 	marble: "白い大理石",
 	"black-marble": "黒い大理石",
 	glass: "ガラス",
-	same: "天板と同じ",
+	same: "同じ材料",
 	shelf: "棚板",
 	runner: "細長い布",
 	short: "短く垂れる布",
@@ -962,6 +1032,14 @@ function usedSo(
 			return `${own}が懐から${tool}を出す`;
 		case "put-away":
 			return `${own}が${tool}を懐へしまう`;
+		case "bend":
+			return `${own}が${tool}を曲げようと力む（曲がらない）`;
+		case "string":
+			return `${own}が${tool}に弦を張る`;
+		case "shoot":
+			return `${own}が${tool}で矢を射る`;
+		case "toast":
+			return `${own}が${on === undefined ? "" : `${nameOf(on)}に`}${tool}を掲げて乾杯する`;
 		case "wash":
 			return on === undefined
 				? `${own}が洗う（${tool}）`

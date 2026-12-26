@@ -1,3 +1,4 @@
+import { metalLight } from "../../parts/vision/metal";
 import { cloudGlsl } from "../../parts/clouds/volume";
 import { skyGlsl, skyMapGlsl } from "../../parts/sky/dome";
 import { cloudLayers } from "./cloud-layers";
@@ -45,6 +46,19 @@ const ceiling: Record<FlightCountry, number> = {
 	ocean: ISLES_HIGH,
 	desert: 230,
 };
+
+/** Reflect using the slope at full precision, before the scene distance is stored. */
+export const flightMetal = /* glsl */ `
+${metalLight}
+uniform bool uPolished;
+vec3 polishedLand(vec3 base, vec3 n, vec3 v, float sun, float rough, vec4 mirror_) {
+	if (dot(n,v) < 0.0) n = -n;
+	vec3 sky = uSkyAmbient * 1.35 + 0.18;
+	vec3 room = alloyRoom(vec3(0.0), reflect(-v,n), rough, sky, uGroundAmbient + 0.18);
+	room = mix(room, mirror_.rgb, mirror_.a);
+	return alloyLit(alloyTint(base), n, v, rough, room, uSunDir, sunLight() * sun * 0.24);
+}
+`;
 
 /**
  * The light and air every pass shares, in linear light: the clear sky (../../parts/sky, its map in linear
@@ -238,6 +252,8 @@ uniform float uWater;
 out vec4 colour;
 ${noiseGlsl}
 ${air}
+${flightMetal}
+#define POLISHED_WAVES
 ${clouded ? cloudGlsl : ""}
 ${bendGlsl}
 ${surfaceGlsl(land).replace("uniform float uTime;", "")}
@@ -314,6 +330,7 @@ uniform float uWater;
 out vec4 colour;
 ${noiseGlsl}
 ${air}
+${flightMetal}
 ${cloudGlsl}
 ${bendGlsl}
 ${iceSurfaceGlsl}
@@ -333,7 +350,9 @@ void main() {
 	vec3 facet = normalize(cross(dx, dy));
 	facet *= dot(facet, view) < 0.0 ? -1.0 : 1.0;
 	float footprint = max(length(dx), length(dy));
-	vec3 c = glacierIce(vPos.xz, vInto, facet, view, footprint, vShadow * cloudShadow(vPos, footprint));
+	float sun = vShadow * cloudShadow(vPos, footprint);
+	vec3 c = glacierIce(vPos.xz, vInto, facet, view, footprint, sun);
+	if (uPolished) c = polishedLand(c, facet, view, sun, alloyFinish(facet,0.29), vec4(0.0));
 	float fog = 1.0 - exp(-airDepth(eye, -view, dist));
 	fog = max(fog, smoothstep(uFar * 0.6, uFar * 0.97, level));
 	colour = vec4(mix(c, hazeColour(-view), fog), dist);

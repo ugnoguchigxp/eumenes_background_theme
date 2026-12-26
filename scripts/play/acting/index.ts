@@ -12,6 +12,7 @@ import { bulkOf } from "./bulk";
 import { builtOf } from "./built";
 import { facing, shapes, weights } from "./faces";
 import { nodsOff, sighs } from "./outbursts";
+import { buries } from "./signs";
 import {
 	actor,
 	type Asked,
@@ -55,11 +56,12 @@ export function bodiesOf(model: Model) {
 		builtOf(rig, dress(castOf(asked))).body;
 }
 
-/** How far the eyes are shut of whoever nods off, sighs with relief, or has fallen flat or on their face, or sleeps: until they get up. (Over a chair they stay open: it is no more than a mishap.) */
+/** How far the eyes are shut of whoever nods off, sighs with relief, has their hand over them, or has fallen flat or on their face, or sleeps: until they get up. (Over a chair they stay open: it is no more than a mishap.) */
 const shutBy = ({ startle, sits, rises, gesture }: PersonNow) => {
 	if (rises) return rises.was.sits ? 0 : 1 - eased(rises.since, 0.1, 0.6);
 	if (gesture?.how === "doze") return nodsOff(gesture).sunk;
 	if (gesture?.how === "relief") return sighs(gesture.since);
+	if (gesture?.how === "face-palm") return buries(gesture);
 	if (!startle || !isDown(startle.how) || sits) return 0;
 	const { how, since, long } = startle;
 	return how === "asleep"

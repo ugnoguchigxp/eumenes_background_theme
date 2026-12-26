@@ -270,6 +270,22 @@ test("what nobody does who sits is told, with what would mend it", () => {
 		["sits", "a1e", "ann", "table-stool"],
 	]);
 	expect(one(sits, { do: "startle", who: "ann", how: "back" })).toEqual([]);
+	// (Its lower end would be in their lap.)
+	for (const how of ["bend", "string", "shoot"]) {
+		const bent = [
+			{ do: "pickUp", who: "ann", what: "bow" },
+			...(how === "shoot"
+				? [{ do: "use", who: "ann", what: "bow", how: "string" }]
+				: []),
+			sits,
+			{ do: "use", who: "ann", what: "bow", how },
+		];
+		const raw = work("kitchen", { ...at, bow: "dining" }, bent, { bow: "bow" });
+		Object.assign(raw.scenes[0]!.begins, { are: { bow: "unstrung" } });
+		expect(faults(raw)).toEqual([
+			["sits", `a${bent.length - 1}e`, "ann", "table-stool"],
+		]);
+	}
 	expect(one({ do: "sit", who: "ann", on: "light" })).toEqual([
 		["noSeat", "a0e", "light"],
 	]);

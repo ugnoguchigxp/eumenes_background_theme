@@ -531,6 +531,12 @@
 							"id": "e24",
 							"do": "narrate",
 							"text": "計画に必要な物は、二つだけでした。物理と、カフェ。その片方が、地球から消えました。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "sergey",
+							"how": "peer"
 						}
 					]
 				},
@@ -553,7 +559,7 @@
 							"id": "g7",
 							"do": "gesture",
 							"who": "sergey",
-							"how": "shake-head"
+							"how": "shrug"
 						}
 					]
 				},
@@ -571,6 +577,12 @@
 							"id": "e28",
 							"do": "narrate",
 							"text": "家にこもった彼は、ぐるぐると落ちこみ、自分の頭が鈍っていくのを感じた、と話しています。"
+						},
+						{
+							"id": "m2",
+							"do": "feel",
+							"who": "sergey",
+							"mood": "sad"
 						}
 					]
 				},
@@ -639,9 +651,10 @@
 						},
 						{
 							"id": "g8",
-							"do": "gesture",
+							"do": "together",
 							"who": "staff",
-							"how": "bow"
+							"with": "sergey",
+							"how": "shake-hands"
 						}
 					]
 				},
@@ -663,7 +676,7 @@
 							"id": "g9",
 							"do": "gesture",
 							"who": "sergey",
-							"how": "pose"
+							"how": "myself"
 						}
 					]
 				},
@@ -775,7 +788,7 @@
 							"id": "e47",
 							"do": "gesture",
 							"who": "sergey",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},

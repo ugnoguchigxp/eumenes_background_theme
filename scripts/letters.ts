@@ -12,6 +12,7 @@ import {
 	packLetters,
 	readLetters,
 } from "../src/algorithms/writing/letters";
+import { fetchedFont } from "./letters/fetched";
 import { fontOf } from "./letters/font";
 import type { Asked, Found } from "./letters/worker";
 
@@ -19,8 +20,6 @@ const root = join(import.meta.dir, "..");
 const out = join(root, "verification-reports/letters");
 const assets = join(root, "src/parts/writing/assets");
 /** Both under the SIL Open Font License 1.1 (../THIRD-PARTY-LICENSES.txt). */
-const from =
-	"https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl";
 const fonts = {
 	neat: {
 		path: "kleeone/KleeOne-Regular.ttf",
@@ -38,20 +37,6 @@ const THREADS = 6;
 const FULL = ["■□", "◆◇", "▲△", "▼▽", "●○", "★☆", "♥♡"];
 /** A letter is told of whose strokes miss so much of its ink. */
 const MUCH = 0.02;
-
-async function fetched(hand: Hand): Promise<ArrayBuffer> {
-	const { path, sum } = fonts[hand];
-	const file = Bun.file(join(out, path));
-	if (!(await file.exists())) {
-		const answer = await fetch(`${from}/${path}`);
-		if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
-		await Bun.write(file, await answer.arrayBuffer());
-	}
-	const bytes = await file.arrayBuffer();
-	const own = new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
-	if (own !== sum) throw new Error(`${path} is another file than it was`);
-	return bytes;
-}
 
 /** All of JIS X 0208 with NEC's row of numbers in rings, and what is written in Latin letters from Dublin to Istanbul. */
 function wanted(): number[] {
@@ -76,7 +61,8 @@ function wanted(): number[] {
 }
 
 async function made(hand: Hand) {
-	const font = await fetched(hand);
+	const { path, sum } = fonts[hand];
+	const font = await fetchedFont(path, sum, out);
 	const { has } = fontOf(font);
 	const codes = wanted().filter(has);
 	const found = (

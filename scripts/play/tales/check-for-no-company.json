@@ -487,7 +487,7 @@
 							"id": "g3",
 							"do": "gesture",
 							"who": "larry",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},
@@ -837,7 +837,7 @@
 							"id": "g10",
 							"do": "gesture",
 							"who": "friend",
-							"how": "refuse"
+							"how": "shrug"
 						}
 					]
 				},
@@ -1013,7 +1013,7 @@
 							"id": "e52",
 							"do": "feel",
 							"who": "larry",
-							"mood": "glad"
+							"mood": "relieved"
 						},
 						{
 							"id": "e53",

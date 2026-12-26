@@ -197,11 +197,19 @@ describe("the flight's layer", () => {
 	});
 
 	test("goes over at once under a still picture, which does not move on", async () => {
-		const { aerial, canvas, drawn } = layer("ocean");
+		const { aerial, canvas, drawn, card } = layer("ocean");
 		const clock = await drawn();
 		const flown = aerial.flown;
 		expect(aerial.render(clock + 5, true)).toBe(false);
 		expect(aerial.flown).toBe(flown);
+		// The camera and the wave phase both stay put across a shader change.
+		const phase = told(card()!.draws, "uTime");
+		expect(phase).toBeDefined();
+		aerial.vision("metal");
+		expect(aerial.render(clock + 8, true)).toBe(false);
+		expect(told(card()!.draws, "uTime")).toBe(phase);
+		expect(told(card()!.draws, "uTurn")).toBe(0);
+		aerial.vision("none");
 		aerial.environment({ time: "night", land: "desert" });
 		aerial.render(clock + 5, true);
 		await play(aerial, () => canvas().style.opacity === "", {
@@ -451,13 +459,21 @@ describe("the flight's scene", () => {
 			look.vision = vision;
 			drawn("clouds");
 			const draws = drawn("clouds");
-			expect(runs(draws, visionPictures[vision])).toHaveLength(1);
+			if (vision === "metal") {
+				// The ground reflects before fog. The last pass just shows the result.
+				expect(told(draws, "uPolished")).toBe(1);
+				expect(
+					runs(draws, "vec3 vision(vec2 uv) { return shownAt(uv); }"),
+				).toHaveLength(1);
+				expect(runs(draws, visionPictures.metal)).toHaveLength(0);
+			} else expect(runs(draws, visionPictures[vision])).toHaveLength(1);
 			expect(draws.at(-1)!.into).toBeNull();
 			expect(told(draws, "uStrength")).toBe(visionBloom[vision].bloomStrength);
 			expect(card().held().Texture!).toBeGreaterThan(before);
 			look.vision = "none";
 			const plain = drawn("clouds");
 			expect(plain.some((d) => has(d, "uStrength"))).toBe(false);
+			expect(told(plain, "uPolished")).toBe(0);
 			expect(card().held().Texture!).toBe(before);
 		},
 	);

@@ -29,6 +29,8 @@ export function toppledBy(
 
 /** By when the head is how far before where they are, and how high: both of the height of their eyes as they stand. */
 type Trail = readonly (readonly [when: number, far: number, high: number])[];
+/** How much lower the head is of whoever is down on one knee, and how far behind where they stood: of the height of their eyes. */
+const KNEELS = { down: 0.31, back: 0.05 };
 /** As the head goes with the bones: ../../scripts/play/acting/tumbling.ts. In seconds, but for the ways up, which take 1. */
 const SLIPS: Trail = [
 	[0, 0, 1],
@@ -147,7 +149,7 @@ function over(
  * is so, or as they fall flat from where they stood, or their legs give way there.
  */
 export function headDown(who: PersonNow, eyes: number): Head | undefined {
-	const { startle, rises, sits } = who;
+	const { startle, rises, sits, gesture } = who;
 	const by = (trail: Trail, when: number): Head => {
 		const [far, high] = along(trail, when);
 		return { at: ahead(who.at, who.yaw, far * eyes), eyes: high * eyes };
@@ -164,6 +166,16 @@ export function headDown(who: PersonNow, eyes: number): Head | undefined {
 		return part < sat
 			? by(SITS_UP, part)
 			: by(GETS_UP, (part - sat) / (1 - sat));
+	}
+	if (gesture?.how === "kneel") {
+		const { smoothstep } = MathUtils;
+		const { since, long } = gesture;
+		const much =
+			smoothstep(since, 0.3, 1.2) - smoothstep(since, long - 1.25, long - 0.3);
+		return {
+			at: ahead(who.at, who.yaw, -KNEELS.back * much * eyes),
+			eyes: (1 - KNEELS.down * much) * eyes,
+		};
 	}
 	if (!startle) return undefined;
 	const { how, since, long, was } = startle;

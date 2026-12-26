@@ -202,6 +202,7 @@ export function doneTo(
 	switch (how) {
 		case "show":
 			return { of: people.filter((it) => it !== who), none: "客席" };
+		case "toast":
 		case "aim":
 		case "guard":
 		case "ready":

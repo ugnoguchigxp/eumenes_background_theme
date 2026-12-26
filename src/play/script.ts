@@ -71,6 +71,10 @@ export const uses = [
 	"drive",
 	"take-out",
 	"put-away",
+	"bend",
+	"string",
+	"shoot",
+	"toast",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
 export const states = [
@@ -82,6 +86,8 @@ export const states = [
 	"open",
 	"lowered",
 	"raised",
+	"strung",
+	"unstrung",
 	// (Of what is small, and with somebody as a scene begins: in their pocket, and not in their hand.)
 	"kept",
 ] as const;

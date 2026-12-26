@@ -1,6 +1,6 @@
 /**
- * The twenty-two tales in scripts/play/tales: each is told in about three minutes, can be played as it stands, and leaves
- * nobody who watches waiting long for a word.
+ * The twenty-two tales in scripts/play/tales: each is told in about three minutes or in what its story takes, can be
+ * played as it stands, and leaves nobody who watches waiting long for a word.
  */
 import { expect, test } from "bun:test";
 import { join } from "node:path";
@@ -39,6 +39,12 @@ const real = [
 	"tesla-at-sunset",
 	"three-baskets-of-pasta",
 ];
+/** Seconds that one of them may take. */
+const ABOUT_THREE_MINUTES = [140, 220] as const;
+/** (Told in three minutes, it came to those who weep, and to the wedding, out of nowhere.) */
+const longer: Readonly<Record<string, readonly [number, number]>> = {
+	"eight-barrels.json": [420, 600],
+};
 
 test("there are twenty-two of them, those of real people among them", () => {
 	expect(files).toHaveLength(22);
@@ -57,7 +63,9 @@ test.each(files)("%s can be played, without a long silence", async (file) => {
 	// (To walk or to lift is no sound either.)
 	const heard = tables.map((table) => ({ ...table, people: new Map() }));
 	expect(lulls(heard)).toEqual([]);
-	expect(tables.at(-1)!.to).toBeWithin(140, 220);
+	expect(tables.at(-1)!.to).toBeWithin(
+		...(longer[file] ?? ABOUT_THREE_MINUTES),
+	);
 	// Wherever somebody walks, or steps round to face another, their feet are heard.
 	const { steps } = scores[file.replace(".json", "")]!.heard;
 	const there = stepsIn(judged.work, steps);

@@ -159,3 +159,60 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+The shapes of the marks in src/things/kit/marks.ts are after the companies' own, whose trademarks they are. The paths of
+Gemini, Grok, DeepSeek, Qwen, Muse and Microsoft are from LobeHub's icons (https://github.com/lobehub/lobe-icons), which
+carry this notice:
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Those of Google, Amazon, Instagram and X are from Simple Icons (https://github.com/simple-icons/simple-icons), which
+gives them to all under CC0 1.0. Neither has checked or endorsed what is made of them here.
+
+
+The outlines in src/things/kit/typefaces.ts are those of twelve fonts, as scripts/typefaces.ts took them on 2026-12-26
+from what https://github.com/google/fonts has of them. That file goes by none of their names:
+
+- sans, from Be Vietnam Pro: Copyright 2021 The Be Vietnam Pro Project Authors
+  (https://github.com/bettergui/BeVietnamPro)
+- round, from M PLUS Rounded 1c: Copyright 2016 The Rounded M+ Project Authors.
+- serif, from DM Serif Display: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All
+  Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.
+- heavy-serif, from Alfa Slab One: Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl |
+  info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+- poster, from Anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+- script, from Pacifico: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+- code, from IBM Plex Mono: Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex"
+- future, from Audiowide: Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com),
+  with Reserved Font Names "Audiowide"
+- pixel, from Press Start 2P: Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font
+  Name "Press Start 2P".
+- comic, from Bangers: Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
+- gothic, from Pirata One: Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi (www.taip.com.ar /
+  abc.taip.com.ar), with Reserved Font Name 'Pirata'
+- stencil, from Black Ops One: Copyright 2022 The Black-Ops Project Authors
+  (https://github.com/googlefonts/googlefonts-project-template)
+
+That file is under the same licence as the fonts, the SIL Open Font License 1.1, whose text stands above with the letters
+of parts/writing. It does not reach what is made with them.

@@ -10,10 +10,12 @@ import {
 	OrthographicCamera,
 	PerspectiveCamera,
 	Scene,
+	ShaderMaterial,
 	WebGLRenderer,
 	WebGLRenderTarget,
 } from "three";
 import { createBackdropPost, type Finish } from "../src/parts/post";
+import { overMetal } from "../src/parts/vision/metal-three";
 import { visions, type Look, type Vision } from "../src/parts/vision/kinds";
 import {
 	createVisionPass,
@@ -107,6 +109,49 @@ function backdrop(finish?: Finish) {
 		},
 	};
 }
+
+test("metal draws clear material once over the scene, and gives the layers and shader back", () => {
+	const { renderer, scene, camera, look, post, drawing, dispose } = backdrop();
+	const material = overMetal(
+		new ShaderMaterial({
+			transparent: true,
+			depthWrite: false,
+			fragmentShader:
+				"uniform float uWindow; void main() {gl_FragColor=vec4(uWindow);}",
+		}),
+	);
+	const glass = new Mesh(new BoxGeometry(), material);
+	glass.layers.enable(3);
+	scene.add(glass);
+	const draw = () =>
+		drawing(() =>
+			post.render(() => renderer.render(scene, camera), {
+				bloomStrength: 0,
+				bloomThreshold: 1,
+				still: true,
+				view: { camera, clock: 0 },
+				metalScene: scene,
+			}),
+		);
+	const plain = textsOf(draw());
+	look.vision = "metal";
+	const draws = draw();
+	const code = draws.map((d) => d.program.shaders.map((s) => s.source).join());
+	const pane = code.findIndex((s) => s.includes("uWindow"));
+	const scenePass = code.findIndex((s) => s.includes("uMetalReach"));
+	expect(scenePass).toBeGreaterThan(0);
+	expect(pane).toBeGreaterThan(scenePass);
+	expect(code[pane]).toContain("#define POLISHED");
+	expect(code.filter((s) => s.includes("uWindow"))).toHaveLength(1);
+	expect(glass.layers.mask).toBe(9);
+	expect(glass.material).toBe(material);
+	expect(renderer.autoClear).toBe(true);
+	look.vision = "none";
+	expect(textsOf(draw())).toEqual(plain);
+	glass.geometry.dispose();
+	material.dispose();
+	dispose();
+});
 
 test("each vision paints the picture by programs of its own, and none of them stays for the next", () => {
 	const { look, post, picture, card, dispose } = backdrop();

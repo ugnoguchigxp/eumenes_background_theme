@@ -1,5 +1,6 @@
 /** Outlines out of a drawing: the words of an SVG path, as places one after another. */
 import { positive } from "../limits";
+import { pieced } from "./outlines";
 import type { Flat } from "./sections";
 
 /** An outline, and then the holes in it. */
@@ -219,17 +220,6 @@ function fewer(ring: readonly Flat[], off: number): Flat[] {
 	return taken(start, 0.5).map(at);
 }
 
-/** Whether a place is within a ring. */
-function isIn([x, y]: Flat, ring: readonly Flat[]) {
-	let inside = false;
-	for (const [i, [a, b]] of ring.entries()) {
-		const [c, d] = ring[(i + 1) % ring.length]!;
-		if (b > y !== d > y && x < a + ((c - a) * (y - b)) / (d - b))
-			inside = !inside;
-	}
-	return inside;
-}
-
 /**
  * What an SVG path (its `d`) draws, filled: its pieces, each with the holes in it. Curves are drawn with straight lines
  * that are never further off than `off`, as few of them as will do; all in the path's own numbers, so +y is down as it is
@@ -297,23 +287,5 @@ export function drawn(path: string, off: number): Drawn[] {
 		return few.length > 2 ? [few] : [];
 	});
 	if (!whole.length) throw new RangeError("a path draws nothing");
-	/** Those that a ring lies in. */
-	const about = whole.map((own) =>
-		whole.filter((other) => other !== own && isIn(own[0]!, other)),
-	);
-	return whole.flatMap((own, i) =>
-		about[i]!.length % 2
-			? []
-			: [
-					[
-						own,
-						// (Those right in it, and not in what lies in a hole of it.)
-						...whole.filter(
-							(other, k) =>
-								about[k]!.includes(own) &&
-								about[k]!.length === about[i]!.length + 1,
-						),
-					],
-				],
-	);
+	return pieced(whole);
 }

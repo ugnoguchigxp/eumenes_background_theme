@@ -910,6 +910,12 @@
 							"do": "say",
 							"who": "priest",
 							"text": "では、教皇の口座は、よその銀行に移します。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "priest",
+							"how": "shrug"
 						}
 					]
 				},
@@ -963,7 +969,7 @@
 							"id": "e55",
 							"do": "feel",
 							"who": "priest",
-							"mood": "laughing"
+							"mood": "relieved"
 						},
 						{
 							"id": "e56",
@@ -1106,6 +1112,12 @@
 							"id": "e67",
 							"do": "narrate",
 							"text": "その人は、決まりを守っただけです。次は、窓口で会えるかもしれません。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "pope",
+							"how": "shrug"
 						}
 					]
 				},

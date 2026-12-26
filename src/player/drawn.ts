@@ -5,7 +5,7 @@
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
 import type { Shine } from "../parts/shine";
-import type { Body, Hour, Lying, PersonNow, Use, Worn } from "../play";
+import type { Body, BowNow, Hour, Lying, PersonNow, Use, Worn } from "../play";
 
 type V = readonly [number, number, number];
 /** Where a picture is seen from: `fov` is in degrees from its bottom to its top. */
@@ -151,6 +151,16 @@ export type PropDrawn = {
 	steers?: {
 		set(near: number, turned: number): void;
 		grips(near: number, turned: number): { left: Grip; right: Grip };
+	};
+	/**
+	 * There if it is a bow: has it be so far from strung, 0 to 1, and drawn as it is `now`. `string`: where its string is
+	 * between the fingers that have drawn it so far; `limb`: where a hand has its upper half, to bend it, that is so far from
+	 * strung.
+	 */
+	draws?: {
+		set(slack: number, now?: BowNow): void;
+		string(pulled: number): V;
+		limb(slack: number): Grip;
 	};
 	/** There if something can be poured into it: how high its brim is over its middle, how high what is in it, and the colour of that. */
 	fills?: { brim: number; top(much: number): number; colour: V };

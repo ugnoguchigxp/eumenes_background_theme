@@ -174,9 +174,15 @@ const breastOf = ({ eyes }: Built, round = -4, off = 0.032) => ({
 	place: { bone: "spine_3", up: 0.33 * (eyes / 1.5), round, off },
 	lies: { along: [-1, 0.35, 0.05] as const, aside: 102, low: 0.85 },
 });
-/** A hand flat on the breast. */
-export function onBreast(bones: Bones, built: Built, side: Side, goes: Goes) {
-	const { place, lies } = breastOf(built);
+/** A hand flat on the breast, or so many metres off it. */
+export function onBreast(
+	bones: Bones,
+	built: Built,
+	side: Side,
+	goes: Goes,
+	off = 0,
+) {
+	const { place, lies } = breastOf(built, -4, 0.032 + off);
 	onSelf(bones, built, side, place, lies, goes);
 }
 
@@ -244,21 +250,27 @@ export function stretched(
 	since: number,
 ) {
 	const x = Math.abs(bones.at("left_arm").x) / built.arm;
-	const pulls = eased(since, 1.2, 2) * (1 - eased(since, 2.6, 3.1));
+	const pulls = eased(since, 1.6, 2.3) * (1 - eased(since, 2.7, 3.2));
 	const shakes = 0.004 * pulls * wave(since, 6.1);
+	// (Up before them, and not the shorter way: that is now one and now the other for an arm that is turned right over.)
+	const up = eased(much, 0.1, 1);
 	for (const { side, g } of sides) {
-		bones.add(`${side}_shoulder`, about(Z, g * 13 * much));
+		bones.add(`${side}_shoulder`, about(Z, g * 44 * much));
 		laid(
 			bones,
 			put(bones, built, side, {
-				at: [-x + 0.07 + shakes, 1.02 + 0.1 * pulls, 0.02 - 0.06 * pulls],
-				into: [-0.5, 0.75, 0.1],
+				at: [
+					mix(0, -x + 0.2, up) + shakes,
+					mix(-0.2, 1.02, up) + 0.1 * pulls,
+					mix(0.62, 0.02, up) - 0.06 * pulls,
+				],
+				into: [-0.5, mix(-0.2, 0.75, up), mix(0.6, 0.1, up)],
 				along: [-0.8, 0.5, 0.05 * g],
-				aside: 96,
+				aside: mix(70, 96, up),
 				curl: 0.9,
-				low: 0.5,
+				low: mix(0.9, 0.5, up),
 			}),
-			much,
+			eased(much, 0, 0.5),
 		);
 	}
 }

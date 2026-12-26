@@ -6,6 +6,7 @@ import {
 	ShaderMaterial,
 	type IUniform,
 } from "three";
+import { overMetal } from "../vision/metal-three";
 import { streamFragment, streamVertex } from "./glsl";
 import type { Stream } from "./shape";
 
@@ -22,6 +23,7 @@ export function createSceneStreams(options: {
 		depthWrite: false,
 		side: DoubleSide,
 	});
+	overMetal(material);
 	return {
 		build(stream: Stream) {
 			const geometry = new BufferGeometry();

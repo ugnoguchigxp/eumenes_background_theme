@@ -34,6 +34,7 @@ export const anyOf = ({ values }: Making, chance: () => number) =>
 				return [name, all[Math.floor(chance() * all.length)]!];
 			}
 			const t = Math.min(1, Math.max(0, chance() * 3 - 1));
-			return [name, own.least + (own.most - own.least) * t];
+			const near = own.least + (own.most - own.least) * t;
+			return [name, own.whole ? Math.round(near) : near];
 		}),
 	);

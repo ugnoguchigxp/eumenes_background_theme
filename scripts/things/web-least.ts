@@ -8,15 +8,15 @@ import { cross, length, sub, type V } from "../../src/algorithms/vector";
 import type { Part } from "../../src/things/kit/thing";
 
 /** So many bytes a triangle takes with its corners, and one more time that a piece is there. */
-const FACE = 3.5;
-const COPY = 33;
+export const FACE = 3.5;
+export const COPY = 55;
 /** So many ways are tried to cut one that is the same half a turn round. */
 const WAYS = 24;
 /** By so much, in metres, the two halves lie over each other: no light comes through between them. */
 const LAPS = 0.0002;
 
-type Faces = Pick<Mesh, "position" | "normal" | "index">;
-const cornerOf = (list: Float32Array, i: number): V => [
+export type Faces = Pick<Mesh, "position" | "normal" | "index">;
+export const cornerOf = (list: Float32Array, i: number): V => [
 	list[i * 3]!,
 	list[i * 3 + 1]!,
 	list[i * 3 + 2]!,
@@ -26,7 +26,7 @@ const areaOf = (position: Float32Array, face: ArrayLike<number>) => {
 	const [a, b, c] = [0, 1, 2].map((k) => cornerOf(position, face[k]!));
 	return length(cross(sub(b!, a!), sub(c!, a!))) / 2;
 };
-const facesOf = (index: ArrayLike<number>) =>
+export const facesOf = (index: ArrayLike<number>) =>
 	Array.from({ length: index.length / 3 }, (_, t) => [
 		index[t * 3]!,
 		index[t * 3 + 1]!,
@@ -34,7 +34,7 @@ const facesOf = (index: ArrayLike<number>) =>
 	]);
 const skinOf = ({ position, index }: Faces) =>
 	facesOf(index).reduce((sum, face) => sum + areaOf(position, face), 0);
-const step = (v: number, fine: number) =>
+export const step = (v: number, fine: number) =>
 	Math.sign(v) * Math.round(Math.abs(v) / fine) + 0;
 
 /** The same shape with its flat faces cut like cakes, from right before `middle`, where that is as good: so they can be folded. */
@@ -92,7 +92,11 @@ function caked({ position, normal, index }: Faces, middle: V): Faces {
 }
 
 /** The half of a shape beyond the middle of an axis, if it is the same on both sides. What goes across is cut off there. */
-function folded({ position, normal, index }: Faces, k: number, middle: number) {
+export function folded(
+	{ position, normal, index }: Faces,
+	k: number,
+	middle: number,
+) {
 	const named = (i: number, side: 1 | -1) =>
 		[position, normal]
 			.flatMap((list, n) =>
@@ -152,8 +156,15 @@ function sideOf(
 	};
 }
 
-/** `copies`: each time that it is there, the ways it is turned over (-1) about the middle. */
-export type Least = { shape: Faces; copies: V[]; middle: V };
+/** `copies`: each time that it is there, the ways it is turned over (-1) about the middle; `moves`: and where else, in metres. */
+export type Least = {
+	shape: Faces;
+	copies: V[];
+	middle: V;
+	moves?: Move[];
+};
+/** So much larger, and then moved by so many metres. */
+export type Move = { grown: number; by: V };
 
 /**
  * (No copy is turned by less than half a turn: a reader that asks for the box round a thing turns the box of the piece,

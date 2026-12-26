@@ -295,6 +295,7 @@ export function createFlightScene(
 			const vents = land === "volcano" ? cratersRound(pose) : [];
 			if (land === "volcano") moveFire(vents, pose, { seconds, still });
 			const frame: Frame = {
+				vision: finishing.turnTo(look.vision, still),
 				land,
 				pose,
 				light,
@@ -322,6 +323,7 @@ export function createFlightScene(
 			if (layer) {
 				clouds.draw({
 					...cloudsOf(layer, pose),
+					still,
 					ray: view.skyRay,
 					eye: [pose.x, pose.y, pose.z],
 					visibility: airs[land].visibility,
@@ -331,7 +333,7 @@ export function createFlightScene(
 				gl.bindVertexArray(empty);
 			}
 			if (land === "volcano") paintSmoke(frame);
-			finishing.paint(frame, pictures, look.vision, finer);
+			finishing.paint(frame, pictures, finer);
 		},
 		/** Metres to the nearest bird in the picture, for tests. */
 		get nearestBird() {

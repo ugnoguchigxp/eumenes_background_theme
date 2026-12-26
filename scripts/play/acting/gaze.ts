@@ -29,9 +29,13 @@ export type Gaze = {
 	work?: { at: Vector3; much: number };
 	/** What they have in both hands, as a ball: no face goes into it. */
 	thing?: Ball;
+	/** Degrees that their head goes round at the most, if a hand is at it that has to stay there. */
+	round?: number;
 };
 export type Ball = { at: Vector3; wide: number };
 const DEG = 180 / Math.PI;
+/** Degrees that a head goes round at the most. */
+export const ROUND = 72;
 /** Degrees that a head can be held up from a bent back. */
 const RAISED = 66;
 
@@ -131,7 +135,7 @@ export function looked(
 	const head = aimed(gaze, eyesOf(bones), 0.04, 1);
 	// (The eyes do the rest, and all of what is only a little to the side.)
 	const bowed = (down: number) => {
-		const aside = about(Y, within(head.left * 0.74, 72));
+		const aside = about(Y, within(head.left * 0.74, gaze.round ?? ROUND));
 		headed(bones, all(aside, about(X, down), nod, level));
 	};
 	const bow = within(head.down * 0.7, 60);

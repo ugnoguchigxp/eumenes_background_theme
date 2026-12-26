@@ -8,7 +8,7 @@ import type { Built } from "./built";
 import { away, borneBy, pondered } from "./manners";
 import { type Side, sides } from "./people";
 import { type Put, sideOf, ways } from "./poses";
-import { about, type Bones, clamp, eased, mix, X, Y } from "./turns";
+import { about, type Bones, clamp, eased, mix, X, Y, Z } from "./turns";
 
 /** Where the hands of whoever sits lie before. */
 export type Lap = Readonly<
@@ -95,6 +95,8 @@ export function hidden(bones: Bones, built: Built, goes: Goes) {
 
 /** Seconds from which on a hand goes back through the hair, and by which it has. */
 const COMBS = [1.25, 2.4] as const;
+/** Degrees that the shoulder of that hand goes up with it. */
+const RAISES = 19;
 /** A hand from the brow back through the hair, where it stays; the other at the hip, if that is free (`both`). */
 export function posed(
 	bones: Bones,
@@ -113,8 +115,10 @@ export function posed(
 	}
 	const combs = eased(since, ...COMBS);
 	const { eyes, lift, ears } = built;
+	// (An arm goes up so far with its shoulder, and no sleeve is wrung.)
+	bones.add(`${side}_shoulder`, about(Z, sideOf(side) * RAISES * goes.much));
 	const [brow, crown] = [
-		new Vector3(sideOf(side) * 0.055, eyes - lift + 0.085, 0.135),
+		new Vector3(sideOf(side) * 0.07, eyes - lift + 0.085, 0.115),
 		by(ears[side], side, [-0.004, 0.09, -0.015]),
 	];
 	const place = brow.lerp(crown, combs);
@@ -132,9 +136,10 @@ export function posed(
 				mix(-1, -0.1, combs),
 			],
 			along: [mix(-0.6, -0.3, combs), 1, mix(-0.3, -0.75, combs)],
-			aside: mix(74, 100, combs),
+			// (Before the face an elbow that stood off to the side would be pushed up over the shoulder by it.)
+			aside: mix(132, 108, combs),
 			curl: 0.45,
-			low: 0.55,
+			low: mix(1.3, 1, combs),
 		},
 		goes,
 	);

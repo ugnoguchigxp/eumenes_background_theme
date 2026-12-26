@@ -2,7 +2,7 @@
  * All that is done with works, whoever asks for it: the pages, programs that come by MCP, and the studio's own writer.
  * What cannot be done is thrown as an HttpError, with a message that people can read.
  */
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import {
 	check,
 	edited,
@@ -90,6 +90,15 @@ const idOfEpisode = (db: Reader, episode: string) =>
 		.from(works)
 		.where(eq(works.episode, episode))
 		.get()?.id;
+
+/** Whether it is a draft that nobody has changed: any change makes a version from another one. */
+const untouched = (db: Reader, id: string) =>
+	rowOf(db, id).draft &&
+	!db
+		.select({ id: versions.id })
+		.from(versions)
+		.where(and(eq(versions.workId, id), isNotNull(versions.parentId)))
+		.get();
 
 const publishedAt = (id: string, version: number) =>
 	and(eq(works.id, id), eq(works.head, version), eq(works.draft, false));
@@ -268,7 +277,14 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 
 		open: (id: string) => opened(rowOf(read, id)),
 
-		idOfEpisode: (episode: string) => idOfEpisode(read, episode),
+		/**
+		 * The work that is played in place of the episode, if there is one. A draft that nobody has changed is not: it is
+		 * what the episode was on the day it was opened, and may no longer go with the parts.
+		 */
+		idInPlaceOf(episode: string) {
+			const id = idOfEpisode(read, episode);
+			return id && !untouched(read, id) ? id : undefined;
+		},
 
 		revision: (id: string) => rowOf(read, id).revision,
 
@@ -304,13 +320,28 @@ export function createWorks({ read, write }: AppDatabaseClient) {
 			return together((db, now) => make(db, work, by, now));
 		},
 
-		/** One editable work per episode, initially visible from the episode gallery only. */
+		/**
+		 * One editable work per episode, initially visible from the episode gallery only. As long as nobody has changed it,
+		 * it becomes what the episode has become since. (The version it was stays, but is not one to go back to by undoing.)
+		 */
 		openEpisode: (episode: string, work: Work) =>
 			together((db, now) => {
 				const id = idOfEpisode(db, episode);
-				return id
-					? opened(rowOf(db, id))
-					: make(db, work, "person", now, episode);
+				if (!id) return make(db, work, "person", now, episode);
+				const row = rowOf(db, id);
+				const newest = recorded(work, registered);
+				if (row.text === JSON.stringify(newest) || !untouched(db, id))
+					return opened(row);
+				const head = put(db, id, newest, {
+					by: "person",
+					says: "エピソードの今の台本を取り込んだ",
+					madeAt: now,
+				});
+				db.update(works)
+					.set({ head, revision: row.revision + 1, updatedAt: now })
+					.where(eq(works.id, id))
+					.run();
+				return opened(rowOf(db, id));
 			}),
 
 		/** Puts the existing draft in the works list, preserving its history. */

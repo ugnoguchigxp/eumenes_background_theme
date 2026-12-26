@@ -207,9 +207,10 @@ export function createFinishing(gl: WebGL2RenderingContext, clouds: Clouds) {
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	}
 	return {
+		turnTo: visions.turnTo,
 		/** `pixels`: device pixels per CSS pixel. */
-		paint(frame: Frame, pictures: Pictures, asked: Vision, pixels: number) {
-			const vision = visions.turnTo(asked, frame.still);
+		paint(frame: Frame, pictures: Pictures, pixels: number) {
+			const { vision } = frame;
 			if (vision === "none") paintPlain(frame, pictures);
 			else paintVision(vision, frame, pictures, pixels);
 			gl.bindVertexArray(null);

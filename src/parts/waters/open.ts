@@ -9,6 +9,7 @@ import {
 import { tiledNoiseGlsl } from "../noise";
 import { waterGlsl, waterKinds } from ".";
 import { REPEAT, type Water } from "./kinds";
+import { overMetal } from "../vision/metal-three";
 import { createSceneWaters } from "./three";
 import { common } from "../climate/glsl";
 import type { Atmosphere } from "../climate/atmosphere";
@@ -182,24 +183,26 @@ export function createOpenWater(
 		uSkyPicture: { value: picture },
 	};
 	const material = (part: WaterPart, hole?: { value: Vector4 }) =>
-		new ShaderMaterial({
-			uniforms: {
-				...shared,
-				...own,
-				...waters.uniforms(laid[part]),
-				...(hole && { uHole: hole }),
-			},
-			defines: hole ? { HOLED: "" } : {},
-			vertexShader: vertex,
-			fragmentShader: waterFragment(part, laid[part]),
-			// The river lies over the sea it runs into, thinning out.
-			...(part === "river" && {
-				transparent: true,
-				polygonOffset: true,
-				polygonOffsetFactor: -1,
-				polygonOffsetUnits: -1,
+		overMetal(
+			new ShaderMaterial({
+				uniforms: {
+					...shared,
+					...own,
+					...waters.uniforms(laid[part]),
+					...(hole && { uHole: hole }),
+				},
+				defines: hole ? { HOLED: "" } : {},
+				vertexShader: vertex,
+				fragmentShader: waterFragment(part, laid[part]),
+				// The river lies over the sea it runs into, thinning out.
+				...(part === "river" && {
+					transparent: true,
+					polygonOffset: true,
+					polygonOffsetFactor: -1,
+					polygonOffsetUnits: -1,
+				}),
 			}),
-		});
+		);
 	const materials = { sea: material("sea"), river: material("river") };
 	const holed: ShaderMaterial[] = [];
 	return {

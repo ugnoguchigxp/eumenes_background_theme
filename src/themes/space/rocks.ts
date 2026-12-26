@@ -1,3 +1,4 @@
+import { spaceMetal } from "./metal";
 import {
 	DynamicDrawUsage,
 	GLSL3,
@@ -59,6 +60,7 @@ flat in vec4 own;
 flat in vec3 paint;
 flat in vec2 way;
 flat in float size;
+${spaceMetal}
 uniform vec3 light;
 uniform float height;
 out vec4 result;
@@ -82,12 +84,17 @@ void main() {
 	n.xy = vec2(way.x * n.x - way.y * n.y, way.y * n.x + way.x * n.y);
 	float day = max(dot(n, light), 0.0);
 	vec3 colour = paint * (0.7 + 0.6 * noise(vec3(r * 5.0, own.z + 3.0))) * (0.012 + 1.05 * day);
+	if (uPolished) colour = polishedBody(paint,vec3(0.0),n,vec3(0.0,0.0,1.0),light,vec3(1.0),vec3(0.03),0.34);
 	float solid = inside * own.w / (1.0 + own.x * 0.7);
 	result = vec4(colour * solid, solid);
 }`;
 
 /** The debris sweeping by, in front of the worlds: all its pieces in one draw. */
-export function createRocks(plane: BufferGeometry, grain: Data3DTexture) {
+export function createRocks(
+	plane: BufferGeometry,
+	grain: Data3DTexture,
+	uPolished = { value: false },
+) {
 	const geometry = new InstancedBufferGeometry();
 	geometry.setAttribute("corner", plane.getAttribute("corner"));
 	geometry.setIndex(plane.index);
@@ -109,6 +116,7 @@ export function createRocks(plane: BufferGeometry, grain: Data3DTexture) {
 		vertexShader: vertex,
 		fragmentShader: fragment,
 		uniforms: {
+			uPolished,
 			grain: { value: grain },
 			aspect: { value: 1 },
 			height: { value: 1 },

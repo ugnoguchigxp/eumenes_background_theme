@@ -497,7 +497,7 @@
 							"id": "g8",
 							"do": "gesture",
 							"who": "houston",
-							"how": "refuse"
+							"how": "shrug"
 						}
 					]
 				},
@@ -772,7 +772,7 @@
 							"id": "e45",
 							"do": "feel",
 							"who": "houston",
-							"mood": "glad"
+							"mood": "relieved"
 						},
 						{
 							"id": "e46",
@@ -847,6 +847,12 @@
 							"voice": {
 								"read": "液体を寄付する前に、装置がじゅうぶんな速さで回るまで、お待ちください。"
 							}
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "mate",
+							"how": "listen"
 						}
 					]
 				},
@@ -931,7 +937,7 @@
 							"id": "g20",
 							"do": "gesture",
 							"who": "koch",
-							"how": "pose"
+							"how": "myself"
 						}
 					]
 				},

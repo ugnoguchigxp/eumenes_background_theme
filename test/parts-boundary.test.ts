@@ -113,6 +113,7 @@ const drawing = [
 	"vision/boards.ts",
 	"vision/fire-three.ts",
 	"vision/manga-three.ts",
+	"vision/metal-three.ts",
 	"vision/three.ts",
 	"waters/open.ts",
 	"waters/three.ts",

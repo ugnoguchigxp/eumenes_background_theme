@@ -304,6 +304,15 @@ void main() {
 	vec3 frameCol = vec3(0.46, 0.48, 0.50) * light;
 	float alpha = mix(clamp(0.18 + fresnel * 0.40 + frost * 0.25, 0.18, 0.72), 1.0, frame);
 	vec3 outCol = fogged(mix(glassCol, frameCol, frame), distance, view);
+	#ifdef POLISHED
+	n = dot(n,view) < 0.0 ? -n : n;
+	float rough = alloyFinish(n, 0.16 + 0.18*frost + 0.07*frame);
+	vec3 reflected = reflect(-view,n);
+	vec3 room = alloyRoom(0.48*sin(vWorld*0.05), reflected, rough, uSkyAmbient + 0.26, uGroundAmbient + 0.38);
+	room = mix(room, pow(max(skyAt(reflected),vec3(0.0)),vec3(2.2)), 0.45*(1.0-frame));
+	vec3 silver = alloyLit(alloyTint(tint), n, view, rough, room, uSunDir, uSunColour * sunRaw * 0.35);
+	outCol = fogged(pow(silver, vec3(1.0/2.2)), distance, view);
+#endif
 	gl_FragColor = vec4(outCol, alpha);
 	return;
 #endif

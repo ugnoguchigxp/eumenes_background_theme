@@ -14,7 +14,7 @@ import { TILE } from "../../parts/noise";
 import { flying, type FlightPose } from "./course";
 import type { FlightCountry } from "./environment";
 import { clouds, heightAt } from "./ground";
-import { air, header } from "./shaders";
+import { air, flightMetal, header } from "./shaders";
 
 /**
  * The birds seen from the flight (../../parts/birds). It is six times as fast as they are, and more: they are
@@ -76,12 +76,14 @@ uniform vec3 uCam;
 uniform sampler2D uPicture;
 out vec4 colour;
 ${air}
+${flightMetal}
 void main() {
 	float dist = length(vFromEye);
 	vec3 way = vFromEye / dist;
 	vec3 n = normalize(vFacing);
 	vec3 c = pow(texture(uPicture, vUv).rgb, vec3(2.2));
-	c *= sunLight() * max(dot(n, uSunDir), 0.0) + ambientOn(n);
+	if (uPolished) c = polishedLand(c,n,-way,1.0,alloyFinish(n,0.27),vec4(0.0));
+	else c *= sunLight() * max(dot(n, uSunDir), 0.0) + ambientOn(n);
 	colour = vec4(mix(c, hazeColour(way), 1.0 - exp(-airDepth(uCam, way, dist))), dist);
 }
 `;

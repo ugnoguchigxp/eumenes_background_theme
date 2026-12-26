@@ -13,6 +13,7 @@ import { colourOf, content, isLit, stream, turning } from "./changing";
 import type { HouseholdFile } from "./household";
 import { grainOf } from "./grain-glsl";
 import { floatsOf, heldOf, type Held, overOf, type Staged } from "./made";
+import { strung, strungOn } from "./strung";
 import { written } from "./written";
 
 type Rgb = readonly [number, number, number];
@@ -204,7 +205,9 @@ export const drawnBy =
 			put(
 				drawn(
 					thing.parts.filter(
-						({ on }) => on === undefined || !names.includes(on),
+						(part) =>
+							!(thing.strung && strungOn(part)) &&
+							(part.on === undefined || !names.includes(part.on)),
 					),
 					held,
 					make.grained,
@@ -214,6 +217,9 @@ export const drawnBy =
 			...rest,
 			lid: put(drawn(parts, held, make.grained)).object,
 		}));
+		const draws =
+			thing.strung &&
+			strung(held, (parts) => put(drawn(parts, held, make.grained)).object);
 		const text = thing.faces && put(written(thing.faces, held));
 		const ready = shapes ?? text?.ready;
 		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
@@ -275,6 +281,7 @@ export const drawnBy =
 			...(changes && { turns }),
 			...(works && { works }),
 			...(steered && { steers: steered }),
+			...(draws && { draws }),
 			...(make.wears && { wears: { on: make.wears } }),
 			...(text?.ready && { writes: text.set }),
 			...(within && {

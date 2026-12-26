@@ -10,6 +10,7 @@ import {
 	type Scene,
 	type WebGLRenderer,
 } from "three";
+import { overMetal } from "../../parts/vision/metal-three";
 import type { SceneSky } from "../../parts/sky/three";
 import { REPEAT } from "../../parts/waters/kinds";
 import { createSceneWaters } from "../../parts/waters/three";
@@ -101,6 +102,7 @@ export function surfaceLayer(
 				side: seen,
 			}),
 		);
+		overMetal(mesh.material);
 		mesh.frustumCulled = false;
 		mesh.visible = false;
 		scene.add(mesh);

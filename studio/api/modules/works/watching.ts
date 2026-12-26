@@ -18,13 +18,13 @@ type Watched = Pick<Judgement, "work" | "faults"> & {
 
 export async function watchSource(
 	{ kind, id }: WatchSource,
-	works: Pick<Works, "open" | "idOfEpisode">,
+	works: Pick<Works, "open" | "idInPlaceOf">,
 	voices: Pick<Voices, "track">,
 ): Promise<Watched> {
 	if (kind === "episodes") {
 		const original = await openEpisode(id);
 		if (!original) throw new HttpError(404, "このエピソードはありません。");
-		const linked = works.idOfEpisode(id);
+		const linked = works.idInPlaceOf(id);
 		if (linked)
 			return watchSource({ kind: "works", id: linked }, works, voices);
 		const work = episodeDraft(id, original);

@@ -3,6 +3,7 @@
  * what is asked for or tries it out reads the same table. All in numbers and names: metres, +y up, +z the front, its foot at
  * y = 0 and its middle over x = 0 and z = 0. How its stuffs are drawn is for whoever draws it.
  */
+import type { Surface } from "../../algorithms/floors";
 import { seeded } from "../../algorithms/limits";
 import type { Mesh } from "../../algorithms/mesh";
 import { randomOf } from "../../algorithms/random";
@@ -27,6 +28,12 @@ export type Part = {
 	turns?: Flat;
 	/** Other colours that are laid over its own, one after the other (./washes.ts). */
 	washes?: readonly Wash[];
+	/**
+	 * It is a floor, and this is its face: how it is laid, its pile, its pattern, the water on it, and what each of its
+	 * eight colours is of. Its shape says of each corner where that lies on it (`extra.on`). Whoever knows nothing of
+	 * floors has it all of its one stuff.
+	 */
+	laid?: { surface: Surface; tones: readonly StuffName[] };
 };
 /** Where a part turns, or is taken off if it does not turn. */
 export type Joint = {
@@ -126,8 +133,22 @@ export type Made = {
 	 * their way, as it stands while nobody does.
 	 */
 	steers?: { round: number; thick: number };
+	/**
+	 * It is a bow, and lies as it is strung. Its string goes from one of its `ends` to the other, the upper one first, and
+	 * is drawn at the `nock` by so much as `far`, away from the handle; the `arrow` lies on it there, and on the hand at
+	 * `rest`. Each half bends at the joints `up-0` and `down-0` and on, from the handle out, and moves `string-up` or `string-down` with it.
+	 */
+	strung?: {
+		ends: readonly [V, V];
+		nock: V;
+		far: number;
+		rest: V;
+		arrow: readonly Omit<Part, "on">[];
+	};
 	seconds?: readonly Second[];
 	faces?: readonly Face[];
+	/** It lies on the floor, and people walk on it: nobody has it in their hands. */
+	underfoot?: true;
 };
 export type Thing = Made & {
 	/** All that it takes up, shut: wide, high and deep. */

@@ -1,3 +1,4 @@
+import { spaceMetal } from "../metal";
 import { Vector2, Vector3, type BufferGeometry } from "three";
 import { createPlane } from "../passes";
 
@@ -6,6 +7,7 @@ import { createPlane } from "../passes";
  * top. They cover almost nothing: they only say that there is a ship round the viewer.
  */
 const frameFragment = `
+${spaceMetal}
 uniform float aspect;
 uniform vec2 sun;
 uniform vec3 sunlight;
@@ -27,14 +29,21 @@ void main() {
 	float lit = max(0.0, dot(n, normalize(vec3(sun, 0.35))));
 	vec3 light = sunlight * (0.9 * lit + 0.5 * pow(max(0.0, 1.0 - n.z), 3.0) * step(0.0, n.x * sun.x)) * (1.0 - tunnel)
 		+ gloom * 2.0 + vec3(0.56, 0.68, 0.84) * tunnel * (0.3 + 0.7 * smoothstep(0.2, -0.9, u));
-	result = vec4(paint * light * 1.4, 1.0) * solid;
+	vec3 c = paint * light * 1.4;
+	if (uPolished) c = polishedBody(paint, vec3(at,0.0)*0.2,n,vec3(0.0,0.0,1.0),
+		normalize(vec3(sun,0.35)),sunlight*(1.0-tunnel),gloom+light*0.12,0.21);
+	result = vec4(c, 1.0) * solid;
 }`;
 
 /** The narrowest area, width over height, in which the posts stand. */
 const widest = 1.2;
 
-export function createFrame(geometry: BufferGeometry) {
+export function createFrame(
+	geometry: BufferGeometry,
+	uPolished: { value: boolean },
+) {
 	const plane = createPlane(geometry, 12, frameFragment, {
+		uPolished,
 		sun: { value: new Vector2() },
 		sunlight: { value: new Vector3() },
 		gloom: { value: new Vector3() },

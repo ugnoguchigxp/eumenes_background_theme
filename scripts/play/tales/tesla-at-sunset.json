@@ -551,6 +551,12 @@
 							"voice": {
 								"read": "ああ、このみを、地面から持ち上げる翼は、無いのか。"
 							}
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "tesla",
+							"how": "myself"
 						}
 					]
 				},
@@ -639,7 +645,7 @@
 							"id": "g7",
 							"do": "gesture",
 							"who": "szigeti",
-							"how": "think"
+							"how": "peer"
 						}
 					]
 				},
@@ -809,10 +815,10 @@
 						},
 						{
 							"id": "g11",
-							"do": "gesture",
+							"do": "together",
 							"who": "manager",
-							"how": "point",
-							"to": "tesla"
+							"with": "tesla",
+							"how": "shake-hands"
 						}
 					]
 				},
@@ -864,7 +870,7 @@
 							"id": "g13",
 							"do": "gesture",
 							"who": "manager",
-							"how": "refuse"
+							"how": "shrug"
 						}
 					]
 				},

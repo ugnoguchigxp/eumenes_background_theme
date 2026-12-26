@@ -53,6 +53,7 @@ test("the patterns far off go on without a jump where the eye's place starts ove
 		"code",
 		"voxel",
 		"rust",
+		"metal",
 	] as const) {
 		const { differences, light, error } = await page.evaluate(
 			(vision) => window.crossings(vision, [100, 512, 1024, 1536, 98_304]),
@@ -63,6 +64,20 @@ test("the patterns far off go on without a jump where the eye's place starts ove
 		for (const difference of differences)
 			expect(difference, `${vision}: ${differences}`).toBeLessThan(0.001);
 	}
+});
+
+test("a polished surface doubles its turn, a rougher one spreads the light and grazing rays stay finite", async ({
+	page,
+}) => {
+	const { sharp, soft, angle, finite, error } = await page.evaluate(() =>
+		window.metalStrip(),
+	);
+	expect(error).toBe(0);
+	expect(finite).toBe(true);
+	expect(Math.abs(angle - 20)).toBeLessThan(0.15);
+	expect(sharp.peak).toBeGreaterThan(240);
+	expect(soft.peak).toBeLessThan(sharp.peak);
+	expect(soft.width).toBeGreaterThan(sharp.width);
 });
 
 test("the stars of a night sky stay white on a manga's ink", async ({

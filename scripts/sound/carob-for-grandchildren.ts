@@ -92,7 +92,7 @@ export const carobForGrandchildren = taleScore(
 			["「今度は、一粒が", "downpour-1", 1.6],
 			["rain startle pupil down", "grass-2", 0.35],
 			["「注文の多い人", "drizzle-1", 2.2],
-			["planting startle honi", "gasp-1"],
+			["planting startle honi back", "gasp-1"],
 			["「すると、岩が", "rock-1", 0.6],
 			["「すると、岩が", "snore-1", 4.6],
 			["pickUp grandson basket", "pods-1", 0.4],

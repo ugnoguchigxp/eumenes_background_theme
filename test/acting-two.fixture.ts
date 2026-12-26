@@ -38,6 +38,7 @@ export const names = [
 	"sword",
 	"blade",
 	"staff",
+	"bow",
 	"pistol",
 	"shield",
 	"barrel",

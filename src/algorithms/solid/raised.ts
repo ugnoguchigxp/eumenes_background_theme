@@ -1,39 +1,25 @@
 /** Drawings that have become flat things: cut out, with the holes in them, and their edges taken off. */
-import { listed, positive, within } from "../limits";
+import { counted, listed, positive, within } from "../limits";
 import { triangulated } from "../triangles";
 import { dot, mix, type V } from "../vector";
 import type { Drawn } from "./drawing";
+import { drawnIn, walked } from "./outlines";
 import { corner, face, four, taken, type Solid } from "./pieces";
 import type { Flat } from "./sections";
 
-/** How much of the room to the other side of a thing its bevel takes at the most, and how fast it may grow along an edge. */
-const SHARE = 0.55;
-const GROWS = 0.5;
-
-/** A ring as it is walked round with the thing to the left: its places, and the way each side of it looks. */
-function walked(ring: readonly Flat[], hole: boolean) {
-	const area = ring.reduce((sum, [a, b], i) => {
-		const [c, d] = ring[(i + 1) % ring.length]!;
-		return sum + a * d - c * b;
-	}, 0);
-	const at = area > 0 === hole ? ring.toReversed() : ring;
-	const long = at.map(([a, b], i) => {
-		const [c, d] = at[(i + 1) % at.length]!;
-		return Math.hypot(c - a, d - b);
-	});
-	const looks = at.map(([a, b], i): Flat => {
-		const [c, d] = at[(i + 1) % at.length]!;
-		if (!(long[i]! > 0))
-			throw new RangeError(`places ${i} and the next of a drawing are one`);
-		return [(d - b) / long[i]!, (a - c) / long[i]!];
-	});
-	return { at, long, looks };
-}
+/** How the edges of a raised drawing are taken off: rounded in so many steps, or cut off flat (`cut`). */
+type Edges = {
+	steps?: number;
+	cut?: boolean;
+	/** How much of the room to its other side it may take, where a thing is slim. */
+	share?: number;
+};
 
 /**
  * A drawing (an outline and the holes in it, as [x, y]) raised to a flat thing from `from` to `to` along z. `bevel`: metres
- * taken off its edges, less where it is slim or comes to a point. Where an outline turns by less than `soft` degrees, its
- * side looks round. `flush`: it lies on something with its back, which nobody sees and is left out.
+ * taken off its edges, less where it is slim or comes to a point; how, `edges` says. Where an outline turns by less than
+ * `soft` degrees, its side looks round. `flush`: it lies on something with its back, which nobody sees and is left out.
+ * `front`: the box for its front with the edges round that, if they are to be of something else.
  */
 export function raised(
 	out: Solid,
@@ -43,106 +29,107 @@ export function raised(
 		bevel = 0,
 		soft = 35,
 		flush = false,
-	}: { bevel?: number; soft?: number; flush?: boolean } = {},
+		edges: { steps = 1, cut = false, share } = {},
+		front = out,
+	}: {
+		bevel?: number;
+		soft?: number;
+		flush?: boolean;
+		edges?: Edges;
+		front?: Solid;
+	} = {},
 ) {
 	listed("rings of a drawing", drawing, 1, 1000);
 	positive("how thick a raised drawing is", to - from);
 	within("its bevel", bevel, 0, (to - from) / 2);
+	counted("steps over its edge", steps, 1, 24);
 	const rings = drawing.map((ring, i) => walked(ring, i > 0));
-	/** Places all along its edges, none so far from the next that a bevel could slip through; `side`: which edge that is. */
-	const all = rings.flatMap(({ at, long }, ring) =>
-		at.flatMap(([a, b], side) => {
-			const [c, d] = at[(side + 1) % at.length]!;
-			const many = bevel ? Math.min(100, Math.ceil(long[side]! / bevel)) : 1;
-			return Array.from({ length: many }, (_, k) => ({
-				a: mix(a, c, k / many),
-				b: mix(b, d, k / many),
-				ring,
-				side,
-				isEnd: !k,
-			}));
-		}),
-	);
+	const all = drawnIn(rings, bevel, share);
 	const least = Math.cos((soft * Math.PI) / 180);
-	const [front, back]: [Flat[][], number[]] = [[], []];
-	const fronts: number[] = [];
-	for (const [nth, { at, long, looks }] of rings.entries()) {
+	const inside: Flat[][] = [];
+	const [fronts, backs]: [number[], number[]] = [[], []];
+	for (const [nth, { at, looks }] of rings.entries()) {
+		const { ways, much, inner } = all[nth]!;
 		const many = at.length;
 		const last = (i: number) => (i + many - 1) % many;
-		/** From each place straight in, so far that both of its sides are one further in. */
-		const ways = looks.map((own, i): Flat => {
-			const before = looks[last(i)]!;
-			const by = Math.max(0.1, 1 + own[0] * before[0] + own[1] * before[1]);
-			return [-(own[0] + before[0]) / by, -(own[1] + before[1]) / by];
-		});
-		const much = at.map(([x, y], i) => {
-			const [wx, wy] = ways[i]!;
-			const far = Math.hypot(wx, wy);
-			if (!bevel || far < 1e-6) return 0;
-			// The largest circle that touches the edge here and has nothing of the edge in it.
-			let room = Infinity;
-			for (const { a, b, ring, side, isEnd } of all) {
-				// (The two edges that meet here are what it touches: only where they end is something else.)
-				if (!isEnd && ring === nth && (side === i || side === last(i)))
-					continue;
-				const ahead = ((a - x) * wx + (b - y) * wy) / far;
-				if (ahead > 1e-9)
-					room = Math.min(room, ((a - x) ** 2 + (b - y) ** 2) / (2 * ahead));
-			}
-			return Math.min(bevel, (SHARE * room) / far);
-		});
-		for (let k = 1; k < 2 * many; k++) {
-			const [i, j] = [k % many, 2 * many - 1 - k];
-			much[i] = Math.min(much[i]!, much[last(i)]! + GROWS * long[last(i)]!);
-			const own = j % many;
-			much[own] = Math.min(
-				much[own]!,
-				much[(own + 1) % many]! + GROWS * long[own]!,
-			);
-		}
-		/** The place that is left of the flat of it. */
-		const inner = at.map(([x, y], i): Flat => [
-			x + ways[i]![0] * much[i]!,
-			y + ways[i]![1] * much[i]!,
-		]);
-		/** Corners along its side, so high: the number of each as the side after it has it, and as the one before. */
-		const side = (up: (i: number) => number) => {
+		/**
+		 * Corners along its side, over its edge as far as `turn` (0: still on the side, to a quarter of a circle: on the
+		 * flat of it), and looking `lean` that way: the number of each as the side after it has it, and as the one before.
+		 */
+		const side = (box: Solid, way: 1 | -1, turn: number, lean = turn) => {
+			const [c, s] = [Math.cos(turn), Math.sin(turn)];
+			const [flat, over] = [Math.cos(lean), way * Math.sin(lean)];
 			const next: number[] = [];
 			const before = at.map(([x, y], i) => {
 				const [own, other] = [looks[i]!, looks[last(i)]!];
-				const place: V = [x, y, up(i)];
+				const [far, up] = [much[i]! * (1 - c), much[i]! * (1 - s)];
+				const place: V = [
+					x + ways[i]![0] * far,
+					y + ways[i]![1] * far,
+					way > 0 ? to - up : from + (flush ? 0 : up),
+				];
+				const look = ([a, b]: Flat): V => {
+					const long = Math.hypot(a, b);
+					return [(a / long) * flat, (b / long) * flat, over];
+				};
 				if (own[0] * other[0] + own[1] * other[1] > least)
-					return (next[i] = corner(out, place, [
-						own[0] + other[0],
-						own[1] + other[1],
-						0,
-					]));
-				next[i] = corner(out, place, [...own, 0]);
-				return corner(out, place, [...other, 0]);
+					return (next[i] = corner(
+						box,
+						place,
+						look([own[0] + other[0], own[1] + other[1]]),
+					));
+				next[i] = corner(box, place, look(own));
+				return corner(box, place, look(other));
 			});
 			return { next, before };
 		};
-		const flat = (z: number, look: 1 | -1) =>
-			inner.map(([x, y]) => corner(out, [x, y, z], [0, 0, look]));
-		const low = side((i) => from + (flush ? 0 : much[i]!));
-		const high = side((i) => to - much[i]!);
-		const top = flat(to, 1);
-		const foot = flush ? undefined : flat(from, -1);
+		/** What is left of the flat of it. */
+		const flat = (box: Solid, z: number, look: 1 | -1) =>
+			inner.map(([x, y]) => corner(box, [x, y, z], [0, 0, look]));
+		type Rim = ReturnType<typeof side>;
+		/** From rim to rim over an edge, and the flat after it. */
+		const edge = (box: Solid, way: 1 | -1, first: Rim) => {
+			const quarter = Math.PI / 2;
+			const pairs: [Rim, Rim][] = [];
+			if (cut && bevel)
+				pairs.push([
+					side(box, way, 0, quarter / 2),
+					side(box, way, quarter, quarter / 2),
+				]);
+			else
+				for (let k = 1, was = first; k < steps && bevel; k++) {
+					const own = side(box, way, (k / steps) * quarter);
+					pairs.push([was, own]);
+					was = own;
+				}
+			const cap = flat(box, way > 0 ? to : from, way);
+			if (!cut && bevel)
+				pairs.push([pairs.at(-1)?.[1] ?? first, { next: cap, before: cap }]);
+			return { pairs, cap };
+		};
+		const low = side(out, -1, 0);
+		const high = side(out, 1, 0);
+		const top = edge(front, 1, front === out ? high : side(front, 1, 0));
+		const foot = flush ? undefined : edge(out, -1, low);
 		for (let i = 0; i < many; i++) {
 			const j = (i + 1) % many;
-			four(out, low.next[i]!, low.before[j]!, high.before[j]!, high.next[i]!);
-			if (!bevel) continue;
-			four(out, high.next[i]!, high.before[j]!, top[j]!, top[i]!);
-			if (foot) four(out, low.next[i]!, low.before[j]!, foot[j]!, foot[i]!);
+			const between = (box: Solid, a: Rim, b: Rim) =>
+				four(box, a.next[i]!, a.before[j]!, b.before[j]!, b.next[i]!);
+			between(out, low, high);
+			for (const [a, b] of top.pairs) between(front, a, b);
+			for (const [a, b] of foot?.pairs ?? []) between(out, a, b);
 		}
-		front.push(inner);
-		fronts.push(...top);
-		if (foot) back.push(...foot);
+		inside.push(inner);
+		fronts.push(...top.cap);
+		if (foot) backs.push(...foot.cap);
 	}
-	const cut = triangulated(front.map((ring) => ring.flat()));
-	for (const own of flush ? [fronts] : [fronts, back])
-		for (let t = 0; t < cut.length; t += 3)
-			face(out, own[cut[t]!]!, own[cut[t + 1]!]!, own[cut[t + 2]!]!);
+	const cuts = triangulated(inside.map((ring) => ring.flat()));
+	for (const [box, own] of [
+		[front, fronts],
+		[out, backs],
+	] as const)
+		for (let t = 0; t < cuts.length && own.length; t += 3)
+			face(box, own[cuts[t]!]!, own[cuts[t + 1]!]!, own[cuts[t + 2]!]!);
 }
 
 /** Cuts every triangle through which a plane goes, `far` along `way`: a colour can change there. */

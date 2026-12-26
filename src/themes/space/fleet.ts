@@ -75,7 +75,10 @@ type Order = {
 };
 type Craft = Order & { model: Object3D; hide: Hide };
 
-function make({ kind, design, things = [] }: Order): Craft {
+function make(
+	{ kind, design, things = [] }: Order,
+	uPolished: { value: boolean },
+): Craft {
 	const model =
 		kind === "Moorings"
 			? buildMoorings(design, things)
@@ -85,7 +88,7 @@ function make({ kind, design, things = [] }: Order): Craft {
 		if (!(part instanceof Mesh)) return;
 		part.renderOrder = order;
 		part.receiveShadow = true;
-		dress(part.material as MeshStandardMaterial, hide);
+		dress(part.material as MeshStandardMaterial, hide, uPolished);
 	});
 	if (kind === "Swarm") {
 		// The star is drawn with the sky. Only depth hides the collectors behind its disc.
@@ -105,7 +108,11 @@ function make({ kind, design, things = [] }: Order): Craft {
  * orbit, ships on their lanes, and the small things moored round a facility. Each stands at its true distance and is lit by the system's
  * star from where the star stands; the near ones throw shadows on themselves and each other.
  */
-export function createFleet(renderer: WebGLRenderer, scene: Scene) {
+export function createFleet(
+	renderer: WebGLRenderer,
+	scene: Scene,
+	uPolished = { value: false },
+) {
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = PCFShadowMap;
 	renderer.shadowMap.autoUpdate = false;
@@ -172,7 +179,7 @@ export function createFleet(renderer: WebGLRenderer, scene: Scene) {
 	}
 	function build({ slot, ...order }: (typeof waiting)[number]) {
 		try {
-			const craft = make(order);
+			const craft = make(order, uPolished);
 			crafts[slot] = craft;
 			group.add(craft.model);
 		} catch (error) {
@@ -208,7 +215,7 @@ export function createFleet(renderer: WebGLRenderer, scene: Scene) {
 			// Building one takes a while: the page gets its turn before each.
 			for (const kind of kinds) {
 				await pause();
-				samples.add(make({ kind, design: 7 }).model);
+				samples.add(make({ kind, design: 7 }, uPolished).model);
 			}
 			group.add(samples);
 		},

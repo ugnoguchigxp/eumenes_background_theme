@@ -1,6 +1,7 @@
 import type { Program } from "../../parts/backdrop-gl";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 import type { SkyState } from "../../parts/sky/lamps";
+import type { Vision } from "../../parts/vision/kinds";
 import type { Vent } from "../../parts/volcano";
 import type { FlightPose } from "./course";
 import type { FlightCountry } from "./environment";
@@ -12,6 +13,7 @@ import type { View } from "./view";
 /** What one picture of the flight is drawn from, worked out once at its start (./scene.ts). */
 export type Frame = {
 	land: FlightCountry;
+	vision: Vision;
 	pose: FlightPose;
 	light: Atmosphere;
 	seconds: number;

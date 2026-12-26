@@ -1,5 +1,5 @@
 /**
- * What two do together: they hold hands, hug, dance or wrestle. Each finds by themselves where the two meet, from how both are built,
+ * What two do together: they hold hands, shake them, spell into them, hug, dance or wrestle. Each finds by themselves where the two meet, from how both are built,
  * so that their hands are at the same places. All places are from the middle between their own feet, on the ground there;
  * the other stands before them, and faces them.
  */
@@ -24,6 +24,8 @@ export type Other = Stature & { far: number; up: number };
 /** Seconds in which they come to it, and in which they let go. */
 const TIMES = {
 	"hold-hands": [1.3, 1.1],
+	"shake-hands": [1.05, 1],
+	"hand-spelling": [1.35, 1.2],
 	hug: [1.5, 1.4],
 	dance: [1.3, 1.1],
 	grapple: [1.1, 1.1],
@@ -171,6 +173,11 @@ function onOther(
 /** Metres to either side that hands meet; how high, for each metre that the eyes of both are; and metres from palm to palm. */
 const WIDE = { "hold-hands": 0.15, dance: 0.2 };
 const HIGH = 0.62;
+/** The same where one hand of each is enough: as high as an arm that is bent has it. */
+const HIGHER: Partial<Record<Pair["how"], number>> = {
+	"shake-hands": 0.655,
+	"hand-spelling": 0.7,
+};
 const THICK = 0.024;
 const HOLDS: How = {
 	aside: 34,
@@ -179,18 +186,24 @@ const HOLDS: How = {
 	firm: 1,
 	low: 0.9,
 };
-/** A hand that has the other's: those of whoever leads are under them. */
+type Holds = { touch: Touch; how: How };
+/** A hand that has the other's, if it has: those of whoever leads are under them. */
 function clasped(
 	own: Stature,
 	other: Other,
-	{ how, leads, sway }: Pair,
+	pair: Pair,
 	side: Side,
-): Touch {
+): Holds | undefined {
+	const { how, leads, sway } = pair;
 	const g = sideOf(side);
 	const theirs = other.eyes + other.up;
-	const high = (HIGH * (2 * own.eyes * theirs)) / (own.eyes + theirs);
+	const high =
+		((HIGHER[how] ?? HIGH) * (2 * own.eyes * theirs)) / (own.eyes + theirs);
+	const middle = new Vector3(0, high, other.far / 2);
+	if (how === "shake-hands") return shaken(middle, pair, side);
+	if (how === "hand-spelling") return spelt(middle, pair, side);
 	const under = leads ? -1 : 1;
-	return {
+	const touch = {
 		palm: new Vector3(
 			g * WIDE[how as keyof typeof WIDE] + 0.09 * sway,
 			high + (under * THICK) / 2 + 0.03 * sway * sway,
@@ -199,6 +212,81 @@ function clasped(
 		into: new Vector3(0, -under, 0),
 		about: THICK,
 		along: new Vector3(-0.18 * g, 0, 1).normalize(),
+	};
+	return { touch, how: HOLDS };
+}
+/** How often a hand is shaken in a second, and metres that it goes up and down. */
+const SHAKES = 1.75;
+const DEEP = 0.022;
+/** Their right hands, palm to palm, that go up and down and come to rest again. */
+function shaken(
+	middle: Vector3,
+	{ since, long }: Pair,
+	side: Side,
+): Holds | undefined {
+	if (side === "left") return undefined;
+	const [from, to] = [1, Math.max(2.2, long - 1.1)];
+	const goes =
+		eased(since, from, from + 0.3) * (1 - eased(since, to - 0.5, to));
+	middle.y += DEEP * goes * Math.sin(2 * Math.PI * SHAKES * (since - from));
+	middle.x -= THICK / 2;
+	const along = new Vector3(0.12, 0.06, 1).normalize();
+	return {
+		touch: { palm: middle, into: new Vector3(1, 0, 0), about: THICK, along },
+		how: { ...HOLDS, along, curl: 0.62 },
+	};
+}
+/** Metres that the hand which spells is over the palm that it spells into, how often it touches that in a second, and how far it goes about on it. */
+const OVER_PALM = 0.052;
+const TAPS = 2.6;
+const ABOUT = 0.014;
+/** The open hand of the one, that lies in the left of whoever leads; whose right one spells into it. */
+function spelt(
+	middle: Vector3,
+	{ leads, since, much }: Pair,
+	side: Side,
+): Holds | undefined {
+	// (It is the right one of whoever reads: to the left of whoever spells.)
+	const aside = 0.05;
+	if (!leads) {
+		if (side === "left") return undefined;
+		const along = new Vector3(0.25, 0.05, 1).normalize();
+		return {
+			touch: {
+				palm: middle.setX(-aside),
+				into: new Vector3(0, 1, 0),
+				about: THICK,
+				along,
+			},
+			how: { ...HOLDS, along, curl: 0.22 },
+		};
+	}
+	middle.x = aside;
+	if (side === "left") {
+		const along = new Vector3(-0.35, 0, 1).normalize();
+		middle.y -= THICK;
+		return {
+			touch: { palm: middle, into: new Vector3(0, 1, 0), about: THICK, along },
+			how: { ...HOLDS, along, curl: 0.5 },
+		};
+	}
+	// (No two letters are alike: now more of the fingers are bent, and now fewer.)
+	const letter =
+		0.5 + 0.5 * Math.sin(2.9 * since + 1.7 * Math.sin(1.3 * since));
+	const taps = Math.abs(Math.sin(Math.PI * TAPS * since));
+	middle.add(
+		new Vector3(
+			ABOUT * Math.sin(2.1 * since) - 0.035,
+			OVER_PALM + 0.016 * taps + 0.03 * (1 - much),
+			ABOUT * Math.sin(3.1 * since + 1) - 0.035,
+		),
+	);
+	const along = new Vector3(0.45, -0.42, 0.8).normalize();
+	const into = new Vector3(0.1, -1, 0);
+	into.addScaledVector(along, -along.dot(into)).normalize();
+	return {
+		touch: { palm: middle, into, along },
+		how: { ...HOLDS, along, aside: 52, curl: mix(0.3, 1.5, letter) },
 	};
 }
 
@@ -262,8 +350,10 @@ export function pairing(built: Built) {
 		pitch: 34 * much,
 		sinks: 0.12 * eased(much, 0.5, 1.6),
 	});
-	const clasps = (other: Other, pair: Pair, side: Side) =>
-		lowered(clasped(stature, other, pair, side), built);
+	const clasps = (other: Other, pair: Pair, side: Side) => {
+		const holds = clasped(stature, other, pair, side);
+		return holds && { ...holds, touch: lowered(holds.touch, built) };
+	};
 	const embraces = (other: Other, theirs: Lean, lies: Lies, side: Side) =>
 		lowered(embraced(other, theirs, lies, side), built);
 
@@ -274,8 +364,12 @@ export function pairing(built: Built) {
 			(much) => {
 				const bones = new Bones(built, built.idle.at(0));
 				stood(bones, built, feet, leant(bones, leans(much)));
-				const far = ({ side }: { side: Side }) =>
-					arm(bones, built, side, clasps(other, still, side), HOLDS).far;
+				const far = ({ side }: { side: Side }) => {
+					const holds = clasps(other, still, side);
+					return holds
+						? arm(bones, built, side, holds.touch, holds.how).far
+						: 0;
+				};
 				return Math.max(...sides.map(far));
 			},
 			0.9,
@@ -333,11 +427,15 @@ export function pairing(built: Built) {
 		const lay = (bones: Bones) => {
 			for (const { side } of sides) {
 				const lies = hugs?.lies[side];
-				const to = lies
-					? embraces(other, hugs!.theirs, lies, side)
+				const holds = lies
+					? {
+							touch: embraces(other, hugs!.theirs, lies, side),
+							how: ROUND[lies.over ? "over" : "under"].how,
+						}
 					: clasps(other, pair, side);
-				const how = lies ? ROUND[lies.over ? "over" : "under"].how : HOLDS;
-				laid(bones, arm(bones, built, side, to, how).turns, much);
+				if (!holds) continue;
+				const { touch, how } = holds;
+				laid(bones, arm(bones, built, side, touch, how).turns, much);
 			}
 		};
 		if (!sway) return { bent, feet, lay };
@@ -360,7 +458,13 @@ export function pairing(built: Built) {
 }
 
 /** What their head does of it. */
-export function nodded({ how, much, sway }: Pair): Quaternion {
+export function nodded({ how, much, sway, leads }: Pair): Quaternion {
+	if (how === "shake-hands") return about(X, 5 * much);
+	// (Whoever reads with a hand has their face up, as one who listens.)
+	if (how === "hand-spelling")
+		return about(X, (leads ? 6 : -4) * much).multiply(
+			about(Z, leads ? 0 : 6 * much),
+		);
 	// (Their brow is beside that of the other.)
 	if (how === "grapple")
 		return about(X, 4 * much).multiply(about(Z, -13 * much));

@@ -30,6 +30,7 @@ export function createOwnShip(
 	plane: BufferGeometry,
 	grain: Data3DTexture,
 	sky: CubeTexture,
+	uPolished = { value: false },
 ) {
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(
@@ -43,6 +44,7 @@ export function createOwnShip(
 		vertexShader: shipVertex,
 		fragmentShader: shipFragment,
 		uniforms: {
+			uPolished,
 			grain: { value: grain },
 			sky: { value: sky },
 			deck: { value: new Vector2(1, 1) },
@@ -63,7 +65,7 @@ export function createOwnShip(
 	const hull = new Mesh(buildHull(), material);
 	hull.frustumCulled = false;
 	hull.renderOrder = 10;
-	const frame = createFrame(plane);
+	const frame = createFrame(plane, uPolished);
 	scene.add(hull, frame.mesh);
 
 	return {

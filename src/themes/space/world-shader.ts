@@ -1,3 +1,4 @@
+import { spaceMetal } from "./metal";
 import { grainChunk } from "./passes";
 
 /** At most this many other worlds throw their shadow on one. */
@@ -12,6 +13,7 @@ export const CASTERS = 2;
  * GROUND: solid ground under air or none. GAS: a banded giant. Neither: a world under haze.
  */
 export const worldFragment = `
+${spaceMetal}
 uniform vec4 disc;
 uniform float away;
 uniform float pixel;
@@ -164,6 +166,7 @@ void main() {
 		float shine = lifted * (0.5 + 0.5 * smoothstep(0.0, 0.25, abs(dot(light, axis))))
 			* (1.0 + 1.5 * pow(behind, 5.0));
 		vec4 part = vec4(dust * (sunlight * shine * open_ + gloom), 1.0) * solid;
+		if (uPolished) part.rgb = solid * polishedBody(dust, q*0.2, axis, -u, light, sunlight*open_, gloom, 0.28) * lifted;
 		if (cross_ < hit || reach > 1.0) near_ = part;
 		if (reach > 1.0 && cross_ > away) { whole = part; near_ = vec4(0.0); }
 	}
@@ -336,7 +339,10 @@ void main() {
 		body = paint * shaded * (1.0 - veil) * (reaching * 1.62 * day + gloom)
 			+ vec3(0.86) * veilLit * veil * (lofty * 1.5 * day + gloom);
 		float facing = smoothstep(-0.1, 0.4, towards);
-		if (look.w > 0.0) {
+		if (uPolished) {
+			vec3 reflected = polishedBody(paint, n*0.35, transpose(turned)*up, -u, light, reaching*hills*seen, gloom, 0.25);
+			body = reflected * shaded * (1.0-veil) + vec3(0.86) * veilLit * veil * (lofty * 1.5 * day + gloom);
+		} else if (look.w > 0.0) {
 			// The star's own image: sharp on open water, a wide dull sheen on ice.
 			float wet = look.w > 0.5 ? (1.0 - smoothstep(0.5, 0.515, ground.a)) * (1.0 - veil) : 1.0;
 			float mirror = max(dot(n, normalize(light - u)), 0.0);
@@ -395,6 +401,7 @@ void main() {
 		float dusk = smoothstep(-twilight * 1.3, 0.25, towards);
 		float sight = 1.0 - exp(-depth * slant(mu, lowest * 1.6));
 		body = paint * (reaching * 1.5 * day * seen + gloom);
+		if (uPolished) body = polishedBody(paint,n*0.35,n,-u,light,reaching*seen,gloom,0.33);
 		body = mix(body, air.rgb * reaching * dusk * seen * ahead * 0.62, sight * 0.62);
 		body += curtains(p, towards, mu) * exp(-above / (0.5 * H));
 		#ifdef GAS

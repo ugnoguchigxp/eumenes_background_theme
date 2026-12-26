@@ -24,6 +24,9 @@ export const UPRIGHT: readonly Use[] = [
 	"ready",
 	"slash",
 	"parry",
+	"bend",
+	"string",
+	"shoot",
 ];
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
@@ -42,6 +45,7 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 	ready: "person",
 	slash: "person",
 	parry: "person",
+	toast: "person",
 };
 /** What has to be said in "on", and cannot be left out. */
 export const needsOn = (how: Use) =>
@@ -85,6 +89,7 @@ export function made(
 	if (how === "pour" && on !== undefined) return { what: on, much: 1 };
 	if (how === "drink" && was(what) > 0) return { what, much: was(what) * LEFT };
 	if (how === "eat") return { what, much: Math.min(1, was(what) + BITE) };
+	if (how === "string") return { what, much: 0 };
 	const much = WORKS[how] ?? WORN[how];
 	return much === undefined ? undefined : { what, much };
 }

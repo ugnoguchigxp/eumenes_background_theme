@@ -39,6 +39,14 @@ const shown = (how: string, count = 6, angles = [15, 80], more = {}) =>
 		angles,
 		more,
 	);
+/** The face and the hands of the same: each finger is seen. */
+const closer = (how: string, count = 4): Sheet =>
+	alone(
+		[{ do: "gesture", who, how }],
+		evenly(0, count, 0.46, 0.6),
+		[-25, 25, 75],
+		{ size: 0.85, middle: 1.26, columns: 12, people: [young, old, stout] },
+	);
 /** How somebody stands after their face has changed: so many seconds of it. */
 const stays = (mood: string, count = 12): Sheet =>
 	alone(
@@ -261,6 +269,22 @@ export const actings: Record<string, Sheet> = {
 	laugh: shown("laugh"),
 	weep: shown("weep"),
 	relief: shown("relief"),
+	myself: shown("myself"),
+	"face-palm": shown("face-palm"),
+	listen: shown("listen"),
+	shrug: shown("shrug"),
+	count: shown("count", 8),
+	"so-big": shown("so-big"),
+	peer: shown("peer"),
+	hush: shown("hush"),
+	kneel: shown("kneel", 8, [30, 90]),
+	"face-palm-close": closer("face-palm", 2),
+	"listen-close": closer("listen", 2),
+	"count-close": closer("count"),
+	"peer-close": closer("peer", 2),
+	"hush-close": closer("hush", 2),
+	"myself-close": closer("myself", 2),
+	"pose-close": closer("pose", 2),
 	search: shown("search", 8, [15, 75, -75]),
 	stretch: shown("stretch"),
 	doze: shown("doze", 10),
@@ -396,6 +420,12 @@ export const actings: Record<string, Sheet> = {
 	}),
 	"mend-chest": chore("wrench", "mend", { on: "chest" }),
 	"mend-kettle": chore("wrench", "mend", { on: "kettle", table: true }),
+	"shake-hands": against([
+		{ do: "together", who, with: "two", how: "shake-hands" },
+	]),
+	"hand-spelling": against([
+		{ do: "together", who, with: "two", how: "hand-spelling" },
+	]),
 	grapple: against([{ do: "together", who, with: "two", how: "grapple" }]),
 	ready: alone(
 		[{ do: "use", who, what: "blade", how: "ready" }],

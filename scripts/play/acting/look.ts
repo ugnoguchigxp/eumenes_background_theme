@@ -4,6 +4,7 @@
  */
 import { basename, join } from "node:path";
 import { chromium } from "@playwright/test";
+import { BOWS } from "../../../src/play";
 import { turn } from "../../workshop";
 import { actings } from "./look-actings";
 import type { Moment, Sheet } from "./look-page";
@@ -211,6 +212,19 @@ const armedWith = (what: string, how: string): Sheet => ({
 	],
 	columns: 12,
 });
+/** What is done with a bow, by the seconds since somebody began; it is strung, if it is to be shot with. */
+const withBow = (
+	how: "bend" | "string" | "shoot",
+	seconds: readonly number[],
+	angles: number[],
+): Sheet => ({
+	...armedWith("bow", how),
+	...(how !== "shoot" && { are: { bow: "unstrung" } }),
+	moments: seconds.map((s): Moment => [1, s / BOWS[how]]),
+	angles,
+	size: 2.3,
+	columns: seconds.length,
+});
 /** Who sits on something, from before them and from their side. */
 const seated = (what: string): Sheet => ({
 	...sat([]),
@@ -343,6 +357,15 @@ Object.assign(sheets, {
 	"crouch-front": paced("crouch", 0.3, 0.5, 14, 30),
 	aim: armedWith("pistol", "aim"),
 	guard: armedWith("shield", "guard"),
+	"bow-bend": withBow("bend", [0.6, 1.2, 2.4, 3.6, 4.4], [25, -60]),
+	"bow-string": withBow("string", [1.2, 1.9, 2.3, 2.7, 3.4], [25, -60]),
+	"bow-shoot": withBow(
+		"shoot",
+		[1.3, 1.9, 2.2, 2.5, 3.2, 3.74, 4.8, 5.3],
+		[10],
+	),
+	"bow-shoot-side": withBow("shoot", [1.5, 2.2, 3.2, 4], [70, -70]),
+	toast: armedWith("mug", "toast"),
 	"sit-chair": seated("chair"),
 	"sit-toilet": seated("toilet"),
 	"sit-settle": seated("settle"),

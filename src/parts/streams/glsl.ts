@@ -76,6 +76,14 @@ void main() {
 	float running = max(smoothstep(0.7 - 0.24 * rapid, 0.86 - 0.16 * rapid, torn) * min(rapid * 1.4, 1.0), churned) * mix(0.35, 0.9, fine);
 	float white = mix(running, falling, drop);
 	vec3 foam = mix(vec3(0.62, 0.68, 0.68), vec3(0.86, 0.89, 0.89), mix(0.6, sheet * 0.7 + 0.5 * thread, drop)) * light * mix(0.8, 0.92, drop);
+	#ifdef POLISHED
+	vec3 facet = alloyUnit(cross(dFdx(vWorld),dFdy(vWorld)));
+	n = alloyUnit(facet + vec3(-g.y,0.0,-g.x));
+	float rough = alloyFinish(n, 0.17 + 0.2 * white);
+	vec3 room = alloyRoom(0.48*sin(vWorld*0.05), reflect(-view,n), rough, uSkyAmbient + 0.26, uGroundAmbient + 0.38);
+	colour = pow(alloyLit(alloyTint(body), n, view, rough, mix(room, mirror*mirror, 0.55), uSunDir,
+		uSunColour * uSunStrength * 0.35 * (1.0 - shade*uShadowStrength)), vec3(1.0/2.2));
+#endif
 	colour = mix(colour, foam, white * 0.92);
 	alpha = mix(max(alpha, white * 0.9), max(0.12, white * 0.95), drop) * smoothstep(1.0, 0.86, abs(aside));
 	gl_FragColor = vec4(fogged(colour, dist, view), alpha);

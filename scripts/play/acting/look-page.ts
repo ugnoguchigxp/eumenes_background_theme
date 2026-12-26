@@ -34,6 +34,8 @@ export type Sheet = {
 	other?: Record<string, unknown>;
 	/** Where all are to begin with; else one at the washing place and the peach before them. */
 	begins?: Record<string, string>;
+	/** What of that is in its second state to begin with. */
+	are?: Record<string, string>;
 	/** Other things that are there, by the name of what each is; where, and what is asked of it. */
 	things?: Record<
 		string,
@@ -118,7 +120,7 @@ export async function draw(sheet: Sheet) {
 	let cell = 0;
 	let long = 0;
 	let made = 0;
-	const { other, framing, begins, things: more = {} } = sheet;
+	const { other, framing, begins, are, things: more = {} } = sheet;
 	for (const who of people) {
 		const cast = new Map<string, PersonDrawn>();
 		const things = new Map<string, PropDrawn>([
@@ -165,6 +167,7 @@ export async function draw(sheet: Sheet) {
 						stage: name,
 						time: "day",
 						begins: {
+							...(are && { are }),
 							at: {
 								...(begins ?? here),
 								...Object.fromEntries(

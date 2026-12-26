@@ -94,6 +94,8 @@ bun test --environment=jsdom --timeout=30000 test/tales.test.ts      # 間違い
 
 声の長さは、作るまで分からない。読点の多い台本は、見積もりより2割近く延びることがある（3本目は206秒の見積もりが242秒になった）。見積もりは190秒までにしておく。延びたら、声の速さではなく、言葉を削る。
 
+出会い、決心、作戦の理由まで削ると、話が唐突になる（`eight-barrels` で利用者が指摘、2026-12-26）。利用者が長さにこだわらないと言った題材は、`test/tales.test.ts` の `longer` に秒を書き、話に合う長さにする。例は[書き直しの記録](../../../spec/theater-eight-barrels-rewrite-2026-12-26.md)。
+
 ## 4. 音を付ける
 
 `scripts/sound/<作品>.ts` を `taleScore`（`scripts/sound/tale.ts`）で書き、`scripts/sound/scores.ts` に足す。手本は `coffee-refills.ts`。よく頼む音の種類（環境音、1回きりの音、短い合図の曲、BGM）は `scripts/sound/kinds.ts`、何本もの題材で鳴る音（足音、尻もち、時代ごとの合図、レジ、客席の笑い）は `scripts/sound/common.ts` にある。同じ文で頼む音は、ほかの題材から写されるので、LARM に頼み直さない。音はすべて MP3 で残す（利用者の決定、2026-12-25）。

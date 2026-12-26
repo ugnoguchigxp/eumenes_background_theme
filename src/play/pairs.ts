@@ -17,6 +17,16 @@ const all = {
 			"they take each other by both hands: to promise, to comfort or to part",
 		long: 4.8,
 	},
+	"shake-hands": {
+		means:
+			"they shake hands: to greet, to agree or to part, where people do that",
+		long: 3.4,
+	},
+	"hand-spelling": {
+		means:
+			'"who" spells words with their fingers into the open palm of "with", who can neither see nor hear, and reads them so',
+		long: 5,
+	},
 	hug: {
 		means: "they come close, and put their arms round each other",
 		long: 5,
@@ -38,11 +48,20 @@ export const PAIRS: Readonly<Record<Pairing, Plan>> = all;
 /** Metres that are left between two who hug, and how far they stand from each other else, as a part of what both reach. */
 const LEFT = 0.02;
 const APART = 0.62;
-const GRIPPED = 0.76;
+/** The same of others: further off, or nearer with but one hand of each in it; and metres that are left between them then at the least. */
+export const NEARER: Partial<Record<Pairing, number>> = {
+	grapple: 0.76,
+	"shake-hands": 0.5,
+	"hand-spelling": 0.44,
+};
+const ROOM = 0.09;
 const nearFor = (how: Pairing, a: Body, b: Body) =>
 	how === "hug"
 		? a.front + b.front + LEFT
-		: (how === "grapple" ? GRIPPED : APART) * (a.reach + b.reach);
+		: Math.max(
+				(NEARER[how] ?? APART) * (a.reach + b.reach),
+				how in NEARER ? a.front + b.front + ROOM : 0,
+			);
 /** Nobody takes a step for less, in metres; and how fast they take it, as a part of how fast they walk. */
 export const STEP = 0.03;
 const SLOW = 0.5;

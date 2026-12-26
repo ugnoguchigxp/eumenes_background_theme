@@ -697,7 +697,7 @@
 							"id": "g11",
 							"do": "gesture",
 							"who": "mark",
-							"how": "shake-head"
+							"how": "shrug"
 						}
 					]
 				},
@@ -720,7 +720,7 @@
 							"id": "g12",
 							"do": "gesture",
 							"who": "clerk",
-							"how": "cheer"
+							"how": "count"
 						}
 					]
 				},
@@ -771,7 +771,8 @@
 							"id": "g14",
 							"do": "gesture",
 							"who": "clerk",
-							"how": "pray"
+							"how": "kneel",
+							"to": "mark"
 						}
 					]
 				},
@@ -802,7 +803,7 @@
 							"id": "g15",
 							"do": "gesture",
 							"who": "breyer",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},

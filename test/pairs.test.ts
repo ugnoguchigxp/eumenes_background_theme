@@ -8,7 +8,7 @@ import {
 	sceneAt,
 	timetables,
 } from "../src/play";
-import { pairings } from "../src/play/pairs";
+import { NEARER, pairings } from "../src/play/pairs";
 import { kitchen } from "../src/stages/kitchen/plan";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { beat, body, type Loose } from "./play.fixture";
@@ -89,7 +89,7 @@ test.each(pairings)(
 		expect(far(one.at, other.at)).toBeCloseTo(
 			how === "hug"
 				? 2 * body.front + 0.02
-				: 2 * (how === "grapple" ? 0.76 : 0.62) * body.reach,
+				: 2 * (NEARER[how] ?? 0.62) * body.reach,
 			2,
 		);
 		for (const [a, b] of [

@@ -1,18 +1,24 @@
 /**
  * A thing (../../src/things) as a GLB for a web page, as small as it gets (./web-pack.ts): it takes a reader with meshopt,
  * as three.js has one. What is the same on both sides, before and behind or above and below is in it as one half, a
- * quarter or an eighth, and is there so many times, turned over.
+ * quarter or an eighth, and is there so many times, turned over. Parts that differ only in their colour are in it as one;
+ * what moves hangs on a node with the name of its joint, whose `extras` say how it turns.
  */
 import sharp from "sharp";
 import type { V } from "../../src/algorithms/vector";
 import { albedoOf, stuffOf } from "../../src/parts/household/kinds";
 import type { Part, Thing } from "../../src/things/kit/thing";
 import { colourAt } from "../../src/things/kit/washes";
-import { leastOf } from "./web-least";
+import { fewOf } from "./web-again";
+import { fewer, ready as simpler } from "./web-fewer";
+import { grouped } from "./web-group";
+import { type Least, leastOf, type Move } from "./web-least";
 import { packedForWeb, type Piece, ready, type Stuff } from "./web-pack";
 
 /** So many steps of a corner's place there are across the longest side: none is off by more than a fifth of a pixel, if that fills 512. */
 const ACROSS = 1200;
+/** So many times finer they are for what shines: on a screen one lies closely over the other. */
+const FINE = 8;
 /** So many texels across is the picture of colours that go over into one another. */
 const TEXELS = 32;
 
@@ -46,7 +52,7 @@ async function pictureOf(
 	const raw = { width: TEXELS, height: TEXELS, channels: 3 } as const;
 	return {
 		bytes: await sharp(texels, { raw })
-			.webp({ quality: 90, effort: 6, smartSubsample: true })
+			.webp({ quality: 86, effort: 6, smartSubsample: true })
 			.toBuffer(),
 		at: [x.from / metres, y.to / metres - up],
 		size: [x.long / metres, y.long / metres],
@@ -54,59 +60,184 @@ async function pictureOf(
 }
 type Span = { from: number; to: number; long: number };
 
-/** All of it, in at most a few KB. Of a thing with parts that move it is not made yet. */
-export async function webFileOf(
+/** So many bytes a small thing may take, as the user has it (2026-12-26): those that take more have fewer faces. */
+export const MOST = 10_000;
+/** Of a mark there are many on a page: it may take half of that, with a board and a foot too. */
+const MOST_OF: Record<string, number> = { logo: 5000 };
+/** A file is a few bytes longer on another machine, which rounds otherwise. */
+const SPARE = 0.01;
+/** By how much their faces may be off then, as a share of the longest side: less than a pixel, if that fills 512. */
+const OFF = [0, 0.0003, 0.0006, 0.001, 0.0015];
+
+/** All of it, as small as it gets without a change to its look. */
+export async function webFileOf(name: string, thing: Thing) {
+	await Promise.all([ready, simpler]);
+	const apart = (saves?: number) =>
+		thing.parts.flatMap((part) =>
+			(part.washes ? [leastOf(part)] : fewOf(part, saves)).map((least) => ({
+				...part,
+				least,
+			})),
+		);
+	/** Each part folded as a whole, and each taken apart into what is there again and what is not; none of these twice. */
+	const told = [
+		...new Map(
+			[
+				thing.parts.map((part) => ({ ...part, least: leastOf(part) })),
+				apart(),
+				apart(0),
+			].map((all) => [
+				JSON.stringify(
+					all.map(({ name, least: { shape, copies, moves } }) => [
+						name,
+						shape.index.length,
+						copies,
+						moves,
+					]),
+				),
+				all,
+			]),
+		).values(),
+	];
+	const most = MOST_OF[name] ?? MOST;
+	const fits = (bytes: Uint8Array) => bytes.length <= most * (1 - SPARE);
+	let last: Uint8Array<ArrayBuffer> | undefined;
+	for (const off of OFF) {
+		const metres = off * Math.max(...thing.size);
+		const [first, ...others] = await Promise.all(
+			told.map((parts) =>
+				piecesOf(
+					name,
+					thing,
+					off ? parts.map((part) => fewerOf(part, metres)) : parts,
+				),
+			),
+		);
+		// (Colours on corners take room as well: with few parts it is less if each stays by itself.)
+		const all = [
+			first!,
+			...[first!, ...others].map((it) => ({
+				...it,
+				pieces: grouped(it.pieces),
+			})),
+		]
+			.map((it) => ({
+				...it,
+				long: packedForWeb(it.whole, it.pieces, { draft: true }).length,
+			}))
+			.toSorted((a, b) => a.long - b.long);
+		if (off !== OFF.at(-1) && all[0]!.long > most * 1.15) continue;
+		// (Which is the least shows only when all is done to each of those that are about as small.)
+		const near = all.filter(({ long }) => long < all[0]!.long * 1.04);
+		const least = (isLarger: boolean) =>
+			near
+				.map(({ whole, pieces }) => packedForWeb(whole, pieces, { isLarger }))
+				.toSorted((a, b) => a.length - b.length)[0]!;
+		last = least(false);
+		if (fits(last)) return last;
+		// (A mark is not put on a floor, and what is about it on a page is as large as it is asked for.)
+		if (name in MOST_OF) last = least(true);
+		if (fits(last)) return last;
+	}
+	return last!;
+}
+
+const STAYS: Move = { grown: 1, by: [0, 0, 0] };
+type Own = Part & { least: Least };
+/** (Where a corner is on a picture is where it is: that may lie on fewer of them as well.) */
+const fewerOf = (part: Own, off: number): Own => {
+	const { least } = part;
+	// (Where one that is cut in half ends, it has to stay.)
+	const shape = fewer(least.shape, off, least.copies.length > 1);
+	return { ...part, least: { ...least, shape } };
+};
+
+async function piecesOf(
 	name: string,
-	{ parts, joints = [], size }: Thing,
+	{ joints = [], size }: Thing,
+	all: readonly Own[],
 ) {
-	if (joints.length)
-		throw new RangeError(`${name} has parts that move: not made for this yet`);
-	await ready;
 	const metres = +(Math.max(...size) / ACROSS).toPrecision(2);
-	const all = parts.map((part) => ({
-		...part,
-		least: leastOf(part),
-	}));
 	// (What is there above and below need not be moved, if its middle is that of all.)
 	const up = Math.round(
 		(all.find(({ least }) => least.copies.some((over) => over[1] < 0))?.least
 			.middle[1] ?? 0) / metres,
 	);
+	const hinges = joints.map(({ name, at, turns }) => ({
+		name,
+		at: at.map(
+			(v, k) => Math.round(v / metres) - (k === 1 ? up : 0),
+		) as never as V,
+		...(turns && {
+			extras: {
+				about: turns.about.map((v) => +v.toFixed(5)),
+				most: +turns.most.toFixed(5),
+			},
+		}),
+	}));
 	const stuffs = new Map<string, Stuff>();
 	const pieces: Piece[] = [];
 	for (const part of all) {
 		const { name, stuff, washes, least } = part;
-		const { shape, copies, middle } = least;
+		const { shape, copies, middle, moves = [STAYS] } = least;
 		const { rough, metal, thin, lit, hides = 1 } = stuffOf(stuff);
+		const fine = lit ? FINE : 1;
 		// (One whose colours are in a picture is white itself.)
 		const called = washes ? `${stuff}-washed` : stuff;
 		const own: Stuff = stuffs.get(called) ?? {
-			name: called,
+			name: stuff,
 			color: [...(washes ? [1, 1, 1] : albedoOf(stuff)), hides],
 			rough,
 			metal: Boolean(metal),
 			thin: Boolean(thin),
 			lit: Boolean(lit),
-			...(washes && { picture: await pictureOf(part, metres, up) }),
+			...(washes && {
+				picture: await pictureOf(part, metres / fine, up * fine),
+			}),
 		};
 		stuffs.set(called, own);
+		const on = hinges.findIndex(({ name }) => name === part.on);
+		if (part.on !== undefined && on < 0)
+			throw new Error(
+				`${name} moves with ${part.on}, and there is no such joint`,
+			);
+		// (The places of what moves are counted from its joint.)
+		const at = hinges[on]?.at ?? [0, 0, 0];
 		pieces.push({
 			name,
 			stuff: own,
-			position: shape.position.map(
-				(v, i) => v / metres - (i % 3 === 1 ? up : 0),
+			bodies: [
+				{
+					position: shape.position.map(
+						(v, i) => (v / metres - (i % 3 === 1 ? up : 0) - at[i % 3]!) * fine,
+					),
+					normal: shape.normal,
+					index: [...shape.index],
+					color: own.color,
+				},
+			],
+			copies: moves.flatMap(({ grown, by }) =>
+				copies.map((over) => {
+					// (Where the middle is that it is turned over about, and how far it has been moved, both as places are counted.)
+					const about = middle.map(
+						(v, k) => Math.round(v / metres) - (k === 1 ? up : 0) - at[k]!,
+					);
+					const moved = by.map((v, k) =>
+						Math.round(
+							v / metres + (grown - 1) * ((k === 1 ? up : 0) + at[k]!),
+						),
+					);
+					return {
+						over: over.map((v) => v * grown) as never as V,
+						by: over.map(
+							(v, k) => v * moved[k]! + (v < 0 ? 2 * about[k]! : 0) + 0,
+						) as never as V,
+					};
+				}),
 			),
-			normal: shape.normal,
-			index: [...shape.index],
-			copies: copies.map((over) => ({
-				over,
-				by: over.map((v, k) =>
-					v < 0
-						? 2 * (Math.round(middle[k]! / metres) - (k === 1 ? up : 0)) + 0
-						: 0,
-				) as never as V,
-			})),
+			...(on >= 0 && { on }),
+			...(lit && { fine }),
 		});
 	}
-	return packedForWeb(name, pieces, metres, up);
+	return { whole: { name, size: metres, up, hinges }, pieces };
 }

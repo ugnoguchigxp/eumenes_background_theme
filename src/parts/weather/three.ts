@@ -1,5 +1,9 @@
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import { createBackdropPost, type Finish } from "../post";
+import {
+	createBackdropPost,
+	type BackdropPostOptions,
+	type Finish,
+} from "../post";
 import { createGlassDrops } from "./glass-drops";
 import { createPrecipitation, type WeatherMotion } from "./precipitation";
 import type { Atmosphere } from "../climate/atmosphere";
@@ -55,25 +59,27 @@ export function createWeather(
 				Math.max(0, 1 - Math.abs(light.sun[1] - 0.15) * 3);
 			const bloomStrength = 0.22 + 0.48 * light.night + 0.18 * golden;
 			const bloomThreshold = 0.84 - 0.26 * light.night;
-			post.render(
-				() => {
-					renderer.autoClear = true;
-					renderer.render(scene, camera);
-					if (post.vision === "none")
-						precipitation.render(renderer, camera, light, clock, motion);
+			renderer.autoClear = true;
+			const options: BackdropPostOptions = {
+				metalScene: scene,
+				bloomStrength,
+				bloomThreshold,
+				still: motion.still,
+				view: {
+					camera,
+					eye: motion.origin,
+					metalLight: motion.tunnel
+						? { ...light, tunnel: motion.tunnel }
+						: light,
+					clock: motion.still ? 0 : clock,
+					painted,
 				},
-				{
-					bloomStrength,
-					bloomThreshold,
-					still: motion.still,
-					view: {
-						camera,
-						eye: motion.origin,
-						clock: motion.still ? 0 : clock,
-						painted,
-					},
-				},
-			);
+			};
+			post.render(() => {
+				renderer.render(scene, camera);
+				if (post.vision === "none")
+					precipitation.render(renderer, camera, light, clock, motion);
+			}, options);
 			if (
 				glassDrops &&
 				post.vision === "none" &&

@@ -88,7 +88,7 @@ export const gameBoyAndProteins = taleScore("game-boy-and-proteins", tale, {
 		["「チェスの賞金で", "bleeps-1", 5],
 		["「会社は、七桁", "cash-1", 1.6],
 		["「もったいない", "gasp-1"],
-		["「何に、乾杯", "clink-1", 2.4],
+		["pub use friend toast", "clink-1", 1.4],
 		["「玉突きの", "billiards-1", 0.2],
 		["「こっちが、くるっ", "boing-1", 5.6],
 		["「第二局", "stone-2", 5.4],

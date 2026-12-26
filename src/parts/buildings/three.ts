@@ -20,6 +20,7 @@ import {
 	Vector4,
 	type IUniform,
 } from "three";
+import { overMetal } from "../vision/metal-three";
 import type { ShadowMap } from "../sun-shadows";
 import {
 	buildingFragment,
@@ -124,6 +125,7 @@ export function createSceneBuildings(options: {
 		{ CLEAR_GLASS: "1" },
 		{ transparent: true, depthWrite: false, side: DoubleSide },
 	);
+	overMetal(clearGlass);
 	const sheet = signSheet();
 	const signUniforms = {
 		...options.uniforms,
@@ -152,6 +154,7 @@ export function createSceneBuildings(options: {
 			blendDst: OneMinusSrcAlphaFactor,
 		},
 	);
+	overMetal(films, false);
 	const dark = (defines: Record<string, string>) =>
 		new ShaderMaterial({
 			defines,

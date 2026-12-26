@@ -10,6 +10,7 @@ import {
 } from "./deeds";
 import { blowOf } from "./blows";
 import { bearerOf, between } from "./casting";
+import { archery } from "./archery";
 import { isBasin } from "./chores";
 import type { Edit } from "./edit";
 import { fallsTo, staggersTo } from "./falling";
@@ -617,6 +618,12 @@ function misused(
 				? three(said("held", [who, held]))
 				: heldBy(what, now) || reaches(who, what, stage, now) || wet(what);
 	if (held !== what) return three(said("notHeld", [who, what]));
+	if (archery(how)) {
+		const strung = !much.get(what);
+		if (how === "shoot")
+			return strung ? undefined : three(said("isNot", [what, "strung"]));
+		return strung ? three(said("already", [what, "strung"])) : undefined;
+	}
 	if (on === undefined) {
 		const at = now.at.get(who)!;
 		const { water, afloat } = stage.marks[at]!;
@@ -629,7 +636,8 @@ function misused(
 	const thing = things.includes(on) || !!own(stage.fixtures ?? {}, on);
 	if (wants !== (thing ? "thing" : "person"))
 		return three(said("onWhat", [how, wants!]));
-	if (on === who) return three(said("oneself", ["show"]));
+	if (on === who)
+		return three(said("oneself", [how === "toast" ? "gesture" : "show"]));
 	if (wants === "person") return undefined;
 	const taken = heldBy(on, now);
 	if (taken) return taken;

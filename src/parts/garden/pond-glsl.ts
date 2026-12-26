@@ -71,7 +71,9 @@ void main() {
 		seen += 0.25 * texture2D(uMirror, clamp(uv + vec2(0.0, drawn * (float(k) - 1.5)), 0.002, 0.998));
 	seen.rgb /= max(seen.a, 1e-3);
 	vec3 mirrored = mix(skyAt(back), seen.rgb, seen.a);
+	#ifndef POLISHED
 	mirrored += uSunColour * uGlint * (1.0 - seen.a) * 9.0 * pow(max(dot(back, uSunDir), 0.0), 900.0);
+	#endif
 	float back_ = thrownBack(up);
 	float deep = max(vDeep, 0.0);
 	float through = clearTo(deep, up);
@@ -82,6 +84,13 @@ void main() {
 	float edge = smoothstep(0.0, 0.035, vDeep);
 	vec3 own = mirrored * back_ + murk * (1.0 - back_) * (1.0 - through);
 	float covers = 1.0 - (1.0 - back_) * through;
+	#ifdef POLISHED
+	float rough = alloyFinish(n, 0.16);
+	vec3 sky = alloyRoom(0.48*sin(vWorld*0.05),back,rough,uSkyAmbient+0.26,uGroundAmbient+0.38);
+	vec3 room = mix(sky, mirrored*mirrored, 0.45 + 0.55*seen.a);
+	own = covers * pow(alloyLit(alloyTint(murk), n, view, rough, room, uSunDir,
+		uSunColour * uGlint * (1.0 - seen.a) * 0.35), vec3(1.0/2.2));
+#endif
 	gl_FragColor = vec4(mix(own, fogged(own / max(covers, 1e-3), dist, view) * covers, step(20.0, dist)), covers) * edge;
 }
 `;
@@ -172,6 +181,13 @@ void main() {
 	float nets = 1.0 + 0.35 * clamp((lean.x + lean.y) * 30.0, -1.0, 1.0);
 	vec3 lit = uSkyAmbient * (0.55 + 0.45 * n.y) + uSunColour * uSunStrength * max(dot(n, uSunDir), 0.0) * nets * (1.0 - 0.9 * shade * uShadowStrength);
 	float covers = clearTo(vDeep, up) * exp(-vDeep * 0.9) * (1.0 - thrownBack(up));
-	gl_FragColor = vec4(colour * lit * vec3(0.92, 1.0, 0.86), 1.0) * covers;
+	#ifdef POLISHED
+	float rough = alloyFinish(n,0.23);
+	vec3 room = alloyRoom(0.48*sin(vWorld*0.05),reflect(-view,n),rough,uSkyAmbient+0.26,uGroundAmbient+0.38);
+	colour = pow(alloyLit(alloyTint(colour*colour), n, view, rough, room, uSunDir, uSunColour*uSunStrength*0.35), vec3(1.0/2.2));
+#else
+	colour *= lit * vec3(0.92, 1.0, 0.86);
+#endif
+	gl_FragColor = vec4(colour, 1.0) * covers;
 }
 `;

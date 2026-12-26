@@ -8,6 +8,7 @@ import {
 import { done, drawAhead, pause } from "../../parts/compile-ahead";
 import { createSceneRange } from "../../parts/mountains/three";
 import { createBackdropPost } from "../../parts/post";
+import { overMetal } from "../../parts/vision/metal-three";
 import type { Look } from "../../parts/vision/kinds";
 import { createAnimals } from "./animals/layer";
 import { bubbleLayer, bubblesAbout } from "./bubbles";
@@ -124,6 +125,9 @@ function buildSea(
 	);
 	const bubbles = bubbleLayer(scene, shared, seed);
 	const { pane, glassUniforms } = glassPane(scene, full);
+	overMetal(pane.material, false);
+	overMetal(specks.material, false);
+	overMetal(bubbles.mesh.material, false);
 
 	let width = 1;
 	let height = 1;
@@ -324,12 +328,23 @@ function buildSea(
 					renderer.render(scene, camera);
 				},
 				{
+					metalScene: scene,
 					bloomStrength,
 					bloomThreshold,
 					still: frame.still,
 					view: {
 						camera,
 						clock: frame.still ? 0 : time,
+						metalLight: air
+							? optics.sky
+							: {
+									sun: [-forward.x, -forward.y + 0.42, -forward.z],
+									sunColour: [0.74, 0.9, 1],
+									sunStrength: 0.3 + 0.65 * optics.lamps,
+									skyAmbient: [0.18, 0.39, 0.55],
+									groundAmbient: [0.07, 0.15, 0.19],
+									reach: Math.max(45, seen * 1.6),
+								},
 						// Bubbles and what drifts by have no depth of their own.
 						painted: [0.4, 0],
 					},

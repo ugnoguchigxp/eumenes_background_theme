@@ -553,7 +553,7 @@
 							"id": "e14",
 							"do": "feel",
 							"who": "jobs",
-							"mood": "glad"
+							"mood": "smirk"
 						},
 						{
 							"id": "e15",
@@ -632,10 +632,15 @@
 						},
 						{
 							"id": "g7",
+							"do": "look",
+							"who": "aide",
+							"at": "jobs"
+						},
+						{
+							"id": "m1",
 							"do": "gesture",
 							"who": "aide",
-							"how": "point",
-							"to": "jobs"
+							"how": "peer"
 						}
 					]
 				},
@@ -669,7 +674,7 @@
 							"id": "e24",
 							"do": "gesture",
 							"who": "aide",
-							"how": "despair"
+							"how": "face-palm"
 						},
 						{
 							"id": "e25",
@@ -909,9 +914,10 @@
 						},
 						{
 							"id": "g13",
-							"do": "gesture",
-							"who": "sculley",
-							"how": "thumbs-up"
+							"do": "together",
+							"who": "jobs",
+							"with": "sculley",
+							"how": "shake-hands"
 						}
 					]
 				},
@@ -1028,7 +1034,7 @@
 							"id": "e55",
 							"do": "feel",
 							"who": "jobs",
-							"mood": "troubled"
+							"mood": "sad"
 						},
 						{
 							"id": "e56",
@@ -1119,7 +1125,7 @@
 							"id": "g20",
 							"do": "gesture",
 							"who": "sculley-old",
-							"how": "shy"
+							"how": "shrug"
 						}
 					]
 				},

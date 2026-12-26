@@ -51,6 +51,7 @@ vec3 sourWater(float deep, vec3 view, float sun) {
 	vec3 r = reflect(-view, vec3(0.0, 1.0, 0.0));
 	float mirrors = 0.02 + 0.98 * pow(1.0 - max(view.y, 0.0), 5.0);
 	vec3 lit = milk * (sunLight() * max(uSunDir.y, 0.0) * sun + ambientOn(vec3(0.0, 1.0, 0.0)));
+	if (uPolished) return polishedLand(milk, vec3(0.0,1.0,0.0),view,sun,0.2,vec4(skyColour(r),0.55));
 	return mix(lit, skyColour(r), mirrors * 0.5);
 }
 vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
@@ -145,6 +146,7 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 
 	float open = clamp(0.5 + 0.5 * smoothstep(-170.0, 60.0, relief), 0.0, 1.0) * (0.75 + 0.25 * n.y);
 	vec3 c = stone * (sunLight() * max(dot(rn, uSunDir), 0.0) * sun + ambientOn(rn) * open);
+	if (uPolished) c = polishedLand(stone,rn,view,sun,0.33,vec4(0.0)) * open;
 	// What the lava throws on the land: a run on its banks, a lake on its crater's walls, a fountain
 	// on the slopes round it.
 	float cooled = 1.0 - 0.8 * v.cooling;

@@ -327,15 +327,10 @@
 						},
 						{
 							"id": "g2",
-							"do": "gesture",
-							"who": "helen",
-							"how": "bow"
-						},
-						{
-							"id": "g3",
-							"do": "gesture",
+							"do": "together",
 							"who": "anne",
-							"how": "bow"
+							"with": "helen",
+							"how": "hand-spelling"
 						}
 					]
 				}
@@ -391,7 +386,7 @@
 							"id": "g4",
 							"do": "gesture",
 							"who": "helen",
-							"how": "think"
+							"how": "shrug"
 						}
 					]
 				},
@@ -546,6 +541,13 @@
 							"id": "e29",
 							"do": "narrate",
 							"text": "英語では、青は『ゆううつ』、赤は『怒る』という意味にもなります。それを踏まえて、お聞きください。"
+						},
+						{
+							"id": "m1",
+							"do": "together",
+							"who": "anne",
+							"with": "helen",
+							"how": "hand-spelling"
 						}
 					]
 				},
@@ -681,6 +683,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "レーニン、エジソン、チャップリン。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "helen",
+							"how": "count"
 						}
 					]
 				},
@@ -711,7 +719,7 @@
 							"id": "g9",
 							"do": "gesture",
 							"who": "anne",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},
@@ -920,6 +928,12 @@
 							"do": "say",
 							"who": "helen",
 							"text": "人の命の温かい脈を、まわりじゅうに感じるのです。"
+						},
+						{
+							"id": "m3",
+							"do": "gesture",
+							"who": "helen",
+							"how": "myself"
 						}
 					]
 				},

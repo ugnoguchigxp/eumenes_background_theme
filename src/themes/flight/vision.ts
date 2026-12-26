@@ -205,6 +205,8 @@ const fragments = {
 	pixel: host + visionPictures.pixel + paint,
 	voxel: host + visionPictures.voxel + paint,
 	rust: host + visionPictures.rust + paint,
+	// The surfaces have already reflected the sky, before air and clouds were laid over them.
+	metal: host + "vec3 vision(vec2 uv) { return shownAt(uv); }" + paint,
 	sketch: host + sketchPicture + keep,
 	dots: host + blockSteps.pixel[0]! + keep,
 	gather: host + blockSteps.voxel[0]! + keep,
@@ -223,6 +225,7 @@ const needed: Record<Shown, readonly Name[]> = {
 	pixel: ["dots", "pixel", "show"],
 	voxel: ["gather", "planes", "cubes", "keep", "voxel", "show"],
 	rust: ["rust", "show"],
+	metal: ["metal", "show"],
 };
 
 export type FlightView = {

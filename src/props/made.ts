@@ -387,9 +387,10 @@ export const risesOf = (held: Held) => held.thing.size[1] - draughtOf(held);
 
 /** The two states that it has, if any: it can be filled, it is drawn open, or it is turned on. */
 export function statesOf({
-	thing: { fills, works, joints = [] },
+	thing: { fills, works, strung, joints = [] },
 }: Held): readonly [State, State] | undefined {
 	if (fills) return ["empty", "full"];
+	if (strung) return ["strung", "unstrung"];
 	if (!works) return undefined;
 	return joints.some(({ name }) => name === "door")
 		? ["closed", "open"]

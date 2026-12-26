@@ -230,11 +230,11 @@
 		},
 		{
 			"id": "bow",
-			"name": "弓（のつもりの棒）",
-			"prop": "staff",
+			"name": "弓",
+			"prop": "bow",
 			"values": {
-				"long": 1.2,
-				"like": "branch",
+				"long": 1.4,
+				"like": "recurved",
 				"wood": "walnut"
 			}
 		},
@@ -455,7 +455,7 @@
 							"id": "g5",
 							"do": "gesture",
 							"who": "penelope",
-							"how": "whisper"
+							"how": "hush"
 						}
 					]
 				},
@@ -514,6 +514,9 @@
 					"penelope": "behind-table",
 					"tub": "floor-middle",
 					"bow": "floor-middle-beside"
+				},
+				"are": {
+					"bow": "unstrung"
 				}
 			},
 			"beats": [
@@ -596,7 +599,7 @@
 							"id": "g7",
 							"do": "gesture",
 							"who": "beggar",
-							"how": "whisper"
+							"how": "hush"
 						}
 					]
 				},
@@ -640,6 +643,19 @@
 							"who": "penelope",
 							"how": "point",
 							"to": "bow"
+						},
+						{
+							"id": "m1",
+							"do": "walk",
+							"who": "nurse",
+							"to": "behind-table-beside",
+							"pace": "fast"
+						},
+						{
+							"id": "m3",
+							"do": "walk",
+							"who": "beggar",
+							"to": "floor-middle"
 						}
 					]
 				},
@@ -674,6 +690,13 @@
 							"do": "say",
 							"who": "suitor",
 							"text": "ぐっ……ぬぬぬ……。"
+						},
+						{
+							"id": "m2",
+							"do": "use",
+							"who": "suitor",
+							"what": "bow",
+							"how": "bend"
 						}
 					]
 				},
@@ -682,9 +705,10 @@
 					"events": [
 						{
 							"id": "e34",
-							"do": "putDown",
+							"do": "give",
 							"who": "suitor",
-							"what": "bow"
+							"what": "bow",
+							"to": "beggar"
 						},
 						{
 							"id": "e35",
@@ -720,9 +744,21 @@
 						},
 						{
 							"id": "g9",
-							"do": "gesture",
+							"do": "use",
 							"who": "beggar",
-							"how": "fist-pump"
+							"what": "bow",
+							"how": "string"
+						},
+						{
+							"id": "m4",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "m5",
+							"do": "walk",
+							"who": "suitor",
+							"to": "by-the-window"
 						}
 					]
 				},
@@ -749,10 +785,15 @@
 						},
 						{
 							"id": "g10",
-							"do": "gesture",
+							"do": "use",
 							"who": "beggar",
-							"how": "point",
-							"to": "suitor"
+							"what": "bow",
+							"how": "shoot"
+						},
+						{
+							"id": "m6",
+							"do": "shot",
+							"shot": "wide"
 						}
 					]
 				},
@@ -974,7 +1015,7 @@
 							"id": "e60",
 							"do": "feel",
 							"who": "penelope",
-							"mood": "glad"
+							"mood": "smirk"
 						},
 						{
 							"id": "e61",
@@ -1020,6 +1061,12 @@
 							"id": "e64",
 							"do": "narrate",
 							"text": "それを知っているのは、夫婦だけ。怒り方が、本物でした。"
+						},
+						{
+							"id": "m7",
+							"do": "gesture",
+							"who": "odysseus",
+							"how": "face-palm"
 						}
 					]
 				},

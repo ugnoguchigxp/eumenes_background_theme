@@ -156,6 +156,13 @@ vec3 waterLit(Wet w, vec3 view, float dist, float footprint, float sun) {
 	}
 	vec3 c = mix(body, seen, fresnel);
 	c += sunLight() * sun * spec * (1.0 - uNight * 0.6);
+#ifdef POLISHED_WAVES
+	if (uPolished) c = polishedLand(body, n, view, sun, clamp(0.16 + sqrt(s2),0.16,0.42), vec4(seen,0.74));
+#elif defined(POLISHED)
+	float rough = clamp(0.16 + sqrt(s2),0.16,0.42);
+	vec3 room = alloyRoom(vec3(0.0), r, rough, skyLight()+0.2, vec3(0.36));
+	c = alloyLit(alloyTint(body), n, view, rough, mix(room,seen,0.74), uSunDir, sunLight()*sun*0.28);
+#endif
 	${
 		crests
 			? `// Sunlight through the thin top of a wave, green-blue, brightest looking toward the sun.

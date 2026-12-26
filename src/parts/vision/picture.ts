@@ -4,6 +4,7 @@ import { fireColour, fireParts, fireShown } from "./fire";
 import { hologramPicture } from "./hologram";
 import type { Vision } from "./kinds";
 import { mangaPage, mangaSketch } from "./manga";
+import { metalPicture } from "./metal-picture";
 import { visionPatterns } from "./patterns";
 import { rustPicture } from "./rust";
 
@@ -294,7 +295,7 @@ export const sketchPicture = seen + mangaSketch;
 /** The whole shader that tells the cubes, once those are made; what keeps them is keepCubes (./blocks.ts). */
 export const cubesStep = seen + cubesPicture;
 
-/** The last picture of each vision; all but lines, code, light and rust need others made first. */
+/** The last picture of each vision; all but lines, code, light, rust and metal need others made first. */
 export const visionPictures: Record<Exclude<Vision, "none">, string> = {
 	anime: seen + animeCel,
 	manga: seen + mangaPage,
@@ -305,6 +306,7 @@ export const visionPictures: Record<Exclude<Vision, "none">, string> = {
 	pixel: seen + blockPictures.pixel.shown,
 	voxel: seen + blockPictures.voxel.shown,
 	rust: seen + rustPicture,
+	metal: seen + metalPicture,
 };
 
 /** How each is brought to the screen: what glows of it, and from how bright on. */
@@ -321,6 +323,7 @@ export const visionBloom: Record<
 	pixel: { bloomStrength: 0, bloomThreshold: 1 },
 	voxel: { bloomStrength: 0, bloomThreshold: 1 },
 	rust: { bloomStrength: 0.18, bloomThreshold: 0.8 },
+	metal: { bloomStrength: 0, bloomThreshold: 1 },
 };
 
 /** As vOnNet has it (./patterns). */

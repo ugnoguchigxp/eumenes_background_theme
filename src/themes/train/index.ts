@@ -176,7 +176,7 @@ export function createTrain(
 					: "";
 			}
 			if (!still) ride.step(step);
-			const clock = seconds - begun;
+			const clock = still ? 0 : seconds - begun;
 			// A carriage sways a little, more at speed.
 			const pace = ride.speed / CRUISE;
 			const sway = still

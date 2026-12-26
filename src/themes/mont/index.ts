@@ -267,7 +267,7 @@ export function createMont(
 				// (The first picture of a way is made whole, while nothing shows.)
 				const whole = still || !drawn || canvas.style.opacity === "0";
 				pose = walker.pose(step, whole);
-				scene.draw(pose, seconds - begun, sky, whole, step);
+				scene.draw(pose, still ? 0 : seconds - begun, sky, whole, step);
 				drawn = true;
 			} catch (error) {
 				giveUp(error);

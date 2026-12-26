@@ -34,11 +34,22 @@ import {
 
 type Shown = Exclude<Vision, "none">;
 
+type MetalLighting = {
+	sun: ArrayLike<number>;
+	sunColour: ArrayLike<number>;
+	sunStrength: number;
+	skyAmbient: ArrayLike<number>;
+	groundAmbient: ArrayLike<number>;
+	reach?: number;
+	tunnel?: number;
+};
+
 /** Where the picture was drawn from, for painting it anew. */
 export type VisionView = {
 	camera: PerspectiveCamera | OrthographicCamera;
 	/** The eye in the world, in metres, where the scene's own origin moves; the camera's place otherwise. */
 	eye?: ArrayLike<number>;
+	metalLight?: MetalLighting;
 	/** Seconds; the same for as long as the picture is to stand still. */
 	clock: number;
 	/** The picture's pixels to one of the page's; 1 if not said. */
@@ -147,6 +158,12 @@ export function createVisionPass(
 		uTurn: { value: 0 },
 		uPainted: { value: new Vector2() },
 		uWide: { value: 900 },
+		uKeyDirection: { value: new Vector3() },
+		uKeyColour: { value: new Vector3() },
+		uAboveMetal: { value: new Vector3() },
+		uBelowMetal: { value: new Vector3() },
+		uMetalReach: { value: 900 },
+		uMetalTunnel: { value: 0 },
 	};
 	const boards = createBoards(renderer, uniforms);
 	let full: WebGLRenderTarget | undefined;
@@ -180,7 +197,7 @@ export function createVisionPass(
 	function paintAs(
 		vision: Shown,
 		source: WebGLRenderTarget,
-		{ camera, eye, clock, painted, pixels = 1, figure }: VisionView,
+		{ camera, eye, clock, painted, metalLight, pixels = 1, figure }: VisionView,
 	) {
 		const picture = pictureOf(source);
 		const u = uniforms;
@@ -213,6 +230,23 @@ export function createVisionPass(
 		// Every vision of a thing by itself reaches its places by it, not only dots and cubes.
 		u.uOut.value.fromArray(sight.out);
 		u.uLevel.value = figure && level ? 1 : 0;
+		if (vision === "metal") {
+			u.uKeyDirection.value
+				.fromArray(metalLight?.sun ?? [-0.5, 0.8, 0.5])
+				.normalize();
+			u.uKeyColour.value
+				.fromArray(metalLight?.sunColour ?? [1, 0.98, 0.94])
+				.multiplyScalar(0.35 * (metalLight?.sunStrength ?? 1));
+			u.uAboveMetal.value
+				.fromArray(metalLight?.skyAmbient ?? [0.48, 0.55, 0.65])
+				.multiplyScalar(1.15)
+				.addScalar(0.26);
+			u.uBelowMetal.value
+				.fromArray(metalLight?.groundAmbient ?? [0.4, 0.37, 0.34])
+				.addScalar(0.38);
+			u.uMetalReach.value = metalLight?.reach ?? 900;
+			u.uMetalTunnel.value = metalLight?.tunnel ?? 0;
+		}
 		if (vision === "flame") {
 			const away = figure?.away ?? 1;
 			fire.burn(
@@ -263,7 +297,12 @@ export function createVisionPass(
 			still: boolean,
 			source: WebGLRenderTarget,
 			view: VisionView,
+			metalAtSource = false,
 		): Vision {
+			if (metalAtSource && next === "metal") {
+				if (pending !== next) drop();
+				return (current = pending = next);
+			}
 			if (next === current) {
 				pending = next;
 				// Also what a vision left behind that was given up while it was made ready.

@@ -1,4 +1,5 @@
 import { Vector2, Vector3, type MeshStandardMaterial } from "three";
+import { spaceMetal } from "./metal";
 import type { Vec3 } from "./camera";
 
 /** three.js looks along -z where the voyage flies along +z. */
@@ -17,16 +18,19 @@ export const area = { value: new Vector2(1, 1) };
 export function dress(
 	material: MeshStandardMaterial,
 	hide: Hide,
+	uPolished: { value: boolean },
 	/** Rough stone: what the sky sheds on it comes mostly from above, so that it keeps a shape in the shade. */
 	stony = false,
 ) {
 	material.onBeforeCompile = (shader) => {
 		shader.uniforms.uHide = hide;
+		shader.uniforms.uPolished = uPolished;
 		shader.uniforms.uArea = area;
 		shader.fragmentShader = shader.fragmentShader
 			.replace(
 				"void main() {",
-				`uniform vec3 uHide;
+				`${spaceMetal}
+uniform vec3 uHide;
 uniform vec2 uArea;
 void main() {
 	if (uHide.z > 0.0
@@ -34,7 +38,16 @@ void main() {
 			)
 			.replace(
 				"#include <opaque_fragment>",
-				`#include <opaque_fragment>
+				`if (uPolished) {
+		vec3 lampWay = vec3(0.0,1.0,0.0), lampLight = vec3(0.0);
+		#if NUM_DIR_LIGHTS > 0
+			lampWay = directionalLights[0].direction;
+			lampLight = directionalLights[0].color;
+		#endif
+		outgoingLight = polishedBody(diffuseColor.rgb, vec3(0.0), normal, normalize(vViewPosition),
+			lampWay, lampLight, reflectedLight.indirectDiffuse*0.5, alloyFinish(normal,0.26)) + totalEmissiveRadiance;
+	}
+	#include <opaque_fragment>
 	gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.0)), vec3(0.45454545));`,
 			);
 		if (stony)

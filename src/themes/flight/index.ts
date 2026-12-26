@@ -237,7 +237,7 @@ export function createAerial(
 			}
 			try {
 				pose = course.pose();
-				scene.draw(country, pose, sky, seconds - begun, still);
+				scene.draw(country, pose, sky, still ? 0 : seconds - begun, still);
 				drawn = true;
 			} catch (error) {
 				console.warn("Flight unavailable:", error);

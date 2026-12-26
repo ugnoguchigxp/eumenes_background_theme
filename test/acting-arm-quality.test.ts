@@ -105,6 +105,15 @@ const establishedGestures = [
 	"weep",
 	"relief",
 	"doze",
+	"myself",
+	"face-palm",
+	"listen",
+	"shrug",
+	"count",
+	"so-big",
+	"peer",
+	"hush",
+	"kneel",
 ] as const;
 
 const bearings = ["folded", "clasped", "hips", "behind"] as const;

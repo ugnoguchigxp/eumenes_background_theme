@@ -1,4 +1,5 @@
 /** How long people take to do something with a thing, and when in that time it becomes otherwise. */
+import { BOWS, STRINGS } from "./archery";
 import { BLOWS } from "./blows";
 import { BITES, CHORES } from "./chores";
 import { DRESSES, PARTS } from "./dressing";
@@ -17,6 +18,8 @@ export const USES = {
 	slash: BLOWS.slash.long,
 	parry: 2.1,
 	drive: 4.8,
+	toast: 4.6,
+	...BOWS,
 	...CHORES,
 	...DRESSES,
 	...POCKETS,
@@ -38,6 +41,10 @@ export const TURNS: Readonly<
 	drive: [0, 0],
 	"take-out": [0, 0],
 	"put-away": [0, 0],
+	toast: [0, 0],
+	bend: [0, 0],
+	string: [STRINGS[0] / BOWS.string, STRINGS[1] / BOWS.string],
+	shoot: [0, 0],
 	...BITES,
 	...PARTS,
 };
@@ -54,8 +61,14 @@ export const TOWARD: ReadonlySet<string> = new Set([
 	"ready",
 	"slash",
 	"parry",
+	"toast",
 ]);
-export const FOR_NOW: ReadonlySet<string> = new Set(["show", "aim", "guard"]);
+export const FOR_NOW: ReadonlySet<string> = new Set([
+	"show",
+	"aim",
+	"guard",
+	"toast",
+]);
 /** It stays there for as long as somebody is heard, and so long at the least; then it comes down again. */
 export const HELD = 3.6;
 export const LOWERS = 1.1;

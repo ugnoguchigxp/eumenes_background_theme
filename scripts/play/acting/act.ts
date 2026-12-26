@@ -4,6 +4,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from "three";
 import {
+	archery,
 	BITE,
 	chores,
 	dresses,
@@ -13,6 +14,7 @@ import {
 } from "../../../src/play";
 import type { Around, Hold, PropDrawn } from "../../../src/player";
 import { gathersAt } from "../../../src/player/spells";
+import { archerFeet, atBow, targetOf } from "./archery";
 import { supported } from "./arming";
 import { arm, laid, onTheWay } from "./arms";
 import { type Built, rootAt } from "./built";
@@ -23,7 +25,15 @@ import { foldedBy, lounged } from "./lounging";
 import { choreOn, rubbing, turnedIn, washing, wipedBy } from "./chores";
 import { type Dressing, dressings, inReach, nods, onItsWay } from "./dressing";
 import { feeling } from "./feeling";
-import { bows, gestured, gesturing, handFor, leaned, footed } from "./gestures";
+import {
+	bows,
+	footed,
+	gestured,
+	gesturing,
+	handFor,
+	leaned,
+	turnsBy,
+} from "./gestures";
 import {
 	covered,
 	evened,
@@ -449,6 +459,11 @@ export function acting(
 				wound(bones, blade.side, blade.how, use);
 				hang();
 			}
+			if (now.use && archery(now.use.how)) {
+				const { how, since } = now.use;
+				const own = { how, since, side: one ?? ("right" as const) };
+				feet = archerFeet(feet, built, own, grounds);
+			}
 			if (hand && holdable) {
 				meet = meets();
 				const taken =
@@ -494,6 +509,11 @@ export function acting(
 
 		const gaze = gazeOf(now, act, hand, lies ?? meet, on, around, back, dress);
 		if (use && tool?.on && now.use!.on === undefined) gaze.work!.at = tool.on;
+		if (use && now.use && archery(now.use.how))
+			gaze.work!.at =
+				now.use.how === "shoot"
+					? targetOf(one ?? "right", built.eyes)
+					: new Vector3(0, 0.6 * built.eyes, 0.6);
 		if (pocket) gaze.work = { at: pocket.at(bones), much: pocket.looks };
 		if (bowed) gaze.work = { at: bowed.at, much: bowed.part };
 		if (casts) gaze.work = { at: castAt(now, around, back), much: casts.looks };
@@ -515,6 +535,9 @@ export function acting(
 			// (Who hugs looks past them.)
 			const at = around.seen(pair.with).clone().applyMatrix4(back);
 			if (pair.how === "hug") at.add(new Vector3(0.3, -0.25, 1.2));
+			// (And who spells at their hands.)
+			if (pair.how === "hand-spelling" && pair.leads)
+				at.multiplyScalar(0.5).setY(0.7 * built.eyes);
 			gaze.work = { at, much: pair.much };
 		}
 		if (flat)
@@ -643,6 +666,11 @@ export function acting(
 				steadied(bones, now, use!, free, around, back);
 			if (now.use && use && one && free && isBladed(now.use.how))
 				twoHanded(bones, built, free, holdable[one]!, place, use.much);
+			if (now.use && archery(now.use.how) && free && tool?.draws) {
+				const own = { ...now.use, how: now.use.how };
+				const grip = holdable[one!]!;
+				atBow(bones, built, free, own, use!, grip, tool.draws, place);
+			}
 			if (now.use?.how === "aim" && free)
 				supported(bones, built, free, use!.much, tool!.to);
 			if (now.holds || hand || (act && act.up > 0)) gaze.held?.(place);
@@ -696,6 +724,7 @@ export function acting(
 			// (Their head first, if it is there that their hands go.)
 			if (shows.atHead) {
 				nod.multiply(leaned(shows, hand));
+				gaze.round = turnsBy(shows);
 				looked(bones, built, gaze, level, nod);
 			}
 			// (Who sits has their hands on their thighs as they bow.)
@@ -905,12 +934,14 @@ export function acting(
 		back: Matrix4,
 	): Tool | undefined {
 		const { what, how, on, lies, much = 0 } = now.use!;
-		const used = around.prop(what).uses?.[how];
+		const { uses, draws } = around.prop(what);
+		const used = uses?.[how === "toast" ? "drink" : how];
 		if (!used) throw new RangeError(`${what} is not there to ${how}`);
 		const own = {
 			built,
 			grips: how === "stir" ? turnedIn(grips, used, 1) : grips,
 			used,
+			...(draws && { draws }),
 			...(how === "eat" && { bite: Math.round(much / BITE) - 1 }),
 		};
 		if (!lies)
@@ -1162,6 +1193,10 @@ export function acting(
 			swing: [44, 0.4, 0.25],
 			pour: [58, 0.35, -0.2],
 			aim: [52, 0.1, 0.9],
+			toast: [48, 0.2, 0.7],
+			bend: [44, 0.1, 0.4],
+			string: [44, 0.1, 0.4],
+			shoot: [70, 0, 0.5],
 			guard: [66, 0.2, 0.7],
 			eat: [36, 0.35, 1.1],
 			wipe: [62, 0.45, -0.1],

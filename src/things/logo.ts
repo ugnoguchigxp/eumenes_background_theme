@@ -44,11 +44,11 @@ function meets(rings: readonly (readonly Flat[])[], k: 0 | 1, at: number) {
 
 export const logo = thing({
 	means:
-		"The mark of an AI or of who makes it, as a solid thing: by itself, or on a board like the one an app has",
+		"The mark of an AI, of who makes it or of a service on the web, as a solid thing: by itself, or on a board like the one an app has",
 	values: {
 		mark: {
 			means:
-				"whose it is: Claude Code's little animal, Gemini's star, Grok's ring with a stroke, OpenAI's knot, DeepSeek's whale, Qwen's three bars, or the wave of Meta's Muse",
+				"whose it is: Claude Code's little animal, Gemini's star, Grok's ring with a stroke, OpenAI's knot, DeepSeek's whale, Qwen's three bars, the wave of Meta's Muse, Google's G, Microsoft's four squares, Amazon's a with its smile, Instagram's camera, or X's letter",
 			usual: "claude",
 			of: markNames,
 		},
@@ -79,7 +79,10 @@ export const logo = thing({
 	},
 	make({ mark, wide, thickness, board, foot }) {
 		const own: Mark = marks[mark];
-		const fine = board === "none" ? FINE : (own.fine ?? FINE) / ACROSS;
+		const fine =
+			board === "none"
+				? (own.fine?.alone ?? FINE)
+				: (own.fine?.board ?? FINE) / ACROSS;
 		const shapes = own.layers.map((layer) => ({
 			layer,
 			drawings: drawn(layer.path, fine),
@@ -228,6 +231,10 @@ export const logo = thing({
 			}
 		}
 
+		const hold =
+			board === "none" && own.held !== undefined
+				? on([0, own.held])[1]
+				: centre;
 		const sides =
 			board === "none"
 				? meets(
@@ -235,10 +242,10 @@ export const logo = thing({
 							drawings.flat().map((ring) => ring.map(on)),
 						),
 						1,
-						centre + 1e-6,
+						hold + 1e-6,
 					)
 				: [-wide / 2, wide / 2];
-		const palm = (x: number) => [x, centre, 0] as const;
+		const palm = (x: number) => [x, hold, 0] as const;
 		return {
 			parts,
 			grips: {

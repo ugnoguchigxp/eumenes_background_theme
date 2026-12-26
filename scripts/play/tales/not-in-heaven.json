@@ -628,6 +628,12 @@
 							"id": "e45",
 							"do": "narrate",
 							"text": "天から、声がしました。『なぜ、エリエゼルに逆らうのか。いつも、彼が正しいのに』。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "eliezer",
+							"how": "listen"
 						}
 					]
 				},
@@ -748,7 +754,7 @@
 							"id": "g12",
 							"do": "gesture",
 							"who": "eliezer",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},

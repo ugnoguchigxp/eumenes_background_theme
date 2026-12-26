@@ -9,9 +9,12 @@ import {
 	Points,
 	PointsMaterial,
 	Scene,
+	ShaderMaterial,
+	OrthographicCamera,
 	WebGLRenderTarget,
 	WebGLRenderer,
 } from "three";
+import { metalLight } from "../src/parts/vision/metal";
 import { createVisionPass, depthOf } from "../src/parts/vision/three";
 import type { Vision } from "../src/parts/vision/kinds";
 
@@ -110,11 +113,64 @@ function starsInInk() {
 	renderer.dispose();
 	return result;
 }
+/** A strip of the actual GPU response, from -1 to +1 across a narrow light. */
+function metalStrip() {
+	const renderer = new WebGLRenderer();
+	const target = new WebGLRenderTarget(512, 1);
+	const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+	const scene = new Scene();
+	const geometry = new PlaneGeometry(2, 2);
+	const material = new ShaderMaterial({
+		vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+		fragmentShader: /* glsl */ `
+		${metalLight}
+		void main() {
+			float x = gl_FragCoord.x / 256.0 - 1.0;
+			vec3 ray = normalize(vec3(x,0.0,1.0));
+			float sharp = alloyPanel(vec3(0.0),ray,vec2(0.0),vec2(0.09,1.0),0.16*0.16);
+			float soft = alloyPanel(vec3(0.0),ray,vec2(0.0),vec2(0.09,1.0),0.40*0.40);
+			float a = radians(10.0);
+			vec3 v = vec3(0.0,0.0,1.0);
+			vec3 r = reflect(-v,vec3(sin(a),0.0,cos(a)));
+			// Grazing eye and opposite light, including parallel and back-facing panels.
+			vec3 edge = alloyLit(vec3(0.6), vec3(1.0,0.0,0.0), v,0.16,vec3(1.0),-v,vec3(1.0));
+			float wrong = alloyPanel(vec3(0.0), vec3(1.0,0.0,0.0),vec2(0.0),vec2(1.0),0.1);
+			wrong += alloyPanel(vec3(0.0),-v,vec2(0.0),vec2(1.0),0.1);
+			bool ok = !any(isnan(edge)) && !any(isinf(edge)) && wrong == 0.0;
+			gl_FragColor = vec4(sharp,soft,atan(r.x,r.z),ok ? 1.0 : 0.0);
+		}`,
+	});
+	scene.add(new Mesh(geometry, material));
+	renderer.setRenderTarget(target);
+	renderer.render(scene, camera);
+	const pixels = new Uint8Array(512 * 4);
+	renderer.readRenderTargetPixels(target, 0, 0, 512, 1, pixels);
+	function profile(channel: number) {
+		const values = pixels.filter((_, i) => i % 4 === channel);
+		const peak = Math.max(...values);
+		return { peak, width: values.filter((value) => value > peak / 2).length };
+	}
+	const result = {
+		sharp: profile(0),
+		soft: profile(1),
+		angle: ((pixels[2]! / 255) * 180) / Math.PI,
+		finite: pixels[3] === 255,
+		error: renderer.getContext().getError(),
+	};
+	geometry.dispose();
+	material.dispose();
+	target.dispose();
+	renderer.dispose();
+	return result;
+}
+
 declare global {
 	interface Window {
+		metalStrip: typeof metalStrip;
 		crossings: typeof crossings;
 		starsInInk: typeof starsInInk;
 	}
 }
+window.metalStrip = metalStrip;
 window.crossings = crossings;
 window.starsInInk = starsInInk;

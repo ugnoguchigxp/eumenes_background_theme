@@ -56,6 +56,7 @@ export function createWorlds(
 	geometry: BufferGeometry,
 	grain: Data3DTexture,
 	camera: Camera,
+	uPolished = { value: false },
 ) {
 	const skins = createSkins(renderer, geometry, camera);
 	const made = (variant: string): Plane =>
@@ -64,6 +65,7 @@ export function createWorlds(
 			order,
 			worldFragment,
 			{
+				uPolished,
 				grain: { value: grain },
 				disc: { value: new Vector4() },
 				away: { value: 1 },

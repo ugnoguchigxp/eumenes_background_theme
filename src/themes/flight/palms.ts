@@ -1,6 +1,6 @@
 import type { HeightAt } from "../../parts/dunes";
 import { PALM, PALMS, SHADE_SPAN, palmsOf, type Oasis } from "./oasis";
-import { air, header, shadowGlsl } from "./shaders";
+import { air, flightMetal, header, shadowGlsl } from "./shaders";
 
 /**
  * The date palms of the oases: one trunk and one crown of arching fronds, drawn once for each palm.
@@ -138,6 +138,7 @@ uniform vec3 uCam;
 uniform float uFar;
 out vec4 colour;
 ${air}
+${flightMetal}
 void main() {
 	vec3 toEye = uCam - vPos;
 	float dist = length(toEye);
@@ -152,6 +153,7 @@ void main() {
 		: vec3(0.17, 0.125, 0.085);
 	float open = leaf ? mix(0.35, 1.0, vLeaf.y) : 0.6;
 	vec3 c = albedo * (sunLight() * lit * vShadow * mix(0.55, 1.0, open) + ambientOn(vec3(0.0, leaf ? 0.6 : 0.0, 0.0)) * open);
+	if (uPolished) c = polishedLand(albedo,n,view,vShadow,alloyFinish(n,0.32),vec4(0.0)) * open;
 	float fog = 1.0 - exp(-airDepth(uCam, -view, dist));
 	fog = max(fog, smoothstep(uFar * 0.6, uFar * 0.97, length(toEye.xz)));
 	colour = vec4(mix(c, hazeColour(-view), fog), dist);

@@ -1,7 +1,7 @@
 /**
  * How a picture is drawn: as it is, or all of it anew as a cel of an animated film, in ink on a printed
  * page, as a projection of light, as lines, as falling code, as fire, in the dots of an old game, in cubes
- * or as iron gone to rust.
+ * as iron gone to rust or as polished metal.
  */
 export const visions = [
 	"none",
@@ -14,6 +14,7 @@ export const visions = [
 	"pixel",
 	"voxel",
 	"rust",
+	"metal",
 ] as const;
 export type Vision = (typeof visions)[number];
 

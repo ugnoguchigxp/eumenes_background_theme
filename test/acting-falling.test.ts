@@ -116,6 +116,20 @@ test("whoever sits on the ground or lies there is seen where their head is", () 
 	}
 });
 
+test("whoever kneels is seen where their head is", () => {
+	for (const name of ["young", "tall", "child"] as const) {
+		const gesture = { do: "gesture", who, how: "kneel" };
+		// (They only stand there: what is done instead of it does not count.)
+		const { at, cast, scene, seconds } = goes("slip", name, [gesture]);
+		let worst = 0;
+		for (let t = 0; t < seconds; t += 0.1) {
+			const head = placed(cast.one, at("one", t).acted).joint("head");
+			worst = Math.max(worst, scene(t).around.seen("one").distanceTo(head));
+		}
+		expect(worst < 0.3 ? "" : `${name}: ${worst}`).toBe("");
+	}
+});
+
 test("whoever falls on their face, or over with a chair, turns it to nobody whom they looked at", () => {
 	for (const kind of ["prone", "over"] as const) {
 		const falls = all[kind].slice(0, -1);

@@ -143,6 +143,69 @@ const all = {
 		hands: 1,
 		long: 3.8,
 	},
+	myself: {
+		means:
+			"a palm on their own breast: I, it is me, leave it to me; or to say it from the heart",
+		hands: 1,
+		long: 3,
+		held: true,
+		walks: true,
+	},
+	"face-palm": {
+		means:
+			"a hand over the brow and eyes: not that again; when another has blundered, not when all is lost",
+		hands: 1,
+		long: 3.4,
+		held: true,
+	},
+	listen: {
+		means:
+			"a hand behind the ear, which goes to the sound: what was that, who is there",
+		hands: 1,
+		long: 3.8,
+		held: true,
+	},
+	shrug: {
+		means: "both shoulders up and the palms open: who knows, not my doing",
+		hands: 1,
+		long: 2.6,
+		walks: true,
+	},
+	count: {
+		means: "to count on their fingers, one after the other",
+		hands: 1,
+		long: 3.6,
+		held: true,
+	},
+	"so-big": {
+		means: "both hands go apart before them: as big as this",
+		hands: 2,
+		long: 3.4,
+		held: true,
+	},
+	peer: {
+		means:
+			"a hand over the eyes as a peak, to look far off or all about for something",
+		hands: 1,
+		long: 3.6,
+		held: true,
+		walks: true,
+	},
+	hush: {
+		means: "a finger at the lips: be quiet, tell nobody",
+		hands: 1,
+		long: 3,
+		held: true,
+		walks: true,
+	},
+	kneel: {
+		means:
+			"down on one knee, with both hands clasped if they are free: to beg, to swear, or to ask for a hand; they get up again",
+		hands: 0,
+		long: 5,
+		held: true,
+		seated: false,
+	},
 	search: {
 		means: "to feel in one pocket after the other for what is not there",
 		hands: 1,
@@ -152,7 +215,7 @@ const all = {
 	stretch: {
 		means: "both arms high over the head, after sleep or long work",
 		hands: 2,
-		long: 4.4,
+		long: 5.4,
 	},
 	doze: {
 		means: "to nod off, and wake with a start",

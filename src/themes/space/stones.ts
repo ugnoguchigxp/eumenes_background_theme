@@ -53,7 +53,7 @@ export const brokenIn = ({ worlds }: StarSystem) =>
  * after the first picture, and one that has come is first used where nobody sees the change: inside
  * a tunnel. Until then the belt shows only its grains and the moon is whole.
  */
-export function createStones() {
+export function createStones(uPolished = { value: false }) {
 	const group = new Group();
 	const nothing = { value: new Vector3() };
 	const stone = new MeshStandardMaterial({
@@ -68,8 +68,8 @@ export function createStones() {
 		metalness: 0,
 		transparent: true,
 	});
-	dress(stone, nothing, true);
-	dress(moonStone, nothing, true);
+	dress(stone, nothing, uPolished, true);
+	dress(moonStone, nothing, uPolished, true);
 	const fresh = new Map<SpaceRock, PropShape>();
 	const shapes = new Map<SpaceRock, PropShape>();
 	/** The rocks of one kind at one distance, and which of the belt's they are. */

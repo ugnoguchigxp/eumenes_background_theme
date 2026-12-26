@@ -7,6 +7,7 @@ import {
 	type WebGLRenderer,
 } from "three";
 import type { Company } from "../town/town";
+import { overMetal } from "../vision/metal-three";
 import { REPEAT } from "../waters/kinds";
 import { createSceneWaters } from "../waters/three";
 import { createGathered } from "./gathered";
@@ -32,11 +33,13 @@ export function createPonds(
 	const lakes = createGathered(
 		"ponds",
 		unit,
-		new ShaderMaterial({
-			uniforms: { ...uniforms, ...waters.uniforms(basin), ...own },
-			vertexShader: ringVertex,
-			fragmentShader: pondFragment,
-		}),
+		overMetal(
+			new ShaderMaterial({
+				uniforms: { ...uniforms, ...waters.uniforms(basin), ...own },
+				vertexShader: ringVertex,
+				fragmentShader: pondFragment,
+			}),
+		),
 	);
 	const wet = (s: number) => road.at(Math.max(s, 0)).district === "water";
 	return {

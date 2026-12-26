@@ -577,6 +577,12 @@
 							"do": "say",
 							"who": "planter",
 							"text": "だから私も、子孫のために植えます。"
+						},
+						{
+							"id": "e36",
+							"do": "putDown",
+							"who": "planter",
+							"what": "sapling"
 						}
 					]
 				},
@@ -596,21 +602,15 @@
 						},
 						{
 							"id": "g11",
-							"do": "gesture",
+							"do": "startle",
 							"who": "honi",
-							"how": "doze"
+							"how": "asleep"
 						}
 					]
 				},
 				{
 					"id": "b20",
 					"events": [
-						{
-							"id": "e36",
-							"do": "putDown",
-							"who": "planter",
-							"what": "sapling"
-						},
 						{
 							"id": "e37",
 							"do": "narrate",
@@ -796,7 +796,7 @@
 							"id": "g13",
 							"do": "gesture",
 							"who": "honi",
-							"how": "shy"
+							"how": "myself"
 						}
 					]
 				},
@@ -813,6 +813,12 @@
 							"do": "gesture",
 							"who": "honi",
 							"how": "weep"
+						},
+						{
+							"id": "m1",
+							"do": "feel",
+							"who": "honi",
+							"mood": "sad"
 						}
 					]
 				},

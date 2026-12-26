@@ -6,6 +6,18 @@
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
 export { moodAt } from "./manners";
+export {
+	archery,
+	type Archery,
+	bowAt,
+	type BowNow,
+	BOWS,
+	DRAWS,
+	LAYS,
+	LOOSED,
+	strained,
+	STRINGS,
+} from "./archery";
 export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
 export { isDown } from "./script";

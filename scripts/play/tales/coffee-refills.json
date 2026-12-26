@@ -564,6 +564,12 @@
 							"do": "say",
 							"who": "waiter",
 							"text": "おかわり、いかがですか。……これで、十杯目ですけど。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "waiter",
+							"how": "count"
 						}
 					]
 				},
@@ -613,7 +619,7 @@
 							"id": "g7",
 							"do": "gesture",
 							"who": "huang",
-							"how": "refuse"
+							"how": "shrug"
 						}
 					]
 				},
@@ -641,7 +647,7 @@
 							"id": "e22",
 							"do": "gesture",
 							"who": "curtis",
-							"how": "despair"
+							"how": "face-palm"
 						},
 						{
 							"id": "e23",
@@ -785,6 +791,12 @@
 							"id": "e36",
 							"do": "narrate",
 							"text": "フアンさんは、あれで命が半年延びた、と話しています。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "huang",
+							"how": "relief"
 						}
 					]
 				},

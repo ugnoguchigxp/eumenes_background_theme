@@ -378,6 +378,12 @@
 							"id": "e11",
 							"do": "narrate",
 							"text": "直しません。回数を数えて、外れる直前に降ります。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "turing",
+							"how": "shrug"
 						}
 					]
 				},
@@ -706,7 +712,7 @@
 							"id": "g3",
 							"do": "gesture",
 							"who": "other",
-							"how": "whisper"
+							"how": "listen"
 						}
 					]
 				},
@@ -785,6 +791,12 @@
 							"id": "e52",
 							"do": "narrate",
 							"text": "十五秒ほど、考えました。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "first",
+							"how": "think"
 						}
 					]
 				},
@@ -890,7 +902,7 @@
 							"id": "g7",
 							"do": "gesture",
 							"who": "judge",
-							"how": "refuse"
+							"how": "shrug"
 						}
 					]
 				},
@@ -1104,7 +1116,7 @@
 							"id": "g9",
 							"do": "gesture",
 							"who": "other",
-							"how": "shake-head"
+							"how": "myself"
 						}
 					]
 				},

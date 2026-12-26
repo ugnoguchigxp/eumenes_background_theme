@@ -79,9 +79,10 @@ test("on a foot as well a mark on a board is whole, and small if it has few curv
 	for (const mark of markNames) {
 		const made = logo({ mark, board: "round", foot: "block" });
 		const bytes = await webFileOf("logo", made);
-		// (The whale has more than its curves could spare without a change to its look.)
+		// (These have more than their curves could spare without a change to their look.)
+		const isFull = ["deepseek", "amazon", "instagram"].includes(mark);
 		expect(bytes.length, mark).toBeLessThanOrEqual(
-			(mark === "deepseek" ? 5600 : MOST) * OTHERWISE,
+			(isFull ? 5600 : MOST) * OTHERWISE,
 		);
 		expect(await faultsOfFile(bytes)).toEqual([]);
 		if (made.parts.some(({ washes }) => washes)) continue;

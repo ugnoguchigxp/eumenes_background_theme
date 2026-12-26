@@ -19,6 +19,7 @@ mug.values; // 変えられる値の表
 | --- | --- | --- |
 | `bed` ベッド。長い側が正面 | `wide`・`long`、`seat`（腰掛ける高さ）、`headboard`（板・丸い山形・格子・布張り・なし）、`headrise`（その高さ）、`footboard`（低い板・なし）、`posts`（なし・高い柱・天蓋）、`stands`（脚・箱・引き出し）、`bedding`（掛け布団・折り込んだ毛布・たたんだ布団・シーツだけ）、`headside`（頭の側。右・左）、`fabric`（布）、`wood` | |
 | `bench` 屋外のベンチ | `wide`、`seat`（座面の高さ）、`back`（背の高さ。0 は背なし）、`frame`（鉄・木・全部が石）、`wood` | |
+| `bigscreen` 大型パネル。テレビ、会議用の車輪付き、案内板、吊り下げ、多面の壁 | `inches`（1枚の対角。32〜110インチ）、`turned`（横・縦）、`across`（横の枚数。1〜5）・`rows`（縦の枚数。1〜4）、`curve`（曲がり。1÷半径 m。0 は平ら）、`stands`（テレビの脚・車輪の台・重い板の台・床までの柱形・天井から吊る棒・壁に付けるだけ）、`up`（床から画面の下までか、吊る棒の長さ）、`edge`（枠の幅）、`shows`（[映る物](#計算機と画面)）、`stuff` | |
 | `bin` 屋外のゴミ箱 | `high`・`wide`、`kind`（木の桟・塗った鉄・飾りの無い筒） | |
 | `blade` 片手で振る抜き身 | `long`、`blade`（反った片刃・まっすぐな両刃）、`edge`（傷みなし・大きく欠けた刃）、`metal` | |
 | `barrel` 樽 | `high`・`wide`、`belly`（膨らみ。0 は酒樽のようにまっすぐ）、`hoops`（たが。竹・鉄）、`wood` | |
@@ -26,10 +27,12 @@ mug.values; // 変えられる値の表
 | `board` 黒板とホワイトボード。[手で書いた字](#黒板とホワイトボード)が載る | `kind`（緑の黒板・黒い黒板・白い板）、`words`（書いてある文。240字まで）、`letters`（字の高さ。0.02〜0.8 m）、`hand`（ていねい・さらさら・なぐり書き）、`slant`（行の傾き。−12〜12度、正で右上がり）、`thick`（線の太さの倍率）、`ink`（白墨か黒・黄・赤・青・緑）、`runs`（横書き・縦書き）、`from`（上の隅から・真ん中に）、`wiped`（消した跡。0〜1）、`wide`（0.25〜3.6 m）・`face`（書く面の高さ）・`up`（床から書く面まで）、`stands`（車輪の台・イーゼル・なし）、`behind`（裏に何もない・白紙の面・同じ文）、`frame`（枠）、`tray`（受け皿。道具あり・空・なし） | |
 | `boat` 小さな舟 | `kind`（手漕ぎ・和船・篷船・屋形船・運河の細長い船・帆の舟・モーターボート）、`paint`（種類に合わせる・塗らない・白・緑・青・赤・黒） | |
 | `bollard` 車止めの杭。船をつなぐ杭にもなる | `high`・`wide`、`kind`（鉄・石・木） | |
+| `bow` 弓。片手で握り、弦を張り、引いて射る | `long`（0.8〜1.8 m）、`like`（まっすぐな形・両端が反り返った形）、`wood` | 腕木がしなり、弦が動き、矢が離れる |
 | `bracelet` 腕輪 | `kind`（バングル・オープンカフ・チェーン・ビーズ連）、`wide`（内径）、`thick`（太さ）、`count`（1〜3本）、`charm`（なし・しずく・玉）、`stuff`、`accent` | |
 | `chair` 椅子。食卓の椅子、肘掛け椅子、カウンターの椅子、長椅子 | `seat`（座面の高さ）、`wide`（0.32〜2 m。広いと長椅子になり、脚や背の柱が増える）・`deep`、`back`（縦の桟・横の桟・一枚板・曲げ木・布張り・なし）、`rise`（背の高さ）、`lean`（背の傾き）、`arms`（なし・木・布張り）、`top`（板・すのこ・編みひも・布張り）、`stands`（貫のある脚・開いた脚・両端の板・金属の枠）、`base`（枠の金属。黒い鋼・鋼・真鍮・白い塗装）、`wood`、`cover` | |
 | `chest` 蓋付きの箱 | `wide`・`deep`・`high`、`lid`（平ら・丸い）、`bands`（鉄の帯）、`stuff`（木3種・黒漆・朱漆・金・銀・鉛） | 蓋が開く |
 | `clock` 柱の上の時計 | `high`、`face`（文字盤の幅）、`hour`（指す時刻。0〜12） | |
+| `computer` [PC の本体](#計算機と画面) | `kind`（80年代の横置き・90年代のタワー・事務用・手のひら大・ゲーミング・全面ガラス）、`tall`・`broad`・`deep`（その種類のふつうを1とした倍率）、`side`（側面。種類に合わせる・閉じる・ガラス・開けて中を見せる）、`front`（ゲーミングの前面。網・ガラス・木の桟・飾りなし）、`drives`（前のドライブの数）、`fans`、`cooling`（空冷・水冷）、`card`（グラフィックカード。横・立てる・なし）、`lights`（光の色）、`power`、`stuff` | |
 | `door` 扉と、その枠。壁の穴に入れる | `kind`（鏡板・平ら・ガラス・板張り・両開き・格子・引き戸）、`head`（上の形。平ら・アーチ・丸・尖り・馬蹄）、`wide`・`high`、`open`（開き具合。0〜1）、`stuff` | |
 | `drivingseat` 運転席。車かバスのハンドルが、横の柱の腕に付いている | `seat`（座面の高さ）、`back`（背の高さ）、`wheel`（車・バス・なし。なしは助手席）、`cover`（張り地） | ハンドルが手前へ回り込み、左右に回る |
 | `eyewear` メガネ・サングラス | `shape`（丸・ボストン・四角・ウェリントン・キャットアイ・ティアドロップ）、`rim`（フルリム・ハーフリム・縁なし）、`wide`・`tall`・`thick`、`bridge`（単橋・二重橋）、`lens`（透明・スモーク・緑・琥珀）、`frame` | 左右のつるがたたまる |
@@ -47,6 +50,7 @@ mug.values; // 変えられる値の表
 | `letter` 1枚の紙。手紙・書き付け・地図 | `wide`・`deep`、`says`（細かい字・大きな字・地図・なし）、`stuff`（白い紙・古い紙・茶色い紙） | |
 | `laundry` 両手で集めた洗濯物1枚 | `wide`、`stuff`（白い布・綿・青い綿・麻） | |
 | `logo` AI のロゴ | `mark`（Claude Code の小さな生き物・Gemini・Grok・OpenAI・DeepSeek・Qwen・Muse）、`wide`、`thickness`（厚み。1がふつう）、`board`（後ろの板。なし・角の丸い四角・丸）、`foot`（なし・木の台） | |
+| `monitor` [机に置くモニター](#計算機と画面) | `kind`（ブラウン管・初期の液晶・薄型）、`inches`（9〜57。ブラウン管は24まで）、`ratio`（4:3〜32:9）、`turned`（横・縦）、`curve`（曲がり。0.55 が 1800R、1 が 1000R。薄型だけ）、`stands`（台の脚・二股の脚・アーム・なし）、`up`（机から画面の下まで）、`tilt`（後ろへの傾き）、`shows`（映る物）、`lights`（裏と下の光）、`stuff` | |
 | `monument` 段の上の石碑 | `high`、`kind`（とがった石柱・玉の載る柱・立てた石） | |
 | `mug` マグ。耳を無くすと湯のみ | `high`・`wide`、`belly`（膨らみ）、`ear`、`drink`（注ぐと入る物。紅茶・緑茶・コーヒー・牛乳・水）、`stuff` | |
 | `necklace` ネックレス（平置き形） | `kind`（チェーン・真珠連・チョーカー・カラー）、`drop`（長さ）、`thick`（太さ）、`pendant`（なし・しずく・丸・ひし形・十字）、`pendantSize`、`metal`、`gem` | |
@@ -56,8 +60,10 @@ mug.values; // 変えられる値の表
 | `pillar` 柱 | `kind`（角・丸・台と頭のある柱・石に載る丸太・細い柱・H形鋼）、`wide`・`high`、`stuff` | |
 | `planter` 植木鉢と、植えた物 | `wide`、`pot`（鉢の高さ）、`kind`（素焼き・石・木の箱）、`plant`（丸く刈った木・花・茂み） | |
 | `plate` 皿。高くすると鉢 | `wide`・`high`、`rim`（縁の幅）、`uneven`（手作りのゆがみ）、`stuff` | |
+| `quantum` 量子コンピュータ。円板を重ねて吊った冷凍機 | `high`、`wide`（いちばん上の円板）、`stages`（円板の数。4〜8）、`narrows`（下へ行くほど小さくなる割合）、`lines`（細い線の多さ）、`vessel`（白い筒。なし・上半分だけ・全部）、`stands`（枠・ガラスの箱・天井）、`chip`（いちばん下。覆いの筒・むき出しのチップ）、`lights`、`metal`（金・銅・銀）、`stuff` | |
 | `ring` 指輪 | `size`（内径）、`wide`（幅）、`profile`（甲丸・平打ち・ひねり）、`stone`（なし・丸・角・オーバル・印台）、`stoneSize`、`metal`、`gem` | |
 | `scabbard` 腰に差す剣 | `long`、`blade`、`holds`（剣・なし。無ければ空の鞘）、`stuff`（黒漆・朱漆・くるみ）、`metal` | |
+| `serverrack` サーバーラック。横に並べた列、開いた枠、60年代のテープ装置にもなる | `kind`（箱・開いた枠・テープ装置）、`high`・`wide`・`deep`、`many`（並べる台数。1〜6）、`holds`（取り混ぜ・サーバー・ディスク・通信機器・ブレード）、`full`（埋まり具合。0〜1）、`door`（なし・ガラス・網）、`cords`（ケーブルの多さ）・`loose`（その乱れ）、`lights`、`power`、`stuff` | |
 | `shield` 盾。伏せて置き、裏の握りを片手で持つ | `wide`、`shape`（丸・下のとがった形）、`stuff`（なら・くるみ・革・青い塗り・鋼）、`metal`（縁と中央の金具） | |
 | `sofa` ソファ。狭くすると1人掛け | `wide`・`deep`・`high`、`seat`（座面の高さ）、`clear`（床からの隙間。0 は床まで）、`arms`（箱形・丸い・木の枠・なし）、`back`（クッション・固い張り・縦の畝）、`plump`（柔らかさ）、`pillows`（小さい枕。なし・1つ・2つ）、`cover`、`wood` | |
 | `staff` 棒 | `long`・`thick`、`like`（丸い棒・握りの曲がった杖・木の枝・平たい物差し）、`wood` | |
@@ -71,6 +77,7 @@ mug.values; // 変えられる値の表
 | `tub` たらい | `wide`、`side`（側の高さ）、`holds`（なし・洗濯物）、`hoops`、`wood` | |
 | `well` 井戸 | `wide`・`high`、`over`（上に載る物。屋根・梁） | |
 | `wrench` スパナ | `long`、`jaw`（口の開いた形・輪）、`stuff`（鋼・鉄・真鍮） | |
+| `wordmark` [立体の文字](#立体の文字)。名前、題、番号、値段 | `words`（60字まで。改行できる）、`font`（12書体）、`weight`（線の太さ。−1〜1）、`letters`（大文字の高さ。0.02〜3 m）、`wide`（全体の幅の上限）、`depth`（奥行き。字の高さの 0.03〜3 倍）、`edges`（角のまま・平らに落とす・少し丸い・風船）、`bevel`（縁を落とす量）、`stuff`（43種の材料）、`sides`（側面と背面だけ別の材料）、`outline`（[縁取り](#立体の文字)。なし・外側の帯・二重・前面の枠・内側の線・鋲や電球の列）・`outlineStuff`・`outlineWide`、`slant`・`stretch`・`spacing`・`rows`・`align`、`curve`（弧に並べる。−180〜180度）、`on`（支え。なし・台・レール・板・両端の丸い板）、`support`（支えの材料） | |
 | `window` 窓と、その枠。壁の穴に入れる | `kind`（上げ下げ・外開き・引き違い・細かい格子・はめ殺し・障子・中華の格子・透かし彫り）、`head`（上の形。平ら・アーチ・丸・尖り・馬蹄）、`wide`・`high`、`across`・`up`（桟で分ける数。0 は大きさから決める）、`stuff` | |
 
 範囲は `bun scripts/thing.ts` が一覧にします。[値の両端の絵と GLB](../scripts/README.md)も同じ命令で出ます。ふつうの値の GLB は `models/things/` に入り、git に残ります。
@@ -101,12 +108,12 @@ mug.values; // 変えられる値の表
 
 `src/things/kit/marks.ts` の `marks` に1件足します。要るのは、SVG の `path` の `d` の文字列、材料の名前、板の材料の3つです。立体にする計算、台、持ち手は共通です。シアターで使うなら、`scripts/play/japanese.ts` に名前の読みも足します。
 
-- 離れた部分があるロゴは、宙に浮かないように `bars` でつなぐ所を書きます。真ん中の下が支柱に向かない形は、`pin` に横の位置を書きます。
+- 離れた部分があるロゴは、宙に浮かないように `bars` でつなぐ所を書きます。真ん中の下が支柱に向かない形は、`pin` に横の位置を書きます。真ん中の高さに何も無い形は、`held` に手で持つ高さを書きます。
 - 色が移り変わるロゴは、`washes` に、重ねる色と、始まる所・消える所を書きます。
 - 色は `src/parts/household/kinds.ts` の `sign-…` に置き、[絵の決まり](../AGENTS.md#絵の決まり)に合わせて灰色を混ぜます。
 - 商標は各社の物です。形は変えず、その会社や製品を指すときだけに使います。
 
-ウェブで使う GLB は、`bun scripts/thing.ts logo --mark=<名前> --web` で書き出します。1点 5,000 バイト以下で、板を付けても同じです（利用者の決定、2026-12-26。`test/web-things.test.ts` が確かめます）。板に台も付けたときは、`deepseek` だけが越えます（約 5.5 KB）。曲線が多くて越えるロゴは、`marks` の `fine` で、板に載せたときに曲線からずれてよい幅を広げます。半回転しても同じ形のロゴは `turns` を付けると、半分だけがファイルに入ります。
+ウェブで使う GLB は、`bun scripts/thing.ts logo --mark=<名前> --web` で書き出します。1点 5,000 バイト以下で、板を付けても同じです（利用者の決定、2026-12-26。`test/web-things.test.ts` が確かめます）。木の台も付けると、`deepseek`・`amazon`・`instagram` だけが越えます（5.5〜5.8 KB）。曲線が多くて越えるロゴは、`marks` の `fine` で、曲線からずれてよい幅を、板の無いとき（`alone`）と載せたとき（`board`）で別々に広げます。半回転しても同じ形のロゴは `turns` を付けると、半分だけがファイルに入ります。
 
 ## 黒板とホワイトボード
 
@@ -120,10 +127,57 @@ board({ kind: "white", words: "締切は\n{{今日！}}", hand: "scrawl", letter
 - **一部だけ変える印。** `[[大事]]` は目立つ色（黒板は黄、白い板は赤）、`{{大きく}}` は1.7倍の字、`__線__` は下線です。重ねて使えます。改行は `\n` です。
 - **書き方。** `neat` はていねいな板書、`quick` はさらさらと書いた字、`scrawl` はなぐり書きです。なぐり書きは、`slant` が0でも行が右上がりになり、字が傾き、近い画がつながります。`slant` で、もっと傾けたり、水平に戻したりできます。
 - **はみ出しません。** 行が少し長いだけなら字を縮めて1行に収め（0.6倍まで）、それより長ければ折り返し、それでも入らなければもっと縮めます。句読点は行の頭に来ません。
-- 書ける字は約7,500です（ひらがな・カタカナ・JIS 第1・第2水準の漢字・英数字・よく使う記号）。無い字は空きになります。筆順は正しいとは限りません。
+- 書ける字は約7,500です（ひらがな・カタカナ・JIS 第1・第2水準の漢字・英数字・よく使う記号）。半角のカナは全角で書きます。絵文字のように無い字は、代わりに「〓」が出ます。筆順は正しいとは限りません。
 - 三角形は、4行の板書でおよそ1万です。字の無い板には足しません。
 - 板書を足すのは `src/props/written.ts` です。`drawnBy(onStage(board))(値)` で作り、`ready` を待つと字が載ります。TypeScript の映像では、`writes(0〜1)` で書いている途中を見せられます（[見本](../examples/film/board/main.ts)）。
 - `bun scripts/thing.ts board` の GLB には、板だけが入り、字は入りません。
+
+## 立体の文字
+
+`wordmark` は、渡した文を、公開フォントの輪郭から立体の文字にします。「Opus 5.6」のような名前や番号を、字の絵ではなく、厚みのある物として置けます。
+
+```ts
+wordmark({ words: "Opus 5.6" }); // 白い文字
+wordmark({ words: "Opus 5.6", outline: "band" }); // 黒い縁取り
+wordmark({ words: "Opus 5.6", stuff: "sign-clay", outline: "bands", outlineStuff: "white-plastic" }); // 二重の縁取り
+wordmark({ words: "OPEN", font: "poster", stuff: "sign-red", outline: "studs", outlineStuff: "glow" }); // 電球の看板
+wordmark({ words: "Opus 5.6", font: "serif", stuff: "marble", depth: 0.6, on: "block" });
+wordmark({ words: "OPEN", font: "round", stuff: "lit-white", sides: "black-steel", on: "rails" }); // 夜の看板
+wordmark({ words: "Claude\nOpus 5.6", font: "poster", edges: "puffy", stuff: "sign-clay", letters: 0.5 });
+```
+
+- **書体**（`font`）は12種です：`sans`（飾りの無い）・`round`（端の丸い）・`serif`（細い飾り）・`heavy-serif`（太い飾り）・`poster`（縦に長い）・`script`（続け字）・`code`（プログラム）・`future`（未来風）・`pixel`（四角い点）・`comic`（漫画）・`gothic`（古い洋書）・`stencil`（型紙）。`comic` には小文字の形が無く、大文字になります。
+- **大きさ**は `letters`（大文字の高さ）で決めます。`wide` を越える長い文は、全体を同じ割合で縮めます。`depth`・`bevel`・`spacing` は字の高さに対する割合なので、大きさを変えても見た目は同じです。
+- **質感**は `stuff` です。金属・石・木・焼き物・ガラスと宝石・革と布・樹脂・光る面から選びます。`sides` を変えると、前だけ光る看板になります。
+- **縁取り**は `outline` です。材料は `outlineStuff`、太さは `outlineWide` で変えます。
+  - `band`：字の後ろに、ひと回り大きい帯を敷きます。近い字の帯はつながります。`bands` は二重で、いちばん外は字と同じ材料です。
+  - `rim`：前面の縁に、少し高い枠を付けます。`inline`：前面の内側に、輪郭に沿った線を入れます。
+  - `studs`：線の真ん中に、丸い鋲を並べます。`outlineStuff: "glow"` にすると電球の看板になります。
+  - `rim`・`inline`・`studs` の幅は、書体の線の太さに合わせて細くなります。線の細い所には、`inline` と `studs` は付きません。
+- **字の間**は、書体が持つ組ごとの詰め（AV など）も使います。触れ合った字や続け字は、つなぎ目の無い1つの形になります。
+- 書けるのは英数字、記号、アクセント付きの欧文です。全角の英数字は半角にします。かな・漢字のように無い字は、代わりに「〓」が出ます。
+- 台の上で宙に浮く字（`i` の点、2行目）は細い棒で、レールから外れる点は短い横木で支えます。
+- ふつうの値で約3,200三角形、`--web` で 7.9 KB です。`edges: "sharp"` はその半分、`"puffy"` は3倍です。縁取りを付けると、`band` で 9.9 KB、ほかは 11〜15 KB です。
+- 書体を足すのは `scripts/typefaces.ts` の表の1行です。走らせると `src/things/kit/typefaces.ts` を作り直します。
+
+## 計算機と画面
+
+`computer`・`monitor`・`bigscreen`・`serverrack`・`quantum` は、画面・ファン・光の作り方（`src/things/kit/` の `pictures.ts`・`screens.ts`・`fans.ts`・`shine.ts`）を共有します。
+
+```ts
+computer({ kind: "tower" }); // 90年代のタワー
+computer({ kind: "gaming", cooling: "water", card: "upright", lights: "rainbow" });
+monitor({ kind: "tube", inches: 15, shows: "text" }); // 文字だけのブラウン管
+monitor({ inches: 49, ratio: "32:9", curve: 1, shows: "game" }); // 湾曲
+bigscreen({ inches: 55, across: 4, rows: 3, stands: "wall", shows: "notice" });
+serverrack({ many: 6, door: "glass", lights: "teal" });
+```
+
+- **種類だけ変えても崩れません。** 種類（`kind`）が、寸法と材料のふつうを持ちます。決めなくてよい値は `natural` です。
+- **映る物**（`shows`）は、なし・文字・窓の並ぶ机・プログラム・グラフ・風景・ゲーム・時刻表の8つです。小さな面で描くので、絵のファイルは要りません。何枚も並べたパネルには、1枚の絵が全体に渡ります。文字は読めない線です。
+- **画面と光**は、自分で光る材料（`lit-…`）です。シアターでも GLB でも、まわりの明るさに関係なく同じ色に見えます。
+- 種類に合わない値は、近い形になります。ブラウン管は24インチと16:9までで、縦にも曲面にもなりません。`bigscreen` の曲がりは、全体で3分の1周までです。
+- 動く所はありません。中を見せるときは `side: "open"` か `side: "glass"` にします。動かないので、`bun scripts/thing.ts monitor --web` の軽い GLB にもできます。
 
 ## 約束
 

@@ -1,3 +1,4 @@
+import { metalLight } from "../../../parts/vision/metal";
 import { BOW } from "../bridge";
 import { grainChunk, precision } from "../passes";
 import { shapeChunk } from "./hull";
@@ -38,6 +39,8 @@ void main() {
  * the light of its walls runs over it from the bow.
  */
 export const shipFragment = `${precision}
+${metalLight}
+uniform bool uPolished;
 in vec3 at;
 in vec3 normal;
 in vec3 edge;
@@ -309,5 +312,11 @@ void main() {
 	float left = part < 0.5 ? open_() : 1.0;
 	vec3 colour = paint * light * (0.25 + 0.75 * left) * 1.35 + shine * left + lamp_;
 
+	if (uPolished) {
+		float polish = alloyFinish(n,0.16 + 0.19*dull);
+		vec3 panels = alloyRoom(0.45*sin(at*0.16), reflect(v,n), polish, vec3(0.36,0.42,0.52)+gloom, vec3(0.25));
+		vec3 room = mix(mix(panels, seen, 0.65), panels + light*0.52 + shine, tunnel);
+		colour = alloyLit(alloyTint(paint),n,-v,polish,room,sunWay,sunlight*reach*0.28)*left + lamp_;
+	}
 	result = vec4(min(colour, vec3(1.6)), 1.0);
 }`;

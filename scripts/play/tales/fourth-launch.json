@@ -885,6 +885,12 @@
 							"id": "e52",
 							"do": "narrate",
 							"text": "一段目、切り離し。一、二、三……。今度は、追突しません。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "ann",
+							"how": "count"
 						}
 					]
 				},
@@ -1020,6 +1026,12 @@
 							"do": "say",
 							"who": "ann",
 							"text": "三度目は、もう使ったの。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "ann",
+							"how": "shrug"
 						}
 					]
 				},
@@ -1030,6 +1042,12 @@
 							"id": "e66",
 							"do": "narrate",
 							"text": "三か月後、NASAは、十六億ドルの輸送契約を、この会社と結びます。"
+						},
+						{
+							"id": "m3",
+							"do": "gesture",
+							"who": "musk",
+							"how": "relief"
 						}
 					]
 				},

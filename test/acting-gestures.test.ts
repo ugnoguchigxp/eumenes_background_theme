@@ -32,6 +32,7 @@ const FASTER: Partial<Record<Gesture, Partial<typeof MOST>>> = {
 	stretch: { hand: 0.045 },
 	stamp: { foot: 0.045 },
 	"one-foot": { foot: 0.045 },
+	kneel: { foot: 0.03, hips: 0.022 },
 	"square-up": { foot: 0.03 },
 	block: { hand: 0.11, foot: 0.03, hips: 0.02, head: 0.06 },
 	dodge: { hand: 0.08, foot: 0.05, hips: 0.045, head: 0.07 },

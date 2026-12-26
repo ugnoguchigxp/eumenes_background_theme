@@ -738,6 +738,12 @@
 							"do": "gesture",
 							"who": "man",
 							"how": "one-foot"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "hillel",
+							"how": "myself"
 						}
 					]
 				},

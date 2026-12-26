@@ -349,7 +349,13 @@
 							"id": "g1",
 							"do": "gesture",
 							"who": "bassanio",
-							"how": "bow"
+							"how": "kneel",
+							"to": "antonio"
+						},
+						{
+							"id": "m1",
+							"do": "shot",
+							"shot": "medium"
 						}
 					]
 				},
@@ -383,7 +389,7 @@
 							"id": "g2",
 							"do": "gesture",
 							"who": "bassanio",
-							"how": "shy"
+							"how": "shrug"
 						}
 					]
 				},
@@ -445,6 +451,12 @@
 							"do": "say",
 							"who": "antonio",
 							"text": "私のお金は、全部、海の上だ。私の名前で借りてこい。担保は、私の肉、一ポンド。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "antonio",
+							"how": "myself"
 						}
 					]
 				},
@@ -1045,6 +1057,12 @@
 							"do": "say",
 							"who": "portia",
 							"text": "家も、召し使いも、私自身も、みんな、あなたのものです。"
+						},
+						{
+							"id": "m3",
+							"do": "gesture",
+							"who": "portia",
+							"how": "myself"
 						}
 					]
 				},
@@ -1180,7 +1198,7 @@
 						{
 							"id": "e85",
 							"do": "wait",
-							"long": "long"
+							"long": "usual"
 						},
 						{
 							"id": "e86",
@@ -1243,7 +1261,7 @@
 							"id": "e92",
 							"do": "feel",
 							"who": "antonio",
-							"mood": "glad"
+							"mood": "relieved"
 						},
 						{
 							"id": "e93",
@@ -1254,7 +1272,7 @@
 							"id": "g13",
 							"do": "gesture",
 							"who": "antonio",
-							"how": "cheer"
+							"how": "relief"
 						}
 					]
 				},

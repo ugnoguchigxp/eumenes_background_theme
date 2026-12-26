@@ -499,7 +499,7 @@
 							"id": "g6",
 							"do": "gesture",
 							"who": "romeo",
-							"how": "think"
+							"how": "listen"
 						}
 					]
 				},
@@ -511,6 +511,12 @@
 							"do": "say",
 							"who": "juliet",
 							"text": "その名前を捨てて。代わりに、私の全部をあげる。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "juliet",
+							"how": "myself"
 						}
 					]
 				},
@@ -751,7 +757,8 @@
 							"id": "g11",
 							"do": "gesture",
 							"who": "romeo",
-							"how": "pray"
+							"how": "kneel",
+							"to": "friar"
 						}
 					]
 				},
@@ -856,7 +863,7 @@
 							"id": "g14",
 							"do": "gesture",
 							"who": "friar",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				}
@@ -898,13 +905,13 @@
 							"id": "e57",
 							"do": "feel",
 							"who": "friar",
-							"mood": "troubled"
+							"mood": "sad"
 						},
 						{
 							"id": "e58",
 							"do": "feel",
 							"who": "benvolio",
-							"mood": "troubled"
+							"mood": "sad"
 						},
 						{
 							"id": "e59",

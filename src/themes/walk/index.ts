@@ -481,7 +481,7 @@ export function createWalk(
 			if (!still) walker.step(step);
 			try {
 				const pose = walker.pose(step, whole);
-				shown.scene.draw(pose, seconds - begun, sky, whole, step);
+				shown.scene.draw(pose, still ? 0 : seconds - begun, sky, whole, step);
 				const { speed, roadYaw, phase, bob, sway } = pose;
 				gait = still ? null : { speed, roadYaw, phase, bob, sway };
 				drawn = true;

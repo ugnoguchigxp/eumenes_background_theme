@@ -32,6 +32,7 @@ import {
 	isFight,
 	squared,
 } from "./fighting";
+import { begged, knelt, kneltFeet } from "./kneeling";
 import { away, pondered } from "./manners";
 import {
 	breathed,
@@ -51,7 +52,21 @@ import {
 	wiped,
 } from "./outbursts";
 import { type Side, sides } from "./people";
+import { ROUND } from "./gaze";
 import { palmAt, type Put, put, sideOf } from "./poses";
+import {
+	buried,
+	counted,
+	harked,
+	hearkens,
+	hushed,
+	meant,
+	measured,
+	scans,
+	shaded,
+	shrugged,
+	shrugs,
+} from "./signs";
 import type { FootNow } from "./steps";
 import { farAt, onTrunk } from "./trunk";
 import { about, Bones, clamp, eased, mix, span, X, Y, Z } from "./turns";
@@ -103,8 +118,17 @@ const TIMES: Readonly<Record<Gesture["how"], readonly [number, number]>> = {
 	laugh: [0.85, 1],
 	weep: [1.15, 1.2],
 	relief: [1, 1.1],
+	myself: [0.95, 1],
+	"face-palm": [1.15, 1.15],
+	listen: [1.6, 1.5],
+	shrug: [0.6, 0.75],
+	count: [0.95, 1],
+	"so-big": [0.9, 1],
+	peer: [1.25, 1.25],
+	hush: [1.2, 1.2],
+	kneel: [1.45, 1.5],
 	search: [0.75, 0.85],
-	stretch: [1.15, 1.2],
+	stretch: [1.95, 2.3],
 	doze: [0.3, 0.3],
 	"one-foot": [1.25, 1.2],
 	"square-up": [0.72, 0.8],
@@ -123,6 +147,10 @@ const LEANS: Partial<Record<Gesture["how"], number>> = {
 	"call-out": 0,
 	brood: 3,
 	weep: 0,
+	"face-palm": 5,
+	listen: 0,
+	peer: 0,
+	hush: 0,
 };
 /** Degrees that others bow, or bend back if it is less than 0. */
 const BENDS: Partial<Record<Gesture["how"], number>> = {
@@ -135,6 +163,10 @@ const BENDS: Partial<Record<Gesture["how"], number>> = {
 	"call-out": -5,
 	laugh: 15,
 	weep: 12,
+	"face-palm": 7,
+	listen: 9,
+	peer: 5,
+	hush: 4,
 	stretch: -9,
 };
 /** Degrees that somebody bows who greets, and with something in their arms; and with their palms together. */
@@ -153,6 +185,10 @@ const AWAY: ReadonlySet<Gesture["how"]> = new Set([
 	"laugh",
 	"weep",
 	"relief",
+	"face-palm",
+	"listen",
+	"count",
+	"peer",
 	"search",
 	"stretch",
 	"doze",
@@ -168,6 +204,8 @@ const DOWN: Partial<Record<Gesture["how"], number>> = {
 	laugh: 0.45,
 	weep: 0.75,
 	relief: 0.3,
+	"face-palm": 0.45,
+	count: 0.35,
 	search: 0.7,
 	doze: 0.6,
 };
@@ -209,6 +247,16 @@ export function gesturing(
 		laugh: () => laughing(much, since),
 		weep: () => weeping(much, since),
 		relief: () => eases(much, since),
+		myself: () => about(X, 5 * much + 100 * much * meant(since)),
+		"face-palm": () =>
+			about(X, 9 * much).multiply(about(Y, 6 * much * wave(since, 0.55))),
+		listen: () => hearkens(much, hand),
+		shrug: () => shrugs(much, since, hand),
+		count: () => about(X, 6 * much),
+		"so-big": () => about(X, -4 * much),
+		peer: () => scans(much, since),
+		hush: () => about(X, 5 * much),
+		kneel: () => about(X, -9 * much),
 		search: () => searches(much, since, hand),
 		stretch: () => about(X, -13 * much),
 		doze: () => dozing(now),
@@ -247,6 +295,7 @@ export function bows(
 ) {
 	const { how, much, since, bows, back, hand, fight } = shows;
 	if (fight) return squared(bones, built, fight);
+	if (how === "kneel") return knelt(bones, built, hand, much);
 	if (how === "one-foot") balanced(bones, built, hand, much, since);
 	if (how === "laugh") doubled(bones, much, since);
 	if (how === "weep") sobbed(bones, much, since);
@@ -274,9 +323,20 @@ export function footed(
 ) {
 	const { how, hand, much, fight } = shows;
 	if (fight) return fightingFeet(feet, built, fight, groundAt);
+	if (how === "kneel") return kneltFeet(feet, built, hand, much, groundAt);
 	if (how === "one-foot") return oneFooted(feet, built, hand, much);
 	return how === "stamp" ? stampedBy(feet, built, shows) : feet;
 }
+/** Degrees that a head with a hand at it goes round to others: further, and the hand would be before the other shoulder. */
+const TURNS: Partial<Record<Gesture["how"], number>> = {
+	pose: 28,
+	peer: 28,
+	listen: 18,
+	"face-palm": 18,
+};
+/** (It is back there before the hand is, or that would go for a place behind them.) */
+export const turnsBy = ({ how, much }: Gesturing) =>
+	mix(ROUND, TURNS[how] ?? 48, eased(much, 0, 0.45));
 /** How the head leans on the hand that is at it. */
 export const leaned = ({ leans }: Gesturing, hand: Side) =>
 	about(Z, -sideOf(hand) * leans);
@@ -428,6 +488,24 @@ export function gestured(
 			return wiped(bones, built, free, goes, since);
 		case "relief":
 			return onBreast(bones, built, hand, goes);
+		case "myself":
+			return onBreast(bones, built, hand, goes, meant(since));
+		case "face-palm":
+			return buried(bones, built, hand, goes, since);
+		case "listen":
+			return harked(bones, built, hand, goes);
+		case "shrug":
+			return shrugged(bones, built, free, much, since);
+		case "count":
+			return counted(bones, built, hand, much, since);
+		case "so-big":
+			return measured(bones, built, free, much, since);
+		case "peer":
+			return shaded(bones, built, hand, goes);
+		case "hush":
+			return hushed(bones, built, hand, goes);
+		case "kneel":
+			return begged(bones, built, free, goes, since);
 		case "search":
 			return searched(bones, built, hand, free, goes, since);
 		case "stretch":

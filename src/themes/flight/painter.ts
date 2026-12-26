@@ -31,6 +31,7 @@ import type { Standing } from "./standing";
 import { FAR, VIEW, outOfSight } from "./view";
 
 export const groundUniforms = [
+	"uPolished",
 	"uViewProj",
 	"uCam",
 	"uRing",
@@ -101,6 +102,7 @@ export function createPainter(gl: WebGL2RenderingContext, parts: Parts) {
 		gl.uniform2i(at.uNoiseTile!, pose.tile[0], pose.tile[1]);
 		gl.uniform2fv(at.uMapCentre!, map.centre);
 		gl.uniform2fv(at.uMapShift!, map.shift);
+		gl.uniform1i(at.uPolished!, frame.vision === "metal" ? 1 : 0);
 		gl.uniform1f(at.uMirror!, mirror ? 1 : 0);
 		gl.uniform1f(at.uWater!, water ?? -1e5);
 		gl.activeTexture(gl.TEXTURE3);

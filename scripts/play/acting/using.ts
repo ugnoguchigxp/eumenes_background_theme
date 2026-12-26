@@ -4,11 +4,18 @@
  * to be: at their lips, at their ear, on the other thing. All places are in their own frame.
  */
 import { Matrix4, type Object3D, Quaternion, Raycaster, Vector3 } from "three";
-import { bendsIn, chores, LOWERS, type PersonNow } from "../../../src/play";
+import {
+	archery,
+	bendsIn,
+	chores,
+	LOWERS,
+	type PersonNow,
+} from "../../../src/play";
 import type { Grip, Hold, PropDrawn, Used } from "../../../src/player";
 import { arm, type How } from "./arms";
 import type { Built } from "./built";
 import { armed } from "./arming";
+import { archer, bowed } from "./archery";
 import { bladed, crossed } from "./blades";
 import { choreAt, choreFrom, choreNow } from "./chores";
 import type { Opponent } from "./fighting";
@@ -61,7 +68,14 @@ export function using({ how, since, long, lies }: Use): Using {
 	};
 	const down = lies && bendsIn(lies) / long;
 	if (chores(how)) return { ...none, ...choreNow(how, t, bent, down) };
+	if (archery(how)) return archer({ how, since });
 	switch (how) {
+		case "toast": {
+			const much = span(since, 0, 1) * span(long - since, 0, LOWERS);
+			// (Out to the other's once more, as if the two touched.)
+			const goes = eased(since, 1.05, 1.4) * (1 - eased(since, 1.45, 2.1));
+			return { ...none, much, goes, looks: 0.8 * much };
+		}
 		case "drink": {
 			const much = span(t, 0.02, 0.36) * (1 - span(t, 0.7, 0.98));
 			const goes = eased(t, 0.34, 0.5) * (1 - eased(t, 0.58, 0.74));
@@ -229,6 +243,8 @@ export type Tool = {
 	to?: Vector3;
 	/** Whom a blade is to strike, and how far before the middle of them it stops. */
 	other?: Opponent | undefined;
+	/** What moves on a bow. */
+	draws?: PropDrawn["draws"];
 	/** Metres to either side that a cloth goes there, if not as far as on a table. */
 	wide?: number;
 	/** How many times it had been bitten off before. */
@@ -371,6 +387,21 @@ export function usedAt(
 				);
 				const ear = bones.carried("head", built.ears[side]);
 				return toward(carried, by(held, at, ear), use.much);
+			}
+			case "bend":
+			case "string":
+			case "shoot": {
+				const at = { built, grip, side, use, draws: tool.draws! };
+				return bowed(bones, how, carried, at, { round, toward });
+			}
+			case "toast": {
+				// (Upright, as high as their mouth, and the hand under its rim.)
+				const upright = turnedBy(grip, looks, new Vector3(0, 0, 1));
+				const palm = shoulder.clone();
+				palm.x -= g * 0.24 * built.arm;
+				palm.y += 0.2 * built.arm;
+				palm.z += (0.72 + 0.12 * use.goes) * built.arm;
+				return round(carried, { turn: upright, palm }, use.much);
 			}
 			case "aim":
 				return round(

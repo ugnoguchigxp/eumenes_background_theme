@@ -29,6 +29,7 @@ import {
 	WebGLRenderTarget,
 	ZeroFactor,
 } from "three";
+import { overMetal } from "../vision/metal-three";
 import type { Atmosphere } from "../climate/atmosphere";
 import type { V } from "../vector";
 import { onlyPrepares } from "../compile-ahead";
@@ -136,6 +137,8 @@ export function createPonds(options: {
 		side: DoubleSide,
 		...over,
 	});
+	overMetal(water);
+	overMetal(fishy);
 	const shape = face();
 	const school = new InstancedBufferGeometry();
 	for (const name of ["position", "normal"])

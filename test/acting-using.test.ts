@@ -27,6 +27,7 @@ const uses = {
 	swing: { what: "hammer", on: "barrel" },
 	aim: { what: "pistol", at: "one" },
 	guard: { what: "shield", at: "one" },
+	toast: { what: "mug", at: "one" },
 } satisfies Partial<Record<Use, { what: Thing; on?: Thing; at?: Id }>>;
 /** All but what is poured, and what is built in: those are in ./acting-working.test.ts. */
 type Used = keyof typeof uses;
@@ -40,6 +41,7 @@ const quickest = {
 	swing: 0.2,
 	aim: 0.05,
 	guard: 0.04,
+	toast: 0.045,
 };
 
 /** Both use it, one after the other; what is cut or struck lies before the second of them. */

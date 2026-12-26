@@ -1,11 +1,14 @@
 /** Reads the letters out of a TrueType font, as outlines, and fills them with ink. */
+import { kerningOf } from "./kerning";
 
-type Point = { x: number; y: number; on: boolean };
+export type Point = { x: number; y: number; on: boolean };
 export type Font = {
 	/** The letter of a code, if the font has one. */
 	has(code: number): boolean;
 	/** How wide it is with the room that it keeps, in ems. */
 	wide(code: number): number;
+	/** How much further off the second of two is than that, in ems: less than 0, if it is nearer. */
+	apart(first: number, second: number): number;
 	/** Its outlines, one after the other, in ems: x to the right and y up from the line that it stands on. */
 	outlines(code: number): Point[][];
 };
@@ -30,6 +33,7 @@ export function fontOf(bytes: ArrayBuffer): Font {
 	const long = view.getInt16(head + 50) === 1;
 	const widths = view.getUint16(table("hhea") + 34);
 	const numbers = numbersOf(view, table("cmap"));
+	const kerning = kerningOf(bytes);
 	const placeOf = (glyph: number) =>
 		glyf +
 		(long
@@ -115,6 +119,7 @@ export function fontOf(bytes: ArrayBuffer): Font {
 		has: (code) => numbers(code) > 0,
 		wide: (code) =>
 			view.getUint16(hmtx + Math.min(numbers(code), widths - 1) * 4) / em,
+		apart: (first, second) => kerning(numbers(first), numbers(second)),
 		outlines: (code) => drawn(numbers(code)),
 	};
 }

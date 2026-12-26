@@ -387,7 +387,7 @@
 							"id": "g3",
 							"do": "gesture",
 							"who": "leo",
-							"how": "despair"
+							"how": "face-palm"
 						}
 					]
 				},
@@ -421,6 +421,12 @@
 							"do": "say",
 							"who": "nikki",
 							"text": "レオ、私たち、あなたのことを、何も知らないの。"
+						},
+						{
+							"id": "m1",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "shrug"
 						}
 					]
 				},
@@ -460,7 +466,7 @@
 							"id": "g6",
 							"do": "gesture",
 							"who": "nikki",
-							"how": "pose"
+							"how": "count"
 						}
 					]
 				},
@@ -625,6 +631,12 @@
 							"id": "e27",
 							"do": "narrate",
 							"text": "ありません。"
+						},
+						{
+							"id": "m2",
+							"do": "gesture",
+							"who": "nikki",
+							"how": "peer"
 						}
 					]
 				},

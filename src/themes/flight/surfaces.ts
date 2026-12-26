@@ -58,7 +58,7 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 		land === "glacier"
 			? `vec2 body = iceAt(q);
 	if (m.x < WATER && vMark.w > 0.0 && y > WATER + 0.6)
-		return glacierIce(q, body.x, facet, view, footprint, sun);
+		return uPolished ? polishedLand(vec3(0.65),facet,view,sun,0.31,vec4(0.0)) : glacierIce(q, body.x, facet, view, footprint, sun);
 	if (m.x < WATER) {
 		vec3 c = stillWater(q, dx, dy, view, dist, footprint, sun, WATER - m.x);
 		// Broken ice drifting before the glacier's front.
@@ -152,6 +152,7 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 	vec3 c = albedo * (sunLight() * ndl * sun + sky * open);
 	vec3 r = reflect(-view, ln);
 	c += sunLight() * sun * ice * 0.05 * pow(max(dot(r, uSunDir), 0.0), 40.0);
+	if (uPolished) c = polishedLand(albedo, ln, view, sun, 0.27 + 0.13*smoothstep(0.4,5.0,footprint), vec4(0.0)) * open;
 	return ${land === "clouds" ? "mix(c, lake.rgb, lake.w)" : "c"};
 }
 `;
@@ -280,6 +281,7 @@ vec3 island(vec4 isle, float footprint, float sun) {
 	ln = bent3(ln, g1.yzw * 1.3 * shows(8.4, footprint) * rock);
 	float ndl = max(dot(ln, uSunDir), 0.0);
 	float open = 1.0 - 0.45 * max(hollow, 0.0);
+	if (uPolished) return polishedLand(albedo, ln, normalize(uCam-vPos), sun, 0.30, vec4(0.0)) * open;
 	return albedo * (sunLight() * ndl * sun + ambientOn(ln) * 0.9 * open);
 }
 `;
@@ -434,6 +436,7 @@ vec3 shade(vec3 grid, vec3 view, float dist, float footprint, float sun) {
 	vec3 c = albedo * (sunLight() * ndl * sun
 		+ ambientOn(n) * 0.62 * (1.0 - 0.5 * under) * (1.0 + 0.7 * dot(n.xz, uSunDir.xz))
 		+ sunLight() * smoothstep(0.0, 0.45, uSunDir.y) * vec3(0.44, 0.29, 0.16) * (0.62 - 0.4 * n.y) * 0.62);
+	if (uPolished) return polishedLand(albedo, n, view, sun, 0.30, vec4(0.0)) * (1.0-0.5*under);
 	// Grazing light picks out the crests.
 	float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0) * 0.08 * (1.0 - on.rock);
 	return c + sunLight() * sun * rim * albedo * max(ndl + 0.3, 0.0);
