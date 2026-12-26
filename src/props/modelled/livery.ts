@@ -115,6 +115,60 @@ const FIN = {
 	height: 256,
 };
 type Shown = typeof BODY;
+type Line = readonly [s: number, z: number, toS: number, toZ: number];
+/** What is on it however it is painted: lines, how far they reach to each side, and their colour. */
+type Drawn = { lines: Line[]; half: number; rgb: Rgb };
+const EDGE: Rgb = [0.58, 0.6, 0.59];
+const INK: Rgb = [0.25, 0.25, 0.29];
+/** Of its doors, five are below and one is above. */
+const doors: Drawn = {
+	half: 1.3,
+	rgb: EDGE,
+	lines: [352, 718, 1183, 1582, 2149, 578].flatMap((a, i): Line[] => {
+		const [b, low, high] = i < 5 ? [a + 42, 187, 261] : [a + 42, 296, 370];
+		return [
+			[a, low, b, low],
+			[b, low, b, high],
+			[b, high, a, high],
+			[a, high, a, low],
+		];
+	}),
+};
+const rudder: Drawn = {
+	half: 1.3,
+	rgb: EDGE,
+	lines: [
+		[2500, 395, 2706, 722],
+		[2706, 722, 2764, 722],
+	],
+};
+const row = (z: number, all: readonly number[]) =>
+	all.map((s): Line => [s, z - 2.4, s, z + 2.4]);
+const windows: Drawn = {
+	half: 5.2,
+	rgb: INK,
+	lines: [
+		...row(
+			225,
+			[
+				52, 79, 98, 118, 139, 159, 179, 199, 218, 239, 260, 279, 299, 319, 383,
+				422, 440, 461, 481, 501, 521, 542, 560, 581, 601, 621, 641, 662, 681,
+				749, 782, 800, 820, 842, 861, 881, 902, 921, 941, 962, 981, 1001, 1040,
+				1082, 1121, 1141, 1214, 1271, 1293, 1315, 1337, 1359, 1380, 1399, 1420,
+				1440, 1460, 1480, 1500, 1520, 1540, 1560, 1613, 1652, 1672, 1692, 1712,
+				1732, 1752, 1780, 1800, 1818, 1840, 1858, 1879, 1920, 1939, 1960, 1979,
+				1999, 2020, 2040, 2059, 2080, 2098, 2119, 2180,
+			],
+		),
+		...row(
+			329.5,
+			[
+				382, 401, 422, 441, 461, 482, 502, 520, 542, 561, 599, 642, 662, 681,
+				701, 722, 741, 762, 782, 801, 822, 841,
+			],
+		),
+	],
+};
 /** Where its keel and its crown are, for the line. */
 const [KEEL, CROWN] = [78, 397];
 
@@ -145,6 +199,34 @@ function drawn(
 const FAR = 1e4;
 /** 1 where `inside` (inches from an edge) is on its inner side, over about one place of a picture. */
 const edged = (inside: number) => smooth(-0.9, 0.9, inside);
+
+/** Draws that on a picture. */
+function ruled(picture: Picture, shows: Shown, ...all: readonly Drawn[]) {
+	const { data, width, height } = picture;
+	const { from, to, low, high } = shows;
+	const [wide, tall] = [(to - from) / width, (high - low) / height];
+	for (const { lines, half, rgb } of all) {
+		const near = half + 1;
+		for (const [s, z, toS, toZ] of lines) {
+			const [ds, dz] = [toS - s, toZ - z];
+			const x0 = Math.floor((Math.min(s, toS) - near - from) / wide);
+			const x1 = Math.ceil((Math.max(s, toS) + near - from) / wide);
+			const y0 = Math.floor((high - Math.max(z, toZ) - near) / tall);
+			const y1 = Math.ceil((high - Math.min(z, toZ) + near) / tall);
+			for (let y = Math.max(0, y0); y < Math.min(height, y1); y++)
+				for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+					const a = from + (x + 0.5) * wide - s;
+					const b = high - (y + 0.5) * tall - z;
+					const along = clamp((a * ds + b * dz) / (ds * ds + dz * dz));
+					const off = Math.hypot(a - along * ds, b - along * dz);
+					const much = edged(half - off);
+					for (let k = 0, i = (y * width + x) * 4; k < 3; k++, i++)
+						data[i] = Math.round(mix(data[i]!, rgb[k]! * 255, much));
+				}
+		}
+	}
+	return picture;
+}
 
 /**
  * The pictures of the body and of the fin, and the colours of what is painted in one; of what is not to be had, the
@@ -202,7 +284,10 @@ export function liveryOf(asked: Readonly<Record<string, unknown>> = {}) {
 		}
 	});
 	return {
-		pictures: { "paint-body": body, "paint-fin": tail },
+		pictures: {
+			"paint-body": ruled(body, BODY, doors, windows),
+			"paint-fin": ruled(tail, FIN, rudder),
+		},
 		colours: {
 			"paint-tips": own.fin === "unpainted" ? BARE : colour,
 			"paint-engine": own.engines === "painted" ? colour : BARE,

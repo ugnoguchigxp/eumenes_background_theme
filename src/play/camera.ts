@@ -2,8 +2,10 @@
  * How a picture is taken that is none of the stage's own shots as it stands: said in words, and never in numbers. Where
  * the lens comes to be for that, and where it is at a moment, follows from the stage's shots (../player/camera.ts).
  */
+import { wayOn } from "../algorithms/horse/motion";
 import type { Laid, Subject } from "./by-rule";
 import { fallsTo } from "./falling";
+import type { Filming, Frame } from "./film";
 import type { Mark, Spot, StagePlan } from "./registered";
 import { type CameraHow, type Event, isDown, isStart } from "./script";
 import type { Timetable } from "./timetable";
@@ -16,10 +18,21 @@ export type Camera = {
 	side?: string;
 	/** All along where they walk whom it goes with, from one place to the next. */
 	way?: readonly Spot[];
+	/** Where the two whom it goes with are as they set out, and as they get there. */
+	mates?: readonly (readonly [Spot, Spot])[];
+	/** They go along in something, which is to be seen with them. */
+	rides?: true;
 	/** Over whose shoulder it looks, and where they are as it is cut to. */
 	past?: Head;
+	/** What it is taken of that is alive and no person, and the way that it goes meanwhile. */
+	of?: string;
+	along?: readonly Spot[];
+	/** The same over whose back it looks at somebody. */
+	over?: string;
 	/** Whoever is seen so speaks for long: where there is no place behind a shoulder, it comes slowly nearer instead. */
 	long?: true;
+	/** It is seen from beside them, wherever there is room: that says all of it. */
+	frame?: Frame;
 };
 /** Those of whom none is to be seen, but the one whom they are with: what is done with the shot as it is. */
 type Tables = Pick<Timetable, "people">;
@@ -92,6 +105,9 @@ const walkOf = ({ people }: Tables, who: string, t: number, until = t) => {
 		.moves.find((it) => it.act === "walk" && it.to > t && it.from <= until);
 	return walk?.act === "walk" ? walk : undefined;
 };
+/** Whether it is not on their own feet that somebody goes then. */
+const ridesAt = (table: Tables, who: string, t: number, until?: number) =>
+	walkOf(table, who, t, until)?.rides !== undefined;
 /** Metres that somebody has to walk yet, counted along no more than the ends of it. */
 const ahead = (steps: readonly Step[], t: number) =>
 	gap(stepAt(steps, t).at, steps.at(-1)!.at);
@@ -186,7 +202,14 @@ export function cameraFor(
 		// (Two are gone with only where they go side by side.)
 		if (steps.length > 2) return;
 		if (other && !abreast(one, other)) return;
-		return { how: "follow", way: placesOn(one) };
+		return {
+			how: "follow",
+			way: placesOn(one),
+			...(other && {
+				mates: [0, -1].map((i) => [one.at(i)!.at, other.at(i)!.at] as const),
+			}),
+			...(whos.every((who) => ridesAt(table, who, t)) && { rides: true }),
+		};
 	}
 	const [one] = heads;
 	if (!one || heads.length > 1 || low.length) return undefined;
@@ -220,9 +243,10 @@ type Shot = Extract<Event, { do: "shot" }>;
 type Cut = Timetable["shots"][number];
 /** Lays down the shots that a work asks for, beat by beat. `lasts`: until the next, and not only for as long as the beat. */
 export function showing(
-	table: Pick<Timetable, "people" | "shots" | "words">,
+	table: Pick<Timetable, "people" | "shots" | "words" | "lives">,
 	stage: StagePlan,
 	lasts: boolean,
+	film?: Filming["takes"],
 ) {
 	let asked: Shot | undefined;
 	return (beat: Laid) => {
@@ -235,7 +259,13 @@ export function showing(
 		const spoke = table.words.findLast(
 			(it) => it.who !== undefined && it.from < beat.from,
 		)?.who;
-		const cut = pictured(asked, beat, table, stage, spoke);
+		const taken =
+			film && asked.on !== undefined
+				? film({ ...asked, on: asked.on }, beat)
+				: undefined;
+		const cut = taken
+			? { from: beat.from, shot: asked.shot ?? "medium", ...taken }
+			: pictured(asked, beat, table, stage, spoke);
 		if (written || goesOn(cut, table.shots.at(-1)!)) table.shots.push(cut);
 	};
 }
@@ -257,7 +287,7 @@ function goesOn({ of, camera }: Cut, last: Cut) {
 function pictured(
 	{ shot, how, on }: Shot,
 	beat: Laid,
-	table: Tables,
+	table: Pick<Timetable, "people" | "lives">,
 	stage: StagePlan,
 	spoke: string | undefined,
 ): Cut {
@@ -266,7 +296,27 @@ function pictured(
 	const side = shot === undefined ? {} : { side: shot };
 	const named = { from, shot: shot ?? "medium" };
 	if (on === undefined) return { ...named, camera: { how, ...side } };
-	const { people } = table;
+	const { people, lives } = table;
+	const life = lives.get(on);
+	if (life) {
+		const goes = life.goes.find((it) => it.from >= from && it.from < to);
+		const all = goes?.path.total ?? 0;
+		const way = goes && wayOn(goes.path);
+		return {
+			...named,
+			camera: {
+				how: goes && how !== "face" ? "follow" : how,
+				of: on,
+				...side,
+				...(way && {
+					along: [0, 0.2, 0.4, 0.6, 0.8, 1].map((part) => {
+						const { x, z } = way(part * all);
+						return [x, z] as const;
+					}),
+				}),
+			},
+		};
+	}
 	const markOf = (who: string) =>
 		stage.marks[(before.at.get(who) ?? now.at.get(who))!]!;
 	/** (Where they walk in this beat, or else where they are; whoever comes to be here only now is there afterwards.) */
@@ -290,6 +340,11 @@ function pictured(
 		heads.length === 1 && how === "over-shoulder"
 			? partnerOf(on, from, heads[0]!.at, beat, table, stage, spoke)
 			: undefined;
+	/** Who has nobody before them, but a horse: that is the shoulder. */
+	const over =
+		how === "over-shoulder" && !past
+			? [...lives.keys()].find((it) => before.at.has(it))
+			: undefined;
 	const falls = [
 		before.down.get(on),
 		...events.map((it) =>
@@ -311,7 +366,9 @@ function pictured(
 			how: way && how !== "face" ? "follow" : how,
 			...side,
 			...(way && { way }),
+			...(way && ridesAt(table, on, from, to - 1e-3) && { rides: true }),
 			...(past && { past }),
+			...(over !== undefined && { over }),
 		},
 	};
 }

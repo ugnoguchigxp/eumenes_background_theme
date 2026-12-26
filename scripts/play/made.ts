@@ -23,6 +23,7 @@ import { board } from "../../src/things/board";
 import { boat } from "../../src/things/boat";
 import { bow } from "../../src/things/bow";
 import { bracelet } from "../../src/things/bracelet";
+import { carrot } from "../../src/things/carrot";
 import { chair } from "../../src/things/chair";
 import { chest } from "../../src/things/chest";
 import { drivingseat } from "../../src/things/drivingseat";
@@ -41,11 +42,14 @@ import { mug } from "../../src/things/mug";
 import { necklace } from "../../src/things/necklace";
 import { pen } from "../../src/things/pen";
 import { phone } from "../../src/things/phone";
+import { photo } from "../../src/things/photo";
 import { pistol } from "../../src/things/pistol";
 import { plate } from "../../src/things/plate";
 import { ring } from "../../src/things/ring";
 import { scabbard } from "../../src/things/scabbard";
 import { shield } from "../../src/things/shield";
+import { shovel } from "../../src/things/shovel";
+import { skittles } from "../../src/things/skittles";
 import { sofa } from "../../src/things/sofa";
 import { staff } from "../../src/things/staff";
 import { stool } from "../../src/things/stool";
@@ -231,6 +235,36 @@ export const made: Readonly<Record<string, Made>> = {
 			only: { stands: ["wheels", "easel"] },
 			most: { wide: 2.4, face: 1.2, up: 1 },
 			grained: true,
+		}),
+	},
+	photo: {
+		version: 1,
+		label: "写真の画面",
+		can: [],
+		backs: true,
+		make: onStage(photo, {
+			means:
+				"A large screen on two feet with a photograph on it, of a horse in a meadow or of a car on a road, and under it a strip with what is said that it shows. It stands behind whoever is at its mark, faces where they do and takes up the ground to both sides, so its mark is best left empty; nobody moves it",
+			most: { wide: 1.8 },
+		}),
+	},
+	carrot: {
+		version: 1,
+		label: "にんじん",
+		can: both,
+		make: onStage(carrot, {
+			hand: "one",
+			means: "A carrot with its green on it, held in one hand by its thick end",
+		}),
+	},
+	skittles: {
+		version: 1,
+		label: "木のピン",
+		can: [],
+		make: onStage(skittles, {
+			means:
+				"Pins of turned wood that stand in a row on the ground, to count by; nobody picks them up",
+			most: { many: 5 },
 		}),
 	},
 	toilet: {
@@ -510,6 +544,16 @@ export const made: Readonly<Record<string, Made>> = {
 			hand: "one",
 			means:
 				"Something to write with: a pen, a pencil, a brush for ink, a quill, or a stick to draw in the sand with; nothing stays to be read",
+		}),
+	},
+	shovel: {
+		version: 1,
+		label: "シャベル",
+		can: both,
+		make: onStage(shovel, {
+			means:
+				"A shovel, held in both hands, to dig out the dughole that is at the same mark: a blade of old iron on a shaft of wood",
+			most: { long: 1.2 },
 		}),
 	},
 	wrench: {

@@ -24,7 +24,6 @@ import {
 	trackOf,
 	type WindowKind,
 } from "../algorithms/rooms";
-import type { Mesh } from "../algorithms/mesh";
 import { meshOf, post, solid } from "../algorithms/solid";
 import type { V } from "../algorithms/vector";
 import type { RoomStuff } from "../parts/rooms/kinds";
@@ -34,6 +33,7 @@ import type { Making, Thing } from "../things/kit/thing";
 import { lamp } from "../things/lamp";
 import { pillar } from "../things/pillar";
 import { window } from "../things/window";
+import { fromUnder } from "./under";
 import { gateStuffs, roomAsked, type RoomValues } from "./values";
 
 export {
@@ -48,7 +48,13 @@ export {
 
 export type Planned = RoomPlan<RoomStuff>;
 /** Where the light of a lamp comes from, and how large it is round. */
-export type Hung = { kind: LampKind; at: V; round: number };
+export type Hung = {
+	kind: LampKind;
+	at: V;
+	round: number;
+	/** What its light is like, if not as is usual for its kind. */
+	light?: { colour: readonly [number, number, number]; much: number };
+};
 export type Room = {
 	plan: Planned;
 	pieces: readonly Piece<RoomStuff>[];
@@ -208,17 +214,6 @@ export function buildRoom(plan: Planned): Room {
 	return { plan, pieces: all, lamps, over: sky.up };
 }
 
-/** The faces of a shape that do not look up. */
-function fromUnder(shape: Mesh): Mesh {
-	const { index, normal } = shape;
-	const up = (i: number) => normal[i * 3 + 1]! > 0.5;
-	const kept: number[] = [];
-	for (let i = 0; i < index.length; i += 3) {
-		const three = [index[i]!, index[i + 1]!, index[i + 2]!];
-		if (!three.every(up)) kept.push(...three);
-	}
-	return { ...shape, index: Uint32Array.from(kept) };
-}
 /** What the rails of a gate hang from the ceiling by: two at each, at their ends and half way. */
 function hangers(
 	{ wide, high }: Opening<RoomStuff>,

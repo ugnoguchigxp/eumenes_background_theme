@@ -225,7 +225,7 @@ export function createFilmAnimal(
 		animal,
 		object: group,
 		poseAt(frame, worldPos, worldYaw, groundY = 0, blink = 0, gaze) {
-			eyes.close(blink, gaze);
+			eyes.close(blink, gaze, frame.expression);
 			uvAttr.needsUpdate = true;
 			const fk = rotateBoneChain(animal.rest, frame.rotations);
 			applyAffineLBS(eyes.at, animal.of, animal.hold, fk.matrices, posedAt);
@@ -239,6 +239,7 @@ export function createFilmAnimal(
 					1,
 					Math.max(
 						0.2 * (frame.walking ?? 0),
+						0.77 * (frame.bow ?? 0),
 						(-frame.rootOffsetY / H - 0.1) * 4,
 					),
 				),
@@ -267,7 +268,13 @@ export function createFilmAnimal(
 			skinGeo.computeBoundingSphere();
 
 			for (const p of pieces) {
-				applyAffineLBS(p.restAt, p.of, p.hold, fk.matrices, p.posedAt);
+				applyAffineLBS(
+					eyes.detail(p.restAt),
+					p.of,
+					p.hold,
+					fk.matrices,
+					p.posedAt,
+				);
 				const pnV = p.posedAt.length / 3;
 				for (let v = 0; v < pnV; v++) p.posedAt[v * 3 + 1]! += lift;
 				const pnrm = facing(p.posedAt, p.index);

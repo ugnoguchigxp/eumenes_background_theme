@@ -11,6 +11,7 @@ import { type Standing, whereOf } from "./standing";
 import type { Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
 import { cameraFor, lowOf, moves, others, seated, wayOf } from "./camera";
+import type { Filming } from "./film";
 import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
 import type { Event } from "./script";
@@ -39,6 +40,8 @@ export type Laid = {
 	/** How things stood when the beat began, and how they stand when it is over. */
 	before: Standing;
 	now: Standing;
+	/** The picture may outlast it: there is another beat, and no shot is written for that. */
+	goesOn: boolean;
 } & Span;
 
 /** Seconds that a picture stands at the least and at the most, and the first of a scene at the least. */
@@ -52,6 +55,8 @@ const HEARD = 1.6;
 /** Seconds before and after a thing changes hands in which nothing is cut, and seconds that a picture has to be worth. */
 const HANDS = 0.4;
 const WORTH = 1;
+/** Seconds that a face is seen at least that somebody makes at what has just been said. */
+const GLIMPSE = 0.8;
 /** Seconds that somebody has to speak for to be seen alone, where they are seen with others already. */
 const ALONE = 4;
 /** Two who are no further from each other than this, in metres, are seen as near together as one of them alone. */
@@ -158,7 +163,11 @@ function further(it: Subject): Subject {
 export function ruling(
 	table: Timetable,
 	stage: StagePlan,
-	{ seed, look: LOOK }: { seed: number; look: number },
+	{
+		seed,
+		look: LOOK,
+		film,
+	}: { seed: number; look: number; film?: Filming["made"] | undefined },
 ): (beat: Laid) => void {
 	const { people, shots } = table;
 	/** Since when the picture stands, what is seen in it, and how long it has to stand; nothing is known of a shot that is written. */
@@ -181,6 +190,20 @@ export function ruling(
 	}
 	const lyingAt = (who: string, now: Standing) =>
 		lowOf(now.down.get(who) ?? "back", spotOf(who, now), now.sits.has(who));
+	/** Something alive where it stands: from the ground under its tail to the top of its head. */
+	function bodyOf(what: string, { before }: Laid): Subject["low"] {
+		const { at, spot } = stage.marks[before.at.get(what)!]!;
+		const { long, high } = table.lives.get(what)!.is;
+		const far = gap(at, spot) || 1;
+		const on = (by: number): Spot => [
+			spot[0] + ((spot[0] - at[0]) / far) * by,
+			spot[1] + ((spot[1] - at[1]) / far) * by,
+		];
+		return [
+			{ at: on(long[0]), high: high * 1.25 },
+			{ at: on(-long[1]), high: 0 },
+		];
+	}
 	const alone = (who: string, t: number, beat: Laid): Subject => ({
 		heads: headsOf(who, t, beat),
 		// (Whoever lies there is seen as they were when they fell.)
@@ -281,6 +304,8 @@ export function ruling(
 				}
 				const there = WORKS[how] === undefined ? on : what;
 				if (there === undefined) return one;
+				if (table.lives.has(there))
+					return { ...one, low: [...one.low, ...bodyOf(there, beat)] };
 				if (AGAINST.has(how)) return joined([one, alone(there, t, beat)]);
 				return at(who, whereOf(there, stage, beat.before), beat);
 			}
@@ -332,6 +357,23 @@ export function ruling(
 				const low = lowOf(how, spotOf(who, beat.before), sits);
 				return { ...one, low: [...one.low, ...low] };
 			}
+			case "act": {
+				const { what, at, asks, to } = event;
+				// (Where it goes, those who go with it are what is seen.)
+				if (to !== undefined || !stage.marks[beat.before.at.get(what)!]) return;
+				const party = [asks, at].find(
+					(it) => it !== undefined && people.has(it),
+				);
+				const here = hereOf(people, beat.before).flatMap((who) =>
+					headsOf(who, t, beat),
+				);
+				const low = bodyOf(what, beat);
+				const [next] =
+					party === undefined
+						? nearest(here, low[0]!.at)
+						: [alone(party, t, beat)];
+				return next ? { ...next, low: [...next.low, ...low] } : "all";
+			}
 			case "give":
 				return joined([alone(event.who, t, beat), alone(event.to, t, beat)]);
 			case "together":
@@ -366,12 +408,9 @@ export function ruling(
 		// (What lies about is not in a picture that goes with somebody, and nothing but the face in one that is so near.)
 		if (camera?.how === "follow") picture = { ...to, low: [] };
 		if (camera?.how === "face") picture = { ...to, close: to.heads[0]!.who };
-		shots.push({
-			from: t,
-			shot: "medium",
-			of: { ...to, by: others(to, beat, people, stage) },
-			...(camera && { camera }),
-		});
+		const of = { ...to, by: others(to, beat, people, stage) };
+		const taken = film?.(to, camera?.how, beat) ?? { of, camera };
+		shots.push({ from: t, shot: "medium", ...taken });
 	}
 	/** Has the picture change as it is wished, within one beat. */
 	function pictured(beat: Laid) {
@@ -400,17 +439,18 @@ export function ruling(
 			}
 			// (Whoever is heard and not seen is waited for less long.)
 			const missed = picture && picture !== "all" && !holds(picture, next);
-			const t = stillFrom(
-				table,
-				Math.max(moment, since + (missed ? Math.min(least, HEARD) : least)),
-			);
-			// (Whoever has just been struck by something is seen by themselves, though they are in the picture already: for as
-			// short a time as that takes, for what comes next is heard over their face.)
+			const after = (least: number) =>
+				stillFrom(table, Math.max(moment, since + least));
+			const early = after(picture === "all" ? least : Math.min(least, HEARD));
+			// (Whoever has just been struck by something is seen by themselves, though they are in the picture already, and as
+			// soon as may be: what comes next is heard over their face.)
 			const struck =
 				next !== "all" &&
 				(picture === "all" || picture?.close === undefined) &&
-				t < until &&
-				cameraFor(next, t, beat, table, stage, last.speaker)?.how === "face";
+				until - early >= (beat.goesOn && until === to ? 0.01 : GLIMPSE) &&
+				cameraFor(next, early, beat, table, stage, last.speaker)?.how ===
+					"face";
+			const t = struck || missed ? early : after(least);
 			if (!struck && t > until - WORTH) continue;
 			let tight = false;
 			if (picture && picture !== "all" && next !== "all") {
@@ -449,12 +489,17 @@ export function ruling(
 }
 
 /** A spotlight is for a gesture that is a showpiece: to speak for long is none. */
-const SPOT_GESTURES: ReadonlySet<string> = new Set([
-	"kneel",
-	"pose",
-	"myself",
-	"cheer",
+const SPOT_GESTURES: ReadonlySet<string> = new Set(["kneel", "pose", "cheer"]);
+/** What is a start for all to see: not to flinch, to keep one's feet, or to fall asleep, nor a face alone. */
+const STARTS: ReadonlySet<string> = new Set([
+	"back",
+	"reel",
+	"down",
+	"slip",
+	"flat",
 ]);
+/** Seconds from one start that is lit to the next: seen again and again it is none. */
+const STARTS_APART = 20;
 const GLOOM_GESTURES: ReadonlySet<string> = new Set([
 	"despair",
 	"weep",
@@ -500,27 +545,17 @@ function lighting(
 		sustained = { ...cue, since: at };
 	};
 
-	const shockAtOf = ({ events, spans, from }: Laid) => {
-		const spring = events.find((it) => it.do === "comeOpen");
-		if (spring && spring.do === "comeOpen")
-			return (
-				opens.get(spring.what)?.from ?? spans[events.indexOf(spring)]!.from
-			);
-		const startleIndex = events.findIndex((it) => it.do === "startle");
-		if (startleIndex >= 0) return spans[startleIndex]!.from;
-		const feelIndex = events.findIndex(
-			(it) => it.do === "feel" && it.mood === "surprised",
-		);
-		if (feelIndex >= 0) return spans[feelIndex]!.from;
-		return from;
-	};
-
-	const addShock = (at: number, on?: string, power = 1) => {
+	/** When that is seen which somebody starts at, or the start itself. */
+	const momentOf = ({ events, spans }: Laid, event: Event) =>
+		(event.do === "comeOpen" ? opens.get(event.what)?.from : undefined) ??
+		spans[events.indexOf(event)]!.from;
+	let started = -Infinity;
+	const addShock = (at: number, on?: string) => {
+		started = at;
 		lights.push({
 			from: at,
 			until: at + SHOCK_LONG,
 			how: "shock",
-			power,
 			...(on !== undefined && { on }),
 		});
 	};
@@ -562,7 +597,7 @@ function lighting(
 	};
 
 	return (beat) => {
-		const { events, spans, from, now } = beat;
+		const { events, from, now } = beat;
 		// (Kept up with where lighting is written, too: it may be left to the rule again.)
 		const gloomy = downcast(beat);
 		const explicit = events.find((it) => it.do === "light");
@@ -570,7 +605,11 @@ function lighting(
 			if (explicit.how === "auto") {
 				mode = "auto";
 			} else if (explicit.how === "shock") {
-				addShock(shockAtOf(beat), explicit.on, 1);
+				const cause =
+					events.find((it) => it.do === "comeOpen") ??
+					events.find((it) => it.do === "startle") ??
+					events.find((it) => it.do === "feel" && it.mood === "surprised");
+				addShock(cause ? momentOf(beat, cause) : from, explicit.on);
 				return;
 			} else {
 				mode = "manual";
@@ -587,26 +626,20 @@ function lighting(
 		}
 		if (mode === "manual") return;
 
-		// Momentary shock pulses.
-		const startle = events.find((it) => it.do === "startle");
 		const comeOpen = events.find((it) => it.do === "comeOpen");
-		const surprised = events.find(
-			(it) => it.do === "feel" && it.mood === "surprised",
+		const startle = events.find(
+			(it) => it.do === "startle" && STARTS.has(it.how),
 		);
-		if (comeOpen && comeOpen.do === "comeOpen") {
-			const at =
-				opens.get(comeOpen.what)?.from ?? spans[events.indexOf(comeOpen)]!.from;
-			addShock(
-				at,
-				startle && "who" in startle ? startle.who : comeOpen.what,
-				1,
-			);
-		} else if (startle && startle.do === "startle") {
-			const at = spans[events.indexOf(startle)]!.from;
-			addShock(at, startle.who, startle.how === "flinch" ? 0.55 : 1);
-		} else if (surprised && surprised.do === "feel") {
-			const at = spans[events.indexOf(surprised)]!.from;
-			addShock(at, surprised.who, 0.75);
+		const cause = comeOpen ?? startle;
+		if (cause) {
+			const at = momentOf(beat, cause);
+			const who =
+				startle?.do === "startle"
+					? startle.who
+					: comeOpen?.do === "comeOpen"
+						? comeOpen.what
+						: undefined;
+			if (at - started >= STARTS_APART) addShock(at, who);
 		}
 
 		// Sustained lighting priority: radiant (subjective POV) > spotlight > gloom > off.
@@ -638,7 +671,7 @@ function lighting(
 }
 /** Has eyes go to whoever speaks, and says at the end who that was last. */
 function listening(
-	{ people, words }: Timetable,
+	{ people, words, lives }: Timetable,
 	{ marks }: StagePlan,
 	{
 		seed,
@@ -674,6 +707,24 @@ function listening(
 				if (track.looks.at(-1)?.at === who) nodding(track, random, word, to);
 			}
 			last.speaker = who;
+		}
+		watched(beat, told);
+	}
+	/** While nobody of them speaks, and something alive does something, they look at that. */
+	function watched(
+		{ events, spans, now, from, to }: Laid,
+		told: ReadonlySet<string>,
+	) {
+		if (!lives.size || events.some((it) => it.do === "say")) return;
+		for (const [i, event] of events.entries()) {
+			if (event.do !== "act") continue;
+			const { from: begins } = spans[i]!;
+			for (const [who, track] of people) {
+				if (told.has(who) || now.down.has(who) || !now.at.has(who)) continue;
+				const random = randomOf(seed, ...letters(who), begins * 1000);
+				const late = LATE[0] + random() * (LATE[1] - LATE[0]);
+				turned(track, who, event.what, Math.max(from, begins) + late, to);
+			}
 		}
 	}
 	/** Whether somebody looks at nothing of their own when they begin to speak. */

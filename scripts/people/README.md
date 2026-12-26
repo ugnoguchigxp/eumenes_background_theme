@@ -9,6 +9,14 @@
 | `bun scripts/people/look.ts [名前…]` | 確認の一覧の絵を撮る。何も付けなければ全部。`lineup-1`〜`3`（番号だけの24人が3組）、`crowd`（番号だけの100人）、`examples-1`〜`3`（出来合いの36人）、`faces`、`hair`、`hats`、`world-<世界>`、`tops`、`overs`、`bottoms`、`patterns`、`blocks`、`marks`、`shoes`、`shoulders`、`waists`、`slungs`、`ways`、`moods`、`poses`、`walk`、`origins`、`sexes`、`ages`、`brows`、`beards`、`bodies`、`contour`、`eyes`、`nose`、`mouth`、`ears` | `verification-reports/people/<名前>.webp`（git の対象外） |
 | `bun scripts/people/reduce.ts <GNM の3つのファイルがあるフォルダー>` | `people.bin` を作り直す。頂点、寸法、表情の選び方を変えたときだけ要る | `scripts/people/people.bin`（git に残す） |
 
+## 顔と体形を比べる試験
+
+`bun test/people-portrait.fixture.ts` で、アルトマン、アモデイ、ピチャイ、ベゾスの順に静止画を撮ります。`verification-reports/people-portrait-test/all/` に正面と斜めの顔、全身、体形の前後比較、各人の設定を出します。`bun test/people-portrait.fixture.ts altman pichai` のように名前を絞ると、指定順で別のフォルダーに出します。指定できる名前は `altman`、`amodei`、`pichai`、`bezos` です。
+
+[試験用の入力](../../test/people-portrait.fixture.ts)には、写真を見て見積もった顔の特徴、髪形、眼鏡、表情と体形を記しています。`fitFace` で骨格を求め、同じ特徴から眉の高さや口幅などの線画用の値も決めます。4人とも同じ番号、服、立ち方です。
+
+`comparison.webp` と `side.webp` は上段が体形の指定を空にした人、下段が指定を加えた人です。`ratios.json` は着衣前のモデルで下段の寸法を上段の寸法で割った値です。1より小さければその部分が細く、身長なら低くなっています。体形の指定と比率は描き分けを確かめるためのもので、本人の実測値ではありません。
+
 ## 人の決め方
 
 ```ts

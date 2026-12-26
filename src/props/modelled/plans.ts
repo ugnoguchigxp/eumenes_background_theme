@@ -8,6 +8,9 @@
 import { type Choice, mended, type Values } from "../../algorithms/values";
 import type { V } from "../../algorithms/vector";
 import type { PropPlan, Worn } from "../../play/registered";
+import type { Bulk } from "../../player/drawn";
+import type { Rolls } from "./rolling";
+import type { Runs } from "./running";
 import { livery } from "./livery";
 
 export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
@@ -39,6 +42,13 @@ export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 		inside?: V;
 		room?: V;
 	};
+	/** One goes along in it, so many metres a second and so far behind its middle, and parts of it move as it goes. */
+	carries?: PropPlan["carries"];
+	rolls?: Rolls;
+	/** How it runs once it has come open by itself, by the word of `of`, or by none if there is but one file. */
+	runs?: Readonly<Record<string, Runs>>;
+	/** What of it keeps the light from the ground, as it lies in its file, if that is not one roll. */
+	bulks?: readonly Bulk[];
 	/** It has its own foot under it, and stands as high as on a table. */
 	raised?: true;
 	/** One can have it on. */
@@ -335,12 +345,28 @@ export const models = {
 		grip: { palm: [0.128, 0.152, 0], into: [-1, 0, 0] },
 	},
 	goatcart: {
-		version: 1,
+		version: 2,
 		label: "ヤギの車",
 		means:
-			"The open wagon of the god of thunder, drawn by two goats towards those who watch: whoever is at its mark and whoever is beside them stand in it, side by side; for a stage out of doors; nobody can carry it",
+			"The open wagon of the god of thunder, drawn by two goats towards those who watch: whoever is at its mark and whoever is beside them stand in it, side by side; for a stage out of doors; nobody can carry it. Whoever walks from its mark goes along in it at a gallop, and with them whoever walks `beside` them: for a stage with a long way",
 		can: [],
 		size: [2.652, 1.68, 3.034],
+		carries: { speed: 3.4, ahead: 0.65 },
+		bulks: [
+			{ from: [-0.22, 0.36, -0.7], to: [1.18, 0.36, -0.7], round: 0.36 },
+			{ from: [0.02, 0.45, 0.45], to: [0.02, 0.45, 1.25], round: 0.17 },
+			{ from: [0.94, 0.45, 0.45], to: [0.94, 0.45, 1.25], round: 0.17 },
+		],
+		rolls: {
+			wheels: { axle: [0.48, 0.512, -0.74], round: 0.512 },
+			gallop: {
+				stride: 2.6,
+				hips: { fore: [0.66, 1.08], hind: [0.66, 0.37] },
+				swing: 0.62,
+				up: 0.075,
+				nods: 0.07,
+			},
+		},
 	},
 	launchscreen: {
 		version: 1,
@@ -380,6 +406,59 @@ export const models = {
 			of: ["whole", "dented", "entered"],
 		},
 		size: [6.2, 1.98, 1.76],
+	},
+	dynamo: {
+		version: 1,
+		label: "火花の出るモーター",
+		means:
+			"A machine of the 1870s for a class, on a bench of its own: a ring of copper that turns between the ends of a horseshoe magnet, and two brushes that grind on it. Had to comeOpen, it runs from then on and throws sparks; nobody can carry it",
+		can: ["comeOpen"],
+		size: [1.06, 1.45, 0.56],
+		raised: true,
+		runs: { "": { at: [0, 0.97, 0], turns: 0.9, sparks: 3 } },
+	},
+	fieldmotor: {
+		version: 1,
+		label: "磁石の力が回るモーター",
+		means:
+			"A motor whose four coils pull one after the other, so that the iron in their middle runs after them and nothing touches it: as somebody sees it before them who only thinks of it, as large as a table and shining, or the same as it runs the other way round; the same built of iron; or a small one, on a bench. Had to comeOpen, it runs from then on; nobody can carry it",
+		can: ["comeOpen"],
+		of: {
+			name: "looks",
+			means:
+				"whether it is only thought of (dream), so and runs the other way round (back), built of iron and copper as large as that (steel), or small and on a bench (small)",
+			usual: "steel",
+			of: ["dream", "back", "steel", "small"],
+		},
+		size: [1.21, 1.385, 0.56],
+		runs: {
+			dream: {
+				at: [0, 0.78, 0],
+				turns: 0.4,
+				after: { lit: 4, by: 0.09 },
+			},
+			back: {
+				at: [0, 0.78, 0],
+				turns: -0.4,
+				after: { lit: 4, by: 0.09 },
+			},
+			steel: { at: [0, 0.78, 0], turns: 0.9 },
+			small: { at: [0, 1.09, 0], turns: 1.1 },
+		},
+	},
+	motorsketch: {
+		version: 1,
+		label: "モーターの図",
+		means:
+			"The lines of a motor: a ring with four coils, and an arrow round what turns in it, drawn with a stick in sand, or with ink on a large sheet that stands on an easel; nobody can carry it",
+		can: [],
+		of: {
+			name: "on",
+			means: "whether it is drawn in the sand on the ground, or on a sheet",
+			usual: "sheet",
+			of: ["sand", "sheet"],
+		},
+		size: [1.48, 1.82, 1.48],
 	},
 	rocketapart: {
 		version: 1,
@@ -500,7 +579,19 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 		Object.entries<Model>(models).map(
 			([
 				name,
-				{ version, means, can, of, paints, size, opens, falls, wears, fold },
+				{
+					version,
+					means,
+					can,
+					of,
+					paints,
+					size,
+					opens,
+					falls,
+					wears,
+					fold,
+					carries,
+				},
 			]) => [
 				name,
 				{
@@ -519,6 +610,7 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 						uses: ["open", "close"] as const,
 						states: ["closed", "open"] as const,
 					}),
+					...(carries && { carries }),
 					...(wears && { wears, uses: ["put-on", "take-off"] as const }),
 					room: () => ({
 						size,

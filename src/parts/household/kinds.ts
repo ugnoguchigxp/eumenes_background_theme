@@ -403,6 +403,7 @@ export const stuffs = {
 	"lit-red": { colour: [204, 104, 98], rough: 0.2, lit: true },
 	"lit-rose": { colour: [212, 122, 160], rough: 0.2, lit: true },
 	"lit-violet": { colour: [138, 112, 190], rough: 0.2, lit: true },
+	carrot: { colour: [190, 122, 78], rough: 0.7 },
 	// What floors are of (../../things/floor.ts), where nothing above is.
 	"carpet-red": { colour: [126, 40, 44], rough: 0.96, look: "nap" },
 	"wool-wine": { colour: [124, 52, 48], rough: 0.96, look: "nap" },

@@ -1,6 +1,7 @@
 import { MathUtils } from "three";
 import { trajectory } from "../../film/animation";
 import type { MadeAnimal } from "../../scripts/animals/animal";
+import { buildMoodMotion } from "../../scripts/animals/mood";
 import { buildMotion } from "../../scripts/animals/motion";
 import { BONE_INDEX as B } from "../../scripts/animals/rig";
 import { walkDistance, walkPose } from "../../scripts/animals/support";
@@ -72,25 +73,40 @@ const wag = trajectory([
 const pulse = (t: number, start: number, peak: number, end: number) =>
 	ease(t, start, peak) - ease(t, peak, end);
 
-export function called(dog: MadeAnimal) {
+const skip = trajectory([
+	[0, 0.155, 1.335],
+	[0.81, 1.298, 1.55],
+	[1.49, 2.34, 1.4],
+	[2.24, 3.29, 1.29],
+	[2.89, 4.245, 1.64],
+	[3.77, 5.63, 1.41],
+	[7, 10.14, 1.41],
+]);
+
+export function called(dog: MadeAnimal, prancing = false) {
 	const { rest, family, shoulderHeight: h } = dog;
 	const walk = buildMotion("walk", rest, family, h);
-	const stride = walk.speed * walk.seconds;
-	const stop = 4.63;
+	const happy = prancing ? buildMoodMotion(dog, "joy") : undefined;
+	const stride = happy?.stride ?? walk.speed * walk.seconds;
+	const stop = happy ? 5.63 : 4.63;
+	const sniff = (t: number) =>
+		happy ? 0.32 * nose(t) - 0.049 * pulse(t, 0.11, 0.62, 1.18) : nose(t);
 	return (time: number) => {
-		const cycle = time / walk.seconds + 0.135;
+		const cycle = happy ? skip(time) : time / walk.seconds + 0.135;
 		const z = stride * (walkDistance(cycle, stop) - walkDistance(stop, stop));
 		const breathing = Math.sin((time - 3.85) * 2.98) * ease(time, 3.12, 4.06);
-		const frame = walkPose(rest, h, stride, cycle, stop, breathing);
+		const frame =
+			happy?.pose(cycle, stop, breathing) ??
+			walkPose(rest, h, stride, cycle, stop, breathing);
 		const r = frame.rotations;
-		const pace = frame.walking;
+		const pace = frame.walking ?? 0;
 		// The skull begins the turn. The neck catches up and takes some
 		// of its weight. Head pitch is relative to the moving neck.
-		const pitch = nose(time),
+		const pitch = sniff(time),
 			yaw = turn(time),
 			roll = tilt(time);
 		const nod = 0.012 * breathing;
-		const lower = 0.59 * nose(time - 0.102) + nod;
+		const lower = 0.59 * sniff(time - 0.102) + nod;
 		const neckYaw = 0.52 * turn(time - 0.106);
 		r[B.neck1]![0] += lower;
 		r[B.neck1]![1] += neckYaw * 0.64;
@@ -110,13 +126,16 @@ export function called(dog: MadeAnimal) {
 				pulse(s, 2.32, 2.49, 2.97) +
 				0.62 * pulse(s, 4.39, 4.6, 5.28) +
 				0.33 * pulse(s, 6.03, 6.14, 6.34);
-			const bounce = pace * Math.sin(cycle * tau * 2 - 1.41 + 0.3 * sign);
+			const bounce =
+				(happy ? 1.86 : 1) *
+				pace *
+				Math.sin(cycle * tau * 2 - 1.41 + 0.3 * sign);
 			const drag =
-				nose(time - 0.083) - pitch + 0.64 * sign * (yaw - turn(time - 0.096));
+				sniff(time - 0.083) - pitch + 0.64 * sign * (yaw - turn(time - 0.096));
 			r[j] = [
 				-0.104 * perk,
 				sign * 0.12 * perk,
-				sign * (0.115 * perk + 0.044 * bounce),
+				sign * (0.115 * perk + 0.044 * bounce + (happy ? 0.109 : 0)),
 			];
 			r[j + 1] = [
 				drag * 0.93 - 0.082 * bounce,
@@ -137,11 +156,14 @@ export function called(dog: MadeAnimal) {
 				ease(t, 2.47, 3.04) -
 				0.72 * ease(t, 3.84, 4.92) +
 				0.66 * ease(t, 5.81, 6.47);
-			const wave = wag(t) * tau;
-			const amp = (0.089 + 0.117 * joy) * (1 - i * 0.127);
+			const wave = (wag(t) + (happy ? t * 0.79 : 0)) * tau;
+			const amp =
+				(happy ? 0.229 + 0.051 * joy : 0.089 + 0.117 * joy) * (1 - i * 0.127);
 			const lift =
 				i === 0
-					? -0.236 + 0.403 * joy - 0.096 * pulse(t, 0.61, 1.39, 2.27)
+					? happy
+						? 0.19 + 0.092 * joy
+						: -0.236 + 0.403 * joy - 0.096 * pulse(t, 0.61, 1.39, 2.27)
 					: i === 1
 						? -0.086 + 0.062 * joy
 						: 0;
@@ -166,6 +188,11 @@ export function called(dog: MadeAnimal) {
 				0.69 * pulse(time, 2.31, 2.51, 2.89) +
 				0.32 * pulse(time, 5.82, 5.94, 6.32),
 		] as const;
-		return { frame, blink, gaze, z };
+		return {
+			frame,
+			blink: happy ? blink + 0.115 * (1 - blink) : blink,
+			gaze,
+			z,
+		};
 	};
 }

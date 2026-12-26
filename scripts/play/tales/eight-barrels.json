@@ -1025,7 +1025,10 @@
 							"id": "e64",
 							"do": "say",
 							"who": "father",
-							"text": "わしは、アシナヅチ。こちらは、妻のテナヅチと、娘のクシナダヒメです。娘は、もともと、八人おりました。"
+							"text": "わしは、アシナヅチ。こちらは、妻のテナヅチと、娘のクシナダヒメです。娘は、もともと、八人おりました。",
+							"voice": {
+								"read": "わしは、アシナズチ。こちらは、妻のテナズチと、娘のクシナダヒメです。娘は、もともと、八人おりました。"
+							}
 						}
 					]
 				},
@@ -1036,7 +1039,10 @@
 							"id": "e65",
 							"do": "say",
 							"who": "mother",
-							"text": "それが、毎年、山から、大きな蛇が下りてきて、一人ずつ、食べてしまうのです。"
+							"text": "それが、毎年、山から、大きな蛇が下りてきて、一人ずつ、食べてしまうのです。",
+							"voice": {
+								"read": "それが、毎年、山から、大きな蛇がおりてきて、一人ずつ、食べてしまうのです。"
+							}
 						}
 					]
 				},
@@ -1117,7 +1123,7 @@
 							"who": "mother",
 							"text": "目は、ほおずきのように真っ赤。体は一つで、頭が八つ、しっぽが八つ。",
 							"voice": {
-								"read": "目は、ホオズキのように真っ赤。体は一つで、頭が八つ、しっぽが八つ。"
+								"read": "目は、ホオズキのように、まっか。体は一つで、頭が、やっつ。しっぽが、やっつ。"
 							}
 						},
 						{
@@ -1369,7 +1375,10 @@
 							"id": "e106",
 							"do": "say",
 							"who": "susanoo",
-							"text": "スサノオだ。アマテラスの弟で、今日、天から下りてきた。"
+							"text": "スサノオだ。アマテラスの弟で、今日、天から下りてきた。",
+							"voice": {
+								"read": "すさのおだ。アマテラスの弟で、今日、天からおりてきた。"
+							}
 						}
 					]
 				},
@@ -2881,7 +2890,7 @@
 							"do": "narrate",
 							"text": "のちに三種の神器の一つとなる、草薙の剣です。",
 							"voice": {
-								"read": "のちに三種の神器の一つとなる、くさなぎのつるぎです。"
+								"read": "のちに三種の、じんぎの、ひとつとなる、くさなぎのつるぎです。"
 							}
 						}
 					]
@@ -3282,42 +3291,49 @@
 		{
 			"id": "answer",
 			"title": "姫の返事",
-			"stage": "mountain-stream",
+			"stage": "mountain-trail",
 			"time": "morning",
 			"weather": "clear",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"kushinada": "left-bank",
-					"susanoo": "left-bank-beside"
+					"susanoo": "trail-start",
+					"kushinada": "trail-start-beside"
 				}
 			},
 			"beats": [
 				{
-					"id": "b111",
+					"id": "b126",
 					"events": [
 						{
-							"id": "e322",
-							"do": "shot",
-							"shot": "at-the-left"
-						},
-						{
-							"id": "e323",
-							"do": "look",
-							"who": "kushinada",
-							"at": "susanoo"
-						},
-						{
-							"id": "e324",
-							"do": "look",
+							"id": "e370",
+							"do": "walk",
 							"who": "susanoo",
-							"at": "kushinada"
+							"to": "trail-middle"
+						},
+						{
+							"id": "e371",
+							"do": "walk",
+							"who": "kushinada",
+							"to": "trail-middle-beside",
+							"beside": "susanoo"
 						},
 						{
 							"id": "e325",
 							"do": "feel",
 							"who": "kushinada",
 							"mood": "calm"
+						},
+						{
+							"id": "e372",
+							"do": "narrate",
+							"text": "蛇のいなくなった山を、二人は、ゆっくり歩きました。"
+						},
+						{
+							"id": "e373",
+							"do": "say",
+							"who": "susanoo",
+							"text": "髪の中は、退屈だったろう。暗いし、話し相手もいない。"
 						},
 						{
 							"id": "e326",
@@ -3328,7 +3344,7 @@
 					]
 				},
 				{
-					"id": "b112",
+					"id": "b127",
 					"events": [
 						{
 							"id": "e327",
@@ -3342,6 +3358,16 @@
 							"who": "susanoo",
 							"at": "kushinada"
 						},
+						{
+							"id": "e374",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b112",
+					"events": [
 						{
 							"id": "e329",
 							"do": "say",
@@ -3432,6 +3458,41 @@
 					]
 				},
 				{
+					"id": "b128",
+					"events": [
+						{
+							"id": "e375",
+							"do": "walk",
+							"who": "kushinada",
+							"to": "trail-middle-across"
+						},
+						{
+							"id": "e376",
+							"do": "narrate",
+							"text": "姫は、返事をしません。",
+							"voice": {
+								"after": 2
+							}
+						}
+					]
+				},
+				{
+					"id": "b129",
+					"events": [
+						{
+							"id": "e377",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "troubled"
+						},
+						{
+							"id": "e378",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
 					"id": "b116",
 					"events": [
 						{
@@ -3458,6 +3519,12 @@
 					"id": "b117",
 					"events": [
 						{
+							"id": "e379",
+							"do": "shot",
+							"how": "push-in",
+							"on": "kushinada"
+						},
+						{
 							"id": "e344",
 							"do": "look",
 							"who": "kushinada",
@@ -3472,13 +3539,40 @@
 					]
 				},
 				{
-					"id": "b118",
+					"id": "b130",
 					"events": [
 						{
-							"id": "e346",
-							"do": "shot",
-							"shot": "at-the-left"
+							"id": "e380",
+							"do": "feel",
+							"who": "susanoo",
+							"mood": "surprised"
 						},
+						{
+							"id": "e381",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b131",
+					"events": [
+						{
+							"id": "e382",
+							"do": "walk",
+							"who": "kushinada",
+							"to": "trail-middle-beside"
+						},
+						{
+							"id": "e383",
+							"do": "narrate",
+							"text": "今度は、スサノオが、返事をしません。"
+						}
+					]
+				},
+				{
+					"id": "b118",
+					"events": [
 						{
 							"id": "e347",
 							"do": "feel",
@@ -3505,6 +3599,21 @@
 							"voice": {
 								"read": "こうして、ふたりは、ふうふになりました。"
 							}
+						}
+					]
+				},
+				{
+					"id": "b132",
+					"events": [
+						{
+							"id": "e384",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e385",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				}
@@ -3600,7 +3709,10 @@
 						{
 							"id": "e360",
 							"do": "narrate",
-							"text": "妻のために、垣根を何重にも作る、という歌です。蛇のときと、同じ工夫です。"
+							"text": "妻のために、垣根を何重にも作る、という歌です。蛇のときと、同じ工夫です。",
+							"voice": {
+								"read": "妻のために、垣根をなんじゅうにも作る、という歌です。蛇のときと、同じ工夫です。"
+							}
 						}
 					]
 				},

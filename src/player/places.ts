@@ -179,6 +179,10 @@ export function placing(
 				const thing = keeper
 					? before(keeper, people.get(kept!)!.eyes)
 					: where.get(name);
+				// (Of what is alive it is the head that one looks at.)
+				const lives = keeper ? undefined : things.get(name)?.lives;
+				if (thing && lives)
+					return new Vector3(...lives.head()).applyMatrix4(thing);
 				if (thing) return new Vector3().setFromMatrixPosition(thing);
 				const place = placeOf(plan, name);
 				if (!place) throw new RangeError(`no such mark: ${name}`);

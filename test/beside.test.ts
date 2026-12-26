@@ -3,6 +3,10 @@ import { expect, test } from "bun:test";
 import { far, played, wrong } from "./acted.fixture";
 import type { Loose } from "./play.fixture";
 
+type Going = Extract<
+	ReturnType<ReturnType<typeof played>["move"]>,
+	{ act: "walk" }
+>;
 const goes = (who: string, to: string, more: Loose = {}): Loose => ({
 	do: "walk",
 	who,
@@ -32,8 +36,60 @@ test("they are side by side all the way, set off nearly at once and are there at
 		for (let t = from; t < to; t += 0.1) {
 			const gap = far(person("ann", t).at, person("ben", t).at);
 			expect(gap).toBeGreaterThan(0.5);
-			expect(gap).toBeLessThan(1.3);
+			expect(gap).toBeLessThan(1.05);
 		}
+	}
+});
+
+test("nobody goes back for the other where they set out one before the other, nor faster than a quick step, nor by leaps", () => {
+	for (const events of [
+		both(),
+		[
+			goes("ben", "square-beside"),
+			goes("ann", "square", { beside: "ben", pace: "slow" }),
+		],
+	]) {
+		const { person, move } = played([events]);
+		for (const who of ["ann", "ben"]) {
+			const { from, to, steps } = move(who, "walk") as Going;
+			for (const [i, { pace, gone, when }] of steps.entries()) {
+				expect(pace).toBeGreaterThanOrEqual(0);
+				expect(gone).toBeGreaterThanOrEqual(steps[i - 1]?.gone ?? 0);
+				expect(when).toBeGreaterThan(steps[i - 1]?.when ?? -1);
+			}
+			const speeds: number[] = [];
+			for (let t = from; t < to; t += 0.1) {
+				const [a, b] = [person(who, t), person(who, t + 0.1)];
+				speeds.push(far(a.at, b.at) / 0.1);
+			}
+			expect(Math.max(...speeds)).toBeLessThan(2);
+			// (From when they go until they stop they never stand still: but whoever is on the inner side of a bend is slow there.)
+			const goesOn = speeds.map((it) => it > 0.02);
+			const [first, last] = [goesOn.indexOf(true), goesOn.lastIndexOf(true)];
+			expect(goesOn.slice(first, last + 1)).not.toContain(false);
+		}
+	}
+});
+
+test("whoever sits is waited for until they have got up, and nobody runs after the other", () => {
+	const { person, table } = played(
+		[
+			[{ do: "sit", who: "ben", on: "veranda-edge-beside" }],
+			[goes("ann", "middle"), goes("ben", "middle-beside", { beside: "ann" })],
+		],
+		{ stage: "temple-veranda", at: { ann: "edge", ben: "edge-beside" } },
+	);
+	const [ann, ben] = ["ann", "ben"].map((who) =>
+		table.people.get(who)!.moves.findLast((it) => it.act === "walk"),
+	);
+	expect(ann!.from).toBeCloseTo(ben!.from, 6);
+	expect(ann!.to).toBeCloseTo(ben!.to, 6);
+	for (let t = ann!.from; t < ann!.to; t += 0.1) {
+		expect(far(person("ann", t).at, person("ben", t).at)).toBeLessThan(1.2);
+		for (const who of ["ann", "ben"])
+			expect(
+				far(person(who, t).at, person(who, t + 0.1).at) / 0.1,
+			).toBeLessThan(2);
 	}
 });
 

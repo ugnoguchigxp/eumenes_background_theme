@@ -12,10 +12,12 @@ import {
 	type MotionKind,
 	PUPIL_SHAPES,
 } from "./dials";
+import { eyelids } from "./face";
 import { exportAnimalGlb } from "./file";
 import { readAnimalBank } from "./model";
 import { facing } from "./piece";
 import { settleSkin } from "./skin";
+import { buildMoodMotion, moods, moodLabels, type Mood } from "./mood";
 import { buildLieMotion, buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
@@ -69,14 +71,21 @@ async function main() {
 
 	let state: AskedAnimal = { species: "shiba", seed: 12, dials: {} };
 	let activeMotion: MotionKind | "lie" = "idle";
+	let mood: Mood | undefined;
+	let strength = 1;
+	const moodPanel = document.getElementById("dog-moods")!;
+	const moodWrap = document.getElementById("mood-chips")!;
+	const motWrap = document.getElementById("motion-chips")!;
 	function selectedMotion() {
 		const a = currentAnimal;
+		if (mood) return buildMoodMotion(a, mood, strength);
 		return activeMotion === "lie"
 			? buildLieMotion(a.rest, a.family, a.shoulderHeight)
 			: buildMotion(activeMotion, a.rest, a.family, a.shoulderHeight);
 	}
 	let currentAnimal = makeAnimal(bank, settled(state), { applyPose: false });
 	let currentMotion = selectedMotion();
+	let eyes: ReturnType<typeof eyelids>;
 	let skinGeo: THREE.BufferGeometry | null = null;
 	let outGeo: THREE.BufferGeometry | null = null;
 	let pieceGeos: Array<{
@@ -130,6 +139,7 @@ async function main() {
 		const s = settled(state);
 		currentAnimal = makeAnimal(bank, s, { applyPose: false });
 		currentMotion = selectedMotion();
+		eyes = eyelids(currentAnimal);
 
 		const family = bank.families[currentAnimal.family];
 		const lenZ = Math.max(
@@ -260,6 +270,10 @@ async function main() {
 	}
 	function syncUI() {
 		const s = settled(state);
+		moodPanel.hidden =
+			s.family !== "carnivore" || ["cat", "lion", "tiger"].includes(s.species);
+		if (moodPanel.hidden) mood = undefined;
+		syncMotionButtons();
 		document
 			.querySelectorAll<HTMLButtonElement>("#species-chips button")
 			.forEach((b) => {
@@ -342,20 +356,53 @@ async function main() {
 		};
 		spWrap.appendChild(b);
 	}
-	const motWrap = document.getElementById("motion-chips")!;
-	for (const m of [...MOTION_KINDS, "lie"] as const) {
-		const b = document.createElement("button");
-		b.className = `chip ${m === activeMotion ? "active" : ""}`;
-		b.textContent = m;
-		b.onclick = () => {
-			activeMotion = m;
-			motWrap
-				.querySelectorAll("button")
-				.forEach((x) => x.classList.toggle("active", x === b));
-			currentMotion = selectedMotion();
-		};
-		motWrap.appendChild(b);
+	function syncMotionButtons() {
+		for (const b of document.querySelectorAll<HTMLButtonElement>(
+			"#motion-chips button, #mood-chips button",
+		)) {
+			const active = b.value === (mood ?? activeMotion);
+			b.classList.toggle("active", active);
+			b.setAttribute("aria-pressed", String(active));
+		}
 	}
+	function motionButton(
+		parent: HTMLElement,
+		name: string,
+		label: string,
+		select: () => void,
+	) {
+		const b = document.createElement("button");
+		b.className = "chip";
+		b.value = name;
+		b.textContent = label;
+		b.onclick = () => {
+			select();
+			currentMotion = selectedMotion();
+			syncMotionButtons();
+		};
+		parent.appendChild(b);
+	}
+	for (const m of [...MOTION_KINDS, "lie"] as const) {
+		motionButton(motWrap, m, m, () => {
+			activeMotion = m;
+			mood = undefined;
+		});
+	}
+	for (const m of moods) {
+		motionButton(moodWrap, m, moodLabels[m], () => {
+			mood = m;
+		});
+	}
+	const intensity = document.getElementById(
+		"mood-strength",
+	) as HTMLInputElement;
+	intensity.oninput = () => {
+		strength = intensity.valueAsNumber / 100;
+		document.getElementById("mood-level")!.textContent = intensity.value + "%";
+		mood ??= "joy";
+		currentMotion = selectedMotion();
+		syncMotionButtons();
+	};
 	const fillSel = (id: string, list: readonly string[]) => {
 		const el = document.getElementById(id) as HTMLSelectElement;
 		el.innerHTML = list
@@ -499,20 +546,26 @@ async function main() {
 			hud.textContent = "JSON 読み込みエラー（形式を確認してください）";
 		}
 	};
-	document.getElementById("btn-glb")!.onclick = async () => {
+	async function saveGlb(includeMoods: boolean) {
 		hud.textContent = "GLB 書き出し中…";
-		const bytes = await exportAnimalGlb(bank, currentAnimal, false);
+		const animal = currentAnimal;
+		const extra = includeMoods
+			? moods.map((name) => buildMoodMotion(animal, name, strength))
+			: [];
+		const bytes = await exportAnimalGlb(bank, animal, false, extra);
 		const blob = new Blob([new Uint8Array(bytes)], {
 			type: "model/gltf-binary",
 		});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
-		a.download = `${state.species ?? "animal"}.glb`;
+		a.download = `${animal.species}${includeMoods ? "-moods" : ""}.glb`;
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 		hud.textContent = `GLB 書出完了 (${(bytes.length / 1024).toFixed(0)} KB)`;
-	};
+	}
+	document.getElementById("btn-glb")!.onclick = () => saveGlb(false);
+	document.getElementById("btn-moods")!.onclick = () => saveGlb(true);
 
 	syncUI();
 	rebuild(true);
@@ -521,28 +574,31 @@ async function main() {
 	);
 
 	const clock = new THREE.Clock();
+	let phase = 0;
 	function frame() {
 		requestAnimationFrame(frame);
-		const sec = clock.getElapsedTime();
-		const st = currentMotion.at(sec % currentMotion.seconds);
+		// Keep the same point in a step while its duration is edited.
+		phase = (phase + clock.getDelta() / currentMotion.seconds) % 1;
+		const st = currentMotion.at(phase * currentMotion.seconds);
 		const fk = rotateBoneChain(currentAnimal.rest, st.rotations);
 		if (skinGeo && outGeo) {
+			eyes.close(0, undefined, st.expression);
 			const posed = applyAffineLBS(
-				currentAnimal.at,
+				eyes.at,
 				currentAnimal.of,
 				currentAnimal.hold,
 				fk.matrices,
 			);
 			const family = bank.families[currentAnimal.family];
-			if (activeMotion === "sit" || activeMotion === "lie")
+			if (!mood && (activeMotion === "sit" || activeMotion === "lie"))
 				settleSkin(family, currentAnimal, posed, st.rootOffsetY);
-			else if (st.walking)
+			else if (st.walking || st.bow)
 				settleSkin(
 					family,
 					currentAnimal,
 					posed,
 					st.rootOffsetY,
-					0.2 * st.walking,
+					Math.max(0.2 * (st.walking ?? 0), 0.77 * (st.bow ?? 0)),
 				);
 			const nrm = facing(posed, skinGeo.index!.array, family.same);
 			const nAttr = skinGeo.getAttribute("normal") as THREE.BufferAttribute;
@@ -567,7 +623,12 @@ async function main() {
 			outAttr.needsUpdate = true;
 		}
 		for (const pg of pieceGeos) {
-			const pPos = applyAffineLBS(pg.restAt, pg.of, pg.hold, fk.matrices);
+			const pPos = applyAffineLBS(
+				eyes.detail(pg.restAt),
+				pg.of,
+				pg.hold,
+				fk.matrices,
+			);
 			const pa = pg.geo.getAttribute("position") as THREE.BufferAttribute;
 			for (let v = 0; v < pPos.length / 3; v++) {
 				pa.setXYZ(

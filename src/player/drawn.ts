@@ -4,6 +4,7 @@
  * and lie by the stage's own x and z.
  */
 import type { Group, Matrix4, Object3D, Vector3, WebGLRenderer } from "three";
+import type { HorseNow } from "../algorithms/horse/motion";
 import type { Shine } from "../parts/shine";
 import type { StageCue } from "../parts/stage-light";
 import type { Body, BowNow, Hour, Lying, PersonNow, Use, Worn } from "../play";
@@ -155,6 +156,21 @@ export type PropDrawn = {
 	floats: number;
 	/** There if it has two states: has it be so much in the second, 0 to 1. */
 	turns?(much: number): void;
+	/**
+	 * There if it is ever charged (./charged.ts): has it be so much so, 0 to 1, as that looks at a second. `round`: what is
+	 * in the air about it then, to be where the thing is; `gives`: the light of it, when all of it is there.
+	 */
+	charged?: {
+		set(second: number, much: number): void;
+		round: Object3D;
+		gives: V;
+	};
+	/** There if it is alive: has it be as it is `now`; and where the middle of its head is then, from its own. */
+	lives?: { set(now: HorseNow): void; head(): V };
+	/** There if it runs by itself once it has come open: has it be as it is so many seconds after that, or before it if less than 0. */
+	runs?(seconds: number): void;
+	/** There if people go along in it: has what moves of it be as it is when it has gone so many metres. */
+	rolls?(gone: number, left: number): void;
 	/**
 	 * There if it is worked where it stands: where a hand is, the right one, that has it so far in its second state; or that
 	 * `shuts` it again.

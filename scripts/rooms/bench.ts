@@ -7,7 +7,7 @@ import {
 	type Outside,
 } from "../../src/algorithms/outside";
 import type { Hour, StagePlan } from "../../src/play";
-import type { StageDrawn } from "../../src/player/drawn";
+import type { MakeStage, StageDrawn } from "../../src/player/drawn";
 import type { RoomStuff } from "../../src/parts/rooms/kinds";
 import { planRoom } from "../../src/rooms";
 import { roomDrawn } from "../../src/stages/rooms/drawn";
@@ -18,10 +18,12 @@ export type Asked = Readonly<Record<string, number | string>>;
 export type Look = { round: number; up: number; far: number; window?: boolean };
 export const FRONT: Look = { round: 0, up: 0, far: 1 };
 
+type Shot = StagePlan["shots"]["wide"];
+
 export function viewOf(
 	plan: RoomPlan,
 	{ round, up, far, window }: Look = FRONT,
-): StagePlan["shots"]["wide"] {
+): Shot {
 	if (window) {
 		for (const [i, wall] of plan.walls.entries()) {
 			const pane = wall.openings.find((it) => it.is === "window");
@@ -60,7 +62,7 @@ export function viewOf(
 		fov,
 	};
 }
-const bare = (shot: StagePlan["shots"]["wide"]): StagePlan => ({
+const bare = (shot: Shot): StagePlan => ({
 	version: 1,
 	means: "",
 	marks: {},
@@ -70,7 +72,8 @@ const bare = (shot: StagePlan["shots"]["wide"]): StagePlan => ({
 	opening: "wide",
 });
 
-export function createBench(canvas: HTMLCanvasElement) {
+/** What is drawn on a canvas, one stage at a time: the one before stays until the next is ready. */
+export function createShown(canvas: HTMLCanvasElement) {
 	const renderer = new WebGLRenderer({
 		canvas,
 		antialias: true,
@@ -78,29 +81,67 @@ export function createBench(canvas: HTMLCanvasElement) {
 	});
 	let drawn: StageDrawn | undefined;
 	let size: [number, number, number] = [1280, 720, 1];
-	let plan: RoomPlan<RoomStuff> = planRoom();
 	let turn = 0;
-	/** Draws a plan from now on; the one before stays until this one is ready. */
-	async function open(next: RoomPlan<RoomStuff>, seed = 1, view?: Outside) {
-		const own = ++turn;
-		const made = roomDrawn(next, bare(viewOf(next)), { view })(renderer, {
-			seed,
-		});
-		made.resize(...size);
-		await made.prepare();
-		if (own !== turn) {
-			made.dispose();
-			return false;
-		}
-		drawn?.dispose();
-		drawn = made;
-		plan = next;
-		return true;
-	}
-	const draw = (hour: Hour, look?: Look, second = 1) =>
-		drawn?.draw(viewOf(plan, look), second, hour);
+	const draw = (shot: Shot, second: number, hour: Hour) =>
+		drawn?.draw(shot, second, hour);
 	return {
 		renderer,
+		draw,
+		/** Whether it came to be shown: another may have been asked for in the meantime. */
+		async open(
+			make: (stage: StagePlan) => MakeStage,
+			shot: Shot,
+			seed: number,
+		) {
+			const own = ++turn;
+			const made = make(bare(shot))(renderer, { seed });
+			made.resize(...size);
+			await made.prepare();
+			if (own !== turn) {
+				made.dispose();
+				return false;
+			}
+			drawn?.dispose();
+			drawn = made;
+			return true;
+		},
+		size(wide: number, high: number, pixels = 1) {
+			size = [wide, high, pixels];
+			drawn?.resize(...size);
+		},
+		picture: () => canvas.toDataURL("image/webp", 0.92),
+		/** Milliseconds that a picture takes: the middle one of many. */
+		pace(shot: Shot, hour: Hour) {
+			const gl = renderer.getContext();
+			const pixel = new Uint8Array(4);
+			const all = Array.from({ length: 30 }, () => {
+				const began = performance.now();
+				draw(shot, 1, hour);
+				gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+				return performance.now() - began;
+			});
+			return all.slice(5).toSorted((a, b) => a - b)[12]!;
+		},
+	};
+}
+
+export function createBench(canvas: HTMLCanvasElement) {
+	const shown = createShown(canvas);
+	let plan: RoomPlan<RoomStuff> = planRoom();
+	/** Draws a plan from now on. */
+	async function open(next: RoomPlan<RoomStuff>, seed = 1, view?: Outside) {
+		const done = await shown.open(
+			(stage) => roomDrawn(next, stage, { view }),
+			viewOf(next),
+			seed,
+		);
+		if (done) plan = next;
+		return done;
+	}
+	const draw = (hour: Hour, look?: Look, second = 1) =>
+		shown.draw(viewOf(plan, look), second, hour);
+	return {
+		renderer: shown.renderer,
 		open,
 		draw,
 		plan: () => plan,
@@ -113,28 +154,14 @@ export function createBench(canvas: HTMLCanvasElement) {
 				openings: walls.reduce((sum, wall) => sum + wall.openings.length, 0),
 				lamps: lamps.length,
 				pillars: pillars.length,
-				triangles: renderer.info.render.triangles,
+				triangles: shown.renderer.info.render.triangles,
 			};
 		},
-		size(wide: number, high: number, pixels = 1) {
-			size = [wide, high, pixels];
-			drawn?.resize(...size);
-		},
+		size: shown.size,
 		picture(hour: Hour, look?: Look, second?: number) {
 			draw(hour, look, second);
-			return canvas.toDataURL("image/webp", 0.92);
+			return shown.picture();
 		},
-		/** Milliseconds that a picture takes: the middle one of many. */
-		pace(hour: Hour) {
-			const gl = renderer.getContext();
-			const pixel = new Uint8Array(4);
-			const all = Array.from({ length: 30 }, () => {
-				const began = performance.now();
-				draw(hour);
-				gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-				return performance.now() - began;
-			});
-			return all.slice(5).toSorted((a, b) => a - b)[12]!;
-		},
+		pace: (hour: Hour) => shown.pace(viewOf(plan), hour),
 	};
 }

@@ -1,33 +1,69 @@
 /**
  * How a work is taken, scene by scene, for whoever writes it: which cuts it comes to, how long one sees the same picture,
- * and which walks the camera does not go along with, and why. What there is to be done about it is in the tale skill.
+ * which walks the camera does not go along with, and why, and who is behind somebody else as they speak or walk. What there is to be done about it is in the tale skill.
  */
 import {
-	type Body,
+	type CameraHow,
 	type Judgement,
+	madeOf,
 	type Registered,
+	sceneAt,
 	type Timetable,
 	timetables,
+	withOwn,
 } from "../../src/play";
+import { filmed } from "../../src/player/camera";
 import { filmings, namesIn } from "../play/japanese";
+import { type Hidden, hiddenFrom } from "./hidden";
+import type { Acting } from "./rules";
 
 /** Metres of a walk that is worth going along with. */
 const FAR = 3;
 /** Seconds of a scene after which one wants to see it taken otherwise than from where the stage's shots are, and of one picture. */
 const [LONG, SAME] = [20, 15];
 
-type Cut = Timetable["shots"][number] & { to: number };
+type Cut = Timetable["shots"][number] & {
+	to: number;
+	/** What the camera does in it: not what it was to do, if there is no place for that. */
+	how?: CameraHow;
+};
 type Scene = Judgement["work"]["scenes"][number];
 type Beat = Scene["beats"][number];
 
-const cutsOf = ({ shots, to }: Timetable): Cut[] =>
-	shots
-		.map((it, i) => ({ ...it, to: shots[i + 1]?.from ?? to }))
-		.filter((it) => it.to - it.from > 0.05);
+type Bodies = Pick<Acting, "bodies" | "eyes" | "groundAt">;
+function cutsOf(
+	table: Timetable,
+	work: Judgement["work"],
+	{ stages }: Registered,
+	{ eyes, groundAt }: Bodies,
+): Cut[] {
+	const { shots, stage } = table;
+	const { like, values } = madeOf(work, stage);
+	const heights = {
+		groundAt: (x: number, z: number) => groundAt(like, x, z, values),
+		eyes: (who: string) => eyes[who]!,
+	};
+	/** (Where nothing is to be had over a shoulder, it comes nearer to whoever goes on for long.) */
+	const comesTo = (at: number): CameraHow | undefined => {
+		const scene = sceneAt(table, at);
+		const { camera } = scene;
+		if (!camera) return undefined;
+		const { long, ...asked } = camera;
+		const taken = (camera: NonNullable<typeof scene.camera>) =>
+			filmed({ ...scene, camera }, stages[stage]!, heights);
+		if (taken(asked)) return camera.how;
+		return long && taken(camera) ? "push-in" : undefined;
+	};
+	return shots
+		.map((it, i) => ({ ...it, to: shots[i + 1]?.from ?? table.to }))
+		.filter((it) => it.to - it.from > 0.05)
+		.map((it) => ({ ...it, how: comesTo((it.from + it.to) / 2) }));
+}
 const seconds = (all: readonly Cut[]) =>
 	all.reduce((sum, { from, to }) => sum + to - from, 0);
 /** It goes somewhere by itself: along with somebody, or nearer. */
-const goes = ({ camera }: Cut) => !!camera?.way || camera?.how === "push-in";
+const goes = ({ how, camera }: Cut) =>
+	how !== undefined && (!!camera?.way || how === "push-in");
 
 /** What keeps the camera from going along with somebody. */
 function why(who: string, scene: Scene, beat: Beat, walks: readonly string[]) {
@@ -62,16 +98,20 @@ type Taken = {
 		why: string;
 		others?: readonly string[];
 	}[];
+	hidden: Hidden[];
 };
 export function takenIn(
 	judged: Judgement,
 	registered: Registered,
-	bodies: Readonly<Record<string, Body>>,
+	acting: Bodies,
 ): Taken[] {
-	const { scenes } = judged.work;
+	const { work } = judged;
+	const { scenes } = work;
+	const all = withOwn(work, registered);
+	const { bodies } = acting;
 	return timetables(judged, registered, { bodies }).map((table) => {
 		const scene = scenes.find(({ id }) => id === table.scene)!;
-		const cuts = cutsOf(table);
+		const cuts = cutsOf(table, work, all, acting);
 		const missed = [...table.people].flatMap(([who, { moves }]) =>
 			moves.flatMap((it) => {
 				if (it.act !== "walk") return [];
@@ -79,7 +119,8 @@ export function takenIn(
 				const metres = Math.hypot(b[0] - a[0], b[1] - a[1]);
 				if (metres < FAR) return [];
 				const along = cuts.some(
-					({ from, to, camera, of }) =>
+					({ from, to, how, camera, of }) =>
+						how &&
 						camera?.way &&
 						from < it.to &&
 						to > it.from &&
@@ -97,7 +138,9 @@ export function takenIn(
 				return [{ who, metres, ...why(who, scene, beat, walks) }];
 			}),
 		);
-		return { scene: table.scene, long: table.to - table.from, cuts, missed };
+		const hidden = hiddenFrom(table, work, all, acting);
+		const long = table.to - table.from;
+		return { scene: table.scene, long, cuts, missed, hidden };
 	});
 }
 
@@ -105,16 +148,18 @@ export function takenIn(
 export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 	const { work } = judged;
 	const nameOf = namesIn(work);
-	const said = ({ shot, of, camera, from, to }: Cut) => {
+	const said = ({ shot, of, how, camera, from, to }: Cut) => {
 		const whos = [...new Set(of?.heads.map(({ who }) => nameOf(who)))];
-		const how = camera
-			? filmings[camera.how]
+		const taken = how
+			? filmings[how]
 			: whos.length
 				? "寄って見せる"
 				: `「${nameOf(shot)}」のまま`;
-		return `${(to - from).toFixed(0)}秒 ${how}${whos.length ? `（${whos.join("・")}）` : ""}`;
+		const lost =
+			camera && camera.how !== how ? `。${filmings[camera.how]}所が無い` : "";
+		return `${(to - from).toFixed(0)}秒 ${taken}${whos.length ? `（${whos.join("・")}${lost}）` : ""}`;
 	};
-	const scenes = all.map(({ scene, long, cuts, missed }, i) => {
+	const scenes = all.map(({ scene, long, cuts, missed, hidden }, i) => {
 		const { title, stage } = work.scenes.find(({ id }) => id === scene)!;
 		const same = cuts.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
 		const still = cuts.filter((it) => !goes(it));
@@ -124,7 +169,11 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 				({ who, metres, why, others }) =>
 					`${nameOf(who)}が ${metres.toFixed(0)} m 歩くのに、付いていかない：${why}${others ? `（${others.map(nameOf).join("・")}）` : ""}`,
 			),
-			...(long > LONG && !cuts.some(({ camera }) => camera)
+			...hidden.map(
+				({ who, by, from, to, does, words }) =>
+					`${does === "says" ? "話す" : "歩く"}${nameOf(who)}が、${nameOf(by)}の後ろに ${(to - from).toFixed(1)}秒隠れる（場面の ${from.toFixed(0)}秒から${words ? `、「${words.slice(0, 14)}…」のころ` : ""}）`,
+			),
+			...(long > LONG && !cuts.some(({ how }) => how)
 				? ["付いていく・肩越し・顔・寄るが、1つも無い"]
 				: []),
 			...(worst && worst.to - worst.from > SAME
@@ -141,7 +190,7 @@ export function cameraOf(judged: Judgement, all: readonly Taken[]): string {
 	});
 	const cuts = all.flatMap((it) => it.cuts);
 	const counted = Object.entries(filmings).map(([how, name]) => {
-		const own = cuts.filter(({ camera }) => camera?.how === how);
+		const own = cuts.filter((it) => it.how === how);
 		return `${name} ${own.length}回・${seconds(own).toFixed(0)}秒`;
 	});
 	const part = (100 * seconds(cuts.filter(goes))) / (seconds(cuts) || 1);

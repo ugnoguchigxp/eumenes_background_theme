@@ -16,6 +16,8 @@ export type Piece<Stuff extends string = string> = {
 	stuff: Stuff;
 	/** `extra.on`: where each corner lies on its stuff, in metres; the grain runs along the first of the three. */
 	shape: Mesh;
+	/** It is of a wall that one looks in through: what is drawn of it is there only for an eye that is in the room. */
+	near?: true;
 };
 
 /** Where something is put down: turned to the left by `turn`, as seen from above. */
@@ -64,6 +66,7 @@ export function onItself(
 /** What a room is put together in. */
 export function createPieces<Stuff extends string>() {
 	const all: Piece<Stuff>[] = [];
+	let near = false;
 	const add = (
 		name: string,
 		role: Role,
@@ -72,11 +75,23 @@ export function createPieces<Stuff extends string>() {
 		frame: Frame = HOME,
 	) => {
 		if (shape.index.length)
-			all.push({ name, role, stuff, shape: moved(shape, frame) });
+			all.push({
+				name,
+				role,
+				stuff,
+				shape: moved(shape, frame),
+				...(near && { near }),
+			});
 	};
 	return {
 		all,
 		add,
+		/** All that `make` puts down is of a wall that one looks in through. */
+		nearer(make: () => void) {
+			near = true;
+			make();
+			near = false;
+		},
 		/** Boards from corner to corner, all of one stuff, each with its grain along its longest side. */
 		boards(
 			name: string,

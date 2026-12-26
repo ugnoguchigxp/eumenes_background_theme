@@ -5,6 +5,7 @@
  */
 
 import type { Values, WordedValues } from "../algorithms/values";
+import type { V } from "../algorithms/vector";
 import type { Bearing } from "./manners";
 import type { State, Time, Use } from "./script";
 
@@ -108,6 +109,11 @@ export type Shot = {
  */
 type Version = { version: number };
 
+/** The walls of a room, corner after corner, and what stands in it from the floor to over people's heads: from one place to another, so wide. */
+export type Within = {
+	walls: readonly Spot[];
+	stands: readonly { from: Spot; to: Spot; wide: number }[];
+};
 export type StagePlan = Version & {
 	means: string;
 	marks: Readonly<Record<string, Mark>>;
@@ -128,6 +134,10 @@ export type StagePlan = Version & {
 	opening: string;
 	/** It goes on all round: whichever way one looks from a place in it, there is no end of it to be seen. */
 	around?: true;
+	/** It is a room, drawn on all sides for whoever is in it: a lens there may look any way. */
+	within?: Within;
+	/** Out of doors: where on it a lens may be, and look any way, in a scene that is told as a film is (./film.ts); it is drawn on all sides from there. */
+	roam?: Within;
 	/**
 	 * What may be asked of it, if there is anything to choose, and its plan as it is asked for: a work makes stages of its own
 	 * of it (./own-stages.ts). Its marks, places and shots are called the same whatever is asked.
@@ -188,6 +198,22 @@ export type Deed = "pickUp" | "putDown" | "drift" | "open" | "comeOpen";
 /** Whether it can stand open at all. */
 export const opening = (can: readonly Deed[]) =>
 	can.includes("open") || can.includes("comeOpen");
+/**
+ * How something alive is built that is no person, for those who are about it and look at it: metres, from the middle
+ * between its feet as it stands and looks along +z; +x is its left.
+ */
+export type Creature = {
+	/** From the ground to the top of its back. */
+	high: number;
+	/** How far its trunk goes before the middle and behind it, and from its one side to the other. */
+	long: readonly [before: number, behind: number];
+	wide: number;
+	/** The middle of its head, and the end of its nose. */
+	head: V;
+	muzzle: V;
+	/** The foot that it strikes the ground with. */
+	foot: V;
+};
 /** Wide, high and deep, in metres. */
 export type Size = readonly [number, number, number];
 export type PropPlan = Version & {
@@ -205,8 +231,15 @@ export type PropPlan = Version & {
 	seenInto?: true;
 	/** It stands behind whoever is at its mark (`behind`), whatever there is before them, for those who watch to look at. */
 	backs?: true;
+	/**
+	 * One goes along in it: whoever walks from its mark has it go with them and stands in it, and so does whoever walks at
+	 * their side. Metres a second that it goes, and metres from those who stand in it to its own middle.
+	 */
+	carries?: { speed: number; ahead: number };
 	/** It is heavy: how fast one walks with it, as a part of how fast one does else. */
 	slows?: number;
+	/** It is alive: it stands there on its own feet, goes by itself, and does what is asked of it (`act`). */
+	lives?(asked: Readonly<Record<string, unknown>>): Creature;
 	/** Whoever has it has a hand free. */
 	hand?: "one";
 	/** One can have it on. */

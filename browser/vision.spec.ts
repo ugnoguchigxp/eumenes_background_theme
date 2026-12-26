@@ -54,6 +54,12 @@ test("the patterns far off go on without a jump where the eye's place starts ove
 		"voxel",
 		"rust",
 		"metal",
+		"water",
+		"earth",
+		"wind",
+		"thunder",
+		"dark",
+		"light",
 	] as const) {
 		const { differences, light, error } = await page.evaluate(
 			(vision) => window.crossings(vision, [100, 512, 1024, 1536, 98_304]),
@@ -61,8 +67,32 @@ test("the patterns far off go on without a jump where the eye's place starts ove
 		);
 		expect(error).toBe(0);
 		expect(light, vision).toBeGreaterThan(25);
+		// Dust and smoke go a little otherwise for the least that is not the same; a jump would be in a quarter of it.
+		const most = vision === "earth" || vision === "dark" ? 0.02 : 0.001;
 		for (const difference of differences)
-			expect(difference, `${vision}: ${differences}`).toBeLessThan(0.001);
+			expect(difference, `${vision}: ${differences}`).toBeLessThan(most);
+	}
+});
+
+/** An element's patterns come back mirrored every so often; neither its shapes nor its flow may show where. */
+test("an element shows no line where its pattern turns back", async ({
+	page,
+}) => {
+	for (const [vision, high] of [
+		["water", 6],
+		["earth", 7],
+		["wind", 5],
+		["thunder", 6],
+		["dark", 6],
+		["light", 5],
+	] as const) {
+		const { middle, most, error } = await page.evaluate(
+			([vision, high]) => window.mirrored(vision, high),
+			[vision, high] as const,
+		);
+		expect(error, vision).toBe(0);
+		expect(most, vision).toBeGreaterThan(0.2);
+		expect(middle, vision).toBeLessThanOrEqual(most);
 	}
 });
 

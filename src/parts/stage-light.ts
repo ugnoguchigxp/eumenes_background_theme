@@ -48,6 +48,13 @@ export type CueLight = {
 	 * Used by subjective `radiant` so only the beloved subject shines even in a 2-shot.
 	 */
 	target?: readonly [number, number, number, number];
+	/** The sphere is an upright pillar instead: all of somebody from head to foot, and nobody beside them. */
+	upright?: true;
+	/**
+	 * How bright the strongest of red, green and blue may become. What would be brighter keeps its hue: were red alone
+	 * cut off, as it is first on skin, brown skin would turn yellow, and then white. Without it nothing is held back.
+	 */
+	most?: number;
 };
 
 /** A ground-projected pool of light drawn under a spotlight or radiant subject. */
@@ -72,6 +79,7 @@ export const createCueLight = () => ({
 	uCueCol: { value: new Float32Array(4) },
 	uCueSpot: { value: new Float32Array(4) },
 	uCueTarget: { value: new Float32Array(4) },
+	uCueMost: { value: 0 },
 });
 
 export function setCueLight(
@@ -83,13 +91,16 @@ export function setCueLight(
 		uniforms.uCueAt.value[3] = 0;
 		uniforms.uCueSpot.value[3] = 0;
 		uniforms.uCueTarget.value[3] = 0;
+		uniforms.uCueMost.value = 0;
 		return;
 	}
 	uniforms.uCueAt.value.set([...cue.at, cue.dim]);
 	uniforms.uCueDir.value.set([...cue.dir, cue.rim]);
 	uniforms.uCueCol.value.set([...cue.colour, cue.active]);
 	uniforms.uCueSpot.value.set([...cue.cone, cue.fill, cue.faceFloor]);
-	uniforms.uCueTarget.value.set(cue.target ?? [0, 0, 0, 0]);
+	const [x, y, z, radius] = cue.target ?? [0, 0, 0, 0];
+	uniforms.uCueTarget.value.set([x, y, z, cue.upright ? -radius : radius]);
+	uniforms.uCueMost.value = cue.most ?? 0;
 }
 
 /**
@@ -101,7 +112,16 @@ uniform vec4 uCueAt;
 uniform vec4 uCueDir;
 uniform vec4 uCueCol;
 uniform vec4 uCueSpot;
+/** (Its last is the radius: below 0 for a pillar.) */
 uniform vec4 uCueTarget;
+uniform float uCueMost;
+/** Has a colour in that light no brighter than it may become, its hue as it is. */
+vec3 cueHeld(vec3 colour, vec3 light) {
+	if (uCueMost <= 0.0 || uCueCol.w <= 0.001) return light;
+	vec3 lit = colour * light;
+	float top = max(max(lit.r, lit.g), lit.b);
+	return light * mix(1.0, min(1.0, uCueMost / max(top, 1e-3)), uCueCol.w);
+}
 void cueLightOn(
 	vec3 at,
 	vec3 n,
@@ -116,9 +136,11 @@ void cueLightOn(
 	float cueAmount = uCueCol.w;
 	if (cueAmount <= 0.001) return;
 	float local = 1.0;
-	if (uCueTarget.w > 0.001) {
-		float distT = length(at - uCueTarget.xyz);
-		local = 1.0 - smoothstep(uCueTarget.w * 0.55, uCueTarget.w, distT);
+	float reach = abs(uCueTarget.w);
+	if (reach > 0.001) {
+		vec3 off = at - uCueTarget.xyz;
+		if (uCueTarget.w < 0.0) off.y = 0.0;
+		local = 1.0 - smoothstep(reach * 0.55, reach, length(off));
 	}
 	vec3 fromSrc = at - uCueAt.xyz;
 	float dist = max(length(fromSrc), 0.05);

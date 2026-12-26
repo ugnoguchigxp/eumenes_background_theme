@@ -4,6 +4,7 @@
 	"entry": [
 		"browser/*-page.ts",
 		"scripts/*.ts",
+		"scripts/cabins/page.ts",
 		"scripts/film/page.ts",
 		"scripts/rooms/page.ts",
 		"film/{animation,audio,play,quake}.ts",
@@ -22,6 +23,7 @@
 		"src/**",
 		"film/**",
 		"works/**",
+		"scripts/cabins/**",
 		"scripts/film/**",
 		"scripts/play/**",
 		"scripts/write/**",

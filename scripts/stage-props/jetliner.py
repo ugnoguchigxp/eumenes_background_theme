@@ -43,7 +43,7 @@ def built(how):
     if not flies:
         for side in (-1, 1):
             for s, z, r in ((1480, 34, 32), (1580, 60, 52), (1730, 88, 60)):
-                runway.add(*ball(r, (s, side * (150 + (s - 1470) * 0.06), z), (1.25, 1, 0.8), 8, 5), "enamel-white", to)
+                runway.add(*ball(r, (s, side * (150 + (s - 1470) * 0.06), z), (1.25, 1, 0.8), 8, 4), "enamel-white", to)
     objects = [plane.built(46), runway.built(46)]
     kit.opened(objects, far=0.16, steps=8, off=2 * jumbo.OUT * SCALE)
     kit.mixed(objects)

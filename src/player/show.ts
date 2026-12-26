@@ -44,6 +44,7 @@ import { obeyed } from "./orders";
 import { inShot } from "./portrait";
 import { setting, type Setting } from "./scene";
 import { sample, spellKey } from "./spells";
+import { chargeable, chargesOf } from "./charged";
 import { createView, type View } from "./view";
 
 type Asked = Readonly<Record<string, unknown>>;
@@ -228,6 +229,11 @@ async function preparing(
 			stage.actors.add(solid);
 			stage.air.add(object);
 		}
+		for (const { charged } of things.values()) {
+			if (!charged) continue;
+			charged.round.visible = true;
+			stage.air.add(charged.round);
+		}
 		await stage.prepare(report, [...own.hours.values()]);
 		own.ready = came;
 	}
@@ -388,7 +394,9 @@ function footprints(feetOn: (table: Timetable) => Feet | undefined) {
 			? [...table.people]
 					.flatMap(([who, { moves }]) =>
 						moves.flatMap((move) =>
-							move.act === "walk" ? feet(table, who, move.steps) : [],
+							move.act === "walk" && move.rides === undefined
+								? feet(table, who, move.steps)
+								: [],
 						),
 					)
 					.filter(({ wet }) => !wet)
@@ -418,6 +426,99 @@ function footprints(feetOn: (table: Timetable) => Feet | undefined) {
 			ground.set(all, later < 0 ? all.length : later, hour);
 		},
 		forget: () => known.clear(),
+	};
+}
+
+/** Has everybody and everything made that these scenes on one stage need and that is not there yet. */
+function furnish(
+	own: Made,
+	here: readonly Timetable[],
+	work: Work,
+	makers: Makers,
+	{
+		keyOf,
+		thingOf,
+	}: {
+		keyOf(id: string, table: Timetable): string;
+		thingOf(
+			id: string,
+			table: Timetable,
+		): Pick<Work["props"][number], "prop" | "values">;
+	},
+) {
+	const { people, things, spells, hours } = own;
+	for (const table of here) {
+		const { time, weather } = table;
+		if (!hours.has(weather)) {
+			hours.set(weather, { time, weather });
+			own.came++;
+		}
+		for (const cast of table.casts) {
+			if (spells.has(spellKey(cast))) continue;
+			spells.set(spellKey(cast), sample(cast, makers.spells));
+			own.came++;
+		}
+		for (const id of table.people.keys()) {
+			const { person } = work.cast.find((one) => one.id === id)!;
+			if (people.has(keyOf(id, table))) continue;
+			people.set(keyOf(id, table), makers.person(person));
+			own.came++;
+		}
+		for (const id of table.things.keys()) {
+			const { prop, values } = thingOf(id, table);
+			if (things.has(keyOf(id, table))) continue;
+			const make = known(makers.props, prop, "maker of a prop");
+			things.set(keyOf(id, table), make(values));
+			own.came++;
+		}
+		for (const id of chargesOf(table).keys()) {
+			const thing = things.get(keyOf(id, table))!;
+			if (thing.charged) continue;
+			things.set(keyOf(id, table), chargeable(thing));
+			own.came++;
+		}
+	}
+	const worn = wornIn(here, keyOf);
+	// (What is new to somebody has to be fitted to them, and what they have on no more is to go.)
+	for (const who of people.keys())
+		if (!alike(worn.get(who), own.worn.get(who))) own.came++;
+	own.worn = worn;
+}
+
+/** How large the stages are drawn: all as the screen has them, or one as a picture of its own has to be. */
+function sizing(stages: () => readonly StageDrawn[]) {
+	type Size = Parameters<StageDrawn["resize"]>;
+	let size: Size | undefined;
+	let captured:
+		{ stage: StageDrawn; width: number; height: number } | undefined;
+	return {
+		/** As the screen has them, if that has been said. */
+		shown: () => size,
+		show(now: Size) {
+			size = now;
+			captured = undefined;
+			for (const stage of stages()) stage.resize(...now);
+		},
+		/** Has a stage as large as that picture, or as the screen has it again, and says how wide it is for its height. */
+		fit(stage: StageDrawn, picture?: { width: number; height: number }) {
+			if (picture) {
+				const { width, height } = picture;
+				if (
+					captured?.stage !== stage ||
+					captured.width !== width ||
+					captured.height !== height
+				) {
+					stage.resize(width, height, 1);
+					captured = { stage, width, height };
+				}
+				return width / height;
+			}
+			if (captured && size) {
+				for (const each of stages()) each.resize(...size);
+				captured = undefined;
+			}
+			return size ? size[0] / size[1] : WIDE;
+		},
 	};
 }
 
@@ -452,9 +553,7 @@ export function createShow({
 		const { stage } = made.get(stageOf(table))!;
 		return stage.treads?.keeps(table) ? feet?.(work!) : undefined;
 	});
-	let size: Parameters<StageDrawn["resize"]> | undefined;
-	let captured:
-		{ stage: StageDrawn; width: number; height: number } | undefined;
+	const sizes = sizing(() => [...made.values()].map(({ stage }) => stage));
 	const portraits = portraitFrames(view);
 	let last: Shown | undefined;
 	/** Counts the works that have been put: one that is no longer the last need not be finished. */
@@ -503,40 +602,16 @@ export function createShow({
 		for (const [key, here] of wanted) {
 			let own = made.get(key);
 			if (!own) {
-				own = makeStage(work!, here[0]!.stage, makers.stages, renderer, size);
+				own = makeStage(
+					work!,
+					here[0]!.stage,
+					makers.stages,
+					renderer,
+					sizes.shown(),
+				);
 				made.set(key, own);
 			}
-			const { people, things, spells, hours } = own;
-			for (const table of here) {
-				const { time, weather } = table;
-				if (!hours.has(weather)) {
-					hours.set(weather, { time, weather });
-					own.came++;
-				}
-				for (const cast of table.casts) {
-					if (spells.has(spellKey(cast))) continue;
-					spells.set(spellKey(cast), sample(cast, makers.spells));
-					own.came++;
-				}
-				for (const id of table.people.keys()) {
-					const { person } = work!.cast.find((one) => one.id === id)!;
-					if (people.has(keyOf(id, table))) continue;
-					people.set(keyOf(id, table), makers.person(person));
-					own.came++;
-				}
-				for (const id of table.things.keys()) {
-					const { prop, values } = thingOf(id, table);
-					if (things.has(keyOf(id, table))) continue;
-					const make = known(makers.props, prop, "maker of a prop");
-					things.set(keyOf(id, table), make(values));
-					own.came++;
-				}
-			}
-			const worn = wornIn(here, keyOf);
-			// (What is new to somebody has to be fitted to them, and what they have on no more is to go.)
-			for (const who of people.keys())
-				if (!alike(worn.get(who), own.worn.get(who))) own.came++;
-			own.worn = worn;
+			furnish(own, here, work!, makers, { keyOf, thingOf });
 		}
 	}
 	/** Gets ready whoever is on a stage, one lot after another: a stage is never at it twice at once. */
@@ -640,9 +715,7 @@ export function createShow({
 			await prints.prepare(tables, current);
 		},
 		resize(...now) {
-			size = now;
-			captured = undefined;
-			for (const { stage } of made.values()) stage.resize(...now);
+			sizes.show(now);
 		},
 		draw(second, picture) {
 			if (Number.isNaN(second)) throw new RangeError("the time is no number");
@@ -670,31 +743,18 @@ export function createShow({
 						work!.props,
 					)
 				: undefined;
-			if (picture) {
-				const { width } = picture;
-				const height =
-					portrait && !fitted ? Math.round(width / WIDE) : picture.height;
-				if (
-					captured?.stage !== stage ||
-					captured.width !== width ||
-					captured.height !== height
-				) {
-					stage.resize(width, height, 1);
-					captured = { stage, width, height };
-				}
-			} else if (captured && size) {
-				for (const { stage } of made.values()) stage.resize(...size);
-				captured = undefined;
-			}
+			// (An upright picture into which not all fits has the wide one across it.)
+			const aspect = sizes.fit(
+				stage,
+				picture && {
+					width: picture.width,
+					height:
+						portrait && !fitted
+							? Math.round(picture.width / WIDE)
+							: picture.height,
+				},
+			);
 			const seenFrom = fitted ?? view.seen(scene, plan, heights);
-			const aspect = picture
-				? picture.width /
-					(portrait && !fitted
-						? Math.round(picture.width / WIDE)
-						: picture.height)
-				: size
-					? size[0] / size[1]
-					: WIDE;
 			const cue = lighting(scene, seenFrom, aspect, second);
 			prints.show(table, stage, { second, hour: scene.hour });
 			stage.draw(
@@ -710,6 +770,7 @@ export function createShow({
 			return last;
 		},
 		marks() {
+			const size = sizes.shown();
 			if (!last || !size) return [];
 			const plan = planOf(last.table);
 			const heights = heightsOn(last.table);

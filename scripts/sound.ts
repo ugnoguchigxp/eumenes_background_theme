@@ -25,6 +25,7 @@ import { cut, cutSung, cutVoice, keepVoice } from "./sound/cut";
 import { differs } from "./sound/hearing";
 import { trackFor } from "./sound/kept";
 import { larmHere } from "./sound/neighbour";
+import { tellReads } from "./sound/reads";
 import {
 	clipOf,
 	eventOf,
@@ -303,4 +304,11 @@ for (const [name, text] of Object.entries(pages)) {
 	console.log(join(out, name));
 }
 await putAside();
-if (now.length) await hearBack(now);
+if (now.length) {
+	await hearBack(now);
+	// (The page is there, and good, even if python3 lacks something here.)
+	await tellReads(said, new Set(now.map(({ file }) => file))).catch(
+		(why: unknown) =>
+			console.log(`nobody has told how they are read: ${String(why)}`),
+	);
+}

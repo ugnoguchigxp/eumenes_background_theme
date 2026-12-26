@@ -117,3 +117,59 @@ test("creator.html switches pets, poses and coat type, including both retrievers
 	await expect(page.locator("#hud")).toContainText("レトリバー");
 	expect(errors).toEqual([]);
 });
+
+test("creator previews dog moods, exports ten clips and returns to ordinary poses", async ({
+	page,
+}) => {
+	test.skip(!existsSync(creatorPath), "Run scripts/animals.ts creator first");
+	const errors: string[] = [];
+	page.on("pageerror", (err) => errors.push(err.message));
+	await page.setContent(readFileSync(creatorPath, "utf8"));
+	await page
+		.getByRole("button", { name: "ゴールデン・レトリーバー", exact: true })
+		.click();
+	const group = page.getByRole("group", { name: "犬の気分" });
+	for (const name of [
+		"喜・うきうき",
+		"怒・むすっ",
+		"哀・しょんぼり",
+		"楽・遊ぼう",
+	]) {
+		const mood = group.getByRole("button", { name });
+		await mood.click();
+		await expect(mood).toHaveAttribute("aria-pressed", "true");
+		await expect(group.getByRole("button", { pressed: true })).toHaveCount(1);
+	}
+	await page.getByRole("slider", { name: "気分の強さ" }).fill("45");
+	await expect(page.locator("#mood-level")).toHaveText("45%");
+	const saved = page.waitForEvent("download");
+	await page.locator("#btn-moods").click();
+	const file = await saved;
+	expect(file.suggestedFilename()).toBe("golden-moods.glb");
+	const bytes = readFileSync(await file.path());
+	const doc = JSON.parse(
+		bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString("utf8"),
+	);
+	expect(doc.animations.map((clip: { name: string }) => clip.name)).toEqual([
+		"idle",
+		"walk",
+		"trot",
+		"run",
+		"sit",
+		"graze",
+		"joy",
+		"anger",
+		"sadness",
+		"play",
+	]);
+	await page.getByRole("button", { name: "walk", exact: true }).click();
+	await expect(group.getByRole("button", { pressed: true })).toHaveCount(0);
+	await group.getByRole("button", { name: "喜・うきうき" }).click();
+	await page.getByRole("button", { name: "イエネコ", exact: true }).click();
+	await expect(group).toBeHidden();
+	await expect(page.locator("#btn-moods")).toBeHidden();
+	await expect(
+		page.getByRole("button", { name: "walk", exact: true }),
+	).toHaveAttribute("aria-pressed", "true");
+	expect(errors).toEqual([]);
+});

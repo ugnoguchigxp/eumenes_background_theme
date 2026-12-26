@@ -101,6 +101,7 @@ const towards = (x: number, z: number) => Math.atan2(-x * 0.6, 9 - z) + 0;
 export const sidesOf: Record<Scenery["houses"], readonly Side[]> = {
 	back: ["back"],
 	"back-and-sides": ["back", "left", "right"],
+	"all-round": ["back", "left", "right", "front"],
 	sides: ["left", "right"],
 	left: ["left"],
 	right: ["right"],

@@ -144,6 +144,31 @@ const files = {
 		"./assets/rocketbody-entered.glb?no-inline",
 		import.meta.url,
 	),
+	dynamo: new URL("./assets/dynamo.glb?no-inline", import.meta.url),
+	"fieldmotor-dream": new URL(
+		"./assets/fieldmotor-dream.glb?no-inline",
+		import.meta.url,
+	),
+	"fieldmotor-back": new URL(
+		"./assets/fieldmotor-back.glb?no-inline",
+		import.meta.url,
+	),
+	"fieldmotor-steel": new URL(
+		"./assets/fieldmotor-steel.glb?no-inline",
+		import.meta.url,
+	),
+	"fieldmotor-small": new URL(
+		"./assets/fieldmotor-small.glb?no-inline",
+		import.meta.url,
+	),
+	"motorsketch-sand": new URL(
+		"./assets/motorsketch-sand.glb?no-inline",
+		import.meta.url,
+	),
+	"motorsketch-sheet": new URL(
+		"./assets/motorsketch-sheet.glb?no-inline",
+		import.meta.url,
+	),
 	rocketapart: new URL("./assets/rocketapart.glb?no-inline", import.meta.url),
 	fluff: new URL("./assets/fluff.glb?no-inline", import.meta.url),
 	"fluffbot-misses": new URL(
@@ -183,8 +208,12 @@ export type Piece = {
 	map?: Texture;
 	/** The texture carries printed markings on a solid surface. */
 	printed?: boolean;
+	/** It gives light by itself: so many times brighter than what light falls on. */
+	glows?: number;
 	/** It turns with the lid. */
 	lid: boolean;
+	/** What it is called in the file. */
+	part: string;
 };
 
 const inFloats = (it: BufferAttribute | InterleavedBufferAttribute) =>
@@ -220,7 +249,12 @@ export async function fetched(name: FileName): Promise<Piece[]> {
 				map: material.map,
 				printed: material.name === "print",
 			}),
+			...(material.name.startsWith("glow-") && {
+				glows: material.name === "glow-lit" ? 4 : 1.3,
+			}),
 			lid: it.name.startsWith("lid") || it.parent?.name === "lid",
+			// (What is of but one stuff is not put together under its name: it has that itself.)
+			part: it.parent === scene ? it.name : it.parent?.name || it.name,
 		});
 		material.dispose();
 	});

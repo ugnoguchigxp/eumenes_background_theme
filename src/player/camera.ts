@@ -4,15 +4,26 @@
  * What stands on a stage is not known here. So the lens is only where nothing is known to be: on a line from the eye of
  * one of the stage's shots to whoever is seen, as in ./near.ts; or, over a shoulder, among the marks and those eyes. And
  * it never looks back to where those who watch are, for nothing may be built there, unless the stage goes on all round.
+ * Of a room it is known where its walls are and what stands in it: anywhere else in it the lens may be, and look any way.
  * Nothing hangs on the picture before.
  */
 import { MathUtils } from "three";
-import { eyesAt, headOf, type Scene, type StagePlan } from "../play";
+import {
+	eyesAt,
+	hasRoom,
+	headOf,
+	type Scene,
+	seesPast,
+	type StagePlan,
+} from "../play";
 import { own } from "../play/registered";
 import type { Seen } from "./drawn";
+import { framing } from "./framing";
+import { creatureSeen, overBack, personSeen } from "./roving";
 import {
 	type Frame,
 	type Heights,
+	inWay,
 	largeness,
 	near,
 	portraitAngle,
@@ -20,9 +31,12 @@ import {
 	WIDE,
 } from "./near";
 
-type Stage = Pick<StagePlan, "shots" | "marks" | "opening" | "around">;
+type Stage = Pick<
+	StagePlan,
+	"shots" | "marks" | "opening" | "around" | "within" | "roam"
+>;
 type Looked = Pick<Scene, "shot" | "of"> &
-	Partial<Pick<Scene, "camera" | "people">>;
+	Partial<Pick<Scene, "camera" | "people" | "things" | "bodies">>;
 type Taken = Looked & { camera: NonNullable<Scene["camera"]> };
 type Of = NonNullable<Scene["of"]>;
 type Flat = readonly [x: number, z: number];
@@ -31,12 +45,27 @@ const mix = MathUtils.lerp;
 /** Down to the knees of whoever walks; and no more than a face, through a longer lens. */
 const WALKS: Frame = { below: 1.2, fov: 30 };
 const FACE: Frame = { below: 0.34, fov: 22 };
+/** Down to the ground, and what they stand in with all that draws it. */
+const RIDES: Frame = { below: 1.8, fov: 30 };
 /** Metres of the picture that are left free before whoever goes along in it. */
-const LEAD = { follow: 0.9, face: 0.1 };
+const LEAD = { follow: 0.9, face: 0.1, rides: 2.6 };
 /** How much of the picture is filled; metres above the eyes and to either side of them: as in ./near.ts. */
 const [FILLED, ABOVE, ASIDE] = [0.92, 0.3, 0.4];
 /** Of a way that is gone along with, somebody may be before whoever walks for no more of it than this. */
 const MOST = 0.25;
+/** Whoever stands no further than `ends` metres from the end of a way is who somebody comes to: from the first of these distances to the second they come into the picture too. */
+const MEETS = { ends: 3.2, near: [7.5, 2.8] } as const;
+/**
+ * How far the lens goes round two who stand one behind the other: by one of these turns, if there is room so far off. It
+ * goes back from there, or comes there, in the first and the last so many metres of the way.
+ */
+const ROUND = {
+	turns: [0, 15, -15, 20, -20, 25, -25, 30, -30].map(
+		(it) => (it * Math.PI) / 180,
+	),
+	far: 5,
+	from: 3.6,
+} as const;
 /** Metres from the lens at which somebody who stands by fills too much of the picture. */
 const CLOSE = 1.4;
 /** Beyond this, in degrees, nothing is seen as it is. */
@@ -54,6 +83,10 @@ export function filmed(
 	const { camera, of } = scene;
 	if (!camera) return undefined;
 	const taken = { ...scene, camera };
+	const asked = { camera, scene, stage, heights, aspect };
+	if (camera.frame)
+		return framing({ ...asked, scene: taken, frame: camera.frame });
+	if (camera.of !== undefined) return creatureSeen(asked);
 	if (!of?.heads.length)
 		return camera.how === "push-in"
 			? nearerTo(taken, stage, aspect)
@@ -64,6 +97,7 @@ export function filmed(
 		case "over-shoulder":
 			return (
 				pastShoulder(taken, of, stage, heights, aspect) ??
+				(camera.over === undefined ? undefined : overBack(asked)) ??
 				(camera.long && nearer(taken, of, stage, heights, aspect))
 			);
 		case "push-in":
@@ -73,6 +107,12 @@ export function filmed(
 			const [best] = sidesOf(of, from, heights, aspect, FACE).sides;
 			return best?.hidden ? undefined : best?.fitted;
 		}
+		case "low":
+		case "round":
+			return personSeen(asked);
+		case "pull-out":
+			// (Only where a scene is told as a film is.)
+			return undefined;
 		case "follow":
 			// (They stand: so does it.)
 			return near(of, sidedBy(camera.side, stage), heights, aspect);
@@ -152,14 +192,13 @@ function along(
 	const [first, last] = [way[0]!, way.at(-1)!];
 	const long = gap(first, last) || 1;
 	const goes: Flat = [(last[0] - first[0]) / long, (last[1] - first[1]) / long];
-	const middle = (i: 0 | 1) =>
-		at.reduce((sum, it) => sum + it[i], 0) / at.length;
-	const here: Flat = [middle(0), middle(1)];
+	const amid = (i: 0 | 1) => at.reduce((sum, it) => sum + it[i], 0) / at.length;
+	const here: Flat = [amid(0), amid(1)];
 	const eyes = now.map((it) => it.eyes);
 	const times = largeness(Math.max(...whos.map((who) => heights.eyes(who))));
 	const face = camera.how === "face";
-	const { below, fov } = face ? FACE : WALKS;
-	const lead = (face ? LEAD.face : LEAD.follow) * times;
+	const { below, fov } = face ? FACE : camera.rides ? RIDES : WALKS;
+	const lead = LEAD[face ? "face" : camera.rides ? "rides" : "follow"] * times;
 	const { ground, uneven } = level(way, here, heights.groundAt);
 	const top = ground + uneven + Math.max(...eyes) + ABOVE * times;
 	const foot = ground - uneven + Math.min(...eyes) - below * times;
@@ -167,20 +206,138 @@ function along(
 		Math.max(...at.map((it) => gap(it, here))) + ASIDE * times + lead / 2;
 	const need = Math.max((top - foot) / 2, aside / aspect) / FILLED;
 	const far = need / Math.tan((fov * Math.PI) / 360);
-	const eye = eyeFor(camera.side, of, way, goes, far, stage, heights);
-	if (!eye) return undefined;
+	const from = eyeFor(camera.side, of, way, goes, far, stage, heights);
+	if (!from) return undefined;
+	const one = face ? undefined : comeTo(of, last);
+	const pairs = camera.mates ?? [undefined, one && ([last, one.at] as const)];
+	const starts = camera.mates ? undefined : [first, last];
+	const by = roundTo(flat(from), here, pairs, starts, of, stage);
+	const [ex, ez] = turnedBy(here, flat(from), by);
+	const eye = [ex, from[1], ez] as const;
+	const alone = { middle: here, foot, top, need, before: 0, much: 0 };
+	const { middle, ...seen } = one
+		? meeting(alone, one, flat(eye), aspect, heights)
+		: alone;
+	const free = (lead / 2) * (1 - seen.much);
 	const to = [
-		here[0] + (goes[0] * lead) / 2,
-		(top + foot) / 2,
-		here[1] + (goes[1] * lead) / 2,
+		middle[0] + goes[0] * free,
+		(seen.top + seen.foot) / 2,
+		middle[1] + goes[1] * free,
 	] as const;
 	const off = to.map((it, i) => eye[i]! - it);
 	const most = Math.hypot(...off);
 	// (No further off than the shot itself, for something might be between: it takes in more instead.)
-	const distance = Math.min(far, most);
-	const angle = (Math.atan(need / distance) * 360) / Math.PI;
+	const wants = seen.need / Math.tan((fov * Math.PI) / 360) + seen.before;
+	const distance = Math.min(wants, most);
+	const deep = Math.max(FREE, distance - seen.before);
+	const angle = (Math.atan(seen.need / deep) * 360) / Math.PI;
 	const [x, y, z] = to.map((it, i) => it + (off[i]! * distance) / most);
 	return { eye: [x!, y!, z!], to, fov: Math.min(WIDEST, angle) };
+}
+const turnedBy = ([x, z]: Flat, eye: Flat, by: number): Flat => {
+	const [dx, dz] = [eye[0] - x, eye[1] - z];
+	const [cos, sin] = [Math.cos(by), Math.sin(by)];
+	return [x + dx * cos + dz * sin, z + dz * cos - dx * sin];
+};
+type Pair = readonly [Flat, Flat];
+/**
+ * How far the lens goes round two: where they who walk side by side set out and get to, or where somebody gets to who comes
+ * to another, one may stand behind the other. That is settled for either end by who is where there, `pairs`, and by where
+ * nothing is known to be; between the two it looks straight at them. `ends`: of the way, if it is not that of both.
+ */
+function roundTo(
+	eye: Flat,
+	here: Flat,
+	pairs: readonly (Pair | undefined)[],
+	ends: readonly Flat[] | undefined,
+	{ by = [] }: Of,
+	stage: Stage,
+) {
+	const all = knownOf(stage);
+	const middles = pairs.map(
+		(it): Flat | undefined =>
+			it && [(it[0][0] + it[1][0]) / 2, (it[0][1] + it[1][1]) / 2],
+	);
+	const [from, to] = [0, 1].map((i) => ends?.[i] ?? middles[i]!) as [
+		Flat,
+		Flat,
+	];
+	const long = gap(from, to);
+	return pairs.reduce((sum, pair, i) => {
+		if (!pair) return sum;
+		const [one, other] = pair;
+		const middle = middles[i]!;
+		const free = (turn: number) => {
+			const [x, z] = turnedBy(middle, eye, turn);
+			const near = Math.min(1, ROUND.far / (gap(middle, [x, z]) || 1));
+			const at: Flat = [mix(middle[0], x, near), mix(middle[1], z, near)];
+			return (
+				(stage.within ? hasRoom(stage.within, at) : among(at, all)) &&
+				by.every((it) => gap(it.at, at) > CLOSE)
+			);
+		};
+		const lies = towards(one, other) - towards(middle, eye);
+		const worth = (turn: number) =>
+			Math.min(0.5, Math.abs(Math.sin(lies - turn))) - 0.1 * Math.abs(turn);
+		const [best] = ROUND.turns
+			.filter((turn) => !turn || free(turn))
+			.toSorted((a, b) => worth(b) - worth(a));
+		const off = gap(i ? to : from, here) / Math.min(ROUND.from, long / 2);
+		return sum + best! * MathUtils.smoothstep(-off, -1, 0);
+	}, 0);
+}
+type Taking = {
+	middle: Flat;
+	foot: number;
+	top: number;
+	/** Metres from the middle of the picture to its edge. */
+	need: number;
+	/** Metres that somebody is nearer to the lens than the middle. */
+	before: number;
+	/** How much of whoever is come to is in it, 0 to 1. */
+	much: number;
+};
+/** Whoever stands where a way ends, if there is anybody. */
+const comeTo = ({ by = [] }: Of, end: Flat) =>
+	by
+		.filter((it) => gap(it.at, end) < MEETS.ends)
+		.toSorted((a, b) => gap(a.at, end) - gap(b.at, end))[0];
+/** The same with whoever they come to, more and more: that one would else be before the lens with no head as they get there. */
+function meeting(
+	alone: Taking,
+	one: NonNullable<Of["by"]>[number],
+	eye: Flat,
+	aspect: number,
+	{ eyes, groundAt }: Heights,
+): Taking {
+	const { middle: here, foot, top, need } = alone;
+	const [from, all] = MEETS.near;
+	const apart = gap(one.at, here);
+	const much = 1 - MathUtils.smoothstep(apart, all, from);
+	const times = largeness(eyes(one.who));
+	const over =
+		groundAt(...one.at) + eyesAt(eyes(one.who), one.sits) + ABOVE * times;
+	const middle: Flat = [
+		mix(here[0], (here[0] + one.at[0]) / 2, much),
+		mix(here[1], (here[1] + one.at[1]) / 2, much),
+	];
+	const way = towards(middle, eye);
+	const [x, z] = [one.at[0] - middle[0], one.at[1] - middle[1]];
+	// (Either may be the one who is nearer to the lens.)
+	const [before, aside] = [
+		Math.abs(x * Math.sin(way) + z * Math.cos(way)),
+		Math.abs(x * Math.cos(way) - z * Math.sin(way)) + ASIDE * times,
+	];
+	const high = Math.max(top, over);
+	const both = Math.max((high - foot) / 2, aside / aspect) / FILLED;
+	return {
+		middle,
+		foot,
+		top: mix(top, high, much),
+		need: mix(need, Math.max(need, both), much),
+		before: much * before,
+		much,
+	};
 }
 /** Of the places along a way, how many are seen past somebody who is before them, or fills the picture: from none, 0, to all, 1. */
 function barred(eye: Flat, way: readonly Flat[], far: number, by: Of["heads"]) {
@@ -267,7 +424,7 @@ const BESIDE = [0.3, 0.45, 0.6, 0.8, 1.05, 1.3];
 /** Metres of whoever is seen from the middle of the picture to its edge, and how wide and narrow the lens gets for it, from the middle too. */
 const HALF = 0.6;
 const LENS = [10, 18].map((it) => (it * Math.PI) / 180) as [number, number];
-/** An edge of the picture is never turned further than this from where the stage's own shot of all of it looks, but where it goes on all round. */
+/** An edge of the picture is never turned further than this from where the stage's own shot of all of it looks, but where it goes on all round, or in a room. */
 const TURNED = (82 * Math.PI) / 180;
 /** Metres round the lens in which nobody is and nothing stands. */
 const FREE = 0.5;
@@ -283,9 +440,18 @@ function among(at: Flat, all: readonly Flat[]) {
 	);
 }
 
+/** The places of a stage of which it is known that nothing is there. */
+function knownOf({ shots: all, marks }: Stage): Flat[] {
+	const { above: _, ...shots } = all;
+	return [
+		...Object.values(shots).map(({ eye }) => flat(eye)),
+		...Object.values(marks).flatMap(({ at, spot }) => [at, spot]),
+	];
+}
+
 /** One of two who talk, over the shoulder of the other: that is at one edge of the picture, and the face is free. */
 function pastShoulder(
-	{ camera }: Taken,
+	{ camera, bodies = [] }: Taken,
 	{ heads, by = [] }: Of,
 	stage: Stage,
 	{ groundAt, eyes }: Heights,
@@ -300,11 +466,7 @@ function pastShoulder(
 	const high = ({ who, at, sits }: typeof one) =>
 		groundAt(...at) + eyesAt(eyes(who), sits);
 	const axis = towards(flat(opening.eye), flat(opening.to));
-	const { above: _, ...shots } = stage.shots;
-	const known = [
-		...Object.values(shots).map(({ eye }) => flat(eye)),
-		...Object.values(stage.marks).flatMap(({ at, spot }) => [at, spot]),
-	];
+	const known = knownOf(stage);
 	const busy = [
 		...by.filter(({ who }) => who !== past.who).map(({ at }) => at),
 		...lying,
@@ -320,8 +482,15 @@ function pastShoulder(
 					past.at[0] - ux * back + uz * beside,
 					past.at[1] - uz * back - ux * beside,
 				];
-				if (!among(at, known)) continue;
+				const { around, within } = stage;
+				if (
+					within
+						? !hasRoom(within, at) || !seesPast(within, at, one.at)
+						: !among(at, known)
+				)
+					continue;
 				if (busy.some((it) => gap(it, at) < FREE)) continue;
+				if (bodies.some((it) => inWay(it, at, one.at))) continue;
 				const [far, close] = [gap(at, one.at), gap(at, past.at)];
 				const half = Math.min(
 					LENS[1],
@@ -339,7 +508,7 @@ function pastShoulder(
 				const aim = face + Math.sign(apart) * 0.3 * across;
 				const out = Math.abs(apart) - 0.3 * across;
 				if (out < 0.5 * across || out - shoulder > 0.92 * across) continue;
-				const turn = stage.around ? 0 : Math.abs(turned(aim - axis));
+				const turn = around || within ? 0 : Math.abs(turned(aim - axis));
 				if (turn + across > TURNED) continue;
 				if (by.some((it) => it.who !== past.who && before(at, one.at, it.at)))
 					continue;

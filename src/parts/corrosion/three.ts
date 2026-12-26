@@ -26,6 +26,7 @@ import {
 	type CorrosionValue,
 	type CorrosionValues,
 } from "./kinds";
+import { pieced } from "../pieces";
 import { corrosionGiven, corrosionGlsl, corrosionUniform } from "./glsl";
 import { settle, shellShape } from "./settle";
 import {
@@ -133,20 +134,6 @@ const rootBody = /* glsl */ `
 			(modelMatrix * instanceMatrix[3]).y, 0.0, 1.0, 1.0, vec3(0.0)));
 	}
 `;
-
-/** Puts code before or after one of three.js's own pieces; a piece that is gone is an error, not a clean ship. */
-function pieced(
-	shader: string,
-	pieces: Record<string, (piece: string) => string>,
-) {
-	let out = shader;
-	for (const [name, put] of Object.entries(pieces)) {
-		const piece = `#include <${name}>`;
-		if (!out.includes(piece)) throw new Error(`three.js has no ${piece}`);
-		out = out.replace(piece, () => put(piece));
-	}
-	return out;
-}
 
 /**
  * Corrosion on three.js's standard and physical materials: their lights, shadows, reflections, fog,

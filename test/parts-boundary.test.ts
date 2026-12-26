@@ -43,6 +43,8 @@ const drawing = [
 	"creatures/load.ts",
 	"creatures/poses.ts",
 	"dunes/three.ts",
+	"elements/arcs.ts",
+	"elements/three.ts",
 	"floors/three.ts",
 	"garden/alive-three.ts",
 	"garden/bamboo-three.ts",

@@ -177,6 +177,13 @@ const all = {
 		long: 3.6,
 		held: true,
 	},
+	rap: {
+		means:
+			"knuckles on the table before them, again and again: to count aloud with, to be let in or to be heard; of whoever sits or stands at one",
+		hands: 1,
+		long: 3.6,
+		held: true,
+	},
 	"so-big": {
 		means: "both hands go apart before them: as big as this",
 		hands: 2,

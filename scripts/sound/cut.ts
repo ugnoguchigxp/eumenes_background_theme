@@ -142,34 +142,6 @@ export async function keepVoice(wav: Uint8Array, out: string) {
 	await rename(part, out);
 }
 
-/** Between two phrases it is this still for this long. (Within とって it is still for a shorter time.) */
-const STILL = "silencedetect=noise=-38dB:d=0.22";
-/** Seconds that a phrase takes at the least, and that are left before and after it. */
-const [PHRASE, LEFT] = [0.15, 0.05];
-/** From when to when each phrase is said, by what ffmpeg tells of the silence between them. */
-export function phrasesOf(told: string, seconds: number) {
-	const at = (what: string) =>
-		[...told.matchAll(new RegExp(`silence_${what}: (-?[\\d.]+)`, "g"))].map(
-			([, it]) => Number(it),
-		);
-	const until = at("start");
-	return [0, ...at("end")]
-		.map((from, i) => ({ from, to: until[i] ?? seconds }))
-		.filter(({ from, to }) => to - from >= PHRASE);
-}
-/** A voice phrase by phrase, each a file of its own: whoever hears one alone cannot guess a word by those around it. */
-export async function phrasesIn(file: string) {
-	const { told } = await ffmpeg(file, STILL, "-f", "null", "-");
-	const seconds = secondsOfMp3(await Bun.file(file).bytes());
-	if (seconds === undefined) throw new Error(`nothing is heard in ${file}`);
-	const all: Uint8Array<ArrayBuffer>[] = [];
-	for (const { from, to } of phrasesOf(told, seconds)) {
-		const part = `atrim=${Math.max(0, from - LEFT)}:${to + LEFT},asetpts=PTS-STARTPTS,apad=pad_dur=0.3`;
-		all.push((await ffmpeg(file, part, "-f", "mp3", "-")).bytes);
-	}
-	return all;
-}
-
 /** How loud a voice is, in LUFS. */
 const VOICE = -19;
 /** How fast and how high it is, of how it was said (./score.ts). Nothing is left of the silence before and after. */

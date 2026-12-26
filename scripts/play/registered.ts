@@ -15,6 +15,8 @@ import { steamStreet } from "../../src/stages/steam-street/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
 import { waterfallBasin } from "../../src/stages/waterfall-basin/plan";
+import { dughole } from "../../src/props/dughole/plan";
+import { horse } from "../../src/props/horse/plan";
 import { veil } from "../../src/props/veil/plan";
 import { sounds, voices } from "../sound/shelf";
 import { large, misasked } from "./asked";
@@ -60,6 +62,8 @@ export const registered: Registered = {
 				slows: 0.85,
 				room: () => ({ size: [0.302, 0.131, 0.145] }),
 			},
+			dughole,
+			horse,
 			veil,
 		},
 		{

@@ -38,10 +38,16 @@ const coloursOf = ({ data }: Picture) => {
 };
 const plain = { livery: "unpainted", fin: "unpainted", engines: "unpainted" };
 
-test("not painted, it has one colour", () => {
+test("not painted, nothing is on it but its windows and thin lines", () => {
 	const { pictures, colours } = liveryOf(plain);
-	for (const picture of Object.values(pictures))
-		expect([...coloursOf(picture)]).toEqual([bytesOf(BARE).join()]);
+	for (const picture of Object.values(pictures)) {
+		const bare = bytesOf(BARE);
+		let other = 0;
+		for (let i = 0; i < picture.data.length; i += 4)
+			if (bare.some((it, k) => picture.data[i + k] !== it)) other++;
+		expect(other).toBeGreaterThan(0);
+		expect(other / (picture.width * picture.height)).toBeLessThan(0.05);
+	}
 	for (const colour of Object.values(colours)) expect(colour).toEqual(BARE);
 });
 
@@ -96,13 +102,16 @@ const materialsOf = (document: Document) =>
 test.each(["flies", "lands"])(
 	"the file of the one that %s is plain, and has a place for each paint",
 	async (does) => {
-		const document = await io.read(
+		const bytes = await Bun.file(
 			join(
 				import.meta.dir,
 				`../src/props/modelled/assets/jetliner-${does}.glb`,
 			),
-		);
+		).bytes();
+		const document = await io.readBinary(bytes);
 		expect(document.getRoot().listTextures()).toEqual([]);
+		// (../scripts/stage-props/thin.ts takes away what is not missed: without that it is 75,000.)
+		expect(bytes.length).toBeLessThan(51_000);
 		const { pictures, colours } = liveryOf();
 		const all = materialsOf(document);
 		expect(all.map(({ name }) => name)).toEqual(

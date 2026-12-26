@@ -1,6 +1,7 @@
 /** Details in the local frame of the muzzle. Width, depth, and jaw
  * clearance come from the finished (morphed) skin, in metres. */
 import { MathUtils } from "three";
+import type { MotionFrame } from "./motion";
 import type { MadeAnimal } from "./animal";
 import { facing, type Piece } from "./piece";
 import { BONE_INDEX } from "./rig";
@@ -158,7 +159,7 @@ function detail(name: string, top: string, bottom = top) {
 	return { oval, stroke, finish };
 }
 
-export function muzzleDetails(a: MadeAnimal): Piece[] {
+export function muzzleDetails(a: MadeAnimal, smile = 0): Piece[] {
 	const s = a.settled;
 	const breed = s.mixWith && s.mixAmount >= 0.5 ? s.mixWith : s.species;
 	const cat = breed === "cat";
@@ -213,14 +214,19 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 		for (let i = 0; i <= 16; i++) {
 			const t = i / 16;
 			const angle = sign * t * (cat ? 1.41 : retriever ? 1.79 : 1.57);
-			const height =
-				y -
-				corner -
-				depth *
-					(cat ? 0.69 : 1) *
-					(0.11 * Math.sin(Math.PI * t) +
-						0.08 * t -
-						(retriever ? 0.309 : 0.255) * t ** 4);
+			const arcDepth =
+				0.11 * Math.sin(Math.PI * t) +
+				0.08 * t -
+				(retriever ? 0.309 : 0.255) * t ** 4;
+			const lineDepth =
+				smile < 0
+					? MathUtils.lerp(
+							arcDepth,
+							0.145 * t * t - 0.04 * Math.sin(Math.PI * t),
+							-smile,
+						)
+					: arcDepth - 0.14 * smile * t * t;
+			const height = y - corner - depth * (cat ? 0.69 : 1) * lineDepth;
 			const p = ray(origin, height, angle);
 			arc.push([
 				p[0] + pen * 0.53 * Math.sin(angle),
@@ -265,6 +271,9 @@ export function eyelids(a: MadeAnimal) {
 	const h = a.shoulderHeight;
 	const rest = a.at.slice(),
 		uv = a.uv.slice();
+	const ink = a.pieces.find((p) => p.name === "muzzle")?.at;
+	let adjusted = ink;
+	let lastSmile = 0;
 	const lids = indices.map((i) => {
 		const x = a.anat[5 * i]!,
 			y = a.anat[5 * i + 1]!,
@@ -289,20 +298,42 @@ export function eyelids(a: MadeAnimal) {
 			py,
 			pz: pz + 0.003 * h * dz,
 			side,
+			x,
 			inner,
 		};
 	});
 	return {
 		at: rest,
 		uv,
-		close(blink: number, gaze?: readonly [number, number]) {
-			const t = Math.max(0, Math.min(1, blink));
+		detail(points: Float32Array) {
+			return points === ink && adjusted ? adjusted : points;
+		},
+		close(
+			blink: number,
+			gaze?: readonly [number, number],
+			expression?: MotionFrame["expression"],
+		) {
+			// Reproject the stroke only on a change of expression. Its ends
+			// would otherwise float away from narrow muzzles when lowered.
+			const smile = expression?.smile ?? 0;
+			if (ink && smile !== lastSmile) {
+				adjusted =
+					smile === 0
+						? ink
+						: muzzleDetails(a, smile).find((p) => p.name === "muzzle")!.at;
+				lastSmile = smile;
+			}
+			const shut = MathUtils.clamp(blink, 0, 1);
 			// On closure sample the ink at the edge of the eye. The coat and
 			// the other actors' shared atlas coordinates are never modified.
-			const fade = Math.max(0, (t - 0.54) / 0.46);
+			const fade = Math.max(0, (shut - 0.54) / 0.46);
 			const horizontal = MathUtils.clamp(gaze?.[0] ?? 0, -1, 1) * 0.014;
 			const vertical = MathUtils.clamp(gaze?.[1] ?? 0, -1, 1) * 0.009;
-			for (const { i, px, py, pz, side, inner } of lids) {
+			for (const { i, px, py, pz, side, x, inner } of lids) {
+				const squint = expression
+					? MathUtils.clamp(expression.squint - expression.slant * x, 0, 0.71)
+					: 0;
+				const t = shut + (1 - shut) * squint;
 				const q = 3 * i,
 					u = 2 * i;
 				rest[q] = a.at[q]! * (1 - t) + px * t;

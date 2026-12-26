@@ -11,7 +11,7 @@ import { near, portraitAngle, type Heights } from "./near";
 type Shots = Pick<StagePlan, "shots">;
 type Whole = Pick<StagePlan, "shots" | "marks" | "opening">;
 type Looked = Pick<Scene, "shot" | "of"> &
-	Partial<Pick<Scene, "camera" | "people">>;
+	Partial<Pick<Scene, "camera" | "people" | "things" | "bodies">>;
 export type View = {
 	/** The shot the viewer has chosen, if they have. */
 	chosen(): string | undefined;
@@ -35,6 +35,10 @@ export type View = {
 	): Seen | undefined;
 };
 
+/** The stage with what is alive on it, which nothing is seen through. */
+const withBodies = <T extends Whole>(stage: T, { bodies }: Looked): T =>
+	bodies ? { ...stage, bodies } : stage;
+
 export function createView(): View {
 	let chosen: string | undefined;
 	/** The scene that was seen first after the choice. */
@@ -54,7 +58,8 @@ export function createView(): View {
 			chosen = undefined;
 		},
 		shotOf,
-		seen(scene, stage, heights) {
+		seen(scene, whole, heights) {
+			const stage = withBodies(whole, scene);
 			let shot = shotOf(scene, stage);
 			const taken = shot !== chosen && heights && filmed(scene, stage, heights);
 			if (taken) return taken;
@@ -67,7 +72,8 @@ export function createView(): View {
 			const { eye, to, fov } = known(stage.shots, shot, "shot");
 			return { eye, to, fov };
 		},
-		portrait(scene, stage, heights, aspect, subjects) {
+		portrait(scene, whole, heights, aspect, subjects) {
+			const stage = withBodies(whole, scene);
 			const shot = shotOf(scene, stage);
 			const taken = shot !== chosen && filmed(scene, stage, heights, aspect);
 			if (taken) return taken;

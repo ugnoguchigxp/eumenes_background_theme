@@ -8,6 +8,7 @@ import {
 	between,
 	facing,
 	gap,
+	nearest as nearestYaw,
 	paced,
 	routeOf,
 	stepAt,
@@ -84,33 +85,143 @@ function kept(line: readonly Spot[]): Spot[] {
 	});
 }
 
-/** Metres that each of two who walk side by side is from the middle between them, and in which they come together. */
+/** Metres that each of two who walk side by side is from the middle between them. */
 const ABREAST = 0.31;
+/** Of a way from its end so many are gone, at the least, in which they come together; and so many for each metre that their mark is off: so nobody goes back for it. */
 const JOINS = 1.2;
-/** The way of one of them: along that of both, so far to its left, from where they stand to where they go. */
+const EVENS = 3;
+/** The way of one of them: along that of both, so far to its left, from where they stand to where they go. It has a place for each of the way of the other, where they are at once. */
 function abreast(
 	line: readonly Spot[],
 	left: number,
 	[from, to]: readonly [Spot, Spot],
 ): Spot[] {
 	const { long, places } = along(line);
-	const joins = Math.min(JOINS, long / 3);
-	const gently = (t: number) => t * t * (3 - 2 * t);
-	return places.map(({ at: [x, z], yaw, gone }) => {
-		const own: Spot = [x + left * Math.cos(yaw), z - left * Math.sin(yaw)];
-		const [first, last] = [gone, long - gone].map((far) =>
-			gently(Math.min(1, far / joins)),
-		) as [number, number];
-		return between(to, between(from, own, first), last);
+	const own = places.map(({ at: [x, z], yaw }): Spot => [
+		x + left * Math.cos(yaw),
+		z - left * Math.sin(yaw),
+	]);
+	/** How far their mark is off that way, less and less from there on. */
+	const ends = [
+		[from, own[0]!],
+		[to, own.at(-1)!],
+	].map(([mark, at]) => {
+		const [x, z] = [mark![0] - at![0], mark![1] - at![1]];
+		const joins = Math.max(JOINS, EVENS * Math.hypot(x, z));
+		return { x, z, joins: Math.min(long / 2, joins) };
 	});
+	return own.map((at, i) => {
+		const { gone } = places[i]!;
+		const much = ends.map(({ joins }, k) =>
+			Math.max(0, 1 - (k ? long - gone : gone) / joins),
+		);
+		return [0, 1].map((axis) =>
+			ends.reduce(
+				(sum, { x, z }, k) => sum + much[k]! * [x, z][axis]!,
+				at[axis]!,
+			),
+		) as unknown as Spot;
+	});
+}
+/** Seconds over which it is evened out how fast somebody goes who keeps to another's side, and from one moment of that to the next. */
+const EVEN = 0.5;
+const MOMENT = 0.1;
+/** Metres before the end from which on they turn to where they look there. */
+const STOPS = 0.15;
+/**
+ * How somebody goes beside another, who goes so: at each moment they are on their `own` line where the other is on theirs,
+ * and there at the same time. `lead`: the line of the other, with as many places.
+ */
+function accompanied(
+	{ steps, from, to }: Span & { steps: readonly Step[] },
+	lead: readonly Spot[],
+	own: readonly Spot[],
+	begins: number,
+	yaw: number,
+	towards: number,
+	turning: number,
+): Step[] {
+	const lengths = (line: readonly Spot[]) => {
+		let sum = 0;
+		return line.map((at, i) => (sum += i ? gap(line[i - 1]!, at) : 0));
+	};
+	const [theirs, its] = [lengths(lead), lengths(own)];
+	const [far, long] = [steps.at(-1)!.gone, its.at(-1)!];
+	/** What one list says where the other one says so much. */
+	const read = (
+		much: number,
+		of: readonly number[],
+		says: readonly number[],
+	) => {
+		const after = of.findIndex((it) => it >= much);
+		const next = after < 0 ? of.length - 1 : Math.max(1, after);
+		const [a, b] = [of[next - 1]!, of[next]!];
+		const t = b > a ? Math.min(1, Math.max(0, (much - a) / (b - a))) : 1;
+		return says[next - 1]! + t * (says[next]! - says[next - 1]!);
+	};
+	/** Metres that they have gone, some part of the time, 0 to 1. */
+	const at = (part: number) => {
+		const { gone } = stepAt(steps, from + part * (to - from));
+		return read((gone / far) * theirs.at(-1)!, theirs, its);
+	};
+	const many = Math.max(4, Math.ceil((to - begins) / MOMENT));
+	const wide = Math.round(EVEN / MOMENT);
+	const all = Array.from({ length: many + 1 }, (_, i) => at(i / many));
+	const gone = all.map((_, i) => {
+		const reach = Math.min(wide, i, many - i);
+		const near = all.slice(i - reach, i + reach + 1);
+		return near.reduce((sum, it) => sum + it, 0) / near.length;
+	});
+	gone[many] = long;
+	// (The mean of what is the same is a little less now and then: but nobody goes back.)
+	for (let i = 1; i <= many; i++) gone[i] = Math.max(gone[i - 1]!, gone[i]!);
+	const each = (to - begins) / many;
+	const paces = gone.map((_, i) =>
+		i && i < many ? (gone[i + 1]! - gone[i - 1]!) / (2 * each) : 0,
+	);
+	const out: Step[] = [{ when: begins, at: own[0]!, yaw, gone: 0, pace: 0 }];
+	const put = (it: Omit<Step, "when">, least: number) => {
+		const last = out.at(-1)!;
+		const on = it.gone - last.gone;
+		const pace = last.pace + it.pace;
+		const time = on > 1e-9 && pace > 1e-9 ? (2 * on) / pace : least;
+		if (time > 0) out.push({ ...it, when: last.when + time });
+	};
+	for (let i = 1; i <= many; i++) {
+		const [last, now] = [out.at(-1)!, gone[i]!];
+		const [x, z] = [0, 1].map((axis) =>
+			read(
+				now,
+				its,
+				own.map((it) => it[axis]!),
+			),
+		) as [number, number];
+		// (They turn to where they go no faster than they can, and as they stop to where they look there.)
+		const stops = long - now < STOPS;
+		const goes = stops ? towards : facing(last.at, [x, z], last.yaw);
+		const way = nearestYaw(goes, last.yaw);
+		const most = turning * each;
+		const turn = Math.min(most, Math.max(-most, way - last.yaw));
+		put({ at: [x, z], yaw: last.yaw + turn, gone: now, pace: paces[i]! }, each);
+	}
+	const last = out.at(-1)!;
+	const end = nearestYaw(towards, last.yaw);
+	put({ ...last, yaw: end, pace: 0 }, Math.abs(end - last.yaw) / turning);
+	const late = (out.at(-1)!.when - begins) / (to - begins);
+	return out.map((it) => ({
+		...it,
+		when: begins + (it.when - begins) / late,
+		pace: it.pace * late,
+	}));
 }
 
 type Lines = {
 	line: readonly Spot[];
 	/** The same kept to the left where another would come towards them. */
 	aside?: readonly Spot[];
-	/** Who walks at their side. */
+	/** Who walks at their side; and the way of that one, if it is they who lead. */
 	mate?: Extract<Event, { do: "walk" }>;
+	lead?: readonly Spot[];
 };
 /** Which way each of those goes who are to walk in a beat, by the event. */
 export function linesOf(
@@ -135,14 +246,16 @@ export function linesOf(
 		const [{ at, yaw }] = places as [(typeof places)[number]];
 		const [x, z] = [line[0]![0] - at[0], line[0]![1] - at[1]];
 		const g = x * Math.cos(yaw) - z * Math.sin(yaw) < 0 ? -1 : 1;
-		for (const [own, mate, left] of [
-			[{ event, line }, first.event, g],
-			[first, event, -g],
-		] as const) {
-			const ends = [own.line[0]!, own.line.at(-1)!] as const;
-			const way = abreast(first.line, left * ABREAST, ends);
-			pairs.set(own.event, { line: way, mate });
-		}
+		const [own, leads] = (
+			[
+				[line, g],
+				[first.line, -g],
+			] as const
+		).map(([its, left]) =>
+			abreast(first.line, left * ABREAST, [its[0]!, its.at(-1)!]),
+		) as [Spot[], Spot[]];
+		pairs.set(first.event, { line: leads, mate: event });
+		pairs.set(event, { line: own, mate: first.event, lead: leads });
 	}
 	return new Map(
 		walks.map((walk) => {
@@ -176,6 +289,7 @@ export function walking(
 		slowed,
 		rises,
 		asides,
+		arrives,
 	}: {
 		bodyOf(who: string): Body;
 		/** How much slower one walks with a thing. */
@@ -183,13 +297,24 @@ export function walking(
 		/** Has whoever sits get up, and says when they have. */
 		rises(who: string, from: number): number;
 		asides: Map<Event, Step[]>;
+		/** How somebody is turned as they get there, if not as all are who stand there. */
+		arrives?:
+			| ((
+					event: Extract<Event, { do: "walk" }>,
+					line: readonly Spot[],
+					now: Standing,
+					yaw: number,
+			  ) => number)
+			| undefined;
 	},
 ) {
+	/** When those set out who are kept company, by the event: nobody does before the other has got up. */
+	const sets = new Map<Event, number>();
 	return (
 		event: Extract<Event, { do: "walk" }>,
 		from: number,
 		before: Standing,
-		{ line, aside, mate }: Lines,
+		{ line, aside, mate, lead }: Lines,
 	): number => {
 		const { who, pace } = event;
 		const how = pace === "run" || pace === "crouch" ? pace : undefined;
@@ -197,22 +322,24 @@ export function walking(
 		const { at, spot } = stage.marks[goalOf(event, stage, before)]!;
 		const yaw = lastYaw(track);
 		const body = paced(bodyOf(who), pace);
-		const begins = rises(who, from);
+		const begins =
+			(lead && sets.get(mate!)) ??
+			Math.max(rises(who, from), mate ? rises(mate.who, from) : from);
+		sets.set(event, begins);
 		const speedOf = ({ who, pace }: typeof event) =>
 			paced(bodyOf(who), pace).speed * slowed(before.holds.get(who));
-		// (Two side by side go as fast as the slower of them, and are there at once.)
-		let speed = Math.min(...[event, mate ?? event].map(speedOf));
+		const towards = arrives
+			? arrives(event, line, before, yaw)
+			: facing(at, spot, yaw);
+		// (Two side by side go as fast as the slower of them.)
+		const speed = Math.min(...[event, mate ?? event].map(speedOf));
 		const goes = (line: readonly Spot[]) =>
-			walked(line, begins, yaw, facing(at, spot, yaw), { ...body, speed });
-		const first =
-			mate && event.beside !== undefined
-				? table.people.get(mate.who)!.moves.at(-1)
-				: undefined;
-		for (let i = 0; first && i < 5; i++) {
-			const part = (goes(line).at(-1)!.when - begins) / (first.to - begins);
-			speed *= Math.min(1.25, Math.max(0.8, part));
-		}
-		const steps = goes(line);
+			walked(line, begins, yaw, towards, { ...body, speed });
+		const first = lead && table.people.get(mate!.who)!.moves.at(-1);
+		const steps =
+			first?.act === "walk" && first.to > begins
+				? accompanied(first, lead!, line, begins, yaw, towards, body.turning)
+				: goes(line);
 		if (aside) asides.set(event, goes(aside));
 		const to = steps.at(-1)!.when;
 		const move = { from: begins, to, act: "walk", steps } as const;
@@ -241,9 +368,13 @@ function nearest(one: Trail, other: Trail, later: number) {
 }
 /**
  * How many seconds each waits before they go, in the order in which they are asked to, for all to be as far from each other
- * as they can: as few as can be, and rather whoever is asked later. Nobody does, if it is of no use.
+ * as they can: as few as can be, and rather whoever is asked later. Nobody does, if it is of no use. `together`: those
+ * two walk side by side, and wait as long as each other.
  */
-export function waits(walks: readonly (readonly Step[])[]) {
+export function waits(
+	walks: readonly (readonly Step[])[],
+	together: (i: number, k: number) => boolean = () => false,
+) {
 	const none = walks.map(() => 0);
 	const from = Math.min(...walks.map(([first]) => first!.when));
 	const tick = WAITS / TICKS;
@@ -257,6 +388,7 @@ export function waits(walks: readonly (readonly Step[])[]) {
 	const known = new Map<string, number>();
 	const apart = (i: number, k: number, later: number): number => {
 		if (i > k) return apart(k, i, -later);
+		if (together(i, k)) return later ? -Infinity : Infinity;
 		const key = `${i} ${k} ${later}`;
 		const least =
 			known.get(key) ?? nearest(trails[i]!, trails[k]!, later * TICKS);
@@ -303,16 +435,33 @@ export function passed(
 		const { moves } = people.get(event.who)!;
 		const k = moves.findLastIndex(({ act }) => act === "walk");
 		const move = moves[k];
-		return move?.act === "walk"
-			? [{ i, k, moves, move, steps: move.steps, aside: asides.get(event) }]
+		// (Whoever goes along in something neither waits nor gives way.)
+		return move?.act === "walk" && move.rides === undefined
+			? [
+					{
+						i,
+						k,
+						moves,
+						move,
+						steps: move.steps,
+						aside: asides.get(event),
+						event,
+					},
+				]
 			: [];
 	});
 	if (walks.length < 2) return;
+	/** Who walks at the side of whom: of several beside one, the first. */
+	const mateOf = walks.map(({ event: { beside } }, i) => {
+		const mine = walks.findIndex(({ event }) => event.beside === beside) === i;
+		return mine ? walks.findIndex(({ event: { who } }) => who === beside) : -1;
+	});
+	const together = (i: number, k: number) => mateOf[i] === k || mateOf[k] === i;
 	const ways = [
 		walks.map(({ steps }) => steps),
 		walks.map(({ steps, aside }) => aside ?? steps),
 	];
-	const [straight, aside] = ways.map((it) => waits(it)) as [
+	const [straight, aside] = ways.map((it) => waits(it, together)) as [
 		ReturnType<typeof waits>,
 		ReturnType<typeof waits>,
 	];

@@ -219,6 +219,7 @@ export function doneTo(
 		case "stir":
 			return { of: fills.filter((it) => it !== what) };
 		case "mend":
+		case "dig":
 			return { of: others };
 		case "write":
 			return { of: others, none: "目の前" };

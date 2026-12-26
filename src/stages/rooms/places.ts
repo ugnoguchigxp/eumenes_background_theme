@@ -67,25 +67,24 @@ export type Placed = {
 	free: (at: P) => number;
 };
 
-/** The leaves of the doors that stand open into the room. */
-function leaves(plan: RoomPlan): Block[] {
+/** The leaves of the doors that stand open into the room, from their hinges to their other ends. */
+export function leaves(plan: RoomPlan): (readonly [P, P])[] {
 	return plan.walls.flatMap(({ openings, away }, i) => {
 		const wall = wallAt(plan, i);
-		return openings.flatMap(({ is, kind, at, wide, open = 0 }): Block[] => {
+		return openings.flatMap(({ is, kind, at, wide, open = 0 }) => {
 			if (is !== "door" || away || !open || kind === "none" || kind === "slide")
 				return [];
 			const two = kind === "double" || kind === "lattice";
 			const long = two ? wide / 2 : wide;
 			return (two ? [-1, 1] : [-1]).map((side) => {
 				const hinge = at + (side * wide) / 2;
-				const [from, to] = [
+				return [
 					wall.on(hinge),
 					wall.on(
 						hinge - side * long * Math.cos(1.5 * open),
 						long * Math.sin(1.5 * open),
 					),
-				];
-				return (it) => toLine(it, from, to);
+				] as const;
 			});
 		});
 	});
@@ -99,7 +98,11 @@ function builtIn(plan: RoomPlan): Block {
 				(it) =>
 					gap(it, at) - wide / 2,
 		),
-		...leaves(plan),
+		...leaves(plan).map(
+			([from, to]): Block =>
+				(it) =>
+					toLine(it, from, to),
+		),
 	];
 	return fieldOf(plan, (at) => Math.min(...blocks.map((it) => it(at))));
 }

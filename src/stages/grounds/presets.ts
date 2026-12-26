@@ -360,6 +360,47 @@ export const presets = {
 		},
 		look: 6,
 	},
+	"apartment-court": {
+		layout: "court",
+		means:
+			"A court with cobbles between high apartment houses of a big town of a hundred years ago, closed in on all four sides, with a stable in its corner; a horse stands in the middle",
+		values: {
+			town: "brick",
+			houses: "all-round",
+			floors: 4,
+			gaps: 0,
+			shops: 0,
+			beyond: "none",
+			floor: "cobbles",
+			trees: "none",
+			lamps: "corners",
+			benches: 1,
+			bins: 1,
+			planters: 1,
+		},
+		look: 7,
+	},
+	"canvas-tent": {
+		layout: "tent",
+		means:
+			"In a large tent of canvas put up in the court of a big town, for trials that nobody else is to see; a horse stands in the middle",
+		values: {
+			town: "brick",
+			houses: "back",
+			floors: 4,
+			gaps: 0,
+			shops: 0,
+			beyond: "none",
+			floor: "cobbles",
+			trees: "none",
+			lamps: "none",
+			benches: 1,
+			bins: 0,
+			planters: 0,
+			tables: 0,
+		},
+		look: 7,
+	},
 } as const satisfies Record<string, Preset>;
 export type PresetName = keyof typeof presets;
 const presetNames = Object.keys(presets) as PresetName[];

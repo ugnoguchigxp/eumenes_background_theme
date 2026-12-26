@@ -104,6 +104,14 @@ export function longWay({
 		),
 		streams: {},
 		around: true,
+		roam: {
+			walls: [-1, 1].flatMap((edge) =>
+				[-19, -12, -6, 0, 6, 12, 19].map((x) =>
+					at(edge * x, edge < 0 ? out + 0.5 : -past - 0.9),
+				),
+			),
+			stands: [],
+		},
 		shots: {
 			wide: {
 				means: `All along ${way}, from where it begins: whoever goes towards its end goes away from one`,
@@ -128,6 +136,15 @@ export function longWay({
 			[`at-the-${called}-end`]: {
 				means: `Close to those where ${way} ends`,
 				...pair(11.5, -1),
+			},
+			// (Whoever talks with a pair from before it is seen from beside that pair: not from behind them, past their heads.)
+			[`facing-the-${called}-middle`]: {
+				means: `Close to whoever is at \`${called}-middle-across\`, as those half way along see them`,
+				...pair(PLACES["middle-across"], -1),
+			},
+			[`facing-the-${called}-end`]: {
+				means: `Close to whoever is at \`${called}-end-across\`, as those at the end see them`,
+				...pair(PLACES["end-across"], 1),
 			},
 			above: {
 				means: "All the marks from high up: who is where",

@@ -1,5 +1,6 @@
 /** How a scene is as it begins: where all are and how they stand there, before anything happens in it. */
 import { FLAT } from "./falling";
+import { facedAt } from "./film";
 import { setsOf } from "./gaps";
 import { onward } from "./manners";
 import type { StagePlan, Spot } from "./registered";
@@ -54,12 +55,13 @@ export const had = (by: string, what: string, { turned }: Standing) => ({
 
 /** All as a scene begins, in which nothing has happened yet. `last` is the one it goes on from, if it does. */
 export function begun(
-	{ id, stage: name, time, weather, seen: made }: SceneScript,
+	scene: SceneScript,
 	opening: Standing,
 	{ cast, props }: Work,
 	stage: StagePlan,
 	{ from, last }: { from: number; last: Timetable | undefined },
 ): Timetable {
+	const { id, stage: name, time, weather, seen: made } = scene;
 	const { at: marks, holds, wears, down, looks, moods, opened, much } = opening;
 	const { keeps } = opening;
 	const here = (all: readonly { id: string }[]) =>
@@ -75,14 +77,18 @@ export function begun(
 			down.get(who) === "asleep"
 				? before?.moves.findLast(({ act }) => act === "startle")
 				: undefined;
-		const manners = before && onward(before, from, made === "by-rule");
+		const manners = before && onward(before, from, made !== undefined);
 		const sits = before && sitting(before);
 		return {
 			...(manners && { manners }),
 			...(sits && { sits: [sits] }),
 			// (Whoever sleeps does so a step behind their mark.)
 			at: slept ? lastAt(before!) : at,
-			yaw: before ? lastYaw(before) : facing(at, spot, 0),
+			yaw: before
+				? lastYaw(before)
+				: made === "as-film"
+					? facedAt(who, scene, cast, opening, stage)
+					: facing(at, spot, 0),
 			// (Whoever lies there has fallen long ago.)
 			moves: slept
 				? [slept]
@@ -157,6 +163,7 @@ export function begun(
 				setsOf(stage, what) ? [[what, [...all]]] : [],
 			),
 		),
+		lives: new Map(),
 		casts: [],
 		words: [],
 		shots: [{ from, shot: stage.opening }],

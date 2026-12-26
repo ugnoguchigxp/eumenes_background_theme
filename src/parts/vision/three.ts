@@ -20,16 +20,15 @@ import { createBlocks, type Figure } from "./blocks-three";
 import { createBoards } from "./boards";
 import { metreIn } from "./fire";
 import { createFire } from "./fire-three";
-import type { Vision } from "./kinds";
+import { isBurning, type Vision } from "./kinds";
 import { isSketched } from "./manga";
 import { createSketch } from "./manga-three";
 import {
-	burningFigure,
 	eyeParts,
-	figureFuel,
-	fuelPicture,
 	sketchPicture,
 	visionPictures,
+	welled,
+	welledFigures,
 } from "./picture";
 
 type Shown = Exclude<Vision, "none">;
@@ -56,8 +55,14 @@ export type VisionView = {
 	pixels?: number;
 	/** How much of what has no depth of its own is outlined: on the sky, and on things. */
 	painted?: readonly [number, number];
-	/** Of a thing by itself; `away`: how far off it stands, in metres, for a fire on it. */
-	figure?: Omit<Figure, "level"> & { away?: number };
+	/**
+	 * Of a thing by itself; `away`: how far off it stands, in metres, for a fire on it; `feet`: where that is in the
+	 * world, for what flies round it.
+	 */
+	figure?: Omit<Figure, "level"> & {
+		away?: number;
+		feet?: ArrayLike<number>;
+	};
 };
 
 /** The picture's depth back into places. */
@@ -168,6 +173,8 @@ export function createVisionPass(
 		uBelowMetal: { value: new Vector3() },
 		uMetalReach: { value: 900 },
 		uMetalTunnel: { value: 0 },
+		uAway: { value: 1 },
+		uFeet: { value: new Vector3() },
 	};
 	const boards = createBoards(renderer, uniforms);
 	let full: WebGLRenderTarget | undefined;
@@ -191,6 +198,7 @@ export function createVisionPass(
 		sketch.rest();
 	}
 	const ahead = new Vector3();
+	const standing = new Vector3();
 	const axes = new Matrix4();
 	const out = new Matrix3();
 	const lens = new Matrix3();
@@ -251,7 +259,7 @@ export function createVisionPass(
 			u.uMetalReach.value = metalLight?.reach ?? 900;
 			u.uMetalTunnel.value = metalLight?.tunnel ?? 0;
 		}
-		if (vision === "flame") {
+		if (isBurning(vision)) {
 			const away = figure?.away ?? 1;
 			fire.burn(
 				source,
@@ -259,10 +267,22 @@ export function createVisionPass(
 				// Seen as large however far off, it goes by in the picture as if it were a metre away.
 				level ? { ...sight, eye: sight.eye.map((v) => v * away) } : sight,
 				(onto) =>
-					boards.draw(host + (burning ? figureFuel : fuelPicture) + keep, onto),
+					boards.draw(
+						host + (burning ? welledFigures : welled)[vision].fuel + keep,
+						onto,
+					),
 				burning ? metreIn(sight) / (level ? 1 : away) : undefined,
+				(burning ? welledFigures : welled)[vision].manner,
 			);
-		} else if (pending !== "flame") fire.rest();
+			if (burning) {
+				// What flies round a figure stays where that stands, however one looks at it.
+				u.uAired.value.fromArray(sight.eye);
+				u.uAway.value = away;
+				u.uFeet.value
+					.fromArray(figure?.feet ?? [0, 0, 0])
+					.sub(camera.getWorldPosition(standing));
+			}
+		} else if (!isBurning(pending)) fire.rest();
 		if (isBlocky(vision))
 			blocks.gather(
 				vision,
@@ -282,8 +302,8 @@ export function createVisionPass(
 		else if (!isSketched(pending)) sketch.rest();
 		boards.draw(
 			host +
-				(burning && vision === "flame"
-					? burningFigure
+				(burning && isBurning(vision)
+					? welledFigures[vision].picture
 					: visionPictures[vision]) +
 				(alone ? paintApart : paint),
 			picture,

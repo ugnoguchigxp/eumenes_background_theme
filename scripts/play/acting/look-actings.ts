@@ -274,6 +274,7 @@ export const actings: Record<string, Sheet> = {
 	listen: shown("listen"),
 	shrug: shown("shrug"),
 	count: shown("count", 8),
+	rap: shown("rap", 8),
 	"so-big": shown("so-big"),
 	peer: shown("peer"),
 	hush: shown("hush"),

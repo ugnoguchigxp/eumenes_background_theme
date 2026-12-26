@@ -1,5 +1,6 @@
 /** What the pages call things and say of them, in Japanese. */
 import type {
+	Act,
 	CameraHow,
 	Event,
 	Fault,
@@ -8,6 +9,7 @@ import type {
 	LightHow,
 	Mood,
 	Pairing,
+	Sign,
 	State,
 	Use,
 	Weather,
@@ -118,6 +120,8 @@ const names: Record<string, string> = {
 	"from-the-trail-end": "山道の奥から",
 	"at-the-trail-start": "山道の手前に寄る",
 	"at-the-trail-end": "山道の奥に寄る",
+	"facing-the-trail-middle": "山道の真ん中の向かいに寄る",
+	"facing-the-trail-end": "山道の奥の向かいに寄る",
 	"bamboo-path": "竹林の道",
 	"grove-start": "竹林の手前",
 	"grove-start-beside": "竹林の手前の隣",
@@ -132,6 +136,8 @@ const names: Record<string, string> = {
 	"from-the-grove-end": "竹林の奥から",
 	"at-the-grove-start": "竹林の手前に寄る",
 	"at-the-grove-end": "竹林の奥に寄る",
+	"facing-the-grove-middle": "竹林の真ん中の向かいに寄る",
+	"facing-the-grove-end": "竹林の奥の向かいに寄る",
 	"steam-street": "蒸気の街の商店街",
 	"shops-start": "商店街の手前",
 	"shops-start-beside": "商店街の手前の隣",
@@ -146,6 +152,8 @@ const names: Record<string, string> = {
 	"from-the-shops-end": "商店街の奥から",
 	"at-the-shops-start": "商店街の手前に寄る",
 	"at-the-shops-end": "商店街の奥に寄る",
+	"facing-the-shops-middle": "商店街の真ん中の向かいに寄る",
+	"facing-the-shops-end": "商店街の奥の向かいに寄る",
 	"waterfall-basin": "山の滝つぼ",
 	"fall-path": "滝の前の道",
 	"fall-path-beside": "滝の前の道の隣",
@@ -222,6 +230,29 @@ const names: Record<string, string> = {
 	"front-steps": "住宅の前の階段",
 	"shopping-street": "いまの商店街",
 	"seaside-town": "海辺の町の広場",
+	"apartment-court": "集合住宅の中庭",
+	"canvas-tent": "中庭のテントの中",
+	ring: "馬の立つ所",
+	"by-the-horse": "馬の右肩のわき",
+	"by-the-horse-beside": "馬の右肩のわきの隣",
+	"facing-the-horse": "馬の左前",
+	"before-the-horse": "馬の足もとの前",
+	easel: "馬の正面の札の所",
+	"behind-the-easel": "札の裏",
+	"behind-the-easel-beside": "札の裏の隣",
+	"left-beside": "左の方の隣",
+	"right-beside": "右の方の隣",
+	"stable-door": "馬小屋の前",
+	stable: "馬小屋の戸口",
+	"into-the-stable": "馬小屋の中へ",
+	"far-side": "テントの口",
+	"the-hat": "馬の前足と、わきの人の帽子",
+	"the-card": "馬の足もとごしの札",
+	"from-the-left": "左から",
+	"from-the-right": "右から",
+	"from-the-back": "馬の後ろから",
+	"from-the-gate": "奥の出口から",
+	"at-the-stable": "馬小屋に寄る",
 	"festival-square": "夏祭りの広場",
 	centre: "広場の真ん中",
 	"centre-beside": "広場の真ん中の隣",
@@ -333,6 +364,7 @@ export const deeds = {
 	gesture: "身ぶり",
 	together: "2人で",
 	drift: "流れる",
+	act: "動物の動き",
 	cast: "魔法",
 	shot: "見る場所",
 	light: "照明",
@@ -345,6 +377,37 @@ export const filmings: Record<CameraHow, string> = {
 	"over-shoulder": "相手の肩越しに見る",
 	face: "顔に寄る",
 	"push-in": "ゆっくり寄っていく",
+	low: "地面の近くから見る",
+	round: "ゆっくり回りこむ",
+	"pull-out": "ゆっくり離れていく",
+};
+
+/** What something alive does that is no person. */
+export const creatureActs: Record<Act, string> = {
+	walk: "歩く",
+	trot: "小走りで行く",
+	canter: "駆ける",
+	tap: "前足で地面をたたく",
+	paw: "前足で地面をかく",
+	nod: "うなずく",
+	shake: "首を横に振る",
+	look: "見る",
+	eat: "食べる",
+	nuzzle: "鼻をすり寄せる",
+	graze: "草を食べる",
+	shy: "驚いて身を引く",
+	nip: "かみつこうとする",
+	strain: "首をねじって見ようとする",
+	droop: "首を垂れる",
+	neigh: "いななく",
+	snort: "鼻を鳴らす",
+	rear: "後ろ足で立ち上がる",
+};
+/** How much is seen of what whoever asks does unawares. */
+export const signsSeen: Record<Sign, string> = {
+	slight: "ほんの少し",
+	plain: "見て分かるほど",
+	stoop: "深くかがんだまま",
 };
 
 export const lightings: Record<LightHow, string> = {
@@ -451,6 +514,7 @@ export const gestures = {
 	listen: "耳に手を当てて聞く",
 	shrug: "肩をすくめる",
 	count: "指を折って数える",
+	rap: "机をこつこつたたく",
 	"so-big": "両手を広げて大きさを示す",
 	peer: "手をかざして見る",
 	hush: "口に指を当てて、しいっと言う",
@@ -575,6 +639,7 @@ const values: Record<string, string> = {
 	gaps: "家と家のあき",
 	shops: "店の多さ",
 	beyond: "遠くの景色",
+	sunset: "夕日の沈む側",
 	floor: "地面",
 	border: "縁に立てる物",
 	steps: "段の高さ",
@@ -901,6 +966,9 @@ const words: Record<string, string> = {
 	offices: "事務所の塔",
 	back: "奥",
 	"back-and-sides": "奥と両側",
+	"all-round": "四方すべて",
+	behind: "見る側の後ろ",
+	ahead: "正面の空",
 	sides: "両側",
 	hills: "丘",
 	mountains: "山",
@@ -1140,6 +1208,16 @@ export function told(event: Event, nameOf: NameOf): string {
 			return `${nameOf(event.who)}と${nameOf(event.with)}が${pairings[event.how]}`;
 		case "drift":
 			return `${nameOf(event.what)}が${nameOf(event.along)}に乗って${how}流れる`;
+		case "act": {
+			const { what, how: does, at, to, times, asks } = event;
+			const where = to === undefined ? "" : `${nameOf(to)}へ`;
+			const whom =
+				at === undefined
+					? ""
+					: `${nameOf(at)}${does === "look" || does === "strain" ? "を" : does === "eat" ? "の手から" : "に"}`;
+			const often = times === undefined ? "" : `${times}回`;
+			return `${asks === undefined ? "" : `${nameOf(asks)}に聞かれて、`}${nameOf(what)}が${where}${whom}${often}${how}${creatureActs[does]}`;
+		}
 		case "cast": {
 			const spell = `「${spellOf(event.how)}」の魔法`;
 			const on = event.on === undefined ? "" : `${nameOf(event.on)}に`;
@@ -1176,6 +1254,9 @@ function filmed(
 		"over-shoulder": `話し相手の肩越しに${whom}を見る`,
 		face: `${whom}の顔に寄る`,
 		"push-in": `${whom && `${whom}に`}ゆっくり寄っていく`,
+		low: `地面の近くから${whom}を見る`,
+		round: `${whom}のまわりをゆっくり回る`,
+		"pull-out": `${whom}からゆっくり離れていく`,
 	};
 	return `${side && `${side}の側から、`}${taken[how]}`;
 }
@@ -1313,6 +1394,13 @@ const sentences: Record<Kind, Telling> = {
 		Object.hasOwn(doings, deed!) && !Object.hasOwn(deeds, deed!)
 			? `${of(what)}は「${doings[deed as Use]}」のには使えません`
 			: `${of(what)}は「${deeds[deed as Event["do"]]}」ことができません`,
+	notAlive: (of, what) => `${of(what)}は生き物ではないので、自分では動きません`,
+	alive: (of, what) =>
+		`${of(what)}は生き物です。手で持つことはできず、動きは「動物の動き」で決めます`,
+	actSays: (_, how, what) =>
+		what
+			? `「${creatureActs[how as Act]}」には、${what === "to" ? "行き先の立ち位置" : "だれに、何に"}が要ります。ほかの動きには付けられません`
+			: "「だれが聞いたか」と「どれだけ見えるか」は、「前足で地面をたたく」だけに付けられます",
 	byItself: (of, what) =>
 		`${of(what)}は手では開きません。「だれが」を無しにすると、ひとりでに開きます`,
 	held: (of, who, what) => `${of(who)}が${of(what)}を持っています`,
@@ -1391,6 +1479,10 @@ const sentences: Record<Kind, Telling> = {
 			: `「${doings[how as Use]}」に、相手は書きません`,
 	shotSays: () =>
 		"見る場所か、撮り方を選んでください。だれを撮るかは、撮り方を選んだときだけ書けます",
+	filmSays: () =>
+		"映画の撮り方の場面では、だれか何かを撮るか、舞台の見る場所を選ぶか、どちらか1つを書きます",
+	onlyInFilm: () =>
+		"向き、一緒に入れる人、大きさ、撮る側、高さ、離れていく動きは、映画の撮り方の場面だけで使えます",
 	cameraOn: (_, how) =>
 		`「${filmings[how as CameraHow]}」には、だれを撮るかが要ります`,
 	lightOn: (_, how) =>
@@ -1443,6 +1535,10 @@ const sentences: Record<Kind, Telling> = {
 		`${of(what)}は床や地面に置く物なので、${of(at)}には置けません`,
 	inTheWay: (of, who, at, walker) =>
 		`${of(at)}に立つ${of(who)}が、${of(walker)}の通り道をふさいでいます`,
+	leads: (of, who, what, other) =>
+		`${of(who)}は${of(what)}に乗って先に行きます。並んで行くのは${of(other)}のほうです`,
+	rides: (of, who, what) =>
+		`${of(who)}が${of(what)}で行けるのは、立ったまま、グループが1つだけの場面で、並んで行く人のほかにだれも歩かないときだけです`,
 	towards: (of, one, other) =>
 		`${of(one)}と${of(other)}が、同じ道を向かい合って歩いています`,
 	round: (of, ...who) =>

@@ -22,7 +22,7 @@ import {
 	roomValues,
 } from "../../rooms";
 import { rugValues } from "./floors";
-import { type Name, type Placed, placesIn } from "./places";
+import { leaves, type Name, type Placed, placesIn } from "./places";
 import { frames, seenFrom, type View, wholeOf } from "../view";
 import { plansByName } from "../plans";
 
@@ -313,6 +313,13 @@ function staged(plan: Planned, whole: View, placed: Placed, style: string) {
 			},
 		},
 		opening: "wide",
+		within: {
+			walls: plan.outline,
+			stands: [
+				...plan.pillars.map(({ at, wide }) => ({ from: at, to: at, wide })),
+				...leaves(plan).map(([from, to]) => ({ from, to, wide: 0.05 })),
+			],
+		},
 	};
 	return stage;
 }

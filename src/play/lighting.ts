@@ -16,8 +16,6 @@ export type LightCue = {
 	pov?: true;
 	/** Present only for a momentary pulse (`shock`). */
 	until?: number;
-	/** Relative strength (0 to 1, defaults to 1). */
-	power?: number;
 };
 
 /** The blended lighting state at a single second of a scene. */
@@ -115,7 +113,7 @@ export function lightAt(
 	for (const cue of cues) {
 		if (cue.until === undefined || cue.how !== "shock") continue;
 		if (t < cue.from || t >= cue.until) continue;
-		const much = shockAt(t - cue.from, cue.until - cue.from) * (cue.power ?? 1);
+		const much = shockAt(t - cue.from, cue.until - cue.from);
 		if (much > EPS && (!pulse || much > pulse.much)) {
 			pulse = {
 				how: "shock",

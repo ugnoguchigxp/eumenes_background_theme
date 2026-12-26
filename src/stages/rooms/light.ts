@@ -118,11 +118,12 @@ export type Light = RoomLight & {
 	lampBounce: Rgb;
 };
 
-/** `lamps`: how much light all of them give together, next to one chandelier. */
+/** `lamps`: how much light all of them give together, next to one chandelier; `glow`: in which colour. */
 export function lightOf(
 	plan: RoomPlan<RoomStuff>,
 	lamps: number,
 	view?: Outside,
+	glow: Rgb = warm,
 ) {
 	const { finish, sun: from } = plan;
 	const { wall, floor, ceiling, dado } = finish;
@@ -199,7 +200,7 @@ export function lightOf(
 			sun,
 			open,
 			bounce: open.map((c, i) => c * now.back * backs[i]!) as unknown as Rgb,
-			lampBounce: warm.map(
+			lampBounce: glow.map(
 				(c, i) => 0.17 * now.lamp * Math.min(1.5, lamps) * c * backs[i]!,
 			) as unknown as Rgb,
 			// (Where no sun comes in, all there is to see a face by is this.)

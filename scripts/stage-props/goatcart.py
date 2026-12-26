@@ -1,5 +1,6 @@
 """The wagon of the god of thunder, drawn by two goats towards those who watch: a low open one of oak and iron, in which
-two may stand side by side behind its front, one at the mark of the wagon and one beside them."""
+two may stand side by side behind its front, one at the mark of the wagon and one beside them. What moves as it goes is
+by itself: `wheels`, the `goats`, and their legs, one of the one with one of the other, for both leap together."""
 import math
 
 from mathutils import Matrix, Vector
@@ -13,6 +14,9 @@ FRONT = 0.24  # Its front board, before their knees.
 BACK = 1.16
 HALF = 1.06
 FLAT = Matrix.Rotation(math.pi / 2, 4, "Y")
+# Where a goat is, and its legs from there: how far back these are, and how high up they begin.
+GOATS = -1.13
+FORE, HIND, HIP = 0.05, 0.76, 0.66
 
 
 def wheel(part, x, y, r):
@@ -25,19 +29,18 @@ def wheel(part, x, y, r):
     part.add(*lathe([(0.085, -0.10), (0.095, 0), (0.060, 0.09)], 10), "iron", Matrix.Translation((x, y, r + 0.052)) @ FLAT)
 
 
-def goat(part, x, y, side, leap):
-    """Seen from before, its head low: it is as fond of a wedding as its master."""
+def goat(part, legs, x, y, side):
+    """Seen from before, its head low. `legs`: the parts that its left and right fore legs and hind legs go to."""
     at = lambda a, b, c: Vector((x + a, y + b, c))
     coat, dark = "enamel-cream", "ink"
     part.add(*ball(1, at(0, 0.46, 0.74), (0.225, 0.50, 0.245), 14, 8), coat)
     part.add(*ball(1, at(0, 0.06, 0.80), (0.205, 0.25, 0.250), 12, 7), coat)
     part.add(*tube([at(0, 0.02, 0.86), at(0, -0.17, 1.08), at(0, -0.26, 1.18)], [0.165, 0.125, 0.105], 10), coat)
-    # Its legs, two of them off the ground.
-    for i, (a, b) in enumerate(((-0.12, 0.05), (0.12, 0.05), (-0.13, 0.76), (0.13, 0.76))):
-        up = 0.17 if (i in (0, 3)) == leap else 0.0
-        line = [at(a, b, 0.66), at(a, b - 0.08 - up * 0.7, 0.36 + up * 0.7), at(a, b + (0.04 if up else 0.0), 0.055 + up)]
-        part.add(*tube(line, [0.075, 0.050, 0.036], 7), coat)
-        part.add(*lathe([(0.052, 0), (0.040, 0.075)], 8), dark, Matrix.Translation(line[-1] - Vector((0, 0, 0.055))))
+    # Its legs, as it stands: ./plans.ts has them go.
+    for leg, (a, b, knee) in zip(legs, ((-0.12, FORE, -0.05), (0.12, FORE, -0.05), (-0.13, HIND, 0.05), (0.13, HIND, 0.05))):
+        line = [at(a, b, HIP), at(a, b + knee, 0.36), at(a, b, 0.055)]
+        leg.add(*tube(line, [0.075, 0.050, 0.036], 7), coat)
+        leg.add(*lathe([(0.052, 0), (0.040, 0.075)], 8), dark, Matrix.Translation(line[-1] - Vector((0, 0, 0.055))))
     # Its head, with a beard as its master has, and horns that go round.
     head = at(0, -0.34, 1.20)
     tilt = Matrix.Translation(head) @ Matrix.Rotation(math.radians(24), 4, "X") @ Matrix.Rotation(math.radians(side * 7), 4, "Y")
@@ -61,9 +64,10 @@ def goat(part, x, y, side, leap):
 
 def built():
     kit.fresh()
-    still = Part("still")
+    still, wheels, goats = Part("still"), Part("wheels"), Part("goats")
+    fore, hind = [Part("fore-a"), Part("fore-b")], [Part("hind-a"), Part("hind-b")]
     wood, x = "walnut", MIDDLE
-    # The floor is only a hand high: whoever is in it stands on the ground.
+    # It has no floor, for whoever is in it stands on the ground: its boards go down to there, and hide that.
     for i in range(6):
         still.add(*block((2 * HALF / 6 - 0.012, 0.13, 0.86), (x - HALF + (i + 0.5) * 2 * HALF / 6, FRONT, 0.47 + 0.030 * math.cos((i - 2.5) * 0.6)), 0.014), wood)
     top = curve([(x - HALF, FRONT, 0.90), (x - HALF * 0.5, FRONT - 0.05, 0.985), (x, FRONT - 0.07, 1.02), (x + HALF * 0.5, FRONT - 0.05, 0.985), (x + HALF, FRONT, 0.90)], 3)
@@ -79,16 +83,19 @@ def built():
     for s in (-1, 1):
         # Its sides fall away to the back, and end in the head of a dragon.
         edge = x + s * HALF
-        still.add(*block((0.075, BACK - FRONT, 0.56), (edge, (BACK + FRONT) / 2, 0.42), 0.014), wood)
+        still.add(*block((0.075, BACK - FRONT, 0.65), (edge, (BACK + FRONT) / 2, 0.375), 0.014), wood)
         still.add(*tube(curve([(edge, BACK, 0.72), (edge, 0.60, 0.80), (edge, FRONT, 0.90), (edge + s * 0.05, FRONT - 0.13, 1.16), (edge + s * 0.02, FRONT - 0.33, 1.27)], 3), [0.045] * 9 + [0.052, 0.062, 0.070, 0.040], 8), wood)
         still.add(*ball(0.026, (edge + s * 0.075, FRONT - 0.22, 1.285), (1, 1, 1), 7, 5), "gold")
-        wheel(still, x + s * (HALF + 0.17), 0.74, 0.46)
-    still.add(*tube([(x - HALF - 0.17, 0.74, 0.51), (x + HALF + 0.17, 0.74, 0.51)], 0.045, 6), "iron")
+        wheel(wheels, x + s * (HALF + 0.17), 0.74, 0.46)
+        still.add(*tube([(edge, 0.74, 0.51), (edge + s * 0.17, 0.74, 0.51)], 0.045, 6), "iron")
+    # A low board behind their heels, with a bar on it.
+    still.add(*block((2 * HALF, 0.06, 0.34), (x, BACK - 0.03, 0.22), 0.014), wood)
+    still.add(*tube([(x - HALF, BACK - 0.03, 0.40), (x + HALF, BACK - 0.03, 0.40)], 0.036, 6), "brass")
     # What it is pulled by, between the two.
     still.add(*tube([(x, FRONT - 0.02, 0.30), (x, -0.62, 0.62), (x, -1.52, 0.80)], [0.050, 0.044, 0.036], 7), wood)
     still.add(*tube([(x - 0.60, -0.98, 0.99), (x - 0.30, -0.98, 1.03), (x, -0.98, 0.985), (x + 0.30, -0.98, 1.03), (x + 0.60, -0.98, 0.99)], 0.036, 7), wood)
-    goat(still, x - 0.46, -1.16, -1, True)
-    goat(still, x + 0.46, -1.10, 1, False)
-    objects = [still.built(42)]
-    kit.opened(objects, far=0.30, least=0.62)
+    goat(goats, [*fore, *hind], x - 0.46, GOATS, -1)
+    goat(goats, [*fore[::-1], *hind[::-1]], x + 0.46, GOATS, 1)
+    objects = [it.built(42) for it in (still, wheels, goats, *fore, *hind)]
+    kit.opened(objects, far=0.30, least=0.62, steps=10)
     kit.told("goatcart", objects, "goatcart")

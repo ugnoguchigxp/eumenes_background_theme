@@ -120,7 +120,7 @@ class Wing:
 
 def wing(add, flex, brakes):
     own = Wing(flex)
-    add(*shell([own.loop(y) for y in (80, 127, 210, 320, 430, 525, 660, 817, 960, 1110, 1240)], False, False), "paint-wing")
+    add(*shell([own.loop(y) for y in (80, 127, 210, 320, 430, 525, 660, 817, 960, 1110, 1240)], False, False), "wing")
     # Its end is bent up.
     _, _, up = own.at(1240, 0.4)
     ends = [own.loop(1240)]
@@ -141,19 +141,19 @@ def wing(add, flex, brakes):
                 row.append([turn(x, h) for x, h in foil(long * chord, 0.15)[::2]])
                 s, z = s + (long * math.cos(a) + 0.006) * chord, z - (long * math.sin(a) + 0.012) * chord
         for row in rows:
-            add(*shell(row), "paint-wing")
+            add(*shell(row), "wing")
     # What they run on, under the wing, hangs down with them.
     for y, r in ((239, 13), (356, 13), (585, 11), (742, 10)):
         chord = min(REAR(y) - FRONT(y), 420)
         s, _, z = own.at(y, 1)
         line = [(-0.42, 0.055, 0.1), (-0.32, 0.085, 0.8), (-0.12, 0.085, 1), (0.03, 0.115, 0.9), (0.17, 0.2, 0.1)]
-        add(*rod([(s + a * chord, y, z - b * chord) for a, b, _ in line], [r * w for *_, w in line], 6), "paint-wing")
+        add(*rod([(s + a * chord, y, z - b * chord) for a, b, _ in line], [r * w for *_, w in line], 6), "wing")
     if brakes:
         # Down, it no longer has to fly: plates stand up on its back.
         for y0, y1 in ((196, 300), (308, 416), (560, 654), (662, 758)):
             line = lambda y: [own.at(y, part, -h * (REAR(y) - FRONT(y)) - 2) for part, h in ((0.70, 0.024), (0.782, 0.096))]
             for face in ((0, 1, 3, 2), (2, 3, 1, 0)):
-                add([*line(y0), *line(y1)], [face], "paint-wing")
+                add([*line(y0), *line(y1)], [face], "wing")
     return own
 
 
@@ -161,7 +161,7 @@ def tail(add):
     loops = []
     for y, a, b, z, thick in ((20, 2262, 2622, 288, 0.11), (80, 2320, 2640, 297, 0.10), (430, 2648, 2749, 347, 0.08), (437, 2668, 2750, 348, 0.05)):
         loops.append([(a + x, y, z + h) for x, h in foil(b - a, thick)])
-    add(*shell(loops, False, True), "paint-wing")
+    add(*shell(loops, False, True), "wing")
 
 
 def fin():
@@ -192,43 +192,42 @@ def engine(add, s, y, z):
     turned([(51.6, 9), (53.3, 36), (52.4, 76), (46.5, 105), (41, 119)], "paint-engine")
     turned([(41, 119), (34, 108)], "lead-deep")
     turned([(34, 108), (32.5, 155), (22.5, 234)], "lead")
-    turned([(22.5, 234), (16, 226)], "lead-deep")
-    turned([(16, 226), (11, 258), (1.5, 286)], "iron", 10, False, True)
+    turned([(17, 230), (11, 258), (1.5, 286)], "iron", 8, False, True)
     # Within: a wall, a dark ground, and before that the blades and the nose they turn on.
     # (Seen from before: these look forward.)
     inner = lambda rows, of, n: add(*lathe([(r, -x) for r, x in rows], n, False, True), of, at @ Matrix.Scale(-1, 4, (0, 0, 1)))
     turned([(44, 38), (43, 13)], "lead")
     add([(47 * math.cos(math.pi * i / 4), -47 * math.sin(math.pi * i / 4), 38) for i in range(8)], [tuple(range(8))], "ink", at)
     inner([(13, 34), (8.5, 21), (1, 13)], "lead-deep", 8)
-    blades = 15
+    blades = 14
     for i in range(blades):
         a, b, c = (2 * math.pi * (i + k) / blades for k in (0, 0.62, 0.3))
         ring = [(12 * math.cos(a), 12 * math.sin(a), 30), (12 * math.cos(b), 12 * math.sin(b), 36), (43 * math.cos(b + 0.1), 43 * math.sin(b + 0.1), 37), (43 * math.cos(c), 43 * math.sin(c), 28)]
         add(ring, [(0, 1, 2, 3)], "iron", at)
     # What it hangs on.
     rows = [(40, 46, 53, 1), (75, 42, 61, 6), (125, 36, 70, 8), (180, 30, 77, 8), (225, 29, 80, 8), (300, 44, 76, 7), (385, 64, 70, 1)]
-    add(*shell([[(s + a, y - w, z + low), (s + a, y + w, z + low), (s + a, y + w * 0.8, z + high), (s + a, y - w * 0.8, z + high)] for a, low, high, w in rows]), "paint-wing")
+    add(*shell([[(s + a, y - w, z + low), (s + a, y + w, z + low), (s + a, y + w * 0.8, z + high), (s + a, y - w * 0.8, z + high)] for a, low, high, w in rows]), "wing")
 
 
 TYRE = 23.5
 
 
-def wheel(add, at):
-    to = Matrix.Translation(at) @ Matrix.Rotation(math.pi / 2, 4, "X")
-    add(*lathe([(19.5, -9), (TYRE, -5), (TYRE, 5), (19.5, 9)], 12), "rubber", to)
-    for side in (1, -1):
-        add([(12 * math.cos(math.pi * i / 4), 12 * math.sin(math.pi * i / 4), 9.5) for i in range(8)], [tuple(range(8))], "lead", to @ Matrix.Scale(side, 4, (0, 0, 1)))
+def wheel(add, at, out):
+    """Its hub is seen on the side of `out`, 1 or -1 along y: on the other is its axle."""
+    to = Matrix.Translation(at) @ Matrix.Rotation(-out * math.pi / 2, 4, "X")
+    add(*lathe([(20, -9), (TYRE, 0), (20, 9)], 10), "rubber", to)
+    add([(12 * math.cos(math.pi * i / 4), 12 * math.sin(math.pi * i / 4), 9.6) for i in range(8)], [tuple(range(8))], "lead", to)
 
 
 def legs(add, hangs):
     """`hangs`: how far its wheels hang down, with no ground under them."""
     # The one under its nose, with the doors beside it.
     foot = (304, 0, TYRE - hangs)
-    add(*rod([foot, (298, 0, 112)], [5.5, 7], 7), "steel")
-    add(*rod([(304, 0, 62 - hangs), (352, 0, 112)], 3.2, 5), "steel")
-    add(*rod([(304, -20, foot[2]), (304, 20, foot[2])], 3.5, 5), "steel")
+    add(*rod([foot, (298, 0, 112)], [5.5, 7], 6), "steel")
+    add(*rod([(304, 0, 62 - hangs), (352, 0, 112)], 3.4, 4), "steel")
+    add(*rod([(304, -20, foot[2]), (304, 20, foot[2])], 3.7, 4), "steel")
     for side in (-1, 1):
-        wheel(add, (304, side * 18, foot[2]))
+        wheel(add, (304, side * 18, foot[2]), side)
         plate = [(256, 62), (344, 56), (348, 102), (252, 106)]
         places, faces = shell([[(s, side * (27 + (104 - z) * 0.12) + w, z) for s, z in plate] for w in (-0.9, 0.9)])
         add(places, faces, "paint-body", uv=pictured(places, BODY))
@@ -238,26 +237,23 @@ def legs(add, hangs):
         for side in (-1, 1):
             mid = Vector((s, side * y, TYRE - hangs))
             way = Vector((math.cos(a), 0, -math.sin(a)))
-            add(*rod([mid, (top[0], side * top[1], top[2])], [6.5, 9], 7), "steel")
-            add(*rod([mid + Vector((0, 0, 34)), (top[0] - 62, side * top[1], top[2] - 4)], 3.4, 5), "steel")
-            add(*rod([mid - way * 29, mid + way * 29], 5, 5), "steel")
+            add(*rod([mid, (top[0], side * top[1], top[2])], [6.5, 9], 6), "steel")
+            add(*rod([mid + Vector((0, 0, 34)), (top[0] - 62, side * top[1], top[2] - 4)], 3.6, 4), "steel")
+            add(*rod([mid - way * 29, mid + way * 29], 5.4, 4), "steel")
             for end in (-1, 1):
                 axle = mid + way * 29 * end
-                add(*rod([axle - Vector((0, 22, 0)), axle + Vector((0, 22, 0))], 3.4, 5), "steel")
+                add(*rod([axle - Vector((0, 22, 0)), axle + Vector((0, 22, 0))], 3.6, 4), "steel")
                 for w in (-1, 1):
-                    wheel(add, axle + Vector((0, 22 * w, 0)))
+                    wheel(add, axle + Vector((0, 22 * w, 0)), w)
             out = side * (y + (17 if y > 100 else 34))
             low, high = (72, 146) if y > 100 else (50, 92)
             plate = [(s - 44, low), (s + 30, low), (s + 34, high), (s - 48, high)]
             places, faces = shell([[(q, out + w, z) for q, z in plate] for w in (-1, 1)])
-            add(places, faces, *(("paint-wing",) if y > 100 else ("paint-body", None, pictured(places, BODY))))
+            add(places, faces, *(("wing",) if y > 100 else ("paint-body", None, pictured(places, BODY))))
 
 
 # --- what is on its skin ---
 
-LOWER = [52, 79, 98, 118, 139, 159, 179, 199, 218, 239, 260, 279, 299, 319, 383, 422, 440, 461, 481, 501, 521, 542, 560, 581, 601, 621, 641, 662, 681, 749, 782, 800, 820, 842, 861, 881, 902, 921, 941, 962, 981, 1001, 1040, 1082, 1121, 1141, 1214, 1271, 1293, 1315, 1337, 1359, 1380, 1399, 1420, 1440, 1460, 1480, 1500, 1520, 1540, 1560, 1613, 1652, 1672, 1692, 1712, 1732, 1752, 1780, 1800, 1818, 1840, 1858, 1879, 1920, 1939, 1960, 1979, 1999, 2020, 2040, 2059, 2080, 2098, 2119, 2180]
-UPPER = [382, 401, 422, 441, 461, 482, 502, 520, 542, 561, 599, 642, 662, 681, 701, 722, 741, 762, 782, 801, 822, 841]
-DOORS = [(352, 394, 187, 261), (718, 760, 187, 261), (1183, 1225, 187, 261), (1582, 1624, 187, 261), (2149, 2191, 187, 261), (578, 620, 296, 370)]
 OUT = 1.6  # So far each of these lies over the skin, which has flat faces.
 
 
@@ -287,17 +283,10 @@ def sheet(add, rows, of, side):
 
 
 def windows(add, skin):
-    even = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]
+    """Only those it is flown from: all others, its doors and the edge of its rudder are on what it is painted with
+    (../../src/props/modelled/livery.ts)."""
     for side in (-1, 1):
-        for row, z in ((LOWER, 225), (UPPER, 329.5)):
-            for s in row:
-                sheet(add, [[skin.beside(s + a, z + h, side) for a in (-5.2, 5.2)] for h in (-7.4, 7.4)], "ink", side)
-        for a, b, low, high in DOORS:
-            for s in (a, b):
-                sheet(add, [[skin.beside(s + w, z, side) for w in (-1.2, 1.2)] for z in even(low, high, 3)], "enamel-grey", side)
-            for z in (low, high):
-                sheet(add, [[skin.beside(s, z + h, side) for s in (a, b)] for h in (-1.2, 1.2)], "enamel-grey", side)
-        # Those it is flown from: one looks ahead, and beside it two to the side.
+        # One looks ahead, and beside it are two to the side.
         levels = [(z, out, drop) for z, out, drop in ((330, 42, -1), (335, 40.5, -0.6), (340, 38.5, 0), (345, 36, 0), (350, 33, 0))]
         sheet(add, [[skin.before(side * (1.2 + (out - 1.2) * i / 5), z + drop * i / 5) for i in range(6)] for z, out, drop in levels], "ink", side)
         edge = [skin.before(side * out, z).x + 3.5 for z, out, _ in levels]
@@ -328,16 +317,10 @@ def built(part, to, flies):
     add(places, faces, "paint-body", uv=pictured(places, BODY))
     places, faces = fin()
     add(places, faces, "paint-fin", uv=pictured(places, FIN))
-    rudder = Skin(places, faces)
-    for side in (-1, 1):
-        lines = [((2500, 395), (2706, 722)), ((2706, 722), (2764, 722))]
-        for (a, low), (b, high) in lines:
-            across = (1.5, 0) if high > low else (0, 1.5)
-            sheet(add, [[rudder.beside(a + (b - a) * t + k * across[0], low + (high - low) * t + k * across[1], side) for k in (-1, 1)] for t in (0, 0.33, 0.67, 1)] if high > low else [[rudder.beside(s, low + k * 1.5, side) for s in (a, b)] for k in (-1, 1)], "enamel-grey", side)
     windows(add, skin)
     add(*lathe([(6, 0), (5.4, 0.8)], 10), "ink", Matrix.Translation((LONG, 0, 328)) @ LAID)
     for s, long in ((470, 16), (905, 12)):
-        add(*shell([[(s + a, w, z) for a, w in ((0, 0), (long / 2, 1), (long, 0), (long / 2, -1))] for a, z in ((0, TOP(s) - 3), (0, TOP(s) + 13))]), "paint-wing")
+        add(*shell([[(s + a, w, z) for a, w in ((0, 0), (long / 2, 1), (long, 0), (long / 2, -1))] for a, z in ((0, TOP(s) - 3), (0, TOP(s) + 13))]), "wing")
     for side in (Matrix(), Matrix.Scale(-1, 4, (0, 1, 0))):
         beside = lambda places, faces, of, at=None: add(places, faces, of, side @ at if at else side)
         own = wing(beside, 42 if flies else 0, not flies)

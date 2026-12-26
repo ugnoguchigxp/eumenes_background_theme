@@ -27,7 +27,7 @@ import { createOutside } from "../../parts/outside/three";
 import { type RoomStuff, roomTable } from "../../parts/rooms/kinds";
 import type { StagePlan } from "../../play";
 import type { MakeStage } from "../../player/drawn";
-import { buildRoom, type Planned } from "../../rooms";
+import { buildRoom, type Planned, type Room as Built } from "../../rooms";
 import type { Top } from "../contact";
 import { type Room, roomStage } from "../room";
 import { roomVertex, skyVertex, shownGlsl } from "../room-glsl";
@@ -64,18 +64,31 @@ export type Furnished = {
 	standing: readonly Standing[];
 	tops: readonly Top[];
 };
-/** `toggled`: its lamps go by the fixture `light` of the stage, and not by the hour alone. */
-export function roomDrawn(
+type Drawn = {
+	furnished?: Furnished;
+	/** Its lamps go by the fixture `light` of the stage, and not by the hour alone. */
+	toggled?: boolean;
+	view?: Outside | undefined;
+	/** Its lamps are lit at any hour. */
+	lit?: boolean;
+	/** What is past its windows if there is no `view`, as a shader (../room-glsl.ts), if not a garden. */
+	sky?: string | undefined;
+};
+export const roomDrawn = (
 	planned: Planned,
 	stage: StagePlan,
-	{
-		furnished,
-		toggled = false,
-		view,
-	}: { furnished?: Furnished; toggled?: boolean; view?: Outside } = {},
+	how: Drawn = {},
+): MakeStage => builtDrawn(planned, () => buildRoom(planned), stage, how);
+
+/** The same of one that was built from something else than its plan: that says no more than how large it is and what is open. */
+export function builtDrawn(
+	planned: Planned,
+	build: () => Built,
+	stage: StagePlan,
+	{ furnished, toggled = false, view, lit = false, sky }: Drawn = {},
 ): MakeStage {
 	return roomStage((): Room<Light> => {
-		const built = buildRoom(planned);
+		const built = build();
 		const bounds = boundsOf(planned.outline);
 		const { left, right, back, front } = bounds;
 		const top = planned.high + planned.ceiling.rise;
@@ -88,8 +101,8 @@ export function roomDrawn(
 		);
 		// (Many lamps are each a little weaker, or the room would be the brighter for each.)
 		const share = Math.max(1, built.lamps.length) ** -0.55;
-		const lamps = built.lamps.map(({ kind, ...own }): Lit => {
-			const { colour, much } = lampLights[kind];
+		const lamps = built.lamps.map(({ kind, light, ...own }): Lit => {
+			const { colour, much } = light ?? lampLights[kind];
 			return { ...own, colour, much: much * share };
 		});
 		const lights = lightsOf(planned);
@@ -115,7 +128,14 @@ export function roomDrawn(
 					)
 				: undefined;
 		const shadow = shadowMapOf(reach);
-		const { fragmentOf, people } = shadersOf(shadow, lights, lamps, sight);
+		const glow = built.lamps[0]?.light?.colour;
+		const { fragmentOf, people } = shadersOf(
+			shadow,
+			lights,
+			lamps,
+			sight,
+			glow,
+		);
 		const own = {
 			...outside?.uniforms,
 			uSight: { value: map },
@@ -127,9 +147,10 @@ export function roomDrawn(
 			planned,
 			lamps.reduce((sum, { much }) => sum + much, 0),
 			view,
+			glow,
 		);
 		return {
-			name: `room ${JSON.stringify([lights, lamps, sight.size, sight.from, reach, yard])}`,
+			name: `room ${JSON.stringify([lights, lamps, sight.size, sight.from, reach, yard, glow, sky])}`,
 			plan: stage,
 			shadow,
 			middle,
@@ -146,7 +167,7 @@ export function roomDrawn(
 				room: { vertex: roomVertex, fragment: fragmentOf() },
 				sky: {
 					vertex: skyVertex,
-					fragment: outside?.sky ?? skyFragment(yard),
+					fragment: outside?.sky ?? sky ?? skyFragment(yard),
 					afterOpaque: !!outside,
 				},
 			},
@@ -162,7 +183,7 @@ export function roomDrawn(
 					hour,
 					toggled
 						? (turned.get("light") ?? 0)
-						: Number(litAt(planned, hour.time)),
+						: Number(lit || litAt(planned, hour.time)),
 				),
 			onPeople: 0.4,
 			beyond: 0.7,

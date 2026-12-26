@@ -3,19 +3,25 @@ import { expect, test } from "bun:test";
 import { PerspectiveCamera, Vector3 } from "three";
 import { grounds } from "../scripts/judge/acting";
 import { cameraOf, takenIn } from "../scripts/judge/camera";
+import { hiddenIn } from "../scripts/judge/hidden";
 import { nameOf, told } from "../scripts/play/japanese";
 import { registered } from "../scripts/play/registered";
 import {
 	type CameraHow,
 	check,
 	type Event,
+	hasRoom,
 	headOf,
 	sceneAt,
+	seesPast,
 	type Timetable,
 	timetables,
 } from "../src/play";
 import type { Seen } from "../src/player/drawn";
+import { inside, type P } from "../src/algorithms/rooms";
+import { filmed } from "../src/player/camera";
 import { createView } from "../src/player/view";
+import { roomFor } from "../src/stages/rooms/plan";
 import { beat, body, type Loose } from "./play.fixture";
 
 const EYES = 1.5;
@@ -140,6 +146,112 @@ test("the picture goes with whoever walks, on every way of every stage: smoothly
 	expect(gone).toBeGreaterThan(0.8 * ways.length);
 }, 60_000);
 
+test("whoever is come to is in the picture with their head, as somebody gets there, and so is who walks, not behind them: on every stage", () => {
+	let found = 0;
+	const [cut, headless, behind]: string[][] = [[], [], []];
+	for (const [stage, from, to] of ways)
+		for (const [a, b] of planOf(stage).reach ?? []) {
+			const beside = a === to ? b : b === to ? a : undefined;
+			if (!beside || beside === from) continue;
+			const raw = base(stage, { [mum]: from, [son]: beside }, [
+				beat("b1", { id: "e", do: "walk", who: mum, to }, shot("follow", mum)),
+			]);
+			if (check(raw, registered).faults.length) continue;
+			const table = played(raw);
+			const [x, z] = planOf(stage).marks[beside]!.at;
+			const ground = groundOf(stage)(x, z);
+			found++;
+			let last: Seen | undefined;
+			let hidden = 0;
+			for (let t = Math.max(0.01, table.to - 5); t < table.to; t += 1 / 8) {
+				const now = seenAt(table, stage, t);
+				if (last && apart(last, now) > 0.45) cut!.push(`${stage}: ${to}`);
+				last = now;
+				const [neck, top] = [EYES - 0.2, EYES + 0.1].map((high) =>
+					placed(now, new Vector3(x, ground + high, z)),
+				);
+				const inIt = Math.abs(neck!.x) < 0.9 && neck!.z < 1;
+				if (inIt && Math.abs(neck!.y) < 1 && top!.y > 1)
+					headless!.push(`${stage}: ${from} to ${to}, ${beside} at ${t}`);
+				const [hx, hz] = sceneAt(table, t).people.get(mum)!.at;
+				const own = groundOf(stage)(hx, hz) + EYES;
+				for (const high of [0.15, -0.9]) {
+					const it = placed(now, new Vector3(hx, own + high, hz));
+					if (Math.max(Math.abs(it.x), Math.abs(it.y), it.z) > 1)
+						headless!.push(`${stage}: ${from} to ${to}, who walks, at ${t}`);
+				}
+				if (!planOf(stage).around) continue;
+				const both = [...sceneAt(table, t).people].map(([who, { at }]) => {
+					const stands = { who, at, eyes: EYES, tall: EYES };
+					return { ...stands, ground: groundOf(stage)(...at) };
+				});
+				if (hiddenIn(now, both).has(mum)) hidden += 1 / 8;
+			}
+			if (hidden > 1)
+				behind!.push(
+					`${stage}: ${from} to ${to}, ${beside}: ${hidden.toFixed(1)} s`,
+				);
+		}
+	expect(found).toBeGreaterThan(20);
+	expect(cut).toEqual([]);
+	expect(headless).toEqual([]);
+	expect(behind).toEqual([]);
+});
+
+test("of two who walk side by side both are seen, from where they set out to where they stand one behind the other: on every stage", () => {
+	let found = 0;
+	const [cut, hidden]: string[][] = [[], []];
+	for (const [stage, from, to] of ways) {
+		const plan = planOf(stage);
+		const mates = (mark: string) =>
+			(plan.reach ?? []).flatMap(([a, b]) =>
+				a === mark ? [b] : b === mark ? [a] : [],
+			);
+		for (const a of mates(from))
+			for (const b of mates(to)) {
+				if (new Set([from, to, a, b]).size < 4) continue;
+				const raw = base(
+					stage,
+					{ [mum]: from, [son]: a },
+					[
+						beat("b1", { id: "w", do: "wait", long: "long" }),
+						beat(
+							"b2",
+							{ id: "e", do: "walk", who: mum, to },
+							{ id: "f", do: "walk", who: son, to: b, beside: mum },
+						),
+					],
+					"by-rule",
+				);
+				if (check(raw, registered).faults.length) continue;
+				const table = played(raw);
+				const i = table.shots.findIndex((it) => it.camera?.mates);
+				if (i < 0) continue;
+				found++;
+				const where = `${stage}: ${from} to ${to}, with ${a} to ${b}`;
+				const end = table.shots[i + 1]?.from ?? table.to;
+				let last: Seen | undefined;
+				let behind = 0;
+				for (let t = table.shots[i]!.from + 0.01; t < end; t += 1 / 6) {
+					const now = seenAt(table, stage, t);
+					if (last && apart(last, now) > 0.5) cut!.push(where);
+					last = now;
+					const [one, other] = [mum, son].map((who) => {
+						const [x, z] = sceneAt(table, t).people.get(who)!.at;
+						return placed(now, new Vector3(x, groundOf(stage)(x, z) + EYES, z));
+					});
+					if (Math.abs(one!.x - other!.x) < 0.06) behind += 1 / 6;
+				}
+				// (Whoever was before the other and gets there behind them goes by them in the picture.)
+				if (plan.around && behind > 1)
+					hidden!.push(`${where}: ${behind.toFixed(1)} s`);
+			}
+	}
+	expect(found).toBeGreaterThan(20);
+	expect(cut).toEqual([]);
+	expect(hidden).toEqual([]);
+});
+
 test("the same second is seen from the same place, whatever was drawn before", () => {
 	const stage = "shopping-street";
 	const table = walked(stage, ...longest(stage))!;
@@ -197,7 +309,7 @@ test("over a shoulder, the face is free, the shoulder is at the edge, and what i
 		]);
 		if (check(raw, registered).faults.length) continue;
 		const table = played(raw);
-		const { shots, marks, opening, around } = planOf(stage);
+		const { shots, marks, opening, around, within } = planOf(stage);
 		const scene = sceneAt(table, 0.5);
 		expect(scene.camera?.past?.who).toBe(son);
 		const seen = seenAt(table, stage, 0.5);
@@ -220,6 +332,12 @@ test("over a shoulder, the face is free, the shoulder is at the edge, and what i
 		expect(Math.abs(past.x), where).toBeGreaterThan(0.45);
 		expect(Math.sign(past.x), where).toBe(-Math.sign(face.x));
 		if (around) continue;
+		if (within) {
+			const [x, , z] = seen.eye;
+			expect(hasRoom(within, [x, z]), where).toBe(true);
+			expect(seesPast(within, [x, z], marks[hers]!.at), where).toBe(true);
+			continue;
+		}
 		const turn = ({ eye, to }: Seen) =>
 			Math.atan2(to[0] - eye[0], to[2] - eye[2]);
 		const off = turn(seen) - turn(shots[opening]!);
@@ -233,9 +351,12 @@ test("over a shoulder, the face is free, the shoulder is at the edge, and what i
 	expect(found).toBeGreaterThan(0.25 * talks.length);
 });
 
-test("where a stage goes on all round, both of two who talk are seen over the other's shoulder", () => {
-	const round = talks.filter(([stage]) => planOf(stage).around);
+test("where a stage goes on all round, and in a room, both of two who talk are seen over the other's shoulder", () => {
+	const round = talks.filter(
+		([stage]) => planOf(stage).around || planOf(stage).within,
+	);
 	expect(round.length).toBeGreaterThan(0);
+	expect(round.some(([stage]) => stage === "room")).toBe(true);
 	for (const [stage, his, hers] of round) {
 		const raw = base(stage, { [mum]: hers, [son]: his }, [
 			beat(
@@ -254,6 +375,64 @@ test("where a stage goes on all round, both of two who talk are seen over the ot
 			(seen.to[2] - seen.eye[2]) * (b[1] - a[1]);
 		expect(on, `${stage}: ${hers} past ${his}`).toBeGreaterThan(0);
 	}
+});
+
+test("in a room of any shape the lens is in it, and no wall is between it and the face", () => {
+	const crosses = ([ax, az]: P, [bx, bz]: P, [cx, cz]: P, [dx, dz]: P) => {
+		const side = (
+			px: number,
+			pz: number,
+			qx: number,
+			qz: number,
+			x: number,
+			z: number,
+		) => Math.sign((qx - px) * (z - pz) - (qz - pz) * (x - px));
+		return (
+			side(ax, az, bx, bz, cx, cz) !== side(ax, az, bx, bz, dx, dz) &&
+			side(cx, cz, dx, dz, ax, az) !== side(cx, cz, dx, dz, bx, bz)
+		);
+	};
+	let found = 0;
+	for (const shape of ["box", "L", "T", "bay", "hexagon", "octagon", "round"])
+		for (const [wide, deep] of [
+			[6, 5],
+			[8, 6],
+		]) {
+			const { planned, stage } = roomFor({ shape, wide, deep });
+			const names = Object.keys(stage.marks);
+			for (const his of names)
+				for (const hers of names) {
+					const [a, b] = [stage.marks[his]!.at, stage.marks[hers]!.at];
+					const long = Math.hypot(a[0] - b[0], a[1] - b[1]);
+					if (long < 0.7 || long > 3.5) continue;
+					const seen = filmed(
+						{
+							shot: "medium",
+							of: { heads: [{ who: mum, at: b }], low: [] },
+							camera: {
+								how: "over-shoulder",
+								past: { who: son, at: a },
+								since: 0,
+							},
+						},
+						stage,
+						{ groundAt: () => 0, eyes: () => EYES },
+					);
+					if (!seen || seen.eye[1] < 0.5) continue;
+					const eye: P = [seen.eye[0], seen.eye[2]];
+					// (Where there is no place for it, it is seen as before.)
+					if (!inside(planned.outline, eye)) continue;
+					found++;
+					planned.outline.forEach((p, i, all) => {
+						const q = all[(i + 1) % all.length]!;
+						expect(
+							crosses(eye, [b[0], b[1]], p, q),
+							`${shape} ${wide}: ${hers} past ${his}`,
+						).toBe(false);
+					});
+				}
+		}
+	expect(found).toBeGreaterThan(100);
 });
 
 test("a face is all that is seen of whoever only feels something, and more of them as they do something", () => {
@@ -592,9 +771,19 @@ const together = (...more: Loose[]) =>
 		"bamboo-path",
 		{ [mum]: "grove-middle", [son]: "grove-middle-beside" },
 		[
-			beat("b1", { id: "s1", do: "say", who: mum, text: "ちょっと、聞いてほしいことがあるの。" }),
+			beat("b1", {
+				id: "s1",
+				do: "say",
+				who: mum,
+				text: "ちょっと、聞いてほしいことがあるの。",
+			}),
 			beat("b2", { id: "s2", do: "say", who: son, text: "なあに、急に。" }),
-			beat("b3", { id: "s3", do: "say", who: mum, text: "この店をね、来月で閉めることにしたの。" }),
+			beat("b3", {
+				id: "s3",
+				do: "say",
+				who: mum,
+				text: "この店をね、来月で閉めることにしたの。",
+			}),
 			...more,
 		],
 		"by-rule",
@@ -613,12 +802,32 @@ test("whoever is struck by what was said is seen by themselves, though they are 
 	expect(face!.from).toBeLessThan(to);
 });
 
+test("a face is not seen for a moment alone as a scene ends, but over what follows", () => {
+	const feel = beat("b4", { id: "f", do: "feel", who: son, mood: "surprised" });
+	const long = "店を閉めたら、どこか静かな所で暮らそうと思うの。";
+	const more = beat("b5", { id: "s5", do: "say", who: mum, text: long });
+	const faces = (...beats: Loose[]) => {
+		const { shots, to } = played(together(...beats));
+		return shots.flatMap(({ from, camera }, i) =>
+			camera?.how === "face" ? [(shots[i + 1]?.from ?? to) - from] : [],
+		);
+	};
+	expect(faces(feel)).toEqual([]);
+	const [seen, ...others] = faces(feel, more);
+	expect(seen).toBeGreaterThanOrEqual(1.5);
+	expect(others).toEqual([]);
+});
+
 test("it is told how a work is taken, and why somebody is not gone along with", () => {
 	const told = (raw: unknown) => {
 		const judged = check(raw, registered);
 		if (!judged.work) throw new Error(judged.faults[0]?.why);
-		const bodies = { [mum]: body, [son]: body };
-		return cameraOf(judged, takenIn(judged, registered, bodies));
+		const acting = {
+			bodies: { [mum]: body, [son]: body },
+			eyes: { [mum]: EYES, [son]: EYES },
+			groundAt: () => 0,
+		};
+		return cameraOf(judged, takenIn(judged, registered, acting));
 	};
 	const walk = { id: "w", do: "walk", who: mum, to: "grove-end" };
 	const talk = { id: "s4", do: "say", who: son, text: "待って。" };

@@ -57,6 +57,7 @@ import { palmAt, type Put, put, sideOf } from "./poses";
 import {
 	buried,
 	counted,
+	rapped,
 	harked,
 	hearkens,
 	hushed,
@@ -123,6 +124,7 @@ const TIMES: Readonly<Record<Gesture["how"], readonly [number, number]>> = {
 	listen: [1.6, 1.5],
 	shrug: [0.6, 0.75],
 	count: [0.95, 1],
+	rap: [0.75, 0.85],
 	"so-big": [0.9, 1],
 	peer: [1.25, 1.25],
 	hush: [1.2, 1.2],
@@ -167,6 +169,7 @@ const BENDS: Partial<Record<Gesture["how"], number>> = {
 	listen: 9,
 	peer: 5,
 	hush: 4,
+	rap: 8,
 	stretch: -9,
 };
 /** Degrees that somebody bows who greets, and with something in their arms; and with their palms together. */
@@ -188,6 +191,7 @@ const AWAY: ReadonlySet<Gesture["how"]> = new Set([
 	"face-palm",
 	"listen",
 	"count",
+	"rap",
 	"peer",
 	"search",
 	"stretch",
@@ -206,6 +210,7 @@ const DOWN: Partial<Record<Gesture["how"], number>> = {
 	relief: 0.3,
 	"face-palm": 0.45,
 	count: 0.35,
+	rap: 0.4,
 	search: 0.7,
 	doze: 0.6,
 };
@@ -499,6 +504,8 @@ export function gestured(
 			return shrugged(bones, built, free, much, since);
 		case "count":
 			return counted(bones, built, hand, much, since);
+		case "rap":
+			return rapped(bones, built, hand, much, since);
 		case "so-big":
 			return measured(bones, built, free, much, since);
 		case "peer":

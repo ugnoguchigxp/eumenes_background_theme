@@ -21,6 +21,7 @@ export {
 export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
 export { type CameraHow, cameras, isDown } from "./script";
+export { bodyOf, type LifeNow } from "./creatures";
 export type { Gesture } from "./gestures";
 export type { Pairing } from "./pairs";
 export { digest } from "./digest";
@@ -33,6 +34,7 @@ export { madeOf, withOwn } from "./own-stages";
 export { playedAt, playedForm, type Played } from "./played";
 export type {
 	Body,
+	Creature,
 	Fixture,
 	Registered,
 	Spot,
@@ -45,6 +47,10 @@ export type {
 export { opening } from "./registered";
 export { sceneAt, type PersonNow, type Scene } from "./scene";
 export {
+	type Act,
+	acts,
+	type Sign,
+	signs,
 	emptyWork,
 	form,
 	lights,
@@ -74,5 +80,6 @@ export { eyesAt, headOf, seatOf } from "./seats";
 export { LOWERS, TURNS } from "./uses";
 export { recorded } from "./versions";
 export { stepAt, type Step } from "./ways";
+export { hasRoom, seesPast } from "./within";
 export type { Kind } from "./wrong";
 export { lulls, silences } from "./silences";

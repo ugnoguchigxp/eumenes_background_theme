@@ -1,7 +1,10 @@
 import { animeCel } from "./anime";
 import { blockPictures, cubesPicture, type Blocky } from "./blocks";
+import { inElements } from "./elements";
+import { edged } from "./elements/base";
 import { fireColour, fireParts, fireShown } from "./fire";
 import { hologramPicture } from "./hologram";
+import type { Element } from "../elements/kinds";
 import type { Vision } from "./kinds";
 import { mangaPage, mangaSketch } from "./manga";
 import { metalPicture } from "./metal-picture";
@@ -217,7 +220,7 @@ vec3 vision(vec2 uv) {
  * A figure that is made of embers already (its materials say so), with its flames round it. They rise
  * from its outline, and it is laid over what is behind it: its light hides as much of that as it is bright.
  */
-export const burningFigure = /* glsl */ `
+const flameFigure = /* glsl */ `
 ${seen}
 ${fireParts}
 ${fireColour}
@@ -241,29 +244,22 @@ vec3 vision(vec2 uv) {
 `;
 
 /** What of a figure burns: its outline, in patches that wander up it, and faintly the rims within it. */
-export const figureFuel = /* glsl */ `
+const figureFuel = /* glsl */ `
 ${seen}
-uniform float uMetre;
+${edged}
 vec4 vision(vec2 uv) {
 	Seen s = seenAt(uv);
 	if (s.open) return vec4(0.0, 0.0, 0.0, 1.0);
-	// As wide as goes with the flames, of which uMetre says how large a metre is.
-	vec2 wide = 0.012 * uMetre * vec2(uTexel.x / uTexel.y, 1.0);
-	float outer = 0.0;
-	for (int i = 0; i < 8; i++) {
-		float a = float(i) * 0.7853982;
-		outer += openAt(uv + vec2(cos(a), sin(a)) * wide) ? 0.25 : 0.0;
-	}
 	vec3 at = s.reach + uLow;
 	float patch_ = smoothstep(0.24, 0.50, vFbm(at * 7.0 - vec3(0.0, uMoment * 0.5, uMoment * 0.35)));
 	float spot = smoothstep(0.30, 0.75, vNoise(at * 34.0 - vec3(0.0, uMoment * 1.6, uMoment * 1.1)));
-	float fuel = max(min(outer, 1.0), s.edge * 0.3) * patch_ * (0.45 + 0.75 * spot);
+	float fuel = max(outerAt(uv, 0.012), s.edge * 0.3) * patch_ * (0.45 + 0.75 * spot);
 	return vec4(fuel, nearAt(s.reach), 0.0, 1.0);
 }
 `;
 
 /** What burns, and one over its depth: the rims of things and here and there their faces, in patches that wander. */
-export const fuelPicture = /* glsl */ `
+const flameFuel = /* glsl */ `
 ${seen}
 ${molten}
 vec4 vision(vec2 uv) {
@@ -283,6 +279,42 @@ vec4 vision(vec2 uv) {
 }
 `;
 
+/** Of an element: how it goes through the air (macros of ./fire.ts), from where, and what is seen in the end. */
+type Welled = { manner: string; fuel: string; picture: string };
+const welledUp = (
+	way: "whole" | "figure",
+	fire: Welled,
+): Record<Element, Welled> => {
+	const of = (name: keyof typeof inElements): Welled => {
+		const { manner, fuel, picture } = inElements[name][way];
+		return {
+			manner,
+			fuel: manner + seen + fuel,
+			picture: manner + seen + picture,
+		};
+	};
+	return {
+		flame: fire,
+		water: of("water"),
+		earth: of("earth"),
+		wind: of("wind"),
+		thunder: of("thunder"),
+		dark: of("dark"),
+		light: of("light"),
+	};
+};
+/** Over a whole picture; and round a figure by itself. */
+export const welled = welledUp("whole", {
+	manner: "",
+	fuel: flameFuel,
+	picture: flame,
+});
+export const welledFigures = welledUp("figure", {
+	manner: "",
+	fuel: figureFuel,
+	picture: flameFigure,
+});
+
 /** What dots and cubes are painted from, small, in the order they are made. */
 export const blockSteps: Record<Blocky, readonly string[]> = {
 	pixel: blockPictures.pixel.first.map((one) => seen + one),
@@ -295,7 +327,7 @@ export const sketchPicture = seen + mangaSketch;
 /** The whole shader that tells the cubes, once those are made; what keeps them is keepCubes (./blocks.ts). */
 export const cubesStep = seen + cubesPicture;
 
-/** The last picture of each vision; all but lines, code, light, rust and metal need others made first. */
+/** The last picture of each vision; those of sketches, dots, cubes and what burns need others made first. */
 export const visionPictures: Record<Exclude<Vision, "none">, string> = {
 	anime: seen + animeCel,
 	manga: seen + mangaPage,
@@ -307,6 +339,12 @@ export const visionPictures: Record<Exclude<Vision, "none">, string> = {
 	voxel: seen + blockPictures.voxel.shown,
 	rust: seen + rustPicture,
 	metal: seen + metalPicture,
+	water: welled.water.picture,
+	earth: welled.earth.picture,
+	wind: welled.wind.picture,
+	thunder: welled.thunder.picture,
+	dark: welled.dark.picture,
+	light: welled.light.picture,
 };
 
 /** How each is brought to the screen: what glows of it, and from how bright on. */
@@ -324,6 +362,12 @@ export const visionBloom: Record<
 	voxel: { bloomStrength: 0, bloomThreshold: 1 },
 	rust: { bloomStrength: 0.18, bloomThreshold: 0.8 },
 	metal: { bloomStrength: 0, bloomThreshold: 1 },
+	water: { bloomStrength: 0.16, bloomThreshold: 0.72 },
+	earth: { bloomStrength: 0, bloomThreshold: 1 },
+	wind: { bloomStrength: 0.12, bloomThreshold: 0.8 },
+	thunder: { bloomStrength: 0.55, bloomThreshold: 0.55 },
+	dark: { bloomStrength: 0.4, bloomThreshold: 0.42 },
+	light: { bloomStrength: 0.6, bloomThreshold: 0.6 },
 };
 
 /** As vOnNet has it (./patterns). */

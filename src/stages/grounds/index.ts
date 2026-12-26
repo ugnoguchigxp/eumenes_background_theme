@@ -38,9 +38,10 @@ import { townOf } from "./town";
 import { faceOf } from "./water-face";
 import { bridgeOf } from "./waterside";
 
+/** Behind whoever watches, to their left, it shines on the faces and on the fronts at the back; ahead of them, to their right, one sees it. */
+const SUNSETS = { behind: 165, ahead: -68 } as const;
 const own: Own = {
-	/** The evening's sun goes down behind whoever watches, to their left: it shines on the faces and on the fronts at the back. */
-	sunset: 165,
+	sunset: SUNSETS.behind,
 	day: 1.35,
 	night: { sky: 2.7, moon: 2.6 },
 	moon: 0.46,
@@ -93,7 +94,7 @@ export const createGround =
 			uLampColour: { value: new Vector3() },
 		};
 		const stage: Asked = {
-			own,
+			own: { ...own, sunset: SUNSETS[plan.scenery.sunset] },
 			finish,
 			middle: new Vector3(0, 0, -7),
 			clear: beyond === "mountains" ? 2.4 : 1,

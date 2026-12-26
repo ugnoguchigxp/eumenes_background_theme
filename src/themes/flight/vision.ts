@@ -19,15 +19,19 @@ import {
 	pastOf,
 	stillKnown,
 } from "../../parts/vision/blocks";
-import type { Vision } from "../../parts/vision/kinds";
+import { elements, type Element } from "../../parts/elements/kinds";
+import { isBurning, type Vision } from "../../parts/vision/kinds";
 import { isSketched } from "../../parts/vision/manga";
 import {
+	airedTo,
+	blows,
 	broughtBack,
 	fireDraws,
 	firePictures,
 	fireSizes,
 	fireSteps,
 	fuelWays,
+	goesIn,
 	inverse,
 	metreIn,
 	spreadPicture,
@@ -37,10 +41,10 @@ import {
 	blockSteps,
 	cubesStep,
 	eyeParts,
-	fuelPicture,
 	sketchPicture,
 	visionBloom,
 	visionPictures,
+	welled,
 } from "../../parts/vision/picture";
 import { aces, cloudsOver, header, SKY_DISTANCE } from "./shaders";
 import { createFlightSketch } from "./vision-sketch";
@@ -161,6 +165,8 @@ const uniforms = [
 	"uBack",
 	"uShift",
 	"uMetre",
+	"uGoes",
+	"uAired",
 	"uStride",
 	"uWay",
 	"uFrom",
@@ -188,13 +194,26 @@ const uniforms = [
 	"uSketchBack",
 	"uSketchShift",
 ];
+/** What each element goes through the air by, that is not the same for all of them. */
+const goes = {
+	fuel: (one: Element) => host + welled[one].fuel,
+	spread: (one: Element) => plain + welled[one].manner + spreadPicture,
+	air: (one: Element) => plain + welled[one].manner + firePictures.air,
+	heat: (one: Element) => plain + welled[one].manner + firePictures.heat,
+};
+type Going = `${keyof typeof goes}-${Element}`;
+const going = Object.fromEntries(
+	elements.flatMap((one) =>
+		Object.entries(goes).map(([step, of]) => [
+			`${step}-${one}`,
+			of(one) + keep,
+		]),
+	),
+) as Record<Going, string>;
 const fragments = {
-	fuel: host + fuelPicture + keep,
-	spread: plain + spreadPicture + keep,
-	air: plain + firePictures.air + keep,
+	...going,
 	press: plain + firePictures.press + keep,
 	settle: plain + firePictures.settle + keep,
-	heat: plain + firePictures.heat + keep,
 	show: plain + showPicture + paint,
 	anime: host + visionPictures.anime + paint,
 	manga: host + visionPictures.manga + paint,
@@ -207,6 +226,12 @@ const fragments = {
 	rust: host + visionPictures.rust + paint,
 	// The surfaces have already reflected the sky, before air and clouds were laid over them.
 	metal: host + "vec3 vision(vec2 uv) { return shownAt(uv); }" + paint,
+	water: host + visionPictures.water + paint,
+	earth: host + visionPictures.earth + paint,
+	wind: host + visionPictures.wind + paint,
+	thunder: host + visionPictures.thunder + paint,
+	dark: host + visionPictures.dark + paint,
+	light: host + visionPictures.light + paint,
 	sketch: host + sketchPicture + keep,
 	dots: host + blockSteps.pixel[0]! + keep,
 	gather: host + blockSteps.voxel[0]! + keep,
@@ -215,18 +240,41 @@ const fragments = {
 	keep: header + keepCubes.fragment,
 };
 type Name = keyof typeof fragments;
+/** All that an element needs. */
+const element = (one: Element): readonly Name[] => [
+	`fuel-${one}`,
+	`spread-${one}`,
+	`air-${one}`,
+	"press",
+	"settle",
+	`heat-${one}`,
+	one,
+	"show",
+];
 const needed: Record<Shown, readonly Name[]> = {
 	anime: ["sketch", "anime", "show"],
 	manga: ["sketch", "manga", "show"],
 	hologram: ["hologram", "show"],
 	wireframe: ["wireframe", "show"],
 	code: ["code", "show"],
-	flame: ["fuel", "spread", "air", "press", "settle", "heat", "flame", "show"],
+	flame: element("flame"),
 	pixel: ["dots", "pixel", "show"],
 	voxel: ["gather", "planes", "cubes", "keep", "voxel", "show"],
 	rust: ["rust", "show"],
 	metal: ["metal", "show"],
+	water: element("water"),
+	earth: element("earth"),
+	wind: element("wind"),
+	thunder: element("thunder"),
+	dark: element("dark"),
+	light: element("light"),
 };
+
+/** Of these the picture is pale all over, and the flight's glow, which takes in all that is light, would turn it white. */
+const glowLeft: Partial<Record<Shown, number>> = { wind: 0.3, light: 0.05 };
+/** How strong a vision's glow is here. */
+export const flightGlow = (vision: Shown) =>
+	visionBloom[vision].bloomStrength * (glowLeft[vision] ?? 1);
 
 export type FlightView = {
 	scene: WebGLTexture | null;
@@ -253,43 +301,57 @@ export type FlightView = {
 	leastCube: number;
 };
 
-/** The flight's finished picture painted anew in one of the visions (../../parts/vision). */
-export function createFlightVision(gl: WebGL2RenderingContext) {
+/** The programs of the visions, each made once it is asked for. */
+function programsOf(gl: WebGL2RenderingContext) {
 	const parallel = gl.getExtension("KHR_parallel_shader_compile");
 	const started = new Map<Name, Started>();
 	const programs = new Map<Name, Program>();
-	let current: Vision = "none";
-	/** Sends off what `vision` needs; whether the card has all of it. */
-	function ready(vision: Shown) {
-		for (const name of needed[vision])
-			if (!programs.has(name) && !started.has(name))
-				started.set(
-					name,
-					start(
-						gl,
-						name === "keep" ? header + keepCubes.vertex : fullVertex,
-						fragments[name],
-					),
+	return {
+		/** Sends off what `vision` needs; whether the card has all of it. */
+		ready(vision: Shown) {
+			for (const name of needed[vision])
+				if (!programs.has(name) && !started.has(name))
+					started.set(
+						name,
+						start(
+							gl,
+							name === "keep" ? header + keepCubes.vertex : fullVertex,
+							fragments[name],
+						),
+					);
+			return needed[vision].every((name) => {
+				const own = started.get(name);
+				return (
+					!own ||
+					!parallel ||
+					gl.getProgramParameter(own.program, parallel.COMPLETION_STATUS_KHR)
 				);
-		return needed[vision].every((name) => {
-			const own = started.get(name);
-			return (
-				!own ||
-				!parallel ||
-				gl.getProgramParameter(own.program, parallel.COMPLETION_STATUS_KHR)
-			);
-		});
-	}
-	function programOf(name: Name) {
-		let program = programs.get(name);
-		if (!program) {
-			program = finish(gl, started.get(name)!, uniforms);
-			started.delete(name);
-			programs.set(name, program);
-		}
-		return program;
-	}
+			});
+		},
+		programOf(name: Name) {
+			let program = programs.get(name);
+			if (!program) {
+				program = finish(gl, started.get(name)!, uniforms);
+				started.delete(name);
+				programs.set(name, program);
+			}
+			return program;
+		},
+		dispose() {
+			for (const { program } of programs.values()) gl.deleteProgram(program);
+			for (const { program, shaders } of started.values()) {
+				for (const shader of shaders) gl.deleteShader(shader);
+				gl.deleteProgram(program);
+			}
+		},
+	};
+}
 
+/** The flight's finished picture painted anew in one of the visions (../../parts/vision). */
+export function createFlightVision(gl: WebGL2RenderingContext) {
+	const programs = programsOf(gl);
+	const { ready, programOf } = programs;
+	let current: Vision = "none";
 	type Pair = [Picture, Picture];
 	/** What the fire is kept in from one frame to the next (../../parts/vision/fire.ts). */
 	type Fire = { air: Pair; heat: Pair; fuel: Pair };
@@ -304,7 +366,8 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 	let era = 1;
 	/** Which picture of them this is. */
 	let count = 0;
-	let last: { clock: number; sight: Sight } | undefined;
+	let last:
+		{ clock: number; sight: Sight; aired: readonly number[] } | undefined;
 	const sketch = createFlightSketch(gl);
 	const forget = (...gone: (Picture | undefined)[]) => deletePictures(gl, gone);
 	function putOut() {
@@ -421,12 +484,19 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 			// Right and up as far as the picture reaches, and ahead: the way out into the world.
 			const out = [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => view.skyRay[i]!);
 			const sight = { out, eye: view.eye };
-			if (vision !== "flame") putOut();
+			if (!isBurning(vision)) putOut();
 			if (!isBlocky(vision)) clearAway();
 			if (!isSketched(vision)) sketch.drop();
-			if (vision === "flame") {
+			if (isBurning(vision)) {
 				const aspect = view.width / view.height;
 				const { air, heat, fuel } = fireOf(view.width, view.height);
+				const aired = airedTo(
+					last?.aired,
+					sight,
+					last?.sight,
+					view.clock - (last?.clock ?? view.clock),
+				);
+				const wind = goesIn(sight, blows);
 				/** What each of the fire's pictures, and what shows it, is told of it. */
 				const tell = (at: Program["at"]) => {
 					bind(at.uAir!, 2, air[0].texture);
@@ -434,12 +504,14 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 					bind(at.uFuel!, 4, fuel[0].texture);
 					gl.uniform1f(at.uAspect!, aspect);
 					gl.uniform1f(at.uMetre!, metreIn(sight));
+					gl.uniform3fv(at.uGoes!, wind);
+					gl.uniform3fv(at.uAired!, aired);
 					return at;
 				};
-				see("fuel", fuel[0]);
+				see(`fuel-${vision}`, fuel[0]);
 				cover();
 				for (const way of fuelWays) {
-					gl.uniform2fv(tell(draw("spread", fuel[1])).uWay!, way);
+					gl.uniform2fv(tell(draw(`spread-${vision}`, fuel[1])).uWay!, way);
 					cover();
 					fuel.reverse();
 				}
@@ -456,7 +528,12 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 						i === 0 && !anew && last ? broughtBack(sight, last.sight) : stays;
 					for (const { kind, stride } of fireDraws) {
 						const pair = kind === "heat" ? heat : air;
-						const at = tell(draw(kind, pair[1]));
+						const at = tell(
+							draw(
+								kind === "air" || kind === "heat" ? `${kind}-${vision}` : kind,
+								pair[1],
+							),
+						);
 						gl.uniform2f(at.uAirTexel!, 1 / air[0].width, 1 / air[0].height);
 						gl.uniform2f(at.uHeatTexel!, 1 / heat[0].width, 1 / heat[0].height);
 						gl.uniform1f(at.uSince!, seconds);
@@ -468,7 +545,7 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 						pair.reverse();
 					}
 				});
-				last = { clock: view.clock, sight };
+				last = { clock: view.clock, sight, aired };
 				tell(see(vision, picture));
 			} else if (isBlocky(vision)) {
 				const { block, size, cube } = blocksOf(
@@ -534,7 +611,7 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 			bind(show.uFrom!, 0, picture.texture);
 			bind(show.uGlow1!, 1, glows[0]!);
 			bind(show.uGlow2!, 2, glows[1]!);
-			gl.uniform1f(show.uStrength!, visionBloom[vision].bloomStrength);
+			gl.uniform1f(show.uStrength!, flightGlow(vision));
 			gl.uniform1f(show.uThreshold!, visionBloom[vision].bloomThreshold);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 			// Left there, whole numbers would fail what the flight draws next: some of it says nothing of these.
@@ -546,11 +623,7 @@ export function createFlightVision(gl: WebGL2RenderingContext) {
 		},
 		dispose() {
 			drop();
-			for (const { program } of programs.values()) gl.deleteProgram(program);
-			for (const { program, shaders } of started.values()) {
-				for (const shader of shaders) gl.deleteShader(shader);
-				gl.deleteProgram(program);
-			}
+			programs.dispose();
 		},
 	};
 }

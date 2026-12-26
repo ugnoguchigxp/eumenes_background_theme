@@ -21,11 +21,15 @@ export interface MotionFrame {
 	rotations: BoneRots;
 	/** Remaining weight of the walk when slowing into a stand. */
 	walking?: number;
+	/** Weight of a deep shoulder bend while the rump stays up. */
+	bow?: number;
+	/** Surface detail for the film and creator, separate from bone tracks. */
+	expression?: { squint: number; slant: number; smile: number };
 	rootOffsetY: number;
 }
 
-export interface AnimalMotion {
-	name: MotionKind;
+export interface AnimalMotion<Name extends string = MotionKind> {
+	name: Name;
 	seconds: number;
 	/** In-place ground travel speed in metres per second (0 for idle/sit/graze). */
 	speed: number;
@@ -81,6 +85,21 @@ export function blendMotionFrames(
 	}
 	return {
 		rotations: out,
+		expression:
+			a.expression || b.expression
+				? {
+						squint:
+							(1 - u) * (a.expression?.squint ?? 0) +
+							u * (b.expression?.squint ?? 0),
+						slant:
+							(1 - u) * (a.expression?.slant ?? 0) +
+							u * (b.expression?.slant ?? 0),
+						smile:
+							(1 - u) * (a.expression?.smile ?? 0) +
+							u * (b.expression?.smile ?? 0),
+					}
+				: undefined,
+		bow: (a.bow ?? 0) * (1 - u) + (b.bow ?? 0) * u,
 		walking: (a.walking ?? 0) * (1 - u) + (b.walking ?? 0) * u,
 		rootOffsetY: a.rootOffsetY + (b.rootOffsetY - a.rootOffsetY) * u,
 	};

@@ -21,6 +21,7 @@ bun run film render works/autumn-train/main.ts
 - 火の玉・雷・氷などの魔法を出す：[魔法を出す関数](docs/spells.md)
 - 作品（JSON）を人と小道具に演じさせる：[作品を演じる仕組み](docs/play.md)
 - 窓や扉、間取り、様式を選んで部屋を作る：[値から作る部屋](docs/rooms.md)
+- 飛行機の客室（3クラス）、電車の客室（席の置き方や吊り革を選べる）、貨車を作る：[値から作る乗り物の室内](docs/cabins.md)
 - 家並み、遠くの景色、木、街灯、段差、川と橋、池を選んで、屋外の広場と水辺を作る：[値から作る屋外の広場と水辺](docs/grounds.md)
 - 登場人物に声を割り当て、台詞の音声を作る：[配役と台詞の声](docs/voices.md)
 - 散歩の景色から舞台を切り出す：[場所と舞台](docs/places.md)
@@ -89,9 +90,9 @@ bun run film render works/autumn-train/main.ts
 
 | 場所 | 中身 | 読んでよいもの |
 | --- | --- | --- |
-| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・家・屋外の広場・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
+| `src/algorithms/` | 形を作る計算（いまは山・岩・岩壁・砂丘・散布・造り物・ろくろと板・丸天井・稲妻の道筋・部屋・乗り物の室内・家・屋外の広場・NYC のビル群・マンハッタン全島）と、共通の計算 | 自分の中だけ |
 | `src/things/` | 名前のある物を作る関数と、変えられる値の表（マグ・やかん・箱・たらい・刀など13点）。数と名前だけ（[説明](docs/things.md)） | アルゴリズム、日用品の材料の名前の型 |
-| `src/rooms/` | 値と様式から、窓・扉・シャッター・柱・灯りの付いた部屋を作る関数。数と名前だけ（[説明](docs/rooms.md)） | アルゴリズム、物、材料の名前 |
+| `src/rooms/` | 値と様式から、窓・扉・シャッター・柱・灯りの付いた部屋を作る関数と、乗り物の室内を作る関数（`cabins/`）。数と名前だけ（[部屋](docs/rooms.md)、[乗り物](docs/cabins.md)） | アルゴリズム、物、材料の名前 |
 | `src/parts/` | 部品36種（空・雲・山・火山・水・沢と滝・木・下草・林の床・岩・岩壁・建物・古い造り物・石積み・歩く人の目・錆と付着・草と花・道・霧・砂丘・魚群・海の生き物・鳥・町の土台・モデルの読み込み・巨大都市の通り・石造りの古い町・回る輪の町・機体の並ぶ格納庫・石庭と寺の庭・家の日用品・マンハッタン全島・宇宙船・時刻と天候・雨と雪・ビジョン）と、共通のファイル | アルゴリズム、部品、three.js |
 | `src/places/` | 散歩と車窓が通る場所4つ（街と庭・自然・家・線路）。目の位置と光を受け取って描く（[説明](docs/places.md)） | 自分のフォルダ、アルゴリズム、部品、three.js |
 | `src/themes/` | テーマ6つ（`flight`・`mont`・`space`・`submarine`・`train`・`walk`） | 自分のフォルダ、場所、アルゴリズム、部品、three.js |
@@ -135,6 +136,7 @@ bun run film render works/autumn-train/main.ts
 | `@eumenes/backdrops/parts/pixels` | 描く画素数の決め方 |
 | `@eumenes/backdrops/parts/compile-ahead` | 描く前のシェーダーの準備 |
 | `@eumenes/backdrops/parts/vision/kinds`・`/patterns`・`/boards`・`/fire`・`/three` | ビジョンの名前、模様の式、画面いっぱいに式を描く道具、描き終えた絵を描き替える段（人物を同じ見え方で描くため） |
+| `@eumenes/backdrops/parts/elements/kinds`・`/glsl`・`/three` | 元素（火・水・土・風・雷・闇・光）の名前と式、物の材質を元素に作り替える `createElement` |
 | `@eumenes/backdrops/parts/corrosion/kinds`・`/three`、`/parts/post` | 錆の種類と描き方、描き終えた後の段（同上） |
 | `@eumenes/backdrops/parts/making` | 画面を止めずに、時間のかかる物を別スレッドで作る道具（人物の立方体の模型を作るため） |
 | `@eumenes/backdrops/parts/backdrop-gl` | three.js なしの WebGL2 の道具（光のリボンが使う） |

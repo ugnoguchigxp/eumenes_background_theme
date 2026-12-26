@@ -32,5 +32,7 @@
 	"step-water-2": "[\"sound-effect\",\"One single soft footstep into very shallow water, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,2]",
 	"step-water-3": "[\"sound-effect\",\"One single soft footstep into very shallow water, then silence, dry, isolated sound effect, close perspective, no music, no speech\",2,null,null,null,3]",
 	"music-exile-1": "[\"music\",\"instrumental, Japanese folk music, shamisen, koto, bamboo flute and small taiko drum, clear melody, acoustic, comic, no vocals, a big sulky man walking alone, plodding, medium tempo\",110,92,null,null,1]",
-	"music-tears-1": "[\"music\",\"instrumental, Japanese folk music, shamisen, koto, bamboo flute and small taiko drum, clear melody, acoustic, comic, no vocals, mock tragic bamboo flute, slow and sorry for itself\",80,72,null,null,1]"
+	"music-tears-1": "[\"music\",\"instrumental, Japanese folk music, shamisen, koto, bamboo flute and small taiko drum, clear melody, acoustic, comic, no vocals, mock tragic bamboo flute, slow and sorry for itself\",80,72,null,null,1]",
+	"hill-1": "[\"sound-effect\",\"A mountain path among pine trees in the morning, a few small birds and a soft breeze, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,1]",
+	"hill-2": "[\"sound-effect\",\"A mountain path among pine trees in the morning, a few small birds and a soft breeze, field recording, natural stereo ambience, no music, no voices\",30,null,null,null,2]"
 }

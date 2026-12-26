@@ -5,6 +5,7 @@ import {
 	type Laid,
 	own,
 	placeOf,
+	type PropPlan,
 	type StagePlan,
 	type Tabletop,
 } from "./registered";
@@ -47,10 +48,14 @@ export type Standing = {
 	backs: ReadonlySet<string>;
 	/** Things that another one at the same mark lies on, as a table: how each is. */
 	bears: ReadonlyMap<string, Tabletop>;
+	/** Things that people go along in: how each goes. */
+	carries: ReadonlyMap<string, NonNullable<PropPlan["carries"]>>;
 	/** Things that lie flat on the ground, as a rug, and are in the way of nothing: how high the top of each is. */
 	rugs: ReadonlyMap<string, number>;
 	/** Things with legs that go down through a rug: what is a table, or to sit on. */
 	legged: ReadonlySet<string>;
+	/** Holes in the ground: what else lies at the same mark is beside it. */
+	pits: ReadonlySet<string>;
 	/** What each thing was in to begin with; whether it still is, `insideOf` says. */
 	within: Map<string, string>;
 	/** Things that have been opened. */
@@ -93,24 +98,45 @@ export const nothing = (): Standing => ({
 	seenInto: new Set(),
 	backs: new Set(),
 	bears: new Map(),
+	carries: new Map(),
 	rugs: new Map(),
 	legged: new Set(),
+	pits: new Set(),
 	within: new Map(),
 	opened: new Set(),
 });
 
-/** A place as a thing finds it that comes to lie there: on a table, if one stands there, or on a rug; or behind whoever is there. */
+/** Degrees to the right of a hole that something lies which is at the same mark: nobody flings earth to that side. */
+const BESIDE = 80;
+/** Where that is, as far from whoever is there as the hole. */
+function besidePit({ marks }: StagePlan, place: Laid, name: string): Laid {
+	const mark = own(marks, name);
+	if (!mark) return place;
+	const [x, z] = mark.at;
+	const [a, b] = [place.at[0] - x, place.at[1] - z];
+	const turn = (BESIDE * Math.PI) / 180;
+	const [ahead, aside] = [Math.cos(turn), Math.sin(turn)];
+	return {
+		...place,
+		at: [x + ahead * a - aside * b, z + ahead * b + aside * a],
+	};
+}
+/** A place as a thing finds it that comes to lie there: on a table, if one stands there, or on a rug, or beside a hole; or behind whoever is there. */
 export function restOf(
 	name: string,
 	what: string,
 	stage: StagePlan,
-	{ at, bears, backs, rugs, legged }: Standing,
+	now: Standing,
 ): Laid | undefined {
+	const { at, bears, backs, rugs, legged, pits } = now;
 	if (backs.has(what)) return behind(stage, name);
 	const place = placeOf(stage, name);
 	const isThere = ([it]: readonly [string, unknown]) =>
 		it !== what && at.get(it) === name;
 	if (!place || bears.has(what) || rugs.has(what)) return place;
+	const pit = [...pits].find((it) => isThere([it, 0]));
+	if (pit !== undefined && insideOf(what, now) !== pit)
+		return besidePit(stage, place, name);
 	const under = [...bears].find(isThere);
 	if (!under) {
 		const [, high = 0] = [...rugs].find(isThere) ?? [];
@@ -154,6 +180,11 @@ function between({ marks }: StagePlan, { at }: Laid, a: string, b: string) {
 	}) as [Laid["at"], Laid["at"]];
 	return one[0] * other[0] + one[1] * other[1] < 0;
 }
+/** What somebody goes along in who walks: the wagon at their mark. */
+export function wagonOf(who: string, { at, carries }: Standing) {
+	const wagon = [...carries].find(([it]) => at.get(it) === at.get(who));
+	return wagon && { what: wagon[0], ...wagon[1] };
+}
 /** What has changed when an event is over. `before` is how things stood when its beat began. */
 export function done(
 	event: Event,
@@ -161,7 +192,24 @@ export function done(
 	before: Standing,
 	now: Standing,
 ) {
-	if (event.do === "walk") now.at.set(event.who, goalOf(event, stage, before));
+	if (event.do === "walk") {
+		const goal = goalOf(event, stage, before);
+		now.at.set(event.who, goal);
+		const wagon =
+			event.beside === undefined ? wagonOf(event.who, before) : undefined;
+		if (wagon) {
+			now.at.set(wagon.what, goal);
+			now.faces.delete(wagon.what);
+		}
+	}
+	if (event.do === "act" && event.to !== undefined) {
+		now.at.set(event.what, event.to);
+		now.faces.delete(event.what);
+	}
+	if (event.do === "act" && event.how === "eat") {
+		const eaten = event.at === undefined ? undefined : before.holds.get(event.at);
+		if (eaten !== undefined) now.much.set(eaten, 1);
+	}
 	// (Whoever is to walk gets up for it.)
 	if (event.do === "walk" || event.do === "stand") now.sits.delete(event.who);
 	if (event.do === "stand") now.down.delete(event.who);
@@ -200,6 +248,7 @@ export function done(
 		const { what, much } = made(event, (it) => before.much.get(it) ?? 0) ?? {};
 		if (what !== undefined) now.much.set(what, much!);
 	}
+	if (event.do === "use" && event.how === "dig") now.opened.add(event.on!);
 	if (event.do === "use" && event.how === "put-on") {
 		now.holds.delete(event.who);
 		now.wears.set(event.what, event.on ?? event.who);
@@ -293,8 +342,10 @@ export const copied = (it: Standing): Standing => ({
 	seenInto: it.seenInto,
 	backs: it.backs,
 	bears: it.bears,
+	carries: it.carries,
 	rugs: it.rugs,
 	legged: it.legged,
+	pits: it.pits,
 	within: new Map(it.within),
 	opened: new Set(it.opened),
 });

@@ -144,6 +144,12 @@ const drawn: Drawn = {
 		right: { from: [HALF, BACK + 1], to: [HALF, 5] },
 	},
 	room: { half: HALF - 1.2, back: BACK + 1.6, front: 5 },
+	roam: [
+		[-9, -9],
+		[9, -9],
+		[9, 13],
+		[-9, 13],
+	],
 	stands: {
 		avenue: avenue(8.8, 1.5, 4.8, 5),
 		row: rowAt(-13, 4.6, 5),

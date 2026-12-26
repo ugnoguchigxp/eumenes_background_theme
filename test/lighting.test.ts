@@ -122,7 +122,7 @@ describe("pure lightAt blending", () => {
 	test("shock pulse peaks and returns to base purely from second", () => {
 		const cues: LightCue[] = [
 			{ from: 1, how: "gloom", on: "a" },
-			{ from: 3, until: 3 + SHOCK_LONG, how: "shock", on: "a", power: 1 },
+			{ from: 3, until: 3 + SHOCK_LONG, how: "shock", on: "a" },
 		];
 		const peak = lightAt(cues, 3.12);
 		expect(peak?.how).toBe("gloom");
@@ -253,6 +253,44 @@ describe("automatic lighting (seen: by-rule)", () => {
 		).toEqual([]);
 	});
 
+	/** When there is a surprise in the light, and whose, if each of these takes a beat of its own. */
+	const starts = (events: Event[][]) =>
+		tableOf(
+			workWith(
+				events.map((it, i) => ({ id: `b${i}`, events: it })),
+				"by-rule",
+			),
+		).lights.flatMap(({ how, on, from }) =>
+			how === "shock" ? [{ on, from }] : [],
+		);
+
+	test("only a start for all to see is lit, and not one after another", () => {
+		expect(
+			starts([
+				[{ id: "e1", do: "feel", who: "a", mood: "surprised" }],
+				[{ id: "e2", do: "startle", who: "a", how: "flinch" }],
+				[{ id: "e3", do: "startle", who: "a", how: "totter" }],
+			]),
+		).toEqual([]);
+		const waits = Array.from({ length: 9 }, (_, i): Event[] => [
+			{ id: `w${i}`, ...long },
+		]);
+		const lit = starts([
+			[{ id: "e1", do: "startle", who: "a", how: "back" }],
+			[{ id: "e2", do: "startle", who: "b", how: "back" }],
+			...waits,
+			[{ id: "e3", do: "startle", who: "b", how: "back" }],
+		]);
+		expect(lit.map(({ on }) => on)).toEqual(["a", "b"]);
+		expect(lit[1]!.from - lit[0]!.from).toBeGreaterThanOrEqual(20);
+	});
+
+	test("a hand on one's own breast has no spotlight", () => {
+		expect(
+			sustained([[{ id: "e1", do: "gesture", who: "a", how: "myself" }]]),
+		).toEqual([]);
+	});
+
 	test("gloom is over at once when somebody else speaks, and does not come back by itself", () => {
 		expect(
 			sustained([
@@ -314,7 +352,7 @@ describe("a light that is for somebody", () => {
 	test.each(["gloom", "spotlight"] as const)(
 		"%s goes with the pictures of them alone",
 		(how) => {
-			const rig = createLightingRig(true);
+			const rig = createLightingRig({ indoor: true });
 			const cue = (x: number) =>
 				rig.update({ how, on: "a", much: 1 }, seen(x), 16 / 9, 1, locate);
 			expect(cue(0)?.grade?.active).toBe(1);
@@ -327,7 +365,7 @@ describe("a light that is for somebody", () => {
 		},
 	);
 	test("a start of somebody who is not in the picture does not light whoever is", () => {
-		const rig = createLightingRig(true);
+		const rig = createLightingRig({ indoor: true });
 		const light = {
 			much: 0,
 			pulse: { how: "shock", on: "a", much: 1 },
@@ -336,8 +374,44 @@ describe("a light that is for somebody", () => {
 		expect(rig.update(light, seen(6), 16 / 9, 1, locate)).toBeUndefined();
 		rig.dispose();
 	});
+	test("a start makes way through the dark of what was before, for whoever starts alone", () => {
+		const rig = createLightingRig({ indoor: true, night: true });
+		const spot = { how: "spotlight", on: "a", much: 1 } as const;
+		const dark = rig.update(spot, seen(0), 16 / 9, 1, locate);
+		const start = rig.update(
+			{ ...spot, pulse: { how: "shock", on: "a", much: 1 } },
+			seen(0),
+			16 / 9,
+			1,
+			locate,
+		);
+		expect(dark!.grade!.exposure).toBeLessThan(0.9);
+		expect(start!.grade!.exposure).toBeCloseTo(1, 6);
+		expect(start!.light!.dim).toBe(0);
+		// (As wide as somebody, so whoever stands an arm's length off has none of it.)
+		expect(start!.light!.upright).toBe(true);
+		expect(start!.light!.target![3]).toBeLessThan(1.2);
+		rig.dispose();
+	});
+	test("whoever stands beside a spotlight is hardly darker by day, and a little by night", () => {
+		const [day, night] = [false, true].map((night) => {
+			const rig = createLightingRig({ indoor: true, night });
+			const cue = rig.update(
+				{ how: "spotlight", on: "a", much: 1 },
+				seen(0),
+				16 / 9,
+				1,
+				locate,
+			);
+			rig.dispose();
+			return { ...cue!.grade!, dim: cue!.light!.dim };
+		});
+		expect(day!.exposure * (1 - day!.dim)).toBeGreaterThan(0.9);
+		expect(night!.exposure * (1 - night!.dim)).toBeGreaterThan(0.75);
+		expect(night!.exposure).toBeLessThan(day!.exposure);
+	});
 	test("gloom for nobody is over all of the picture", () => {
-		const rig = createLightingRig(true);
+		const rig = createLightingRig({ indoor: true });
 		const cue = rig.update(
 			{ how: "gloom", much: 1 },
 			seen(6),

@@ -4,10 +4,10 @@
  *                                                  where nobody speaks for long, and music that is over before its scene.
  *                                                  All of the work is drawn on the way, so that what cannot be is told
  *   bun scripts/sound/check.ts <work> hear [<n>]   has LARM tell what it hears in every voice, from the n-th on
- *   bun scripts/sound/check.ts <work> alone [<n>]  the same phrase by phrase. In a whole sentence LARM writes the word that
- *                                                  is meant, even if it was read wrong: 録って that is said "rokutte" is
- *                                                  heard as 録って there, and as 六って alone
- * It exits with 1 if something is too loud, or a voice hard to make out. Music may be meant to end early. What is heard otherwise than it is written is
+ *   bun scripts/sound/check.ts <work> reads        whether every voice reads its words as they are meant (./reads.ts). LARM
+ *                                                  writes 録って even for what is said "rokutte". Of a line that nobody has
+ *                                                  said yet it tells which words may be read in two ways
+ * It exits with 1 if something is too loud, a voice hard to make out, or a word read otherwise than it is meant. Music may be meant to end early. What is heard otherwise than it is written is
  * for people to judge: a name is often heard as a word like it.
  */
 import { join } from "node:path";
@@ -18,9 +18,9 @@ import type { Track } from "../../src/player";
 import { musicLeft } from "../../src/player/sound";
 import type {} from "../play/page";
 import { turn } from "../workshop";
-import { phrasesIn } from "./cut";
 import { differs } from "./hearing";
 import { larmHere } from "./neighbour";
+import { tellReads } from "./reads";
 import { recordingsOf, saidIn } from "./score";
 import { scoreOf } from "./score-of";
 
@@ -35,28 +35,22 @@ const root = join(import.meta.dir, "../..");
 const [asked = "", way, first = "1"] = process.argv.slice(2);
 const { work: file, script, out, heard } = await scoreOf(asked);
 
-async function hearBack(alone = false) {
-	const larm = await larmHere();
+/** All that is said, and where it is kept. */
+async function voices() {
 	const work: Work = script ?? (await Bun.file(join(root, file)).json());
-	const all = saidIn(work, heard);
-	for (const [i, { who, text, name }] of all.entries()) {
+	const kept = join(root, recordingsOf({ work: file, out }), "voices");
+	return saidIn(work, heard).map((it) => ({
+		...it,
+		file: join(kept, `${it.name}.mp3`),
+	}));
+}
+
+async function hearBack() {
+	const larm = await larmHere();
+	const all = await voices();
+	for (const [i, { who, text, file }] of all.entries()) {
 		if (i + 1 < Number(first)) continue;
-		const voice = join(
-			root,
-			recordingsOf({ work: file, out }),
-			"voices",
-			`${name}.mp3`,
-		);
-		if (alone) {
-			const told: string[] = [];
-			for (const each of await phrasesIn(voice))
-				told.push(await larm.hear(each));
-			console.log(
-				`${i + 1}/${all.length} ${who ?? ""}「${text}」\n    → ${told.join(" | ")}`,
-			);
-			continue;
-		}
-		const told = differs(text, await larm.hear(await Bun.file(voice).bytes()));
+		const told = differs(text, await larm.hear(await Bun.file(file).bytes()));
 		console.log(
 			`${told === undefined ? "=" : "≠"} ${i + 1}/${all.length} ${who ?? ""}「${text}」${told === undefined ? "" : `\n    → ${told}`}`,
 		);
@@ -126,11 +120,11 @@ async function measured() {
 					together(of("effect"), false),
 					together(of("music"), true),
 				]);
-				let [most, over] = [0, 0];
+				let [most, over, when] = [0, 0, 0];
 				for (const side of [0, 1] as const)
 					for (const [i, it] of voice[side].entries()) {
 						const all = Math.abs(it + effect[side][i]! + music[side][i]!);
-						most = Math.max(most, all);
+						if (all > most) [most, when] = [all, i / RATE];
 						if (all > 1) over++;
 					}
 				const power = (from: number, to: number, at: (i: number) => number) => {
@@ -140,6 +134,7 @@ async function measured() {
 				};
 				return {
 					most: 20 * Math.log10(most),
+					when,
 					over,
 					voices: of("voice").map(({ clip, from, to }) => {
 						const [a, b] = [Math.floor(from * RATE), Math.floor(to * RATE)];
@@ -162,11 +157,11 @@ async function measured() {
 }
 
 async function mixed() {
-	const { end, cues, track, most, over, voices } = await measured();
+	const { end, cues, track, most, when, over, voices } = await measured();
 	const texts = new Map(track.voices.map(({ clip, text }) => [clip, text]));
 	const told = (clip: string) => `「${texts.get(clip)!.slice(0, 18)}`;
 	console.log(
-		`${end.toFixed(1)} s, at the most ${most.toFixed(1)} dBFS, ${over} times too loud`,
+		`${end.toFixed(1)} s, at the most ${most.toFixed(1)} dBFS at ${when.toFixed(1)} s, ${over} times too loud`,
 	);
 	const low = voices.toSorted((a, b) => a.above - b.above);
 	console.log("voices above all else, the least first:");
@@ -211,4 +206,7 @@ async function mixed() {
 	if (over || low[0]!.above < ABOVE) process.exitCode = 1;
 }
 
-await (way === "hear" || way === "alone" ? hearBack(way === "alone") : mixed());
+if (way === "hear") await hearBack();
+else if (way === "reads") {
+	if (await tellReads(await voices())) process.exitCode = 1;
+} else await mixed();

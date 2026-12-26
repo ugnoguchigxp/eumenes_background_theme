@@ -17,6 +17,7 @@ import {
 	wrongWith,
 } from "./doable";
 import type { Edit } from "./edit";
+import { badlyTurned, misshot, namedBy } from "./film-asked";
 import { afoul, runsInto } from "./afloat";
 import { movedIn, onGap, overGap, tooHigh } from "./gaps";
 import {
@@ -41,6 +42,7 @@ import { sittable } from "./seats";
 import { RENEW, usedIn } from "./versions";
 import { openingOf } from "./openings";
 import { meets, roundOf } from "./passing";
+import { unridden } from "./riding";
 import { routeOf } from "./ways";
 import { said, type Said } from "./wrong";
 
@@ -279,6 +281,7 @@ function knownIn(work: Work, registered: Registered, faults: Fault[]): Known {
 		),
 		things: things.map(({ id }) => id),
 		can: (what) => own(props, kinds.get(what)!)!.can,
+		lives: (what) => own(props, kinds.get(what)!)?.lives !== undefined,
 		alike: things.flatMap(({ id, prop }) =>
 			own(props, prop)?.alike ? [id] : [],
 		),
@@ -368,17 +371,19 @@ const isChange = (
 
 /** Tells of all names that are none, and says in which beat the first of them is: how many beats there are, if none is. */
 function misnamed(
-	{ beats }: SceneScript,
+	{ beats, seen }: SceneScript,
 	stage: StagePlan,
 	opening: Standing | undefined,
-	{ cast, things, spells }: Known,
+	known: Known,
 	faults: Fault[],
 ): number {
+	const { cast, things, spells, lives } = known;
 	/** Those of a list who are in this scene, or all while that cannot be told. */
 	const here = (all: string[]) =>
 		opening ? all.filter((it) => opening.at.has(it)) : all;
 	const [people, about] = [here(cast), here(things)];
-	const { streams, shots, fixtures = {} } = stage;
+	const { streams, fixtures = {} } = stage;
+	const film = seen === "as-film";
 	/** Whoever is a thing from the next beat on, and what they are then. */
 	const gone: string[] = [];
 	const come: string[] = [];
@@ -423,6 +428,18 @@ function misnamed(
 				one("mark or thing", event.to, [...named, ...about], things);
 			if (event.do === "walk" && event.beside !== undefined)
 				one("person", event.beside, people, cast);
+			if (event.do === "act") {
+				const { at, to, asks } = event;
+				if (to !== undefined) one("mark", to, Object.keys(stage.marks));
+				if (asks !== undefined) one("person", asks, people, cast);
+				if (at !== undefined)
+					one(
+						"mark, thing or person",
+						at,
+						[...named, ...about, ...people],
+						[...cast, ...things],
+					);
+			}
 			if (event.do === "sit") {
 				const all = [...Object.keys(stage.seats ?? {}), ...built, ...about];
 				one("seat", event.on, all, [...all, ...things]);
@@ -471,9 +488,8 @@ function misnamed(
 			if (event.do === "drift")
 				one("stream", event.along, Object.keys(streams));
 			if (event.do === "shot") {
-				if (event.shot !== undefined)
-					one("shot", event.shot, Object.keys(shots));
-				if (event.on !== undefined) one("person", event.on, people, cast);
+				const here = { people, about };
+				for (const it of namedBy(event, film, stage, here, known)) one(...it);
 			}
 		}
 	}
@@ -487,6 +503,7 @@ function badlyPlaced(
 	known: Known,
 	faults: Fault[],
 ) {
+	badlyTurned(scene, now, stage, known, faults);
 	const alone = unreached(stage);
 	const may = Object.keys(stage.marks).filter((it) => !alone.includes(it));
 	for (const who of known.cast) {
@@ -574,8 +591,10 @@ function undoable(
 				busy.set(it.join(), event.id);
 			const wrong =
 				wrongWith(event, stage, before, known) ??
+				misshot(event, scene) ??
 				amid(event, events, stage, before) ??
 				adrift(event, events, stage, before, known) ??
+				unridden(event, scene.beats, before, stage) ??
 				meanwhile(event, events, stage, before, known);
 			if (wrong) {
 				const fix =

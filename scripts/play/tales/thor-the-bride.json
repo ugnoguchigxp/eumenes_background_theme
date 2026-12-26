@@ -17,7 +17,7 @@
 				},
 				"look": {
 					"hair": "copper",
-					"beard": "longFull"
+					"beard": "full"
 				},
 				"blend": "northEuropean",
 				"costume": "medieval.northman",
@@ -62,7 +62,7 @@
 				},
 				"look": {
 					"hair": "copper",
-					"beard": "longFull"
+					"beard": "full"
 				},
 				"blend": "northEuropean",
 				"costume": "medieval.noblewoman",
@@ -386,6 +386,60 @@
 					"shoulders": "none"
 				}
 			}
+		},
+		{
+			"id": "jotun-two",
+			"name": "巨人の仲間",
+			"person": {
+				"seed": 977,
+				"sex": 1,
+				"age": 34,
+				"times": 2.6,
+				"costume": "medieval.northman",
+				"blend": "northEuropean",
+				"body": {
+					"height": 0.6,
+					"weight": 2.4,
+					"muscle": 1.6,
+					"shoulderWidth": 2
+				},
+				"face": {
+					"noseSize": 1.2,
+					"jawWide": 1,
+					"browOut": 1
+				},
+				"look": {
+					"hair": "brown",
+					"beard": "full",
+					"skin": 0.3,
+					"warmth": 0,
+					"tint": 1,
+					"hue": 172,
+					"browDark": 1
+				},
+				"hair": {
+					"kind": "longWaves",
+					"hat": "none"
+				},
+				"wear": {
+					"blocks": "none",
+					"overBlocks": "none",
+					"pattern": "plain",
+					"overPattern": "plain",
+					"bottomPattern": "plain",
+					"glasses": "none",
+					"watch": "none",
+					"earrings": "none",
+					"slung": "none",
+					"necklace": "none",
+					"over": "fleece",
+					"overColour": "#54605a",
+					"topColour": "#7c6a58",
+					"bottomColour": "#4d463f",
+					"shoeColour": "#3c3029",
+					"shoulders": "none"
+				}
+			}
 		}
 	],
 	"sound": {
@@ -437,6 +491,21 @@
 			"id": "cart",
 			"name": "ヤギの車",
 			"prop": "goatcart"
+		},
+		{
+			"id": "stand",
+			"name": "石の台",
+			"prop": "table",
+			"values": {
+				"wide": 0.75,
+				"deep": 0.6,
+				"high": 0.7,
+				"top": "slab",
+				"thickness": 3,
+				"stuff": "granite",
+				"stands": "box",
+				"base": "same"
+			}
 		}
 	],
 	"stages": {
@@ -450,30 +519,6 @@
 				"trees": "none",
 				"benches": 0,
 				"beyond": "mountains"
-			}
-		},
-		"hill": {
-			"name": "巨人の国の丘",
-			"like": "farmland",
-			"values": {
-				"snow": 0.25,
-				"beyond": "mountains",
-				"trees": "scattered",
-				"tree": "pine",
-				"border": "none",
-				"benches": 0
-			}
-		},
-		"road": {
-			"name": "巨人の国への道",
-			"like": "farmland",
-			"values": {
-				"snow": 0.25,
-				"beyond": "mountains",
-				"trees": "scattered",
-				"tree": "cedar",
-				"border": "none",
-				"benches": 0
 			}
 		},
 		"giant": {
@@ -504,10 +549,11 @@
 			"begins": {
 				"at": {
 					"thor": "right",
-					"hammer": "thor",
+					"hammer": "right",
+					"stand": "right",
 					"heimdall": "centre-beside",
 					"loki": "left",
-					"jotun": "back"
+					"jotun": "bench"
 				}
 			},
 			"beats": [
@@ -521,8 +567,20 @@
 						},
 						{
 							"id": "e2",
-							"do": "wait",
-							"long": "usual"
+							"do": "walk",
+							"who": "jotun",
+							"to": "back"
+						},
+						{
+							"id": "e3",
+							"do": "narrate",
+							"text": "朝の村に、大きな足音が、響きます。"
+						},
+						{
+							"id": "e4",
+							"do": "say",
+							"who": "heimdall",
+							"text": "大変だ！"
 						}
 					]
 				},
@@ -530,26 +588,28 @@
 					"id": "b2",
 					"events": [
 						{
-							"id": "e3",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e4",
-							"do": "feel",
-							"who": "jotun",
-							"mood": "smirk"
-						},
-						{
 							"id": "e5",
-							"do": "gesture",
-							"who": "jotun",
-							"how": "peer"
+							"do": "shot",
+							"how": "face",
+							"on": "heimdall"
 						},
 						{
 							"id": "e6",
-							"do": "wait",
-							"long": "short"
+							"do": "feel",
+							"who": "heimdall",
+							"mood": "surprised"
+						},
+						{
+							"id": "e7",
+							"do": "look",
+							"who": "heimdall",
+							"at": "jotun"
+						},
+						{
+							"id": "e8",
+							"do": "say",
+							"who": "heimdall",
+							"text": "また、巨人が、来ました！"
 						}
 					]
 				},
@@ -562,28 +622,44 @@
 							"how": "off"
 						},
 						{
-							"id": "e7",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "surprised"
+							"id": "e9",
+							"do": "shot",
+							"shot": "wide"
 						},
 						{
-							"id": "e8",
+							"id": "e10",
+							"do": "feel",
+							"who": "jotun",
+							"mood": "smirk"
+						},
+						{
+							"id": "e11",
+							"do": "gesture",
+							"who": "jotun",
+							"how": "peer"
+						},
+						{
+							"id": "e12",
 							"do": "look",
-							"who": "heimdall",
+							"who": "loki",
 							"at": "jotun"
 						},
 						{
-							"id": "e9",
+							"id": "e13",
+							"do": "look",
+							"who": "thor",
+							"at": "jotun"
+						},
+						{
+							"id": "e14",
 							"do": "startle",
 							"who": "heimdall",
 							"how": "back"
 						},
 						{
-							"id": "e10",
-							"do": "say",
-							"who": "heimdall",
-							"text": "大変だ！　また、巨人が、来ました！"
+							"id": "e15",
+							"do": "narrate",
+							"text": "見張りの神、ヘイムダルが、叫びます。ここは、北の国の、神さまたちの村。隣の国の巨人が、村を、横取りしようと、毎日のように、やって来ます。"
 						}
 					]
 				},
@@ -591,14 +667,27 @@
 					"id": "b4",
 					"events": [
 						{
-							"id": "e11",
+							"id": "e16",
 							"do": "shot",
-							"shot": "medium"
+							"shot": "at-the-right"
 						},
 						{
-							"id": "e12",
-							"do": "narrate",
-							"text": "見張りの神、ヘイムダルが、叫びました。ここは、北の国の、神さまたちの村。すぐ隣には、巨人が住んでいて、村を、横取りしようと、毎日のように、やって来ます。"
+							"id": "e17",
+							"do": "feel",
+							"who": "thor",
+							"mood": "angry"
+						},
+						{
+							"id": "e18",
+							"do": "pickUp",
+							"who": "thor",
+							"what": "hammer"
+						},
+						{
+							"id": "e19",
+							"do": "say",
+							"who": "thor",
+							"text": "またか。"
 						}
 					]
 				},
@@ -606,22 +695,29 @@
 					"id": "b5",
 					"events": [
 						{
-							"id": "e13",
-							"do": "feel",
-							"who": "thor",
-							"mood": "angry"
+							"id": "e20",
+							"do": "shot",
+							"how": "follow",
+							"on": "thor"
 						},
 						{
-							"id": "e14",
+							"id": "e21",
+							"do": "walk",
+							"who": "thor",
+							"to": "centre",
+							"pace": "fast"
+						},
+						{
+							"id": "e22",
 							"do": "look",
 							"who": "thor",
 							"at": "jotun"
 						},
 						{
-							"id": "e15",
+							"id": "e23",
 							"do": "say",
 							"who": "thor",
-							"text": "またか。みんな、下がっていろ！"
+							"text": "みんな、下がっていろ！"
 						}
 					]
 				},
@@ -629,25 +725,48 @@
 					"id": "b6",
 					"events": [
 						{
-							"id": "e16",
+							"id": "e24",
+							"do": "shot",
+							"how": "face",
+							"on": "jotun"
+						},
+						{
+							"id": "e25",
+							"do": "look",
+							"who": "jotun",
+							"at": "thor"
+						},
+						{
+							"id": "e26",
+							"do": "say",
+							"who": "thor",
+							"text": "巨人よ、帰れ！"
+						}
+					]
+				},
+				{
+					"id": "b7",
+					"events": [
+						{
+							"id": "e27",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e17",
+							"id": "e28",
 							"do": "say",
 							"who": "thor",
 							"text": "それっ！"
 						},
 						{
-							"id": "e18",
+							"id": "e29",
 							"do": "use",
 							"who": "thor",
 							"what": "hammer",
 							"how": "swing"
 						},
 						{
-							"id": "e19",
+							"id": "e30",
 							"do": "cast",
 							"how": "thunder",
 							"on": "jotun",
@@ -656,25 +775,25 @@
 							}
 						},
 						{
-							"id": "e20",
+							"id": "e31",
 							"do": "feel",
 							"who": "jotun",
 							"mood": "surprised"
 						},
 						{
-							"id": "e21",
+							"id": "e32",
 							"do": "startle",
 							"who": "jotun",
 							"how": "down"
 						},
 						{
-							"id": "e22",
+							"id": "e33",
 							"do": "startle",
 							"who": "heimdall",
 							"how": "flinch"
 						},
 						{
-							"id": "e23",
+							"id": "e34",
 							"do": "startle",
 							"who": "loki",
 							"how": "back"
@@ -682,29 +801,24 @@
 					]
 				},
 				{
-					"id": "b7",
+					"id": "b8",
 					"events": [
 						{
-							"id": "e24",
+							"id": "e35",
 							"do": "shot",
-							"shot": "wide"
+							"how": "face",
+							"on": "jotun"
 						},
 						{
-							"id": "e25",
+							"id": "e36",
 							"do": "feel",
 							"who": "jotun",
 							"mood": "sad"
 						},
 						{
-							"id": "e26",
-							"do": "gesture",
-							"who": "jotun",
-							"how": "bow"
-						},
-						{
-							"id": "e27",
+							"id": "e37",
 							"do": "narrate",
-							"text": "巨人は、ぺこりと、おじぎをして、帰っていきました。"
+							"text": "巨人は、こうさんして、帰っていきました。"
 						}
 					]
 				}
@@ -719,55 +833,33 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "right",
+					"thor": "centre",
 					"hammer": "thor",
+					"stand": "right",
 					"heimdall": "centre-beside",
 					"loki": "left"
 				}
 			},
 			"beats": [
 				{
-					"id": "b8",
-					"events": [
-						{
-							"id": "e28",
-							"do": "look",
-							"who": "thor",
-							"at": "hammer"
-						},
-						{
-							"id": "e29",
-							"do": "narrate",
-							"text": "雷の神、トール。トールが、このハンマーを振ると、雷が落ちます。巨人が、いちばん怖がる物です。"
-						}
-					]
-				},
-				{
 					"id": "b9",
 					"events": [
 						{
-							"id": "e30",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "glad"
+							"id": "e38",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thor"
 						},
 						{
-							"id": "e31",
+							"id": "e39",
 							"do": "look",
-							"who": "heimdall",
-							"at": "thor"
+							"who": "thor",
+							"at": "heimdall"
 						},
 						{
-							"id": "e32",
-							"do": "gesture",
-							"who": "heimdall",
-							"how": "clap"
-						},
-						{
-							"id": "e33",
-							"do": "say",
-							"who": "heimdall",
-							"text": "さすが、トールさま！"
+							"id": "e40",
+							"do": "narrate",
+							"text": "雷の神、トール。トールが、このハンマーを振ると、雷が落ちます。巨人が、いちばん怖がる物です。"
 						}
 					]
 				},
@@ -775,28 +867,34 @@
 					"id": "b10",
 					"events": [
 						{
-							"id": "e34",
+							"id": "e41",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "heimdall"
+						},
+						{
+							"id": "e42",
 							"do": "feel",
-							"who": "thor",
+							"who": "heimdall",
 							"mood": "glad"
 						},
 						{
-							"id": "e35",
+							"id": "e43",
 							"do": "look",
-							"who": "thor",
-							"at": "heimdall"
+							"who": "heimdall",
+							"at": "thor"
 						},
 						{
-							"id": "e36",
+							"id": "e44",
 							"do": "gesture",
-							"who": "thor",
-							"how": "myself"
+							"who": "heimdall",
+							"how": "clap"
 						},
 						{
-							"id": "e37",
+							"id": "e45",
 							"do": "say",
-							"who": "thor",
-							"text": "わっはっは！　おれは、神々でいちばん強い。だれにも、笑われたことがない！"
+							"who": "heimdall",
+							"text": "さすが、トールさま！"
 						}
 					]
 				},
@@ -804,22 +902,34 @@
 					"id": "b11",
 					"events": [
 						{
-							"id": "e38",
+							"id": "e46",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thor"
+						},
+						{
+							"id": "e47",
+							"do": "feel",
+							"who": "thor",
+							"mood": "glad"
+						},
+						{
+							"id": "e48",
 							"do": "look",
-							"who": "loki",
-							"at": "hammer"
+							"who": "thor",
+							"at": "heimdall"
 						},
 						{
-							"id": "e39",
+							"id": "e49",
 							"do": "gesture",
-							"who": "loki",
-							"how": "think"
+							"who": "thor",
+							"how": "myself"
 						},
 						{
-							"id": "e40",
+							"id": "e50",
 							"do": "say",
-							"who": "loki",
-							"text": "強いのは、ハンマーのほうでは……。"
+							"who": "thor",
+							"text": "わっはっは！　おれは、神々でいちばん強い。だれにも、笑われたことがない！"
 						}
 					]
 				},
@@ -827,22 +937,22 @@
 					"id": "b12",
 					"events": [
 						{
-							"id": "e41",
-							"do": "feel",
-							"who": "thor",
-							"mood": "calm"
+							"id": "e51",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "loki"
 						},
 						{
-							"id": "e42",
+							"id": "e52",
 							"do": "look",
-							"who": "thor",
-							"at": "loki"
+							"who": "loki",
+							"at": "hammer"
 						},
 						{
-							"id": "e43",
+							"id": "e53",
 							"do": "say",
-							"who": "thor",
-							"text": "何か、言ったか。"
+							"who": "loki",
+							"text": "強いのは、ハンマーのほうでは……。"
 						}
 					]
 				},
@@ -850,22 +960,34 @@
 					"id": "b13",
 					"events": [
 						{
-							"id": "e44",
+							"id": "e54",
+							"do": "shot",
+							"how": "face",
+							"on": "loki"
+						},
+						{
+							"id": "e55",
+							"do": "feel",
+							"who": "loki",
+							"mood": "surprised"
+						},
+						{
+							"id": "e56",
+							"do": "feel",
+							"who": "thor",
+							"mood": "calm"
+						},
+						{
+							"id": "e57",
 							"do": "look",
-							"who": "loki",
-							"at": "thor"
+							"who": "thor",
+							"at": "loki"
 						},
 						{
-							"id": "e45",
-							"do": "gesture",
-							"who": "loki",
-							"how": "refuse"
-						},
-						{
-							"id": "e46",
+							"id": "e58",
 							"do": "say",
-							"who": "loki",
-							"text": "いいえ、何も。"
+							"who": "thor",
+							"text": "何か、言ったか。"
 						}
 					]
 				},
@@ -873,12 +995,33 @@
 					"id": "b14",
 					"events": [
 						{
-							"id": "e47",
-							"do": "narrate",
-							"text": "いたずらの神、ロキです。よけいなひと言が、多い神です。",
-							"voice": {
-								"read": "いたずらの神、ロキです。よけいな、ひとことが、多い神です。"
-							}
+							"id": "e59",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e60",
+							"do": "feel",
+							"who": "loki",
+							"mood": "calm"
+						},
+						{
+							"id": "e61",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e62",
+							"do": "gesture",
+							"who": "loki",
+							"how": "refuse"
+						},
+						{
+							"id": "e63",
+							"do": "say",
+							"who": "loki",
+							"text": "いいえ、何も。"
 						}
 					]
 				},
@@ -886,22 +1029,126 @@
 					"id": "b15",
 					"events": [
 						{
-							"id": "e48",
+							"id": "e64",
+							"do": "shot",
+							"how": "push-in",
+							"on": "loki"
+						},
+						{
+							"id": "e65",
+							"do": "narrate",
+							"text": "いたずらの神、ロキです。頭が、よく回ります。"
+						}
+					]
+				},
+				{
+					"id": "b16",
+					"events": [
+						{
+							"id": "e66",
+							"do": "shot",
+							"how": "follow",
+							"on": "thor"
+						},
+						{
+							"id": "e67",
+							"do": "walk",
+							"who": "thor",
+							"to": "right"
+						},
+						{
+							"id": "e68",
 							"do": "feel",
 							"who": "thor",
 							"mood": "calm"
 						},
 						{
-							"id": "e49",
+							"id": "e69",
+							"do": "say",
+							"who": "thor",
+							"text": "ふん。もう、寝るぞ。"
+						}
+					]
+				},
+				{
+					"id": "b17",
+					"events": [
+						{
+							"id": "e70",
+							"do": "shot",
+							"shot": "at-the-right"
+						},
+						{
+							"id": "e71",
 							"do": "putDown",
 							"who": "thor",
 							"what": "hammer"
 						},
 						{
-							"id": "e50",
-							"do": "say",
+							"id": "e72",
+							"do": "narrate",
+							"text": "ハンマーは、いつも、この台の上。"
+						}
+					]
+				},
+				{
+					"id": "b18",
+					"events": [
+						{
+							"id": "e73",
+							"do": "shot",
+							"shot": "at-the-right"
+						},
+						{
+							"id": "e74",
+							"do": "walk",
 							"who": "thor",
-							"text": "ふん。さて、昼寝でも、するか。"
+							"to": "bench"
+						},
+						{
+							"id": "e75",
+							"do": "narrate",
+							"text": "だれも、盗むはずがないと、思っていました。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "night",
+			"title": "雪の夜",
+			"stage": "yard",
+			"time": "night",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"hammer": "right",
+					"stand": "right"
+				}
+			},
+			"beats": [
+				{
+					"id": "b19",
+					"events": [
+						{
+							"id": "e76",
+							"do": "shot",
+							"how": "push-in",
+							"shot": "at-the-right"
+						},
+						{
+							"id": "e77",
+							"do": "narrate",
+							"text": "その夜は、雪が、ひどく、降りました。",
+							"voice": {
+								"read": "その夜は、雪が、ひどく、ふりました。"
+							}
+						},
+						{
+							"id": "e78",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				}
@@ -911,161 +1158,158 @@
 			"id": "stolen",
 			"title": "無い！",
 			"stage": "yard",
-			"time": "day",
+			"time": "morning",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "centre-beside",
+					"thor": "bench",
 					"loki": "left",
-					"heimdall": "right"
+					"heimdall": "back",
+					"stand": "right"
 				}
 			},
 			"beats": [
 				{
-					"id": "b16",
+					"id": "b20",
 					"events": [
 						{
-							"id": "e51",
+							"id": "e79",
 							"do": "shot",
-							"shot": "wide"
+							"shot": "at-the-right"
 						},
 						{
-							"id": "e52",
+							"id": "e80",
+							"do": "narrate",
+							"text": "そして、朝。"
+						}
+					]
+				},
+				{
+					"id": "b21",
+					"events": [
+						{
+							"id": "e81",
+							"do": "shot",
+							"how": "follow",
+							"on": "thor"
+						},
+						{
+							"id": "e82",
+							"do": "walk",
+							"who": "thor",
+							"to": "right",
+							"pace": "fast"
+						},
+						{
+							"id": "e83",
 							"do": "feel",
 							"who": "thor",
 							"mood": "troubled"
 						},
 						{
-							"id": "e53",
-							"do": "gesture",
+							"id": "e84",
+							"do": "look",
 							"who": "thor",
-							"how": "search"
+							"at": "stand"
 						},
 						{
-							"id": "e54",
-							"do": "narrate",
-							"text": "ところが、目を覚ますと。"
+							"id": "e85",
+							"do": "say",
+							"who": "thor",
+							"text": "無い。無いぞ。"
 						}
 					]
 				},
 				{
-					"id": "b17",
+					"id": "b22",
 					"events": [
 						{
-							"id": "e55",
+							"id": "e86",
+							"do": "shot",
+							"shot": "above"
+						},
+						{
+							"id": "e87",
 							"do": "feel",
 							"who": "thor",
 							"mood": "angry"
 						},
 						{
-							"id": "e56",
-							"do": "look",
-							"who": "thor",
-							"at": "heimdall"
-						},
-						{
-							"id": "e57",
+							"id": "e88",
 							"do": "gesture",
 							"who": "thor",
 							"how": "despair"
 						},
 						{
-							"id": "e58",
+							"id": "e89",
 							"do": "say",
 							"who": "thor",
-							"text": "無い。無いぞ。おれのハンマーが、無い！"
+							"text": "おれのハンマーが、無い！"
 						}
 					]
 				},
 				{
-					"id": "b18",
+					"id": "b23",
 					"events": [
 						{
-							"id": "e59",
+							"id": "e90",
+							"do": "shot",
+							"how": "follow",
+							"on": "heimdall"
+						},
+						{
+							"id": "e91",
+							"do": "walk",
+							"who": "heimdall",
+							"to": "centre-beside"
+						},
+						{
+							"id": "e92",
 							"do": "feel",
 							"who": "heimdall",
 							"mood": "troubled"
 						},
 						{
-							"id": "e60",
+							"id": "e93",
 							"do": "look",
 							"who": "heimdall",
 							"at": "thor"
 						},
 						{
-							"id": "e61",
-							"do": "gesture",
-							"who": "heimdall",
-							"how": "bow"
-						},
-						{
-							"id": "e62",
+							"id": "e94",
 							"do": "say",
 							"who": "heimdall",
-							"text": "盗まれたんです。トールさまの、いびきで、足音が、聞こえませんでした。"
+							"text": "ゆうべは、ひどい雪で、何も、見えませんでした。きっと、その間に、盗まれたのです。"
 						}
 					]
 				},
 				{
-					"id": "b19",
+					"id": "b24",
 					"events": [
 						{
-							"id": "l2",
-							"do": "light",
-							"how": "spotlight",
+							"id": "e95",
+							"do": "shot",
+							"how": "face",
 							"on": "loki"
 						},
 						{
-							"id": "e63",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e64",
-							"do": "look",
-							"who": "heimdall",
-							"at": "loki"
-						},
-						{
-							"id": "e65",
-							"do": "look",
-							"who": "thor",
-							"at": "loki"
-						},
-						{
-							"id": "e66",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b20",
-					"events": [
-						{
-							"id": "e67",
+							"id": "e96",
 							"do": "feel",
 							"who": "loki",
-							"mood": "surprised"
+							"mood": "calm"
 						},
 						{
-							"id": "e68",
+							"id": "e97",
 							"do": "look",
 							"who": "loki",
 							"at": "thor"
 						},
 						{
-							"id": "e69",
-							"do": "gesture",
-							"who": "loki",
-							"how": "refuse"
-						},
-						{
-							"id": "e70",
+							"id": "e98",
 							"do": "say",
 							"who": "loki",
-							"text": "……今日は、私では、ありませんよ。"
+							"text": "神さまの村へ、忍びこむとは。いったい、だれが……。"
 						}
 					]
 				}
@@ -1075,58 +1319,63 @@
 			"id": "empty",
 			"title": "いつものように",
 			"stage": "yard",
-			"time": "day",
+			"time": "morning",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "centre-beside",
+					"thor": "centre",
 					"loki": "left",
-					"heimdall": "right",
-					"jotun": "back"
+					"heimdall": "centre-beside",
+					"jotun": "bench",
+					"stand": "right"
 				}
 			},
 			"beats": [
 				{
-					"id": "b21",
+					"id": "b25",
 					"events": [
 						{
-							"id": "e71",
+							"id": "e99",
 							"do": "shot",
-							"shot": "wide"
+							"shot": "at-the-back"
 						},
 						{
-							"id": "e72",
-							"do": "feel",
+							"id": "e100",
+							"do": "walk",
 							"who": "jotun",
-							"mood": "surprised"
+							"to": "back"
 						},
 						{
-							"id": "e73",
-							"do": "look",
-							"who": "jotun",
-							"at": "thor"
+							"id": "e101",
+							"do": "narrate",
+							"text": "そのとき、また、地面が、揺れました。"
+						}
+					]
+				},
+				{
+					"id": "b26",
+					"events": [
+						{
+							"id": "e102",
+							"do": "shot",
+							"how": "face",
+							"on": "heimdall"
 						},
 						{
-							"id": "e74",
+							"id": "e103",
 							"do": "feel",
 							"who": "heimdall",
 							"mood": "surprised"
 						},
 						{
-							"id": "e75",
+							"id": "e104",
 							"do": "look",
 							"who": "heimdall",
 							"at": "jotun"
 						},
 						{
-							"id": "e76",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "back"
-						},
-						{
-							"id": "e77",
+							"id": "e105",
 							"do": "say",
 							"who": "heimdall",
 							"text": "また、巨人です！"
@@ -1134,22 +1383,28 @@
 					]
 				},
 				{
-					"id": "b22",
+					"id": "b27",
 					"events": [
 						{
-							"id": "e78",
+							"id": "e106",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e107",
 							"do": "feel",
 							"who": "thor",
 							"mood": "angry"
 						},
 						{
-							"id": "e79",
+							"id": "e108",
 							"do": "look",
 							"who": "thor",
 							"at": "jotun"
 						},
 						{
-							"id": "e80",
+							"id": "e109",
 							"do": "say",
 							"who": "thor",
 							"text": "まかせろ！"
@@ -1157,162 +1412,36 @@
 					]
 				},
 				{
-					"id": "b23",
+					"id": "b28",
 					"events": [
 						{
-							"id": "e81",
+							"id": "e110",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e82",
+							"id": "e111",
 							"do": "gesture",
 							"who": "thor",
 							"how": "wave",
 							"to": "jotun"
 						},
 						{
-							"id": "e83",
+							"id": "e112",
+							"do": "look",
+							"who": "loki",
+							"at": "jotun"
+						},
+						{
+							"id": "e113",
 							"do": "startle",
 							"who": "jotun",
 							"how": "flinch"
 						},
 						{
-							"id": "e84",
+							"id": "e114",
 							"do": "narrate",
 							"text": "トールは、いつものように、腕を、振りました。"
-						}
-					]
-				},
-				{
-					"id": "b24",
-					"events": [
-						{
-							"id": "e85",
-							"do": "feel",
-							"who": "jotun",
-							"mood": "calm"
-						},
-						{
-							"id": "e86",
-							"do": "look",
-							"who": "jotun",
-							"at": "thor"
-						},
-						{
-							"id": "e87",
-							"do": "gesture",
-							"who": "jotun",
-							"how": "think"
-						},
-						{
-							"id": "e88",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b25",
-					"events": [
-						{
-							"id": "e89",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e90",
-							"do": "narrate",
-							"text": "ハンマーが無いと、ただの、力持ちです。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "laughs",
-			"title": "ばれた",
-			"stage": "yard",
-			"time": "day",
-			"weather": "snow",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"thor": "centre-beside",
-					"loki": "left",
-					"heimdall": "right",
-					"jotun": "back"
-				}
-			},
-			"beats": [
-				{
-					"id": "b26",
-					"events": [
-						{
-							"id": "e91",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e92",
-							"do": "wait",
-							"long": "short"
-						}
-					]
-				},
-				{
-					"id": "b27",
-					"events": [
-						{
-							"id": "e93",
-							"do": "feel",
-							"who": "jotun",
-							"mood": "laughing"
-						},
-						{
-							"id": "e94",
-							"do": "look",
-							"who": "jotun",
-							"at": "thor"
-						},
-						{
-							"id": "e95",
-							"do": "gesture",
-							"who": "jotun",
-							"how": "laugh"
-						},
-						{
-							"id": "e96",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b28",
-					"events": [
-						{
-							"id": "l3",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e97",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "troubled"
-						},
-						{
-							"id": "e98",
-							"do": "look",
-							"who": "heimdall",
-							"at": "thor"
-						},
-						{
-							"id": "e99",
-							"do": "say",
-							"who": "heimdall",
-							"text": "……ハンマーが無いの、ばれましたね。"
 						}
 					]
 				},
@@ -1320,48 +1449,27 @@
 					"id": "b29",
 					"events": [
 						{
-							"id": "e100",
+							"id": "e115",
 							"do": "shot",
-							"shot": "wide"
+							"how": "push-in",
+							"on": "jotun"
 						},
 						{
-							"id": "e101",
+							"id": "e116",
+							"do": "feel",
+							"who": "jotun",
+							"mood": "calm"
+						},
+						{
+							"id": "e117",
 							"do": "look",
 							"who": "jotun",
-							"at": "loki"
+							"at": "thor"
 						},
 						{
-							"id": "e102",
+							"id": "e118",
 							"do": "narrate",
-							"text": "巨人は、笑って、岩を、投げてきました。"
-						},
-						{
-							"id": "e103",
-							"do": "cast",
-							"who": "jotun",
-							"how": "earth",
-							"on": "centre",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e104",
-							"do": "startle",
-							"who": "loki",
-							"how": "slip"
-						},
-						{
-							"id": "e105",
-							"do": "startle",
-							"who": "thor",
-							"how": "stagger"
-						},
-						{
-							"id": "e106",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "totter"
+							"text": "雷は、落ちません。"
 						}
 					]
 				},
@@ -1369,26 +1477,160 @@
 					"id": "b30",
 					"events": [
 						{
-							"id": "e107",
+							"id": "e119",
+							"do": "shot",
+							"shot": "above"
+						},
+						{
+							"id": "e120",
+							"do": "feel",
+							"who": "thor",
+							"mood": "troubled"
+						},
+						{
+							"id": "e121",
+							"do": "look",
+							"who": "thor",
+							"at": "heimdall"
+						},
+						{
+							"id": "e122",
+							"do": "say",
+							"who": "thor",
+							"text": "そうだ。ハンマーが、無い……。"
+						}
+					]
+				},
+				{
+					"id": "b31",
+					"events": [
+						{
+							"id": "e123",
+							"do": "shot",
+							"how": "face",
+							"on": "jotun"
+						},
+						{
+							"id": "e124",
+							"do": "feel",
+							"who": "jotun",
+							"mood": "laughing"
+						},
+						{
+							"id": "e125",
+							"do": "look",
+							"who": "jotun",
+							"at": "thor"
+						},
+						{
+							"id": "e126",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b32",
+					"events": [
+						{
+							"id": "e127",
+							"do": "shot",
+							"how": "face",
+							"on": "heimdall"
+						},
+						{
+							"id": "e128",
+							"do": "feel",
+							"who": "heimdall",
+							"mood": "troubled"
+						},
+						{
+							"id": "e129",
+							"do": "look",
+							"who": "heimdall",
+							"at": "thor"
+						},
+						{
+							"id": "e130",
+							"do": "say",
+							"who": "heimdall",
+							"text": "ハンマーが無いことを、知られてしまった……。"
+						}
+					]
+				},
+				{
+					"id": "b33",
+					"events": [
+						{
+							"id": "e131",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e108",
+							"id": "e132",
+							"do": "look",
+							"who": "jotun",
+							"at": "loki"
+						},
+						{
+							"id": "e133",
+							"do": "narrate",
+							"text": "巨人は、岩を、投げてきました。"
+						},
+						{
+							"id": "e134",
+							"do": "cast",
+							"who": "jotun",
+							"how": "earth",
+							"on": "right",
+							"values": {
+								"size": 1.5
+							}
+						},
+						{
+							"id": "e135",
+							"do": "startle",
+							"who": "loki",
+							"how": "back"
+						},
+						{
+							"id": "e136",
+							"do": "startle",
+							"who": "thor",
+							"how": "stagger"
+						},
+						{
+							"id": "e137",
+							"do": "startle",
+							"who": "heimdall",
+							"how": "totter"
+						}
+					]
+				},
+				{
+					"id": "b34",
+					"events": [
+						{
+							"id": "e138",
+							"do": "shot",
+							"shot": "at-the-back"
+						},
+						{
+							"id": "e139",
 							"do": "feel",
 							"who": "jotun",
 							"mood": "smirk"
 						},
 						{
-							"id": "e109",
-							"do": "gesture",
+							"id": "e140",
+							"do": "walk",
 							"who": "jotun",
-							"how": "wave"
+							"to": "bench"
 						},
 						{
-							"id": "e110",
+							"id": "e141",
 							"do": "narrate",
-							"text": "そして、手を振って、帰っていきました。仲間を、呼びに行ったのです。"
+							"text": "そして、帰っていきました。仲間に、知らせに行ったのです。"
 						}
 					]
 				}
@@ -1403,60 +1645,44 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "centre-beside",
+					"thor": "centre",
 					"loki": "left",
-					"heimdall": "right",
-					"freyja": "bench"
+					"heimdall": "back",
+					"freyja": "bench",
+					"stand": "right"
 				}
 			},
 			"beats": [
 				{
-					"id": "b31",
+					"id": "b35",
 					"events": [
 						{
-							"id": "e111",
+							"id": "e142",
+							"do": "shot",
+							"how": "follow",
+							"on": "freyja"
+						},
+						{
+							"id": "e143",
 							"do": "walk",
 							"who": "freyja",
-							"to": "centre",
+							"to": "centre-beside",
 							"pace": "fast"
 						},
 						{
-							"id": "e112",
-							"do": "feel",
-							"who": "thor",
-							"mood": "angry"
-						},
-						{
-							"id": "e113",
-							"do": "gesture",
-							"who": "thor",
-							"how": "clench"
-						},
-						{
-							"id": "e114",
-							"do": "say",
-							"who": "thor",
-							"text": "ハンマーさえ、あれば……！"
-						}
-					]
-				},
-				{
-					"id": "b32",
-					"events": [
-						{
-							"id": "e115",
+							"id": "e144",
 							"do": "feel",
 							"who": "freyja",
 							"mood": "surprised"
 						},
 						{
-							"id": "e116",
+							"id": "e145",
 							"do": "look",
 							"who": "freyja",
 							"at": "thor"
 						},
 						{
-							"id": "e117",
+							"id": "e146",
 							"do": "say",
 							"who": "freyja",
 							"text": "ちょっと。何の、騒ぎ？"
@@ -1464,27 +1690,28 @@
 					]
 				},
 				{
-					"id": "b33",
+					"id": "b36",
 					"events": [
 						{
-							"id": "l4",
-							"do": "light",
-							"how": "off"
+							"id": "e147",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thor"
 						},
 						{
-							"id": "e118",
+							"id": "e148",
 							"do": "feel",
 							"who": "thor",
 							"mood": "troubled"
 						},
 						{
-							"id": "e119",
+							"id": "e149",
 							"do": "look",
 							"who": "thor",
 							"at": "freyja"
 						},
 						{
-							"id": "e120",
+							"id": "e150",
 							"do": "say",
 							"who": "thor",
 							"text": "おれのハンマーが、盗まれた。"
@@ -1492,48 +1719,89 @@
 					]
 				},
 				{
-					"id": "b34",
+					"id": "b37",
 					"events": [
 						{
-							"id": "e121",
+							"id": "e151",
+							"do": "shot",
+							"how": "push-in",
+							"on": "loki"
+						},
+						{
+							"id": "e152",
 							"do": "feel",
 							"who": "loki",
 							"mood": "calm"
 						},
 						{
-							"id": "e122",
+							"id": "e153",
 							"do": "look",
 							"who": "loki",
 							"at": "thor"
 						},
 						{
-							"id": "e123",
+							"id": "e154",
 							"do": "look",
 							"who": "freyja",
 							"at": "loki"
 						},
 						{
-							"id": "e124",
+							"id": "e155",
+							"do": "look",
+							"who": "thor",
+							"at": "loki"
+						},
+						{
+							"id": "e156",
 							"do": "say",
 							"who": "loki",
-							"text": "いちばん、あやしいのは、巨人の王さまです。私が飛んで行って、聞いてきましょう。フレイヤさま、羽の衣を、貸してください。",
+							"text": "ハンマーを、いちばん、ほしがっていたのは、巨人の王さまです。私が、飛んで行って、調べてきましょう。"
+						}
+					]
+				},
+				{
+					"id": "b38",
+					"events": [
+						{
+							"id": "e157",
+							"do": "shot",
+							"how": "face",
+							"on": "loki"
+						},
+						{
+							"id": "e158",
+							"do": "look",
+							"who": "loki",
+							"at": "freyja"
+						},
+						{
+							"id": "e159",
+							"do": "say",
+							"who": "loki",
+							"text": "フレイヤさま。羽の衣を、貸してください。",
 							"voice": {
-								"read": "いちばん、あやしいのは、巨人の王さまです。私が飛んで行って、聞いてきましょう。フレイヤさま、はねのころもを、貸してください。"
+								"read": "フレイヤさま。はねのころもを、貸してください。"
 							}
 						}
 					]
 				},
 				{
-					"id": "b35",
+					"id": "b39",
 					"events": [
 						{
-							"id": "e125",
+							"id": "e160",
+							"do": "shot",
+							"how": "push-in",
+							"on": "freyja"
+						},
+						{
+							"id": "e161",
 							"do": "look",
 							"who": "freyja",
 							"at": "loki"
 						},
 						{
-							"id": "e126",
+							"id": "e162",
 							"do": "narrate",
 							"text": "女神フレイヤの、羽の衣を着れば、鳥のように、飛べるのです。",
 							"voice": {
@@ -1543,36 +1811,44 @@
 					]
 				},
 				{
-					"id": "b36",
+					"id": "b40",
 					"events": [
 						{
-							"id": "e127",
+							"id": "e163",
+							"do": "shot",
+							"how": "face",
+							"on": "freyja"
+						},
+						{
+							"id": "e164",
 							"do": "feel",
 							"who": "freyja",
 							"mood": "calm"
 						},
 						{
-							"id": "e128",
+							"id": "e165",
 							"do": "look",
 							"who": "freyja",
 							"at": "loki"
 						},
 						{
-							"id": "e129",
+							"id": "e166",
 							"do": "say",
 							"who": "freyja",
-							"text": "いいわよ。汚さないでね。",
-							"voice": {
-								"read": "いいわよ。よごさないでね。"
-							}
+							"text": "いいわ。村のためなら、よろこんで。"
 						}
 					]
 				},
 				{
-					"id": "b37",
+					"id": "b41",
 					"events": [
 						{
-							"id": "e130",
+							"id": "e167",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e168",
 							"do": "cast",
 							"how": "wind",
 							"on": "loki",
@@ -1581,7 +1857,7 @@
 							}
 						},
 						{
-							"id": "e131",
+							"id": "e169",
 							"do": "startle",
 							"who": "thor",
 							"how": "totter"
@@ -1593,132 +1869,36 @@
 		{
 			"id": "king",
 			"title": "巨人の王さま",
-			"stage": "hill",
+			"stage": "mountain-trail",
 			"time": "evening",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thrym": "on-the-path",
-					"flyer": "on-the-path-right"
+					"thrym": "trail-further",
+					"flyer": "trail-middle"
 				}
 			},
 			"beats": [
 				{
-					"id": "b38",
-					"events": [
-						{
-							"id": "e132",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e133",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e134",
-							"do": "narrate",
-							"text": "ここは、巨人の国。王さまの、スリュムです。巨人ですが、体は、小さめです。"
-						}
-					]
-				},
-				{
-					"id": "b39",
-					"events": [
-						{
-							"id": "e135",
-							"do": "walk",
-							"who": "flyer",
-							"to": "on-the-path-beside"
-						},
-						{
-							"id": "e136",
-							"do": "say",
-							"who": "flyer",
-							"text": "こんばんは、王さま。"
-						}
-					]
-				},
-				{
-					"id": "b40",
-					"events": [
-						{
-							"id": "e137",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "smirk"
-						},
-						{
-							"id": "e138",
-							"do": "look",
-							"who": "thrym",
-							"at": "flyer"
-						},
-						{
-							"id": "e139",
-							"do": "say",
-							"who": "thrym",
-							"text": "おや、ロキか。どうして、一人で来た。"
-						}
-					]
-				},
-				{
-					"id": "b41",
-					"events": [
-						{
-							"id": "l5",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e140",
-							"do": "feel",
-							"who": "flyer",
-							"mood": "troubled"
-						},
-						{
-							"id": "e141",
-							"do": "look",
-							"who": "flyer",
-							"at": "thrym"
-						},
-						{
-							"id": "e142",
-							"do": "say",
-							"who": "flyer",
-							"text": "トールのハンマーが、盗まれましてね。ご存じ、ありませんか。"
-						}
-					]
-				},
-				{
 					"id": "b42",
 					"events": [
 						{
-							"id": "l6",
-							"do": "light",
-							"how": "spotlight",
-							"on": "thrym"
+							"id": "e170",
+							"do": "shot",
+							"how": "follow",
+							"on": "flyer"
 						},
 						{
-							"id": "e143",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
+							"id": "e171",
+							"do": "walk",
+							"who": "flyer",
+							"to": "trail-middle-across"
 						},
 						{
-							"id": "e144",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "myself"
-						},
-						{
-							"id": "e145",
-							"do": "say",
-							"who": "thrym",
-							"text": "知っているとも。おれが、盗んだ！"
+							"id": "e172",
+							"do": "narrate",
+							"text": "ロキは、空を飛んで、巨人の国へ、やって来ました。"
 						}
 					]
 				},
@@ -1726,31 +1906,28 @@
 					"id": "b43",
 					"events": [
 						{
-							"id": "l7",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e146",
+							"id": "e173",
 							"do": "shot",
+							"how": "push-in",
+							"on": "thrym",
 							"shot": "wide"
 						},
 						{
-							"id": "e147",
+							"id": "e174",
 							"do": "feel",
-							"who": "flyer",
-							"mood": "surprised"
+							"who": "thrym",
+							"mood": "glad"
 						},
 						{
-							"id": "e148",
-							"do": "startle",
-							"who": "flyer",
-							"how": "flinch"
+							"id": "e175",
+							"do": "look",
+							"who": "thrym",
+							"at": "flyer"
 						},
 						{
-							"id": "e149",
-							"do": "wait",
-							"long": "short"
+							"id": "e176",
+							"do": "narrate",
+							"text": "待っていたのは、巨人の王さま、スリュムです。"
 						}
 					]
 				},
@@ -1758,237 +1935,16 @@
 					"id": "b44",
 					"events": [
 						{
-							"id": "e150",
-							"do": "look",
-							"who": "flyer",
-							"at": "thrym"
-						},
-						{
-							"id": "e151",
-							"do": "say",
-							"who": "flyer",
-							"text": "……すぐ、言うんですね。"
-						}
-					]
-				},
-				{
-					"id": "b45",
-					"events": [
-						{
-							"id": "e152",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "troubled"
-						},
-						{
-							"id": "e153",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "wave"
-						},
-						{
-							"id": "e154",
-							"do": "say",
-							"who": "thrym",
-							"text": "ところが、おれが、いくら振っても、雷が、出ないのだ。"
-						}
-					]
-				},
-				{
-					"id": "b46",
-					"events": [
-						{
-							"id": "e155",
-							"do": "feel",
-							"who": "flyer",
-							"mood": "calm"
-						},
-						{
-							"id": "e156",
-							"do": "look",
-							"who": "flyer",
-							"at": "thrym"
-						},
-						{
-							"id": "e157",
-							"do": "say",
-							"who": "flyer",
-							"text": "あれは、トールにしか、使えません。"
-						}
-					]
-				},
-				{
-					"id": "b47",
-					"events": [
-						{
-							"id": "e158",
-							"do": "walk",
-							"who": "thrym",
-							"to": "on-the-path-left"
-						},
-						{
-							"id": "e159",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e160",
-							"do": "look",
-							"who": "flyer",
-							"at": "thrym"
-						},
-						{
-							"id": "e161",
-							"do": "say",
-							"who": "thrym",
-							"text": "だから、埋めてやった。"
-						}
-					]
-				},
-				{
-					"id": "b48",
-					"events": [
-						{
-							"id": "e162",
-							"do": "look",
-							"who": "thrym",
-							"at": "flyer"
-						},
-						{
-							"id": "e163",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "stamp"
-						},
-						{
-							"id": "e164",
-							"do": "say",
-							"who": "thrym",
-							"text": "この下だ。山が一つ、すっぽり入るほど、深い穴だ！",
-							"voice": {
-								"read": "この下だ。山がひとつ、すっぽり入るほど、深い穴だ！"
-							}
-						}
-					]
-				},
-				{
-					"id": "b49",
-					"events": [
-						{
-							"id": "e165",
-							"do": "walk",
-							"who": "flyer",
-							"to": "on-the-path"
-						},
-						{
-							"id": "e166",
-							"do": "feel",
-							"who": "flyer",
-							"mood": "troubled"
-						},
-						{
-							"id": "e167",
-							"do": "look",
-							"who": "flyer",
-							"at": "thrym"
-						},
-						{
-							"id": "e168",
-							"do": "say",
-							"who": "flyer",
-							"text": "返しては、もらえませんか。"
-						}
-					]
-				},
-				{
-					"id": "b50",
-					"events": [
-						{
-							"id": "e169",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "calm"
-						},
-						{
-							"id": "e170",
-							"do": "look",
-							"who": "thrym",
-							"at": "flyer"
-						},
-						{
-							"id": "e171",
-							"do": "say",
-							"who": "thrym",
-							"text": "いいとも。女神フレイヤを、おれの、お嫁さんにくれたらな。"
-						}
-					]
-				},
-				{
-					"id": "b51",
-					"events": [
-						{
-							"id": "e172",
-							"do": "feel",
-							"who": "flyer",
-							"mood": "surprised"
-						},
-						{
-							"id": "e173",
-							"do": "startle",
-							"who": "flyer",
-							"how": "back"
-						},
-						{
-							"id": "e174",
-							"do": "say",
-							"who": "flyer",
-							"text": "フレイヤさまを？"
-						}
-					]
-				},
-				{
-					"id": "b52",
-					"events": [
-						{
-							"id": "l8",
-							"do": "light",
-							"how": "spotlight",
-							"on": "thrym"
-						},
-						{
-							"id": "e175",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e176",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "pose"
-						},
-						{
 							"id": "e177",
-							"do": "say",
-							"who": "thrym",
-							"text": "おれには、宝石も、牛も、なんでもある。足りないのは、すてきな花嫁だけだ！"
-						}
-					]
-				},
-				{
-					"id": "b53",
-					"events": [
-						{
-							"id": "l9",
-							"do": "light",
-							"how": "off"
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thrym"
 						},
 						{
 							"id": "e178",
 							"do": "feel",
 							"who": "thrym",
-							"mood": "calm"
+							"mood": "smirk"
 						},
 						{
 							"id": "e179",
@@ -2000,7 +1956,279 @@
 							"id": "e180",
 							"do": "say",
 							"who": "thrym",
-							"text": "結婚式の日に、ハンマーを掘り出して、花嫁の手に、持たせてやろう。それが、巨人の国の、お祝いだ。"
+							"text": "おや、ロキか。どうして、一人で来た。"
+						}
+					]
+				},
+				{
+					"id": "b45",
+					"events": [
+						{
+							"id": "e181",
+							"do": "shot",
+							"how": "push-in",
+							"on": "flyer",
+							"shot": "from-the-trail-end"
+						},
+						{
+							"id": "e182",
+							"do": "feel",
+							"who": "flyer",
+							"mood": "troubled"
+						},
+						{
+							"id": "e183",
+							"do": "look",
+							"who": "flyer",
+							"at": "thrym"
+						},
+						{
+							"id": "e184",
+							"do": "say",
+							"who": "flyer",
+							"text": "トールのハンマーが、盗まれましてね。ご存じ、ありませんか。"
+						}
+					]
+				},
+				{
+					"id": "b46",
+					"events": [
+						{
+							"id": "l2",
+							"do": "light",
+							"how": "off"
+						},
+						{
+							"id": "e185",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym",
+							"shot": "wide"
+						},
+						{
+							"id": "e186",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e187",
+							"do": "look",
+							"who": "thrym",
+							"at": "flyer"
+						},
+						{
+							"id": "e188",
+							"do": "say",
+							"who": "thrym",
+							"text": "知っているとも。おれが、盗んだ！"
+						}
+					]
+				},
+				{
+					"id": "b47",
+					"events": [
+						{
+							"id": "e189",
+							"do": "shot",
+							"how": "face",
+							"on": "flyer",
+							"shot": "from-the-trail-end"
+						},
+						{
+							"id": "e190",
+							"do": "feel",
+							"who": "flyer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e191",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b48",
+					"events": [
+						{
+							"id": "e192",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thrym"
+						},
+						{
+							"id": "e193",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "troubled"
+						},
+						{
+							"id": "e194",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "wave"
+						},
+						{
+							"id": "e195",
+							"do": "say",
+							"who": "thrym",
+							"text": "ところが、おれが、いくら振っても、雷が、出ないのだ。"
+						}
+					]
+				},
+				{
+					"id": "b49",
+					"events": [
+						{
+							"id": "e196",
+							"do": "shot",
+							"how": "face",
+							"on": "flyer",
+							"shot": "from-the-trail-end"
+						},
+						{
+							"id": "e197",
+							"do": "feel",
+							"who": "flyer",
+							"mood": "calm"
+						},
+						{
+							"id": "e198",
+							"do": "look",
+							"who": "flyer",
+							"at": "thrym"
+						},
+						{
+							"id": "e199",
+							"do": "say",
+							"who": "flyer",
+							"text": "あれは、トールにしか、使えません。"
+						}
+					]
+				},
+				{
+					"id": "b50",
+					"events": [
+						{
+							"id": "e200",
+							"do": "shot",
+							"how": "follow",
+							"on": "thrym"
+						},
+						{
+							"id": "e201",
+							"do": "walk",
+							"who": "thrym",
+							"to": "trail-end",
+							"pace": "fast"
+						},
+						{
+							"id": "e202",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e203",
+							"do": "say",
+							"who": "thrym",
+							"text": "だから、埋めてやった。ついて来い。見せてやろう。"
+						}
+					]
+				},
+				{
+					"id": "b51",
+					"events": [
+						{
+							"id": "e204",
+							"do": "shot",
+							"shot": "at-the-trail-end"
+						},
+						{
+							"id": "e205",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "stamp"
+						},
+						{
+							"id": "e206",
+							"do": "say",
+							"who": "thrym",
+							"text": "この下だ。山が一つ、すっぽり入るほど、深い、深い、穴の底だ！",
+							"voice": {
+								"read": "この下だ。山がひとつ、すっぽり入るほど、深い、深い、穴のそこだ！"
+							}
+						}
+					]
+				},
+				{
+					"id": "b52",
+					"events": [
+						{
+							"id": "e207",
+							"do": "shot",
+							"how": "follow",
+							"on": "flyer"
+						},
+						{
+							"id": "e208",
+							"do": "walk",
+							"who": "flyer",
+							"to": "trail-end-across"
+						},
+						{
+							"id": "e209",
+							"do": "feel",
+							"who": "flyer",
+							"mood": "troubled"
+						},
+						{
+							"id": "e210",
+							"do": "look",
+							"who": "flyer",
+							"at": "thrym"
+						},
+						{
+							"id": "e211",
+							"do": "say",
+							"who": "flyer",
+							"text": "そんなに、深く、埋めたんですか。"
+						},
+						{
+							"id": "e212",
+							"do": "say",
+							"who": "flyer",
+							"text": "……返しては、もらえませんか。"
+						}
+					]
+				},
+				{
+					"id": "b53",
+					"events": [
+						{
+							"id": "e213",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e214",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "calm"
+						},
+						{
+							"id": "e215",
+							"do": "look",
+							"who": "thrym",
+							"at": "flyer"
+						},
+						{
+							"id": "e216",
+							"do": "say",
+							"who": "thrym",
+							"text": "いいとも。女神フレイヤを、おれの、お嫁さんにくれたらな。"
 						}
 					]
 				},
@@ -2008,28 +2236,103 @@
 					"id": "b54",
 					"events": [
 						{
-							"id": "l10",
-							"do": "light",
-							"how": "spotlight",
+							"id": "e217",
+							"do": "shot",
+							"how": "face",
 							"on": "flyer"
 						},
 						{
-							"id": "e181",
+							"id": "e218",
+							"do": "feel",
+							"who": "flyer",
+							"mood": "surprised"
+						},
+						{
+							"id": "e219",
+							"do": "say",
+							"who": "flyer",
+							"text": "フレイヤさまを？"
+						}
+					]
+				},
+				{
+					"id": "b55",
+					"events": [
+						{
+							"id": "e220",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thrym"
+						},
+						{
+							"id": "e221",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e222",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "myself"
+						},
+						{
+							"id": "e223",
+							"do": "say",
+							"who": "thrym",
+							"text": "おれには、宝石も、牛も、なんでもある。足りないのは、すてきな花嫁だけだ！"
+						}
+					]
+				},
+				{
+					"id": "b56",
+					"events": [
+						{
+							"id": "e224",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e225",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "calm"
+						},
+						{
+							"id": "e226",
+							"do": "look",
+							"who": "thrym",
+							"at": "flyer"
+						},
+						{
+							"id": "e227",
+							"do": "say",
+							"who": "thrym",
+							"text": "結婚式の日に、ハンマーを掘り出して、花嫁の手に、持たせてやろう。それが、巨人の国の、お祝いだ。"
+						}
+					]
+				},
+				{
+					"id": "b57",
+					"events": [
+						{
+							"id": "e228",
+							"do": "shot",
+							"how": "face",
+							"on": "flyer"
+						},
+						{
+							"id": "e229",
 							"do": "feel",
 							"who": "flyer",
 							"mood": "calm"
 						},
 						{
-							"id": "e182",
-							"do": "gesture",
-							"who": "flyer",
-							"how": "think"
-						},
-						{
-							"id": "e183",
+							"id": "e230",
 							"do": "say",
 							"who": "flyer",
-							"text": "花嫁の、手に……。伝えます。本人が、なんと言うか、知りませんが。"
+							"text": "花嫁の、手に……。わかりました。伝えます。"
 						}
 					]
 				}
@@ -2044,31 +2347,50 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "centre-beside",
-					"loki": "left",
-					"freyja": "right",
+					"thor": "centre",
+					"loki": "back",
+					"freyja": "centre-beside",
 					"necklace": "freyja",
-					"heimdall": "centre"
+					"heimdall": "bench",
+					"stand": "right"
 				}
 			},
 			"beats": [
 				{
-					"id": "b55",
+					"id": "b58",
 					"events": [
 						{
-							"id": "e184",
+							"id": "e231",
+							"do": "shot",
+							"how": "follow",
+							"on": "loki"
+						},
+						{
+							"id": "e232",
+							"do": "walk",
+							"who": "loki",
+							"to": "left"
+						},
+						{
+							"id": "e233",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e234",
 							"do": "feel",
 							"who": "thor",
 							"mood": "angry"
 						},
 						{
-							"id": "e185",
+							"id": "e235",
 							"do": "look",
 							"who": "thor",
 							"at": "loki"
 						},
 						{
-							"id": "e186",
+							"id": "e236",
 							"do": "say",
 							"who": "thor",
 							"text": "ロキ！　どうだった！"
@@ -2076,22 +2398,28 @@
 					]
 				},
 				{
-					"id": "b56",
+					"id": "b59",
 					"events": [
 						{
-							"id": "e187",
+							"id": "e237",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "loki"
+						},
+						{
+							"id": "e238",
 							"do": "feel",
 							"who": "loki",
 							"mood": "calm"
 						},
 						{
-							"id": "e188",
+							"id": "e239",
 							"do": "look",
 							"who": "loki",
 							"at": "thor"
 						},
 						{
-							"id": "e189",
+							"id": "e240",
 							"do": "say",
 							"who": "loki",
 							"text": "盗んだのは、巨人の王、スリュムです。フレイヤさまを、お嫁さんにくれたら、返すと。"
@@ -2099,28 +2427,28 @@
 					]
 				},
 				{
-					"id": "b57",
+					"id": "b60",
 					"events": [
 						{
-							"id": "e190",
+							"id": "e241",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thor"
+						},
+						{
+							"id": "e242",
 							"do": "feel",
 							"who": "thor",
 							"mood": "glad"
 						},
 						{
-							"id": "e191",
+							"id": "e243",
 							"do": "look",
 							"who": "thor",
 							"at": "loki"
 						},
 						{
-							"id": "e192",
-							"do": "gesture",
-							"who": "thor",
-							"how": "thumbs-up"
-						},
-						{
-							"id": "e193",
+							"id": "e244",
 							"do": "say",
 							"who": "thor",
 							"text": "なんだ、簡単じゃないか。"
@@ -2128,28 +2456,34 @@
 					]
 				},
 				{
-					"id": "b58",
+					"id": "b61",
 					"events": [
 						{
-							"id": "e194",
+							"id": "e245",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e246",
 							"do": "look",
 							"who": "thor",
 							"at": "freyja"
 						},
 						{
-							"id": "e195",
+							"id": "e247",
 							"do": "look",
 							"who": "heimdall",
 							"at": "freyja"
 						},
 						{
-							"id": "e196",
+							"id": "e248",
 							"do": "look",
 							"who": "loki",
 							"at": "freyja"
 						},
 						{
-							"id": "e197",
+							"id": "e249",
 							"do": "say",
 							"who": "thor",
 							"text": "フレイヤ！　花嫁の服を、着てくれ。",
@@ -2160,120 +2494,30 @@
 					]
 				},
 				{
-					"id": "b59",
-					"events": [
-						{
-							"id": "e198",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "angry"
-						},
-						{
-							"id": "e199",
-							"do": "look",
-							"who": "freyja",
-							"at": "thor"
-						},
-						{
-							"id": "e200",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b60",
-					"events": [
-						{
-							"id": "e201",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e202",
-							"do": "gesture",
-							"who": "freyja",
-							"how": "stamp"
-						},
-						{
-							"id": "e203",
-							"do": "startle",
-							"who": "thor",
-							"how": "totter"
-						},
-						{
-							"id": "e204",
-							"do": "startle",
-							"who": "loki",
-							"how": "stagger"
-						},
-						{
-							"id": "e205",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "back"
-						},
-						{
-							"id": "e206",
-							"do": "say",
-							"who": "freyja",
-							"text": "絶対に、いや！"
-						}
-					]
-				},
-				{
-					"id": "b61",
-					"events": [
-						{
-							"id": "e207",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e208",
-							"do": "startle",
-							"who": "thor",
-							"how": "stagger"
-						},
-						{
-							"id": "e209",
-							"do": "startle",
-							"who": "loki",
-							"how": "totter"
-						},
-						{
-							"id": "e210",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "totter"
-						},
-						{
-							"id": "e211",
-							"do": "narrate",
-							"text": "女神が怒って、足を踏み鳴らすと、村じゅうが、揺れました。"
-						}
-					]
-				},
-				{
 					"id": "b62",
 					"events": [
 						{
-							"id": "e212",
+							"id": "e250",
+							"do": "shot",
+							"how": "face",
+							"on": "freyja"
+						},
+						{
+							"id": "e251",
 							"do": "feel",
 							"who": "freyja",
 							"mood": "angry"
 						},
 						{
-							"id": "e213",
+							"id": "e252",
 							"do": "look",
 							"who": "freyja",
 							"at": "thor"
 						},
 						{
-							"id": "e214",
-							"do": "say",
-							"who": "freyja",
-							"text": "ハンマーと、私を、交換する？　私は、品物じゃないわ！"
+							"id": "e253",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -2281,28 +2525,39 @@
 					"id": "b63",
 					"events": [
 						{
-							"id": "e215",
-							"do": "feel",
-							"who": "thor",
-							"mood": "troubled"
+							"id": "e254",
+							"do": "shot",
+							"shot": "wide"
 						},
 						{
-							"id": "e216",
-							"do": "look",
-							"who": "thor",
-							"at": "freyja"
-						},
-						{
-							"id": "e217",
+							"id": "e255",
 							"do": "gesture",
-							"who": "thor",
-							"how": "shy"
+							"who": "freyja",
+							"how": "stamp"
 						},
 						{
-							"id": "e218",
-							"do": "say",
+							"id": "e256",
+							"do": "startle",
 							"who": "thor",
-							"text": "……はい。"
+							"how": "totter"
+						},
+						{
+							"id": "e257",
+							"do": "startle",
+							"who": "loki",
+							"how": "stagger"
+						},
+						{
+							"id": "e258",
+							"do": "startle",
+							"who": "heimdall",
+							"how": "back"
+						},
+						{
+							"id": "e259",
+							"do": "say",
+							"who": "freyja",
+							"text": "絶対に、いや！"
 						}
 					]
 				},
@@ -2310,9 +2565,111 @@
 					"id": "b64",
 					"events": [
 						{
-							"id": "e219",
+							"id": "e260",
+							"do": "shot",
+							"shot": "above"
+						},
+						{
+							"id": "e261",
+							"do": "startle",
+							"who": "thor",
+							"how": "stagger"
+						},
+						{
+							"id": "e262",
+							"do": "startle",
+							"who": "loki",
+							"how": "totter"
+						},
+						{
+							"id": "e263",
+							"do": "startle",
+							"who": "heimdall",
+							"how": "totter"
+						},
+						{
+							"id": "e264",
 							"do": "narrate",
-							"text": "神々でいちばん強い神が、小さくなりました。"
+							"text": "女神が怒って、足を踏み鳴らすと、村じゅうが、揺れました。"
+						}
+					]
+				},
+				{
+					"id": "b65",
+					"events": [
+						{
+							"id": "e265",
+							"do": "shot",
+							"how": "push-in",
+							"on": "freyja"
+						},
+						{
+							"id": "e266",
+							"do": "feel",
+							"who": "freyja",
+							"mood": "angry"
+						},
+						{
+							"id": "e267",
+							"do": "look",
+							"who": "freyja",
+							"at": "thor"
+						},
+						{
+							"id": "e268",
+							"do": "say",
+							"who": "freyja",
+							"text": "ハンマーと、私を、交換する？　私は、品物じゃないわ！"
+						}
+					]
+				},
+				{
+					"id": "b66",
+					"events": [
+						{
+							"id": "e269",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e270",
+							"do": "feel",
+							"who": "thor",
+							"mood": "troubled"
+						},
+						{
+							"id": "e271",
+							"do": "look",
+							"who": "thor",
+							"at": "freyja"
+						},
+						{
+							"id": "e272",
+							"do": "say",
+							"who": "thor",
+							"text": "……すまん。"
+						}
+					]
+				},
+				{
+					"id": "b67",
+					"events": [
+						{
+							"id": "e273",
+							"do": "shot",
+							"shot": "above"
+						},
+						{
+							"id": "e274",
+							"do": "walk",
+							"who": "freyja",
+							"to": "bench-beside"
+						},
+						{
+							"id": "e275",
+							"do": "narrate",
+							"text": "フレイヤの、言うとおりです。けれど、ハンマーは、戻ってきません。"
 						}
 					]
 				}
@@ -2327,136 +2684,77 @@
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thor": "centre-beside",
+					"thor": "centre",
 					"loki": "left",
 					"freyja": "right",
 					"necklace": "freyja",
-					"heimdall": "centre",
-					"jotun": "back"
+					"heimdall": "centre-beside",
+					"jotun": "back",
+					"jotun-two": "bench",
+					"stand": "right"
 				}
 			},
 			"beats": [
 				{
-					"id": "b65",
+					"id": "b68",
 					"events": [
 						{
-							"id": "l11",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e220",
+							"id": "e276",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e221",
+							"id": "e277",
 							"do": "feel",
 							"who": "jotun",
 							"mood": "smirk"
 						},
 						{
-							"id": "e222",
+							"id": "e278",
+							"do": "feel",
+							"who": "jotun-two",
+							"mood": "smirk"
+						},
+						{
+							"id": "e279",
+							"do": "gesture",
+							"who": "jotun-two",
+							"how": "peer"
+						},
+						{
+							"id": "e280",
 							"do": "feel",
 							"who": "heimdall",
 							"mood": "surprised"
 						},
 						{
-							"id": "e223",
+							"id": "e281",
 							"do": "look",
 							"who": "heimdall",
 							"at": "jotun"
 						},
 						{
-							"id": "e224",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "back"
+							"id": "e282",
+							"do": "look",
+							"who": "thor",
+							"at": "jotun-two"
 						},
 						{
-							"id": "e225",
-							"do": "say",
-							"who": "heimdall",
-							"text": "巨人が、また来ました！　もうすぐ、仲間も来ます。このままでは、ここは、巨人の国に、なってしまいます！"
-						}
-					]
-				},
-				{
-					"id": "b66",
-					"events": [
-						{
-							"id": "e226",
-							"do": "feel",
-							"who": "loki",
-							"mood": "troubled"
-						},
-						{
-							"id": "e227",
+							"id": "e283",
 							"do": "look",
 							"who": "loki",
-							"at": "heimdall"
+							"at": "jotun"
 						},
 						{
-							"id": "e228",
-							"do": "gesture",
-							"who": "loki",
-							"how": "shrug"
-						},
-						{
-							"id": "e229",
-							"do": "say",
-							"who": "loki",
-							"text": "結婚式に行きさえすれば、ハンマーは、花嫁の手の中なんですがね。"
-						}
-					]
-				},
-				{
-					"id": "b67",
-					"events": [
-						{
-							"id": "e230",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "calm"
-						},
-						{
-							"id": "e231",
+							"id": "e284",
 							"do": "look",
-							"who": "heimdall",
-							"at": "loki"
+							"who": "freyja",
+							"at": "jotun-two"
 						},
 						{
-							"id": "e232",
-							"do": "gesture",
-							"who": "heimdall",
-							"how": "think"
-						},
-						{
-							"id": "e233",
-							"do": "say",
-							"who": "heimdall",
-							"text": "花嫁の、手の中。でも、雷を落とせるのは、トールさまだけ……。"
-						}
-					]
-				},
-				{
-					"id": "b68",
-					"events": [
-						{
-							"id": "e234",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e235",
-							"do": "look",
-							"who": "heimdall",
-							"at": "thor"
-						},
-						{
-							"id": "e236",
-							"do": "wait",
-							"long": "short"
+							"id": "e285",
+							"do": "narrate",
+							"text": "その日の夕方。巨人が、仲間を連れて、戻ってきました。"
 						}
 					]
 				},
@@ -2464,38 +2762,22 @@
 					"id": "b69",
 					"events": [
 						{
-							"id": "l12",
-							"do": "light",
-							"how": "spotlight",
-							"on": "thor"
-						},
-						{
-							"id": "e237",
+							"id": "e286",
 							"do": "shot",
-							"shot": "wide"
+							"how": "face",
+							"on": "heimdall"
 						},
 						{
-							"id": "e238",
-							"do": "look",
-							"who": "loki",
-							"at": "thor"
-						},
-						{
-							"id": "e239",
-							"do": "look",
-							"who": "freyja",
-							"at": "thor"
-						},
-						{
-							"id": "e240",
+							"id": "e287",
 							"do": "look",
 							"who": "heimdall",
-							"at": "thor"
+							"at": "jotun-two"
 						},
 						{
-							"id": "e241",
-							"do": "wait",
-							"long": "usual"
+							"id": "e288",
+							"do": "say",
+							"who": "heimdall",
+							"text": "このままでは、ここは、巨人の国に、なってしまいます！"
 						}
 					]
 				},
@@ -2503,22 +2785,28 @@
 					"id": "b70",
 					"events": [
 						{
-							"id": "e242",
+							"id": "e289",
+							"do": "shot",
+							"how": "push-in",
+							"on": "loki"
+						},
+						{
+							"id": "e290",
 							"do": "feel",
-							"who": "thor",
-							"mood": "troubled"
+							"who": "loki",
+							"mood": "calm"
 						},
 						{
-							"id": "e243",
+							"id": "e291",
 							"do": "look",
-							"who": "thor",
-							"at": "loki"
+							"who": "loki",
+							"at": "heimdall"
 						},
 						{
-							"id": "e244",
+							"id": "e292",
 							"do": "say",
-							"who": "thor",
-							"text": "……なぜ、みんな、おれを見る。"
+							"who": "loki",
+							"text": "結婚式に行きさえすれば、ハンマーは、花嫁の手の中なんですがね。"
 						}
 					]
 				},
@@ -2526,44 +2814,28 @@
 					"id": "b71",
 					"events": [
 						{
-							"id": "l13",
-							"do": "light",
-							"how": "off"
+							"id": "e293",
+							"do": "shot",
+							"how": "face",
+							"on": "heimdall"
 						},
 						{
-							"id": "e245",
+							"id": "e294",
+							"do": "feel",
+							"who": "heimdall",
+							"mood": "calm"
+						},
+						{
+							"id": "e295",
 							"do": "look",
 							"who": "heimdall",
-							"at": "thor"
+							"at": "loki"
 						},
 						{
-							"id": "e246",
+							"id": "e296",
 							"do": "say",
 							"who": "heimdall",
-							"text": "トールさまが、花嫁のふりをして、行けばよいのです！"
-						}
-					]
-				},
-				{
-					"id": "b72",
-					"events": [
-						{
-							"id": "e247",
-							"do": "feel",
-							"who": "thor",
-							"mood": "surprised"
-						},
-						{
-							"id": "e248",
-							"do": "startle",
-							"who": "thor",
-							"how": "slip"
-						},
-						{
-							"id": "e249",
-							"do": "say",
-							"who": "thor",
-							"text": "おれが、花嫁に！"
+							"text": "でも、雷を落とせるのは、トールさまだけ……。"
 						}
 					]
 				},
@@ -2571,28 +2843,21 @@
 					"id": "b73",
 					"events": [
 						{
-							"id": "e250",
-							"do": "feel",
-							"who": "thor",
-							"mood": "angry"
+							"id": "e300",
+							"do": "shot",
+							"how": "face",
+							"on": "loki"
 						},
 						{
-							"id": "e251",
+							"id": "e301",
 							"do": "look",
-							"who": "thor",
-							"at": "heimdall"
+							"who": "loki",
+							"at": "thor"
 						},
 						{
-							"id": "e252",
-							"do": "gesture",
-							"who": "thor",
-							"how": "refuse"
-						},
-						{
-							"id": "e253",
-							"do": "say",
-							"who": "thor",
-							"text": "いやだ！　みんなに、笑われる！"
+							"id": "e302",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -2600,63 +2865,27 @@
 					"id": "b74",
 					"events": [
 						{
-							"id": "e254",
+							"id": "e303",
 							"do": "shot",
-							"shot": "wide"
+							"how": "face",
+							"on": "freyja"
 						},
 						{
-							"id": "e255",
-							"do": "say",
-							"who": "heimdall",
-							"text": "危ない！"
-						},
-						{
-							"id": "e256",
-							"do": "cast",
-							"how": "earth",
-							"on": "right",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e257",
-							"do": "cast",
-							"how": "earth",
-							"on": "left",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e258",
-							"do": "startle",
-							"who": "freyja",
-							"how": "slip"
-						},
-						{
-							"id": "e259",
+							"id": "e304",
 							"do": "feel",
 							"who": "freyja",
-							"mood": "surprised"
+							"mood": "calm"
 						},
 						{
-							"id": "e260",
-							"do": "startle",
-							"who": "loki",
-							"how": "slip"
+							"id": "e305",
+							"do": "look",
+							"who": "freyja",
+							"at": "thor"
 						},
 						{
-							"id": "e261",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "flinch"
-						},
-						{
-							"id": "e262",
-							"do": "feel",
-							"who": "thor",
-							"mood": "surprised"
+							"id": "e306",
+							"do": "wait",
+							"long": "usual"
 						}
 					]
 				},
@@ -2664,28 +2893,28 @@
 					"id": "b75",
 					"events": [
 						{
-							"id": "l14",
-							"do": "light",
-							"how": "spotlight",
+							"id": "e307",
+							"do": "shot",
+							"how": "face",
 							"on": "thor"
 						},
 						{
-							"id": "e263",
+							"id": "e308",
 							"do": "feel",
 							"who": "thor",
-							"mood": "calm"
+							"mood": "troubled"
 						},
 						{
-							"id": "e264",
+							"id": "e309",
 							"do": "look",
 							"who": "thor",
 							"at": "freyja"
 						},
 						{
-							"id": "e265",
+							"id": "e310",
 							"do": "say",
 							"who": "thor",
-							"text": "……村が、無くなるよりは、いい。"
+							"text": "……なぜ、みんな、おれを見る。"
 						}
 					]
 				},
@@ -2693,19 +2922,233 @@
 					"id": "b76",
 					"events": [
 						{
-							"id": "e266",
-							"do": "gesture",
-							"who": "thor",
-							"how": "clench"
+							"id": "e311",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "heimdall"
 						},
 						{
-							"id": "e267",
+							"id": "e312",
+							"do": "look",
+							"who": "heimdall",
+							"at": "thor"
+						},
+						{
+							"id": "e313",
+							"do": "say",
+							"who": "heimdall",
+							"text": "トールさまが、花嫁のふりをして、行けばよいのです！"
+						}
+					]
+				},
+				{
+					"id": "b77",
+					"events": [
+						{
+							"id": "e314",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e315",
+							"do": "feel",
+							"who": "thor",
+							"mood": "surprised"
+						},
+						{
+							"id": "e316",
 							"do": "look",
 							"who": "thor",
-							"at": "loki"
+							"at": "heimdall"
 						},
 						{
-							"id": "e268",
+							"id": "e317",
+							"do": "say",
+							"who": "thor",
+							"text": "おれが、花嫁に！"
+						}
+					]
+				},
+				{
+					"id": "b78",
+					"events": [
+						{
+							"id": "e318",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "thor"
+						},
+						{
+							"id": "e319",
+							"do": "feel",
+							"who": "thor",
+							"mood": "angry"
+						},
+						{
+							"id": "e320",
+							"do": "look",
+							"who": "thor",
+							"at": "heimdall"
+						},
+						{
+							"id": "e321",
+							"do": "gesture",
+							"who": "thor",
+							"how": "refuse"
+						},
+						{
+							"id": "e322",
+							"do": "say",
+							"who": "thor",
+							"text": "いやだ！　みんなに、笑われる！"
+						}
+					]
+				},
+				{
+					"id": "b79",
+					"events": [
+						{
+							"id": "e323",
+							"do": "shot",
+							"how": "face",
+							"on": "jotun-two"
+						},
+						{
+							"id": "e324",
+							"do": "feel",
+							"who": "jotun-two",
+							"mood": "laughing"
+						},
+						{
+							"id": "e325",
+							"do": "look",
+							"who": "jotun-two",
+							"at": "thor"
+						},
+						{
+							"id": "e326",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b80",
+					"events": [
+						{
+							"id": "e327",
+							"do": "shot",
+							"shot": "wide"
+						},
+						{
+							"id": "e328",
+							"do": "cast",
+							"how": "earth",
+							"on": "right",
+							"values": {
+								"size": 1.0
+							}
+						},
+						{
+							"id": "e329",
+							"do": "cast",
+							"how": "earth",
+							"on": "left",
+							"values": {
+								"size": 1.0
+							}
+						},
+						{
+							"id": "e330",
+							"do": "startle",
+							"who": "freyja",
+							"how": "back"
+						},
+						{
+							"id": "e331",
+							"do": "feel",
+							"who": "freyja",
+							"mood": "surprised"
+						},
+						{
+							"id": "e332",
+							"do": "startle",
+							"who": "loki",
+							"how": "stagger"
+						},
+						{
+							"id": "e333",
+							"do": "startle",
+							"who": "heimdall",
+							"how": "flinch"
+						},
+						{
+							"id": "e334",
+							"do": "feel",
+							"who": "thor",
+							"mood": "surprised"
+						},
+						{
+							"id": "e335",
+							"do": "say",
+							"who": "heimdall",
+							"text": "危ない！"
+						}
+					]
+				},
+				{
+					"id": "b81",
+					"events": [
+						{
+							"id": "e336",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thor"
+						},
+						{
+							"id": "e337",
+							"do": "look",
+							"who": "thor",
+							"at": "freyja"
+						},
+						{
+							"id": "e338",
+							"do": "feel",
+							"who": "thor",
+							"mood": "troubled"
+						},
+						{
+							"id": "e339",
+							"do": "say",
+							"who": "thor",
+							"text": "……村が、無くなるよりは、いい。"
+						}
+					]
+				},
+				{
+					"id": "b82",
+					"events": [
+						{
+							"id": "e340",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e341",
+							"do": "feel",
+							"who": "thor",
+							"mood": "calm"
+						},
+						{
+							"id": "e342",
+							"do": "look",
+							"who": "thor",
+							"at": "freyja"
+						},
+						{
+							"id": "e343",
 							"do": "say",
 							"who": "thor",
 							"text": "笑いたければ、笑え。花嫁の服を、持ってこい！",
@@ -2716,65 +3159,130 @@
 					]
 				},
 				{
-					"id": "b77",
+					"id": "b83",
 					"events": [
 						{
-							"id": "l15",
-							"do": "light",
-							"how": "off"
+							"id": "e344",
+							"do": "shot",
+							"how": "face",
+							"on": "freyja"
 						},
 						{
-							"id": "e269",
+							"id": "e345",
+							"do": "feel",
+							"who": "freyja",
+							"mood": "glad"
+						},
+						{
+							"id": "e346",
+							"do": "look",
+							"who": "freyja",
+							"at": "thor"
+						},
+						{
+							"id": "e347",
+							"do": "say",
+							"who": "freyja",
+							"text": "いいわ。私の名前を、貸してあげる。"
+						}
+					]
+				},
+				{
+					"id": "b84",
+					"events": [
+						{
+							"id": "e348",
+							"do": "shot",
+							"how": "push-in",
+							"on": "loki"
+						},
+						{
+							"id": "e349",
 							"do": "feel",
 							"who": "loki",
 							"mood": "glad"
 						},
 						{
-							"id": "e270",
+							"id": "e350",
 							"do": "look",
 							"who": "loki",
-							"at": "thor"
+							"at": "jotun"
 						},
 						{
-							"id": "e271",
-							"do": "gesture",
-							"who": "loki",
-							"how": "myself"
-						},
-						{
-							"id": "e272",
+							"id": "e351",
 							"do": "say",
 							"who": "loki",
-							"text": "それなら私は、お手伝いの娘に化けて、いっしょに行きましょう。"
+							"text": "巨人のみなさん！　フレイヤさまが、王さまの、お嫁に行きますよ！"
 						}
 					]
 				},
 				{
-					"id": "b78",
+					"id": "b85",
 					"events": [
 						{
-							"id": "e273",
-							"do": "gesture",
-							"who": "loki",
-							"how": "pose"
+							"id": "e352",
+							"do": "shot",
+							"how": "face",
+							"on": "jotun"
 						},
 						{
-							"id": "e274",
+							"id": "e353",
+							"do": "feel",
+							"who": "jotun",
+							"mood": "surprised"
+						},
+						{
+							"id": "e354",
 							"do": "look",
-							"who": "thor",
+							"who": "jotun",
 							"at": "loki"
 						},
 						{
-							"id": "e275",
-							"do": "feel",
-							"who": "thor",
-							"mood": "troubled"
+							"id": "e355",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b86",
+					"events": [
+						{
+							"id": "e356",
+							"do": "shot",
+							"shot": "wide"
 						},
 						{
-							"id": "e276",
-							"do": "say",
-							"who": "thor",
-							"text": "……おまえは、なぜ、うれしそうなんだ。"
+							"id": "e357",
+							"do": "feel",
+							"who": "jotun",
+							"mood": "glad"
+						},
+						{
+							"id": "e358",
+							"do": "feel",
+							"who": "jotun-two",
+							"mood": "glad"
+						},
+						{
+							"id": "e359",
+							"do": "look",
+							"who": "jotun-two",
+							"at": "jotun"
+						},
+						{
+							"id": "e360",
+							"do": "gesture",
+							"who": "jotun-two",
+							"how": "clap"
+						},
+						{
+							"id": "e361",
+							"do": "narrate",
+							"text": "巨人たちは、大よろこびで、岩を置いて、帰っていきました。",
+							"voice": {
+								"read": "巨人たちは、おおよろこびで、岩を置いて、帰っていきました。"
+							}
 						}
 					]
 				}
@@ -2793,8 +3301,9 @@
 					"freyja": "centre",
 					"necklace": "freyja",
 					"veil": "bride",
-					"heimdall": "right",
-					"maid": "left"
+					"heimdall": "back",
+					"maid": "left",
+					"stand": "right"
 				},
 				"are": {
 					"veil": "raised"
@@ -2802,90 +3311,43 @@
 			},
 			"beats": [
 				{
-					"id": "b79",
+					"id": "b87",
 					"events": [
 						{
-							"id": "l16",
-							"do": "light",
-							"how": "spotlight",
-							"on": "bride"
-						},
-						{
-							"id": "e277",
+							"id": "e362",
 							"do": "shot",
 							"shot": "medium"
 						},
 						{
-							"id": "e278",
-							"do": "feel",
-							"who": "bride",
-							"mood": "troubled"
-						},
-						{
-							"id": "e279",
-							"do": "feel",
+							"id": "e363",
+							"do": "look",
 							"who": "freyja",
-							"mood": "glad"
+							"at": "bride"
 						},
 						{
-							"id": "e280",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "calm"
-						},
-						{
-							"id": "e281",
-							"do": "wait",
-							"long": "long"
-						}
-					]
-				},
-				{
-					"id": "b80",
-					"events": [
-						{
-							"id": "e282",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e283",
-							"do": "narrate",
-							"text": "長い衣装に、白いベールに、赤いひげ。",
-							"voice": {
-								"read": "長いいしょうに、白いベールに、赤いひげ。"
-							}
-						}
-					]
-				},
-				{
-					"id": "b81",
-					"events": [
-						{
-							"id": "l17",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e284",
+							"id": "e364",
 							"do": "use",
 							"who": "freyja",
 							"what": "necklace",
 							"how": "take-off"
 						},
 						{
-							"id": "e285",
-							"do": "say",
-							"who": "freyja",
-							"text": "あら、白が、よく似合うわ。これも、貸してあげる。"
+							"id": "e365",
+							"do": "narrate",
+							"text": "結婚式の日が、来ました。"
 						}
 					]
 				},
 				{
-					"id": "b82",
+					"id": "b88",
 					"events": [
 						{
-							"id": "e286",
+							"id": "e366",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e367",
 							"do": "use",
 							"who": "freyja",
 							"what": "necklace",
@@ -2893,29 +3355,7 @@
 							"on": "bride"
 						},
 						{
-							"id": "e287",
-							"do": "narrate",
-							"text": "フレイヤは、宝物の首飾りを、かけてやりました。"
-						}
-					]
-				},
-				{
-					"id": "b83",
-					"events": [
-						{
-							"id": "e288",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "glad"
-						},
-						{
-							"id": "e289",
-							"do": "look",
-							"who": "freyja",
-							"at": "bride"
-						},
-						{
-							"id": "e290",
+							"id": "e368",
 							"do": "say",
 							"who": "freyja",
 							"text": "この首飾りは、世界に一つ。着けていれば、だれでも、私だと思うわ。",
@@ -2926,153 +3366,33 @@
 					]
 				},
 				{
-					"id": "b84",
+					"id": "b89",
 					"events": [
 						{
-							"id": "e291",
+							"id": "e369",
+							"do": "shot",
+							"how": "face",
+							"on": "bride"
+						},
+						{
+							"id": "e370",
 							"do": "feel",
 							"who": "bride",
 							"mood": "troubled"
 						},
 						{
-							"id": "e292",
+							"id": "e371",
 							"do": "look",
 							"who": "bride",
 							"at": "heimdall"
 						},
 						{
-							"id": "e293",
-							"do": "say",
-							"who": "bride",
-							"text": "……フレイヤに、見えるか。"
-						}
-					]
-				},
-				{
-					"id": "b85",
-					"events": [
-						{
-							"id": "e294",
-							"do": "look",
-							"who": "heimdall",
-							"at": "bride"
-						},
-						{
-							"id": "e295",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b86",
-					"events": [
-						{
-							"id": "e296",
-							"do": "look",
-							"who": "heimdall",
-							"at": "bride"
-						},
-						{
-							"id": "e297",
-							"do": "say",
-							"who": "heimdall",
-							"text": "……遠くからなら。"
-						}
-					]
-				},
-				{
-					"id": "b87",
-					"events": [
-						{
-							"id": "e298",
-							"do": "feel",
-							"who": "bride",
-							"mood": "calm"
-						},
-						{
-							"id": "e299",
-							"do": "look",
-							"who": "bride",
-							"at": "freyja"
-						},
-						{
-							"id": "e300",
-							"do": "say",
-							"who": "bride",
-							"text": "だが、留守の間に、巨人が来たら、村は、どうする。",
+							"id": "e372",
+							"do": "narrate",
+							"text": "白いベールに、長い衣装。雷の神トールが、花嫁に、なりました。",
 							"voice": {
-								"read": "だが、るすの、あいだに、巨人が来たら、村は、どうする。"
+								"read": "白いベールに、長いいしょう。雷の神トールが、花嫁に、なりました。"
 							}
-						}
-					]
-				},
-				{
-					"id": "b88",
-					"events": [
-						{
-							"id": "e301",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e302",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "angry"
-						},
-						{
-							"id": "e303",
-							"do": "gesture",
-							"who": "freyja",
-							"how": "stamp"
-						},
-						{
-							"id": "e304",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "totter"
-						},
-						{
-							"id": "e305",
-							"do": "startle",
-							"who": "maid",
-							"how": "stagger"
-						},
-						{
-							"id": "e306",
-							"do": "startle",
-							"who": "bride",
-							"how": "back"
-						},
-						{
-							"id": "e307",
-							"do": "say",
-							"who": "freyja",
-							"text": "ゆうべの巨人も、私が、追い返したのよ。三日くらいなら、まかせて！"
-						}
-					]
-				},
-				{
-					"id": "b89",
-					"events": [
-						{
-							"id": "e308",
-							"do": "feel",
-							"who": "bride",
-							"mood": "surprised"
-						},
-						{
-							"id": "e309",
-							"do": "look",
-							"who": "bride",
-							"at": "freyja"
-						},
-						{
-							"id": "e310",
-							"do": "say",
-							"who": "bride",
-							"text": "……頼んだ。"
 						}
 					]
 				},
@@ -3080,22 +3400,41 @@
 					"id": "b90",
 					"events": [
 						{
-							"id": "e311",
+							"id": "e373",
 							"do": "shot",
-							"shot": "medium"
+							"shot": "wide"
 						},
 						{
-							"id": "e312",
+							"id": "e374",
 							"do": "feel",
-							"who": "bride",
+							"who": "freyja",
 							"mood": "calm"
 						},
 						{
-							"id": "e313",
-							"do": "use",
-							"who": "bride",
-							"what": "veil",
-							"how": "lower"
+							"id": "e375",
+							"do": "feel",
+							"who": "heimdall",
+							"mood": "calm"
+						},
+						{
+							"id": "e376",
+							"do": "look",
+							"who": "heimdall",
+							"at": "bride"
+						},
+						{
+							"id": "e377",
+							"do": "look",
+							"who": "maid",
+							"at": "bride"
+						},
+						{
+							"id": "e378",
+							"do": "narrate",
+							"text": "笑う人は、一人も、いませんでした。",
+							"voice": {
+								"read": "笑う人は、ひとりも、いませんでした。"
+							}
 						}
 					]
 				},
@@ -3103,20 +3442,28 @@
 					"id": "b91",
 					"events": [
 						{
-							"id": "e314",
+							"id": "e379",
 							"do": "shot",
-							"shot": "medium"
+							"how": "face",
+							"on": "heimdall"
 						},
 						{
-							"id": "e315",
+							"id": "e380",
+							"do": "feel",
+							"who": "heimdall",
+							"mood": "calm"
+						},
+						{
+							"id": "e381",
 							"do": "look",
-							"who": "bride",
-							"at": "veil"
+							"who": "heimdall",
+							"at": "bride"
 						},
 						{
-							"id": "e316",
-							"do": "narrate",
-							"text": "ベールを下ろすと、顔は、隠れました。"
+							"id": "e382",
+							"do": "say",
+							"who": "heimdall",
+							"text": "トールさま。どうか、村を、お願いします。"
 						}
 					]
 				},
@@ -3124,32 +3471,22 @@
 					"id": "b92",
 					"events": [
 						{
-							"id": "e317",
+							"id": "e383",
 							"do": "shot",
-							"shot": "medium"
+							"how": "face",
+							"on": "bride"
 						},
 						{
-							"id": "e318",
-							"do": "look",
-							"who": "freyja",
-							"at": "bride"
+							"id": "e384",
+							"do": "use",
+							"who": "bride",
+							"what": "veil",
+							"how": "lower"
 						},
 						{
-							"id": "e319",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "laughing"
-						},
-						{
-							"id": "e320",
-							"do": "gesture",
-							"who": "freyja",
-							"how": "laugh"
-						},
-						{
-							"id": "e321",
+							"id": "e385",
 							"do": "narrate",
-							"text": "ひげは、隠れませんでした。"
+							"text": "ベールを下ろすと、顔も、ひげも、隠れました。"
 						}
 					]
 				},
@@ -3157,30 +3494,42 @@
 					"id": "b93",
 					"events": [
 						{
-							"id": "e322",
+							"id": "e386",
+							"do": "shot",
+							"how": "follow",
+							"on": "maid"
+						},
+						{
+							"id": "e387",
+							"do": "walk",
+							"who": "maid",
+							"to": "centre"
+						},
+						{
+							"id": "e388",
+							"do": "walk",
+							"who": "freyja",
+							"to": "left"
+						},
+						{
+							"id": "e389",
 							"do": "feel",
 							"who": "maid",
 							"mood": "calm"
 						},
 						{
-							"id": "e323",
+							"id": "e390",
 							"do": "look",
 							"who": "maid",
 							"at": "bride"
 						},
 						{
-							"id": "e324",
-							"do": "gesture",
-							"who": "maid",
-							"how": "hush"
-						},
-						{
-							"id": "e325",
+							"id": "e391",
 							"do": "say",
 							"who": "maid",
-							"text": "向こうに着いたら、ひと言も、しゃべらないこと。その太い声で、ばれますから。いいですね。",
+							"text": "私も、お手伝いの娘に化けて、いっしょに行きます。向こうに着いたら、ひと言も、しゃべらないこと。その太い声で、ばれますから。いいですね。",
 							"voice": {
-								"read": "向こうに着いたら、ひとことも、しゃべらないこと。その太い声で、ばれますから。いいですね。"
+								"read": "私も、お手伝いの娘に、ばけて、いっしょに行きます。向こうに着いたら、ひとことも、しゃべらないこと。その太い声で、ばれますから。いいですね。"
 							}
 						}
 					]
@@ -3189,13 +3538,19 @@
 					"id": "b94",
 					"events": [
 						{
-							"id": "e326",
+							"id": "e392",
+							"do": "shot",
+							"how": "over-shoulder",
+							"on": "bride"
+						},
+						{
+							"id": "e393",
 							"do": "look",
 							"who": "bride",
 							"at": "maid"
 						},
 						{
-							"id": "e327",
+							"id": "e394",
 							"do": "say",
 							"who": "bride",
 							"text": "おう。"
@@ -3206,19 +3561,25 @@
 					"id": "b95",
 					"events": [
 						{
-							"id": "e328",
+							"id": "e395",
+							"do": "shot",
+							"how": "face",
+							"on": "maid"
+						},
+						{
+							"id": "e396",
 							"do": "look",
 							"who": "maid",
 							"at": "bride"
 						},
 						{
-							"id": "e329",
-							"do": "gesture",
+							"id": "e397",
+							"do": "feel",
 							"who": "maid",
-							"how": "face-palm"
+							"mood": "troubled"
 						},
 						{
-							"id": "e330",
+							"id": "e398",
 							"do": "say",
 							"who": "maid",
 							"text": "……それです。"
@@ -3229,16 +3590,16 @@
 		},
 		{
 			"id": "ride",
-			"title": "にぎやかな花嫁",
-			"stage": "road",
-			"time": "evening",
+			"title": "ヤギの車",
+			"stage": "mountain-trail",
+			"time": "day",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "on-the-path",
-					"maid": "on-the-path-beside",
-					"cart": "on-the-path",
+					"bride": "trail-start",
+					"maid": "trail-start-beside",
+					"cart": "trail-start",
 					"veil": "bride",
 					"necklace": "bride"
 				}
@@ -3248,139 +3609,116 @@
 					"id": "b96",
 					"events": [
 						{
-							"id": "e331",
+							"id": "e399",
 							"do": "shot",
-							"shot": "medium"
+							"how": "follow",
+							"on": "bride",
+							"shot": "from-the-trail-end"
 						},
 						{
-							"id": "e332",
+							"id": "e400",
+							"do": "walk",
+							"who": "bride",
+							"to": "trail-end"
+						},
+						{
+							"id": "e401",
+							"do": "walk",
+							"who": "maid",
+							"to": "trail-end-beside",
+							"beside": "bride"
+						},
+						{
+							"id": "e402",
 							"do": "narrate",
-							"text": "結婚式の日。花嫁の車を引くのは、二頭の、ヤギです。"
+							"text": "花嫁の車を引くのは、力じまんの、ヤギです。"
+						},
+						{
+							"id": "e403",
+							"do": "feel",
+							"who": "maid",
+							"mood": "calm"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"id": "gallop",
+			"title": "燃える道",
+			"stage": "mountain-trail",
+			"time": "evening",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"bride": "trail-end",
+					"maid": "trail-end-beside",
+					"cart": "trail-end",
+					"veil": "bride",
+					"necklace": "bride"
+				}
+			},
+			"beats": [
 				{
 					"id": "b97",
 					"events": [
 						{
-							"id": "e333",
+							"id": "e404",
 							"do": "shot",
-							"shot": "wide"
+							"how": "follow",
+							"on": "bride",
+							"shot": "facing-the-trail-middle"
 						},
 						{
-							"id": "e334",
-							"do": "cast",
-							"how": "fire",
-							"on": "on-the-path-left",
-							"values": {
-								"size": 1.5
-							}
+							"id": "e405",
+							"do": "walk",
+							"who": "bride",
+							"to": "trail-start"
 						},
 						{
-							"id": "e335",
-							"do": "cast",
-							"how": "earth",
-							"on": "on-the-path-right",
-							"values": {
-								"size": 1.5
-							}
+							"id": "e406",
+							"do": "walk",
+							"who": "maid",
+							"to": "trail-start-beside",
+							"beside": "bride"
 						},
 						{
-							"id": "e336",
+							"id": "e407",
 							"do": "narrate",
-							"text": "ヤギが、力いっぱい走ると、山は割れ、地面は、燃えました。",
+							"text": "神さまのヤギが、力いっぱい走ると、山は割れ、地面は、燃えました。",
 							"voice": {
-								"read": "ヤギが、力いっぱい走ると、山は、われて、地面は、燃えました。"
-							}
-						}
-					]
-				},
-				{
-					"id": "b98",
-					"events": [
-						{
-							"id": "e337",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e338",
-							"do": "cast",
-							"how": "earth",
-							"on": "on-the-path-left",
-							"values": {
-								"size": 1.5
+								"read": "神さまのヤギが、力いっぱい走ると、山は、われて、地面は、燃えました。"
 							}
 						},
 						{
-							"id": "e339",
+							"id": "e408",
 							"do": "cast",
 							"how": "fire",
-							"on": "bench",
+							"on": "trail-end",
 							"values": {
-								"size": 1.5
+								"size": 1.5,
+								"smoke": 0.1
 							}
 						},
 						{
-							"id": "e340",
-							"do": "startle",
-							"who": "maid",
-							"how": "flinch"
-						}
-					]
-				},
-				{
-					"id": "b99",
-					"events": [
-						{
-							"id": "l18",
-							"do": "light",
-							"how": "off"
+							"id": "e409",
+							"do": "cast",
+							"how": "fire",
+							"on": "trail-end-across",
+							"values": {
+								"size": 1.5,
+								"smoke": 0.1
+							}
 						},
 						{
-							"id": "e341",
-							"do": "feel",
-							"who": "maid",
-							"mood": "troubled"
-						},
-						{
-							"id": "e342",
-							"do": "look",
-							"who": "maid",
-							"at": "bride"
-						},
-						{
-							"id": "e343",
-							"do": "say",
-							"who": "maid",
-							"text": "もう少し、花嫁らしく、走れませんか。"
-						}
-					]
-				},
-				{
-					"id": "b100",
-					"events": [
-						{
-							"id": "e344",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e345",
-							"do": "look",
-							"who": "bride",
-							"at": "maid"
-						},
-						{
-							"id": "e346",
-							"do": "gesture",
-							"who": "bride",
-							"how": "shake-head"
-						},
-						{
-							"id": "e347",
-							"do": "narrate",
-							"text": "「ヤギに言え」、という顔です。約束なので、声は、出しません。"
+							"id": "e410",
+							"do": "cast",
+							"how": "earth",
+							"on": "trail-further",
+							"values": {
+								"size": 1.5
+							}
 						}
 					]
 				}
@@ -3389,14 +3727,108 @@
 		{
 			"id": "dug",
 			"title": "深い穴",
-			"stage": "giant",
+			"stage": "mountain-trail",
 			"time": "evening",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"thrym": "floor-middle",
-					"hammer": "thrym"
+					"thrym": "trail-end",
+					"hammer": "trail-end"
+				}
+			},
+			"beats": [
+				{
+					"id": "b98",
+					"events": [
+						{
+							"id": "e411",
+							"do": "shot",
+							"shot": "at-the-trail-end"
+						},
+						{
+							"id": "e412",
+							"do": "look",
+							"who": "thrym",
+							"at": "hammer"
+						},
+						{
+							"id": "e413",
+							"do": "cast",
+							"how": "earth",
+							"on": "trail-end",
+							"values": {
+								"size": 1.2
+							}
+						},
+						{
+							"id": "e414",
+							"do": "narrate",
+							"text": "そのころ、巨人の王さまは、約束のハンマーを、穴から、掘り出していました。"
+						}
+					]
+				},
+				{
+					"id": "b99",
+					"events": [
+						{
+							"id": "e415",
+							"do": "shot",
+							"shot": "at-the-trail-end"
+						},
+						{
+							"id": "e416",
+							"do": "pickUp",
+							"who": "thrym",
+							"what": "hammer"
+						}
+					]
+				},
+				{
+					"id": "b100",
+					"events": [
+						{
+							"id": "e417",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e418",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e419",
+							"do": "look",
+							"who": "thrym",
+							"at": "hammer"
+						},
+						{
+							"id": "e420",
+							"do": "say",
+							"who": "thrym",
+							"text": "これで、フレイヤは、おれの、お嫁さんだ！"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "warned",
+			"title": "がまん",
+			"stage": "mountain-trail",
+			"time": "night",
+			"weather": "snow",
+			"seen": "by-rule",
+			"begins": {
+				"at": {
+					"bride": "trail-start",
+					"maid": "trail-start-beside",
+					"cart": "trail-start",
+					"veil": "bride",
+					"necklace": "bride"
 				}
 			},
 			"beats": [
@@ -3404,59 +3836,36 @@
 					"id": "b101",
 					"events": [
 						{
-							"id": "e348",
+							"id": "e421",
 							"do": "shot",
-							"shot": "wide"
+							"how": "follow",
+							"on": "maid",
+							"shot": "from-the-trail-end"
 						},
 						{
-							"id": "e349",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "sad"
+							"id": "e422",
+							"do": "walk",
+							"who": "bride",
+							"to": "trail-end"
 						},
 						{
-							"id": "e350",
-							"do": "startle",
-							"who": "thrym",
-							"how": "totter"
+							"id": "e423",
+							"do": "walk",
+							"who": "maid",
+							"to": "trail-end-beside",
+							"beside": "bride"
 						},
 						{
-							"id": "e351",
-							"do": "narrate",
-							"text": "そのころ、巨人の王さまは、朝からずっと掘って、やっと、ハンマーを、掘り出した所でした。"
-						}
-					]
-				},
-				{
-					"id": "b102",
-					"events": [
-						{
-							"id": "e352",
-							"do": "shot",
-							"shot": "medium"
+							"id": "e424",
+							"do": "look",
+							"who": "maid",
+							"at": "bride"
 						},
 						{
-							"id": "e353",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "sad"
-						},
-						{
-							"id": "e354",
+							"id": "e425",
 							"do": "say",
-							"who": "thrym",
-							"text": "……深く、埋めすぎた。"
-						}
-					]
-				},
-				{
-					"id": "b103",
-					"events": [
-						{
-							"id": "e355",
-							"do": "putDown",
-							"who": "thrym",
-							"what": "hammer"
+							"who": "maid",
+							"text": "もうすぐ、お城です。ハンマーを、受け取るまでは、何があっても、がまんですよ。"
 						}
 					]
 				}
@@ -3464,39 +3873,73 @@
 		},
 		{
 			"id": "welcome",
-			"title": "大きな花嫁",
+			"title": "結婚式",
 			"stage": "giant",
-			"time": "evening",
+			"time": "night",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "floor-middle",
+					"bride": "inside-door",
 					"necklace": "bride",
 					"veil": "bride",
 					"feast": "floor-middle",
-					"maid": "inside-door",
+					"maid": "floor-middle-beside",
 					"thrym": "behind-table"
 				}
 			},
 			"beats": [
 				{
-					"id": "b104",
+					"id": "b102",
 					"events": [
 						{
-							"id": "e356",
-							"do": "feel",
-							"who": "maid",
-							"mood": "glad"
+							"id": "e426",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
 						},
 						{
-							"id": "e357",
+							"id": "e427",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "calm"
+						},
+						{
+							"id": "e428",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e429",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b103",
+					"events": [
+						{
+							"id": "e430",
+							"do": "shot",
+							"how": "follow",
+							"on": "bride"
+						},
+						{
+							"id": "e431",
+							"do": "walk",
+							"who": "bride",
+							"to": "floor-middle"
+						},
+						{
+							"id": "e432",
 							"do": "look",
 							"who": "maid",
 							"at": "thrym"
 						},
 						{
-							"id": "e358",
+							"id": "e433",
 							"do": "say",
 							"who": "maid",
 							"text": "花嫁さまが、いらっしゃいました！"
@@ -3504,28 +3947,28 @@
 					]
 				},
 				{
-					"id": "b105",
+					"id": "b104",
 					"events": [
 						{
-							"id": "e359",
+							"id": "e434",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym"
+						},
+						{
+							"id": "e435",
 							"do": "feel",
 							"who": "thrym",
 							"mood": "glad"
 						},
 						{
-							"id": "e360",
+							"id": "e436",
 							"do": "look",
 							"who": "thrym",
 							"at": "bride"
 						},
 						{
-							"id": "e361",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "cheer"
-						},
-						{
-							"id": "e362",
+							"id": "e437",
 							"do": "say",
 							"who": "thrym",
 							"text": "おお、フレイヤ！　待っていたぞ！"
@@ -3533,18 +3976,61 @@
 					]
 				},
 				{
+					"id": "b105",
+					"events": [
+						{
+							"id": "e438",
+							"do": "shot",
+							"how": "face",
+							"on": "maid",
+							"shot": "at-the-door"
+						},
+						{
+							"id": "e439",
+							"do": "feel",
+							"who": "maid",
+							"mood": "calm"
+						},
+						{
+							"id": "e440",
+							"do": "look",
+							"who": "maid",
+							"at": "thrym"
+						},
+						{
+							"id": "e441",
+							"do": "say",
+							"who": "maid",
+							"text": "長い旅でしたから、まずは、お食事を。"
+						}
+					]
+				},
+				{
 					"id": "b106",
 					"events": [
 						{
-							"id": "e363",
+							"id": "e442",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e443",
+							"do": "look",
+							"who": "bride",
+							"at": "feast"
+						},
+						{
+							"id": "e444",
 							"do": "look",
 							"who": "thrym",
 							"at": "bride"
 						},
 						{
-							"id": "e364",
-							"do": "wait",
-							"long": "short"
+							"id": "e445",
+							"do": "say",
+							"who": "thrym",
+							"text": "そうか、そうか。さあ、食べてくれ！"
 						}
 					]
 				},
@@ -3552,50 +4038,18 @@
 					"id": "b107",
 					"events": [
 						{
-							"id": "e365",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "surprised"
+							"id": "e446",
+							"do": "shot",
+							"how": "push-in",
+							"shot": "medium"
 						},
 						{
-							"id": "e366",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e367",
-							"do": "say",
-							"who": "thrym",
-							"text": "……ずいぶん、大きいな。"
-						}
-					]
-				},
-				{
-					"id": "b108",
-					"events": [
-						{
-							"id": "l19",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e368",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "troubled"
-						},
-						{
-							"id": "e369",
-							"do": "look",
-							"who": "thrym",
-							"at": "maid"
-						},
-						{
-							"id": "e370",
-							"do": "say",
-							"who": "thrym",
-							"text": "……返事が、ないな。"
+							"id": "e447",
+							"do": "narrate",
+							"text": "お祝いのごちそうは、牛が一頭、鮭が八匹、蜂蜜のお酒が、大きな樽で、三つ。",
+							"voice": {
+								"read": "お祝いのごちそうは、牛が一頭、しゃけが八匹、はちみつのお酒が、大きなたるで、三つ。"
+							}
 						}
 					]
 				},
@@ -3603,92 +4057,21 @@
 					"id": "b109",
 					"events": [
 						{
-							"id": "l20",
-							"do": "light",
-							"how": "spotlight",
-							"on": "maid"
-						},
-						{
-							"id": "e371",
-							"do": "feel",
-							"who": "maid",
-							"mood": "calm"
-						},
-						{
-							"id": "e372",
-							"do": "look",
-							"who": "maid",
-							"at": "thrym"
-						},
-						{
-							"id": "e373",
-							"do": "gesture",
-							"who": "maid",
-							"how": "pray"
-						},
-						{
-							"id": "e374",
-							"do": "say",
-							"who": "maid",
-							"text": "王さまに会えたのが、うれしくて、うれしくて。声も、出ないのです。"
-						}
-					]
-				},
-				{
-					"id": "b110",
-					"events": [
-						{
-							"id": "l21",
-							"do": "light",
-							"how": "auto"
-						},
-						{
-							"id": "e375",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e376",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "pose"
-						},
-						{
-							"id": "e377",
-							"do": "say",
-							"who": "thrym",
-							"text": "うれしくて？　そうか、そうか！"
-						}
-					]
-				},
-				{
-					"id": "b111",
-					"events": [
-						{
-							"id": "e378",
+							"id": "e451",
 							"do": "shot",
-							"shot": "medium"
+							"how": "face",
+							"on": "thrym"
 						},
 						{
-							"id": "e379",
-							"do": "look",
-							"who": "bride",
-							"at": "feast"
-						},
-						{
-							"id": "e380",
+							"id": "e452",
 							"do": "feel",
-							"who": "bride",
-							"mood": "glad"
+							"who": "thrym",
+							"mood": "surprised"
 						},
 						{
-							"id": "e381",
-							"do": "narrate",
-							"text": "お祝いのごちそうは、牛が一頭、鮭が八匹、蜂蜜のお酒が、大きな樽で、三つ。もちろん、みんなで食べる分です。",
-							"voice": {
-								"read": "お祝いのごちそうは、牛が一頭、しゃけが八匹、はちみつのお酒が、大きなたるで、三つ。もちろん、みんなで食べる分です。"
-							}
+							"id": "e453",
+							"do": "wait",
+							"long": "long"
 						}
 					]
 				}
@@ -3697,292 +4080,6 @@
 		{
 			"id": "eaten",
 			"title": "八日間",
-			"stage": "giant",
-			"time": "evening",
-			"weather": "snow",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"bride": "floor-middle",
-					"necklace": "bride",
-					"veil": "bride",
-					"bones": "floor-middle",
-					"maid": "behind-table",
-					"thrym": "floor-middle-beside"
-				}
-			},
-			"beats": [
-				{
-					"id": "b112",
-					"events": [
-						{
-							"id": "e382",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e383",
-							"do": "feel",
-							"who": "bride",
-							"mood": "calm"
-						},
-						{
-							"id": "e384",
-							"do": "wait",
-							"long": "long"
-						}
-					]
-				},
-				{
-					"id": "b113",
-					"events": [
-						{
-							"id": "e385",
-							"do": "look",
-							"who": "bride",
-							"at": "bones"
-						},
-						{
-							"id": "e386",
-							"do": "narrate",
-							"text": "全部、花嫁が食べました。"
-						}
-					]
-				},
-				{
-					"id": "b114",
-					"events": [
-						{
-							"id": "e387",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "surprised"
-						},
-						{
-							"id": "e388",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "so-big"
-						},
-						{
-							"id": "e389",
-							"do": "say",
-							"who": "thrym",
-							"text": "こ、こんなに食べる花嫁は、見たことがない！"
-						}
-					]
-				},
-				{
-					"id": "b115",
-					"events": [
-						{
-							"id": "e390",
-							"do": "feel",
-							"who": "maid",
-							"mood": "calm"
-						},
-						{
-							"id": "e391",
-							"do": "look",
-							"who": "maid",
-							"at": "thrym"
-						},
-						{
-							"id": "e392",
-							"do": "gesture",
-							"who": "maid",
-							"how": "pray"
-						},
-						{
-							"id": "e393",
-							"do": "say",
-							"who": "maid",
-							"text": "フレイヤさまは、八日間、何も食べていないのです。王さまに会えるのが、うれしくて、うれしくて。"
-						}
-					]
-				},
-				{
-					"id": "b116",
-					"events": [
-						{
-							"id": "e394",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e395",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e396",
-							"do": "say",
-							"who": "thrym",
-							"text": "おれに、会えるのが！"
-						}
-					]
-				},
-				{
-					"id": "b117",
-					"events": [
-						{
-							"id": "e397",
-							"do": "narrate",
-							"text": "信じました。"
-						}
-					]
-				},
-				{
-					"id": "b118",
-					"events": [
-						{
-							"id": "e398",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e399",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e400",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e401",
-							"do": "say",
-							"who": "thrym",
-							"text": "どれ、かわいい顔を、見せておくれ。"
-						},
-						{
-							"id": "e402",
-							"do": "use",
-							"who": "thrym",
-							"what": "veil",
-							"how": "lift"
-						},
-						{
-							"id": "e403",
-							"do": "feel",
-							"who": "bride",
-							"mood": "blazing"
-						}
-					]
-				},
-				{
-					"id": "b119",
-					"events": [
-						{
-							"id": "e404",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e405",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e406",
-							"do": "startle",
-							"who": "thrym",
-							"how": "down"
-						},
-						{
-							"id": "e407",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "surprised"
-						},
-						{
-							"id": "e408",
-							"do": "say",
-							"who": "thrym",
-							"text": "うわあ！　目が、燃えている！"
-						}
-					]
-				},
-				{
-					"id": "b120",
-					"events": [
-						{
-							"id": "e409",
-							"do": "feel",
-							"who": "maid",
-							"mood": "calm"
-						},
-						{
-							"id": "e410",
-							"do": "look",
-							"who": "maid",
-							"at": "thrym"
-						},
-						{
-							"id": "e411",
-							"do": "gesture",
-							"who": "maid",
-							"how": "pray"
-						},
-						{
-							"id": "e412",
-							"do": "say",
-							"who": "maid",
-							"text": "八日間、眠っていないのです。王さまに会えるのが、うれしくて、うれしくて。"
-						}
-					]
-				},
-				{
-					"id": "b121",
-					"events": [
-						{
-							"id": "e413",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e414",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e415",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "clap"
-						},
-						{
-							"id": "e416",
-							"do": "say",
-							"who": "thrym",
-							"text": "なんと、かわいいやつだ！"
-						}
-					]
-				},
-				{
-					"id": "b122",
-					"events": [
-						{
-							"id": "e417",
-							"do": "narrate",
-							"text": "また、信じました。"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "beard",
-			"title": "ところで",
 			"stage": "giant",
 			"time": "night",
 			"weather": "snow",
@@ -3999,198 +4096,262 @@
 			},
 			"beats": [
 				{
-					"id": "b123",
+					"id": "b110",
 					"events": [
 						{
-							"id": "e418",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "calm"
-						},
-						{
-							"id": "e419",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e420",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e421",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b124",
-					"events": [
-						{
-							"id": "e422",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "surprised"
-						},
-						{
-							"id": "e423",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e424",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "think"
-						},
-						{
-							"id": "e425",
-							"do": "say",
-							"who": "thrym",
-							"text": "……ところで。ひげが、あるようだが。"
-						}
-					]
-				},
-				{
-					"id": "b125",
-					"events": [
-						{
-							"id": "e426",
+							"id": "e454",
 							"do": "shot",
+							"how": "push-in",
 							"shot": "medium"
 						},
 						{
-							"id": "e427",
-							"do": "feel",
-							"who": "maid",
-							"mood": "surprised"
-						},
-						{
-							"id": "e428",
-							"do": "look",
-							"who": "thrym",
-							"at": "maid"
-						},
-						{
-							"id": "e429",
+							"id": "e455",
 							"do": "look",
 							"who": "bride",
-							"at": "maid"
+							"at": "bones"
 						},
 						{
-							"id": "e430",
-							"do": "wait",
-							"long": "long"
+							"id": "e456",
+							"do": "look",
+							"who": "thrym",
+							"at": "bones"
+						},
+						{
+							"id": "e457",
+							"do": "narrate",
+							"text": "それを全部、花嫁が、一人で、食べました。",
+							"voice": {
+								"read": "それを全部、花嫁が、ひとりで、食べました。"
+							}
 						}
 					]
 				},
 				{
-					"id": "b126",
+					"id": "b111",
 					"events": [
 						{
-							"id": "l22",
-							"do": "light",
-							"how": "spotlight",
+							"id": "e458",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e459",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "surprised"
+						},
+						{
+							"id": "e460",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e461",
+							"do": "say",
+							"who": "thrym",
+							"text": "こ、こんなに食べる花嫁は、見たことがない！"
+						}
+					]
+				},
+				{
+					"id": "b112",
+					"events": [
+						{
+							"id": "e462",
+							"do": "shot",
+							"how": "face",
 							"on": "maid"
 						},
 						{
-							"id": "e431",
+							"id": "e463",
 							"do": "feel",
 							"who": "maid",
 							"mood": "calm"
 						},
 						{
-							"id": "e432",
+							"id": "e464",
 							"do": "look",
 							"who": "maid",
 							"at": "thrym"
 						},
 						{
-							"id": "e433",
-							"do": "gesture",
-							"who": "maid",
-							"how": "pray"
-						},
-						{
-							"id": "e434",
+							"id": "e465",
 							"do": "say",
 							"who": "maid",
-							"text": "……八日間、ひげを、そっていないのです。"
+							"text": "フレイヤさまは、八日間、何も食べていないのです。王さまに会えるのが、うれしくて、うれしくて。"
 						}
 					]
 				},
 				{
-					"id": "b127",
+					"id": "b113",
 					"events": [
 						{
-							"id": "e435",
-							"do": "wait",
-							"long": "usual"
-						}
-					]
-				},
-				{
-					"id": "b128",
-					"events": [
-						{
-							"id": "e436",
-							"do": "look",
-							"who": "maid",
-							"at": "thrym"
+							"id": "e466",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym"
 						},
 						{
-							"id": "e437",
-							"do": "say",
-							"who": "maid",
-							"text": "王さまに、会えるのが、"
-						}
-					]
-				},
-				{
-					"id": "b129",
-					"events": [
-						{
-							"id": "l23",
-							"do": "light",
-							"how": "auto"
-						},
-						{
-							"id": "e438",
+							"id": "e467",
 							"do": "feel",
 							"who": "thrym",
 							"mood": "glad"
 						},
 						{
-							"id": "e439",
+							"id": "e468",
 							"do": "look",
 							"who": "thrym",
 							"at": "bride"
 						},
 						{
-							"id": "e440",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "cheer"
-						},
-						{
-							"id": "e441",
+							"id": "e469",
 							"do": "say",
 							"who": "thrym",
-							"text": "うれしくて、うれしくて！"
+							"text": "おれに、会えるのが！"
 						}
 					]
 				},
 				{
-					"id": "b130",
+					"id": "b114",
 					"events": [
 						{
-							"id": "e442",
-							"do": "narrate",
-							"text": "とうとう、自分で言いました。"
+							"id": "e470",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e471",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e472",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e473",
+							"do": "say",
+							"who": "thrym",
+							"text": "どれ、かわいい顔を、見せておくれ。"
+						}
+					]
+				},
+				{
+					"id": "b115",
+					"events": [
+						{
+							"id": "e474",
+							"do": "shot",
+							"how": "face",
+							"on": "bride"
+						},
+						{
+							"id": "e475",
+							"do": "feel",
+							"who": "bride",
+							"mood": "blazing"
+						},
+						{
+							"id": "e476",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e477",
+							"do": "wait",
+							"long": "usual"
+						}
+					]
+				},
+				{
+					"id": "b116",
+					"events": [
+						{
+							"id": "e478",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e479",
+							"do": "startle",
+							"who": "thrym",
+							"how": "down"
+						},
+						{
+							"id": "e480",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "surprised"
+						},
+						{
+							"id": "e481",
+							"do": "say",
+							"who": "thrym",
+							"text": "うわあ！　ベールの向こうで、目が、燃えている！"
+						}
+					]
+				},
+				{
+					"id": "b117",
+					"events": [
+						{
+							"id": "e482",
+							"do": "shot",
+							"how": "face",
+							"on": "maid"
+						},
+						{
+							"id": "e483",
+							"do": "feel",
+							"who": "maid",
+							"mood": "calm"
+						},
+						{
+							"id": "e484",
+							"do": "look",
+							"who": "maid",
+							"at": "thrym"
+						},
+						{
+							"id": "e485",
+							"do": "say",
+							"who": "maid",
+							"text": "八日間、眠っていないのです。王さまに会えるのが、うれしくて、うれしくて。"
+						}
+					]
+				},
+				{
+					"id": "b118",
+					"events": [
+						{
+							"id": "e486",
+							"do": "shot",
+							"how": "push-in",
+							"on": "thrym"
+						},
+						{
+							"id": "e487",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e488",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e489",
+							"do": "say",
+							"who": "thrym",
+							"text": "なんと、かわいいやつだ！"
 						}
 					]
 				}
@@ -4215,372 +4376,7 @@
 			},
 			"beats": [
 				{
-					"id": "b131",
-					"events": [
-						{
-							"id": "e443",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e444",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e445",
-							"do": "pickUp",
-							"who": "thrym",
-							"what": "hammer"
-						},
-						{
-							"id": "e446",
-							"do": "say",
-							"who": "thrym",
-							"text": "さあ、約束の、ハンマーだ。花嫁の手に、持たせてやろう！"
-						}
-					]
-				},
-				{
-					"id": "b132",
-					"events": [
-						{
-							"id": "e447",
-							"do": "walk",
-							"who": "maid",
-							"to": "inside-door"
-						},
-						{
-							"id": "e448",
-							"do": "look",
-							"who": "maid",
-							"at": "thrym"
-						},
-						{
-							"id": "e449",
-							"do": "narrate",
-							"text": "お手伝いの娘に化けたロキが、そっと、離れていきます。"
-						},
-						{
-							"id": "e450",
-							"do": "say",
-							"who": "maid",
-							"text": "……私は、扉のそばに、いますね。"
-						}
-					]
-				},
-				{
-					"id": "b133",
-					"events": [
-						{
-							"id": "e451",
-							"do": "give",
-							"who": "thrym",
-							"what": "hammer",
-							"to": "bride"
-						},
-						{
-							"id": "e452",
-							"do": "say",
-							"who": "thrym",
-							"text": "受け取れ。掘り出すのは、たいへんだったのだ。"
-						}
-					]
-				},
-				{
-					"id": "b134",
-					"events": [
-						{
-							"id": "e453",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e454",
-							"do": "look",
-							"who": "bride",
-							"at": "hammer"
-						},
-						{
-							"id": "e455",
-							"do": "wait",
-							"long": "long"
-						}
-					]
-				},
-				{
-					"id": "b135",
-					"events": [
-						{
-							"id": "e456",
-							"do": "startle",
-							"who": "bride",
-							"how": "flinch"
-						},
-						{
-							"id": "e457",
-							"do": "narrate",
-							"text": "花嫁が、ふるえています。"
-						}
-					]
-				},
-				{
-					"id": "b136",
-					"events": [
-						{
-							"id": "e458",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "glad"
-						},
-						{
-							"id": "e459",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e460",
-							"do": "say",
-							"who": "thrym",
-							"text": "泣いているのか。そんなに、うれしいか。"
-						}
-					]
-				},
-				{
-					"id": "b137",
-					"events": [
-						{
-							"id": "e461",
-							"do": "feel",
-							"who": "bride",
-							"mood": "blazing"
-						},
-						{
-							"id": "e462",
-							"do": "use",
-							"who": "bride",
-							"what": "veil",
-							"how": "lift"
-						}
-					]
-				},
-				{
-					"id": "b138",
-					"events": [
-						{
-							"id": "e463",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e464",
-							"do": "say",
-							"who": "bride",
-							"text": "ああ。うれしくて、うれしくて。"
-						}
-					]
-				},
-				{
-					"id": "b139",
-					"events": [
-						{
-							"id": "e465",
-							"do": "feel",
-							"who": "thrym",
-							"mood": "surprised"
-						},
-						{
-							"id": "e466",
-							"do": "startle",
-							"who": "thrym",
-							"how": "back"
-						},
-						{
-							"id": "e467",
-							"do": "say",
-							"who": "thrym",
-							"text": "その、太い声は……！"
-						}
-					]
-				},
-				{
-					"id": "b140",
-					"events": [
-						{
-							"id": "e468",
-							"do": "look",
-							"who": "thrym",
-							"at": "bride"
-						},
-						{
-							"id": "e469",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "count"
-						},
-						{
-							"id": "e470",
-							"do": "say",
-							"who": "thrym",
-							"text": "大食い。燃える目。ひげ……。",
-							"voice": {
-								"read": "おおぐい。もえる目。ひげ……。"
-							}
-						}
-					]
-				},
-				{
-					"id": "b141",
-					"events": [
-						{
-							"id": "e471",
-							"do": "wait",
-							"long": "short"
-						}
-					]
-				},
-				{
-					"id": "b142",
-					"events": [
-						{
-							"id": "e472",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e473",
-							"do": "gesture",
-							"who": "thrym",
-							"how": "point",
-							"to": "bride"
-						},
-						{
-							"id": "e474",
-							"do": "say",
-							"who": "thrym",
-							"text": "まさか、トール！"
-						}
-					]
-				},
-				{
-					"id": "b143",
-					"events": [
-						{
-							"id": "e475",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e476",
-							"do": "feel",
-							"who": "bride",
-							"mood": "blazing"
-						},
-						{
-							"id": "e477",
-							"do": "look",
-							"who": "bride",
-							"at": "thrym"
-						},
-						{
-							"id": "e478",
-							"do": "startle",
-							"who": "thrym",
-							"how": "totter"
-						},
-						{
-							"id": "e479",
-							"do": "say",
-							"who": "bride",
-							"text": "おれの、ハンマーだ！"
-						}
-					]
-				},
-				{
-					"id": "b144",
-					"events": [
-						{
-							"id": "e480",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e481",
-							"do": "use",
-							"who": "bride",
-							"what": "hammer",
-							"how": "swing"
-						},
-						{
-							"id": "e482",
-							"do": "cast",
-							"how": "thunder",
-							"on": "hammer",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e483",
-							"do": "say",
-							"who": "thrym",
-							"text": "ま、待て！"
-						}
-					]
-				},
-				{
-					"id": "b145",
-					"events": [
-						{
-							"id": "e484",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e485",
-							"do": "cast",
-							"how": "thunder",
-							"on": "thrym",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e486",
-							"do": "cast",
-							"how": "thunder",
-							"on": "behind-table",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e487",
-							"do": "startle",
-							"who": "thrym",
-							"how": "down"
-						},
-						{
-							"id": "e488",
-							"do": "startle",
-							"who": "maid",
-							"how": "back"
-						},
-						{
-							"id": "e489",
-							"do": "say",
-							"who": "thrym",
-							"text": "うわあああ！"
-						}
-					]
-				},
-				{
-					"id": "b146",
+					"id": "b119",
 					"events": [
 						{
 							"id": "e490",
@@ -4589,40 +4385,391 @@
 						},
 						{
 							"id": "e491",
-							"do": "say",
+							"do": "feel",
 							"who": "thrym",
-							"text": "……ひげの時に、気づくべきだった。"
-						}
-					]
-				},
-				{
-					"id": "b147",
-					"events": [
+							"mood": "glad"
+						},
 						{
 							"id": "e492",
-							"do": "shot",
-							"shot": "wide"
+							"do": "look",
+							"who": "thrym",
+							"at": "hammer"
 						},
 						{
 							"id": "e493",
-							"do": "startle",
+							"do": "pickUp",
 							"who": "thrym",
-							"how": "flat"
+							"what": "hammer"
+						},
+						{
+							"id": "e494",
+							"do": "say",
+							"who": "thrym",
+							"text": "さあ、約束の、ハンマーだ。"
 						}
 					]
 				},
 				{
-					"id": "b148",
+					"id": "b120",
 					"events": [
 						{
-							"id": "e494",
+							"id": "e495",
+							"do": "shot",
+							"how": "follow",
+							"on": "maid"
+						},
+						{
+							"id": "e496",
+							"do": "walk",
+							"who": "maid",
+							"to": "inside-door"
+						},
+						{
+							"id": "e497",
+							"do": "look",
+							"who": "maid",
+							"at": "thrym"
+						},
+						{
+							"id": "e498",
+							"do": "narrate",
+							"text": "お手伝いの娘に化けたロキが、そっと、離れていきます。"
+						}
+					]
+				},
+				{
+					"id": "b121",
+					"events": [
+						{
+							"id": "e499",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e500",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e501",
+							"do": "give",
+							"who": "thrym",
+							"what": "hammer",
+							"to": "bride"
+						},
+						{
+							"id": "e502",
+							"do": "say",
+							"who": "thrym",
+							"text": "受け取れ、おれの、花嫁よ。"
+						}
+					]
+				},
+				{
+					"id": "b122",
+					"events": [
+						{
+							"id": "e503",
+							"do": "shot",
+							"how": "push-in",
+							"on": "bride"
+						},
+						{
+							"id": "e504",
+							"do": "look",
+							"who": "bride",
+							"at": "hammer"
+						},
+						{
+							"id": "e505",
+							"do": "wait",
+							"long": "long"
+						}
+					]
+				},
+				{
+					"id": "b123",
+					"events": [
+						{
+							"id": "e506",
+							"do": "shot",
+							"how": "face",
+							"on": "bride"
+						},
+						{
+							"id": "e507",
+							"do": "startle",
+							"who": "bride",
+							"how": "flinch"
+						},
+						{
+							"id": "e508",
+							"do": "narrate",
+							"text": "花嫁が、ふるえています。"
+						}
+					]
+				},
+				{
+					"id": "b124",
+					"events": [
+						{
+							"id": "e509",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym"
+						},
+						{
+							"id": "e510",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "glad"
+						},
+						{
+							"id": "e511",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e512",
+							"do": "say",
+							"who": "thrym",
+							"text": "泣いているのか。そんなに、うれしいか。"
+						}
+					]
+				},
+				{
+					"id": "b125",
+					"events": [
+						{
+							"id": "e513",
+							"do": "shot",
+							"how": "face",
+							"on": "bride"
+						},
+						{
+							"id": "e514",
+							"do": "feel",
+							"who": "bride",
+							"mood": "blazing"
+						},
+						{
+							"id": "e515",
+							"do": "use",
+							"who": "bride",
+							"what": "veil",
+							"how": "lift"
+						}
+					]
+				},
+				{
+					"id": "b126",
+					"events": [
+						{
+							"id": "e516",
+							"do": "shot",
+							"how": "face",
+							"on": "bride"
+						},
+						{
+							"id": "e517",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e518",
+							"do": "say",
+							"who": "bride",
+							"text": "ああ。うれしくて、うれしくて。"
+						}
+					]
+				},
+				{
+					"id": "b127",
+					"events": [
+						{
+							"id": "e519",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym"
+						},
+						{
+							"id": "e520",
+							"do": "feel",
+							"who": "thrym",
+							"mood": "surprised"
+						},
+						{
+							"id": "e521",
+							"do": "look",
+							"who": "thrym",
+							"at": "bride"
+						},
+						{
+							"id": "e522",
+							"do": "say",
+							"who": "thrym",
+							"text": "その、太い声は……！"
+						}
+					]
+				},
+				{
+					"id": "b128",
+					"events": [
+						{
+							"id": "e523",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e524",
+							"do": "gesture",
+							"who": "thrym",
+							"how": "point",
+							"to": "bride"
+						},
+						{
+							"id": "e525",
+							"do": "say",
+							"who": "thrym",
+							"text": "まさか、トール！"
+						}
+					]
+				},
+				{
+					"id": "b129",
+					"events": [
+						{
+							"id": "e526",
+							"do": "shot",
+							"how": "push-in",
+							"on": "bride"
+						},
+						{
+							"id": "e527",
+							"do": "feel",
+							"who": "bride",
+							"mood": "blazing"
+						},
+						{
+							"id": "e528",
+							"do": "look",
+							"who": "bride",
+							"at": "thrym"
+						},
+						{
+							"id": "e529",
+							"do": "say",
+							"who": "bride",
+							"text": "おれの、ハンマーだ！"
+						}
+					]
+				},
+				{
+					"id": "b130",
+					"events": [
+						{
+							"id": "e530",
+							"do": "shot",
+							"shot": "medium"
+						},
+						{
+							"id": "e531",
+							"do": "use",
+							"who": "bride",
+							"what": "hammer",
+							"how": "swing"
+						},
+						{
+							"id": "e532",
+							"do": "cast",
+							"how": "thunder",
+							"on": "hammer",
+							"values": {
+								"size": 1.5
+							}
+						},
+						{
+							"id": "e533",
+							"do": "startle",
+							"who": "thrym",
+							"how": "totter"
+						},
+						{
+							"id": "e534",
+							"do": "say",
+							"who": "thrym",
+							"text": "ま、待て！"
+						}
+					]
+				},
+				{
+					"id": "b131",
+					"events": [
+						{
+							"id": "e535",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e495",
+							"id": "e536",
+							"do": "cast",
+							"how": "thunder",
+							"on": "thrym",
+							"values": {
+								"size": 1.5
+							}
+						},
+						{
+							"id": "e537",
+							"do": "cast",
+							"how": "thunder",
+							"on": "behind-table",
+							"values": {
+								"size": 1.5
+							}
+						},
+						{
+							"id": "e538",
+							"do": "startle",
+							"who": "thrym",
+							"how": "down"
+						},
+						{
+							"id": "e539",
+							"do": "startle",
+							"who": "maid",
+							"how": "back"
+						},
+						{
+							"id": "e540",
+							"do": "say",
+							"who": "thrym",
+							"text": "うわあああ！"
+						}
+					]
+				},
+				{
+					"id": "b132",
+					"events": [
+						{
+							"id": "e541",
+							"do": "shot",
+							"how": "face",
+							"on": "thrym"
+						},
+						{
+							"id": "e542",
+							"do": "startle",
+							"who": "thrym",
+							"how": "flat"
+						},
+						{
+							"id": "e543",
 							"do": "narrate",
-							"text": "気がついた王さまは、もう二度と、盗みを、しませんでした。"
+							"text": "命は、助かりました。けれど、巨人の王さまは、もう二度と、盗みを、しませんでした。"
 						}
 					]
 				}
@@ -4630,468 +4777,119 @@
 		},
 		{
 			"id": "home",
-			"title": "笑いたければ、笑え",
-			"stage": "yard",
+			"title": "帰り道",
+			"stage": "mountain-trail",
 			"time": "morning",
 			"weather": "snow",
 			"seen": "by-rule",
 			"begins": {
 				"at": {
-					"bride": "centre-beside",
-					"hammer": "bride",
-					"necklace": "bride",
-					"veil": "bride",
-					"freyja": "right",
-					"heimdall": "centre",
-					"loki": "left",
-					"jotun": "back"
-				},
-				"are": {
-					"veil": "raised"
+					"thor": "trail-start",
+					"hammer": "thor",
+					"loki": "trail-start-beside"
 				}
 			},
 			"beats": [
 				{
-					"id": "b149",
+					"id": "b133",
 					"events": [
-						{
-							"id": "l24",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e496",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e497",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "glad"
-						},
-						{
-							"id": "e498",
-							"do": "look",
-							"who": "freyja",
-							"at": "bride"
-						},
-						{
-							"id": "e499",
-							"do": "look",
-							"who": "bride",
-							"at": "freyja"
-						},
-						{
-							"id": "e500",
-							"do": "gesture",
-							"who": "freyja",
-							"how": "wave"
-						},
-						{
-							"id": "e501",
-							"do": "say",
-							"who": "freyja",
-							"text": "お帰りなさい！　追い返しても、追い返しても、来るの。足が、くたくたよ。"
-						}
-					]
-				},
-				{
-					"id": "b150",
-					"events": [
-						{
-							"id": "e502",
-							"do": "feel",
-							"who": "freyja",
-							"mood": "calm"
-						},
-						{
-							"id": "e503",
-							"do": "look",
-							"who": "freyja",
-							"at": "bride"
-						},
-						{
-							"id": "e504",
-							"do": "say",
-							"who": "freyja",
-							"text": "……まだ、その服なの？"
-						}
-					]
-				},
-				{
-					"id": "b151",
-					"events": [
-						{
-							"id": "e505",
-							"do": "feel",
-							"who": "bride",
-							"mood": "calm"
-						},
-						{
-							"id": "e506",
-							"do": "look",
-							"who": "bride",
-							"at": "freyja"
-						},
-						{
-							"id": "e507",
-							"do": "say",
-							"who": "bride",
-							"text": "動きやすい。"
-						}
-					]
-				},
-				{
-					"id": "b152",
-					"events": [
-						{
-							"id": "e508",
-							"do": "feel",
-							"who": "jotun",
-							"mood": "laughing"
-						},
-						{
-							"id": "e509",
-							"do": "look",
-							"who": "jotun",
-							"at": "bride"
-						},
-						{
-							"id": "e510",
-							"do": "gesture",
-							"who": "jotun",
-							"how": "laugh"
-						},
-						{
-							"id": "e511",
-							"do": "feel",
-							"who": "heimdall",
-							"mood": "troubled"
-						},
-						{
-							"id": "e512",
-							"do": "look",
-							"who": "heimdall",
-							"at": "jotun"
-						},
-						{
-							"id": "e513",
-							"do": "say",
-							"who": "heimdall",
-							"text": "あの……。今も、来ています。その服を見て、笑っています。"
-						}
-					]
-				},
-				{
-					"id": "b153",
-					"events": [
-						{
-							"id": "e514",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e515",
-							"do": "look",
-							"who": "heimdall",
-							"at": "bride"
-						},
-						{
-							"id": "e516",
-							"do": "look",
-							"who": "freyja",
-							"at": "bride"
-						},
-						{
-							"id": "e517",
-							"do": "look",
-							"who": "loki",
-							"at": "bride"
-						},
-						{
-							"id": "e518",
-							"do": "wait",
-							"long": "long"
-						}
-					]
-				},
-				{
-					"id": "b154",
-					"events": [
-						{
-							"id": "l25",
-							"do": "light",
-							"how": "spotlight",
-							"on": "bride"
-						},
-						{
-							"id": "e519",
-							"do": "feel",
-							"who": "bride",
-							"mood": "calm"
-						},
-						{
-							"id": "e520",
-							"do": "look",
-							"who": "bride",
-							"at": "jotun"
-						},
-						{
-							"id": "e521",
-							"do": "say",
-							"who": "bride",
-							"text": "笑いたければ、笑え。"
-						}
-					]
-				},
-				{
-					"id": "b155",
-					"events": [
-						{
-							"id": "l26",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e522",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e523",
-							"do": "cast",
-							"who": "jotun",
-							"how": "earth",
-							"on": "bench",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e524",
-							"do": "startle",
-							"who": "freyja",
-							"how": "flinch"
-						},
-						{
-							"id": "e525",
-							"do": "look",
-							"who": "heimdall",
-							"at": "jotun"
-						},
-						{
-							"id": "e526",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "flinch"
-						},
-						{
-							"id": "e527",
-							"do": "say",
-							"who": "heimdall",
-							"text": "岩も、投げてきます！"
-						}
-					]
-				},
-				{
-					"id": "b156",
-					"events": [
-						{
-							"id": "e528",
-							"do": "feel",
-							"who": "bride",
-							"mood": "angry"
-						},
-						{
-							"id": "e529",
-							"do": "look",
-							"who": "bride",
-							"at": "jotun"
-						},
-						{
-							"id": "e530",
-							"do": "say",
-							"who": "bride",
-							"text": "それは、だめだ。"
-						}
-					]
-				},
-				{
-					"id": "b157",
-					"events": [
-						{
-							"id": "e531",
-							"do": "shot",
-							"shot": "wide"
-						},
-						{
-							"id": "e532",
-							"do": "say",
-							"who": "bride",
-							"text": "もう、来るな！"
-						},
-						{
-							"id": "e533",
-							"do": "use",
-							"who": "bride",
-							"what": "hammer",
-							"how": "swing"
-						},
-						{
-							"id": "e534",
-							"do": "cast",
-							"how": "thunder",
-							"on": "jotun",
-							"values": {
-								"size": 1.5
-							}
-						},
-						{
-							"id": "e535",
-							"do": "feel",
-							"who": "jotun",
-							"mood": "surprised"
-						},
-						{
-							"id": "e536",
-							"do": "startle",
-							"who": "jotun",
-							"how": "down"
-						},
-						{
-							"id": "e537",
-							"do": "startle",
-							"who": "heimdall",
-							"how": "flinch"
-						},
-						{
-							"id": "e538",
-							"do": "startle",
-							"who": "loki",
-							"how": "flinch"
-						},
-						{
-							"id": "e539",
-							"do": "startle",
-							"who": "freyja",
-							"how": "back"
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "kept",
-			"title": "約束",
-			"stage": "yard",
-			"time": "morning",
-			"weather": "snow",
-			"seen": "by-rule",
-			"begins": {
-				"at": {
-					"bride": "centre-beside",
-					"hammer": "bride",
-					"necklace": "bride",
-					"veil": "bride",
-					"freyja": "right",
-					"heimdall": "left",
-					"loki": "centre"
-				},
-				"are": {
-					"veil": "raised"
-				}
-			},
-			"beats": [
-				{
-					"id": "b158",
-					"events": [
-						{
-							"id": "l27",
-							"do": "light",
-							"how": "off"
-						},
-						{
-							"id": "e540",
-							"do": "shot",
-							"shot": "medium"
-						},
-						{
-							"id": "e541",
-							"do": "wait",
-							"long": "short"
-						}
-					]
-				},
-				{
-					"id": "b159",
-					"events": [
-						{
-							"id": "e542",
-							"do": "feel",
-							"who": "loki",
-							"mood": "calm"
-						},
-						{
-							"id": "e543",
-							"do": "look",
-							"who": "loki",
-							"at": "bride"
-						},
 						{
 							"id": "e544",
-							"do": "say",
-							"who": "loki",
-							"text": "強いのは、ハンマーだと、思っていました。"
-						}
-					]
-				},
-				{
-					"id": "b160",
-					"events": [
+							"do": "shot",
+							"how": "follow",
+							"on": "thor",
+							"shot": "from-the-trail-end"
+						},
 						{
 							"id": "e545",
-							"do": "feel",
-							"who": "bride",
-							"mood": "calm"
+							"do": "walk",
+							"who": "thor",
+							"to": "trail-middle"
 						},
 						{
 							"id": "e546",
-							"do": "look",
-							"who": "bride",
-							"at": "loki"
+							"do": "walk",
+							"who": "loki",
+							"to": "trail-middle-beside",
+							"beside": "thor"
 						},
 						{
 							"id": "e547",
+							"do": "narrate",
+							"text": "トールの雷が、巨人の王さまを倒した。その話は、すぐに広まり、もう、だれも、村を取りに、来なくなりました。"
+						},
+						{
+							"id": "e548",
 							"do": "say",
-							"who": "bride",
+							"who": "loki",
+							"text": "強いのは、ハンマーのほうだと、思っていました。"
+						}
+					]
+				},
+				{
+					"id": "b134",
+					"events": [
+						{
+							"id": "e549",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
+						},
+						{
+							"id": "e550",
+							"do": "feel",
+							"who": "thor",
+							"mood": "calm"
+						},
+						{
+							"id": "e551",
+							"do": "look",
+							"who": "thor",
+							"at": "loki"
+						},
+						{
+							"id": "e552",
+							"do": "look",
+							"who": "loki",
+							"at": "thor"
+						},
+						{
+							"id": "e553",
+							"do": "say",
+							"who": "thor",
 							"text": "違うのか。"
 						}
 					]
 				},
 				{
-					"id": "b161",
+					"id": "b135",
 					"events": [
 						{
-							"id": "l28",
-							"do": "light",
-							"how": "spotlight",
+							"id": "e554",
+							"do": "shot",
+							"how": "over-shoulder",
 							"on": "loki"
 						},
 						{
-							"id": "e548",
+							"id": "e555",
 							"do": "feel",
 							"who": "loki",
-							"mood": "glad"
+							"mood": "calm"
 						},
 						{
-							"id": "e549",
+							"id": "e556",
 							"do": "look",
 							"who": "loki",
-							"at": "bride"
+							"at": "thor"
 						},
 						{
-							"id": "e550",
+							"id": "e557",
+							"do": "look",
+							"who": "thor",
+							"at": "loki"
+						},
+						{
+							"id": "e558",
 							"do": "say",
 							"who": "loki",
 							"text": "そのハンマーを取り返したのは、笑われてもいい、と決めた、あなたです。"
@@ -5099,134 +4897,63 @@
 					]
 				},
 				{
-					"id": "b162",
+					"id": "b136",
 					"events": [
 						{
-							"id": "l29",
-							"do": "light",
-							"how": "off"
+							"id": "e559",
+							"do": "shot",
+							"how": "face",
+							"on": "thor"
 						},
 						{
-							"id": "e551",
+							"id": "e560",
 							"do": "feel",
-							"who": "bride",
+							"who": "thor",
 							"mood": "glad"
 						},
 						{
-							"id": "e552",
+							"id": "e561",
 							"do": "look",
-							"who": "bride",
+							"who": "thor",
 							"at": "loki"
 						},
 						{
-							"id": "e553",
+							"id": "e562",
 							"do": "wait",
 							"long": "usual"
 						}
 					]
 				},
 				{
-					"id": "b163",
+					"id": "b137",
 					"events": [
-						{
-							"id": "e554",
-							"do": "feel",
-							"who": "bride",
-							"mood": "troubled"
-						},
-						{
-							"id": "e555",
-							"do": "look",
-							"who": "bride",
-							"at": "loki"
-						},
-						{
-							"id": "e556",
-							"do": "gesture",
-							"who": "bride",
-							"how": "hush"
-						},
-						{
-							"id": "e557",
-							"do": "say",
-							"who": "bride",
-							"text": "……ただし。ひげを、八日間そっていない、とは、だれにも言うな。毎日、手入れをしているんだ。"
-						}
-					]
-				},
-				{
-					"id": "b164",
-					"events": [
-						{
-							"id": "e558",
-							"do": "feel",
-							"who": "loki",
-							"mood": "calm"
-						},
-						{
-							"id": "e559",
-							"do": "look",
-							"who": "loki",
-							"at": "bride"
-						},
-						{
-							"id": "e560",
-							"do": "gesture",
-							"who": "loki",
-							"how": "bow"
-						},
-						{
-							"id": "e561",
-							"do": "say",
-							"who": "loki",
-							"text": "もちろんです。"
-						}
-					]
-				},
-				{
-					"id": "b165",
-					"events": [
-						{
-							"id": "e562",
-							"do": "shot",
-							"shot": "medium"
-						},
 						{
 							"id": "e563",
-							"do": "feel",
-							"who": "loki",
-							"mood": "smirk"
-						},
-						{
-							"id": "e564",
-							"do": "look",
-							"who": "loki",
-							"at": "bride"
-						},
-						{
-							"id": "e565",
-							"do": "narrate",
-							"text": "この話は、七百年以上前の本に、残っています。でも、ひげの言い訳は、どこにも、書いてありません。ロキが、約束を守ったからです。"
-						}
-					]
-				},
-				{
-					"id": "b166",
-					"events": [
-						{
-							"id": "e566",
 							"do": "shot",
 							"shot": "wide"
 						},
 						{
-							"id": "e567",
-							"do": "wait",
-							"long": "short"
+							"id": "e564",
+							"do": "walk",
+							"who": "thor",
+							"to": "trail-end"
 						},
 						{
-							"id": "e568",
+							"id": "e565",
+							"do": "walk",
+							"who": "loki",
+							"to": "trail-end-beside",
+							"beside": "thor"
+						},
+						{
+							"id": "e566",
 							"do": "narrate",
-							"text": "……というのは、このお芝居の創作、作った話です。村へ来る大きな巨人も、昼寝も、帰ってからの話も、作りました。花嫁のふりをして、ハンマーを取り返す所は、北の国の、本当にある神話です。"
+							"text": "七百年以上前の本に残る、北の国の神話です。トールが花嫁に化けて、ハンマーを取り返すのは、元の話のとおり。"
+						},
+						{
+							"id": "e567",
+							"do": "narrate",
+							"text": "村へ来る大きな巨人や、雪の夜や、帰り道の話は、創作、作った話です。元の話では、巨人の王さまは、助かりません。"
 						}
 					]
 				}

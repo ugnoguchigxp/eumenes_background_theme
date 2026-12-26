@@ -4,7 +4,7 @@ import { drawnModel } from "../../src/props/modelled";
 import type { ModelName } from "../../src/props/modelled/plans";
 
 export type Look = { name: ModelName; asked: Record<string, string> };
-/** Degrees round it, and how far its lid is open. */
+/** Degrees round it, and how far its lid is open; what runs by itself has then run three seconds. */
 const views = [
 	[0, 0],
 	[32, 0],
@@ -39,6 +39,7 @@ async function draw(all: Look[]) {
 		for (const [column, [turn, open]] of views.entries()) {
 			drawn.opens?.set(open);
 			drawn.turns?.(open);
+			drawn.runs?.(3 * open);
 			drawn.object.updateMatrixWorld(true);
 			const a = (turn * Math.PI) / 180;
 			// (As high above it as those who watch are.)

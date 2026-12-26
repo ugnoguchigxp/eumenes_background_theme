@@ -1,11 +1,12 @@
 /** A room (../../rooms) put into piles for the stage to draw, each corner with how much of the light from all round gets to it. */
 import type { P, RoomPlan } from "../../algorithms/rooms";
-import { wallAt } from "../../algorithms/rooms";
+import { inside, wallAt } from "../../algorithms/rooms";
 import type { Mesh } from "../../algorithms/mesh";
 import type { V } from "../../algorithms/vector";
 import { createPile, type Heap } from "../../parts/household/pile";
 import { roomNumber, type RoomStuff } from "../../parts/rooms/kinds";
 import type { Room } from "../../rooms";
+import type { RoomBuilt } from "../room";
 import { createHeap } from "../shapes";
 
 const SAME = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -125,6 +126,7 @@ export type Heaps = {
 	lids: Heap[];
 	clear: Heap[];
 	casting: Heap[];
+	near: NonNullable<RoomBuilt["near"]>;
 };
 /** `things`: what stands on the floor. */
 export function heapsOf(
@@ -138,18 +140,23 @@ export function heapsOf(
 		solid: createHeap(roomNumber, chance),
 		clear: createPile(),
 		unseen: createPile(),
+		nearWalls: createPile(),
+		nearSolid: createHeap(roomNumber, chance),
 	};
-	for (const { name, role, stuff, shape } of pieces) {
-		const pile =
-			role === "floor"
-				? piles.floor
-				: role === "wall"
-					? piles.walls
-					: role === "clear"
-						? piles.clear
-						: role === "unseen"
-							? piles.unseen
-							: piles.solid;
+	// (Those last: all others get the same numbers by chance as without them.)
+	for (const { name, role, stuff, shape, near } of pieces.toSorted(
+		(a, b) => Number(!!a.near) - Number(!!b.near),
+	)) {
+		const usual = {
+			floor: piles.floor,
+			wall: piles.walls,
+			solid: piles.solid,
+			clear: piles.clear,
+			unseen: piles.unseen,
+		};
+		const pile = (
+			near ? { ...usual, wall: piles.nearWalls, solid: piles.nearSolid } : usual
+		)[role];
 		pile.add(
 			{
 				stuff: roomNumber[stuff],
@@ -172,9 +179,15 @@ export function heapsOf(
 		solid: piles.solid.heap(),
 		clear: piles.clear.heap(),
 		unseen: piles.unseen.heap(),
+		nearWalls: piles.nearWalls.heap(),
+		nearSolid: piles.nearSolid.heap(),
 	};
 	const open = openness(plan, over, things);
-	for (const { position, normal } of [heaps.floor, heaps.walls])
+	for (const { position, normal } of [
+		heaps.floor,
+		heaps.walls,
+		heaps.nearWalls,
+	])
 		for (let i = 0; i < position.length / 3; i++) {
 			if (normal[i * 4 + 3]) continue;
 			const [at, look] = [position, normal].map((list, k) =>
@@ -182,7 +195,7 @@ export function heapsOf(
 			) as unknown as [V, V];
 			normal[i * 4 + 3] = Math.round(127 * Math.max(0.1, open(at, look)));
 		}
-	for (const { normal } of [heaps.solid, heaps.clear])
+	for (const { normal } of [heaps.solid, heaps.clear, heaps.nearSolid])
 		for (let i = 3; i < normal.length; i += 4) normal[i] ||= 127;
 	return {
 		floor: heaps.floor,
@@ -190,5 +203,10 @@ export function heapsOf(
 		lids: [heaps.walls],
 		clear: heaps.clear.index.length ? [heaps.clear] : [],
 		casting: [heaps.walls, heaps.solid, heaps.unseen],
+		near: {
+			drawn: [heaps.nearSolid],
+			lids: [heaps.nearWalls],
+			seenFrom: ([x, , z]) => inside(plan.outline, [x, z]),
+		},
 	};
 }

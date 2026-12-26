@@ -2,6 +2,7 @@
 import { BOWS, STRINGS } from "./archery";
 import { BLOWS } from "./blows";
 import { BITES, CHORES } from "./chores";
+import { digLong } from "./digging";
 import { DRESSES, PARTS } from "./dressing";
 import { POCKETS } from "./pocketing";
 
@@ -19,6 +20,8 @@ export const USES = {
 	parry: 2.1,
 	drive: 4.8,
 	toast: 4.6,
+	// (At the least: whoever digs does so until nobody speaks any more.)
+	dig: digLong(0),
 	...BOWS,
 	...CHORES,
 	...DRESSES,
@@ -45,6 +48,7 @@ export const TURNS: Readonly<
 	bend: [0, 0],
 	string: [STRINGS[0] / BOWS.string, STRINGS[1] / BOWS.string],
 	shoot: [0, 0],
+	dig: [0, 0],
 	...BITES,
 	...PARTS,
 };

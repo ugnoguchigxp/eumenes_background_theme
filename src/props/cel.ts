@@ -130,8 +130,8 @@ const SHINE = /* glsl */ `
 	outgoingLight *= 1.0 + celMetal * (0.5 * sky * mix(0.5, 1.0, lit) - 0.34 * ground);
 	outgoingLight += 0.1 * celMetal * sky * lit;`;
 
-/** The shell behind a shape that shows as the line round it. */
-function lined() {
+/** The shell behind a shape that shows as the line round it; of one that bones move, where they have it. */
+export function lined() {
 	const material = new MeshBasicMaterial({
 		vertexColors: true,
 		side: BackSide,
@@ -141,7 +141,11 @@ function lined() {
 			"#include <project_vertex>",
 			/* glsl */ `{
 				vec4 seen = modelViewMatrix * vec4(transformed, 1.0);
-				transformed += normalize(normal) * ${LINE} * -seen.z;
+				#ifdef USE_SKINNING
+					transformed += normalize(objectNormal) * ${LINE} * -seen.z;
+				#else
+					transformed += normalize(normal) * ${LINE} * -seen.z;
+				#endif
 			}
 			#include <project_vertex>`,
 		);
@@ -249,10 +253,14 @@ type Piece = {
 	metal: number;
 	map?: Texture;
 	printed?: boolean;
+	/** It gives light by itself: so many times brighter than what light falls on. */
+	glows?: number;
 };
 /** What shade makes of a stuff, and of a metal, which has more dark in it. */
 export const SHADE = [0.6, 0.56, 0.6] as const;
 export const METAL_SHADE = [0.5, 0.46, 0.53] as const;
+/** What gives light by itself has hardly a side in shade. */
+const GLOW = [0.86, 0.8, 0.74] as const;
 /** A picture is there to be seen, whatever light falls on it: it is held upright, where the sun hardly gets. */
 const PICTURE_SHADE = [0.92, 0.9, 0.92] as const;
 const PICTURE = 1.35;
@@ -262,12 +270,21 @@ export function celledPieces(pieces: readonly Piece[]) {
 	const object = new Group();
 	const line = lined();
 	const gone: { dispose(): void }[] = [line];
-	for (const { geometry, colour, metal, map, printed } of pieces) {
+	for (const { geometry, colour, metal, map, printed, glows } of pieces) {
 		// Printing on a solid object shares its light and its outline.
 		const picture = map && !printed;
 		const material = painted({
-			shade: picture ? PICTURE_SHADE : metal > 0.3 ? METAL_SHADE : SHADE,
-			colour: picture ? colour.clone().multiplyScalar(PICTURE) : colour,
+			shade: glows
+				? GLOW
+				: picture
+					? PICTURE_SHADE
+					: metal > 0.3
+						? METAL_SHADE
+						: SHADE,
+			colour:
+				picture || glows
+					? colour.clone().multiplyScalar(glows ?? PICTURE)
+					: colour,
 			metal,
 			...(map && { map }),
 		});

@@ -6,8 +6,8 @@
  * The model is CLAP (https://huggingface.co/laion/clap-htsat-unfused, 620 MB). It is fetched once, and lies in
  * downloads/clap. python3 has to have numpy, torch and transformers; ffmpeg reads the sounds.
  */
-import { mkdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import { fetched, python } from "./fetched";
 import { recordingsOf, takesOf } from "./score";
 import { scoreOf } from "./score-of";
 
@@ -71,39 +71,16 @@ if (!takes.length)
 		"no sound of it is over at once or goes on steadily: there is nothing to compare",
 	);
 
-mkdirSync(home, { recursive: true });
-await Promise.all(
-	Object.entries(files).map(async ([name, print]) => {
-		const file = Bun.file(join(home, name));
-		if (await file.exists()) return;
-		console.log(`fetching ${name}`);
-		const answer = await fetch(from + name);
-		if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
-		const bytes = await answer.bytes();
-		if (new Bun.CryptoHasher("sha256").update(bytes).digest("hex") !== print)
-			throw new Error(`${name} is no longer the one that this was made with`);
-		// (Whatever has its name is whole: this may be broken off, or be run twice at once.)
-		const part = join(home, `${name}.${process.pid}`);
-		await Bun.write(part, bytes);
-		renameSync(part, join(home, name));
-	}),
+await fetched(
+	home,
+	Object.fromEntries(
+		Object.entries(files).map(([name, print]) => [name, [from + name, print]]),
+	),
 );
-
-const run = Bun.spawn(
-	["python3", "-I", join(import.meta.dir, "like.py"), home],
-	{
-		stdin: new Blob([
-			JSON.stringify({ words, files: takes.map(({ file }) => file) }),
-		]),
-		stdout: "pipe",
-		stderr: "pipe",
-	},
-);
-const [told, why] = await Promise.all([
-	new Response(run.stdout).text(),
-	new Response(run.stderr).text(),
-]);
-if (await run.exited) throw new Error(why);
+const told = await python(["-I", join(import.meta.dir, "like.py"), home], {
+	words,
+	files: takes.map(({ file }) => file),
+});
 const rows = JSON.parse(told) as number[][];
 for (const [i, { take, own }] of takes.entries()) {
 	const row = rows[i]!;

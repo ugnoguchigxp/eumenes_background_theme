@@ -21,7 +21,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import { Quaternion } from "three";
 import type { MadeAnimal } from "./animal";
 import type { AnimalBank } from "./model";
-import { buildAllMotions } from "./motion";
+import { buildAllMotions, type AnimalMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
 import { BONE_COUNT, BONE_NAMES, BONE_PARENTS } from "./rig";
 import { ANIMAL_OUTLINE_COLOUR, outlineWidthFor } from "./toon";
@@ -337,6 +337,7 @@ export async function exportAnimalGlb(
 	bank: AnimalBank,
 	animal: MadeAnimal,
 	plain = false,
+	extra: readonly AnimalMotion<string>[] = [],
 ): Promise<Uint8Array> {
 	await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 	const family = bank.families[animal.family];
@@ -808,16 +809,17 @@ export async function exportAnimalGlb(
 		animal.shoulderHeight,
 	);
 	const tmpQ = new Quaternion();
-	for (const m of motions) {
+	for (const m of [...motions, ...extra]) {
+		const precise = m.name === "walk" || extra.includes(m);
 		const anim = doc.createAnimation(m.name);
 		anim.setExtras({
 			speed: Number(m.speed.toFixed(4)),
 			seconds: Number(m.seconds.toFixed(4)),
 		});
-		const frames =
-			m.name === "walk"
-				? 8 * Math.max(2, Math.round((m.seconds * 30) / 8))
-				: Math.max(6, Math.round(m.seconds * (m.speed > 0 ? 14 : 6)));
+		const frames = precise
+			? 8 *
+				Math.max(m.name === "walk" ? 2 : 4, Math.round((m.seconds * 30) / 8))
+			: Math.max(6, Math.round(m.seconds * (m.speed > 0 ? 14 : 6)));
 		const times = new Float32Array(frames + 1);
 		const rootTrans = new Float32Array((frames + 1) * 3);
 		const activeBones = new Set<number>();
@@ -885,7 +887,7 @@ export async function exportAnimalGlb(
 					isConst = false;
 				}
 			}
-			if (maxAng < (m.name === "walk" ? 0.002 : 0.02)) continue;
+			if (maxAng < (precise ? 0.002 : 0.02)) continue;
 
 			if (isConst) {
 				const q = eulerXYZToQuat(r0);

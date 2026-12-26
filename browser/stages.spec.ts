@@ -123,7 +123,7 @@ for (const name of [
 				// (And here is hardly anybody but one in a coat that is all but black, or dark blue or red under trees: faces are seen to in ./shading.spec.ts.)
 				const coat =
 					/^(low-by|close-to)-the-pool$/.test(shot) ||
-					/^at-the-(grove|trail)-(start|end)$/.test(shot) ||
+					/^(at|facing)-the-(grove|trail)-/.test(shot) ||
 					(name.endsWith("-pond") && shot === "at-the-water");
 				expect
 					.soft(bright, said.at(-1))

@@ -166,6 +166,7 @@ const shaped = /* glsl */ `
 	vec3 to = way / max(length(way), 1e-4);
 	light += lamps * mix(mix(mix(${f(LAMP.off)}, 1.0, 0.9 * face), ${f(LAMP.to)}, ${step2("dot(n, to)", 0.05)}), 1.0, even);
 	light *= stageRead(open, dot(shown, vec3(0.21, 0.72, 0.07)));
+	light = cueHeld(shown, light);
 	// What the sun or a lamp strikes from behind has an edge of light on that side.
 	float edge = smoothstep(0.62, 0.72, 1.0 - max(dot(n, eye), 0.0)) * ${f(EDGE)};
 	vec3 round_ = uStageLit * (1.0 - 0.8 * stageDark) * smoothstep(-0.25, 0.6, dot(n, uSunDir)) * smoothstep(0.75, 0.0, dot(eye, uSunDir));

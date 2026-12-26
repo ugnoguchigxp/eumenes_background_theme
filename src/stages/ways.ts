@@ -62,9 +62,9 @@ function createQueue() {
 
 /**
  * `free`: metres from a place to the nearest of what stands there, less than 0 outside the room. `wide`: with room for two to
- * go by each other all along each. `bows`: made longer where it would be shorter past a third place. (Whoever walks takes the
- * way between two places wherever there is one, so only the rooms have them, whose plans have a number.) Nothing, if there is
- * some place that one does not get to.
+ * go by each other all along each. `bows`: only if there were room to make each longer that is shorter past a third place. (It
+ * is not made so: whoever walks takes the way between two places wherever there is one. But where the places of a room are
+ * goes by this, and works have been made for them.) Nothing, if there is some place that one does not get to.
  *
  * `steps`: where there are some, from and to along x and along z, with their foot in front. One goes straight up them: whoever goes aslant has a foot on each of two.
  */
@@ -196,21 +196,29 @@ export function waysOf(
 				.filter((it) => it !== but.a && it !== but.b)
 				.map((it) => gap(marks[it]!.at, at) - PAST),
 		);
-	if (bows && !bowed(names, legs, past)) return undefined;
-	const walks = [...legs.values()].flatMap(({ a, b, line }) => {
-		const others = names.filter((it) => it !== a && it !== b);
-		const fine = (at: P) =>
-			others.every((it) => gap(marks[it]!.at, at) >= TOUCH) &&
-			(free(at) >= LEAST ||
-				Math.min(gap(marks[a]!.at, at), gap(marks[b]!.at, at)) < LEAVING);
-		const straight = (at: P, i: number, all: readonly P[]) =>
-			!i || !onSteps(at) || Math.abs(at[0] - all[i - 1]![0]) < 1e-6;
-		const own = CUTS.map((cut) => held(line, cut)).find((it) =>
-			course(it).every((...at) => fine(at[0]) && straight(...at)),
-		);
-		return own ? [{ a, b, line: own }] : [];
-	});
-	if (walks.length < legs.size) return undefined;
+	/** As they are walked, with their corners cut; if there is room for all of them. */
+	const walked = (all: ReadonlyMap<string, Leg>): Leg[] | undefined => {
+		const own = [...all.values()].flatMap(({ a, b, line }) => {
+			const others = names.filter((it) => it !== a && it !== b);
+			const fine = (at: P) =>
+				others.every((it) => gap(marks[it]!.at, at) >= TOUCH) &&
+				(free(at) >= LEAST ||
+					Math.min(gap(marks[a]!.at, at), gap(marks[b]!.at, at)) < LEAVING);
+			const straight = (at: P, i: number, all: readonly P[]) =>
+				!i || !onSteps(at) || Math.abs(at[0] - all[i - 1]![0]) < 1e-6;
+			const cut = CUTS.map((it) => held(line, it)).find((it) =>
+				course(it).every((...at) => fine(at[0]) && straight(...at)),
+			);
+			return cut ? [{ a, b, line: cut }] : [];
+		});
+		return own.length < all.size ? undefined : own;
+	};
+	if (bows) {
+		const longer = new Map([...legs].map(([key, leg]) => [key, { ...leg }]));
+		if (!bowed(names, longer, past) || !walked(longer)) return undefined;
+	}
+	const walks = walked(legs);
+	if (!walks) return undefined;
 	return walks.map(({ a, b, line }) => ({
 		between: [a, b],
 		...(line.length > 2 && {
@@ -274,8 +282,8 @@ function course(line: readonly P[]): P[] {
 const PAST = 0.34;
 const LEAST = 0.2;
 /**
- * Where one would get there no later through a third place, and through whoever stands there, the ways by it are made a
- * little longer. Whether there is room for that.
+ * Whether there is room to make the ways by a third place a little longer, where one would get there no later through it, and
+ * through whoever stands there.
  */
 function bowed(
 	names: readonly string[],
@@ -311,7 +319,7 @@ function bowed(
 const FEET = 0.02;
 /**
  * A way so much longer, and how much room there is for it: from the middle of its longest stretch it goes a little to
- * one side and back. Whoever walks cuts that corner, and hardly leaves the straight way.
+ * one side and back.
  */
 function bow(line: readonly P[], by: number, free: (at: P) => number) {
 	const far = line.slice(1).map((at, i) => gap(line[i]!, at));

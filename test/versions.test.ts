@@ -176,9 +176,9 @@ test("whoever knows of it can have it made with what there is, and nobody can sa
 const PRINTS = {
 	"river-bank 4": "69f12cb63c8d",
 	"old-house 4": "564d5cfdf950",
-	"bamboo-path 1": "3c14e944f63b",
-	"mountain-trail 1": "0ae6a6d9bc64",
-	"steam-street 1": "203048ca6503",
+	"bamboo-path 1": "709a6a54484f",
+	"mountain-trail 1": "93efeaa2da81",
+	"steam-street 1": "d31a57b2d5d7",
 	"garden-pond 4": "55b2196a2a93",
 	"temple-veranda 4": "3778ce17ca9c",
 	"stone-square 4": "dd2f5387c216",
@@ -186,7 +186,7 @@ const PRINTS = {
 	"station-hall 1": "322f95a5ca83",
 	"station-front 1": "07ed2953791f",
 	"waterfall-basin 2": "55da72228c34",
-	"room 1": "e1207987265e",
+	"room 1": "ce703c735c1f",
 	"city-park 2": "daebca0a8598",
 	"farmland 2": "1dc37fc3f4b4",
 	"festival-square 2": "541a538c79d2",
@@ -287,7 +287,7 @@ const PRINTS = {
 	"boat 1": "9766311c47a9",
 	"board 1": "dd6b7c3c865d",
 	"glasses 1": "98944ac72683",
-	"goatcart 1": "98fc2138cd29",
+	"goatcart 2": "f2b195b97ad0",
 	"launchscreen 1": "aedbc1446248",
 	"rocketapart 1": "1be95474a34d",
 	"rocketbody 1": "924fffbdd4de",
@@ -314,7 +314,8 @@ test("nothing that a version stands for has changed since it got its number", as
 			.update(
 				// (The last digits are another on another machine; the order of names says nothing.)
 				JSON.stringify(it, (key, value) =>
-					key === "means" || key === "version"
+					// (Where a lens may be is asked for by what is told as a film is, and by nothing that was there before.)
+					key === "means" || key === "version" || key === "roam"
 						? undefined
 						: typeof value === "number"
 							? Number(value.toFixed(3))

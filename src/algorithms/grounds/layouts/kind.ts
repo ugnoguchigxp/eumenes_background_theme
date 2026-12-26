@@ -6,7 +6,14 @@
 import type { Sight } from "../../sights";
 
 export type Spot = readonly [x: number, z: number];
-type Mark = { means: string; at: Spot; spot: Spot; tight?: true };
+type Mark = {
+	means: string;
+	at: Spot;
+	spot: Spot;
+	tight?: true;
+	/** Something alive or a thing is there, and nobody stands: no way goes there. */
+	alone?: true;
+};
 type Shot = {
 	means: string;
 	eye: readonly [x: number, y: number, z: number];
@@ -25,7 +32,7 @@ type Seat = {
 type Way = { between: readonly [string, string]; by: readonly Spot[] };
 /** A row that houses stand in: their fronts are on the line from one end to the other, and look to the right of it. */
 export type Row = { from: Spot; to: Spot };
-export type Side = "back" | "left" | "right";
+export type Side = "back" | "left" | "right" | "front";
 export type Place = { at: Spot; turn: number };
 
 /** The ways of standing that trees and lamps have. */
@@ -101,6 +108,25 @@ export type Layout = {
 	water?: WaterSide;
 	berths?: Readonly<Record<string, Berth>>;
 	streams?: Readonly<Record<string, Stream>>;
+	/** What stands in the way however the marks are taken, as a horse at one of them does: nobody goes so near to it. */
+	keeps?: readonly { at: Spot; round: number }[];
+	/** Where one may turn on the way round that, besides aside of the marks. */
+	turns?: readonly Spot[];
+	/** It is closed in on all sides, by houses or by canvas: a lens within these corners may look any way. */
+	within?: readonly Spot[];
+	/** Nothing stands within these corners but what is put there, and there are houses or land to be seen on all sides from there. */
+	roam?: readonly Spot[];
+	/** A stable of boards: two corners of it, how high its eaves are, and from where to where along x its door is, at the front. */
+	stable?: { from: Spot; to: Spot; high: number; door: Spot };
+	/** A tent over all of it: how far its canvas is to either side, at the back and at the front, how high at the walls and at the ridge, and its opening at the back. */
+	tent?: {
+		half: number;
+		back: number;
+		front: number;
+		wall: number;
+		ridge: number;
+		door: Spot;
+	};
 	/** So far out woods may begin, if nearer than elsewhere. */
 	woods?: number;
 	/** Where houses stand; a row that is not there has no room for any. */
@@ -161,6 +187,7 @@ export function withWays(
 
 function waysOf(drawn: Drawn, level: readonly (readonly [number, number])[]) {
 	const marks = Object.entries(drawn.marks);
+	const { keeps = [] } = drawn;
 	const near = (a: string, b: string) =>
 		drawn.reach.some((pair) => pair.includes(a) && pair.includes(b));
 	const seat = drawn.bench;
@@ -199,6 +226,9 @@ function waysOf(drawn: Drawn, level: readonly (readonly [number, number])[]) {
 				name === b ||
 				line.slice(1).every((to, i) => offWay(at, line[i]!, to) > CLEAR),
 		) &&
+		keeps.every(({ at, round }) =>
+			line.slice(1).every((to, i) => offWay(at, line[i]!, to) > round),
+		) &&
 		(!seat ||
 			line
 				.slice(1)
@@ -219,6 +249,7 @@ function waysOf(drawn: Drawn, level: readonly (readonly [number, number])[]) {
 	/** Where one turns off to go round somebody: aside of each mark, before it and behind it. */
 	const around = [
 		...(water?.turns ?? []),
+		...(drawn.turns ?? []),
 		...marks.flatMap(([, { at }]) =>
 			[-1, 1].flatMap((side) =>
 				[-1, 1].flatMap((on): Spot[] => [
@@ -254,8 +285,9 @@ function waysOf(drawn: Drawn, level: readonly (readonly [number, number])[]) {
 		}
 		return best.get(to)!.line;
 	};
-	return marks.flatMap(([a, { at: from }], i) =>
-		marks.slice(i + 1).map(([b, { at: to }]): Way => {
+	const gone = marks.filter(([, { alone }]) => !alone);
+	return gone.flatMap(([a, { at: from }], i) =>
+		gone.slice(i + 1).map(([b, { at: to }]): Way => {
 			if (near(a, b))
 				return {
 					between: [a, b],

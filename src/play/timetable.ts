@@ -6,6 +6,14 @@
 import type { Judged, Judgement } from "./check";
 import { made, wearerOf, WORKS } from "./deeds";
 import { type Cast, casting, spent, struckAt } from "./casting";
+import {
+	type Asks,
+	creatures,
+	creaturesOf,
+	type Gone,
+	type Life,
+	onStage,
+} from "./creatures";
 import { choreLies, choreLong, chores } from "./chores";
 import { dresser } from "./dressing";
 import { begun, FEEL, had, lastYaw, LOOK, lying, seenBy } from "./beginning";
@@ -40,6 +48,8 @@ import type {
 import { aheadOf, seatOf, type Sits, sittable, sitter, sitting } from "./seats";
 import { copied, done, shutIn, whereOf, type Standing } from "./standing";
 import { falling, START, type Was } from "./falling";
+import { filming } from "./film";
+import { rides } from "./riding";
 import { GETS, pockets } from "./pocketing";
 import { FOR_NOW, HELD, isHeldUp, LOWERS, TOWARD, TURNS, USES } from "./uses";
 import { carried, facing, type Goes, type Step, walked } from "./ways";
@@ -65,8 +75,9 @@ export type Lying = {
 };
 /** What somebody's body does. `has`: from when on the hands have the thing, or no longer have it; what is opened begins to open then. */
 export type Move = Span &
+	/** `rides`: they do not go on their own feet, but stand in that. */
 	(
-		| { act: "walk"; steps: Step[]; how?: Goes }
+		| { act: "walk"; steps: Step[]; how?: Goes; rides?: string }
 		| {
 				/** `reach`: they put their hands out to a thing, and start back as it opens before these are there. */
 				act: "pickUp" | "putDown" | "open" | "reach";
@@ -147,6 +158,8 @@ export type PersonTrack = {
 	until?: number;
 	/** What they do of themselves, where a scene leaves it to be made up. */
 	manners?: Manners;
+	/** When they have asked something of what is alive, and give away what they expect of it. */
+	asks?: Asks[];
 };
 /** Where a thing is from a time on. */
 export type Stay = { from: number } & (
@@ -155,7 +168,10 @@ export type Stay = { from: number } & (
 	| (Lying & { was: Spot; until: number })
 	/** It goes over backwards with whoever sits on it, until then. */
 	| (Lying & { topples: number })
-	| { steps: Step[] }
+	/** `rolls`: over the ground, and not on the water. */
+	| { steps: Step[]; rolls?: true }
+	/** It goes there by itself, on its own feet. */
+	| { gone: Gone }
 	| { by: string; turned?: true }
 	/** Somebody has it on: since long ago, if it does not settle first. */
 	| { worn: string; settles?: true }
@@ -174,6 +190,8 @@ export type Timetable = Span &
 		/** Those who are in it, and nobody else. */
 		people: ReadonlyMap<string, PersonTrack>;
 		things: Map<string, Stay[]>;
+		/** Of these, what is alive, and what each does. */
+		lives: Map<string, Life>;
 		/** When each thing opens that does; what is open to begin with has done so. */
 		opens: Map<string, Span>;
 		/** Of what has two states and is not always in the first: from when to when it comes to be so much in the second. */
@@ -198,6 +216,8 @@ const pauses = { short: 0.5, usual: 1.2, long: 2.5 };
 const OPENING = 0.62;
 /** Seconds after somebody has set out in which they begin to do something else on the way. */
 const SETS_OFF = 0.35;
+/** Metres from the ground to the eyes of somebody of whom that is not said. */
+const TALL = 1.55;
 /** Seconds between two voices of one beat. */
 const BREATH = 0.35;
 /** Seconds in which a thing opens by itself. */
@@ -231,6 +251,7 @@ export function timetables(
 	const tables: Timetable[] = [];
 	const prelude = work.sound?.prelude ?? timing.prelude ?? 0;
 	const perchOf = sittable(work, props);
+	const lives = creaturesOf(work, props);
 	/** How much slower one walks with a thing. */
 	const slowed = (what?: string) =>
 		props[work.props.find(({ id }) => id === what)?.prop ?? ""]?.slows ?? 1;
@@ -248,6 +269,9 @@ export function timetables(
 			from: tables.at(-1)?.to ?? 0,
 			last: scene.begins === "as-left" ? last : undefined,
 		});
+		for (const [n, [id, is]] of [...lives].entries())
+			if (table.things.has(id))
+				table.lives.set(id, { is, seed: work.seed + n, acts: [], goes: [] });
 		const by = { ...timing, prelude, spells, perchOf, slowed };
 		lay(table, scene, { opening, plays }, stage, by, work.seed);
 		tables.push(table);
@@ -297,27 +321,32 @@ function lay(
 	seed: number,
 ) {
 	const now = copied(opening);
-	const rule =
-		seen === "by-rule" ? ruling(table, stage, { seed, look: LOOK }) : undefined;
-	const shown = showing(table, stage, seen !== "by-rule");
-	const manner =
-		seen === "by-rule" ? mannering(table, stage, { seed, bodies }) : undefined;
 	const { turned, faces, lyingFor, used, dressing, given, paired, after } =
 		doing(table, stage, bodies);
+	const film =
+		seen === "as-film" ? filming(table, stage, { turned, lastYaw }) : undefined;
+	const look = { seed, look: LOOK, film: film?.made };
+	const rule = seen && ruling(table, stage, look);
+	const shown = showing(table, stage, !seen, film?.takes);
+	const manner = seen && mannering(table, stage, { seed, bodies });
 	const { sits, rises } = sitter(table, turned);
 	const bodyOf = (who: string) => known(bodies, who, "body");
-	const { falls, getsUp } = falling(table, stage, { turned, lastYaw, bodyOf });
+	const by = { bodyOf, rises, ...film };
+	const { falls, getsUp } = falling(table, stage, { turned, lastYaw, ...by });
 	/** How those walk who may have to go by somebody. */
 	const asides = new Map<Event, Step[]>();
-	const walks = walking(table, stage, { bodyOf, slowed, rises, asides });
+	const walks = walking(table, stage, { slowed, asides, ...by });
+	const acted = creatures(table, stage, (who) => bodyOf(who).tall ?? TALL);
 	/** When whoever reaches for what comes open is turned to it. */
 	const reaches = new Map<Event, number>();
 	let { from } = table;
-	for (const beat of beats.slice(0, plays)) from = laid(beat, from);
+	const played = beats.slice(0, plays);
+	for (const [i, beat] of played.entries())
+		from = laid(beat, from, played[i + 1]);
 	if (from > table.from) table.to = Math.max(from, spent(table));
 
 	/** Lays a beat down from a second on, and says when it is over. */
-	function laid({ id: beat, events }: Beat, from: number): number {
+	function laid({ id: beat, events }: Beat, from: number, next?: Beat): number {
 		const before = copied(now);
 		const heard = voices(events, from);
 		const quiet = Math.max(from, ...[...heard.values()].map(({ to }) => to));
@@ -332,6 +361,7 @@ function lay(
 			it.do === "comeOpen" ? [springsAt(it, reaches.get(it) ?? from)] : [],
 		);
 		const startles = springs.length ? Math.min(...springs) : from;
+		const turns = film?.turns(events, from, before);
 		const by = { table, stage, spells, from, before, seed, faces };
 		const { ends, changed, strikes } = casting(events, by);
 		const blows = striking(events, { ...by, bodyOf, lastYaw });
@@ -351,7 +381,7 @@ function lay(
 				strikes(event) ??
 				blows.hits(event) ??
 				blows.keepsOff(event) ??
-				(event.do === "startle" ? startles : from);
+				(event.do === "startle" ? startles : (turns?.(event) ?? from));
 			const span =
 				event.do === "narrate" || event.do === "say"
 					? heard.get(event)!
@@ -369,9 +399,11 @@ function lay(
 		for (const [i, { id }] of events.entries())
 			table.events.push({ id, beat, ...spans[i]! });
 		const end = Math.max(from, ...spans.map(({ to }) => to));
-		const laid = { events, spans, before, now, from, to: end };
+		const goesOn = !!next && !next.events.some((it) => it.do === "shot");
+		const laid = { events, spans, before, now, from, to: end, goesOn };
 		shown(laid);
 		rule?.(laid);
+		film?.hears(laid);
 		manner?.({ before, now, from, to: end });
 		for (const it of changed) becomes(table, stage, it, now);
 		return end;
@@ -425,32 +457,27 @@ function lay(
 			case "shot":
 				// (Laid down once it is known where all of the beat walk.)
 				return 0;
-			case "light":
-				if (!rule) {
-					if (event.how === "shock") {
-						table.lights.push({
-							from,
-							until: from + SHOCK_LONG,
-							how: "shock",
-							power: 1,
-							...(event.on !== undefined && { on: event.on }),
-						});
-					} else {
-						table.lights.push({
-							from,
-							how: event.how === "auto" ? "off" : event.how,
-							...(event.on !== undefined && { on: event.on }),
-						});
-					}
-				}
+			case "light": {
+				if (rule) return 0;
+				const { how, on } = event;
+				const of = on === undefined ? {} : { on };
+				table.lights.push(
+					how === "shock"
+						? { from, until: from + SHOCK_LONG, how, ...of }
+						: { from, how: how === "auto" ? "off" : how, ...of },
+				);
 				return 0;
+			}
 			case "look":
 				table.people
 					.get(event.who)!
 					.looks.push({ from, to: from + LOOK, at: event.at });
 				return LOOK;
 			case "walk":
-				return walks(event, from, before, lines.get(event)!) - from;
+				return (
+					(rides(event, from, before, stage, table) ??
+						walks(event, from, before, lines.get(event)!)) - from
+				);
 			case "drift": {
 				const { what, along, pace = "usual" } = event;
 				const { from: a, to: b, by = [], speed } = stage.streams[along]!;
@@ -520,6 +547,8 @@ function lay(
 					.moves.push({ from: begins, to, act: "reach", what, has, lies });
 				return to - from;
 			}
+			case "act":
+				return acted(event, from, before, quiet) - from;
 			case "startle":
 				return falls(event, from, before, quiet) - from;
 			case "sit": {
@@ -651,7 +680,13 @@ function doing(table: Timetable, stage: StagePlan, bodies: Timing["bodies"]) {
 		const shows = TOWARD.has(how);
 		const other = shows && on !== undefined ? before.at.get(on) : undefined;
 		const [x, , z] = stage.shots.wide.eye;
-		const to = other === undefined ? ([x, z] as const) : stage.marks[other]!.at;
+		// (To what is alive it is held out where its nose is, and a little before that: it comes for it.)
+		const life = table.lives.get(on!);
+		const to = life
+			? onStage(lying(stage, on!, before), [0, 0, life.is.muzzle[2] + 0.35])
+			: other === undefined
+				? ([x, z] as const)
+				: stage.marks[other]!.at;
 		/** What lies or stands there for it. */
 		const there = shows
 			? undefined

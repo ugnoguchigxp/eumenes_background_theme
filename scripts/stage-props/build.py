@@ -21,6 +21,7 @@ import jetliner
 import landlines
 import launchscreen
 import mobiles
+import motors
 import necklace
 import phone_web
 import phones
@@ -68,6 +69,12 @@ for name in names:
         fluff.robot(of)
     elif what == "launchscreen":
         launchscreen.built(of)
+    elif name == "dynamo":
+        motors.dynamo()
+    elif what == "fieldmotor":
+        motors.motor(of)
+    elif what == "motorsketch":
+        motors.sketch(of)
     elif what == "rocketbody":
         rocketbody.built(of)
     elif what == "jetliner":

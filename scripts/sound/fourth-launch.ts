@@ -36,11 +36,12 @@ export const fourthLaunch = taleScore("fourth-launch", tale, {
 			-22,
 			{ takes: 3 },
 		),
-		splash: once(
+		// (Asked for in the words of coffee-refills: of what spills, nothing came out right.)
+		pour: once(
 			"コーヒーがこぼれる",
-			"Hot coffee splashing out of a mug onto a table",
-			1.2,
-			-22,
+			"Hot coffee poured from a pot into a cup",
+			2.4,
+			-21,
 			{ above: 150, takes: 3 },
 		),
 		boom: once("失敗", "One distant deep explosion", 2.6, -21, {
@@ -194,7 +195,7 @@ export const fourthLaunch = taleScore("fourth-launch", tale, {
 		["「だれも、いない小屋", "rimshot-1", 1.8],
 		["second wait", "spin-1"],
 		["「……また、今度。", "lose-1", 1.6],
-		["second startle ben totter", "splash-1", 3.2],
+		["second startle ben totter", "pour-2", 3],
 		["third-fall startle ann", "clang-1"],
 		["aboard wait", "dent-1", 0.2],
 		["「ロケットが、空きかん", "dent-2", 3.4],

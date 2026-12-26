@@ -54,7 +54,7 @@ function crossings(vision: Exclude<Vision, "none">, places: number[]) {
 		return pixels;
 	};
 	const differences = places.map((x) => {
-		const [before, after] = [seenFrom(x - 0.01), seenFrom(x + 0.01)];
+		const [before, after] = [seenFrom(x - 1e-4), seenFrom(x + 1e-4)];
 		// A step or two of 255 is only rounding.
 		const moved = before.filter((v, i) => Math.abs(v - after[i]!) > 2);
 		return moved.length / before.length;
@@ -68,6 +68,56 @@ function crossings(vision: Exclude<Vision, "none">, places: number[]) {
 	source.dispose();
 	renderer.dispose();
 	return { differences, light, error };
+}
+
+/**
+ * A floor seen from right above, over a line at which the patterns turn back: how much the columns of the picture on
+ * both sides of it differ, and how much any two that lie side by side do at the most.
+ */
+function mirrored(vision: Exclude<Vision, "none">, high: number) {
+	const renderer = new WebGLRenderer();
+	renderer.setSize(width, height, false);
+	const scene = new Scene();
+	const floor = new Mesh(
+		new PlaneGeometry(50, 50),
+		new MeshBasicMaterial({ color: 0x808080 }),
+	);
+	floor.rotation.x = -Math.PI / 2;
+	scene.add(floor);
+	const camera = new PerspectiveCamera(40, width / height, 0.1, 100);
+	camera.position.y = high;
+	camera.rotation.x = -Math.PI / 2;
+	camera.updateMatrixWorld();
+	const source = new WebGLRenderTarget(width, height);
+	source.depthTexture = depthOf(width, height);
+	renderer.setRenderTarget(source);
+	renderer.render(scene, camera);
+	const pass = createVisionPass(renderer);
+	const view = { camera, eye: [0.63 * 2048, high, 40], clock: 50 };
+	pass.turnTo(vision, true, source, view);
+	const pixels = new Uint8Array(width * height * 4);
+	renderer.readRenderTargetPixels(
+		pass.paint(vision, source, view),
+		0,
+		0,
+		width,
+		height,
+		pixels,
+	);
+	const steps = Array.from({ length: width - 1 }, (_, x) => {
+		let sum = 0;
+		for (let y = 0; y < height; y++)
+			sum += Math.abs(
+				pixels[(y * width + x) * 4 + 1]! - pixels[(y * width + x + 1) * 4 + 1]!,
+			);
+		return sum / height;
+	});
+	const [middle] = steps.splice(width / 2 - 1, 1);
+	const error = renderer.getContext().getError();
+	pass.dispose();
+	source.dispose();
+	renderer.dispose();
+	return { middle: middle!, most: Math.max(...steps), error };
 }
 
 /** How many points of a night sky with nothing but stars in it are light, before and once it is a manga's. */
@@ -229,10 +279,12 @@ declare global {
 		metalReflection: typeof metalReflection;
 		metalStrip: typeof metalStrip;
 		crossings: typeof crossings;
+		mirrored: typeof mirrored;
 		starsInInk: typeof starsInInk;
 	}
 }
 window.metalReflection = metalReflection;
 window.metalStrip = metalStrip;
 window.crossings = crossings;
+window.mirrored = mirrored;
 window.starsInInk = starsInInk;

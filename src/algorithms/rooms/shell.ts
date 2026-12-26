@@ -36,6 +36,8 @@ export const AWAY = {
 	each: 1.9,
 	between: 0.32,
 } as const;
+/** Metres that the shadow of such a wall lies once more behind it. */
+const BEHIND = 0.06;
 /** How deep what covers the foot of a wall is. */
 const BOARD = 0.016;
 
@@ -74,27 +76,51 @@ export function shellOf<S extends string>(plan: RoomPlan<S>): Shell<S> {
 		const at = all[i]!;
 		const frame: Frame = { at: at.from, turn: at.turn };
 		const stuff = wall.stuff ?? finish.wall;
-		const holes = wall.away ? opened(plan, i, all) : wall.openings.map(holeOf);
+		const holes = wall.openings.map(holeOf);
 		const roof = (a: number) => sky.up(at.on(a));
 		const ridges = ridgesOf(sky, at);
-		const dado = wall.away ? undefined : finish.dado;
-		const [lower, upper] = face({
-			long: at.long,
-			holes,
-			roof,
-			ridges,
-			bands: dado ? [dado.high] : [],
-			from: runs[i]!,
-			bends: bendsOf(plan, i),
-		});
+		const { dado } = finish;
+		const faced = (holes: readonly Hole[], bands: readonly number[]) =>
+			face({
+				long: at.long,
+				holes,
+				roof,
+				ridges,
+				bands,
+				from: runs[i]!,
+				bends: bendsOf(plan, i),
+			});
+		const lined = () => {
+			const [lower, upper] = faced(holes, dado ? [dado.high] : []);
+			if (upper && dado) {
+				out.add("dado", "wall", dado.stuff, lower!, frame);
+				out.add("wall", "wall", stuff, upper, frame);
+			} else out.add("wall", "wall", stuff, lower!, frame);
+		};
 		if (wall.away) {
-			out.add("open", "unseen", stuff, lower!, frame);
+			const light = opened(plan, i, all);
+			const [open] = faced(light, []);
+			out.add("open", "unseen", stuff, open!, frame);
+			// (Whoever is in the room and looks back sees a wall there as any other.)
+			out.nearer(() => {
+				// (And as `shades` says, its shadow once more a little behind it, open so much wider that no less light comes in.)
+				const wider = light.map((it) => ({
+					...it,
+					from: it.from && it.from - BEHIND,
+					to: Math.min(at.long, it.to + BEHIND),
+					low: (a: number) => it.low(a) - BEHIND,
+					high: (a: number) => it.high(a) + BEHIND,
+				}));
+				const [shade] = faced(wider, []);
+				const behind = { ...frame, at: at.on(0, -BEHIND) };
+				out.add("shade", "unseen", stuff, shade!, behind);
+				lined();
+				footed(plan, out, i, at, frame);
+				posted(plan, out, i, at, frame, roof);
+			});
 			continue;
 		}
-		if (upper && dado) {
-			out.add("dado", "wall", dado.stuff, lower!, frame);
-			out.add("wall", "wall", stuff, upper, frame);
-		} else out.add("wall", "wall", stuff, lower!, frame);
+		lined();
 		capped(plan, out, sky, i, all);
 		for (const [k, opening] of wall.openings.entries()) {
 			const boarded = opening.is === "window" && finish.casing > 0;
@@ -239,8 +265,7 @@ const LONGEST = 12.8;
 function alongRuns({ outline, walls }: RoomPlan, all: readonly WallAt[]) {
 	const n = walls.length;
 	const goesOn = (i: number) =>
-		!walls[i]!.away &&
-		!after(walls, i).away &&
+		!walls[i]!.away === !after(walls, i).away &&
 		Math.abs(bendAt(outline, (i + 1) % n)) < SOFT;
 	const from = all.map(({ long }) => -long / 2);
 	const first = walls.findIndex((_, i) => !goesOn((i + n - 1) % n));

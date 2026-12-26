@@ -10,6 +10,7 @@ import {
 	DataTexture,
 	DoubleSide,
 	FloatType,
+	Group,
 	type IUniform,
 	LinearFilter,
 	LinearMipmapLinearFilter,
@@ -68,6 +69,12 @@ export type RoomBuilt = {
 	laid?: readonly { heap: Heap; fragment: string; values: Uniforms }[];
 	/** Seen from within alone, as a ceiling is: one looks down past it from above. */
 	lids?: readonly Heap[];
+	/** Of the wall that one looks in through: drawn only for an eye from which it is seen, and so not in the way of all others. */
+	near?: {
+		drawn: readonly Heap[];
+		lids: readonly Heap[];
+		seenFrom(eye: Seen["eye"]): boolean;
+	};
 	/** Things with a look of their own. */
 	more?: readonly Object3D[];
 	dispose?(): void;
@@ -267,6 +274,8 @@ export const roomStage =
 		const uFloorSeen = { value: new Matrix4() };
 		const origin = new Vector3();
 		const middle = new Vector3(...its.middle);
+		const near = new Group();
+		let seenFrom: NonNullable<RoomBuilt["near"]>["seenFrom"] = () => false;
 		let built: Promise<void> | undefined;
 		let gone = false;
 
@@ -279,14 +288,26 @@ export const roomStage =
 			const all = await its.build(seed, uniforms);
 			made.push({ dispose: () => all.dispose?.() });
 			if (gone) return all.dispose?.();
-			for (const kind of ["drawn", "lids", "clear"] as const)
-				for (const heap of all[kind] ?? []) {
+			const put = (
+				to: Object3D,
+				kind: keyof typeof materials,
+				heaps: readonly Heap[] = [],
+			) => {
+				for (const heap of heaps) {
+					if (!heap.index.length) continue;
 					const geometry = geometryOf(heap);
 					const mesh = new Mesh(geometry, materials[kind]);
 					mesh.frustumCulled = false;
-					scene.add(mesh);
+					to.add(mesh);
 					made.push(geometry);
 				}
+			};
+			for (const kind of ["drawn", "lids", "clear"] as const)
+				put(scene, kind, all[kind]);
+			for (const kind of ["drawn", "lids"] as const)
+				put(near, kind, all.near?.[kind]);
+			scene.add(near);
+			seenFrom = all.near?.seenFrom ?? seenFrom;
 			for (const { heap, fragment, values } of all.laid ?? []) {
 				const geometry = geometryOf(heap);
 				const material = new ShaderMaterial({
@@ -333,6 +354,7 @@ export const roomStage =
 		) {
 			const light = its.light(hour, turned);
 			camera.position.set(...eye);
+			near.visible = seenFrom(eye);
 			camera.fov = fov;
 			camera.updateProjectionMatrix();
 			camera.lookAt(...to);

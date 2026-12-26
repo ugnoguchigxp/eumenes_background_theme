@@ -38,6 +38,8 @@ export function shadersOf(
 	lights: readonly Opening[],
 	lamps: readonly Lit[],
 	{ size, from, step }: Sight,
+	/** The colour that what is lit glows in. */
+	glow: readonly [number, number, number] = [1, 0.88, 0.7],
 ) {
 	/** One value of the map, by its number. */
 	const value = (m: number) =>
@@ -178,7 +180,7 @@ void main() {
 	// (Fluff at the rim of what one sees catches light from behind.)
 	vec3 lit_ = colour * light * (1.0 + 1.2 * sheen * edge);
 	// What is lit is bright itself; and paper in a window is, by the day behind it.
-	if (look == ${lit}) lit_ = colour * (light * 0.45 + vec3(1.0, 0.88, 0.7) * uLamp * 0.62);
+	if (look == ${lit}) lit_ = colour * (light * 0.45 + vec3(${vec(glow)}) * uLamp * 0.62);
 	if (look == ${paper}) lit_ = colour * (light * 0.6 + uOpenLight * 0.3 + uSunColour * uSunStrength * 0.1);
 	if (isRed) lit_ += colour * (0.12 + uLamp * 0.5);
 	// A little is mirrored off what is smooth: the windows' light, and the lamps.

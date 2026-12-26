@@ -52,8 +52,7 @@ const commands: Record<string, (works: Judged[]) => Promise<void>> = {
 	async camera(works) {
 		const acting = await actingOf();
 		for (const work of works) {
-			const { bodies } = acting(work);
-			const all = takenIn(work.judged, registered, bodies);
+			const all = takenIn(work.judged, registered, acting(work));
 			console.log(`# ${work.name}\n${cameraOf(work.judged, all)}\n`);
 		}
 	},

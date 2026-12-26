@@ -252,7 +252,8 @@ export const drawnBy =
 		});
 		const within = fills && put(content(fills, middle));
 		const runs = pours && put(stream(placed(pours.at), turned(pours.way)));
-		const changes = works !== undefined || !!within || !!make.within;
+		const changes =
+			works !== undefined || !!within || !!make.within || seconds.length > 0;
 		const turns = (much: number) => {
 			within?.set(much);
 			eaten = much;

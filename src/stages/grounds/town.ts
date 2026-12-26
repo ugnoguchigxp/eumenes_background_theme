@@ -18,6 +18,7 @@ import {
 import type { Placed } from "../../parts/grounds/shape";
 import { city } from "../open-city";
 import { furnish } from "./furnished";
+import { canvas, stable } from "./sheltered";
 import { bridgeOf, waterside } from "./waterside";
 
 const stone: Rgb = [0.6, 0.58, 0.53];
@@ -191,6 +192,9 @@ export function townOf(plan: GroundPlan, land: Land): Placed[] {
 	quayWall(small, plan);
 	edges(small, plan, land);
 	waterside(small, plan, land);
+	const own: Layout = layouts[plan.layout];
+	if (own.stable) stable(small, own.stable, plan.seed);
+	if (own.tent) canvas(small, own.tent, plan.seed);
 	for (const { name, asked, x, z, turn, seed, up } of plan.things)
 		furnish(small, frame([x, up ?? land.at(x, z), z], turn), name, asked, seed);
 	const over = bridgeOf(plan);

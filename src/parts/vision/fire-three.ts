@@ -12,12 +12,15 @@ import {
 import { onlyPrepares } from "../compile-ahead";
 import { createBoards } from "./boards";
 import {
+	airedTo,
+	blows,
 	broughtBack,
 	fireDraws,
 	firePictures,
 	fireSizes,
 	fireSteps,
 	fuelWays,
+	goesIn,
 	metreIn,
 	spreadPicture,
 	type Sight,
@@ -57,13 +60,16 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 		uBack: { value: new Matrix3() },
 		uShift: { value: new Vector3() },
 		uMetre: { value: 1 },
+		uGoes: { value: new Vector3(0, 1, 0) },
+		uAired: { value: new Vector3() },
 		uStride: { value: 1 },
 		uWay: { value: new Vector2() },
 	};
 	const boards = createBoards(renderer, uniforms);
 	type Pair = [WebGLRenderTarget, WebGLRenderTarget];
 	let made: { air: Pair; heat: Pair; fuel: Pair } | undefined;
-	let last: { clock: number; sight: Sight } | undefined;
+	let last:
+		{ clock: number; sight: Sight; aired: readonly number[] } | undefined;
 	function rest() {
 		for (const one of made ? [...made.air, ...made.heat, ...made.fuel] : [])
 			one.dispose();
@@ -90,7 +96,8 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 		/**
 		 * Lets it burn on to `clock` seconds in a picture of that size, seen so: it stays where it is as
 		 * the eye moves. `lay` draws what burns: how strongly, and one over its depth. `metre`: how large
-		 * a metre is there, in heights of the picture, for a thing by itself.
+		 * a metre is there, in heights of the picture, for a thing by itself. `manner`: macros of ./fire.ts,
+		 * where it is not fire that is carried so.
 		 */
 		burn(
 			size: { width: number; height: number },
@@ -98,6 +105,7 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 			sight: Sight,
 			lay: (onto: WebGLRenderTarget) => void,
 			metre = metreIn(sight),
+			manner = "",
 		) {
 			const { air, heat, fuel } = picturesOf(size.width, size.height);
 			const u = uniforms;
@@ -105,11 +113,19 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 			u.uAspect.value = size.width / size.height;
 			u.uMetre.value = metre;
 			u.uMoment.value = clock;
+			u.uGoes.value.fromArray(goesIn(sight, blows));
+			const aired = airedTo(
+				last?.aired,
+				sight,
+				last?.sight,
+				clock - (last?.clock ?? clock),
+			);
+			u.uAired.value.fromArray(aired);
 			lay(fuel[0]);
 			for (const way of fuelWays) {
 				u.uFuel.value = fuel[0].texture;
 				u.uWay.value.fromArray(way);
-				boards.draw(head + reach + spreadPicture + foot, fuel[1]);
+				boards.draw(head + reach + manner + spreadPicture + foot, fuel[1]);
 				fuel.reverse();
 			}
 			u.uFuel.value = fuel[0].texture;
@@ -130,7 +146,10 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 					u.uAir.value = air[0].texture;
 					u.uHeat.value = heat[0].texture;
 					u.uStride.value = stride;
-					boards.draw(head + reach + firePictures[kind] + foot, pair[1]);
+					boards.draw(
+						head + reach + manner + firePictures[kind] + foot,
+						pair[1],
+					);
 					if (drawn) pair.reverse();
 				}
 				// The eye has moved once, however many the steps.
@@ -139,7 +158,7 @@ export function createFire(renderer: WebGLRenderer, own = false) {
 			}
 			u.uAir.value = air[0].texture;
 			u.uHeat.value = heat[0].texture;
-			if (drawn) last = { clock, sight };
+			if (drawn) last = { clock, sight, aired };
 		},
 		/**
 		 * Gives its pictures back; it is lit anew when it next burns. Not while another look is only

@@ -27,10 +27,16 @@ import type { LightNow } from "../play";
 import type { Seen } from "./drawn";
 
 const SPOT_COL = [0.97, 0.93, 0.84] as const;
-const SHOCK_COL = [0.82, 0.84, 0.9] as const;
-/** (Faint, for nearly all of it is fill: a light from one side, and most of all from above, sets hair aglow.) */
-const GLOOM_COL = [0.106, 0.113, 0.12] as const;
+const SHOCK_COL = [0.115, 0.108, 0.1] as const;
+/** (Faint, for nearly all of it is fill: a light from one side, and most of all from above, sets hair aglow. Warm, for what is paler all round takes the red from skin.) */
+const GLOOM_COL = [0.142, 0.11, 0.1] as const;
 const RADIANT_COL = [1.0, 0.9, 0.7] as const;
+
+/**
+ * How bright a colour of somebody may become in these lights, before its hue would go, in a picture of that exposure:
+ * what is darkened afterwards may be so much brighter before, or faces would lose their light side.
+ */
+const held = (exposure: number) => 0.97 / exposure;
 
 const MOTE_COUNT = 36;
 const vTarget = new Vector3();
@@ -177,8 +183,8 @@ const GONE = 0.3;
  * else. It goes by degrees, so that whoever walks out of the picture does not take it along at a blow.
  */
 function inPicture(
-	foot: readonly [number, number, number],
-	head: readonly [number, number, number],
+	foot: Point,
+	head: Point,
 	seen: Seen,
 	aspect: number,
 ): number {
@@ -208,9 +214,9 @@ function gloomCue(
 	const grade: PostGrade = {
 		active,
 		exposure: 0.8,
-		saturation: 0.8,
+		saturation: 0.86,
 		contrast: 1,
-		tint: [0.94, 0.98, 1.04],
+		tint: [0.95, 0.98, 1.03],
 		vignette: [forOne ? screen.x : 0.5, forOne ? screen.y : 0.5, 0.26],
 	};
 	if (!forOne) return { grade };
@@ -225,10 +231,151 @@ function gloomCue(
 			dim: 0,
 			rim: 0,
 			cone: [-1, -1],
-			fill: 2,
+			fill: 1.8,
 			faceFloor: 0.32,
 			target: [vHead.x, (vTarget.y + vHead.y) / 2, vHead.z, 1.8],
+			most: held(grade.exposure),
 		},
+	};
+}
+
+type Point = readonly [number, number, number];
+type Focus = { x: number; y: number };
+/** All of somebody, from head to foot, or lying: as much around them as their arms take. */
+function pillar(
+	foot: Point,
+	head: Point,
+): Pick<CueLight, "target" | "upright"> {
+	const [x, z] = [(foot[0] + head[0]) / 2, (foot[2] + head[2]) / 2];
+	const long = Math.hypot(foot[0] - head[0], foot[2] - head[2]);
+	return { target: [x, head[1], z, 0.95 + long / 2], upright: true };
+}
+
+/**
+ * A spotlight by day and by night: whoever it is on becomes lighter, rather than the others darker, for they are there to
+ * be seen as well while somebody speaks. By night all round may be a little darker.
+ */
+const SPOT = {
+	day: {
+		key: 0.18,
+		fill: 0.9,
+		dim: 0,
+		rim: 0.7,
+		beam: 0.08,
+		pool: 0.2,
+		exposure: 0.94,
+		saturation: 0.98,
+		contrast: 1,
+		vignette: 0.14,
+	},
+	night: {
+		key: 0.62,
+		fill: 0.1,
+		dim: 0.08,
+		rim: 0.5,
+		beam: 0.24,
+		pool: 0.46,
+		exposure: 0.86,
+		saturation: 0.95,
+		contrast: 1.02,
+		vignette: 0.28,
+	},
+} as const;
+function spotCue(
+	active: number,
+	foot: Point,
+	head: Point,
+	high: number,
+	screen: Focus,
+	its: (typeof SPOT)[keyof typeof SPOT],
+): { light: CueLight; spot: SpotPool; grade: PostGrade } {
+	const [r, g, b] = SPOT_COL;
+	return {
+		light: {
+			at: [foot[0], foot[1] + high, foot[2]],
+			dir: [0, -1, 0],
+			colour: [r * its.key, g * its.key, b * its.key],
+			active,
+			dim: its.dim,
+			rim: its.rim,
+			cone: [Math.cos(0.32), Math.cos(0.52)],
+			fill: its.fill,
+			faceFloor: 0.24,
+			...pillar(foot, head),
+			most: held(its.exposure),
+		},
+		spot: {
+			at: foot,
+			radius: 1.12,
+			colour: SPOT_COL,
+			strength: its.pool * active,
+		},
+		grade: {
+			active,
+			exposure: its.exposure,
+			saturation: its.saturation,
+			contrast: its.contrast,
+			tint: [1, 0.99, 0.96],
+			vignette: [screen.x, screen.y, its.vignette],
+		},
+	};
+}
+
+/** For a moment whoever starts stands out, and they alone: all round them stays as light as it was, but for the edges. */
+function shockCue(
+	active: number,
+	who: { foot: Point; head: Point } | undefined,
+	screen: Focus,
+): { light: CueLight; grade: PostGrade } {
+	const [x, y, z] = who?.head ?? vHead.toArray();
+	vDir
+		.copy(vEye)
+		.sub(vPart.set(x, y, z))
+		.normalize();
+	return {
+		light: {
+			at: [x + vDir.x * 2, y + 1, z + vDir.z * 2],
+			dir: [-vDir.x, -0.45, -vDir.z],
+			colour: SHOCK_COL,
+			active,
+			dim: 0,
+			rim: 1.6,
+			cone: [-1, -1],
+			fill: 0.8,
+			faceFloor: 0.28,
+			...(who && pillar(who.foot, who.head)),
+			most: held(1),
+		},
+		grade: {
+			active,
+			exposure: 1,
+			saturation: 1,
+			contrast: 1,
+			tint: [1, 1, 1],
+			vignette: [screen.x, screen.y, 0.14],
+		},
+	};
+}
+
+/** Two gradings at once, each as much as it is active; together they are no more than one. */
+function graded(one: PostGrade, other: PostGrade): PostGrade {
+	const active = Math.min(1, one.active + other.active);
+	const part = other.active / Math.max(one.active + other.active, 1e-6);
+	const mid = (a: number, b: number) => a + (b - a) * part;
+	const [r, g, b] = one.tint;
+	const [x, y, strength] = one.vignette;
+	return {
+		...one,
+		active,
+		exposure: mid(one.exposure, other.exposure),
+		saturation: mid(one.saturation, other.saturation),
+		contrast: mid(one.contrast, other.contrast),
+		tint: [mid(r, other.tint[0]), mid(g, other.tint[1]), mid(b, other.tint[2])],
+		vignette: [
+			mid(x, other.vignette[0]),
+			mid(y, other.vignette[1]),
+			mid(strength, other.vignette[2]),
+		],
 	};
 }
 
@@ -239,18 +386,16 @@ export type LightingRig = {
 		seen: Seen,
 		aspect: number,
 		second: number,
-		locate: (id: string) =>
-			| {
-					foot: readonly [number, number, number];
-					head: readonly [number, number, number];
-			  }
-			| undefined,
+		locate: (id: string) => { foot: Point; head: Point } | undefined,
 	): StageCue | undefined;
 	dispose(): void;
 };
 
 /** Creates the reusable air-layer lighting meshes for one scene. */
-export function createLightingRig(indoor = false): LightingRig {
+export function createLightingRig({
+	indoor = false,
+	night = false,
+} = {}): LightingRig {
 	const group = new Group();
 	group.renderOrder = 10;
 
@@ -351,10 +496,11 @@ export function createLightingRig(indoor = false): LightingRig {
 				activeMuch *= its ? inPicture(its.foot, its.head, seen, aspect) : 0;
 				if (activeMuch <= 0.001) activeHow = undefined;
 			}
-			if (light.pulse?.on !== undefined) {
-				const its = locate(light.pulse.on);
-				if (its) shock *= inPicture(its.foot, its.head, seen, aspect);
-			}
+			const starts =
+				light.pulse?.on === undefined ? undefined : locate(light.pulse.on);
+			if (starts) shock *= inPicture(starts.foot, starts.head, seen, aspect);
+			// (A start is never in the dark of what was before: that makes way for it.)
+			activeMuch *= 1 - shock;
 			const targetId = light.on ?? light.pulse?.on;
 			const found = targetId !== undefined ? locate(targetId) : undefined;
 			const defaultFoot = found?.foot ?? seen.to;
@@ -379,36 +525,23 @@ export function createLightingRig(indoor = false): LightingRig {
 			let grade: PostGrade | undefined;
 
 			if (activeHow === "spotlight" && activeMuch > 0.001) {
-				const topY = vTarget.y + coneHeight;
-				cone.position.set(vTarget.x, vTarget.y, vTarget.z);
+				const its = night ? SPOT.night : SPOT.day;
+				cone.position.copy(vTarget);
 				cone.visible = true;
 				coneMat.uniforms.uColour!.value.set(...SPOT_COL);
-				coneMat.uniforms.uStrength!.value = 0.36 * activeMuch;
-				cueLight = {
-					at: [vTarget.x, topY, vTarget.z],
-					dir: [0, -1, 0],
-					colour: SPOT_COL,
-					active: activeMuch,
-					dim: 0.36,
-					rim: 0.45,
-					cone: [Math.cos(0.32), Math.cos(0.52)],
-					fill: 0.05,
-					faceFloor: 0.24,
-				};
-				spot = {
-					at: [vTarget.x, vTarget.y, vTarget.z],
-					radius: 1.12,
-					colour: SPOT_COL,
-					strength: 0.68 * activeMuch,
-				};
-				grade = {
-					active: activeMuch,
-					exposure: 0.64,
-					saturation: 0.86,
-					contrast: 1.08,
-					tint: [1.0, 0.98, 0.94],
-					vignette: [screen.x, screen.y, 0.68],
-				};
+				coneMat.uniforms.uStrength!.value = its.beam * activeMuch;
+				({
+					light: cueLight,
+					spot,
+					grade,
+				} = spotCue(
+					activeMuch,
+					defaultFoot,
+					defaultHead,
+					coneHeight,
+					screen,
+					its,
+				));
 			} else if (activeHow === "gloom" && activeMuch > 0.001) {
 				({ light: cueLight, grade } = gloomCue(
 					activeMuch,
@@ -459,63 +592,19 @@ export function createLightingRig(indoor = false): LightingRig {
 				};
 			}
 
-			// Layer momentary shock pulse safely without whiteout or strobing.
 			if (shock > 0.001) {
-				const shockFound = light.pulse?.on ? locate(light.pulse.on) : found;
-				const sx = shockFound?.head[0] ?? vHead.x;
-				const sy = shockFound?.head[1] ?? vHead.y;
-				const sz = shockFound?.head[2] ?? vHead.z;
-				const base = grade ?? {
-					active: 0,
-					exposure: 1,
-					saturation: 1,
-					contrast: 1,
-					tint: [1, 1, 1] as const,
-					vignette: [screen.x, screen.y, 0] as const,
-				};
-				const s = shock;
-				grade = {
-					active: clamp(Math.max(base.active, s), 0, 1),
-					exposure: clamp(
-						base.exposure + (1.08 - base.exposure) * s,
-						0.4,
-						1.12,
+				const { x, y, z } = vHead;
+				const cue = shockCue(
+					shock,
+					starts,
+					projectToScreen(
+						vPart.set(...(starts?.head ?? [x, y, z])),
+						seen,
+						aspect,
 					),
-					saturation: clamp(base.saturation * (1 - 0.06 * s), 0.4, 1.2),
-					contrast: clamp(base.contrast + 0.16 * s, 0.85, 1.22),
-					tint: [
-						base.tint[0] + (1.0 - base.tint[0]) * s * 0.5,
-						base.tint[1] + (1.0 - base.tint[1]) * s * 0.5,
-						base.tint[2] + (1.03 - base.tint[2]) * s * 0.5,
-					],
-					vignette: [
-						base.vignette[0],
-						base.vignette[1],
-						Math.max(base.vignette[2], 0.26 * s),
-					],
-					...(base.bloom !== undefined && { bloom: base.bloom }),
-					...(base.bloomThreshold !== undefined && {
-						bloomThreshold: base.bloomThreshold,
-					}),
-				};
-				if (!cueLight) {
-					vDir.copy(vEye).sub(vHead).normalize();
-					cueLight = {
-						at: [sx + vDir.x * 2.0, sy + 1.4, sz + vDir.z * 2.0],
-						dir: [-vDir.x, -0.55, -vDir.z],
-						colour: [
-							SHOCK_COL[0] * 0.36,
-							SHOCK_COL[1] * 0.36,
-							SHOCK_COL[2] * 0.36,
-						],
-						active: s,
-						dim: 0.14,
-						rim: 0.42,
-						cone: [-1, -1],
-						fill: 0.06,
-						faceFloor: 0.28,
-					};
-				}
+				);
+				if (!cueLight || shock >= cueLight.active) cueLight = cue.light;
+				grade = grade ? graded(grade, cue.grade) : cue.grade;
 			}
 
 			return {

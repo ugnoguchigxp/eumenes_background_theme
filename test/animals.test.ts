@@ -11,6 +11,7 @@ import {
 import { eyelids } from "../scripts/animals/face";
 import { agreeHeadDials } from "../scripts/animals/head-rules";
 import { readAnimalBank } from "../scripts/animals/model";
+import { buildMoodMotion, moods } from "../scripts/animals/mood";
 import {
 	applyExpressiveOverlay,
 	blendMotionFrames,
@@ -777,5 +778,105 @@ test.skipIf(!hasBin)(
 				}
 			}
 		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"dog moods loop, keep stance feet planted and work on short legs",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["golden", "dachshund", "shiba"]) {
+			const a = makeAnimal(bank, { species, seed: 12, sex: 0.6 });
+			const { rest, shoulderHeight: h } = a;
+			for (const name of moods) {
+				const clip = buildMoodMotion(a, name);
+				const sample = (cycle: number) => {
+					const f = clip.at(cycle * clip.seconds);
+					return rotateBoneChain(rest, f.rotations).positions.map(
+						(v, i) => v + (i % 3 === 1 ? f.rootOffsetY : 0),
+					);
+				};
+				const start = sample(0),
+					end = sample(1);
+				for (let i = 0; i < start.length; i++)
+					expect(Math.abs(start[i]! - end[i]!) / h).toBeLessThan(1e-5);
+				const planted = new Map<string, Vector3>();
+				for (let i = 0; i <= 64; i++) {
+					const cycle = i / 64;
+					const pos = sample(cycle);
+					for (const { toe, phase } of legs) {
+						const p = new Vector3().fromArray(pos, 3 * BONE_INDEX[toe]);
+						p.z += cycle * clip.speed * clip.seconds;
+						expect(p.y / h).toBeGreaterThan(-0.001);
+						if (name !== "play" && (cycle + phase) % 1 > walkDuty) {
+							planted.delete(toe);
+							continue;
+						}
+						if (!planted.has(toe)) planted.set(toe, p);
+						expect(p.distanceTo(planted.get(toe)!) / h).toBeLessThan(0.001);
+						expect(Math.abs(p.y) / h).toBeLessThan(0.001);
+					}
+				}
+				expect(sample(0)).toEqual(start);
+			}
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"prance lifts the wrists, anger and sadness carry the tail differently, play bows",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		const a = makeAnimal(bank, { species: "golden", seed: 12, sex: 0.6 });
+		const { rest, shoulderHeight: h } = a;
+		const walk = buildMotion("walk", rest, a.family, h);
+		const height = (
+			clip: Pick<typeof walk, "at" | "seconds">,
+			bone: number,
+			cycle: number,
+		) => {
+			const f = clip.at(clip.seconds * cycle);
+			return (
+				(rotateBoneChain(rest, f.rotations).positions[3 * bone + 1]! +
+					f.rootOffsetY) /
+				h
+			);
+		};
+		const peak = (clip: Pick<typeof walk, "at" | "seconds">) =>
+			Math.max(
+				...Array.from({ length: 64 }, (_, i) =>
+					height(clip, BONE_INDEX.front_toe_l, i / 64),
+				),
+			);
+		const joy = buildMoodMotion(a, "joy"),
+			half = buildMoodMotion(a, "joy", 0.5);
+		expect(peak(buildMoodMotion(a, "joy", 0))).toBeCloseTo(peak(walk), 6);
+		expect(peak(half)).toBeGreaterThan(peak(walk));
+		expect(peak(half)).toBeLessThan(peak(joy));
+		expect(peak(joy)).toBeGreaterThan(2 * peak(walk));
+		const angry = buildMoodMotion(a, "anger"),
+			sad = buildMoodMotion(a, "sadness");
+		expect(sad.speed).toBeLessThan(angry.speed);
+		expect(
+			height(angry, BONE_INDEX.tail5, 0.5) - height(sad, BONE_INDEX.tail5, 0.5),
+		).toBeGreaterThan(0.4);
+		const bow = buildMoodMotion(a, "play");
+		expect(bow.speed).toBe(0);
+		expect(
+			height(bow, BONE_INDEX.upper_arm_l, 0) -
+				height(bow, BONE_INDEX.upper_arm_l, 0.5),
+		).toBeGreaterThan(0.15);
+		expect(height(bow, BONE_INDEX.pelvis, 0.5)).toBeGreaterThan(0.75);
+		const face = eyelids(a);
+		const mouth = a.pieces.find((p) => p.name === "muzzle")!.at;
+		face.close(0, undefined, angry.at(0).expression);
+		const squint = face.at.slice();
+		const frown = face.detail(mouth);
+		face.close(0, undefined, joy.at(0).expression);
+		expect(face.at).not.toEqual(squint);
+		expect(face.detail(mouth)).not.toEqual(frown);
+		face.close(0);
+		expect(face.at).toEqual(a.at.slice());
+		expect(face.detail(mouth)).toBe(mouth);
 	},
 );

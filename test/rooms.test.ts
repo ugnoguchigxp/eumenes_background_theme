@@ -284,19 +284,28 @@ function* faultsOfRoom(asked: Asked, seed: number) {
 		sum(all("ceiling"), (look) => -look[1]),
 		floor,
 	);
-	// The walls are as high as the ceiling over them, less the openings; where one looks in there is none.
-	const right = walls.reduce((total, wall, i) => {
-		if (wall.away) return total;
-		const w = wallAt(own, i);
-		const many = 200;
-		let area = 0;
-		for (let k = 0; k < many; k++)
-			area += (sky.up(w.on(((k + 0.5) / many) * w.long)) * w.long) / many;
-		return (
-			total + area - wall.openings.reduce((o, it) => o + areaOfHole(it), 0)
+	// The walls are as high as the ceiling over them, less the openings; the ones that one looks in through are there only for whoever is in the room.
+	for (const away of [false, true]) {
+		const right = walls.reduce((total, wall, i) => {
+			if (!!wall.away !== away) return total;
+			const w = wallAt(own, i);
+			const many = 200;
+			let area = 0;
+			for (let k = 0; k < many; k++)
+				area += (sky.up(w.on(((k + 0.5) / many) * w.long)) * w.long) / many;
+			return (
+				total + area - wall.openings.reduce((o, it) => o + areaOfHole(it), 0)
+			);
+		}, 0);
+		const found = pieces.filter(
+			(it) => !!it.near === away && ["wall", "dado"].includes(it.name),
 		);
-	}, 0);
-	yield near("the walls", sum(all("wall", "dado")), right);
+		yield near(
+			away ? "the walls that one looks in through" : "the walls",
+			sum(found.map(({ shape }) => shape)),
+			right,
+		);
+	}
 	const lights = lightsOf(own);
 	if (lights.length > 8) yield `${lights.length} lights are too many`;
 }

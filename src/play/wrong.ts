@@ -62,6 +62,14 @@ const sentences = {
 	busy: (part: Part, name: string, with_: string) =>
 		`${{ picture: "the picture", lighting: "the lighting", thing: name, body: `the body of ${name}`, hands: `the body of ${name}`, eyes: `the eyes of ${name}`, face: `the face of ${name}` }[part]} is busy with ${with_} at once`,
 	cannot: (what: string, deed: string) => `${what} cannot be had to ${deed}`,
+	notAlive: (what: string) =>
+		`${what} is nothing alive: only what lives does something by itself`,
+	alive: (what: string) =>
+		`${what} is alive: what it does is an "act", and nobody has it in their hands`,
+	actSays: (how: string, what: "at" | "to" | "") =>
+		what
+			? `to ${how}, it has to be said in "${what}" ${what === "to" ? "which mark it goes to" : "whom or what it is done to"}`
+			: `"asks" says who has asked for what it strikes the ground for, and "sign" how much is seen of that: only "tap" has these`,
 	byItself: (what: string) =>
 		`nobody opens ${what} with their hands: it comes open without "who"`,
 	held: (who: string, what: string) => `${who} is holding ${what}`,
@@ -138,6 +146,10 @@ const sentences = {
 			: `to ${how}, nothing is said in "on"`,
 	shotSays: () =>
 		'a shot names one of the stage\'s in "shot", or says in "how" how it is taken, and only then of whom in "on"',
+	filmSays: () =>
+		'in a scene that is seen "as-film" a shot says in "on" of whom or what it is, or names one of the stage\'s in "shot" and nothing else',
+	onlyInFilm: () =>
+		'"faces", "with", "size", "from", "height" and "pull-out" are only for a scene that is seen "as-film"',
 	cameraOn: (how: string) => `for the shot "${how}", "on" says of whom it is`,
 	lightOn: (how: string) => `to light "${how}", nothing is said in "on"`,
 	shutIn: (what: string, in_: string) =>
@@ -188,6 +200,10 @@ const sentences = {
 		`${what} is nothing that stands on a table or in water: it cannot be at ${at}`,
 	inTheWay: (who: string, at: string, walker: string) =>
 		`${who} stands at ${at}, which ${walker} has to walk past`,
+	leads: (who: string, what: string, other: string) =>
+		`${who} stands where ${what} does, and goes along in it: it is ${other} who can walk beside them`,
+	rides: (who: string, what: string) =>
+		`${who} goes along in ${what} only standing, in a scene that has this one beat, and in which nobody walks but who comes along beside them`,
 	towards: (one: string, other: string) =>
 		`${one} and ${other} walk towards each other on one way`,
 	round: (...who: string[]) =>

@@ -39,8 +39,8 @@ export async function roomFile(name: string, { pieces }: Room) {
 		}
 		return own;
 	};
-	for (const { name, role, stuff, shape } of pieces) {
-		if (role === "unseen") continue;
+	for (const { name, role, stuff, shape, near } of pieces) {
+		if (role === "unseen" || near) continue;
 		const list = (
 			type: "VEC3" | "SCALAR",
 			array: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,

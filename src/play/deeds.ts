@@ -27,6 +27,7 @@ export const UPRIGHT: readonly Use[] = [
 	"bend",
 	"string",
 	"shoot",
+	"dig",
 ];
 /** What each use is done to, if to anything; what one cuts has to be said. */
 export const ON: Partial<Record<Use, "person" | "thing">> = {
@@ -42,6 +43,7 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 	wash: "thing",
 	write: "thing",
 	mend: "thing",
+	dig: "thing",
 	ready: "person",
 	slash: "person",
 	parry: "person",
@@ -49,7 +51,11 @@ export const ON: Partial<Record<Use, "person" | "thing">> = {
 };
 /** What has to be said in "on", and cannot be left out. */
 export const needsOn = (how: Use) =>
-	how === "cut" || how === "pour" || how === "stir" || how === "mend";
+	how === "cut" ||
+	how === "pour" ||
+	how === "stir" ||
+	how === "mend" ||
+	how === "dig";
 /**
  * What is done to a thing where it stands, with a hand that is free, and how much of its second state it is in then.
  * All other things that are used are held.
@@ -154,6 +160,7 @@ export function busyWith(
 		case "feel":
 			return [["face", event.who]];
 		case "drift":
+		case "act":
 			return [["thing", event.what]];
 		case "shot":
 			return [["picture", ""]];
@@ -176,6 +183,7 @@ export const aboutThings = (event: Event) => [
 		: []),
 	...(event.do === "sit" ? [event.on] : []),
 	...(event.do === "look" ? [event.at] : []),
+	...(event.do === "act" && event.at !== undefined ? [event.at] : []),
 	...(event.do === "walk" ? [event.to] : []),
 	...(event.do === "gesture" && event.to !== undefined ? [event.to] : []),
 ];

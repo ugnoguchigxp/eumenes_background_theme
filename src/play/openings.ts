@@ -1,5 +1,6 @@
 /** How a scene is to begin, by names alone: who and what is where, as it is written or as the scene before has left it; and what is wrong with that. */
 import type { Fault } from "./check";
+import { isPit } from "./digging";
 import type { Known } from "./doable";
 import { fitsPocket } from "./pocketing";
 import { opening, own, restingPlaces, type StagePlan } from "./registered";
@@ -164,11 +165,21 @@ export function openingOf(
 				return top ? [[it, top] as const] : [];
 			}),
 		),
+		carries: new Map(
+			things.flatMap((it) => {
+				const goes =
+					at.has(it) && !lost.has(it) && known.plan(it, stage).carries;
+				return goes ? [[it, goes] as const] : [];
+			}),
+		),
 		rugs: new Map(
 			things.flatMap((it) => {
 				const [wide, high, deep] = known.room(it)?.size ?? [1, 0, 1];
 				return at.has(it) && !wide && !deep ? [[it, high] as const] : [];
 			}),
+		),
+		pits: here(
+			things.filter((it) => !lost.has(it) && isPit(known.plan(it, stage))),
 		),
 		legged: here(
 			things.filter(

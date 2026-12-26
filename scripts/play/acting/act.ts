@@ -23,6 +23,7 @@ import { braced, castNow, castWith } from "./casting";
 import { onRoad, roadAhead, shaken, steering } from "./driving";
 import { foldedBy, lounged } from "./lounging";
 import { choreOn, rubbing, turnedIn, washing, wipedBy } from "./chores";
+import { bentToAsk, lookingDown } from "./asking";
 import { type Dressing, dressings, inReach, nods, onItsWay } from "./dressing";
 import { feeling } from "./feeling";
 import {
@@ -426,6 +427,10 @@ export function acting(
 				feet = footed(feet, built, shows, grounds);
 				hang();
 			}
+			if (now.asks && !shows) {
+				bent = bentToAsk(bones, now.asks);
+				hang();
+			}
 			if (pair) {
 				joined = joins(bones, pair, other!, feet);
 				({ bent, feet } = joined);
@@ -590,6 +595,7 @@ export function acting(
 		if (tells) nod.multiply(tells.nod);
 		if (stirs) nod.multiply(stirs.nod);
 		if (now.nods !== undefined) nod.multiply(nodding(now.nods));
+		if (now.asks && !shows) nod.multiply(lookingDown(now.asks));
 		if (felt) nod.multiply(felt.nod);
 		if (jolt) nod.multiply(jolt);
 		// (With their eyes on the ground before them, but for what they look at.)

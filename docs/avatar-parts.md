@@ -64,6 +64,7 @@
 | 機体の並ぶ格納庫 | `hangar/three.ts` の `createSceneHangar(...)`、`hangar/load.ts` の `loadHangar()` | 道（`HangarRoad`）、空（`SceneSky`） | [機体の並ぶ格納庫](#機体の並ぶ格納庫) |
 | 宇宙船と施設 | `craft/three.ts` の `buildCraft(kind, design)` | 種類と番号 | [宇宙船と施設](#宇宙船と施設) |
 | 錆と付着 | `corrosion/three.ts` の `createCorrosion(...)`・`createBarnacles(...)`、`corrosion/glsl.ts` の `corrosionGlsl(...)` | 機能の入切と量 | [錆と付着](#錆と付着) |
+| 元素 | `elements/three.ts` の `createElement(元素, { size })`、`elements/glsl.ts` の `elementGlsl(元素)`・`elementSurface(元素)` | 元素の名前（`elements/kinds.ts`）と、物の大きさ（m） | [元素](#元素) |
 | 飛び交う光 | `shine.ts` の `createShines()`・`setShines(...)`・`shineGlsl` | 光の場所・色と強さ・吸う量（`Shine`）。同時に2つまで | 材質に入れる uniforms と、受けた光を足す GLSL `shineOn(...)`。舞台の人と物を[魔法](spells.md)が照らすのに使う |
 | ビジョン | `post.ts` の `createBackdropPost(renderer, look)`、`weather/three.ts` の `createWeather(renderer, glass, look)`、`vision/three.ts` の `createVisionPass(renderer)`、three.js を使わないテーマは `vision/picture.ts` | いまのビジョン（`Look`）、カメラ、目の場所 | [ビジョン](#ビジョン) |
 | 影 | `sun-shadows.ts` の `createSunShadows(renderer, uniforms, map)` | 影の地図の大きさ | 影を落とすものを入れる `casters` |
@@ -620,7 +621,7 @@ Sand sand = sandSkin(vec3(q.x, vWorld.y, q.y), land, bare, dunes, dx, dy, footpr
 | `createCraterFire(gl)` | 同じ | いちばん近い1か所の炎。`burn` で進め、`draw` で足す |
 | `createPlumes(gl, { air, airUniforms, noises })` | 雲の部品のノイズ（`createClouds(...).noises`）と空気の式 | 雲の絵と同じ形の噴煙 |
 
-地面のシェーダーは、山の GLSL（`rangeGlsl`）と `noise.ts` の `noised`・`noisedIn`・`hash2`・`shows`、時刻 `uTime` を先に持っている必要があります。火口の炎は、ビジョン Flame と同じ流体の計算（`vision/fire.ts`）を、火口のまわりの四角の中だけで、粗い網で行います。使う側が `FIRE_REACH` を先に定義すると、炎の高さを世界の大きさで決められます。
+地面のシェーダーは、山の GLSL（`rangeGlsl`）と `noise.ts` の `noised`・`noisedIn`・`hash2`・`shows`、時刻 `uTime` を先に持っている必要があります。火口の炎は、ビジョン「火」と同じ流体の計算（`vision/fire.ts`）を、火口のまわりの四角の中だけで、粗い網で行います。使う側が `FIRE_REACH` を先に定義すると、炎の高さを世界の大きさで決められます。
 
 ## 魚群
 
@@ -893,7 +894,7 @@ const weather = createWeather(renderer, glass, look, hangarFinish);
 
 ## ビジョン
 
-画面の「背景テーマ」メニューでは「シェーダー」と呼びます。景色をアニメ（`anime`）・漫画（`manga`）・ホログラム（`hologram`）・線（`wireframe`）・落ちる記号（`code`）・炎（`flame`）・ドット絵（`pixel`）・立方体（`voxel`）・錆びた鉄（`rust`）・メタル（`metal`）のどれかで描き替えます。種類と並びは `parts/vision/kinds.ts` にあります。通常は最後の段で色と奥行きを読みます。メタルでは、水面やガラス、宇宙旅行と飛行の物体を描く段でも面の向きを使います。
+画面の「背景テーマ」メニューでは「シェーダー」と呼びます。景色をアニメ（`anime`）・漫画（`manga`）・ホログラム（`hologram`）・線（`wireframe`）・落ちる記号（`code`）・ドット絵（`pixel`）・立方体（`voxel`）・錆びた鉄（`rust`）・メタル（`metal`）と、[元素](#元素)の火（`flame`）・水（`water`）・土（`earth`）・風（`wind`）・雷（`thunder`）・闇（`dark`）・光（`light`）のどれかで描き替えます。種類と並びは `parts/vision/kinds.ts` にあります。通常は最後の段で色と奥行きを読みます。メタルでは、水面やガラス、宇宙旅行と飛行の物体を描く段でも面の向きを使います。
 
 ```ts
 const look: Look = { vision: "none" }; // 選び直しは、この値を書き換えるだけ
@@ -910,7 +911,7 @@ const post = createBackdropPost(renderer, look); // ないテーマ。描くた�
 - `none` の間は、奥行きも残さず、段も足しません。絵はこの部品が無いときと同じです。
 - 新しいビジョンは、シェーダーの用意ができてから出ます。それまでは前の見え方のままです。実際に描いたビジョンは `weather.vision`・`post.vision` で読めます。
 - 模様の大きさは、距離が2倍になるごとに切り替わり、画面の上ではほぼ同じ大きさに保たれます。
-- 炎は、空気と熱の2枚の小さな絵を1コマごとに進めて描きます（`parts/vision/fire.ts`）。前のコマから続くので、時計（`clock`）は秒で進めてください。同じ時計でもう一度描くと、点け直した同じ絵になります。
+- 炎と、ほかの元素が空中へ放つ物（水の幕・土ぼこり・もや・闇の煙・放電の明かり・光の糸）は、空気と熱の2枚の小さな絵を1コマごとに進めて描きます（`parts/vision/fire.ts`）。流れる向き・渦・冷め方は、元素ごとに `FIRE_` で始まるマクロで変えます。前のコマから続くので、時計（`clock`）は秒で進めてください。同じ時計でもう一度描くと、点け直した同じ絵になります。
 - 炎は、目の場所と向きが変わっても燃えている物の上に残ります。three.js のテーマでは `fire-three.ts`、飛行では `themes/flight/vision.ts` が、同じ式と手順（`fireSteps`・`fireDraws`）で進めます。
 - ドット絵と立方体は、先に小さな絵へ集めてから描きます（`parts/vision/blocks.ts`、three.js のテーマでは `blocks-three.ts`、飛行では `themes/flight/vision.ts`）。立方体の升目は世界の軸にそろうので、`eye` を渡さないテーマでは立方体が景色と一緒に動きません。見えた立方体は、世界の場所を番号にした GPU 上の表（`RGBA32UI`、1024×1024）に色と一緒に覚え、向こう側が見通せるようになるまで残します。時計（`clock`）が進まない絵と、5秒より長くあいた後の絵では、覚えた物を捨てて新しく求めるので、同じ場面は同じ絵になります。整数の絵を割り当てたままにすると、次に同じ番号を普通の絵として読む描画が WebGL エラーで消えます。three.js の外で描くテーマは、描き終えたら外してください（`themes/flight/vision.ts`）。人物の立方体はこの段ではなく、Eumenes の `web/src/domains/avatar-shader-vision/statue.ts` の模型です。
 - 漫画は、先に下絵（ならした明るさ・奥行きの逆数・主線・細かい物の多さ）を1枚作り、前のコマの下絵を目の動きに合わせて写し直して混ぜます（`parts/vision/manga.ts`、three.js のテーマでは `manga-three.ts`、飛行では `themes/flight/vision-sketch.ts`）。白黒は小さな揺れも目立つためです。時計（`clock`）が進まない絵と、0.5秒以上あいた後の絵では前のコマを使わないので、同じ場面は同じ絵になります。紙が灰色に沈まないように、漫画の間だけ、最後に明るさを圧縮しません（`post.ts`）。
@@ -921,10 +922,64 @@ const post = createBackdropPost(renderer, look); // ないテーマ。描くた�
 - 散歩・車窓・海中・モンサンミッシェルでは `metal-picture.ts` が奥行きから面の向きを求めます。近くの滑らかな床や壁では `metal-mirror.ts` が反射方向に画面の奥行きをたどり、交わった場所の元の色を映します。画面の端や遠くの物、反射先が隠れている所では空や仮想の照明の反射を使います。空の色は保ち、遠くではかすみに溶かします。
 - 奥が透ける面と水面は `metal-three.ts` の `overMetal` に材質を登録し、`post.render` に `metalScene` を渡します。金属になった景色の上に、その面の法線と透明度を使って重ねます。宇宙では甲板を描く前に外の奥行きが消えるため各物体で反射を計算し、`metalAtSource` で二重の加工を防ぎます。飛行では地形や鳥を描く段で反射を付け、その後に霧や雲を重ねます。
 - 背景が透けるテーマ（光のリボン）では、`covers`（後ろをどれだけ隠すか、0〜1）を返して色と一緒に重ねます。新しい描き方を足すときも必ず `covers` を決めます。
-- 人物の Flame は、この段の炎を人物だけの絵に使います（`createVisionPass(renderer, "figure")`、`web/src/domains/avatar-shader-vision/post.ts`）。炎の高さは人物の1mの大きさから決めるので、「胸上」でも全身でも体に合った高さです。
+- 人物の元素は7つとも、この段を人物だけの絵に使います（`createVisionPass(renderer, "figure")`、`web/src/domains/avatar-shader-vision/post.ts`）。炎の高さは人物の1mの大きさから決めるので、「胸上」でも全身でも体に合った高さです。
 - 物を1つだけ描き替えて重ねるときは `createVisionPass(renderer, true)` を使い、描くときに `figure`（立方体の大きさ、輪郭の細かさ、奥行きの中心）を渡します。人物がこの形です。
 - 背景の色と画像に重ねるテーマは、`createBackdropPost(renderer, look, finish, plain)` の `plain` に、ふだんの絵を画面へ直接描く処理を渡します。`none` の間と、選んだビジョンの用意ができるまでは `plain` だけが動き、ドット絵と立方体では何も無い所が透明のまま残ります。渡さないテーマは、これまでどおり全面を塗ります。three.js を使わない光のリボンは、同じ canvas に three.js を重ねてこの形で使っています（`web/src/domains/avatar/ribbons/vision.ts`、パッケージの外からの入口は `@eumenes/backdrops/parts/post`）。
 - 奥行きのない、絵1枚だけのテーマには使えません。
+
+## 元素
+
+景色・人物・物を、火・水・土・風・雷・闇・光でできた物に作り替えます。面の式は元素ごとに1つだけで（`parts/elements/`）、[ビジョン](#ビジョン)、Eumenes の人物、下の `createElement` が同じ式を読みます。面を離れて空中で動く物は `parts/vision/elements/` にあり、背景と人物で使います。
+
+| 元素 | 面 | 空中（背景と人物） |
+| --- | --- | --- |
+| 火（`flame`） | 焦げた面のひびと明るかった所が赤く光り、低い炎がのぼる | 炎と火の粉があがる |
+| 水（`water`） | 元の色が水の厚みで青緑に沈み、奥が揺れて曲がる。光の網が走り、立つ面は流れ落ちる | 縁から水の幕が垂れ、しずくが落ちる |
+| 土（`earth`） | 層になった割れ石と岩肌。元の色が少し残り、上を向いた面に苔がつく | 石と砂粒が浮いて回り、足もとと縁から土ぼこりが流れる |
+| 風（`wind`） | 色が薄くなり、流れに沿った白い筋が走る。草木がなびく | 葉と花びらが飛び、縁から白いもやがちぎれて流れる |
+| 雷（`thunder`） | 青灰に沈み、枝分かれした放電が面を這う | 輪郭から放電が跳び、火花が散る。空のある背景では稲妻が落ちる |
+| 闇（`dark`） | 黒に近い灰紫で、輪郭だけが冷たく光る。闇が面を覆っては引く | 影と縁から黒い煙が立ちのぼり、灰が舞う |
+| 光（`light`） | 内側から光る象牙色と蜂蜜色 | 斜めの光の柱が差し、光の糸と粒がのぼる |
+
+- 雷は、強く点滅させません。放電はゆっくり現れて消え、稲妻は1本が約6.5秒に1回です。強い明滅は、光に敏感な人の発作の原因になるためです。
+- 葉や草のように縁だらけの所と、遠くの物からは、空中の物をあまり出しません。周りじゅうが煙やもやで埋まる所では、さらに薄くします。どちらも、景色を隠さないためです（`vision/elements/base.ts` の `eBusy`・`eShows`）。
+
+### 物に掛ける
+
+```ts
+import { createElement } from "./elements/three";
+
+const water = createElement("water", { size: 0.3 }); // size: 物のだいたいの大きさ（m）。模様の細かさが決まる
+water.apply(vase.material);
+water.set({ seconds }); // 毎コマ。掛けた材質の全部に効く
+water.set({ amount: 0.5 }); // 0 で元の見え方、1 で全部が元素
+water.dispose(); // 材質を元に戻す
+```
+
+- three.js の Basic・Lambert・Phong・Toon・Standard・Physical の材質に掛けられます。光・影・絵・フォグ・骨・インスタンスはそのまま働き、その結果の色から元素の絵を作ります。`ShaderMaterial` には掛けられません（例外になります）。
+- 材質を共有する物は、全部が変わります。1つだけ変えるときは材質を `clone()` してください。
+- 1つの材質に掛ける元素は1つです。
+- 模様は、骨で動く前の物体の座標で読むので、動いても面の上に留まります。
+- 掛けるのは面の見え方だけです。空中の物は、絵の全体を描き替える段（ビジョン）が作ります。物のまわりに雷を走らせるときは、下の `createArcs` を足します。にじみは、場面の最後の段（`createBackdropPost`）を通せば「光」と「火」の明るい所に付きます。
+
+### 物のまわりに雷を走らせる
+
+`createArcs(物, { many, chance })`（`parts/elements/arcs.ts`）は、物の角から角へ、また空中へ跳ぶ放電と、まわりの明かりを作ります。返る `object` を物と同じ場所に置き、毎コマ `set(秒, 強さ)` を呼びます。絵は秒と強さだけで決まります。`chance` には 0〜1 の乱数を渡します。物の形は、作るときに1度だけ読みます。
+
+シアターでは、雷の魔法を使う場面の槌に、`createElement("thunder")` と合わせて自動で掛かります（[魔法](play.md#魔法)）。
+
+### 自分のシェーダーで使う
+
+`elementSurface(元素)` は、`<元素>On(Body, 時刻, 見えている色)` までそろった GLSL です。`createElement` と Eumenes の人物が使います。先に `visionNoise`（`vision/patterns.ts`）を置いてください。`Body.calm` を上げると模様だけが消えていくので、顔のように読ませたい所を弱められます。
+
+### 元素を1つ足す
+
+`elements/kinds.ts` に名前、`elements/<名前>-glsl.ts` に `<名前>Grain`（面の凹凸と模様）と `<名前>Lit`（その色）を書き、`elements/glsl.ts` の表に、何も起きていないときの値と一緒に載せます。受け取る物と返す物は `elements/base-glsl.ts` にあります。物だけに出したい見え方は、同じ表の `itself` に書きます。背景と人物でも使うには、`vision/kinds.ts` に名前を足し、`vision/elements/<名前>.ts` に、背景用（`whole`）と人物用（`figure`）の流れ方（`manner`）・出る所（`fuel`）・絵（`picture`）を書いて、`vision/elements/index.ts` と `themes/flight/vision.ts` の表に載せます。表は型で確かめるので、足し忘れると型検査が落ちます。
+
+- 背景の模様は、目からの距離が2倍になるごとに2倍になり、決まった長さで鏡写しに折り返します。遠くへ進んでも桁が足りなくならず、折り返す所に線も出ません（`browser/vision.spec.ts` が確かめます）。元素では、折り返した先で、面を流れる風の筋の向きも鏡写しになります。
+- 空中の葉・石・しずく・粒は、升目に1つずつ置いた物を、目からの線がたどって描きます（`vision/elements/air.ts` の `strewn`）。升目は、目が動いても場所に留まります。車窓や飛行の速さでは、ちらつかないように、目と一緒に進みます（`fire.ts` の `airedTo`）。
+- 飛行の背景では、「風」と「光」のにじみを弱めます（`themes/flight/vision.ts` の `flightGlow`）。
+- 手法の出典は[設計書](../spec/elements-2026-12-26.md)にあります。
 
 ## 宇宙船と施設
 
@@ -1082,6 +1137,7 @@ bun run test:browser browser/parts.spec.ts
 | `walk-way.test.ts`・`browser/walk-city.spec.ts` | 街を歩く位置と見る先、見回してもアバターが手すりの内側にいること、壁の光がアバターへ移ること。散歩で街と自然を行き来しても、1つの画面のまま残り物が出ないこと |
 | `birds.test.ts` | 鳥のファイルの大きさと羽ばたき、近づきすぎないこと、画面の外から入って跳ばないこと、下の物を越えること、夜と雨、土地ごとの種類 |
 | `craft.test.ts` | 番号ごとの違い、同じ番号で同じ船、大きさ、係留する小物、岩5点の寸法と容量、宇宙旅行が読むファイルの合計 |
+| `elements.test.ts` | 元素ごとの式がそろっていること、6種類の材質に差し込めること、外すと元に戻ること。`browser/elements.spec.ts` は実際に描いて、骨・インスタンス・法線の無い形でも効くことを確かめる |
 | `corrosion.test.ts` | 切った機能がコードに残らない、同じ番号で同じフジツボ、群れと喫水線の中だけに付くこと、殻の形、外した材質が元に戻ること |
 | `climate.test.ts` | 時刻・天候の切り替え |
 | `figure-light.test.ts` | 人物に落ちる光の量・暗さ・床の影が、式どおりの値になること |

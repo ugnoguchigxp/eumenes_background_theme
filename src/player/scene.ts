@@ -17,6 +17,7 @@ import type {
 	StageDrawn,
 	Standing,
 } from "./drawn";
+import { chargedAt, chargesOf } from "./charged";
 import { createLightingRig } from "./lighting";
 import { placing } from "./places";
 import { castOn, shining } from "./spells";
@@ -93,16 +94,22 @@ export function setting({
 	function stood(second: number) {
 		const scene = sceneAt(table, second);
 		const { around, where } = placesAt(scene, second);
-		for (const [id, { opens, turns, steers, draws }] of things) {
+		for (const [id, own] of things) {
+			const { opens, turns, steers, draws, rolls, lives, runs: goes } = own;
 			const {
 				open = 0,
 				much = 0,
 				steered,
 				drawn,
+				rolled = [0, 0],
+				lives: now,
 				...it
 			} = scene.things.get(id)!;
+			if (now) lives?.set(now);
 			steers?.set(steered?.near ?? 0, steered?.turned ?? 0);
 			draws?.set(much, drawn);
+			rolls?.(...rolled);
+			goes?.(second - (table.opens.get(id)?.from ?? Infinity));
 			opens?.set(open, "flat" in it);
 			turns?.(much);
 		}
@@ -135,6 +142,19 @@ export function setting({
 			stand(id);
 		}
 		if (looking.size) hold();
+		// (Only now it is known where that is which something alive takes out of a hand.)
+		for (const [id, { lives }] of things) {
+			const now = scene.things.get(id)!.lives;
+			if (!now?.acts.some(({ of }) => of !== undefined)) continue;
+			const back = where.get(id)!.clone().invert();
+			const acts = now.acts.map((act) => {
+				const it = act.of === undefined ? undefined : where.get(act.of);
+				if (!it) return act;
+				place.setFromMatrixPosition(it).applyMatrix4(back);
+				return { ...act, to: [place.x, place.y, place.z] as const };
+			});
+			lives?.set({ ...now, acts });
+		}
 		for (const [id, { object }] of people)
 			object.visible = !scene.people.get(id)!.gone;
 		for (const [id, { object }] of things) {
@@ -165,8 +185,9 @@ export function setting({
 		}),
 	);
 	const drawn = [...spells.values()];
+	const charges = chargesOf(table);
 	const indoor = plan.narrow === true;
-	const rig = createLightingRig(indoor);
+	const rig = createLightingRig({ indoor, night: table.time === "night" });
 	const locate = (id: string) => {
 		const person = people.get(id);
 		if (person?.object.visible) {
@@ -199,12 +220,37 @@ export function setting({
 			// (Most have nothing solid; it would count as somebody for whom the sun's shadows are drawn.)
 			...drawn.flatMap(({ solid }) => (solid.children.length ? [solid] : [])),
 		],
-		air: [...drawn.map(({ object }) => object), rig.object],
+		air: [
+			...drawn.map(({ object }) => object),
+			...[...things.values()].flatMap(({ charged }) =>
+				charged ? [charged.round] : [],
+			),
+			rig.object,
+		],
 		set(second) {
 			for (const [{ from }, own] of spells) own.set(second - from);
-			return stood(second).scene;
+			const { scene } = stood(second);
+			for (const [id, { charged, object }] of things) {
+				if (!charged) continue;
+				const much = chargedAt(charges.get(id), second);
+				charged.set(second, much);
+				charged.round.visible = object.visible && much > 0;
+				charged.round.matrix.copy(object.matrix);
+				charged.round.matrixWorldNeedsUpdate = true;
+			}
+			return scene;
 		},
-		shines: (second) => shining(spells, second),
+		shines: (second) => [
+			...shining(spells, second),
+			...[...things].flatMap(([id, { charged, object }]) => {
+				const much = chargedAt(charges.get(id), second);
+				if (!charged || !much || !object.visible) return [];
+				const { x, y, z } = place.setFromMatrixPosition(object.matrix);
+				const [r, g, b] = charged.gives;
+				const colour = [r * much, g * much, b * much] as const;
+				return [{ at: [x, y, z] as const, colour, dark: 0 }];
+			}),
+		],
 		lighting: (scene, seen, aspect, second) =>
 			rig.update(scene.light, seen, aspect, second, locate),
 		dispose() {

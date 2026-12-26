@@ -1,3 +1,4 @@
+import { court, tent } from "./court";
 import type { Layout } from "./kind";
 import { park } from "./park";
 import { pond } from "./pond";
@@ -16,5 +17,7 @@ export const layouts = {
 	park,
 	river,
 	pond,
+	court,
+	tent,
 } satisfies Record<string, Layout>;
 export type LayoutName = keyof typeof layouts;

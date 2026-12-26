@@ -1,7 +1,7 @@
 /** How the serpent with eight heads (../play/tales/eight-barrels.json) is heard; its voices are written there. */
 import tale from "../play/tales/eight-barrels.json" with { type: "json" };
 import { evening, river } from "./common";
-import { music, once, stings } from "./kinds";
+import { around, music, once, stings } from "./kinds";
 import { place, type Sound } from "./score";
 import { taleScore } from "./tale";
 import { sounds as wanted } from "./wanted";
@@ -23,6 +23,10 @@ const sounds = {
 		loud: -35,
 		goes: "steady",
 	},
+	hill: around(
+		"山道（朝）",
+		"A mountain path among pine trees in the morning, a few small birds and a soft breeze",
+	),
 	fish: once(
 		"箸を水から拾う",
 		"A hand reaching into water and lifting something out, a small splash and drips",
@@ -235,7 +239,7 @@ const at = (around: string, music: string) => ({
 	music: [music],
 });
 export const eightBarrels = taleScore("eight-barrels", tale, {
-	walks: ["river-bank", "old-house", "earth"],
+	walks: ["river-bank", "old-house", "earth", "mountain-trail"],
 	sounds,
 	scenes: {
 		exile: at("river-2", "music-exile-1"),
@@ -255,7 +259,7 @@ export const eightBarrels = taleScore("eight-barrels", tale, {
 		found: at("basin-1", "music-blade-1"),
 		undone: at("hearth-1", "music-return-1"),
 		returned: at("hearth-1", "music-return-1"),
-		answer: at("river-2", "music-answer-1"),
+		answer: at("hill-1", "music-answer-1"),
 		house: at("river-2", "music-house-1"),
 	},
 	deeds: [

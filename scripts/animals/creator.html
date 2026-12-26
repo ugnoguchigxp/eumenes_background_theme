@@ -119,6 +119,16 @@
 				outline: 2px solid #4c423a;
 				outline-offset: 1px;
 			}
+			#dog-moods h2 {
+				margin: 0 0 7px;
+			}
+			#dog-moods label {
+				margin: 6px 0;
+			}
+			#btn-moods {
+				width: 100%;
+				background: #f3efe8;
+			}
 			.chip.active {
 				background: #3b322c;
 				color: #f6f5f2;
@@ -172,6 +182,30 @@
 			/></label>
 			<h2>動作・ポーズ</h2>
 			<div id="motion-chips" class="row"></div>
+			<section id="dog-moods">
+				<h2>犬の気分</h2>
+				<div
+					class="row"
+					role="group"
+					aria-label="犬の気分"
+					id="mood-chips"
+				></div>
+				<label
+					><span
+						>強さ
+						<output id="mood-level" for="mood-strength">100%</output></span
+					>
+					<input
+						id="mood-strength"
+						type="range"
+						min="0"
+						max="100"
+						value="100"
+						step="1"
+						aria-label="気分の強さ"
+				/></label>
+				<button id="btn-moods">GLB 書出（基本6＋気分4）</button>
+			</section>
 			<h2>被毛・瞳孔・色</h2>
 			<label
 				><span>毛の種類</span

@@ -105,7 +105,10 @@ export function falling(
 		turned,
 		lastYaw,
 		bodyOf,
+		marked = (_, mark) => mark,
 	}: {
+		/** A mark as whoever is there is turned, if they need not have before them what lies there. */
+		marked?: ((who: string, mark: Mark) => Mark) | undefined;
 		turned(who: string, when: number, yaw: number, at: Spot): number;
 		lastYaw(track: PersonTrack): number;
 		bodyOf(who: string): Body;
@@ -167,7 +170,8 @@ export function falling(
 		): number {
 			const track = table.people.get(who)!;
 			const { moves } = track;
-			const { at, spot } = stage.marks[before.at.get(who)!]!;
+			const mark = stage.marks[before.at.get(who)!]!;
+			const { at, spot } = marked(who, mark);
 			const sat = sitting(track);
 			if (isStart(how)) {
 				const to = from + STARTS[how];

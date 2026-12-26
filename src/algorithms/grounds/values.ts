@@ -58,7 +58,7 @@ export const scenery = {
 	houses: {
 		means: "on which sides of it they stand",
 		usual: "back-and-sides",
-		of: ["back", "back-and-sides", "sides", "left", "right"],
+		of: ["back", "back-and-sides", "all-round", "sides", "left", "right"],
 	},
 	floors: {
 		means:
@@ -86,6 +86,12 @@ export const scenery = {
 		means: "what one sees behind it all",
 		usual: "hills",
 		of: beyonds,
+	},
+	sunset: {
+		means:
+			"where the sun of an evening goes down: behind those who watch, so that it shines on the faces, or ahead of them, in the sky behind it all",
+		usual: "behind",
+		of: ["behind", "ahead"],
 	},
 	water: {
 		means:

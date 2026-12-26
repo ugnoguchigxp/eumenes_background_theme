@@ -3,6 +3,14 @@ import { gently } from "../algorithms/vector";
 import { archery, bowAt, type BowNow } from "./archery";
 import type { Subject } from "./by-rule";
 import type { Camera } from "./camera";
+import {
+	asksAt,
+	type AsksNow,
+	bodyOf,
+	goneAt,
+	lifeAt,
+	type LifeNow,
+} from "./creatures";
 import { lightAt, type LightNow } from "./lighting";
 import { drawnNear } from "./driving";
 import type { Was } from "./falling";
@@ -11,7 +19,7 @@ import type { Gesture } from "./gestures";
 import { WORKS, WORN } from "./deeds";
 import { mannersAt, type MannersNow, moodAt } from "./manners";
 import type { Pairing } from "./pairs";
-import type { Spot } from "./registered";
+import type { Creature, Spot, Within } from "./registered";
 import {
 	isDown,
 	type Hour,
@@ -158,6 +166,8 @@ export type PersonNow = {
 	nods?: number;
 	/** What they do of themselves, where that is made up. */
 	manners?: MannersNow;
+	/** While they wait for what something alive is to answer them. */
+	asks?: AsksNow;
 };
 type No<K extends string> = { [_ in K]?: undefined };
 export type ThingNow = {
@@ -169,6 +179,10 @@ export type ThingNow = {
 	steered?: { near: number; turned: number };
 	/** While somebody does with it what bows are for. */
 	drawn?: BowNow;
+	/** Of what people go along in: metres that it has gone, and that are left. */
+	rolled?: readonly [gone: number, left: number];
+	/** Of what is alive: what it does. */
+	lives?: LifeNow;
 } &
 	/** `open`: how far it has opened, 0 to 1, if it has begun to. */
 	(
@@ -193,12 +207,34 @@ export type Scene = {
 		since: number;
 		/** What lay on the ground as it was cut to, if it is taken from among those who are there. */
 		lying?: readonly Spot[];
+		/** How all stood as it was cut to, if it goes where there is room. */
+		then?: Then;
 	};
+	/** What is alive and no person stood there as it was cut to: nothing is seen through it. */
+	bodies?: Within["stands"];
 	/** The light it is seen in. */
 	hour: Hour;
 	/** Dramatic stage lighting active at this second, if any. */
 	light?: LightNow;
 };
+
+type Stands = { at: Spot; yaw: number };
+export type Then = {
+	people: readonly (Stands & { who: string })[];
+	creatures: readonly (Stands & { what: string; is: Creature })[];
+};
+/** Where all were, and how they were turned. */
+const stoodAt = (table: Timetable, t: number): Then => ({
+	people: [...table.people].map(([who, { at, yaw, moves }]) => {
+		const walk = moves.findLast(({ act, from }) => act === "walk" && from <= t);
+		const step = walk?.act === "walk" ? stepAt(walk.steps, t) : { at, yaw };
+		return { who, at: step.at, yaw: step.yaw };
+	}),
+	creatures: [...table.lives].flatMap(([what, { is }]) => {
+		const now = thingAt(table.things.get(what)!, t);
+		return now.at ? [{ what, is, at: now.at, yaw: now.yaw }] : [];
+	}),
+});
 
 /** The scene at a second of the work; before it begins it is as it begins, and afterwards as it ends. */
 export function sceneAt(table: Timetable, second: number): Scene {
@@ -234,6 +270,13 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		),
 	);
 	const light = lightAt(table.lights, t);
+	const then =
+		table.lives.size ||
+		camera?.frame ||
+		camera?.how === "low" ||
+		camera?.how === "round"
+			? stoodAt(table, cut)
+			: undefined;
 	return {
 		people,
 		things: new Map(
@@ -241,6 +284,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 				const open = openAt(table.opens.get(id), t);
 				const much = muchAt(table.turns.get(id), t);
 				const goes = muchAt(table.goes.get(id), t);
+				const life = table.lives.get(id);
 				return [
 					id,
 					{
@@ -251,6 +295,7 @@ export function sceneAt(table: Timetable, second: number): Scene {
 						...(table.goes.has(id) && { goes }),
 						...(steered.has(id) && { steered: steered.get(id) }),
 						...(drawn.has(id) && { drawn: drawn.get(id) }),
+						...(life && { lives: lifeAt(life, t) }),
 					} as ThingNow,
 				];
 			}),
@@ -265,7 +310,11 @@ export function sceneAt(table: Timetable, second: number): Scene {
 				...camera,
 				since: t - cut,
 				...(camera.past && { lying: lyingAt(table, cut) }),
+				...(then && { then }),
 			},
+		}),
+		...(then?.creatures.length && {
+			bodies: then.creatures.flatMap((it) => bodyOf(it.is, it)),
 		}),
 		hour: { time: table.time, weather: table.weather },
 		...(light && { light }),
@@ -333,7 +382,7 @@ function personAt(
 	},
 ): PersonNow {
 	const { at, yaw, moves, looks, moods } = track;
-	const { nods = [], until = Infinity, manners } = track;
+	const { nods = [], until = Infinity, manners, asks = [] } = track;
 	const now: PersonNow = {
 		at,
 		yaw,
@@ -348,7 +397,7 @@ function personAt(
 	if (going?.act === "walk") {
 		const step = stepAt(going.steps, t);
 		Object.assign(now, { at: step.at, yaw: step.yaw });
-		if (t < going.to)
+		if (t < going.to && going.rides === undefined)
 			now.walk = {
 				gone: step.gone,
 				pace: step.pace,
@@ -447,6 +496,8 @@ function personAt(
 			};
 		}
 	}
+	const asked = asksAt(asks, t);
+	if (asked) now.asks = asked;
 	const look = lastOf(looks, t);
 	if (look) {
 		const before = looks[looks.indexOf(look) - 1]?.at;
@@ -513,9 +564,20 @@ function thingAt(stays: readonly Stay[], t: number): ThingNow {
 	}
 	if ("shut" in stay)
 		return { shut: true, ...(stay.kept !== undefined && { kept: stay.kept }) };
+	if ("gone" in stay) {
+		const { at, yaw } = goneAt(stay.gone, t);
+		return { at, yaw, afloat: false };
+	}
 	if ("steps" in stay) {
-		const { at, yaw } = stepAt(stay.steps, t);
-		return { at, yaw, afloat: true };
+		const { at, yaw, gone } = stepAt(stay.steps, t);
+		return stay.rolls
+			? {
+					at,
+					yaw,
+					afloat: false,
+					rolled: [gone, stay.steps.at(-1)!.gone - gone],
+				}
+			: { at, yaw, afloat: true };
 	}
 	if ("topples" in stay) {
 		const { from, topples, ...lies } = stay;

@@ -4,6 +4,7 @@
  * form (./edit.ts).
  */
 import { z } from "zod";
+import type { GaitName, HorseHow } from "../algorithms/horse/motion";
 import { gestures } from "./gestures";
 import { heardWith } from "./heard";
 import { pairings } from "./pairs";
@@ -23,10 +24,27 @@ const shallow = (it: unknown, levels: number): boolean =>
 	it === null ||
 	(levels > 0 && Object.values(it).every((one) => shallow(one, levels - 1)));
 
-/** What a face says. */
 /** How a picture is taken that is none of the stage's own shots as it stands (./camera.ts). */
-export const cameras = ["follow", "over-shoulder", "face", "push-in"] as const;
+export const cameras = [
+	"follow",
+	"over-shoulder",
+	"face",
+	"push-in",
+	// (From near the ground: a hoof that strikes it, or somebody as a child sees them.)
+	"low",
+	// (Slowly round them.)
+	"round",
+	// (Slowly further off.)
+	"pull-out",
+] as const;
 export type CameraHow = (typeof cameras)[number];
+/** What a picture is of that is seen from where they are, and not from the stage's shots (./film.ts): how much of whoever it is of, */
+export const sizes = ["close", "chest", "knees", "whole", "far"] as const;
+/** from which side of them, by where they look or whom they are seen with, */
+export const angles = ["front", "side", "back"] as const;
+/** and from how high. */
+export const heights = ["low", "eye", "high"] as const;
+/** What a face says. */
 export const moods = [
 	"calm",
 	"glad",
@@ -90,6 +108,7 @@ export const uses = [
 	"string",
 	"shoot",
 	"toast",
+	"dig",
 ] as const;
 /** What there is to be seen of things that changes: each has one pair of these, or none. */
 export const states = [
@@ -106,6 +125,29 @@ export const states = [
 	// (Of what is small, and with somebody as a scene begins: in their pocket, and not in their hand.)
 	"kept",
 ] as const;
+/** What something alive does that is no person (./creatures.ts): it goes, or does something where it stands. */
+export const acts = [
+	"walk",
+	"trot",
+	"canter",
+	"tap",
+	"paw",
+	"nod",
+	"shake",
+	"look",
+	"eat",
+	"nuzzle",
+	"graze",
+	"shy",
+	"nip",
+	"strain",
+	"droop",
+	"neigh",
+	"snort",
+	"rear",
+] as const satisfies readonly (GaitName | HorseHow)[];
+/** How much is seen of what whoever asks does unawares: hardly anything, if it is not said; plainly; or they bend low, and stay so until it is over. */
+export const signs = ["slight", "plain", "stoop"] as const;
 const paces = ["slow", "usual", "fast"] as const;
 const usual = "usual if it is not said";
 const pace = z.enum(paces).optional().describe(usual);
@@ -123,7 +165,7 @@ const valuesUpTo = (most: number) =>
 		)
 		.optional();
 const values = valuesUpTo(24);
-/** The nineteen things that can happen, each under an `id` of the form given. */
+/** The twenty things that can happen, each under an `id` of the form given. */
 const eventWith = <I extends z.ZodType>(id: I) =>
 	z.discriminatedUnion("do", [
 		z.strictObject({ id, ...line, do: z.literal("narrate"), text }),
@@ -272,13 +314,36 @@ const eventWith = <I extends z.ZodType>(id: I) =>
 		z.strictObject({
 			id,
 			...deed,
+			/** Something alive that is no person does it by itself: a horse. */
+			do: z.literal("act"),
+			what: name,
+			how: z.enum(acts),
+			/** Whom or what it looks at, eats out of whose hand, or snaps at. */
+			at: name.optional(),
+			/** The mark that it goes to. */
+			to: name.optional(),
+			pace,
+			/** How often it strikes the ground, nods or shakes its head. */
+			times: z.int().min(1).max(40).optional(),
+			/** Who has asked it: they bend to its foot as it begins, and lift their head as it has struck for the last time. */
+			asks: name.optional(),
+			sign: z.enum(signs).optional(),
+		}),
+		z.strictObject({
+			id,
+			...deed,
 			do: z.literal("shot"),
 			/** One of the stage's. With `how` it says no more than from which side it is taken, and may be left out. */
 			shot: name.optional(),
 			/** It goes with whoever walks, looks over the shoulder of whom they speak to, sees nothing but their face, or comes slowly nearer. */
 			how: z.enum(cameras).optional(),
-			/** Whom it is taken of. */
+			/** Whom it is taken of; in a scene that is seen `as-film`, a thing too. */
 			on: name.optional(),
+			/** Only in such a scene: who or what is to be in it as well, how much of them is seen, from which side and how high. */
+			with: name.optional(),
+			size: z.enum(sizes).optional(),
+			from: z.enum(angles).optional(),
+			height: z.enum(heights).optional(),
 		}),
 		z.strictObject({
 			id,
@@ -318,14 +383,17 @@ export function partsWith<I extends z.ZodType>(id: I) {
 					at: z.record(name, name),
 					/** What is not as it is to begin with: a cup that is full. */
 					are: z.record(name, z.enum(states)).optional(),
+					/** Only in a scene that is seen `as-film`: to whom or what each is turned; anybody else to who is nearest. */
+					faces: z.record(name, name).optional(),
 				}),
 			]),
 			beats: z.array(beat).max(80),
 			/**
 			 * What its beats leave open is made up (./by-rule.ts): where it is seen from, and whom those look at who listen.
-			 * Without it, it is seen in one shot until another is written, and nobody does what is not written.
+			 * Without it, it is seen in one shot until another is written, and nobody does what is not written. `as-film`: that is made
+			 * up too, but all are turned to those they have to do with, and it is seen from beside them (./film.ts).
 			 */
-			seen: z.literal("by-rule").optional(),
+			seen: z.enum(["by-rule", "as-film"]).optional(),
 			...heard.scene,
 		}),
 		person: z.strictObject({
@@ -404,6 +472,8 @@ export type Weather = (typeof weathers)[number];
 /** What the light on a stage goes by. */
 export type Hour = { time: Time; weather: Weather };
 export type Mood = (typeof moods)[number];
+export type Act = (typeof acts)[number];
+export type Sign = (typeof signs)[number];
 export type Use = (typeof uses)[number];
 export type State = (typeof states)[number];
 

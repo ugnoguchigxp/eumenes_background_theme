@@ -1,9 +1,11 @@
 /** Who makes what is seen, by the names in ./registered.ts. */
 import type { Makers } from "../../src/player";
 import { createBaby } from "../../src/props/baby";
+import { createDughole } from "../../src/props/dughole";
 import { createGiantPeach } from "../../src/props/giant-peach";
 import { drawnBy } from "../../src/props/made-drawn";
 import { modelled } from "../../src/props/modelled";
+import { createHorseProp } from "../../src/props/horse";
 import { createVeil } from "../../src/props/veil";
 import { createBambooPath } from "../../src/stages/bamboo-path";
 import { createGardenPond } from "../../src/stages/garden-pond";
@@ -53,6 +55,8 @@ export const createMakers = (
 	props: {
 		"giant-peach": createGiantPeach,
 		baby: createBaby,
+		dughole: createDughole,
+		horse: createHorseProp,
 		veil: createVeil,
 		...Object.fromEntries(
 			Object.entries(made).map(([name, { make }]) => [name, drawnBy(make)]),

@@ -12,6 +12,7 @@ import { blowOf } from "./blows";
 import { bearerOf, between } from "./casting";
 import { archery } from "./archery";
 import { isBasin } from "./chores";
+import { suits } from "./digging";
 import type { Edit } from "./edit";
 import { fallsTo, staggersTo } from "./falling";
 import { onGap, overGap, tooHigh } from "./gaps";
@@ -60,6 +61,8 @@ export type Known = {
 	seenInto: readonly string[];
 	/** Things that stand behind whoever is at the same mark. */
 	backs: readonly string[];
+	/** Whether a thing is alive. */
+	lives(what: string): boolean;
 	/** What a thing of the work, or of the stage, is. */
 	plan(what: string, stage: StagePlan): PropPlan;
 	spells: NonNullable<Registered["spells"]>;
@@ -247,7 +250,9 @@ export function wrongWith(
 		if (now.toppled.has(it) && event.do !== "look" && event.do !== "gesture")
 			return three(said("toppled", [it]));
 	}
-	if (event.do !== "use" && "what" in event) {
+	if (event.do !== "act" && "what" in event && known.lives(event.what))
+		return three(said("alive", [event.what]));
+	if (event.do !== "use" && event.do !== "act" && "what" in event) {
 		// (Whatever can be picked up can be given.)
 		const { do: deed, what } = event;
 		const can = known.can(what);
@@ -298,6 +303,8 @@ export function wrongWith(
 			return now.sits.has(event.who) || down.has(event.who)
 				? undefined
 				: three(said("stands", [event.who]));
+		case "act":
+			return unasked(event, now, known);
 		case "look":
 			return event.at === event.who
 				? three(said("oneself", ["look"]))
@@ -374,17 +381,6 @@ export function wrongWith(
 			return near(stage, here, there)
 				? undefined
 				: four(said("outOfReach", [who, here, to, there]));
-		}
-		case "shot": {
-			const { shot, how, on } = event;
-			if (how === undefined)
-				return on !== undefined || shot === undefined
-					? three(said("shotSays", []))
-					: undefined;
-			// (What only comes nearer may do so to all that a shot of the stage has in it.)
-			return on === undefined && !(how === "push-in" && shot !== undefined)
-				? three(said("cameraOn", [how]))
-				: undefined;
 		}
 		case "light":
 			return (event.how === "off" || event.how === "auto") &&
@@ -504,6 +500,26 @@ function unseated(
 	return seat.by.includes(here)
 		? undefined
 		: four(said("farFrom", [who, here, on], seat.by));
+}
+
+/** What keeps something from doing by itself what only what is alive does. */
+function unasked(
+	event: Extract<Event, { do: "act" }>,
+	{ holds }: Standing,
+	{ lives }: Known,
+): Wrong | undefined {
+	const { what, how, at, to, asks, sign } = event;
+	if (!lives(what)) return three(said("notAlive", [what]));
+	const goes = how === "walk" || how === "trot" || how === "canter";
+	if (goes !== (to !== undefined)) return three(said("actSays", [how, "to"]));
+	const needs = how === "nip" || how === "nuzzle" || how === "look";
+	if ((needs && at === undefined) || at === what)
+		return three(said("actSays", [how, "at"]));
+	if (how !== "tap" && (asks !== undefined || sign !== undefined))
+		return three(said("actSays", [how, ""]));
+	return how === "eat" && at !== undefined && !holds.has(at)
+		? three(said("notHeld", [at, "anything to eat"]))
+		: undefined;
 }
 
 /** What keeps somebody from doing something with their hands alone. */
@@ -666,7 +682,10 @@ function misused(
 			? three(said("noWater", [what], basins(known, stage, now)))
 			: undefined;
 	}
-	const thing = things.includes(on) || !!own(stage.fixtures ?? {}, on);
+	// (To what is alive it is shown as to a person.)
+	const alive = how === "show" && known.lives(on);
+	const thing =
+		!alive && (things.includes(on) || !!own(stage.fixtures ?? {}, on));
 	if (wants !== (thing ? "thing" : "person"))
 		return three(said("onWhat", [how, wants!]));
 	if (on === who)
@@ -675,8 +694,7 @@ function misused(
 	const taken = heldBy(on, now);
 	if (taken) return taken;
 	if (opened.has(on)) return three(said("openAlready", [on]));
-	if (how === "wipe" && !plan(on, stage).wiped)
-		return three(said("cannot", [on, how]));
+	if (!suits(how, plan(on, stage))) return three(said("cannot", [on, how]));
 	if (how === "wash" && !isBasin(plan(on, stage)))
 		return three(said("noWater", [what], basins(known, stage, now)));
 	if (how === "stir" && !plan(on, stage).states?.includes("full"))

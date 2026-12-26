@@ -253,6 +253,17 @@ function alignLeg(
 	set(j + 3);
 }
 
+/** Pose adjustments are applied before solving the contacts. Extension
+ * is a constant stance offset in shoulder heights, not a moving paw. */
+type WalkStyle = {
+	prance?: number;
+	swingScale?: number;
+	swayScale?: number;
+	lower?: number;
+	bow?: number;
+	extension?: number;
+};
+
 export function walkPose(
 	rest: BoneRest,
 	h: number,
@@ -260,21 +271,38 @@ export function walkPose(
 	cycle: number,
 	stop = Infinity,
 	breath = 0,
+	style: WalkStyle = {},
 ) {
 	const t = cycle * 2 * Math.PI;
 	const pace = 1 - smooth((cycle - stop + 1.42) / 1.65);
 	const distance = walkDistance(cycle, stop);
-	const sway = Math.sin(t - 0.36) * pace;
-	const twist = Math.cos(t - 0.36) * pace;
+	const {
+		prance = 0,
+		swingScale = 1,
+		swayScale = 1,
+		lower = 0,
+		bow = 0,
+		extension = 0,
+	} = style;
+	const sway = Math.sin(t - 0.36) * pace * swayScale;
+	const twist = Math.cos(t - 0.36) * pace * swayScale;
 	// Withers and croup crest half a step apart. Roll follows the
 	// weight-bearing side while the spine absorbs the pelvis's yaw.
-	const rise = Math.cos(2 * t - 0.72) * pace;
+	const rise = Math.cos(2 * t - 0.72) * pace * swayScale;
 	const pitch = 0.031 * rise;
+	// The brisk extra rise peaks as the forepaw comes through.
+	const spring = -0.028 * Math.cos(2 * t - 0.56) * pace * prance;
+	const slope =
+		bow *
+		Math.atan2(
+			0.445 * h,
+			rest.head[3 * B.scapula_l + 2]! - rest.head[3 * B.pelvis + 2]!,
+		);
 	const brake =
 		smooth((cycle - stop + 1.35) / 0.86) - smooth((cycle - stop + 0.49) / 0.83);
-	let rootOffsetY = h * (-0.012 - 0.043 * pace + 0.014 * rise);
+	let rootOffsetY = h * (-0.012 - 0.043 * pace + 0.014 * rise + spring - lower);
 	const r: BoneRots = {
-		[B.pelvis]: [pitch, 0.053 * sway, -0.055 * twist],
+		[B.pelvis]: [pitch + slope, 0.053 * sway, -0.055 * twist],
 		[B.spine1]: [0, -0.039 * sway, 0],
 		[B.spine2]: [
 			0.022 * brake - 0.012 * breath,
@@ -310,16 +338,35 @@ export function walkPose(
 		const start = target(landed);
 		const travel = target(landed + 1) - start;
 		const swing = Math.sin(Math.PI * u) ** 2 * Math.sqrt(Math.max(0, travel));
-		const reach = stride * (start - distance + travel * smooth(u));
+		// Bring the wrist forward while the toes are still folded. The offset
+		// and its derivative vanish before the paw accepts weight.
+		const show = front ? swing * prance : 0;
+		const reach =
+			stride * (start - distance + travel * smooth(u)) +
+			h * (show * 0.136 + (front ? extension : 0));
 		const f = reach / ((stride * walkDuty) / 2);
-		if (front) r[j - 1] = [-0.43 * f + 0.067 * f * f - 0.064 * swing, 0, 0];
+		if (front)
+			r[j - 1] = [
+				-0.43 * f +
+					0.067 * f * f -
+					0.064 * swing -
+					0.11 * show -
+					slope -
+					0.2 * bow,
+				0,
+				0,
+			];
 		const c = link(rest, j + 2);
 		const distal =
 			c.angle -
 			(front ? 0.435 : 0.43) * f +
 			(front ? 0.065 * f * f : 0) +
-			(front ? 0.24 : 0.11) * swing;
-		const lift = h * swing * (front ? 0.144 : 0.128) * (1.15 - 0.3 * u);
+			(front ? 0.24 : 0.11) * swing +
+			0.44 * show -
+			(front ? 0.98 * bow : 0);
+		const height =
+			(front ? 0.144 : 0.128) * swingScale + (front ? 0.163 : 0.041) * prance;
+		const lift = h * swing * height * (1.15 - 0.3 * u);
 		return {
 			j,
 			front,
@@ -327,7 +374,9 @@ export function walkPose(
 			reach,
 			lift,
 			distal,
-			fold: (front ? 0.56 : 0.41) * swing * (1.34 - 1.36 * u),
+			fold:
+				((front ? 0.56 : 0.41) * swing * swingScale + 0.37 * show) *
+				(1.34 - 1.36 * u),
 		};
 	});
 	const fk = rotateBoneChain(rest, r);

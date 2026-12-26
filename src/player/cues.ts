@@ -189,7 +189,7 @@ export function cuesOf(
 		const dry = track.steps[table.stage] ?? [];
 		for (const [who, { moves }] of table.people)
 			for (const move of moves) {
-				if (move.act !== "walk") continue;
+				if (move.act !== "walk" || move.rides !== undefined) continue;
 				const falls = feet(table, who, move.steps).filter(
 					({ stood }) => !stood,
 				);

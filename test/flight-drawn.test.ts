@@ -13,7 +13,7 @@ import { MASSIF } from "../src/algorithms/mountain";
 import { TILE } from "../src/parts/noise";
 import { knownWide } from "../src/parts/vision/blocks";
 import { visions, type Look } from "../src/parts/vision/kinds";
-import { visionBloom, visionPictures } from "../src/parts/vision/picture";
+import { visionPictures } from "../src/parts/vision/picture";
 import { createAerial, type FlightChoice } from "../src/themes/flight";
 import { createCourse, type FlightPose } from "../src/themes/flight/course";
 import {
@@ -23,6 +23,7 @@ import {
 import { cratersNear, desertOasis, footing } from "../src/themes/flight/ground";
 import { oasesAround, type Oasis } from "../src/themes/flight/oasis";
 import { createFlightScene } from "../src/themes/flight/scene";
+import { flightGlow } from "../src/themes/flight/vision";
 import { quietly } from "./quiet";
 import { play, standIn, type Answers, type Draw } from "./stand-ins";
 
@@ -468,7 +469,7 @@ describe("the flight's scene", () => {
 				expect(runs(draws, visionPictures.metal)).toHaveLength(0);
 			} else expect(runs(draws, visionPictures[vision])).toHaveLength(1);
 			expect(draws.at(-1)!.into).toBeNull();
-			expect(told(draws, "uStrength")).toBe(visionBloom[vision].bloomStrength);
+			expect(told(draws, "uStrength")).toBe(flightGlow(vision));
 			expect(card().held().Texture!).toBeGreaterThan(before);
 			look.vision = "none";
 			const plain = drawn("clouds");

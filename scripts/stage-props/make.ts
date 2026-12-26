@@ -35,6 +35,7 @@ import { keep } from "../models/keep";
 import { buildProps } from "../workshop";
 import { telephoneFaces } from "./phone-faces";
 import { pictures } from "./pictures";
+import { thinned } from "./thin";
 
 const root = join(import.meta.dir, "../..");
 const work = join(root, "verification-reports/stage-props");
@@ -143,8 +144,9 @@ async function packed(name: string) {
 					it.setAttribute("TEXCOORD_0", null);
 	const phone = Object.hasOwn(telephoneFaces, name);
 	const limit = phone ? 10_000 : MOST;
+	await document.transform(weld(), prune({ keepAttributes: true }));
+	await thinned(name, document);
 	await document.transform(
-		weld(),
 		prune({ keepAttributes: true }),
 		textureCompress({
 			encoder: sharp,

@@ -5,6 +5,8 @@
  */
 import { Vector3 } from "three";
 import { eyesAt, type StagePlan, type Subject } from "../play";
+import type { Spot, Within } from "../play/registered";
+import { apart } from "../play/ways";
 import type { Seen } from "./drawn";
 
 /** What has to be known of whoever is to be seen, and of the ground that they stand on. */
@@ -51,14 +53,24 @@ const USUAL: Frame = { below: BELOW, fov: FOV };
 export type Sides = {
 	shots: Readonly<Record<string, Seen>>;
 	marks: StagePlan["marks"];
+	/** What stands about and is not seen through. */
+	bodies?: Within["stands"];
 };
+/** Whether such a body is right at a lens, or between it and what it looks at. */
+export const inWay = (
+	{ from, to, wide }: Within["stands"][number],
+	eye: Spot,
+	at: Spot,
+) =>
+	apart([eye, eye], [from, to]) < wide / 2 + 0.35 ||
+	apart([eye, at], [from, to]) < wide / 2;
 /** A shot of the stage that has all of it, and the same brought near; `hidden`: somebody who stands by is before a face. */
 type Side = { shot: Seen; fitted: Seen; far: number; hidden: boolean };
 
 /** From where the stage's shots have all of it, the best of them first. */
 export function sidesOf(
 	{ heads, low, by = [] }: Subject,
-	{ shots, marks }: Sides,
+	{ shots, marks, bodies = [] }: Sides,
 	{ groundAt, eyes }: Heights,
 	aspect = WIDE,
 	{ below, fov: lens } = USUAL,
@@ -145,6 +157,7 @@ export function sidesOf(
 	const hidden = ({ fitted }: (typeof all)[number]) => {
 		const [ex, , ez] = fitted.eye;
 		return seen.some(([x, z]) => {
+			if (bodies.some((it) => inWay(it, [ex, ez], [x!, z!]))) return true;
 			const [dx, dz] = [x! - ex, z! - ez];
 			const long = Math.hypot(dx, dz);
 			return others.some((it) => {

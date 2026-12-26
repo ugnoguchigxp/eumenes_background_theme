@@ -12,6 +12,9 @@ import { visionNoise } from "./patterns";
  *   where the heat is carried, as Horvath and Geiger 2009 refine a coarse fire on the screen.
  * - Cooling by the fourth power of the heat, and the colour of glowing soot by Planck's law with an
  *   eye used to the fire: Nguyen, Fedkiw and Jensen 2002.
+ *
+ * What else leaves the things and goes through the air goes by the same steps (./elements): water that pours off them,
+ * dust, a wind's haze. How each behaves it says in macros before all this; what it leaves unsaid is as of a flame.
  */
 
 /** Of the two pictures the fire is kept in, how high the air's is; and the heat's, at the most. */
@@ -42,6 +45,8 @@ uniform mat3 uBack;
 uniform vec3 uShift;
 /** How large a metre is one metre before the eye, in heights of the picture. */
 uniform float uMetre;
+/** The way the wind goes, as the eye sees it: across, up, and away, as uBack has them. */
+uniform vec3 uGoes;
 
 vec2 beforeAt(vec2 uv, float near) {
 	vec3 p = uBack * vec3(uv * 2.0 - 1.0, 1.0) + uShift * near;
@@ -55,6 +60,31 @@ vec2 beforeAt(vec2 uv, float near) {
 float reachOf(float near) {
 	return FIRE_REACH(near);
 }
+/** How the wind goes over the picture there: which way, and how much of it goes across and not away. */
+vec3 blowsOver(vec2 uv) {
+	vec2 v = (uGoes.xy - (uv * 2.0 - 1.0) * uGoes.z) * vec2(uAspect, 1.0);
+	float fast = max(length(v), 1e-4);
+	return vec3(v / fast, min(1.0, fast / (1.2 * uMetre)));
+}
+// Which way it goes over the picture, and how fast, 1 being as fast as a flame rises.
+#ifndef FIRE_GOES
+#define FIRE_GOES(uv) vec3(0.0, 1.0, 1.0)
+#endif
+// Which way its whirls go along with it, and how strong they are.
+#ifndef FIRE_WHIRLS_ALONG
+#define FIRE_WHIRLS_ALONG vec2(0.0, 1.0)
+#endif
+#ifndef FIRE_WHIRLS
+#define FIRE_WHIRLS 1.0
+#endif
+// How fast what there is of it, y, is lost, a second.
+#ifndef FIRE_COOLS
+#define FIRE_COOLS(y) (0.62 + 1.5 * y * y * y * y)
+#endif
+// How far it runs out into points, and does not keep its width.
+#ifndef FIRE_POINTED
+#define FIRE_POINTED 1.0
+#endif
 /** The curl of a noise, at eddies of size: it whirls and neither gathers nor thins. */
 vec2 vCurl(vec2 at, float size, float time) {
 	vec3 p = vec3(at / size, time);
@@ -82,13 +112,16 @@ vec4 vision(vec2 uv) {
 	float rise = reach * 3.4;
 	float hot = clamp(heat.r, 0.0, 1.0);
 	// Hot air is light: it takes up the speed it is to rise at (Mueller's lift).
-	v.y += (rise * hot - v.y) * min(1.0, uSince * (hot > 0.02 ? 12.0 * hot + 1.5 : 1.0));
-	v.x *= exp(-uSince * 2.0);
+	vec3 goes = FIRE_GOES(uv);
+	vec2 across = vec2(goes.y, -goes.x);
+	float along = dot(v, goes.xy);
+	along += (rise * goes.z * hot - along) * min(1.0, uSince * (hot > 0.02 ? 12.0 * hot + 1.5 : 1.0));
+	v = goes.xy * along + across * dot(v, across) * exp(-uSince * 2.0);
 	// Whirls, of a size that goes with the flames, that rise with them.
 	float size = exp2(floor(log2(reach * 0.55) + 0.5));
-	vec2 at = uv * vec2(uAspect, 0.6) - vec2(0.0, uMoment * rise * 0.35);
+	vec2 at = uv * vec2(uAspect, 0.6) - FIRE_WHIRLS_ALONG * uMoment * rise * 0.35;
 	vec2 whirl = vCurl(at, size, uMoment * 0.9) + 0.6 * vCurl(at + 7.3, size * 0.45, uMoment * 1.7);
-	v += whirl * rise * uSince * (0.8 + 3.0 * hot);
+	v += whirl * rise * uSince * (0.8 + 3.0 * hot) * FIRE_WHIRLS;
 	// What the coarse grid wears away of them is put back.
 	vec4 l = texture2D(uAir, uv - vec2(t.x, 0.0)), r = texture2D(uAir, uv + vec2(t.x, 0.0));
 	vec4 d = texture2D(uAir, uv - vec2(0.0, t.y)), u = texture2D(uAir, uv + vec2(0.0, t.y));
@@ -184,24 +217,25 @@ vec4 vision(vec2 uv) {
 	vec2 aspect = vec2(uAspect, 1.0);
 	vec2 v = texture2D(uAir, uv).xy;
 	// A thin tongue rises through the air faster than so coarse an air can be seen to carry it.
-	vec4 below = texture2D(uHeat, uv - (v + vec2(0.0, reachOf(texture2D(uHeat, uv).g))) * uSince / aspect);
-	float near = max(below.g, texture2D(uHeat, uv - vec2(0.0, 3.0 * uHeatTexel.y)).g);
+	vec3 goes = FIRE_GOES(uv);
+	vec4 below = texture2D(uHeat, uv - (v + goes.xy * goes.z * reachOf(texture2D(uHeat, uv).g)) * uSince / aspect);
+	float near = max(below.g, texture2D(uHeat, uv - goes.xy * 3.0 * uHeatTexel.y / aspect).g);
 	float reach = reachOf(near);
-	v.y += reach * (0.7 + 0.9 * min(below.r, 1.0));
+	v += goes.xy * goes.z * reach * (0.7 + 0.9 * min(below.r, 1.0));
 	// The small whirls the air is too coarse for.
 	float size = exp2(floor(log2(reach * 0.13) + 0.5));
-	vec2 at = uv * vec2(uAspect, 0.6) - vec2(0.0, uMoment * reach * 1.4);
-	v += (vCurl(at, size, uMoment * 2.6) + 0.5 * vCurl(at + 3.1, size * 0.5, uMoment * 4.0)) * reach * 0.42;
+	vec2 at = uv * vec2(uAspect, 0.6) - FIRE_WHIRLS_ALONG * uMoment * reach * 1.4;
+	v += (vCurl(at, size, uMoment * 2.6) + 0.5 * vCurl(at + 3.1, size * 0.5, uMoment * 4.0)) * reach * 0.42 * FIRE_WHIRLS;
 	vec2 from = beforeAt(uv, near) - v * uSince / aspect;
 	vec4 heat = max(heatAt(from), 0.0);
 	// It gives its heat away to its sides, and so runs out into a point.
-	vec2 side = vec2(reach * 0.016 / uAspect, 0.0);
+	vec2 side = vec2(goes.y, -goes.x) * reach * 0.016 / aspect;
 	float l = texture2D(uHeat, from - side).r, r = texture2D(uHeat, from + side).r;
-	heat.r = mix(mix(heat.r, 0.5 * (l + r), min(0.6, uSince * 5.0)), min(heat.r, min(l, r)), min(0.8, uSince * 5.0));
+	heat.r = mix(mix(heat.r, 0.5 * (l + r), min(0.6, uSince * 5.0)), min(heat.r, min(l, r)), min(0.8, uSince * 5.0) * FIRE_POINTED);
 	vec2 inside = step(vec2(0.0), from) * step(from, vec2(1.0));
 	heat.r *= inside.x * inside.y;
 	float y = min(heat.r, 1.2);
-	heat.r = max(0.0, y - uSince * (0.62 + 1.5 * y * y * y * y));
+	heat.r = max(0.0, y - uSince * FIRE_COOLS(y));
 	// What has gone by a thing that burns within the step is hot as well.
 	vec4 fuel = texture2D(uFuel, uv);
 	for (int i = 1; i <= 3; i++) {
@@ -339,6 +373,37 @@ export function broughtBack(now: Sight, before: Sight) {
 			now.eye.map((v, i) => v - before.eye[i]!),
 		),
 	};
+}
+/** Which way what the wind carries goes, as the eye sees it: uGoes. `way`: in the world. */
+export const goesIn = ({ out }: Sight, way: readonly number[]) =>
+	times(inverse(out), way);
+/** The way the wind goes in the world, as eBlows has it where up is up (../elements/base-glsl.ts). */
+export const blows = [-0.93073, 0.09307, -0.35368] as const;
+/** Metres a second that the air falls behind the eye at the most: at a train's pace what hangs in it would only flicker. */
+const FALLS_BEHIND = 2.2;
+/** As far as it goes before it begins again: a whole number of times for all that is strewn in it (./elements/air.ts). */
+const AIR_TURN = 2048;
+/**
+ * Where the eye is in the air that goes along with it, in metres. It is as in the world at a walk and while time stands,
+ * and anywhere at all where a picture begins with nothing.
+ */
+export function airedTo(
+	before: readonly number[] | undefined,
+	now: Sight,
+	last: Sight | undefined,
+	seconds: number,
+): readonly number[] {
+	if (!before || !last || seconds < 0) return [64, 64, 64];
+	const moved = now.eye.map((v, i) => v - last.eye[i]!);
+	const share = seconds
+		? Math.min(
+				1,
+				(FALLS_BEHIND * seconds) / Math.max(Math.hypot(...moved), 1e-9),
+			)
+		: 1;
+	return before.map(
+		(v, i) => (((v + moved[i]! * share) % AIR_TURN) + AIR_TURN) % AIR_TURN,
+	);
 }
 /** How large a metre is one metre before the eye, in heights of the picture. */
 export function metreIn({ out }: Sight) {

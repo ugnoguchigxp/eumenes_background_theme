@@ -15,6 +15,8 @@ import { celledPieces } from "../cel";
 import { followed } from "../made";
 import { liveryOf, type Picture } from "./livery";
 import { fetched, type FileName, type Piece } from "./load";
+import { isRolling, rolling, type Rolling } from "./rolling";
+import { isRunning, running } from "./running";
 import { fileOf, type Model, type ModelName, models } from "./plans";
 
 type Asked = Readonly<Record<string, unknown>>;
@@ -26,7 +28,14 @@ const mirrored = ({ palm: [x, y, z], into: [a, b, c] }: Grip): Grip => ({
 const pair = (left: Grip): Grips => ({ left, right: mirrored(left) });
 
 /** What takes up its room from its foot up, from its middle: as a roll along the longer of its sides. */
-function bulksOf({ size: [wide, high, deep], raised }: Model): Bulk[] {
+function bulksOf({ size: [wide, high, deep], raised, bulks }: Model): Bulk[] {
+	const down = ([x, y, z]: V): V => [x, y - high / 2, z];
+	if (bulks)
+		return bulks.map(({ from, to, round }) => ({
+			from: down(from),
+			to: down(to),
+			round,
+		}));
 	const round = Math.min(wide, deep) / 2;
 	const x = Math.max(0, wide / 2 - round);
 	const roll = (y: number, r = round): Bulk => ({
@@ -98,7 +107,7 @@ export const drawnModel =
 	(name: ModelName) =>
 	(asked: Asked = {}): PropDrawn => {
 		const model: Model = models[name];
-		const { size, grip, opens, falls, fold } = model;
+		const { size, grip, opens, falls, fold, rolls, of } = model;
 		const middle: V = [0, size[1] / 2, 0];
 		const object = new Group();
 		object.matrixAutoUpdate = false;
@@ -107,16 +116,35 @@ export const drawnModel =
 		object.add(lid);
 		let gone = false;
 		const all: { dispose(): void }[] = [];
+		const parts: Rolling | undefined = rolls && rolling(rolls, middle);
+		if (parts) object.add(parts.object);
+		const word = String((of && asked[of.name]) ?? of?.usual ?? "");
+		const runs = model.runs?.[word];
+		const run = runs && running(runs, lid, middle);
+		if (run) object.add(run.object);
 		const ready = fetched(fileOf(name, asked) as FileName).then((plain) => {
 			const pieces = model.paints ? paintedBy(plain, asked) : plain;
-			for (const moves of [false, true]) {
-				const own = pieces.filter((it) => it.lid === moves);
-				for (const { geometry } of own)
-					geometry.translate(-middle[0], -middle[1], -middle[2]);
+			for (const { geometry } of pieces)
+				geometry.translate(-middle[0], -middle[1], -middle[2]);
+			const put = (own: Piece[], to: Group) => {
 				const drawn = celledPieces(own);
 				all.push(drawn);
-				(moves ? lid : object).add(drawn.object);
-			}
+				to.add(drawn.object);
+			};
+			const goes = (it: Piece) =>
+				(!!parts && isRolling(it.part)) || (!!run && isRunning(it.part));
+			for (const moves of [false, true])
+				put(
+					pieces.filter((it) => it.lid === moves && !goes(it)),
+					moves ? lid : object,
+				);
+			for (const [name, group] of Object.entries(parts?.groups ?? {}))
+				put(
+					pieces.filter((it) => it.part === name),
+					group,
+				);
+			for (const it of pieces)
+				if (run && isRunning(it.part)) put([it], run.groupOf(it.part));
 			if (gone) for (const each of all) each.dispose();
 		});
 		// (Whoever waits for it is told if it fails; that nobody waits is no error.)
@@ -133,6 +161,8 @@ export const drawnModel =
 			lies: middle[1],
 			floats: 0,
 			bulks: () => bulks,
+			...(parts && { rolls: parts.set }),
+			...(run && { runs: run.set }),
 			...(model.raised && { raised: true }),
 			...(model.wears && { wears: { on: model.wears } }),
 			dispose() {

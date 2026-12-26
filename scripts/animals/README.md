@@ -15,7 +15,7 @@ bun scripts/blender.ts --factory-startup --python-exit-code 1 --python scripts/a
 # 2. Int16 量子化残差・解剖学座標を animals.bin にパック（決定論・バイト一致）
 bun scripts/animals.ts reduce
 
-# 3. 1体を Web 向け軽量 GLB（約65〜77 KiB、meshopt 圧縮・読む側に MeshoptDecoder が要る）に書き出し（--plain で通常 glTF・meshopt と輪郭線無し）
+# 3. 1体を Web 向け軽量 GLB（約68〜81 KiB、meshopt 圧縮・読む側に MeshoptDecoder が要る）に書き出し（--plain で通常 glTF・meshopt と輪郭線無し）
 bun scripts/animals.ts make --species shiba --seed 12 --out verification-reports/animals/shiba.glb
 
 # 4. 確認用一覧シートを撮影（verification-reports/animals/*.webp）
@@ -43,14 +43,37 @@ bun scripts/animals.ts verify-glb
 
 - 生成には `{ species: "golden", seed: 12, sex: 0.6 }` を使います。ほかの動物は `coat: { kind: "long" }` で長毛にできます。
 - 手順2まで済ませ、`bun scripts/animals.ts look golden` で2種類のレトリバーを同じ3方向から確認できます。全種の一覧は `lineup-17.webp` です。
-- `bun run film render works/golden/main.ts` で歩行、振り向き、首を傾げる様子を7秒の無音映像にします。顔の演技は映像用です。
+- `bun run film render works/golden/main.ts` で歩行から減速、停止、振り向き、首を傾げる様子までを7秒の無音映像にします。1920×1080、毎秒60コマです。停止までの足運びと呼びかけへの反応は短編用です。
+
+## 犬の気分
+
+制作画面で犬かオオカミを選ぶと「犬の気分」が表示されます。ボタンで動きを選び、強さを0〜100%で変えられます。「動作・ポーズ」を押すと基本の動きに戻ります。
+
+| 選択 | クリップ名 | 動き |
+| --- | --- | --- |
+| 喜・うきうき | `joy` | 胸を弾ませ、手首を折って前足を高く上げる |
+| 怒・むすっ | `anger` | 尾を高く保ち、首を前へ突き出して小さく踏み込む |
+| 哀・しょんぼり | `sadness` | 耳と尾を下げ、うつむいてゆっくり歩く |
+| 楽・遊ぼう | `play` | 前足を伸ばして腰を高く保ち、胸を二度沈めて尾を振る |
+
+「GLB 書出（基本6＋気分4）」で、今の強さを4動作すべてに適用して書き出します。通常のGLBは従来の6動作です。まぶたと口角の変化は制作画面と映像で描きます。JSONに保存するのは個体の設定です。
+
+映像には `buildMoodMotion(animal, "joy", 0.8)` のように強さを0〜1で渡し、`at(秒)` で姿勢を取り出します。足を地面に合わせるには、前進方向に毎秒 `speed` メートル移動させます。`play` はその場で繰り返します。
+
+```sh
+# 「呼んだ？」ごきげん版
+bun run film render works/golden/main.ts --take prance
+# 同じゴールデンの喜怒哀楽を4分割で比較
+bun run film render works/golden/main.ts --take moods
+```
 
 ## 姿勢と検査
 
-- GLB には待機、歩行、速歩、走行、座り、草を食べる動作の6本を入れます。伏せは制作画面で `lie` を選びます。静止画には `pose: "lie"`、映像には `buildLieMotion` を使えます。鹿・ヤギ・羊の座りは伏せと同じ姿勢です。
+- 基本のGLBには待機、歩行、速歩、走行、座り、草を食べる動作の6本を入れます。伏せは制作画面で `lie` を選びます。静止画には `pose: "lie"`、映像には `buildLieMotion` を使えます。鹿・ヤギ・羊の座りは伏せと同じ姿勢です。
+- 歩行では体格と前脚の長さで歩幅を決めます。肩甲骨、背骨、骨盤を動かした後で脚を接地点に合わせます。ゴールデンの短編では `walkDistance` と `walkPose` に同じ歩行周期と停止時点を渡し、着地済みの足を床に残したまま最後の歩幅を詰めます。
 - `verify-glb` は17種を Chromium で読み戻します。歩行の1周期を128等分し、前後左右の各足について、着地から離地までの81点を調べます。前進速度を足して床に対する位置を復元し、着地点からの水平移動と床からの高さを肩高比で検査します。測定対象の骨、歩行クリップ、正の速度がそろわない場合は失敗します。
 - 座るときは骨盤から胸までの背骨を曲げ、尻と尾の下面に合わせて高さを決めます。顔のつまみは、配合後の顔の長さや下顎の厚さに応じて調整量が変わります。
-- 映像は1024×1024、制作画面とGLBは512×512の毛柄を使います。映像の `poseAt` の第5引数は目を閉じる量（0で開き、1で閉じる）です。GLBの6動作には含みません。
+- 映像は1024×1024、制作画面とGLBは512×512の毛柄を使います。映像の `poseAt` の第5引数は目を閉じる量（0で開き、1で閉じる）、第6引数は目線の移動量（左、上の順に各−1〜1）です。GLBの6動作には含みません。
 - 映像と制作画面では曲げた肩と腰の表面をならします。GLB はスキニングだけで再生するので、肩や脚の折れ方に差があります。足滑りの数値は歩行中の足先の骨が対象です。速歩・走行や姿勢間の移り変わりは含みません。
 - `animals.bin` と制作画面、GLB、確認画像は `verification-reports/animals/` に出ます。初回と掃除の後は上の手順1、2から再生成してください。素体の定義を変えたときも両方の手順を行い、古い生成データを更新してください。
 - 短編「縁側の日だまり」は手順2の後、`bun run film render works/veranda-nap/main.ts` で生成できます。映像と検査結果の出力先は `verification-reports/film/veranda-nap/` です。
