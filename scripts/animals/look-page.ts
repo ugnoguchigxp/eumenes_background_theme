@@ -13,7 +13,7 @@ import { exportAnimalGlb } from "./file";
 import { type AnimalBank, readAnimalBank } from "./model";
 import { buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
-import { softenJoints } from "./skin";
+import { settleSkin } from "./skin";
 import { facing } from "./piece";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
 import {
@@ -72,6 +72,7 @@ function buildRenderedGroup(
 	disposables: Array<{ dispose: () => void }>,
 	motion?: MotionKind,
 	second = 0,
+	textureSize = 512,
 ): THREE.Group {
 	const family = bank.families[animal.family];
 	let at = animal.at;
@@ -91,7 +92,7 @@ function buildRenderedGroup(
 		const st = m.at(second);
 		const fk = rotateBoneChain(animal.rest, st.rotations);
 		at = applyAffineLBS(animal.at, animal.of, animal.hold, fk.matrices);
-		if (motion === "sit") softenJoints(family, at, 1);
+		if (motion === "sit") settleSkin(family, animal, at, st.rootOffsetY);
 		for (let v = 0; v < at.length / 3; v++) at[v * 3 + 1]! += st.rootOffsetY;
 		posedPieces = animal.pieces.map((p) => {
 			const pat = applyAffineLBS(p.at, p.of, p.hold, fk.matrices);
@@ -111,9 +112,14 @@ function buildRenderedGroup(
 		family,
 		animal.settled,
 		lenZ / animal.shoulderHeight,
-		512,
+		textureSize,
 	);
-	const tex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+	const tex = new THREE.DataTexture(
+		rgba,
+		textureSize,
+		textureSize,
+		THREE.RGBAFormat,
+	);
 	tex.minFilter = tex.magFilter = THREE.LinearFilter;
 	tex.colorSpace = THREE.SRGBColorSpace;
 	tex.flipY = false;
@@ -293,6 +299,7 @@ export async function drawSheet(sheet: LookSheet): Promise<string> {
 			disposables,
 			cell.motion,
 			cell.second ?? 0,
+			cell.view === "head" ? 1024 : 512,
 		);
 		scene.add(grp);
 
@@ -313,7 +320,12 @@ export async function drawSheet(sheet: LookSheet): Promise<string> {
 				(hy + ty) * 0.5 + animal.shoulderHeight * 0.04,
 				(hz + tz) * 0.5,
 			);
+			let crown = hy;
+			for (let v = 0; v < animal.at.length / 3; v++)
+				if (animal.anat[5 * v + 3] === 2)
+					crown = Math.max(crown, animal.at[v * 3 + 1]!);
 			radius = Math.max(
+				(crown - target.y) * 1.05,
 				animal.shoulderHeight * 0.34,
 				Math.hypot(tx - hx, ty - hy, tz - hz) * 0.9,
 			);

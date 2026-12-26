@@ -12,7 +12,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { planned } from "../src/algorithms/grounds";
-import { misfits } from "../src/algorithms/values";
+import { choiceOf, misfits } from "../src/algorithms/values";
 import type { Time, Weather } from "../src/play";
 import {
 	grounds,
@@ -31,9 +31,7 @@ if (!names.length) {
 	for (const [name, { means }] of Object.entries(grounds))
 		console.log(`${name}: ${means}`);
 	for (const [name, own] of Object.entries(grounds["stone-town"].values!))
-		console.log(
-			`--${name}=${own.usual} (${"of" in own ? own.of.join(", ") : `${own.least} to ${own.most}`}): ${own.means}`,
-		);
+		console.log(`--${name}=${own.usual} (${choiceOf(own)}): ${own.means}`);
 	process.exit();
 }
 mkdirSync(out, { recursive: true });

@@ -45,6 +45,8 @@ export type Land = {
 	casts: readonly BufferGeometry[];
 	/** What moves while one watches, and throws a shadow where it is. */
 	moving?: readonly Mesh[];
+	/** Fetches what it is not shown without. */
+	ready?(): Promise<void>;
 	/** Its trees, asked for once those of their kinds are there. */
 	trees(): Trees;
 	/** Before the first picture, and whenever the season is another. */
@@ -241,6 +243,8 @@ export function openStage(
 				if (gone) return;
 				trees = createTrees(scene, renderer, shared, stock, land.trees());
 			}
+			if (gone) return;
+			await land.ready?.();
 			if (gone) return;
 			progress?.(1);
 			for (const [index, shot] of asked.shots.entries()) {

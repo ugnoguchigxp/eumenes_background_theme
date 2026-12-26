@@ -1,5 +1,6 @@
 /** What the rules have to know of the people and the ground, as those who draw them have it. */
 import { join } from "node:path";
+import { groundAt as grove } from "../../src/stages/bamboo-path/ground";
 import { groundAt as pond } from "../../src/stages/garden-pond/ground";
 import { planned, standsAt } from "../../src/algorithms/grounds";
 import {
@@ -12,6 +13,8 @@ import {
 	groundAt as station,
 	stationStages,
 } from "../../src/stages/station/plan";
+import { groundAt as trail } from "../../src/stages/mountain-trail/ground";
+import { groundAt as shops } from "../../src/stages/steam-street/ground";
 import { groundAt as square } from "../../src/stages/stone-square/ground";
 import { groundAt as veranda } from "../../src/stages/temple-veranda/ground";
 import { groundAt as basin } from "../../src/stages/waterfall-basin/ground";
@@ -41,6 +44,9 @@ export const grounds = {
 	"stone-square": square,
 	"temple-veranda": veranda,
 	"waterfall-basin": basin,
+	"mountain-trail": trail,
+	"bamboo-path": grove,
+	"steam-street": shops,
 	...Object.fromEntries(
 		stationStages.map((name): [string, Ground] => [
 			name,

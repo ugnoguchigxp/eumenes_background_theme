@@ -64,6 +64,16 @@ STUFFS = {
     "enamel-green": ((0.33, 0.43, 0.38), 0.0),
     "enamel-teal": ((0.34, 0.49, 0.51), 0.0),
     "enamel-rust": ((0.63, 0.41, 0.31), 0.0),
+    "asphalt": ((0.40, 0.41, 0.44), 0.0),
+    # Whose colours are on their corners (`mixed`).
+    "mixed": ((1.0, 1.0, 1.0), 0.0),
+    "metal": ((1.0, 1.0, 1.0), 1.0),
+    # Left plain: src/props/modelled/livery.ts paints them.
+    "paint-body": ((0.88, 0.88, 0.86), 0.0),
+    "paint-fin": ((0.88, 0.88, 0.86), 0.0),
+    "paint-tips": ((0.88, 0.88, 0.86), 0.0),
+    "paint-engine": ((0.88, 0.88, 0.86), 0.0),
+    "paint-wing": ((0.70, 0.71, 0.72), 0.0),
 }
 
 
@@ -131,6 +141,8 @@ class Part:
             face.material_index = names.index(name)
         if self.uvs:
             layer = mesh.uv_layers.new(name="UVMap")
+            # (A new one has a square on each face: what has no place on a picture would come apart at all its corners.)
+            layer.data.foreach_set("uv", [0.0] * (2 * len(layer.data)))
             for i, places in self.uvs.items():
                 for loop, uv in zip(mesh.polygons[i].loop_indices, places):
                     layer.data[loop].uv = uv
@@ -286,8 +298,10 @@ def spiral(r, turns=1.4, steps=15, inner=0.2):
 # --- what all of a thing has ---
 
 
-def opened(objects, far=0.10, rays=40, least=0.5):
-    """How open each corner lies, painted on it: what lies deep in something is darker. Each object by itself."""
+def opened(objects, far=0.10, rays=40, least=0.5, steps=0, off=0.0012):
+    """How open each corner lies, painted on it: what lies deep in something is darker. Each object by itself.
+    `steps`: in so many shades, if not in any; fewer take less room in a file. `off`: from how far over the skin that is seen:
+    more than what is laid on it stands out, or that darkens it."""
     golden = math.pi * (3 - math.sqrt(5))
     ways = []
     for i in range(rays):
@@ -303,13 +317,38 @@ def opened(objects, far=0.10, rays=40, least=0.5):
             n = v.normal
             side = n.orthogonal().normalized()
             up = n.cross(side)
-            from_ = v.co + n * 0.0012
+            from_ = v.co + n * off
             free = 0.0
             for x, y, z in ways:
                 hit = tree.ray_cast(from_, side * x + up * y + n * z, far)
                 free += 1 if hit[0] is None else hit[3] / far
-            it = least + (1 - least) * min(1.0, (free / rays) * 1.15)
+            it = min(1.0, (free / rays) * 1.15)
+            it = least + (1 - least) * (round(it * steps) / steps if steps else it)
             layer.data[v.index].color = (it, it, it, 1)
+
+
+def mixed(objects, apart="paint-"):
+    """Puts the colours of all stuffs on their corners, over how open those lie, and makes two stuffs of them, a metal and
+    one that is none: less to write down and to draw. Those whose names begin with `apart` stay by themselves."""
+    for made in objects:
+        mesh = made.data
+        layer = mesh.color_attributes["Color"].data
+        names = [it.name for it in mesh.materials]
+        own = [("metal" if STUFFS[it][1] > 0.3 else "mixed") if not it.startswith(apart) else it for it in names]
+        seen = {}
+        for face in mesh.polygons:
+            for v in face.vertices:
+                seen[v] = names[face.material_index]
+        for v, name in seen.items():
+            if not name.startswith(apart):
+                rgb = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in STUFFS[name][0]]
+                layer[v].color = (*(c * layer[v].color[0] for c in rgb), 1)
+        kept = list(dict.fromkeys(own))
+        at = [kept.index(own[face.material_index]) for face in mesh.polygons]
+        mesh.materials.clear()
+        for name in kept:
+            mesh.materials.append(stuff(name))
+        mesh.polygons.foreach_set("material_index", at)
 
 
 def homeless():

@@ -63,8 +63,10 @@ export type Foot = {
 	yaw?: number;
 	heel?: number;
 	roll?: number;
-	/** How far it hangs from the shin as it likes, 0 to 1. */
+	/** How far it goes by its shin and not by the ground, 0 to 1; and degrees that its toes are let down then, or drawn up. */
 	loose?: number;
+	bend?: number;
+
 	/** Which way the knee goes, from the hips: outwards, up, ahead. */
 	knee?: V;
 };
@@ -135,6 +137,8 @@ const FLOOR = 0.035;
 /** Which way they look along the line: the one stands on the left and looks to +x. */
 export type Way = 1 | -1;
 
+/** Degrees that the toes of a foot are let down which only hangs there. */
+const HANGS = 38;
 /** What of a foot makes its numbers. `found`: where on the line a place is, and how high. */
 const footed = (
 	{
@@ -144,6 +148,7 @@ const footed = (
 		heel = 0,
 		roll = 0,
 		loose = 0,
+		bend = HANGS,
 		knee = [0.12, 0, 1],
 	}: Foot,
 	found: (place: Place) => V,
@@ -154,6 +159,7 @@ const footed = (
 	roll,
 	loose,
 	...knee,
+	bend,
 ];
 const faced = ({ angry = 0, hurt = 0, gasps = 0, shut = 0 }: Face) => [
 	angry,
@@ -299,7 +305,7 @@ export function bodied(
 			.set(0, high - drop + 0.014 * bob, 0.008 * bob)
 			.sub(bones.rest("hips"));
 		const feet = sides.map(({ side, g }) => {
-			const [x, l, up, out, heel, roll, loose, kx, ky, kz] = sampled(
+			const [x, l, up, out, heel, roll, loose, kx, ky, kz, bend] = sampled(
 				tracks[side],
 				second,
 				(it) =>
@@ -320,6 +326,7 @@ export function bodied(
 				number,
 				number,
 				number,
+				number,
 			];
 			const own = built.feet[side];
 			const turn = all(about(Y, out), about(X, heel), about(Z, roll));
@@ -327,23 +334,29 @@ export function bodied(
 			const ball = onStage(x, l)
 				.applyMatrix4(back)
 				.setY(own.high - built.lift + own.ball.y + up);
-			return { side, g, ball, turn, up, loose, knee: [kx, ky, kz] };
+			return { side, g, ball, turn, up, loose, bend, knee: [kx, ky, kz] };
 		});
 		/** Where an ankle is whose foot is turned so on its ball. */
 		const over = (side: Side, ball: Vector3, turn: Quaternion) =>
 			ball.clone().sub(built.feet[side].ball.clone().applyQuaternion(turn));
 		function legged() {
-			for (const { side, g, ball, turn, up, loose, knee } of feet) {
+			for (const { side, g, ball, turn, up, loose, bend, knee } of feet) {
 				const { a, b, c, thigh, shin } = legs[side];
 				const from = bones.at(`${side}_leg`);
 				const hips = bones.turn("hips");
 				const grounded = (1 - loose) * (1 - eased(up, 0.02, 0.2));
 				const toes = Z.clone().applyQuaternion(turn).setY(0);
-				// (The knee of a leg that stands is over its toes.)
+				// (The knee of a leg that stands is over its toes; of one that is laid out along them it is over the foot.)
+				const laid = eased(
+					over(side, ball, turn).sub(from).normalize().dot(toes),
+					0.6,
+					0.9,
+				);
 				const pole = new Vector3(g * knee[0]!, knee[1], knee[2])
 					.normalize()
 					.applyQuaternion(hips)
-					.addScaledVector(toes, 2.2 * grounded);
+					.addScaledVector(toes, 2.2 * grounded * (1 - laid))
+					.addScaledVector(Y, 2.2 * grounded * laid);
 				const rest = X.clone().applyQuaternion(about(Y, g * 6));
 				const basis = (down: Vector3, aside: Vector3) => {
 					const y = down.clone().negate().normalize();
@@ -381,7 +394,7 @@ export function bodied(
 						.multiply(
 							ankled(
 								c.clone().sub(b),
-								inverse(lower).multiply(turn).slerp(about(X, 38), loose),
+								inverse(lower).multiply(turn).slerp(about(X, bend), loose),
 							),
 						);
 				}

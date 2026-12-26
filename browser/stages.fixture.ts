@@ -12,6 +12,8 @@ import type { Seen, StageDrawn } from "../src/player/drawn";
 import { readModel } from "../scripts/play/acting/people";
 import { createMakers } from "../scripts/play/makers";
 import { registered } from "../scripts/play/registered";
+import { createBambooPath } from "../src/stages/bamboo-path";
+import { bambooPath } from "../src/stages/bamboo-path/plan";
 import { createGardenPond } from "../src/stages/garden-pond";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { createGround } from "../src/stages/grounds";
@@ -27,6 +29,10 @@ import { createRoom } from "../src/stages/rooms";
 import { roomStages } from "../src/stages/rooms/plan";
 import { createStation } from "../src/stages/station";
 import { stations, stationStages } from "../src/stages/station/plan";
+import { createMountainTrail } from "../src/stages/mountain-trail";
+import { mountainTrail } from "../src/stages/mountain-trail/plan";
+import { createSteamStreet } from "../src/stages/steam-street";
+import { steamStreet } from "../src/stages/steam-street/plan";
 import { createStoneSquare } from "../src/stages/stone-square";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { createTempleVeranda } from "../src/stages/temple-veranda";
@@ -49,6 +55,7 @@ const own: Record<string, [StagePlan, MakeStage, Variant?]> = {
 		createRoom,
 		{ like: "room", values: autumn },
 	],
+	"bamboo-path": [bambooPath, createBambooPath],
 	"garden-pond": [gardenPond, createGardenPond],
 	kitchen: [kitchen, createKitchen],
 	...Object.fromEntries(
@@ -69,6 +76,8 @@ const own: Record<string, [StagePlan, MakeStage, Variant?]> = {
 			[stations[name], createStation(name)] as [StagePlan, MakeStage],
 		]),
 	),
+	"mountain-trail": [mountainTrail, createMountainTrail],
+	"steam-street": [steamStreet, createSteamStreet],
 	"stone-square": [stoneSquare, createStoneSquare],
 	"temple-veranda": [templeVeranda, createTempleVeranda],
 	"waterfall-basin": [waterfallBasin, createWaterfallBasin],

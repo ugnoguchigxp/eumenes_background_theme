@@ -5,15 +5,18 @@ import { createGiantPeach } from "../../src/props/giant-peach";
 import { drawnBy } from "../../src/props/made-drawn";
 import { modelled } from "../../src/props/modelled";
 import { createVeil } from "../../src/props/veil";
+import { createBambooPath } from "../../src/stages/bamboo-path";
 import { createGardenPond } from "../../src/stages/garden-pond";
 import { createGround } from "../../src/stages/grounds";
 import { type PresetName, presets } from "../../src/stages/grounds/presets";
 import { createKitchen } from "../../src/stages/kitchen";
+import { createMountainTrail } from "../../src/stages/mountain-trail";
 import { createOldHouse } from "../../src/stages/old-house";
 import { createRiverBank } from "../../src/stages/river-bank";
 import { createRoom } from "../../src/stages/rooms";
 import { createStation } from "../../src/stages/station";
 import { stationStages } from "../../src/stages/station/plan";
+import { createSteamStreet } from "../../src/stages/steam-street";
 import { createStoneSquare } from "../../src/stages/stone-square";
 import { createTempleVeranda } from "../../src/stages/temple-veranda";
 import { createWaterfallBasin } from "../../src/stages/waterfall-basin";
@@ -35,6 +38,9 @@ export const createMakers = (
 			stationStages.map((name) => [name, createStation(name)]),
 		),
 		"waterfall-basin": createWaterfallBasin,
+		"mountain-trail": createMountainTrail,
+		"bamboo-path": createBambooPath,
+		"steam-street": createSteamStreet,
 		kitchen: createKitchen,
 		room: createRoom,
 		...Object.fromEntries(

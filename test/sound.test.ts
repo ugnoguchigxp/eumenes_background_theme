@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { heardIn } from "../scripts/sound/cut";
+import { heardIn, phrasesOf } from "../scripts/sound/cut";
 import { createLarm, secondsOf } from "../scripts/sound/larm";
 
 /** The first bytes of an MP3 file that says something of itself. */
@@ -276,4 +276,18 @@ test("a sound begins where it is first nearly as loud as it gets, and not with a
 	expect(loudest).toBeCloseTo(-6.02);
 	expect(peak).toBeCloseTo(-6.02);
 	expect(heardIn(all, 40).from).toBeCloseTo(0.1);
+});
+
+test("a voice falls into its phrases at each pause, and a moment of noise is none", () => {
+	const told = `[silencedetect @ 0x1] silence_start: -0.01
+[silencedetect @ 0x1] silence_end: 0.2 | silence_duration: 0.21
+silence_start: 1.5
+silence_end: 1.9 | silence_duration: 0.4
+silence_start: 2
+silence_end: 2.4 | silence_duration: 0.4`;
+	expect(phrasesOf(told, 3)).toEqual([
+		{ from: 0.2, to: 1.5 },
+		{ from: 2.4, to: 3 },
+	]);
+	expect(phrasesOf("", 3)).toEqual([{ from: 0, to: 3 }]);
 });

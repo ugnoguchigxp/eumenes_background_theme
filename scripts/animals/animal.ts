@@ -6,8 +6,8 @@
  */
 import { type AskedAnimal, settled, type SettledAnimal } from "./asked";
 import { muzzleDetails } from "./face";
-import { buildFurPieces, shapeCoat } from "./fur";
-import { agreeHeadDials } from "./head-rules";
+import { buildFurPieces, featherLegs, shapeCoat } from "./fur";
+import { agreeHeadDials, fitHead, fitPendantEars } from "./head-rules";
 import { buildHornsPiece } from "./horns";
 import type { AnimalBank, FamilyModel, FamilyName } from "./model";
 import { facing, type Piece } from "./piece";
@@ -20,7 +20,8 @@ import {
 	buildAffineMatrices,
 	rotateBoneChain,
 } from "./rig";
-import { softenJoints } from "./skin";
+import { settleSkin, softenJoints } from "./skin";
+import { restPose, seatHeight } from "./support";
 import { speciesOf } from "./species";
 
 export interface MadeAnimal {
@@ -176,7 +177,6 @@ export function makeAnimal(
 	const agreed = agreeHeadDials(
 		changedEar ? { ear_len: length, ear_round: round, ...s.dials } : s.dials,
 	);
-	const dials = agreed.dials;
 
 	const rest: BoneRest = {
 		head: new Float32Array(BONE_COUNT * 3),
@@ -194,9 +194,14 @@ export function makeAnimal(
 		girth[i] = spA.girth[i]! * (1 - mixT) + spB.girth[i]! * mixT;
 	}
 
+	const dials = fitHead(agreed.dials, rest);
+	const pendant =
+		!changedEar &&
+		baseline.family === "carnivore" &&
+		baseline.ears.kind === "lopShort";
 	const dialWeights: Array<{ idx: number; w: number }> = [];
 	for (const [name, w] of Object.entries(dials)) {
-		if (Math.abs(w) < 1e-6) continue;
+		if (Math.abs(w) < 1e-6 || (pendant && name.startsWith("ear_"))) continue;
 		const di = family.dials.findIndex((d) => d.name === name);
 		if (di < 0) continue;
 		dialWeights.push({ idx: di, w });
@@ -233,6 +238,8 @@ export function makeAnimal(
 			at[i]! += d.delta[i]! * sc;
 		}
 	}
+
+	if (pendant) fitPendantEars(family, rest, at, dials);
 
 	// 3. Scale uniformly to real-world shoulderHeight and ground to y = 0
 	const shoulderHeight = s.shoulderHeight;
@@ -376,15 +383,19 @@ export function makeAnimal(
 		ms: 0,
 	};
 
-	if (shapeCoat(out, family.same)) {
-		softenJoints(family, at, Math.max(s.coat.wool, s.coat.mane) * 0.72);
-		out.normal = facing(at, allTris, family.same);
-	}
+	shapeCoat(out, family.same);
+	softenJoints(family, at, 1);
+	featherLegs(out, family.same);
+	out.normal = facing(at, allTris, family.same);
 	rest.bellyClearance = Infinity;
 	for (let v = 0; v < family.corners; v++) {
 		if (family.anat[5 * v + 3] === 0 && family.anat[5 * v + 1]! > 2.68)
 			rest.bellyClearance = Math.min(rest.bellyClearance, at[3 * v + 1]!);
 	}
+
+	if (s.coat.kind === "long")
+		rest.tailClearance = shoulderHeight * (0.175 + 0.117 * s.tail.bushiness);
+	seatHeight(out);
 
 	// 4. Attach optional horns & fur Pieces in REST space (before pose)
 	if (options.includePieces !== false) {
@@ -395,20 +406,26 @@ export function makeAnimal(
 
 	// 5. Optional baked static pose (for static sheet rendering; GLB keeps rest pose + animations)
 	if (options.applyPose !== false && s.pose !== "stand") {
-		const rots = poseRotationsFor(
-			s.pose,
-			family.family,
-			rest,
-			shoulderHeight,
-			s.ears.droop,
-		);
+		const resting =
+			s.pose === "sit" || s.pose === "lie"
+				? restPose(rest, family.family, shoulderHeight, s.pose)
+				: undefined;
+		const rots =
+			resting?.rotations ??
+			poseRotationsFor(
+				s.pose,
+				family.family,
+				rest,
+				shoulderHeight,
+				s.ears.droop,
+			);
 		const fk = rotateBoneChain(rest, rots);
 		applyAffineLBS(out.at, out.of, out.hold, fk.matrices, out.at);
 		for (const p of out.pieces) {
 			applyAffineLBS(p.at, p.of, p.hold, fk.matrices, p.at);
 			p.normal = facing(p.at, p.index);
 		}
-		if (s.pose === "sit" || s.pose === "lie") softenJoints(family, out.at, 1);
+		if (resting) settleSkin(family, out, out.at, resting.rootOffsetY);
 		out.joints = fk.positions;
 		let poseMinY = Infinity;
 		for (let v = 0; v < family.corners; v++) {

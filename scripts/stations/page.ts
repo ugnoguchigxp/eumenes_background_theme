@@ -1,7 +1,7 @@
 /** The page on which stations are tried out by hand; `window.stationBench` is what pictures are taken with. */
 import { Spherical, Vector3, WebGLRenderer } from "three";
 import { eras, lands, planned, station } from "../../src/algorithms/station";
-import type { Values } from "../../src/algorithms/values";
+import type { WordedValues } from "../../src/algorithms/values";
 import { type Hour, type Time, type Weather, weathers } from "../../src/play";
 import type { Seen, StageDrawn } from "../../src/player/drawn";
 import { createStation } from "../../src/stages/station";
@@ -127,7 +127,8 @@ function fields() {
 	const { beyond: _, ...alone } = valuesNow();
 	// (What is not asked for goes by the land and the times.)
 	const own = planned(alone, 7).asked;
-	const all: Values = place === STATION ? station : stations[place].values!;
+	const all: WordedValues =
+		place === STATION ? station : stations[place].values!;
 	element("values").replaceChildren(
 		...Object.entries(all)
 			.filter(([value]) => value !== "land" && value !== "built")
@@ -137,7 +138,7 @@ function fields() {
 					{
 						...it,
 						usual: own[value as keyof typeof own] ?? it.usual,
-					} as Values[string],
+					} as WordedValues[string],
 					called,
 					asked,
 					() => {

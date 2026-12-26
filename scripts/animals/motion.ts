@@ -19,6 +19,8 @@ import { BONE_INDEX, type BoneRest, rotateBoneChain } from "./rig";
 
 export interface MotionFrame {
 	rotations: BoneRots;
+	/** Remaining weight of the walk when slowing into a stand. */
+	walking?: number;
 	rootOffsetY: number;
 }
 
@@ -62,10 +64,8 @@ export function blendMotionFrames(
 	t: number,
 ): MotionFrame {
 	const u = smoothstep(0, 1, t);
-	if (u <= 0)
-		return { rotations: { ...a.rotations }, rootOffsetY: a.rootOffsetY };
-	if (u >= 1)
-		return { rotations: { ...b.rotations }, rootOffsetY: b.rootOffsetY };
+	if (u <= 0) return { ...a, rotations: { ...a.rotations } };
+	if (u >= 1) return { ...b, rotations: { ...b.rotations } };
 	const out: BoneRots = {};
 	const keys = new Set<number>();
 	for (const k of Object.keys(a.rotations)) keys.add(Number(k));
@@ -81,6 +81,7 @@ export function blendMotionFrames(
 	}
 	return {
 		rotations: out,
+		walking: (a.walking ?? 0) * (1 - u) + (b.walking ?? 0) * u,
 		rootOffsetY: a.rootOffsetY + (b.rootOffsetY - a.rootOffsetY) * u,
 	};
 }
@@ -161,7 +162,7 @@ export function applyExpressiveOverlay(
 		addRot(BONE_INDEX.neck1, -0.06 * b, 0, 0);
 	}
 
-	return { rotations: rot, rootOffsetY: frame.rootOffsetY };
+	return { ...frame, rotations: rot };
 }
 
 /**
@@ -340,12 +341,8 @@ export function buildMotion(
 				const rot: BoneRots = {
 					[BONE_INDEX.spine2]: [-0.025 * breath, 0, 0],
 					[BONE_INDEX.chest]: [0.025 * breath, 0, 0],
-					[BONE_INDEX.neck1]: [0.03 * Math.sin(t), 0.08 * Math.sin(t * 0.5), 0],
-					[BONE_INDEX.head]: [
-						-0.02 * breath,
-						0.14 * Math.sin(t * 0.5 - 0.5),
-						0,
-					],
+					[BONE_INDEX.neck1]: [0.03 * Math.sin(t), 0.063 * Math.sin(t), 0],
+					[BONE_INDEX.head]: [-0.02 * breath, 0.11 * Math.sin(t + 0.23), 0],
 					[BONE_INDEX.ear_l_1]: [
 						0.08 * Math.pow(Math.max(0, Math.sin(t * 3 + 0.4)), 6),
 						0,
@@ -367,7 +364,12 @@ export function buildMotion(
 
 	if (name === "sit") return breathing(rest, family, H, "sit");
 	if (name === "walk") {
-		const stride = 0.66 * H;
+		// Allow shorter humerus and forearm combinations to finish a step
+		// without a sharp drop of the chest at full reach.
+		const reach =
+			rest.head[3 * BONE_INDEX.upper_arm_l + 1]! -
+			rest.head[3 * BONE_INDEX.metacarpus_l + 1]!;
+		const stride = Math.min(1.18 * H, 2.35 * reach);
 		const speed = Math.sqrt(0.12 * GRAVITY * H);
 		const seconds = stride / speed;
 		return {

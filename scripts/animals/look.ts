@@ -1,6 +1,7 @@
 /**
  * CLI subcommand for generating all visual inspection sheets into `verification-reports/animals/`:
- *   - lineup-16.webp
+ *   - lineup-17.webp
+ *   - golden.webp
  *   - scale-compare.webp
  *   - patterns.webp
  *   - gaits.webp
@@ -18,7 +19,7 @@ mkdirSync(outDir, { recursive: true });
 
 export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 	const all: Record<string, LookSheet> = {
-		"lineup-16": {
+		"lineup-17": {
 			columns: 4,
 			width: 340,
 			height: 280,
@@ -29,6 +30,21 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 				pitchDeg: 14,
 				view: "full",
 			})),
+		},
+		golden: {
+			columns: 3,
+			width: 456,
+			height: 336,
+			cells: ["retriever", "golden"].flatMap((species) =>
+				[-90, 0, 47].map((yawDeg) => ({
+					asked: { species, seed: 12, sex: 0.6 },
+					label: species,
+					yawDeg,
+					pitchDeg: yawDeg === -90 ? 0 : 5,
+					view: "full" as const,
+					ortho: true,
+				})),
+			),
 		},
 		"scale-compare": {
 			columns: 1,
@@ -285,7 +301,7 @@ export async function runLook(which: string[] = [], bin = DEFAULT_ANIMALS_BIN) {
 	const studio = await openAnimalStudio(bin);
 	try {
 		for (const name of targets) {
-			const sheet = all[name];
+			const sheet = all[name === "lineup-16" ? "lineup-17" : name];
 			if (!sheet) {
 				console.warn(`Unknown sheet: ${name}`);
 				continue;

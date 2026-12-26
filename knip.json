@@ -9,6 +9,7 @@
 		"film/{animation,audio,play,quake}.ts",
 		"examples/film/**/*.ts",
 		"works/autumn-train/main.ts",
+		"works/golden/main.ts",
 		"works/judo/{main,look}.ts",
 		"works/one-on-one/{bare,main,near}.ts",
 		"works/veranda-nap/main.ts",

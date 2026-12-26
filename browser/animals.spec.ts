@@ -61,7 +61,7 @@ test("shiba.glb loads with plain GLTFLoader", async ({ page }) => {
 	expect(info.walkSpeed).toBeGreaterThan(0);
 });
 
-test("creator.html shows a Shiba and switches to a resting cat", async ({
+test("creator.html switches pets, poses and coat type, including both retrievers", async ({
 	page,
 }) => {
 	test.skip(!existsSync(creatorPath), "Run scripts/animals.ts creator first");
@@ -82,5 +82,38 @@ test("creator.html shows a Shiba and switches to a resting cat", async ({
 				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
 			),
 	);
+	const kind = page.locator("#coat-kind");
+	await expect(kind).toHaveValue("smooth");
+	await kind.selectOption("long");
+	await expect(kind).toHaveValue("long");
+	await page
+		.getByRole("button", { name: "ゴールデン・レトリーバー", exact: true })
+		.click();
+	await expect(page.locator("#hud")).toContainText("ゴールデン・レトリーバー");
+	await expect(kind).toHaveValue("long");
+	const walk = page.getByRole("button", { name: "walk", exact: true });
+	await walk.click();
+	await expect(walk).toHaveClass(/active/);
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			),
+	);
+	const samples = page
+		.getByRole("group", { name: "毛色見本" })
+		.getByRole("button");
+	await expect(samples).toHaveCount(3);
+	await page.locator("#dial-eye_size").fill("0.3");
+	await samples.nth(1).click();
+	await expect(samples.nth(1)).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("#col-base")).toHaveValue("#dfbd87");
+	await expect(page.locator("#col-sub")).toHaveValue("#f2dfbc");
+	await expect(page.locator("#dial-eye_size")).toHaveValue("0.3");
+	await expect(kind).toHaveValue("long");
+	await kind.selectOption("smooth");
+	await page.getByRole("button", { name: "レトリバー", exact: true }).click();
+	await expect(kind).toHaveValue("long");
+	await expect(page.locator("#hud")).toContainText("レトリバー");
 	expect(errors).toEqual([]);
 });

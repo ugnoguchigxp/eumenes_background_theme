@@ -1,5 +1,5 @@
 /** What one tries values with by hand, on a page (./page.css). */
-import type { Choice, Range } from "../../src/algorithms/values";
+import type { Choice, Range, Text } from "../../src/algorithms/values";
 
 type Called = {
 	valueOf(name: string): string;
@@ -8,7 +8,7 @@ type Called = {
 /** A field for a value: what is chosen goes to `asked`, and `changed` is told. */
 export function fieldOf(
 	name: string,
-	own: Range | Choice,
+	own: Range | Choice | Text,
 	{ valueOf, wordOf }: Called,
 	asked: Record<string, number | string>,
 	changed: () => void,
@@ -30,19 +30,22 @@ export function fieldOf(
 			max: own.most,
 			step: own.whole ? 1 : 0.02,
 		});
+	if ("longest" in own)
+		Object.assign(field, { type: "text", maxLength: own.longest });
+	const isNumber = "least" in own;
 	field.value = String(asked[name] ?? own.usual);
 	const tell = () => {
 		label.classList.toggle("own", name in asked);
-		if (!("of" in own))
+		if ("least" in own)
 			shown.textContent = Number(field.value).toFixed(own.whole ? 0 : 2);
 	};
 	field.addEventListener("input", () => {
-		asked[name] = "of" in own ? field.value : Number(field.value);
+		asked[name] = isNumber ? Number(field.value) : field.value;
 		tell();
 		changed();
 	});
 	tell();
-	label.append(called, field, ...("of" in own ? [] : [shown]));
+	label.append(called, field, ...(isNumber ? [shown] : []));
 	return label;
 }
 /** A row of buttons, of which one is chosen. */

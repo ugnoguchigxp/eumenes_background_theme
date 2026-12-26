@@ -126,11 +126,13 @@ export type StagePlan = Version & {
 		Readonly<Record<string, Shot>>;
 	/** The shot that a scene opens with. */
 	opening: string;
+	/** It goes on all round: whichever way one looks from a place in it, there is no end of it to be seen. */
+	around?: true;
 	/**
 	 * What may be asked of it, if there is anything to choose, and its plan as it is asked for: a work makes stages of its own
 	 * of it (./own-stages.ts). Its marks, places and shots are called the same whatever is asked.
 	 */
-	values?: Values;
+	values?: WordedValues;
 	as?(asked: Readonly<Record<string, unknown>>): StagePlan;
 	/** What of that it has come to be otherwise, where there was no room for it as it was asked for: value by value, what it is. */
 	instead?: Readonly<Record<string, number | string>>;

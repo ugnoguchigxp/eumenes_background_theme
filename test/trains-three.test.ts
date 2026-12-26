@@ -26,11 +26,22 @@ test("every kind stands in three.js as long, wide and high as it says", () => {
 		trains.dispose();
 	}
 });
+test("a car between the ends is as long as its kind says, and a steam coach is lower than its locomotive", () => {
+	for (const name of trainNames) {
+		const trains = createSceneTrains(name);
+		const trailer = trains.trailer(3);
+		expect(trailer.userData.long).toBe(trainKinds[name].trailer);
+		if (name === "steam")
+			expect(size(trailer).y).toBeLessThan(size(trains.build(3)).y);
+		disposeTrain(trailer);
+		trains.dispose();
+	}
+});
 test("a formation is its cars and the gaps between them, with a turned car at the far end", () => {
 	const trains = createSceneTrains("shinkansen");
 	const three = trains.formation(3, 5);
-	expect(three.children.length).toBe(3);
-	expect(size(three).z).toBeCloseTo(26.5 * 3 + 0.35 * 2, 0);
+	expect(three.children.filter((c) => c instanceof Group).length).toBe(3);
+	expect(size(three).z).toBeCloseTo(26.5 + 25 + 26.5 + 0.35 * 2, 0);
 	expect(three.children.at(-1)!.rotation.y).toBeCloseTo(Math.PI);
 	const one = trains.formation(1, 5);
 	expect(one.children.length).toBe(1);

@@ -28,7 +28,8 @@ import {
 } from "./house-walls";
 import { hung, type LampKind } from "./lamps";
 import { type Made, PANE } from "./roofs";
-import { dial, titled } from "./signs";
+import { dial } from "./clocks";
+import { signsOf, titled } from "./signs";
 import type { StationAsked } from "./styles";
 import type { Land } from "./values";
 
@@ -74,11 +75,12 @@ export function floored(out: Built, { x, z, y }: Floor, of: Of, wall: Of) {
 export function housedIn(
 	made: Made,
 	house: House,
-	{ land, built, seen }: StationAsked,
+	asked: StationAsked,
 	lamp: LampKind | undefined,
 	hour: number,
 	seed: number,
 ) {
+	const { land, built, seen } = asked;
 	const { shape } = made;
 	const { style, at, turn, wide, deep, high, gate, door, office } = house;
 	const look = lookOf(style, land, built);
@@ -216,8 +218,9 @@ export function housedIn(
 		]),
 		[Math.min(3.4, door[1] - door[0]), 0.5],
 		land,
-		seen,
+		signsOf(asked),
 		seed,
+		made.said,
 	);
 	if (style === "concrete" && built === "1950")
 		tower(made, street, look, half, high, hour, land);

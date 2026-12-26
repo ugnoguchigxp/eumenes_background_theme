@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { Line3, Vector3 } from "three";
 
 import type { Posed } from "../film/fighting/body";
+import { ANKLE, ankleOf } from "../film/fighting/joints";
 import {
 	footing,
 	G,
@@ -60,6 +61,18 @@ test("a weight that gets faster is pushed from behind, the more so the higher it
 
 /** Which way the thrown one is brought off his balance: his weight is so many metres past his heels, or his toes, while he still stands. */
 const BROKEN = 0.05;
+/** For which part of the time an ankle is bent aside, or turned, nearly as far as it goes: a foot that is only kept from breaking does not go by its shin. */
+function strained(frames: readonly Posed[], side: "left" | "right") {
+	const off = frames.filter(({ bones }) => {
+		const shin = bones.rest(`${side}_foot`).sub(bones.rest(`${side}_knee`));
+		const { over, out } = ankleOf(shin, bones.own(`${side}_foot`));
+		return (
+			Math.abs(over) > 0.85 * ANKLE.over.ends ||
+			Math.abs(out) > 0.85 * ANKLE.out.ends
+		);
+	});
+	return off.length / frames.length;
+}
 const broken: [Throw, "ahead" | "behind"][] = [
 	[kouchi, "behind"],
 	[osoto, "behind"],
@@ -86,6 +99,11 @@ test.each(broken)("$name: brought off his balance, then thrown", (one, way) => {
 
 	const held = frame(one.flies?.[0] ?? one.lands);
 	expect(beside([white.slice(0, held), blue.slice(0, held)])).toBeLessThan(0.2);
+
+	for (const side of ["left", "right"] as const) {
+		expect(strained(white, side)).toBeLessThan(0.25);
+		expect(strained(blue, side)).toBeLessThan(0.25);
+	}
 
 	if (!one.flies) return;
 	const [from, to] = one.flies.map(frame) as [number, number];

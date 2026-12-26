@@ -46,6 +46,9 @@ const REACH = {
 	steel: 4.6,
 };
 
+/** How wide a pier of concrete is across the platform, at so much of its height: it spreads to the roof, more so where it stands alone. */
+export const pierWide = (rows: number, much: number) =>
+	0.38 + ((rows === 1 ? 0.92 : 0.6) - 0.38) * much ** 1.8;
 /** How high the underside is there. */
 export function heightAt(line: readonly P[], z: number) {
 	for (let i = 1; i < line.length; i++) {

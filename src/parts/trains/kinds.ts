@@ -12,8 +12,8 @@ export type TrainLook = {
 export const trainLooks: Record<TrainName, TrainLook> = {
 	steam: { body: 0x3d4140, accent: 0x6e4f42 },
 	tgv: { body: 0xb4b8ba, accent: 0x51626e },
-	shinkansen: { body: 0xc2c6c3, accent: 0x617a68 },
-	zairai: { body: 0xb2b6b8, accent: 0x7c5248 },
+	shinkansen: { body: 0xc9cdc9, accent: 0x9c6a70 },
+	zairai: { body: 0xb8bcbc, accent: 0x6d7248 },
 	metro: { body: 0xadb1b3, accent: 0x556873 },
 };
 /** The parts that every kind shares, whatever it is painted. */

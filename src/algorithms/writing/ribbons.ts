@@ -1,7 +1,7 @@
 /** Strokes as flat ribbons, a little broader than they are, for what is drawn beside them too. */
 import type { Mesh } from "../mesh";
 
-type Dot = readonly [x: number, y: number, much: number];
+export type Dot = readonly [x: number, y: number, much: number];
 export type Stroke = {
 	/** Where it goes, in metres; and how broad it is there, 1 is all of `broad`. */
 	places: Dot[];
@@ -35,7 +35,7 @@ const between = (a: Dot, b: Dot, t: number): Dot => [
 ];
 
 /** Bends for the angles of a line, but for its corners (Chaikin's way). */
-function eased({ places, em, round }: Stroke): Dot[] {
+export function eased({ places, em, round }: Stroke): Dot[] {
 	const near = em * 0.004;
 	let now = places.filter((it, i) => !i || apart(places[i - 1]!, it) > near);
 	for (let k = 0; k < (round ? 3 : 2); k++) {

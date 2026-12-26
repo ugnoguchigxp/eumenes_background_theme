@@ -27,7 +27,7 @@ function any(of: Values, chance: () => number) {
 const chance = randomOf(7, 3);
 const rooms = [
 	...styleNames.map((style) => ({ style })),
-	...Array.from({ length: 28 }, () => any(values, chance)),
+	...Array.from({ length: 28 }, () => any(values as Values, chance)),
 ];
 const apart = (a: readonly number[], b: readonly number[]) =>
 	Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!);

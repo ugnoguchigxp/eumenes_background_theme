@@ -4,6 +4,9 @@
  *                                                  where nobody speaks for long, and music that is over before its scene.
  *                                                  All of the work is drawn on the way, so that what cannot be is told
  *   bun scripts/sound/check.ts <work> hear [<n>]   has LARM tell what it hears in every voice, from the n-th on
+ *   bun scripts/sound/check.ts <work> alone [<n>]  the same phrase by phrase. In a whole sentence LARM writes the word that
+ *                                                  is meant, even if it was read wrong: 録って that is said "rokutte" is
+ *                                                  heard as 録って there, and as 六って alone
  * It exits with 1 if something is too loud, or a voice hard to make out. Music may be meant to end early. What is heard otherwise than it is written is
  * for people to judge: a name is often heard as a word like it.
  */
@@ -15,6 +18,7 @@ import type { Track } from "../../src/player";
 import { musicLeft } from "../../src/player/sound";
 import type {} from "../play/page";
 import { turn } from "../workshop";
+import { phrasesIn } from "./cut";
 import { differs } from "./hearing";
 import { larmHere } from "./neighbour";
 import { recordingsOf, saidIn } from "./score";
@@ -31,16 +35,28 @@ const root = join(import.meta.dir, "../..");
 const [asked = "", way, first = "1"] = process.argv.slice(2);
 const { work: file, script, out, heard } = await scoreOf(asked);
 
-async function hearBack() {
+async function hearBack(alone = false) {
 	const larm = await larmHere();
 	const work: Work = script ?? (await Bun.file(join(root, file)).json());
 	const all = saidIn(work, heard);
 	for (const [i, { who, text, name }] of all.entries()) {
 		if (i + 1 < Number(first)) continue;
-		const said = await Bun.file(
-			join(root, recordingsOf({ work: file, out }), "voices", `${name}.mp3`),
-		).bytes();
-		const told = differs(text, await larm.hear(said));
+		const voice = join(
+			root,
+			recordingsOf({ work: file, out }),
+			"voices",
+			`${name}.mp3`,
+		);
+		if (alone) {
+			const told: string[] = [];
+			for (const each of await phrasesIn(voice))
+				told.push(await larm.hear(each));
+			console.log(
+				`${i + 1}/${all.length} ${who ?? ""}「${text}」\n    → ${told.join(" | ")}`,
+			);
+			continue;
+		}
+		const told = differs(text, await larm.hear(await Bun.file(voice).bytes()));
 		console.log(
 			`${told === undefined ? "=" : "≠"} ${i + 1}/${all.length} ${who ?? ""}「${text}」${told === undefined ? "" : `\n    → ${told}`}`,
 		);
@@ -195,4 +211,4 @@ async function mixed() {
 	if (over || low[0]!.above < ABOVE) process.exitCode = 1;
 }
 
-await (way === "hear" ? hearBack() : mixed());
+await (way === "hear" || way === "alone" ? hearBack(way === "alone") : mixed());

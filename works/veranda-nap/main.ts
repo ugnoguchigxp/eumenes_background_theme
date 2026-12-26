@@ -138,12 +138,14 @@ export default {
 					ep.shiba.pos,
 					ep.shiba.yaw,
 					0,
+					ep.shiba.blink,
 				);
 				const catHead = catActor.poseAt(
 					ep.cat.frame,
 					ep.cat.pos,
 					ep.cat.yaw,
 					0,
+					ep.cat.blink,
 				);
 				stage.draw(ep.camera, time, MORNING, [
 					shibaActor.standing(),

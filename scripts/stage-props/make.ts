@@ -29,6 +29,7 @@ import { validateBytes } from "gltf-validator";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
 import { fileNames } from "../../src/props/modelled/load";
+import { liveryOf } from "../../src/props/modelled/livery";
 import { type Model, models } from "../../src/props/modelled/plans";
 import { keep } from "../models/keep";
 import { buildProps } from "../workshop";
@@ -121,14 +122,25 @@ async function packed(name: string) {
 	});
 	const { min, size } = sizeOf(document);
 	const faults: string[] = [];
-	const { size: most, fold } = (
-		Object.entries(models) as [string, Model][]
-	).find(([own]) => name === own || name.startsWith(`${own}-`))![1];
+	const {
+		size: most,
+		fold,
+		paints,
+	} = (Object.entries(models) as [string, Model][]).find(
+		([own]) => name === own || name.startsWith(`${own}-`),
+	)![1];
 	for (const [i, much] of size.entries())
 		if (much > most[i]! + LOOSE)
 			faults.push(`${much.toFixed(3)} along ${"xyz"[i]}, over ${most[i]}`);
 	if (Math.abs(min[1]!) > LOOSE) faults.push(`its foot is at ${min[1]}`);
 	if (fold) animateFold(document, fold);
+	// (Only what is painted from a picture needs to have a place on one.)
+	const { pictures } = liveryOf();
+	if (paints)
+		for (const mesh of document.getRoot().listMeshes())
+			for (const it of mesh.listPrimitives())
+				if (!Object.hasOwn(pictures, it.getMaterial()!.getName()))
+					it.setAttribute("TEXCOORD_0", null);
 	const phone = Object.hasOwn(telephoneFaces, name);
 	const limit = phone ? 10_000 : MOST;
 	await document.transform(

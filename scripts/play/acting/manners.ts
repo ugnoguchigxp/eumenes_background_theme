@@ -206,12 +206,7 @@ function wristSwingDeg(bones: Bones, built: Unborne, side: Side): number {
 }
 
 /** Minimum distance between two 3D line segments [a0,a1] and [b0,b1]. */
-function segDist(
-	a0: Vector3,
-	a1: Vector3,
-	b0: Vector3,
-	b1: Vector3,
-): number {
+function segDist(a0: Vector3, a1: Vector3, b0: Vector3, b1: Vector3): number {
 	const u = a1.clone().sub(a0);
 	const v = b1.clone().sub(b0);
 	const w = a0.clone().sub(b0);
@@ -297,11 +292,7 @@ function solveFolded(
 	const boneInv = stands.turn(anchor).invert();
 	const frontChestZ = (y: number) =>
 		trunk.middle +
-		Math.max(
-			farAt(trunk, y, 0),
-			farAt(trunk, y, 0.25),
-			farAt(trunk, y, -0.25),
-		);
+		Math.max(farAt(trunk, y, 0), farAt(trunk, y, 0.25), farAt(trunk, y, -0.25));
 	const toSpot = (
 		palm: Vector3,
 		into: Vector3,
@@ -326,11 +317,14 @@ function solveFolded(
 
 	let offL = 0;
 	let offR = 0;
-	let asideExtra = 0;
+	const asideExtra = { left: 0, right: 0 };
+	const tries = { left: 0, right: 0 };
+	const pullIn = { left: 0, right: 0 };
 	let protractExtra = 0;
 	const minSep = (rU.left.fore + rU.right.fore) * 0.5;
 	const stackDir = new Vector3(0, 0.88, 0.47).normalize();
-	const biasFront = new Vector3(0.52, 0.05, 0.85).normalize();
+	const biasFront = new Vector3(-0.25, 0.05, 0.96).normalize();
+	const intoRBase = new Vector3(-0.42, -0.08, -0.9).normalize();
 	const nudgeUp = new Vector3(0, 0.08, 0);
 	const upperLimits = both((side) => upperLimitOf(stands, trunk, side));
 
@@ -338,9 +332,11 @@ function solveFolded(
 	for (let i = 0; ; i++) {
 		const yBase = mix(hipsY, neckY, 0.36);
 		const protract = clamp(10 + protractExtra, 0, 15);
-		const asideL = clamp(76 + asideExtra, 0, 108);
-		const asideR = clamp(86 + asideExtra, 0, 114);
-		const low = 0.82;
+		const asideL = clamp(78 + asideExtra.left, 0, 98);
+		const asideR = clamp(88 + asideExtra.right, 0, 98);
+		const lowOf = (side: Side) => Math.max(0.35, 0.72 - 0.06 * tries[side]);
+		const lowL = lowOf("left");
+		const lowR = lowOf("right");
 
 		// Inner fixed-point coupling (3 iterations) from resting upper arms/elbows.
 		let lArm = stands.at("left_arm");
@@ -361,13 +357,14 @@ function solveFolded(
 			const rUpperPt = rArm.clone().lerp(rElbow, 0.78);
 			const zChestL = frontChestZ(yBase);
 			const palmL = new Vector3(
-				Math.min(-0.02, rUpperPt.x + rU.right.upper * 0.18),
+				Math.min(-0.02, rUpperPt.x + rU.right.upper * 0.18) + pullIn.left,
 				mix(yBase, rUpperPt.y - 0.02, 0.35),
 				Math.max(zChestL + rU.left.fore * 0.52, rUpperPt.z + 0.008) + offL,
 			);
 			const dL = palmL.clone().sub(lArm);
 			const mL = maxReach("left");
-			if (dL.length() > mL) palmL.copy(lArm).addScaledVector(dL.normalize(), mL);
+			if (dL.length() > mL)
+				palmL.copy(lArm).addScaledVector(dL.normalize(), mL);
 			const foreDirL = palmL.clone().sub(lElbow).normalize();
 			const alongL = foreDirL
 				.clone()
@@ -382,7 +379,7 @@ function solveFolded(
 				{ palm: palmL, into: intoL, along: alongL },
 				{
 					aside: asideL,
-					low,
+					low: lowL,
 					protract,
 					curl: 1.75,
 					spread: 0,
@@ -393,7 +390,7 @@ function solveFolded(
 			laid(tmp, resL.turns, 1);
 			lArm = tmp.at("left_arm");
 			lElbow = tmp.at("left_elbow");
-			lSpot = toSpot(palmL, intoL, alongL, asideL, low, protract, 1.75, 0);
+			lSpot = toSpot(palmL, intoL, alongL, asideL, lowL, protract, 1.75, 0);
 
 			// Right arm (upper / resting on front-medial face of left bicep, above left forearm).
 			const lUpperDir = lElbow.clone().sub(lArm).normalize();
@@ -405,15 +402,21 @@ function solveFolded(
 			const zChestR = frontChestZ(yBase + 0.05);
 			const palmR = lUpperPt
 				.clone()
-				.addScaledVector(nOut, rU.left.upper * 0.48 + 0.004);
+				.addScaledVector(nOut, rU.left.upper * 0.52 + 0.006);
+			palmR.x =
+				Math.min(palmR.x, lUpperPt.x - rU.left.upper * 0.15) - pullIn.right;
 			palmR.y = Math.max(palmR.y, palmL.y + Math.max(0.05, minSep * 0.7));
 			palmR.z = Math.max(palmR.z, zChestR + rU.right.fore * 0.48);
 			palmR.addScaledVector(stackDir, offR);
 			const dR = palmR.clone().sub(rArm);
 			const mR = maxReach("right");
-			if (dR.length() > mR) palmR.copy(rArm).addScaledVector(dR.normalize(), mR);
-			const intoR = nOut.clone().negate();
+			if (dR.length() > mR)
+				palmR.copy(rArm).addScaledVector(dR.normalize(), mR);
 			const foreDirR = palmR.clone().sub(rElbow).normalize();
+			const intoR = intoRBase
+				.clone()
+				.addScaledVector(foreDirR, -intoRBase.dot(foreDirR))
+				.normalize();
 			const alongR = foreDirR
 				.clone()
 				.addScaledVector(intoR, -foreDirR.dot(intoR))
@@ -426,7 +429,7 @@ function solveFolded(
 				{ palm: palmR, into: intoR, along: alongR },
 				{
 					aside: asideR,
-					low,
+					low: lowR,
 					protract,
 					curl: 1.55,
 					spread: 0,
@@ -437,7 +440,7 @@ function solveFolded(
 			laid(tmp, resR.turns, 1);
 			rArm = tmp.at("right_arm");
 			rElbow = tmp.at("right_elbow");
-			rSpot = toSpot(palmR, intoR, alongR, asideR, low, protract, 1.55, 0);
+			rSpot = toSpot(palmR, intoR, alongR, asideR, lowR, protract, 1.55, 0);
 		}
 		spots = { left: lSpot, right: rSpot };
 
@@ -455,10 +458,7 @@ function solveFolded(
 			const elbow = bones.at(`${side}_elbow`);
 			const hand = bones.at(`${side}_hand`);
 			for (let k = 2; k <= 10; k++)
-				most = Math.max(
-					most,
-					deepIn(trunk, elbow.clone().lerp(hand, k / 10)),
-				);
+				most = Math.max(most, deepIn(trunk, elbow.clone().lerp(hand, k / 10)));
 			return most;
 		});
 		const deepUpper = both((side) => {
@@ -489,20 +489,23 @@ function solveFolded(
 		const ok =
 			worstFore <= GIVES &&
 			upperOk &&
-			dFore >= minSep * 0.82 &&
+			dFore >= minSep * 0.6 &&
 			reached &&
 			wristOk;
 		if (ok || i === TRIES) return { spots, ok };
 
-		if (!upperOk) {
-			asideExtra = Math.min(28, asideExtra + 5);
-			protractExtra = Math.min(5, protractExtra + 1.5);
+		for (const { side } of sides) {
+			if (deepUpper[side] <= upperLimits[side]) continue;
+			tries[side]++;
+			asideExtra[side] = Math.min(18, asideExtra[side] + 4);
+			pullIn[side] = Math.min(0.09, pullIn[side] + 0.02);
+			protractExtra = Math.min(5, protractExtra + 0.75);
 		}
 		if (deepHandFore.left > GIVES) offL += deepHandFore.left - 0.6 * GIVES;
 		const foreGap = minSep - dFore;
 		if (deepHandFore.right > GIVES || foreGap > 0)
 			offR = Math.min(
-				0.06,
+				0.08,
 				offR +
 					Math.max(
 						deepHandFore.right > GIVES ? deepHandFore.right - 0.6 * GIVES : 0,
@@ -528,14 +531,7 @@ export function bearingsOf(
 		let asideExtra = 0;
 		let protractExtra = 0;
 		for (let i = 0; ; i++) {
-			const spots = spotsOf(
-				built,
-				stands,
-				how,
-				off,
-				asideExtra,
-				protractExtra,
-			);
+			const spots = spotsOf(built, stands, how, off, asideExtra, protractExtra);
 			const bones = new Bones(built, stands.stance());
 			const arms = bearing(bones, built, how, spots);
 			for (const { turns } of arms) laid(bones, turns, 1);
@@ -571,8 +567,7 @@ export function bearingsOf(
 			const upperOk =
 				how !== "clasped" ||
 				sides.every(
-					({ side }) =>
-						deepUpper[side] <= upperLimitOf(stands, trunk, side),
+					({ side }) => deepUpper[side] <= upperLimitOf(stands, trunk, side),
 				);
 			const worst = Math.max(deep.left, deep.right);
 			const reached = arms.every(({ far }) => far < FAR);
@@ -681,16 +676,8 @@ export function borneBy(
 			part: much / sum,
 		};
 	});
-	for (const { how, all, part } of laying)
-		for (const { side, turns } of all) {
-			const weightPart =
-				how === "folded"
-					? side === "left"
-						? clamp(part / 0.9)
-						: clamp((part - 0.1) / 0.9)
-					: part;
-			laid(bones, turns, weightPart);
-		}
+	for (const { all, part } of laying)
+		for (const { turns } of all) laid(bones, turns, part);
 	// On their way there the arms go round whoever they belong to, and not through them.
 	const round = [0, 0];
 	for (const { how, much } of arms)

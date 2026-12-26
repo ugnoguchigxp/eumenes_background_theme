@@ -3,7 +3,7 @@
  * house, the platform's edge), and `seen`, when one stands there: what is renewed every twenty years (signs, lamps, paving, lifts)
  * is of that time. All that is not asked for is as such a station had it (./styles.ts).
  */
-import type { Values } from "../values";
+import type { WordedValues } from "../values";
 
 export const lands = ["japan", "west"] as const;
 export type Land = (typeof lands)[number];
@@ -196,9 +196,15 @@ export const station = {
 	},
 	signs: {
 		means:
-			"what its signs are: boards painted by hand, plates of enamel, boxes with a light in them, or thin ones with a band of colour. Nobody can read them",
+			"what its signs are: boards painted by hand, plates of enamel, boxes with a light in them, or thin ones with a band of colour",
 		usual: "band",
 		of: ["none", "brush", "enamel", "box", "band"],
+	},
+	nameBoards: {
+		means:
+			"how the boards with the station's name are put up: on feet of their own, hung from the roof wherever there is one, or both",
+		usual: "standing",
+		of: ["standing", "hung", "both"],
 	},
 	clock: {
 		means: "how many clocks hang on each platform",
@@ -246,4 +252,27 @@ export const station = {
 		least: 0,
 		most: 1,
 	},
-} as const satisfies Values;
+	name: {
+		means:
+			"the station's name, on its signs: any words; without any there are marks that nobody can read",
+		usual: "",
+		longest: 24,
+	},
+	reading: {
+		means:
+			"what stands smaller under the name on the boards of a platform: how it is read, or the same in other letters",
+		usual: "",
+		longest: 40,
+	},
+	before: {
+		means:
+			"the name of the station before it, on the same boards: the next one to the left of whoever looks over the rails at the platform",
+		usual: "",
+		longest: 24,
+	},
+	after: {
+		means: "the name of the next station to the right",
+		usual: "",
+		longest: 24,
+	},
+} as const satisfies WordedValues;

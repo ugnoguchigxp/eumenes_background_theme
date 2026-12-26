@@ -18,7 +18,7 @@ import {
 	type StagePlan,
 } from "./registered";
 import { ruling, type Subject } from "./by-rule";
-import { type Camera, goesOn, pictured } from "./camera";
+import { type Camera, showing } from "./camera";
 import { type LightCue, SHOCK_LONG } from "./lighting";
 import type { Struck } from "./blows";
 import { striking } from "./striking";
@@ -299,6 +299,7 @@ function lay(
 	const now = copied(opening);
 	const rule =
 		seen === "by-rule" ? ruling(table, stage, { seed, look: LOOK }) : undefined;
+	const shown = showing(table, stage, seen !== "by-rule");
 	const manner =
 		seen === "by-rule" ? mannering(table, stage, { seed, bodies }) : undefined;
 	const { turned, faces, lyingFor, used, dressing, given, paired, after } =
@@ -309,8 +310,6 @@ function lay(
 	/** How those walk who may have to go by somebody. */
 	const asides = new Map<Event, Step[]>();
 	const walks = walking(table, stage, { bodyOf, slowed, rises, asides });
-	/** The shot that the work has asked for last. */
-	let asked: Extract<Event, { do: "shot" }> | undefined;
 	/** When whoever reaches for what comes open is turned to it. */
 	const reaches = new Map<Event, number>();
 	let { from } = table;
@@ -370,18 +369,9 @@ function lay(
 		for (const [i, { id }] of events.entries())
 			table.events.push({ id, beat, ...spans[i]! });
 		const end = Math.max(from, ...spans.map(({ to }) => to));
-		const spoke = table.words.findLast(
-			(it) => it.who !== undefined && it.from < from,
-		)?.who;
-		const about = { before, now, from, to: end };
-		const written = events.find((it) => it.do === "shot");
-		// (A shot that is written is for its beat alone where the others are made up, and else until the next.)
-		asked = written ?? (rule ? undefined : asked);
-		if (asked) {
-			const cut = pictured(asked, about, table, stage, spoke);
-			if (written || goesOn(cut, table.shots.at(-1)!)) table.shots.push(cut);
-		}
-		rule?.({ events, spans, before, now, from, to: end });
+		const laid = { events, spans, before, now, from, to: end };
+		shown(laid);
+		rule?.(laid);
 		manner?.({ before, now, from, to: end });
 		for (const it of changed) becomes(table, stage, it, now);
 		return end;

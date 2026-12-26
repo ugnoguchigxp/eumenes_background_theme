@@ -3,7 +3,7 @@
  *
  * Subcommands:
  *   bun scripts/animals.ts make --species shiba --seed 12 --out verification-reports/animals/shiba.glb [--plain]
- *   bun scripts/animals.ts look [lineup-16 scale-compare patterns gaits crowd-36]
+ *   bun scripts/animals.ts look [lineup-17 golden scale-compare patterns gaits crowd-36]
  *   bun scripts/animals.ts creator
  *   bun scripts/animals.ts reduce [rawDir] [outPath]
  *   bun scripts/animals.ts check-many [count]

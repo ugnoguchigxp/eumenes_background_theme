@@ -11,10 +11,18 @@ import type { Event, StagePlan } from "../src/play";
 import { linesOf } from "../src/play/passing";
 import type { Standing } from "../src/play/standing";
 import { routeOf, walked } from "../src/play/ways";
+import { bambooPath } from "../src/stages/bamboo-path/plan";
+import { groundAt as groveGround } from "../src/stages/bamboo-path/ground";
 import { gardenPond } from "../src/stages/garden-pond/plan";
 import { groundAt as pondGround } from "../src/stages/garden-pond/ground";
 import { groundPlans } from "../src/stages/grounds/plan";
 import { kitchen } from "../src/stages/kitchen/plan";
+import {
+	groundAt as trailGround,
+	MIDDLE as TRAIL,
+	route as trail,
+} from "../src/stages/mountain-trail/ground";
+import { bends, mountainTrail } from "../src/stages/mountain-trail/plan";
 import { styleNames } from "../src/rooms";
 import { roomStages } from "../src/stages/rooms/plan";
 import {
@@ -24,6 +32,8 @@ import {
 } from "../src/stages/station/plan";
 import { randomOf } from "../src/algorithms/random";
 import { eras, lands } from "../src/algorithms/station";
+import { groundAt as shopsGround } from "../src/stages/steam-street/ground";
+import { steamStreet } from "../src/stages/steam-street/plan";
 import { groundAt as squareGround } from "../src/stages/stone-square/ground";
 import { stoneSquare } from "../src/stages/stone-square/plan";
 import { groundAt as verandaGround } from "../src/stages/temple-veranda/ground";
@@ -83,6 +93,7 @@ const railway = (Object.keys(stations) as StationStage[]).flatMap((name) => [
 				.map(([value, own]) => {
 					if ("of" in own)
 						return [value, own.of[Math.floor(chance() * own.of.length)]!];
+					if ("longest" in own) return [value, "駅".repeat(own.longest)];
 					const much = own.least + chance() * (own.most - own.least);
 					return [value, own.whole ? Math.round(much) : much];
 				}),
@@ -97,9 +108,12 @@ const stages: Record<
 > = {
 	...Object.fromEntries(grounds),
 	...Object.fromEntries(rooms),
+	"bamboo-path": [bambooPath, groveGround],
 	"garden-pond": [gardenPond, pondGround],
 	kitchen: [kitchen, () => 0],
 	...Object.fromEntries(railway),
+	"mountain-trail": [mountainTrail, trailGround],
+	"steam-street": [steamStreet, shopsGround],
 	"stone-square": [stoneSquare, squareGround],
 	"temple-veranda": [templeVeranda, verandaGround],
 	"waterfall-basin": [waterfallBasin, basinGround],
@@ -258,3 +272,26 @@ each(
 			).toBe(true);
 	},
 );
+
+test("the mountain path's plan bends as the way does in the land", () => {
+	for (let x = -18; x <= 18; x += 0.5)
+		expect(
+			Math.abs(trail.atX(TRAIL[0] + x).z - TRAIL[1] - bends(x)),
+		).toBeLessThan(0.06);
+});
+
+test("one goes twenty metres and more on foot, from one end of a long way to the other", () => {
+	for (const [plan, called] of [
+		[bambooPath, "grove"],
+		[mountainTrail, "trail"],
+		[steamStreet, "shops"],
+	] as const) {
+		const { line } = routeOf(plan, `${called}-start`, `${called}-end`)!;
+		const steps = walked(line, 0, 0, 0, body).map(({ at }) => at);
+		const long = steps.reduce(
+			(sum, at, i) => sum + (i ? apart(at, steps[i - 1]!) : 0),
+			0,
+		);
+		expect(long).toBeWithin(24, 26);
+	}
+});

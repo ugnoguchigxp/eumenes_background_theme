@@ -5,7 +5,6 @@
  */
 export { check, partsOf, read, type Fault, type Judgement } from "./check";
 export type { Subject } from "./by-rule";
-export { type Camera, type CameraHow, cameras } from "./camera";
 export { moodAt } from "./manners";
 export {
 	archery,
@@ -21,7 +20,7 @@ export {
 } from "./archery";
 export { bendsIn, BITES, type Chore, chores, isBasin } from "./chores";
 export { BITE, needsOn } from "./deeds";
-export { isDown } from "./script";
+export { type CameraHow, cameras, isDown } from "./script";
 export type { Gesture } from "./gestures";
 export type { Pairing } from "./pairs";
 export { digest } from "./digest";

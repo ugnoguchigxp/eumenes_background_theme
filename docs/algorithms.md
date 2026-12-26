@@ -472,6 +472,7 @@ const { shape, size, missing } = writing(
 ```
 
 - `size` は、収めるために縮めた後の字の高さ、`missing` は、字のデータに無く「〓」にした字です。半角のカナや、濁点が離れた字は、ふつうの字に直してから探します。`signsIn(文)` は、その文に要る字の一覧です。
+- 看板の字は `printed({ words, type, high, most, down }, letters)` です。1行か1列を、太さのそろった平らな形にします（`type` は `brush`・`round`・`heavy`・`fine`）。長ければ幅を詰めてから縮め、`most` を越えません。シェーダーは要りません。[駅名](stations.md#駅名)が使います。
 - `shape.extra` の `on` は、画のまん中からの距離・画の始まりからの距離・画の長さ・書く順（0〜1）、`own` は、画の番号・そこでの太さの半分・目立つ色かどうかです。チョークやマーカーの質感は、この値から `src/parts/writing/glsl.ts` が描きます。
 - 字のデータは、公開フォント Klee One と Yomogi の画の中心線です（SIL Open Font License 1.1。[写し](../THIRD-PARTY-LICENSES.txt)）。`bun scripts/letters.ts` で作り直します。
 
@@ -586,6 +587,7 @@ const loco = train({ ...trainKinds.steam, drivers: 4 }, 7); // 動輪の数だ�
 | `nose` | 0 から `long` の62%まで。先端の幅と高さは `tipWide` 0.1〜1、`tipHigh` 0.2〜1 |
 | `boxiness` | 2（楕円）〜6（角の丸い箱） |
 | `doors`・`pantographs` | 0〜6・0〜2 の整数 |
+| `trailer`（中間車の長さ） | 3〜60 m。新幹線 25 m、TGV 18.7 m のように先頭車と違う |
 | `driver`・`drivers`・`boiler`（蒸気だけ） | 0.5〜2.2 m・2〜5 の整数・1〜2.6 m |
 
 - **`extra.part`** は部位の番号です（`trainParts`：`body`・`glass`・`frame`・`accent`・`gear`）。色は使う側が決めます。

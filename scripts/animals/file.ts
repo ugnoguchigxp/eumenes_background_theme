@@ -250,13 +250,20 @@ function slimGlb(glb: Uint8Array): Uint8Array {
 		}>;
 		nodes?: Array<Record<string, unknown>>;
 		animations?: Array<{
-			samplers: Array<{ input: number; interpolation?: string }>;
+			samplers: Array<{
+				input: number;
+				output: number;
+				interpolation?: string;
+			}>;
+			channels: Array<{ sampler: number }>;
 		}>;
 		meshes?: Array<{
 			primitives: Array<{ attributes: Record<string, number>; mode?: number }>;
 		}>;
 	};
 
+	// Preserve exact bounds for positions and clip times. Rounding only
+	// the JSON mismatches the binary float samples in uncompressed GLBs.
 	const keepMinMax = new Set<number>();
 	for (const m of json.meshes ?? []) {
 		for (const p of m.primitives) {
@@ -275,13 +282,6 @@ function slimGlb(glb: Uint8Array): Uint8Array {
 		if (!keepMinMax.has(i)) {
 			delete a.min;
 			delete a.max;
-		} else {
-			if (Array.isArray(a.min)) {
-				a.min = a.min.map((x) => Number((x as number).toFixed(4)));
-			}
-			if (Array.isArray(a.max)) {
-				a.max = a.max.map((x) => Number((x as number).toFixed(4)));
-			}
 		}
 	}
 	for (const v of json.bufferViews ?? []) {
@@ -297,9 +297,21 @@ function slimGlb(glb: Uint8Array): Uint8Array {
 		}
 	}
 	for (const a of json.animations ?? []) {
-		for (const s of a.samplers) {
+		// Mirrored legs often have identical constant rotations in rest
+		// poses. Accessors are already deduplicated. Share the matching
+		// samplers as well, keeping a channel for each target bone.
+		const ids = new Map<string, number>();
+		const unique: typeof a.samplers = [];
+		const remap = a.samplers.map((s) => {
 			if (s.interpolation === "LINEAR") delete s.interpolation;
-		}
+			const key = JSON.stringify(s);
+			const found = ids.get(key);
+			if (found !== undefined) return found;
+			ids.set(key, unique.length);
+			return unique.push(s) - 1;
+		});
+		for (const channel of a.channels) channel.sampler = remap[channel.sampler]!;
+		a.samplers = unique;
 	}
 	for (const m of json.meshes ?? []) {
 		for (const p of m.primitives) {
@@ -396,7 +408,7 @@ export async function exportAnimalGlb(
 		lenZ / animal.shoulderHeight,
 		texSize,
 	);
-	const webp = await toWebpBytes(rgba, texSize, texSize, plain ? 0.88 : 0.75);
+	const webp = await toWebpBytes(rgba, texSize, texSize, plain ? 0.88 : 0.6);
 	const coatTex = doc
 		.createTexture("coat")
 		.setImage(webp)
@@ -789,7 +801,7 @@ export async function exportAnimalGlb(
 
 	scene.addChild(doc.createNode("body").setMesh(bodyMesh).setSkin(skin));
 
-	// Animations: compact Int16 quaternions, 18fps walk / 14fps trot,run / 6fps idle,sit,graze
+	// Animations: compact Int16 quaternions, walk sampled in eighths of its cycle / 14fps trot,run / 6fps idle,sit,graze
 	const motions = buildAllMotions(
 		animal.rest,
 		animal.family,
@@ -804,7 +816,7 @@ export async function exportAnimalGlb(
 		});
 		const frames =
 			m.name === "walk"
-				? 16
+				? 8 * Math.max(2, Math.round((m.seconds * 30) / 8))
 				: Math.max(6, Math.round(m.seconds * (m.speed > 0 ? 14 : 6)));
 		const times = new Float32Array(frames + 1);
 		const rootTrans = new Float32Array((frames + 1) * 3);
@@ -833,15 +845,19 @@ export async function exportAnimalGlb(
 			.setArray(new Float32Array([0, m.seconds]))
 			.setBuffer(buffer);
 
+		// Avoid encoding dozens of identical samples for a stationary root.
+		const fixedRoot = samples.every(
+			(s) => s.rootOffsetY === samples[0]!.rootOffsetY,
+		);
 		// Root Y translation track
 		const rtSampler = doc
 			.createAnimationSampler()
-			.setInput(timeAcc)
+			.setInput(fixedRoot ? time2Acc : timeAcc)
 			.setOutput(
 				doc
 					.createAccessor()
 					.setType("VEC3")
-					.setArray(rootTrans)
+					.setArray(fixedRoot ? rootTrans.slice(0, 6) : rootTrans)
 					.setBuffer(buffer),
 			)
 			.setInterpolation("LINEAR");

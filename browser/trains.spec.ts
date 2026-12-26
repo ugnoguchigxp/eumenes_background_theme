@@ -41,7 +41,13 @@ test.beforeEach(async ({ page }) => {
 	await page.goto("http://trains.test/");
 });
 
-type Shown = { url: string; error: number; long: number; children: number };
+type Shown = {
+	url: string;
+	error: number;
+	long: number;
+	children: number;
+	colours: number;
+};
 async function keep(
 	page: Page,
 	name: string,
@@ -75,6 +81,7 @@ test("every kind is drawn as a formation, from the side and the front", async ({
 		});
 		expect(side.children).toBe(3);
 		expect(side.long).toBeGreaterThan(50);
+		expect(side.colours).toBeGreaterThan(20);
 		const front = await keep(page, `${name}-front`, {
 			name,
 			cars: 3,

@@ -157,9 +157,7 @@ export function sidesOf(
 	};
 	const sides: Side[] = all
 		.map((it) => ({ ...it, hidden: hidden(it) }))
-		.toSorted(
-			(a, b) => Number(a.hidden) - Number(b.hidden) || a.far - b.far,
-		);
+		.toSorted((a, b) => Number(a.hidden) - Number(b.hidden) || a.far - b.far);
 	return { sides, others, middle, downTo };
 }
 

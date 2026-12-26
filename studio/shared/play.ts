@@ -6,6 +6,7 @@ import { form, recorded, type Work } from "../../src/play";
 import { originals } from "./play/samples";
 
 export {
+	cameras,
 	check,
 	edited,
 	editForm,
@@ -48,6 +49,7 @@ export {
 	deeds,
 	doings,
 	faces,
+	filmings,
 	gestures,
 	lightings,
 	calledIn,

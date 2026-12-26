@@ -557,6 +557,11 @@
 					"id": "b3",
 					"events": [
 						{
+							"id": "l1",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e7",
 							"do": "feel",
 							"who": "heimdall",
@@ -699,7 +704,7 @@
 						{
 							"id": "e27",
 							"do": "narrate",
-							"text": "巨人は、あやまって、帰っていきました。"
+							"text": "巨人は、ぺこりと、おじぎをして、帰っていきました。"
 						}
 					]
 				}
@@ -1006,6 +1011,12 @@
 					"id": "b19",
 					"events": [
 						{
+							"id": "l2",
+							"do": "light",
+							"how": "spotlight",
+							"on": "loki"
+						},
+						{
 							"id": "e63",
 							"do": "shot",
 							"shot": "wide"
@@ -1281,6 +1292,11 @@
 					"id": "b28",
 					"events": [
 						{
+							"id": "l3",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e97",
 							"do": "feel",
 							"who": "heimdall",
@@ -1450,6 +1466,11 @@
 				{
 					"id": "b33",
 					"events": [
+						{
+							"id": "l4",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e118",
 							"do": "feel",
@@ -1648,6 +1669,11 @@
 					"id": "b41",
 					"events": [
 						{
+							"id": "l5",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e140",
 							"do": "feel",
 							"who": "flyer",
@@ -1671,6 +1697,12 @@
 					"id": "b42",
 					"events": [
 						{
+							"id": "l6",
+							"do": "light",
+							"how": "spotlight",
+							"on": "thrym"
+						},
+						{
 							"id": "e143",
 							"do": "feel",
 							"who": "thrym",
@@ -1693,6 +1725,11 @@
 				{
 					"id": "b43",
 					"events": [
+						{
+							"id": "l7",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e146",
 							"do": "shot",
@@ -1914,6 +1951,12 @@
 					"id": "b52",
 					"events": [
 						{
+							"id": "l8",
+							"do": "light",
+							"how": "spotlight",
+							"on": "thrym"
+						},
+						{
 							"id": "e175",
 							"do": "feel",
 							"who": "thrym",
@@ -1937,6 +1980,11 @@
 					"id": "b53",
 					"events": [
 						{
+							"id": "l9",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e178",
 							"do": "feel",
 							"who": "thrym",
@@ -1959,6 +2007,12 @@
 				{
 					"id": "b54",
 					"events": [
+						{
+							"id": "l10",
+							"do": "light",
+							"how": "spotlight",
+							"on": "flyer"
+						},
 						{
 							"id": "e181",
 							"do": "feel",
@@ -2286,6 +2340,11 @@
 					"id": "b65",
 					"events": [
 						{
+							"id": "l11",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e220",
 							"do": "shot",
 							"shot": "wide"
@@ -2405,6 +2464,12 @@
 					"id": "b69",
 					"events": [
 						{
+							"id": "l12",
+							"do": "light",
+							"how": "spotlight",
+							"on": "thor"
+						},
+						{
 							"id": "e237",
 							"do": "shot",
 							"shot": "wide"
@@ -2460,6 +2525,11 @@
 				{
 					"id": "b71",
 					"events": [
+						{
+							"id": "l13",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e245",
 							"do": "look",
@@ -2594,6 +2664,12 @@
 					"id": "b75",
 					"events": [
 						{
+							"id": "l14",
+							"do": "light",
+							"how": "spotlight",
+							"on": "thor"
+						},
+						{
 							"id": "e263",
 							"do": "feel",
 							"who": "thor",
@@ -2642,6 +2718,11 @@
 				{
 					"id": "b77",
 					"events": [
+						{
+							"id": "l15",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e269",
 							"do": "feel",
@@ -2724,6 +2805,12 @@
 					"id": "b79",
 					"events": [
 						{
+							"id": "l16",
+							"do": "light",
+							"how": "spotlight",
+							"on": "bride"
+						},
+						{
 							"id": "e277",
 							"do": "shot",
 							"shot": "medium"
@@ -2774,6 +2861,11 @@
 				{
 					"id": "b81",
 					"events": [
+						{
+							"id": "l17",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e284",
 							"do": "use",
@@ -2826,7 +2918,10 @@
 							"id": "e290",
 							"do": "say",
 							"who": "freyja",
-							"text": "この首飾りは、世界に一つ。着けていれば、だれでも、私だと思うわ。"
+							"text": "この首飾りは、世界に一つ。着けていれば、だれでも、私だと思うわ。",
+							"voice": {
+								"read": "この首飾りは、世界にひとつ。つけていれば、だれでも、私だと思うわ。"
+							}
 						}
 					]
 				},
@@ -2905,7 +3000,10 @@
 							"id": "e300",
 							"do": "say",
 							"who": "bride",
-							"text": "だが、留守の間に、巨人が来たら、村は、どうする。"
+							"text": "だが、留守の間に、巨人が来たら、村は、どうする。",
+							"voice": {
+								"read": "だが、るすの、あいだに、巨人が来たら、村は、どうする。"
+							}
 						}
 					]
 				},
@@ -3190,7 +3288,10 @@
 						{
 							"id": "e336",
 							"do": "narrate",
-							"text": "ヤギが、力いっぱい走ると、山は割れ、地面は、燃えました。"
+							"text": "ヤギが、力いっぱい走ると、山は割れ、地面は、燃えました。",
+							"voice": {
+								"read": "ヤギが、力いっぱい走ると、山は、われて、地面は、燃えました。"
+							}
 						}
 					]
 				},
@@ -3231,6 +3332,11 @@
 				{
 					"id": "b99",
 					"events": [
+						{
+							"id": "l18",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e341",
 							"do": "feel",
@@ -3469,6 +3575,11 @@
 					"id": "b108",
 					"events": [
 						{
+							"id": "l19",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e368",
 							"do": "feel",
 							"who": "thrym",
@@ -3491,6 +3602,12 @@
 				{
 					"id": "b109",
 					"events": [
+						{
+							"id": "l20",
+							"do": "light",
+							"how": "spotlight",
+							"on": "maid"
+						},
 						{
 							"id": "e371",
 							"do": "feel",
@@ -3520,6 +3637,11 @@
 				{
 					"id": "b110",
 					"events": [
+						{
+							"id": "l21",
+							"do": "light",
+							"how": "auto"
+						},
 						{
 							"id": "e375",
 							"do": "feel",
@@ -3970,6 +4092,12 @@
 					"id": "b126",
 					"events": [
 						{
+							"id": "l22",
+							"do": "light",
+							"how": "spotlight",
+							"on": "maid"
+						},
+						{
 							"id": "e431",
 							"do": "feel",
 							"who": "maid",
@@ -4025,6 +4153,11 @@
 				{
 					"id": "b129",
 					"events": [
+						{
+							"id": "l23",
+							"do": "light",
+							"how": "auto"
+						},
 						{
 							"id": "e438",
 							"do": "feel",
@@ -4522,6 +4655,11 @@
 					"id": "b149",
 					"events": [
 						{
+							"id": "l24",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e496",
 							"do": "shot",
 							"shot": "wide"
@@ -4682,6 +4820,12 @@
 					"id": "b154",
 					"events": [
 						{
+							"id": "l25",
+							"do": "light",
+							"how": "spotlight",
+							"on": "bride"
+						},
+						{
 							"id": "e519",
 							"do": "feel",
 							"who": "bride",
@@ -4704,6 +4848,11 @@
 				{
 					"id": "b155",
 					"events": [
+						{
+							"id": "l26",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e522",
 							"do": "shot",
@@ -4858,6 +5007,11 @@
 					"id": "b158",
 					"events": [
 						{
+							"id": "l27",
+							"do": "light",
+							"how": "off"
+						},
+						{
 							"id": "e540",
 							"do": "shot",
 							"shot": "medium"
@@ -4919,6 +5073,12 @@
 					"id": "b161",
 					"events": [
 						{
+							"id": "l28",
+							"do": "light",
+							"how": "spotlight",
+							"on": "loki"
+						},
+						{
 							"id": "e548",
 							"do": "feel",
 							"who": "loki",
@@ -4941,6 +5101,11 @@
 				{
 					"id": "b162",
 					"events": [
+						{
+							"id": "l29",
+							"do": "light",
+							"how": "off"
+						},
 						{
 							"id": "e551",
 							"do": "feel",

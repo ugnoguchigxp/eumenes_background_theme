@@ -20,7 +20,7 @@ import {
 	shaped,
 	station,
 } from "../src/algorithms/station";
-import { choiceOf, misfits, type Values } from "../src/algorithms/values";
+import { choiceOf, misfits, type WordedValues } from "../src/algorithms/values";
 import type { Time, Weather } from "../src/play";
 import { stations, type StationStage } from "../src/stages/station/plan";
 import { stationPage } from "./stations/build";
@@ -69,19 +69,19 @@ function understoodAs({
 	shot: _shot,
 	...given
 }: Readonly<Record<string, unknown>>) {
-	const values: Values = stage
-		? (stations[stage as StationStage].values as Values)
+	const values: WordedValues = stage
+		? stations[stage as StationStage].values!
 		: station;
 	const asked = Object.fromEntries(
 		Object.entries(given).map(([name, text]) => {
 			const own = values[name];
-			return [name, own && "of" in own ? String(text) : Number(text)];
+			return [name, own && !("least" in own) ? String(text) : Number(text)];
 		}),
 	);
 	const [wrong] = misfits(values, asked);
 	if (wrong)
 		throw new Error(
-			`no ${wrong.name} is ${wrong.given}: ${wrong.of?.join(", ") ?? wrong.range?.join(" to ") ?? "there is no such value"}`,
+			`no ${wrong.name} is ${wrong.given}: ${wrong.of?.join(", ") ?? wrong.range?.join(" to ") ?? (wrong.longest ? `no more than ${wrong.longest} signs` : "there is no such value")}`,
 		);
 	return asked;
 }

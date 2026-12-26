@@ -19,6 +19,7 @@ import {
 	facing,
 	fallen,
 	freeAt,
+	holding,
 	into,
 	type Mark,
 	moved,
@@ -425,9 +426,11 @@ export const frontStage = housed(({ plan, instead }) => {
 			shots: {
 				wide: {
 					means: "The station's front, and all of the place before it",
-					eye: [-1.6, 2.3, 9.6],
-					to: [0, 2.35, -6],
-					fov: 42,
+					...holding(
+						{ eye: [-1.6, 2.3, 9.6], to: [0, 2.35, -6], fov: 42 },
+						marks,
+						level,
+					),
 				},
 				medium: {
 					means: "Closer to the two in the middle of the place",

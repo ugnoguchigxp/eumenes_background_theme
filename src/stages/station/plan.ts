@@ -7,12 +7,13 @@ import {
 	type Scenery,
 	scenery,
 } from "../../algorithms/grounds";
-import { mended, type Values } from "../../algorithms/values";
+import { mended, type WordedValues } from "../../algorithms/values";
 import {
 	GROUND,
 	planned,
 	station,
 	type StationPlan,
+	texts,
 } from "../../algorithms/station";
 import type { StagePlan } from "../../play";
 import { plansByName } from "../plans";
@@ -27,7 +28,7 @@ const beyond = {
 	of: scenery.beyond.of.filter((it) => it !== "none" && it !== "lake"),
 } as const;
 /** What one goes over the rails by is no house, and people act in one. */
-const housed: Values = {
+const housed: WordedValues = {
 	...others,
 	beyond,
 	laid,
@@ -60,7 +61,7 @@ const kinds = {
 			long: { ...long, least: 50 },
 			benches: { ...others.benches, least: 1 },
 			beyond,
-		} as Values,
+		} as WordedValues,
 		made: platformStage,
 	},
 	"station-hall": {
@@ -96,11 +97,25 @@ export function playedAt(
 	name: StationStage,
 	given: Readonly<Record<string, unknown>> = {},
 ): Played {
-	// (What lies behind it makes no other station.)
-	const { beyond: _, ...asked } = mended(kinds[name].values, given);
+	// (What lies behind it makes no other station, nor what its signs say.)
+	const { beyond: _, ...all } = mended(kinds[name].values, given);
+	const said = Object.entries(all).filter(([value]) => value in blank);
+	const asked = { ...all, ...blank };
 	const key = JSON.stringify([name, asked]);
-	const before = known.get(key);
-	if (before) return before;
+	const made = known.get(key) ?? madeAt(name, asked, key);
+	if (!said.length) return made;
+	const { plan } = made;
+	return {
+		...made,
+		plan: { ...plan, asked: { ...plan.asked, ...Object.fromEntries(said) } },
+	};
+}
+const blank = Object.fromEntries(texts.map((it) => [it, ""]));
+function madeAt(
+	name: StationStage,
+	asked: Readonly<Record<string, unknown>>,
+	key: string,
+): Played {
 	const { plan, ...own } = kinds[name].made(asked, SEED);
 	const made: Played = {
 		...own,
@@ -133,7 +148,10 @@ function otherwise(
 	return other.length ? Object.fromEntries(other) : undefined;
 }
 /** What may be asked for, each with what it is here if it is not: that goes by the land and the time. */
-const usually = (name: StationStage, asked: StationPlan["asked"]): Values =>
+const usually = (
+	name: StationStage,
+	asked: StationPlan["asked"],
+): WordedValues =>
 	Object.fromEntries(
 		Object.entries(kinds[name].values).map(([value, own]) => [
 			value,
@@ -141,7 +159,7 @@ const usually = (name: StationStage, asked: StationPlan["asked"]): Values =>
 				? ({
 						...own,
 						usual: asked[value as keyof typeof asked],
-					} as Values[string])
+					} as WordedValues[string])
 				: own,
 		]),
 	);

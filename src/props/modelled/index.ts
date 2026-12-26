@@ -1,10 +1,20 @@
 /** Draws a prop that was modelled in Blender: painted as those who hold it are, its lid on its joint. */
-import { Group, Matrix4, Vector3 } from "three";
+import {
+	Color,
+	DataTexture,
+	Group,
+	LinearFilter,
+	LinearMipmapLinearFilter,
+	Matrix4,
+	SRGBColorSpace,
+	Vector3,
+} from "three";
 import { about, add, sub, type V } from "../../algorithms/vector";
 import type { Bulk, Grip, Grips, PropDrawn } from "../../player/drawn";
 import { celledPieces } from "../cel";
 import { followed } from "../made";
-import { fetched, type FileName } from "./load";
+import { liveryOf, type Picture } from "./livery";
+import { fetched, type FileName, type Piece } from "./load";
 import { fileOf, type Model, type ModelName, models } from "./plans";
 
 type Asked = Readonly<Record<string, unknown>>;
@@ -53,6 +63,37 @@ function fallen(
 		.multiply(new Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
 }
 
+function textureOf({ data, width, height }: Picture) {
+	const texture = new DataTexture(data, width, height);
+	texture.colorSpace = SRGBColorSpace;
+	texture.magFilter = LinearFilter;
+	texture.minFilter = LinearMipmapLinearFilter;
+	texture.generateMipmaps = true;
+	// (Most of it is seen at a slant.)
+	texture.anisotropy = 8;
+	texture.needsUpdate = true;
+	return texture;
+}
+/** The same pieces, painted: a picture on what has a place on one, and a colour on what has not. */
+function paintedBy(pieces: readonly Piece[], asked: Asked): Piece[] {
+	const { pictures, colours } = liveryOf(asked);
+	return pieces.map((piece) => {
+		const { stuff } = piece;
+		const picture = pictures[stuff as keyof typeof pictures];
+		if (picture)
+			return {
+				...piece,
+				colour: new Color(1, 1, 1),
+				map: textureOf(picture),
+				printed: true,
+			};
+		const rgb = colours[stuff as keyof typeof colours];
+		return rgb
+			? { ...piece, colour: new Color().setRGB(...rgb, "srgb") }
+			: piece;
+	});
+}
+
 export const drawnModel =
 	(name: ModelName) =>
 	(asked: Asked = {}): PropDrawn => {
@@ -66,7 +107,8 @@ export const drawnModel =
 		object.add(lid);
 		let gone = false;
 		const all: { dispose(): void }[] = [];
-		const ready = fetched(fileOf(name, asked) as FileName).then((pieces) => {
+		const ready = fetched(fileOf(name, asked) as FileName).then((plain) => {
+			const pieces = model.paints ? paintedBy(plain, asked) : plain;
 			for (const moves of [false, true]) {
 				const own = pieces.filter((it) => it.lid === moves);
 				for (const { geometry } of own)

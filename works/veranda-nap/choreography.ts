@@ -30,6 +30,7 @@ export interface AnimalClipSet {
 
 export interface ActorPose {
 	frame: MotionFrame;
+	blink: number;
 	pos: [number, number, number];
 	yaw: number;
 	label: string;
@@ -330,6 +331,22 @@ export function evaluateEpisode(
 		},
 	});
 
+	// The cat wakes at the first bark. The dog settles into the same
+	// pool of sunlight, then closes its eyes before the last glance.
+	const blink = (at: number, duration: number) =>
+		smooth(at, at + duration * 0.32, time) *
+		(1 - smooth(at + duration * 0.51, at + duration, time));
+	const catBlink = Math.max(
+		1 - smooth(5.38, 5.67, time),
+		blink(7.11, 0.34),
+		blink(12.53, 0.32),
+	);
+	const shibaBlink = Math.max(
+		blink(3.17, 0.22),
+		blink(6.83, 0.23),
+		smooth(13.06, 13.64, time),
+	);
+
 	// ---- CAMERA (4 cuts) ----
 	let cut = 1;
 	let camera: Seen;
@@ -372,10 +389,17 @@ export function evaluateEpisode(
 		camera,
 		shiba: {
 			frame: shibaFrame,
+			blink: shibaBlink,
 			pos: shibaPos,
 			yaw: shibaYaw,
 			label: shibaLabel,
 		},
-		cat: { frame: catFrame, pos: catPos, yaw: catYaw, label: catLabel },
+		cat: {
+			frame: catFrame,
+			blink: catBlink,
+			pos: catPos,
+			yaw: catYaw,
+			label: catLabel,
+		},
 	};
 }

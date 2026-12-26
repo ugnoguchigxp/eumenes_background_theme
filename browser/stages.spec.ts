@@ -73,13 +73,16 @@ test.afterAll(async () => {
 test.afterEach(() => expect(complaints.splice(0)).toEqual([]));
 
 for (const name of [
+	"bamboo-path",
 	"garden-pond",
 	"kitchen",
+	"mountain-trail",
 	"old-house",
 	"river-bank",
 	"station-front",
 	"station-hall",
 	"station-platform",
+	"steam-street",
 	"stone-square",
 	"temple-veranda",
 	"waterfall-basin",
@@ -117,9 +120,10 @@ for (const name of [
 				expect.soft(share, said.at(-1)).toBeGreaterThan(0.01);
 				// (Those at the top of the bank have their backs to this one, and no face is in it.)
 				const backs = shot === "up-the-bank" && when === "night";
-				// (And here is hardly anybody but one in a coat that is all but black, or dark blue under trees: faces are seen to in ./shading.spec.ts.)
+				// (And here is hardly anybody but one in a coat that is all but black, or dark blue or red under trees: faces are seen to in ./shading.spec.ts.)
 				const coat =
 					/^(low-by|close-to)-the-pool$/.test(shot) ||
+					/^at-the-(grove|trail)-(start|end)$/.test(shot) ||
 					(name.endsWith("-pond") && shot === "at-the-water");
 				expect
 					.soft(bright, said.at(-1))
@@ -161,15 +165,18 @@ for (const name of [
 
 /** Where in a shot open ground is seen, from left to right and from back to front. */
 const open = {
+	"bamboo-path": ["above", [-3, 3], [-0.9, 0.9]],
 	"city-park": ["above", [-3, 3], [1.5, 4]],
 	"front-steps": ["above", [-3, 3], [2.5, 5]],
 	"garden-pond": ["above", [0.5, 5], [-1.5, 1.5]],
+	"mountain-trail": ["above", [-9, -3], [2.5, 5]],
 	"old-house": ["wide", [-2.5, 2.5], [2.5, 3.2]],
 	"river-bank": ["above", [-3, 4], [-5.5, -2]],
 	"lily-pond": ["above", [-3, 3], [1, 2.5]],
 	"shopping-street": ["above", [-3, 3], [1.5, 4]],
 	"station-front": ["above", [-3, 3], [2, 4]],
 	"station-platform": ["above", [-3, 3], [0.6, 2.6]],
+	"steam-street": ["above", [3, 6], [2.7, 3.6]],
 	"stone-bridge": ["above", [4.2, 7], [-1, 3]],
 	"stone-quay": ["above", [-3, 3], [1.5, 4]],
 	"stone-square": ["above", [-5, 5], [2.5, 7]],
@@ -242,6 +249,10 @@ for (const [name, [shot, x, z]] of Object.entries(open))
 			// (No sky is seen there, and its walls are yellow by day: its evening is told by the lamps.)
 			expect.soft(evening!.bright).toBeLessThan(0.95 * day!.bright);
 			expect.soft(evening!.red).toBeGreaterThan(1.25 * night!.red);
+		} else if (name === "steam-street") {
+			// (Nor there, and by night it has as many lamps as of an evening: it is no more than darker than by day.)
+			expect.soft(evening!.bright).toBeLessThan(day!.bright);
+			expect.soft(evening!.red).toBeGreaterThan(night!.red);
 		} else expect.soft(evening!.red).toBeGreaterThan(1.25 * day!.red);
 		// (Of grass under trees the low sun lights less than of stone.)
 		const more = name === "lily-pond" ? 1.2 : 1.3;

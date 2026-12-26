@@ -9,7 +9,13 @@ import {
 } from "three";
 import { landOf } from "../../algorithms/grounds";
 import { built } from "../../algorithms/house/pieces";
-import { GROUND, type Light, lightOf, shaped } from "../../algorithms/station";
+import {
+	GROUND,
+	type Light,
+	lightOf,
+	shaped,
+	wordsOn,
+} from "../../algorithms/station";
 import { smooth } from "../../algorithms/vector";
 import type { Atmosphere } from "../../parts/climate/atmosphere";
 import { builtFragment, builtVertex } from "../../parts/grounds/built";
@@ -28,6 +34,7 @@ import { type Asked, openStage } from "../open";
 import { groundVertex, hillsFragment } from "../open-hills";
 import { lighting } from "../open-light";
 import { createOpenWater } from "../../parts/waters/open";
+import { lettersFor } from "../../parts/writing/load";
 import {
 	behindIt,
 	groundOf,
@@ -132,7 +139,7 @@ export const createStation =
 				const uniforms = Object.assign(shared, lamps, {
 					uMeadow: { value: new Vector2(-1, 1) },
 				});
-				const { shape, panes, moves } = shaped(plan);
+				const { shape, panes, moves, lines } = shaped(plan);
 				const goes = goingGeometry(moves, { ...put, up });
 				const houses = built();
 				if (beyond === "city") city(houses, land, behind.seed);
@@ -198,7 +205,26 @@ export const createStation =
 					mesh.renderOrder = mesh === clear ? 25 : k + 1;
 				}
 				scene.add(...drawn);
+				let [over, written] = [false, !lines.length];
+				/** What its signs say, once the letters are there. */
+				const write = async () => {
+					if (written) return;
+					const words = lines.map((it) => it.words).join("");
+					const letters = await lettersFor("neat", words);
+					if (over || written) return;
+					written = true;
+					const own = wordsOn(lines, letters);
+					const mesh = new Mesh(
+						builtGeometry([{ shape: own, ...put, y: up }]),
+						looks,
+					);
+					mesh.frustumCulled = false;
+					mesh.renderOrder = 2;
+					drawn.push(mesh);
+					scene.add(mesh);
+				};
 				return {
+					ready: write,
 					groundAt: land.stands,
 					waterAt: () => land.water ?? -99,
 					bedAt: land.stands,
@@ -243,6 +269,7 @@ export const createStation =
 						);
 					},
 					dispose() {
+						over = true;
 						for (const { geometry, material } of drawn) {
 							geometry.dispose();
 							material.dispose();

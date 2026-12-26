@@ -27,7 +27,7 @@ async function draw(all: Look[]) {
 	const scene = new THREE.Scene();
 	const lamp = new THREE.DirectionalLight("#fff4e2", 3.1);
 	scene.add(lamp, lamp.target);
-	const camera = new THREE.PerspectiveCamera(20, 1, 0.05, 20);
+	const camera = new THREE.PerspectiveCamera(20, 1, 0.05, 80);
 	for (const [row, { name, asked }] of all.entries()) {
 		const drawn = drawnModel(name)(asked);
 		await drawn.ready;

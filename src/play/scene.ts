@@ -189,7 +189,11 @@ export type Scene = {
 	/** What is to be seen there from near, if that is made up. */
 	of?: Subject;
 	/** How that is taken, if not from where a shot of the stage is, and seconds since it was cut to. */
-	camera?: Camera & { since: number };
+	camera?: Camera & {
+		since: number;
+		/** What lay on the ground as it was cut to, if it is taken from among those who are there. */
+		lying?: readonly Spot[];
+	};
 	/** The light it is seen in. */
 	hour: Hour;
 	/** Dramatic stage lighting active at this second, if any. */
@@ -256,7 +260,13 @@ export function sceneAt(table: Timetable, second: number): Scene {
 		}),
 		shot,
 		...(of && { of }),
-		...(camera && { camera: { ...camera, since: t - cut } }),
+		...(camera && {
+			camera: {
+				...camera,
+				since: t - cut,
+				...(camera.past && { lying: lyingAt(table, cut) }),
+			},
+		}),
 		hour: { time: table.time, weather: table.weather },
 		...(light && { light }),
 	};
@@ -487,6 +497,11 @@ function doneAt(
 
 /** Seconds in which what is put on comes to lie as it is worn, and in which it is gathered up to be taken off. */
 const SETTLES = 0.7;
+const lyingAt = ({ things }: Timetable, t: number) =>
+	[...things.values()].flatMap((stays) => {
+		const it = thingAt(stays, t);
+		return it.at && !it.high ? [it.at] : [];
+	});
 function thingAt(stays: readonly Stay[], t: number): ThingNow {
 	const stay = lastOf(stays, t)!;
 	if ("by" in stay) return { by: stay.by };

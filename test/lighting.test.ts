@@ -2,15 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { registered } from "../scripts/play/registered";
 import { check, sceneAt, timetables, type Event, type Work } from "../src/play";
 import { COOL, lightAt, SHOCK_LONG, type LightCue } from "../src/play/lighting";
-
-const body = {
-	walks: 1.2,
-	lifting: 1.2,
-	grasp: 0.45,
-	handing: 1.2,
-	turns: 3,
-	reach: 0.6,
-};
+import { createLightingRig } from "../src/player/lighting";
+import { body } from "./play.fixture";
 
 function workWith(
 	beats: { id: string; events: Event[] }[],
@@ -99,6 +92,15 @@ describe("light event validation", () => {
 });
 
 describe("pure lightAt blending", () => {
+	test("one light that takes over from another never lets the natural light through", () => {
+		const cues: LightCue[] = [
+			{ from: 1, how: "gloom", on: "a" },
+			{ from: 5, how: "spotlight", on: "a" },
+		];
+		for (const t of [4.99, 5, 5.02, 5.2, 6])
+			expect(lightAt(cues, t)?.much).toBe(1);
+	});
+
 	test("sustained cues fade in and fade out purely from second", () => {
 		const cues: LightCue[] = [
 			{ from: 2, how: "spotlight", on: "a" },
@@ -159,6 +161,7 @@ describe("automatic lighting (seen: by-rule)", () => {
 							who: "a",
 							text: "とても大事なことを、ここでゆっくりと最後まで語ります。どうか最後までよく聞いてください。",
 						},
+						{ id: "e5p", do: "gesture", who: "a", how: "pose" },
 					],
 				},
 				{
@@ -226,5 +229,124 @@ describe("automatic lighting (seen: by-rule)", () => {
 		if (spotCue && b2Cue) {
 			expect(spotCue.from - b2Cue.from).toBeGreaterThanOrEqual(COOL - 1e-6);
 		}
+	});
+
+	const long = { do: "wait", long: "long" } as const;
+	const sustained = (events: Event[][]) =>
+		tableOf(
+			workWith(
+				events.map((it, i) => ({ id: `b${i}`, events: it })),
+				"by-rule",
+			),
+		).lights.flatMap(({ how, on, until }) =>
+			until === undefined ? [on ? `${how} ${on}` : how] : [],
+		);
+
+	test("being troubled or speaking for long is no reason for any light", () => {
+		const text =
+			"とても大事なことを、ここでゆっくりと最後まで語ります。どうか最後までよく聞いてください。";
+		expect(
+			sustained([
+				[{ id: "e1", do: "feel", who: "a", mood: "troubled" }],
+				[{ id: "e2", do: "say", who: "a", text }],
+			]),
+		).toEqual([]);
+	});
+
+	test("gloom is over at once when somebody else speaks, and does not come back by itself", () => {
+		expect(
+			sustained([
+				[
+					{ id: "e1", do: "feel", who: "a", mood: "sad" },
+					{ id: "e2", do: "wait", long: "short" },
+				],
+				[{ id: "e3", do: "say", who: "b", text: "おや。" }],
+				[{ id: "e4", ...long }],
+				[{ id: "e5", ...long }],
+			]),
+		).toEqual(["gloom a", "off"]);
+	});
+
+	test("gloom lasts while they stay sad and nobody else speaks", () => {
+		expect(
+			sustained([
+				[{ id: "e1", do: "feel", who: "a", mood: "sad" }],
+				[{ id: "e2", do: "say", who: "a", text: "もう、だめだ。" }],
+				[{ id: "e3", ...long }],
+				[{ id: "e4", do: "feel", who: "a", mood: "calm" }],
+			]),
+		).toEqual(["gloom a", "off"]);
+	});
+
+	test("a scene that goes on from the one before does not begin in its gloom", () => {
+		const work = workWith(
+			[{ id: "b1", events: [{ id: "e1", do: "feel", who: "a", mood: "sad" }] }],
+			"by-rule",
+		);
+		work.scenes.push({
+			...work.scenes[0]!,
+			id: "s2",
+			begins: "as-left",
+			beats: [{ id: "b2", events: [{ id: "e2", ...long }] }],
+		});
+		const checked = check(work, registered);
+		expect(checked.faults).toEqual([]);
+		if (!checked.work) throw new Error("invalid work");
+		const tables = timetables(checked, registered, {
+			bodies: { a: body, b: body },
+		});
+		expect(tables.map(({ lights }) => lights.length)).toEqual([1, 0]);
+	});
+});
+
+describe("a light that is for somebody", () => {
+	const spots = { a: [0, 0, 0], b: [6, 0, 0] } as const;
+	const locate = (id: string) => {
+		const foot = spots[id as keyof typeof spots];
+		return foot && { foot, head: [foot[0], 1.6, foot[2]] as const };
+	};
+	/** Seen from near, with `x` in the middle. */
+	const seen = (x: number) => ({
+		eye: [x, 1.4, 3] as [number, number, number],
+		to: [x, 1.3, 0] as [number, number, number],
+		fov: 35,
+	});
+	test.each(["gloom", "spotlight"] as const)(
+		"%s goes with the pictures of them alone",
+		(how) => {
+			const rig = createLightingRig(true);
+			const cue = (x: number) =>
+				rig.update({ how, on: "a", much: 1 }, seen(x), 16 / 9, 1, locate);
+			expect(cue(0)?.grade?.active).toBe(1);
+			expect(cue(6)).toBeUndefined();
+			// (Whoever walks out of the picture does not take it along at a blow.)
+			const going = [1.7, 1.85, 2, 2.15].map((x) => cue(x)?.grade?.active ?? 0);
+			expect(going).toEqual(going.toSorted((one, other) => other - one));
+			expect(going.some((it) => it > 0 && it < 1)).toBe(true);
+			rig.dispose();
+		},
+	);
+	test("a start of somebody who is not in the picture does not light whoever is", () => {
+		const rig = createLightingRig(true);
+		const light = {
+			much: 0,
+			pulse: { how: "shock", on: "a", much: 1 },
+		} as const;
+		expect(rig.update(light, seen(0), 16 / 9, 1, locate)?.grade).toBeDefined();
+		expect(rig.update(light, seen(6), 16 / 9, 1, locate)).toBeUndefined();
+		rig.dispose();
+	});
+	test("gloom for nobody is over all of the picture", () => {
+		const rig = createLightingRig(true);
+		const cue = rig.update(
+			{ how: "gloom", much: 1 },
+			seen(6),
+			16 / 9,
+			1,
+			locate,
+		);
+		expect(cue?.grade?.active).toBe(1);
+		expect(cue?.light).toBeUndefined();
+		rig.dispose();
 	});
 });

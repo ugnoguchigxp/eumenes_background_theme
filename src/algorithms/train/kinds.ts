@@ -20,6 +20,8 @@ export type TrainKind = {
 	/** Doors on one side, and pantographs on this car (electric only). */
 	doors: number;
 	pantographs: number;
+	/** How long a car between the ends is (a steam coach, for steam). */
+	trailer: number;
 	/** Steam only: the drivers, how many and how wide, and the boiler it carries. */
 	driver: number;
 	drivers: number;
@@ -42,6 +44,7 @@ export const trainKinds = {
 		driver: 1.75,
 		drivers: 3,
 		boiler: 1.85,
+		trailer: 19.5,
 	},
 	/** A TGV Duplex power car: 22.15 m, 2.896 m wide, 4.303 m high for its two decks. */
 	tgv: {
@@ -59,6 +62,7 @@ export const trainKinds = {
 		driver: 0,
 		drivers: 0,
 		boiler: 0,
+		trailer: 18.7,
 	},
 	/** An E5 leading car: 26.5 m, 3.35 m wide, 3.65 m high, 15 m of it nose against tunnel boom. */
 	shinkansen: {
@@ -76,6 +80,7 @@ export const trainKinds = {
 		driver: 0,
 		drivers: 0,
 		boiler: 0,
+		trailer: 25,
 	},
 	/** A 20 m car of the E231 kind: 2.95 m wide, four doors a side. */
 	zairai: {
@@ -93,6 +98,7 @@ export const trainKinds = {
 		driver: 0,
 		drivers: 0,
 		boiler: 0,
+		trailer: 20,
 	},
 	/** An 18 m metro car of the 2000 kind: 2.78 m wide, three doors a side. */
 	metro: {
@@ -110,6 +116,7 @@ export const trainKinds = {
 		driver: 0,
 		drivers: 0,
 		boiler: 0,
+		trailer: 18,
 	},
 } as const satisfies Record<string, TrainKind>;
 export type TrainName = keyof typeof trainKinds;

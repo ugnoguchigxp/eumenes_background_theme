@@ -13,17 +13,19 @@ import {
 	vaultAt,
 } from "../src/algorithms/station";
 import { PASS } from "../src/algorithms/station/shed";
-import type { Values } from "../src/algorithms/values";
+import type { WordedValues } from "../src/algorithms/values";
 import { doubled } from "./coplanar";
 
 /** Any values at all that may be asked for, some of them left out. */
 function anyhow(k: number) {
 	const next = randomOf(61, k);
 	return Object.fromEntries<string | number>(
-		Object.entries(station as Values).flatMap(([name, own]) => {
+		Object.entries(station as WordedValues).flatMap(([name, own]) => {
 			if (next() < 0.35) return [] as [string, string | number][];
 			if ("of" in own)
 				return [[name, own.of[Math.floor(next() * own.of.length)]!]];
+			if ("longest" in own)
+				return [[name, "駅のなまえ".slice(0, 1 + next() * 4)]];
 			const at = own.least + (own.most - own.least) * next();
 			return [[name, own.whole ? Math.round(at) : at]];
 		}),

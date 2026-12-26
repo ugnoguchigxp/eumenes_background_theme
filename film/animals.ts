@@ -7,8 +7,9 @@ import { makeAnimal, type MadeAnimal } from "../scripts/animals/animal";
 import { type AskedAnimal, settled } from "../scripts/animals/asked";
 import { type AnimalBank, readAnimalBank } from "../scripts/animals/model";
 import type { MotionFrame } from "../scripts/animals/motion";
+import { eyelids } from "../scripts/animals/face";
 import { paintAnimalTexture } from "../scripts/animals/paint";
-import { softenJoints } from "../scripts/animals/skin";
+import { settleSkin } from "../scripts/animals/skin";
 import { facing } from "../scripts/animals/piece";
 import {
 	applyAffineLBS,
@@ -47,6 +48,9 @@ export interface FilmAnimal {
 		worldPos: readonly [number, number, number],
 		worldYaw: number,
 		groundY?: number,
+		blink?: number,
+		/** Iris displacement in the dog's frame, left and up in [-1, 1]. */
+		gaze?: readonly [number, number],
 	) => [number, number, number];
 	/** Builds contact shadow `Standing` metadata for `src/stages/*`. */
 	standing: () => Standing;
@@ -105,8 +109,14 @@ export function createFilmAnimal(
 		0.2,
 		animal.rest.tail[8 * 3 + 2]! - animal.rest.head[1 * 3 + 2]!,
 	);
-	const rgba = paintAnimalTexture(family, s, lenZ / animal.shoulderHeight, 512);
-	const coatTex = new THREE.DataTexture(rgba, 512, 512, THREE.RGBAFormat);
+	const size = 1024;
+	const rgba = paintAnimalTexture(
+		family,
+		s,
+		lenZ / animal.shoulderHeight,
+		size,
+	);
+	const coatTex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat);
 	coatTex.minFilter = coatTex.magFilter = THREE.LinearFilter;
 	coatTex.colorSpace = THREE.SRGBColorSpace;
 	coatTex.flipY = false;
@@ -125,7 +135,9 @@ export function createFilmAnimal(
 	const nrmAttr = new THREE.BufferAttribute(nrmBuf, 3);
 	skinGeo.setAttribute("position", posAttr);
 	skinGeo.setAttribute("normal", nrmAttr);
-	skinGeo.setAttribute("uv", new THREE.BufferAttribute(animal.uv, 2));
+	const eyes = eyelids(animal);
+	const uvAttr = new THREE.BufferAttribute(eyes.uv, 2);
+	skinGeo.setAttribute("uv", uvAttr);
 	skinGeo.setIndex(new THREE.BufferAttribute(allIdx, 1));
 	disposables.push(skinGeo);
 
@@ -212,14 +224,24 @@ export function createFilmAnimal(
 	return {
 		animal,
 		object: group,
-		poseAt(frame, worldPos, worldYaw, groundY = 0) {
+		poseAt(frame, worldPos, worldYaw, groundY = 0, blink = 0, gaze) {
+			eyes.close(blink, gaze);
+			uvAttr.needsUpdate = true;
 			const fk = rotateBoneChain(animal.rest, frame.rotations);
-			applyAffineLBS(animal.at, animal.of, animal.hold, fk.matrices, posedAt);
+			applyAffineLBS(eyes.at, animal.of, animal.hold, fk.matrices, posedAt);
 
-			softenJoints(
+			settleSkin(
 				family,
+				animal,
 				posedAt,
-				Math.min(1, Math.max(0, -frame.rootOffsetY / H - 0.1) * 4),
+				frame.rootOffsetY,
+				Math.min(
+					1,
+					Math.max(
+						0.2 * (frame.walking ?? 0),
+						(-frame.rootOffsetY / H - 0.1) * 4,
+					),
+				),
 			);
 			// Shift by rootOffsetY and clamp lowest body vertex >= 0 so boards never clip paws/belly
 			const nV = posedAt.length / 3;

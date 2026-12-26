@@ -1,5 +1,6 @@
 /** Details in the local frame of the muzzle. Width, depth, and jaw
  * clearance come from the finished (morphed) skin, in metres. */
+import { MathUtils } from "three";
 import type { MadeAnimal } from "./animal";
 import { facing, type Piece } from "./piece";
 import { BONE_INDEX } from "./rig";
@@ -15,7 +16,7 @@ function surfaceOf(a: MadeAnimal) {
 	}
 	// Horizontal ray from inside the muzzle. Interpolate the horizontal
 	// slice of each candidate triangle, keeping the nearest outward hit.
-	return (z: number, y: number, angle: number): Point => {
+	return (z: number, y: number, angle: number, x = 0): Point => {
 		const dx = Math.sin(angle),
 			dz = Math.cos(angle),
 			v = a.at;
@@ -28,9 +29,9 @@ function surfaceOf(a: MadeAnimal) {
 				qy = v[q + 1]! - y,
 				ry = v[r + 1]! - y;
 			if (Math.min(py, qy, ry) > 0 || Math.max(py, qy, ry) < 0) continue;
-			const px = v[p]! * dz - (v[p + 2]! - z) * dx;
-			const qx = v[q]! * dz - (v[q + 2]! - z) * dx;
-			const rx = v[r]! * dz - (v[r + 2]! - z) * dx;
+			const px = (v[p]! - x) * dz - (v[p + 2]! - z) * dx;
+			const qx = (v[q]! - x) * dz - (v[q + 2]! - z) * dx;
+			const rx = (v[r]! - x) * dz - (v[r + 2]! - z) * dx;
 			const u = qx * ry - qy * rx,
 				w = rx * py - ry * px,
 				k = px * qy - py * qx;
@@ -40,11 +41,12 @@ function surfaceOf(a: MadeAnimal) {
 				(dx * (u * v[p]! + w * v[q]! + k * v[r]!) +
 					dz * (u * v[p + 2]! + w * v[q + 2]! + k * v[r + 2]!)) /
 					det -
+				x * dx -
 				z * dz;
 			if (hit > 0) t = Math.min(t, hit);
 		}
 		if (!Number.isFinite(t)) t = 0;
-		return [dx * t, y, z + dz * t];
+		return [x + dx * t, y, z + dz * t];
 	};
 }
 
@@ -158,9 +160,15 @@ function detail(name: string, top: string, bottom = top) {
 
 export function muzzleDetails(a: MadeAnimal): Piece[] {
 	const s = a.settled;
-	const cat = s.species === "cat";
-	const nose = detail("nose", s.look.noseColour, cat ? "#815c55" : "#292321");
-	const ink = detail("muzzle", "#372723", "#4b3730");
+	const breed = s.mixWith && s.mixAmount >= 0.5 ? s.mixWith : s.species;
+	const cat = breed === "cat";
+	const retriever = breed === "retriever" || breed === "golden";
+	const nose = detail(
+		"nose",
+		s.look.noseColour,
+		cat ? "#815c55" : retriever ? "#463934" : "#292321",
+	);
+	const ink = detail("muzzle", retriever ? "#201918" : "#372723", "#4b3730");
 	const h = a.shoulderHeight;
 	const y = a.rest.tail[BONE_INDEX.head * 3 + 1]!;
 	const z = a.rest.tail[BONE_INDEX.head * 3 + 2]!;
@@ -175,15 +183,15 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 		if (station > 0.946) length = Math.max(length, z - a.at[i * 3 + 2]!);
 	}
 	const ray = surfaceOf(a);
-	const nw = w * (cat ? 0.34 : 0.565),
+	const nw = w * (cat ? 0.306 : retriever ? 0.514 : 0.507),
 		nh = Math.min(nw * 0.72, depth * 0.49);
-	const ny = y + 0.16 * nh,
+	const ny = y + (retriever ? 0.3 : 0.16) * nh,
 		nz = z - (cat ? 0.001 : 0.006) * h;
 	nose.oval([0, ny, nz], nw, nh, nw * 0.66, 0.36, 20);
-	const corner = depth * (cat ? 0.39 : 0.37);
+	const corner = depth * (cat ? 0.427 : 0.42);
 	const origin = z - Math.min(length * 0.63, w * 1.08);
 	const line = ray(origin, y - corner, 0);
-	const pen = Math.min(w * 0.051, depth * 0.068);
+	const pen = Math.min(w * 0.061, depth * 0.061);
 	ink.stroke(
 		[
 			[0, ny - nh * 0.5, nz + nw * 0.43],
@@ -194,9 +202,9 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 	);
 	for (const sign of [-1, 1]) {
 		ink.oval(
-			[sign * nw * 0.52, ny, nz + nw * 0.52],
-			nw * 0.208,
-			nh * 0.175,
+			[sign * nw * 0.52, ny, nz + nw * 0.559],
+			nw * (retriever ? 0.225 : 0.208),
+			nh * (retriever ? 0.205 : 0.175),
 			nw * 0.081,
 			0,
 			8,
@@ -204,13 +212,15 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 		const arc: Point[] = [];
 		for (let i = 0; i <= 16; i++) {
 			const t = i / 16;
-			const angle = sign * t * (cat ? 1.49 : 1.81);
+			const angle = sign * t * (cat ? 1.41 : retriever ? 1.79 : 1.57);
 			const height =
 				y -
 				corner -
 				depth *
 					(cat ? 0.69 : 1) *
-					(0.17 * Math.sin(Math.PI * t) + 0.08 * t - 0.34 * t ** 4);
+					(0.11 * Math.sin(Math.PI * t) +
+						0.08 * t -
+						(retriever ? 0.309 : 0.255) * t ** 4);
 			const p = ray(origin, height, angle);
 			arc.push([
 				p[0] + pen * 0.53 * Math.sin(angle),
@@ -218,7 +228,7 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 				p[2] + pen * 0.53 * Math.cos(angle),
 			]);
 		}
-		ink.stroke(arc, pen);
+		ink.stroke(arc, pen * (retriever ? 1.035 : 1));
 	}
 	const pieces = [nose.finish(), ink.finish()];
 	if (s.coat.whiskers > 0.4) {
@@ -227,8 +237,8 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 			for (let i = 0; i < 4; i++) {
 				const [x0, y0, z0] = ray(
 					origin,
-					y - depth * (0.06 + i * 0.115),
-					sign * (0.57 + 0.114 * i),
+					y - depth * (0.044 + i * 0.082),
+					sign * (0.82 + 0.132 * i),
 				);
 				const pts: Point[] = [];
 				for (let j = 0; j <= 6; j++) {
@@ -245,4 +255,65 @@ export function muzzleDetails(a: MadeAnimal): Piece[] {
 		pieces.push(hairs.finish());
 	}
 	return pieces;
+}
+
+/** Precompute a narrow, curved line where the lids meet. Intersect each
+ * point with the actual cheek before applying the head transform. */
+export function eyelids(a: MadeAnimal) {
+	const ray = surfaceOf(a);
+	const indices = Array.from(new Set(a.eye));
+	const h = a.shoulderHeight;
+	const rest = a.at.slice(),
+		uv = a.uv.slice();
+	const lids = indices.map((i) => {
+		const x = a.anat[5 * i]!,
+			y = a.anat[5 * i + 1]!,
+			side = a.anat[5 * i + 4]!;
+		const j = side > 0 ? BONE_INDEX.eye_l : BONE_INDEX.eye_r;
+		const mid = a.rest.head[3 * j + 1]!;
+		const angle = side * (a.family === "ungulate" ? 1.1 : 0.46);
+		const dx = Math.sin(angle),
+			dz = Math.cos(angle);
+		const height = mid + h * (0.008 * x - 0.014 * (1 - x * x) + 0.0048 * y);
+		const [px, py, pz] = ray(
+			a.at[i * 3 + 2]! - 0.07 * h * dz,
+			height,
+			angle,
+			a.at[i * 3]! - 0.07 * h * dx,
+		);
+		// Move the iris without dragging the lid rim across the face.
+		const inner = Math.max(0, 1 - a.anat[5 * i + 2]! ** 2);
+		return {
+			i,
+			px: px + 0.003 * h * dx,
+			py,
+			pz: pz + 0.003 * h * dz,
+			side,
+			inner,
+		};
+	});
+	return {
+		at: rest,
+		uv,
+		close(blink: number, gaze?: readonly [number, number]) {
+			const t = Math.max(0, Math.min(1, blink));
+			// On closure sample the ink at the edge of the eye. The coat and
+			// the other actors' shared atlas coordinates are never modified.
+			const fade = Math.max(0, (t - 0.54) / 0.46);
+			const horizontal = MathUtils.clamp(gaze?.[0] ?? 0, -1, 1) * 0.014;
+			const vertical = MathUtils.clamp(gaze?.[1] ?? 0, -1, 1) * 0.009;
+			for (const { i, px, py, pz, side, inner } of lids) {
+				const q = 3 * i,
+					u = 2 * i;
+				rest[q] = a.at[q]! * (1 - t) + px * t;
+				rest[q + 1] = a.at[q + 1]! * (1 - t) + py * t;
+				rest[q + 2] = a.at[q + 2]! * (1 - t) + pz * t;
+				uv[u] =
+					(a.uv[u]! - horizontal * inner * side) * (1 - fade) + 0.919 * fade;
+				uv[u + 1] =
+					(a.uv[u + 1]! - vertical * inner) * (1 - fade) +
+					((side > 0 ? 0.074 : 0.192) + 0.045) * fade;
+			}
+		},
+	};
 }

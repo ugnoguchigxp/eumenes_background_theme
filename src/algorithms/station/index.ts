@@ -28,11 +28,13 @@ import { floored, halled, housedIn } from "./house-shape";
 import { hung, standing } from "./lamps";
 import { looksOf, type StationPlan } from "./plan";
 import { covered, edged, type Made } from "./roofs";
-import { departures, hanging, hungClock, named, onColumn } from "./signs";
+import { hungClock } from "./clocks";
+import { departures, hanging, named, onColumn, signsOf } from "./signs";
 import { track } from "./track";
 import { paints } from "./values";
 import { vaulted } from "./vault";
 import { wall, wallsOn } from "./wall";
+import { type Said, saidIn, type Worded } from "./wording";
 
 export { planned, stationAsked, type StationPlan } from "./plan";
 export { GROUND, laid, type Platform, type Rect, without } from "./deck";
@@ -46,6 +48,7 @@ export { lightOf } from "./lamps";
 export { heightAt } from "./shed";
 export { type Vault, vaultAt } from "./vault";
 export { type Era, eras, type Land, lands, station } from "./values";
+export { texts, type Worded, wordsOn } from "./wording";
 
 /** What little use shows on paint. */
 const FRESH = 0.12;
@@ -68,19 +71,24 @@ const HOUR = 10.15;
 function fitted(
 	out: Built,
 	{ kind, x, y, z, turn, up = [0, 0], seed }: Fitting,
-	{ asked: { land, seen, lamp, paint }, seed: name }: StationPlan,
+	{ asked, seed: name }: StationPlan,
+	said: Said | undefined,
 ) {
+	const { land, seen, lamp, paint } = asked;
+	const signs = signsOf(asked);
 	const f = frame([x, y, z], turn);
 	const colour = paints[paint];
 	switch (kind) {
 		case "name":
-			return named(out, f, land, seen, name);
+			return named(out, f, land, signs, name, said);
+		case "board":
+			return named(out, f, land, signs, name, said, up);
 		case "plate":
-			return onColumn(out, f, land, seen, name);
+			return onColumn(out, f, land, signs, name, said);
 		case "way":
-			return hanging(out, f, land, seen, up, name);
+			return hanging(out, f, land, signs, up, name);
 		case "next":
-			return departures(out, f, seen, up, name);
+			return departures(out, f, signs, up, name);
 		case "clock":
 			return hungClock(out, f, land, seen, up[0], HOUR);
 		case "bench":
@@ -108,9 +116,12 @@ function parted([from, to]: P, others: readonly P[]): P[] {
 	return out;
 }
 const climbs = { stairs, escalator, lift, ramp };
-/** All that is built of a station, about its own middle: x along the rails, heights from the top of the rails. */
-export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
-	const made: Made = { shape: built(), panes: built() };
+/** All that is built of a station, about its own middle: x along the rails, heights from the top of the rails. `lines`: what its signs say, for `wordsOn`. */
+export function shaped(
+	plan: StationPlan,
+): Pick<Made, "shape" | "panes"> & { moves: Moved[]; lines: Worded[] } {
+	const said = saidIn(plan.asked);
+	const made: Made = { shape: built(), panes: built(), said };
 	const moves: Moved[] = [];
 	const { asked, platforms, tracks, sheds, holes, flights, seed } = plan;
 	const { old, fresh } = looksOf(asked);
@@ -215,7 +226,7 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 			asked.seen === "1900" || asked.seen === "1950",
 		);
 	crossed(made, plan, asked);
-	for (const it of plan.fittings) fitted(made.shape, it, plan);
+	for (const it of plan.fittings) fitted(made.shape, it, plan, said);
 	for (const { on, x, z, turn, wall } of plan.doors)
 		gated(
 			made,
@@ -234,5 +245,6 @@ export function shaped(plan: StationPlan): Made & { moves: Moved[] } {
 		joined(made.panes, f, own.panes);
 		for (const part of own.moves) moves.push({ ...part, in: f, turn: it.turn });
 	}
-	return { ...made, moves };
+	const { shape, panes } = made;
+	return { shape, panes, moves, lines: said?.lines ?? [] };
 }

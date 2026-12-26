@@ -1,5 +1,6 @@
 /** Where all stands and hangs that a station is fitted out with: signs, lamps, clocks, benches and what is sold. Numbers alone. */
 import type { P } from "../house/pieces";
+import { clearUnder } from "./clear";
 import { GROUND, type Platform } from "./deck";
 import { type Crossing, type Exits, type Lane, open } from "./exits";
 import { takes } from "./furniture";
@@ -7,14 +8,16 @@ import { lightOf, STANDS } from "./lamps";
 import type { Housed } from "./house";
 import { APRON, inHouse, PAVED } from "./house";
 import { lampsIn } from "./house-shape";
-import { heightAt, type Shed } from "./shed";
-import { hangs } from "./signs";
+import { heightAt, pierWide, type Shed } from "./shed";
+import { hangs, nameBoards, signsOf } from "./signs";
 import type { StationAsked, Tell } from "./styles";
 
 /** Its place is on the floor, or for what hangs its upper edge; heights count from the rails. `turn`: 0 looks to who watches. */
 export type Fitting = {
 	kind:
 		| "name"
+		/** The same, but that it hangs. */
+		| "board"
 		| "plate"
 		| "way"
 		| "next"
@@ -58,11 +61,16 @@ type On = Shed & { on: number };
 const FACE = {
 	iron: 0.1,
 	timber: 0.08,
-	rail: 0.15,
-	concrete: 0.17,
+	rail: 0.22,
+	concrete: 0.21,
 	steel: 0.11,
 	tube: 0.12,
 } as const satisfies Record<Shed["bears"], number>;
+/** And how much lower than on the others. */
+const LOWER: Partial<Record<Shed["bears"], number>> = {
+	timber: -0.25,
+	rail: -0.3,
+};
 /** So much is free under what hangs. */
 const HEAD = 2.5;
 /** Half the length of a lamp that hangs. */
@@ -166,8 +174,19 @@ function roomOn(
 }
 type Room = ReturnType<typeof roomOn>;
 
+/** Where along a platform one looks for the station's name. */
+const namesAlong = ({ land, long }: StationAsked) => {
+	const many = Math.max(1, Math.round(long / (land === "west" ? 40 : 30)));
+	return Array.from(
+		{ length: many },
+		(_, k) => (many === 1 ? 0.12 : 0.76 * (k / (many - 1) - 0.5)) * long,
+	);
+};
+const standName = ({ stand }: Room, at: number, land: StationAsked["land"]) =>
+	stand("name", at, land === "west" ? 2.6 : 2, 0.2);
 /** What stands on the floor. */
-function stood({ island, stand }: Room, asked: StationAsked, tell: Tell) {
+function stood(room: Room, asked: StationAsked, tell: Tell) {
+	const { island, stand } = room;
 	const { land, seen, long, signs } = asked;
 	// The benches come first: people wait in the middle.
 	for (let k = 0; k < asked.benches; k++) {
@@ -186,16 +205,9 @@ function stood({ island, stand }: Room, asked: StationAsked, tell: Tell) {
 			break;
 		}
 	}
-	if (signs !== "none") {
-		const many = Math.max(1, Math.round(long / (land === "west" ? 40 : 30)));
-		for (let k = 0; k < many; k++)
-			stand(
-				"name",
-				(many === 1 ? 0.12 : 0.76 * (k / (many - 1) - 0.5)) * long,
-				land === "west" ? 2.6 : 2,
-				0.2,
-			);
-	}
+	// (Of those that hang one knows only later whether there is a place for them.)
+	if (signs !== "none" && asked.nameBoards !== "hung")
+		for (const at of namesAlong(asked)) standName(room, at, land);
 	if (asked.kiosk && !stand("kiosk", 0.09 * long, ...takes.kiosk))
 		tell("kiosk", "there is no room for one and a way past it");
 	for (let k = 0; k < asked.vending; k++)
@@ -295,22 +307,99 @@ function lit(
 	}
 	return hanging;
 }
+/** How high the roof over a place is, if there is one there. */
+const roofOver = (own: readonly On[], x: number, z: number) => {
+	const it = own.find(
+		(it) => x > it.from + 0.3 && x < it.to - 0.3 && z < it.front && z > it.back,
+	);
+	return it && heightAt(it.line, z);
+};
+/** Boards with the name that hang along the platform, clear of all that holds its roof up; one that has no place stands, if there would be none otherwise. */
+function namesHung(
+	room: Room,
+	hanging: Hanging,
+	/** Where along it something hangs across the way. */
+	across: readonly P[],
+	asked: StationAsked,
+	tell: Tell,
+) {
+	const { rails, own, mid, deep, busy, put } = room;
+	const { land } = asked;
+	const size = nameBoards[land][signsOf(asked)];
+	const clear = clearUnder(own);
+	/** Hangs a board with the name along the platform, near to where it is wanted: whether there is a place for it. */
+	const hangName = (wanted: number, [wide, tall]: P) => {
+		const half = wide / 2;
+		const zs = [0, 0.55, -0.55, 0.9, -0.9, 1.3, -1.3]
+			.map((off) => mid + (rails.front ? off : -off))
+			.filter((z) => Math.abs(z - mid) < deep / 2 - 0.6);
+		for (let k = 0; k <= 16; k++)
+			for (const x of k ? [wanted + k * 0.25, wanted - k * 0.25] : [wanted])
+				for (const z of zs) {
+					const roof = Math.min(
+						roofOver(own, x - half, z) ?? 0,
+						roofOver(own, x + half, z) ?? 0,
+					);
+					const top = roof - 0.08;
+					const hit = ([a, b]: P, more: number) =>
+						x + half + more > a && x - half - more < b;
+					if (
+						top < HEAD - 0.14 + tall ||
+						busy.some((it) => hit(it, 0.1)) ||
+						across.some((it) => hit(it, 0)) ||
+						hanging.some((it) => Math.abs(it.z - z) < 0.3 && hit(it.x, 0.15))
+					)
+						continue;
+					const y = Math.min(top, HEAD + 0.1 + tall);
+					const [from, to] = [y - tall - 0.05, y + 0.02];
+					if (
+						!clear([
+							[x - half - 0.05, from, z - 0.12],
+							[x + half + 0.05, to, z + 0.12],
+						])
+					)
+						continue;
+					put("board", x, y, z, rails.front ? 0 : Math.PI, [
+						roof - y,
+						roof - y,
+					]);
+					hanging.push({ x: [x - half, x + half], z });
+					return true;
+				}
+		return false;
+	};
+	const along = namesAlong(asked);
+	// (Between those that stand, where there are both.)
+	const places =
+		asked.nameBoards === "hung"
+			? along
+			: along.length > 1
+				? along.slice(1).map((at, k) => (at + along[k]!) / 2)
+				: along.map((at) => at - 0.24 * asked.long);
+	let hung = 0;
+	for (const at of places)
+		if (hangName(at, size)) hung++;
+		else if (asked.nameBoards === "hung") standName(room, at, land);
+	if (!hung)
+		tell(
+			"nameBoards",
+			"there is no roof high enough to hang one from",
+			"standing",
+		);
+}
 /** Signs and clocks that hang across the way, between the columns and the lamps, and plates on the columns. */
 function signed(
-	{ on, rails, own, mid, columns, busy, put }: Room,
+	room: Room,
 	hanging: Hanging,
 	asked: StationAsked,
 	lanes: readonly Lane[],
+	tell: Tell,
 ) {
-	const { land, seen, long, signs } = asked;
-	/** The roof over a place, if there is one there. */
-	const under = (x: number, z: number) => {
-		const it = own.find(
-			(it) =>
-				x > it.from + 0.3 && x < it.to - 0.3 && z < it.front && z > it.back,
-		);
-		return it && heightAt(it.line, z);
-	};
+	const { on, rails, own, mid, columns, busy, put } = room;
+	const { land, long, signs } = asked;
+	const seen = signsOf(asked);
+	/** Where along it something hangs across the way. */
+	const across: P[] = [];
 	/** Hangs what is so wide and so high across the way, near to where it is wanted: between the columns and the lamps. */
 	const hang = (
 		kind: "way" | "next" | "clock",
@@ -321,7 +410,10 @@ function signed(
 		const reach = wide * 0.37;
 		for (let k = 0; k * 0.25 <= most; k++)
 			for (const x of k ? [wanted + k * 0.25, wanted - k * 0.25] : [wanted]) {
-				const [a, b] = [under(x, mid + reach), under(x, mid - reach)];
+				const [a, b] = [
+					roofOver(own, x, mid + reach),
+					roofOver(own, x, mid - reach),
+				];
 				const top = Math.min(a ?? 0, b ?? 0) - 0.06;
 				if (top < HEAD - 0.12 + tall) continue;
 				const hit = (z: number) => Math.abs(z - mid) < wide / 2 + 0.25;
@@ -336,34 +428,39 @@ function signed(
 				const y = Math.min(top, HEAD + 0.12 + tall);
 				put(kind, x, y, mid, Math.PI / 2, [a! - y, b! - y]);
 				hanging.push({ x: [x - 1, x + 1], z: mid });
+				across.push([x - 0.6, x + 0.6]);
 				return;
 			}
 	};
-	const size = { way: hangs.way[seen], next: hangs.next[seen] };
+	const cross = { way: hangs.way[seen], next: hangs.next[seen] };
 	if (signs !== "none") {
 		for (const { x, turn, down, long: far } of lanes.filter(
 			(it) => it.on === on,
 		)) {
 			const up = -Math.sign(turn);
-			if (size.way)
-				hang("way", down ? x + up * (far + 1.5) : x - up * 1.5, size.way, 1.2);
+			if (cross.way)
+				hang("way", down ? x + up * (far + 1.5) : x - up * 1.5, cross.way, 1.2);
 		}
-		if (size.way) hang("way", -0.3 * long, size.way);
+		if (cross.way) hang("way", -0.3 * long, cross.way);
 		const free = (at: number) =>
 			!busy.some(([a, b]) => at > a - 0.6 && at < b + 0.6);
 		for (const at of asked.size === "great" ? [-0.12, 0.2] : [-0.12])
-			if (size.next && free(at * long)) hang("next", at * long, size.next);
+			if (cross.next && free(at * long)) hang("next", at * long, cross.next);
 		// Plates on the columns, each looking to the rails that are nearer to it.
 		for (const it of own) {
 			for (const [k, x] of it.xs.entries()) {
 				if (k % 2 !== (land === "west" ? 1 : 0) && it.xs.length > 1) continue;
-				const out = FACE[it.bears];
-				// (Under the braces, if there are any.)
-				const low = it.bears === "timber" ? -0.25 : 0;
-				if (rails.front && it.zs.length)
-					put("plate", x, low, Math.max(...it.zs) + out);
+				// (Under the braces, and before where bent rails begin to part.)
+				const low = LOWER[it.bears] ?? 0;
+				const out = (z: number) =>
+					FACE[it.bears] +
+					(it.bears === "concrete"
+						? pierWide(it.zs.length, 2.4 / heightAt(it.line, z)) / 2 - 0.19
+						: 0);
+				const [far, near] = [Math.min(...it.zs), Math.max(...it.zs)];
+				if (rails.front && it.zs.length) put("plate", x, low, near + out(near));
 				if (rails.back && it.zs.length)
-					put("plate", x, low, Math.min(...it.zs) - out, Math.PI);
+					put("plate", x, low, far - out(far), Math.PI);
 			}
 		}
 	}
@@ -375,6 +472,8 @@ function signed(
 			6,
 		);
 	}
+	if (signs !== "none" && asked.nameBoards !== "standing")
+		namesHung(room, hanging, across, asked, tell);
 }
 /** Lamps over the rails and under them, and the light of those in the houses. */
 function litBetween(
@@ -509,6 +608,7 @@ export function fittedOut(
 			lamp === "none" ? [] : lit(room, lamp, lanes, fittings, lights),
 			asked,
 			lanes,
+			tell,
 		);
 		const { ends, front, back, rails } = room;
 		if (asked.platformDoors !== "none") {

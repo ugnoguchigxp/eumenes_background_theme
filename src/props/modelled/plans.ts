@@ -5,15 +5,18 @@
  * Metres, the foot at y = 0. +z looks at those who watch, and whoever holds the thing stands on the side of -z, their
  * left hand on the side of +x. The size of the files and that hands are on what they show, test/modelled.test.ts looks at.
  */
-import { type Choice, mended } from "../../algorithms/values";
+import { type Choice, mended, type Values } from "../../algorithms/values";
 import type { V } from "../../algorithms/vector";
 import type { PropPlan, Worn } from "../../play/registered";
+import { livery } from "./livery";
 
 export type Model = Pick<PropPlan, "version" | "means" | "can"> & {
 	/** What people read. */
 	label: string;
 	/** A file for each word that may stand there, called by the model's own name and that word; without it there is one. */
 	of?: Choice & { name: string };
+	/** Its file is plain, and it is painted as is asked for by these: ./livery.ts. */
+	paints?: Values;
 	/** Of the largest of them, shut. */
 	size: V;
 	/** Where the left palm lies, and which way the thing is from there; the right one is across from it. */
@@ -235,10 +238,10 @@ export const models = {
 		size: [1.56, 1.3, 1],
 	},
 	jetliner: {
-		version: 1,
+		version: 2,
 		label: "旅客機",
 		means:
-			"An airliner that comes towards those who watch, over a piece of its runway, larger than a car: for a stage out of doors; nobody can carry it, nor stand where it is",
+			"A large airliner with four engines and an upper deck that comes towards those who watch, over a piece of its runway, larger than a car: for a stage out of doors; nobody can carry it, nor stand where it is",
 		can: [],
 		of: {
 			name: "does",
@@ -247,7 +250,8 @@ export const models = {
 			usual: "flies",
 			of: ["flies", "lands"],
 		},
-		size: [5.21, 2.7, 5.605],
+		paints: livery,
+		size: [5.21, 2.4, 5.605],
 	},
 	sheepdog: {
 		version: 1,
@@ -496,16 +500,19 @@ export const modelPlans: Readonly<Record<string, PropPlan>> =
 		Object.entries<Model>(models).map(
 			([
 				name,
-				{ version, means, can, of, size, opens, falls, wears, fold },
+				{ version, means, can, of, paints, size, opens, falls, wears, fold },
 			]) => [
 				name,
 				{
 					version,
 					means,
 					can,
-					...(of && {
+					...((of || paints) && {
 						values: {
-							[of.name]: { means: of.means, usual: of.usual, of: of.of },
+							...(of && {
+								[of.name]: { means: of.means, usual: of.usual, of: of.of },
+							}),
+							...paints,
 						},
 					}),
 					...(fold && {

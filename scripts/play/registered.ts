@@ -1,14 +1,17 @@
 /** All that a script may name. When one of the versions has to go up is said in docs/play.md; test/versions.test.ts looks. */
 import type { Registered } from "../../src/play";
 import { joinedStages } from "../../src/play/own-stages";
+import { bambooPath } from "../../src/stages/bamboo-path/plan";
 import { gardenPond } from "../../src/stages/garden-pond/plan";
 import { grounds } from "../../src/stages/grounds/presets";
 import { kitchen } from "../../src/stages/kitchen/plan";
+import { mountainTrail } from "../../src/stages/mountain-trail/plan";
 import { oldHouse } from "../../src/stages/old-house/plan";
 import { riverBank } from "../../src/stages/river-bank/plan";
 import { modelPlans } from "../../src/props/modelled/plans";
 import { roomStages } from "../../src/stages/rooms/plan";
 import { stations } from "../../src/stages/station/plan";
+import { steamStreet } from "../../src/stages/steam-street/plan";
 import { stoneSquare } from "../../src/stages/stone-square/plan";
 import { templeVeranda } from "../../src/stages/temple-veranda/plan";
 import { waterfallBasin } from "../../src/stages/waterfall-basin/plan";
@@ -31,6 +34,9 @@ export const registered: Registered = {
 		stations,
 		{
 			"waterfall-basin": waterfallBasin,
+			"mountain-trail": mountainTrail,
+			"bamboo-path": bambooPath,
+			"steam-street": steamStreet,
 			kitchen,
 		},
 		roomStages,

@@ -1,4 +1,4 @@
-/** Signs, as each time had them. What is on them nobody can read: marks that stand where writing would. */
+/** Signs, as each time had them. What is on them nobody can read, marks that stand where writing would, but for the names that somebody asks for (./wording.ts). */
 import {
 	board,
 	type Built,
@@ -11,15 +11,14 @@ import {
 	turned,
 	within,
 } from "../house/pieces";
-import { oblong, rounded, swept } from "../house/swept";
-import type { V } from "../vector";
+import { rounded, swept } from "../house/swept";
+import type { StationAsked } from "./styles";
 import type { Era, Land } from "./values";
+import { arranged, type Line, nameOf, type Said, worded } from "./wording";
 
 /** How marks are made: with a brush, round, square and heavy, or round and fine. */
 const hands = { brush: 0, round: 1, heavy: 2, fine: 3 } as const;
 type Hand = keyof typeof hands;
-/** One line of marks on a board: how far up its middle is, how high they are, and how many; `x`: to where its middle is moved. */
-type Line = { y: number; high: number; many: number; x?: number };
 type Face = {
 	ground: Rgb;
 	hand: Hand;
@@ -42,6 +41,7 @@ function face(
 	[w, h]: P,
 	{ ground, hand, lines, lit = false, bands = [] }: Face,
 	seed: number,
+	said?: Said,
 ) {
 	const flat = (
 		[x0, x1]: P,
@@ -85,7 +85,11 @@ function face(
 			lettered(tint, hand, lit, seed),
 			[0, 50],
 		);
-	for (const [k, { y, high, many, x = 0 }] of lines.entries()) {
+	for (const [k, line] of arranged(lines, [w, h], said).entries()) {
+		const { y, high, many, x = 0 } = line;
+		const look = { ground, type: hand, lit };
+		const { seed: plain } = lettered(ground, hand, lit, seed);
+		if (worded(said, line, f, [w, h], { ...look, seed: plain! })) continue;
 		const wide = many * high;
 		flat(
 			[x - wide / 2, x + wide / 2],
@@ -116,7 +120,11 @@ function plate(
 	own: Face,
 	rim: Of,
 	seed: number,
-	{ both = true, edge = 0.02 }: { both?: boolean; edge?: number } = {},
+	{
+		both = true,
+		edge = 0.02,
+		said,
+	}: { both?: boolean; edge?: number; said?: Said | undefined } = {},
 ) {
 	const [a, b, d] = [w / 2, h / 2, deep / 2];
 	board(out, f, [-a - edge, -b - edge, -d], [a + edge, -b, d], rim);
@@ -130,9 +138,9 @@ function plate(
 			rim,
 			{ but: "td" },
 		);
-	face(out, within(f, [0, 0, d - 0.004]), [w, h], own, seed);
+	face(out, within(f, [0, 0, d - 0.004]), [w, h], own, seed, said);
 	const back = within(f, [0, 0, 0.004 - d], Math.PI);
-	if (both) face(out, back, [w, h], own, seed);
+	if (both) face(out, back, [w, h], own, seed, said);
 	else
 		quad(
 			out,
@@ -167,106 +175,145 @@ const wood: Of = { stuff: "timber", tint: [0.42, 0.36, 0.29], seed: 110 };
 const steel: Of = { stuff: "iron", tint: [0.55, 0.56, 0.56], seed: 111 };
 const cement: Of = { stuff: "concrete", tint: [0.57, 0.565, 0.54], seed: 112 };
 
-/** The board with the station's name, on its own two feet; the frame's place is on the floor under its middle. */
+const times = {
+	brush: "1900",
+	enamel: "1950",
+	box: "1980",
+	band: "now",
+} as const satisfies Record<string, Era>;
+/** The time that its signs are of: that at which one sees it, or another if it is asked for. */
+export const signsOf = ({
+	signs,
+	seen,
+}: Pick<StationAsked, "signs" | "seen">): Era =>
+	signs === "none" ? seen : times[signs];
+
+/** How wide and how high the board with the station's name is. */
+export const nameBoards = {
+	japan: {
+		"1900": [1.42, 0.66],
+		"1950": [1.2, 0.9],
+		"1980": [1.33, 0.75],
+		now: [1.75, 0.62],
+	},
+	west: {
+		"1900": [2.16, 0.64],
+		"1950": [2.16, 0.64],
+		"1980": [2, 0.44],
+		now: [2.1, 0.46],
+	},
+} as const satisfies Record<Land, Record<Era, P>>;
+/**
+ * The board with the station's name, on its own two feet; the frame's place is on the floor under its middle. Or it hangs: then
+ * that is the middle of its upper edge, and the roof is `up` over its left end and its right one.
+ */
 export function named(
 	out: Built,
 	f: Frame,
 	land: Land,
 	seen: Era,
 	seed: number,
+	said?: Said,
+	up?: P,
 ) {
 	const colour = lineOf(seed);
+	const size = nameBoards[land][seen];
 	const legs = (x: number, high: number, half: number, of: Of, deep = half) => {
+		if (up) return;
 		for (const s of [-1, 1])
 			board(out, f, [s * x - half, 0, -deep], [s * x + half, high, deep], of, {
 				but: "d",
 			});
 	};
-	const at = (y: number) => within(f, [0, y, 0]);
+	const at = (y: number) => within(f, [0, up ? -size[1] / 2 - 0.02 : y, 0]);
+	if (up) rods(out, f, size[0] * 0.38, up, 0.026);
 	if (land === "japan" && seen === "1900") {
 		// Like the gate of a shrine: two posts, and a beam that lies over them.
 		legs(0.8, 2.15, 0.05, wood);
-		board(out, f, [-1.02, 2.15, -0.075], [1.02, 2.24, 0.075], {
-			...wood,
-			seed: 113,
-		});
+		if (!up)
+			board(out, f, [-1.02, 2.15, -0.075], [1.02, 2.24, 0.075], {
+				...wood,
+				seed: 113,
+			});
 		plate(
 			out,
 			at(1.68),
-			[1.42, 0.66],
+			size,
 			0.05,
 			{
 				ground: WHITE!,
 				hand: "brush",
 				lines: [
-					{ y: 0.08, high: 0.34, many: 3 },
-					{ y: -0.23, high: 0.11, many: 4, x: -0.4 },
-					{ y: -0.23, high: 0.11, many: 3, x: 0.42 },
+					{ y: 0.08, high: 0.34, many: 3, says: "name" },
+					{ y: -0.23, high: 0.11, many: 4, x: -0.4, says: "before" },
+					{ y: -0.23, high: 0.11, many: 3, x: 0.42, says: "after" },
 				],
 			},
 			wood,
 			seed,
+			{ said },
 		);
 	} else if (land === "japan" && seen === "1950") {
 		legs(0.68, 1.95, 0.05, { ...wood, tint: [0.6, 0.58, 0.53] });
 		plate(
 			out,
 			at(1.5),
-			[1.2, 0.9],
+			size,
 			0.045,
 			{
 				ground: WHITE!,
 				hand: "round",
 				lines: [
-					{ y: 0.21, high: 0.3, many: 3 },
-					{ y: -0.07, high: 0.12, many: 6 },
-					{ y: -0.31, high: 0.13, many: 3, x: -0.33 },
-					{ y: -0.31, high: 0.13, many: 3, x: 0.33 },
+					{ y: 0.21, high: 0.3, many: 3, says: "name" },
+					{ y: -0.07, high: 0.12, many: 6, says: "reading" },
+					{ y: -0.31, high: 0.13, many: 3, x: -0.33, says: "before" },
+					{ y: -0.31, high: 0.13, many: 3, x: 0.33, says: "after" },
 				],
 				bands: [{ y: [-0.2, -0.185], tint: INK! }],
 			},
 			{ ...wood, tint: [0.6, 0.58, 0.53] },
 			seed,
+			{ said },
 		);
 	} else if (land === "japan" && seen === "1980") {
 		legs(0.5, 1.2, 0.035, steel);
 		plate(
 			out,
 			at(1.56),
-			[1.33, 0.75],
+			size,
 			0.2,
 			{
 				ground: [0.76, 0.76, 0.74],
 				hand: "heavy",
 				lit: true,
 				lines: [
-					{ y: 0.12, high: 0.3, many: 3 },
-					{ y: -0.12, high: 0.1, many: 6 },
-					{ y: -0.29, high: 0.1, many: 4, x: -0.38 },
-					{ y: -0.29, high: 0.1, many: 4, x: 0.38 },
+					{ y: 0.12, high: 0.3, many: 3, says: "name" },
+					{ y: -0.12, high: 0.1, many: 6, says: "reading" },
+					{ y: -0.29, high: 0.1, many: 4, x: -0.38, says: "before" },
+					{ y: -0.29, high: 0.1, many: 4, x: 0.38, says: "after" },
 				],
 				bands: [{ y: [-0.215, -0.195], tint: colour }],
 			},
 			{ ...steel, tint: [0.62, 0.63, 0.62] },
 			seed,
-			{ edge: 0.035 },
+			{ edge: 0.035, said },
 		);
 	} else if (land === "japan") {
 		legs(0.72, 1.3, 0.025, { ...steel, tint: [0.4, 0.41, 0.42] });
 		plate(
 			out,
 			at(1.6),
-			[1.75, 0.62],
+			size,
 			0.055,
 			{
 				ground: [0.76, 0.765, 0.75],
 				hand: "fine",
 				lit: true,
 				lines: [
-					{ y: 0.14, high: 0.24, many: 4 },
-					{ y: -0.03, high: 0.08, many: 9 },
-					{ y: -0.225, high: 0.08, many: 5, x: -0.5 },
-					{ y: -0.225, high: 0.08, many: 5, x: 0.5 },
+					{ y: 0.14, high: 0.24, many: 4, says: "name" },
+					{ y: -0.03, high: 0.08, many: 9, says: "reading" },
+					{ y: -0.225, high: 0.08, many: 5, x: -0.5, says: "before" },
+					{ y: -0.225, high: 0.08, many: 5, x: 0.5, says: "after" },
 				],
 				bands: [
 					{ y: [-0.155, -0.095], tint: colour },
@@ -275,6 +322,7 @@ export function named(
 			},
 			{ ...steel, tint: [0.35, 0.36, 0.37] },
 			seed,
+			{ said },
 		);
 	} else if (seen === "1900" || seen === "1950") {
 		// (A long board that is read from a train as it runs in.)
@@ -283,7 +331,7 @@ export function named(
 				? { stuff: "timber", tint: [0.6, 0.57, 0.5], seed: 114 }
 				: cement;
 		legs(1.16, seen === "1900" ? 2.5 : 2.3, 0.065, of);
-		if (seen === "1900")
+		if (seen === "1900" && !up)
 			for (const s of [-1, 1])
 				turned(
 					out,
@@ -303,47 +351,59 @@ export function named(
 		plate(
 			out,
 			at(1.85),
-			[2.16, 0.64],
+			size,
 			0.05,
 			{
 				ground: seen === "1900" ? [0.16, 0.17, 0.17] : lineOf(seed + 1),
 				hand: seen === "1900" ? "heavy" : "round",
 				lines: [
-					{ y: seen === "1900" ? 0.06 : 0, high: 0.32, many: 5 },
-					...(seen === "1900" ? [{ y: -0.23, high: 0.1, many: 9 }] : []),
+					{
+						y: seen === "1900" ? 0.06 : 0,
+						high: 0.32,
+						many: 5,
+						says: "name",
+					},
+					...(seen === "1900"
+						? [{ y: -0.23, high: 0.1, many: 9, says: "reading" as const }]
+						: []),
 				],
 			},
 			{ stuff: "paint", tint: WHITE!, seed: 115 },
 			seed,
-			{ edge: 0.035 },
+			{ edge: 0.035, said },
 		);
 	} else if (seen === "1980") {
 		legs(0.78, 1.49, 0.035, { ...steel, tint: INK! });
 		plate(
 			out,
 			at(1.72),
-			[2, 0.44],
+			size,
 			0.04,
-			{ ground: WHITE!, hand: "heavy", lines: [{ y: 0, high: 0.24, many: 6 }] },
+			{
+				ground: WHITE!,
+				hand: "heavy",
+				lines: [{ y: 0, high: 0.24, many: 6, says: "name" }],
+			},
 			{ ...steel, tint: INK! },
 			seed,
-			{ edge: 0.012 },
+			{ edge: 0.012, said },
 		);
 	} else {
 		legs(0.85, 1.57, 0.03, { ...steel, tint: [0.42, 0.43, 0.44] });
 		plate(
 			out,
 			at(1.82),
-			[2.1, 0.46],
+			size,
 			0.05,
 			{
 				ground: NAVY!,
 				hand: "fine",
 				lit: true,
-				lines: [{ y: 0, high: 0.24, many: 6 }],
+				lines: [{ y: 0, high: 0.24, many: 6, says: "name" }],
 			},
 			{ ...steel, tint: [0.42, 0.43, 0.44] },
 			seed,
+			{ said },
 		);
 	}
 }
@@ -355,7 +415,9 @@ export function onColumn(
 	land: Land,
 	seen: Era,
 	seed: number,
+	all?: Said,
 ) {
+	const said = all && nameOf(all);
 	if (land === "west") {
 		if (seen === "1900") return;
 		if (seen === "1950") {
@@ -391,9 +453,10 @@ export function onColumn(
 				{
 					ground: toned(colour, 0.85),
 					hand: "round",
-					lines: [{ y: 0, high: 0.085, many: 7 }],
+					lines: [{ y: 0, high: 0.085, many: 7, says: "name" }],
 				},
 				seed,
+				said,
 			);
 			return;
 		}
@@ -405,11 +468,11 @@ export function onColumn(
 			{
 				ground: seen === "now" ? NAVY! : WHITE!,
 				hand: seen === "now" ? "fine" : "heavy",
-				lines: [{ y: 0, high: 0.12, many: 4 }],
+				lines: [{ y: 0, high: 0.12, many: 4, says: "name" }],
 			},
 			steel,
 			seed,
-			{ both: false, edge: 0.008 },
+			{ both: false, edge: 0.008, said },
 		);
 		return;
 	}
@@ -438,11 +501,21 @@ export function onColumn(
 							? "heavy"
 							: "fine",
 			lit: false,
-			lines: Array.from({ length: many }, (_, k): Line => ({
-				y: (h! * 0.3 * ((many - 1) / 2 - k)) / ((many - 1) / 2 + 0.2),
-				high,
-				many: 1,
-			})),
+			lines: said?.name
+				? [
+						{
+							y: seen === "now" ? 0.03 : 0,
+							high,
+							many: 1,
+							says: "name",
+							down: true,
+						},
+					]
+				: Array.from({ length: many }, (_, k): Line => ({
+						y: (h! * 0.3 * ((many - 1) / 2 - k)) / ((many - 1) / 2 + 0.2),
+						high,
+						many: 1,
+					})),
 			bands:
 				seen === "now"
 					? [{ y: [-h! / 2, -h! / 2 + 0.06], tint: lineOf(seed) }]
@@ -450,7 +523,7 @@ export function onColumn(
 		},
 		seen === "1900" ? wood : steel,
 		seed,
-		{ both: false, edge: 0.006 },
+		{ both: false, edge: 0.006, said },
 	);
 }
 
@@ -599,83 +672,6 @@ export function departures(
 	);
 }
 
-const ringOf = (r: number) =>
-	Array.from({ length: 20 }, (_, k): P => {
-		const a = ((k + 0.5) / 20) * 2 * Math.PI;
-		return [Math.cos(a) * r, Math.sin(a) * r];
-	});
-/** What a clock shows, about the frame's place and so far before it: a pale face, twelve strokes and two hands. */
-export function dial(
-	out: Built,
-	f: Frame,
-	r: number,
-	z: number,
-	square: boolean,
-	hour: number,
-) {
-	const pale: Of = { stuff: "lamp", tint: [0.62, 0.61, 0.57], seed: 252 };
-	if (square)
-		quad(
-			out,
-			f,
-			[
-				[-r * 0.96, -r * 0.96, z + 0.003],
-				[r * 0.96, -r * 0.96, z + 0.003],
-				[r * 0.96, r * 0.96, z + 0.003],
-				[-r * 0.96, r * 0.96, z + 0.003],
-			],
-			pale,
-		);
-	else
-		swept(
-			out,
-			f,
-			[
-				[0, 0, z],
-				[0, 0, z + 0.004],
-			],
-			ringOf(r * 0.99),
-			pale,
-			{ ends: true },
-		);
-	const stroke = (
-		a: number,
-		from: number,
-		to: number,
-		wide: number,
-		up: number,
-	) => {
-		const [s, c] = [Math.sin(a), Math.cos(a)];
-		const at = (l: number, side: number): V => [
-			s * l + c * side,
-			c * l - s * side,
-			z + up,
-		];
-		quad(
-			out,
-			f,
-			[
-				at(from, wide),
-				at(from, -wide),
-				at(to, -wide),
-				at(to, wide),
-			].toReversed() as unknown as [V, V, V, V],
-			{ stuff: "paint", tint: BLACK!, seed: 119 },
-		);
-	};
-	// (On a large one they are broader.)
-	const by = Math.max(1, r / 0.32);
-	for (let k = 0; k < 12; k++)
-		stroke(
-			(k / 12) * 2 * Math.PI,
-			r * 0.76,
-			r * 0.89,
-			(k % 3 ? 0.006 : 0.012) * by,
-			0.006,
-		);
-	stroke((hour / 12) * 2 * Math.PI, -0.03, r * 0.5, 0.014 * by, 0.008);
-	stroke((hour % 1) * 2 * Math.PI, -0.04, r * 0.78, 0.009 * by, 0.01);
-}
 /** A board over a door, that looks out along +z from the frame's place: the station's name for whoever comes from the street. */
 export function titled(
 	out: Built,
@@ -684,6 +680,7 @@ export function titled(
 	land: Land,
 	seen: Era,
 	seed: number,
+	said?: Said,
 ) {
 	const old = seen === "1900";
 	const now = seen === "now";
@@ -705,59 +702,14 @@ export function titled(
 					? "heavy"
 					: "fine",
 		lit: seen === "1980" || now,
-		lines: [{ y: h * 0.07, high: h * 0.58, many: 5 }],
+		lines: [{ y: h * 0.07, high: h * 0.58, many: 5, says: "name" }],
 		bands:
 			old || seen === "1950"
 				? []
 				: [{ y: [-h / 2, -h * 0.37], tint: lineOf(seed) }],
 	};
-	plate(out, f, [w, h], 0.07, own, old ? wood : steel, seed, { both: false });
-}
-/** A clock with a face on both sides, its upper edge at the frame's place, the roof `up` over it: round, or later in Japan square. */
-export function hungClock(
-	out: Built,
-	f: Frame,
-	land: Land,
-	seen: Era,
-	up: number,
-	hour: number,
-) {
-	const square = land === "japan" && (seen === "1980" || seen === "now");
-	const r = seen === "1900" ? 0.3 : 0.27;
-	const iron: Of = {
-		stuff: "iron",
-		tint:
-			seen === "1900"
-				? [0.2, 0.24, 0.22]
-				: square
-					? [0.55, 0.56, 0.56]
-					: [0.24, 0.24, 0.24],
-		seed: 118,
-	};
-	const middle: V = [0, -r, 0];
-	swept(
-		out,
-		f,
-		[
-			[0, up, 0],
-			[0, -0.02, 0],
-		],
-		rounded(0.05, 6),
-		iron,
-		{ up: [0, 0, 1] },
-	);
-	const deep = square ? 0.16 : 0.12;
-	swept(
-		out,
-		f,
-		[
-			[0, middle[1], -deep / 2],
-			[0, middle[1], deep / 2],
-		],
-		square ? oblong(2.1 * r, 2.1 * r) : ringOf(r * 1.1),
-		iron,
-		{ ends: true },
-	);
-	for (const turn of [0, Math.PI])
-		dial(out, within(f, [0, middle[1], 0], turn), r, deep / 2, square, hour);
+	plate(out, f, [w, h], 0.07, own, old ? wood : steel, seed, {
+		both: false,
+		said: said && nameOf(said),
+	});
 }

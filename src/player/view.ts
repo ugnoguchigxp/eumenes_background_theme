@@ -11,7 +11,7 @@ import { near, portraitAngle, type Heights } from "./near";
 type Shots = Pick<StagePlan, "shots">;
 type Whole = Pick<StagePlan, "shots" | "marks" | "opening">;
 type Looked = Pick<Scene, "shot" | "of"> &
-	Partial<Pick<Scene, "camera" | "people" | "things">>;
+	Partial<Pick<Scene, "camera" | "people">>;
 export type View = {
 	/** The shot the viewer has chosen, if they have. */
 	chosen(): string | undefined;
@@ -56,8 +56,7 @@ export function createView(): View {
 		shotOf,
 		seen(scene, stage, heights) {
 			let shot = shotOf(scene, stage);
-			const taken =
-				shot !== chosen && heights && filmed(scene, stage, heights);
+			const taken = shot !== chosen && heights && filmed(scene, stage, heights);
 			if (taken) return taken;
 			if (scene.of && shot !== chosen) {
 				const close = heights && near(scene.of, stage, heights);
@@ -70,8 +69,7 @@ export function createView(): View {
 		},
 		portrait(scene, stage, heights, aspect, subjects) {
 			const shot = shotOf(scene, stage);
-			const taken =
-				shot !== chosen && filmed(scene, stage, heights, aspect);
+			const taken = shot !== chosen && filmed(scene, stage, heights, aspect);
 			if (taken) return taken;
 			if (scene.of && shot !== chosen)
 				return near(scene.of, stage, heights, aspect);

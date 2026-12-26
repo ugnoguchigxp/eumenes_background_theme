@@ -6,15 +6,14 @@
  * the rest anew while the work is watched changes no picture that has been seen.
  */
 import { randomOf } from "../algorithms/random";
-import { fallsTo } from "./falling";
 import { COOL, type LightCue, sameLight, SHOCK_LONG } from "./lighting";
 import { type Standing, whereOf } from "./standing";
-import type { Mark, Spot, StagePlan } from "./registered";
+import type { Spot, StagePlan } from "./registered";
 import { struckAt } from "./casting";
-import { cameraFor, moves, others, seated, wayOf } from "./camera";
+import { cameraFor, lowOf, moves, others, seated, wayOf } from "./camera";
 import { chores } from "./chores";
 import { wearerOf, WORKS } from "./deeds";
-import { isDown, isStart, type Event } from "./script";
+import type { Event } from "./script";
 import type { Lying, PersonTrack, Span, Timetable } from "./timetable";
 import { gap } from "./ways";
 
@@ -46,6 +45,8 @@ export type Laid = {
 const SHORTEST = 2.5;
 const LONGEST = 12;
 const FIRST = 3;
+/** Seconds that all of the stage is seen for in the midst of a long walk, before the picture goes along again. */
+const AWAY = 4;
 /** Seconds that it stands at the least where somebody speaks who is not in it. */
 const HEARD = 1.6;
 /** Seconds before and after a thing changes hands in which nothing is cut, and seconds that a picture has to be worth. */
@@ -64,8 +65,12 @@ const NOD = { long: 0.75, late: [0.05, 0.35], apart: 3.5, often: 0.6 } as const;
 
 /** A picture that is made up: `all`, the shot that the scene opens with. `close`: of whom no more than the face is seen. */
 type Picture = (Subject & { close?: string }) | "all";
-const same = (a: Picture | undefined, b: Picture | undefined) =>
-	JSON.stringify(a) === JSON.stringify(b);
+/** Whether the same are to be seen in both, from however near. */
+const same = (a: Picture | undefined, b: Picture | undefined) => {
+	const whole = (it: Picture | undefined) =>
+		typeof it === "object" ? [it.heads, it.low] : it;
+	return JSON.stringify(whole(a)) === JSON.stringify(whole(b));
+};
 const sameHead = (a: Subject["heads"][number], b: Subject["heads"][number]) =>
 	a.who === b.who && a.sits === b.sits && gap(a.at, b.at) < 0.01;
 /** Whether whoever and whatever is to be seen is in the picture already. */
@@ -119,22 +124,35 @@ const stillFrom = ({ people, casts }: Timetable, t: number) =>
 		.toSorted((a, b) => a - b)
 		.reduce((t, has) => (Math.abs(t - has) < HANDS ? has + HANDS : t), t);
 
-/** Where on the ground somebody comes to be whom something startles: all of whoever falls and lies there, up to their head. */
-function lowOf(
-	how: Extract<Event, { do: "startle" }>["how"],
-	mark: Mark,
-	sits: boolean,
-) {
-	const feet = { at: mark.at, high: 0 };
-	if (isStart(how)) return [];
-	return isDown(how)
-		? [feet, { at: fallsTo(mark, how, sits), high: 0 }]
-		: [feet];
-}
-
 /** Of these, whoever is there and not a thing by now. */
 const hereOf = (people: Timetable["people"], { at }: Standing) =>
 	[...people.keys()].filter((who) => at.has(who));
+
+/** Whether what is seen will do for what is to be seen next: for so long in all, and for so long from when it could change. */
+function enough(
+	picture: Subject,
+	next: Subject,
+	[long, left]: readonly [number, number],
+) {
+	const near = together(picture)
+		? long < ALONE
+		: extent(next) > extent(picture) / 2;
+	// (Once nothing more is done down there, their faces are seen from near again.)
+	const risen =
+		picture.low.length > 0 &&
+		!next.low.length &&
+		left >= SHORTEST &&
+		together(next);
+	return same(picture, next) || (holds(picture, next) && near && !risen);
+}
+
+/** The same from a little further off, with their feet: not once more, if they are in it already. */
+function further(it: Subject): Subject {
+	const feet = it.heads.map(({ at }) => ({ at, high: 0 }));
+	return holds(it, { ...it, low: feet })
+		? it
+		: { ...it, low: [...it.low, ...feet] };
+}
 
 /** Makes up one scene: to be told of each of its beats as soon as all of that is in the table. */
 export function ruling(
@@ -386,36 +404,39 @@ export function ruling(
 				table,
 				Math.max(moment, since + (missed ? Math.min(least, HEARD) : least)),
 			);
-			const stood = t - since;
-			if (t > until - WORTH) continue;
+			// (Whoever has just been struck by something is seen by themselves, though they are in the picture already: for as
+			// short a time as that takes, for what comes next is heard over their face.)
+			const struck =
+				next !== "all" &&
+				(picture === "all" || picture?.close === undefined) &&
+				t < until &&
+				cameraFor(next, t, beat, table, stage, last.speaker)?.how === "face";
+			if (!struck && t > until - WORTH) continue;
+			let tight = false;
 			if (picture && picture !== "all" && next !== "all") {
-				const near = together(picture)
-					? until - moment < ALONE
-					: extent(next) > extent(picture) / 2;
-				// (Once nothing more is done down there, their faces are seen from near again.)
-				const risen =
-					picture.low.length > 0 &&
-					!next.low.length &&
-					until - t >= SHORTEST &&
-					together(next);
 				const { close } = picture;
-				const tight = close !== undefined && moves(close, moment, beat);
-				const enough =
-					same(picture, next) ||
-					(holds(picture, next) && near && !risen && !tight);
-				if (enough && stood < LONGEST) continue;
-				// (What has been seen for long is seen from a little further off.)
-				if (same(picture, next)) {
-					const feet = next.heads.map(({ at }) => ({ at, high: 0 }));
-					// (Not once more, if they are in it already.)
-					if (!holds(next, { ...next, low: feet }))
-						next = { ...next, low: [...next.low, ...feet] };
+				tight = close !== undefined && moves(close, moment, beat);
+				if (!tight && !struck) {
+					const long = [until - moment, until - t] as const;
+					if (enough(picture, next, long) && t - since < LONGEST) continue;
+					// (What has been seen for long is seen from a little further off.)
+					if (same(picture, next)) next = further(next);
 				}
 			}
-			if (!same(picture, next)) cut(next, t, beat);
+			if (tight || struck || !same(picture, next)) cut(next, t, beat);
 		}
-		while (to - since > LONGEST + SHORTEST && picture !== "all")
-			cut("all", stillFrom(table, since + LONGEST), beat);
+		while (to - since > (picture === "all" ? AWAY : LONGEST) + SHORTEST) {
+			if (picture !== "all") {
+				cut("all", stillFrom(table, since + LONGEST), beat);
+				continue;
+			}
+			const t = stillFrom(table, since + AWAY);
+			const next = wish(t, beat);
+			if (!next || next === "all") break;
+			const camera = cameraFor(next, t, beat, table, stage, last.speaker);
+			if (camera?.how !== "follow") break;
+			cut(next, t, beat);
+		}
 	}
 
 	const heard = listening(table, stage, { seed, look: LOOK, last });
@@ -427,7 +448,7 @@ export function ruling(
 	};
 }
 
-/** Spotlights are earned by longer solos or expressive showpiece gestures. */
+/** A spotlight is for a gesture that is a showpiece: to speak for long is none. */
 const SPOT_GESTURES: ReadonlySet<string> = new Set([
 	"kneel",
 	"pose",
@@ -445,7 +466,6 @@ const BRIGHT_MOODS: ReadonlySet<string> = new Set([
 	"relieved",
 	"smitten",
 ]);
-const SPOT_SPEECH = 4;
 
 /** Picks lighting cues beat by beat without peeking ahead; explicit `light` events override until `auto`. */
 function lighting(
@@ -467,7 +487,9 @@ function lighting(
 	) => {
 		if (sameLight(sustained, next)) return;
 		const radiantEdge = sustained.how === "radiant" || next.how === "radiant";
-		if (!force && !radiantEdge && at - sustained.since < COOL) return;
+		// (To go out is never put off: it would be dark until the beat after, whoever has that.)
+		const free = force || radiantEdge || next.how === "off";
+		if (!free && at - sustained.since < COOL) return;
 		const cue: LightCue = {
 			from: at,
 			how: next.how,
@@ -515,8 +537,34 @@ function lighting(
 		);
 	};
 
+	/** Who is downcast, since they were seen to become so in this scene. */
+	let low: string | undefined;
+	/**
+	 * Whoever has the gloom of this beat. It is theirs alone: it is over as soon as they feel otherwise, somebody else
+	 * speaks or is of good cheer, and does not come back until they are downcast anew. To be `troubled` is no
+	 * reason, for most of what is funny begins with it; nor is what somebody has felt since the scene before.
+	 */
+	const downcast = ({ events, now }: Laid) => {
+		const falls = events.find(
+			(it) =>
+				(it.do === "feel" && it.mood === "sad") ||
+				(it.do === "gesture" && GLOOM_GESTURES.has(it.how)),
+		);
+		if (falls && "who" in falls) low = falls.who;
+		else if (low !== undefined && now.moods.get(low) !== "sad") low = undefined;
+		const theirs = events.every(
+			(it) =>
+				!(it.do === "say" && it.who !== low) &&
+				!(it.do === "feel" && BRIGHT_MOODS.has(it.mood)),
+		);
+		if (!theirs || (low !== undefined && !now.at.has(low))) low = undefined;
+		return low;
+	};
+
 	return (beat) => {
 		const { events, spans, from, now } = beat;
+		// (Kept up with where lighting is written, too: it may be left to the rule again.)
+		const gloomy = downcast(beat);
 		const explicit = events.find((it) => it.do === "light");
 		if (explicit && explicit.do === "light") {
 			if (explicit.how === "auto") {
@@ -573,13 +621,6 @@ function lighting(
 			}
 		}
 
-		const says = events.flatMap((it, i) =>
-			it.do === "say"
-				? [{ who: it.who, long: spans[i]!.to - spans[i]!.from }]
-				: [],
-		);
-		const speakers = new Set(says.map(({ who }) => who));
-		const speechLong = says.reduce((sum, { long }) => sum + long, 0);
 		const showpiece = events.find(
 			(it) => it.do === "gesture" && SPOT_GESTURES.has(it.how),
 		);
@@ -587,28 +628,6 @@ function lighting(
 			pushSustained({ how: "spotlight", on: showpiece.who }, from);
 			return;
 		}
-		if (speakers.size === 1 && speechLong >= SPOT_SPEECH) {
-			const [speaker] = speakers;
-			pushSustained({ how: "spotlight", on: speaker! }, from);
-			return;
-		}
-
-		const hasBright = events.some(
-			(it) => it.do === "feel" && BRIGHT_MOODS.has(it.mood),
-		);
-		const gloomEvent = events.find(
-			(it) =>
-				(it.do === "feel" && (it.mood === "sad" || it.mood === "troubled")) ||
-				(it.do === "gesture" && GLOOM_GESTURES.has(it.how)),
-		);
-		const gloomyNow = !hasBright
-			? [...now.moods].find(
-					([who, mood]) =>
-						(mood === "sad" || mood === "troubled") && now.at.has(who),
-				)?.[0]
-			: undefined;
-		const gloomy =
-			gloomEvent && "who" in gloomEvent ? gloomEvent.who : gloomyNow;
 		if (gloomy !== undefined) {
 			pushSustained({ how: "gloom", on: gloomy }, from);
 			return;

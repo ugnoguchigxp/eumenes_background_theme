@@ -175,6 +175,8 @@ export const fileNames = Object.keys(files) as FileName[];
 /** So much of a model as is of one stuff and moves as one. */
 export type Piece = {
 	geometry: BufferGeometry;
+	/** What the stuff is called in the file. */
+	stuff: string;
 	colour: Color;
 	/** How much of a metal it is, 0 to 1. */
 	metal: number;
@@ -211,6 +213,7 @@ export async function fetched(name: FileName): Promise<Piece[]> {
 		geometry.applyMatrix4(it.matrixWorld);
 		pieces.push({
 			geometry,
+			stuff: material.name,
 			colour: new Color().copy(material.color),
 			metal: material.metalness,
 			...(material.map && {

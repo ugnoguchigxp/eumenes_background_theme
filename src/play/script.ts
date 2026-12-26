@@ -4,7 +4,6 @@
  * form (./edit.ts).
  */
 import { z } from "zod";
-import { cameras } from "./camera";
 import { gestures } from "./gestures";
 import { heardWith } from "./heard";
 import { pairings } from "./pairs";
@@ -25,6 +24,9 @@ const shallow = (it: unknown, levels: number): boolean =>
 	(levels > 0 && Object.values(it).every((one) => shallow(one, levels - 1)));
 
 /** What a face says. */
+/** How a picture is taken that is none of the stage's own shots as it stands (./camera.ts). */
+export const cameras = ["follow", "over-shoulder", "face", "push-in"] as const;
+export type CameraHow = (typeof cameras)[number];
 export const moods = [
 	"calm",
 	"glad",

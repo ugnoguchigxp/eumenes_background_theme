@@ -28,6 +28,7 @@ export const stationWords: Record<keyof Station, string> = {
 	house: "駅舎",
 	lamp: "灯り",
 	signs: "駅名標と案内",
+	nameBoards: "駅名標の付け方",
 	clock: "時計の数",
 	benches: "ベンチの数",
 	kiosk: "売店（0か1）",
@@ -35,6 +36,10 @@ export const stationWords: Record<keyof Station, string> = {
 	platformDoors: "ホーム柵",
 	paint: "塗り色",
 	wear: "古び具合",
+	name: "駅名",
+	reading: "読み（かな・ローマ字など）",
+	before: "前の駅（左）",
+	after: "次の駅（右）",
 };
 type Named = {
 	[
@@ -127,6 +132,7 @@ const words: Named = {
 		tube: "蛍光灯",
 		strip: "LEDの帯",
 	},
+	nameBoards: { standing: "足で立つ", hung: "屋根から吊る", both: "両方" },
 	signs: {
 		none: "なし",
 		brush: "手書きの板",

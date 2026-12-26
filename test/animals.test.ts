@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
+import { Vector3 } from "three";
 import { inspectGeometry, makeAnimal } from "../scripts/animals/animal";
 import { settled } from "../scripts/animals/asked";
 import {
@@ -7,6 +8,7 @@ import {
 	COAT_PATTERNS,
 	PUPIL_SHAPES,
 } from "../scripts/animals/dials";
+import { eyelids } from "../scripts/animals/face";
 import { agreeHeadDials } from "../scripts/animals/head-rules";
 import { readAnimalBank } from "../scripts/animals/model";
 import {
@@ -25,6 +27,12 @@ import {
 	between,
 } from "../scripts/animals/species";
 import { BONE_INDEX, rotateBoneChain } from "../scripts/animals/rig";
+import {
+	legs,
+	walkDistance,
+	walkDuty,
+	walkPose,
+} from "../scripts/animals/support";
 import { understood } from "../scripts/animals/understood";
 
 const BIN_PATH = "verification-reports/animals/animals.bin";
@@ -69,12 +77,12 @@ test("between and understood reject cross-family mixes", () => {
 });
 
 test.skipIf(!hasBin)(
-	"all 16 species + 50 random individuals have valid geometry, weights, and motions",
+	"all 17 species + 50 random individuals have valid geometry, weights, and motions",
 	async () => {
 		const bank = readAnimalBank(
 			new Uint8Array(await Bun.file(BIN_PATH).arrayBuffer()),
 		);
-		expect(ALL_SPECIES_NAMES.length).toBe(16);
+		expect(ALL_SPECIES_NAMES.length).toBe(17);
 
 		for (const sp of ALL_SPECIES_NAMES) {
 			const s = settled({ species: sp, seed: 7, sex: 0.9 });
@@ -123,6 +131,97 @@ test.skipIf(!hasBin)(
 			expect(info.nanCount).toBe(0);
 			expect(info.degenerateTris).toBe(0);
 			expect(a.violations).toEqual([]);
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"golden has its own skull and pendant ears, with feathering behind the legs and below the tail",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		const asked = { species: "golden", seed: 12, sex: 0.6 };
+		const dog = makeAnimal(bank, asked);
+		const short = makeAnimal(bank, { ...asked, coat: { kind: "smooth" } });
+		const other = makeAnimal(bank, { ...asked, species: "retriever" });
+		expect(dog.settled.coat.kind).toBe("long");
+		expect(dog.pieces.some((p) => p.name === "feathering")).toBe(true);
+		expect(short.pieces.some((p) => p.name === "feathering")).toBe(false);
+		expect(dog.rest.head[BONE_INDEX.eye_l * 3]!).toBeGreaterThan(
+			other.rest.head[BONE_INDEX.eye_l * 3]!,
+		);
+		const h = dog.shoulderHeight;
+		const reach = new Float32Array(9);
+		let lowEar = Infinity;
+		for (let v = 0; v < dog.at.length / 3; v++) {
+			const part = dog.anat[5 * v + 3]!;
+			if (part === 2) lowEar = Math.min(lowEar, dog.at[v * 3 + 1]!);
+			const k = 3 * v + (part < 4 ? 1 : 2);
+			reach[part] = Math.max(reach[part]!, (short.at[k]! - dog.at[k]!) / h);
+		}
+		expect(lowEar).toBeLessThan(
+			dog.rest.head[BONE_INDEX.eye_l * 3 + 1]! - 0.07 * h,
+		);
+		expect(reach[1]).toBeGreaterThan(0.045);
+		expect(reach[3]).toBeGreaterThan(0.14);
+		for (const part of [4, 5, 6, 7]) expect(reach[part]).toBeGreaterThan(0.053);
+		expect(reach[8]).toBe(0);
+	},
+);
+
+test.skipIf(!hasBin)(
+	"long coats keep the fringe above the floor and paws planted at rest",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["retriever", "golden", "cat"]) {
+			for (const pose of ["sit", "lie"] as const) {
+				const dog = makeAnimal(bank, {
+					species,
+					seed: 12,
+					pose,
+					coat: { kind: "long" },
+				});
+				const fringe = dog.pieces.find((p) => p.name === "feathering")!;
+				expect(fringe.at.every(Number.isFinite)).toBe(true);
+				for (let i = 1; i < fringe.at.length; i += 3)
+					expect(fringe.at[i]!).toBeGreaterThanOrEqual(0);
+				const paws = [Infinity, Infinity, Infinity, Infinity];
+				for (let i = 0; i < dog.at.length / 3; i++) {
+					const leg = dog.anat[5 * i + 3]! - 4;
+					if (leg >= 0 && leg < 4 && dog.anat[i * 5 + 2]! > 0.84)
+						paws[leg] = Math.min(paws[leg]!, dog.at[3 * i + 1]!);
+				}
+				expect(Math.max(...paws), species + " " + pose).toBeLessThan(
+					0.005 * dog.shoulderHeight,
+				);
+			}
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"ear length extends down from the hinge on both retrievers",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["golden", "retriever"]) {
+			const tip = (length: number) => {
+				const dog = makeAnimal(
+					bank,
+					{ species, seed: 12, dials: { ear_len: length } },
+					{ includePieces: false },
+				);
+				let low = Infinity;
+				for (let i = 0; i < dog.at.length / 3; i++)
+					if (dog.anat[5 * i + 3] === 2)
+						low = Math.min(low, dog.at[3 * i + 1]!);
+				return [low, dog.rest.tail[BONE_INDEX.ear_l_3 * 3 + 1]!];
+			};
+			const short = tip(-0.6),
+				normal = tip(0),
+				long = tip(1.2);
+			for (const i of [0, 1]) {
+				expect(short[i]!).toBeGreaterThan(normal[i]!);
+				expect(long[i]!).toBeLessThan(normal[i]!);
+			}
 		}
 	},
 );
@@ -450,6 +549,232 @@ test.skipIf(!hasBin)(
 					0.001 * a.shoulderHeight,
 				);
 				expect(inspectGeometry(b).degenerateTris).toBe(0);
+			}
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"the cat keeps a shorter profile at both ends of the full dial range",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		const tip = (species: string, dials: Record<string, number>) => {
+			const a = makeAnimal(bank, { species, dials, shoulderHeight: 1, sex: 0 });
+			return (
+				a.rest.tail[3 * BONE_INDEX.head + 2]! -
+				a.rest.head[3 * BONE_INDEX.eye_l + 2]!
+			);
+		};
+		const bounds = (end: "min" | "max") =>
+			Object.fromEntries(
+				Object.entries(ALL_DIAL_BOUNDS).map(([key, b]) => [key, b[end]]),
+			);
+		const min = tip("cat", bounds("min")),
+			neutral = tip("cat", {}),
+			max = tip("cat", bounds("max"));
+		expect(min).toBeGreaterThan(0.8 * neutral);
+		expect(min).toBeLessThan(neutral);
+		expect(max).toBeGreaterThan(neutral);
+		expect(max).toBeLessThan(1.25 * neutral);
+		expect(tip("cat", { muzzle_len: 1.2 })).toBeLessThan(tip("shiba", {}));
+	},
+);
+
+test.skipIf(!hasBin)(
+	"sitting settles both the coat and the four feet onto the floor",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["shiba", "cat", "dachshund", "corgi"]) {
+			const a = makeAnimal(bank, {
+				species,
+				pose: "sit",
+				sex: species === "cat" ? -0.5 : 0.6,
+			});
+			for (const p of [0, 4, 5, 6, 7]) {
+				let min = Infinity;
+				for (let v = 0; v < a.at.length / 3; v++) {
+					if (a.anat[5 * v + 3] !== p || (p === 0 && a.anat[5 * v]! >= 0.32))
+						continue;
+					min = Math.min(min, a.at[3 * v + 1]!);
+				}
+				expect(min / a.shoulderHeight, species + " part " + p).toBeLessThan(
+					0.005,
+				);
+			}
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"eyelid motion is local, reversible and independent of frame order",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["shiba", "cat"]) {
+			const a = makeAnimal(bank, { species, seed: 3 });
+			const uv = a.uv.slice(),
+				at = a.at.slice();
+			const eyes = eyelids(a);
+			eyes.close(0, [1, -0.7]);
+			expect(eyes.at).toEqual(at);
+			expect(eyes.uv).not.toEqual(uv);
+			for (let i = 0; i < a.at.length / 3; i++) {
+				if (
+					a.anat[5 * i + 3] !== 8 &&
+					(eyes.uv[2 * i] !== uv[2 * i] || eyes.uv[2 * i + 1] !== uv[2 * i + 1])
+				)
+					throw Error("Gaze moved the coat");
+			}
+			eyes.close(1);
+			const shut = eyes.at.slice();
+			let widest = 0;
+			for (let v = 0; v < a.at.length / 3; v++) {
+				const offset = 3 * v;
+				const shift = Math.abs(shut[offset + 1]! - at[offset + 1]!);
+				if (a.anat[v * 5 + 3] === 8) widest = Math.max(widest, shift);
+				else if (shift !== 0) throw Error("Blink changed the body");
+			}
+			expect(widest).toBeGreaterThan(0.02 * a.shoulderHeight);
+			expect(eyes.uv).not.toEqual(uv);
+			eyes.close(0.33);
+			eyes.close(1);
+			expect(eyes.at).toEqual(shut);
+			eyes.close(0);
+			expect(eyes.at).toEqual(at);
+			expect(eyes.uv).toEqual(uv);
+			expect(a.uv).toEqual(uv);
+			expect(a.at).toEqual(at);
+		}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"sharp reversals stay localized at the front leg sockets",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		// Compare the geometric face normals across each welded edge once.
+		// Both triangles must be on the upper portion of the forelimb.
+
+		for (const species of ["shiba", "cat"])
+			for (const pose of ["stand", "lie", "sit"] as const) {
+				const a = makeAnimal(bank, {
+					species,
+					sex: species === "cat" ? -0.5 : 0.6,
+					pose,
+					shoulderHeight: 1,
+				});
+				const f = bank.families[a.family];
+				const edges = new Map<number, Vector3>();
+				let folds = 0;
+				for (let i = 0; i < a.skin.length; i += 3) {
+					const ids = a.skin.subarray(i, i + 3);
+					if (
+						!ids.every(
+							(v) =>
+								[4, 5].includes(a.anat[v * 5 + 3]!) &&
+								a.anat[v * 5 + 2]! <= 0.53,
+						)
+					)
+						continue;
+					const p = new Vector3().fromArray(a.at, 3 * ids[0]!);
+					const n = new Vector3()
+						.fromArray(a.at, 3 * ids[1]!)
+						.sub(p)
+						.cross(new Vector3().fromArray(a.at, 3 * ids[2]!).sub(p));
+					for (let k = 0; k < 3; k++) {
+						const u = f.same[ids[k]!]!,
+							v = f.same[ids[(k + 1) % 3]!]!;
+						const key = Math.min(u, v) * f.corners + Math.max(u, v);
+						const prior = edges.get(key);
+						if (prior && n.dot(prior) < 0) folds++;
+						edges.set(key, n);
+					}
+				}
+				expect(folds, species + " " + pose).toBeLessThanOrEqual(
+					{ stand: 5, lie: 15, sit: 19 }[pose],
+				);
+			}
+	},
+);
+
+test.skipIf(!hasBin)(
+	"a stopping walk plants the last steps in world space and stays planted through the next breath",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		for (const species of ["golden", "shiba", "dachshund", "deer"]) {
+			const {
+				rest,
+				family,
+				shoulderHeight: h,
+			} = makeAnimal(bank, { species, seed: 12, sex: 0.6 });
+			const walk = buildMotion("walk", rest, family, h);
+			const stride = walk.speed * walk.seconds;
+			const stop = 4.63;
+			if (species === "golden") expect(stride / h).toBeGreaterThan(1);
+			const placed = new Map<string, Vector3>();
+			let previous = -Infinity;
+			for (let i = 0; i <= 512; i++) {
+				const cycle = 2 + i / 128;
+				const forward = walkDistance(cycle, stop) * stride;
+				expect(forward).toBeGreaterThanOrEqual(previous);
+				previous = forward;
+				const st = walkPose(
+					rest,
+					h,
+					stride,
+					cycle,
+					stop,
+					Math.sin(cycle * 2.5),
+				);
+				const fk = rotateBoneChain(rest, st.rotations);
+				for (const { toe, phase } of legs) {
+					const p = new Vector3().fromArray(fk.positions, 3 * BONE_INDEX[toe]);
+					p.z += forward;
+					p.y += st.rootOffsetY;
+					expect(p.y / h).toBeGreaterThan(-0.001);
+					if ((cycle + phase) % 1 > walkDuty && cycle < stop) {
+						placed.delete(toe);
+						continue;
+					}
+					if (!placed.has(toe)) placed.set(toe, p);
+					expect(Math.abs(p.y) / h).toBeLessThan(0.001);
+					expect(p.distanceTo(placed.get(toe)!) / h).toBeLessThan(0.001);
+				}
+			}
+		}
+	},
+);
+test.skipIf(!hasBin)(
+	"walk and idle match across the loop and the toe leaves the ground without a jerk in speed",
+	async () => {
+		const bank = readAnimalBank(await Bun.file(BIN_PATH).bytes());
+		const {
+			rest,
+			family,
+			shoulderHeight: h,
+		} = makeAnimal(bank, { species: "golden", seed: 12 });
+		for (const kind of ["walk", "idle"] as const) {
+			const m = buildMotion(kind, rest, family, h);
+			const samples = (phase: number) => {
+				const st = m.at(phase * m.seconds);
+				return rotateBoneChain(rest, st.rotations).positions.map(
+					(v, i) => v + (i % 3 === 1 ? st.rootOffsetY : 0),
+				);
+			};
+			const a = samples(0),
+				b = samples(1);
+			for (let i = 0; i < a.length; i++)
+				expect(Math.abs(a[i]! - b[i]!) / h).toBeLessThan(1e-5);
+			if (kind === "idle") continue;
+			const epsilon = 0.0005;
+			for (const { phase, toe } of legs) {
+				for (const x of [0, walkDuty]) {
+					const left = samples(x - phase - epsilon),
+						right = samples(x - phase + epsilon);
+					const j = BONE_INDEX[toe] * 3 + 2;
+					const speed =
+						(right[j]! - left[j]!) / (2 * epsilon * m.seconds) + m.speed;
+					expect(Math.abs(speed) / m.speed).toBeLessThan(0.01);
+				}
 			}
 		}
 	},

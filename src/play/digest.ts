@@ -3,7 +3,7 @@
  * with what. Of places no numbers but how long it takes to get there: whoever writes has no use for others, and might
  * put them into a script.
  */
-import { choiceOf, type Values, type WordedValues } from "../algorithms/values";
+import { choiceOf, type WordedValues } from "../algorithms/values";
 import {
 	known,
 	unreached,
@@ -69,17 +69,18 @@ const valuesOf = (values: WordedValues) =>
 /** The same in one line, for there may be a lot of them: what the stage before it that is most like it may be asked for too is told of there. */
 function askable({ values }: StagePlan, before: [string, StagePlan][]) {
 	if (!values) return [];
-	const both = (told: Values) =>
+	const both = (told: WordedValues) =>
 		Object.entries(values).filter(
 			([value, { means }]) => told[value]?.means === means,
 		);
-	const lacking = (told: Values) =>
+	const lacking = (told: WordedValues) =>
 		Object.keys(told).filter((it) => !Object.hasOwn(values, it));
 	/** How much there is less to tell. */
-	const spares = (told: Values) => both(told).length - lacking(told).length;
+	const spares = (told: WordedValues) =>
+		both(told).length - lacking(told).length;
 	const [as, told] = before
 		.map(([name, it]) => [name, it.values ?? {}] as const)
-		.reduce<readonly [string, Values]>(
+		.reduce<readonly [string, WordedValues]>(
 			(best, it) => (spares(it[1]) > spares(best[1]) ? it : best),
 			["", {}],
 		);
@@ -109,7 +110,7 @@ function askable({ values }: StagePlan, before: [string, StagePlan][]) {
 	];
 }
 /** What is usual here and not there. */
-const otherwise = (values: Values, told: Values) =>
+const otherwise = (values: WordedValues, told: WordedValues) =>
 	Object.entries(values)
 		.flatMap(([value, { usual }]) =>
 			told[value]?.usual === usual ? [] : [`${value} ${usual}`],

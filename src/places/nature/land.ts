@@ -38,8 +38,11 @@ function clear(soil: Soil) {
 	soil.bloom[0] = soil.bloom[1] = soil.bloom[2] = 0;
 }
 
-/** A round piece of ground on which nothing grows or lies that one would run into: for whoever stays there. */
-export type Glade = { x: number; z: number; round: number };
+/**
+ * A round piece of ground on which nothing grows or lies that one would run into: for whoever stays there. `long`: it goes on
+ * so many metres either way along x.
+ */
+export type Glade = { x: number; z: number; round: number; long?: number };
 /** Metres over which the woods begin round a glade. */
 const EDGE = 3;
 
@@ -161,7 +164,10 @@ export function createLand(route: Route, glade?: Glade) {
 				smooth(
 					glade.round,
 					glade.round + EDGE,
-					Math.hypot(x - glade.x, z - glade.z),
+					Math.hypot(
+						Math.max(0, Math.abs(x - glade.x) - (glade.long ?? 0)),
+						z - glade.z,
+					),
 				)
 			: 0;
 	const asked = bare();

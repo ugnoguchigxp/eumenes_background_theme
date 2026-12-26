@@ -370,9 +370,9 @@ test("it is drawn from before their breast to that of the other, and goes when t
 	expect(first!.far).toBeCloseTo(FAR, 6);
 	// What comes down by itself comes from high above.
 	expect(second!.from[1] - second!.to![1]).toBe(7);
-	// (Two people, two things, and of the spells the one with something solid.)
+	// (Both spells and the lighting; two people, two things, and of the spells the one with something solid.)
 	expect([stage!.air.children.length, stage!.actors.children.length]).toEqual([
-		2, 5,
+		3, 5,
 	]);
 	// Its seconds are counted from when it begins to gather, whatever was drawn before.
 	set.length = 0;
@@ -387,7 +387,8 @@ test("it is drawn from before their breast to that of the other, and goes when t
 	await show.put(at(work([[{ do: "wait", long: "short" }]])).judged, 0);
 	expect(log.toSorted()).toEqual(["0", "0", "5", "6"]);
 	show.draw(0.1);
-	expect(stage!.air.children).toEqual([]);
+	// (Nothing but the lighting of the scene that there is now.)
+	expect(stage!.air.children).toHaveLength(1);
 	show.dispose();
 });
 

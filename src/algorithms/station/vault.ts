@@ -16,7 +16,7 @@ import { GROUND, type Platform } from "./deck";
 import type { Crossing } from "./exits";
 import type { Made } from "./roofs";
 import { coverOf, MILK, PANE } from "./roofs";
-import { dial } from "./signs";
+import { dial } from "./clocks";
 import type { Lasting, StationAsked, Tell } from "./styles";
 import { BESIDE } from "./track";
 import { paints } from "./values";

@@ -665,7 +665,11 @@ describe("what is asked of each kind of event", () => {
 				{ do: "drift", what: "peach", along: "river-flow" },
 				["どの流れに", "速さ"],
 			],
-			[{ do: "shot", shot: "medium" }, ["見る場所"]],
+			[{ do: "shot", shot: "medium" }, ["撮り方", "見る場所"]],
+			[
+				{ do: "shot", how: "face", on: grandmother },
+				["撮り方", "だれを", "どちら側から"],
+			],
 			[
 				{ do: "light", how: "spotlight", on: grandmother },
 				["演出", "照らす相手"],
@@ -683,7 +687,7 @@ describe("what is asked of each kind of event", () => {
 		const [river, , house] = now().work.scenes;
 		for (const [event, labels] of kinds) {
 			const own =
-				"along" in event || "shot" in event || event.do === "light"
+				"along" in event || event.do === "shot" || event.do === "light"
 					? river!
 					: house!;
 			await act(async () =>
@@ -702,6 +706,36 @@ describe("what is asked of each kind of event", () => {
 				expect(length, `${event.do} ${label}`).toBeGreaterThan(0);
 			}
 		}
+	});
+
+	it("has a shot taken in another way, of somebody or of all, and stand still again", async () => {
+		const { user, now } = await opened(samples[1]);
+		await user.click(document.getElementById("add-shot")!);
+		const made = () => {
+			const { events } = now().work.scenes[0]!.beats.at(-1)!;
+			const { id: _, ...event } = events[0]!;
+			return event;
+		};
+		expect(made()).toMatchObject({ do: "shot" });
+		const { shot } = made() as { shot: string };
+		expect(screen.queryByLabelText("だれを")).toBeNull();
+		await user.selectOptions(field("撮り方"), "ゆっくり寄っていく");
+		expect(made()).toEqual({ do: "shot", shot, how: "push-in" });
+		await user.selectOptions(field("撮り方"), "歩く人に付いていく");
+		expect(made()).toEqual({
+			do: "shot",
+			shot,
+			how: "follow",
+			on: "grandmother",
+		});
+		await user.selectOptions(field("どちら側から"), "おまかせ");
+		expect(made()).toEqual({ do: "shot", how: "follow", on: "grandmother" });
+		await user.selectOptions(field("だれを"), "おばあさん");
+		expect(made()).toMatchObject({ on: "grandmother" });
+		expect(now().faults).toEqual([]);
+		await user.selectOptions(field("撮り方"), "動かさない");
+		expect(Object.keys(made()).toSorted()).toEqual(["do", "shot"]);
+		expect(now().faults).toEqual([]);
 	});
 
 	it("edits lighting overrides and clears target for off/auto", async () => {

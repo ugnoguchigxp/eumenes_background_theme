@@ -45,7 +45,7 @@ export const SHOCK_HOLD = 0.15;
 export const SHOCK_FALL = 0.9;
 export const SHOCK_LONG = SHOCK_RISE + SHOCK_HOLD + SHOCK_FALL;
 
-/** Minimum seconds between automatic sustained lighting changes (except `radiant` and `shock`). */
+/** Minimum seconds from one automatic sustained cue to the next (except `radiant`, `shock`, and going out). */
 export const COOL = 2.5;
 
 const EPS = 0.001;
@@ -96,12 +96,10 @@ export function lightAt(
 			}
 		} else if (last.how !== "shock") {
 			const rise = FADE[last.how][0];
-			const sameAsPrev =
-				prev &&
-				prev.how === last.how &&
-				prev.on === last.on &&
-				!!prev.pov === !!last.pov;
-			const much = sameAsPrev ? 1 : gently(elapsed / rise);
+			// One that takes over from another is there at once: to rise from nothing would flash the natural light.
+			const takesOver =
+				prev !== undefined && prev.how !== "off" && prev.how !== "shock";
+			const much = takesOver ? 1 : gently(elapsed / rise);
 			if (much > EPS) {
 				sustained = {
 					how: last.how,

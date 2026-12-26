@@ -410,11 +410,9 @@ function armRadiiOf(
 			[`${side}_arm`, `${side}_arm_twist`].map((n) => rig.names.indexOf(n)),
 		);
 		const fSet = new Set(
-			[
-				`${side}_elbow`,
-				`${side}_forearm_twist`,
-				`${side}_forearm_wrist`,
-			].map((n) => rig.names.indexOf(n)),
+			[`${side}_elbow`, `${side}_forearm_twist`, `${side}_forearm_wrist`].map(
+				(n) => rig.names.indexOf(n),
+			),
 		);
 		const scan = (sources: readonly Held[], uOut: number[], fOut: number[]) => {
 			const pt = new Vector3();

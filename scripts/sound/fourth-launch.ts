@@ -199,7 +199,7 @@ export const fourthLaunch = taleScore("fourth-launch", tale, {
 		["aboard wait", "dent-1", 0.2],
 		["「ロケットが、空きかん", "dent-2", 3.4],
 		["inside wait long", "hiss-1", 0.4],
-		["「ダン氏は、ずるずる", "drag-1", 0.3],
+		["「ダンさんは、ずるずる", "drag-1", 0.3],
 		["round startle dunn", "gasp-1", 0.5],
 		["「そのとき。ごん", "pop-1", 0.9],
 		["「ごん！", "pop-3", 0.2],

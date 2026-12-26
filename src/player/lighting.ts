@@ -9,6 +9,7 @@ import {
 	CylinderGeometry,
 	DoubleSide,
 	Group,
+	MathUtils,
 	Mesh,
 	PerspectiveCamera,
 	PlaneGeometry,
@@ -27,7 +28,8 @@ import type { Seen } from "./drawn";
 
 const SPOT_COL = [0.97, 0.93, 0.84] as const;
 const SHOCK_COL = [0.82, 0.84, 0.9] as const;
-const GLOOM_COL = [0.56, 0.64, 0.78] as const;
+/** (Faint, for nearly all of it is fill: a light from one side, and most of all from above, sets hair aglow.) */
+const GLOOM_COL = [0.106, 0.113, 0.12] as const;
 const RADIANT_COL = [1.0, 0.9, 0.7] as const;
 
 const MOTE_COUNT = 36;
@@ -37,6 +39,7 @@ const vEye = new Vector3();
 const vBack = new Vector3();
 const vDir = new Vector3();
 const vNdc = new Vector3();
+const vPart = new Vector3();
 const projCam = new PerspectiveCamera();
 
 const coneVertex = /* glsl */ `
@@ -137,11 +140,7 @@ function clamp(n: number, lo: number, hi: number) {
 	return Math.min(hi, Math.max(lo, n));
 }
 
-function projectToScreen(
-	world: Vector3,
-	{ eye, to, fov }: Seen,
-	aspect: number,
-): { x: number; y: number; inView: boolean } {
+function aimAs({ eye, to, fov }: Seen, aspect: number) {
 	projCam.fov = fov;
 	projCam.aspect = aspect;
 	projCam.near = 0.1;
@@ -150,6 +149,14 @@ function projectToScreen(
 	projCam.lookAt(...to);
 	projCam.updateMatrixWorld();
 	projCam.updateProjectionMatrix();
+}
+
+function projectToScreen(
+	world: Vector3,
+	seen: Seen,
+	aspect: number,
+): { x: number; y: number; inView: boolean } {
+	aimAs(seen, aspect);
 	vNdc.copy(world).project(projCam);
 	const inView =
 		vNdc.z >= -1 &&
@@ -160,6 +167,68 @@ function projectToScreen(
 		x: clamp((vNdc.x + 1) * 0.5, 0.08, 0.92),
 		y: clamp((vNdc.y + 1) * 0.5, 0.08, 0.92),
 		inView,
+	};
+}
+
+/** How far out of the picture, as a part of half of it, whoever a light is for has to be for none of it to be left. */
+const GONE = 0.3;
+/**
+ * How much of a light is seen that is for somebody: all where any of them is in the picture, none in one of somebody
+ * else. It goes by degrees, so that whoever walks out of the picture does not take it along at a blow.
+ */
+function inPicture(
+	foot: readonly [number, number, number],
+	head: readonly [number, number, number],
+	seen: Seen,
+	aspect: number,
+): number {
+	aimAs(seen, aspect);
+	let most = 0;
+	for (const part of [0, 0.35, 0.7, 1]) {
+		vNdc
+			.set(...foot)
+			.lerp(vPart.set(...head), part)
+			.project(projCam);
+		if (Math.abs(vNdc.z) > 1) continue;
+		const off = Math.max(Math.abs(vNdc.x), Math.abs(vNdc.y)) - 1;
+		most = Math.max(most, 1 - MathUtils.smoothstep(off, 0, GONE));
+	}
+	return most;
+}
+
+/**
+ * As if a cloud went over: all is a little darker and paler, and whoever it is for (`vHead`, on their feet at `vTarget`,
+ * seen from `vEye`) stays about as they were.
+ */
+function gloomCue(
+	active: number,
+	forOne: boolean,
+	screen: { x: number; y: number },
+): { light?: CueLight; grade: PostGrade } {
+	const grade: PostGrade = {
+		active,
+		exposure: 0.8,
+		saturation: 0.8,
+		contrast: 1,
+		tint: [0.94, 0.98, 1.04],
+		vignette: [forOne ? screen.x : 0.5, forOne ? screen.y : 0.5, 0.26],
+	};
+	if (!forOne) return { grade };
+	vDir.copy(vEye).sub(vHead).normalize();
+	return {
+		grade,
+		light: {
+			at: [vHead.x + vDir.x * 2, vHead.y + 0.6, vHead.z + vDir.z * 2],
+			dir: [-vDir.x, -0.3, -vDir.z],
+			colour: GLOOM_COL,
+			active,
+			dim: 0,
+			rim: 0,
+			cone: [-1, -1],
+			fill: 2,
+			faceFloor: 0.32,
+			target: [vHead.x, (vTarget.y + vHead.y) / 2, vHead.z, 1.8],
+		},
 	};
 }
 
@@ -275,6 +344,17 @@ export function createLightingRig(indoor = false): LightingRig {
 
 			let activeHow = light.how;
 			let activeMuch = light.much;
+			let shock = light.pulse?.much ?? 0;
+			// What is for somebody goes with the pictures of them: a cut to somebody else is a cut to the natural light.
+			if (light.on !== undefined && activeHow !== "radiant") {
+				const its = locate(light.on);
+				activeMuch *= its ? inPicture(its.foot, its.head, seen, aspect) : 0;
+				if (activeMuch <= 0.001) activeHow = undefined;
+			}
+			if (light.pulse?.on !== undefined) {
+				const its = locate(light.pulse.on);
+				if (its) shock *= inPicture(its.foot, its.head, seen, aspect);
+			}
 			const targetId = light.on ?? light.pulse?.on;
 			const found = targetId !== undefined ? locate(targetId) : undefined;
 			const defaultFoot = found?.foot ?? seen.to;
@@ -292,7 +372,6 @@ export function createLightingRig(indoor = false): LightingRig {
 				activeMuch = 0;
 			}
 
-			const shock = light.pulse?.much ?? 0;
 			if (!activeHow && shock <= 0.001) return undefined;
 
 			let cueLight: CueLight | undefined;
@@ -331,31 +410,11 @@ export function createLightingRig(indoor = false): LightingRig {
 					vignette: [screen.x, screen.y, 0.68],
 				};
 			} else if (activeHow === "gloom" && activeMuch > 0.001) {
-				if (found) {
-					cone.position.set(vTarget.x, vTarget.y, vTarget.z);
-					cone.visible = true;
-					coneMat.uniforms.uColour!.value.set(...GLOOM_COL);
-					coneMat.uniforms.uStrength!.value = 0.14 * activeMuch;
-				}
-				cueLight = {
-					at: [vTarget.x, vTarget.y + coneHeight, vTarget.z],
-					dir: [0, -1, 0],
-					colour: GLOOM_COL,
-					active: activeMuch,
-					dim: 0.24,
-					rim: 0.14,
-					cone: found ? [Math.cos(0.24), Math.cos(0.48)] : [-1, -1],
-					fill: 0.0,
-					faceFloor: 0.32,
-				};
-				grade = {
-					active: activeMuch,
-					exposure: 0.62,
-					saturation: 0.56,
-					contrast: 1.06,
-					tint: [0.8, 0.86, 0.98],
-					vignette: [screen.x, screen.y, 0.56],
-				};
+				({ light: cueLight, grade } = gloomCue(
+					activeMuch,
+					light.on !== undefined,
+					screen,
+				));
 			} else if (activeHow === "radiant" && activeMuch > 0.001) {
 				// Place the halo slightly behind the subject away from camera so it never covers their face.
 				vBack.copy(vHead).sub(vEye).normalize();

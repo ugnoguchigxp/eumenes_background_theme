@@ -60,7 +60,19 @@ export function showTrains(asked: TrainsAsked) {
 	camera.lookAt(to);
 	renderer.render(scene, camera);
 	const url = canvas.toDataURL("image/png");
+	const gl = renderer.getContext();
+	const pixels = new Uint8Array(960 * 540 * 4);
+	gl.readPixels(0, 0, 960, 540, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+	const seen = new Set<number>();
+	for (let i = 0; i < pixels.length; i += 4)
+		seen.add((pixels[i]! << 16) | (pixels[i + 1]! << 8) | pixels[i + 2]!);
 	scene.remove(formation);
-	return { url, error: 0, long, children: formation.children.length };
+	return {
+		url,
+		error: 0,
+		long,
+		children: formation.children.filter((c) => c.type === "Group").length,
+		colours: seen.size,
+	};
 }
 (window as unknown as Record<string, unknown>).showTrains = showTrains;

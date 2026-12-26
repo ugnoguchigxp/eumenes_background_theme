@@ -249,6 +249,24 @@ const rounded = ({ eye, to, fov }: View): Omit<Shot, "means"> => {
 	return { eye: by(eye), to: by(to), fov: Math.round(fov * 10) / 10 };
 };
 
+/** The same view, or as much wider a one as it takes for all who stand there to be in it from head to foot. */
+export function holding(
+	view: View,
+	marks: Marks,
+	level: (at: P) => number,
+): View {
+	for (let { fov } = view; ; fov += 1) {
+		const seen = seenFrom({ ...view, fov });
+		const all = Object.values(marks).every(({ at }) =>
+			[-0.05, 1.86].every((up) => {
+				const { x, y } = seen([at[0], at[1]], level(at) + up);
+				return Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5)) < 0.47;
+			}),
+		);
+		if (all || fov >= 64) return { ...view, fov };
+	}
+}
+
 /** All who stand there from head to foot, from whichever of some eyes sees them with the narrowest view. */
 export function whole(
 	eyes: readonly Point[],

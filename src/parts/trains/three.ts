@@ -4,6 +4,7 @@
  * y = 0 at the rail, as the algorithm has it three.js has it too (y up), so nothing is turned.
  */
 import {
+	BoxGeometry,
 	BufferGeometry,
 	Float32BufferAttribute,
 	Group,
@@ -95,13 +96,15 @@ export function createSceneTrains(name: TrainName) {
 				? {
 						...kind,
 						power: "electric",
+						long: kind.trailer,
+						high: 3.75,
 						nose: 0.4,
 						tipWide: 0.95,
 						tipHigh: 0.97,
 						doors: 2,
 						pantographs: 0,
 					}
-				: { ...kind, nose: 0, tipWide: 1, tipHigh: 1 },
+				: { ...kind, long: kind.trailer, nose: 0, tipWide: 1, tipHigh: 1 },
 			seed,
 		);
 	return {
@@ -139,11 +142,24 @@ export function createSceneTrains(name: TrainName) {
 				gap * (made.length - 1);
 			const group = new Group();
 			let z = whole / 2;
-			for (const own of made) {
+			for (const [i, own] of made.entries()) {
 				z -= (own.userData.long as number) / 2;
 				own.position.z = z;
 				z -= (own.userData.long as number) / 2 + gap;
 				group.add(own);
+				// A dark bellows over the seam, so the gap does not read as a cut.
+				if (i < made.length - 1) {
+					const bellows = new Mesh(
+						new BoxGeometry(
+							kind.wide * 0.8,
+							kind.high - kind.floor - 0.15,
+							gap + 0.16,
+						),
+						materials.frame,
+					);
+					bellows.position.set(0, (kind.floor + kind.high) / 2, z + gap / 2);
+					group.add(bellows);
+				}
 			}
 			group.userData.long = whole;
 			return group;

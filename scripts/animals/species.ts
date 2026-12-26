@@ -1,5 +1,5 @@
 /**
- * Complete preset table for all 16 quadruped species (13 carnivore + 3 ungulate),
+ * Complete preset table for all 17 quadruped species (14 carnivore + 3 ungulate),
  * plus same-family blending `between(a, b, t)` and correlated individual variation `another(species, seed)`.
  */
 import type {
@@ -319,6 +319,37 @@ export const SPECIES_PRESETS: Record<string, SpeciesPreset> = {
 			["#bfa172", "#d8c49d"],
 			["#cab58e", "#ded0b4"],
 			["#a48056", "#c6ab83"],
+		],
+	},
+	golden: {
+		name: "golden",
+		label: "ゴールデン・レトリーバー",
+		family: "carnivore",
+		shoulderHeight: 0.585,
+		heightSpread: 0.068,
+		baseColour: "#d6a15e",
+		subColour: "#f2d6a1",
+		accentColour: "#9e5f32",
+		eyeColour: "#583a28",
+		noseColour: "#342d2b",
+		pattern: "solid",
+		pupil: "round",
+		ears: { kind: "lopShort", droop: 0.96, tilt: 0.08 },
+		tail: { kind: "bushy", curl: 0.21, bushiness: 0.97 },
+		horns: { kind: "none", amount: 0, tines: 0 },
+		coat: {
+			kind: "long",
+			mane: 0,
+			ruff: 0.79,
+			wool: 0,
+			beard: 0,
+			whiskers: 0.23,
+		},
+		allometry: 0.33,
+		altColours: [
+			["#d6a15e", "#f2d6a1"],
+			["#dfbd87", "#f2dfbc"],
+			["#bb7e45", "#e4b67a"],
 		],
 	},
 	poodle: {

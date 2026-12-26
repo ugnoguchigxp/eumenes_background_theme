@@ -15,9 +15,15 @@ import { oblong, swept } from "../house/swept";
 import type { V } from "../vector";
 import type { Shed } from "./shed";
 import type { Lasting } from "./styles";
+import type { Said } from "./wording";
 
 /** What is there to draw: what light falls on, and panes that one sees through. */
-export type Made = { shape: Built; panes: Built };
+export type Made = {
+	shape: Built;
+	panes: Built;
+	/** What its signs say, if anybody has said what. */
+	said?: Said | undefined;
+};
 export const PANE: Of = { stuff: "pane", tint: [0.62, 0.67, 0.67], seed: 0 };
 export const MILK: Of = { stuff: "pane", tint: [0.7, 0.72, 0.71], seed: 1 };
 

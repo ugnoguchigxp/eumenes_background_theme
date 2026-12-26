@@ -17,6 +17,20 @@ type Range = { ends: number; middle?: number };
 const held = (degrees: number, { ends, middle = 0 }: Range) =>
 	middle + within(degrees - middle, ends, 0.65);
 
+/** A turn in two: degrees round the limb itself, which come first, and the bend after that, as an axis so many degrees long. */
+function parted(turn: Quaternion, limb: Vector3) {
+	const { x, y, z, w } = turn;
+	const spin = 2 * Math.atan2(new Vector3(x, y, z).dot(limb), w);
+	const own = Math.atan2(Math.sin(spin), Math.cos(spin));
+	const back = new Quaternion().setFromAxisAngle(limb, -own);
+	const bend = turn.clone().multiply(back);
+	const flat = new Vector3(bend.x, bend.y, bend.z);
+	const sine = flat.length();
+	const angle = 2 * Math.atan2(sine, Math.abs(bend.w)) * Math.sign(bend.w || 1);
+	if (sine > 1e-6) flat.multiplyScalar((angle * DEG) / sine);
+	return { spun: own * DEG, flat };
+}
+
 /**
  * The same turn within what the joint allows: round two axes that lie across the limb, and round the limb itself. The
  * last comes first, as a forearm turns before the wrist does.
@@ -27,19 +41,11 @@ function kept(
 	axes: readonly (readonly [axis: Vector3, range: Range])[],
 	round: Range,
 ) {
-	const { x, y, z, w } = turn;
-	const spin = 2 * Math.atan2(new Vector3(x, y, z).dot(limb), w);
-	const own = Math.atan2(Math.sin(spin), Math.cos(spin));
+	const { spun, flat } = parted(turn, limb);
 	// (Right round either way is the same: near there it is let go of, or it would spring from one end to the other.)
-	const spun = own * DEG;
 	const back = 1 - eased(Math.abs(spun), 125, 180);
 	const about = (axis: Vector3, angle: number) =>
 		new Quaternion().setFromAxisAngle(axis, angle);
-	const bend = turn.clone().multiply(about(limb, -own));
-	const flat = new Vector3(bend.x, bend.y, bend.z);
-	const sine = flat.length();
-	const angle = 2 * Math.atan2(sine, Math.abs(bend.w)) * Math.sign(bend.w || 1);
-	if (sine > 1e-6) flat.multiplyScalar((angle * DEG) / sine);
 	const now = new Vector3();
 	for (const [axis, range] of axes)
 		now.addScaledVector(axis, held(flat.dot(axis), range));
@@ -49,21 +55,37 @@ function kept(
 	).multiply(about(limb, (held(spun, round) * back) / DEG));
 }
 
-/** A foot against its shin, as it is asked for: so far down and up, over to its edges, and in and out. */
-export function ankled(rest: Vector3, asked: Quaternion) {
+/** Degrees that a foot goes against its shin: down and up, over to its edges, and in and out. */
+export const ANKLE = {
+	down: { ends: 39, middle: 11 },
+	over: { ends: 20 },
+	out: { ends: 16 },
+} as const;
+/** Along the shin, and the axes that a foot goes down and over round. `rest`: from the knee to the ankle. */
+function shin(rest: Vector3) {
 	const limb = rest.clone().normalize();
 	const x = new Vector3(1, 0, 0);
 	x.addScaledVector(limb, -x.dot(limb)).normalize();
-	const z = new Vector3().crossVectors(x, limb).normalize();
+	return { limb, x, z: new Vector3().crossVectors(x, limb).normalize() };
+}
+/** A foot against its shin, as it is asked for. */
+export function ankled(rest: Vector3, asked: Quaternion) {
+	const { limb, x, z } = shin(rest);
 	return kept(
 		asked,
 		limb,
 		[
-			[x, { ends: 39, middle: 11 }],
-			[z, { ends: 20 }],
+			[x, ANKLE.down],
+			[z, ANKLE.over],
 		],
-		{ ends: 16 },
+		ANKLE.out,
 	);
+}
+/** And how it is by then. */
+export function ankleOf(rest: Vector3, turn: Quaternion) {
+	const { limb, x, z } = shin(rest);
+	const { spun, flat } = parted(turn, limb);
+	return { down: flat.dot(x), over: flat.dot(z), out: spun };
 }
 
 /**

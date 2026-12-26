@@ -7,6 +7,8 @@ import { kitchenFiles } from "../../src/parts/household/kitchen-files";
 import { fileNames } from "../../src/props/modelled/load";
 import { fileOf, type ModelName, models } from "../../src/props/modelled/plans";
 import { fileNames as inKitchen } from "../../src/stages/kitchen/layout";
+import type { WordedValues } from "../../src/algorithms/values";
+import { stations, type StationStage } from "../../src/stages/station/plan";
 import { made } from "./made";
 import { carried } from "./worker";
 
@@ -76,20 +78,27 @@ function modelsIn(work: unknown): string[] {
 	];
 }
 
-/** All that is written on its things, one after the other. */
-const wordsIn = (work: unknown) =>
-	each((Object(work) as Record<string, unknown>).props)
-		.flatMap(({ prop, values }) =>
+/** All that is written on its things and on the signs of its stages, one after the other. */
+function wordsIn(work: unknown) {
+	const { props, stages } = Object(work) as Record<string, unknown>;
+	const among = (of: WordedValues = {}, values: unknown) =>
+		Object.entries(Object(values) as Record<string, unknown>)
+			.filter(([name]) => Object.hasOwn(of, name) && "longest" in of[name]!)
+			.map(([, given]) => String(given));
+	return [
+		...each(props).flatMap(({ prop, values }) =>
 			typeof prop === "string" && Object.hasOwn(made, prop)
-				? Object.entries(Object(values) as Record<string, unknown>)
-						.filter(([name]) => {
-							const own = made[prop]!.make.values[name];
-							return own && "longest" in own;
-						})
-						.map(([, given]) => String(given))
+				? among(made[prop]!.make.values, values)
 				: [],
-		)
-		.join("");
+		),
+		...each(Object.values(Object(stages) as object)).flatMap(
+			({ like, values }) =>
+				typeof like === "string" && Object.hasOwn(stations, like)
+					? among(stations[like as StationStage].values, values)
+					: [],
+		),
+	].join("");
+}
 
 /** `root` is the repository. `header` is the hosting application's HTML, when opened from an application. */
 export async function pageOf(

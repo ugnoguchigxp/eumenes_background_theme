@@ -117,8 +117,8 @@ function ring(
 	];
 	const [cy, ry] = [(low + top) / 2, (top - low) / 2];
 	const e = 2 / kind.boxiness;
-	return Array.from({ length: 20 }, (_, k) => {
-		const t = (k / 20) * Math.PI * 2;
+	return Array.from({ length: 28 }, (_, k) => {
+		const t = (k / 28) * Math.PI * 2;
 		const [c, s] = [Math.cos(t), Math.sin(t)];
 		const shaped = (v: number) => Math.sign(v) * Math.abs(v) ** e;
 		return [half * shaped(c), cy + ry * shaped(s), z] as V;
@@ -136,8 +136,8 @@ function stations(kind: TrainKind) {
 		{ z: rear, wide: 1, high: 1 },
 		{ z: noseFrom, wide: 1, high: 1 },
 	];
-	for (let k = 1; k <= 5; k++)
-		out.push({ z: noseFrom + (kind.nose * k) / 5, ...noseScale(kind, k / 5) });
+	for (let k = 1; k <= 9; k++)
+		out.push({ z: noseFrom + (kind.nose * k) / 9, ...noseScale(kind, k / 9) });
 	return out;
 }
 function shell(out: Making, kind: TrainKind, from: number, to: number) {
@@ -145,11 +145,11 @@ function shell(out: Making, kind: TrainKind, from: number, to: number) {
 		.filter(({ z }) => z >= from && z <= to)
 		.map(({ z, wide, high }) => ring(kind, wide, high, z));
 	for (let i = 1; i < rows.length; i++)
-		for (let k = 0; k < 20; k++)
+		for (let k = 0; k < 28; k++)
 			out.quad(
 				rows[i - 1]![k]!,
-				rows[i - 1]![(k + 1) % 20]!,
-				rows[i]![(k + 1) % 20]!,
+				rows[i - 1]![(k + 1) % 28]!,
+				rows[i]![(k + 1) % 28]!,
 				rows[i]![k]!,
 				PART.body,
 			);
@@ -157,7 +157,7 @@ function shell(out: Making, kind: TrainKind, from: number, to: number) {
 		[rows[0]!, false],
 		[rows.at(-1)!, true],
 	] as const)
-		for (let k = 2; k < 20; k++) {
+		for (let k = 2; k < 28; k++) {
 			const [a, b, c] = [row[0]!, row[k - 1]!, row[k]!] as [V, V, V];
 			if (flip) out.tri(a, b, c, PART.body);
 			else out.tri(a, c, b, PART.body);
@@ -173,6 +173,7 @@ function strip(
 	part: number,
 	z0?: number,
 	z1?: number,
+	outset = 0.02,
 ) {
 	const scaleAt = (z: number) => {
 		const noseFrom = kind.long / 2 - kind.nose;
@@ -193,7 +194,7 @@ function strip(
 		.filter((z) => wideAt(kind, z) > 0.55)
 		.map((z) => {
 			const { wide, high } = scaleAt(z);
-			const x = side * ((kind.wide / 2) * wide + 0.02);
+			const x = side * ((kind.wide / 2) * wide + outset);
 			const at = (y: number) => kind.floor + (y - kind.floor) * high;
 			return [[x, at(y0), z] as V, [x, at(y1), z] as V] as const;
 		});
@@ -255,8 +256,88 @@ function electric(out: Making, kind: TrainKind) {
 		[kind.wide * 0.8, 0.35, kind.long * 0.86],
 		PART.frame,
 	);
+	// What the eye catches first outside: covers over the bogies on a long nose, a skirt at a flat
+	// front, and lights at the very front (references checked 2026-12-26).
+	if (kind.nose > 5)
+		for (const side of [-1, 1])
+			out.box(
+				[side * (kind.wide / 2 - 0.12), 0.52, -kind.long * 0.04],
+				[0.1, 0.62, kind.long * 0.74],
+				PART.body,
+			);
+	if (kind.nose <= 1)
+		out.box(
+			[0, 0.48, kind.long / 2 - 0.55],
+			[kind.wide * 0.78, 0.55, 0.9],
+			PART.frame,
+		);
+	{
+		const t = kind.nose > 1 ? 0.86 : 1;
+		const { wide, high } =
+			kind.nose > 1 ? noseScale(kind, t) : { wide: 1, high: 1 };
+		const z =
+			kind.nose > 1
+				? kind.long / 2 - kind.nose + kind.nose * t + 0.04
+				: kind.long / 2 + 0.04;
+		const y = kind.floor + (kind.high - kind.floor) * high * 0.52;
+		for (const side of [-1, 1])
+			out.box(
+				[side * (kind.wide / 2) * wide * 0.55, y, z],
+				[0.34, 0.13, 0.06],
+				PART.glass,
+			);
+	}
+	// The glass at its front: on its flat face, or laid over the nose's upper arc so it is not buried in it.
+	if (kind.nose > 1) {
+		const rows = [0.45, 0.7].map((t) => {
+			const { wide, high } = noseScale(kind, t);
+			const z = kind.long / 2 - kind.nose + kind.nose * t;
+			const cy =
+				kind.floor - 0.38 + ((kind.high - kind.floor) * high + 0.38) / 2;
+			return ring(kind, wide, high, z).map(([x, y, zz]): V => [
+				x * 1.04,
+				cy + (y - cy) * 1.04,
+				zz + 0.02,
+			]);
+		});
+		for (let k = 4; k < 10; k++)
+			out.quad(
+				rows[0]![k]!,
+				rows[0]![k + 1]!,
+				rows[1]![k + 1]!,
+				rows[1]![k]!,
+				PART.glass,
+			);
+	} else {
+		const [top, half] = [kind.high, kind.wide * 0.26];
+		const z = kind.long / 2 + 0.02;
+		out.quad(
+			[-half, top - 0.95, z],
+			[half, top - 0.95, z],
+			[half, top - 0.3, z],
+			[-half, top - 0.3, z],
+			PART.glass,
+		);
+	}
 	for (const side of [-1, 1] as const) {
 		strip(out, kind, side, kind.high - 1.15, kind.high - 0.45, PART.glass);
+		// Pillars over the band, so it reads as windows and not as one long slot.
+		for (
+			let z = -kind.long * 0.42;
+			z < kind.long / 2 - kind.nose * 0.8;
+			z += 1.75
+		)
+			strip(
+				out,
+				kind,
+				side,
+				kind.high - 1.15,
+				kind.high - 0.45,
+				PART.body,
+				z,
+				z + 0.09,
+				0.032,
+			);
 		strip(out, kind, side, kind.floor + 0.25, kind.floor + 0.55, PART.accent);
 		for (let d = 0; d < kind.doors; d++) {
 			const z =
@@ -335,6 +416,22 @@ function steam(out: Making, kind: TrainKind) {
 		PART.gear,
 		14,
 	);
+	// A handrail along the boiler and a beam at its front: what a steam front is read by.
+	for (const side of [-1, 1])
+		out.bar(
+			"z",
+			[
+				side * (kind.boiler / 2 + 0.04),
+				boilerY + 0.18,
+				front - kind.long * 0.31,
+			],
+			0.022,
+			kind.long * 0.52,
+			PART.gear,
+			8,
+		);
+	out.box([0, 0.55, front - 0.05], [kind.wide * 0.72, 0.28, 0.12], PART.accent);
+	out.box([0, 0.5, front - 1.5], [kind.wide * 0.58, 0.34, 2.4], PART.frame);
 	// The cab: a boxy shell with glass at its front, and a roof a little wider than it.
 	const cab = {
 		...kind,
@@ -346,11 +443,11 @@ function steam(out: Making, kind: TrainKind) {
 	const cabRows = [cabRear - kind.long * 0.2, cabRear].map((z) =>
 		ring({ ...cab, wide: kind.wide * 0.94 }, 1, 1, z),
 	);
-	for (let k = 0; k < 20; k++)
+	for (let k = 0; k < 28; k++)
 		out.quad(
 			cabRows[0]![k]!,
-			cabRows[0]![(k + 1) % 20]!,
-			cabRows[1]![(k + 1) % 20]!,
+			cabRows[0]![(k + 1) % 28]!,
+			cabRows[1]![(k + 1) % 28]!,
 			cabRows[1]![k]!,
 			PART.body,
 		);
@@ -435,6 +532,7 @@ export function train(kind: TrainKind, seed = 0): Mesh {
 	within("tipWide", kind.tipWide, 0.1, 1);
 	within("tipHigh", kind.tipHigh, 0.2, 1);
 	within("boxiness", kind.boxiness, 2, 6);
+	within("trailer", kind.trailer, 3, 60);
 	counted("doors", kind.doors, 0, 6);
 	counted("pantographs", kind.pantographs, 0, 2);
 	if (kind.power === "steam") {

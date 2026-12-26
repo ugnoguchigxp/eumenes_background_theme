@@ -5,6 +5,7 @@ import { makeAnimal } from "./animal";
 import { type AskedAnimal, settled } from "./asked";
 import {
 	ALL_DIAL_BOUNDS,
+	COAT_KINDS,
 	COAT_PATTERNS,
 	HORN_KINDS,
 	MOTION_KINDS,
@@ -14,7 +15,7 @@ import {
 import { exportAnimalGlb } from "./file";
 import { readAnimalBank } from "./model";
 import { facing } from "./piece";
-import { softenJoints } from "./skin";
+import { settleSkin } from "./skin";
 import { buildLieMotion, buildMotion } from "./motion";
 import { paintAnimalTexture } from "./paint";
 import { applyAffineLBS, rotateBoneChain } from "./rig";
@@ -38,6 +39,7 @@ async function decodeModel() {
 
 async function main() {
 	const hud = document.getElementById("hud")!;
+	const colours = document.getElementById("coat-colours")!;
 	const tStart = performance.now();
 	const bank = await decodeModel();
 	const viewport = document.getElementById("viewport")!;
@@ -56,7 +58,7 @@ async function main() {
 	scene.add(new THREE.GridHelper(4, 16, "#cbc5ba", "#e5e1d8"));
 
 	const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 40);
-	camera.position.set(1.2, 0.85, 1.45);
+	camera.position.set(1.52, 0.72, 0.99);
 	const controls = new OrbitControls(camera, renderer.domElement);
 	controls.enableDamping = true;
 	controls.target.set(0, 0.35, 0);
@@ -88,17 +90,36 @@ async function main() {
 	}> = [];
 	let disposables: Array<{ dispose: () => void }> = [];
 
+	// Orbit about the actual span of the animal. A fixed target at
+	// the hip clips the face as soon as a larger breed is selected.
+	function frameAnimal() {
+		const box = new THREE.Box3().setFromObject(activeGroup, true);
+		if (box.isEmpty()) return;
+		const size = box.getSize(new THREE.Vector3());
+		const eye = camera.position.clone().sub(controls.target).normalize();
+		const halfWidth = Math.hypot(size.x, size.z) * 0.5;
+		const halfHeight = size.y * 0.5 + halfWidth * Math.abs(eye.y);
+		const tangent = Math.tan((camera.fov * Math.PI) / 360);
+		const distance = Math.max(
+			halfWidth / Math.sin(Math.atan(tangent * camera.aspect)),
+			halfHeight / tangent + halfWidth * 0.45,
+		);
+		box.getCenter(controls.target);
+		camera.position.copy(controls.target).addScaledVector(eye, distance * 1.13);
+		controls.update();
+	}
 	function resize() {
-		const w = viewport.clientWidth;
+		const w = Math.max(1, viewport.clientWidth);
 		const h = viewport.clientHeight;
 		renderer.setSize(w, h, false);
 		camera.aspect = w / Math.max(1, h);
 		camera.updateProjectionMatrix();
+		frameAnimal();
 	}
 	window.addEventListener("resize", resize);
 	resize();
 
-	function rebuild() {
+	function rebuild(fit = false) {
 		const t0 = performance.now();
 		for (const d of disposables) d.dispose();
 		disposables = [];
@@ -204,11 +225,39 @@ async function main() {
 		}
 
 		scene.add(activeGroup);
+		for (const button of colours.querySelectorAll("button")) {
+			const selected =
+				button.dataset.base === s.coat.baseColour &&
+				button.dataset.sub === s.coat.subColour;
+			button.setAttribute("aria-pressed", String(selected));
+		}
 		const H = currentAnimal.shoulderHeight;
-		controls.target.set(0, H * 0.52, 0);
+		if (fit) frameAnimal();
 		hud.textContent = `${SPECIES_PRESETS[s.species]?.label ?? s.species} | H=${H.toFixed(2)}m | 形状=${currentAnimal.ms.toFixed(1)}ms 更新=${(performance.now() - t0).toFixed(1)}ms`;
 	}
 
+	function showColours(species: string) {
+		colours.replaceChildren();
+		const palette = SPECIES_PRESETS[species]!.altColours;
+		for (const [baseColour, subColour] of palette) {
+			const button = document.createElement("button");
+			button.dataset.base = baseColour;
+			button.dataset.sub = subColour;
+			button.title = "主色 " + baseColour + "・副色 " + subColour;
+			button.setAttribute("aria-label", button.title);
+			button.style.background =
+				"linear-gradient(115deg," + baseColour + " 64%," + subColour + " 64%)";
+			button.onclick = () => {
+				state.coat = { ...state.coat, baseColour, subColour };
+				(document.getElementById("col-base") as HTMLInputElement).value =
+					baseColour;
+				(document.getElementById("col-sub") as HTMLInputElement).value =
+					subColour;
+				rebuild();
+			};
+			colours.appendChild(button);
+		}
+	}
 	function syncUI() {
 		const s = settled(state);
 		document
@@ -216,6 +265,7 @@ async function main() {
 			.forEach((b) => {
 				b.classList.toggle("active", b.dataset.sp === s.species);
 			});
+		showColours(s.species);
 		const mixSel = document.getElementById("mix-with") as HTMLSelectElement;
 		mixSel.innerHTML =
 			`<option value="">なし</option>` +
@@ -235,6 +285,8 @@ async function main() {
 		);
 		(document.getElementById("sex") as HTMLInputElement).value = String(s.sex);
 		(document.getElementById("age") as HTMLInputElement).value = String(s.age);
+		(document.getElementById("coat-kind") as HTMLSelectElement).value =
+			s.coat.kind;
 		(document.getElementById("pattern") as HTMLSelectElement).value =
 			s.coat.pattern;
 		(document.getElementById("pupil") as HTMLSelectElement).value =
@@ -274,6 +326,9 @@ async function main() {
 	}
 
 	// Build UI controls
+	document.getElementById("species-count")!.textContent = String(
+		ALL_SPECIES_NAMES.length,
+	);
 	const spWrap = document.getElementById("species-chips")!;
 	for (const name of ALL_SPECIES_NAMES) {
 		const b = document.createElement("button");
@@ -283,7 +338,7 @@ async function main() {
 		b.onclick = () => {
 			state = { species: name, seed: state.seed ?? 12, dials: {} };
 			syncUI();
-			rebuild();
+			rebuild(true);
 		};
 		spWrap.appendChild(b);
 	}
@@ -307,6 +362,14 @@ async function main() {
 			.map((x) => `<option value="${x}">${x}</option>`)
 			.join("");
 	};
+	const kinds = document.getElementById("coat-kind") as HTMLSelectElement;
+	const kindNames = {
+		smooth: "短毛",
+		double: "ダブルコート",
+		long: "長毛",
+		curly: "巻き毛",
+	};
+	for (const kind of COAT_KINDS) kinds.add(new Option(kindNames[kind], kind));
 	fillSel("pattern", COAT_PATTERNS);
 	fillSel("pupil", PUPIL_SHAPES);
 	fillSel("horn-kind", HORN_KINDS);
@@ -330,7 +393,7 @@ async function main() {
 			HTMLInputElement | HTMLSelectElement;
 		el.oninput = () => {
 			fn(el.value);
-			rebuild();
+			rebuild(id === "shoulder" || id === "mix-amt");
 		};
 	};
 	bind("mix-with", (v) => {
@@ -347,6 +410,10 @@ async function main() {
 	});
 	bind("age", (v) => {
 		state.age = Number(v);
+	});
+	bind("coat-kind", (v) => {
+		const kind = COAT_KINDS.find((kind) => kind === v);
+		if (kind) state.coat = { ...state.coat, kind };
 	});
 	bind("pattern", (v) => {
 		state.coat = { ...state.coat, pattern: v as never };
@@ -397,12 +464,12 @@ async function main() {
 			coat: { baseColour: v.baseColour, subColour: v.subColour },
 		};
 		syncUI();
-		rebuild();
+		rebuild(true);
 	};
 	document.getElementById("btn-reset")!.onclick = () => {
 		state = { species: state.species ?? "shiba", seed: 12, dials: {} };
 		syncUI();
-		rebuild();
+		rebuild(true);
 	};
 	document.getElementById("btn-json")!.onclick = () => {
 		const blob = new Blob([JSON.stringify(settled(state), null, 2)], {
@@ -427,7 +494,7 @@ async function main() {
 			const parsed: unknown = JSON.parse(await file.text());
 			state = understood(parsed as AskedAnimal);
 			syncUI();
-			rebuild();
+			rebuild(true);
 		} catch {
 			hud.textContent = "JSON 読み込みエラー（形式を確認してください）";
 		}
@@ -448,7 +515,7 @@ async function main() {
 	};
 
 	syncUI();
-	rebuild();
+	rebuild(true);
 	console.log(
 		`[creator] ready in ${(performance.now() - tStart).toFixed(0)} ms`,
 	);
@@ -468,7 +535,15 @@ async function main() {
 			);
 			const family = bank.families[currentAnimal.family];
 			if (activeMotion === "sit" || activeMotion === "lie")
-				softenJoints(family, posed, 1);
+				settleSkin(family, currentAnimal, posed, st.rootOffsetY);
+			else if (st.walking)
+				settleSkin(
+					family,
+					currentAnimal,
+					posed,
+					st.rootOffsetY,
+					0.2 * st.walking,
+				);
 			const nrm = facing(posed, skinGeo.index!.array, family.same);
 			const nAttr = skinGeo.getAttribute("normal") as THREE.BufferAttribute;
 			nAttr.set(nrm);

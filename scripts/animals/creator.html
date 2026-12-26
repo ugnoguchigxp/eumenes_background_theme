@@ -109,6 +109,16 @@
 				font-size: 11px;
 				border-radius: 99px;
 			}
+			#coat-colours button {
+				width: 44px;
+				height: 22px;
+				border-radius: 6px;
+				border: 1px solid #43372933;
+			}
+			#coat-colours button[aria-pressed="true"] {
+				outline: 2px solid #4c423a;
+				outline-offset: 1px;
+			}
 			.chip.active {
 				background: #3b322c;
 				color: #f6f5f2;
@@ -128,7 +138,7 @@
 				<input id="file-json" type="file" accept=".json" hidden />
 				<button id="btn-glb">GLB 書出</button>
 			</div>
-			<h2>種プリセット (16種)</h2>
+			<h2>種プリセット (<span id="species-count"></span>種)</h2>
 			<div id="species-chips" class="row"></div>
 			<h2>ブレンド（同一系統内）</h2>
 			<label
@@ -162,7 +172,17 @@
 			/></label>
 			<h2>動作・ポーズ</h2>
 			<div id="motion-chips" class="row"></div>
-			<h2>毛柄・瞳孔・色</h2>
+			<h2>被毛・瞳孔・色</h2>
+			<label
+				><span>毛の種類</span
+				><select id="coat-kind"></select
+			></label>
+			<div
+				id="coat-colours"
+				role="group"
+				aria-label="毛色見本"
+				class="row"
+			></div>
 			<label
 				><span>毛柄</span
 				><select id="pattern"></select

@@ -21,7 +21,7 @@ import {
 	swept,
 } from "../house/swept";
 import type { V } from "../vector";
-import { below, heightAt, type Shed } from "./shed";
+import { below, heightAt, pierWide, type Shed } from "./shed";
 
 type Bearer = (out: Built, f: Frame, shed: Shed) => void;
 const X: V = [1, 0, 0];
@@ -506,7 +506,6 @@ const concrete: Bearer = (out, f, shed) => {
 	for (const x of xs) {
 		for (const z of zs) {
 			const top = heightAt(line, z) - 0.2;
-			const wide = zs.length === 1 ? 0.92 : 0.6;
 			swept(
 				out,
 				f,
@@ -520,10 +519,7 @@ const concrete: Bearer = (out, f, shed) => {
 				grey,
 				{
 					up: X,
-					taper: (t) => [
-						(0.38 + (wide - 0.38) * t ** 1.8) / 1.08,
-						1 + 0.12 * t,
-					],
+					taper: (t) => [pierWide(zs.length, t) / 1.08, 1 + 0.12 * t],
 				},
 			);
 			for (const s of [-1, 1]) {

@@ -1,8 +1,10 @@
 /** What is asked of an event, each thing with what may be chosen for it. */
 import { useEffect, useRef } from "react";
 import {
+	cameras,
 	doings,
 	faces,
+	filmings,
 	gestures,
 	lightings,
 	lights,
@@ -90,7 +92,6 @@ const asked: Record<string, Asked> = {
 	partner: { label: "だれと", of: ({ people }) => people, key: "with" },
 	pairing: { label: "何をする", of: () => Object.keys(pairings), key: "how" },
 	along: { label: "どの流れに", of: ({ streams }) => streams },
-	shot: { label: "見る場所", of: ({ shots }) => shots },
 	pace: { label: "速さ", of: () => Object.keys(paces) },
 	drifts: {
 		label: "速さ",
@@ -120,7 +121,8 @@ const fields: Record<Event["do"], readonly string[]> = {
 	// (All of it is asked for in <Casting>.)
 	cast: [],
 	drift: ["what", "along", "drifts"],
-	shot: ["shot"],
+	// (Asked for in <Filming> and in <Lighting>.)
+	shot: [],
 	light: [],
 	wait: ["long"],
 };
@@ -183,6 +185,9 @@ export function Fields({
 			)}
 			{event.do === "cast" && (
 				<Casting event={event} there={there} nameOf={nameOf} />
+			)}
+			{event.do === "shot" && (
+				<Filming event={event} there={there} nameOf={nameOf} />
 			)}
 			{event.do === "light" && (
 				<Lighting event={event} there={there} nameOf={nameOf} />
@@ -333,6 +338,74 @@ function Casting({
 				onAsk={(values) =>
 					session.edit([{ op: "change", id, set: { values: values ?? null } }])
 				}
+			/>
+		</>
+	);
+}
+
+/** From where it is seen, or how it is taken and of whom: one of these says whether the others are asked for. */
+function Filming({
+	event: { id, shot, how, on },
+	there: { people, shots },
+	nameOf,
+}: {
+	event: Extract<Event, { do: "shot" }>;
+	there: ThereIs;
+	nameOf: NameOf;
+}) {
+	const { session } = useEditor();
+	const change = (set: Record<string, string | null>) =>
+		session.edit([{ op: "change", id, set }]);
+	const named = (all: readonly string[]) =>
+		all.map((value) => ({ value, label: nameOf(value) }));
+	// (All that a shot has in it can be come nearer to, but only of somebody is it taken in another way.)
+	const ofAll = how === "push-in" && shot !== undefined;
+	return (
+		<>
+			<Choose
+				label="撮り方"
+				value={how ?? ""}
+				options={[
+					{ value: "", label: "動かさない" },
+					...cameras
+						.filter((it) => it === "push-in" || people.length)
+						.map((value) => ({ value, label: filmings[value] })),
+				]}
+				onChoose={(next) =>
+					change(
+						next === ""
+							? { how: null, on: null, shot: shot ?? shots[0]! }
+							: {
+									how: next,
+									...(on === undefined &&
+										!(next === "push-in" && shot !== undefined) && {
+											on: people[0]!,
+										}),
+								},
+					)
+				}
+			/>
+			{how !== undefined && (
+				<Choose
+					label="だれを"
+					value={on ?? ""}
+					options={[
+						...(ofAll ? [{ value: "", label: "全体" }] : []),
+						...named(people),
+					]}
+					onChoose={(next) => change({ on: next || null })}
+				/>
+			)}
+			<Choose
+				label={how === undefined ? "見る場所" : "どちら側から"}
+				value={shot ?? ""}
+				options={[
+					...(how !== undefined && on !== undefined
+						? [{ value: "", label: "おまかせ" }]
+						: []),
+					...named(shots),
+				]}
+				onChoose={(next) => change({ shot: next || null })}
 			/>
 		</>
 	);

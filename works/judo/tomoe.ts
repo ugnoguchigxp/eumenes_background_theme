@@ -90,8 +90,8 @@ export function yields(white: Writer, blue: Writer) {
 function sends(white: Writer, blue: Writer) {
 	// ---- White draws him on to his toes, and puts the left foot between his feet.
 	const between = {
-		at: [0.22, 0],
-		yaw: 4,
+		at: [0.22, 0.1],
+		yaw: -4,
 		knee: [-0.05, 0.4, 1],
 	} as const;
 	white.step("left", [0.2, 0.46], between, 0.05);
@@ -103,12 +103,13 @@ function sends(white: Writer, blue: Writer) {
 	});
 	// ---- He sits down by that heel, and the right foot goes up against the belly.
 	white.plain(0.34, { right: at.right! }, "stop");
-	const sole = { loose: 0.1, knee: [0.6, 0.2, 1] } as const;
+	// (The foot goes by its shin: drawn up while it is brought there and pushes, and let down as it sends him off.)
+	const sole = { loose: 1, knee: [0.6, 0.2, 1] } as const;
 	white.plain(0.52, {
-		right: { ...sole, heel: -10, at: presses(-16, 0.42, -0.34) },
+		right: { ...sole, bend: 0, at: presses(-16, 0.42, -0.34) },
 	});
 	white.plain(MEETS, {
-		right: { ...sole, heel: -60, at: presses(-30, 0.36, 0.4) },
+		right: { ...sole, bend: -8, at: presses(-30, 0.36, 0.4) },
 		hips: [-0.3, 0, 0.54],
 		turn: [2, -30, -4],
 		chest: [0, 24, 0],
@@ -116,7 +117,7 @@ function sends(white: Writer, blue: Writer) {
 		face: { angry: 0.8 },
 	});
 	white.plain(DOWN, {
-		right: { ...sole, heel: -110, at: belly },
+		right: { ...sole, bend: -12, at: belly },
 		hips: [-0.14, 0, 0.83],
 		turn: [0, -78, 0],
 		chest: [0, 26, 0],
@@ -127,14 +128,14 @@ function sends(white: Writer, blue: Writer) {
 	});
 	// ---- The leg pushes, the hands draw: he goes up, and over.
 	white.plain(LIFTS, {
-		right: { ...sole, heel: -160, at: belly },
+		right: { ...sole, bend: -8, at: belly },
 		hips: [-0.12, 0, 0.82],
 		turn: [0, -88, 0],
 		chest: [0, 28, 0],
 		head: [6, 12, 0, 0],
 	});
 	white.plain(SENDS, {
-		right: { ...sole, heel: -200, at: belly },
+		right: { ...sole, bend: 8, at: belly },
 		hips: [-0.12, 0, 0.62],
 		turn: [0, -102, 0],
 		chest: [0, 10, 0],
@@ -155,22 +156,22 @@ function sends(white: Writer, blue: Writer) {
 	};
 	// (The foot goes on after him.)
 	white.plain(SENDS + 0.12, {
-		right: { ...sole, at: presses(-102, -0.6, 0.78), heel: -205, loose: 0.3 },
+		right: { ...sole, bend: 30, at: presses(-102, -0.6, 0.78) },
 	});
 	white.plain(SENDS + 0.32, {
 		right: {
 			...sole,
+			bend: 24,
 			at: presses(-96, -0.06, 0.9, 0.22),
-			heel: -170,
-			loose: 0.6,
 		},
 	});
 	white.plain(SENDS + 0.56, {
 		right: {
 			...sole,
+			bend: 14,
+			heel: -25,
+
 			at: presses(-90, 0.48, 0.62, 0.12),
-			heel: -100,
-			loose: 0.6,
 		},
 	});
 	white.plain(SENDS + 0.3, { left: between }, "stop");
@@ -178,7 +179,7 @@ function sends(white: Writer, blue: Writer) {
 	white.plain(
 		SENDS + 0.95,
 		{
-			left: { at: [0.36, 0.08], yaw: 8 },
+			left: { at: [0.36, 0.12], yaw: 0 },
 			right: { at: [0.34, -0.24], yaw: -10 },
 		},
 		"stop",
@@ -220,8 +221,18 @@ function sends(white: Writer, blue: Writer) {
 	const reaches: Hand = { ...ready, at: [0.42, 0.22, 0.8] };
 	blue.plain(LIFTS - 0.02, { rightHand: reaches });
 	blue.plain(LIFTS, {
-		right: { at: hung("right", [0.34, -0.87, -0.16]), loose: 1 },
-		left: { at: hung("left", [0.32, -0.85, -0.2]), loose: 1 },
+		right: {
+			at: hung("right", [0.34, -0.87, -0.16]),
+			loose: 1,
+			bend: 30,
+			heel: 118,
+		},
+		left: {
+			at: hung("left", [0.32, -0.85, -0.2]),
+			loose: 1,
+			bend: 22,
+			heel: 118,
+		},
 		hips: [0.02, 0, 0.01],
 		turn: [0, 80, 0],
 		chest: [0, 14, 0],
@@ -230,8 +241,8 @@ function sends(white: Writer, blue: Writer) {
 	});
 	blue.plain(SENDS - 0.07, { hips: [0.27, 0, -0.15] });
 	blue.plain(SENDS, {
-		right: { at: hung("right", [0.1, -0.94, -0.06]), loose: 1 },
-		left: { at: hung("left", [0.14, -0.92, -0.1]), loose: 1 },
+		right: { at: hung("right", [0.1, -0.94, -0.06]), loose: 1, bend: 28 },
+		left: { at: hung("left", [0.14, -0.92, -0.1]), loose: 1, bend: 18 },
 		hips: [SENT[0], 0, SENT[1]],
 		turn: [0, 118, 0],
 		chest: [0, 10, 0],
@@ -262,8 +273,8 @@ export const tomoe: Throw = {
 		blue.plain(SENDS + 0.22, { leftHand: ready, rightHand: ready });
 		blue.plain(SENDS + 0.14, { turn: [0, 156, 0] });
 		blue.plain(SENDS + 0.28, {
-			right: { at: hung("right", [0.12, -0.88, 0.14]), loose: 1 },
-			left: { at: hung("left", [0.16, -0.86, 0.1]), loose: 1 },
+			right: { at: hung("right", [0.12, -0.88, 0.14]), loose: 1, bend: 22 },
+			left: { at: hung("left", [0.16, -0.86, 0.1]), loose: 1, bend: 12 },
 			turn: [0, 212, 0],
 			chest: [0, 26, 0],
 			head: [10, 42, 0, 0],
